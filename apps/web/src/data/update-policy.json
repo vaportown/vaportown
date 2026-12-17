@@ -24,7 +24,7 @@
       "minSupported": null,
       "critical": [],
       "pinnedLatest": null,
-      "iosPurchaseLinkEnabled": false
+      "iosPurchaseLinkEnabled": true
     },
     "vapor-browser": {
       "repo": "vaportown/vapor-browser",

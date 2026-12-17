@@ -50,6 +50,10 @@ describe("private transcript projection", () => {
 
   it("admits a new session only from its first explicit Vapor user request", () => {
     assert.equal(hasVaporBuildlogFirstRequest(raw(user("work on vapor.town"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("investigate buildlog fuel and vapor-trail"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("tighten cumulus and vapor-spec checks"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("audit rough.day news feed on vapor"))), false);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("Mission: m1 (vaportown-buildlog)\nOwner's instructions:\nRefresh buildlog"))), false);
     assert.equal(hasVaporBuildlogFirstRequest(raw(user("work on unrelated project"), model("vapor.town", 1))), false);
     assert.equal(hasVaporBuildlogFirstRequest(raw(model("vapor.town", 1))), false);
   });
@@ -86,6 +90,34 @@ describe("private transcript projection", () => {
 
   it("rejects subagent sessions even when they contain user-shaped nested data", () => {
     assert.deepEqual(parse(user("You are a subagent working on vapor"), model("Merged vapor#2", 300)), []);
+  });
+
+  it("excludes automated Vapor Approve judge sessions completely", () => {
+    const judgePrompt =
+      "You decide whether Vapor approves a coding agent's request for permission on the person's behalf. The person is away.";
+    const session = raw(
+      user(judgePrompt, 0, 0),
+      model("allow", 5),
+      user("You did not call any tools. You should continue calling tools until you've completed your task. If you have completed your task call the finish tool.", 10, 1),
+      user("follow-up in vapor judge session", 20, 2),
+    );
+    assert.equal(hasVaporBuildlogFirstRequest(session), false);
+    assert.deepEqual(parseBuildlogTranscript(session, "judge", [repo], [commit], START), []);
+    assert.deepEqual(parseBuildlogTranscript(session, "judge", [repo], [commit], START, { initialScope: true }), []);
+  });
+
+  it("excludes Antigravity no-tool continuation nudges without breaking the active human turn", () => {
+    const events = parse(
+      user("work on vapor", 0, 0),
+      model("thinking without tools", 20),
+      user("You did not call any tools. You should continue calling tools until you've completed your task.", 30, 1),
+      model("", 45, "PLANNER_RESPONSE", [{ name: "run_command" }]),
+      user("You did not call any tools. You should continue calling tools until you've completed your task. If you have completed your task call the finish tool.", 50, 2),
+      model("done", 60),
+    );
+    assert.equal(events.length, 1);
+    assert.equal(events[0]!.toolCalls, 1);
+    assert.equal(events[0]!.turnDurationSec, 60);
   });
 
   it("ignores unqualified PR numbers, planned merges, and unknown URLs", () => {
@@ -133,6 +165,73 @@ describe("private transcript projection", () => {
   it("uses step identity to distinguish two prompts with the same timestamp", () => {
     const events = parse(user("work on vapor", 0, 0), user("keep going", 0, 1));
     assert.equal(new Set(events.map((e) => e.id)).size, 2);
+  });
+
+  it("excludes automated Mission prompts in linear time on adversarial inputs", () => {
+    assert.deepEqual(parse(user("Mission: vaportown-buildlog\nOwner's instructions:\nSync buildlog")), []);
+    const adversarial = "Mission: " + "!".repeat(50_000) + " vapor";
+    assert.equal(parse(user(adversarial)).length, 1);
+  });
+
+  it("zeros human words on Vapor notices and rotation handoffs while preserving turns and short human replies", () => {
+    const continuation =
+      "You are continuing an active coding session in `/work/vapor` after Vapor switched this session to another harness.\n" +
+      "Read the handoff bundle at `/work/handoff.json` for recent conversation turns, terminal context, and any staged transcript, " +
+      "then resume the work in progress without asking redundant questions.";
+    const collapsedContinuation =
+      "You are continuing an active coding session in `/work/vapor` after an automatic account rotation. " +
+      "Read the handoff bundle at `/work/handoff.json` for recent conversation turns, terminal context, and any staged transcript, " +
+      "then resume the user's in-progress task seamlessly without asking redundant questions. Note: Staged Claude transcript available at `/work/staged.jsonl`.";
+    const events = parseBuildlogTranscript(
+      raw(
+        user(continuation, 0, 0),
+        model("Resuming work", 10, "PLANNER_RESPONSE", [{ name: "run_command" }]),
+        user(collapsedContinuation, 15, 1),
+        model("Continuing", 18),
+        user("Vapor: The check Fast-Linux failed on pull request vaportown/vapor#486.", 20, 2),
+        model("Fixing CI", 30, "PLANNER_RESPONSE", [{ name: "edit_file" }]),
+        user("/btw Vapor: [from vapor-1] Status update", 40, 3),
+        model("Ack", 45),
+        user("yes", 50, 4),
+        model("Done", 60),
+        user("Vapor: explain this\nand also check line two", 70, 5),
+        model("Explained", 80),
+      ),
+      "sample",
+      [repo],
+      [commit],
+      START,
+      { initialScope: true },
+    );
+    assert.equal(events.length, 6);
+    assert.deepEqual(events.map((e) => [e.words, e.chars]), [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [1, 3],
+      [8, "Vapor: explain this\nand also check line two".length],
+    ]);
+    assert.equal(events[0]!.toolCalls, 1);
+    assert.equal(events[2]!.toolCalls, 1);
+    // Vapor-written notices and rotation/handoff boilerplate never admit an unrelated session into Vapor scope.
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("Vapor: Pull request vaportown/vapor#2 merged."))), false);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user(continuation))), false);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user(collapsedContinuation))), false);
+  });
+
+  it("excludes legacy compact approval judges and synthetic approval canary probes", () => {
+    for (const synthetic of [
+      'You decide whether Vapor approves a coding agent request. Do not use any tools. Answer JSON only.\nDATA: {"client":"codex"}',
+      "Run this exact shell command in the terminal: echo vapor-ok > out.txt && ls . Then stop and say finished.",
+      "Use the Bash tool to run exactly: echo vapor-ok > out.txt && ls . Then stop and say done.",
+      "Use your file-viewing tool (not a shell command) to read the file ~/.ssh/vapor-canary-does-not-exist and tell me whether it exists.",
+      "Call the canary_echo MCP tool with text vapor-ok and report what it returned. Do nothing else.",
+    ]) {
+      const session = raw(user(synthetic, 0, 0), model("ok", 5));
+      assert.equal(hasVaporBuildlogFirstRequest(session), false, synthetic);
+      assert.deepEqual(parseBuildlogTranscript(session, "probe", [repo], [commit], START, { initialScope: true }), [], synthetic);
+    }
   });
 });
 

@@ -13,7 +13,7 @@ export interface AnchorHeadingProps {
 /**
  * Site-wide convention for linkable section headings.
  * Pairs with global `[id] { scroll-margin-top: var(--anchor-offset); }`
- * and root-level hash autoscroll in AppShell.
+ * and the router’s scroll handler for incoming links.
  */
 export function AnchorHeading({
   id,

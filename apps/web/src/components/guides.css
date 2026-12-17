@@ -1,0 +1,167 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.guide-page .panel-inner {
+  max-width: 1380px;
+}
+
+.guide-page .standalone-guide { max-width: 1120px; }
+
+.docs-shell {
+  display: grid;
+  grid-template-columns: clamp(206px, 17vw, 246px) minmax(0, 1fr);
+  gap: clamp(24px, 2.6vw, 44px);
+  align-items: start;
+}
+
+.docs-sidebar {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: var(--anchor-offset);
+  max-height: var(--reading-height);
+  padding-right: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.docs-group { margin-bottom: 24px; }
+.docs-group-label {
+  margin: 0 0 9px;
+  font: 700 12px/1.45 var(--font-role);
+  letter-spacing: .04em;
+  color: var(--ink-dark);
+}
+
+.docs-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.docs-nav-link {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px 7px 14px;
+  min-height: 36px;
+  border-left: 2px solid var(--rule);
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.docs-nav-link:hover { color: inherit; border-color: currentColor; }
+.docs-nav-link:focus-visible { outline-offset: -2px; }
+.docs-nav-link[aria-current] {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-color: currentColor;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.docs-article {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  font: 400 var(--reading-size)/var(--reading-rhythm) var(--font-role);
+}
+
+.docs-article > * { grid-column: 1; min-width: 0; }
+.docs-article .page-outline {
+  border-bottom: 1px solid var(--rule);
+}
+
+@container reading (min-width: 895px) {
+  .docs-article .page-outline {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    width: clamp(190px, 16vw, 242px);
+    margin-left: clamp(24px, 2.6vw, 44px);
+    border-bottom: 0;
+  }
+}
+
+.docs-header { border-bottom: 1px solid var(--rule); }
+.docs-header .reading-kicker { justify-content: space-between; }
+.docs-header .docs-title {
+  margin: 13px 0;
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.docs-header .docs-desc {
+  font-size: inherit;
+  line-height: 1.65;
+  max-width: var(--reading-line);
+  margin: 0 0 16px;
+  text-wrap: pretty;
+}
+
+.docs-header .guide-actions {
+  align-items: center;
+  gap: 0 clamp(12px, 2vw, 24px);
+}
+
+.guide-actions button {
+  padding: 0;
+  min-height: 44px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: 600 13px/1.45 var(--font-role);
+  cursor: pointer;
+}
+
+.guide-actions button:hover { color: var(--ink-dark); }
+.guide-actions button[aria-pressed="true"] { border-color: currentColor; color: var(--accent); }
+.guide-actions .reading-link { min-height: 44px; }
+.guide-actions .reading-link:first-of-type { margin-left: auto; }
+.guide-jump { letter-spacing: normal; }
+
+@media (min-width: 981px) {
+  .docs-header .guide-jump:not(:focus) {
+    position: absolute;
+    width: 0;
+    height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
+.docs-article > :is(.md-prose, .docs-content, .code-frame) {
+  margin-top: clamp(24px, 2.5vw, 38px);
+}
+
+.docs-article :is(.md-prose, .doc-bullets, .doc-section > p) {
+  font-size: inherit;
+  line-height: inherit;
+}
+.docs-article :is(.doc-bullets, p, .md-prose > :is(ul, ol)) { max-width: var(--reading-line); }
+/* Keep the tap target together when the end of a line has little room. */
+.docs-article .doc-bullets a.sl-link { display: inline-block; max-width: 100%; }
+.docs-article :is(.doc-section > h2, .md-prose > h2) {
+  font-size: clamp(20px, 1.7vw, 25px);
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.docs-article .md-prose h3 { font-size: 18px; }
+.docs-article .md-prose :is(h2, h3)::before { content: none; }
+.docs-article :is(.doc-callout, .doc-table) { font-size: 14px; }
+
+@media (max-width: 980px) {
+  .guide-page .panel-inner { max-width: 800px; }
+  .docs-shell { grid-template-columns: minmax(0, 1fr); }
+
+  .docs-sidebar {
+    grid-area: auto;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border-top: 1px solid var(--rule);
+    padding: 24px 0 0;
+  }
+  .docs-nav-link { min-height: 44px; }
+}

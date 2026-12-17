@@ -73,6 +73,50 @@ const cliEvent = {
 };
 
 describe("telemetry proxy through the Worker", () => {
+  it("keeps a Music score out of error messages, stack traces, and location fields", async () => {
+    const up = recorder();
+    const c = ctx();
+    const origin = "https://vapor.town";
+    const tail = "v19.108/A=p(1)private-notes?mix=private-mix";
+    const cases = [
+      ["/music/" + tail, "/music/score"],
+      ["/MuSiC/" + tail, "/music/score"],
+      ["/music?x=mix(private-notes)", "/music"],
+      ["/MUSIC#p(mix'private-notes)", "/music"],
+    ] as const;
+    const batch = cases.map(([path]) => {
+      const score = origin + path;
+      return {
+        event: "$exception",
+        distinct_id: "anon_0011aabb2233445566778899",
+        properties: {
+          app: "vaportown-web", $current_url: score, filename: score,
+          $exception_message: "Failed to load " + score,
+          $exception_stack_trace_raw: score + "\nat play (https://vapor.town/assets/player.js:2:1)",
+        },
+      };
+    });
+    const response = await worker.fetch(batchRequest({ batch }),
+      { POSTHOG_TOKEN: TOKEN, __telemetryFetch: up.fetchImpl }, c);
+    assert.equal(response.status, 200);
+    await Promise.all(c.pending);
+    assert.equal(up.calls.length, 1);
+    const raw = String(up.calls[0]!.init?.body);
+    assert.doesNotMatch(raw, /private-|v19\./);
+    const forwarded = JSON.parse(raw).batch;
+    assert.equal(forwarded.length, cases.length);
+    for (const [i, [, expected]] of cases.entries()) {
+      const props = forwarded[i].properties;
+      const route = origin + expected;
+      assert.equal(props.$current_url, route);
+      assert.equal(props.filename, route);
+      assert.equal(props.$exception_message, "Failed to load " + route);
+      assert.equal(props.$exception_stack_trace_raw, route + "\nat play (https://vapor.town/assets/player.js:2:1)");
+    }
+  });
+
+  // spec[verify telemetry.proxy.filter]
+  // spec[verify telemetry.proxy.no-address]
   it("forwards only allowlisted data with the injected key, after answering", async () => {
     const up = recorder();
     const c = ctx();
@@ -243,10 +287,19 @@ describe("update check through the Worker", () => {
     assert.equal(body.latest.version, "0.9.0-beta.1");
   });
 
-  it("includes the iOS purchase-link switch, off, for vapor-ios only, with no manifest", async () => {
+  // spec[verify vapor-pro.ios.us-link-switch]
+  it("offers the storefront-aware account link only to supported iOS builds, with no manifest", async () => {
     const h = env(ok);
-    const ios = (await (await check("product=vapor-ios&version=0.14.0&os=ios&install=appstore", h.env)).json()) as Record<string, unknown>;
-    assert.equal(ios.iosPurchaseLinkEnabled, false, "Vapor for iOS shows no purchase link");
+    const read = async (version: string, product = "vapor-ios") =>
+      (await (await check(`product=${product}&version=${version}&os=ios&install=appstore`, h.env)).json()) as Record<string, unknown>;
+    for (const version of ["", "garbage", "0.14.23", "0.14.24-beta.1", "1.0.0<script>", "0.014.024", "9999999999.1.0"]) {
+      assert.equal((await read(version)).iosPurchaseLinkEnabled, false, version);
+    }
+    const ios = await read("0.14.24");
+    assert.equal(ios.iosPurchaseLinkEnabled, true);
+    assert.equal(ios.minSupported, null);
+    assert.equal((await read("0.15.0")).iosPurchaseLinkEnabled, true);
+    assert.equal((await read("0.15.0", "vapor-mac")).iosPurchaseLinkEnabled, undefined);
     const latest = ios.latest as { notesUrl: string; manifestUrl: string | null; appcastUrl?: string };
     assert.match(latest.notesUrl, /vaportown\/vapor-mac\/releases/);
     assert.equal(latest.manifestUrl, null);

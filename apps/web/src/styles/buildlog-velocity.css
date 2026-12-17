@@ -18,8 +18,17 @@
 .bv-cover-lead {
   max-width: 72ch;
   margin: 12px 0 0;
-  font: 14px/1.7 var(--font-mono);
+  font: 14px/1.7 var(--font-role);
   color: var(--muted);
+}
+
+.be-cover .bv-prompts {
+  display: inline-block;
+  margin-top: 12px;
+  font: 14px/1.6 var(--font-role);
+  color: var(--be-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .bv-cover-links {
@@ -28,7 +37,7 @@
   gap: 8px 20px;
   align-items: center;
   margin: 12px 0 0;
-  font: 11px/1.7 var(--font-mono);
+  font: 11px/1.7 var(--font-role);
   color: var(--muted);
 }
 
@@ -48,7 +57,7 @@
 }
 
 .bv-toolbar-note {
-  font: 10.5px/1.5 var(--font-mono);
+  font: 12px/1.5 var(--font-role);
   color: var(--muted);
 }
 
@@ -77,7 +86,7 @@
   gap: 7px;
   min-height: 34px;
   padding: 5px 10px;
-  font: 11px/1.3 var(--font-mono);
+  font: 11px/1.3 var(--font-role);
   border: 1px solid var(--rule);
   border-radius: 2px;
   background: var(--be-paper);
@@ -133,7 +142,7 @@
   padding: 4px 8px 4px 10px;
   border: 1px solid var(--be-ink);
   border-radius: 2px;
-  font: 11px/1.5 var(--font-mono);
+  font: 11px/1.5 var(--font-role);
   color: var(--be-ink);
   background: var(--surface-sub);
 }
@@ -172,7 +181,7 @@
   padding: 8px 10px;
   background: var(--surface-sub);
   border-bottom: 1px solid var(--rule);
-  font: 11px/1.5 var(--font-mono);
+  font: 11px/1.5 var(--font-role);
   font-variant-numeric: tabular-nums;
 }
 
@@ -189,7 +198,7 @@
 }
 
 .bv-combo-tag {
-  font: 9.5px/1.3 var(--font-mono);
+  font: 9.5px/1.3 var(--font-role);
   padding: 1px 5px;
   border: 1px solid var(--rule);
   border-radius: 2px;
@@ -279,24 +288,24 @@
 }
 
 .bv-bar-day {
-  font: 600 11px var(--font-mono);
+  font: 600 11px var(--font-role);
   fill: var(--be-ink);
 }
 
 .bv-bar-sub {
-  font: 9.5px var(--font-mono);
+  font: 9.5px var(--font-role);
   fill: var(--muted);
 }
 
 .bv-hour-axis {
-  font: 9.5px var(--font-mono);
+  font: 9.5px var(--font-role);
   fill: var(--muted);
 }
 
 .bv-combo-scale-note {
   padding: 5px 10px 7px;
   border-top: 1px dashed var(--rule);
-  font: 10px/1.5 var(--font-mono);
+  font: 10px/1.5 var(--font-role);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -310,7 +319,7 @@
 .bv-table {
   width: 100%;
   border-collapse: collapse;
-  font: 11px/1.6 var(--font-mono);
+  font: 11px/1.6 var(--font-role);
   font-variant-numeric: tabular-nums;
 }
 
@@ -375,7 +384,7 @@
   align-items: center;
   gap: 6px 10px;
   margin-bottom: 12px;
-  font: 10.5px/1.5 var(--font-mono);
+  font: 10.5px/1.5 var(--font-role);
   color: var(--muted);
 }
 
@@ -399,7 +408,7 @@
   grid-template-columns: 58px minmax(0, 1fr) 64px;
   gap: 10px;
   align-items: center;
-  font: 11px/1.5 var(--font-mono);
+  font: 11px/1.5 var(--font-role);
   font-variant-numeric: tabular-nums;
 }
 
@@ -510,7 +519,7 @@
 
 .bv-day-kicker {
   display: block;
-  font: 10px/1.6 var(--font-mono);
+  font: 10px/1.6 var(--font-role);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--be-accent);
@@ -518,8 +527,17 @@
 
 .bv-day-header h3 {
   margin: 2px 0 0;
-  font: 600 17px/1.3 var(--font-mono);
+  font: 600 17px/1.3 var(--font-role);
   letter-spacing: -0.02em;
+}
+
+.bv-day-header .bv-excerpts {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--be-ink);
+  font: 11px/1.6 var(--font-role);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .bv-day-kpis {
@@ -535,18 +553,18 @@
 }
 
 .bv-day-kpis dt {
-  font: 9.5px/1.5 var(--font-mono);
+  font: 9.5px/1.5 var(--font-role);
   color: var(--muted);
 }
 
 .bv-day-kpis dd {
   margin: 2px 0 0;
-  font: 600 14px/1.3 var(--font-mono);
+  font: 600 14px/1.3 var(--font-role);
 }
 
 .bv-day-kpis dd small {
   display: block;
-  font: 400 9.5px/1.5 var(--font-mono);
+  font: 400 9.5px/1.5 var(--font-role);
   color: var(--muted);
 }
 
@@ -560,8 +578,12 @@
   justify-content: space-between;
   gap: 4px 12px;
   margin-bottom: 6px;
-  font: 10px/1.5 var(--font-mono);
+  font: 10px/1.5 var(--font-role);
   color: var(--muted);
+}
+
+.bv-hour-heading [data-type="reading"] {
+  font-size: 12px;
 }
 
 /* Day work summary */
@@ -582,17 +604,17 @@
 
 .bv-day-work-head h4 {
   margin: 0;
-  font: 600 13px/1.4 var(--font-mono);
+  font: 600 13px/1.4 var(--font-role);
 }
 
 .bv-day-work-head span {
-  font: 10px/1.5 var(--font-mono);
+  font: 10px/1.5 var(--font-role);
   color: var(--muted);
 }
 
 .bv-day-empty {
   margin: 0;
-  font: 12px/1.6 var(--font-mono);
+  font: 12px/1.6 var(--font-role);
   color: var(--muted);
 }
 
@@ -620,25 +642,25 @@
 }
 
 .bv-wave-index {
-  font: 600 10px/1.4 var(--font-mono);
+  font: 600 10px/1.4 var(--font-role);
   color: var(--be-accent);
 }
 
 .bv-wave-top h5 {
   margin: 0;
-  font: 600 13px/1.4 var(--font-mono);
+  font: 600 13px/1.4 var(--font-role);
 }
 
 .bv-wave-stats {
   margin-left: auto;
-  font: 10.5px/1.5 var(--font-mono);
+  font: 10.5px/1.5 var(--font-role);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .bv-wave-strategy {
   margin: 4px 0 8px;
-  font: 12px/1.65 var(--font-mono);
+  font: 12px/1.65 var(--font-role);
   color: var(--muted);
   max-width: 82ch;
 }
@@ -656,7 +678,7 @@
 }
 
 .bv-repo-pill {
-  font: 10px/1.4 var(--font-mono);
+  font: 10px/1.4 var(--font-role);
   padding: 2px 7px;
   border: 1px solid var(--rule);
   border-radius: 2px;
@@ -665,7 +687,7 @@
 }
 
 .bv-wave-details summary {
-  font: 11px/1.6 var(--font-mono);
+  font: 11px/1.6 var(--font-role);
   color: var(--be-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -678,7 +700,7 @@
 
 .bv-wave-narrative p {
   margin: 6px 0;
-  font: 12px/1.7 var(--font-mono);
+  font: 12px/1.7 var(--font-role);
   color: var(--muted);
 }
 

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -155,8 +156,8 @@ export function DevicePage() {
         <div className="section-head" style={{ marginBottom: 20 }}>
           <h1 className="section-title">Approve a device</h1>
           <p className="section-lead">
-            Confirm the 8-character pairing code shown by{" "}
-            <code>vapor login</code> or Vapor for iOS.{" "}
+            Confirm the eight characters shown by{" "}
+            <code>vapor login</code> or the iOS test build.{" "}
             {session?.authenticated
               ? `Signed in as ${session.user?.email}.`
               : "Sign in below first."}
@@ -314,7 +315,7 @@ export function DevicePage() {
                 status, Missions, and Forum threads over outbound HTTPS.
               </p>
               <p style={{ margin: 0, lineHeight: 1.65 }}>
-                Your Claude Code, Codex, and Antigravity credentials stay inside their native
+                Your {harnessText("Claude Code, Codex, and Antigravity")} credentials stay inside their native
                 local directories and Keychain entries; they are never uploaded to Vapor.
               </p>
               {!fromIos && (

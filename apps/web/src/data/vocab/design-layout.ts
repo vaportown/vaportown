@@ -2,2423 +2,1483 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { VocabTerm } from "@vaportown/contracts";
+import { references } from "./references";
 
 export const DESIGN_LAYOUT_TERMS: readonly VocabTerm[] = [
   {
     slug: "bento-grid",
-    term: "Bento Grid",
-    aka: ["Bento Box Layout", "Modular Tile Grid", "Asymmetric Feature Grid"],
+    term: "Bento grid",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A bento grid arranges heterogeneous cards of varying column and row spans inside a strict CSS Grid with uniform gutters and outer edges. Unlike ad-hoc multi-column layouts, every tile snaps to shared track lines so dashboards, feature summaries, and telemetry panels stay aligned across desktop viewports before collapsing to single columns on mobile.",
-    whenToUse: [
-      "Summarize distinct product capabilities, metrics, or live status previews on one scannable canvas.",
-      "Pair one dominant hero tile (spanning two columns or rows) with smaller supporting tiles on shared track lines.",
-      "Organize editorial or dashboard surfaces that need uniform gap rhythm across unequal card footprints.",
-    ],
-    whenNotToUse: [
-      "Long sequential reading flows or step-by-step documentation where visual scanning order must be strictly linear.",
-      "Uniform lists of identical items such as search results or user directories, where a responsive grid or data table scans faster.",
-      "Dense multi-column forms where staggered spans break tab order and field grouping.",
-    ],
+    summary: "A bento grid gives related blocks different amounts of space in a shared grid. A large sales chart can sit beside two smaller totals, with their outer edges lined up.",
+    whenToUse: ["Use deliberate spans to show which question comes first. Give the trend room to breathe when the supporting figures take one line each."],
+    whenNotToUse: ["Let unpredictable photos or notes choose their own height when their content matters more than a particular arrangement. Equal cards may suit items of equal importance."],
     anatomy: [
+      { id: "tracks", label: "Tracks", role: "Start with a small number of shared columns and gaps." },
       {
-        id: "grid-shell",
-        label: "Grid container",
-        role: "Defines explicit column tracks and uniform gap tokens",
+        id: "span",
+        label: "Span",
+        role: "Let the main chart occupy two rows while the totals each occupy one.",
       },
       {
-        id: "hero-tile",
-        label: "Hero span tile",
-        role: "Spans multiple tracks via grid-column or grid-row",
-      },
-      {
-        id: "module-tile",
-        label: "Module tile",
-        role: "Self-contained card anchored to a single grid cell",
-      },
-      {
-        id: "gutter",
-        label: "Uniform gutter",
-        role: "Fixed gap separating adjacent card borders evenly",
+        id: "reading-order",
+        label: "Reading order",
+        role: "Put the question, chart, and totals in a useful document order before assigning their wide positions.",
       },
     ],
     confusedWith: [
       {
         slug: "masonry-layout",
-        difference:
-          "Masonry packs variable-height items into columns without horizontal row alignment, whereas a bento grid locks both horizontal and vertical track edges.",
+        difference: "Masonry fills space left beneath items of different heights. A bento layout gives chosen items specific spans.",
       },
       {
         slug: "responsive-grid",
-        difference:
-          "A responsive grid repeats equal-sized cells across breakpoints; a bento grid assigns intentional asymmetric spans to establish tile priority.",
-      },
-      {
-        slug: "card",
-        difference:
-          "A card is an individual surface primitive, while a bento grid is the parent spatial system coordinating multiple cards and spans.",
+        difference: "A responsive grid can give every item the same width. A bento layout introduces differences in emphasis.",
       },
     ],
+    manualCheck: "Replace a two-digit figure with a ten-digit one. Narrow the view until the grid becomes one column. Follow the links in order and compare the focus path with the intended reading order.",
+    vlintRules: [
+      {
+        finding: "spill",
+        defectLabel: "A total escapes its assigned tile",
+        status: "enforced",
+        expectedSignal: "Test a long currency value and the longest translated label. A grid that fits its container can have text beyond a tile.",
+      },
+    ],
+    cssPrimitives: ["grid-template-areas", "grid-column", "grid-row"],
     agentPrompts: {
-      vague: "Make a modern bento box layout for the feature cards.",
-      precise:
-        "Build a 12-column CSS Grid bento layout with grid-template-columns: repeat(12, minmax(0, 1fr)), gap: var(--gutter), and explicit grid-column spans (span 7, span 5, span 4). Give every tile min-width: 0, shared border-radius: var(--radius), and collapse all tiles to grid-column: 1 / -1 below 768px.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      vague: "Make a dashboard like a bento box.",
+      precise: "Show the weekly sales chart on the left across two rows, with Orders and Returns stacked on the right. On a phone put the chart first, followed by both totals. Preserve that order for keyboard users.",
     },
-    raRules: [
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Unequal vertical or horizontal spacing between bento tiles",
-        expectedSignal:
-          "ra flags framed tiles whose adjacent margins and grid gaps produce unequal gutters.",
-      },
-      {
-        finding: "page-scroll",
-        status: "enforced",
-        defectLabel: "Wide tile span or intrinsic content widens the page past viewport width",
-        expectedSignal:
-          "ra reports horizontal overflow when a grid track lacks minmax(0, 1fr) on phone viewports.",
-      },
-    ],
-    specimenKind: "bento-grid",
-    tokensUsed: ["--gutter", "--radius", "--pad-x", "--paper", "--dark", "--rule-on-light"],
-    cssPrimitives: [
-      "display: grid",
-      "grid-template-columns: repeat(12, minmax(0, 1fr))",
-      "grid-column: span 6",
-      "grid-auto-flow: dense",
-      "gap",
-    ],
     faq: [
       {
-        q: "Should a bento grid use grid-auto-flow: dense?",
-        a: "Use grid-auto-flow: dense with caution on interactive tiles because dense packing reorders visual placement relative to DOM source order, which breaks keyboard Tab focus predictability. Prefer explicit span math that fills every row deterministically.",
+        q: "How many columns should I start with?",
+        a: "Sketch the narrow order first. A chart beside two stacked totals needs two columns and two rows. Add a track when two edges actually need to line up.",
       },
       {
-        q: "How should a bento grid collapse on mobile viewports?",
-        a: "Reset every tile to grid-column: 1 / -1 and grid-row: auto below 768px so cards stack in logical reading order without cramped two-column squeezes or horizontal scrolling.",
-      },
-      {
-        q: "Why do bento tiles sometimes blow past their assigned track width?",
-        a: "Using 1fr instead of minmax(0, 1fr) sets an implicit min-width: auto floor on tracks. Long code spans, URLs, or wide SVGs then force the track wider than its fraction, causing horizontal overflow.",
+        q: "Can I fill gaps with dense placement?",
+        a: "Dense auto-placement may bring a later item into an earlier hole while keyboard order follows the document. Try a keyboard pass before using it for controls.",
       },
     ],
-    primaryKeyword: "bento grid layout css",
-    secondaryKeywords: [
-      "bento box ui design",
-      "asymmetric css grid layout",
-      "bento grid responsive collapse",
-      "dashboard bento cards",
+    primaryKeyword: "bento grid layout",
+    specimenKind: "bento-grid",
+    sources: [
+      references["mdn-grid-template-columns"],
+      references["mdn-grid-template-areas"],
+      references["nng-visual-hierarchy"],
     ],
   },
   {
     slug: "holy-grail-layout",
-    term: "Holy Grail Layout",
-    aka: ["App Shell Grid", "Three-Column Shell", "Header Sidebar Main Footer Layout"],
+    term: "Holy grail layout",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A holy grail layout structures an application viewport into a full-width header, a main content column flanked by one or two sidebars, and a full-width footer. Built with CSS Grid template areas and minmax(0, 1fr) on the center track, it keeps side rails predictable while letting the center workspace expand across available viewport space.",
-    whenToUse: [
-      "Documentation sites with a left navigation tree, center reading column, and right on-page table of contents.",
-      "IDE, email, or dashboard workspaces combining top global chrome, a collapsible sidebar, primary canvas, and optional inspector rail.",
-      "Pages whose footer must stay pinned to the bottom edge even when center content is shorter than one screen.",
-    ],
-    whenNotToUse: [
-      "Marketing landing pages or single-column essays where side rails steal horizontal measure from editorial copy.",
-      "Narrow mobile viewports without a drawer or bottom-sheet collapse strategy for secondary rails.",
-    ],
+    summary: "The holy grail layout puts a main column between two sidebars, with a header above and a footer below. A manual might show chapters on the left, the article in the middle, and section links on the right.",
+    whenToUse: ["Keep both kinds of navigation nearby when readers routinely change chapters and jump within a page."],
+    whenNotToUse: ["If the right column holds only a short note, put it beside the paragraph it explains. Three columns take space away from the article."],
     anatomy: [
       {
-        id: "header-bar",
-        label: "Header region",
-        role: "Full-width top chrome spanning all grid columns",
+        id: "rows",
+        label: "Rows",
+        role: "Let the header and footer take their natural height. Let the middle row fill any remaining space.",
       },
       {
-        id: "nav-rail",
-        label: "Primary sidebar",
-        role: "Fixed or bounded navigation rail on the inline start",
+        id: "columns",
+        label: "Columns",
+        role: "The article uses min-width: 0 so the center column can shrink. The code block scrolls inside it. You can also use minmax(0, 1fr) for the middle track.",
       },
       {
-        id: "main-stage",
-        label: "Main track",
-        role: "Fluid minmax(0, 1fr) primary workspace and reading pane",
-      },
-      {
-        id: "aside-rail",
-        label: "Inspector rail",
-        role: "Optional secondary outline or metadata column",
+        id: "narrow-order",
+        label: "Narrow order",
+        role: "Choose where the two navigation regions belong when the article needs the full width.",
       },
     ],
     confusedWith: [
       {
-        slug: "split-view",
-        difference:
-          "A split view divides an inner pane into two resizable siblings with a draggable divider, whereas a holy grail layout defines the outer document shell.",
-      },
-      {
         slug: "sticky-footer",
-        difference:
-          "Sticky footer solves only vertical footer placement on short pages; holy grail coordinates both the vertical header-main-footer stack and horizontal side rails.",
+        difference: "A sticky footer concerns the bottom of a short page. The three-column layout can include one.",
       },
       {
-        slug: "drawer",
-        difference:
-          "A drawer is an off-canvas overlay that replaces the holy grail navigation rail on narrow viewports.",
+        slug: "split-view",
+        difference: "A split view gives two related panes room to work. Sidebars in a page shell often provide navigation.",
       },
     ],
-    agentPrompts: {
-      vague: "Add a header, left sidebar, main area, right sidebar, and footer.",
-      precise:
-        "Implement the page shell with CSS Grid: min-height: 100dvh, grid-template-rows: auto 1fr auto, and grid-template-columns: 240px minmax(0, 1fr) 220px above 1024px. Collapse the right rail below 1200px and move the left rail into a Drawer below 768px so main always occupies minmax(0, 1fr).",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/docs --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Add the long line of code. Scroll to Sunday and keep an eye on the chapter links. They should stay in place. Switch to Variation, add the same line, and see which links move. Try both at phone width.",
+    vlintRules: [
       {
         finding: "page-scroll",
+        defectLabel: "A code line expands the center track",
         status: "enforced",
-        defectLabel: "Uncollapsed sidebar or wide main content triggers horizontal scroll",
-        expectedSignal:
-          "ra catches horizontal overflow when fixed-width rails exceed narrow viewports.",
-      },
-      {
-        finding: "overlap",
-        status: "enforced",
-        defectLabel: "Sidebar text collides with main column text",
-        expectedSignal:
-          "ra detects overlapping text boxes when absolute positioning is misused for side rails.",
+        expectedSignal: "Look for a long unbroken line near the right edge, then inspect the minimum size of the center track.",
       },
     ],
-    specimenKind: "holy-grail",
-    tokensUsed: ["--gutter", "--pad-x", "--pad-y", "--page", "--paper", "--rule-on-light"],
-    cssPrimitives: [
-      "display: grid",
-      "grid-template-areas",
-      "grid-template-columns: 240px minmax(0, 1fr) 220px",
-      "grid-template-rows: auto 1fr auto",
-      "min-height: 100dvh",
-    ],
+    cssPrimitives: ["grid-template-areas", "minmax(0, 1fr)", "min-height"],
+    agentPrompts: {
+      vague: "Add sidebars on both sides.",
+      precise: "Use a grid with a full-width header and footer. Place Chapters, Article, and On this page in the middle row. At narrow widths put the navigation in named disclosures and keep code scrollers local.",
+    },
     faq: [
       {
-        q: "Why should the center column of a holy grail layout use minmax(0, 1fr) instead of 1fr?",
-        a: "A bare 1fr track cannot shrink below its content's min-content width. Code blocks, wide tables, or long unbroken URLs inside main will push the right rail off-screen unless you declare minmax(0, 1fr).",
-      },
-      {
-        q: "Should the sidebars scroll independently from main?",
-        a: "Independent scrolling works well when sidebars use position: sticky, top: var(--anchor-offset), max-height: calc(100dvh - var(--anchor-offset)), and overscroll-behavior: contain so wheel input does not jerk the main document.",
+        q: "Does the center need a fixed width?",
+        a: "Let the track grow. Limit the line length of prose inside it, leaving wider examples room to use the rest of the column.",
       },
     ],
-    primaryKeyword: "holy grail layout css grid",
-    secondaryKeywords: [
-      "three column app shell css",
-      "css grid header sidebar main footer",
-      "responsive documentation layout",
+    primaryKeyword: "holy grail layout css",
+    specimenKind: "holy-grail",
+    sources: [
+      references["mdn-grid-template-areas"],
+      references["mdn-grid-template-columns"],
+      references["web-dev-ten-css-layouts"],
     ],
   },
   {
     slug: "masonry-layout",
-    term: "Masonry Layout",
-    aka: ["Waterfall Grid", "Pinterest Grid", "Multi-Column Pack"],
+    term: "Masonry layout",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A masonry layout packs cards of unequal intrinsic heights into fixed-width vertical columns, removing vertical gaps between rows while sacrificing horizontal row alignment. It suits visual inspiration feeds, photo galleries, and variable-length quote boards where scanning top-to-bottom within columns matters more than strict left-to-right chronology.",
-    whenToUse: [
-      "Visual media galleries, screenshot walls, or illustration boards with mixed portrait and wide aspect ratios.",
-      "Variable-length note or testimonial collections where uniform row heights would create large empty voids.",
-      "Discovery feeds where strict chronological left-to-right comparison is not required.",
-    ],
-    whenNotToUse: [
-      "Time-ordered feeds, catalogs, or search results where users compare items row by row across columns.",
-      "Keyboard-heavy interactive lists where CSS multi-column flow jumps focus top-to-bottom instead of left-to-right.",
-      "Dynamic feeds with frequent async height changes, which trigger jarring layout shifts across neighboring columns.",
-    ],
+    summary: "A masonry layout packs items of different heights into columns without waiting for the tallest item in a row. On a photo board, a short caption can leave room for the next image to start early.",
+    whenToUse: ["Use it for loosely ordered items when seeing more of the collection matters more than comparing neighbors across a row."],
+    whenNotToUse: ["Choose shared rows for a schedule or an ordered set of instructions. Staggered positions can obscure which item comes next."],
     anatomy: [
+      { id: "columns", label: "Columns", role: "Set a useful minimum width for each image or note." },
       {
-        id: "column-tracks",
-        label: "Column tracks",
-        role: "Fixed number of equal-width vertical lanes",
+        id: "placement",
+        label: "Placement",
+        role: "One strategy places the next item in the shortest column that fits it.",
       },
       {
-        id: "brick-item",
-        label: "Brick item",
-        role: "Variable-height card with break-inside: avoid",
-      },
-      {
-        id: "column-gap",
-        label: "Column and row gap",
-        role: "Uniform horizontal and vertical spacing between bricks",
+        id: "arrival",
+        label: "Arrival",
+        role: "Reserve image proportions before download so a late image disturbs fewer items.",
       },
     ],
     confusedWith: [
       {
         slug: "bento-grid",
-        difference:
-          "A bento grid aligns tile edges horizontally and vertically to strict grid tracks; masonry breaks horizontal row lines to eliminate vertical whitespace.",
+        difference: "A bento grid assigns spans to emphasize particular cards. Masonry responds to their natural heights.",
       },
       {
         slug: "responsive-grid",
-        difference:
-          "A standard responsive grid stretches every item in a row to match the tallest sibling, while masonry lets each column stack tightly at its own rhythm.",
-      },
-      {
-        slug: "cumulative-layout-shift",
-        difference:
-          "Masonry images without declared aspect-ratio attributes frequently trigger cumulative layout shift as media decodes.",
+        difference: "A conventional grid gives items in a row a shared boundary even when their content heights differ.",
       },
     ],
-    agentPrompts: {
-      vague: "Lay out these variable-height cards like Pinterest.",
-      precise:
-        "Render a responsive masonry wall using balanced column buckets (1 column below 640px, 2 below 1024px, 3 above 1024px) with gap: var(--gutter). Declare explicit width, height, and aspect-ratio on every media element so column heights never jump during image decode, and preserve left-to-right item distribution.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/gallery --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Number the cards in document order. Tab through them, then make the screen narrower and repeat. Delay one tall image and watch which targets move as it loads.",
+    vlintRules: [
       {
         finding: "image",
+        defectLabel: "A photo stretches as the column narrows",
         status: "enforced",
-        defectLabel: "Distorted or broken media brick inside masonry column",
-        expectedSignal:
-          "ra reports any masonry image stretched more than 8% off its natural aspect ratio or failing to load.",
-      },
-      {
-        finding: "overlap",
-        status: "enforced",
-        defectLabel: "Miscalculated JS masonry coordinates stack cards on top of each other",
-        expectedSignal:
-          "ra flags overlapping text nodes when absolute-positioned masonry items collide after font load.",
+        expectedSignal: "With object-fit: fill, look for a stretch of more than 8% from the natural aspect ratio. The check applies when both content dimensions exceed 24px and skips SVG URLs. Load failures get a separate message.",
       },
     ],
-    specimenKind: "masonry",
-    tokensUsed: ["--gutter", "--radius", "--paper", "--rule-on-light"],
-    cssPrimitives: [
-      "columns",
-      "column-gap",
-      "break-inside: avoid",
-      "display: grid",
-      "aspect-ratio",
-    ],
+    cssPrimitives: ["grid-auto-flow", "break-inside"],
+    agentPrompts: {
+      vague: "Make the photos fit without gaps.",
+      precise: "Lay out photos at a consistent column width and preserve each image’s aspect ratio. Place the next photo in the shortest available column. Provide a single-column fallback and preserve the original link order.",
+    },
     faq: [
       {
-        q: "Why does CSS multi-column masonry break chronological ordering?",
-        a: "CSS columns fills column one from top to bottom before starting column two. For feeds where newest items must appear across the top row, distribute items across explicit flex or grid column buckets in row-major order or use native CSS masonry where supported.",
+        q: "Is CSS multi-column layout equivalent?",
+        a: "Multi-column layout normally flows down a column before moving across. A shortest-column layout can distribute the first few items across the top. Test the order with numbered cards.",
       },
       {
-        q: "How do you prevent card splitting inside CSS columns?",
-        a: "Apply break-inside: avoid and display: inline-block with width: 100% on each brick so the browser never slices a single card across two columns.",
+        q: "Can I rely on one CSS masonry syntax?",
+        a: "Check the CSS Grid Level 3 draft and test the exact declaration in your supported browsers. Keep a usable fallback and compare reading order in both versions.",
       },
     ],
     primaryKeyword: "css masonry layout",
-    secondaryKeywords: [
-      "waterfall grid css",
-      "variable height card grid",
-      "css columns break-inside avoid",
+    specimenKind: "masonry",
+    sources: [
+      references["webkit-masonry-and-reading-order"],
+      references["w3c-css-grid-level-3-draft"],
+      references["mdn-grid-auto-flow"],
     ],
   },
   {
     slug: "sticky-positioning",
-    term: "Sticky Positioning",
-    aka: ["position: sticky", "Sticky Header", "Pinned Section Rail"],
+    term: "Sticky positioning",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Sticky positioning keeps an element in normal document flow until its scroll ancestor crosses a declared inset threshold such as top: 0, then pins the element within the bounds of its containing block. Once the containing block scrolls out of view, the sticky element releases and scrolls away with its parent.",
-    whenToUse: [
-      "Pin site navigation headers, table column headers, or alphabetic list section headers while their section remains on screen.",
-      "Keep a documentation table of contents or order summary rail visible alongside a tall scrolling article.",
-      "Attach section action toolbars that should stay reachable inside one pane without covering unrelated sections below.",
-    ],
-    whenNotToUse: [
-      "Global overlays, floating action buttons, or toast stacks that must stay pinned across the entire viewport regardless of parent boundaries (use fixed positioning).",
-      "Tall sticky sidebars without a max-height and internal overflow-y: auto, which trap bottom links off-screen.",
-    ],
+    summary: "A sticky heading starts in the flow of a document. Once it reaches its inset, it holds that position until its containing block pulls it away. Think of a month label that gives way to the next month.",
+    whenToUse: ["Keep the current group in view while someone scrolls through its entries. Each label should leave with its own group."],
+    whenNotToUse: ["For a control that belongs to the entire screen, use a persistent toolbar with space reserved for it. A sticky label can travel only as far as its container allows."],
     anatomy: [
       {
-        id: "scroll-port",
-        label: "Scroll container",
-        role: "Nearest scrolling ancestor whose scroll position triggers sticking",
+        id: "inset",
+        label: "Inset",
+        role: "Set top or inset-block-start for vertical sticking. With both vertical insets set to auto the heading has no vertical threshold.",
       },
       {
-        id: "containing-block",
-        label: "Containing block",
-        role: "Parent element bounding how far the sticky box can travel",
+        id: "scroller",
+        label: "Scroller",
+        role: "Follow the ancestors to the nearest scroll container. A wrapper with overflow hidden can capture sticky positioning even if you cannot scroll it by hand.",
       },
       {
-        id: "sticky-box",
-        label: "Sticky element",
-        role: "Element with position: sticky and at least one inset offset",
-      },
-      {
-        id: "offset-threshold",
-        label: "Inset threshold",
-        role: "top, bottom, left, or right distance where pinning activates",
+        id: "runway",
+        label: "Runway",
+        role: "The containing block must extend far enough beyond the label for it to move.",
       },
     ],
     confusedWith: [
       {
         slug: "fixed-positioning",
-        difference:
-          "Fixed positioning removes the element from document flow and locks it to the viewport permanently; sticky preserves layout space and unpins when its parent exits.",
-      },
-      {
-        slug: "overflow-clipping",
-        difference:
-          "Setting overflow: hidden on any ancestor between the sticky element and the scrollport silently disables position: sticky; use overflow: clip instead.",
+        difference: "A fixed element normally stays relative to the viewport. A sticky header can be pushed away by its own section.",
       },
       {
         slug: "scroll-margin",
-        difference:
-          "Sticky headers occlude #id anchor jumps unless anchor targets also declare scroll-margin-top equal to the sticky bar height.",
+        difference: "Scroll margin provides room when a link brings a target into view under a sticky bar.",
       },
     ],
-    agentPrompts: {
-      vague: "Make the sidebar and table header stay stuck when scrolling.",
-      precise:
-        "Apply position: sticky, top: var(--anchor-offset), and align-self: start on the grid sidebar so it does not stretch to full row height. Audit every ancestor up to html and replace overflow: hidden with overflow: clip so sticking stays active, and add scroll-margin-top: var(--anchor-offset) to anchored headings.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/docs --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Scroll the list and then the page. Check which one moves the heading. Inspect computed overflow on each ancestor, disable one suspect declaration, and scroll past the section’s end again.",
+    vlintRules: [
       {
         finding: "covered",
+        defectLabel: "The sticky heading covers a row action",
         status: "enforced",
-        defectLabel: "Sticky bar covers interactive controls mid-scroll",
-        expectedSignal:
-          "ra hit-tests control centers across half-screen scroll steps and flags buttons hidden beneath sticky chrome.",
-      },
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Sticky header or bar creates asymmetric vertical spacing",
-        expectedSignal:
-          "ra flags unequal top and bottom gutters around a framed sticky bar between painted sections.",
+        expectedSignal: "Test an affected row at the top of the list. A control that can scroll out from under the header may need an explicit focus check.",
       },
     ],
-    specimenKind: "sticky-fixed",
-    tokensUsed: ["--gutter", "--anchor-offset", "--black", "--rule-on-dark"],
-    cssPrimitives: [
-      "position: sticky",
-      "top: var(--gutter)",
-      "align-self: start",
-      "overflow: clip",
-      "z-index",
-    ],
+    cssPrimitives: ["position: sticky", "inset-block-start: 0", "overflow: auto"],
+    agentPrompts: {
+      vague: "Keep this header visible.",
+      precise: "Make each month heading sticky inside the transaction list. Set inset-block-start to zero, give the heading an opaque background, and let the next month replace it. Keep keyboard focus visible below it.",
+    },
     faq: [
       {
-        q: "Why is position: sticky not working inside my CSS Grid or Flexbox layout?",
-        a: "Two causes account for most failures: either an ancestor has overflow: hidden or overflow: auto creating an unintended scroll container (switch to overflow: clip), or the sticky grid/flex child uses the default align-self: stretch so it fills the entire parent height with zero room to travel (set align-self: start).",
+        q: "Why is position sticky not working inside a grid?",
+        a: "Check for a missing inset and an unexpected scroll container first. A stretched grid item may already be as tall as its track. Try align-self: start on the heading and measure its available travel.",
       },
       {
-        q: "Does position: sticky create a stacking context?",
-        a: "Yes. Unlike position: relative without a z-index, position: sticky always creates a new stacking context even when z-index is auto, isolating descendant z-index values inside it.",
+        q: "Why did hiding horizontal overflow change vertical sticking?",
+        a: "Setting one overflow axis to hidden can make the other axis compute to auto. Inspect both computed values. If you only need clipping, evaluate overflow: clip and test that every control remains reachable.",
       },
     ],
-    primaryKeyword: "css position sticky not working",
-    secondaryKeywords: [
-      "position sticky overflow clip",
-      "sticky sidebar css grid align-self start",
-      "sticky header css",
+    primaryKeyword: "position sticky not working",
+    specimenKind: "sticky-fixed",
+    sources: [
+      references["mdn-position"],
+      references["mdn-overflow"],
+      references["polypane-debugging-sticky-positioning"],
+      references["mdn-overflow-x"],
     ],
   },
   {
     slug: "fixed-positioning",
-    term: "Fixed Positioning",
-    aka: ["position: fixed", "Viewport-Locked Element", "Fixed Chrome"],
+    term: "Fixed positioning",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Fixed positioning removes an element from normal document flow and anchors it directly to the layout viewport, keeping it stationary while the page scrolls underneath. Because fixed elements reserve zero layout space, surrounding content requires explicit padding or safe-area insets so controls and copy are never covered.",
-    whenToUse: [
-      "Modal backdrops, command palettes, toast notification stacks, and global cookie or consent bars that must float above every scroll container.",
-      "Persistent mobile bottom tab bars or floating action buttons anchored to the viewport edge with safe-area padding.",
-      "Full-viewport lightboxes or loading overlays independent of document scroll position.",
-    ],
-    whenNotToUse: [
-      "Section-scoped headers or rails that should unpin when their section ends (use sticky positioning).",
-      "Inline headers where reserving layout height automatically prevents top content from being hidden behind the bar.",
-    ],
+    summary: "A fixed control usually keeps its place in the viewport as the page scrolls. A transformed ancestor can give it a different reference box, so a “fixed” action can travel with a card.",
+    whenToUse: ["Keep a small action available across a long document. Reserve space wherever it could cover text, a link, or the last form field."],
+    whenNotToUse: ["If the action belongs to only one section, let it leave with that section. A sticky element can do that within the normal flow."],
     anatomy: [
       {
-        id: "viewport-frame",
-        label: "Viewport frame",
-        role: "Layout viewport rectangle anchoring inset coordinates",
+        id: "reference-box",
+        label: "Reference box",
+        role: "Find the ancestor that establishes the fixed positioning containing block. Without one, the viewport supplies it.",
       },
       {
-        id: "fixed-surface",
-        label: "Fixed element",
-        role: "Out-of-flow box positioned via inset, top, right, bottom, or left",
+        id: "inset",
+        label: "Inset",
+        role: "Set the distance to the appropriate edge, including any needed space for device controls.",
       },
       {
-        id: "reserved-pad",
-        label: "Body compensation",
-        role: "Matching padding on scrolling content to prevent occlusion",
+        id: "clearance",
+        label: "Clearance",
+        role: "A fixed box reserves no room in normal flow. Give the content enough space to scroll past it.",
       },
     ],
     confusedWith: [
       {
         slug: "sticky-positioning",
-        difference:
-          "Sticky elements occupy flow space and release at their parent edge, whereas fixed elements leave flow entirely and lock to the viewport.",
+        difference: "Sticky content has a starting place in the flow and a stopping point within a containing block.",
       },
       {
-        slug: "stacking-context",
-        difference:
-          "Any ancestor with transform, filter, perspective, or backdrop-filter traps position: fixed inside that ancestor instead of the browser viewport.",
-      },
-      {
-        slug: "occluded-control",
-        difference:
-          "Uncompensated fixed headers and mobile action bars frequently cover underlying links and buttons during mid-page scrolling.",
+        slug: "sticky-footer",
+        difference: "A sticky footer on a short page can use grid rows and stay in the document flow.",
       },
     ],
-    agentPrompts: {
-      vague: "Pin the action bar to the bottom of the screen.",
-      precise:
-        "Mount the bottom action bar with position: fixed, inset-inline: 0, bottom: 0, z-index: 40, and padding-bottom: max(12px, env(safe-area-inset-bottom)). Add matching padding-bottom on the main scroll container so the last controls scroll above the fixed bar, and ensure no ancestor sets transform or filter.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
-    },
-    raRules: [
+    manualCheck: "Scroll to the last line, zoom in, and open the on-screen keyboard. If Save travels with a panel, disable transforms on its ancestors one at a time and identify the reference box.",
+    vlintRules: [
       {
         finding: "covered",
+        defectLabel: "The bar intercepts a tap on a field",
         status: "enforced",
-        defectLabel: "Fixed header or bottom bar occludes buttons underneath",
-        expectedSignal:
-          "ra hit-tests interactive centers across scroll positions and reports any control covered by fixed chrome.",
-      },
-      {
-        finding: "edge-sliver",
-        status: "enforced",
-        defectLabel: "Fixed bottom surface stops short of the viewport edge",
-        expectedSignal:
-          "ra flags stray gaps exposing body background beneath full-bleed bottom chrome.",
+        expectedSignal: "Check the final field and its label at multiple scroll positions. Test focus visibility even if the center is clickable.",
       },
     ],
-    specimenKind: "sticky-fixed",
-    tokensUsed: ["--black", "--gutter", "--pad-x", "--rule-on-dark"],
-    cssPrimitives: [
-      "position: fixed",
-      "inset",
-      "z-index",
-      "env(safe-area-inset-bottom)",
-      "padding-bottom",
-    ],
+    cssPrimitives: ["position: fixed", "inset-block-end", "transform"],
+    agentPrompts: {
+      vague: "Keep the save button at the bottom.",
+      precise: "Fix the Save bar to the bottom of the editor viewport. Reserve room for its wrapped height, including device insets. Let the last input scroll fully into view when focused.",
+    },
     faq: [
       {
-        q: "Why did my position: fixed element stop sticking to the viewport and scroll with a parent?",
-        a: "Per the CSS Transforms specification, an ancestor with transform, filter, backdrop-filter, perspective, or will-change: transform becomes the containing block for fixed descendants. Portal the fixed overlay to document.body or remove the transform from the ancestor.",
-      },
-      {
-        q: "How do I keep fixed bottom bars from covering the final button on a page?",
-        a: "Measure or tokenize the bar height (for example --bottom-bar-h: 64px) and apply padding-bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom)) on the scrolling main container.",
+        q: "Why does a high z-index fail to pin a toolbar?",
+        a: "Stacking order decides which box paints in front. Positioning decides what the box moves with. Check the containing block before changing the painting order.",
       },
     ],
-    primaryKeyword: "css position fixed vs sticky",
-    secondaryKeywords: [
-      "position fixed inside transform parent",
-      "fixed bottom bar padding mobile",
-      "fixed overlay viewport",
+    primaryKeyword: "position fixed css",
+    specimenKind: "sticky-fixed",
+    sources: [
+      references["mdn-position"],
+      references["mdn-transform"],
+      references["wcag-2-4-11"],
+      references["webkit-device-safe-areas"],
     ],
   },
   {
     slug: "stacking-context",
-    term: "Stacking Context",
-    aka: ["Paint Layer Boundary", "CSS Z-Index Isolation", "isolation: isolate"],
+    term: "Stacking context",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A stacking context is a three-dimensional rendering scope in CSS where child elements sort their z-index values strictly against siblings inside that scope. Elements outside the context treat the entire context as one atomic paint layer, so z-index: 9999 inside a lower parent can never paint above a higher sibling context.",
-    whenToUse: [
-      "Apply isolation: isolate on cards, components, or app shells to contain internal z-index layers without side effects.",
-      "Keep negative z-index decorative layers (such as background grids or subtle borders) behind card copy without dropping behind the page background.",
-      "Separate application content layers from portaled overlay layers so modals and tooltips always paint predictably.",
-    ],
-    whenNotToUse: [
-      "Do not add accidental stacking triggers (opacity < 1, transform, filter, z-index on positioned wrappers) onto containers that host unportaled popovers or dropdown menus.",
-      "Do not escalate arbitrary z-index values like 99999 instead of fixing the parent stacking context boundary.",
-    ],
+    summary: "A stacking context groups elements for painting. A menu with z-index: 999 inside a card at level 1 can sit behind a neighboring card at level 2. The two cards settle the order before the menu’s own number matters.",
+    whenToUse: ["Isolate layers that should travel as a group, such as a chart, its labels, and a selection highlight."],
+    whenNotToUse: ["A menu that must cross several independent panels may need a different parent or the browser’s top layer. Raising the child’s number cannot change its parent’s place."],
     anatomy: [
       {
-        id: "context-root",
-        label: "Context root",
-        role: "Element creating a paint boundary via isolation or opacity",
+        id: "boundary",
+        label: "Boundary",
+        role: "Identify the nearest stacking context on each path. Transforms, isolation, and opacity below one are common triggers.",
       },
       {
-        id: "local-layers",
-        label: "Local z-layers",
-        role: "Children sorted strictly within the root scope",
+        id: "siblings",
+        label: "Siblings",
+        role: "Walk up both paths until you find the contexts that compete under a common parent.",
       },
       {
-        id: "sibling-context",
-        label: "Sibling context",
-        role: "Adjacent paint tree compared only at the shared parent",
+        id: "paint-order",
+        label: "Paint order",
+        role: "Compare those siblings first. Resolve the order within each group afterward.",
       },
     ],
     confusedWith: [
       {
         slug: "z-index-scale",
-        difference:
-          "A z-index scale defines numeric layer tokens within one root context; a stacking context determines which elements compete in that scale.",
+        difference: "A z-index scale gives names to layer values. The stacking context defines where those values compete.",
       },
       {
         slug: "stacking-context-bleed",
-        difference:
-          "Stacking context bleed is the defect where an untrapped z-index leaks over a sibling overlay or a trapped dropdown paints behind a neighboring sticky header.",
-      },
-      {
-        slug: "popover",
-        difference:
-          "Popovers and dropdowns escape parent stacking contexts by rendering in the HTML Top Layer or a root portal.",
+        difference: "A trapped menu is one visible symptom. Contexts also keep unrelated decorations from interfering.",
       },
     ],
-    agentPrompts: {
-      vague: "Fix the dropdown going behind the card next to it.",
-      precise:
-        "Add isolation: isolate to the application root so internal z-indexes stay scoped, remove accidental transform or opacity stacking contexts on ancestor wrappers around the popover trigger, and portal the menu into a top-level layer above sticky headers (z-index: 50).",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Temporarily change the parent card’s stacking level instead of the menu’s. If the menu remains sliced at the exact card edge, inspect overflow and clipping separately.",
+    vlintRules: [
       {
         finding: "covered",
+        defectLabel: "A neighboring card intercepts the trigger",
         status: "enforced",
-        defectLabel: "Control or menu option buried behind a higher stacking context",
-        expectedSignal:
-          "ra hit-tests control centers and reports the exact overlapping element intercepting pointer events.",
-      },
-      {
-        finding: "overlap",
-        status: "enforced",
-        defectLabel: "Two layers paint readable text across the same coordinates",
-        expectedSignal:
-          "ra detects overlapping text nodes when z-index isolation fails between sticky bars and popups.",
+        expectedSignal: "Inspect the control that loses the click. A hit test can reveal the covering element. Trace its parents to explain the order.",
       },
     ],
-    specimenKind: "stacking-context",
-    tokensUsed: ["--dark", "--black", "--paper", "--accent", "--rule-on-dark"],
-    cssPrimitives: [
-      "isolation: isolate",
-      "z-index",
-      "position: relative",
-      "opacity",
-      "transform",
-      "contain: layout",
-    ],
+    cssPrimitives: ["isolation: isolate", "z-index", "transform"],
+    agentPrompts: {
+      vague: "Put the menu on top.",
+      precise: "Reproduce the overlap between the menu in the first card and the next card. Identify which ancestors compete. Let the open menu paint above both cards without raising every control on the page.",
+    },
     faq: [
       {
-        q: "Why does z-index: 9999 still paint behind a sibling with z-index: 2?",
-        a: "An ancestor of the z-index: 9999 element created a stacking context with a lower paint order than the sibling (for instance via z-index: 1, opacity: 0.99, transform, filter, or position: sticky). Raising the child's z-index cannot escape its parent stacking context.",
+        q: "Why is z-index not working on my flex item?",
+        a: "A flex or grid item can use z-index even without positioning. Check whether an ancestor established another stacking context and whether the competing element is in the top layer.",
       },
       {
-        q: "Why is isolation: isolate better than position: relative; z-index: 0?",
-        a: "isolation: isolate creates a stacking context explicitly without altering element positioning, changing the containing block for absolute children, or forcing a numeric z-index into the parent scope.",
+        q: "Will a bigger number fix clipping?",
+        a: "A clipping ancestor can hide part of an element regardless of its local paint order. Toggle the clipping rule before relocating the popup.",
       },
     ],
-    primaryKeyword: "css stacking context explained",
-    secondaryKeywords: [
-      "isolation isolate css",
-      "z-index not working stacking context",
-      "css paint order layers",
-    ],
+    primaryKeyword: "css stacking context",
+    specimenKind: "stacking-context",
+    sources: [references["mdn-stacking-contexts"], references["mdn-z-index"], references["mdn-transform"]],
   },
   {
     slug: "css-subgrid",
-    term: "CSS Subgrid",
-    aka: ["grid-template-rows: subgrid", "Subgrid Card Alignment", "Nested Grid Inheritance"],
+    term: "CSS subgrid",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "CSS Subgrid lets a nested grid item inherit row or column tracks directly from its parent CSS Grid via grid-template-rows: subgrid or grid-template-columns: subgrid. Sibling cards with unequal titles, descriptions, and footers align their internal baselines across the entire row without hardcoded min-heights or JavaScript measurement.",
-    whenToUse: [
-      "Pricing cards, feature cards, or catalog tiles where headings, descriptions, and action footers must align horizontally across siblings.",
-      "Form rows or metadata lists where labels in nested fieldsets need to align on one shared left column track.",
-      "Editorial layouts where nested figures or callouts snap to the outer page grid lines.",
-    ],
-    whenNotToUse: [
-      "Single-column stacked layouts where siblings have no horizontal neighbors to align against.",
-      "Cards with highly variable slot counts where different siblings omit middle sections unpredictably.",
-    ],
+    summary: "A subgrid uses the row or column tracks of a parent grid. In a row of plan cards, one long heading can increase the shared title row and keep all the prices aligned.",
+    whenToUse: ["Share a track when content in one card should affect the position of content in its neighbors."],
+    whenNotToUse: ["Keep a nested grid independent if its rows have no relationship to the surrounding ones. An unusually tall detail should rarely push unrelated controls away."],
     anatomy: [
+      { id: "parent", label: "Parent", role: "Create the tracks the cards need to share." },
       {
-        id: "parent-grid",
-        label: "Parent grid",
-        role: "Owns the shared column or row track sizing across siblings",
+        id: "span",
+        label: "Span",
+        role: "Let a card occupy three parent rows for the name, price, and action.",
       },
       {
-        id: "spanning-card",
-        label: "Subgrid item",
-        role: "Spans N parent tracks (grid-row: span 3) and opts into subgrid",
-      },
-      {
-        id: "aligned-slots",
-        label: "Aligned slots",
-        role: "Title, body, and CTA rows that line up horizontally across cards",
+        id: "child",
+        label: "Child",
+        role: "Set display: grid and grid-template-rows: subgrid on that card. Its children fill the shared rows.",
       },
     ],
     confusedWith: [
       {
-        slug: "bento-grid",
-        difference:
-          "A bento grid positions outer tiles on shared tracks; CSS Subgrid reaches inside each tile so internal headings and buttons align across neighboring tiles.",
+        slug: "baseline-grid",
+        difference: "A baseline grid is a typographic rhythm. Subgrid is a CSS mechanism for sharing tracks.",
       },
       {
         slug: "responsive-grid",
-        difference:
-          "A responsive grid aligns outer card borders only, leaving internal headings and footers ragged when copy lengths differ.",
-      },
-      {
-        slug: "baseline-grid",
-        difference:
-          "A baseline grid aligns typography to a fixed vertical rhythm unit; subgrid aligns dynamic structural slots based on the tallest sibling in each row.",
+        difference: "A responsive grid decides how many cards fit. A subgrid can align what each card contains.",
       },
     ],
+    manualCheck: "Double the length of one heading. Check both rows of cards. Only cards sharing the affected tracks should acquire the extra space.",
+    vlintRules: [],
+    cssPrimitives: ["display: grid", "grid-template-rows: subgrid", "grid-row: span 3"],
     agentPrompts: {
-      vague: "Line up the card titles, bodies, and buttons across all three pricing cards.",
-      precise:
-        "Make each pricing card span three parent rows with grid-row: span 3, display: grid, and grid-template-rows: subgrid on the 3-column parent grid. Keep gap: var(--gutter) on the parent and override row-gap: 12px inside the card so headings, copy, and footers align horizontally across unequal text lengths.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/pricing --at desktop,phone",
+      vague: "Make the plan prices line up.",
+      precise: "Use three shared rows per group of plan cards. Put the name, monthly price, and Choose action on separate rows. Allow names to wrap and return to natural heights when the cards stack.",
     },
-    raRules: [
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Misaligned internal card gaps or mismatched row spacing",
-        expectedSignal:
-          "ra catches uneven vertical gutters around framed cards when manual margins replace subgrid tracks.",
-      },
-      {
-        finding: "spill",
-        status: "enforced",
-        defectLabel: "Long heading overflows fixed min-height hack",
-        expectedSignal:
-          "ra flags spilled text when brittle fixed row heights are used instead of intrinsic subgrid rows.",
-      },
-    ],
-    specimenKind: "subgrid",
-    tokensUsed: ["--gutter", "--pad-x", "--radius", "--paper", "--rule-on-light"],
-    cssPrimitives: [
-      "display: grid",
-      "grid-template-rows: subgrid",
-      "grid-template-columns: subgrid",
-      "grid-row: span 3",
-      "row-gap",
-    ],
     faq: [
       {
-        q: "Why does grid-template-rows: subgrid collapse my card slots into one row?",
-        a: "A subgrid inherits only the tracks it spans. If the card has three direct children (header, body, footer), you must set grid-row: span 3 on the card so it claims three parent row tracks.",
+        q: "Does a subgrid need both axes?",
+        a: "No. A card can inherit rows and define its own columns. Choose the axis on which the children must line up.",
       },
       {
-        q: "Can a subgrid override the parent grid's gap?",
-        a: "Yes. A subgrid inherits the parent gap by default, and setting row-gap or column-gap on the subgrid element overrides internal spacing while preserving outer alignment.",
+        q: "Why is only one row available?",
+        a: "A subgrid can use the parent tracks its item spans. Check the span on the card itself before adding another row to a child.",
       },
     ],
-    primaryKeyword: "css subgrid card alignment",
-    secondaryKeywords: [
-      "grid-template-rows subgrid example",
-      "align card footers css grid",
-      "css subgrid pricing cards",
+    primaryKeyword: "css subgrid",
+    specimenKind: "subgrid",
+    sources: [
+      references["mdn-subgrid"],
+      references["mdn-grid-template-columns"],
+      references["mdn-grid-template-rows"],
     ],
   },
   {
     slug: "container-queries",
-    term: "Container Queries",
-    aka: ["@container", "Component-Scoped Responsive Design", "Container Size Queries"],
+    term: "CSS container queries",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Container queries let a component adapt its layout, typography, or density based on the inline size of its own enclosing container rather than the global browser viewport. By declaring container-type: inline-size on a wrapper and matching @container rules, one card or toolbar renders appropriately inside wide heroes, narrow sidebars, and split panes.",
-    whenToUse: [
-      "Reusable cards, metric tiles, or media objects placed in both full-width main columns and narrow 320px sidebars.",
-      "Split-view or resizable panel workspaces where pane widths change independently of window width.",
-      "Design-system primitives packaged for unknown host layouts where viewport media queries guess wrong.",
-    ],
-    whenNotToUse: [
-      "Outer page-shell navigation collapse (such as swapping a desktop top bar for a mobile drawer), which depends directly on viewport width.",
-      "Wrappers whose own width must shrink-to-fit their children, because container-type: inline-size requires inline size containment.",
-    ],
+    summary: "A container query lets a component change layout according to its available space. A project summary can show two columns on the main page and one in the sidebar of the same window.",
+    whenToUse: ["Use a size query when a component appears in several places and the window width cannot predict the space it receives."],
+    whenNotToUse: ["A site-wide navigation change can depend on the viewport. Keep a media query for that decision."],
     anatomy: [
       {
-        id: "query-host",
-        label: "Query container",
-        role: "Parent element declaring container-type: inline-size",
+        id: "container",
+        label: "Container",
+        role: "Set container-type: inline-size on a wrapper whose width comes from its surroundings.",
       },
       {
-        id: "container-name",
-        label: "Named scope",
-        role: "Optional container-name targeting a specific ancestor",
+        id: "condition",
+        label: "Condition",
+        role: "Use a condition such as @container (width >= 28rem) when the contents have room for a second column.",
       },
       {
-        id: "at-container",
-        label: "@container rule",
-        role: "Conditional style block triggered by container width thresholds",
-      },
-      {
-        id: "cqi-units",
-        label: "cqi / cqw units",
-        role: "Container-relative length units scaling inside the box",
+        id: "descendant",
+        label: "Descendant",
+        role: "Apply the layout change to the summary inside the wrapper.",
       },
     ],
     confusedWith: [
       {
         slug: "responsive-grid",
-        difference:
-          "A responsive grid decides how many columns a parent exposes; container queries let each child inside those columns reflow its internal structure.",
-      },
-      {
-        slug: "intrinsic-sizing",
-        difference:
-          "Intrinsic sizing relies on content min-content and max-content rules without breakpoints, while container queries trigger discrete layout switches at measured container widths.",
+        difference: "A grid can add columns as its tracks fit. A container query can also move a caption or change a control’s layout.",
       },
       {
         slug: "viewport-units",
-        difference:
-          "Viewport units scale with window dimensions (vw, dvh), whereas container query units (cqi, cqb) scale with the nearest query container.",
+        difference: "Viewport units describe the window. A sidebar can shrink while the viewport stays put.",
       },
     ],
-    agentPrompts: {
-      vague: "Make this card switch from vertical to horizontal when it has enough room.",
-      precise:
-        "Wrap the card in a host with container-type: inline-size and container-name: card-slot. Style the default narrow layout as a vertical flex stack, then add @container card-slot (min-width: 28rem) to switch to a two-column grid (160px minmax(0, 1fr)) so it adapts in both sidebars and wide grids without viewport media queries.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
-    },
-    raRules: [
-      {
-        finding: "cut-off",
-        status: "enforced",
-        defectLabel: "Card stays horizontal inside a narrow sidebar and clips text",
-        expectedSignal:
-          "ra detects clipped text or controls when viewport media queries fail to collapse a sidebar-mounted card.",
-      },
+    manualCheck: "Hold the window width constant and resize one panel. Watch which summary changes. Test a translated action label on both sides of the threshold.",
+    vlintRules: [
       {
         finding: "spill",
+        defectLabel: "The action outgrows its narrow container",
         status: "enforced",
-        defectLabel: "Component content spills past narrow container bounds",
-        expectedSignal:
-          "ra reports text spilling past its painted container edge on narrow slots.",
+        expectedSignal: "Render the summary in the sidebar as well as the main column. Resizing the entire browser may miss the narrow instance.",
       },
     ],
-    specimenKind: "container-query",
-    tokensUsed: ["--gutter", "--pad-x", "--radius", "--paper", "--rule-on-light"],
-    cssPrimitives: [
-      "container-type: inline-size",
-      "container-name",
-      "@container (min-width: 28rem)",
-      "cqi",
-      "clamp()",
-    ],
+    cssPrimitives: ["container-type: inline-size", "container-name", "@container"],
+    agentPrompts: {
+      vague: "Make the panel responsive.",
+      precise: "Put the same project summary in a wide column and in a resizable sidebar. Stack its action below the title until the wrapper reaches 28rem. Keep the action present at both sizes.",
+    },
     faq: [
       {
-        q: "Why did adding container-type: inline-size collapse my flex or inline-block element to zero width?",
-        a: "Inline size containment tells the browser not to measure children when computing the container's own width. Give the query container an explicit track or flex basis (such as width: 100% or flex: 1 1 0%) rather than relying on shrink-to-fit sizing.",
-      },
-      {
-        q: "Can a container query style the query container element itself?",
-        a: "No. An @container rule can only style descendants of the query container, never the container itself, to prevent circular layout dependencies.",
+        q: "Can I query the size of the element I want to restyle?",
+        a: "For a size query, put the boundary on an ancestor. Style a descendant based on that boundary. Naming the container helps when several wrappers qualify.",
       },
     ],
-    primaryKeyword: "css container queries example",
-    secondaryKeywords: [
-      "container-type inline-size",
-      "@container vs @media",
-      "cqi css units",
-      "component responsive design",
-    ],
+    primaryKeyword: "css container queries",
+    specimenKind: "container-query",
+    sources: [references["mdn-container-queries"], references["wcag-1-4-10"]],
   },
   {
     slug: "flex-truncation",
-    term: "Flex Truncation",
-    aka: ["min-width: 0 Truncation", "Flexbox Ellipsis", "Single-Line Flex Clip"],
+    term: "Flex truncation",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Flex truncation prevents long single-line labels, file paths, or email addresses inside a Flexbox row from pushing sibling buttons off-screen. Because flex items default to min-width: auto, applying text-overflow: ellipsis alone does nothing until the flex item and every intermediate flex ancestor declare min-width: 0.",
-    whenToUse: [
-      "File trees, breadcrumbs, chat headers, and toolbar rows pairing variable-length titles with fixed action buttons.",
-      "Data-table cells or list rows displaying UUIDs, branch names, or long URLs beside status badges.",
-      "Compact navigation pills where wrapping to two lines would break row height alignment.",
-    ],
-    whenNotToUse: [
-      "Primary headings, error messages, or legal disclosures where hiding trailing words destroys comprehension.",
-      "Multi-line card descriptions where 2-line or 3-line wrapping with line-clamp preserves more context.",
-    ],
+    summary: "A long filename can push Download out of a flex row even with text-overflow: ellipsis on the label. The flex item around the label may have a minimum width that prevents the text from ever overflowing its own box.",
+    whenToUse: ["Use one-line truncation when the neighboring control must stay reachable and there is another way to read the full value."],
+    whenNotToUse: ["Let critical instructions wrap. If filenames differ only at the end, keep their distinguishing suffix visible or provide a way to expand the name."],
     anatomy: [
       {
-        id: "flex-row",
-        label: "Flex row",
-        role: "Parent display: flex container with finite inline width",
+        id: "parent",
+        label: "Parent",
+        role: "Give the row a bounded width. The ellipsis needs a finite space to run out of.",
       },
       {
-        id: "shrink-slot",
-        label: "Shrinkable item",
-        role: "Child with flex: 1 1 auto and min-width: 0",
+        id: "flex-item",
+        label: "Flex item",
+        role: "Set min-inline-size: 0 on the item that has to shrink, including an intervening flex item if needed.",
       },
       {
-        id: "ellipsis-text",
-        label: "Ellipsis node",
-        role: "Text block with overflow: hidden, white-space: nowrap, text-overflow: ellipsis",
-      },
-      {
-        id: "pinned-sibling",
-        label: "Fixed sibling",
-        role: "Action icon or badge with flex-shrink: 0",
+        id: "text-box",
+        label: "Text box",
+        role: "On the line itself, combine white-space: nowrap, overflow: hidden, and text-overflow: ellipsis.",
       },
     ],
     confusedWith: [
       {
-        slug: "flex-blowout",
-        difference:
-          "Flex blowout is the exact layout defect caused by omitting min-width: 0 on a flex item or grid track holding long unbreakable text.",
-      },
-      {
         slug: "line-clamp",
-        difference:
-          "Flex truncation clips a single line horizontally with text-overflow: ellipsis, while line-clamp truncates across multiple wrapped lines.",
+        difference: "Line clamp limits a block to several lines. Text overflow controls the end of a line.",
       },
       {
-        slug: "text-clipping",
-        difference:
-          "Accidental text clipping cuts characters mid-glyph without an ellipsis or tooltip fallback; intentional flex truncation pairs ellipsis with full text access.",
+        slug: "flex-blowout",
+        difference: "A flex blowout is the space problem. Truncation is one possible response after the item can shrink.",
       },
     ],
-    agentPrompts: {
-      vague: "Truncate the long repo name so the copy button stays visible.",
-      precise:
-        "Put min-width: 0 and flex: 1 1 0% on the text container (and any intermediate flex wrappers), then apply overflow: hidden, white-space: nowrap, and text-overflow: ellipsis on the filename span. Set flex-shrink: 0 on the sibling icon and action button, and expose the full string via title or Tooltip.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
-    },
-    raRules: [
+    manualCheck: "Try a 100-character name with no spaces. Toggle min-inline-size: 0 on the flex item while leaving the ellipsis on its child. Check the Download hit area and the full-name action.",
+    vlintRules: [
       {
         finding: "page-scroll",
+        defectLabel: "The name pushes the row outside the page",
         status: "enforced",
-        defectLabel: "Missing min-width: 0 causes flex row to overflow viewport horizontally",
-        expectedSignal:
-          "ra reports horizontal page scroll naming the blown-out flex child.",
-      },
-      {
-        finding: "cut-off",
-        status: "enforced",
-        defectLabel: "Text clipped abruptly without text-overflow: ellipsis",
-        expectedSignal:
-          "ra ignores deliberate ellipses and flags accidental hard clipping on labels or buttons.",
+        expectedSignal: "A document that scrolls sideways is one symptom. An intentional ellipsis can hide information without producing a finding.",
       },
     ],
-    specimenKind: "flex-truncation",
-    tokensUsed: ["--gutter", "--font-mono", "--ink-dark", "--ink-dark-muted"],
-    cssPrimitives: [
-      "min-width: 0",
-      "flex: 1 1 0%",
-      "flex-shrink: 0",
-      "overflow: hidden",
-      "white-space: nowrap",
-      "text-overflow: ellipsis",
-    ],
+    cssPrimitives: ["min-inline-size: 0", "overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"],
+    agentPrompts: {
+      vague: "Cut long names off.",
+      precise: "Keep Download at its natural width. Let the filename wrapper shrink below its content width and ellipsize the name on one line. Offer a keyboard-accessible way to reveal the entire filename.",
+    },
     faq: [
       {
-        q: "Why does text-overflow: ellipsis fail inside a Flexbox container?",
-        a: "Flex items have an automatic minimum size (min-width: auto) equal to their content's min-content width. The item refuses to shrink narrower than its unwrapped text, so overflow never occurs until you set min-width: 0 on the flex item and any nested flex ancestors.",
+        q: "Why is text-overflow: ellipsis not working?",
+        a: "Compare scrollWidth and clientWidth on the element that paints the text. If it keeps growing with its content, inspect the minimum size of the flex item above it. If it wraps, check white-space.",
       },
       {
-        q: "Does CSS Grid have the same truncation trap?",
-        a: "Yes. Grid tracks sized with 1fr also enforce an automatic minimum size. Use minmax(0, 1fr) on the grid column track or min-width: 0 on the grid item to allow text truncation.",
+        q: "Can I wrap the filename instead?",
+        a: "Yes. Try overflow-wrap: anywhere when line breaks are acceptable. Test two names whose last characters differ.",
       },
     ],
-    primaryKeyword: "flexbox text-overflow ellipsis min-width 0",
-    secondaryKeywords: [
-      "css flex truncate long text",
-      "why ellipsis not working in flexbox",
-      "flex-shrink 0 sibling button",
+    primaryKeyword: "text overflow ellipsis not working",
+    specimenKind: "flex-truncation",
+    sources: [
+      references["mdn-text-overflow"],
+      references["mdn-min-width"],
+      references["mdn-flex-shrink"],
+      references["mdn-scrollwidth"],
+      references["mdn-clientwidth"],
     ],
   },
   {
     slug: "safe-area-inset",
-    term: "Safe-Area Inset",
-    aka: ["env(safe-area-inset-*)", "Notch Padding", "Home Indicator Inset"],
+    term: "Safe area insets",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Safe-area insets are browser environment variables (env(safe-area-inset-top), right, bottom, and left) that report the pixel margins occupied by rounded display corners, camera cutouts, Dynamic Islands, and mobile home indicators. Pairing viewport-fit=cover with max() padding keeps backgrounds edge-to-edge while keeping buttons and text inside reachable display bounds.",
-    whenToUse: [
-      "Fixed bottom navigation bars, bottom sheets, and mobile composer bars that sit over the iOS home indicator.",
-      "Full-bleed sticky headers, splash heroes, and horizontal-orientation mobile views using viewport-fit=cover.",
-      "Installed PWAs and WKWebView hybrid apps running edge-to-edge without standard browser chrome.",
-    ],
-    whenNotToUse: [
-      "Applying raw env(safe-area-inset-*) without a fallback minimum via max(16px, env(safe-area-inset-bottom)), which collapses padding to 0px on desktop browsers.",
-      "Double-applying bottom insets on both a fixed container and its inner scrollable list, creating oversized empty gaps.",
-    ],
+    summary: "A safe area inset describes the distance from a viewport edge to an area where content can sit clear of an obstruction. A bottom bar can extend its color to the edge while keeping Save above a home indicator.",
+    whenToUse: ["Apply insets to edge-to-edge controls that could meet a cutout or a system gesture area. Check both orientations."],
+    whenNotToUse: ["Give the control ordinary spacing as well. An inset may be zero. It also cannot tell you how much room an on-screen keyboard will leave."],
     anatomy: [
       {
-        id: "viewport-meta",
-        label: "viewport-fit=cover",
-        role: "Meta tag instructing WebKit to expose non-zero inset values",
+        id: "environment-value",
+        label: "Environment value",
+        role: "Read the relevant physical edge with env(), for example safe-area-inset-bottom.",
       },
       {
-        id: "bleed-surface",
-        label: "Full-bleed surface",
-        role: "Background extending underneath notch and home bar",
+        id: "base-space",
+        label: "Base space",
+        role: "Use max(1rem, env(safe-area-inset-bottom, 0px)) when one rem is the minimum total gap.",
       },
       {
-        id: "safe-padding",
-        label: "Inset padding",
-        role: "Padding using max(token, env(safe-area-inset-*))",
+        id: "owner",
+        label: "Owner",
+        role: "Let one layer apply the inset. Padding both the page and its toolbar can double the space.",
       },
     ],
     confusedWith: [
       {
         slug: "viewport-units",
-        difference:
-          "Dynamic viewport units (dvh) adapt to expanding browser toolbars, while safe-area insets account for hardware cutouts and OS gesture indicators.",
+        difference: "Viewport units measure the size of the available frame. An inset describes space at one of its edges.",
       },
       {
-        slug: "edge-sliver",
-        difference:
-          "Edge sliver occurs when body padding stops a full-bleed surface short of the viewport edge; safe-area insets pad inner content while letting the surface bleed to 0px.",
-      },
-      {
-        slug: "bottom-sheet",
-        difference:
-          "A bottom sheet is a mobile overlay component that must apply env(safe-area-inset-bottom) to its footer actions.",
+        slug: "fixed-positioning",
+        difference: "A fixed control can stay pinned to the correct edge and land underneath a device obstruction.",
       },
     ],
+    manualCheck: "Try portrait and landscape on a device with an inset. Check the last action, the last line of the form, and the keyboard-open state. Repeat with a zero inset.",
+    vlintRules: [],
+    cssPrimitives: ["env(safe-area-inset-bottom, 0px)", "padding-bottom"],
     agentPrompts: {
-      vague: "Make sure the mobile footer does not hit the iPhone home bar.",
-      precise:
-        "Add viewport-fit=cover to the viewport meta tag. Keep the fixed bottom bar background full-bleed to bottom: 0, and set padding-bottom: calc(12px + env(safe-area-inset-bottom)) and padding-inline: max(var(--pad-x), env(safe-area-inset-left)) so controls clear the home indicator and horizontal side cutouts without collapsing on desktop.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone",
+      vague: "Fix the bottom padding.",
+      precise: "Extend the checkout bar to the bottom of the screen. Give Pay at least one rem of clearance and respect a larger bottom safe area. Account for the resulting bar height in the scrollable content.",
     },
-    raRules: [
-      {
-        finding: "safe-area",
-        status: "planned",
-        defectLabel: "Interactive control overlaps hardware cutout or home indicator zone",
-        expectedSignal:
-          "Planned ra check verifying bottom-pinned and edge-pinned controls reserve env(safe-area-inset-*) clearance.",
-      },
-      {
-        finding: "edge-sliver",
-        status: "enforced",
-        defectLabel: "Bottom bar or full-bleed stage stops short of the bottom document edge",
-        expectedSignal:
-          "ra reports full-bleed bottom surfaces exposing 2px to 32px of body background.",
-      },
-    ],
-    specimenKind: "safe-area",
-    tokensUsed: ["--pad-x", "--gutter", "--black", "--page"],
-    cssPrimitives: [
-      "env(safe-area-inset-top)",
-      "env(safe-area-inset-bottom)",
-      "env(safe-area-inset-left)",
-      "env(safe-area-inset-right)",
-      "max()",
-      "viewport-fit=cover",
-    ],
     faq: [
       {
-        q: "Why does env(safe-area-inset-bottom) evaluate to 0px on iPhone Safari?",
-        a: "iOS Safari only populates non-zero safe-area inset values when the HTML viewport meta tag explicitly includes viewport-fit=cover. Without it, WebKit constrains the layout viewport inside the safe rectangle and returns 0px.",
+        q: "When should the inset be added instead of taking the maximum?",
+        a: "Use addition if the design needs one rem beyond the entire protected area. With max(), a two-rem inset yields two rem of total space. With addition it yields three.",
       },
       {
-        q: "Should I use max() or calc() with env(safe-area-inset-bottom)?",
-        a: "Use calc(12px + env(safe-area-inset-bottom)) when you always want 12px of visual breathing room above the home indicator, or max(16px, env(safe-area-inset-bottom)) when 16px on desktop should expand only if the hardware inset is larger.",
+        q: "Why does the value stay at zero?",
+        a: "Check the device and viewport configuration. A browser that already confines the page to a safe area may have no additional inset to report.",
       },
     ],
-    primaryKeyword: "css safe-area-inset-bottom mobile",
-    secondaryKeywords: [
-      "env safe-area-inset viewport-fit cover",
-      "iphone notch css padding",
-      "pwa bottom bar safe area",
+    primaryKeyword: "safe-area-inset-bottom",
+    specimenKind: "safe-area",
+    sources: [
+      references["mdn-env"],
+      references["mdn-css-lengths-and-viewport-units"],
+      references["wcag-2-4-11"],
+      references["webkit-device-safe-areas"],
     ],
   },
   {
     slug: "negative-space",
-    term: "Negative Space",
-    aka: ["Whitespace", "Breathing Room", "Spatial Grouping"],
+    term: "Negative space",
+    aka: ["White space"],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Negative space is the intentional unmarked area between and around interface elements that establishes grouping, reading order, and priority without adding borders or heavy chrome. Applying the law of proximity through a disciplined spacing scale (where outer section gaps exceed inner group gaps) lets users parse structure immediately.",
-    whenToUse: [
-      "Separate unrelated page sections with generous outer spacing rather than drawing divider lines between every block.",
-      "Increase vertical padding above a heading relative to the margin below it so every heading binds visually to its own paragraph.",
-      "Frame primary actions, hero claims, and empty states so the eye lands on one focal point.",
-    ],
-    whenNotToUse: [
-      "High-density operational tables, trading grids, or log viewers where excessive padding hides critical rows below the fold.",
-      "Mixing ad-hoc pixel margins across sibling containers, which breaks rhythmic alignment and creates uneven gutters.",
-    ],
+    summary: "Negative space is the area between and around the parts of a design. In a form, the shorter gap between a label and its field helps you see which field the label belongs to. The space can be any color.",
+    whenToUse: ["Use differences in distance to group related controls before adding another outline or divider."],
+    whenNotToUse: ["Space alone cannot tell someone what a set of radio buttons means. Give the group a label as well."],
     anatomy: [
       {
-        id: "macro-space",
-        label: "Macro spacing",
-        role: "Outer margins and section gaps separating major page regions",
+        id: "inner-gap",
+        label: "Inner gap",
+        role: "Keep the label, field, and hint close enough to read as one unit.",
       },
+      { id: "outer-gap", label: "Outer gap", role: "Leave a larger interval between fields or groups." },
       {
-        id: "micro-space",
-        label: "Micro spacing",
-        role: "Tight gaps inside cards, button groups, and label-value pairs",
-      },
-      {
-        id: "proximity-ratio",
-        label: "Proximity ratio",
-        role: "Outer spacing strictly larger than inner spacing (at least 1.5x)",
+        id: "page-margin",
+        label: "Page margin",
+        role: "Leave a boundary between content and the edge of the screen.",
       },
     ],
     confusedWith: [
       {
         slug: "visual-hierarchy",
-        difference:
-          "Negative space is one spatial tool (proximity and isolation), whereas visual hierarchy combines spacing with scale, contrast, weight, and position.",
+        difference: "Negative space is one cue to hierarchy. A heading can also stand out through size, weight, or position.",
       },
       {
-        slug: "fluid-spacing",
-        difference:
-          "Fluid spacing describes how negative space scales across viewport widths via clamp(), not the proximity hierarchy between groups.",
-      },
-      {
-        slug: "visual-density",
-        difference:
-          "Visual density measures the ratio of data and controls to total viewport area; high density still relies on strict micro negative space to stay legible.",
+        slug: "uneven-gutter",
+        difference: "An uneven gutter can make spacing suggest a relationship the author never intended.",
       },
     ],
+    manualCheck: "Use a long hint followed by a short label. Cover the inputs and see which label the hint appears to explain. Restore the fields and try enlarged text.",
+    vlintRules: [],
+    cssPrimitives: ["gap", "padding"],
     agentPrompts: {
-      vague: "Give the page more breathing room so it does not look cramped.",
-      precise:
-        "Enforce proximity spacing using design tokens: set section padding to var(--pad-y) var(--pad-x), inter-card gap to var(--gutter), and heading spacing to margin-top: 2em and margin-bottom: 0.5em so headings sit closer to their own body copy than to the previous section. Remove redundant horizontal rules where spacing separates groups.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      vague: "Make this page less crowded.",
+      precise: "Group each address label, input, and hint. Try 4px inside a group and 16px between groups. Keep labels visible above their fields when a hint wraps.",
     },
-    raRules: [
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Conflicting margins and paddings create asymmetric vertical gutters",
-        expectedSignal:
-          "ra detects framed bars with unequal top and bottom spacing between painted sections.",
-      },
-      {
-        finding: "off-center",
-        status: "enforced",
-        defectLabel: "Asymmetric internal padding shifts text off vertical center",
-        expectedSignal:
-          "ra reports single-line framed boxes whose text sits noticeably off vertical middle.",
-      },
-    ],
-    specimenKind: "negative-space",
-    tokensUsed: ["--gutter", "--pad-x", "--pad-y", "--page", "--paper"],
-    cssPrimitives: ["gap", "padding", "margin-block", "max-width: 68ch", "clamp()"],
     faq: [
       {
-        q: "How much space should sit above a heading compared to below it?",
-        a: "Give a section heading at least 2x to 3x more space above it than below it (for example margin-top: 2rem and margin-bottom: 0.65rem). Equal top and bottom margins make a heading float ambiguously between two paragraphs.",
-      },
-      {
-        q: "Why do borders and cards often hurt spatial clarity?",
-        a: "Wrapping every group in a bordered box adds visual noise and splits negative space into small trapped strips. Reserve surface borders for distinct interactive containers and let spacing ratios group related text.",
+        q: "Is more space always better?",
+        a: "Excess distance can separate a hint from its field or hide an important action below the fold. Compare two gap sizes with the same content and screen width.",
       },
     ],
-    primaryKeyword: "negative space ui design proximity",
-    secondaryKeywords: [
-      "whitespace spacing scale css",
-      "law of proximity interface design",
-      "heading margin top vs bottom",
+    primaryKeyword: "negative space in design",
+    specimenKind: "negative-space",
+    sources: [
+      references["nng-five-principles-of-visual-design"],
+      references["nng-visual-hierarchy"],
+      references["mdn-gap"],
+      references["gov-uk-spacing"],
     ],
   },
   {
     slug: "visual-hierarchy",
-    term: "Visual Hierarchy",
-    aka: ["Information Hierarchy", "Typographic Hierarchy", "Focal Order"],
+    term: "Visual hierarchy",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Visual hierarchy orders elements by importance so a reader identifies the primary headline, key metric, or required action in the first second without reading every word. It combines spatial position, size contrast, ink luminance, weight, and isolation rather than inflating font sizes or painting every button with accent color.",
-    whenToUse: [
-      "Structure landing pages, dashboards, and dialogs into three distinct visual tiers: primary focal point, supporting metadata, and secondary utility links.",
-      "Limit each viewport or modal footer to one high-contrast primary action so competing buttons never fight for attention.",
-      "Pair size jumps with luminance contrast (--ink-dark vs --ink-dark-muted) so compact UI views maintain hierarchy without oversized headings.",
-    ],
-    whenNotToUse: [
-      "Do not encode hierarchy through color alone, which fails for color-blind readers and low-contrast displays.",
-      "Do not create more than three competing typographic tiers inside a single small card.",
-    ],
+    summary: "Visual hierarchy is the order in which information draws attention. On a failed deployment page the result should be easier to find than the time of the last refresh.",
+    whenToUse: ["Decide what a returning reader needs to notice first, what explains it, and what they can do next. Give those parts different levels of emphasis."],
+    whenNotToUse: ["If everything looks urgent, changing the color of every heading will do little. Decide which details belong together and which can wait."],
     anatomy: [
+      { id: "opening-cue", label: "Opening cue", role: "Use the main heading to state the outcome." },
       {
-        id: "primary-anchor",
-        label: "Primary anchor",
-        role: "Highest contrast, size, or spatial isolation on the view",
+        id: "evidence",
+        label: "Evidence",
+        role: "Put the failed step and relevant project beside that heading.",
       },
       {
-        id: "secondary-copy",
-        label: "Supporting copy",
-        role: "Readable body tier at neutral ink and standard measure",
-      },
-      {
-        id: "tertiary-meta",
-        label: "Tertiary metadata",
-        role: "Smaller muted labels, timestamps, and eyebrows",
+        id: "action",
+        label: "Action",
+        role: "Give the next useful action a distinct label and position. Let secondary links carry less weight.",
       },
     ],
     confusedWith: [
       {
-        slug: "surface-hierarchy",
-        difference:
-          "Surface hierarchy orders background planes (page, panel, elevated card), while visual hierarchy governs the priority of foreground content and actions.",
-      },
-      {
         slug: "negative-space",
-        difference:
-          "Negative space is one input to hierarchy via isolation and proximity; visual hierarchy also relies on scale, weight, and ink contrast.",
+        difference: "Spacing groups related content. Hierarchy orders those groups by importance.",
       },
       {
-        slug: "wcag-contrast-ratio",
-        difference:
-          "Lowering ink opacity for tertiary metadata creates hierarchy, but muted text must still meet 4.5:1 WCAG AA contrast against its painted surface.",
+        slug: "surface-hierarchy",
+        difference: "Surfaces can separate the active layer from its background. Hierarchy also works on a single flat page.",
       },
     ],
+    manualCheck: "Show the screen briefly to someone unfamiliar with it. Ask what happened, which project it affects, and where they would go next. Then follow the headings with a screen reader.",
+    vlintRules: [],
     agentPrompts: {
-      vague: "Make the page hierarchy stronger so the important stuff pops.",
-      precise:
-        "Establish three distinct hierarchy tiers inside the panel: an uppercase 11px eyebrow in --ink-dark-muted, a bold 28px headline in --ink-dark with tight -0.02em tracking, and 14px body text at 1.6 line-height. Limit the action row to one --accent primary button and downgrade secondary links to ghost border buttons.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      vague: "Give this screen some hierarchy.",
+      precise: "Lead with Deployment failed and the project name. Put the failed check and View log next. Group the build ID, timestamp, and refresh controls below the result.",
     },
-    raRules: [
-      {
-        finding: "contrast",
-        status: "enforced",
-        defectLabel: "Muted tertiary metadata drops below WCAG AA contrast floor",
-        expectedSignal:
-          "ra measures painted pixel luminance and reports muted labels failing 4.5:1 contrast.",
-      },
-      {
-        finding: "overlap",
-        status: "enforced",
-        defectLabel: "Oversized display heading collides with adjacent metadata",
-        expectedSignal:
-          "ra flags overlapping text rects when tight line-height causes wrapped display lines to collide.",
-      },
-    ],
-    specimenKind: "negative-space",
-    tokensUsed: [
-      "--ink-dark",
-      "--ink-dark-muted",
-      "--ink-light",
-      "--ink-light-muted",
-      "--accent",
-      "--pad-y",
-    ],
-    cssPrimitives: [
-      "font-size",
-      "font-weight",
-      "letter-spacing",
-      "line-height",
-      "color",
-      "margin-block",
-    ],
     faq: [
       {
-        q: "How do I build hierarchy in a monospace interface with one typeface?",
-        a: "Combine size ratios (for example 11px uppercase tracked eyebrows, 14px body, 28px tight-tracked headings), font weight (400 vs 700), ink luminance (--ink-dark vs --ink-dark-muted), and generous vertical spacing above headings.",
-      },
-      {
-        q: "What is the fastest fix when a dashboard feels flat?",
-        a: "Reduce the emphasis of secondary items instead of making primary items louder. Strip accent fills from secondary buttons, mute table headers, and increase the spacing gap separating groups.",
+        q: "How many heading sizes do I need?",
+        a: "Start with the number of distinctions a reader needs. Heading levels describe the outline. You can style two levels alike when indentation or position already explains their relationship.",
       },
     ],
-    primaryKeyword: "visual hierarchy ui design",
-    secondaryKeywords: [
-      "typographic hierarchy web design",
-      "interface focal point hierarchy",
-      "primary vs secondary button hierarchy",
+    primaryKeyword: "visual hierarchy",
+    specimenKind: "negative-space",
+    sources: [
+      references["nng-visual-hierarchy"],
+      references["nng-five-principles-of-visual-design"],
+      references["wcag-1-4-1"],
     ],
   },
   {
     slug: "aspect-ratio",
-    term: "Aspect Ratio",
-    aka: ["CSS aspect-ratio", "Intrinsic Media Box", "Proportional Frame"],
+    term: "Aspect ratio",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "The CSS aspect-ratio property declares a preferred width-to-height ratio (such as 16 / 9 or 1 / 1) on an element so the browser reserves exact box dimensions before media loads. Paired with object-fit: cover or contain on replaced media, it eliminates cumulative layout shift and prevents stretched images across responsive containers.",
-    whenToUse: [
-      "Reserve exact vertical space for responsive images, videos, embeds, and map canvases before network payloads finish decoding.",
-      "Enforce uniform thumbnail proportions (16 / 9, 4 / 3, or 1 / 1) across heterogeneous user-uploaded media cards.",
-      "Build square icon buttons, circular avatars, or proportional diagram frames without padding-top percentage hacks.",
-    ],
-    whenNotToUse: [
-      "Text-heavy cards whose content length can expand unpredictably, because fixed aspect ratios cause text clipping or spill on narrow viewports unless min-height is used.",
-      "Do not set aspect-ratio on an <img> without object-fit: cover or contain, or the browser will squash or stretch pixels to fit.",
-    ],
+    summary: "An aspect ratio relates width to height. A 16:9 frame that is 320 CSS pixels wide needs 180 pixels of height. A square photo inside it needs a decision about cropping or unused space.",
+    whenToUse: ["Reserve a predictable shape for an image, video, or chart before the data arrives. Let one dimension adapt to the available space."],
+    whenNotToUse: ["Avoid forcing a block of translated text into a fixed ratio. Its required height depends on the words and font size."],
     anatomy: [
       {
-        id: "ratio-box",
-        label: "Proportional frame",
-        role: "Element declaring width: 100% and aspect-ratio: 16 / 9",
+        id: "frame",
+        label: "Frame",
+        role: "An aspect-ratio declaration supplies a preferred proportion when at least one size is automatic.",
       },
       {
-        id: "media-fill",
-        label: "Replaced media",
-        role: "Image or video using object-fit: cover and object-position",
+        id: "content",
+        label: "Content",
+        role: "Use the original image dimensions to describe its own shape.",
       },
       {
-        id: "html-attrs",
-        label: "Intrinsic attributes",
-        role: "HTML width and height hints informing initial browser layout",
+        id: "fit",
+        label: "Fit",
+        role: "Contain preserves the entire image with spare space. Cover fills the frame by cropping excess.",
       },
     ],
     confusedWith: [
       {
         slug: "stretched-image",
-        difference:
-          "Stretched image is the defect triggered when an image is given a mismatched width and height without object-fit: cover or contain.",
+        difference: "Stretching changes the subject’s proportions. A crop changes how much of the subject you see.",
       },
       {
         slug: "cumulative-layout-shift",
-        difference:
-          "Omitting aspect-ratio and HTML width/height attributes on media is the leading cause of cumulative layout shift during page load.",
-      },
-      {
-        slug: "intrinsic-sizing",
-        difference:
-          "Intrinsic sizing derives dimensions from content text or natural pixel bounds, while aspect-ratio locks one axis mathematically to the other.",
+        difference: "Reserving the right frame can prevent later content from shifting when an image loads.",
       },
     ],
-    agentPrompts: {
-      vague: "Make all the blog thumbnails the same rectangle without distorting photos.",
-      precise:
-        "Wrap or style each thumbnail image with width: 100%, height: auto, aspect-ratio: 16 / 9, object-fit: cover, and object-position: center. Include explicit width and height HTML attributes on every <img> tag so Chromium reserves space before decode and never stretches the natural ratio.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/blog --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Load a square diagram, a portrait, and a wide photograph. Compare the frame before and after download. Check that a circle remains circular and every required label survives.",
+    vlintRules: [
       {
         finding: "image",
+        defectLabel: "The image is stretched to match the frame",
         status: "enforced",
-        defectLabel: "Image rendered more than 8% off its natural aspect ratio",
-        expectedSignal:
-          "ra compares rendered box proportions against naturalWidth/naturalHeight and flags distortion above 8%.",
-      },
-      {
-        finding: "layout-shift",
-        status: "planned",
-        defectLabel: "Media frame expands from 0px after image decode",
-        expectedSignal:
-          "Planned ra check tracking unexpected vertical box shifts when aspect-ratio is omitted.",
+        expectedSignal: "With object-fit: fill, vlint compares the content box with the natural aspect ratio. A stretch of more than 8% can trigger a finding when both content dimensions exceed 24px. The stretch check skips SVG URLs. Look for lost labels yourself when using cover.",
       },
     ],
-    specimenKind: "aspect-ratio",
-    tokensUsed: ["--radius", "--dark", "--rule-on-dark"],
-    cssPrimitives: [
-      "aspect-ratio: 16 / 9",
-      "object-fit: cover",
-      "object-position: center",
-      "width: 100%",
-      "height: auto",
-    ],
+    cssPrimitives: ["aspect-ratio: 16 / 9", "object-fit: contain", "object-fit: cover"],
+    agentPrompts: {
+      vague: "Normalize all the thumbnails.",
+      precise: "Reserve a 16:9 frame for each preview. Use cover for scenery and contain for diagrams with labels at the edges. Preserve the source dimensions on the image.",
+    },
     faq: [
       {
-        q: "Why does aspect-ratio stop working when both width and height are explicitly set?",
-        a: "aspect-ratio only computes an automatic dimension. If both width and height have non-auto values (or if flex align-items: stretch forces height), the explicit dimensions override aspect-ratio.",
-      },
-      {
-        q: "Should I still put width and height attributes on HTML img elements if I use CSS aspect-ratio?",
-        a: "Yes. Browser pre-scanners read HTML width and height attributes before CSS arrives to compute an initial aspect ratio, eliminating layout shift even if stylesheets load late.",
+        q: "Why does aspect-ratio appear to be ignored?",
+        a: "Check whether both width and height are definite. A preferred ratio needs a dimension it can influence. Minimum sizes and the content itself can also change the final result.",
       },
     ],
-    primaryKeyword: "css aspect-ratio object-fit cover",
-    secondaryKeywords: [
-      "prevent stretched image css",
-      "reserve image space cls aspect-ratio",
-      "16 9 responsive container css",
-    ],
+    primaryKeyword: "css aspect ratio",
+    specimenKind: "aspect-ratio",
+    sources: [references["mdn-aspect-ratio"], references["mdn-html-images"], references["mdn-object-fit"]],
   },
   {
     slug: "scroll-snap",
-    term: "Scroll Snap",
-    aka: ["CSS Scroll Snap", "Snap Carousel", "scroll-snap-type"],
+    term: "Scroll snap",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "CSS Scroll Snap locks a scroll container's resting offsets to declared child alignment points using scroll-snap-type and scroll-snap-align. Because snapping runs natively on the browser compositor thread, touch momentum, trackpad inertia, and keyboard scrolling settle accurately onto card boundaries without JavaScript scroll hijacking.",
-    whenToUse: [
-      "Horizontal media carousels, screenshot strips, and mobile card decks that should rest on full card edges.",
-      "Full-viewport onboarding slides or comparison galleries where partial mid-card stops feel broken.",
-      "Horizontal calendar or timeline strips that benefit from gentle proximity alignment.",
-    ],
-    whenNotToUse: [
-      "Long-form reading pages or documentation feeds where mandatory vertical snapping traps tall sections or fights fine trackpad scrolling.",
-      "Carousels containing items taller or wider than the scrollport without fallback scrolling, which makes clipped portions unreachable.",
-    ],
+    summary: "Scroll snap helps a scrolling area settle at chosen positions. A gallery can stop with the next photograph aligned to its left padding after you release a swipe.",
+    whenToUse: ["Give a strip of distinct items useful stopping places. Try proximity when readers also need to stop between them."],
+    whenNotToUse: ["Avoid forcing every paragraph to snap to the top. Readers need to pause halfway through long content and keep their place as they move."],
     anatomy: [
       {
-        id: "snap-port",
-        label: "Snap container",
-        role: "Scrollable box setting overflow-x: auto and scroll-snap-type",
+        id: "scroller",
+        label: "Scroller",
+        role: "Choose the axis and strictness with scroll-snap-type.",
       },
       {
-        id: "snap-padding",
-        label: "Scroll padding",
-        role: "scroll-padding-inline aligning snapped cards to outer gutters",
+        id: "target",
+        label: "Target",
+        role: "Choose which edge or center should align with scroll-snap-align on each child.",
       },
       {
-        id: "snap-child",
-        label: "Snap target",
-        role: "Child card declaring scroll-snap-align: start or center",
+        id: "inset",
+        label: "Inset",
+        role: "Use scroll-padding to leave room inside the visible area for a fixed control.",
       },
     ],
     confusedWith: [
       {
         slug: "scroll-chaining",
-        difference:
-          "Scroll snap controls where a scroll container rests; scroll chaining controls whether wheel or touch overscroll leaks to the parent page.",
+        difference: "Snapping affects where a scroll settles. Chaining affects which area moves after the current one reaches an edge.",
       },
       {
         slug: "scroll-margin",
-        difference:
-          "scroll-padding offsets the snap container's inner edge, while scroll-margin offsets an individual child's snap or anchor target box.",
-      },
-      {
-        slug: "horizontal-overflow",
-        difference:
-          "An intentional horizontal snap strip confines scrolling inside its own overflow-x: auto container rather than widening the document viewport.",
+        difference: "Scroll margin adjusts a target’s alignment area and can also help ordinary anchor navigation.",
       },
     ],
+    manualCheck: "Try a slow drag, a quick flick, and the Next button. Enlarge the text until one caption is taller than the visible area and verify you can reach all of it.",
+    vlintRules: [],
+    cssPrimitives: ["scroll-snap-type: x proximity", "scroll-snap-align: start", "scroll-padding-inline"],
     agentPrompts: {
-      vague: "Make the screenshot carousel snap to each card on swipe.",
-      precise:
-        "Configure the horizontal strip with display: flex, overflow-x: auto, scroll-snap-type: x mandatory, scroll-padding-inline: var(--pad-x), overscroll-behavior-x: contain, and gap: var(--gutter). Give each slide flex: 0 0 min(82%, 420px) and scroll-snap-align: start, plus Previous and Next keyboard buttons for desktop users.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
+      vague: "Make the gallery snap.",
+      precise: "Use horizontal proximity snapping on the photo strip. Align the start of each photo with the strip padding. Keep Previous and Next buttons usable for someone who cannot swipe.",
     },
-    raRules: [
-      {
-        finding: "page-scroll",
-        status: "enforced",
-        defectLabel: "Uncontained horizontal strip widens the entire document viewport",
-        expectedSignal:
-          "ra allows intentional overflow-x: auto strips and flags only document-level sideways scroll.",
-      },
-      {
-        finding: "cut-off",
-        status: "enforced",
-        defectLabel: "Overflow: hidden replaces overflow-x: auto and traps off-screen cards",
-        expectedSignal:
-          "ra detects controls clipped by overflow: hidden instead of a scrollable snap container.",
-      },
-    ],
-    specimenKind: "scroll-snap",
-    tokensUsed: ["--gutter", "--pad-x", "--radius", "--dark"],
-    cssPrimitives: [
-      "scroll-snap-type: x mandatory",
-      "scroll-snap-align: start",
-      "scroll-snap-stop: always",
-      "scroll-padding-inline",
-      "overscroll-behavior-x: contain",
-    ],
     faq: [
       {
-        q: "When should I pick mandatory vs proximity in scroll-snap-type?",
-        a: "Use mandatory for horizontal card carousels where stopping halfway between two cards is never helpful. Use proximity for vertical sections so the browser only snaps when the user stops near a boundary and never fights free reading.",
-      },
-      {
-        q: "Why does the first snapped card touch the screen edge instead of matching page padding?",
-        a: "Scroll snapping aligns children to the scrollport's edge unless you set scroll-padding-inline equal to the container's horizontal padding token.",
+        q: "What is the difference between mandatory and proximity?",
+        a: "Mandatory asks the browser to finish at a snap position when one is available. Proximity lets it settle elsewhere. Try the longer content before choosing the stricter mode.",
       },
     ],
-    primaryKeyword: "css scroll snap carousel",
-    secondaryKeywords: [
-      "scroll-snap-type x mandatory",
-      "scroll-padding-inline css",
-      "native horizontal snap strip",
+    primaryKeyword: "css scroll snap",
+    specimenKind: "scroll-snap",
+    sources: [
+      references["mdn-scroll-snap-type"],
+      references["mdn-scroll-snap-align"],
+      references["mdn-scroll-snap-stop"],
+      references["mdn-scroll-padding"],
     ],
   },
   {
     slug: "scroll-chaining",
-    term: "Scroll Chaining",
-    aka: ["Overscroll Bleed", "overscroll-behavior", "Nested Scroll Lock"],
+    term: "Scroll chaining",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Scroll chaining is the default browser behavior where reaching the top or bottom boundary of a nested scroll container passes remaining wheel or touch momentum to its parent scroll container. Setting overscroll-behavior: contain on modals, drawers, chat panes, and sidebars traps scroll inertia inside the active pane without JavaScript listeners.",
-    whenToUse: [
-      "Modal dialogs, drawers, bottom sheets, and command palettes whose internal list should not scroll the dim backdrop page behind them.",
-      "Independent scrollable sidebars, code blocks, and chat transcripts inside an app shell.",
-      "Horizontal carousels where swiping past the first card should not trigger browser back-navigation gestures (overscroll-behavior-x: contain).",
-    ],
-    whenNotToUse: [
-      "Short inline content boxes that users expect to scroll past while reading down a page.",
-      "Do not rely on overscroll-behavior: contain alone on an empty non-scrolling modal overlay; the backdrop itself needs overflow or inert scroll locking.",
-    ],
+    summary: "Scroll chaining is the transfer of scrolling from one area to another at a boundary. At the end of a long comments panel, the next wheel movement can move the article underneath it.",
+    whenToUse: ["Keep the handoff when the panel is part of the reading path. Contain it when finishing a scroll through a floating panel should leave the article in place."],
+    whenNotToUse: ["A modal needs separate handling for focus and background interaction. Changing scroll behavior alone cannot supply either."],
     anatomy: [
       {
         id: "inner-scroller",
-        label: "Nested scroller",
-        role: "Scrollable child pane with overflow: auto",
+        label: "Inner scroller",
+        role: "Make sure the panel actually scrolls and has a boundary to reach.",
       },
+      { id: "ancestor", label: "Ancestor", role: "Identify the page or outer panel that moves next." },
       {
-        id: "boundary-lock",
-        label: "Overscroll boundary",
-        role: "overscroll-behavior: contain blocking momentum handoff",
-      },
-      {
-        id: "outer-doc",
-        label: "Parent viewport",
-        role: "Underlying page preserved at its current scroll offset",
+        id: "boundary-policy",
+        label: "Boundary policy",
+        role: "Apply overscroll-behavior-y: contain to the scroll container when you want vertical movement to stop there.",
       },
     ],
     confusedWith: [
       {
         slug: "scroll-snap",
-        difference:
-          "Scroll snap controls resting positions inside one scroller, whereas scroll chaining controls momentum propagation between nested scrollers.",
+        difference: "Scroll snap can align a comment inside a panel. Scroll chaining can move the page beyond that panel.",
       },
       {
         slug: "inert-background",
-        difference:
-          "Inert background disables keyboard focus and pointer interaction behind a modal; overscroll-behavior: contain stops wheel and touch scroll leakage.",
-      },
-      {
-        slug: "drawer",
-        difference:
-          "A drawer is an overlay component that requires overscroll-behavior: contain on its scrollable body.",
+        difference: "Inert affects interaction with the background. Scroll chaining concerns movement at scroll boundaries.",
       },
     ],
+    manualCheck: "Record the page position. Use a trackpad to reach the last comment and continue the gesture. Compare the page position. Repeat on a phone and with a panel that has only one comment.",
+    vlintRules: [],
+    cssPrimitives: ["overscroll-behavior-y: contain", "overflow-y: auto"],
     agentPrompts: {
-      vague: "Stop the background page from scrolling when I reach the end of the drawer.",
-      precise:
-        "Add overscroll-behavior: contain to the drawer body, modal scroll container, and sticky sidebar nav. For horizontal code blocks and swipe strips, set overscroll-behavior-x: contain so reaching the left edge never triggers browser history back navigation.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at phone,desktop",
+      vague: "Stop the page jumping.",
+      precise: "Give the comment panel a bounded height and its own vertical scrolling. Contain vertical scrolling at either end. Keep the rest of the page scrollable when the pointer is outside the panel.",
     },
-    raRules: [
-      {
-        finding: "expect",
-        status: "journey-expect",
-        defectLabel: "Background document scrollY drifts after scrolling inside a modal or drawer",
-        expectedSignal:
-          "ra expectation step verifies window.scrollY remains unchanged after wheel scrolling inside an open dialog.",
-      },
-      {
-        finding: "covered",
-        status: "enforced",
-        defectLabel: "Accidental background scroll shifts controls under fixed overlays",
-        expectedSignal:
-          "ra hit-tests interactive targets to confirm controls remain reachable after scroll steps.",
-      },
-    ],
-    specimenKind: "scroll-snap",
-    tokensUsed: ["--gutter", "--dark", "--paper", "--rule-on-light"],
-    cssPrimitives: [
-      "overscroll-behavior: contain",
-      "overscroll-behavior-y: contain",
-      "overscroll-behavior-x: contain",
-      "overflow-y: auto",
-    ],
     faq: [
       {
-        q: "Does overscroll-behavior: contain stop scrolling if the child container does not overflow?",
-        a: "No. In Chromium and WebKit, overscroll-behavior only engages when the element is an active scroll container with scrollable overflow. For non-scrollable modal backdrops, lock body scrolling or use a modal dialog top layer.",
-      },
-      {
-        q: "What is the difference between overscroll-behavior: contain and none?",
-        a: "Both prevent scroll chaining to parent containers. contain preserves native local bounce or glow feedback inside the element, while none also disables local bounce and pull-to-refresh.",
+        q: "How do contain and none differ?",
+        a: "Both can prevent chaining. Contain permits local overscroll feedback such as a bounce. None also requests that this feedback be suppressed. Check the behavior on the device you support.",
       },
     ],
-    primaryKeyword: "css overscroll-behavior contain scroll chaining",
-    secondaryKeywords: [
-      "prevent background scroll inside modal css",
-      "stop horizontal swipe browser back css",
-      "nested scroll container chaining",
+    primaryKeyword: "scroll chaining",
+    specimenKind: "scroll-snap",
+    sources: [
+      references["mdn-overscroll-behavior"],
+      references["mdn-overflow"],
+      references["mdn-touch-action"],
     ],
   },
   {
     slug: "z-index-scale",
-    term: "Z-Index Scale",
-    aka: ["Elevation Layer Scale", "Z-Index Tokens", "Layering System"],
+    term: "Z-index scale",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A z-index scale replaces arbitrary numbers like 999 or 99999 with a small, documented ladder of semantic layer tokens shared across an entire application. Mapping sticky headers, dropdowns, drawers, modals, and toasts to explicit tiers prevents layer wars where new overlays silently bury existing menus.",
-    whenToUse: [
-      "Any web application combining sticky headers, popovers, drawers, modal dialogs, command palettes, and toast notifications.",
-      "Design systems shared across multiple teams or coding agents that author independent UI features.",
-      "Auditing and refactoring conflicting hardcoded z-index integers across stylesheets.",
-    ],
-    whenNotToUse: [
-      "Do not invent dozens of granular tiers (such as 10, 11, 12, 13); five to seven semantic tiers cover nearly every web interface.",
-      "Do not use z-index tokens to fight a broken parent stacking context instead of portaling overlays or using the HTML Top Layer.",
-    ],
+    summary: "A z-index scale names a small set of paint levels for elements that share a stacking context. A product can reserve one level for a sticky heading and a higher one for a floating editor.",
+    whenToUse: ["Use named levels when several components must agree about which one can cover another. Document which parent each value assumes."],
+    whenNotToUse: ["A tooltip inside a lower stacking context cannot escape by taking the largest value in the file. Identify the competing parents first."],
     anatomy: [
       {
-        id: "base-tier",
-        label: "Base and raised (0-10)",
-        role: "In-flow content and local sticky table headers",
+        id: "scope",
+        label: "Scope",
+        role: "Identify the common context, such as the document or an isolated canvas.",
       },
       {
-        id: "chrome-tier",
-        label: "Sticky chrome (20-40)",
-        role: "Site headers, floating toolbars, and sticky rails",
+        id: "levels",
+        label: "Levels",
+        role: "Give the numbers names tied to roles such as annotation, toolbar, and panel.",
       },
       {
-        id: "overlay-tier",
-        label: "Overlays (50-60)",
-        role: "Popovers, dropdown menus, drawers, and modal backdrops",
-      },
-      {
-        id: "alert-tier",
-        label: "Toasts and tooltips (70+)",
-        role: "Transient status notifications and cursor tooltips",
+        id: "exceptions",
+        label: "Exceptions",
+        role: "Document which components use the browser’s top layer and follow its ordering.",
       },
     ],
     confusedWith: [
       {
         slug: "stacking-context",
-        difference:
-          "A z-index scale assigns layer numbers, whereas a stacking context decides whether two elements are compared in the same layer scope at all.",
-      },
-      {
-        slug: "elevation-and-shadow",
-        difference:
-          "Elevation and shadow communicate visual height through lighting and surface contrast; z-index scale governs actual DOM paint order.",
-      },
-      {
-        slug: "stacking-context-bleed",
-        difference:
-          "Stacking context bleed happens when unmanaged z-index numbers collide across unrelated components.",
+        difference: "The context is the boundary. The scale is a convention for ordering elements that compete inside it.",
       },
     ],
-    agentPrompts: {
-      vague: "Give the modal a higher z-index so nothing appears over it.",
-      precise:
-        "Define semantic z-index custom properties in :root (--z-sticky: 20, --z-header: 40, --z-dropdown: 50, --z-modal: 60, --z-toast: 70, --z-tooltip: 80) and replace every hardcoded z-index literal across the app with those tokens. Isolate the app root with isolation: isolate and portal modal, dropdown, and toast layers above it.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Open all three layers. Inspect the containing contexts and click each exposed action. Then open a native modal and confirm that editor panels remain underneath it.",
+    vlintRules: [
       {
         finding: "covered",
+        defectLabel: "A higher sibling catches clicks on the toolbar",
         status: "enforced",
-        defectLabel: "Higher z-index chrome covers active menu or dialog button",
-        expectedSignal:
-          "ra hit-tests control centers and names the exact covering layer when z-index tiers collide.",
-      },
-      {
-        finding: "overlap",
-        status: "enforced",
-        defectLabel: "Competing overlay tiers paint readable text on top of each other",
-        expectedSignal:
-          "ra reports overlapping text nodes across conflicting z-index layers.",
+        expectedSignal: "Inspect the center of each control. An intentional menu over the page can be exempt from the automated obstruction check.",
       },
     ],
-    specimenKind: "stacking-context",
-    tokensUsed: ["--dark", "--black", "--paper", "--accent", "--rule-on-dark"],
-    cssPrimitives: [
-      "--z-sticky",
-      "--z-header",
-      "--z-dropdown",
-      "--z-modal",
-      "--z-toast",
-      "isolation: isolate",
-    ],
+    cssPrimitives: ["z-index", "isolation: isolate"],
+    agentPrompts: {
+      vague: "Make the menu z-index huge.",
+      precise: "Inside the editor define levels for annotations, toolbar, and open panel. Reproduce a toolbar crossing an annotation and a panel crossing both. Leave the site header outside the editor’s scale.",
+    },
     faq: [
       {
-        q: "Does the native HTML Popover API or showModal() still need a z-index scale?",
-        a: "Elements opened via dialog.showModal() or the Popover API render in the browser Top Layer above every CSS z-index, which eliminates most modal vs header collisions. A z-index scale still governs sticky headers, table columns, and non-top-layer floating bars.",
-      },
-      {
-        q: "Why should toast notifications sit above modals on the z-index scale?",
-        a: "When an action inside a modal triggers a network error or save confirmation, a toast buried behind the modal backdrop becomes invisible to the user.",
+        q: "How far apart should the numbers be?",
+        a: "Choose gaps that make a future insertion readable. A gap of ten has no special rendering behavior. Order and scope are what change the result.",
       },
     ],
-    primaryKeyword: "css z-index scale design tokens",
-    secondaryKeywords: [
-      "z-index hierarchy modal dropdown toast",
-      "stop z-index 9999 wars",
-      "layering tokens design system",
-    ],
+    primaryKeyword: "z index css",
+    specimenKind: "stacking-context",
+    sources: [references["mdn-stacking-contexts"], references["mdn-z-index"], references["mdn-popover-api"]],
   },
   {
     slug: "baseline-grid",
-    term: "Baseline Grid",
-    aka: ["Vertical Rhythm", "4px / 8px Spacing Grid", "Typographic Baseline"],
+    term: "Baseline grid",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A baseline grid aligns text baselines, icon centers, and component heights to regular multiples of a base vertical unit (typically 4px or 8px). Locking line-heights, paddings, and form control heights to that unit keeps adjacent columns, inline badges, and sidebar items aligned horizontally across complex editorial and dashboard layouts.",
-    whenToUse: [
-      "Multi-column editorial layouts, changelogs, and specification tables where side-by-side text lines must align across columns.",
-      "Design-system control heights (32px, 36px, 40px, 44px) so buttons, inputs, and segmented controls line up in one horizontal toolbar.",
-      "Monospace or Swiss-grid interfaces where crisp horizontal alignment across cards reinforces structural precision.",
-    ],
-    whenNotToUse: [
-      "Forcing every wrapped body heading into brittle pixel-exact baseline offsets when line-height rounding varies across OS font renderers.",
-      "Sacrificing minimum 44px touch targets to fit a tiny spacing increment.",
-    ],
+    summary: "A baseline grid is a set of horizontal guides for aligning successive lines of type. A caption with a 20px line height and body text with a 24px line height can share a 4px rhythm if their starting baselines also line up.",
+    whenToUse: ["Use a shared rhythm when readers move between adjacent columns, such as amounts and the notes that explain them."],
+    whenNotToUse: ["Let long translations, enlarged text, and user spacing settings take the room they need. A fixed row height can cut off descenders."],
     anatomy: [
       {
-        id: "base-unit",
-        label: "Base rhythm unit",
-        role: "4px or 8px atomic vertical step governing heights and gaps",
+        id: "baseline",
+        label: "Baseline",
+        role: "Find the line the letters sit on. The bottom of the box includes extra space.",
       },
       {
-        id: "line-box",
-        label: "Line-height multiple",
-        role: "Computed line-height matching an exact multiple of the unit",
+        id: "interval",
+        label: "Interval",
+        role: "Choose a step that fits the line heights in the layout.",
       },
       {
-        id: "baseline-align",
-        label: "align-items: baseline",
-        role: "Flex or grid alignment matching text baselines across mixed font sizes",
+        id: "starting-point",
+        label: "Starting point",
+        role: "Align the first baselines before comparing the interval. Font metrics can shift the first line.",
       },
     ],
     confusedWith: [
       {
         slug: "optical-alignment",
-        difference:
-          "A baseline grid enforces mathematical vertical alignment; optical alignment adds tiny 1px to 2px nudges for icons or glyphs whose geometric box disagrees with human perception.",
+        difference: "Optical alignment considers what looks balanced in one mark. A baseline grid coordinates repeated lines.",
       },
       {
         slug: "css-subgrid",
-        difference:
-          "Baseline grids establish a global vertical rhythm step, while CSS Subgrid aligns dynamic sibling rows across neighboring cards.",
-      },
-      {
-        slug: "monospace-rhythm",
-        difference:
-          "Monospace rhythm uses fixed character advance width horizontally (ch units), while a baseline grid governs vertical line and control cadence.",
+        difference: "CSS subgrid shares grid tracks. It has no built-in rule for where the letters sit inside those tracks.",
       },
     ],
+    manualCheck: "Overlay horizontal guides, then switch to the fallback font. Compare the first line and the fifth. Increase line spacing and check letters with tails, such as g and y.",
+    vlintRules: [
+      {
+        finding: "cut-off",
+        defectLabel: "Fixed rows clip tall glyphs",
+        status: "enforced",
+        expectedSignal: "Check the actual font and a fallback at increased spacing. A baseline mismatch by itself calls for visual inspection.",
+      },
+    ],
+    cssPrimitives: ["line-height", "align-items: baseline"],
     agentPrompts: {
-      vague: "Make the sidebar dates, icons, and titles line up neatly.",
-      precise:
-        "Align the multi-column row with align-items: baseline so differently sized dates, headings, and inline tags share one typographic baseline. Standardize toolbar button and input heights to 36px on a 4px spacing scale, and set vertical-align on inline icons so they sit centered on the x-height.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/changelog --at desktop,phone",
+      vague: "Line all the text up.",
+      precise: "Align the first baseline of each price with its description. Start with line heights that follow a four-pixel step at the default size. Let rows grow when text wraps or a reader changes spacing.",
     },
-    raRules: [
-      {
-        finding: "off-center",
-        status: "enforced",
-        defectLabel: "Inline icon or framed pill text sits high or low off vertical center",
-        expectedSignal:
-          "ra measures icon-to-text vertical midpoints and flags misaligned controls or pills.",
-      },
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Ad-hoc vertical margins break rhythmic gutters between adjacent blocks",
-        expectedSignal:
-          "ra catches uneven vertical spacing around framed bars between painted surfaces.",
-      },
-    ],
-    specimenKind: "baseline-grid",
-    tokensUsed: ["--font-mono", "--gutter", "--pad-y", "--guide-on-light", "--guide-on-dark"],
-    cssPrimitives: [
-      "align-items: baseline",
-      "line-height",
-      "text-box-trim",
-      "gap",
-      "height",
-    ],
     faq: [
       {
-        q: "Should icons inside buttons align to baseline or center?",
-        a: "Align icons inside buttons and pills using display: inline-flex and align-items: center, then verify optically against cap-height. Use align-items: baseline when aligning two text strings of different font sizes side by side.",
-      },
-      {
-        q: "Why do 4px and 8px spacing grids work better than 5px or 10px grids?",
-        a: "Standard screen widths, font sizes, and retina device pixel ratios (1x, 1.5x, 2x) divide evenly by 4 and 8 without producing subpixel half-pixel blur on borders and icons.",
+        q: "Does setting the same line height guarantee alignment?",
+        a: "Two fonts can have different ascenders and descenders within the same line box. Compare the first baseline, and try baseline alignment on the containing row.",
       },
     ],
-    primaryKeyword: "baseline grid css vertical rhythm",
-    secondaryKeywords: [
-      "8px grid design system",
-      "align-items baseline vs center",
-      "vertical rhythm typography css",
+    primaryKeyword: "baseline grid",
+    specimenKind: "baseline-grid",
+    sources: [
+      references["mdn-line-height"],
+      references["mdn-align-items"],
+      references["wcag-1-4-12"],
+      references["adobe-spectrum-typography"],
     ],
   },
   {
     slug: "responsive-grid",
-    term: "Responsive Grid",
-    aka: ["Auto-Fit CSS Grid", "Fluid Column Grid", "Breakpoint Grid"],
+    term: "Responsive grid",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A responsive grid adapts its column count and track widths across viewport sizes so cards, catalogs, and dashboards stay legible from 360px phones to ultrawide monitors. Using repeat(auto-fit, minmax(min(100%, 280px), 1fr)) lets columns reflow automatically without manual breakpoints while preventing single-column overflow on narrow screens.",
-    whenToUse: [
-      "Uniform collections of cards, blog posts, documentation indexes, or vocabulary tiles that should fill available horizontal space evenly.",
-      "Layouts that need predictable minimum readable card widths (such as 280px or 320px) before wrapping to fewer columns.",
-      "Interfaces that must never trigger horizontal scroll on 320px to 390px mobile screens.",
-    ],
-    whenNotToUse: [
-      "Asymmetric hero compositions where specific tiles must hold deliberate 2:1 ratios (use a bento grid).",
-      "Dense tabular datasets with shared column headers where wrapping cells into cards breaks cross-row scanning (use a data table).",
-    ],
+    summary: "A responsive grid changes how many columns fit as space changes. With 16rem cards and a 1rem gap, two cards need at least 33rem of content width before any outer padding.",
+    whenToUse: ["Let a gallery or project list adapt to the space it receives. Choose the minimum from the longest useful label and the controls that must stay together."],
+    whenNotToUse: ["Use a single column for a sequence whose order matters more than density. Use shared table columns for values that must align across all rows."],
     anatomy: [
       {
-        id: "grid-parent",
-        label: "Grid container",
-        role: "Declares display: grid, gap, and repeat(auto-fit, ...)",
+        id: "minimum",
+        label: "Minimum",
+        role: "Let a track shrink to the container width if the container itself is narrower than one card.",
       },
       {
-        id: "safe-minmax",
-        label: "Clamped minmax",
-        role: "minmax(min(100%, 280px), 1fr) preventing narrow overflow",
+        id: "repetition",
+        label: "Repetition",
+        role: "With auto-fit, unused tracks collapse and occupied ones can grow.",
       },
       {
-        id: "grid-cell",
-        label: "Grid item",
-        role: "Card with min-width: 0 so inner text wraps or truncates",
+        id: "gap",
+        label: "Gap",
+        role: "Include the space between cards when predicting where another one will fit.",
       },
     ],
     confusedWith: [
       {
         slug: "bento-grid",
-        difference:
-          "A responsive grid distributes equal-width tracks dynamically; a bento grid assigns asymmetric column and row spans for focal emphasis.",
+        difference: "A bento grid deliberately gives selected cards larger spans. Responsive repetition can give each the same space.",
       },
       {
         slug: "container-queries",
-        difference:
-          "A responsive grid changes outer column count, while container queries change the internal layout inside each individual card.",
-      },
-      {
-        slug: "horizontal-overflow",
-        difference:
-          "Writing minmax(320px, 1fr) without min(100%, 320px) triggers horizontal overflow on 320px viewports once padding is subtracted.",
+        difference: "A grid can change the number of cards per row. A container query can change the contents inside one card.",
       },
     ],
-    agentPrompts: {
-      vague: "Make the card grid responsive on mobile and desktop.",
-      precise:
-        "Use display: grid, gap: var(--gutter), and grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)). Give every grid child min-width: 0 so code blocks or long tokens wrap instead of forcing horizontal scroll on 360px phone viewports.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/vocab --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Resize the container through 33rem and 50rem. Confirm two and then three columns fit. Put one very long name in the first card and check the whole page for sideways scrolling.",
+    vlintRules: [
       {
         finding: "page-scroll",
+        defectLabel: "The minimum exceeds the width of a single column",
         status: "enforced",
-        defectLabel: "Fixed minmax floor wider than phone content box triggers sideways scroll",
-        expectedSignal:
-          "ra reports horizontal overflow on phone viewports when minmax omits min(100%, ...).",
-      },
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Mixed margin hacks and grid gaps break uniform cell gutters",
-        expectedSignal:
-          "ra flags unequal vertical spacing between framed rows.",
+        expectedSignal: "Check a container narrower than the chosen minimum. An outer wrapper may also add padding or margins.",
       },
     ],
-    specimenKind: "bento-grid",
-    tokensUsed: ["--gutter", "--pad-x", "--radius", "--paper"],
-    cssPrimitives: [
-      "display: grid",
-      "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-      "repeat(auto-fill, ...)",
-      "gap",
-      "min-width: 0",
-    ],
+    cssPrimitives: ["display: grid", "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))", "gap"],
+    agentPrompts: {
+      vague: "Make it three columns on desktop.",
+      precise: "Fit as many cards as the container allows, with a 16rem preferred minimum and a 1rem gap. Keep a single card within the container below 16rem. Test with one, two, and seven cards.",
+    },
     faq: [
       {
-        q: "What is the difference between auto-fit and auto-fill in CSS Grid?",
-        a: "When fewer items exist than fit on one row, auto-fit collapses empty tracks to 0px and stretches existing cards across the row, whereas auto-fill preserves empty tracks so a two-item row keeps the same card width as a full row.",
+        q: "When would I choose auto-fill?",
+        a: "Use auto-fill to retain empty tracks. With room for three cards and only two present, auto-fill can keep the width of the third slot. Auto-fit can let the two occupied tracks expand.",
       },
       {
-        q: "Why wrap the minimum track size in min(100%, 280px)?",
-        a: "If the container shrinks below 280px (for example inside a 320px phone with 24px horizontal padding), a bare minmax(280px, 1fr) overflows the container. min(100%, 280px) caps the floor at the parent width.",
+        q: "How does this differ from wrapping flex items?",
+        a: "Grid shares column tracks across rows. Flexbox distributes free space on each line independently, which can give the last row different widths.",
       },
     ],
-    primaryKeyword: "css grid repeat auto-fit minmax",
-    secondaryKeywords: [
-      "auto-fit vs auto-fill css grid",
-      "responsive grid without media queries",
-      "minmax min 100 percent css",
+    primaryKeyword: "responsive grid css",
+    specimenKind: "bento-grid",
+    sources: [
+      references["mdn-grid-template-columns"],
+      references["web-dev-ten-css-layouts"],
+      references["mdn-min-content"],
     ],
   },
   {
     slug: "fluid-spacing",
-    term: "Fluid Spacing",
-    aka: ["clamp() Spacing", "Viewport-Scaled Padding", "Fluid Scale"],
+    term: "Fluid spacing with CSS clamp()",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Fluid spacing uses CSS clamp(min, preferred, max) to scale padding, section margins, and gutters continuously between explicit mobile floors and desktop ceilings. Rather than jumping abruptly across three media-query breakpoints, surfaces tighten proportionally on narrow phones while capping whitespace on ultrawide monitors.",
-    whenToUse: [
-      "Outer panel padding (--pad-x: clamp(22px, 4.2vw, 56px), --pad-y: clamp(34px, 4.6vw, 62px)) that needs generous desktop framing without crushing mobile measure.",
-      "Section rhythm gaps and hero vertical padding that should interpolate continuously across tablet widths.",
-      "Container-scoped padding using cqi units inside clamp() for reusable panels.",
-    ],
-    whenNotToUse: [
-      "Micro spacing inside compact UI controls (icon-to-label gaps, checkbox padding, hairline borders), which should stay fixed on a crisp 4px scale.",
-      "Fluid typography that uses pure vw without a rem anchor, which breaks browser text zoom accessibility.",
-    ],
+    summary: "Fluid spacing changes continuously between two bounds. With clamp(12px, 3vw, 32px), a 320px viewport gives a 12px gap, an 800px viewport gives 24px, and a 1200px viewport gives 32px.",
+    whenToUse: ["Use a fluid gap when a wide layout has room to breathe and a compact one needs a lower limit. Express the bounds in units that suit the content."],
+    whenNotToUse: ["Change the layout when the controls cannot fit at the smallest useful gap. Reducing the gap further can make the targets hard to distinguish."],
     anatomy: [
       {
-        id: "min-floor",
-        label: "Minimum floor",
-        role: "Smallest allowed spacing on narrow phone viewports",
+        id: "minimum",
+        label: "Minimum",
+        role: "The first argument is the floor. Three percent of 320px would be 9.6px, so 12px wins.",
       },
       {
-        id: "fluid-slope",
-        label: "Preferred slope",
-        role: "Viewport or container-relative value (4.2vw or 3cqi)",
+        id: "preferred-value",
+        label: "Preferred value",
+        role: "The middle argument supplies the changing value. At 800px it is inside the bounds.",
       },
       {
-        id: "max-ceiling",
-        label: "Maximum ceiling",
-        role: "Hard upper bound preventing runaway gaps on 4K displays",
+        id: "maximum",
+        label: "Maximum",
+        role: "The last argument caps the growth. At 1200px it replaces the computed 36px with 32px.",
       },
     ],
     confusedWith: [
       {
-        slug: "negative-space",
-        difference:
-          "Negative space is the design principle of using empty space for grouping; fluid spacing is the CSS clamp() technique for scaling that space across screen widths.",
-      },
-      {
-        slug: "design-tokens",
-        difference:
-          "Design tokens name and store fluid spacing variables (--pad-x, --pad-y) once in :root so every section shares identical scaling curves.",
-      },
-      {
         slug: "viewport-units",
-        difference:
-          "Raw viewport units scale without bounds and can shrink too small or grow huge; fluid spacing wraps viewport units inside clamp() floors and ceilings.",
+        difference: "Viewport units supply one possible input. The clamp function adds the upper and lower limits.",
+      },
+      {
+        slug: "container-queries",
+        difference: "A sidebar can be narrow on a large display. A container-relative unit may fit its needs better than vw.",
       },
     ],
+    manualCheck: "Inspect the computed gap at 320px, 800px, and 1200px. Resize the sidebar without changing the browser width. The vw term should stay the same.",
+    vlintRules: [],
+    cssPrimitives: ["gap: clamp(12px, 3vw, 32px)"],
     agentPrompts: {
-      vague: "Adjust the section padding so it looks good on both phones and large monitors.",
-      precise:
-        "Replace breakpoint-specific section padding with root tokens --pad-x: clamp(20px, 4.2vw, 56px) and --pad-y: clamp(32px, 4.6vw, 64px). Keep internal button, badge, and toolbar gaps fixed on 4px/8px steps so interactive hit targets never shrink below 44px on mobile.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      vague: "Make the whitespace scale.",
+      precise: "Set the gap between preview cards to clamp(12px, 3vw, 32px). Keep the space inside each label fixed. Test the two bounds as well as a width between them.",
     },
-    raRules: [
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Mixing fixed px and fluid clamp() margins creates mismatched gutters",
-        expectedSignal:
-          "ra detects unequal vertical gutters when one section uses fluid padding and its neighbor hardcodes pixels.",
-      },
-      {
-        finding: "page-scroll",
-        status: "enforced",
-        defectLabel: "Excessive horizontal padding combined with fixed child widths forces overflow",
-        expectedSignal:
-          "ra reports horizontal scroll on phone viewports when padding floors leave too little inner width.",
-      },
-    ],
-    specimenKind: "negative-space",
-    tokensUsed: ["--pad-x", "--pad-y", "--gutter", "--page"],
-    cssPrimitives: [
-      "clamp(22px, 4.2vw, 56px)",
-      "clamp(34px, 4.6vw, 62px)",
-      "vw",
-      "cqi",
-      "padding-inline",
-    ],
     faq: [
       {
-        q: "Should every spacing token in a design system be fluid?",
-        a: "No. Keep macro container padding and section gaps fluid with clamp(), and keep micro spacing (button padding, icon gaps, hairline insets) fixed so controls stay crisp and touch targets stay predictable.",
+        q: "Can the middle argument use rem and vw together?",
+        a: "Yes. Compatible lengths can participate in an expression such as clamp(0.75rem, 0.5rem + 1vw, 2rem). Try changing the root font size as well as the window.",
       },
       {
-        q: "Can fluid spacing break WCAG 200% text zoom?",
-        a: "Spacing rarely blocks zoom, whereas font sizes built solely from vw do. For fluid font sizes, always combine rem with vw inside clamp() (for example clamp(1.5rem, 1rem + 2vw, 2.5rem)) so user zoom still scales text.",
+        q: "What if the minimum is larger than the maximum?",
+        a: "The minimum wins. Test inputs in which a relative lower bound can grow larger than a fixed upper bound.",
       },
     ],
-    primaryKeyword: "css fluid spacing clamp",
-    secondaryKeywords: [
-      "responsive padding clamp css",
-      "fluid layout spacing tokens",
-      "clamp vw padding mobile desktop",
+    primaryKeyword: "css clamp",
+    specimenKind: "negative-space",
+    sources: [
+      references["mdn-clamp"],
+      references["mdn-css-lengths-and-viewport-units"],
+      references["mdn-container-queries"],
     ],
   },
   {
     slug: "sticky-footer",
-    term: "Sticky Footer",
-    aka: ["Bottom-Pinned Footer", "Short-Page Footer", "Flex/Grid Floor Footer"],
+    term: "Sticky footer",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "A sticky footer rests at the bottom edge of the viewport on short pages with sparse content, while staying below the fold at the end of the document on tall pages. Implemented with min-height: 100dvh and CSS Grid (grid-template-rows: auto 1fr auto), it avoids both floating mid-screen footers and overlapping position: fixed bars.",
-    whenToUse: [
-      "Empty states, login pages, 404 routes, and short settings screens where body content is shorter than one screen height.",
-      "Application shells that share one consistent site footer across both sparse and long-form routes.",
-      "Pages with full-bleed footer stages that must meet the bottom edge of the document with zero stray body padding underneath.",
-    ],
-    whenNotToUse: [
-      "Persistent mobile navigation bars or cookie consents that must stay visible over scrolling content at all times (use fixed positioning).",
-      "Do not build a sticky footer with position: absolute; bottom: 0, which overlaps content as soon as the page grows past one viewport.",
-    ],
+    summary: "A sticky footer sits at the bottom of a short page and follows the content of a long one. Load an empty cart, then add twenty items. You should have to scroll to reach the footer in the second case.",
+    whenToUse: ["Use this pattern when the page needs a natural ending even with little content, such as a search with no matches."],
+    whenNotToUse: ["For a purchase action that must stay visible while someone scrolls, design a persistent action bar and account for what it covers."],
     anatomy: [
       {
-        id: "shell-root",
-        label: "Viewport shell",
-        role: "Wrapper declaring min-height: 100dvh and display: grid",
+        id: "page-shell",
+        label: "Page shell",
+        role: "Give the grid a minimum height that can fill the viewport. A minimum leaves room to grow.",
       },
       {
-        id: "expanding-main",
-        label: "Expanding main",
-        role: "Middle 1fr row absorbing unused vertical viewport height",
+        id: "main-row",
+        label: "Main row",
+        role: "Use the flexible middle row to take the spare height between header and footer.",
       },
-      {
-        id: "footer-row",
-        label: "Footer row",
-        role: "Final auto row anchored flush to the bottom edge",
-      },
+      { id: "footer", label: "Footer", role: "Leave it in the flow so more content pushes it down." },
     ],
     confusedWith: [
       {
         slug: "fixed-positioning",
-        difference:
-          "A fixed footer floats permanently on top of scrolling copy; a sticky footer stays in document flow and pushes down naturally on long pages.",
+        difference: "A fixed bar can stay in sight over the content. A sticky footer reaches the view’s lower edge only when the page is short.",
       },
+      { slug: "sticky-positioning", difference: "This layout can use a grid without position: sticky." },
+    ],
+    manualCheck: "Load zero results and enough results to scroll. Double the footer copy and expand the mobile browser controls. Check the final item for overlap and the footer for spare space below it.",
+    vlintRules: [
       {
-        slug: "holy-grail-layout",
-        difference:
-          "Sticky footer governs the vertical header-main-footer stack, while holy grail adds flanking horizontal navigation and inspector rails.",
-      },
-      {
-        slug: "edge-sliver",
-        difference:
-          "Stray body padding-bottom below a full-bleed sticky footer creates an edge-sliver strip of page background.",
+        finding: "floating-footer",
+        defectLabel: "The footer stops high on a short page",
+        status: "enforced",
+        expectedSignal: "Check a short, non-scrolling document with a page footer. The empty space beneath it must reach both 140px and 18% of viewport height. Inspect the content above and below the footer too.",
       },
     ],
+    cssPrimitives: ["min-height: 100dvh", "grid-template-rows: auto 1fr auto"],
     agentPrompts: {
-      vague: "Keep the footer at the bottom of the page when there is not much content.",
-      precise:
-        "Style the app root container with display: grid, grid-template-rows: auto 1fr auto, and min-height: 100dvh so <main> expands into any unused height and <footer> sits flush at the bottom on short routes while flowing normally on tall routes. Remove stray body padding-bottom beneath full-bleed footer stages.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/404 --at desktop,phone",
+      vague: "Stick the footer to the bottom.",
+      precise: "Give the page a grid with auto 1fr auto rows and a minimum height of 100dvh. Keep the footer after the main region. A long result list must push it below the fold.",
     },
-    raRules: [
-      {
-        finding: "edge-sliver",
-        status: "enforced",
-        defectLabel: "Full-bleed footer stops 2px to 32px short of the document bottom edge",
-        expectedSignal:
-          "ra reports an edge-sliver finding when body padding exposes background below a full-bleed footer.",
-      },
-      {
-        finding: "uneven-gutter",
-        status: "enforced",
-        defectLabel: "Doubled margin and padding above the footer bar",
-        expectedSignal:
-          "ra catches uneven vertical gutters between the last page panel and a framed footer bar.",
-      },
-    ],
-    specimenKind: "holy-grail",
-    tokensUsed: ["--gutter", "--pad-x", "--radius", "--black", "--page"],
-    cssPrimitives: [
-      "min-height: 100dvh",
-      "display: grid",
-      "grid-template-rows: auto 1fr auto",
-      "margin-top: auto",
-    ],
     faq: [
       {
-        q: "Is CSS Grid or Flexbox better for a sticky footer?",
-        a: "Both work reliably. CSS Grid (grid-template-rows: auto 1fr auto on a min-height: 100dvh shell) keeps all sizing on the parent container, while Flexbox (flex-direction: column with flex: 1 on main or margin-top: auto on footer) is equally reliable.",
-      },
-      {
-        q: "Why does my sticky footer leave a 10px strip of page background at the bottom?",
-        a: "Global body padding-bottom (such as padding: var(--gutter) 0 var(--gutter)) stays underneath a full-bleed footer unless cleared with body:has(.footer[data-full-bleed]) { padding-bottom: 0; }.",
+        q: "Should I give the page a fixed viewport height?",
+        a: "A fixed height can force long content into an inner scroll area. Start with a minimum height if the document should do the scrolling.",
       },
     ],
-    primaryKeyword: "css sticky footer grid",
-    secondaryKeywords: [
-      "footer at bottom of short page css",
-      "grid-template-rows auto 1fr auto",
-      "min-height 100dvh footer",
+    primaryKeyword: "css sticky footer",
+    specimenKind: "holy-grail",
+    sources: [
+      references["mdn-sticky-footers"],
+      references["mdn-grid-template-rows"],
+      references["mdn-css-lengths-and-viewport-units"],
     ],
   },
   {
     slug: "overflow-clipping",
-    term: "Overflow Clipping",
-    aka: ["overflow: clip", "overflow: hidden", "Overflow Containment"],
+    term: "Overflow clipping",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Overflow clipping trims painted content at a container's padding or border edge so rounded corners, animations, or decorative bands stay inside bounds. Choosing overflow: clip over overflow: hidden prevents the browser from creating a programmatic scroll container, preserving descendant position: sticky behavior and supporting per-axis clipping with overflow-clip-margin.",
-    whenToUse: [
-      "Clip rounded card media, hero illustrations, or diagonal background sweeps to border-radius without breaking sticky headers inside the same wrapper.",
-      "Eliminate stray horizontal overflow from decorative full-bleed graphics using overflow-x: clip on a section wrapper.",
-      "Allow focus rings or box shadows to breathe slightly past the clip boundary via overflow-clip-margin.",
-    ],
-    whenNotToUse: [
-      "Do not slap overflow: hidden onto body or page wrappers to mask underlying layout bugs like flex blowout; clipped text and off-screen buttons remain inaccessible.",
-      "Do not clip containers that host unportaled tooltips, popovers, or focus rings unless overflow-clip-margin leaves room.",
-    ],
+    summary: "Clipping cuts off paint beyond a boundary. With overflow: hidden the box can scroll under script or when focus moves. With overflow: clip it cannot scroll to reveal what you hid.",
+    whenToUse: ["Clip decorative artwork that extends beyond its frame. Keep controls and essential text out of the clipped area."],
+    whenNotToUse: ["Avoid applying overflow: hidden to the entire page to silence a horizontal scrollbar. Find the element that is wider than its container first."],
     anatomy: [
       {
-        id: "clip-boundary",
-        label: "Clip boundary",
-        role: "Padding box (plus optional overflow-clip-margin) trimming paint",
+        id: "edge",
+        label: "Edge",
+        role: "Locate the box that clips the content. Its bounds may differ from the window.",
       },
       {
-        id: "overflow-mode",
-        label: "Clip vs hidden",
-        role: "clip avoids creating a scrollport; hidden creates a silent scroller",
+        id: "scroll-behavior",
+        label: "Scroll behavior",
+        role: "Choose whether the clipped area must remain reachable by scrolling.",
       },
       {
-        id: "scroll-escape",
-        label: "Sticky preservation",
-        role: "Descendant sticky elements remain attached to the outer viewport",
+        id: "layout",
+        label: "Layout",
+        role: "Unlike hidden, clip alone does not create a new block formatting context. Use flow-root if you need one.",
       },
     ],
     confusedWith: [
       {
-        slug: "sticky-positioning",
-        difference:
-          "overflow: hidden disables descendant position: sticky by creating a scroll container; overflow: clip trims visuals while leaving sticky positioning intact.",
-      },
-      {
         slug: "text-clipping",
-        difference:
-          "Text clipping is the visual defect caused when overflow clipping cuts readable words or controls without an ellipsis or scroll fallback.",
+        difference: "Text clipping is one symptom of a boundary. The same boundary might deliberately crop a background.",
       },
       {
-        slug: "horizontal-overflow",
-        difference:
-          "Hiding horizontal overflow with overflow-x: hidden masks the scrollbar while still cutting off unreadable content.",
+        slug: "flex-truncation",
+        difference: "An ellipsis gives a visible clue that text continues. Bare clipping can leave half a letter.",
       },
     ],
-    agentPrompts: {
-      vague: "Clip the background graphic inside the rounded section without breaking the sticky nav.",
-      precise:
-        "Apply overflow: clip (never overflow: hidden) on the decorative section wrapper so the angled background trims to var(--radius) while descendant position: sticky elements still bind to the viewport. Add overflow-clip-margin: 4px where inner controls render 2px focus outlines.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
-    },
-    raRules: [
+    manualCheck: "Tab to the last link, inspect the outline, and use the console to change the container’s scrollLeft. Compare hidden with clip on both axes.",
+    vlintRules: [
       {
         finding: "cut-off",
+        defectLabel: "An action is only partially visible",
         status: "enforced",
-        defectLabel: "Readable text or button clipped by overflow: hidden or clip",
-        expectedSignal:
-          "ra reports cut-off text and controls with exact hidden pixel counts while ignoring deliberate ellipses.",
-      },
-      {
-        finding: "spill",
-        status: "enforced",
-        defectLabel: "Unclipped text overflows past its painted box boundary",
-        expectedSignal:
-          "ra flags text nodes extending past their painted surface when wrapping and clipping are both missing.",
+        expectedSignal: "Check controls and text beyond a non-scrolling edge. An ellipsis or line clamp can be treated as intentional.",
       },
     ],
-    specimenKind: "flex-truncation",
-    tokensUsed: ["--radius", "--dark", "--paper", "--accent"],
-    cssPrimitives: [
-      "overflow: clip",
-      "overflow-x: clip",
-      "overflow-clip-margin",
-      "overflow: hidden",
-      "border-radius",
-    ],
+    cssPrimitives: ["overflow: clip", "overflow: hidden", "display: flow-root"],
+    agentPrompts: {
+      vague: "Hide the overflow.",
+      precise: "Clip the background graphic at the card edge. Keep the heading, links, and focus outlines in a separate layer with room to wrap. Leave the document scrollable.",
+    },
     faq: [
       {
-        q: "How is overflow: clip different from overflow: hidden?",
-        a: "overflow: hidden creates a scroll container that can still be scrolled programmatically (and traps position: sticky descendants). overflow: clip forbids all scrolling, keeps sticky descendants working, and lets you clip one axis while leaving the other visible.",
+        q: "Why did my sticky heading change when I hid overflow?",
+        a: "Hidden can establish a scroll container that changes the reference for sticky positioning. Inspect the computed overflow on both axes before switching to clip.",
       },
       {
-        q: "Can overflow: hidden clip focus rings on buttons inside a card?",
-        a: "Yes. If an interactive button sits flush against an overflow: hidden edge, its 2px focus outline with 2px offset gets sliced off. Add inner padding or use overflow: clip with overflow-clip-margin: 6px.",
+        q: "Can I mix clip with auto?",
+        a: "If one axis has a scrollable overflow value, clip on the other can compute to hidden. Inspect the computed pair instead of relying on one declaration.",
       },
     ],
-    primaryKeyword: "css overflow clip vs hidden",
-    secondaryKeywords: [
-      "overflow clip sticky positioning",
-      "overflow-clip-margin focus ring",
-      "clip rounded corners without breaking sticky",
-    ],
+    primaryKeyword: "overflow clip",
+    specimenKind: "flex-truncation",
+    sources: [references["mdn-overflow"], references["mdn-overflow-x"], references["mdn-overflow-y"]],
   },
   {
     slug: "scroll-margin",
-    term: "Scroll Margin",
-    aka: ["scroll-margin-top", "Anchor Offset", "Sticky Header Jump Clearance"],
+    term: "Scroll margin",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Scroll margin adds invisible outer clearance around an element strictly when the browser scrolls that element into view via hash links (#section-id), Element.scrollIntoView(), or scroll snapping. Setting scroll-margin-top on anchored headings equal to the sticky header height keeps jumped-to titles visible below top navigation chrome.",
-    whenToUse: [
-      "Every heading or section with an id attribute on sites using a sticky or fixed top navigation bar.",
-      "Form fields that receive programmatic focus on validation failure, ensuring the scrolled-to input clears sticky headers and footers.",
-      "Deep-linked documentation headings, changelog entries, and vocabulary terms.",
-    ],
-    whenNotToUse: [
-      "Do not use negative margin + positive padding hacks on headings to fake anchor offsets; those hacks break background boxes and trigger overlap bugs.",
-      "Do not forget to update the --anchor-offset token if the sticky header wraps to a second row on mobile viewports.",
-    ],
+    summary: "Scroll margin adds space around a target when the browser brings it into view. An 80px scroll margin above a heading can leave room for a 64px sticky bar and a 16px gap.",
+    whenToUse: ["Apply it to particular targets that need extra breathing room when a reader follows an anchor link or uses scrollIntoView()."],
+    whenNotToUse: ["If one toolbar covers every destination in a scroll area, consider scroll padding on that area. Applying both can add more space than intended."],
     anatomy: [
       {
-        id: "anchor-target",
-        label: "Anchor target",
-        role: "Element with an id or focusable input receiving scroll-into-view",
+        id: "target",
+        label: "Target",
+        role: "Put the ID and scroll margin on the element the browser scrolls to.",
       },
       {
-        id: "offset-token",
-        label: "Offset token",
-        role: "Shared --anchor-offset variable matching sticky bar height plus breathing room",
+        id: "obstruction",
+        label: "Obstruction",
+        role: "Measure how much of the scroll area the header covers after it wraps.",
       },
       {
-        id: "sticky-clearance",
-        label: "Header clearance",
-        role: "Visible gap separating the jumped heading from sticky chrome",
+        id: "boundary",
+        label: "Boundary",
+        role: "Near the start or end of a document, there may be too little travel to achieve the requested gap.",
       },
     ],
     confusedWith: [
       {
         slug: "sticky-positioning",
-        difference:
-          "Sticky positioning keeps the header pinned while scrolling; scroll-margin stops hash jumps from tucking target headings behind that pinned header.",
+        difference: "Sticky positioning keeps a bar in view. Scroll margin gives a destination room to appear beside it.",
       },
       {
         slug: "scroll-snap",
-        difference:
-          "scroll-margin offsets individual targets (hash links or snap items), while scroll-padding sets global clearance on the parent scroll container.",
-      },
-      {
-        slug: "occluded-control",
-        difference:
-          "Without scroll-margin-top and scroll-margin-bottom, keyboard Tab focus and hash jumps scroll links directly behind fixed bars.",
+        difference: "Scroll snap chooses stopping positions. Scroll margin changes the area the browser uses for a given target.",
       },
     ],
+    manualCheck: "Open a deep link in a new tab, then follow it from the contents list. Try the first, middle, and last headings. Repeat after zoom makes the header wrap.",
+    vlintRules: [],
+    cssPrimitives: ["scroll-margin-block-start", "scroll-padding-block-start"],
     agentPrompts: {
-      vague: "When I click a table-of-contents link, the heading gets hidden under the navbar.",
-      precise:
-        "Define --anchor-offset: 92px in :root (equal to sticky header height plus 20px breathing room) and apply [id] { scroll-margin-top: var(--anchor-offset); } globally. Also set scroll-padding-top: var(--anchor-offset) on html so keyboard Tab focus scrolling clears the sticky header.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/docs#architecture --at desktop,phone",
+      vague: "Fix the anchor links.",
+      precise: "Leave a 16px gap below the 64px sticky header when someone follows a section link. Share the header height with the target’s scroll margin and update it when the header wraps.",
     },
-    raRules: [
-      {
-        finding: "covered",
-        status: "enforced",
-        defectLabel: "Anchored link or focusable control hidden beneath sticky header",
-        expectedSignal:
-          "ra hit-tests interactive targets after scroll and flags controls covered by sticky navigation.",
-      },
-      {
-        finding: "expect",
-        status: "journey-expect",
-        defectLabel: "Hash-linked heading top rect sits below sticky header bottom rect",
-        expectedSignal:
-          "ra expectation assertion checks target.getBoundingClientRect().top >= header.getBoundingClientRect().bottom.",
-      },
-    ],
-    specimenKind: "sticky-fixed",
-    tokensUsed: ["--anchor-offset", "--gutter", "--pad-y"],
-    cssPrimitives: [
-      "scroll-margin-top: var(--anchor-offset)",
-      "scroll-padding-top",
-      "scroll-margin-bottom",
-      "scroll-behavior: smooth",
-    ],
     faq: [
       {
-        q: "Should I use scroll-margin-top on headings or scroll-padding-top on html?",
-        a: "Use both together or scroll-padding-top on html as a baseline. scroll-padding-top on html covers hash links and keyboard focus scrolling globally, while scroll-margin-top lets individual targets override their clearance.",
+        q: "Does scroll margin change the space between headings?",
+        a: "It changes the target area used for scrolling. The normal gap in the page layout stays the same.",
       },
       {
-        q: "Does scroll-margin-top change the visual spacing of the page before scrolling?",
-        a: "No. Unlike margin-top or padding-top, scroll-margin-top has zero effect on normal layout geometry; it applies exclusively to scroll-into-view alignment calculations.",
+        q: "Why can a heading remain hidden?",
+        a: "Check which element has the ID, which element actually scrolls, and whether a script sets a numeric scroll position after the browser aligns the target.",
       },
     ],
-    primaryKeyword: "css scroll-margin-top sticky header",
-    secondaryKeywords: [
-      "anchor link hidden behind fixed navbar",
-      "scroll-padding-top html",
-      "scroll-margin vs scroll-padding",
+    primaryKeyword: "scroll margin top",
+    specimenKind: "sticky-fixed",
+    sources: [
+      references["mdn-scroll-margin"],
+      references["mdn-scroll-padding"],
+      references["wcag-2-4-11"],
+      references["mdn-scrollintoview"],
     ],
   },
   {
     slug: "viewport-units",
-    term: "Viewport Units",
-    aka: ["dvh / svh / lvh", "Dynamic Viewport Height", "vw and vh"],
+    term: "Viewport units",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Viewport units size boxes relative to browser window dimensions: svh represents the smallest viewport with mobile address bars expanded, lvh represents the largest viewport with bars collapsed, and dvh tracks the dynamic state between them. Replacing 100vh with 100dvh or 100svh stops mobile Safari and Chrome from clipping bottom buttons behind browser chrome.",
-    whenToUse: [
-      "Use min-height: 100dvh on app shells, sticky-footer layouts, and full-screen modals so bottom actions stay above mobile address bars.",
-      "Use 100svh on hero sections that should never jump or repaint as the user scrolls and mobile browser chrome retracts.",
-      "Use vi and vb logical viewport units when supporting both horizontal and vertical writing modes.",
-    ],
-    whenNotToUse: [
-      "Do not use width: 100vw on block elements; on operating systems with classic scrollbars, 100vw includes scrollbar width and creates a 15px horizontal overflow.",
-      "Do not animate layout heights with 100dvh on long scrolling heroes where continuous address-bar resizing triggers jittery repaints.",
-    ],
+    summary: "A viewport unit measures a fraction of the browser’s available frame. On a phone the address bar can appear and disappear. A panel sized to 100vh can extend under the controls even though it fits when they retract.",
+    whenToUse: ["Choose a small viewport height for a stable welcome panel that should fit with the browser controls open. Use dynamic height for a panel that should follow the changing space."],
+    whenNotToUse: ["A long article needs room to grow beyond one screen. A panel inside a small card should usually take its size from the card."],
     anatomy: [
       {
-        id: "svh-unit",
-        label: "svh (Small)",
-        role: "Stable height with mobile toolbars fully expanded",
+        id: "small",
+        label: "Small",
+        role: "100svh uses the small viewport with dynamic browser controls expanded.",
       },
       {
-        id: "lvh-unit",
-        label: "lvh (Large)",
-        role: "Maximum height with mobile toolbars retracted",
+        id: "large",
+        label: "Large",
+        role: "100lvh uses the large viewport. The default vh unit corresponds to lvh.",
       },
       {
-        id: "dvh-unit",
-        label: "dvh (Dynamic)",
-        role: "Live height updating as mobile chrome expands or collapses",
+        id: "dynamic",
+        label: "Dynamic",
+        role: "100dvh follows the current viewport between those bounds. The browser can update it in steps.",
       },
     ],
     confusedWith: [
       {
         slug: "safe-area-inset",
-        difference:
-          "Viewport units track browser toolbar visibility (address bar), whereas safe-area insets track hardware cutouts and OS gesture bars.",
+        difference: "Safe area insets account for obstructions at an edge. Choosing a height unit cannot protect a button from every cutout.",
       },
       {
-        slug: "horizontal-overflow",
-        difference:
-          "Setting width: 100vw instead of width: 100% is a common cause of horizontal overflow on Windows and Linux browsers with visible scrollbars.",
-      },
-      {
-        slug: "container-queries",
-        difference:
-          "Viewport units measure the entire browser window, while container query units (cqi, cqb) measure an enclosing component container.",
+        slug: "fluid-spacing",
+        difference: "Clamp can constrain a viewport-based value between a minimum and a maximum.",
       },
     ],
+    manualCheck: "Show the address bar, hide it by scrolling, and rotate the phone. Compare the lower edge of Continue with the visible area. Open the keyboard in a nearby field and check again.",
+    vlintRules: [],
+    cssPrimitives: ["min-height: 100svh", "min-height: 100dvh", "min-height: 100lvh"],
     agentPrompts: {
-      vague: "Make the login screen fill the full height on mobile without cutting off the submit button.",
-      precise:
-        "Replace height: 100vh with min-height: 100dvh on the app shell and modal sheet so bottom controls stay visible above iOS Safari's address bar. Replace width: 100vw with width: 100% everywhere to eliminate classic-scrollbar horizontal overflow.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/login --at phone,desktop",
+      vague: "Make the introduction full screen.",
+      precise: "Give the introduction a minimum height of 100svh so Continue fits with browser controls visible. Let the page grow for long copy. Use the space inside the panel for layout instead of measuring every child against the window.",
     },
-    raRules: [
-      {
-        finding: "page-scroll",
-        status: "enforced",
-        defectLabel: "width: 100vw exceeds layout viewport width when a vertical scrollbar appears",
-        expectedSignal:
-          "ra reports horizontal page scroll naming the 100vw element sticking out past the right edge.",
-      },
-      {
-        finding: "cut-off",
-        status: "enforced",
-        defectLabel: "Fixed 100vh clips bottom actions when content exceeds mobile height",
-        expectedSignal:
-          "ra detects controls cut off at the bottom when height: 100vh prevents scrolling instead of min-height: 100dvh.",
-      },
-    ],
-    specimenKind: "safe-area",
-    tokensUsed: ["--page", "--pad-x", "--pad-y"],
-    cssPrimitives: [
-      "min-height: 100dvh",
-      "min-height: 100svh",
-      "100lvh",
-      "width: 100%",
-      "max-height: 100dvh",
-    ],
     faq: [
       {
-        q: "Should I pick 100svh or 100dvh for a mobile hero section?",
-        a: "Pick 100svh for scrolling marketing heroes because it never resizes mid-scroll when the address bar collapses. Pick 100dvh for full-viewport app shells, chat composers, and modals that must track the live bottom edge.",
+        q: "Does 100dvh always subtract the on-screen keyboard?",
+        a: "No. A keyboard can overlay content or resize a different viewport. Test the focused field on each supported browser and let the page scroll as needed.",
       },
       {
-        q: "Why does width: 100vw cause a horizontal scrollbar on desktop?",
-        a: "In CSS, 100vw measures the viewport including any vertical scrollbar gutter. Whenever the page is tall enough to show a classic scrollbar, a 100vw block overflows the available content width by roughly 15px.",
+        q: "Why can 100vw cause horizontal scrolling?",
+        a: "A viewport-wide element can include room used by a scrollbar, and its parent can add padding. Try the width of the containing block before sizing a normal row to the whole viewport.",
       },
     ],
-    primaryKeyword: "css dvh vs svh vs vh",
-    secondaryKeywords: [
-      "100dvh mobile safari address bar",
-      "why 100vw causes horizontal scroll",
-      "dynamic viewport units css",
+    primaryKeyword: "dvh vs vh",
+    specimenKind: "safe-area",
+    sources: [
+      references["mdn-css-lengths-and-viewport-units"],
+      references["webkit-device-safe-areas"],
+      references["mdn-env"],
     ],
   },
   {
     slug: "intrinsic-sizing",
-    term: "Intrinsic Sizing",
-    aka: ["fit-content / min-content / max-content", "Content-Driven Sizing", "Intrinsic Web Design"],
+    term: "Intrinsic sizing",
+    aka: [],
     discipline: "design",
     pillar: "layout",
-    summary:
-      "Intrinsic sizing lets the browser derive element dimensions from actual content using CSS keywords like min-content, max-content, and fit-content() instead of hardcoded pixel widths. Combining intrinsic sizing with CSS Grid tracks and max-width constraints produces buttons, badges, labels, and sidebars that accommodate translation expansion without clipping or awkward wraps.",
-    whenToUse: [
-      "Buttons, chips, badges, and table label columns sized via width: fit-content or grid-template-columns: max-content minmax(0, 1fr).",
-      "Key-value metadata grids where the left label track hugs its longest key while the value track consumes remaining space.",
-      "Localized interfaces where German or French labels expand 30% to 45% longer than English strings.",
-    ],
-    whenNotToUse: [
-      "Unbounded max-content on user-generated text or long URLs inside narrow containers, which triggers horizontal overflow unless capped with fit-content(240px) or minmax().",
-      "Media containers whose dimensions must stay fixed before images decode (use aspect-ratio).",
-    ],
+    summary: "Intrinsic sizing lets the content help decide the size of a box. “New York City” can fit on one line, break at spaces, or choose a width between those extremes.",
+    whenToUse: ["Let a button follow its label or a sidebar follow the longest short heading while making room for wrapping."],
+    whenNotToUse: ["A long identifier with no spaces can make even a minimum width too wide. Give it a break opportunity or put it in a local scroller."],
     anatomy: [
       {
-        id: "min-content",
-        label: "min-content",
-        role: "Narrowest width without overflowing the longest unbreakable word",
+        id: "minimum",
+        label: "Minimum",
+        role: "For ordinary text, min-content measures the width with soft wrapping opportunities taken.",
       },
       {
-        id: "max-content",
-        label: "max-content",
-        role: "Ideal unwrapped width of the content on one line",
+        id: "maximum",
+        label: "Maximum",
+        role: "Max-content measures the width without soft line breaks.",
       },
       {
-        id: "fit-content",
-        label: "fit-content(cap)",
-        role: "Hugs content up to an explicit maximum ceiling before wrapping",
+        id: "fit",
+        label: "Fit",
+        role: "Fit-content can grow with the available space between the intrinsic limits.",
       },
     ],
     confusedWith: [
       {
-        slug: "container-queries",
-        difference:
-          "Intrinsic sizing adapts track widths continuously from content bounds without breakpoints, whereas container queries switch CSS rules at explicit container thresholds.",
+        slug: "flex-truncation",
+        difference: "A flex item’s automatic minimum can reflect its contents. Reducing that minimum lets a narrower child use an ellipsis.",
       },
       {
-        slug: "aspect-ratio",
-        difference:
-          "Intrinsic sizing measures inner content bounds, while aspect-ratio computes box height geometrically from width.",
-      },
-      {
-        slug: "flex-blowout",
-        difference:
-          "Unbounded min-content floors inside flex or 1fr grid tracks cause flex blowout unless overridden with min-width: 0 or minmax(0, 1fr).",
+        slug: "css-subgrid",
+        difference: "A subgrid can make a child contribute to sizing tracks it shares with its parent.",
       },
     ],
+    manualCheck: "Try New York City with normal spaces, then nonbreaking spaces. Shrink the parent. Compare the minimum width of each label and the effect of overflow-wrap: anywhere.",
+    vlintRules: [
+      {
+        finding: "spill",
+        defectLabel: "A label keeps a wider minimum than its parent",
+        status: "enforced",
+        expectedSignal: "Check a long identifier and the narrowest container. Inspect the parent’s minimum size if the child itself appears to fit.",
+      },
+    ],
+    cssPrimitives: ["min-content", "max-content", "fit-content"],
     agentPrompts: {
-      vague: "Make the label column wide enough for the longest label without wrapping.",
-      precise:
-        "Size the key-value specification grid with grid-template-columns: minmax(min-content, fit-content(180px)) minmax(0, 1fr) and gap: 12px 20px. Use width: fit-content on standalone badges and pills instead of fixed pixel widths so translated copy never clips.",
-      verifyCmd: "npx ra look http://127.0.0.1:3000/ --at desktop,phone",
+      vague: "Make the labels fit.",
+      precise: "Compare min-content, max-content, and fit-content on the same place name. Give the label a border so the width is visible. Let an unbroken place code wrap before it widens the card.",
     },
-    raRules: [
-      {
-        finding: "cut-off",
-        status: "enforced",
-        defectLabel: "Hardcoded pixel width clips expanded or translated button label",
-        expectedSignal:
-          "ra reports cut-off text when fixed widths replace fit-content on controls.",
-      },
-      {
-        finding: "page-scroll",
-        status: "enforced",
-        defectLabel: "Unbounded max-content track pushes layout wider than phone viewport",
-        expectedSignal:
-          "ra flags horizontal overflow when max-content is not bounded by fit-content() or minmax().",
-      },
-    ],
-    specimenKind: "container-query",
-    tokensUsed: ["--gutter", "--font-mono", "--pad-x", "--rule-on-light"],
-    cssPrimitives: [
-      "width: fit-content",
-      "min-content",
-      "max-content",
-      "fit-content(180px)",
-      "minmax(0, 1fr)",
-    ],
     faq: [
       {
-        q: "How does fit-content(200px) behave in a CSS Grid column?",
-        a: "The track shrinks to hug short content like max-content, stops growing at 200px, and wraps longer content inside that 200px ceiling rather than overflowing the grid.",
-      },
-      {
-        q: "When is width: fit-content better than display: inline-block?",
-        a: "width: fit-content keeps block formatting (so margin-inline: auto centers the box and it starts on its own line) while still hugging its content width.",
+        q: "Is min-content always the longest word?",
+        a: "It depends on the allowed breaks. Hyphenation, writing system, white-space, and overflow-wrap can change where the browser may wrap.",
       },
     ],
-    primaryKeyword: "css intrinsic sizing fit-content min-content max-content",
-    secondaryKeywords: [
-      "fit-content css grid column",
-      "min-content vs max-content css",
-      "intrinsic web design sizing",
+    primaryKeyword: "intrinsic sizing css",
+    specimenKind: "container-query",
+    sources: [
+      references["mdn-min-content"],
+      references["mdn-max-content"],
+      references["mdn-fit-content"],
+      references["mdn-min-width"],
+      references["mdn-overflow-wrap"],
     ],
   },
 ];

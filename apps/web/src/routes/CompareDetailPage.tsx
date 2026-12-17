@@ -1,12 +1,15 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { Link } from "@tanstack/react-router";
-import { ShortcutText } from "@vaportown/ui";
+import { NerdGlyph } from "@vaportown/ui";
+import { withGuideLinks } from "../components/InlineCode";
+import { CompareTable } from "../components/CompareTable";
+import { GuideMarks, toolMark } from "../components/CompareMarks";
 import { CodeBlock } from "../components/CodeBlock";
-import { NerdGlyph } from "../components/NerdGlyph";
 import { COMPARE_PAGES, getComparisonBySlug } from "../data/comparisons";
-import "../styles/tools.css";
+import "../styles/compare.css";
 
 export function CompareDetailPage({ slug }: { readonly slug: string }) {
   const page = getComparisonBySlug(slug);
@@ -17,7 +20,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <h1 className="docs-title">Comparison not found.</h1>
           <p className="docs-desc">
-            Choose a technical comparison from the stack comparison index.
+            Browse the comparison index to find another guide.
           </p>
           <Link to="/compare" className="btn btn-primary">
             Browse all comparisons
@@ -27,190 +30,102 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
     );
   }
 
-  const idx = COMPARE_PAGES.findIndex((c) => c.slug === page.slug);
-  const prev = idx > 0 ? COMPARE_PAGES[idx - 1] : undefined;
-  const next =
-    idx >= 0 && idx < COMPARE_PAGES.length - 1
-      ? COMPARE_PAGES[idx + 1]
-      : undefined;
-
+  const index = COMPARE_PAGES.indexOf(page);
+  const prev = COMPARE_PAGES[index - 1];
+  const next = COMPARE_PAGES[index + 1];
   return (
     <>
-      <section className="panel t-dark">
+      <section className="panel t-paper compare">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{page.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{page.title}</h1>
-            <p className="section-lead"><ShortcutText text={page.summary} /></p>
-          </div>
-          <div className="cta-row">
-            <Link to="/compare" className="btn">
-              <span>All stack comparisons</span>
-            </Link>
-            <a href={page.mdPath} className="btn">
-              <span>Raw .md</span>
-            </a>
-            <Link
-              to="/tools/$slug"
-              params={{ slug: page.relatedToolSlug }}
-              className="btn"
-            >
-              <span>Interactive cost &amp; token calculator</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="panel t-paper" id="matrix">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Decision matrix</div>
-          <div className="section-head">
-            <h2 className="section-title">Side-by-side architectural trade-offs</h2>
-          </div>
-          <div className="doc-table-wrap">
-            <table className="doc-table cmp-table">
-              <thead>
-                <tr>
-                  {page.matrixHeaders.map((header) => (
-                    <th key={header}>{header}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {page.matrixRows.map((row, rIdx) => (
-                  <tr key={rIdx}>
-                    {row.map((cell, cIdx) =>
-                      cIdx === 0 ? (
-                        <td key={cIdx}>
-                          <strong>{cell}</strong>
-                        </td>
-                      ) : (
-                        <td
-                          key={cIdx}
-                          data-label={page.matrixHeaders[cIdx]}
-                        >
-                          <ShortcutText text={cell} />
-                        </td>
-                      ),
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {page.sections.map((sec, sIdx) => (
-        <section
-          key={sec.id}
-          id={sec.id}
-          className={sIdx % 2 === 0 ? "panel t-light" : "panel t-paper"}
-        >
-          <div className="panel-inner">
-            <div className="section-head" style={{ marginBottom: 16 }}>
-              <h2 className="section-title">{sec.heading}</h2>
+          <header className="compare-header">
+            <div className="compare-meta">
+              <Link to="/compare" className="sl-link">
+                <NerdGlyph name="arrowLeft" size="sm" /> All comparisons
+              </Link>
+              <a className="sl-link" href={page.mdPath}>Read Markdown</a>
             </div>
-            {sec.paragraphs.map((p, pIdx) => (
-              <p
-                key={pIdx}
-                style={{
-                  maxWidth: "74ch",
-                  fontSize: 15,
-                  lineHeight: 1.7,
-                  marginBottom: 14,
-                }}
-              >
-                {p && <ShortcutText text={p} />}
-              </p>
-            ))}
-            {sec.bullets && sec.bullets.length > 0 && (
-              <ul className="doc-bullets" style={{ maxWidth: "74ch", marginBottom: 16 }}>
-                {sec.bullets.map((b, bIdx) => (
-                  <li key={bIdx}><ShortcutText text={b} /></li>
-                ))}
-              </ul>
-            )}
-            {sec.codeBlock && (
-              <div style={{ maxWidth: "78ch", marginTop: 14 }}>
-                <CodeBlock
-                  title={sec.codeBlock.title}
-                  lang={sec.codeBlock.lang}
-                  code={sec.codeBlock.code}
-                />
+            <div className="compare-heading">
+              <GuideMarks slug={page.slug} />
+              <div>
+                <div className="compare-review">
+                  <span>{page.category}</span>
+                  <span>Reviewed <time dateTime={page.reviewedAt}>{page.reviewedAt}</time></span>
+                </div>
+                <h1 className="section-title">{page.title}</h1>
               </div>
-            )}
-          </div>
-        </section>
-      ))}
+            </div>
+            <p>{withGuideLinks(page.summary)}</p>
+            <nav className="compare-links" aria-label="In this comparison">
+              <a href="#matrix" className="sl-link">Compare options</a>
+              <a href="#guide" className="sl-link">Read the guide</a>
+              <a href="#faq" className="sl-link">Questions</a>
+            </nav>
+          </header>
+          <section id="matrix">
+            <h2>{harnessText(page.table.title)}</h2>
+            <CompareTable {...page.table} mark={toolMark} />
+          </section>
+        </div>
+      </section>
 
-      <section className="panel t-paper" id="faq">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Common questions</div>
-          <div className="section-head">
-            <h2 className="section-title">Frequently asked questions</h2>
-          </div>
-          <div className="vt-faq-list">
-            {page.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p><ShortcutText text={f.answer} /></p>
-              </article>
+      <section className="panel t-paper compare" id="guide">
+        <div className="panel-inner compare-reading">
+          <nav aria-label="Guide sections">
+            <a href="#matrix" className="sl-link">{harnessText(page.table.title)}</a>
+            {page.sections.map(section => (
+              <a key={section.id} href={`#${section.id}`} className="sl-link">{harnessText(section.heading)}</a>
             ))}
+            <a href="#faq" className="sl-link">Frequently asked questions</a>
+          </nav>
+          <div>
+            {page.sections.map(section => (
+              <section key={section.id} id={section.id}>
+                <h2>{harnessText(section.heading)}</h2>
+                {section.paragraphs.map((paragraph, i) => (
+                  <p key={i}>{withGuideLinks(paragraph)}</p>
+                ))}
+                {section.codeBlock && <CodeBlock {...section.codeBlock} />}
+                {section.references && (
+                  <ul className="doc-bullets">
+                    {section.references.map(([label, href]) => (
+                      <li key={href}><a href={href} className="sl-link">{harnessText(label)}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+            <section id="faq">
+              <h2>Frequently asked questions</h2>
+              {page.faqs.map(faq => (
+                <article key={faq.question}>
+                  <h3>{harnessText(faq.question)}</h3>
+                  <p>{withGuideLinks(faq.answer)}</p>
+                </article>
+              ))}
+              <nav className="compare-links" aria-label="Related resources">
+                {page.related.map(([label, href]) => (
+                  <a key={href} href={href} className="sl-link">{harnessText(label)}</a>
+                ))}
+              </nav>
+            </section>
           </div>
-
-          <div className="cta-row" style={{ marginTop: 26 }}>
-            <Link to="/download" className="btn btn-primary">
-              <span>Download Vapor</span>
-              <NerdGlyph name="arrowRight" size="sm" />
-            </Link>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: page.relatedDocSlug }}
-              className="btn"
-            >
-              <span>Read setup guide</span>
-            </Link>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: page.relatedBlogSlug }}
-              className="btn"
-            >
-              <span>Read engineering essay</span>
-            </Link>
-          </div>
-
-          <nav
-            className="docs-pager"
-            aria-label="Adjacent comparisons"
-            style={{ marginTop: 28 }}
-          >
+          <nav className="docs-pager" aria-label="Adjacent comparisons">
             {prev ? (
-              <Link
-                to="/compare/$slug"
-                params={{ slug: prev.slug }}
-                className="pager-card"
-              >
+              <Link to="/compare/$slug" params={{ slug: prev.slug }} className="pager-card">
                 <span className="pager-dir">
                   <NerdGlyph name="arrowLeft" size="sm" />
                   <span>Previous comparison</span>
                 </span>
-                <span className="pager-title">{prev.navLabel}</span>
+                <span className="pager-title">{harnessText(prev.navLabel)}</span>
               </Link>
-            ) : (
-              <div />
-            )}
+            ) : <div />}
             {next && (
-              <Link
-                to="/compare/$slug"
-                params={{ slug: next.slug }}
-                className="pager-card pager-card-next"
-              >
+              <Link to="/compare/$slug" params={{ slug: next.slug }} className="pager-card pager-card-next">
                 <span className="pager-dir">
                   <span>Next comparison</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </span>
-                <span className="pager-title">{next.navLabel}</span>
+                <span className="pager-title">{harnessText(next.navLabel)}</span>
               </Link>
             )}
           </nav>

@@ -14,7 +14,7 @@ const {
 } = require('../packages/domain/src/index.ts');
 
 const base = (process.env.VAPOR_URL || 'http://127.0.0.1:5173').replace(/\/$/, '');
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const contexts = [];
 const captures = new WeakMap();
 const exceptions = [];
@@ -147,6 +147,8 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
     .first()
     .waitFor();
 
+  await page.locator('#velocity .bv-prompts[href="/prompts"]').waitFor();
+
   // Verify topline KPIs.
   const commitsCard = await page.locator('.be-topline [data-metric="commits"] dd').innerText();
   assert.equal(commitsCard.replaceAll(',', ''), String(feed.stats.totalCommits));
@@ -154,7 +156,7 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   assert.equal(promptsCard.replaceAll(',', ''), String(analysis.totals.prompts));
 
   // Exercise unified 4-signal daily velocity overlay controls, SVG visibility, and all-off reset.
-  const dailySignals = page.getByRole('group', { name: 'Daily velocity signals', exact: true });
+  const dailySignals = page.getByRole('group', { name: 'Daily measures', exact: true });
   for (const sig of ['tokens', 'lines', 'prs', 'prompts']) {
     const btn = dailySignals.locator(`button[data-signal="${sig}"]`);
     assert.equal(await btn.getAttribute('aria-pressed'), 'true');
@@ -181,29 +183,40 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   }
 
   // Exercise project x day matrix and filtering.
-  const projectMetricGroup = page.getByRole('group', { name: 'Project traffic metric', exact: true });
-  for (const label of ['Commits', 'Merged PRs', 'Files', 'Changed lines']) {
+  const projectMetricGroup = page.getByRole('group', { name: 'Project measure', exact: true });
+  for (const label of ['Commits', 'PRs', 'File changes', 'Changed lines']) {
     const btn = projectMetricGroup.getByRole('button', { name: label, exact: true });
     await btn.click();
     assert.equal(await btn.getAttribute('aria-pressed'), 'true');
   }
   assert.equal(await page.locator('.bv-matrix-table tbody tr').count(), velocity.projects.rows.length);
+  const fontOf = selector => page.locator(selector).first().evaluate(el => getComputedStyle(el).fontFamily);
+  const hourNote = '.bv-hour-heading > :last-child';
+  assert.match(await fontOf('.bv-toolbar-note'), /IBM Plex Sans/);
+  assert.match(await fontOf('.bv-hour-heading > :first-child'), /OpenMono Nerd/);
+  assert.match(await fontOf(hourNote), /IBM Plex Sans/);
   const firstProject = velocity.projects.rows[0].repoId;
+  const excerptLinks = await page.locator('.bv-excerpts').count();
+  if (excerptLinks > 0) assert.match(await fontOf('.bv-excerpts'), /OpenMono Nerd/);
   const firstRepoBtn = page.locator('.bv-matrix-table tbody .bv-repo-btn').first();
   await firstRepoBtn.click();
   assert.equal(await firstRepoBtn.getAttribute('aria-pressed'), 'true');
   await page.locator('#projects .bv-filter-pill').getByText(firstProject).waitFor();
+  assert.equal(await page.locator('.bv-excerpts').count(), 0, 'A project filter must not show whole-day excerpt counts.');
+  assert.match(await fontOf(hourNote), /OpenMono Nerd/);
   if (saveCheckpoints && !isPhone) {
     await screenshot(page, '02-project-matrix.png', '#projects');
   }
   await page.locator('#projects .bv-filter-pill button', { hasText: 'All projects' }).click();
   assert.equal(await page.locator('#projects .bv-filter-pill').count(), 0);
+  assert.equal(await page.locator('.bv-excerpts').count(), excerptLinks);
+  assert.match(await fontOf(hourNote), /IBM Plex Sans/);
 
   // Exercise compact 24-hour activity overlays and work summaries (no bulky hour-receipt drawer).
   const dayCards = page.locator('.bv-day-card');
   assert.equal(await dayCards.count(), velocity.days.length);
   const firstCardId = await dayCards.first().getAttribute('id');
-  assert.equal(firstCardId, `day-${velocity.days[0].date}`);
+  assert.equal(firstCardId, `day-${velocity.days.at(-1).date}`);
   assert.equal(await page.locator('.bv-hour-detail').count(), 0);
   assert.equal(await page.locator('.bv-hour-cell').count(), 0);
 
@@ -213,7 +226,7 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   }
 
   // Verify shared signal toggles stay synchronized between #days and #velocity.
-  const hourlySignals = page.getByRole('group', { name: 'Hourly velocity signals', exact: true });
+  const hourlySignals = page.getByRole('group', { name: 'Hourly measures', exact: true });
   const hourlyPromptsBtn = hourlySignals.locator('button[data-signal="prompts"]');
   await hourlyPromptsBtn.click();
   assert.equal(await hourlyPromptsBtn.getAttribute('aria-pressed'), 'false');
@@ -222,9 +235,12 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   assert.equal(await hourlyPromptsBtn.getAttribute('aria-pressed'), 'true');
 
   const orderGroup = page.getByRole('group', { name: 'Day sort order', exact: true });
+  assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days.at(-1).date}`);
+  await orderGroup.getByRole('button', { name: 'Oldest first', exact: true }).click();
+  assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days[0].date}`);
   await orderGroup.getByRole('button', { name: 'Newest first', exact: true }).click();
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days.at(-1).date}`);
-  await orderGroup.getByRole('button', { name: 'Beginning → now', exact: true }).click();
+  await orderGroup.getByRole('button', { name: 'Oldest first', exact: true }).click();
   assert.equal(await dayCards.first().getAttribute('id'), `day-${velocity.days[0].date}`);
 
   // Confirm initial peak hour matches Day 1 summary, then pin a distinct hour and verify readout updates.
@@ -260,6 +276,9 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
     const tokenLedger = page.locator('details.be-token-ledger');
     await tokenLedger.locator('summary').click();
     await tokenLedger.locator('.be-token-table').first().waitFor();
+    assert.equal(await tokenLedger.locator('.be-caption').innerText(),
+      'Antigravity and Claude separate fresh input from cache reads (with Claude cache writes included once in input). ' +
+      'Codex includes cache reads in input and reasoning in output.');
     const returnsDetails = page.locator('details#returns');
     await returnsDetails.locator('summary').click();
     const sourceGroup = page.getByRole('group', { name: 'Explore an agent source', exact: true });
@@ -318,6 +337,8 @@ async function main() {
     await recoveryPage.getByRole('button', { name: 'Try the capture again', exact: true }).click();
     await recoveryPage.locator('.be-topline').waitFor();
     await verifyVelocityPage(recoveryPage, synthetic, { isPhone: false, saveCheckpoints: false });
+    await recoveryPage.locator('.be-topline [data-metric="prompts"]').getByText('No priced calls').waitFor();
+    assert.equal(await recoveryPage.locator('#velocity .bv-table').getByText('Not priced').count(), 2);
     await screenshot(recoveryPage, '07-synthetic-capture.png', '#velocity');
 
     assert.deepEqual(exceptions, [], `Uncaught page errors: ${exceptions.join('; ')}`);

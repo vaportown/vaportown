@@ -1,0 +1,159 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.bt-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.bt-guide strong { color: var(--ink); }
+.bt-guide label {
+  cursor: pointer;
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.bt-guide label:hover { color: var(--ink); }
+.bt-hour, .bt-demo .bh-note a { white-space: nowrap; }
+.bt-guide .btn { flex: none; padding: 0 12px; min-height: 36px; }
+.bt-guide .btn:disabled { visibility: hidden; }
+.bt-demo .bh-note { max-width: 98ch; text-wrap: balance; }
+.bt-stage.sl-desktop {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  grid-template-columns: minmax(0, 1fr) clamp(276px, 27cqi, 310px);
+  gap: 4cqi;
+  min-height: calc(600px + 10cqi);
+  padding: 46px 4.5cqi 26px;
+  --desktop-tint: linear-gradient(140deg, #14192e36, #27223b59);
+}
+.bt-demo button { scroll-margin-block: var(--anchor-offset) 16px; }
+.bt-stage .bh-instruction { overflow-wrap: anywhere; }
+.bt-stage .bh-actions { flex-wrap: wrap; }
+.bt-stage .bh-actions button { min-height: 36px; }
+.bt-demo:is([data-step="waiting"], [data-step="open"], [data-step="confirm"]) small { color: #ffbf88; }
+.bt-demo[data-step="returned"] .bh-instruction::before { background: #71db9a; }
+.bt-calendar { position: relative; background: #fff; }
+.bt-calendar > svg { display: block; width: 100%; height: auto; }
+.bt-slots {
+  display: grid;
+  position: absolute;
+  inset: 41.53% 7.5% auto;
+  height: 45.83%;
+  grid-template-rows: repeat(3, 1fr);
+}
+.bt-demo .bt-slots button, .bt-takeover {
+  position: static;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+.bt-demo .bt-slots button:hover { background: #0a428812; box-shadow: none; }
+.bt-demo .bt-slots button:focus-visible { outline: 2px solid #07337b; outline-offset: -1px; }
+.bt-takeover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  color: #fff;
+  font-size: clamp(11px, 1.3cqi, 13px);
+  width: 100%;
+}
+/* A pointer left over the Share tab sheet must not cover any calendar choice. */
+.bt-takeover span { opacity: 0; color: #093f8d; padding-bottom: 3%; text-decoration: underline; }
+.bt-takeover:focus-visible { outline: 2px solid #07337b; outline-offset: -2px; }
+.bt-takeover:is(:hover, :focus-visible) span { opacity: 1; }
+.bt-scrim {
+  position: absolute;
+  inset: 30px 0 0;
+  display: grid;
+  place-items: start center;
+  background: #11182759;
+}
+.bt-offer {
+  width: min(95%, 450px);
+  padding: clamp(12px, 2.5cqi, 24px);
+  border-radius: 0 0 10px 10px;
+  background: #1e1f22;
+  box-shadow: 0 18px 52px -8px #06061788;
+  text-align: left;
+}
+.bt-offer p { margin: 12px 0 18px; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.bt-offer .bh-actions { justify-content: flex-end; }
+.bt-switch { display: none; }
+
+/* Keep the hit areas in the simulator's coordinate space as the phone scales. */
+.tour-phone-screen .bt-slots { top: 51.52%; height: 15.87%; }
+.bt-open { inset: 30.8% 4% auto; height: 5.2%; }
+.bt-stop { inset: 7.35% auto auto 2%; width: 33%; height: 5.2%; }
+.bt-review { inset: 7.35% 2% auto auto; width: 39.6%; height: 5.2%; }
+.bt-confirm, .bt-cancel { top: 25.3%; width: 45%; height: 5.2%; }
+.bt-cancel { left: 4%; }
+.bt-confirm { right: 4%; }
+.bt-demo .tour-phone-screen > button:focus-visible { outline: 2px solid #77a9ff; outline-offset: 1px; }
+.bt-demo .tour-phone-screen button:disabled { pointer-events: none; }
+.bt-loading, .bt-stop span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  color: white;
+  font: 500 max(12px, 4.4cqi)/1.2 var(--font-role);
+  transition: opacity 0s .15s;
+}
+/* Avoid flashing the loading message for a cached frame. */
+@starting-style { .bt-loading, .bt-stop span { opacity: 0; } }
+.bt-loading { cursor: progress; background: #101216e6; }
+.bt-stop:has(span) { min-width: 96px; }
+.bt-stop span { border-radius: inherit; background: #3c3e45; }
+@media (prefers-reduced-motion: no-preference) {
+  .bt-offer, .bt-demo .tour-phone { animation: bh-pop .22s ease-out; }
+  .bt-demo .bh-primary:not([inert] *), .bt-open, .bt-demo:has([aria-pressed="true"]) .bt-review { animation: bt-ring 1.8s ease-out 2; }
+  @keyframes bt-ring {
+    from { box-shadow: 0 0 0 0 #ff874cab; }
+    to { box-shadow: 0 0 0 10px #ff874c00; }
+  }
+}
+@container (max-width: 740px) {
+  .bt-stage.sl-desktop {
+    --phone-width: min(94cqi, clamp(266px, 36svh, 306px));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-height: calc(var(--phone-width) * 2.09 + 96px);
+    padding: 38px 3cqi 12px;
+    gap: 4px;
+  }
+  .bt-stage .tour-phone { width: var(--phone-width); justify-self: center; }
+  .bt-stage[data-device="phone"] .bh-window, .bt-stage[data-device="mac"] .tour-phone { display: none; }
+  .bt-switch {
+    display: block;
+    justify-self: center;
+    padding: 8px 16px;
+    min-height: 40px;
+    border: 0;
+    border-radius: var(--radius-action);
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    background: #111525bf;
+  }
+  .bt-switch:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  .bt-guide { min-height: 3lh; font-size: 13px; }
+}
+@container (max-width: 465px) {
+  .bt-guide { margin-inline: 10px; gap: 10px; }
+  .bt-guide .btn { min-height: 40px; min-width: 40px; padding: 0; }
+  .bt-guide .btn span:last-child { display: none; }
+  .bt-stage.sl-desktop { padding: 16px 2cqi 10px; min-height: calc(var(--phone-width) * 2.09 + 74px); }
+  .bt-stage .sl-menubar { display: none; }
+  .bt-stage .bh-actions button { min-height: 42px; }
+  .bt-offer p { font-size: 12px; }
+}

@@ -2,17 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import {
-  VOCAB_DISCIPLINES,
+  VLINT_ENFORCED_FINDINGS,
   VOCAB_PILLARS,
   vocabComparisonMdPath,
   vocabComparisonPath,
   vocabTermMdPath,
   vocabTermPath,
-  type RaCoverageRow,
-  type RaCoverageStatus,
-  type RaFindingId,
+  type VlintCoverageRow,
+  type VocabSource,
+  type VocabFaqItem,
+  type VocabPromptPair,
+  type VlintFindingId,
   type VocabComparison,
-  type VocabPillarMeta,
   type VocabTerm,
   type VocabValidationError,
 } from "@vaportown/contracts";
@@ -37,10 +38,6 @@ function escapeXml(value: string): string {
 
 function escapeMdCell(value: string): string {
   return value.replaceAll("|", "\\|").replaceAll("\n", " ");
-}
-
-function pillarMetaById(id: string): VocabPillarMeta | undefined {
-  return VOCAB_PILLARS.find((p) => p.id === id);
 }
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -82,7 +79,7 @@ export function validateVocabCatalog(
     }
 
     if (term.summary.trim().length < 40) {
-      errors.push({ scope: term.slug, message: "summary is too short for AEO/GEO definition" });
+      errors.push({ scope: term.slug, message: "give the term a definition and an example" });
     }
     checkProse(`${term.slug}.summary`, term.summary);
     checkProse(`${term.slug}.agentPrompts.precise`, term.agentPrompts.precise);
@@ -96,8 +93,23 @@ export function validateVocabCatalog(
     if (term.anatomy.length === 0) {
       errors.push({ scope: term.slug, message: "anatomy must have at least 1 entry" });
     }
-    if (term.raRules.length === 0) {
-      errors.push({ scope: term.slug, message: "raRules must have at least 1 entry" });
+    checkProse(`${term.slug}.manualCheck`, term.manualCheck);
+    if (!term.manualCheck.trim() || !term.whenNotToUse.length) {
+      errors.push({ scope: term.slug, message: "include a manual check and a boundary case" });
+    }
+    const seen = new Set<string>();
+    if (!term.sources.length) errors.push({ scope: term.slug, message: "missing sources" });
+    for (const { title, href } of term.sources) {
+      if (!title.trim() || !href.startsWith("https://") || !URL.canParse(href) || seen.has(href)) {
+        errors.push({ scope: term.slug, message: `invalid or duplicate source "${href}"` });
+      }
+      seen.add(href);
+    }
+    for (const rule of term.vlintRules) {
+      if (!VLINT_ENFORCED_FINDINGS.has(rule.finding)) {
+        errors.push({ scope: term.slug, message: `unknown vlint finding "${rule.finding}"` });
+      }
+      checkProse(`${term.slug}.${rule.finding}`, `${rule.defectLabel} ${rule.expectedSignal}`);
     }
     if (term.faq.length === 0) {
       errors.push({ scope: term.slug, message: "faq must have at least 1 entry" });
@@ -138,132 +150,166 @@ export function validateVocabCatalog(
     if (cmp.matrix.length < 3) {
       errors.push({ scope: `compare/${cmp.slug}`, message: "comparison matrix needs at least 3 rows" });
     }
+    if (cmp.leftSlug === cmp.rightSlug || !cmp.manualCheck.trim() || !cmp.faq.length) {
+      errors.push({ scope: cmp.slug, message: "compare two entries and give a test and a follow-up question" });
+    }
+    for (const item of cmp.faq) checkProse(cmp.slug, `${item.q} ${item.a}`);
+    for (const row of cmp.matrix) checkProse(cmp.slug, `${row.criterion} ${row.left} ${row.right}`);
+    checkProse(`compare/${cmp.slug}.manualCheck`, cmp.manualCheck);
+    checkProse(`compare/${cmp.slug}.prompt`, cmp.agentPrompt.precise);
     checkProse(`compare/${cmp.slug}.summary`, cmp.summary);
     checkProse(`compare/${cmp.slug}.decisionRule`, cmp.decisionRule);
+    checkProse(`compare/${cmp.slug}.tryExamples`, cmp.tryExamples);
   }
 
   return errors;
 }
 
-export function computeRaCoverageMatrix(terms: readonly VocabTerm[]): readonly RaCoverageRow[] {
-  const buckets = new Map<
-    RaFindingId,
-    { status: RaCoverageStatus; slugs: string[] }
-  >();
-
-  const statusRank: Record<RaCoverageStatus, number> = {
-    enforced: 3,
-    "journey-expect": 2,
-    planned: 1,
-  };
-
+export function computeVlintCoverageMatrix(terms: readonly VocabTerm[]): readonly VlintCoverageRow[] {
+  const buckets = new Map<VlintFindingId, Set<string>>();
   for (const term of terms) {
-    for (const rule of term.raRules) {
-      const existing = buckets.get(rule.finding);
-      if (!existing) {
-        buckets.set(rule.finding, { status: rule.status, slugs: [term.slug] });
-      } else {
-        if (statusRank[rule.status] > statusRank[existing.status]) {
-          existing.status = rule.status;
-        }
-        if (!existing.slugs.includes(term.slug)) {
-          existing.slugs.push(term.slug);
-        }
-      }
+    for (const { finding } of term.vlintRules) {
+      const entries = buckets.get(finding) ?? new Set<string>();
+      entries.add(term.slug);
+      buckets.set(finding, entries);
     }
   }
+  return Array.from(buckets, ([finding, entries]) => ({
+    finding,
+    status: "enforced" as const,
+    termCount: entries.size,
+    sampleSlugs: [...entries].slice(0, 4),
+  })).sort((a, b) => b.termCount - a.termCount || a.finding.localeCompare(b.finding));
+}
 
-  return Array.from(buckets.entries())
-    .map(([finding, info]) => ({
-      finding,
-      status: info.status,
-      termCount: info.slugs.length,
-      sampleSlugs: info.slugs.slice(0, 4),
-    }))
-    .sort((a, b) => {
-      if (a.status !== b.status) return statusRank[b.status] - statusRank[a.status];
-      return b.termCount - a.termCount || a.finding.localeCompare(b.finding);
-    });
+export const VOCAB_LOOK_COMMAND = "npx vlint look http://127.0.0.1:3000/ --at narrow,phone,desktop";
+export const VOCAB_LOOK_NOTE =
+  "Replace the example URL with your running page. A look visits the initial state. For a problem that appears after a click or a scroll, reproduce that state in a browser test. Inspect the findings even when the command exits successfully.";
+
+export function vocabSources(...terms: VocabTerm[]): readonly VocabSource[] {
+  const sources = new Map<string, VocabSource>();
+  for (const term of terms) {
+    for (const source of term.sources) sources.set(source.href, source);
+  }
+  return [...sources.values()];
+}
+
+export function vocabExercises(slug: string): readonly VocabSource[] {
+  const exercises = [];
+  if (["wcag-contrast-ratio", "low-contrast-surface", "oklch-color", "color-semantic-roles",
+    "glassmorphism", "dark-mode-inversion", "surface-hierarchy"].includes(slug)) {
+    exercises.push(
+      { href: "/tools/theme-contrast-checker", title: "Measure two colors or test a whole palette" },
+      { href: "/blog/dark-mode-contrast-linting", title: "Find a dark mode regression in a test run" },
+      { href: "/vlint/docs/findings#contrast", title: "Try three labels near the 4.5:1 threshold" },
+    );
+  }
+  if (["horizontal-overflow", "flex-blowout", "flex-truncation", "intrinsic-sizing", "text-clipping"].includes(slug)) {
+    exercises.push(
+      { href: "/vlint/docs/quickstart", title: "Reproduce a receipt that runs off the screen" },
+      { href: "/vlint#receipt", title: "Compare the receipt at two phone widths" },
+    );
+  }
+  return exercises;
+}
+
+export const VOCAB_INDEX_TITLE = "UI design glossary";
+export const VOCAB_INDEX_LEAD =
+  "A filter needs a date range. Should it open a tooltip, a popover, or a dialog? Start with what someone needs to do, compare the controls, and try the keyboard test.";
+export const VOCAB_SKILL_TITLE = "UI design vocabulary for coding agents";
+export const VOCAB_SKILL_LEAD =
+  "Give a coding agent the words for a UI change and a way to test it. The skill shows how to turn a request for a popup into a decision about focus, dismissal, and what gets saved.";
+
+export const VOCAB_SKILL_SETUP = [
+  { name: "Codex", path: ".agents/skills/vapor-design-vocab/SKILL.md", docs: "https://developers.openai.com/codex/skills/" },
+  { name: "Claude Code", path: ".claude/skills/vapor-design-vocab/SKILL.md", docs: "https://code.claude.com/docs/en/skills" },
+] as const;
+
+function instructions(prompt: VocabPromptPair, manualCheck: string): string[] {
+  return [
+    "## Write the request", "",
+    `“${prompt.vague}”`, "",
+    "Include the behavior you want to keep.", "",
+    `> ${prompt.precise}`, "",
+    "## How to test the requested change", "", manualCheck, "",
+  ];
+}
+
+function furtherReading(faq: readonly VocabFaqItem[], sources: readonly VocabSource[]): string[] {
+  return [
+    ...faq.flatMap(({ q, a }) => [`## ${q}`, "", a, ""]),
+    "## References", "",
+    ...sources.map(({ title, href }) => `- [${title}](${href})`), "",
+  ];
+}
+
+function entryUrl(origin: string, term: VocabTerm): string {
+  return joinUrl(origin, vocabTermMdPath(term));
+}
+
+function comparisonUrl(origin: string, slug: string): string {
+  return joinUrl(origin, vocabComparisonMdPath(slug));
+}
+
+function nav(origin: string, path: string): string[] {
+  return [
+    [
+      `[UI design glossary](${joinUrl(origin, "/vocab.md")})`,
+      `[Coding agent skill](${joinUrl(origin, "/vocab/skill.md")})`,
+      `[Interactive example](${joinUrl(origin, path)})`,
+    ].join(" · "),
+    "",
+  ];
 }
 
 export function renderVocabTermMarkdown(
   term: VocabTerm,
   origin: string,
   termMap: ReadonlyMap<string, VocabTerm>,
+  comparisons: readonly VocabComparison[] = [],
 ): string {
-  const pillar = pillarMetaById(term.pillar);
-  const path = vocabTermPath(term);
-  const mdPath = vocabTermMdPath(term);
-  const lines: string[] = [
-    `# ${term.term}`,
-    "",
-    `> ${term.summary}`,
-    "",
-    `- **Canonical URL:** ${joinUrl(origin, path)}`,
-    `- **Markdown:** ${joinUrl(origin, mdPath)}`,
-    `- **Discipline:** ${term.discipline === "design" ? "Design Engineering" : "Software Engineering"}`,
-    `- **Pillar:** ${pillar?.label ?? term.pillar}`,
-  ];
-  if (term.aka.length > 0) {
-    lines.push(`- **Also called:** ${term.aka.join(", ")}`);
+  const problem = term.pillar === "defects";
+  const lines = [`# ${term.term}`, "", term.summary, ""];
+  if (term.aka.length > 0) lines.push(`Also called ${term.aka.join(", ")}.`, "");
+  lines.push(
+    problem ? "## Where to look" : "## When to use it", "",
+    ...term.whenToUse, "",
+    problem ? "## Other explanations" : "## When to choose another approach", "",
+    ...term.whenNotToUse, "",
+    problem ? "## What to inspect" : "## How it works", "",
+    ...term.anatomy.map(({ label, role }) => `- **${label}.** ${role}`), "",
+  );
+  if (term.cssPrimitives?.length) {
+    lines.push("## Implementation details", "", term.cssPrimitives.map((s) => "`" + s + "`").join(", "), "");
   }
-  if (term.uiComponent) {
-    lines.push(`- **Vapor UI primitive:** \`@vaportown/ui\` (\`${term.uiComponent}\`)`);
-  }
-  lines.push("", "## How to tell a coding agent", "");
-  lines.push(`- **Avoid vague prompt:** "${term.agentPrompts.vague}"`);
-  lines.push(`- **Use exact prompt:** "${term.agentPrompts.precise}"`);
-  lines.push(`- **Verify with ra:** \`${term.agentPrompts.verifyCmd}\``, "");
-
-  lines.push("## When to use", "");
-  for (const item of term.whenToUse) {
-    lines.push(`- ${item}`);
-  }
-  if (term.whenNotToUse.length > 0) {
-    lines.push("", "## When not to use", "");
-    for (const item of term.whenNotToUse) {
-      lines.push(`- ${item}`);
-    }
-  }
-
-  lines.push("", "## Anatomy", "", "| Part | Role |", "| --- | --- |");
-  for (const part of term.anatomy) {
-    lines.push(`| ${escapeMdCell(part.label)} | ${escapeMdCell(part.role)} |`);
-  }
-
-  lines.push("", "## Visual lint rules in ra", "", "| Finding | Coverage | Failure mode | Expected signal |", "| --- | --- | --- | --- |");
-  for (const rule of term.raRules) {
+  lines.push(...instructions(term.agentPrompts, term.manualCheck));
+  if (term.vlintRules.length) {
     lines.push(
-      `| \`${rule.finding}\` | ${rule.status} | ${escapeMdCell(rule.defectLabel)} | ${escapeMdCell(rule.expectedSignal)} |`,
+      "## What vlint can flag", "",
+      ...term.vlintRules.flatMap(({ finding, defectLabel, expectedSignal }) => [
+        "### " + defectLabel, "", "`" + finding + "` · " + expectedSignal, "",
+      ]),
+      `[Set up vlint](${joinUrl(origin, "/vlint/docs/quickstart")}). ${VOCAB_LOOK_NOTE}`, "",
+      "```bash", VOCAB_LOOK_COMMAND, "```", "",
+      `[Read the findings](${joinUrl(origin, "/vlint/docs/findings")})`, "",
     );
   }
-
-  if (term.confusedWith.length > 0) {
-    lines.push("", "## Often confused with", "");
-    for (const rel of term.confusedWith) {
-      const target = termMap.get(rel.slug);
-      const targetName = target?.term ?? rel.slug;
-      const targetUrl = target ? joinUrl(origin, vocabTermMdPath(target)) : joinUrl(origin, `/vocab/${rel.slug}.md`);
-      lines.push(`- [${targetName}](${targetUrl}): ${rel.difference}`);
+  const related = term.confusedWith.flatMap(({ slug, difference }) => {
+    const item = termMap.get(slug);
+    return item ? [`- [${item.term}](${entryUrl(origin, item)}). ${difference}`] : [];
+  });
+  for (const cmp of comparisons) {
+    if (cmp.leftSlug === term.slug || cmp.rightSlug === term.slug) {
+      related.push(`- [${cmp.title}](${comparisonUrl(origin, cmp.slug)})`);
     }
   }
-
-  if (term.tokensUsed.length > 0 || (term.cssPrimitives && term.cssPrimitives.length > 0)) {
-    lines.push("", "## Tokens and CSS primitives", "");
-    if (term.tokensUsed.length > 0) {
-      lines.push(`- **Vapor tokens:** ${term.tokensUsed.map((t) => `\`${t}\``).join(", ")}`);
-    }
-    if (term.cssPrimitives && term.cssPrimitives.length > 0) {
-      lines.push(`- **CSS primitives:** ${term.cssPrimitives.map((c) => `\`${c}\``).join(", ")}`);
-    }
+  if (related.length) lines.push("## Related decisions", "", ...related, "");
+  const exercises = vocabExercises(term.slug);
+  if (exercises.length) {
+    lines.push("## Try it", "", ...exercises.map(({ title, href }) => `- [${title}](${joinUrl(origin, href)})`), "");
   }
-
-  lines.push("", "## Questions and answers", "");
-  for (const item of term.faq) {
-    lines.push(`### ${item.q}`, "", item.a, "");
-  }
-
-  return `${lines.join("\n").trimEnd()}\n`;
+  lines.push(...furtherReading(term.faq, term.sources), ...nav(origin, vocabTermPath(term)));
+  return lines.join("\n");
 }
 
 export function renderVocabComparisonMarkdown(
@@ -273,319 +319,149 @@ export function renderVocabComparisonMarkdown(
 ): string {
   const left = termMap.get(cmp.leftSlug);
   const right = termMap.get(cmp.rightSlug);
-  const path = vocabComparisonPath(cmp.slug);
-  const mdPath = vocabComparisonMdPath(cmp.slug);
-
-  const lines: string[] = [
-    `# ${cmp.title}`,
-    "",
-    `> ${cmp.summary}`,
-    "",
-    `- **Canonical URL:** ${joinUrl(origin, path)}`,
-    `- **Markdown:** ${joinUrl(origin, mdPath)}`,
-    `- **Decision rule:** ${cmp.decisionRule}`,
-  ];
-  if (left) {
-    lines.push(`- **${left.term}:** [${left.term}](${joinUrl(origin, vocabTermMdPath(left))})`);
-  }
-  if (right) {
-    lines.push(`- **${right.term}:** [${right.term}](${joinUrl(origin, vocabTermMdPath(right))})`);
-  }
-
-  lines.push(
-    "",
-    "## Comparison matrix",
-    "",
-    `| Criterion | ${escapeMdCell(left?.term ?? cmp.leftSlug)} | ${escapeMdCell(right?.term ?? cmp.rightSlug)} |`,
+  if (!left || !right) throw new Error(`Unknown term in ${cmp.slug}`);
+  const termLink = (term: VocabTerm) => `[${term.term}](${entryUrl(origin, term)})`;
+  return [
+    `# ${cmp.title}`, "", cmp.summary, "",
+    "## How to choose", "", cmp.decisionRule, "",
+    `| Question | ${termLink(left)} | ${termLink(right)} |`,
     "| --- | --- | --- |",
-  );
-  for (const row of cmp.matrix) {
-    lines.push(`| ${escapeMdCell(row.criterion)} | ${escapeMdCell(row.left)} | ${escapeMdCell(row.right)} |`);
+    ...cmp.matrix.map(({ criterion, left, right }) =>
+      "| " + [criterion, left, right].map(escapeMdCell).join(" | ") + " |"),
+    "",
+    "## Try both examples", "",
+    `[Open the comparison with JavaScript enabled](${joinUrl(origin, vocabComparisonPath(cmp.slug))}#try-both-examples).`, "",
+    cmp.tryExamples, "",
+    ...instructions(cmp.agentPrompt, cmp.manualCheck),
+    ...furtherReading(cmp.faq, vocabSources(left, right)),
+    ...nav(origin, vocabComparisonPath(cmp.slug)),
+  ].join("\n");
+}
+
+function directory(
+  terms: readonly VocabTerm[], comparisons: readonly VocabComparison[], origin: string, compact: boolean,
+): string {
+  const lines = [
+    `# ${VOCAB_INDEX_TITLE}`, "",
+    compact ? "Find a UI pattern, a comparison, or a symptom. Each entry includes a change request and a manual test." : VOCAB_INDEX_LEAD,
+    "",
+    `[Coding agent skill](${joinUrl(origin, "/vocab/skill.md")})`, "",
+    "## Compare two options", "",
+    ...comparisons.map((cmp) => `- [${cmp.title}](${comparisonUrl(origin, cmp.slug)})` + (compact ? "" : `. ${cmp.decisionRule}`)), "",
+  ];
+  for (const pillar of VOCAB_PILLARS) {
+    const entries = terms.filter((term) => term.pillar === pillar.id);
+    if (!entries.length) continue;
+    lines.push(`## ${pillar.label}`, "");
+    if (!compact) lines.push(pillar.description, "");
+    lines.push(...entries.map((term) => `- [${term.term}](${entryUrl(origin, term)})` + (compact ? "" : `. ${term.summary}`)), "");
   }
-
-  lines.push("", "## Prompting a coding agent", "");
-  lines.push(`- **Avoid vague prompt:** "${cmp.agentPrompt.vague}"`);
-  lines.push(`- **Use exact prompt:** "${cmp.agentPrompt.precise}"`);
-  lines.push(`- **Verify with ra:** \`${cmp.agentPrompt.verifyCmd}\``, "");
-
-  lines.push("## Questions and answers", "");
-  for (const item of cmp.faq) {
-    lines.push(`### ${item.q}`, "", item.a, "");
-  }
-
-  return `${lines.join("\n").trimEnd()}\n`;
+  return lines.join("\n");
 }
 
 export function renderVocabIndexMarkdown(
-  terms: readonly VocabTerm[],
-  comparisons: readonly VocabComparison[],
-  origin: string,
+  terms: readonly VocabTerm[], comparisons: readonly VocabComparison[], origin: string,
 ): string {
-  const coverage = computeRaCoverageMatrix(terms);
-  const enforced = coverage.filter((c) => c.status === "enforced").length;
-  const lines: string[] = [
-    "# Vapor Engineering Vocabulary",
-    "",
-    "> Shared visual and technical vocabulary for humans and coding agents: live @vaportown/ui components, CSS layout geometry, motion physics, exact prompt grammar, and deterministic ra visual lint rules.",
-    "",
-    `- **Canonical URL:** ${joinUrl(origin, "/vocab")}`,
-    `- **Dedicated llms.txt:** ${joinUrl(origin, "/vocab/llms.txt")}`,
-    `- **Installable coding-agent skill:** ${joinUrl(origin, "/vocab/skill.md")}`,
-    `- **Entries:** ${terms.length} canonical terms, ${comparisons.length} side-by-side disambiguations, ${enforced} enforced ra rule classes`,
-    "",
-  ];
-
-  for (const discipline of VOCAB_DISCIPLINES) {
-    const dTerms = terms.filter((t) => t.discipline === discipline.id);
-    if (dTerms.length === 0) continue;
-    lines.push(`## ${discipline.label}`, "", discipline.description, "");
-    for (const pillarId of discipline.pillars) {
-      const pTerms = dTerms.filter((t) => t.pillar === pillarId);
-      if (pTerms.length === 0) continue;
-      const pMeta = pillarMetaById(pillarId);
-      lines.push(`### ${pMeta?.label ?? pillarId} (${pTerms.length})`, "");
-      for (const term of pTerms) {
-        lines.push(`- [${term.term}](${joinUrl(origin, vocabTermMdPath(term))}): ${term.summary}`);
-      }
-      lines.push("");
-    }
-  }
-
-  if (comparisons.length > 0) {
-    lines.push(`## Side-by-side disambiguations (${comparisons.length})`, "");
-    for (const cmp of comparisons) {
-      lines.push(`- [${cmp.title}](${joinUrl(origin, vocabComparisonMdPath(cmp.slug))}): ${cmp.decisionRule}`);
-    }
-    lines.push("");
-  }
-
-  lines.push("## ra Visual Linter coverage", "", "| Finding | Status | Mapped terms |", "| --- | --- | ---: |");
-  for (const row of coverage) {
-    lines.push(`| \`${row.finding}\` | ${row.status} | ${row.termCount} |`);
-  }
-
-  return `${lines.join("\n").trimEnd()}\n`;
+  return directory(terms, comparisons, origin, false);
 }
 
 export function renderVocabLlmsTxt(
-  terms: readonly VocabTerm[],
-  comparisons: readonly VocabComparison[],
-  origin: string,
+  terms: readonly VocabTerm[], comparisons: readonly VocabComparison[], origin: string,
 ): string {
-  const lines: string[] = [
-    "# Vapor Engineering Vocabulary (vapor.town/vocab)",
-    "",
-    "> Canonical design engineering and software engineering vocabulary with live @vaportown/ui primitives, exact prompts for Claude Code, Codex, and Antigravity, and deterministic ra visual lint rules.",
-    "",
-    `- Hub: ${joinUrl(origin, "/vocab")}`,
-    `- Full index (Markdown): ${joinUrl(origin, "/vocab.md")}`,
-    `- Coding-agent skill (SKILL.md): ${joinUrl(origin, "/vocab/skill.md")}`,
-    `- ra Visual Linter: ${joinUrl(origin, "/ra")}`,
-    "",
-  ];
+  return directory(terms, comparisons, origin, true);
+}
 
-  for (const pillar of VOCAB_PILLARS) {
-    const pTerms = terms.filter((t) => t.pillar === pillar.id);
-    if (pTerms.length === 0) continue;
-    lines.push(`## ${pillar.label}`, "");
-    for (const term of pTerms) {
-      lines.push(`- [${term.term}](${joinUrl(origin, vocabTermMdPath(term))}): ${term.summary}`);
-    }
-    lines.push("");
-  }
-
-  if (comparisons.length > 0) {
-    lines.push("## Disambiguations (X vs Y)", "");
-    for (const cmp of comparisons) {
-      lines.push(`- [${cmp.title}](${joinUrl(origin, vocabComparisonMdPath(cmp.slug))}): ${cmp.decisionRule}`);
-    }
-    lines.push("");
-  }
-
-  return `${lines.join("\n").trimEnd()}\n`;
+export function vocabLlmsSection(origin: string): string {
+  return [
+    "## UI design glossary", "",
+    `- [Terms and comparisons](${joinUrl(origin, "/vocab.md")}) with examples, implementation notes, and manual tests`,
+    `- [Short index](${joinUrl(origin, "/vocab/llms.txt")}) with a Markdown link for each entry`,
+    `- [Coding agent skill](${joinUrl(origin, "/vocab/skill.md")}) for writing and testing UI changes`,
+    "",
+  ].join("\n");
 }
 
 export function renderVocabSkillMarkdown(
-  terms: readonly VocabTerm[],
-  comparisons: readonly VocabComparison[],
-  origin: string,
+  terms: readonly VocabTerm[], comparisons: readonly VocabComparison[], origin: string,
 ): string {
-  const componentTerms = terms.filter((t) => t.pillar === "components");
-  const layoutTerms = terms.filter((t) => t.pillar === "layout");
-  const defectTerms = terms.filter((t) => t.pillar === "defects");
-
-  const lines: string[] = [
+  const example = comparisons.find((cmp) => cmp.slug === "popover-vs-tooltip");
+  return [
     "---",
     "name: vapor-design-vocab",
-    "description: Use exact design engineering vocabulary, @vaportown/ui primitives, and deterministic ra visual lint checks when building or reviewing web UI.",
-    "---",
-    "",
-    "# Vapor Design Engineering Vocabulary Skill",
-    "",
-    `Canonical reference: ${joinUrl(origin, "/vocab")} (machine index: ${joinUrl(origin, "/vocab/llms.txt")}).`,
-    "",
-    "## Core operating rules",
-    "",
-    "1. Translate vague visual requests into exact browser, layout, and component terms before editing code.",
-    "2. Prefer zero-dependency WAI-ARIA primitives from `@vaportown/ui` and semantic foundation tokens over ad-hoc divs and hardcoded RGBA ink.",
-    "3. Treat overlays as first-class states: check viewport collision, focus trapping, Escape dismissal, and painted contrast.",
-    "4. After editing layout or components, verify rendered geometry with `ra look` or `ra check` across desktop, phone, dark, and narrow viewports.",
-    "",
-    "## Fast disambiguation table",
-    "",
-    "| Confusion | Decision rule | Reference |",
-    "| --- | --- | --- |",
-  ];
-
-  for (const cmp of comparisons.slice(0, 14)) {
-    lines.push(
-      `| ${escapeMdCell(cmp.title)} | ${escapeMdCell(cmp.decisionRule)} | ${joinUrl(origin, vocabComparisonMdPath(cmp.slug))} |`,
-    );
-  }
-
-  lines.push("", "## High-leverage layout invariants", "");
-  for (const term of layoutTerms.slice(0, 12)) {
-    lines.push(`- **${term.term}** (\`${term.slug}\`): ${term.agentPrompts.precise}`);
-  }
-
-  lines.push("", "## Component vocabulary quick index", "");
-  lines.push(
-    componentTerms
-      .map((t) => `\`${t.slug}\` (${t.term}${t.uiComponent ? ` -> ${t.uiComponent}` : ""})`)
-      .join(" · "),
-  );
-
-  lines.push("", "## Visual defect verification loop with ra", "", "| Defect | ra finding | Command |", "| --- | --- | --- |");
-  for (const defect of defectTerms) {
-    const primary = defect.raRules[0];
-    lines.push(
-      `| ${escapeMdCell(defect.term)} | \`${primary?.finding ?? "expect"}\` | \`${defect.agentPrompts.verifyCmd}\` |`,
-    );
-  }
-
-  return `${lines.join("\n").trimEnd()}\n`;
-}
-
-function wrapSvgLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = text.trim().split(/\s+/);
-  const out: string[] = [];
-  let line = "";
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (next.length <= maxChars) {
-      line = next;
-    } else {
-      if (line) out.push(line);
-      line = word;
-      if (out.length === maxLines - 1) break;
-    }
-  }
-  if (line && out.length < maxLines) out.push(line);
-  if (out.length === maxLines && words.join(" ").length > out.join(" ").length) {
-    out[maxLines - 1] = `${out[maxLines - 1]!.slice(0, Math.max(0, maxChars - 3))}...`;
-  }
-  return out;
-}
-
-/**
- * Generates a crisp, self-contained OpenMono editorial SVG card for social embeds
- * and Google Image Pack indexing (no external network fonts required).
- */
-export function renderVocabDiagramSvg(term: VocabTerm): string {
-  const pillar = pillarMetaById(term.pillar);
-  const summaryLines = wrapSvgLines(term.summary, 66, 3);
-  const promptLines = wrapSvgLines(term.agentPrompts.precise, 64, 2);
-  const primaryRa = term.raRules[0];
-  const anatomyBoxes = term.anatomy.slice(0, 4);
-
-  const anatomySvg = anatomyBoxes
-    .map((part, idx) => {
-      const x = 64 + idx * 272;
-      const label = escapeXml(part.label.slice(0, 22));
-      const role = escapeXml(part.role.slice(0, 32));
-      return [
-        `  <rect x="${x}" y="352" width="256" height="86" rx="10" fill="#232323" stroke="rgba(242,242,240,0.18)" />`,
-        `  <text x="${x + 16}" y="382" fill="#e85d2a" font-size="13" font-weight="700">${String(idx + 1).padStart(2, "0")} · ${label}</text>`,
-        `  <text x="${x + 16}" y="410" fill="#d0d0cc" font-size="12">${role}</text>`,
-      ].join("\n");
-    })
-    .join("\n");
-
-  const summarySvg = summaryLines
-    .map(
-      (line, idx) =>
-        `  <text x="64" y="${214 + idx * 30}" fill="#d6d6d2" font-size="20">${escapeXml(line)}</text>`,
-    )
-    .join("\n");
-
-  const promptSvg = promptLines
-    .map(
-      (line, idx) =>
-        `  <text x="84" y="${516 + idx * 24}" fill="#f2f2f0" font-size="15">${escapeXml(line)}</text>`,
-    )
-    .join("\n");
-
-  return [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">',
-    `  <title>${escapeXml(term.term)} · Vapor Engineering Vocabulary</title>`,
-    '  <rect width="1200" height="630" fill="#121212" />',
-    '  <rect x="24" y="24" width="1152" height="582" rx="16" fill="#181818" stroke="rgba(242,242,240,0.14)" />',
-    '  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">',
-    `  <text x="64" y="84" fill="#e85d2a" font-size="16" font-weight="700" letter-spacing="1.2">VAPOR.TOWN/VOCAB · ${escapeXml((pillar?.shortLabel ?? term.pillar).toUpperCase())}</text>`,
-    `  <text x="1136" y="84" fill="#a3a39e" font-size="15" text-anchor="end">${escapeXml(primaryRa ? `ra:${primaryRa.finding} (${primaryRa.status})` : "ra visual lint")}</text>`,
-    '  <line x1="64" y1="104" x2="1136" y2="104" stroke="rgba(242,242,240,0.14)" />',
-    `  <text x="64" y="168" fill="#f2f2f0" font-size="46" font-weight="700">${escapeXml(term.term)}</text>`,
-    summarySvg,
-    '  <text x="64" y="334" fill="#a3a39e" font-size="13" font-weight="700" letter-spacing="1">ANATOMY</text>',
-    anatomySvg,
-    '  <rect x="64" y="468" width="1072" height="102" rx="10" fill="#121212" stroke="rgba(232,93,42,0.45)" />',
-    '  <text x="84" y="492" fill="#2fa36b" font-size="13" font-weight="700">EXACT AGENT PROMPT</text>',
-    promptSvg,
-    "  </g>",
-    "</svg>",
-    "",
+    "description: Choose a UI pattern, explain its behavior, and test a change when a request about a control, interaction, or layout is ambiguous.",
+    "---", "",
+    "# " + VOCAB_SKILL_TITLE, "",
+    "1. Name the action the person wants to take. Read the affected view, the project’s instructions, and its tests. Find the closest component the project already uses.",
+    "2. Describe who takes the action, what opens or moves, what persists on dismissal, and where focus belongs. Resolve any ambiguity that would change the outcome.",
+    `3. If useful, look up the term in the [index of ${terms.length} entries and ${comparisons.length} comparisons](${joinUrl(origin, "/vocab/llms.txt")}). Keep private text, paths, and screenshots local.`,
+    "4. State a test that would fail before the edit. Reproduce the problem, make the change, and repeat the same actions. Also try a neighboring case that should keep working.", "",
+    ...(example ? [
+      `## [${example.title}](${comparisonUrl(origin, example.slug)})`, "",
+      `A reviewer asks, “${example.agentPrompt.vague}”`, "",
+      example.decisionRule, "",
+      "If the reviewer wants controls inside the panel, use this request.", "",
+      `> ${example.agentPrompt.precise}`, "",
+      example.manualCheck, "",
+    ] : []),
+    "## Test the result", "",
+    "- Use the project’s browser tests. Include a narrow window and a wide one. For keyboard changes, check entry, traversal, dismissal, and focus after dismissal. For motion, include the reduced-motion preference.",
+    `- If the project uses [vlint](${joinUrl(origin, "/vlint/docs/quickstart")}), inspect the rendered page. ${VOCAB_LOOK_NOTE}`,
+    "", "```bash", VOCAB_LOOK_COMMAND, "```", "",
+    "In a configured project, `npx vlint check` exits 1 for unaccepted findings. A screenshot cannot tell you what a screen reader announced or which control received a keystroke.", "",
+    "Report the steps you ran, the observed result, the comparison case, and anything you could not test.", "",
   ].join("\n");
+}
+
+// Keep whole words and balance the final line. Longer copy must fit the
+// available lines before publication. The renderer never shortens a claim.
+function cardLines(text: string, width: number): string[] {
+  function wrap(limit: number) {
+    const lines: string[] = [];
+    let line = "";
+    for (const word of text.split(/\s+/u)) {
+      if (line && line.length + word.length + 1 > limit) {
+        lines.push(line);
+        line = "";
+      }
+      line += (line ? " " : "") + word;
+    }
+    return [...lines, line];
+  }
+  const maxLines = wrap(width).length;
+  let limit = Math.ceil(text.length / maxLines);
+  while (limit < width && wrap(limit).length > maxLines) limit++;
+  return wrap(limit);
+}
+
+function renderVocabCard(
+  label: string, title: string, summary: string, instruction: string, task: string,
+): string {
+  function paragraph(copy: string, width: number, y: number, step: number) {
+    return cardLines(copy, width)
+      .map((line, i) => `<tspan x="64" y="${y + step * i}">${escapeXml(line)}</tspan>`)
+      .join("\n");
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="name">
+<title id="name">${escapeXml(title)}</title>
+<rect width="1200" height="630" fill="#151515"/>
+<rect y="378" width="1200" height="252" fill="#f7f6f1"/>
+<g font-family="Helvetica, Arial, DejaVu Sans, sans-serif">
+  <circle cx="76" cy="67" r="12" fill="#ff7644"/>
+  <text x="104" y="76" font-size="25" font-weight="bold" fill="#ff865d">Vapor / ${escapeXml(label)}</text>
+  <text x="1136" y="76" text-anchor="end" font-size="24" fill="#c1c1bb">vapor.town/vocab</text>
+  <text x="62" y="158" font-size="${title.length > 32 ? 46 : title.length > 25 ? 54 : 62}" font-weight="bold" fill="#fff">${escapeXml(title)}</text>
+  <text font-size="26" fill="#e6e4de">${paragraph(summary, 69, 217, 36)}</text>
+  <text x="64" y="443" font-size="25" font-weight="bold" fill="#a1320b">${escapeXml(instruction)}</text>
+  <text font-size="25" fill="#202020">${paragraph(task, 74, 493, 36)}</text>
+</g>
+</svg>`;
+}
+
+export function renderVocabDiagramSvg(term: VocabTerm): string {
+  const label = VOCAB_PILLARS.find((pillar) => pillar.id === term.pillar)?.shortLabel ?? "UI design";
+  return renderVocabCard(label, term.term, term.summary, "How to test it", term.manualCheck);
 }
 
 export function renderVocabComparisonDiagramSvg(cmp: VocabComparison): string {
-  const summaryLines = wrapSvgLines(cmp.summary, 66, 2);
-  const ruleLines = wrapSvgLines(cmp.decisionRule, 64, 2);
-  const rows = cmp.matrix.slice(0, 3);
-
-  const rowSvg = rows
-    .map((r, idx) => {
-      const y = 310 + idx * 54;
-      return [
-        `  <rect x="64" y="${y}" width="1072" height="44" rx="8" fill="#232323" stroke="rgba(242,242,240,0.12)" />`,
-        `  <text x="84" y="${y + 27}" fill="#e85d2a" font-size="14" font-weight="700">${escapeXml(r.criterion.slice(0, 20))}</text>`,
-        `  <text x="320" y="${y + 27}" fill="#f2f2f0" font-size="14">${escapeXml(r.left.slice(0, 34))}</text>`,
-        `  <text x="730" y="${y + 27}" fill="#d0d0cc" font-size="14">${escapeXml(r.right.slice(0, 34))}</text>`,
-      ].join("\n");
-    })
-    .join("\n");
-
-  return [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img">',
-    `  <title>${escapeXml(cmp.title)} · Vapor Engineering Vocabulary</title>`,
-    '  <rect width="1200" height="630" fill="#121212" />',
-    '  <rect x="24" y="24" width="1152" height="582" rx="16" fill="#181818" stroke="rgba(242,242,240,0.14)" />',
-    '  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace">',
-    '  <text x="64" y="84" fill="#e85d2a" font-size="16" font-weight="700" letter-spacing="1.2">VAPOR.TOWN/VOCAB · SIDE-BY-SIDE DISAMBIGUATION</text>',
-    '  <line x1="64" y1="104" x2="1136" y2="104" stroke="rgba(242,242,240,0.14)" />',
-    `  <text x="64" y="168" fill="#f2f2f0" font-size="44" font-weight="700">${escapeXml(cmp.title)}</text>`,
-    ...summaryLines.map(
-      (line, idx) =>
-        `  <text x="64" y="${214 + idx * 30}" fill="#d6d6d2" font-size="20">${escapeXml(line)}</text>`,
-    ),
-    rowSvg,
-    '  <rect x="64" y="486" width="1072" height="84" rx="10" fill="#121212" stroke="rgba(47,163,107,0.45)" />',
-    '  <text x="84" y="510" fill="#2fa36b" font-size="13" font-weight="700">DECISION RULE</text>',
-    ...ruleLines.map(
-      (line, idx) =>
-        `  <text x="84" y="${536 + idx * 22}" fill="#f2f2f0" font-size="15">${escapeXml(line)}</text>`,
-    ),
-    "  </g>",
-    "</svg>",
-    "",
-  ].join("\n");
+  return renderVocabCard("UI design", cmp.title, cmp.summary, "How to choose", cmp.decisionRule);
 }

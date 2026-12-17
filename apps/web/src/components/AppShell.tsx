@@ -39,22 +39,12 @@ const ShortcutCheatsheet = lazyWithRetry(
   "ShortcutCheatsheet",
 );
 import { trackPageView } from "../lib/analytics";
-import {
-  CANONICAL_VAPOR_ICON_PARAMS,
-} from "../lib/vapor-icon";
 import { CoastalWorld } from "./CoastalWorld";
 import { VaporIconMark } from "./VaporMark";
-
-const INSTALL_CMD =
-  "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh";
+import { CLI_QUICK_SETUP } from "../data/product";
 
 function AppShellInner({ children }: { readonly children: ReactNode }) {
-  const { pathname, hash } = useRouterState({
-    select: (s) => ({
-      pathname: s.location.pathname,
-      hash: s.location.hash,
-    }),
-  });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const toast = useToast();
   const footerContent = useRef<HTMLDivElement>(null);
@@ -77,12 +67,14 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       ogAlt?: string | undefined;
       ogType?: string | undefined;
       markdownHref?: string | undefined;
+      noindex?: boolean | undefined;
     }) => {
       if (cancelled || !opts.title || !opts.description) return;
       applyDocumentMeta({
         title: opts.title,
         description: opts.description,
         canonicalPath: opts.canonicalPath ?? cleanPath,
+        noindex: opts.noindex ?? false,
         ogImage: opts.ogImage ?? "/og/vapor-default.png",
         ...(opts.ogVideo ? { ogVideo: opts.ogVideo } : {}),
         ogAlt: opts.ogAlt ?? DEFAULT_SHARE_CARD_ALT,
@@ -95,11 +87,12 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
     if (routeMeta) {
       commitMeta({
         title: routeMeta.title,
+        noindex: routeMeta.noindex,
         description: routeMeta.description,
         ogImage: routeMeta.ogImage,
         ogVideo: routeMeta.ogVideo,
         ogAlt: routeMeta.ogAlt,
-        ogType: cleanPath === "/buildlog" || cleanPath === "/vision" ? "article" : "website",
+        ogType: cleanPath === "/buildlog" || cleanPath === "/prompts" ? "article" : "website",
         markdownHref: routeMeta.markdownHref,
       });
     } else if (cleanPath.startsWith("/blog/")) {
@@ -109,6 +102,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         if (!post) return;
         commitMeta({
           title: `${post.title} · Vapor`,
+          noindex: !post.indexable,
           description: post.dek,
           ogImage: `/og/blog-${post.slug}.png`,
           ogVideo:
@@ -163,24 +157,24 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           });
         }
       });
-    } else if (cleanPath === "/ra/docs" || cleanPath.startsWith("/ra/docs/")) {
-      const slug = cleanPath === "/ra/docs" ? "quickstart" : cleanPath.slice("/ra/docs/".length);
-      void import("../data/ra-nav").then(({ getRaNavItemBySlug }) => {
-        const doc = getRaNavItemBySlug(slug);
+    } else if (cleanPath === "/vlint/docs" || cleanPath.startsWith("/vlint/docs/")) {
+      const slug = cleanPath === "/vlint/docs" ? "quickstart" : cleanPath.slice("/vlint/docs/".length);
+      void import("../data/vlint-nav").then(({ getVlintNavItemBySlug }) => {
+        const doc = getVlintNavItemBySlug(slug);
         if (doc) {
           commitMeta({
             title: `${doc.searchTitle} · Vapor`,
             description: doc.description,
             canonicalPath: doc.path,
-            ogImage: "/og/vapor-ra.png",
-            ogAlt: `${doc.title} — ra visual linter documentation on Vapor`,
+            ogImage: "/og/vapor-vlint.png",
+            ogAlt: `${doc.title} · vlint visual linter documentation on Vapor`,
             ogType: "article",
             markdownHref: doc.mdPath,
           });
         } else {
           commitMeta({
-            title: "ra guide not found · Vapor",
-            description: "Browse ra visual linter guides, findings, recipes, and CLI reference.",
+            title: "vlint guide not found · Vapor",
+            description: "Browse vlint visual linter guides, findings, recipes, and CLI reference.",
           });
         }
       });
@@ -209,59 +203,34 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           description: "Browse Vapor documentation and guides.",
         });
       }
+    } else if (cleanPath.startsWith("/news/")) {
+      const slug = cleanPath.slice("/news/".length);
+      void import("../data/news-nav").then(({ NEWS_NAV_ITEMS }) => {
+        const brief = NEWS_NAV_ITEMS.find((item) => item.slug === slug);
+        if (brief) {
+          commitMeta({
+            title: `${brief.title} · Vapor`,
+            description: brief.seoDescription,
+            canonicalPath: `/news/${brief.slug}`,
+            ogImage: "/og/vapor-blog.png",
+            ogAlt: `${brief.title} technical brief on Vapor News`.slice(0, 125),
+            ogType: "article",
+            markdownHref: `/news/${brief.slug}.md`,
+          });
+        } else {
+          commitMeta({
+            title: "Brief not found · Vapor",
+            description:
+              "Browse primary-source technical briefs across agents, harnesses, local models, and systems on Vapor.",
+          });
+        }
+      });
     }
 
     return () => {
       cancelled = true;
     };
   }, [pathname]);
-
-  // Site-wide anchor autoscroll convention:
-  // Handles initial load with #hash, cross-route /page#hash navigation, and hashchange.
-  useEffect(() => {
-    const scrollToTarget = (rawHash: string) => {
-      const cleanId = decodeURIComponent(rawHash.replace(/^#/, ""));
-      if (!cleanId) return false;
-      const el = document.getElementById(cleanId);
-      if (!el) return false;
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      el.scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
-        block: "start",
-      });
-      return true;
-    };
-
-    const activeHash = hash || window.location.hash;
-    let rafId = 0;
-    let timerId = 0;
-
-    if (activeHash) {
-      rafId = window.requestAnimationFrame(() => {
-        if (!scrollToTarget(activeHash)) {
-          timerId = window.setTimeout(() => {
-            scrollToTarget(activeHash);
-          }, 120);
-        }
-      });
-    } else {
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    }
-
-    const onHashChange = () => {
-      if (window.location.hash) {
-        scrollToTarget(window.location.hash);
-      }
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
-      window.removeEventListener("hashchange", onHashChange);
-    };
-  }, [pathname, hash]);
 
   function go(href: string) {
     if (
@@ -345,11 +314,11 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         onTrigger: () => go("/buildlog"),
       },
       {
-        id: "go-vision",
-        keys: "g v",
-        label: "Go to vision manifesto",
+        id: "go-prompts",
+        keys: "g p",
+        label: "Go to the first prompts",
         group: "Navigation",
-        onTrigger: () => go("/vision"),
+        onTrigger: () => go("/prompts"),
       },
       {
         id: "go-blog",
@@ -380,13 +349,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         onTrigger: () => go("/browser"),
       },
       {
-        id: "go-studio",
-        keys: "g s",
-        label: "Go to Vapor Studio",
-        group: "Navigation",
-        onTrigger: () => go("/studio"),
-      },
-      {
         id: "go-download",
         keys: "g i",
         label: "Go to download",
@@ -409,29 +371,15 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           {
             id: "vapor-docs",
             title: "Documentation",
-            items: DOC_NAV_ITEMS.map((doc) => ({
-              id: `doc-${doc.slug}`,
-              label: doc.navLabel,
-              description: doc.group,
-              href: doc.path,
-            })),
-          },
-          {
-            id: "machine-docs",
-            title: "Machine-readable & chronicles",
             items: [
-              {
-                id: "vision-manifesto",
-                label: "Vision & manifesto",
-                description: "Symbiosis, malleable UI, and cities of intelligence",
-                href: "/vision",
-              },
-              {
-                id: "llms-txt",
-                label: "/llms.txt",
-                description: "Index of all raw Markdown pages",
-                href: "/llms.txt",
-              },
+              ...DOC_NAV_ITEMS.filter(doc =>
+                ["getting-started", "mac-app", "vapor-browser", "in-place-rotation"].includes(doc.slug)
+              ).map(doc => ({
+                id: `doc-${doc.slug}`,
+                label: doc.navLabel,
+                href: doc.path,
+              })),
+              { id: "all-docs", label: "All docs", href: "/directory#docs" },
             ],
           },
         ],
@@ -445,15 +393,16 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       {
         id: "cmd-copy-install",
         label: "Copy Vapor install command",
-        description: INSTALL_CMD,
+        description: "Install the CLI and open Vapor in your terminal.",
         group: "Actions",
         glyph: "copy",
         keywords: ["curl", "install", "cli", "setup"],
         onSelect: () =>
           void copyText(
-            INSTALL_CMD,
+            CLI_QUICK_SETUP,
             "Install command copied",
-            "Run in macOS ARM64 or Linux shell.",
+            // claim[cli.platforms]
+            "Paste in Terminal on an Apple silicon Mac or in a Linux shell.",
           ),
       },
       {
@@ -509,7 +458,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       <SiteHeader
         brandName="Vapor"
         brandMark={
-          <VaporIconMark params={CANONICAL_VAPOR_ICON_PARAMS} size={26} />
+          <VaporIconMark size={26} />
         }
         onBrandClick={() => go("/")}
         links={[
@@ -532,12 +481,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             active: pathname === "/browser",
           },
           {
-            id: "nav-studio",
-            label: "Studio",
-            href: "/studio",
-            active: pathname === "/studio" || pathname === "/forum",
-          },
-          {
             id: "nav-blog",
             label: "Blog",
             href: "/blog",
@@ -557,10 +500,10 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         auxContent={
           <button
             type="button"
-            className="sl-pill-cta"
+            className="btn btn-primary btn-compact"
             onClick={() => go("/download")}
           >
-            <span>Download</span>
+            Download
           </button>
         }
       />
@@ -571,21 +514,22 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         <div className="sl-footer-content" ref={footerContent}>
           <div className="sl-footer-bar">
             <span className="sl-footer-brand">
-              <VaporIconMark params={CANONICAL_VAPOR_ICON_PARAMS} size={20} />
+              <VaporIconMark size={20} />
               <span>Vapor · © 2026 XTE Industries LLC</span>
             </span>
             <nav className="sl-footer-links" aria-label="Footer navigation">
               {([
-                ["Studio", "/studio"],
-                ["ra", "/ra"],
+                ["Developer tools", "/developers"],
                 ["Vocab", "/vocab"],
                 ["Blog", "/blog"],
+                ["News", "/news"],
                 ["Docs", "/docs/getting-started"],
                 ["Workflows", "/workflows"],
+                ["Models", "/models"],
                 ["Tools", "/tools"],
                 ["Compare", "/compare"],
                 ["Directory", "/directory"],
-                ["Vision", "/vision"],
+                ["Prompts", "/prompts"],
                 ["Buildlog", "/buildlog"],
                 ["Pricing", "/pricing"],
                 ["Privacy", "/privacy"],

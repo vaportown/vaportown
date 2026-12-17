@@ -8,10 +8,99 @@ import type {
   UserD1PreparedStatementPort,
   UserD1ResultPort,
 } from "@vaportown/contracts";
+import { STORAGE_TENANT_ID_RE } from "./storage-report.js";
 
 interface D1Query {
   sql: string;
   params: string[];
+}
+
+/** No diagnostic, account, or endpoint from the management API crosses the relay. */
+export class TenantSchemaConstraint extends Error {
+  constructor() { super("Tenant schema constraint violation."); }
+
+  static matches(error: unknown): boolean {
+    return error instanceof TenantSchemaConstraint || (object(error) && typeof error["message"] === "string" &&
+      /UNIQUE constraint failed|NOT NULL constraint failed/i.test(error["message"]));
+  }
+}
+
+export class TenantRateLimit extends Error {
+  constructor(readonly seconds: number) {
+    super("Tenant database is rate limited.");
+  }
+}
+
+function checkRateLimit(response: Response): void {
+  if (response.status !== 429) return;
+  // Cloudflare sends delta seconds. A malformed hint must not cause an immediate retry.
+  const hint = response.headers.get("retry-after") ?? "";
+  const delay = /^\d+$/.test(hint) ? Math.min(Number(hint), 3600) : 0;
+  void response.body?.cancel().catch(() => {});
+  throw new TenantRateLimit(delay || 300);
+}
+
+type ApiObject = Record<string, unknown>;
+function object(value: unknown): value is ApiObject {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+async function reply(response: Response): Promise<ApiObject> {
+  checkRateLimit(response);
+  const body: unknown = await response.json().catch(() => null);
+  return object(body) ? body : {};
+}
+
+function succeeded(body: ApiObject): boolean {
+  const errors = body["errors"];
+  return body["success"] === true && body["error"] == null &&
+    (errors === undefined || (Array.isArray(errors) && errors.length === 0));
+}
+
+// D1 identifies a missing database with error 7404. A bare HTTP 404 can
+// also come from an intermediary or a missing management API route.
+function absent(status: number, body: ApiObject): boolean {
+  const errors = body["errors"];
+  return status === 404 && body["success"] === false && body["result"] == null &&
+    body["error"] == null && Array.isArray(errors) && errors.length === 1 &&
+    object(errors[0]) && errors[0]["code"] === 7404;
+}
+
+function count(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function duration(value: unknown): boolean {
+  return value === undefined || (typeof value === "number" && Number.isFinite(value) && value >= 0);
+}
+
+// Cloudflare's query API permits omitted metadata. Check the counters used
+// by the port when supplied. Consumers requiring size_after check its presence.
+function statementResult(row: unknown): row is { success: true; results: ApiObject[]; meta?: ApiObject } {
+  if (!object(row) || !succeeded(row) || !Array.isArray(row["results"]) || !row["results"].every(object)) return false;
+  const meta = row["meta"];
+  if (meta === undefined) return true;
+  if (!object(meta)) return false;
+  for (const field of ["size_after", "changes", "rows_read", "rows_written"]) {
+    if (meta[field] !== undefined && !count(meta[field])) return false;
+  }
+  for (const field of ["changed_db", "served_by_primary"]) {
+    if (meta[field] !== undefined && typeof meta[field] !== "boolean") return false;
+  }
+  for (const field of ["served_by_colo", "served_by_region"]) {
+    if (meta[field] !== undefined && typeof meta[field] !== "string") return false;
+  }
+  const timings = meta["timings"];
+  return (meta["last_row_id"] === undefined || Number.isSafeInteger(meta["last_row_id"])) &&
+    duration(meta["duration"]) && (timings === undefined || (object(timings) && duration(timings["sql_duration_ms"])));
+}
+
+function tenantId(value: unknown): value is string {
+  return typeof value === "string" && STORAGE_TENANT_ID_RE.test(value);
+}
+
+function tenant(value: unknown): value is { uuid: string; name: string } {
+  return object(value) && tenantId(value["uuid"]) && typeof value["name"] === "string" && value["name"].length > 0;
 }
 
 function createCloudflareHttpD1Database(opts: {
@@ -30,19 +119,17 @@ function createCloudflareHttpD1Database(opts: {
       headers: { authorization: `Bearer ${opts.cfApiToken}`, "content-type": "application/json" },
       body: JSON.stringify({ batch: queries }),
     });
-    const body = await res.json() as {
-      success?: boolean;
-      result?: UserD1ResultPort<T>[];
-      errors?: Array<{ message?: string }>;
-    };
-    if (!res.ok || !body.success || !Array.isArray(body.result) ||
-        body.result.length !== queries.length || body.result.some(r => !r.success)) {
-      if (body.errors?.some(error => /UNIQUE constraint failed|NOT NULL constraint failed/i.test(error.message ?? ""))) {
-        throw new Error("Tenant schema constraint violation.");
+    const body = await reply(res);
+    const result = body["result"];
+    if (!res.ok || !succeeded(body) || !Array.isArray(result) ||
+        result.length !== queries.length || !result.every(statementResult)) {
+      const errors = body["errors"];
+      if (Array.isArray(errors) && errors.some(TenantSchemaConstraint.matches)) {
+        throw new TenantSchemaConstraint();
       }
       throw new Error(`Cloudflare D1 batch failed (${res.status}).`);
     }
-    return body.result;
+    return result.map(row => ({ success: true, results: row.results as T[], meta: row.meta ?? {} }));
   }
 
   function prepare(sql: string, params: string[] = []): UserD1PreparedStatementPort {
@@ -115,9 +202,10 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
     existingDatabaseId?: string | null,
   ): Promise<ProvisionedUserD1> {
     const dbName = formatUserD1DatabaseName(accountId);
-    let databaseId = existingDatabaseId?.trim() || null;
+    let databaseId = existingDatabaseId ?? null;
 
     if (this.cfAccountId && this.cfApiToken) {
+      if (databaseId !== null && !tenantId(databaseId)) throw new Error("Invalid tenant database id.");
       if (!databaseId) {
         const baseUrl = `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database`;
         const headers = {
@@ -129,30 +217,15 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
           headers,
           body: JSON.stringify({ name: dbName }),
         });
-        const body = (await res.json()) as {
-          success?: boolean;
-          result?: { uuid?: string; name?: string };
-          errors?: Array<{ code?: number; message?: string }>;
-        };
-        if (res.ok && body.success && body.result?.uuid && body.result.name === dbName) {
-          databaseId = body.result.uuid;
-        } else {
-          const listRes = await this.fetchImpl(
-            `${baseUrl}?name=${encodeURIComponent(dbName)}`,
-            { method: "GET", headers },
-          );
-          const listBody = (await listRes.json()) as {
-            success?: boolean;
-            result?: Array<{ uuid?: string; name?: string }>;
-          };
-          const match = listBody.result?.find((d) => d.name === dbName && d.uuid);
-          if (!listRes.ok || !listBody.success || !match?.uuid) {
-            throw new Error(
-              body.errors?.[0]?.message ?? `Failed to provision user D1 database ${dbName}.`,
-            );
-          }
-          databaseId = match.uuid;
+        const body = await reply(res);
+        const result = body["result"];
+        if (res.ok && succeeded(body) && tenant(result) && result.name === dbName) {
+          databaseId = result.uuid;
+        } else if (body["success"] === false) {
+          // A previous create may have committed before its reply was lost.
+          databaseId = await this.findDatabaseId(accountId);
         }
+        if (!databaseId) throw new Error("Failed to provision tenant database.");
       }
 
       let db = this.dbCache.get(databaseId);
@@ -170,7 +243,7 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
       return { databaseId, db };
     }
 
-    const localId = databaseId ?? dbName;
+    const localId = databaseId?.trim() || dbName;
     let db = this.dbCache.get(localId);
     if (!db) {
       if (!this.localFactory) {
@@ -193,37 +266,58 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
         `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database?name=${encodeURIComponent(dbName)}&page=${page}&per_page=100`,
         { method: "GET", headers: { authorization: `Bearer ${this.cfApiToken}` } },
       );
-      const body = (await res.json().catch(() => ({}))) as {
-        success?: boolean;
-        result?: Array<{ uuid?: string; name?: string }>;
-        result_info?: { total_pages?: number };
-      };
-      if (!res.ok || !body.success) throw new Error(`Failed to look up tenant database (${res.status}).`);
-      const found = body.result?.find((d) => d.name === dbName && d.uuid)?.uuid;
-      if (found) return found;
-      const totalPages = body.result_info?.total_pages;
-      const rows = body.result?.length ?? 0;
-      if (rows === 0 || (typeof totalPages === "number" ? page >= totalPages : rows < 100)) return null;
+      const body = await reply(res);
+      const result = body["result"];
+      const info = body["result_info"];
+      const failure = `Failed to look up tenant database (${res.status}).`;
+      if (!res.ok || !succeeded(body) || !Array.isArray(result) || !result.every(tenant) ||
+          (info !== undefined && !object(info))) throw new Error(failure);
+      const totalPages = info?.["total_pages"];
+      const perPage = info?.["per_page"] === undefined ? 100 : info["per_page"];
+      const total = info?.["total_count"];
+      if ((info?.["page"] !== undefined && info["page"] !== page) || !count(perPage) || perPage === 0 ||
+          (info?.["count"] !== undefined && !count(info["count"])) ||
+          (totalPages !== undefined && !count(totalPages)) || (total !== undefined && !count(total))) {
+        throw new Error(failure);
+      }
+      const matches = result.filter(d => d.name === dbName);
+      if (matches.length > 1) throw new Error(failure);
+      if (matches.length) return matches[0]!.uuid;
+      const last = totalPages ?? (total === undefined ? undefined : Math.ceil(total / perPage));
+      if (last === undefined ? result.length < perPage : page >= last) return null;
+      if (!result.length) throw new Error(failure);
     }
     throw new Error("Tenant database lookup did not finish.");
   }
 
+  async confirmDatabaseAbsent(accountId: string, databaseId: string): Promise<boolean> {
+    formatUserD1DatabaseName(accountId);
+    if (!tenantId(databaseId)) throw new Error("Invalid tenant database id.");
+    if (!this.cfAccountId || !this.cfApiToken) return false;
+    const res = await this.fetchImpl(
+      `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database/${databaseId}`,
+      { method: "GET", headers: { authorization: `Bearer ${this.cfApiToken}` } },
+    );
+    return absent(res.status, await reply(res));
+  }
+
   async deprovision(accountId: string, databaseId: string): Promise<void> {
     formatUserD1DatabaseName(accountId);
-    this.dbCache.delete(databaseId);
     if (!this.cfAccountId || !this.cfApiToken) {
+      this.dbCache.delete(databaseId);
       if (this.localFactory) return; // local test databases are dropped with the cache
       throw new Error("No Cloudflare D1 credentials configured to delete the tenant database.");
     }
-    if (!/^[A-Za-z0-9-]{1,64}$/.test(databaseId)) throw new Error("Invalid tenant database id.");
+    if (!tenantId(databaseId)) throw new Error("Invalid tenant database id.");
     const res = await this.fetchImpl(
       `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database/${databaseId}`,
       { method: "DELETE", headers: { authorization: `Bearer ${this.cfApiToken}` } },
     );
-    // 404 means an earlier attempt already deleted it.
-    if (!res.ok && res.status !== 404) {
+    const body = await reply(res);
+    if (!absent(res.status, body) && (!res.ok || !succeeded(body) || body["result"] !== null)) {
       throw new Error(`Failed to delete tenant database (${res.status}).`);
     }
+    this.dbCache.delete(databaseId);
   }
 }
 

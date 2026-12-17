@@ -1,7 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { DocPage, SiteMeta } from "@vaportown/contracts";
+import type { DocPage, SetupPrompt, SiteMeta } from "@vaportown/contracts";
+
+export function renderSetupPrompt({ title, prompt }: SetupPrompt) {
+  return ["### " + title, "", "```text", prompt, "```", ""];
+}
 
 const DOC_GROUP_ORDER: readonly DocPage["group"][] = [
   "Overview",
@@ -72,8 +76,12 @@ export function renderDocMarkdown(page: DocPage, site: SiteMeta): string {
       const headers = section.table.headers.map(escapeMarkdownCell);
       lines.push(`| ${headers.join(" | ")} |`);
       lines.push(`| ${headers.map(() => "---").join(" | ")} |`);
+      const { commandColumn } = section.table;
       for (const row of section.table.rows) {
-        lines.push(`| ${row.map(escapeMarkdownCell).join(" | ")} |`);
+        const cells = row.map((value, index) =>
+          escapeMarkdownCell(index === commandColumn ? "`" + value + "`" : value),
+        );
+        lines.push(`| ${cells.join(" | ")} |`);
       }
       lines.push("");
     }
@@ -98,6 +106,10 @@ export function renderDocMarkdown(page: DocPage, site: SiteMeta): string {
         lines.push(cmd);
       }
       lines.push("```", "");
+    }
+
+    for (const setup of section.setup ?? []) {
+      lines.push(...renderSetupPrompt(setup));
     }
 
     if (section.callout !== undefined && section.callout.trim().length > 0) {
@@ -147,15 +159,16 @@ export function renderSitemapXml(
   site: SiteMeta,
   extraPaths: readonly string[] = [],
   lastmod?: string,
+  modifiedAt?: (path: string) => string | undefined,
 ): string {
   const seen = new Set<string>();
-  const urls: string[] = [];
+  const urls: { url: string; modified: string | undefined }[] = [];
 
   const addPath = (path: string): void => {
     const fullUrl = joinUrl(site.url, path);
     if (!seen.has(fullUrl)) {
       seen.add(fullUrl);
-      urls.push(fullUrl);
+      urls.push({ url: fullUrl, modified: modifiedAt?.(path) ?? lastmod });
     }
   };
 
@@ -167,9 +180,11 @@ export function renderSitemapXml(
     addPath(page.mdPath);
   }
 
-  const lastmodLine = lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : "";
   const entries = urls
-    .map((url) => `  <url>\n    <loc>${escapeXml(url)}</loc>${lastmodLine}\n  </url>`)
+    .map(({ url, modified }) => {
+      const lastmodLine = modified ? `\n    <lastmod>${escapeXml(modified)}</lastmod>` : "";
+      return `  <url>\n    <loc>${escapeXml(url)}</loc>${lastmodLine}\n  </url>`;
+    })
     .join("\n");
 
   return [

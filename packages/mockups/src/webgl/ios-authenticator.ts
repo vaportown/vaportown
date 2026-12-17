@@ -17,7 +17,7 @@ interface TotpEntry {
 }
 
 export const AUTHENTICATOR_PRIMARY: TotpEntry = {
-  issuer: "Fernhill Console",
+  issuer: "Atlas demo",
   account: "dev@atlas-team.example",
   code: "419 728",
 };

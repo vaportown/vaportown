@@ -10,7 +10,11 @@ import type {
   UserD1DatabasePort,
   UserD1PreparedStatementPort,
 } from "@vaportown/contracts";
-import { wireFieldClocks } from "@vaportown/contracts";
+import { BLOB_LIFECYCLE_SCHEMA, blobPublication, createBlobLifecycle, type BlobBinding } from "./blob-lifecycle.js";
+import { TenantStateUnavailable } from "./tenant-state.js";
+export { TenantStateUnavailable } from "./tenant-state.js";
+export { BLOB_HOLD_MS, BLOB_REPLAY_MS, type StoredBlobMetaRow } from "./blob-lifecycle.js";
+import { SYNC_NAMESPACE_BURST, isValidSyncNamespace, wireFieldClocks } from "@vaportown/contracts";
 import { chunkRowsForD1, type D1DatabaseLike } from "@vaportown/db";
 
 export interface UserSyncQuotaRow {
@@ -27,17 +31,73 @@ export interface UserSyncQuotaRow {
   readonly updatedAtMs: number;
 }
 
+const counter = (x: unknown): x is number => typeof x === "number" && Number.isSafeInteger(x) && x >= 0;
+const object = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
+type LedgerRead = { state: string | null; last_change: number; last_entity: number; occupied: number };
+
+// Both maxima are indexed. A missing row is a fresh tenant only if no state
+// was left behind. Do not turn an interrupted restore into a fresh account.
+const ledgerColumns = `l.state,
+  COALESCE((SELECT MAX(server_seq) FROM _vapor_changelog),0) AS last_change,
+  COALESCE((SELECT MAX(updated_seq) FROM _vapor_entities),0) AS last_entity,
+  CASE WHEN l.state IS NULL THEN (
+    EXISTS(SELECT 1 FROM _vapor_blobs_meta) OR EXISTS(SELECT 1 FROM _vapor_blob_state) OR
+    EXISTS(SELECT 1 FROM _vapor_blob_repairs) OR EXISTS(SELECT 1 FROM _vapor_plugin_schemas) OR
+    EXISTS(SELECT 1 FROM _vapor_blob_cleanup) OR EXISTS(SELECT 1 FROM _vapor_blob_refs)
+  ) ELSE 0 END AS occupied`;
+const ledgerFrom = "FROM (SELECT 1) AS seed LEFT JOIN _vapor_ledger l ON l.id=1";
+
+function decodeLedger(row: LedgerRead | null): UserSyncQuotaRow | null {
+  if (!row || row.occupied !== 0 || !counter(row.last_change) || !counter(row.last_entity)) {
+    throw new TenantStateUnavailable();
+  }
+  if (row.state === null && !row.last_change && !row.last_entity) return null;
+  let value: unknown;
+  try { value = typeof row.state === "string" ? JSON.parse(row.state) : null; }
+  catch { throw new TenantStateUnavailable(); }
+  if (!object(value) || typeof value.accountId !== "string" || !value.accountId ||
+      typeof value.d1DatabaseId !== "string" || !value.d1DatabaseId ||
+      !counter(value.headSeq) || value.headSeq !== row.last_change || value.headSeq !== row.last_entity ||
+      !counter(value.watermarkSeq) || value.watermarkSeq > value.headSeq ||
+      ![value.r2Bytes, value.d1Bytes, value.monthlyWriteOps, value.monthlyBlobPuts, value.updatedAtMs].every(counter) ||
+      typeof value.quotaPeriodYm !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value.quotaPeriodYm)) {
+    throw new TenantStateUnavailable();
+  }
+  if (value.buckets !== undefined && (!object(value.buckets) || Object.entries(value.buckets).some(([ns, b]) =>
+    !isValidSyncNamespace(ns) || !object(b) || typeof b.tokens !== "number" || !Number.isFinite(b.tokens) ||
+    b.tokens < 0 || b.tokens > SYNC_NAMESPACE_BURST || !counter(b.lastRefillMs)))) throw new TenantStateUnavailable();
+  return value as unknown as UserSyncQuotaRow;
+}
+
+// An index can repeat a large column. Use the same upper bound both during
+// projection backfill and on future writes to that table.
+export function projectionCopies(spec: PluginTableSpec): number {
+  return (spec.indexes ?? []).reduce((n, index) => n + Math.max(...index.columns.map(
+    key => index.columns.filter(name => name === key).length)), 1);
+}
+
+/** Read a frozen copy without running tenant schema initialization. */
+export async function readTenantLedger(db: UserD1DatabasePort): Promise<UserSyncQuotaRow | null> {
+  return decodeLedger(await db.prepare(`SELECT ${ledgerColumns} ${ledgerFrom}`).first<LedgerRead>());
+}
+
 export function createTenantDirectory(db: D1DatabaseLike) {
   return {
     async lookup(accountId: string): Promise<string | null> {
       const row = await db.prepare("SELECT database_id FROM user_sync_databases WHERE account_id=?")
         .bind(accountId).first<{ database_id: string }>();
+      if (row && (typeof row.database_id !== "string" || !row.database_id)) throw new TenantStateUnavailable();
       return row?.database_id ?? null;
     },
     async register(accountId: string, databaseId: string): Promise<void> {
       await db.prepare("INSERT INTO user_sync_databases (account_id,database_id) VALUES (?,?) ON CONFLICT(account_id) DO NOTHING")
         .bind(accountId, databaseId).run();
       if (await this.lookup(accountId) !== databaseId) throw new Error("Tenant database registration mismatch.");
+    },
+    async swap(accountId: string, prior: string, next: string): Promise<void> {
+      await db.prepare("UPDATE user_sync_databases SET database_id=? WHERE account_id=? AND database_id=?")
+        .bind(next, accountId, prior).run();
+      if (await this.lookup(accountId) !== next) throw new TenantStateUnavailable();
     },
   };
 }
@@ -88,6 +148,7 @@ export const USER_D1_SCHEMA_STATEMENTS = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_vapor_blob_orphans ON _vapor_blob_refs(changed_ms) WHERE refs=0`,
   `CREATE TABLE IF NOT EXISTS _vapor_blob_cleanup (object_key TEXT PRIMARY KEY, bytes INTEGER NOT NULL)`,
+  ...BLOB_LIFECYCLE_SCHEMA,
   `CREATE TABLE IF NOT EXISTS _vapor_plugin_schemas (
     namespace TEXT NOT NULL,
     table_name TEXT NOT NULL,
@@ -110,26 +171,70 @@ export interface StoredEntityRow {
   readonly namespace: SyncNamespace;
 }
 
-export interface StoredBlobMetaRow {
-  readonly sha256: string;
-  readonly bytes: number;
-  readonly mime: string;
-  readonly generation: string;
-  readonly createdAtMs: number;
-}
-
 export function entityKey(namespace: string, table: string, pk: string): string {
   return `${namespace}\0${table}\0${pk}`;
 }
 
-export function createUserD1Store(db: UserD1DatabasePort) {
-  let schemaReady = false;
+export type DeviceCursor = {
+  readonly deviceId: string;
+  readonly ackedSeq: number;
+  readonly updatedAtMs: number;
+};
+
+export type PushSelection = {
+  readonly keys: readonly Pick<StoredEntityRow, "namespace" | "table" | "pk">[];
+  readonly tables: readonly Pick<PluginTableSpec, "namespace" | "table">[];
+};
+
+type EntityRead = {
+  namespace: SyncNamespace;
+  table_name: string;
+  pk: string;
+  hlc: HlcStamp;
+  fence: number;
+  deleted: number;
+  col_hlcs_json: string;
+  envelope_json: string;
+  bytes: number;
+  updated_seq: number;
+};
+
+type SchemaRead = { namespace: string; table_name: string; spec_json: string };
+
+export function createUserD1Store(db: UserD1DatabasePort, schema: "initialize" | "verified" = "initialize") {
+  let schemaReady = schema === "verified";
 
   async function ensureSchema(): Promise<void> {
     if (schemaReady) return;
     await db.batch(USER_D1_SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)));
     schemaReady = true;
   }
+
+  // A hibernating relay starts with a fresh store on most quiet polls.
+  // Keep cold initialization and the context read in the same D1 batch.
+  async function batchOnOpen<T>(statements: UserD1PreparedStatementPort[]) {
+    const setup = schemaReady ? [] : USER_D1_SCHEMA_STATEMENTS.map(sql => db.prepare(sql));
+    const rows = await db.batch<T>([...setup, ...statements]);
+    if (rows.length !== setup.length + statements.length || rows.some(row => !row.success)) {
+      throw new TenantStateUnavailable();
+    }
+    schemaReady = true;
+    return rows.slice(setup.length);
+  }
+
+  async function firstOnOpen<T>(statement: UserD1PreparedStatementPort): Promise<T | null> {
+    if (schemaReady) return statement.first<T>();
+    const rows = await batchOnOpen<T>([statement]);
+    return rows[0]!.results[0] ?? null;
+  }
+
+  const saveCursor = (cursor: DeviceCursor) => db.prepare(
+    `INSERT INTO _vapor_device_cursors (device_id, acked_seq, updated_at_ms)
+     VALUES (?, ?, ?)
+     ON CONFLICT(device_id) DO UPDATE SET
+       acked_seq = MAX(_vapor_device_cursors.acked_seq, excluded.acked_seq),
+       updated_at_ms = MAX(_vapor_device_cursors.updated_at_ms, excluded.updated_at_ms)`,
+  ).bind(cursor.deviceId, cursor.ackedSeq, cursor.updatedAtMs);
 
   const saveLedger = (row: UserSyncQuotaRow) => db.prepare(
     "INSERT INTO _vapor_ledger (id,state) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state"
@@ -138,6 +243,7 @@ export function createUserD1Store(db: UserD1DatabasePort) {
   return {
     ensureSchema,
     saveLedger,
+    ...createBlobLifecycle(db, ensureSchema, saveLedger),
     async physicalSize() {
       await ensureSchema();
       const stats = await db.prepare("SELECT 1").all();
@@ -148,44 +254,57 @@ export function createUserD1Store(db: UserD1DatabasePort) {
       return bytes;
     },
     async loadLedger(): Promise<UserSyncQuotaRow | null> {
-      await ensureSchema();
-      const row = await db.prepare("SELECT state FROM _vapor_ledger WHERE id=1").first<{ state: string }>();
-      return row ? JSON.parse(row.state) as UserSyncQuotaRow : null;
+      return decodeLedger(await firstOnOpen<LedgerRead>(db.prepare(`SELECT ${ledgerColumns} ${ledgerFrom}`)));
     },
 
-    async loadEntities(
-      keys: readonly { readonly namespace: string; readonly table: string; readonly pk: string }[],
-    ): Promise<Map<string, StoredEntityRow>> {
-      await ensureSchema();
-      const out = new Map<string, StoredEntityRow>();
-      if (keys.length === 0) return out;
+    async loadLedgerWithCursor(deviceId: string) {
+      const row = await firstOnOpen<LedgerRead & { acked_seq: number | null; updated_at_ms: number | null }>(
+        db.prepare(`SELECT ${ledgerColumns},c.acked_seq,c.updated_at_ms ${ledgerFrom}
+        LEFT JOIN _vapor_device_cursors c ON c.device_id=?`)
+        .bind(deviceId));
+      const ledger = decodeLedger(row);
+      if (row && (row.acked_seq !== null || row.updated_at_ms !== null) &&
+          (!counter(row.acked_seq) || row.acked_seq > (ledger?.headSeq ?? 0) || !counter(row.updated_at_ms))) {
+        throw new TenantStateUnavailable();
+      }
+      return {
+        ledger,
+        cursor: row && row.acked_seq !== null && row.updated_at_ms !== null
+          ? { ackedSeq: row.acked_seq, updatedAtMs: row.updated_at_ms } : null,
+      };
+    },
 
-      // 3 bound parameters per key => max 33 keys (99 bound params <= 100) per D1 SELECT.
-      const chunks = chunkRowsForD1(keys, 3);
-      for (const chunk of chunks) {
-        const where = chunk
-          .map(() => "(namespace = ? AND table_name = ? AND pk = ?)")
-          .join(" OR ");
-        const binds: unknown[] = [];
-        for (const k of chunk) binds.push(k.namespace, k.table, k.pk);
-        const res = await db
-          .prepare(`SELECT * FROM _vapor_entities WHERE ${where}`)
-          .bind(...binds)
-          .all<{
-            namespace: string;
-            table_name: string;
-            pk: string;
-            hlc: string;
-            fence: number;
-            deleted: number;
-            col_hlcs_json: string;
-            envelope_json: string;
-            bytes: number;
-            updated_seq: number;
-          }>();
-        for (const r of res.results) {
-          out.set(entityKey(r.namespace, r.table_name, r.pk), {
-            namespace: r.namespace as SyncNamespace,
+    // One transaction reads the ledger, plugin schemas, and current winners.
+    // Each SELECT retains its own D1 parameter limit. The caller serializes
+    // pushes and keeps R2 work outside the SQL read and commit transactions.
+    async readForWrite(selection?: PushSelection) {
+      const statements = [db.prepare(`SELECT ${ledgerColumns} ${ledgerFrom}`)];
+      for (const chunk of chunkRowsForD1(selection?.tables ?? [], 2)) {
+        const where = chunk.map(() => "(namespace = ? AND table_name = ?)").join(" OR ");
+        statements.push(db.prepare(`SELECT namespace, table_name, spec_json FROM _vapor_plugin_schemas WHERE ${where}`)
+          .bind(...chunk.flatMap(s => [s.namespace, s.table])));
+      }
+      for (const chunk of chunkRowsForD1(selection?.keys ?? [], 3)) {
+        const where = chunk.map(() => "(namespace = ? AND table_name = ? AND pk = ?)").join(" OR ");
+        statements.push(db.prepare(`SELECT namespace, table_name, pk, hlc, fence, deleted, col_hlcs_json,
+          envelope_json, bytes, updated_seq FROM _vapor_entities WHERE ${where}`)
+          .bind(...chunk.flatMap(k => [k.namespace, k.table, k.pk])));
+      }
+      const rows = await batchOnOpen<LedgerRead | SchemaRead | EntityRead>(statements);
+      const first = rows[0]?.results[0];
+      if (!first || !("state" in first)) throw new TenantStateUnavailable();
+      const ledger = decodeLedger(first);
+      const existingSchemas = new Map<string, PluginTableSpec>();
+      const loaded = new Map<string, StoredEntityRow>();
+      for (const { results } of rows.slice(1)) {
+        for (const r of results) {
+          if ("state" in r) throw new TenantStateUnavailable();
+          if ("spec_json" in r) {
+            existingSchemas.set(`${r.namespace}\0${r.table_name}`, JSON.parse(r.spec_json) as PluginTableSpec);
+            continue;
+          }
+          loaded.set(entityKey(r.namespace, r.table_name, r.pk), {
+            namespace: r.namespace,
             table: r.table_name,
             pk: r.pk,
             hlc: r.hlc,
@@ -198,41 +317,28 @@ export function createUserD1Store(db: UserD1DatabasePort) {
           });
         }
       }
-      return out;
+      const size = rows.at(-1)?.meta.size_after;
+      return { ledger, loaded, existingSchemas, sizeAfter: counter(size) ? size : null };
     },
 
-    async countProjectionRows(spec: PluginTableSpec): Promise<number> {
-      const row = await db.prepare(`SELECT COUNT(*) AS total FROM (
-        SELECT pk FROM _vapor_entities WHERE namespace=? AND table_name=? LIMIT 500001
-      )`).bind(spec.namespace, spec.table).first<{total: number}>();
-      return Number(row?.total ?? 0);
-    },
-
-    async loadPluginSchemas(
-      specs: readonly Pick<PluginTableSpec, "namespace" | "table">[],
-    ): Promise<Map<string, PluginTableSpec>> {
-      await ensureSchema();
-      const out = new Map<string, PluginTableSpec>();
-      if (specs.length === 0) return out;
-      const chunks = chunkRowsForD1(specs, 2);
-      for (const chunk of chunks) {
-        const where = chunk.map(() => "(namespace = ? AND table_name = ?)").join(" OR ");
-        const binds: unknown[] = [];
-        for (const s of chunk) binds.push(s.namespace, s.table);
-        const res = await db
-          .prepare(`SELECT namespace, table_name, spec_json FROM _vapor_plugin_schemas WHERE ${where}`)
-          .bind(...binds)
-          .all<{ namespace: string; table_name: string; spec_json: string }>();
-        for (const r of res.results) {
-          out.set(`${r.namespace}\0${r.table_name}`, JSON.parse(r.spec_json) as PluginTableSpec);
-        }
-      }
-      return out;
+    async projectionFootprint(spec: PluginTableSpec) {
+      // A bounded scan of the source table only. Include the primary key in
+      // both the table and its unique index. Never transfer row data to the DO.
+      const row = await db.prepare(`SELECT COUNT(*) AS total, COALESCE(SUM(
+        CASE WHEN deleted=0 THEN 2*length(CAST(pk AS BLOB))+length(CAST(envelope_json AS BLOB))+256 ELSE 0 END
+      ),0) AS payload FROM (
+        SELECT pk,envelope_json,deleted FROM _vapor_entities WHERE namespace=? AND table_name=? LIMIT 500001
+      )`).bind(spec.namespace, spec.table).first<{ total: number; payload: number }>();
+      if (!row || !Number.isSafeInteger(row.total) || !Number.isSafeInteger(row.payload) ||
+          row.total < 0 || row.payload < 0) throw new Error("Tenant projection size unavailable.");
+      // Charge each index for a full row. Repeated columns can appear more
+      // than once per key. Leave room for b-tree splits and overflow pages.
+      return { rows: row.total, reserve: 2 * projectionCopies(spec) * row.payload };
     },
 
     async commitSyncBatch(opts: {
       readonly ledger: UserSyncQuotaRow;
-      readonly blobRefChanges?: Record<string, number>;
+      readonly blobRefChanges?: Record<string, BlobBinding>;
       readonly entities: readonly StoredEntityRow[];
       readonly changes: readonly SyncChange[];
       readonly schemaMigrations?: readonly PluginTableSpec[];
@@ -407,12 +513,8 @@ export function createUserD1Store(db: UserD1DatabasePort) {
         );
       }
 
-      if (opts.blobRefChanges && Object.keys(opts.blobRefChanges).length) {
-        stmts.push(db.prepare(`INSERT INTO _vapor_blob_refs(sha256,refs,changed_ms,changed_seq)
-          SELECT j.key, COALESCE(r.refs,0)+j.value, ?, ?
-          FROM json_each(?) j LEFT JOIN _vapor_blob_refs r ON r.sha256=j.key WHERE j.value!=0
-          ON CONFLICT(sha256) DO UPDATE SET refs=excluded.refs, changed_ms=excluded.changed_ms, changed_seq=excluded.changed_seq`)
-          .bind(opts.nowMs, opts.ledger.headSeq, JSON.stringify(opts.blobRefChanges)));
+      if (opts.blobRefChanges) {
+        stmts.push(...blobPublication(db, opts.blobRefChanges, opts.nowMs, opts.ledger.headSeq));
       }
       stmts.push(saveLedger(opts.ledger));
       if (stmts.length > 0) {
@@ -426,35 +528,31 @@ export function createUserD1Store(db: UserD1DatabasePort) {
       nowMs: number,
     ): Promise<void> {
       await ensureSchema();
-      await db
-        .prepare(
-          `INSERT INTO _vapor_device_cursors (device_id, acked_seq, updated_at_ms)
-           VALUES (?, ?, ?)
-           ON CONFLICT(device_id) DO UPDATE SET
-             acked_seq = MAX(_vapor_device_cursors.acked_seq, excluded.acked_seq),
-             updated_at_ms = MAX(_vapor_device_cursors.updated_at_ms, excluded.updated_at_ms)`,
-        )
-        .bind(deviceId, ackedSeq, nowMs)
-        .run();
+      await saveCursor({ deviceId, ackedSeq, updatedAtMs: nowMs }).run();
     },
 
-    async deviceCursor(deviceId: string) {
-      const row = await db.prepare("SELECT acked_seq, updated_at_ms FROM _vapor_device_cursors WHERE device_id=?")
-        .bind(deviceId).first<{acked_seq: number; updated_at_ms: number}>();
-      return row && { ackedSeq: row.acked_seq, updatedAtMs: row.updated_at_ms };
-    },
-    async listActiveDeviceCursors(activeSinceMs: number): Promise<
-      Array<{ readonly deviceId: string; readonly ackedSeq: number; readonly updatedAtMs: number }>
-    > {
+    async recordAndListCursors(ack: DeviceCursor | null, activeSinceMs: number, headSeq: number): Promise<DeviceCursor[]> {
       await ensureSchema();
-      const res = await db
-        .prepare("SELECT device_id, acked_seq, updated_at_ms FROM _vapor_device_cursors WHERE updated_at_ms >= ? LIMIT 257").bind(activeSinceMs)
-        .all<{ device_id: string; acked_seq: number; updated_at_ms: number }>();
+      type Row = { device_id: string; acked_seq: number; updated_at_ms: number };
+      const scan = db.prepare("SELECT device_id, acked_seq, updated_at_ms FROM _vapor_device_cursors WHERE updated_at_ms >= ? OR updated_at_ms < 0 LIMIT 257")
+        .bind(activeSinceMs);
+      const res = ack ? (await db.batch<Row>([saveCursor(ack), scan]))[1]! : await scan.all<Row>();
+      if (res.results.some(r => typeof r.device_id !== "string" || !r.device_id ||
+          !counter(r.acked_seq) || r.acked_seq > headSeq || !counter(r.updated_at_ms))) {
+        throw new TenantStateUnavailable();
+      }
       return res.results.map((r) => ({
         deviceId: r.device_id,
-        ackedSeq: Number(r.acked_seq),
-        updatedAtMs: Number(r.updated_at_ms),
+        ackedSeq: r.acked_seq,
+        updatedAtMs: r.updated_at_ms,
       }));
+    },
+
+    async changelogBacklog(watermarkSeq: number, max: number) {
+      if (watermarkSeq <= 1) return 0;
+      const row = await db.prepare("SELECT count(*) AS n FROM (SELECT 1 FROM _vapor_changelog WHERE server_seq < ? LIMIT ?)")
+        .bind(watermarkSeq, max + 1).first<{n: number}>();
+      return row?.n ?? 0;
     },
 
     async gcChangelog(
@@ -483,6 +581,7 @@ export function createUserD1Store(db: UserD1DatabasePort) {
       sinceSeq: number,
       limit: number,
       watermarkSeq: number,
+      headSeq: number,
     ): Promise<SyncChange[]> {
       await ensureSchema();
       const safeSince = Math.max(0, Math.trunc(sinceSeq));
@@ -511,8 +610,13 @@ export function createUserD1Store(db: UserD1DatabasePort) {
             col_hlcs_json: string;
             envelope_json: string;
           }>();
+        if ((safeSince < headSeq && res.results.length === 0) ||
+            res.results.some((r, i) => !counter(r.updated_seq) || r.updated_seq > headSeq ||
+              r.updated_seq <= (i ? res.results[i - 1]!.updated_seq : safeSince))) {
+          throw new TenantStateUnavailable();
+        }
         return res.results.map((r) => ({
-          serverSeq: Number(r.updated_seq),
+          serverSeq: r.updated_seq,
           namespace: r.namespace as SyncNamespace,
           table: r.table_name,
           pk: r.pk,
@@ -546,8 +650,14 @@ export function createUserD1Store(db: UserD1DatabasePort) {
           col_hlcs_json: string;
           envelope_json: string;
         }>();
+      // Materialized snapshots above can skip overwritten versions. A retained
+      // log is dense. Never advance a device past a partially restored range.
+      if (res.results.length !== Math.min(safeLimit, Math.max(0, headSeq - safeSince)) ||
+          res.results.some((r, i) => r.server_seq !== safeSince + i + 1)) {
+        throw new TenantStateUnavailable();
+      }
       return res.results.map((r) => ({
-        serverSeq: Number(r.server_seq),
+        serverSeq: r.server_seq,
         namespace: r.namespace as SyncNamespace,
         table: r.table_name,
         pk: r.pk,
@@ -557,73 +667,6 @@ export function createUserD1Store(db: UserD1DatabasePort) {
         colHlcs: JSON.parse(r.col_hlcs_json) as Record<string,HlcStamp>,
         envelope: JSON.parse(r.envelope_json) as Record<string, unknown>,
       }));
-    },
-
-    async getBlobMeta(sha256: string): Promise<StoredBlobMetaRow | null> {
-      await ensureSchema();
-      const row = await db
-        .prepare("SELECT * FROM _vapor_blobs_meta WHERE sha256 = ? LIMIT 1")
-        .bind(sha256)
-        .first<{
-          sha256: string;
-          bytes: number;
-          mime: string;
-          generation: string;
-          created_at_ms: number;
-        }>();
-      return row
-        ? {
-            sha256: row.sha256,
-            bytes: Number(row.bytes),
-            mime: row.mime,
-            generation: row.generation,
-            createdAtMs: Number(row.created_at_ms),
-          }
-        : null;
-    },
-
-    // Queue a single released object after both retention and device acknowledgement.
-    // A new upload of the same digest gets another generation even after an uncertain delete.
-    async nextReleasedBlob(nowMs: number, watermark: number) {
-      const pending = () => db.prepare("SELECT object_key, bytes FROM _vapor_blob_cleanup LIMIT 1")
-        .first<{object_key: string; bytes: number}>();
-      const earlier = await pending();
-      if (earlier) return earlier;
-      const orphan = await db.prepare(`SELECT r.sha256, r.changed_seq, m.generation, m.bytes FROM _vapor_blob_refs r
-        LEFT JOIN _vapor_blobs_meta m ON r.sha256=m.sha256
-        WHERE r.refs=0 AND r.changed_ms <= ?
-        ORDER BY r.changed_ms LIMIT 1`).bind(nowMs - 30 * 86_400_000)
-        .first<{sha256: string; changed_seq: number; generation: string | null; bytes: number}>();
-      if (!orphan || orphan.changed_seq > watermark) return null;
-      const batch = [db.prepare("DELETE FROM _vapor_blob_refs WHERE sha256=? AND refs=0").bind(orphan.sha256)];
-      if (!orphan.generation) { await db.batch(batch); return null; }
-      const object_key = `${orphan.sha256}/${orphan.generation}`;
-      batch.push(db.prepare("INSERT INTO _vapor_blob_cleanup(object_key,bytes) VALUES (?,?)").bind(object_key, orphan.bytes),
-        db.prepare("DELETE FROM _vapor_blobs_meta WHERE sha256=? AND generation=?").bind(orphan.sha256, orphan.generation));
-      await db.batch(batch);
-      return { object_key, bytes: orphan.bytes };
-    },
-    async finishBlobCleanup(row: UserSyncQuotaRow, object: {object_key: string; bytes: number}) {
-      await db.batch([db.prepare("DELETE FROM _vapor_blob_cleanup WHERE object_key=?").bind(object.object_key),
-        saveLedger({ ...row, r2Bytes: Math.max(0, row.r2Bytes - object.bytes) })]);
-    },
-
-    async reserveBlob(
-      ledger: UserSyncQuotaRow,
-      sha256: string,
-      generation: string,
-      bytes: number,
-      mime: string,
-      nowMs: number,
-    ): Promise<void> {
-      await ensureSchema();
-      await db.batch([saveLedger(ledger), db
-        .prepare(
-          `INSERT INTO _vapor_blobs_meta (sha256, bytes, mime, generation, created_at_ms)
-           VALUES (?, ?, ?, ?, ?)
-           ON CONFLICT(sha256) DO NOTHING`,
-        )
-        .bind(sha256, bytes, mime, generation, nowMs)]);
     },
   };
 }

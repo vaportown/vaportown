@@ -15,8 +15,9 @@
     "./mac-window": "./src/surfaces/MacWindowChrome.tsx",
     "./macos-artwork": "./src/webgl/mac-desktop-artwork.ts",
     "./macos-chrome": "./src/macos-chrome.ts",
-    "./fernhill": "./src/fernhill.ts",
+    "./staging": "./src/staging.ts",
     "./CoastalDemo": "./src/CoastalDemo.tsx",
+    "./use-stage-visibility": "./src/use-stage-visibility.ts",
     "./macbook-geometry": "./src/webgl/macbook-geometry.ts",
     "./canvas-renderer": "./src/webgl/canvas-renderer.ts",
     "./local-weather": "./src/webgl/local-weather.ts",
@@ -29,6 +30,7 @@
     "./celestial-sky": "./src/webgl/celestial-sky.ts",
     "./water-svg-synth": "./src/webgl/water-svg-synth.ts",
     "./sky-shaders": "./src/webgl/sky-shaders.ts",
+    "./volumetric-clouds": "./src/webgl/volumetric-clouds.ts",
     "./seascape-sim": "./src/webgl/seascape-sim.ts",
     "./glass-caustics": "./src/webgl/glass-caustics.ts",
     "./styles.css": "./src/styles/mockups.css"

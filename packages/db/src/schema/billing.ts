@@ -21,6 +21,13 @@ export const subscriptions = sqliteTable("subscriptions", {
   pastDueSinceMs: integer("past_due_since_ms"),
 });
 
+export const enterpriseCalls = sqliteTable("enterprise_calls", {
+  accountId: text("account_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  requestedAtMs: integer("requested_at_ms").notNull(),
+  attemptedAtMs: integer("attempted_at_ms"),
+  delivery: text("delivery", { enum: ["waiting", "sending", "sent", "failed"] }).notNull().default("waiting"),
+});
+
 export const checkoutAttempts = sqliteTable("checkout_attempts", {
   accountId: text("account_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   generation: integer("generation").notNull(),
@@ -68,6 +75,7 @@ export const devices = sqliteTable(
 
 export const billingSchema = {
   subscriptions,
+  enterpriseCalls,
   checkoutAttempts,
   deviceAuthCodes,
   devices,

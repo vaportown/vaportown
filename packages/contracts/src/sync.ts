@@ -16,6 +16,7 @@ export type SyncOpKind = "upsert" | "delete";
 export const SYNC_D1_MAX_BYTES = 500 * 1024 * 1024;
 export const SYNC_R2_MAX_BYTES = 10 * 1024 * 1024 * 1024;
 export const SYNC_MAX_MONTHLY_WRITE_OPS = 500_000;
+export const SYNC_NAMESPACE_BURST = 500;
 export const SYNC_MAX_MONTHLY_BLOB_PUTS = 15_000;
 
 const HLC_STAMP_RE = /^[0-9]{13}[0-9]{4}-[0-9a-f]{16}$/;
@@ -87,7 +88,16 @@ export interface SyncPushRequest {
   readonly schemaMigrations?: PluginTableSpec[];
 }
 
+// spec[impl forum.hold.stale-fence]
+export interface SyncOpOutcome {
+  readonly localSeq: number;
+  readonly status: "applied" | "identical" | "superseded" | "stale_fence";
+  readonly serverSeq: number;
+  readonly fence: number;
+}
+
 export interface SyncPushResponse {
+  readonly outcomes?: readonly SyncOpOutcome[];
   readonly accepted: number;
   readonly serverSeq: number;
   readonly quota: UserSyncQuota;
@@ -197,6 +207,20 @@ export interface D1ProvisionerPort {
    * database that exists but never reached the tenant directory. Read-only.
    */
   findDatabaseId?(accountId: string): Promise<string | null>;
+  /** A name lookup can miss a retained copy. Require absence by its registered UUID. */
+  confirmDatabaseAbsent?(accountId: string, databaseId: string): Promise<boolean>;
+}
+
+/** Only a JSON column carries its byte count. Session artwork is a PNG digest. */
+export interface SyncBlobReference {
+  readonly mime: "application/json" | "image/png";
+  readonly bytes?: number;
+}
+
+/** Net change in live rows plus all references made visible in this batch. */
+export interface SyncBlobChange {
+  readonly delta: number;
+  readonly link?: SyncBlobReference;
 }
 
 export interface StoredBlobObject {
@@ -205,18 +229,25 @@ export interface StoredBlobObject {
   readonly size: number;
 }
 
+/** A checksum returned by storage, independent of the requested object key. */
+export interface StoredBlobProof {
+  readonly size: number;
+  readonly contentType: string;
+  readonly sha256?: string;
+}
+
 export interface UserBlobStorePort {
   head(
     accountId: string,
     sha256: string,
-  ): Promise<{ readonly size: number; readonly contentType: string } | null>;
+  ): Promise<StoredBlobProof | null>;
   get(accountId: string, sha256: string): Promise<StoredBlobObject | null>;
   put(
     accountId: string,
     sha256: string,
     bytes: Uint8Array,
     contentType: string,
-  ): Promise<void>;
+  ): Promise<void | StoredBlobProof>;
   delete(accountId: string, sha256: string): Promise<void>;
   /** Delete every object stored for the account (account deletion). Idempotent. */
   deleteAllForAccount?(accountId: string): Promise<number>;

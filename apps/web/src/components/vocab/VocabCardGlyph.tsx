@@ -1,8 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useId, type ReactNode } from "react";
-import type { VocabSpecimenKind } from "@vaportown/contracts";
+import { memo, useId, type ReactNode } from "react";
+import type { VocabSpecimenKind, VocabTerm } from "@vaportown/contracts";
+import { termDiagram } from "./term-diagrams";
 
 const INK = "currentColor";
 const PAPER = "var(--paper)";
@@ -16,7 +17,7 @@ function assertNever(value: never): never {
   throw new Error(`Unhandled VocabSpecimenKind: ${String(value)}`);
 }
 
-function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode {
+function renderGlyphBody({ slug, specimenKind: kind }: VocabTerm, errHatchId: string): ReactNode {
   switch (kind) {
     /* =====================================================================
      * Components & Primitives (29)
@@ -515,22 +516,22 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
       );
 
     case "checkbox-radio":
-      return (
-        <g>
-          {/* Checked checkbox */}
-          <rect x="38" y="40" width="32" height="32" rx="6" fill={ACCENT} />
-          <path d="M 47 56.5 L 52.5 62 L 62 50" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="79" y="50" width="28" height="4.5" rx="2.25" fill={INK} fillOpacity="0.85" />
-          <rect x="79" y="59" width="20" height="3.5" rx="1.75" fill={INK} fillOpacity="0.22" />
-          {/* Center hairline */}
-          <line x1="120" y1="30" x2="120" y2="82" stroke={INK} strokeOpacity="0.14" strokeWidth="1.25" />
-          {/* Selected concentric radio */}
-          <circle cx="148" cy="56" r="15.5" fill={PAPER} stroke={ACCENT} strokeWidth="1.75" />
-          <circle cx="148" cy="56" r="7.5" fill={ACCENT} />
-          <rect x="172" y="50" width="28" height="4.5" rx="2.25" fill={INK} fillOpacity="0.85" />
-          <rect x="172" y="59" width="20" height="3.5" rx="1.75" fill={INK} fillOpacity="0.22" />
+      return [0, 1, 2].map((index) => (
+        <g key={index} transform={`translate(58 ${14 + index * 32})`}>
+          {slug === "checkbox" ? (
+            <>
+              <rect width="21" height="21" rx="4" stroke={ACCENT} strokeWidth="2" fill={index === 1 ? PAPER : ACCENT} />
+              {index !== 1 && <path d="M5 10L9 14L16 6" fill="none" stroke={PAPER} strokeWidth="2" />}
+            </>
+          ) : (
+            <>
+              <circle cx="10" cy="10" r="10" stroke={ACCENT} fill={PAPER} strokeWidth="2" />
+              {index === 1 && <circle cx="10" cy="10" r="5" fill={ACCENT} />}
+            </>
+          )}
+          <rect x="32" y="7" width={index === 1 ? 66 : 90} height="6" rx="3" fill={INK} fillOpacity="0.72" />
         </g>
-      );
+      ));
 
     case "progress-bar":
       return (
@@ -560,7 +561,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           <path d="M 45 52 L 41 56 L 45 60" fill="none" stroke={INK} strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           {/* [1] */}
           <rect x="65" y="40" width="30" height="32" rx="5" fill={PAPER} stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
-          <text x="80" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.55">
+          <text x="80" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.75">
             1
           </text>
           {/* [2*] active */}
@@ -570,7 +571,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           </text>
           {/* [3] */}
           <rect x="145" y="40" width="30" height="32" rx="5" fill={PAPER} stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
-          <text x="160" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.55">
+          <text x="160" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fill={INK} fillOpacity="0.75">
             3
           </text>
           {/* [>] */}
@@ -590,7 +591,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           {/* Right avatar */}
           <circle cx="156" cy="56" r="22" fill={LIGHT} stroke={PAPER} strokeWidth="3" />
           <circle cx="156" cy="56" r="20.5" fill="none" stroke={INK} strokeOpacity="0.35" strokeWidth="1.25" />
-          <text x="156" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fontWeight="700" fill={INK} fillOpacity="0.55">
+          <text x="156" y="60" textAnchor="middle" fontFamily={MONO} fontSize="11" fontWeight="700" fill={INK} fillOpacity="0.75">
             +3
           </text>
           {/* Center focal avatar with status ring */}
@@ -1054,7 +1055,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           <text x="120" y="38" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={INK} fillOpacity="0.85" letterSpacing="4">
             1042.80
           </text>
-          <text x="120" y="61" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={INK} fillOpacity="0.55" letterSpacing="4">
+          <text x="120" y="61" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={INK} fillOpacity="0.75" letterSpacing="4">
             0811.15
           </text>
           <text x="120" y="84" textAnchor="middle" fontFamily={MONO} fontSize="14" fontWeight="700" fill={ACCENT} letterSpacing="4">
@@ -1265,7 +1266,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
       );
 
     /* =====================================================================
-     * Visual Defects & ra Lint Taxonomy (14): Failure in var(--err)
+     * Visual Defects & vlint Lint Taxonomy (14): Failure in var(--err)
      * ===================================================================== */
     case "defect-page-scroll":
       return (
@@ -1399,11 +1400,10 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
     case "defect-contrast":
       return (
         <g>
-          {/* Pale washed-out text on paper */}
-          <rect x="28" y="16" width="106" height="80" rx="6" fill={PAPER} stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
-          <text x="81" y="69" textAnchor="middle" fontFamily={MONO} fontSize="34" fontWeight="700" fill={INK} fillOpacity="0.16">
-            Aa
-          </text>
+          {/* Show the failing pair as adjacent swatches so every label stays legible. */}
+          <rect x="28" y="16" width="106" height="80" rx="6" fill="#ffffff" />
+          <path d="M 81 16 H 128 Q 134 16 134 22 V 90 Q 134 96 128 96 H 81 Z" fill="#b3b3b3" />
+          <rect x="28" y="16" width="106" height="80" rx="6" fill="none" stroke={INK} strokeOpacity="0.22" strokeWidth="1.25" />
           {/* Red 2.1:1 fail bar */}
           <text x="148" y="38" fontFamily={MONO} fontSize="13" fontWeight="700" fill={ERR}>
             2.1:1
@@ -1411,7 +1411,7 @@ function renderGlyphBody(kind: VocabSpecimenKind, errHatchId: string): ReactNode
           <rect x="148" y="48" width="64" height="8" rx="4" fill={INK} fillOpacity="0.12" />
           <rect x="148" y="48" width="22" height="8" rx="4" fill={ERR} />
           <rect x="148" y="66" width="50" height="22" rx="4" fill={ERR} fillOpacity="0.14" stroke={ERR} strokeWidth="1.25" />
-          <text x="173" y="81" textAnchor="middle" fontFamily={MONO} fontSize="10" fontWeight="700" fill={ERR}>
+          <text x="173" y="81" textAnchor="middle" fontFamily={MONO} fontSize="10" fontWeight="700" fill={INK}>
             FAIL
           </text>
         </g>
@@ -1509,7 +1509,8 @@ const HATCH_KINDS: ReadonlySet<VocabSpecimenKind> = new Set<VocabSpecimenKind>([
   "defect-small-target",
 ]);
 
-export function VocabCardGlyph({ kind }: { readonly kind: VocabSpecimenKind }) {
+export const VocabCardGlyph = memo(function VocabCardGlyph({ term }: { readonly term: VocabTerm }) {
+  const kind = term.specimenKind;
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const errHatchId = `vv-err-hatch-${uid}`;
   const needsHatch = HATCH_KINDS.has(kind);
@@ -1536,7 +1537,7 @@ export function VocabCardGlyph({ kind }: { readonly kind: VocabSpecimenKind }) {
           </pattern>
         </defs>
       ) : null}
-      {renderGlyphBody(kind, errHatchId)}
+      {termDiagram(term.slug) ?? renderGlyphBody(term, errHatchId)}
     </svg>
   );
-}
+});

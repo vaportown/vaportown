@@ -14,23 +14,22 @@ import {
   PHONE_WIDTH,
 } from "@vaportown/phonemock";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
-import { COASTAL_TIME, coastalNotification, type CoastalStep } from "../coastal-story.js";
-import { authenticatorIconUrl } from "../fernhill.js";
+import { COASTAL_PROMPT, COASTAL_TIME, coastalNotification, type CoastalStep } from "../coastal-story.js";
+import { authenticatorIconUrl } from "../staging.js";
 import { drawAuthenticatorApp } from "./ios-authenticator.js";
 
 export { PHONE_HEIGHT, PHONE_WIDTH };
 
-type TaskStepId = Exclude<CoastalStep["id"], "dispatch" | "handoff">;
+type SessionStepId = Exclude<CoastalStep["id"], "dispatch" | "handoff">;
 
-// IOSTasksView and IOSTaskDetailSheet, populated with the same synthetic run as the Mac.
-const taskScreens: Record<TaskStepId, { readonly url: string; readonly status: string }> = {
-  verify: { url: new URL("../assets/ios-verify.webp", import.meta.url).href, status: "Waiting for sign-in on your Mac." },
-  resume: { url: new URL("../assets/ios-resume.webp", import.meta.url).href, status: "Opening the staging dashboard." },
-  teach: { url: new URL("../assets/ios-teach.webp", import.meta.url).href, status: "Following your demonstration." },
-  done: { url: new URL("../assets/ios-done.webp", import.meta.url).href, status: "All four staging checks passed." },
-};
+const sessionSteps = {
+  verify: { state: "Waiting", status: "Sign in on your Mac to continue." },
+  resume: { state: "Working", status: "Opening the staging dashboard." },
+  teach: { state: "Working", status: "Following your demonstration." },
+  done: { state: "Exited", status: "All four checks passed for #184." },
+} as const;
 
-const previousTaskStep: Partial<Record<TaskStepId, TaskStepId>> = {
+const previousSessionStep: Partial<Record<SessionStepId, SessionStepId>> = {
   resume: "verify",
   teach: "resume",
   done: "teach",
@@ -39,7 +38,6 @@ const previousTaskStep: Partial<Record<TaskStepId, TaskStepId>> = {
 const authenticatorWordmarkUrl = new URL("../assets/authenticator-wordmark.webp", import.meta.url).href;
 const images = new Map<string, HTMLImageElement>();
 const noop = () => {};
-let preloadedAll = false;
 
 function clamp01(v: number): number {
   if (!Number.isFinite(v) || v <= 0) return 0;
@@ -246,6 +244,41 @@ export function evaluateCoastalPhoneState(
   };
 }
 
+/**
+ * Stable visual revision key for the coastal iPhone canvas so callers skip
+ * redundant 2x canvas repaints when pixels are unchanged (e.g. static holds).
+ */
+export function coastalPhoneRevisionKey(
+  step: CoastalStep,
+  homePage = 0,
+  timeMs: number = step.sample,
+): string {
+  const s = evaluateCoastalPhoneState(step, timeMs);
+  if (s.mode === "home") return `home:${homePage}`;
+  if (s.mode === "task-settled") return `settled:${step.id}`;
+  if (s.mode === "handoff-banner") {
+    return `hb:${homePage}:${Math.round(s.bannerY * 2)}`;
+  }
+  if (s.mode === "handoff-launch") {
+    return `hl:${homePage}:${Math.round(s.bannerTapScale * 200)}:${Math.round(s.launchProgress * 200)}`;
+  }
+  if (s.mode === "task-transition") {
+    return `tt:${step.id}:${Math.round(s.stepCrossfade * 100)}`;
+  }
+  if (s.mode === "verify-vapor") {
+    return `vv:${Math.round(s.homeBarY)}`;
+  }
+  return [
+    s.mode,
+    Math.round(s.homeBarY),
+    Math.round(s.vaporCardX),
+    Math.round(s.authCardX),
+    Math.round(s.switcherScale * 200),
+    Math.round(s.remainingSec * 10),
+    Math.round(s.copiedProgress * 100),
+  ].join(":");
+}
+
 function screenImage(url: string): HTMLImageElement | undefined {
   if (typeof Image === "undefined") return undefined;
   let image = images.get(url);
@@ -257,38 +290,80 @@ function screenImage(url: string): HTMLImageElement | undefined {
   return image;
 }
 
-function warmAllTaskImages(): void {
-  if (preloadedAll || typeof Image === "undefined") return;
-  preloadedAll = true;
-  for (const entry of Object.values(taskScreens)) {
-    screenImage(entry.url);
-  }
-}
-
 function isImageLoaded(img: HTMLImageElement | undefined): img is HTMLImageElement {
   return Boolean(img && img.complete && img.naturalWidth > 0);
 }
 
-function drawTaskOrFallback(
-  ctx: CanvasRenderingContext2D,
-  stepId: TaskStepId,
-  img: HTMLImageElement | undefined,
-): void {
-  if (isImageLoaded(img)) {
-    drawNativeContent(ctx, img);
-    return;
-  }
+// Draw the same session sheet at every step. The overlay paints the status
+// bar and home indicator, so the illustration needs no bitmap by device size.
+function drawSession(ctx: CanvasRenderingContext2D, step: SessionStepId): void {
   const { width, height } = IPHONE;
-  ctx.fillStyle = "#141414";
+  const { state, status } = sessionSteps[step];
+  const ink = "#f2f2f0";
+  const muted = "#b4b3ae";
+  const group = "#211f1d";
+  const left = 16;
+  const content = width - 2 * left;
+  const center = width / 2;
+  const label = (text: string, x: number, y: number, size = 14, color = ink, bold = false, centered = false) => {
+    ctx.fillStyle = color;
+    ctx.font = `${bold ? 700 : 400} ${size}px ${VAPOR_FONT_FAMILY}`;
+    ctx.textAlign = centered ? "center" : "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y);
+  };
+  const box = (x: number, y: number, w: number, h: number, color: string, radius = 8) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const paragraph = (text: string, top: number, heading: string) => {
+    label(heading, left + 4, top, 11.5, muted);
+    ctx.font = `400 14px ${VAPOR_FONT_FAMILY}`;
+    const columns = Math.floor((content - 28) / ctx.measureText("M").width);
+    const lines: string[] = [];
+    for (const word of text.split(" ")) {
+      const previous = lines.at(-1);
+      if (previous && previous.length + word.length + 1 <= columns) lines[lines.length - 1] += " " + word;
+      else lines.push(word);
+    }
+    const h = lines.length * 20 + 28;
+    box(left, top + 14, content, h, group);
+    lines.forEach((line, i) => label(line, left + 14, top + 38 + i * 20));
+    return top + h + 40;
+  };
+
+  ctx.save();
+  ctx.fillStyle = "#141312";
   ctx.fillRect(0, 0, width, height);
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  ctx.font = `600 18px ${VAPOR_FONT_FAMILY}`;
-  ctx.fillStyle = "#f2f2f0";
-  ctx.fillText("Staging smoke checks", 22, 118);
-  ctx.font = `400 15px ${VAPOR_FONT_FAMILY}`;
-  ctx.fillStyle = "#c4c4c0";
-  ctx.fillText(taskScreens[stepId].status, 22, 158, width - 44);
+  label("‹", 20, 82, 24);
+  label("Session", center, 82, 15, ink, true, true);
+  ctx.fillStyle = "#363432";
+  ctx.fillRect(0, 108, width, 1);
+  box(left, 135, 24, 24, "#1f3540", 6);
+  label(">_", left + 12, 147, 12, "#82ccff", true, true);
+  label("Staging smoke checks", 52, 134, 15, ink, true);
+  let x = 52;
+  for (const chip of ["web", state, "Mac Studio"]) {
+    ctx.font = `400 12px ${VAPOR_FONT_FAMILY}`;
+    const w = Math.ceil(ctx.measureText(chip).width) + 16;
+    box(x, 149, w, 22, "#2b2927", 6);
+    label(chip, x + 8, 160, 12, chip === state ? ink : muted);
+    x += w + 6;
+  }
+  const prompt = paragraph(status, 199, "STATUS");
+  const rex = paragraph(COASTAL_PROMPT, prompt, "PROMPT");
+  box(left, rex, content, 48, group);
+  label("Rex · web / staging", left + 14, rex + 24);
+  label("Copy", left + content - 52, rex + 24, 14, muted);
+  const firstWidth = Math.round(content * 0.55);
+  const secondWidth = content - firstWidth - 8;
+  box(left, rex + 64, firstWidth, 44, "#302d2a");
+  label("Draft Mission brief…", left + firstWidth / 2, rex + 86, 13, ink, true, true);
+  box(left + firstWidth + 8, rex + 64, secondWidth, 44, "#302d2a");
+  label("Archive session", left + content - secondWidth / 2, rex + 86, 13, ink, true, true);
+  ctx.restore();
 }
 
 function drawSwitcherCard(
@@ -345,7 +420,7 @@ function drawSwitcherCard(
   ctx.restore();
 }
 
-/** Paint immediately and again when a native view loads. Release the paint subscription on step change or unmount. */
+/** Paint immediately and again when visible artwork loads. Release the paint subscription on step change or unmount. */
 export function paintCoastalPhone(
   canvas: HTMLCanvasElement,
   step: CoastalStep,
@@ -356,22 +431,18 @@ export function paintCoastalPhone(
   const ctx = canvas.getContext("2d");
   if (!ctx) return noop;
 
-  warmAllTaskImages();
-
   const state = evaluateCoastalPhoneState(step, timeMs);
   const notification = step.id === "handoff" ? coastalNotification(step) : undefined;
 
-  let primaryTaskId: TaskStepId | undefined;
+  let sessionStep: SessionStepId | undefined;
   if (step.id === "handoff" && state.mode === "handoff-launch") {
-    primaryTaskId = "verify";
+    sessionStep = "verify";
   } else if (step.id !== "dispatch" && step.id !== "handoff") {
-    primaryTaskId = step.id;
+    sessionStep = step.id;
   }
 
-  const prevTaskId =
-    primaryTaskId && state.mode === "task-transition" ? previousTaskStep[primaryTaskId] : undefined;
-  const primaryImage = primaryTaskId ? screenImage(taskScreens[primaryTaskId].url) : undefined;
-  const prevImage = prevTaskId ? screenImage(taskScreens[prevTaskId].url) : undefined;
+  const priorStep =
+    sessionStep && state.mode === "task-transition" ? previousSessionStep[sessionStep] : undefined;
 
   const switching = state.mode === "switcher-to-auth" || state.mode === "switcher-to-vapor";
   const showsHome = step.id === "dispatch" || step.id === "handoff";
@@ -380,10 +451,8 @@ export function paintCoastalPhone(
   const wallpaper = showsHome || switching ? getPhoneWallpaper() : undefined;
   const wordmark = showsAuthenticator ? screenImage(authenticatorWordmarkUrl) : undefined;
   const authIcon = switching ? screenImage(authenticatorIconUrl) : undefined;
-  const visibleImages = [
-    state.mode === "authenticator" ? undefined : primaryImage,
-    prevImage, homeArtwork, wallpaper, wordmark, authIcon,
-  ].filter((img): img is HTMLImageElement => img !== undefined);
+  const visibleImages = [homeArtwork, wallpaper, wordmark, authIcon]
+    .filter((img): img is HTMLImageElement => img !== undefined);
   const drawAuth = (appCtx: CanvasRenderingContext2D) => drawAuthenticatorApp(appCtx, {
     remainingSec: state.remainingSec,
     copiedProgress: state.copiedProgress,
@@ -456,7 +525,7 @@ export function paintCoastalPhone(
             appCtx.beginPath();
             appCtx.roundRect(0, 0, IPHONE.width, IPHONE.height, cornerR);
             appCtx.clip();
-            drawTaskOrFallback(appCtx, "verify", primaryImage);
+            drawSession(appCtx, "verify");
             appCtx.restore();
           }
         },
@@ -471,7 +540,7 @@ export function paintCoastalPhone(
             return;
           }
           if (state.mode === "verify-vapor") {
-            drawTaskOrFallback(appCtx, "verify", primaryImage);
+            drawSession(appCtx, "verify");
             return;
           }
           // Both application snapshots lift off the same wallpaper as the Home Screen.
@@ -480,7 +549,7 @@ export function paintCoastalPhone(
           appCtx.fillRect(0, 0, IPHONE.width, IPHONE.height);
           drawSwitcherCard(appCtx, state.vaporCardX, state.switcherScale, "Vapor", (x, y) => {
             drawAppIcon(appCtx, "vapor", x, y, 29);
-          }, (cardCtx) => drawTaskOrFallback(cardCtx, "verify", primaryImage));
+          }, (cardCtx) => drawSession(cardCtx, "verify"));
           drawSwitcherCard(appCtx, state.authCardX, state.switcherScale, "Authenticator", (x, y) => {
             appCtx.save();
             appCtx.beginPath();
@@ -491,27 +560,27 @@ export function paintCoastalPhone(
           }, drawAuth);
         },
       });
-    } else if (primaryTaskId) {
+    } else if (sessionStep) {
       drawIPhone(ctx, {
         homePage, time: COASTAL_TIME,
         drawApp(appCtx) {
-          if (state.mode === "task-transition" && prevTaskId) {
+          if (state.mode === "task-transition" && priorStep) {
             const p = state.stepCrossfade;
             appCtx.fillStyle = "#141414";
             appCtx.fillRect(0, 0, IPHONE.width, IPHONE.height);
             appCtx.save();
             appCtx.translate(0, -6 * p);
-            drawTaskOrFallback(appCtx, prevTaskId, prevImage);
+            drawSession(appCtx, priorStep);
             appCtx.restore();
 
             appCtx.save();
             appCtx.globalAlpha = p;
             appCtx.translate(0, (1 - p) * 14);
-            drawTaskOrFallback(appCtx, primaryTaskId, primaryImage);
+            drawSession(appCtx, sessionStep);
             appCtx.restore();
             return;
           }
-          drawTaskOrFallback(appCtx, primaryTaskId, primaryImage);
+          drawSession(appCtx, sessionStep);
         },
       });
     }
@@ -545,16 +614,4 @@ export function paintCoastalPhone(
       img.removeEventListener("error", settled);
     }
   };
-}
-
-function drawNativeContent(ctx: CanvasRenderingContext2D, image: HTMLImageElement): void {
-  const { width, height } = IPHONE;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(image, 0, 0, width, height);
-  // Let Phonemock own the status bar and home indicator. Keep the native view's
-  // background in those safe areas so the bars stay seamless on a presented sheet.
-  const sampleX = Math.round(image.naturalWidth * 0.08);
-  const scaleY = image.naturalHeight / height;
-  ctx.drawImage(image, sampleX, 0, 1, 49 * scaleY, 0, 0, width, 49);
-  ctx.drawImage(image, sampleX, (height - 16) * scaleY, 1, 16 * scaleY, 0, height - 16, width, 16);
 }

@@ -91,7 +91,7 @@ describe("frozen parent-token accounting", () => {
     const { dataset } = compileBuildlogDataset([], [], chapters, 30, [request], [], [], ledger);
     assert.equal(JSON.stringify(dataset.operator?.events), before);
     assert.deepEqual(dataset.operator?.tokenUsage, ledger);
-    assert.match(renderBuildlogMarkdown(dataset, "https://vapor.town"), /Reported Agent Token Usage/);
+    assert.match(renderBuildlogMarkdown(dataset, "https://vapor.town"), /Reported token usage/);
     assert.equal(compileBuildlogDataset([], [], chapters, 30, [request]).dataset.operator?.tokenUsage, undefined);
   });
 });

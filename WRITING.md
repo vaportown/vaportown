@@ -1,4 +1,4 @@
-<!-- synced from vaportown/.github WRITING.md sha256:c01e9a574018522ac430aca8fde2931b05430fc203a9c70866210e34d189ed5b -->
+<!-- synced from vaportown/.github WRITING.md sha256:c700bf639466cf9cd1f5e1070b1df1b7cf4aa1512d121a798dddee671590b625 -->
 
 # Internal writing and voice
 
@@ -79,7 +79,7 @@ These rules target rhetorical habits rather than necessary grammar. Keep a contr
 - **Commits and pull requests** lead with the user-visible or architectural outcome and why it changed. Keep file-by-file inventories secondary.
 - **Pull request descriptions vs durable docs:** PR bodies and commit messages describe a diff ("fixes", "replaces", "now"). READMEs, docs, and product pages describe current behavior in the present tense.
 - **Internal governance vocabulary:** Terms from `AGENTS.md`, CI gates, and admission records stay inside commits, PR bodies, and internal plans. Translate them into observable user behavior before text leaves the repository ([`STYLE.md`](STYLE.md#write-for-the-reader-not-the-build)).
-- **Canonical Vapor naming:** Use exact product names in prose (`Vapor`, `Vapor.app`, `Vapor Browser`, `Vapor Forum`, `Vapor Music`, `Rex`, `ra`) and backticked binaries (`vapor`, `vapord`, `vapor-browser`). Never write `VaporTown` in prose; `vaportown` is the GitHub organization and `vapor.town` is the domain.
+- **Canonical Vapor naming:** Use exact product names in prose (`Vapor`, `Vapor.app`, `Vapor Browser`, `Vapor Forum`, `Vapor Music`, `Rex`, `Cumulus`, `vapor-spec`, `vlint`). Set commands in code (`vapor`, `vapord`, `vapor-browser`, `cumulus`, `vlint`). Never write `VaporTown` in prose. Use `vaportown` for the GitHub organization and `vapor.town` for the domain.
 - **Knowledge-base notes** use complete sentences, durable context, dated primary links, and descriptive titles.
 - **Riffs and spoken transcripts** preserve first-person voice and genuine uncertainty while repairing transcription errors. Do not flatten spoken thinking into bullet-point boilerplate.
 
@@ -87,7 +87,7 @@ These rules target rhetorical habits rather than necessary grammar. Keep a contr
 
 ### Code spans and file names in vapor.town prose
 
-The whole site is set in one monospace face, so inline code is marked only by a quiet wine tint (`--code-ink`), never a chip. That tint has to keep meaning something, so use it sparingly.
+Body paragraphs use IBM Plex Sans. Inline code uses OpenMono Nerd and a wine tint (`--code-ink`). Keep it inline without a chip and use it sparingly.
 
 - Mark text the reader types, copies or searches for: commands (`vapor pool import`), flags (`--profile`), environment variables, config keys, short identifiers such as a function or protocol message the next sentence explains.
 - Never mark numbers, prices, percentages, durations, sizes, dates, versions in running text, product or plan names (Vapor Browser, ChatGPT Pro, Claude in Chrome), company or project names, model families, states (working, idle) or ordinary words for emphasis. Use **bold** for emphasis, sparingly.

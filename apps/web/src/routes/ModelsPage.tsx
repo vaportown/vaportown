@@ -1,13 +1,29 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Tabs } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { MODEL_NAV_ITEMS } from "../data/model-nav";
-import { MODEL_PAGES, getModelPageBySlug, type ModelPageSpec } from "../data/models";
+import { withInlineCode } from "../components/InlineCode";
+import { ComparisonLink, ModelsComparisonExplorer } from "../components/ModelsComparisonExplorer";
+import {
+  COMPARISON_SNAPSHOT_DATE,
+  HARNESS_SETUP_GUIDES,
+  MODEL_DECISION_PATTERNS,
+  MODELS_INDEX_LEAD,
+  MODELS_INDEX_TITLE,
+} from "../data/model-comparison";
+import { ModelMark } from "../components/ModelCostChart";
+import { CHOICE_GUIDES } from "../data/model-guides";
+import { ModelChoiceGuide } from "./ModelChoiceGuide";
+import { MODEL_GUIDES, MODEL_NAV_ITEMS, guideForPricing } from "../data/model-nav";
+import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, MODEL_TRAIL_NOTE, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
+import { readComparison } from "../lib/model-selection";
 import "../styles/tools.css";
+import "../styles/models.css";
 
 function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
   const sim = page.defaultSimulator;
@@ -21,7 +37,7 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
   const uncachedTokens = totalInput - cachedTokens;
 
   const coldTurnUsd =
-    (totalInput / 1_000_000) * sim.cacheWriteUsdPerM +
+    (totalInput / 1_000_000) * (sim.cacheWriteUsdPerM ?? sim.inputUsdPerM) +
     (outputTokens / 1_000_000) * sim.outputUsdPerM;
   const warmTurnUsd =
     (cachedTokens / 1_000_000) * sim.cacheReadUsdPerM +
@@ -29,7 +45,7 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
     (outputTokens / 1_000_000) * sim.outputUsdPerM;
 
   const monthlyTurns = turnsPerDay * 22;
-  const coldTurnsMonthly = Math.max(22, Math.round(monthlyTurns * 0.08));
+  const coldTurnsMonthly = 22;
   const warmTurnsMonthly = Math.max(0, monthlyTurns - coldTurnsMonthly);
   const monthlyApiUsd =
     coldTurnsMonthly * coldTurnUsd + warmTurnsMonthly * warmTurnUsd;
@@ -40,8 +56,14 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
   return (
     <div className="col-card" style={{ padding: 20, marginTop: 18 }}>
       <div className="eyebrow-quiet" style={{ marginBottom: 8 }}>
-        Interactive four-bucket turn &amp; plan break-even simulator
+        {harnessText(sim.label)} · Example with a ${sim.planFeeUsd} monthly budget
       </div>
+      <p style={{ lineHeight: 1.6, marginBottom: 16 }}>
+        Assume one new conversation on each of 22 workdays. The first call uses{" "}
+        {sim.cacheWriteUsdPerM === null ? "fresh input" : "a cache write for all input"}.
+        Later calls use the selected share of cache reads and price the rest as fresh input.
+        The example excludes taxes, credits, storage, and tool fees.
+      </p>
       <div
         style={{
           display: "grid",
@@ -110,13 +132,12 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
 
       <div className="cols-3">
         <div className="col-card">
-          <div className="eyebrow-quiet">Warm vs. cold turn</div>
+          <div className="eyebrow-quiet">Follow-up and first call</div>
           <p style={{ fontSize: 20, fontWeight: 700, margin: "6px 0" }}>
-            ${warmTurnUsd.toFixed(3)} warm · ${coldTurnUsd.toFixed(2)} cold
+            ${warmTurnUsd.toFixed(3)} follow-up · ${coldTurnUsd.toFixed(3)} first
           </p>
           <p style={{ fontSize: 13 }}>
-            {cacheHitPct}% cache read (${sim.cacheReadUsdPerM}/M) vs. cold cache write ($
-            {sim.cacheWriteUsdPerM}/M).
+            {cacheHitPct}% read from cache on follow-up calls at ${sim.cacheReadUsdPerM} per million tokens.
           </p>
         </div>
         <div className="col-card">
@@ -125,17 +146,17 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
             ${monthlyApiUsd.toFixed(0)} / mo
           </p>
           <p style={{ fontSize: 13 }}>
-            {monthlyTurns.toLocaleString()} monthly turns ({subsidyMultiple.toFixed(1)}x a $
-            {sim.planFeeUsd}/mo plan).
+            {monthlyTurns.toLocaleString()} monthly turns ({subsidyMultiple.toFixed(1)}× the $
+            {sim.planFeeUsd} budget).
           </p>
         </div>
         <div className="col-card">
           <div className="eyebrow-quiet">${sim.planFeeUsd}/mo break-even</div>
           <p style={{ fontSize: 20, fontWeight: 700, margin: "6px 0" }}>
-            {breakEvenTurns.toLocaleString()} warm turns
+            {breakEvenTurns.toLocaleString()} follow-up calls
           </p>
           <p style={{ fontSize: 13 }}>
-            ~{Math.max(1, Math.ceil(breakEvenTurns / 22))} turns per workday to beat pay-per-token API billing.
+            Follow-up calls alone would reach the example budget at this count.
           </p>
         </div>
       </div>
@@ -144,64 +165,117 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
 }
 
 export function ModelsIndexPage() {
+  const search = useRouterState({ select: state => state.location.search });
+  const comparison = readComparison(search);
+  const setupTabs = HARNESS_SETUP_GUIDES.map((guide) => ({
+    id: guide.id,
+    label: guide.id === "routing" ? "Routing" : harnessText(guide.label),
+    content: (
+      <div className="vt-setup-panel">
+        <div>
+          <p>{withInlineCode(guide.prerequisite)}</p>
+          <p>{withInlineCode(guide.summary)}</p>
+          <p className="vt-setup-boundary">{withInlineCode(guide.boundaryNote)}</p>
+          {guide.pricingGuideSlug && (
+            <Link to="/models/$slug" params={{ slug: guide.pricingGuideSlug }} className="sl-link">
+              Read the {harnessText(guide.label)} pricing guide
+            </Link>
+          )}
+        </div>
+        <CodeBlock title={guide.codeTitle} lang="bash" code={guide.code} />
+      </div>
+    ),
+  }));
+
   return (
     <>
-      <section className="panel t-dark hero-panel">
+      <section className="panel t-paper vt-models" id="comparison">
         <div className="panel-inner">
-          <nav aria-label="Breadcrumb" className="eyebrow-quiet" style={{ marginBottom: 8 }}>
-            <Link to="/" className="sl-link">
-              Vapor
-            </Link>{" "}
-            / <span>Model &amp; Plan Pricing</span>
+          <header className="vt-models-header">
+            <div className="vt-models-meta">
+              <span className="eyebrow-quiet">Snapshot · <time>{COMPARISON_SNAPSHOT_DATE}</time></span>
+              <ComparisonLink comparison={comparison} />
+              <nav aria-label="On this page">
+                <a className="sl-link" href="#rankings">Rankings</a>
+                <a className="sl-link" href="#choosing">Guides</a>
+                <a className="sl-link" href="#setup">Setup</a>
+                <a className="sl-link" href="#guides">Pricing</a>
+                <a className="sl-link" href="/models.md">Markdown</a>
+              </nav>
+            </div>
+            <h1 className="section-title">{harnessText(MODELS_INDEX_TITLE)}</h1>
+            <p>{harnessText(MODELS_INDEX_LEAD)}</p>
+          </header>
+          <ModelsComparisonExplorer comparison={comparison} />
+        </div>
+      </section>
+
+      <section className="panel t-light vt-models-section" id="choosing">
+        <div className="panel-inner">
+          <h2 className="section-title">Match the model to your workload and subscription limits</h2>
+          <nav className="vt-choice-links" aria-label="Model guides by agent">
+            {MODEL_GUIDES.map(guide => (
+              <Link key={guide.slug} to="/models/$slug" params={{ slug: guide.slug }}>
+                <ModelMark harnessId={guide.agent} />
+                <span>{harnessText(guide.title)}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
           </nav>
-          <div className="section-head">
-            <h1 className="section-title">
-              Coding model API rates and subscription break-even reference
-            </h1>
-            <p className="section-lead">
-              Four-bucket prompt-cache pricing (uncached input, cache write, cache read, and output),
-              200K context-cliff thresholds, and $20 to $250 subscription multiples synced with Vapor Trail.
-            </p>
+          <div className="vt-decisions">
+            {MODEL_DECISION_PATTERNS.map((pattern) => (
+              <article key={pattern.heading}>
+                <h3>{pattern.heading}</h3>
+                <p>{withInlineCode(pattern.summary)}</p>
+                {pattern.linkHref.startsWith("/") ? (
+                  <Link to={pattern.linkHref as "/compare"} className="sl-link">{pattern.linkLabel}</Link>
+                ) : (
+                  <a href={pattern.linkHref} target="_blank" rel="noopener noreferrer" className="sl-link">
+                    {pattern.linkLabel}
+                  </a>
+                )}
+              </article>
+            ))}
           </div>
-          <div className="cta-row">
-            <Link
-              to="/tools/$slug"
-              params={{ slug: "agent-cost-calculator" }}
-              className="btn btn-primary"
-            >
-              Open full multi-provider calculator
+          <div className="vt-model-tools">
+            <Link to="/tools/$slug" params={{ slug: "agent-cost-calculator" }} className="btn btn-primary">
+              Calculate agent costs
             </Link>
-            <a href="/models.md" className="btn">
-              Raw .md
-            </a>
-            <Link to="/blog/$slug" params={{ slug: "measuring-ai-subscription-subsidies" }} className="btn">
-              Read token economics essay
+            <Link to="/blog/$slug" params={{ slug: "measuring-ai-subscription-subsidies" }} className="sl-link">
+              Read the token economics essay
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-models-section" id="setup">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Verified 2026-12-08 · {MODEL_NAV_ITEMS.length} guides</div>
-          <div className="section-head">
-            <h2 className="section-title">Model families and coding subscriptions</h2>
-            <p className="section-lead">
-              Select a model family or subscription tier to simulate warm vs. cold turn costs and inspect exact break-even volume.
-            </p>
+          <h2 className="section-title">Select a model or route across harnesses</h2>
+          <Tabs
+            key={comparison.pair[0].harnessId}
+            ariaLabel="Harness CLI model setup"
+            className="vt-setup-tabs"
+            defaultSelectedKey={comparison.pair[0].harnessId}
+            items={setupTabs}
+          />
+        </div>
+      </section>
+
+      <section className="panel t-light vt-models-section" id="guides">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">
+            Pricing reviewed <time>{VERIFIED_DATE}</time> · {MODEL_NAV_ITEMS.length} guides
           </div>
-          <div className="cols-3">
+          <h2 className="section-title">Model and subscription pricing guides</h2>
+          <div className="vt-pricing-guides">
             {MODEL_NAV_ITEMS.map((item) => (
-              <article className="col-card" key={item.slug}>
-                <div className="eyebrow-quiet" style={{ marginBottom: 6 }}>
-                  {item.category}
-                </div>
+              <article key={item.slug}>
                 <h3>
                   <Link to="/models/$slug" params={{ slug: item.slug }} className="sl-link">
-                    {item.title}
+                    {harnessText(item.title)}
                   </Link>
                 </h3>
-                <p>{item.description}</p>
+                <p>{harnessText(item.description)}</p>
               </article>
             ))}
           </div>
@@ -212,7 +286,7 @@ export function ModelsIndexPage() {
 }
 
 export function ModelDetailPage({ slug }: { readonly slug: string }) {
-  const page = getModelPageBySlug(slug);
+  const page = CHOICE_GUIDES.find(guide => guide.slug === slug) ?? getModelPageBySlug(slug);
   useEffect(() => {
     if (!page) {
       document.title = "Model guide not found · Vapor";
@@ -223,7 +297,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
       description: page.description,
       canonicalPath: page.path,
       ogImage: `/og/model-${page.slug}.png`,
-      ogAlt: `${page.title} token pricing card on Vapor`,
+      ogAlt: "agent" in page ? page.title : `${page.title} token pricing card on Vapor`,
       ogType: "article",
       markdownHref: page.mdPath,
     });
@@ -244,6 +318,8 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
     );
   }
 
+  if ("agent" in page) return <ModelChoiceGuide guide={page} />;
+  const choice = guideForPricing(slug);
   const idx = MODEL_PAGES.findIndex((m) => m.slug === page.slug);
   const prev = idx > 0 ? MODEL_PAGES[idx - 1] : undefined;
   const next = idx >= 0 && idx < MODEL_PAGES.length - 1 ? MODEL_PAGES[idx + 1] : undefined;
@@ -260,12 +336,15 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             <Link to="/models" className="sl-link">
               Models
             </Link>{" "}
-            / <span>{page.navLabel}</span>
+            / <span>{harnessText(page.navLabel)}</span>
           </nav>
           <div className="section-head">
-            <h1 className="section-title">{page.title}</h1>
-            <p className="section-lead">{page.description}</p>
+            <h1 className="section-title">{harnessText(page.title)}</h1>
+            <p className="section-lead">{harnessText(page.description)}</p>
           </div>
+          {choice && (
+            <Link to="/models/$slug" params={{ slug: choice.slug }} className="sl-link">{harnessText(choice.title)}</Link>
+          )}
           <div className="cta-row">
             <Link to="/models" className="btn">
               All model pricing
@@ -287,40 +366,42 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
       <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            {page.category} · Rates verified {page.verifiedAt}
+            {page.category} · Pricing reviewed {page.verifiedAt}
           </div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Four-bucket cache-tier rates and plan comparison</h2>
+            <h2 className="section-title">Plan fees and API prices</h2>
           </div>
           <p style={{ maxWidth: "76ch", fontSize: 15, lineHeight: 1.7, marginBottom: 18 }}>
-            {page.summary}
+            {harnessText(page.summary)}
           </p>
 
-          <div style={{ overflowX: "auto", marginBottom: 20 }}>
-            <table className="compare-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+          <p style={{ marginBottom: 12 }}>
+            Text rates in USD per million tokens. Plan fees use the billing period shown.
+          </p>
+          <ul style={{ marginBottom: 20 }} data-type="ui">
+            {page.sources.map(([label, href]) => (
+              <li key={href}>
+                <a className="sl-link" href={href} style={{ display: "inline-block", paddingBlock: 8 }}>
+                  {harnessText(label)}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="doc-table-wrap" style={{ marginBottom: 20 }}>
+            <table className="doc-table cmp-table">
               <thead>
                 <tr>
-                  <th>Tier / Model</th>
-                  <th>Context</th>
-                  <th>Uncached Input</th>
-                  <th>Cache Write</th>
-                  <th>Cache Read</th>
-                  <th>Output</th>
-                  <th>Engineering Benchmark</th>
+                  {MODEL_RATE_COLUMNS.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {page.rateTable.map((row) => (
-                  <tr key={row.label}>
-                    <td>
-                      <strong>{row.label}</strong>
-                    </td>
-                    <td>{row.contextWindow}</td>
-                    <td>{row.uncachedInputPerM}</td>
-                    <td>{row.cacheWritePerM}</td>
-                    <td>{row.cacheReadPerM}</td>
-                    <td>{row.outputPerM}</td>
-                    <td>{row.planBenchmark}</td>
+                  <tr key={row.label + row.contextWindow}>
+                    {MODEL_RATE_COLUMNS.map(([key, label]) => (
+                      <td key={key} data-label={label} className={key === "planBenchmark" ? "is-prose" : undefined}>
+                        {key === "label" ? <strong>{harnessText(row[key])}</strong> : harnessText(row[key])}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -333,18 +414,19 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
 
       <section className="panel t-light">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Local metering · Zero prompt text stored</div>
+          <div className="eyebrow-quiet">Local usage</div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Key findings and local Vapor Trail metering</h2>
+            <h2 className="section-title">How to read the numbers</h2>
           </div>
           <ul style={{ maxWidth: "74ch", lineHeight: 1.7, marginBottom: 18 }}>
             {page.highlights.map((item, i) => (
               <li key={i} style={{ marginBottom: 8 }}>
-                {item}
+                {harnessText(item)}
               </li>
             ))}
           </ul>
           <div style={{ maxWidth: "76ch" }}>
+            <p style={{ marginBottom: 12 }}>{harnessText(MODEL_TRAIL_NOTE)}</p>
             <CodeBlock title="trail-audit.sh" lang="bash" code={page.trailSnippet} />
           </div>
         </div>
@@ -359,15 +441,15 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
           <div className="cols-2">
             {page.faqs.map((faq) => (
               <article className="col-card" key={faq.question}>
-                <h3>{faq.question}</h3>
-                <p>{faq.answer}</p>
+                <h3>{harnessText(faq.question)}</h3>
+                <p>{harnessText(faq.answer)}</p>
               </article>
             ))}
           </div>
-          <div className="cta-row" style={{ marginTop: 24 }}>
+          <div className="cta-row vt-guide-nav" style={{ marginTop: 24 }}>
             {prev && (
               <Link to="/models/$slug" params={{ slug: prev.slug }} className="btn">
-                ← {prev.navLabel}
+                <span>← {harnessText(prev.navLabel)}</span>
               </Link>
             )}
             <Link to="/docs/$slug" params={{ slug: page.relatedDocSlug }} className="btn">
@@ -375,7 +457,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             </Link>
             {next && (
               <Link to="/models/$slug" params={{ slug: next.slug }} className="btn">
-                {next.navLabel} →
+                <span>{harnessText(next.navLabel)} →</span>
               </Link>
             )}
           </div>

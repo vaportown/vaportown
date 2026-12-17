@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { DOWNLOAD } from "./product";
+
 export interface RouteMetaEntry {
   readonly path: string;
   readonly noindex?: boolean;
@@ -12,21 +14,33 @@ export interface RouteMetaEntry {
   readonly markdownHref?: string;
 }
 
+export const CLI_SHARE_CARD = {
+  title: "Keep working in the same terminal pane",
+  // claim[cli.rotation]
+  subtitle: "At a supported usage limit, Vapor can start a new session on another subscription.",
+};
+
+export const BROWSER_SHARE_CARD = {
+  title: "Give your agents their own browser",
+  // claim[browser.handoff]
+  subtitle: "Sign in on your Mac, then hand the tab back. Your personal browser stays separate.",
+};
+
 export const MAC_SHARE_CARD = {
-  title: "Run Missions from your Mac",
-  subtitle: "Set a fuel allowance, follow each pass, and answer an agent’s Forum question.",
+  title: "See all your sessions on Mac",
+  subtitle: "Send a prompt from the menu bar and follow the work on your desktop.",
 };
 
 export const MAC_SHARE_CARD_ALT = `${MAC_SHARE_CARD.title}. ${MAC_SHARE_CARD.subtitle}`;
 export const DEFAULT_SHARE_CARD_ALT =
-  "Vapor card: run open-source, local-first, malleable agent swarms across Claude Code, Codex, and Antigravity on your Mac.";
+  "Vapor for Claude Code, Codex, and Antigravity on Mac and Linux.";
 
 export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
     path: "/",
-    title: "Vapor · Run your swarm. Open-source. Local-first. Malleable.",
+    title: "Vapor · Run your swarm.",
     description:
-      "Run Claude Code, Codex, and Antigravity swarms in local SQLite: rotate rate-limited panes in place, pace standing Missions in Fuel, and reshape views live.",
+      "Run Claude Code, Codex, or Antigravity on Mac or Linux. Vapor can choose an available subscription for your next session.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
@@ -34,19 +48,19 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/harness": {
     path: "/harness",
-    title: "Vapor CLI · 10-forge PR shepherd, /btw messaging & rotation",
+    title: "Vapor CLI · Keep working in the same terminal pane",
     description:
-      "Wrap claude, codex, or agy across subscriptions, land and shepherd PRs across 10 Git forges (GitHub, GitLab, Gerrit, sr.ht, CodeCommit), and use /btw.",
+      "Start a coding agent on macOS or Linux. See how Vapor switches subscriptions at a usage limit and continues after a temporary error.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
-    ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",
+    ogAlt: `Vapor CLI. ${CLI_SHARE_CARD.subtitle}`,
     markdownHref: "/harness.md",
   },
   "/app": {
     path: "/app",
-    title: "Vapor for Mac · Missions and menu bar dispatch",
+    title: "Vapor for Mac · See all your coding sessions",
     description:
-      "Start agents from the Mac menu bar, check how much fuel a Mission has used, and answer a project’s Forum questions from a paired iPhone.",
+      "Start a session from the menu bar, follow progress in the Mac app, and answer a question on iPhone with Vapor Pro and the iOS test build.",
     ogImage: "/og/vapor-app.png",
     ogVideo: "/og/vapor-app.mp4",
     ogAlt: MAC_SHARE_CARD_ALT,
@@ -54,97 +68,121 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/browser": {
     path: "/browser",
-    title: "Vapor Browser · Shared WebKit profiles for coding agents",
+    title: "Vapor Browser · A separate browser for your coding agents",
     description:
-      "Sign in once per named WebKit profile on macOS. Claude Code, Codex, and Antigravity reuse that session, hand off 2FA in a native window, and skip Chrome.",
+      "Give coding agents a work profile on your Mac. Sign in yourself, hand the tab back, and keep the work separate from your personal browser.",
     ogImage: "/og/vapor-browser.png",
     ogVideo: "/og/vapor-browser.mp4",
-    ogAlt: "Vapor Browser card showing isolated macOS WebKit profiles, --epoch snapshots, and 120 Hz 2FA handoff",
+    ogAlt: `Vapor Browser. ${BROWSER_SHARE_CARD.subtitle}`,
     markdownHref: "/browser.md",
   },
-  "/ra": {
-    path: "/ra",
-    title: "ra · Visual linter for web UI without baseline screenshots",
+  "/cumulus": {
+    path: "/cumulus",
+    title: "Cumulus · Catch documentation drift with Git",
+    description: "Catch documentation drift in code review. Link instructions to a file or JSON field and use a Git change to find passages to review across multiple guides.",
+    ogImage: "/og/vapor-cumulus.png",
+    ogAlt: "Cumulus maps a Git diff to the passages that need review.",
+    markdownHref: "/cumulus.md",
+  },
+  "/vapor-spec": {
+    path: "/vapor-spec",
+    title: "vapor-spec · Trace a requirement to its test",
+    description: "Follow a versioned requirement into Rust, find its test, and fix a stale citation. Try the Cumulus commands in one Vapor checkout.",
+    ogImage: "/og/vapor-spec.png",
+    // watch[tools.spec.title]
+    ogAlt: "A session title rule in vapor-spec links the validator to its Rust test.",
+    markdownHref: "/vapor-spec.md",
+  },
+  "/developers": {
+    path: "/developers",
+    title: "Developer tools for documentation, requirements, and UI · Vapor",
+    description: "Find stale docs with Cumulus, trace requirements to tests with vapor-spec, and check the rendered layout of a web page with vlint.",
+    ogImage: "/og/vapor-developers.png",
+    ogAlt: "Developer tools for documentation drift, requirements traceability, and visual testing.",
+    markdownHref: "/developers.md",
+  },
+  "/vlint": {
+    path: "/vlint",
+    title: "vlint · Visual linter for web UI without baseline screenshots",
     description:
-      "Open-source Chromium visual linter catching CSS overflow, uneven gutters, edge slivers, covered controls, and painted WCAG contrast with zero baselines.",
-    ogImage: "/og/vapor-ra.png",
-    ogVideo: "/og/vapor-ra.mp4",
-    ogAlt: "ra visual linter card showing Chromium CSS layout, uneven-gutter, edge-sliver, and painted WCAG contrast checks",
-    markdownHref: "/ra.md",
+      "Check CSS overflow, covered controls, and text contrast in Chromium. Run a sample receipt at 320px and 390px to see why its total disappears.",
+    ogImage: "/og/vapor-vlint.png",
+    ogAlt: "vlint checks layout and text contrast in Chromium. Run a sample receipt at two phone widths.",
+    markdownHref: "/vlint.md",
   },
   "/vocab": {
     path: "/vocab",
-    title: "Design Engineering Vocabulary for Humans and Coding Agents · Vapor",
+    title: "UI design glossary with examples and tests · Vapor",
     description:
-      "Canonical vocabulary of 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and ra visual lint rules.",
-    ogImage: "/og/vapor-ra.png",
-    ogAlt: "Vapor Engineering Vocabulary index with live UI specimens, agent prompts, and ra visual lint rules",
+      "Look up a UI pattern, compare two controls, or diagnose a layout problem. Try the example and give a coding agent a test for the change.",
+    ogImage: "/og/vapor-vocab.png",
+    ogAlt: "UI design glossary with examples of controls and layout problems",
     markdownHref: "/vocab.md",
   },
   "/vocab/skill": {
     path: "/vocab/skill",
-    title: "Installable Design Engineering Vocabulary Skill (SKILL.md) · Vapor",
+    title: "UI design vocabulary for coding agents · Vapor",
     description:
-      "Drop-in SKILL.md teaching Claude Code, Codex CLI, Antigravity, and Cursor exact UI vocabulary, @vaportown/ui primitives, and ra visual verification commands.",
-    ogImage: "/og/vapor-ra.png",
-    ogAlt: "Vapor Design Engineering Vocabulary installable coding agent skill card",
+      "Download a SKILL.md for UI work. Give a coding agent a control to build, a behavior to preserve, and a keyboard or layout test to run.",
+    ogImage: "/og/vapor-vocab-skill.png",
+    ogAlt: "A coding agent skill for specifying how UI controls should work",
     markdownHref: "/vocab/skill.md",
   },
   "/compare": {
     path: "/compare",
     title: "Compare Vapor · Agent routers, browsers, and usage tools",
     description:
-      "Compare Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.",
+      "Compare coding tools by how they switch accounts, route requests, run agents in parallel, handle remote work, and record a session.",
     ogImage: "/og/vapor-compare.png",
     ogVideo: "/og/vapor-compare.mp4",
-    ogAlt: "Vapor stack comparison matrix across subscription switchers, worktree GUIs, agent browsers, and transcript tools",
+    ogAlt: "Where Vapor fits in your coding agent stack. Compare what survives an interruption.",
     markdownHref: "/compare.md",
   },
   "/tools": {
     path: "/tools",
-    title: "Interactive Agent Calculators and Tools · Vapor",
+    title: "Coding agent cost calculators and tools · Vapor",
     description:
-      "Estimate Claude Code, Codex, and Antigravity token costs across prompt cache tiers, compare $200 plan ceilings, and measure MCP schema overhead.",
+      "Estimate API costs from token counts, plan a busy afternoon across subscriptions, and compare MCP tool schemas with CLI skills.",
     ogImage: "/og/vapor-tools.png",
     ogVideo: "/og/vapor-tools.mp4",
-    ogAlt: "Vapor interactive tools card for coding agent token pricing, subscription ceilings, and MCP context overhead",
+    ogAlt: "Vapor calculators for coding session costs, token mixes, and usage limits.",
     markdownHref: "/tools.md",
   },
   "/models": {
     path: "/models",
-    title: "Coding Model Pricing & Token Cache Directory · Vapor",
+    title: "Coding models for Claude Code, Codex, and Antigravity · Vapor",
     description:
-      "Compare four-bucket prompt-cache API rates, 200K context cliffs, and $20 to $250 subscription break-even thresholds across frontier coding models.",
+      "Compare 12 Claude, GPT, and Gemini coding models by Terminal-Bench pass rate, problem cost, prompt-cache rates, and CLI flags across supported harnesses.",
     ogImage: "/og/vapor-models.png",
     ogVideo: "/og/vapor-models.mp4",
-    ogAlt: "Vapor model token pricing and prompt-cache economics directory card",
+    ogAlt: "Compare Terminal-Bench scores, cost per problem, and CLI setup across Claude, GPT, and Gemini coding models.",
     markdownHref: "/models.md",
   },
   "/templates": {
     path: "/templates",
-    title: "Portable AGENTS.md, CLAUDE.md & SKILL.md Templates · Vapor",
+    title: "AGENTS.md, CLAUDE.md, and SKILL.md templates · Vapor",
     description:
-      "Copy-pasteable repository instruction templates under 800 tokens, hook recipes, and CLI skills for Claude Code, Codex CLI, Antigravity, and Cursor.",
+      "Adapt AGENTS.md examples, a Claude Code hook, and test skills to your project. Compare commands for TypeScript, Rust, Swift, Python, and Workers.",
     ogImage: "/og/vapor-templates.png",
     ogVideo: "/og/vapor-templates.mp4",
-    ogAlt: "Vapor portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints card",
+    ogAlt: "Vapor templates for project instructions and agent skills",
     markdownHref: "/templates.md",
   },
   "/directory": {
     path: "/directory",
-    title: "Site Directory & Complete Technical Index · Vapor",
+    title: "Site directory · Vapor guides, comparisons, and tools",
     description:
-      "Browse every Vapor app page, token calculator, model pricing guide, AGENTS.md blueprint, comparison, Forum Q&A thread, and WebAudio music studio.",
+      "Find product guides, token calculators, model pricing, project templates, coding tool comparisons, and Vapor Music studios.",
     ogImage: "/og/vapor-directory.png",
     ogVideo: "/og/vapor-directory.mp4",
-    ogAlt: "Vapor complete technical directory and Markdown resource index card",
+    ogAlt: "Find a product guide, comparison, or tool in HTML and Markdown.",
     markdownHref: "/directory.md",
   },
   "/pricing": {
     path: "/pricing",
     title: "Plans and pricing · Vapor",
     description:
-      "Run Missions locally and switch between your own subscriptions for free. Vapor Pro ($10/mo) connects your hosts and paired devices over Cloud Relay.",
+      "Use Vapor for free on one computer. Connect your devices with Vapor Pro, or ask about team support and commercial licensing.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
@@ -153,67 +191,66 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/privacy",
     title: "Privacy and telemetry · Vapor",
     description:
-      "What vapor.town, the Vapor CLI, vapord, the Vapor apps, and Cloud Relay collect, what they never collect, and how to turn usage telemetry off.",
+      "See what Vapor sends with usage events and crash reports, what vapor.town and Cloud Relay store, and how to turn telemetry off.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/privacy.md",
-  },
-  "/studio": {
-    path: "/studio",
-    title: "Vapor Studio · Apps, CLI, Trail, Music, and Forum",
-    description:
-      "Explore Vapor for Mac and iOS, the Vapor CLI, Vapor Browser, Vapor Trail token accounting, Vapor Music's WebGL 2 score desk, and Vapor Forum in one suite.",
-    ogImage: "/og/vapor-studio.png",
-    ogVideo: "/og/vapor-studio.mp4",
-    ogAlt: "Vapor Studio portfolio card showing Mac and iOS apps, CLI, Browser, Trail, Music, and Forum",
-    markdownHref: "/studio.md",
   },
   "/forum": {
     path: "/forum",
     title: "Vapor Forum · Project threads, claims, and decisions",
     description:
       "Read project threads, see who claimed a task, and keep answers the next agent can use. A Mission can return when its Forum question has an answer.",
-    ogImage: "/og/vapor-studio.png",
-    ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor for Mac and the terminal",
     markdownHref: "/forum.md",
   },
   "/download": {
     path: "/download",
     title: "Download Vapor · macOS app, Linux CLI, and Vapor Browser",
-    description:
-      "Install Vapor.app, the macOS and Linux CLI, Vapor Browser, and Vapor Trail, start the local daemon, and import Claude Code, Codex, and Antigravity logins.",
+    // watch[mac.install]
+    description: DOWNLOAD.summary,
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/download.md",
   },
   "/buildlog": {
     path: "/buildlog",
-    title: "Building Vapor · Daily engineering velocity and 24-hour activity",
+    title: "Building Vapor · Engineering activity by day and project",
     description:
-      "Track daily engineering velocity across Vapor repositories: tokens, changed lines, merged PRs, and human prompts overlaid by day, project, and hour.",
+      "Compare token counts, changed lines, and merged pull requests across Vapor projects. Inspect daily totals and the distribution of work by hour.",
     ogImage: "/og/vapor-buildlog.png",
     ogVideo: "/og/vapor-buildlog.mp4",
-    ogAlt: "Vapor Buildlog card showing daily tokens, changed lines, per-project PR traffic, and 24-hour activity overlays",
+    ogAlt: "How we measure the work behind Vapor. Compare token counts, code changes, and pull requests.",
     markdownHref: "/buildlog.md",
   },
-  "/vision": {
-    path: "/vision",
-    title: "The Vapor Manifesto · Symbiosis, malleable software & agent cities",
+  "/prompts": {
+    path: "/prompts",
+    title: "The prompts that built Vapor · The first ten days",
     description:
-      "How the agents building Vapor interpret founder prompts and specs: Licklider symbiosis, Homebrew sovereignty, malleable UI, and peer-to-peer agent cities.",
-    ogImage: "/og/vapor-vision.png",
-    ogAlt: "Vapor Manifesto card connecting 1975 Homebrew computing, Licklider symbiosis, malleable UI, and peer-to-peer agent cities",
-    markdownHref: "/vision.md",
+      "Read the first ten days of coding agent prompts behind Vapor, follow excerpts to related commits, and see recent daily prompt counts.",
+    ogImage: "/og/vapor-prompts.png",
+    ogAlt: "The prompts that built Vapor, December 4–13, 2026.",
+    markdownHref: "/prompts.md",
   },
   "/blog": {
     path: "/blog",
-    title: "Engineering Blog · Vapor",
+    title: "Engineering blog · Vapor",
     description:
-      "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics, backed by shipped Rust, Swift, and TypeScript.",
+      "Read Vapor engineering articles on coding agent handoffs, cross-platform Rust, and code review, or try a Web Audio example in your browser.",
     ogImage: "/og/vapor-blog.png",
     ogVideo: "/og/vapor-blog.mp4",
-    ogAlt: "Vapor Engineering Blog index card covering verification, terminal handoffs, agent browsers, and token economics",
+    ogAlt: "Ways to try a handoff, trace a test, or change a synthesizer in the Vapor engineering blog.",
     markdownHref: "/blog.md",
+  },
+  "/news": {
+    path: "/news",
+    title: "Vapor News · AI tools, open source and systems",
+    description:
+      "Read developer news about AI tools, open source and systems. See what changed, who it affects and the original documents behind each story.",
+    ogImage: "/og/vapor-blog.png",
+    ogAlt: "Vapor News on AI tools, open source and systems.",
+    markdownHref: "/news.md",
   },
   "/auth": {
     path: "/auth",
@@ -237,7 +274,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/account",
     title: "Account and devices · Vapor",
     description:
-      "Manage your Vapor Pro billing status, paired macOS and Linux workstations, and connected iOS companion devices in one place.",
+      "Start Vapor Pro, manage billing, request an Enterprise call, or connect a Mac or Linux host through Cloud Relay.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor account and paired device management card",
     noindex: true,
@@ -246,7 +283,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/device",
     title: "Approve device pairing · Vapor",
     description:
-      "Verify an 8-character pairing code to connect Vapor for Mac, Vapor for iOS, or the Vapor CLI to your Cloud Relay account.",
+      "Enter the eight characters shown by the Vapor CLI, Vapor for Mac, or the iOS test build to pair your device with Cloud Relay.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor device pairing approval card",
     noindex: true,
@@ -256,7 +293,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "Vapor Lab · Internal design experiments",
     description:
       "Internal unlisted design lab for Vapor visual experiments covering native app icons, material finishes, and physical water rendering.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab internal experiment index",
     noindex: true,
   },
@@ -265,7 +302,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "App Icons Lab · Vapor Lab",
     description:
       "Internal icon workbench for iterating on Vapor and Vapor Browser app icons, carried-forward material references, and Euler spiral geometry.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab native app icon workbench",
     noindex: true,
   },
@@ -274,7 +311,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "Leonida Ocean & 3D Cloud Lab · Vapor Lab",
     description:
       "Internal hyperreal ocean workbench combining WebGPU Metal compute FFT waves, Nanite 3D volumetric cloud bricks, bathymetry textures, and bioluminescence.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab Leonida ocean, 3D clouds, and bathymetry workbench",
     noindex: true,
   },
@@ -283,8 +320,17 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "Nanite Voxel & WebGPU Metal Lab · Vapor Lab",
     description:
       "Internal WebGPU Apple Metal workbench exploring Nanite-inspired 4x4x4 64-bit sparse voxel brickmaps, GPU-driven LOD culling, and compute visibility buffers.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab WebGPU Metal Nanite sparse voxel brickmap workbench",
+    noindex: true,
+  },
+  "/lab/sessions": {
+    path: "/lab/sessions",
+    title: "Session map · Vapor Lab",
+    description:
+      "Explore 94 sessions from the public buildlog by topic or time. Open the latest change or try a fork from an earlier chapter.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor Lab session map",
     noindex: true,
   },
   "/lab/town": {

@@ -6,43 +6,45 @@
     <meta name="theme-color" content="#232323" />
     <meta
       name="description"
-      content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV."
+      content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks."
     />
-    <title>Vapor Music · Browser synth, chord progressions, and URL scores</title>
-    <link rel="stylesheet" href="/styles/vapor-foundation.css" />
-    <link rel="icon" href="/favicon.svg" />
+    <title>Vapor Music · Write, play, and share a score</title>
+    <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1" />
+    <link rel="icon" type="image/svg+xml" href="/brand/vapor-music.svg" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
     <link rel="canonical" href="https://vapor.town/music" />
-    <link rel="alternate" type="text/markdown" title="Vapor Music Agent Skill (Markdown)" href="/music/skill.md" />
+    <link rel="alternate" type="text/markdown" title="Vapor Music agent skill (Markdown)" href="/music/skill.md" />
     <meta property="og:site_name" content="Vapor" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Vapor Music · Browser synth, chord progressions, and URL scores" />
-    <meta property="og:description" content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV." />
+    <meta property="og:title" content="Vapor Music · Write, play, and share a score" />
+    <meta property="og:description" content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks." />
     <meta property="og:url" content="https://vapor.town/music" />
     <meta property="og:image" content="https://vapor.town/og/vapor-music.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Vapor Music browser WebAudio synthesizer, chord progression generator, and 3D WebGL 2 piano roll" />
+    <meta property="og:image:alt" content="Vapor Music, a sequencer you can share in a link" />
     <meta property="og:video" content="https://vapor.town/og/vapor-music.mp4" />
     <meta property="og:video:secure_url" content="https://vapor.town/og/vapor-music.mp4" />
     <meta property="og:video:type" content="video/mp4" />
     <meta property="og:video:width" content="1200" />
     <meta property="og:video:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Vapor Music · Browser synth, chord progressions, and URL scores" />
-    <meta name="twitter:description" content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV." />
+    <meta name="twitter:title" content="Vapor Music · Write, play, and share a score" />
+    <meta name="twitter:description" content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks." />
     <meta name="twitter:image" content="https://vapor.town/og/vapor-music.png" />
-    <meta name="twitter:image:alt" content="Vapor Music browser WebAudio synthesizer, chord progression generator, and 3D WebGL 2 piano roll" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vapor Music","applicationCategory":"MultimediaApplication","operatingSystem":"All","url":"https://vapor.town/music","image":"https://vapor.town/og/vapor-music.png","description":"Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <meta name="twitter:image:alt" content="Vapor Music, a sequencer you can share in a link" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Vapor Music","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser with Web Audio","url":"https://vapor.town/music","image":"https://vapor.town/og/vapor-music.png","description":"Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
     <link rel="stylesheet" href="__MUSIC_BASE__/open/style.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/live.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/editor.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/library.css" />
+    <link rel="stylesheet" href="__MUSIC_BASE__/open/hook.css" />
   </head>
   <body>
-    <nav class="product-bar" aria-label="Vapor Town">
-      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor Town</a>
-      <span aria-current="page">Music</span>
+    <nav class="product-bar" aria-label="Vapor">
+      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor</a>
+      <a href="/music">Music</a>
+      <a class="lessons" href="/music/docs#lessons">Lessons</a>
       <a class="docs" href="/music/docs">Docs</a>
       <a class="source" href="https://github.com/vaportown/vapor-music">Source</a>
     </nav>
@@ -54,10 +56,11 @@
         tabindex="0"
         role="img"
         aria-describedby="now"
-        aria-label="Piano roll. Pitch runs across, time runs toward you, and a note sounds as it crosses the bright line. Each part has a colour; its effects are drawn on its notes."
+        aria-label="Score display"
       ></canvas>
-
-      <section id="live-score" aria-label="Live score"></section>
+      <div id="score-seek" hidden role="slider" aria-label="Seek in the score" title="Arrow keys move one bar. Hold Shift to move four bars.">
+        <span>Drag to seek</span><span><span class="elapsed">0:00</span> / <span class="duration"></span></span>
+      </div>
 
       <header class="hud top">
         <div class="title">
@@ -69,20 +72,23 @@
         </div>
         <div class="actions">
           <button id="play" type="button" class="primary" aria-pressed="false">Play</button>
+          <button id="watch" type="button" aria-pressed="false">Full view</button>
           <label class="switch" title="When on, prepares the next track ahead of time and fades into it (A)">
-            <input id="autoplay" type="checkbox" checked /><span>Autoplay</span>
+            <input id="autoplay" type="checkbox" /><span>Autoplay</span>
           </label>
           <button id="share" type="button" title="Copy the link to this piece">Share</button>
           <button id="edit" type="button" aria-expanded="false" aria-controls="editor" title="Read and change the score (E)">Edit score</button>
           <button id="history" type="button">History</button>
+          <button id="more-tools" type="button" hidden aria-expanded="false" aria-controls="reroll hook-open dj-open autoplay" title="Composer, synth hook, DJ set, and piano roll">More tools</button>
         </div>
       </header>
 
       <aside class="hud legend" aria-label="Parts">
-        <ul id="parts"></ul>
+        <ul id="parts" data-type="ui"></ul>
+        <section id="live-score" aria-label="Live score"></section>
         <button id="key" type="button" aria-expanded="false" aria-controls="keybox">How to read it</button>
         <div id="keybox" hidden>
-          <ul>
+          <ul data-type="ui">
             <li><i class="g bar"></i>held note</li>
             <li><i class="g ring"></i>left to ring</li>
             <li><i class="g hit"></i>drum hit</li>
@@ -112,20 +118,21 @@
           </div>
         </div>
         <div class="transport-caption">
-          <p id="now" role="status" aria-live="polite"></p>
-          <p id="next"></p>
+          <p id="now" data-type="ui" role="status" aria-live="polite"></p>
+          <p id="next" data-type="ui"></p>
+          <button id="hook-open" type="button" aria-haspopup="dialog" aria-controls="hook-editor" title="Write a synth hook (H)">Synth hook</button>
           <button id="dj-open" type="button" aria-haspopup="dialog" aria-controls="dj-set">DJ set<span id="dj-state"></span></button>
         </div>
         <div id="timeline" role="slider" tabindex="0" aria-label="Position in the piece" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
         <form id="reroll" aria-label="Compose a track">
           <div class="prompt-row">
             <label for="prompt" class="sr-only">Describe the next track</label>
-            <input id="prompt" name="prompt" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Describe a track: rainy Tokyo night, Rhodes and brushes">
+            <input id="prompt" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Describe a track" title="Try “rainy night, Rhodes and brushes”">
             <button id="newscore" class="primary" type="submit" title="Compose a track from the words (or a surprise when empty) and fade into it while playing (N)">Compose</button>
             <button id="change" type="button" hidden title="Change the playing track as the words say, for example: make it darker">Change it</button>
           </div>
           <div class="prompt-under">
-            <button id="smart" type="button" class="smart-chip" aria-pressed="false" hidden title="A small language model plans each track from your words, and the engine writes the notes. It downloads about 1 GB once and runs on your GPU."><span class="smart-name">Smart composer</span><span class="smart-detail">downloads about 1 GB once, runs on your GPU</span><span class="smart-short">about 1 GB, your GPU</span></button>
+            <button id="smart" type="button" class="smart-chip" aria-pressed="false" hidden title="A small language model plans each track from your words, and the engine writes the notes. The model downloads about 1 GB on first use and runs on your GPU."><span class="smart-name">Smart composer</span><span class="smart-detail">downloads about 1 GB on first use, runs on your GPU</span><span class="smart-short">about 1 GB, your GPU</span></button>
             <progress id="smart-progress" max="1" value="0" hidden aria-label="Smart composer download"></progress>
             <span id="ingredients" aria-live="polite"></span>
             <div id="ideas" class="ideas" role="group" aria-label="Ideas"></div>
@@ -140,6 +147,63 @@
         </form>
       </footer>
 
+      <dialog id="hook-editor" aria-labelledby="hook-title">
+        <header class="hook-head">
+          <div>
+            <h2 id="hook-title">Synth hook</h2>
+            <p>One bar · Three synths · 16 steps</p>
+          </div>
+          <button id="hook-close" type="button" aria-label="Close synth hook">Close</button>
+        </header>
+        <div class="hook-setup">
+          <label id="hook-layer-label" hidden>Layer <select id="hook-layer"></select></label>
+          <label>Scene <select id="hook-scene"></select></label>
+          <span id="hook-key"></span>
+          <label>Pattern
+            <select id="hook-preset">
+              <option value="lift">Lift</option>
+              <option value="chase">Pinwheel</option>
+              <option value="fall">Low reply</option>
+              <option value="mist">Afterglow</option>
+              <option value="custom" disabled>Edited</option>
+            </select>
+          </label>
+        </div>
+        <div class="hook-display">
+          <canvas id="hook-wave" aria-hidden="true"></canvas>
+          <div id="hook-beat" aria-hidden="true"></div>
+          <div id="hook-steps" role="group" aria-label="Sixteen steps" aria-describedby="hook-help"></div>
+        </div>
+        <div class="hook-actions">
+          <button id="hook-preview" type="button" aria-pressed="false">Preview loop</button>
+          <code id="hook-notes"></code>
+          <button id="hook-undo" type="button">Undo</button>
+          <button id="hook-clear" type="button">Clear</button>
+        </div>
+        <p id="hook-help">Pick a step, a synth, and a pitch. A new note ends the previous one. Glides connect notes on the same synth.</p>
+        <div class="hook-body">
+          <section aria-label="Edit step">
+            <div class="hook-line"><h3 id="hook-selection">Step 1</h3><button id="hook-remove" type="button">Remove</button></div>
+            <div id="hook-tones" role="group" aria-label="Synth"></div>
+            <div id="hook-degrees" role="group" aria-label="Pitch"></div>
+            <div class="hook-line">
+              <label>Length <select id="hook-length" aria-label="Note length in steps"></select></label>
+              <label><input type="checkbox" id="hook-glide"> Glide in</label>
+            </div>
+            <div id="hook-slides" class="hook-sliders"></div>
+          </section>
+          <section aria-label="Shape the layer">
+            <h3>Layer sound</h3>
+            <div id="hook-register" role="group" aria-label="Register">
+              <button type="button" data-register="low">Low</button>
+              <button type="button" data-register="mid">Mid</button>
+              <button type="button" data-register="high">High</button>
+            </div>
+            <div id="hook-controls" class="hook-sliders"></div>
+          </section>
+        </div>
+        <footer><p id="hook-status" role="status"></p><button type="button" class="primary" id="hook-add">Add and play</button></footer>
+      </dialog>
       <dialog id="dj-set" class="library-dialog" aria-labelledby="dj-heading">
         <header><h2 id="dj-heading">DJ set</h2><button id="dj-close" type="button">Close</button></header>
         <div class="dj-mode-row" role="group" aria-label="Autoplay behavior">
@@ -160,23 +224,25 @@
         </div>
         <p class="dj-agent">Give your coding agent the current score, key, tempo, and session so it can write the next track. <a id="dj-agent-guide" href="/music/docs#dj">Agent guide</a></p>
         <button id="dj-copy" type="button">Copy agent brief</button>
-        <textarea id="dj-brief" aria-label="DJ context for your agent" readonly hidden></textarea>
+        <textarea data-type="code" id="dj-brief" aria-label="DJ context for your agent" readonly hidden></textarea>
         <p id="dj-receipt" role="status"></p>
       </dialog>
 
       <section id="editor" class="panel" hidden aria-label="Score">
         <header>
           <h2>Score</h2>
-          <p><span class="editor-keys"><kbd>Ctrl</kbd><kbd>Space</kbd> suggests · <kbd>⌘</kbd><kbd>↵</kbd> plays </span><a href="/music/docs">Language guide</a></p>
+          <p data-type="ui"><span class="editor-keys"><kbd>Ctrl</kbd><kbd>Space</kbd> suggests · <kbd>⌘</kbd><kbd>↵</kbd> plays </span><a href="/music/docs">Language guide</a></p>
           <button id="close" type="button" aria-label="Close">Close</button>
         </header>
-        <div class="score-source"><textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Score text, one line per part or scene"></textarea></div>
+        <div class="score-source" data-type="code"><textarea data-type="code" id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Score text, one line per part or scene"></textarea></div>
         <ul id="warnings" aria-live="polite"></ul>
         <footer>
           <button id="apply" title="Play the edited score (Ctrl or Command + Enter)" aria-keyshortcuts="Control+Enter Meta+Enter" type="button" class="primary">Play this</button>
           <button id="copytext" type="button">Copy link</button>
           <button id="wav" type="button">Save WAV</button>
           <button id="midi" type="button">Save MIDI</button>
+          <button id="stems" type="button" title="Download separate tracks, effects, the mix, score, and MIDI in one ZIP">Save stems</button>
+          <p id="export-status" role="status"></p>
         </footer>
       </section>
 

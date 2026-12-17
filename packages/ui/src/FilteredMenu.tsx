@@ -5,7 +5,7 @@ import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type Mous
 import type { DropdownGroup, DropdownItem } from "./DropdownMenu.js";
 import { Kbd } from "./Kbd.js";
 import { NerdGlyph } from "./NerdGlyph.js";
-import { matchingChoices } from "./search-select.js";
+import { matchingChoices } from "./match-choices.js";
 
 type InitialFocus = "filter" | "first" | "last";
 

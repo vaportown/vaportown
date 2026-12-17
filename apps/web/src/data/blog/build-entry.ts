@@ -1,7 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SETUP } from "../guide-setup";
 import {
+  renderSetupPrompt,
   renderDocMarkdown,
   renderLlmsTxt,
   renderSitemapXml,
@@ -12,20 +14,38 @@ import {
   renderVocabLlmsTxt,
   renderVocabSkillMarkdown,
   renderVocabTermMarkdown,
+  vocabLlmsSection,
+  vocabSources,
+  newsLlmsSection,
 } from "@vaportown/domain";
+import { NEWS_NAV_ITEMS, newsSitemapPaths } from "../news-nav";
 import {
   VOCAB_COMPARISONS,
   VOCAB_TERMS,
   VOCAB_TERM_MAP,
-  vocabLlmsSection,
   vocabSitemapPaths,
 } from "../vocab";
 import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
-import { modelsSitemapPaths } from "../model-nav";
-import { raSitemapPaths } from "../ra-nav";
+import { modelDatasetFile, modelDatasetJsonLd } from "../model-dataset";
+import { CHOICE_GUIDES, formatChoiceMarkdown } from "../model-guides";
+export { reviewNote } from "./provenance";
+export { portableMarkdown } from "../../lib/portable-markdown";
+export { ReadingPage } from "./ReadingPage";
+export { PromptsPage } from "../../routes/PromptsPage";
+export { DirectoryPage } from "../../routes/DirectoryPage";
+export { DownloadPage } from "../../routes/DownloadPage";
+export { PRODUCT_COMPARISONS } from "../product-comparisons";
+export { CliContent } from "../../components/CliContent";
+export { BrowserContent } from "../../components/BrowserContent";
+export { HomeContent } from "../../components/HomeContent";
+export { ForgeTable } from "../../components/ForgeTable";
+export { VaporSpecPage } from "../../routes/VaporSpecPage";
+export { CumulusPage, DeveloperPage } from "../../routes/DeveloperPages";
+import { vlintSitemapPaths } from "../vlint-nav";
 import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";
-import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection } from "../system-nav";
+export { highlightWorkflowHtml } from "./workflow-code";
+import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection, workflowPath } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";
 import { musicSitemapPaths } from "../../music-route";
@@ -39,15 +59,15 @@ import { FORUM_NAV_ITEMS, forumLlmsSection } from "../forum-nav";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
 import { buildMarketingMarkdownDocs } from "../marketing-markdown";
 import { INSTALL, REPOS } from "../product";
-import { MODEL_NAV_ITEMS, modelsLlmsSection } from "../model-nav";
+import { MODEL_DOWNLOADS, MODEL_NAV_ITEMS, modelLastModified, modelsLlmsSection, modelsSitemapPaths } from "../model-nav";
 import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import {
-  RA_DOC_PAGES,
-  RA_FAQ_ITEMS,
-  raLlmsSection,
-  renderRaDocMarkdown,
-  renderRaStandaloneLlmsTxt,
-} from "../ra-docs";
+  VLINT_DOC_PAGES,
+  VLINT_FAQ_ITEMS,
+  vlintLlmsSection,
+  renderVlintDocMarkdown,
+  renderVlintStandaloneLlmsTxt,
+} from "../vlint-docs";
 import { ROUTE_PAGE_META as baseRouteMeta } from "../route-meta";
 
 const ROUTE_PAGE_META = { ...baseRouteMeta, ...SYSTEM_PAGE_META };
@@ -61,6 +81,17 @@ import { POST_AGENT_BROWSERS } from "./post-agent-browsers";
 import { POST_ALWAYS_ON_HARNESSES } from "./post-always-on-harnesses";
 import { POST_CLAUDE_CODE_PRICING } from "./post-claude-code-pricing";
 import { POST_CLAUDE_CODE_SKILLS } from "./post-claude-code-skills";
+import { POST_SUBSCRIPTION_YIELDS } from "./post-subscription-yields";
+import { POST_ABOVE } from "./post-above";
+import { POST_PLATFORMS } from "./post-platforms";
+import { POST_SPECS } from "./post-specs";
+import { POST_TRACES } from "./post-traces";
+import { POST_SCORE } from "./post-score";
+import { POST_AUDIO } from "./post-audio";
+import { POST_CUMULUS } from "./post-cumulus";
+export { RELEASE_EXAMPLE } from "./post-cumulus";
+export { NOTICE_FILES } from "../developer-tools";
+export { usageStudy } from "./subscription-study";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
 import { POST_MULTI_FORGE_PR_SHEPHERD } from "./post-multi-forge-pr-shepherd";
@@ -73,6 +104,14 @@ import { POST_VISUAL_LINTING } from "./post-visual-linting";
 import { POST_WORKTREE_RUST_DISK_SPACE } from "./post-worktree-rust-disk-space";
 
 export const BLOG_POSTS = [
+  POST_SUBSCRIPTION_YIELDS,
+  POST_ABOVE,
+  POST_PLATFORMS,
+  POST_SPECS,
+  POST_TRACES,
+  POST_SCORE,
+  POST_AUDIO,
+  POST_CUMULUS,
   POST_CLAUDE_CODE_PRICING,
   POST_CLAUDE_CODE_SKILLS,
   POST_MULTI_FORGE_PR_SHEPHERD,
@@ -100,8 +139,15 @@ export {
   INSTALL,
   MODEL_NAV_ITEMS,
   MODEL_PAGES,
-  RA_DOC_PAGES,
-  RA_FAQ_ITEMS,
+  MODEL_DOWNLOADS,
+  CHOICE_GUIDES,
+  formatChoiceMarkdown,
+  modelDatasetFile,
+  modelDatasetJsonLd,
+  modelLastModified,
+  NEWS_NAV_ITEMS,
+  VLINT_DOC_PAGES,
+  VLINT_FAQ_ITEMS,
   REPOS,
   ROUTE_PAGE_META,
   pickOgSceneVideoPath,
@@ -115,6 +161,8 @@ export {
   VOCAB_TERM_MAP,
   blogLlmsSection,
   blogSitemapPaths,
+  SETUP,
+  renderSetupPrompt,
   buildMarketingMarkdownDocs,
   compareLlmsSection,
   compareSitemapPaths,
@@ -126,14 +174,16 @@ export {
   modelsSitemapPaths,
   musicLlmsSection,
   musicSitemapPaths,
-  raLlmsSection,
-  raSitemapPaths,
+  newsLlmsSection,
+  newsSitemapPaths,
+  vlintLlmsSection,
+  vlintSitemapPaths,
   renderComparisonMarkdown,
   renderDocMarkdown,
   renderForumThreadMarkdown,
   renderLlmsTxt,
-  renderRaDocMarkdown,
-  renderRaStandaloneLlmsTxt,
+  renderVlintDocMarkdown,
+  renderVlintStandaloneLlmsTxt,
   renderSitemapXml,
   renderToolMarkdown,
   renderVocabComparisonDiagramSvg,
@@ -143,16 +193,18 @@ export {
   renderVocabLlmsTxt,
   renderVocabSkillMarkdown,
   renderVocabTermMarkdown,
+  vocabLlmsSection,
+  vocabSources,
   suiteLlmsSection,
   SYSTEM_PATHS,
   WORKFLOWS,
   systemArticleHtml,
+  workflowPath,
   workflowEmbedHtml,
   systemsLlmsSection,
   templatesLlmsSection,
   templatesSitemapPaths,
   toolsLlmsSection,
   toolsSitemapPaths,
-  vocabLlmsSection,
   vocabSitemapPaths,
 };

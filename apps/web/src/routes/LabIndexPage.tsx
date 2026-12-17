@@ -4,12 +4,14 @@
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "@vaportown/ui";
 import { LabNav } from "../components/lab/LabNav";
+import { SessionMark } from "../components/lab/SessionMark";
 import {
   VaporBrowserIcon,
   VaporCanonicalTile,
 } from "../components/studio/ProductIcons";
 import { CARRIED_FORWARD_ICON_REFS } from "../lib/studio-icons";
 import "../styles/lab.css";
+import "../styles/studio.css";
 
 function LeonidaSunsetPreview() {
   return (
@@ -83,6 +85,19 @@ export function LabIndexPage() {
           </div>
 
           <div className="lab-index-grid">
+            <article className="lab-exp-card lab-sessions-card">
+              <div className="lab-session-sample" aria-hidden="true">
+                {["vapor-music-40", "vapor-music-29", "vaportown-279", "vapor-517", "vapor-130", "vapor-219",
+                  "vaportown-347", "vaportown-335", "vaportown-222", "vapor-351", "vapor-205", "vapor-354"].map(id =>
+                  <SessionMark key={id} id={id} />)}
+              </div>
+              <div>
+                <h2>Session map</h2>
+                <p>Explore 94 sessions from the buildlog. Find related work, compare it by time or branch from an earlier chapter.</p>
+              </div>
+              <Link to="/lab/sessions" className="btn btn-primary">Open Sessions Lab <NerdGlyph name="arrowRight" size="sm" /></Link>
+            </article>
+
             {/* Experiment 1: /lab/icons */}
             <article className="lab-exp-card">
               <div>

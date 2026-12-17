@@ -1,0 +1,263 @@
+{
+  "layout": "sketch",
+  "id": "model-checking",
+  "width": 1544,
+  "height": 807,
+  "ariaLabel": "TLA+ models a session switch. Before switching, Vapor checks whether the original session resumed its reply. TLC explored 5,073 states without a violation. Removing the progress check in a copy of the model made TLC return the sequence that cuts a reply short.",
+  "items": [
+    {
+      "kind": "label",
+      "x": 772,
+      "y": 41,
+      "text": "Model checking a session switch with TLA+",
+      "size": 41,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "frame",
+      "x": 25,
+      "y": 89,
+      "width": 1494,
+      "height": 384
+    },
+    {
+      "kind": "pill",
+      "x": 58,
+      "y": 202,
+      "width": 259,
+      "height": 158,
+      "text": "Usage\nlimit",
+      "color": "ink",
+      "size": 44,
+      "copies": 1
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          336,
+          281
+        ],
+        [
+          403,
+          281
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "box",
+      "x": 423,
+      "y": 222,
+      "width": 342,
+      "height": 117,
+      "text": "New session\nready",
+      "color": "blue",
+      "size": 37,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 594,
+      "y": 391,
+      "text": "Check original session",
+      "size": 32,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          785,
+          255
+        ],
+        [
+          831,
+          255
+        ],
+        [
+          822,
+          184
+        ],
+        [
+          876,
+          184
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          785,
+          307
+        ],
+        [
+          831,
+          307
+        ],
+        [
+          822,
+          380
+        ],
+        [
+          876,
+          380
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "box",
+      "x": 896,
+      "y": 130,
+      "width": 324,
+      "height": 108,
+      "text": "Limit remains\nNo new reply",
+      "color": "blue",
+      "size": 35,
+      "copies": 1
+    },
+    {
+      "kind": "box",
+      "x": 896,
+      "y": 326,
+      "width": 324,
+      "height": 108,
+      "text": "Reply resumes",
+      "color": "blue",
+      "size": 37,
+      "copies": 1
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          1240,
+          184
+        ],
+        [
+          1289,
+          184
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          1240,
+          380
+        ],
+        [
+          1289,
+          380
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "box",
+      "x": 1309,
+      "y": 130,
+      "width": 174,
+      "height": 108,
+      "text": "Switch",
+      "color": "orange",
+      "size": 38,
+      "copies": 1
+    },
+    {
+      "kind": "box",
+      "x": 1309,
+      "y": 326,
+      "width": 174,
+      "height": 108,
+      "text": "Stay",
+      "color": "orange",
+      "size": 38,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 373,
+      "y": 555,
+      "text": "TLC checks every reachable state",
+      "size": 36,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "box",
+      "x": 86,
+      "y": 620,
+      "width": 611,
+      "height": 112,
+      "text": "5,073 states · 0 violations",
+      "color": "blue",
+      "size": 35,
+      "copies": 3
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          1058,
+          495
+        ],
+        [
+          1058,
+          544
+        ],
+        [
+          1046,
+          665
+        ],
+        [
+          1131,
+          665
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "label",
+      "x": 894,
+      "y": 653,
+      "text": "Skip the\nreply check",
+      "size": 36,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "box",
+      "x": 1153,
+      "y": 609,
+      "width": 360,
+      "height": 112,
+      "text": "Reply cut off",
+      "color": "orange",
+      "size": 39,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 1241,
+      "y": 768,
+      "text": "TLC shows the failing sequence",
+      "size": 31,
+      "align": "middle",
+      "font": "draw"
+    }
+  ]
+}

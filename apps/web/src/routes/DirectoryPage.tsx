@@ -1,277 +1,107 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Link } from "@tanstack/react-router";
-import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
-import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
-import { DIRECTORY_CORE_ROUTES } from "../data/directory-markdown";
-import { DOC_NAV_ITEMS } from "../data/doc-nav";
-import { FORUM_NAV_ITEMS } from "../data/forum-nav";
-import { MODEL_NAV_ITEMS } from "../data/model-nav";
-import { TEMPLATE_NAV_ITEMS } from "../data/template-nav";
-import { TOOL_NAV_ITEMS } from "../data/tool-nav";
-import { MUSIC_STUDIO_NAV_ITEMS } from "../music-route";
-import "../styles/tools.css";
+import { harnessText } from "../components/HarnessText";
+import { useRef, useState } from "react";
+import { DIRECTORY_SECTIONS } from "../data/directory-markdown";
 
-export function DirectoryPage() {
-  const indexablePosts = BLOG_NAV_ITEMS.filter((p) => p.indexable);
+function normalize(value: string) {
+  return value.toLowerCase().replace(/[-./_]+/g, " ");
+}
+
+const index = DIRECTORY_SECTIONS.map(group => ({
+  ...group,
+  entries: group.entries.map((item, position) => ({
+    ...item,
+    linkId: `directory-${group.id}-${position}`,
+    keywords: normalize([group.label, group.title, item.title, item.navLabel, item.path].join(" ")),
+    summary: normalize(item.description),
+  })),
+}));
+
+export function DirectoryPage({ interactive = true }: { readonly interactive?: boolean }) {
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+  function matches(includeSummary: boolean) {
+    return index.map(group => ({
+      ...group,
+      entries: group.entries.filter(item =>
+        terms.every(term => item.keywords.includes(term) || (includeSummary && item.summary.includes(term)))),
+    })).filter(group => group.entries.length > 0);
+  }
+  const direct = terms.length === 0 ? index : matches(false);
+  const sections = direct.length ? direct : matches(true);
+  const count = sections.reduce((total, group) => total + group.entries.length, 0);
+  function clear() {
+    setQuery("");
+    input.current?.focus();
+  }
 
   return (
-    <>
-      <section className="panel t-dark hero-panel">
-        <div className="panel-inner">
-          <nav aria-label="Breadcrumb" className="eyebrow-quiet" style={{ marginBottom: 8 }}>
-            <Link to="/" className="sl-link">
-              Vapor
-            </Link>{" "}
-            / <span>Site Directory</span>
+    <section className="panel t-paper directory">
+      <link rel="stylesheet" href="/styles/directory.css?v=5015a7a05c24" precedence="page" />
+      <div className="panel-inner">
+        <header id="directory-top">
+          <h1>Vapor site directory</h1>
+          <nav aria-label="Directory formats">
+            <a href="/directory.md">Markdown</a>
+            <a href="/llms.txt">llms.txt</a>
+            <a href="/sitemap.xml">Sitemap</a>
           </nav>
-          <div className="section-head">
-            <h1 className="section-title">Complete Vapor directory and technical index</h1>
-            <p className="section-lead">
-              Every Vapor app page, interactive calculator, model cache-pricing breakdown, portable
-              AGENTS.md blueprint, documentation guide, comparison, Forum Q&amp;A thread, and
-              WebAudio music instrument in one flat HTML index with paired raw Markdown twins.
-            </p>
-          </div>
-          <div className="cta-row">
-            <a href="/directory.md" className="btn btn-primary">
-              Raw /directory.md
-            </a>
-            <a href="/llms.txt" className="btn">
-              /llms.txt
-            </a>
-            <a href="/sitemap.xml" className="btn">
-              /sitemap.xml
-            </a>
-          </div>
+        </header>
+        <div className="directory-bar">
+          {interactive && (
+            <div className="directory-search" role="search">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="10" cy="10" r="7" /><path d="m16 16 5 5" />
+              </svg>
+              <input type="search" aria-label="Find a page" placeholder="Find a page" autoComplete="off"
+                ref={input} value={query} onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => { if (e.key === "Escape" && query) { e.preventDefault(); clear(); } }} />
+              {query && <button type="button" onClick={clear}>Clear</button>}
+            </div>
+          )}
+          <span role="status">{count === 1 ? "1 page" : `${count} pages`}{count > 0 && !direct.length && " in summaries"}</span>
+          <label><input type="checkbox" id="directory-summaries" data-preserve-checked="" /> Show summaries</label>
         </div>
-      </section>
-
-      <section className="panel t-paper">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">1 · Suite &amp; Engineering Blog</div>
-          <div className="section-head">
-            <h2 className="section-title">Products, downloads, and essays</h2>
+        {sections.length > 1 && (
+          <nav className="directory-jumps" aria-label="Directory sections">
+            {sections.map(group => <a key={group.id} href={`#${group.id}`}>{group.label}</a>)}
+          </nav>
+        )}
+        {sections.length === 0 && (
+          <div className="directory-empty">
+            <h2>No matching pages</h2>
+            <p>Try a shorter name or <button type="button" onClick={clear}>show all pages</button>.</p>
           </div>
-          <div className="cols-2">
-            <div className="col-card">
-              <h3>Vapor Suite</h3>
-              <ul style={{ lineHeight: 1.5, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 8 }}>
-                {DIRECTORY_CORE_ROUTES.map((item) => (
-                  <li key={item.path} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 8px" }}>
-                    <Link to={item.path} className="sl-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 24 }}>
-                      {item.label}
-                    </Link>
-                    <a href={item.mdPath} style={{ fontSize: 12, opacity: 0.72, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
-                      [.md]
-                    </a>
-                  </li>
-                ))}
-                <li style={{ marginTop: 6 }}>
-                  <Link to="/vocab" className="sl-link">
-                    Vocabulary
-                  </Link>{" "}
-                  <a
-                    href="/vocab.md"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      minHeight: 24,
-                      padding: "0 4px",
-                      fontSize: 12,
-                      opacity: 0.72,
-                    }}
-                  >
-                    [.md]
-                  </a>
-                </li>
-                <li style={{ marginTop: 6 }}>
-                  <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">
-                    Vocab Skill
-                  </Link>{" "}
-                  <a
-                    href="/vocab/skill.md"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      minHeight: 24,
-                      padding: "0 4px",
-                      fontSize: 12,
-                      opacity: 0.72,
-                    }}
-                  >
-                    [.md]
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div className="col-card">
-              <h3>
-                <Link to="/blog" className="sl-link">
-                  Engineering Blog ({indexablePosts.length})
-                </Link>
-              </h3>
-              <ul style={{ lineHeight: 1.5, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 8 }}>
-                {indexablePosts.map((post) => (
-                  <li key={post.slug} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 8px" }}>
-                    <Link to="/blog/$slug" params={{ slug: post.slug }} className="sl-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 24 }}>
-                      {post.title}
-                    </Link>
-                    <a href={`/blog/${post.slug}.md`} style={{ fontSize: 12, opacity: 0.72, display: "inline-flex", alignItems: "center", minHeight: 24 }}>
-                      [.md]
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="eyebrow-quiet" style={{ marginTop: 32 }}>
-            2 · Interactive Calculators, Model Pricing &amp; Blueprints
-          </div>
-          <div className="cols-3" style={{ marginTop: 12 }}>
-            <div className="col-card">
-              <h3>
-                <Link to="/tools" className="sl-link">
-                  Interactive Tools ({TOOL_NAV_ITEMS.length})
-                </Link>
-              </h3>
-              <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
-                {TOOL_NAV_ITEMS.map((item) => (
-                  <li key={item.slug}>
-                    <Link to="/tools/$slug" params={{ slug: item.slug }} className="sl-link">
-                      {item.navLabel}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="col-card">
-              <h3>
-                <Link to="/models" className="sl-link">
-                  Model Token Pricing ({MODEL_NAV_ITEMS.length})
-                </Link>
-              </h3>
-              <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
-                {MODEL_NAV_ITEMS.map((item) => (
-                  <li key={item.slug}>
-                    <Link to="/models/$slug" params={{ slug: item.slug }} className="sl-link">
-                      {item.navLabel}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="col-card">
-              <h3>
-                <Link to="/templates" className="sl-link">
-                  AGENTS.md Blueprints ({TEMPLATE_NAV_ITEMS.length})
-                </Link>
-              </h3>
-              <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
-                {TEMPLATE_NAV_ITEMS.map((item) => (
-                  <li key={item.slug}>
-                    <Link to="/templates/$slug" params={{ slug: item.slug }} className="sl-link">
-                      {item.navLabel}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="eyebrow-quiet" style={{ marginTop: 32 }}>
-            3 · Documentation, Stack Comparisons &amp; Forum Q&amp;A
-          </div>
-          <div className="cols-3" style={{ marginTop: 12 }}>
-            <div className="col-card">
-              <h3>
-                <Link to="/docs/$slug" params={{ slug: "getting-started" }} className="sl-link">
-                  Documentation ({DOC_NAV_ITEMS.length})
-                </Link>
-              </h3>
-              <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
-                {DOC_NAV_ITEMS.map((item) => (
-                  <li key={item.slug}>
-                    <Link to="/docs/$slug" params={{ slug: item.slug }} className="sl-link">
-                      {item.navLabel}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="col-card">
-              <h3>
-                <Link to="/compare" className="sl-link">
-                  Comparisons ({COMPARE_NAV_ITEMS.length})
-                </Link>
-              </h3>
-              <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
-                {COMPARE_NAV_ITEMS.map((item) => (
-                  <li key={item.slug}>
-                    <Link to="/compare/$slug" params={{ slug: item.slug }} className="sl-link">
-                      {item.navLabel}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="col-card">
-              <h3>
-                <Link to="/forum" className="sl-link">
-                  Vapor Forum Q&amp;A ({FORUM_NAV_ITEMS.length})
-                </Link>
-              </h3>
-              <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
-                {FORUM_NAV_ITEMS.map((item) => (
-                  <li key={item.slug}>
-                    <Link to="/forum/$slug" params={{ slug: item.slug }} className="sl-link">
-                      {item.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="eyebrow-quiet" style={{ marginTop: 32 }}>
-            4 · Vapor Music WebAudio Studio &amp; Theory Instruments ({MUSIC_STUDIO_NAV_ITEMS.length + 1})
-          </div>
-          <div className="col-card" style={{ marginTop: 12 }}>
-            <h3>
-              <a href="/music" className="sl-link">
-                Vapor Music Score Desk &amp; Interactive Theory Guides
-              </a>
-            </h3>
-            <ul
-              style={{
-                lineHeight: 1.75,
-                paddingLeft: 18,
-                columns: "3 240px",
-                columnGap: 24,
-              }}
-            >
-              <li>
-                <a href="/music" className="sl-link">
-                  Vapor Music Live 3D Score Desk
-                </a>
-              </li>
-              {MUSIC_STUDIO_NAV_ITEMS.map((item) => (
-                <li key={item.slug}>
-                  <a href={item.path} className="sl-link">
-                    {item.navLabel}
-                  </a>
+        )}
+        {sections.map(({ id, title, href, entries }) => (
+          <section className="directory-section" key={id} aria-labelledby={id}>
+            <h2 id={id}>
+              {href ? <a href={href}>{title} <span aria-hidden="true">→</span></a> : title}
+              <small>{entries.length}</small>
+            </h2>
+            <ul data-type="ui">
+              {entries.map(item => (
+                <li key={item.path}>
+                  <a className="directory-entry" id={item.linkId} href={item.path}>
+                    {item.navLabel && item.navLabel !== item.title
+                      ? <><span className="directory-short">{harnessText(item.navLabel)}</span>{" "}<span className="directory-full">{harnessText(item.title)}</span></>
+                      : harnessText(item.title)}
+                  </a>{" "}
+                  <span className="directory-summary" data-type="reading">{harnessText(item.description)}{" "}
+                    {item.mdPath === "/music/skill.md"
+                      ? <a href={item.mdPath} data-type="ui">Music skill</a>
+                      : <a href={item.mdPath} data-type="ui" id={item.linkId + "-md"} aria-labelledby={`${item.linkId} ${item.linkId}-md`}>Markdown</a>}
+                  </span>
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-      </section>
-    </>
+          </section>
+        ))}
+        {sections.length > 1 && <a className="directory-back" href="#directory-top">Back to top ↑</a>}
+      </div>
+    </section>
   );
 }

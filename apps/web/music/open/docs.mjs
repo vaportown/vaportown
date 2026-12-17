@@ -6,9 +6,9 @@
 // language the player does not speak.
 import {scoreEditor} from './editor.mjs';
 import {check, styleNames} from '../index.mjs';
-import {createDjSession} from './dj-session.mjs';
-import {createPlayback} from '../audio/play.mjs';
+import {createPreview} from './preview.mjs';
 import {enhanceSelect} from './search-select.mjs';
+import {markProseColumns} from './table-columns.mjs';
 import {tracks} from '../examples/tracks.mjs';
 import {asLines, asScore} from './text.mjs';
 
@@ -16,13 +16,17 @@ const base = document.querySelector('script[data-base]')?.dataset.base ?? new UR
 const $ = id => document.getElementById(id);
 const escape = text => text.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const pages = [['language', 'The language'], ['composing', 'Composing'], ['reference', 'Reference']];
-const scoreIn = text => /(?:https:\/\/vapor\.town\/music\/)?(v19\.[A-Za-z0-9\-._~,;:=+/]+)/.exec(text)?.[1];
+const pages = ['language', 'composing', 'stems', 'reference'];
+const scoreIn = text => /^(?:https:\/\/vapor\.town\/music\/)?(v19\.[A-Za-z0-9\-._~,;:=+/*]+)$/.exec(text)?.[1];
 
 function link(href, page) {
+  const score = scoreIn(href);
+  if (score) return '/music/' + score;
+  if (href === '../THIRD_PARTY.md') return base + '/' + href.slice(3);
   if (/^https?:/.test(href)) return href;
   const [file, hash] = href.split('#'), name = /([a-z]+)\.md$/.exec(file)?.[1];
-  if (name && pages.some(([id]) => id === name)) return '#' + (hash ? name + '-' + hash : name);
+  if (name === 'vocals') return 'https://github.com/vaportown/vapor-music/blob/main/docs/' + href;
+  if (pages.includes(name)) return '#' + (hash ? name + '-' + hash : name);
   if (!file && hash) return '#' + page + '-' + hash;
   return 'https://github.com/vaportown/vapor-music/blob/main/' + file.replace(/^(\.\.\/)+/, '');
 }
@@ -41,12 +45,14 @@ function markdown(source, page) {
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
-    if (line.startsWith('```')) {
-      const body = [];
-      for (i++; i < lines.length && !lines[i].startsWith('```'); i++) body.push(lines[i]);
+    // Commands under a numbered step inherit its indentation in Markdown.
+    const fence = /^( {0,3})```/.exec(line);
+    if (fence) {
+      const body = [], indent = fence[1].length;
+      for (i++; i < lines.length && !/^ {0,3}```/.test(lines[i]); i++) body.push(lines[i].slice(indent));
       i++;
       const text = body.join('\n'), score = body.length === 1 ? scoreIn(text) : null;
-      out.push(`<pre${score ? ' class="score"' : ''}><code>${escape(text)}</code></pre>` + (score ? `<p class="open"><a href="/music/${escape(score)}">Play this</a></p>` : ''));
+      out.push(`<pre${score ? ' class="score"' : ''}><code>${escape(text)}</code></pre>` + (score ? `<p class="open" data-type="ui"><a href="/music/${escape(score)}">Play this</a></p>` : ''));
     } else if (/^#{1,4} /.test(line)) {
       const level = line.indexOf(' '), text = line.slice(level + 1), id = level === 1 ? page : page + '-' + slug(text);
       out.push(`<h${level + 1} id="${id}">${inline(text, page)}</h${level + 1}>`); i++;
@@ -60,7 +66,8 @@ function markdown(source, page) {
       for (; i < lines.length && (/^(- |\d+\. )/.test(lines[i]) || /^ {2,}\S/.test(lines[i])); i++) {
         if (/^ {2,}/.test(lines[i])) items[items.length - 1] += ' ' + lines[i].trim(); else items.push(lines[i].replace(/^(- |\d+\. )/, ''));
       }
-      out.push(`<${ordered ? 'ol' : 'ul'}>` + items.map(item => `<li>${inline(item, page)}</li>`).join('') + `</${ordered ? 'ol' : 'ul'}>`);
+      const start = ordered && !line.startsWith('1.') ? ` start="${parseInt(line, 10)}"` : '';
+      out.push(`<${ordered ? 'ol' : 'ul'}${start}>` + items.map(item => `<li>${inline(item, page)}</li>`).join('') + `</${ordered ? 'ol' : 'ul'}>`);
     } else {
       const body = [];
       for (; i < lines.length && lines[i].trim() && !/^(#{1,4} |```|\||- |\d+\. )/.test(lines[i]); i++) body.push(lines[i]);
@@ -72,8 +79,6 @@ function markdown(source, page) {
 
 // ---- try it
 const box = $('try-text');
-let playback = null, attempt = 0, starting = false;
-const preview = createDjSession({styleNames, onEvict: () => stop()});
 const previewStatus = message => {
   const status = $('try-status');
   status.hidden = !message;
@@ -92,73 +97,64 @@ function read() {
   $('try-open').href = '/music/' + encodeURI(score);
   return score.startsWith('v') ? score : null;
 }
-for (const track of tracks) $('try-example').append(new Option(track.name));
+const examples = [
+  {
+    name: 'High Wire',
+    text: [
+      'v19.High-Wire', 'tempo=168', 'key=Fm', 'human=0', 'auto=off',
+      'drums:kimpact', 'bass:fuse.port65', 'left:glasspluck.pan-40.lift26', 'right:pluck.pan40.warp58.port80',
+      'lead:filament.port95.warp39.dly25',
+      'A=chords:i,bVI;drums:~digicore;bass:~sprint;left:~relay;right:~reply;lead:K.,..5-pu1-p7-',
+      'B=A;drums:~hyperpop;left:~coil;right:~spring;lead:K5-pu1-p7---,.;into:cut',
+    ].join('/'),
+  },
+  {
+    name: 'Cold Press',
+    text: [
+      'v19.Cold-Press', 'tempo=152', 'key=E.phr', 'human=0', 'auto=off', 'master=glue38.pump60.recover120',
+      'drums:kimpact.comp60', 'bass:fuse.gate80.port60.fold24', 'a:blip.pan-38.warp77', 'b:pluck.reg56.pan38.port62',
+      'lead:shard.port90.vol-4',
+      'A=chords:i,bII;drums:~industrial;bass:~piston;a:~relay;b:~reply;into:brake',
+      'Break=chords:i,i;drums:~overrun;b:~upcut;b.disp:86_170~900;into:cut',
+      'B=A;drums:~hardtechno;a:~coil;b:~spring;lead:K1-1.pu1--.,.p5-.p1---;lead.lp:650~7400;into:chop8.cut',
+    ].join('/'),
+  },
+  ...tracks,
+];
+for (const track of examples) $('try-example').append(new Option(track.name));
 enhanceSelect($('try-example'));
 $('try-example').onchange = event => {
-  const pick = tracks.find(track => track.name === event.target.value);
+  const pick = examples.find(track => track.name === event.target.value);
   if (pick) { sourceEditor.setSource(asLines(pick.text), true); read(); stop(); }
 };
 box.value = asLines('v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs');
 sourceEditor.show(false);
-function stop() {
-  attempt++;
-  starting = false;
-  playback?.pause();
-  const context = playback?.context;
-  if (context?.state === 'running') void context.suspend().catch(() => {});
-  preview.release();
-  $('try-play').textContent = 'Play';
-}
-$('try-play').onclick = async () => {
-  previewStatus('');
-  if (playback?.playing || starting) { stop(); return; }
-  const score = read();
-  if (!score) return;
-  const current = ++attempt;
-  starting = true;
-  $('try-play').textContent = 'Stop';
+const {stop, toggle} = createPreview({
+  previewStatus, styleNames,
+  onActive: active => { $('try-play').textContent = active ? 'Stop' : 'Play'; },
+});
+$('try-play').onclick = () => toggle($('try-play'), read());
+addEventListener('pagehide', event => { if (!event.persisted) sourceEditor.destroy(); });
+read();
+
+// The setup request travels with this page. Copying it needs no network request.
+const copyPrompt = $('copy-prompt');
+copyPrompt.hidden = false;
+let restorePrompt;
+copyPrompt.onclick = async () => {
+  clearTimeout(restorePrompt);
+  copyPrompt.disabled = true;
   try {
-    playback ??= createPlayback({
-      worker: new Worker(new URL('../audio/worker.mjs', import.meta.url), {type: 'module'}),
-      onEnd: stop,
-      onInterrupt: () => stop(),
-      onError(error) { stop(); previewStatus(error.message); },
-    });
-    // Unlock on the initiating gesture. No notes are scheduled until the lock is ours.
-    playback.volume(1);
-    const unlocking = playback.unlock();
-    let [grant] = await Promise.all([preview.claim(), unlocking]);
-    if (current !== attempt) return;
-    if (grant.status === 'busy') {
-      const holder = await preview.context(undefined, {timeout: 450});
-      if (current !== attempt) return;
-      if (holder.status === 'unavailable' || holder.status === 'idle' || holder.status === 'stale') {
-        grant = await preview.claim({steal: true});
-        if (current !== attempt) return;
-        if (playback.context && playback.context.state !== 'running') await playback.unlock();
-      }
-    }
-    if (grant.status !== 'owner') {
-      stop();
-      previewStatus(grant.status === 'busy' ? 'Pause the music in your other tab to play this example.'
-        : 'This browser could not reserve audio for the example.');
-      return;
-    }
-    playback.load(score, 0);
-    await playback.play();
+    await navigator.clipboard.writeText($('setup-prompt').textContent);
+    copyPrompt.textContent = 'Copied';
+    restorePrompt = setTimeout(() => { copyPrompt.textContent = 'Copy prompt'; }, 1800);
   } catch {
-    if (current === attempt) { stop(); previewStatus('Audio did not start. Press Play to retry.'); }
+    $('setup-prompt').closest('details').open = true;
+    copyPrompt.textContent = 'Retry copy';
   } finally {
-    if (current === attempt) starting = false;
+    copyPrompt.disabled = false;
   }
 };
-addEventListener('pagehide', event => {
-  stop();
-  playback?.dispose();
-  playback = null;
-  if (!event.persisted) { preview.close(); sourceEditor.destroy(); }
-});
-read();
 
 // ---- the skill
 const skillUrl = '/music/skill.md';
@@ -170,12 +166,13 @@ $('copy-skill').onclick = async () => {
 };
 
 // ---- the guide
-const texts = await Promise.all(pages.map(([name]) => fetch(`${base}/docs/${name}.md`).then(response => response.ok ? response.text() : Promise.reject(new Error(name)))))
+const texts = await Promise.all(pages.map(name => fetch(`${base}/docs/${name}.md`).then(response => response.ok ? response.text() : Promise.reject(new Error(name)))))
   .catch(() => null);
 if (!texts) $('pages').innerHTML = '<p role="alert">The guide could not be loaded. Reload to try again, or read it on <a href="https://github.com/vaportown/vapor-music/tree/main/docs">GitHub</a>.</p>';
 else {
-  $('pages').innerHTML = pages.map(([name], i) => `<section class="page">${markdown(texts[i], name)}</section>`).join('');
-  const contents = [['', 'Music as a link', 1], ['agents', 'For AI agents', 1]];
+  $('pages').innerHTML = pages.map((name, i) => `<section class="page">${markdown(texts[i], name)}</section>`).join('');
+  for (const table of $('pages').querySelectorAll('table')) markProseColumns(table);
+  const contents = [['', 'Music as a link', 1], ['lessons', 'Listening exercises', 1], ['hooks', 'Synth hooks and breaks', 1], ['export', 'Save stems', 1], ['agents', 'Write with an agent', 1], ['dj', 'Live DJ sets', 1]];
   for (const heading of $('pages').querySelectorAll('h2, h3')) contents.push([heading.id, heading.textContent, heading.tagName === 'H2' ? 1 : 2]);
   $('contents').innerHTML = '<ul>' + contents.map(([id, label, level]) => `<li class="l${level}"><a href="#${id}">${escape(label)}</a></li>`).join('') + '</ul>';
   if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();

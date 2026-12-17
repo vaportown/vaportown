@@ -13,6 +13,7 @@ import {
   type CredentialId,
   type CryptoPort,
   type EmailPort,
+  type MagicLinkIntent,
   type MagicLinkRecord,
   type PasskeyRecord,
   type Result,
@@ -103,6 +104,7 @@ export interface AuthenticatedSessionOutput {
 
 export interface VerifyMagicLinkOutput extends AuthenticatedSessionOutput {
   readonly createdUser: boolean;
+  readonly intent?: MagicLinkIntent;
 }
 
 export interface VerifyPasskeyOutput extends AuthenticatedSessionOutput {
@@ -115,7 +117,7 @@ export interface RevokeSessionOutput {
 }
 
 export interface AuthService {
-  requestMagicLink(email: string): Promise<Result<RequestMagicLinkOutput, AuthError>>;
+  requestMagicLink(email: string, intent?: MagicLinkIntent): Promise<Result<RequestMagicLinkOutput, AuthError>>;
   verifyMagicLink(rawToken: string): Promise<Result<VerifyMagicLinkOutput, AuthError>>;
   beginPasskeyRegistration(
     accountId: AccountId,
@@ -172,7 +174,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     });
 
   return {
-    async requestMagicLink(rawEmail: string): Promise<Result<RequestMagicLinkOutput, AuthError>> {
+    async requestMagicLink(rawEmail: string, intent?: MagicLinkIntent): Promise<Result<RequestMagicLinkOutput, AuthError>> {
       const normalized = normalizeEmail(rawEmail);
       if (!isValidEmail(normalized)) {
         return err({
@@ -197,6 +199,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       const tokenHash = await crypto.sha256Hex(rawToken);
       const record: MagicLinkRecord = {
         tokenHash,
+        ...(intent ? { intent } : {}),
         email: normalized,
         createdAtMs: nowMs,
         expiresAtMs: nowMs + policy.magicLinkTtlMs,
@@ -208,6 +211,8 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       const baseOrigin = config.appOrigin.replace(/\/+$/, "");
       const verifyUrl = `${baseOrigin}/auth/verify?token=${encodeURIComponent(rawToken)}`;
       const message = renderMagicLinkEmail({
+        enterprise: intent === "enterprise",
+        appName: "Vapor",
         to: normalized,
         from: config.emailFrom,
         verifyUrl,
@@ -281,7 +286,8 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       };
       await store.insertSession(session);
 
-      return ok({ user, session, createdUser });
+      const { intent } = consumed.value;
+      return ok({ user, session, createdUser, ...(intent ? { intent } : {}) });
     },
 
     async beginPasskeyRegistration(

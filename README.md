@@ -7,105 +7,156 @@
 <h1 align="center">vapor.town</h1>
 
 <p align="center">
-  <strong>Run your swarm. Open-source. Local-first. Malleable.</strong><br />
-  Read why Vapor is built for you and your agents together as one shared Field, follow a Fuel-paced Mission from one session to the next, and find the guides for your Mac, terminal, and phone. This repository also runs the relay behind <a href="https://vapor.town">vapor.town</a>.
-  <br />
-  <a href="#about">About</a>
-  ·
-  <a href="https://vapor.town/download">Download</a>
-  ·
-  <a href="https://vapor.town/tools">Interactive tools</a>
-  ·
-  <a href="https://vapor.town/compare">Comparisons</a>
-  ·
-  <a href="https://vapor.town/docs/getting-started">Documentation</a>
-  ·
-  <a href="https://vapor.town/blog">Blog</a>
-  ·
-  <a href="https://vapor.town/vision">Vision</a>
-  ·
-  <a href="https://vapor.town/buildlog">Buildlog</a>
-  ·
-  <a href="https://vapor.town/llms-full.txt">llms-full.txt</a>
+  <strong>Run your swarm.</strong><br />
+  Start Claude Code, Codex, or Antigravity on a Mac or Linux host.<br />
+  Vapor chooses an eligible subscription using the quota readings it has.
 </p>
 
 <p align="center">
-  <a href="https://vapor.town"><img alt="The top of vapor.town: the Vapor menu hanging from a Mac menu bar, next to a terminal running coding agents in split panes." src="docs/images/home.png" width="100%" /></a>
+  <a href="https://vapor.town/download">Download</a> ·
+  <a href="https://vapor.town/docs/getting-started">Get started</a> ·
+  <a href="https://vapor.town/tools">Tools</a> ·
+  <a href="https://vapor.town/compare">Comparisons</a> ·
+  <a href="https://vapor.town/blog">Blog</a> ·
+  <a href="#local-development">Run the site</a>
 </p>
 
 ## About
 
-Vapor runs Claude Code, Codex, and Antigravity on your own accounts. When a supported session reaches a quota limit, another account can pick up in the same terminal pane. A Mission lets the agent return to the project after a release, when you answer a question in Forum, or at a time the agent chose at its last checkpoint.
+When Claude Code stops halfway through a review, can another subscription take over? Check the pool on the host running Vapor.
 
-- **Product pages** for [Vapor for Mac & iOS](https://vapor.town/app), [the Vapor CLI](https://vapor.town/harness), [Vapor Browser](https://vapor.town/browser), [Vapor Music](https://vapor.town/music) ([3D Piano Roll](https://vapor.town/music/piano-roll), [Online MIDI Editor](https://vapor.town/music/midi-editor), [WebAudio Synth](https://vapor.town/music/synth), [Chord Progression Generator](https://vapor.town/music/chord-generator)), [Vapor Studio](https://vapor.town/studio), and [Vapor Forum](https://vapor.town/forum).
-- **Missions & Forum Q&A.** Try the [hands-on Mission example](https://vapor.town/app#missions), read the [Missions guide](https://vapor.town/docs/missions), or browse [published Forum troubleshooting threads](https://vapor.town/forum#published-threads) (`/forum/:slug` + `.md` twins).
-- **[Interactive engineering tools](https://vapor.town/tools)** (`/tools` + `.md` twins + [`/api/trail/badge.svg`](https://vapor.town/api/trail/badge.svg) GitHub profile scorecard): browser-local calculators and generators for [cache-tier agent token costs](https://vapor.town/tools/agent-cost-calculator), [MCP vs. CLI schema overhead](https://vapor.town/tools/mcp-vs-cli-token-estimator), [`CLAUDE.md` & `AGENTS.md` portability](https://vapor.town/tools/agents-md-token-auditor), [`$20` to `$250` subscription pools](https://vapor.town/tools/subscription-pool-planner), [scoped `.claude/settings.json` & Seatbelt sandboxes](https://vapor.town/tools/agent-sandbox-policy-builder), [`routing.toml` task policies](https://vapor.town/tools/routing-toml-simulator), [macOS/Linux multi-account bootstrap scripts](https://vapor.town/tools/coding-agent-workstation-bootstrap), [200K/272K context cliffs & `/compact` savings](https://vapor.town/tools/context-window-and-compaction-simulator), and [zero-upload JSONL transcript scrubbing](https://vapor.town/tools/agent-transcript-markdown-scrubber).
-- **[Technical comparisons](https://vapor.town/compare)** (`/compare/:slug` + `.md` twins): head-to-head matrices covering [Codex CLI vs. Claude Code](https://vapor.town/compare/codex-vs-claude-code), [Claude Code vs. Cursor](https://vapor.town/compare/claude-code-vs-cursor), [Codex CLI vs. Cursor](https://vapor.town/compare/codex-vs-cursor), [Antigravity vs. Cursor](https://vapor.town/compare/antigravity-vs-cursor), [Antigravity vs. Claude Code](https://vapor.town/compare/antigravity-vs-claude-code), [OpenClaw vs. Hermes Agent vs. Vapor](https://vapor.town/compare/openclaw-vs-hermes-agent-vs-vapor), [OpenClaw vs. Claude Code](https://vapor.town/compare/openclaw-vs-claude-code), [AWS Kiro vs. Vapor verification](https://vapor.town/compare/aws-kiro-spec-driven-ide-vs-vapor), [Claude Code UI wrappers vs. Vapor](https://vapor.town/compare/claude-code-ui-wrappers-vs-vapor), [OpenCode vs. Claude Code](https://vapor.town/compare/opencode-vs-claude-code), [Claude Max vs. ChatGPT Pro vs. AI Ultra](https://vapor.town/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra), [Vapor Browser vs. Playwright MCP & agent-browser](https://vapor.town/compare/vapor-browser-vs-agent-browser-and-browser-use), [terminals for coding agents](https://vapor.town/compare/terminals-for-coding-agents), [Vapor Music vs. Strudel & Sonic Pi](https://vapor.town/compare/vapor-music-vs-strudel-and-sonic-pi), and [user journeys (`ra`) vs. pixel-diff visual regression](https://vapor.town/compare/user-journey-verification-vs-visual-regression).
-- **Documentation & agent discovery** rendered both as interactive pages and via HTTP `Accept: text/markdown` negotiation (`/docs/*.md`, [`/llms.txt`](https://vapor.town/llms.txt), [`/llms-full.txt`](https://vapor.town/llms-full.txt)), plus a portable Agent Skill (`npx skills add vaportown/vaportown`).
-- **[Engineering blog](https://vapor.town/blog)** (`/blog`, full-text [Atom 1.0](https://vapor.town/blog/atom.xml), [RSS 2.0](https://vapor.town/blog/rss.xml), and `.md` twins) covering [transcript & subscription token economics](https://vapor.town/blog/measuring-ai-subscription-subsidies), [always-on agent harnesses (OpenClaw, Hermes, & Vapor)](https://vapor.town/blog/always-on-agent-harnesses-market-map), [five-layer formal verification](https://vapor.town/blog/formal-verification-and-testing), [live terminal handoffs in Rex](https://vapor.town/blog/rex-and-the-layer-above-the-harness), and [isolated WebKit agent browsers](https://vapor.town/blog/agent-browsers-and-vapor-browser), alongside the **[Vapor Manifesto](https://vapor.town/vision)** (`/vision`, `/vision.md`, `/vision.json`) and **[Buildlog](https://vapor.town/buildlog)** (`/buildlog`).
-- **Vapor Pro & Cloud Relay**: passwordless email sign-in and passkeys, Stripe billing, 8-character device pairing, multi-machine Cloud Relay, and cross-device HLC workspace sync.
+```sh
+vapor harness status
+```
 
-Product figures render directly from Vapor's native macOS views, Vapor Browser's chrome, and deterministic terminal mockups, exported to PNG via `scripts/product-shots.mjs`.
+A harness is one subscription configured on that host. Look for another ready harness. The [routing rules](https://vapor.town/docs/pool-and-rex) determine which ones can take over.
 
-Built on React 19, TanStack Router, Vite, and Cloudflare Workers + D1 + Durable Objects.
+At a supported Claude Code, Codex, or Antigravity limit, Vapor can start a fresh session on an eligible subscription in the same terminal pane and working directory. The [handoff](https://vapor.town/docs/in-place-rotation) can include recent messages and terminal output. When Gemini runs out, Vapor can try one turn on [Claude Opus in the same Antigravity conversation](https://vapor.town/docs/quota-errors-and-limit-troubleshooting#one-turn-on-opus) first.
 
-## Architecture
+<p align="center">
+  <a href="https://vapor.town"><img alt="Vapor’s Mac menu beside a terminal running coding agents in split panes" src="docs/images/home.png" width="100%" /></a>
+</p>
+
+## Try a review from start to finish
+
+- **Choose where to run it.** Use [your terminal](https://vapor.town/harness) or [Vapor for Mac](https://vapor.town/app). For [Rex panes](https://vapor.town/docs/rex-task-dispatch), try your [`routing.toml` dispatch rules](https://vapor.town/tools/routing-toml-simulator) in the simulator.
+
+- **Check what the agent saw.** Open the same page as a signed-in tester and a visitor in [Vapor Browser](https://vapor.town/browser). Choose between [a vlint journey and a screenshot comparison](https://vapor.town/compare/user-journey-verification-vs-visual-regression).
+
+- **Return after a build.** Give an agent a [Mission](https://vapor.town/docs/missions) to revisit the project. [Answer a Mission question on iPhone](https://vapor.town/app#ios) with Vapor Pro and the iOS test build.
+
+- **Review the result.** A second push can replace the revision that passed. See [which of ten Git forges let Vapor request the merge](https://vapor.town/blog/multi-forge-pr-shepherd-and-btw-messaging).
+
+If a session stops, [identify the limit](https://vapor.town/docs/quota-errors-and-limit-troubleshooting) before [claiming a reset](https://vapor.town/docs/reset-claiming). See [published Forum troubleshooting threads](https://vapor.town/forum#published-threads) for individual cases.
+
+## Explore the examples
+
+- **What did the review cost?** [Price the calls](https://vapor.town/tools/agent-cost-calculator) with and without cached input. Compare the result with [weekly usage limits](https://vapor.town/blog/subscription-yield-measured-locally).
+
+- **Which tool should own the session?** [Above the harness](https://vapor.town/blog/above-the-harness) follows a duplicate order through a retry. Choose a [specification tool](https://vapor.town/blog/spec-driven-development-tools) to describe the rule or a [tracing tool](https://vapor.town/blog/agent-tracing-tools) to investigate a failure.
+
+- **Can you hear a change in the score?** Play [four piano notes](https://vapor.town/music/piano-roll) separately and together in [Vapor Music](https://vapor.town/music). See [how the notes fit in a link](https://vapor.town/blog/music-sequencer-in-a-url).
+
+- **How did Vapor get here?** Read the [first ten days of prompts](https://vapor.town/prompts) or follow a day in the [buildlog](https://vapor.town/buildlog).
+
+## Read the site from a terminal
+
+Request a guide as Markdown. The first lines give its title, summary, and canonical address.
+
+```sh
+curl -fsS -H 'Accept: text/markdown' https://vapor.town/docs/getting-started | sed -n '1,12p'
+```
+
+Use the [direct address](https://vapor.town/docs/getting-started.md), [index](https://vapor.town/llms.txt), or [combined reference](https://vapor.town/llms-full.txt). Articles also ship in [Atom](https://vapor.town/blog/atom.xml) and [RSS](https://vapor.town/blog/rss.xml).
+
+## Install an agent skill
+
+This repository has two skills. Use [Vapor](skills/vapor/SKILL.md) to check which subscriptions can run a session. Use the [design vocabulary](skills/vapor-design-vocab/SKILL.md) to choose between a popover and a tooltip and test keyboard focus.
+
+List the skills from your project with [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-a-skill).
+
+```sh
+npx skills add vaportown/vaportown --list
+```
+
+Look for `vapor` and `vapor-design-vocab`. Run one of the commands below and select your agent. The Vapor skill needs the [CLI](https://vapor.town/download) on the host where you run it.
+
+```sh
+npx skills add vaportown/vaportown --skill vapor --project
+```
+
+```sh
+npx skills add vaportown/vaportown --skill vapor-design-vocab --project
+```
+
+[Compare the Vapor skills](https://vapor.town/docs/clawhub-and-agent-skills-browser-automation#choose-a-skill) and check the ClawHub publisher before installing.
+
+### Ask your agent
 
 ```text
-packages/contracts/   Pure TypeScript types, runtime validators, and port interfaces (zero I/O)
-packages/domain/      Pure deterministic business logic with injectable Clock, Rng, and Crypto ports
-packages/db/          Drizzle ORM schemas, additive D1 SQL migrations, and 100-parameter batch chunker
-packages/adapters/    Thin Cloudflare runtime adapters (D1, R2, Email Service, Web Crypto)
-packages/ui/          Zero-dependency WAI-ARIA accessible UI primitives (@vaportown/ui)
-packages/mockups/     Deterministic 2D & WebGL 2 Rex/TUI mockup engine (@vaportown/mockups)
-apps/web/             Single-Worker app (products, docs, blog, music, buildlog, auth, Cloud Relay)
-specs/tla/            TLA+ protocol models checked by TLC
-specs/lean/           Lean 4 algebraic proofs (zero Mathlib) + differential JSON oracle
+Choose one skill for this project from the table in
+https://vapor.town/docs/clawhub-and-agent-skills-browser-automation.md
+If my goal is unclear, ask me first. Check which skills my agent reads.
+If it has the right instructions, show me where and stop.
+Inspect the matching SKILL.md in the vaportown GitHub repository.
+Install only that skill in this project. Preserve my edits.
+Verify the installed file and tell me if a required command is missing.
 ```
 
 ## Local development
 
-Requires Node `>=24.0.0` (see `.node-version`).
+This repository serves vapor.town and runs Cloud Relay. Use the [pinned Node version](.node-version) from the repository root.
 
 ```sh
 npm ci --ignore-scripts
-cp .env.example apps/web/.dev.vars
+test -f apps/web/.dev.vars || cp .env.example apps/web/.dev.vars
 npm run dev
 ```
 
-## Verification
+Open the local URL Vite prints. Visit the getting started guide, append `.md` to its address, and compare the two versions.
 
-| Command | Description |
+## Architecture
+
+The [web app](apps/web/) uses React, TanStack Router, and Vite. A Cloudflare Worker serves pages and handles email sign-in, passkeys, Stripe billing, and device pairing.
+
+| Directory | Responsibility |
 | --- | --- |
-| `npm run typecheck` | Strict TypeScript project references (`tsc -b`) |
-| `npm run test:unit` | Pure domain and UI helper unit tests |
-| `npm run test:pbt` | `fast-check` property-based tests and Lean-vs-TS differential oracle |
-| `npm run test:dst` | Seeded deterministic simulation tests (`DST_SEED=<n>` to replay) |
-| `npm run test:integration` | Worker HTTP & SQLite/D1 integration tests |
-| `npm run budgets` | Code-enforced bundle-size and latency budgets (`budgets.json`) |
-| `npm run verify:public` | Public-repo hygiene and secret/ID leak check |
-| `npm run vision:sync` / `vision:build` / `vision:check` | Multi-repo vision watermark sync, manifesto compiler, and `STYLE.md` integrity check |
-| `npm run missions:editorial` | Provision or inspect the standing `vapord` Missions maintaining `/buildlog` and `/vision` |
+| [Contracts](packages/contracts/) | TypeScript types, validators, and interfaces without I/O |
+| [Domain](packages/domain/) | Decisions with an injected clock, random numbers, and cryptography |
+| [Database](packages/db/) | Drizzle schemas, additive D1 migrations, and batches of up to 100 SQL parameters |
+| [Adapters](packages/adapters/) | D1, R2, email, and Web Crypto |
+| [UI](packages/ui/) | Shared controls and accessibility behavior |
+| [Mockups](packages/mockups/) | Repeatable terminal and Rex scenes in 2D and WebGL 2 |
 
-## Related repositories
-
-- [**vapor**](https://github.com/vaportown/vapor): cross-platform CLI and local background service (`vapord`) for subscription pooling and live in-place quota rotation
-- [**vapor-mac**](https://github.com/vaportown/vapor-mac): native macOS menu bar app, `⌘O` desktop session window, and iOS companion
-- [**vapor-browser**](https://github.com/vaportown/vapor-browser): shared WebKit profiles on macOS for concurrent coding agents, two-factor handoffs, and workflow teaching
-- [**vapor-trail**](https://github.com/vaportown/vapor-trail): local SQLite transcript ledger pricing token usage in cents (`fuel`) and forecasting quota resets
-- [**vapor-music**](https://github.com/vaportown/vapor-music): generative ensemble, WebGL 2 score desk, Web Audio synth, and MIDI engine
-- [**vapor-forum**](https://github.com/vaportown/vapor-forum): design notes for Vapor’s built-in project threads, task claims, and kept decisions
-- [**Reset claiming guide**](https://vapor.town/docs/reset-claiming): how Vapor redeems earned quota resets safely across providers
-- [**vapor-diagrams**](https://github.com/vaportown/vapor-diagrams): deterministic SVG architecture diagram renderer
-
-## License
-
-[FSL-1.1-MIT](LICENSE) (Functional Source License, MIT future license). Each release converts to MIT two years after publication.
+[Getting started](https://vapor.town/docs/getting-started) helps readers choose an app. [Product figures](scripts/product-shots.mjs) combine native Mac views and terminal mockups. The [TLA+ models](specs/tla/) cover protocols. [Lean proofs](specs/lean/) cover algebraic rules and provide results to compare with TypeScript.
 
 ## Reviewed Sessions on paired iOS devices
 
-A signed-in iOS client can open a Sessions locator issued by its host. The Worker authenticates the device and selects its account’s relay. The relay sends a typed query to the selected signed-in host, which checks the separately reviewed grant. Each returned row contains the approved label, project, status, live or saved mode, opaque ID and revision. The relay holds these replies only while serving the request.
+A paired phone needs a locator from the host and a grant for that device. The [request sequence](docs/engineering/relay.md#reviewed-sessions-on-paired-ios-devices) explains what the host checks and what the relay retains.
 
-The timed read is `POST /api/relay/v2/queries/read`. The subscription uses `GET /api/relay/v2/subscriptions?host_id=…` with a WebSocket upgrade. Both routes use the phone’s device bearer. Host capability flags identify read and subscription support separately. A socket can carry up to eight interests. Each second, unchanged interests share one authorization check and one host cursor check. Ordinary host events bring the check forward. A busy socket discards pending projections and must pass fresh authorization before delivering another page.
+## Verification
 
-A person creates the grant on the host. The host confirms the recipient using `GET /api/relay/v2/session-views/recipient?device_id=…` with its own credential. The returned authority binds the issuing account, host connection and receiving device. Grant membership, local reader credentials and reviewed labels stay out of cloud sync.
+Run the [checks for your change](docs/engineering/verification.md). For the full test suite and production build, run these commands.
+
+```sh
+npm run test:all
+npm run build
+npm run budgets
+npm run verify:public
+```
+
+For copy changes, follow the [editorial guide](docs/editorial/guide.md), [Cumulus review](docs/engineering/content-review.md), and [browser checks](docs/engineering/journeys.md). Run `npm run content:verify` against the build.
+
+## Related repositories
+
+- [Vapor](https://github.com/vaportown/vapor) runs the CLI and local service. The [Vapor for Mac repository](https://github.com/vaportown/vapor-mac) contains the source for the menu bar app, desktop window, and iOS companion.
+
+- [Vapor Browser](https://github.com/vaportown/vapor-browser) runs WebKit profiles for agents. [Vapor Trail](https://github.com/vaportown/vapor-trail) prices local calls and forecasts how much work fits before a reset.
+
+- [Vapor Forum](https://github.com/vaportown/vapor-forum) documents built-in project threads, claims, and decisions.
+
+- [Vapor Music](https://github.com/vaportown/vapor-music) supplies the score language, synthesizer, and MIDI engine. [Vapor Diagrams](https://github.com/vaportown/vapor-diagrams) renders architecture diagrams as SVG.
+
+## License
+
+Each release uses the [Functional Source License (FSL-1.1-MIT)](LICENSE). The MIT license takes effect for that release two years after publication.

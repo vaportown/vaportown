@@ -17,16 +17,25 @@ import { COASTAL_SCENARIO_ID, getScenarioById } from "./scenarios.js";
 import { DesktopCanvas } from "./stages/DesktopCanvas.js";
 import { getThemeById } from "./themes.js";
 import { useReducedMotion, useStageVisibility } from "./use-stage-visibility.js";
-import { paintCoastalPhone, PHONE_HEIGHT, PHONE_WIDTH } from "./webgl/coastal-phone.js";
+import {
+  coastalPhoneRevisionKey,
+  paintCoastalPhone,
+  PHONE_HEIGHT,
+  PHONE_WIDTH,
+} from "./webgl/coastal-phone.js";
 
 const scenario = getScenarioById(COASTAL_SCENARIO_ID);
 const theme = getThemeById("tokyo-night");
 
 function Phone({ step, page = 0, timeMs = step.sample }: { step: CoastalStep; page?: number; timeMs?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const paintKey = coastalPhoneRevisionKey(step, page, timeMs);
+  const latestProps = useRef({ step, page, timeMs });
+  latestProps.current = { step, page, timeMs };
   useEffect(() => {
-    if (canvas.current) return paintCoastalPhone(canvas.current, step, page, undefined, timeMs);
-  }, [step, page, timeMs]);
+    const { step: curStep, page: curPage, timeMs: curTime } = latestProps.current;
+    if (canvas.current) return paintCoastalPhone(canvas.current, curStep, curPage, undefined, curTime);
+  }, [paintKey]);
   return <canvas ref={canvas} className="ps-coastal-phone" width={PHONE_WIDTH * 2} height={PHONE_HEIGHT * 2}
     role="img" aria-label={page ? `iPhone home screen, page ${page + 1}` : step.phone} />;
 }
@@ -44,21 +53,49 @@ export function CoastalDemo() {
   const step = coastalStepAt(time);
   const index = COASTAL_STEPS.indexOf(step);
 
-  // Window-gated 60–120fps RAF scheduler during active motion; sleeps via setTimeout during static reading holds.
+  // Window-gated scheduler during active motion; skips React re-renders when neither
+  // the Mac desktop nor iPhone visual key changed, and sleeps via setTimeout during holds.
   useEffect(() => {
     if (!playing || !visible) return;
     let cancelled = false;
     let rafId = 0;
     let timerId = 0;
     let lastNow = performance.now();
+    let lastCommitNow = -Infinity;
+    const isConstrained =
+      typeof navigator !== "undefined" &&
+      ((typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4) ||
+        (typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(pointer: coarse)").matches));
+    const minCommitIntervalMs = isConstrained ? 33 : 16;
+
+    const frameVisualKey = (t: number) => {
+      const s = coastalStepAt(t);
+      return `${s.id}|${scenario.evaluate(t).revisionKey}|${coastalPhoneRevisionKey(s, 0, t)}`;
+    };
+    let lastVisualKey = frameVisualKey(timeRef.current);
 
     const onFrame = (now: number) => {
       if (cancelled) return;
+      if (typeof document !== "undefined" && document.hidden) {
+        lastNow = now;
+        rafId = window.requestAnimationFrame(onFrame);
+        return;
+      }
       const dt = Math.min(250, Math.max(1, now - lastNow));
       lastNow = now;
       const next = (timeRef.current + dt) % COASTAL_DURATION;
       timeRef.current = next;
-      setTime(next);
+      const enteringHold = nextCoastalWakeDelayMs(next) > 0;
+      if (enteringHold || now - lastCommitNow >= minCommitIntervalMs - 1) {
+        const nextKey = frameVisualKey(next);
+        if (nextKey !== lastVisualKey) {
+          lastVisualKey = nextKey;
+          lastCommitNow = now;
+          setTime(next);
+        }
+      }
       schedule();
     };
 
@@ -73,6 +110,8 @@ export function CoastalDemo() {
           if (cancelled) return;
           const next = (timeRef.current + delay) % COASTAL_DURATION;
           timeRef.current = next;
+          lastVisualKey = frameVisualKey(next);
+          lastCommitNow = performance.now();
           setTime(next);
           schedule();
         }, delay);

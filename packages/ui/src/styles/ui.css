@@ -147,19 +147,18 @@
   align-items: center;
 }
 
-.ui-brand-btn,
-.ui-nav-btn,
+/* Let .nav-brand and .nav-link set type and spacing for every destination. */
+:where(.ui-brand-btn, .ui-nav-btn),
 .ui-footer-link-btn {
   border: none;
   background: transparent;
   color: inherit;
   cursor: pointer;
   padding: 0;
-  font: inherit;
-}
-
-.ui-nav-btn {
-  padding: 7px 12px;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
 }
 
 .ui-footer-link-btn {
@@ -335,7 +334,7 @@
   border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
   background: color-mix(in srgb, currentColor 7%, transparent);
   box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 12%, transparent);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1;
@@ -360,7 +359,7 @@
   color: var(--ink-light);
   border: 1px solid var(--rule-on-dark);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 11px;
   line-height: 1.3;
   z-index: 80;
@@ -389,14 +388,14 @@
   color: var(--ink-light);
   border: 1px solid var(--rule-on-dark);
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.28);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   z-index: 70;
   outline: none;
 }
 
 .ui-menu-filter { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 1; padding: 3px 8px; border: 1px solid var(--rule-on-dark); border-radius: 6px; color: var(--ink-light-muted); background: var(--dark); margin-bottom: 5px; }
 .ui-menu-filter:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
-.ui-menu-filter input { appearance: none; outline: none; background: transparent; border: 0; color: var(--ink-light); width: 100%; min-width: 0; min-height: 34px; padding: 0; font: 13px/1.4 var(--font-mono); }
+.ui-menu-filter input { appearance: none; outline: none; background: transparent; border: 0; color: var(--ink-light); width: 100%; min-width: 0; min-height: 34px; padding: 0; font: 13px/1.4 var(--font-role); }
 .ui-menu-filter input::placeholder, .ui-menu-empty { color: var(--ink-light-muted); }
 .ui-menu-empty { padding: 8px 10px; font-size: 12px; }
 @media (pointer: coarse) {
@@ -543,7 +542,7 @@
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
   max-height: calc(100dvh - min(12vh, 96px) - 24px);
   overflow-y: auto;
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   outline: none;
   transition: transform 140ms ease, opacity 140ms ease;
 }
@@ -574,7 +573,7 @@
   border: none;
   background: transparent;
   color: var(--ink-light);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 13.5px;
   outline: none;
 }
@@ -734,13 +733,35 @@
   background: var(--surface-overlay);
   color: var(--ink-light);
   border-left: 1px solid var(--rule-on-dark);
-  font-family: var(--font-mono);
-  overflow-y: auto;
+  font-family: var(--font-role);
+  overflow: hidden;
   outline: none;
 }
 
+/* Keep Close reachable while the destinations scroll behind the filter. */
+.ui-drawer-dialog {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ui-drawer-dialog > .ui-shortcuts-head {
+  padding-block: 7px;
+}
+
+.ui-drawer-dialog .ui-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .ui-drawer-body {
-  padding: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Keep the space above the sticky filter outside the scrolling links. */
+  margin-top: 12px;
+  padding: 0 12px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -775,7 +796,8 @@
 }
 
 /* ==========================================================================
-   Tabs (React Aria)
+   Tabs share a baseline. The underline identifies the selected panel.
+   spec[ref ui.design.site-and-app]
    ========================================================================== */
 
 .ui-tabs {
@@ -787,46 +809,41 @@
 .ui-tab-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 10px;
+  column-gap: 12px;
   border-bottom: 1px solid var(--rule);
 }
 
 .ui-tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 7px 13px;
-  border-radius: 7px;
-  border: 1px solid var(--rule);
+  min-height: 42px;
+  margin-bottom: -1px;
+  padding: 10px 6px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
-  outline: none;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
-.ui-tab:hover,
-.ui-tab[data-hovered="true"] {
-  background: var(--surface-hover);
+.ui-tab:hover {
   color: inherit;
+  border-bottom-color: var(--muted);
 }
 
-.ui-tab[data-selected="true"] {
-  background: var(--ink-light);
-  color: var(--black);
-  border-color: var(--ink-light);
+.ui-tab[aria-selected="true"] {
+  color: inherit;
+  border-bottom-color: currentColor;
 }
 
-.t-paper .ui-tab[data-selected="true"],
-.t-light .ui-tab[data-selected="true"] {
-  background: var(--ink-dark);
-  color: var(--paper);
-  border-color: var(--ink-dark);
+.ui-tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
 }
 
 .ui-tab-badge {
@@ -864,7 +881,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 13.5px;
   font-weight: 700;
   text-align: left;
@@ -1035,7 +1052,7 @@
   color: var(--ink-light);
   border: 1px solid var(--rule-on-dark);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 12px;
 }
 
@@ -1124,6 +1141,13 @@
 }
 
 @media (max-width: 420px) {
+  .ui-cmd-trigger {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
   .ui-cmd-trigger .ui-kbd-group {
     display: none;
   }

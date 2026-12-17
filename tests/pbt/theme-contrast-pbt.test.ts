@@ -6,11 +6,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import fc from "fast-check";
+import { REFLECTIONS } from "../../apps/web/src/lib/sea-glints.ts";
+import { VAPOR_THEMES } from "../../apps/web/src/lib/vapor-diagrams/tokens.ts";
 import {
   THEME_CONTRAST_PRESETS,
   apcaContrastLc,
   evaluateThemeContrast,
   generateContrastNodeTest,
+  formatApcaMagnitude,
+  formatWcagRatio,
+  parseSwatch,
+  rgbToHex,
   rgbEuclideanDelta,
   wcagContrastRatio,
 } from "../../apps/web/src/lib/theme-contrast.ts";
@@ -160,6 +166,16 @@ function luminance(rgb: Rgb): number {
     return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
+// The shared canvas mixes premultiplied endpoints before applying panel alpha.
+// Linearized sRGB is convex. Maximum luminance is at an endpoint, and minimum
+// luminance is bounded below by linearizing the weighted mean of the channels.
+// Leave two code values per channel for rounding during the two canvas passes.
+function contrastBound([r, g, b]: Rgb, polarity: Polarity): Rgb {
+  if (polarity === "dark") return [r + 2, g + 2, b + 2];
+  const gray = 0.2126 * r + 0.7152 * g + 0.0722 * b - 2;
+  return [gray, gray, gray];
 }
 
 function contrastRatio(a: Rgb, b: Rgb): number {
@@ -353,10 +369,8 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     assert.ok(generated.includes("tokyo-night"));
   });
 
-  it("keeps all semantic inks and --surface-hover >= 4.5:1 WCAG AA over darkest Seascape wave troughs across all 6 surface kinds and all 10 themes", () => {
+  it("keeps inks and hover text at 4.5:1 or better over water, glints, and wakes on every theme", () => {
     const baseVars = parseBlockVars(FOUNDATION_CSS, ":root[data-theme]");
-    const palettes = ["paper", "catppuccin", "gruvbox", "rose-pine", "tokyo-night"] as const;
-    const polarities: readonly Polarity[] = ["light", "dark"];
     const semanticTokens = ["--accent", "--ok", "--warn", "--err", "--code-ink-on-light"] as const;
     const surfaces: readonly {
       kind: WaveSurfaceKind;
@@ -382,35 +396,43 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
             };
 
       for (const polarity of polarities) {
-        const [tr, tg, tb] = SEASCAPE_BACKDROP_TINT_RGB[polarity];
-
+        const trough = SEASCAPE_BACKDROP_TINT_RGB[polarity];
+        const { sky, sun } = REFLECTIONS[polarity];
         for (const surface of surfaces) {
-          const base = resolveColor(`var(${surface.bgToken})`, paletteVars, polarity);
+          const color = (token: string): Rgb => {
+            const [r, g, b] = resolveColor(`var(${token})`, paletteVars, polarity);
+            return [r, g, b];
+          };
+          const base = color(surface.bgToken);
           const alpha = SEASCAPE_BACKDROP_MAX_ALPHA[surface.kind][polarity];
-          const worstBg = compositeOver([tr, tg, tb, alpha], [base[0], base[1], base[2]]);
-          const fgTokens = [surface.primToken, surface.mutedToken, ...semanticTokens];
-
-          for (const fgToken of fgTokens) {
-            const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
-            const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], worstBg);
-            assert.ok(
-              ratio >= 4.5,
-              `${palette}/${polarity} ${surface.kind} (${surface.bgToken}) ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
-            );
+          const prim = color(surface.primToken);
+          const hover = surface.kind === "black" ? 0.095 : surface.kind === "paper" ? 0.085 : 0.09;
+          const endpoints = {
+            clear: base,
+            trough: compositeOver([...trough, alpha], base),
+            sky: compositeOver([...sky, alpha], base),
+            sun: compositeOver([...sun, alpha], base),
+            ...(polarity === "light" ? { glare: compositeOver([255, 255, 255, alpha], base) } : {}),
+          };
+          for (const [name, background] of Object.entries(endpoints)) {
+            const check = (token: string, bg: Rgb, label: string) => {
+              const fg = color(token);
+              const bound = contrastBound(bg, polarity);
+              const ratio = wcagContrastRatio(fg, bound);
+              assert.ok(
+                (polarity === "dark" ? luminance(fg) > luminance(bound) : luminance(fg) < luminance(bound)) &&
+                  ratio >= 4.5,
+                `${palette}/${polarity} ${surface.kind} ${token} over ${name}${label} = ${ratio.toFixed(3)}:1`,
+              );
+            };
+            for (const token of [surface.primToken, surface.mutedToken, ...semanticTokens]) {
+              check(token, background, "");
+            }
+            check(surface.mutedToken, compositeOver([...prim, hover], background), " with --surface-hover");
           }
 
-          // Verify 9% --surface-hover interactive chips over darkest wave troughs across every surface kind.
-          const prim = resolveColor(`var(${surface.primToken})`, paletteVars, polarity);
-          const muted = resolveColor(`var(${surface.mutedToken})`, paletteVars, polarity);
-          const hoverBg = compositeOver([prim[0], prim[1], prim[2], 0.09], worstBg);
-          const hoverRatio = wcagContrastRatio([muted[0], muted[1], muted[2]], hoverBg);
-          assert.ok(
-            hoverRatio >= 4.5,
-            `${palette}/${polarity} ${surface.kind} --surface-hover ${surface.mutedToken} over darkest trough = ${hoverRatio.toFixed(2)}:1 (< 4.5:1)`,
-          );
-
           if (polarity === "light" && palette === "paper") {
-            const delta = rgbEuclideanDelta([base[0], base[1], base[2]], worstBg);
+            const delta = rgbEuclideanDelta(base, endpoints.trough);
             assert.ok(
               delta >= 15,
               `${palette}/light ${surface.kind} wave trough delta = ${delta.toFixed(1)} (< 15 visibility floor)`,
@@ -617,5 +639,63 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     );
     unsub();
     assert.equal(notified, 1);
+  });
+});
+
+it("diagram metadata and status labels meet AA on cards and subcards", () => {
+  function rgb(hex: string): [number, number, number] {
+    const [r, g, b] = parseHex(hex);
+    return [r, g, b];
+  }
+  for (const [name, theme] of Object.entries(VAPOR_THEMES)) {
+    for (const surface of ["card", "subcard"] as const) {
+      for (const tone of ["accent", "ok", "warn", "err", "muted", "text"] as const) {
+        const ratio = wcagContrastRatio(rgb(theme[tone]), rgb(theme[surface]));
+        assert.ok(ratio >= 4.5, `${name} ${tone} on ${surface}: ${ratio.toFixed(2)}:1`);
+      }
+    }
+  }
+});
+
+describe("Two-color contrast", () => {
+  it("accepts only three or six hex digits and preserves opaque sRGB values", () => {
+    const byte = fc.integer({ min: 0, max: 255 });
+    fc.assert(fc.property(fc.tuple(byte, byte, byte), fc.string(), (rgb, arbitrary) => {
+      const hex = rgbToHex(rgb);
+      assert.deepEqual(parseSwatch(" " + hex.toUpperCase() + " "), rgb);
+      assert.deepEqual(parseSwatch(hex.slice(1)), rgb);
+      for (const suffix of ["00", "ff", "8", " " + hex]) {
+        assert.equal(parseSwatch(hex + suffix), null);
+      }
+      const short = hex.slice(1, 4);
+      assert.deepEqual(parseSwatch(short), parseSwatch("#" + short.replace(/./g, "$&$&")));
+      assert.equal(parseSwatch(arbitrary) !== null, /^#?(?:[0-9a-f]{3}){1,2}$/i.test(arbitrary.trim()));
+    }));
+    for (const invalid of ["", "#", "#00", "#abcd", "##012", "##123456", "#fff000ff", "white", "transparent", "rgb(1,2,3)"]) {
+      assert.equal(parseSwatch(invalid), null);
+    }
+  });
+
+  it("keeps the readout and the unrounded comparison in agreement at every cutoff", () => {
+    const ratio = wcagContrastRatio([1, 130, 155], [255, 255, 255]);
+    assert.equal(ratio.toFixed(2), "4.50");
+    assert.equal(formatWcagRatio(ratio), "4.499");
+    fc.assert(fc.property(
+      fc.double({ min: -1, max: 1, noNaN: true }),
+      fc.integer({ min: 0, max: 16 }),
+      (offset, exponent) => {
+        const step = offset * 10 ** -exponent;
+        for (const cutoff of [3, 4.5, 7]) {
+          const value = cutoff + step;
+          assert.equal(Number(formatWcagRatio(value)) >= cutoff, value >= cutoff);
+        }
+        for (const cutoff of [45, 60, 75]) {
+          const value = cutoff + step;
+          for (const lc of [value, -value]) {
+            assert.equal(Number(formatApcaMagnitude(lc)) >= cutoff, value >= cutoff);
+          }
+        }
+      },
+    ));
   });
 });

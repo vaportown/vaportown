@@ -14,6 +14,7 @@ export const magicLinks = sqliteTable(
   "magic_links",
   {
     tokenHash: text("token_hash").primaryKey(),
+    intent: text("intent", { enum: ["account", "enterprise"] }),
     email: text("email").notNull(),
     createdAtMs: integer("created_at_ms").notNull(),
     expiresAtMs: integer("expires_at_ms").notNull(),

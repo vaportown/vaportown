@@ -26,7 +26,7 @@ import {
   summarizeStorage,
 } from "../../packages/domain/src/index.ts";
 import { createRunLabeller } from "../../packages/adapters/src/index.ts";
-import { createLocalStorageFixture, runStorageReport } from "../../scripts/storage-report.mjs";
+import { createLocalStorageFixture, mergeStorageReportPages, runStorageReport } from "../../scripts/storage-report.mjs";
 
 const size = fc.nat({ max: 2 ** 40 });
 const figure = fc.record({ class: fc.constantFrom(...STORAGE_CLASS_NAMES), count: fc.nat({ max: 1e6 }), bytes: size });
@@ -88,6 +88,24 @@ describe("storage report summary", () => {
       assert.throws(() => assertStorageReportPage({ ...page, summary: { ...page.summary, largestClasses: [text] } }));
       assert.throws(() => assertStorageReportPage({ ...page, cost: { ...page.cost, note: text } }));
     }), { numRuns: 60 });
+  });
+
+  it("rejects a cursor gap or overlap in any position of a saved run", async () => {
+    const fixture = createLocalStorageFixture(Array.from({ length: 8 }, (_, i) => ({accountId:"p"+i})));
+    const pages = [];
+    let cursor: number | null = 0;
+    do {
+      const p = await runStorageReport({ ...fixture, limit:1, cursor, nowMs: () => 0 });
+      assert.equal(p.startCursor, cursor);
+      pages.push(p);
+      cursor = p.nextCursor;
+    } while (cursor !== null);
+    assert.equal(mergeStorageReportPages(pages).summary.accounts, pages.length);
+    fc.assert(fc.property(fc.integer({min:0,max:pages.length-1}), fc.integer({min:1,max:10_000}), fc.boolean(),
+      (at, delta, before) => {
+        const changed = pages.map((p,i) => at === i ? {...p, startCursor:p.startCursor + (before ? -delta : delta)} : p);
+        assert.throws(() => mergeStorageReportPages(changed));
+      }));
   });
 
   it("shares nothing from fewer than five accounts and rounds the rest to two digits", () => {

@@ -17,7 +17,7 @@ const MIGRATION_PATH = fileURLToPath(
   new URL("../../packages/db/migrations/0001_init_auth.sql", import.meta.url),
 );
 const MIGRATION_SQL = readFileSync(MIGRATION_PATH, "utf8");
-const LATER_MIGRATIONS_SQL = ["0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql"]
+const LATER_MIGRATIONS_SQL = ["0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql", "0009_iphone_beta.sql"]
   .map((file) => readFileSync(fileURLToPath(new URL(`../../packages/db/migrations/${file}`, import.meta.url)), "utf8"))
   .join("\n");
 
@@ -166,6 +166,49 @@ function createTestEnv() {
 }
 
 describe("D1 auth store integration (node:sqlite shim)", () => {
+  // spec[verify identity.delete.effects]
+  it("adds the beta table to a populated database and cascades deletion by an older Worker", () => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec("PRAGMA foreign_keys = ON");
+      db.exec(MIGRATION_SQL);
+      db.exec(`INSERT INTO users VALUES ('u','prior@example.test',1,1);
+        INSERT INTO sessions VALUES ('s','u',1,1,9000,NULL)`);
+      const migration = readFileSync("packages/db/migrations/0009_iphone_beta.sql", "utf8");
+      db.exec(migration);
+      db.exec("INSERT INTO iphone_beta_requests VALUES ('u',123)");
+      db.exec(migration);
+      const pending = db.prepare(readFileSync("scripts/pending-iphone-beta.sql", "utf8"));
+      assert.deepEqual({ ...pending.get() }, { id: "u", email: "prior@example.test", requested_at_ms: 123 });
+      assert.deepEqual(db.prepare("PRAGMA table_info(iphone_beta_requests)").all().map(row => row.name), ["account_id", "requested_at_ms"]);
+      assert.equal(db.prepare("SELECT account_id FROM sessions WHERE id = 's'").get()?.account_id, "u");
+      assert.throws(() => db.exec("INSERT INTO iphone_beta_requests VALUES ('unknown',456)"), /FOREIGN KEY/);
+      db.exec("DELETE FROM users WHERE id = 'u'");
+      assert.equal(db.prepare("SELECT * FROM iphone_beta_requests").get(), undefined);
+      assert.deepEqual(pending.all(), []);
+    } finally { db.close(); }
+  });
+
+  it("pages private beta requests past timestamp ties even when the previous page changes", () => {
+    const { sqlite } = createTestEnv();
+    try {
+      const lookup = readFileSync("scripts/pending-iphone-beta.sql", "utf8");
+      for (let i = 0; i < 13; i++) {
+        const id = String(i).padStart(2, "0");
+        sqlite.prepare("INSERT INTO users VALUES (?, ?, 1, 1)").run(id, id + "@example.test");
+        sqlite.prepare("INSERT INTO iphone_beta_requests VALUES (?, ?)").run(id, i === 0 ? 20 : 10);
+      }
+      const first = sqlite.prepare(lookup).all();
+      assert.equal(first.length, 10);
+      const last = first.at(-1)!;
+      assert.equal(last.id, "10");
+      assert.equal(last.requested_at_ms, 10);
+      sqlite.exec("DELETE FROM iphone_beta_requests WHERE account_id IN ('02', '10', '11')");
+      const next = sqlite.prepare(lookup.replace("(-1, '')", "(?, ?)")).all(last.requested_at_ms, last.id);
+      assert.deepEqual(next.map(row => row.id), ["12", "00"]);
+    } finally { sqlite.close(); }
+  });
+
   it("applies 0001_init_auth.sql idempotently and works with Drizzle queries", async () => {
     const { sqlite, store } = createTestEnv();
     try {

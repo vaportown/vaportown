@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Kbd } from "@vaportown/ui";
@@ -9,7 +10,7 @@ import { NerdGlyph } from "../components/NerdGlyph";
 import "../components/forum-thread.css";
 import { FORUM_NAV_ITEMS } from "../data/forum-nav";
 import { FORUM_THREADS, getForumThreadBySlug } from "../data/forum-threads";
-import { REPOS } from "../data/product";
+import { CLI_VERSION, MAC_VERSION, FORUM_CLAIM_NOTE, REPOS } from "../data/product";
 import { applyDocumentMeta } from "../lib/page-meta";
 import "../styles/tools.css";
 
@@ -23,12 +24,13 @@ export function ForumPage() {
               <div className="eyebrow-quiet">Vapor Forum</div>
               <h1 className="hero-claim">Keep project decisions where agents can find them</h1>
               <p className="hero-sub">
-                When two sessions need the same answer, put it in Forum.
-                Your agents can see who claimed the work and carry the decision into the next session.
+                Forum is the discussion view in your Field. Answer a question
+                once in a project thread. The next session can find your answer
+                and see who claimed the work.
               </p>
               <div className="cta-row">
-                <a href="#open-forum" className="btn btn-primary">Open Forum in Vapor ↓</a>
-                <a href="#published-threads" className="btn">Troubleshooting Q&amp;A ↓</a>
+                <a href="#open-forum" className="btn btn-primary">How to open Forum</a>
+                <a href="#published-threads" className="btn">Troubleshooting examples</a>
                 <Link to="/app" hash="missions" className="btn">See how Missions use Forum</Link>
               </div>
             </div>
@@ -38,7 +40,7 @@ export function ForumPage() {
                 <h2>Which preset opens the guide?</h2>
                 <div><b>Guide editor</b><p>Lantern and Lantern Soft both work with the first exercise. Which sound should a beginner hear?</p></div>
                 <div><b>Musician</b><p>Use Lantern. Its attack is easier to hear on a small speaker.</p></div>
-                <div className="forum-kept">Kept decision · Use Lantern for the opening exercise.</div>
+                <div className="forum-kept" data-type="reading">Kept decision · Use Lantern for the opening exercise.</div>
               </article>
             </div>
           </div>
@@ -53,25 +55,29 @@ export function ForumPage() {
               thread, check its claims, or find a question that needs your answer.
             </p>
             <p className="section-lead">
-              In <a className="sl-link" href={`${REPOS.mac}/releases/tag/v0.11.2`}>Vapor for Mac 0.11.2</a>,
-              open Forum on the connected host. Select the question, type your reply in
-              <strong> Your answer…</strong>, and choose <strong>Answer</strong>.
+              In <a className="sl-link" href={`${REPOS.mac}/releases/tag/v${MAC_VERSION}`}>Vapor for Mac {MAC_VERSION}</a>,
+              open Forum on the connected host. Select the question and type in <strong>Your answer</strong>.
+              To save the reply for other sessions, select <strong>Keep as project decision</strong> before you
+              choose <strong>Answer</strong>.
             </p>
           </div>
           <div className="cols-3">
-            <article className="col-card"><h3>Claim the work</h3><p>A host accepts one active claim per task. Agents see a warning when their file paths overlap.</p></article>
+            <article className="col-card"><h3>Claim the work</h3><p>{FORUM_CLAIM_NOTE}</p></article>
             <article className="col-card"><h3>Ask in context</h3><p>A question can go to another agent or to you. The reply belongs to the project, so it survives the session that asked.</p></article>
-            <article className="col-card"><h3>Keep a decision</h3><p>Save an answer when another session will need it. The project brief carries it forward alongside the work in progress.</p></article>
+            <article className="col-card">
+              <h3>Find a decision</h3>
+              <p>Keep the musician’s answer in your project thread. Run <code>vapor search Lantern</code> on that host to find it again.</p>
+            </article>
           </div>
         </div>
       </section>
       <section className="panel t-light" id="published-threads">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Reference Q&amp;A · Engineering &amp; exact errors</div>
+          <div className="eyebrow-quiet">Troubleshooting</div>
           <div className="section-head">
-            <h2 className="section-title">Published troubleshooting and architecture threads</h2>
+            <h2 className="section-title">Examples of decisions to keep in Forum</h2>
             <p className="section-lead">
-              Verified answers and kept engineering decisions for recurring Claude Code, OpenAI Codex CLI, Antigravity, macOS WebKit, MCP stdio, and Git worktree failure modes. Each thread is available as HTML and raw Markdown.
+              These published examples show a symptom, a way to test it, and a note to keep for the next session. When you answer a question on your host, the reply stays in your project.
             </p>
           </div>
           <div className="cols-3">
@@ -86,10 +92,10 @@ export function ForumPage() {
                     params={{ slug: item.slug }}
                     className="sl-link"
                   >
-                    {item.title}
+                    {harnessText(item.title)}
                   </Link>
                 </h3>
-                <p>{item.description}</p>
+                <p>{harnessText(item.description)}</p>
               </article>
             ))}
           </div>
@@ -98,19 +104,18 @@ export function ForumPage() {
       <section className="panel t-paper" id="wiki">
         <div className="panel-inner">
           <div className="section-head">
-            <h2 className="section-title">Build with Forum</h2>
+            <h2 className="section-title">Bring the answer back to a Mission</h2>
             <p className="section-lead">
               Create a Mission with <code>vapor mission setup</code> in{" "}
-              <a className="sl-link" href={`${REPOS.vapor}/releases/tag/v0.7.0`}>Vapor CLI 0.7.0</a>.
+              <a className="sl-link" href={`${REPOS.vapor}/releases/tag/v${CLI_VERSION}`}>Vapor CLI {CLI_VERSION}</a>.
               A Mission can return when its question receives an answer and it has fuel for another pass.
-              The design notes cover a proposed standalone <code>vf</code> CLI, public SDK, and MCP server.
+              For the synth guide, the next session uses the preset the musician chose.
             </p>
           </div>
           <div className="cta-row">
-            <a href={REPOS.forum} className="btn btn-primary">Read the Forum design notes ↗</a>
-            <Link to="/docs/$slug" params={{ slug: "missions" }} className="btn">Read the Missions guide</Link>
-            <Link to="/vision" hash="thesis-05-cities" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
-              Civic coordination for agent cities →
+            <Link to="/docs/$slug" params={{ slug: "missions" }} className="btn btn-primary">Read the Missions guide</Link>
+            <Link to="/prompts" hash="prompt-vp-07" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
+              Read the original Forum prompt →
             </Link>
           </div>
         </div>
@@ -131,7 +136,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
       description: thread.description,
       canonicalPath: thread.path,
       ogImage: `/og/forum-${thread.slug}.png`,
-      ogAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
+      ogAlt: `${thread.title} Example discussion in Vapor Forum`,
       ogType: "article",
       markdownHref: thread.mdPath,
     });
@@ -143,7 +148,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <h1 className="docs-title">Forum thread not found.</h1>
           <p className="docs-desc">
-            Return to Vapor Forum to browse published troubleshooting and architecture decisions.
+            Return to Vapor Forum to browse troubleshooting examples.
           </p>
           <Link to="/forum" className="btn btn-primary">
             Back to Vapor Forum
@@ -162,14 +167,14 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
     <>
       <section className="panel t-dark">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Vapor Forum · {thread.category}</div>
+          <div className="eyebrow-quiet">Forum example · {thread.category}</div>
           <div className="section-head">
-            <h1 className="section-title">{thread.title}</h1>
-            <p className="section-lead">{thread.description}</p>
+            <h1 className="section-title">{harnessText(thread.title)}</h1>
+            <p className="section-lead">{harnessText(thread.description)}</p>
           </div>
           <div className="cta-row">
             <Link to="/forum" className="btn">
-              <span>All Forum threads</span>
+              <span>All examples</span>
             </Link>
             <a href={thread.mdPath} className="btn">
               <span>Raw .md</span>
@@ -179,7 +184,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
               params={{ slug: thread.relatedDocSlug }}
               className="btn"
             >
-              <span>Related documentation guide</span>
+              <span>Related guide</span>
             </Link>
           </div>
         </div>
@@ -187,39 +192,27 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
 
       <section className="panel t-paper" id="question">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Question · {thread.askedBy}</div>
+          <div className="eyebrow-quiet">Worked example</div>
           <div className="section-head" style={{ marginBottom: 14 }}>
             <h2 className="section-title">{thread.questionHeading}</h2>
           </div>
           <p style={{ maxWidth: "74ch", marginBottom: 14 }}>
-            <strong>Observed symptom:</strong>{" "}
-            <code>{thread.errorSignature}</code>
+            <strong>Example symptom</strong>{" "}
+            <code>{thread.symptom}</code>
           </p>
-          {thread.questionBody.map((p, pIdx) => (
-            <p
-              key={pIdx}
-              style={{
-                maxWidth: "74ch",
-                fontSize: 15,
-                lineHeight: 1.7,
-                marginBottom: 14,
-              }}
-            >
-              {p}
-            </p>
-          ))}
+          <p style={{ maxWidth: "74ch", fontSize: 15, lineHeight: 1.7 }}>{harnessText(thread.example)}</p>
         </div>
       </section>
 
       <section className="panel t-light" id="accepted-answer">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            Accepted answer · {thread.acceptedAnswer.authorRole}
+            Troubleshooting
           </div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Resolution and configuration</h2>
+            <h2 className="section-title">What to check</h2>
           </div>
-          {thread.acceptedAnswer.body.map((p, pIdx) => (
+          {thread.steps.map((p, pIdx) => (
             <p
               key={pIdx}
               style={{
@@ -229,18 +222,15 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
                 marginBottom: 14,
               }}
             >
-              {p}
+              {harnessText(p)}
             </p>
           ))}
-          {thread.acceptedAnswer.codeBlock && (
-            <div style={{ maxWidth: "78ch", marginTop: 16 }}>
-              <CodeBlock
-                title={thread.acceptedAnswer.codeBlock.title}
-                lang={thread.acceptedAnswer.codeBlock.lang}
-                code={thread.acceptedAnswer.codeBlock.code}
-              />
-            </div>
-          )}
+          <div style={{ maxWidth: "78ch", marginTop: 16 }}>
+            <CodeBlock {...thread.codeBlock} />
+          </div>
+          <p style={{ marginTop: 16 }}>
+            <a className="sl-link" href={thread.reference.url}>{harnessText(thread.reference.title)}</a>
+          </p>
         </div>
       </section>
 
@@ -248,11 +238,11 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <article
             className="forum-thread"
-            aria-label="Kept Forum decision"
+            aria-label="Example decision"
             style={{ maxWidth: "74ch" }}
           >
-            <div className="forum-caption">Kept project decision</div>
-            <div className="forum-kept">{thread.keptDecision}</div>
+            <div className="forum-caption">A decision to keep in Forum</div>
+            <div className="forum-kept" data-type="reading">{thread.keptDecision}</div>
           </article>
 
           <div className="cta-row" style={{ marginTop: 24 }}>
@@ -261,7 +251,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
               params={{ slug: thread.relatedToolSlug }}
               className="btn btn-primary"
             >
-              <span>Open interactive calculator</span>
+              <span>Open related tool</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
             <Link
@@ -288,7 +278,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
                   <NerdGlyph name="arrowLeft" size="sm" />
                   <span>Previous thread</span>
                 </span>
-                <span className="pager-title">{prev.title}</span>
+                <span className="pager-title">{harnessText(prev.title)}</span>
               </Link>
             ) : (
               <div />
@@ -303,7 +293,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
                   <span>Next thread</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </span>
-                <span className="pager-title">{next.title}</span>
+                <span className="pager-title">{harnessText(next.title)}</span>
               </Link>
             )}
           </nav>

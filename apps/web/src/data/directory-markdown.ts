@@ -5,7 +5,9 @@ import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { FORUM_NAV_ITEMS } from "./forum-nav";
-import { MODEL_NAV_ITEMS } from "./model-nav";
+import { MODEL_LINKS } from "./model-nav";
+import { ROUTE_PAGE_META } from "./route-meta";
+import { WORKFLOWS, workflowPath } from "./system-nav";
 import { TEMPLATE_NAV_ITEMS } from "./template-nav";
 import { TOOL_NAV_ITEMS } from "./tool-nav";
 import { MUSIC_STUDIO_NAV_ITEMS } from "../music-route";
@@ -19,83 +21,153 @@ export const DIRECTORY_CORE_ROUTES: readonly {
   {
     path: "/",
     mdPath: "/index.md",
-    label: "Vapor Overview",
-    summary: "Pool Claude Code, Codex, and Antigravity subscriptions and rotate stalled panes live.",
+    label: "Vapor overview",
+    summary: "Run a coding session, assign a Mission, and review the result in Forum.",
   },
   {
     path: "/app",
     mdPath: "/app.md",
-    label: "Vapor for Mac & iOS",
-    summary: "Menu bar dispatch, desktop session meters, Missions, and paired iPhone Cloud Relay.",
+    label: "Vapor for Mac and iOS",
+    summary: "Start a session on your Mac. Follow it on iPhone with Vapor Pro and access to the iOS test build.",
   },
   {
     path: "/harness",
     mdPath: "/harness.md",
-    label: "Vapor CLI & Daemon",
-    summary: "Cross-platform macOS and Linux subscription pooling and live terminal rotation.",
+    label: "Vapor CLI",
+    summary: "Choose a subscription on macOS or Linux. See which sessions can resume in the same pane.",
   },
   {
     path: "/browser",
     mdPath: "/browser.md",
     label: "Vapor Browser",
-    summary: "Shared macOS WebKit profiles, Compare-And-Swap DOM epochs, and native 2FA handoff.",
+    summary: "Share a WebKit profile on your Mac and take over a tab to sign in.",
   },
   {
-    path: "/ra",
-    mdPath: "/ra.md",
-    label: "ra Visual Linter & User Journeys",
-    summary: "Deterministic WCAG AA visual linting and user-journey verification for coding agents.",
+    path: "/developers",
+    mdPath: "/developers.md",
+    label: "Developer tools",
+    summary: "Check documentation, requirement references, and rendered UI with Cumulus, vapor-spec, and vlint.",
   },
   {
-    path: "/studio",
-    mdPath: "/studio.md",
-    label: "Vapor Studio",
-    summary: "Every app, CLI, token ledger, synthesizer, and coordination forum in the suite.",
+    path: "/cumulus",
+    mdPath: "/cumulus.md",
+    label: "Cumulus",
+    summary: "Use a Git diff to find passages that need review.",
+  },
+  {
+    path: "/vapor-spec",
+    mdPath: "/vapor-spec.md",
+    label: "vapor-spec",
+    summary: "Trace a requirement to its test and fix a stale citation in one checkout.",
+  },
+  {
+    path: "/vlint",
+    mdPath: "/vlint.md",
+    label: "vlint",
+    summary: "Find uneven spacing, clipped controls, and hard-to-read text in a running page.",
+  },
+  {
+    path: "/vocab",
+    mdPath: "/vocab.md",
+    label: "UI design glossary",
+    summary: "Compare controls, diagnose layout problems, and test a change by hand.",
+  },
+  {
+    path: "/vocab/skill",
+    mdPath: "/vocab/skill.md",
+    label: "UI design vocabulary for coding agents",
+    summary: "Give an agent a behavior to preserve and a way to test it.",
   },
   {
     path: "/pricing",
     mdPath: "/pricing.md",
-    label: "Plans & Pricing",
-    summary: "Free single-host pooling and Missions; $10/mo Vapor Pro multi-machine Cloud Relay.",
+    label: "Plans and pricing",
+    summary: "Run locally for free. Vapor Pro connects devices through Cloud Relay for $10/mo.",
   },
   {
     path: "/download",
     mdPath: "/download.md",
-    label: "Downloads & Installers",
-    summary: "Install Vapor.app, Vapor CLI, Vapor Browser, and Vapor Trail via curl or Homebrew.",
+    label: "Downloads",
+    // claim[cli.platforms]
+    summary: "Download the Mac app or install the CLI on macOS or Linux.",
   },
   {
     path: "/buildlog",
     mdPath: "/buildlog.md",
-    label: "Vapor Velocity Buildlog",
-    summary: "Daily tokens, lines of code, per-project PR traffic, and 24-hour activity grids across Vapor.",
+    label: "Vapor build log",
+    summary: "Compare daily token counts, code changes, and pull requests across projects.",
   },
   {
-    path: "/vision",
-    mdPath: "/vision.md",
-    label: "Vapor Manifesto & Vision",
-    summary: "Founder prompts and specs interpreted by Vapor agents: Licklider symbiosis, malleable UI, and agent cities.",
+    path: "/prompts",
+    mdPath: "/prompts.md",
+    label: "The prompts that built Vapor",
+    summary: "Read excerpts from the first ten days and follow each to a related commit.",
+  },
+  {
+    path: "/news",
+    mdPath: "/news.md",
+    label: "Vapor News",
+    summary: ROUTE_PAGE_META["/news"]!.description,
+  },
+];
+
+interface DirectoryEntry {
+  readonly title: string;
+  readonly navLabel?: string;
+  readonly path: string;
+  readonly mdPath: string;
+  readonly description: string;
+}
+
+interface DirectorySection {
+  readonly id: string;
+  readonly label: string;
+  readonly title: string;
+  readonly href?: string;
+  readonly entries: readonly DirectoryEntry[];
+}
+
+// Keep the section links, the compact index and both reading formats in sync.
+export const DIRECTORY_SECTIONS: readonly DirectorySection[] = [
+  {
+    id: "products", label: "Products", title: "Products and projects",
+    entries: DIRECTORY_CORE_ROUTES.map(({ label, summary, path, mdPath }) =>
+      ({ title: label, description: summary, path, mdPath })),
+  },
+  { id: "models", label: "Models", title: "Coding models and pricing", href: "/models", entries: MODEL_LINKS },
+  { id: "tools", label: "Tools", title: "Calculators and tools", href: "/tools", entries: TOOL_NAV_ITEMS },
+  {
+    id: "workflows", label: "Workflows", title: "Workflows", href: "/workflows",
+    entries: WORKFLOWS.map(item => ({
+      path: workflowPath(item), mdPath: workflowPath(item) + ".md", title: item.title, description: item.summary,
+    })),
+  },
+  { id: "docs", label: "Docs", title: "Documentation", entries: DOC_NAV_ITEMS },
+  { id: "compare", label: "Compare", title: "Comparisons", href: "/compare", entries: COMPARE_NAV_ITEMS },
+  { id: "templates", label: "Templates", title: "Project templates", href: "/templates", entries: TEMPLATE_NAV_ITEMS },
+  { id: "forum", label: "Forum", title: "Vapor Forum troubleshooting examples", href: "/forum", entries: FORUM_NAV_ITEMS },
+  {
+    id: "blog", label: "Blog", title: "Engineering blog", href: "/blog",
+    entries: BLOG_NAV_ITEMS.filter(post => post.indexable).map(({ slug, title, dek }) => ({
+      path: "/blog/" + slug, mdPath: "/blog/" + slug + ".md", title, description: dek,
+    })),
+  },
+  {
+    id: "music", label: "Music", title: "Vapor Music and music theory", href: "/music",
+    entries: [
+      { path: "/music/play", mdPath: "/music/skill.md", title: "Vapor Music score editor",
+        description: "Edit a score in your browser, listen to the result, and export MIDI or WAV." },
+      ...MUSIC_STUDIO_NAV_ITEMS.map(item => ({ ...item, title: item.navLabel })),
+    ],
   },
 ];
 
 export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {
   const base = origin.replace(/\/+$/, "");
-  const totalRoutes =
-    DIRECTORY_CORE_ROUTES.length +
-    BLOG_NAV_ITEMS.filter((p) => p.indexable).length +
-    DOC_NAV_ITEMS.length +
-    TOOL_NAV_ITEMS.length +
-    MODEL_NAV_ITEMS.length +
-    TEMPLATE_NAV_ITEMS.length +
-    COMPARE_NAV_ITEMS.length +
-    FORUM_NAV_ITEMS.length +
-    MUSIC_STUDIO_NAV_ITEMS.length +
-    6;
-
   const lines: string[] = [
-    "# Vapor Site Directory & Complete Resource Index",
+    "# Vapor site directory",
     "",
-    `> Complete flat index of ${totalRoutes}+ Vapor product pages, engineering essays, documentation guides, interactive token calculators, model pricing tables, portable AGENTS.md blueprints, technical comparisons, Forum Q&A threads, and WebAudio music studio instruments.`,
+    "> Find a guide, a comparison, or a tool. Use the Markdown links to save a guide or open the music skill.",
     "",
     `- Canonical URL: ${base}/directory`,
     `- Markdown URL: ${base}/directory.md`,
@@ -104,62 +176,14 @@ export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {
     "",
     "---",
     "",
-    "## Suite & Product Pages",
-    "",
-    ...DIRECTORY_CORE_ROUTES.map(
-      (r) => `- [${r.label}](${base}${r.path}) ([.md](${base}${r.mdPath})): ${r.summary}`,
-    ),
-    "",
-    "## Engineering Blog",
-    "",
-    ...BLOG_NAV_ITEMS.filter((p) => p.indexable).map(
-      (p) => `- [${p.title}](${base}/blog/${p.slug}) ([.md](${base}/blog/${p.slug}.md)): ${p.dek}`,
-    ),
-    "",
-    `## Interactive Engineering Tools (${TOOL_NAV_ITEMS.length})`,
-    "",
-    ...TOOL_NAV_ITEMS.map(
-      (t) => `- [${t.title}](${base}${t.path}) ([.md](${base}${t.mdPath})): ${t.description}`,
-    ),
-    "",
-    `## Model & Subscription Token Economics (${MODEL_NAV_ITEMS.length})`,
-    "",
-    ...MODEL_NAV_ITEMS.map(
-      (m) => `- [${m.title}](${base}${m.path}) ([.md](${base}${m.mdPath})): ${m.description}`,
-    ),
-    "",
-    `## Portable AGENTS.md, CLAUDE.md & SKILL.md Blueprints (${TEMPLATE_NAV_ITEMS.length})`,
-    "",
-    ...TEMPLATE_NAV_ITEMS.map(
-      (t) => `- [${t.title}](${base}${t.path}) ([.md](${base}${t.mdPath})): ${t.description}`,
-    ),
-    "",
-    `## Documentation Guides (${DOC_NAV_ITEMS.length})`,
-    "",
-    ...DOC_NAV_ITEMS.map(
-      (d) => `- [${d.title}](${base}${d.path}) ([.md](${base}${d.mdPath})): ${d.description}`,
-    ),
-    "",
-    `## Stack & Harness Comparisons (${COMPARE_NAV_ITEMS.length})`,
-    "",
-    ...COMPARE_NAV_ITEMS.map(
-      (c) => `- [${c.title}](${base}${c.path}) ([.md](${base}${c.mdPath})): ${c.description}`,
-    ),
-    "",
-    `## Vapor Forum Troubleshooting & Architecture Q&A (${FORUM_NAV_ITEMS.length})`,
-    "",
-    ...FORUM_NAV_ITEMS.map(
-      (f) => `- [${f.title}](${base}${f.path}) ([.md](${base}${f.mdPath})): ${f.description}`,
-    ),
-    "",
-    `## Vapor Music WebAudio Studio & Music Theory Instruments (${MUSIC_STUDIO_NAV_ITEMS.length + 1})`,
-    "",
-    `- [Vapor Music Score Desk](${base}/music) ([skill.md](${base}/music/skill.md)): Browser WebAudio synthesizer, 3D WebGL 2 piano roll, Auto-DJ, and MIDI/WAV export.`,
-    ...MUSIC_STUDIO_NAV_ITEMS.map(
-      (m) => `- [${m.navLabel}](${base}${m.path}) ([.md](${base}${m.mdPath})): ${m.description}`,
-    ),
-    "",
+    ...DIRECTORY_SECTIONS.flatMap(group => [
+      `## ${group.title} (${group.entries.length})`,
+      "",
+      ...(group.href ? [`[${group.label}](${base}${group.href})`, ""] : []),
+      ...group.entries.map(item =>
+        `- [${item.title}](${base}${item.path}) ([${item.mdPath === "/music/skill.md" ? "skill.md" : ".md"}](${base}${item.mdPath})): ${item.description}`),
+      "",
+    ]),
   ];
-
-  return `${lines.join("\n").trimEnd()}\n`;
+  return lines.join("\n");
 }

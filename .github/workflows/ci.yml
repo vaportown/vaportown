@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       formal: ${{ steps.filter.outputs.formal }}
+      web: ${{ steps.filter.outputs.web }}
+      sealed: ${{ steps.filter.outputs.sealed }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -37,18 +39,33 @@ jobs:
             elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
               BASE="$(git rev-parse HEAD~1)"
             else
-              echo "formal=true" >> "$GITHUB_OUTPUT"
+              printf '%s\n' formal=true web=true sealed=true >> "$GITHUB_OUTPUT"
               exit 0
             fi
             HEAD="HEAD"
           else
-            echo "formal=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n' formal=true web=true sealed=true >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if git diff --name-only "$BASE" "$HEAD" | grep -Eq '^(specs/|apps/web/music/|packages/(contracts|domain)/|\.github/workflows/ci\.yml)'; then
+          # Include both ends of moves. A missing base runs the paired check.
+          if git diff --quiet --no-renames "$BASE" "$HEAD" -- \
+              .github/workflows/ci.yml .node-version package.json package-lock.json \
+              apps/web/package.json 'apps/web/src/server/sealed-*.ts' apps/web/src/server/user-pool-do.ts packages/adapters \
+              'tests/*/sealed-*' 'tests/support/sealed-flight/*' 'specs/protocols/sealed-*.mjs'; then
+            echo "sealed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "sealed=true" >> "$GITHUB_OUTPUT"
+          fi
+          DIFF="$(git diff --name-only "$BASE" "$HEAD")"
+          if printf '%s\n' "$DIFF" | grep -Eq '^(specs/|apps/web/music/|packages/(contracts|domain)/|\.github/workflows/ci\.yml$)'; then
             echo "formal=true" >> "$GITHUB_OUTPUT"
           else
             echo "formal=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|news-journey|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "web=false" >> "$GITHUB_OUTPUT"
           fi
 
   static-core:
@@ -61,7 +78,8 @@ jobs:
           persist-credentials: false
       - name: Check names and citations against the pinned spec
         uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - name: Set up Node for site checks
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -77,8 +95,25 @@ jobs:
         run: npm run test:unit
       - name: Verify published Buildlog against its scoped Trail capture
         run: npm run buildlog:check
+      - name: Verify the public prompt excerpts and commit links
+        run: npm run prompts:check
       - name: Build web app
         run: npm run build
+      - name: Install the verified Cumulus release
+        id: cumulus
+        uses: vaportown/cumulus@51726c90e9e3ce913b33d3f26953e01d3d996033 # v0.18.0
+      - name: Find passages that lost their claim
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          cumulus coverage --since "$BASE" --fail-on-loss --fail-on-exclusion --candidates
+      - name: Check source and rendered claims
+        env:
+          CUMULUS_COMMIT: ${{ steps.cumulus.outputs.commit }}
+          CUMULUS_TAG: ${{ steps.cumulus.outputs.tag }}
+        run: npm run content:verify
       - name: Exercise the deployable Worker and Durable Object in workerd
         env:
           VAPOR_TEST_BUILT_WORKER: "1"
@@ -109,6 +144,8 @@ jobs:
 
   navigation:
     name: Navigation journey (${{ matrix.label }})
+    needs: [changes]
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -121,6 +158,8 @@ jobs:
             sections: coastal,typography
           - label: orbit
             sections: orbit
+          - label: spaces
+            sections: spaces
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -139,17 +178,21 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-chromium-v1-${{ hashFiles('package.json') }}
+      # GitHub's ubuntu-24.04 image preinstalls Chrome and all shared Chromium libraries;
+      # skipping apt-get install-deps avoids multi-minute dpkg lock contention across shards.
       - name: Provision pinned navigation browser
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx --no-install playwright-core install-deps chromium
-          else
-            npx --no-install playwright-core install --with-deps chromium
-          fi
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx --no-install playwright-core install --no-shell chromium
+      - name: Verify app downloads and private collection recovery
+        if: matrix.label == 'spaces'
+        env:
+          VLINT_WALK_DIR: ${{ runner.temp }}/navigation-journey-spaces
+        run: npm run test:spaces
       - name: Verify ${{ matrix.label }} navigation shard
+        if: matrix.label != 'spaces'
         env:
           VAPOR_URL: http://127.0.0.1:4173
-          RA_WALK_DIR: ${{ runner.temp }}/navigation-journey-${{ matrix.label }}
+          VLINT_WALK_DIR: ${{ runner.temp }}/navigation-journey-${{ matrix.label }}
         run: |
           PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/navigation-server.log" 2>&1 &
           navigation_server_pid=$!
@@ -162,6 +205,9 @@ jobs:
             }
           '
           node scripts/navigation-journey.mjs --section=${{ matrix.sections }}
+          if [ "${{ matrix.label }}" = "ui" ]; then
+            VLINT_WALK_DIR="$VLINT_WALK_DIR/news" node scripts/news-journey.mjs
+          fi
       - name: Keep navigation failure checkpoints
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3
@@ -171,22 +217,94 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  sealed-flight:
+    name: Signed journal and file recovery in workerd
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: changes
+    env:
+      VAPOR_COMMIT: e90cdc3de75609095ce62d5d9b3264777371d4dc
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+      # Use the client build's Clang discovery. Its matching archiver may
+      # live in Clang's program directory outside the runner's PATH.
+    steps:
+      - name: Require the reviewed client revision
+        run: '[[ "$VAPOR_COMMIT" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          persist-credentials: false
+          path: relay
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          repository: vaportown/vapor
+          ref: ${{ env.VAPOR_COMMIT }}
+          path: vapor
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          node-version-file: relay/.node-version
+          cache: npm
+          cache-dependency-path: relay/package-lock.json
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          workspaces: vapor -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Check the signed journal and recover a 12 MiB file
+        if: needs.changes.outputs.sealed != 'false'
+        run: |
+          test "$(git -C vapor rev-parse HEAD)" = "$VAPOR_COMMIT"
+          (cd relay && npm ci --ignore-scripts)
+          cd vapor
+          bash scripts/check-sealed-flight.sh "$GITHUB_WORKSPACE/relay"
+
   static:
     name: Static, unit & build
-    needs: [static-core, mission-hosts-24, navigation]
+    needs: [changes, static-core, mission-hosts-24, navigation, sealed-flight]
+    # A skipped required check can allow a merge after a prerequisite fails.
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: echo "All static, unit, build, Mission runtime, and navigation shards passed."
+      - name: Require each prerequisite to pass
+        env:
+          WEB: ${{ needs.changes.outputs.web }}
+          CHANGES: ${{ needs.changes.result }}
+          CORE: ${{ needs.static-core.result }}
+          HOSTS: ${{ needs.mission-hosts-24.result }}
+          NAVIGATION: ${{ needs.navigation.result }}
+          SEALED: ${{ needs.sealed-flight.result }}
+        run: |
+          echo "changes=$CHANGES web=$WEB static-core=$CORE mission-hosts-24=$HOSTS navigation=$NAVIGATION sealed-flight=$SEALED"
+          if [ "$WEB" = true ]; then
+            test "$NAVIGATION" = success
+          elif [ "$WEB" = false ]; then
+            test "$NAVIGATION" = skipped
+          else
+            exit 1
+          fi
+          test "$CHANGES" = success && test "$CORE" = success && test "$HOSTS" = success && test "$SEALED" = success
 
   visual-lint:
-    name: Visual lint (ra check ${{ matrix.shard }})
+    name: Visual lint (vlint check ${{ matrix.shard }})
+    needs: [changes]
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        shard: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
+        shard: ["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -206,27 +324,23 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-chromium-v1-${{ hashFiles('package.json') }}
       - name: Provision pinned browser
-        run: |
-          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            npx --no-install playwright-core install-deps chromium
-          else
-            npx --no-install playwright-core install --with-deps chromium
-          fi
-      - name: Run ra visual linter shard ${{ matrix.shard }}
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx --no-install playwright-core install --no-shell chromium
+      - name: Run vlint visual linter shard ${{ matrix.shard }}
         env:
           VAPOR_URL: http://127.0.0.1:4173
         run: |
-          PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/ra-server.log" 2>&1 &
-          ra_server_pid=$!
-          trap 'kill "$ra_server_pid"; wait "$ra_server_pid" || true' EXIT
+          PORT=4173 node scripts/serve-cloud-journeys.mjs > "$RUNNER_TEMP/vlint-server.log" 2>&1 &
+          vlint_server_pid=$!
+          trap 'kill "$vlint_server_pid"; wait "$vlint_server_pid" || true' EXIT
           node --input-type=module -e '
             for (let attempt = 0; ; attempt += 1) {
               try { const response = await fetch(process.env.VAPOR_URL); if (response.ok) break; } catch {}
-              if (attempt >= 50) throw new Error("ra fixture server did not start.");
+              if (attempt >= 50) throw new Error("vlint fixture server did not start.");
               await new Promise(resolve => setTimeout(resolve, 100));
             }
           '
-          node --import tsx scripts/ra-shard.mjs --shard=${{ matrix.shard }} --jobs=4 --url="$VAPOR_URL"
+          node --import tsx scripts/vlint-shard.mjs --shard=${{ matrix.shard }} --jobs=2 --url="$VAPOR_URL"
 
   earlier-mission-hosts:
     name: Earlier Mission hosts on Ubuntu 26.04
@@ -356,7 +470,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      TLA2TOOLS_VERSION: v1.8.0
+      # The rolling v1.8.0 release asset changes between builds. The dated
+      # TLA+ extension ships the exact checker used by the music CI gate.
+      TLC_EXTENSION: "2026.12.31944"
+      TLC_EXTENSION_SHA256: 815687776582ef36657d17b93bde5d5ac7975e28c7b867cc036f6815e9fa9702
       TLA2TOOLS_SHA256: 05d7411488abe0abaa2a9f6c8cbb2a1cfa5003e25775b3b8e4c80999bb32f63e
     steps:
       - name: Skip TLA+ when formal scope unchanged
@@ -375,15 +492,18 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/tla2tools
-          key: tla2tools-${{ env.TLA2TOOLS_VERSION }}-${{ env.TLA2TOOLS_SHA256 }}
+          key: tla2tools-${{ env.TLA2TOOLS_SHA256 }}
       - name: Download and verify pinned tla2tools.jar
         if: needs.changes.outputs.formal == 'true'
         run: |
           mkdir -p "$HOME/.cache/tla2tools"
           TLA_JAR="$HOME/.cache/tla2tools/tla2tools.jar"
           if [ ! -f "$TLA_JAR" ]; then
-            curl -fsSL -o "$TLA_JAR" \
-              "https://github.com/tlaplus/tlaplus/releases/download/${TLA2TOOLS_VERSION}/tla2tools.jar"
+            package="$RUNNER_TEMP/tlaplus.vsix"
+            curl -fsSL --retry 2 -o "$package" \
+              "https://open-vsx.org/api/tlaplus/vscode-ide/${TLC_EXTENSION}/file/tlaplus.vscode-ide-${TLC_EXTENSION}.vsix"
+            echo "${TLC_EXTENSION_SHA256}  ${package}" | sha256sum -c -
+            unzip -p "$package" extension/tools/tla2tools.jar > "$TLA_JAR"
           fi
           echo "${TLA2TOOLS_SHA256}  ${TLA_JAR}" | sha256sum -c -
           echo "TLA2TOOLS_JAR=${TLA_JAR}" >> "$GITHUB_ENV"

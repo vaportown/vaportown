@@ -104,7 +104,7 @@ function projectUsage(rows: Row[], raw: string, provider: BuildlogProvider,
     if (inspectBuildlogProviderTranscript(raw, provider).excludedHistory) return [];
     const messages = new Map<string, { event: BuildlogPromptEvent; usage: Counters }>();
     for (const row of rows) {
-      if (row.type !== "assistant") continue;
+      if (row.type !== "assistant" || row.forkedFrom) continue;
       const event = inWindow(Date.parse(String(row.timestamp)), events);
       if (!event) continue;
       const message = object(row.message), usage = object(message.usage);

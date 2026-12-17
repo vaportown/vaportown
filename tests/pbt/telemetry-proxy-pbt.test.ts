@@ -4,17 +4,32 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { TELEMETRY_CLIENTS } from "../../apps/web/src/data/telemetry-events.ts";
+import { commonPropsLine } from "../../apps/web/src/data/privacy.ts";
+import { TELEMETRY_CLIENTS, type TelemetryPropRule } from "../../apps/web/src/data/telemetry-events.ts";
 import {
   MAX_EVENTS,
+  type SanitizedEvent,
+  createRateLimiter,
   forwardablePropsFor,
+  handleTelemetryRequest,
   rateLimitKey,
   sanitizeBatch,
   sanitizeEvent,
   sanitizeValue,
   scrubText,
 } from "../../apps/web/src/server/telemetry-proxy.ts";
-import { compareSemver } from "../../apps/web/src/server/update-check.ts";
+import { compareSemver, iosPurchaseLinkEnabled } from "../../apps/web/src/server/update-check.ts";
+
+it("fails closed for unsupported iOS clients and absent or disabled purchase policies", () => {
+  fc.assert(fc.property(fc.integer({ min: 0, max: 2 }), fc.nat(20), fc.nat(50), (major, minor, patch) => {
+    const version = [major, minor, patch].join(".");
+    assert.equal(iosPurchaseLinkEnabled(false, version), false);
+    assert.equal(iosPurchaseLinkEnabled(undefined, version), false);
+    assert.equal(iosPurchaseLinkEnabled(true, version), major > 0 || minor > 14 || (minor === 14 && patch >= 24));
+    assert.equal(iosPurchaseLinkEnabled(true, version + "-preview"), false);
+    assert.equal(iosPurchaseLinkEnabled(true, "0" + version), false);
+  }));
+});
 
 const ALL_APPS = TELEMETRY_CLIENTS.flatMap((client) => client.apps);
 const ALL_EVENTS = [...new Set(TELEMETRY_CLIENTS.flatMap((client) => Object.keys(client.events)))];
@@ -60,6 +75,129 @@ const rawEvent = fc.record({
 const FAKE_AWS_KEY = ["AK", "IA", "ABCDEFGHIJKLMNOP"].join("");
 
 describe("telemetry proxy sanitizer", () => {
+  // The proxy and /privacy build their lists from the same schema. Keep this
+  // upper bound independent so a new usage field cannot approve itself.
+  // spec[verify telemetry.proxy.filter]
+  it("keeps usage fields within the reviewed client and event scopes", async () => {
+    const fields = new Map([
+      ["native", "app_version build channel os os_version arch install_method schema_v $lib_version"],
+      ["native.command_run", "command exit_class duration_bucket"],
+      ["native.feature_used", "feature"],
+      ["native.update_checked", "result"],
+      ["native.update_applied", "from_version to_version method"],
+      ["native.session_started", "harness"],
+      ["native.rotation_performed", "harness"],
+      ["native.$feature_flag_called", "$feature_flag $feature_flag_response"],
+      ["web", "$current_url $pathname $host site_id commit_sha viewport_w viewport_h online $session_id " +
+        "$referrer $referring_domain utm_source utm_medium utm_campaign $browser $browser_version $os $os_version $device_type"],
+      ["web.landing_stage_loaded", "stage_type load_ms webgl_renderer weather_matched cloud_formation hour_local"],
+      ["web.landing_stage_error", "stage_type reason"],
+      ["web.webgl_context_lost", "stage_type"],
+      ["web.page_load_vitals", "ttfb_ms dom_content_loaded_ms load_ms fcp_ms lcp_ms cls transfer_kb nav_type"],
+      ["web.install_command_copied", "install_target lang"],
+      ["web.download_cta_clicked", "cta_location cta_target"],
+    ]);
+    // Crash and error reports have a separate disclosure, including scrubbed text.
+    const diagnostics = new Set(["native.$exception", "web.$exception", "web.chunk_load_error", "web.chunk_load_recovery_reload"]);
+    const names = [...ALL_PROPS, ...HOSTILE_PROPS, "repo_label", "repository", "branch", "hostname", "transcript"];
+    const sample = Object.fromEntries(names.map((name) => [name, "sample_repo"]));
+    const rules = new Map<string, Set<string>>();
+    const userId = `acct_${"ab".repeat(16)}`;
+    const batch = [];
+    for (const { id, apps, common, events } of TELEMETRY_CLIENTS) {
+      assert.ok(id === "native" || id === "web");
+      const disclosure = commonPropsLine(id);
+      for (const name of Object.keys(common)) {
+        assert.ok(disclosure.includes("`" + name + "`"), `Missing disclosure for ${id}.${name}`);
+      }
+      const shared = fields.get(id);
+      assert.ok(shared, `Review usage fields for ${id}`);
+      const anon = id === "native" ? "123e4567-e89b-42d3-a456-426614174000" : "anon_00112233445566778899aabb";
+      for (const [event, spec] of Object.entries(events)) {
+        const scope = `${id}.${event}`;
+        if (diagnostics.has(scope)) continue;
+        const approved = new Set([
+          "app", "$lib", "$process_person_profile", "$geoip_disable",
+          ...shared.split(" "), ...(fields.get(scope)?.split(" ") ?? []),
+        ]);
+        if (event === "$identify") approved.add("$anon_distinct_id");
+        for (const [key, rule] of Object.entries({ ...common, ...spec.props })) {
+          if (rule.kind === "text" || rule.kind === "exception_list") {
+            assert.equal(`${scope}.${key}.${rule.kind}`, "web.landing_stage_loaded.webgl_renderer.text");
+          }
+        }
+        for (const app of apps) {
+          const allowed = forwardablePropsFor(app, event);
+          assert.ok(allowed, `Missing usage event ${app}.${event}`);
+          for (const key of allowed) assert.ok(approved.has(key), `Review usage field ${scope}.${key} for ${app}`);
+          rules.set(`${app}.${event}`, approved);
+          batch.push({
+            event,
+            distinct_id: userId,
+            transcript: "not_an_event_field",
+            properties: {
+              ...sample, app, $anon_distinct_id: anon, utm_campaign: "Sample Person",
+              $lib: id === "native" ? "sdk" : app, $lib_version: "1.2.3",
+            },
+          });
+        }
+      }
+    }
+
+    // Inspect the outgoing body as well as the rules, including proxy-added fields.
+    const uuid = "e69bb90b-9178-45ad-842f-9648702ad13d";
+    const timestamp = new Date(0).toISOString();
+    for (const metadata of [{}, { uuid }, { timestamp }, { uuid, timestamp }]) {
+      const expected = new Map(rules);
+      const inputs = batch.map((item) => ({ ...item, ...metadata }));
+      const sent: SanitizedEvent[] = [];
+      assert.ok(inputs.length > 0);
+      for (let offset = 0; offset < inputs.length; offset += MAX_EVENTS) {
+        const pending: Promise<unknown>[] = [];
+        const request = new Request("https://example.invalid/t/batch", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ batch: inputs.slice(offset, offset + MAX_EVENTS) }),
+        });
+        await handleTelemetryRequest(request, { POSTHOG_TOKEN: ["phc", "fixture"].join("_") }, {
+          now: () => 0,
+          limiter: createRateLimiter(),
+          waitUntil: (task) => pending.push(task),
+          fetch: async (_, init) => {
+            sent.push(...JSON.parse(String(init?.body)).batch);
+            return new Response("ok");
+          },
+        });
+        await Promise.all(pending);
+      }
+      assert.equal(sent.length, inputs.length);
+      for (const item of sent) {
+        const scope = `${item.properties.app}.${item.event}`;
+        const approved = expected.get(scope);
+        assert.ok(approved, `Unexpected usage event ${scope}`);
+        const fields = ["distinct_id", "event", "properties", ...Object.keys(metadata)].sort();
+        assert.deepEqual(Object.keys(item).sort(), fields);
+        assert.equal(item.distinct_id, userId);
+        assert.equal(item.uuid, metadata.uuid);
+        assert.equal(item.timestamp, metadata.timestamp);
+        for (const key of Object.keys(item.properties)) assert.ok(approved.has(key), `Unexpected usage field ${scope}.${key}`);
+        assert.equal(item.properties.$geoip_disable, true);
+        if (item.properties.app === "vaportown-web") {
+          assert.equal(item.properties.$lib, "vaportown-web");
+          assert.equal(item.properties.$lib_version, undefined);
+        } else {
+          assert.equal(item.properties.$lib, "sdk");
+          assert.equal(item.properties.$lib_version, "1.2.3");
+        }
+        if (scope === "vaportown-web.$pageview") assert.equal(item.properties.utm_campaign, "Sample Person");
+        if (scope === "vapor-cli.command_run") assert.equal(item.properties.command, "sample_repo");
+        expected.delete(scope);
+      }
+      assert.equal(expected.size, 0);
+    }
+  });
+
+  // spec[verify telemetry.proxy.filter]
   it("never forwards a property outside the event's allowlist, and never $ip", () => {
     fc.assert(
       fc.property(fc.array(rawEvent, { maxLength: 30 }), (batch) => {
@@ -90,7 +228,7 @@ describe("telemetry proxy sanitizer", () => {
         if (!once) return;
         const client = TELEMETRY_CLIENTS.find((c) => c.apps.includes(once.properties.app as string))!;
         for (const [key, value] of Object.entries(once.properties)) {
-          const rule = client.events[once.event]?.props[key] ?? client.common[key];
+          const rule: TelemetryPropRule | undefined = client.events[once.event]?.props[key] ?? client.common[key];
           if (!rule) continue;
           assert.deepEqual(sanitizeValue(rule, value), value, `${key} is not a fixed point`);
         }
@@ -146,7 +284,39 @@ describe("telemetry proxy sanitizer", () => {
     assert.equal(scrubText("read ~/notes.md and /etc/hosts and C:\\Users\\x"), "read [path] and [path] and [path]");
     assert.equal(scrubText("at f (https://vapor.town/assets/a.js:1:5)"), "at f (https://vapor.town/assets/a.js:1:5)");
     assert.equal(scrubText("at f (https://vapor.town/docs?q=secret)"), "at f (https://vapor.town/docs)");
+    assert.equal(scrubText("https://vapor.town/unknown/.."), "https://vapor.town/");
+    assert.equal(scrubText("https://vapor.town/unknown/%2e%2E?private"), "https://vapor.town/");
+    assert.equal(scrubText("https://vapor.town/unknown/."), "https://vapor.town/other");
     assert.equal(scrubText("ratio 1/2 ok"), "ratio 1/2 ok");
+  });
+
+  it("keeps script coordinates while reducing page addresses in error text", () => {
+    fc.assert(fc.property(
+      fc.constantFrom("vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"),
+      fc.stringMatching(/^[A-Za-z0-9._-]{1,40}$/),
+      fc.constantFrom("v19.", "v20/", "v100.", "v19.A=(a,b);"),
+      (host, label, version) => {
+        const site = "https://" + host;
+        const score = "/music/" + version + "example-" + label + "/A=notes?mix=private#part";
+        const stack = "at render (" + site + "/assets/player.js:7:3)";
+        const message = "Open " + site + score + "\n" + stack;
+        assert.equal(scrubText(message), "Open " + site + "/music/score\n" + stack);
+        assert.ok(!scrubText("See " + score).includes("example-"));
+        // The URL parser resolves a parent segment before route grouping.
+        assert.equal(scrubText(site + "/unknown/" + label), site + (label === ".." ? "/" : "/other"));
+      },
+    ));
+  });
+
+  it("drops CLI source file names while preserving the symbol and line", () => {
+    fc.assert(fc.property(fc.string({ maxLength: 80 }), fc.nat(), (part, lineno) => {
+      const symbol = { module: "engine", function: "run", lineno, in_app: true };
+      const frames = ["lib.rs", "crates/" + part + "/lib.rs", part].map((filename) => ({ ...symbol, filename }));
+      const list = sanitizeValue({ kind: "exception_list" }, [
+        { type: "panic", value: "panic (message withheld)", stacktrace: { frames } },
+      ]) as { stacktrace: { frames: unknown[] } }[];
+      assert.deepEqual(list[0]!.stacktrace.frames, frames.map(() => symbol));
+    }));
   });
 
   it("drops directories from stack frame modules", () => {
@@ -326,6 +496,15 @@ describe("privacy page", () => {
     const { SERVER_TELEMETRY_EVENTS } = await import("../../apps/web/src/data/telemetry-events.ts");
     const doc = buildMarketingMarkdownDocs("https://vapor.town").find((d) => d.fileName === "privacy.md");
     assert.ok(doc);
+    const { DOC_PAGES } = await import("../../apps/web/src/data/docs.ts");
+    const guide = DOC_PAGES.find((page) => page.path === "/docs/telemetry");
+    assert.ok(guide);
+    for (const field of ["distinct_id", "uuid", "timestamp"]) {
+      const name = "`" + field + "`";
+      assert.ok(doc.content.includes(name), `privacy.md omits ${field}`);
+      assert.ok(guide.sections.some((section) => section.paragraphs?.some((p) => p.includes(name))),
+        `telemetry guide omits ${field}`);
+    }
     for (const event of [...ALL_EVENTS, ...SERVER_TELEMETRY_EVENTS.map((e) => e.event)]) {
       assert.ok(doc.content.includes(`\`${event}\``), `privacy.md omits ${event}`);
     }

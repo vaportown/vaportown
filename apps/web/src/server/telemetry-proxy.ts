@@ -17,6 +17,7 @@
  * `TELEMETRY_ENABLED=false` accepts and discards every batch.
  */
 
+import { maskMusicPaths } from "../data/site-attribution";
 import {
   PROXY_ADDED_PROPS,
   allowedProps,
@@ -90,19 +91,20 @@ export function isClientDistinctId(value: unknown): value is string {
 }
 
 /**
- * C2 scrubbing: URLs become `[url]` (vapor.town URLs keep origin and path
- * only), absolute and `~` paths become `[path]`, and emails, bearer tokens,
- * API keys, JWTs, `token=` and `password=` values, and AWS keys are removed.
+ * URLs become `[url]` except for grouped site routes and asset locations.
+ * Absolute and `~` paths become `[path]`. Remove emails, bearer tokens,
+ * API keys, JWTs, `token=` and `password=` values, and AWS keys.
  * The result is capped.
  */
 export function scrubText(input: string, max = MAX_TEXT_BYTES): string {
   const kept: string[] = [];
-  let out = input
+  let out = maskMusicPaths(input)
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s'"<>()]+/gi, (url) => {
       try {
         const parsed = new URL(url);
-        if ((parsed.protocol === "https:" || parsed.protocol === "http:") && SITE_HOSTS.has(parsed.hostname) && !parsed.username) {
-          kept.push(`${parsed.origin}${parsed.pathname}`);
+        const address = siteAddress(parsed, true);
+        if (address) {
+          kept.push(address);
           return `\u0000${kept.length - 1}\u0000`;
         }
       } catch {
@@ -128,18 +130,19 @@ export function scrubText(input: string, max = MAX_TEXT_BYTES): string {
   return out;
 }
 
+function siteAddress(url: URL, inStack: boolean): string | undefined {
+  if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
+  if (!SITE_HOSTS.has(url.hostname) || url.username || url.password) return undefined;
+  // Keep source locations in script errors, including their line and column.
+  const asset = inStack ? /^\/assets\/[A-Za-z0-9._-]{1,120}(?::\d{1,9}){0,2}$/ : /^\/assets\/[A-Za-z0-9._-]{1,120}$/;
+  return url.origin + (asset.test(url.pathname) ? url.pathname : normalizeSitePath(url.pathname));
+}
+
 function sanitizeSiteUrl(value: string): string | undefined {
   if (value.length > 2048) return undefined;
   if (value.startsWith("/")) return normalizeSitePath(value);
   try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
-    if (!SITE_HOSTS.has(url.hostname)) return undefined;
-    // Asset URLs (script chunks) keep their file name; page URLs reduce to a published route.
-    if (url.pathname.startsWith("/assets/") && /^\/assets\/[A-Za-z0-9._-]{1,120}$/.test(url.pathname)) {
-      return `${url.origin}${url.pathname}`;
-    }
-    return `${url.origin}${normalizeSitePath(url.pathname)}`;
+    return siteAddress(new URL(value), false);
   } catch {
     return undefined;
   }

@@ -33,44 +33,44 @@ export const FORUM_NAV_ITEMS: readonly ForumNavItem[] = [
   forumItem(
     "claude-code-429-rate-limit-and-5-hour-window-recovery",
     "Quota & rate limits",
-    "Recovering active diffs after Claude Code 429 or 5-hour limits",
-    "Diagnose Claude Code HTTP 429, 5-hour session stops, and weekly Sonnet sub-caps, and resume your active Git worktree in place on a backup login in Vapor.",
+    "If Claude Code stops with a 429, what happens to my edits?",
+    "Tell a request throttle from a subscription limit, check which files changed, and decide whether to wait or let another session take over.",
   ),
   forumItem(
     "codex-cli-landlock-seatbelt-eperm-sandbox-fixes",
     "Sandboxes & permissions",
-    "Fixing Codex CLI Landlock and macOS Seatbelt EPERM denials",
-    "Resolve OpenAI Codex CLI EPERM and Operation not permitted errors in Cargo, npm, and Git worktrees without passing dangerous sandbox-bypass flags.",
+    "Why does a command fail with EPERM in Codex?",
+    "Find the path a build needs to write, check the active Codex sandbox, and decide when a workspace setting or a different output directory will help.",
   ),
   forumItem(
     "macos-wkwebview-webauthn-passkey-notallowederror",
     "Browser authentication",
-    "Handling WKWebView WebAuthn NotAllowedError in agent browsers",
-    "Understand why macOS WKWebView rejects navigator.credentials.get hardware passkeys with NotAllowedError and how to hand off OTP or SSO in Vapor Browser.",
+    "A passkey failed in WebKit. What should the agent do?",
+    "Handle a WebAuthn NotAllowedError in a Vapor Browser tab. Return the sign-in to its owner, inspect the destination, and stop if the challenge persists.",
   ),
   forumItem(
     "git-worktree-index-lock-and-shared-cache-collisions",
     "Git worktrees",
-    "Preventing Git worktree index.lock and build cache collisions",
-    "Fix fatal Unable to create index.lock errors, Cargo target contention, and port collisions when running parallel coding agents across Git worktrees.",
+    "Which Git worktree owns index.lock?",
+    "Find the Git index used by each agent. Distinguish two processes writing to one checkout from contention in a shared build directory or local service.",
   ),
   forumItem(
     "mcp-stdio-jsonrpc-stdout-corruption-and-schema-bloat",
     "MCP & CLI skills",
-    "Debugging MCP stdio JSON-RPC stdout crashes and schema bloat",
-    "Fix MCP server unexpected non-whitespace character JSON-RPC crashes caused by stdout logging and cut 40K-token turn-1 tool schemas with SKILL.md CLIs.",
+    "Why does an MCP server fail on its first line?",
+    "Diagnose a JSON-RPC parse error on an MCP stdio connection. Separate protocol messages from diagnostic logs before measuring the cost of tool definitions.",
   ),
   forumItem(
     "claude-code-200k-context-cliff-and-compact-timing",
     "Context engineering",
-    "Avoiding 200K and 272K context pricing cliffs with /compact",
-    "Keep Claude Code and Codex CLI sessions below the 200K and 272K 2x token pricing cliffs by timing /compact checkpoints and delegating search subagents.",
+    "When should I run /compact in Claude Code or Codex?",
+    "Keep a test reproducible across a context summary. Check the model’s rates and the subscription meter before assuming a longer prompt costs twice as much.",
   ),
 ];
 
 export function forumLlmsSection(origin: string): string {
   const base = origin.replace(/\/+$/, "");
-  const lines = ["## Forum Troubleshooting & Architecture Q&A", ""];
+  const lines = ["## Troubleshooting examples for Vapor Forum", ""];
   for (const item of FORUM_NAV_ITEMS) {
     lines.push(`- [${item.title}](${base}${item.mdPath}): ${item.description}`);
   }

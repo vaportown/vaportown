@@ -151,6 +151,7 @@ export function createBuildlogEssayAnalysis(
 ): BuildlogEssayAnalysis {
   const uniqueEvents = new Map<string, BuildlogEssayEvent>();
   for (const event of events) {
+    if (event.words <= 0) continue;
     const key = JSON.stringify([buildlogProviderOf(event), event.sessionKey, event.id]);
     if (!uniqueEvents.has(key)) uniqueEvents.set(key, event);
   }

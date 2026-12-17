@@ -4,14 +4,13 @@
 /**
  * Decide which table columns hold running text.
  *
- * Short cells (labels, identifiers, figures) read best on one line, so tables
- * keep them unwrapped and scroll sideways when they run out of room. A column
- * whose cells are mostly sentences would make that table absurdly wide, so it
- * wraps instead. A column counts as prose when its longest body cell is longer
- * than `longCell` characters and contains a space to break at.
+ * Column names can identify labels or explanations regardless of length.
+ * For a free-form column, use a long breakable cell as a hint. Callers
+ * pass visible text, excluding link destinations and markup.
  */
 export interface ProseColumnOptions {
   readonly longCell?: number;
+  readonly headers?: readonly string[];
 }
 
 const DEFAULT_LONG_CELL = 32;
@@ -24,7 +23,12 @@ export function classifyProseColumns(
   const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
   const prose: boolean[] = [];
   for (let col = 0; col < width; col += 1) {
-    let isProse = false;
+    const header = options.headers?.[col]?.trim() ?? "";
+    if (/^(?:tool|client|model|provider|plan|event properties)$/i.test(header) || /\bcommands?$/i.test(header)) {
+      prose.push(false);
+      continue;
+    }
+    let isProse = /^(?:notes?|meaning|description|explanation)$/i.test(header);
     for (const row of rows) {
       const cell = (row[col] ?? "").replace(/\s+/g, " ").trim();
       if (cell.length > longCell && cell.includes(" ")) {
@@ -43,7 +47,8 @@ export function markProseColumns(table: HTMLTableElement): void {
   const text = bodyRows.map((row) =>
     Array.from(row.cells).map((cell) => cell.textContent ?? ""),
   );
-  const prose = classifyProseColumns(text);
+  const headers = Array.from(table.tHead?.rows[0]?.cells ?? [], cell => cell.textContent ?? "");
+  const prose = classifyProseColumns(text, { headers });
   for (const row of Array.from(table.rows)) {
     Array.from(row.cells).forEach((cell, col) => {
       cell.classList.toggle("is-prose", prose[col] === true);

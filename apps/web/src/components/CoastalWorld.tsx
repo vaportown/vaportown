@@ -27,7 +27,7 @@ export function CoastalWorld({ footer }: { readonly footer: RefObject<HTMLDivEle
           observer.disconnect();
         }
       },
-      { rootMargin: "700px 0px" },
+      { rootMargin: "250px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();

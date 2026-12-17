@@ -4,13 +4,77 @@
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { buildlogEventsDigest } from "./buildlog-tokens.mjs";
+import { buildlogAntigravitySpawns } from "../packages/domain/src/buildlog-tokens.ts";
 import { isBuildlogTrailCapture } from "../packages/domain/src/buildlog-trail.ts";
 
 const fileName = "trail.cache.json";
+
+function antigravitySessionId(nativeUuid) {
+  return `antigravity:${createHash("sha256").update(`antigravity:${nativeUuid}`).digest("hex").slice(0, 24)}`;
+}
+
+function collectAntigravityWorkers(events, brainDir) {
+  const byEvent = new Map();
+  if (!brainDir || !existsSync(brainDir)) return byEvent;
+  const groups = new Map();
+  for (const event of events) {
+    if ((event.provider ?? "antigravity") !== "antigravity") continue;
+    const list = groups.get(event.sessionKey) ?? [];
+    list.push(event);
+    groups.set(event.sessionKey, list);
+  }
+  if (!groups.size) return byEvent;
+  const parentPaths = new Map();
+  const parentSessionIds = new Set();
+  for (const entry of readdirSync(brainDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const key = entry.name.slice(0, 6);
+    if (!groups.has(key)) continue;
+    const transcript = resolve(brainDir, entry.name, ".system_generated/logs/transcript.jsonl");
+    if (!existsSync(transcript)) continue;
+    parentPaths.set(key, transcript);
+    parentSessionIds.add(antigravitySessionId(entry.name));
+  }
+  const seenWorkers = new Set();
+  for (const [key, sessionEvents] of groups) {
+    const transcript = parentPaths.get(key);
+    if (!transcript) continue;
+    let raw = "";
+    try { raw = readFileSync(transcript, "utf8"); } catch { continue; }
+    for (const spawn of buildlogAntigravitySpawns(raw, sessionEvents)) {
+      const sessionId = antigravitySessionId(spawn.id);
+      if (seenWorkers.has(sessionId) || groups.has(spawn.id.slice(0, 6)) || parentSessionIds.has(sessionId)) continue;
+      seenWorkers.add(sessionId);
+      const list = byEvent.get(spawn.event.id) ?? [];
+      list.push({ sessionId, startMs: spawn.timestampMs });
+      byEvent.set(spawn.event.id, list);
+    }
+  }
+  return byEvent;
+}
+
+export function resolveTrailCommand(explicitBin, { env = process.env } = {}) {
+  if (explicitBin && typeof explicitBin === "object" && typeof explicitBin.command === "string") {
+    return { command: explicitBin.command, argsPrefix: explicitBin.argsPrefix ?? [] };
+  }
+  if (typeof explicitBin === "string" && explicitBin.length > 0) {
+    return { command: explicitBin, argsPrefix: [] };
+  }
+  for (const [command, argsPrefix] of [["vapor", ["trail"]], ["vapor-trail", []]]) {
+    try {
+      execFileSync(command, [...argsPrefix, "--version"], { env, stdio: "ignore" });
+      return { command, argsPrefix };
+    } catch {
+      // Try next candidate.
+    }
+  }
+  return { command: "trail", argsPrefix: [] };
+}
+
 function checked(raw, events) {
   const capture = JSON.parse(raw);
   if (!isBuildlogTrailCapture(capture, events, buildlogEventsDigest(events))) {
@@ -38,21 +102,32 @@ export function withTrailPublicationLock(root, publish) {
   }
 }
 
-export function syncBuildlogTrail(root, readEvents, command = "trail", replaceSha) {
+export function syncBuildlogTrail(root, readEvents, command, replaceSha) {
+  const trail = resolveTrailCommand(command);
   const events = readEvents();
   const temp = mkdtempSync(join(tmpdir(), "vapor-buildlog-trail-"));
   const destination = join(root, "buildlog", fileName);
   const staging = mkdtempSync(join(root, "buildlog", ".trail-"));
   try {
     const scope = join(temp, "scope.json"), output = join(temp, "export.json");
+    const brainDir = process.env.AGY_BRAIN_DIR
+      ? resolve(process.env.AGY_BRAIN_DIR)
+      : existsSync(join(root, ".git"))
+        ? resolve(homedir(), ".gemini/antigravity-cli/brain")
+        : "";
+    const workersByEvent = collectAntigravityWorkers(events, brainDir);
     writeFileSync(scope, JSON.stringify({
-      schema: "vapor-trail.buildlog.scope.v1", eventsSha256: buildlogEventsDigest(events),
-      events: events.map(event => ({
-        id: event.id, provider: event.provider ?? "antigravity", sessionKey: event.sessionKey,
-        startMs: event.timestampMs, endMs: event.observedEndMs ?? event.timestampMs,
-      })),
+      schema: "vapor-trail.buildlog.scope.v2", eventsSha256: buildlogEventsDigest(events),
+      events: events.map(event => {
+        const workers = workersByEvent.get(event.id);
+        return {
+          id: event.id, provider: event.provider ?? "antigravity", sessionKey: event.sessionKey,
+          startMs: event.timestampMs, endMs: event.observedEndMs ?? event.timestampMs,
+          ...(workers?.length ? { workers } : {}),
+        };
+      }),
     }), { mode: 0o600 });
-    execFileSync(command, ["export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
+    execFileSync(trail.command, [...trail.argsPrefix, "export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
     const capture = checked(readFileSync(output, "utf8"), events);
     if (events.length && !capture.receipts.length) throw new Error("Trail has no matching exchanges. Sync the local index before publishing.");
     withTrailPublicationLock(root, () => {
@@ -121,7 +196,8 @@ export function withTrailAdmissions(root, events) {
   return result.sort((a, b) => a.timestampMs - b.timestampMs || a.id.localeCompare(b.id));
 }
 
-export function admitBuildlogTrail(root, project, ids, command = "trail") {
+export function admitBuildlogTrail(root, project, ids, command) {
+  const trail = resolveTrailCommand(command);
   if (!project || !JSON.parse(readFileSync(join(root, "buildlog/repos.json"), "utf8")).repos.some(repo => repo.id === project)) {
     throw new Error("Choose a published buildlog repository ID with --repo.");
   }
@@ -131,7 +207,7 @@ export function admitBuildlogTrail(root, project, ids, command = "trail") {
   try {
     const scope = join(temp, "scope.json"), output = join(temp, "output.json");
     writeFileSync(scope, JSON.stringify({ schema: "vapor-trail.buildlog.admission.v1", project, exchangeIds: ids }), { mode: 0o600 });
-    execFileSync(command, ["export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
+    execFileSync(trail.command, [...trail.argsPrefix, "export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
     const rows = admissionRows(readFileSync(output, "utf8")), destination = join(directory, admissionsName);
     if (rows.length !== ids.length || new Set(rows.map(row => row.id)).size !== rows.length) throw new Error("Incomplete Trail admissions.");
     withTrailPublicationLock(root, () => {

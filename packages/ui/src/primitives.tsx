@@ -29,7 +29,14 @@ interface ModalOwner {
 
 const modalOwners: ModalOwner[] = [];
 let originalBodyOverflow = "";
-let originalModalFocus: HTMLElement | null = null;
+type FocusTarget = HTMLElement | SVGElement;
+let originalModalFocus: FocusTarget | null = null;
+
+// Replacing a page must leave focus inside an open dialog. Only update
+// where focus should return when the last dialog closes.
+export function remapModalReturnFocus(resolve: (previous: FocusTarget) => FocusTarget | undefined) {
+  if (originalModalFocus) originalModalFocus = resolve(originalModalFocus) ?? null;
+}
 
 function syncModalOwners() {
   modalOwners.forEach((owner, index) => {
@@ -124,7 +131,7 @@ export function ModalSheet({
         const target = underlying
           ? (previousFocus?.isConnected && underlying.dialog.contains(previousFocus)
               ? previousFocus : focusableWithin(underlying.dialog)[0] ?? underlying.dialog)
-          : (previousFocus?.isConnected ? previousFocus : originalModalFocus);
+          : (previousFocus?.isConnected && previousFocus !== document.body ? previousFocus : originalModalFocus);
         if (target?.isConnected) target.focus();
       }
       if (!underlying) originalModalFocus = null;

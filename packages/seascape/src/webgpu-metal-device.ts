@@ -9,6 +9,8 @@
  * (Safari/WebKit and Chromium/Dawn), Vulkan on Linux/Android, and D3D12 on Windows.
  */
 
+import { isSoftwareRendererLabel } from "./render-governor.js";
+
 export interface MetalWebGpuCapabilities {
   readonly available: boolean;
   readonly isAppleMetal: boolean;
@@ -46,6 +48,7 @@ export interface GPUAdapterLike {
     readonly maxComputeWorkgroupSizeX: number;
   };
   readonly info?: GPUAdapterInfoLike;
+  readonly isFallbackAdapter?: boolean;
   requestDevice(descriptor?: {
     readonly requiredFeatures?: readonly string[];
     readonly requiredLimits?: Record<string, number>;
@@ -80,15 +83,17 @@ export interface GPUDeviceLike {
     readonly minFilter?: "nearest" | "linear";
     readonly mipmapFilter?: "nearest" | "linear";
     readonly maxAnisotropy?: number;
-    readonly addressModeU?: "clamp-to-edge" | "repeat";
-    readonly addressModeV?: "clamp-to-edge" | "repeat";
-    readonly addressModeW?: "clamp-to-edge" | "repeat";
+    readonly addressModeU?: "clamp-to-edge" | "repeat" | "mirror-repeat";
+    readonly addressModeV?: "clamp-to-edge" | "repeat" | "mirror-repeat";
+    readonly addressModeW?: "clamp-to-edge" | "repeat" | "mirror-repeat";
   }): unknown;
   createBindGroupLayout(desc: unknown): unknown;
   createPipelineLayout(desc: unknown): unknown;
   createBindGroup(desc: unknown): unknown;
   createComputePipeline(desc: unknown): GPUComputePipelineLike;
   createRenderPipeline(desc: unknown): GPURenderPipelineLike;
+  createComputePipelineAsync?(desc: unknown): Promise<GPUComputePipelineLike>;
+  createRenderPipelineAsync?(desc: unknown): Promise<GPURenderPipelineLike>;
   createCommandEncoder(desc?: { readonly label?: string }): GPUCommandEncoderLike;
   createQuerySet?(desc: { readonly type: "timestamp"; readonly count: number }): unknown;
   destroy(): void;
@@ -125,7 +130,7 @@ export interface GPUQueueLike {
     destination: { readonly texture: GPUTextureLike; readonly mipLevel?: number },
     data: ArrayBufferView | ArrayBuffer,
     dataLayout: { readonly bytesPerRow: number; readonly rowsPerImage?: number },
-    size: readonly [number, number],
+    size: readonly [number, number] | readonly [number, number, number],
   ): void;
   submit(commandBuffers: readonly unknown[]): void;
   onSubmittedWorkDone(): Promise<void>;
@@ -223,6 +228,34 @@ export function isWebGpuSupportedInBrowser(): boolean {
   return getNavigatorGpu() !== null;
 }
 
+/**
+ * Compiles a WebGPU compute pipeline off the main thread when the browser
+ * supports `createComputePipelineAsync`, falling back synchronously otherwise.
+ */
+export function createComputePipelineCompat(
+  device: GPUDeviceLike,
+  desc: unknown,
+): Promise<GPUComputePipelineLike> {
+  if (typeof device.createComputePipelineAsync === "function") {
+    return device.createComputePipelineAsync(desc);
+  }
+  return Promise.resolve(device.createComputePipeline(desc));
+}
+
+/**
+ * Compiles a WebGPU render pipeline off the main thread when the browser
+ * supports `createRenderPipelineAsync`, falling back synchronously otherwise.
+ */
+export function createRenderPipelineCompat(
+  device: GPUDeviceLike,
+  desc: unknown,
+): Promise<GPURenderPipelineLike> {
+  if (typeof device.createRenderPipelineAsync === "function") {
+    return device.createRenderPipelineAsync(desc);
+  }
+  return Promise.resolve(device.createRenderPipeline(desc));
+}
+
 export async function acquireMetalWebGpuDevice(): Promise<MetalWebGpuHandle | null> {
   const gpu = getNavigatorGpu();
   if (!gpu) return null;
@@ -236,10 +269,10 @@ export async function acquireMetalWebGpuDevice(): Promise<MetalWebGpuHandle | nu
     const architecture = String(info.architecture || "").trim();
     const description = String(info.description || info.device || "").trim();
 
-    // Detect software WebGPU fallback adapters (SwiftShader/llvmpipe) and skip them on CI
-    // so software-WebGL environments stay on the calibrated WebGL 2 path.
-    const combinedDesc = `${vendor} ${architecture} ${description}`.toLowerCase();
-    if (/swiftshader|llvmpipe|software|microsoft basic render|cpu/i.test(combinedDesc)) {
+    // Detect software WebGPU fallback adapters (SwiftShader/llvmpipe/lavapipe/etc.)
+    // so software environments stay on the calibrated WebGL 2 path.
+    const combinedDesc = `${vendor} ${architecture} ${description}`;
+    if (adapter.isFallbackAdapter || isSoftwareRendererLabel(combinedDesc)) {
       return null;
     }
 

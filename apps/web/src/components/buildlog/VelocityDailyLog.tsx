@@ -1,8 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useState } from "react";
 import type { DailyHourlyRecord } from "@vaportown/domain";
+import { promptDayLink } from "../../data/prompt-day-links";
 import { clock, number } from "./essay";
 import {
   VelocityComboChart,
@@ -47,12 +49,19 @@ function DayVelocityCard({
     fuelDollars: cell.trailFuelDollars,
   }));
 
+  // Excerpt counts cover the complete day in the archive's UTC−4 calendar.
+  const excerpts = !repoFilter && tzOffsetMinutes === -240 ? promptDayLink(day.date) : undefined;
+  const peak = day.summary.busiestHour;
+  const peakMeasure = peak?.changedLines ? "changed lines"
+    : peak?.commits ? "commits" : peak?.trailTokens ? "tokens" : "prompts";
+
   return (
     <article className="bv-day-card" id={`day-${day.date}`} tabIndex={-1}>
       <header className="bv-day-header">
         <div>
           <span className="bv-day-kicker">Day {day.dayNumber}</span>
           <h3>{formatDayHeading(day.date)}</h3>
+          {excerpts && <a className="bv-excerpts" data-type="ui" href={excerpts.href}>{excerpts.label} →</a>}
         </div>
         <dl className="bv-day-kpis" aria-label={`Summary for ${day.date}`}>
           <div>
@@ -80,15 +89,15 @@ function DayVelocityCard({
             <dt>Trail tokens</dt>
             <dd>
               {formatCompactCount(day.summary.trailTokens)}
-              <small>{formatUsd(day.summary.trailFuelDollars)} API fuel</small>
+              <small>{day.summary.trailFuelDollars === null ? "Not priced" : `${formatUsd(day.summary.trailFuelDollars)} at API rates`}</small>
             </dd>
           </div>
           <div>
             <dt>Active hrs</dt>
             <dd>
               {day.summary.activeHours}/24
-              {day.summary.busiestHour && (
-                <small>peak {padHour(day.summary.busiestHour.hour)}:00</small>
+              {peak && (
+                <small>Most {peakMeasure} at {padHour(peak.hour)}:00</small>
               )}
             </dd>
           </div>
@@ -97,11 +106,11 @@ function DayVelocityCard({
 
       <div className="bv-hour-section">
         <div className="bv-hour-heading">
-          <span>24-hour activity overlay (00:00–23:00)</span>
-          <span>
+          <span>Activity by hour (00:00–23:00)</span>
+          <span data-type={repoFilter ? "ui" : "reading"}>
             {repoFilter
-              ? `Commits & lines filtered to ${repoFilter}; tokens & prompts capture-wide`
-              : "Hover or tap any hour for exact counts"}
+              ? `Commits in ${repoFilter} · Tokens and prompts across projects`
+              : "Select an hour to see its counts"}
           </span>
         </div>
 
@@ -109,14 +118,14 @@ function DayVelocityCard({
           buckets={hourBuckets}
           mode="hourly"
           signals={signals}
-          defaultIndex={day.summary.busiestHour?.hour ?? null}
-          ariaLabel={`24-hour velocity overlay for ${day.date} showing tokens, changed lines, commits and pull requests, and prompts`}
+          defaultIndex={peak?.hour ?? null}
+          ariaLabel={`Hourly tokens, changed lines, commits, and prompts on ${day.date}`}
         />
       </div>
 
       <div className="bv-day-work">
         <div className="bv-day-work-head">
-          <h4>Work shipped on {formatDayHeading(day.date)}</h4>
+          <h4>Commits on {formatDayHeading(day.date)}</h4>
           <span>
             {day.chapters.length} {day.chapters.length === 1 ? "wave" : "waves"}
             {repoFilter ? ` touching ${repoFilter}` : ""}
@@ -125,7 +134,7 @@ function DayVelocityCard({
 
         {day.chapters.length === 0 ? (
           <p className="bv-day-empty">
-            No indexed commits landed for {repoFilter ?? "this capture"} on {day.date}.
+            No commits in {repoFilter ?? "this snapshot"} have an author date of {day.date}.
           </p>
         ) : (
           <div className="bv-wave-list">
@@ -133,7 +142,7 @@ function DayVelocityCard({
               <div key={`${day.date}-${ch.id}`} className="bv-wave-item">
                 <div className="bv-wave-top">
                   <span className="bv-wave-index">W{ch.index}</span>
-                  <h5>{ch.title}</h5>
+                  <h5>{harnessText(ch.title)}</h5>
                   <span className="bv-wave-stats">
                     {plural(ch.commitsOnDay, "commit", "commits")} ·{" "}
                     {plural(ch.prsOnDay, "PR", "PRs")} · +
@@ -141,7 +150,7 @@ function DayVelocityCard({
                     {formatCompactCount(ch.deletionsOnDay)}
                   </span>
                 </div>
-                <p className="bv-wave-strategy">{ch.strategy}</p>
+                <p className="bv-wave-strategy">{harnessText(ch.strategy)}</p>
                 <div className="bv-wave-meta">
                   <div className="bv-wave-repos">
                     {ch.reposTouched.map((repoId) => (
@@ -156,7 +165,7 @@ function DayVelocityCard({
                     </summary>
                     <div className="bv-wave-narrative">
                       {ch.narrative.map((para, idx) => (
-                        <p key={idx}>{para}</p>
+                        <p key={idx}>{harnessText(para)}</p>
                       ))}
                     </div>
                     <div className="bv-wave-commits">
@@ -170,7 +179,7 @@ function DayVelocityCard({
                         >
                           <time>{clock(c.timestampMs, tzOffsetMinutes)}</time>
                           <span>{c.repo}</span>
-                          <strong>{c.subject}</strong>
+                          <strong>{harnessText(c.subject)}</strong>
                           <small>
                             +{formatCompactCount(c.insertions)}/−{formatCompactCount(c.deletions)}
                             {c.prNumber ? ` · #${c.prNumber}` : ""}
@@ -204,7 +213,7 @@ export function VelocityDailyLog({
   readonly onToggleSignal: (signal: VelocitySignalId) => void;
   readonly onClearRepo: () => void;
 }) {
-  const [order, setOrder] = useState<"chronological" | "newest">("chronological");
+  const [order, setOrder] = useState<"chronological" | "newest">("newest");
 
   const orderedDays = order === "chronological" ? days : [...days].reverse();
 
@@ -214,23 +223,23 @@ export function VelocityDailyLog({
         <VelocitySignalToggles
           signals={signals}
           onToggle={onToggleSignal}
-          ariaLabel="Hourly velocity signals"
+          ariaLabel="Hourly measures"
           compact
         />
         <div className="bv-slice-tabs" role="group" aria-label="Day sort order">
-          <button
-            type="button"
-            aria-pressed={order === "chronological"}
-            onClick={() => setOrder("chronological")}
-          >
-            Beginning → now
-          </button>
           <button
             type="button"
             aria-pressed={order === "newest"}
             onClick={() => setOrder("newest")}
           >
             Newest first
+          </button>
+          <button
+            type="button"
+            aria-pressed={order === "chronological"}
+            onClick={() => setOrder("chronological")}
+          >
+            Oldest first
           </button>
         </div>
         {repoFilter && (

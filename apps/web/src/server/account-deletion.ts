@@ -4,8 +4,8 @@
 /**
  * Account deletion, ordered so that every partial failure is safe to retry.
  *
- * 1. Cancel billing first. If this fails nothing else changes, so the account
- *    is never deleted while Stripe can still charge it.
+ * 1. Process billing first. An error stops the later steps. A successful
+ *    response covers the subscriptions returned by the billing adapter.
  * 2. Revoke every device token, then close every relay socket.
  * 3. Delete per-account sync data (blob objects and the tenant database).
  *    The account row still points at the tenant database until this succeeds.
@@ -26,7 +26,7 @@ export const ACCOUNT_DELETION_STEPS: readonly AccountDeletionStep[] = [
 ];
 
 export interface AccountDeletionPorts {
-  /** Cancel any live subscription immediately and stop local entitlement. Throws on failure. */
+  /** Cancel matching subscriptions and stop local entitlement. Throws on failure. */
   cancelBilling(): Promise<void>;
   revokeDevices(): Promise<void>;
   closeSockets(): Promise<void>;
@@ -69,12 +69,12 @@ export function accountDeletionFailureMessage(step: AccountDeletionStep): string
     case "billing":
       return "Canceling your subscription did not finish, so deletion stopped before anything else was removed. Try again in a moment.";
     case "devices":
-      return "Your subscription is canceled. Signing out your devices did not finish. Try again to finish deleting your account.";
+      return "Vapor processed billing but could not finish signing out your devices. Try again to finish deleting your account.";
     case "sockets":
-      return "Your subscription is canceled and your devices are signed out. Try again to finish deleting your account.";
+      return "Your devices are signed out. Closing their relay connections did not finish. Try again to finish deleting your account.";
     case "sync":
-      return "Your subscription is canceled and your devices are signed out. Deleting your synced data did not finish. Try again to finish deleting your account.";
+      return "Your devices are signed out. Deleting your synced data did not finish. Try again to finish deleting your account.";
     case "account":
-      return "Your subscription is canceled, your devices are signed out, and your synced data is deleted. Removing your sign-in did not finish. Try again to finish deleting your account.";
+      return "Your devices are signed out and your synced data is deleted. Removing your sign-in did not finish. Try again to finish deleting your account.";
   }
 }

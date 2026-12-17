@@ -133,7 +133,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     account_signed_in: { summary: "This installation signed in to a vapor.town account.", props: {} },
     account_signed_out: { summary: "This installation signed out of its vapor.town account.", props: {} },
     $identify: {
-      summary: "Links this installation's install id to your vapor.town account id once, at sign-in.",
+      summary: "Can link earlier events from this installation to your user ID after you sign in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
@@ -145,9 +145,8 @@ const NATIVE_CLIENT: TelemetryClient = {
         handled: BOOL,
       },
     },
-    // posthog-ios emits this whenever a flag is read; Vapor serves no remote flags, so it carries no user data.
     $feature_flag_called: {
-      summary: "Sent by the iOS analytics library when it reads a feature flag; Vapor serves none.",
+      summary: "Accepted for SDK compatibility. Vapor serves no remote feature flags.",
       props: { $feature_flag: NAME, $feature_flag_response: BOOL },
     },
   },
@@ -189,9 +188,9 @@ const WEB_CLIENT: TelemetryClient = {
     $device_type: enumOf(...DEVICE_TYPES),
   },
   events: {
-    $pageview: { summary: "A page was opened: its path, never its query string.", props: {} },
+    $pageview: { summary: "The page URL omits the query string. Campaign tags can appear in separate fields.", props: {} },
     $identify: {
-      summary: "Links a browser tab to your vapor.town account id once, when you are signed in.",
+      summary: "Links a browser tab to your vapor.town account ID when you sign in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
@@ -226,7 +225,7 @@ const WEB_CLIENT: TelemetryClient = {
       props: { reason: { kind: "text", max: 128 }, asset_url: WEB_URL },
     },
     landing_stage_loaded: {
-      summary: "The home page's 3D scene finished loading: renderer, load time, local hour, and whether live weather matched.",
+      summary: "The home page reports the scene type, renderer, load time, cloud formation, and scene hour. The weather match is false.",
       props: {
         stage_type: NAME,
         load_ms: MS,
@@ -255,7 +254,7 @@ const WEB_CLIENT: TelemetryClient = {
       },
     },
     install_command_copied: {
-      summary: "An install or setup command was copied: which target and language, never the copied text.",
+      summary: "Some Copy buttons report the command’s target and language after a successful copy. They omit the copied text.",
       props: {
         install_target: NAME,
         lang: NAME,
@@ -282,7 +281,7 @@ export const SERVER_TELEMETRY_EVENTS: readonly { readonly event: string; readonl
   { event: "subscription_past_due", summary: "A Vapor Pro payment failed." },
   { event: "subscription_canceled", summary: "A Vapor Pro subscription ended." },
   { event: "account_deleted", summary: "A Vapor account was deleted." },
-  { event: "device_paired", summary: "A device was paired, and its kind (Mac, Linux host, or iPhone)." },
+  { event: "device_paired", summary: "A device was paired. Vapor records the kind as mac, ios, cli, linux, host, or other." },
 ];
 
 /** Properties the proxy adds itself. */

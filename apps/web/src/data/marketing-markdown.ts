@@ -1,21 +1,34 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { renderSetupPrompt } from "@vaportown/domain";
+import { SETUP } from "./guide-setup";
+import { IPHONE_BETA_PATH } from "../lib/auth-return";
+import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
+import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
+import { comparisonMarkdown } from "./product-comparisons";
+import { HARNESS_META } from "./harnesses";
+import { TOUR } from "./tour";
+import { WORK } from "./work";
 import { SYSTEM_PATHS } from "./system-nav";
+import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS, ENTERPRISE_SUPPORT } from "./enterprise";
 import { systemMarkdown } from "./systems";
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
+import { COMPARE_INDEX_TITLE, comparisonTablesMarkdown } from "./compare-groups";
+import { FORUM_NAV_ITEMS } from "./forum-nav";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";
-import { DOC_NAV_ITEMS } from "./doc-nav";
+import { SPEC_TITLE, SPEC_LEAD, specMarkdown } from "./vapor-spec";
+import { CUMULUS_TITLE, CUMULUS_LEAD, TOOLS_TITLE, TOOLS_LEAD, cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { formatModelsIndexMarkdown } from "./models";
-import { INSTALL, REPOS } from "./product";
+import { FORGE_ACCESS, FORGE_COLUMNS, FORGE_COVERAGE } from "./forges";
+import { BROWSER_EXAMPLES, CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "./terminal-examples";
 import {
-  RA_COMPARISON_ROWS,
-  RA_DOC_PAGES,
-  RA_FAQ_ITEMS,
-  RA_FINDINGS_GROUPS,
-  RA_INSTALL,
-} from "./ra-docs";
+  BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI, CLI_QUICK_HOSTS,
+  CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, FORUM_CLAIM_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL,
+  MAC_VERSION, REPOS, ROTATION_CHECK,
+} from "./product";
+import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
 import { formatTemplatesIndexMarkdown } from "./templates";
@@ -27,16 +40,46 @@ export interface MarketingMarkdownDoc {
   readonly content: string;
 }
 
+export function renderForumOverviewBody(base: string, markdown = false) {
+  return [
+    "## Open the project’s Forum",
+    "",
+    WORK.field,
+    "",
+    "Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
+    "",
+    `In [Vapor for Mac ${MAC_VERSION}](${REPOS.mac}/releases/tag/v${MAC_VERSION}), open Forum on the connected host. Select the question and type in **Your answer**. To save the reply for other sessions, select **Keep as project decision** before you choose **Answer**.`,
+    "",
+    "For example, a musician chooses the Lantern preset for the opening exercise in a synth guide. Keep the answer in the project thread. Run `vapor search Lantern` on that host to find it again.",
+    "",
+    FORUM_CLAIM_NOTE + " The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
+    "",
+    `A Mission created with [Vapor CLI ${CLI_VERSION}](${REPOS.vapor}/releases/tag/v${CLI_VERSION}) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
+    "",
+    `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The [Forum design notes](${REPOS.forum}) cover the proposed standalone CLI, SDK, and MCP server. The questions on [Vapor’s public site](${base}/forum) are published examples. To see your own threads, open Forum on your host.`,
+    "",
+    "## Troubleshooting examples",
+    "",
+    ...FORUM_NAV_ITEMS.map((thread) => `- [${thread.title}](${base}${markdown ? thread.mdPath : thread.path})`),
+    "",
+  ].join("\n");
+}
+
+function terminalExample({ title, note, command }: { title: string; note: string; command: string }) {
+  return [`**${title}.** ${note}`, "", "```sh", command, "```", ""];
+}
+
 export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMarkdownDoc[] {
   const base = origin.replace(/\/+$/, "");
 
-  const header = (routePath: string) => {
+  const header = (routePath: string, intro?: { title: string; description: string }) => {
     const meta = ROUTE_PAGE_META[routePath]!;
-    const h1 = routePath === "/" ? "Vapor" : meta.title.replace(/ · Vapor$/, "");
+    const { title, description } = intro ?? meta;
+    const h1 = routePath === "/" ? "Vapor" : title.replace(/ · Vapor$/, "");
     return [
       `# ${h1}`,
       "",
-      `> ${meta.description}`,
+      `> ${description}`,
       "",
       `- Canonical URL: ${base}${routePath}`,
       `- Markdown URL: ${base}${meta.markdownHref}`,
@@ -47,67 +90,67 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
     ].join("\n");
   };
 
+  const mac = `[Download Vapor for Mac](${MAC_DMG_URL}) · Apple silicon, macOS 14+ · v${MAC_VERSION}`;
+  const betaRequest = [
+    DOWNLOAD.beta,
+    "",
+    `[${DOWNLOAD.betaLabel}](${base}${IPHONE_BETA_PATH})`,
+    "",
+  ];
+  const cli = [`### CLI only · ${CLI_QUICK_HOSTS}`, "", "```sh", CLI_QUICK_SETUP, "```", "", ...renderSetupPrompt(SETUP.vapor)];
+  const start = `[Getting started](${base}/docs/getting-started.md)`;
+  const browser = `[Vapor Browser](${base}/browser)`;
+  const plans = `[Plans and pricing](${base}/pricing)`;
+  const relayPricing = `[Cloud Relay pricing](${base}/pricing#cloud-relay)`;
+
   return [
+    { fileName: "developers.md", routePath: "/developers", content: header("/developers", { title: TOOLS_TITLE, description: TOOLS_LEAD }) + developerMarkdown(base) },
+    { fileName: "vapor-spec.md", routePath: "/vapor-spec", content: header("/vapor-spec", { title: SPEC_TITLE, description: SPEC_LEAD }) + specMarkdown(base) },
+    { fileName: "cumulus.md", routePath: "/cumulus", content: header("/cumulus", { title: CUMULUS_TITLE, description: CUMULUS_LEAD }) + cumulusMarkdown(base) },
     ...SYSTEM_PATHS.map((path) => ({ fileName: path.slice(1) + ".md", routePath: path, content: systemMarkdown(path) })),
     {
       fileName: "index.md",
       routePath: "/",
       content:
-        header("/") +
+        header("/", { title: HOME.title, description: HOME.summary }) +
         [
-          "## Run your swarm. Open-source. Local-first. Malleable.",
+          `## ${HOME.title}`,
           "",
-          "Pool Claude Code, Codex, and Antigravity on hardware you own, rotate rate-limited panes in place, and run Fuel-paced Missions overnight. Everything you and your agents know and build lives in local SQLite as your Field: browsable across Mac, terminal, and iPhone, and malleable by conversation.",
+          HOME.terms + " " + HOME.planned,
           "",
-          "### The Field",
+          mac,
           "",
-          "We think the computer of the future is the union of human and machine intelligence, and we call that union \"vapor\". You and the agents that work for you share what you know and what you do, and both of you should be able to browse all of it. That body of knowledge and work is your Field. Today Vapor keeps each session it dispatches, each Mission, and each Forum thread with its questions and kept decisions. You read them in Vapor for Mac and `vapor tui`. Your agents list sessions and Missions with the `vapor` command and search sessions and Forum threads with `vapor search`.",
+          ...renderSetupPrompt(SETUP.mac),
+          ...cli,
+          `## ${TOUR.title}`,
           "",
-          `Read [The Vapor Manifesto](${base}/vision.md) for the six theses, computing lineage (1945 to 2026+), verbatim founder prompts, and standing Mission synthesis behind Vapor, alongside the [Velocity Buildlog](${base}/buildlog.md).`,
+          `“${TOUR.prompt}”`,
           "",
-          "### Core products in the Vapor suite",
+          `- [Mac app and menu bar](${base}/app) · ${TOUR.dispatch} ${TOUR.sessions}`,
+          `- [Terminal](${base}/harness) · ${TOUR.terminal} ${TOUR.rotation} ${TOUR.retry}`,
+          `- [iPhone](${base}/app#ios) · ${TOUR.phone} ${TOUR.answer}`,
           "",
-          `- **Vapor for Mac** (${base}/app, ${REPOS.mac}): macOS menu bar task dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), 2×2 Superlogical Rex pane tiling, and live quota meters.`,
-          `- **Vapor CLI** (${base}/harness, ${REPOS.vapor}): Run \`vapor claude\` (or the codex and agy equivalents) in Ghostty, Rex, iTerm2, Kitty, tmux, or Linux SSH with zero HTTP proxying and credentials kept in native vendor directories.`,
-          `- **Vapor Browser** (${base}/browser, ${REPOS.browser}): 7.3 MB native macOS WebKit daemon sharing named signed-in profiles (work, staging) across concurrent coding agents, with \`--epoch\` Compare-And-Swap DOM refs and 120 Hz human 2FA handoff windows.`,
-          `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Self-contained CLI (\`trail\`, one binary for macOS and Linux) that indexes local Claude Code, Codex, and Antigravity JSONL transcripts into SQLite with zero prompt bytes stored on disk by default, prices 4 cache classes in cents (1 fuel = $0.01), and calibrates quota runway.`,
-          `- **Vapor Music** (${base}/music, ${REPOS.music}): Live WebGL 2 generative score desk and URL-encoded synthesizer scores.`,
-          `- **Vapor Forum** (${base}/forum, ${REPOS.forum}): Read project threads, answer questions, and keep decisions.`,
-          `- **ra Visual Linter** (${base}/ra, ${REPOS.ra}): Open-source Chromium visual linter (MIT) checking 21 rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and two-picture painted WCAG contrast rules with zero baseline screenshots.`,
+          `## ${BROWSER.title}`,
           "",
-          "### Multi-forge PR Shepherd, CI landing, and /btw session messaging",
+          BROWSER.summary + " " + TOUR.browserDemo,
           "",
-          "Both `vapor prs` (durable PR Shepherd) and `vapor land` (short-lived CI watcher and merge automation) run locally inside `vapord` across 10 Git forge families: **GitHub (and GitHub Enterprise Server)**, **GitLab (Cloud and self-managed, including nested subgroups)**, **Bitbucket (Cloud REST 2.0 and Data Center REST 1.0)**, **Forgejo / Gitea / Gogs (Codeberg and self-hosted)**, **Azure DevOps Repos (Cloud and Server)**, **SourceHut (`sr.ht` / `src.ht`)**, **Gerrit Code Review (GoogleSource, AOSP, self-hosted)**, **Phabricator / Phorge Differential**, **Tangled (ATProto)**, and **AWS CodeCommit**.",
+          TOUR.browserPhone,
           "",
-          "- **`vapor prs track <url>` / `sweep` / `revivals` / `ack`**: Tracks internal and external upstream PRs or MRs across days and daemon restarts, persists ground-truth revival packets in SQLite (instructing resumed sessions to inspect current `main` before editing code), and triggers registered post-merge follow-up work once an upstream change merges.",
-          "- **`vapor land [<url>] [--no-merge] · --list · --cancel`**: Watches pushed commits up to 24 hours so sessions stop polling CI, surfaces merge conflicts and failed check details without interpolating untrusted text, merges when required checks pass, and recalls queued merges on GitHub, GitLab (MWPS), and Azure DevOps (auto-complete).",
-          "- **`vapor msg send <session-id> <message> --mode btw --expect-reply` / `reply`**: Delivers reviewer alerts and bidirectional agent-to-agent questions over `/btw` side chat without derailing active turns or interrupting human typing.",
+          TOUR.sharedTab + " [Pair your iPhone](" + base + "/docs/vapor-browser#iphone-tab)",
           "",
-          `Read the full [Multi-forge PR shepherd and /btw messaging guide](${base}/blog/multi-forge-pr-shepherd-and-btw-messaging.md) or inspect the [Forge Coverage Matrix on /harness](${base}/harness.md).`,
+          browser,
           "",
-          `[Missions](${base}/docs/missions.md) let an agent return to a project with a standing brief and a fuel allowance. A pass can wait for fuel, a time you choose, or a reply in Forum.`,
+          "## Start for free on your computer",
           "",
-          "### Quick install",
+          `Use the Mac app, CLI, and Vapor Browser with your own subscriptions. ${plans} · [Source on GitHub](${REPOS.vapor}) · FSL-1.1-MIT`,
           "",
-          "```sh",
-          `# macOS 14+ (Apple silicon): Vapor.app + Vapor Browser + CLI`,
-          INSTALL.mac,
-          "vapor daemon install",
-          "vapor pool import",
+          "## More ways to work",
           "",
-          "# macOS or Linux (x86_64, ARM64): CLI + vapord only",
-          INSTALL.cli,
-          "```",
+          `- [Check again after a release](${base}/docs/missions.md)`,
+          `- [Keep a project decision](${base}/forum)`,
+          `- [Follow a pull request](${base}/harness#forges)`,
           "",
-          "### Documentation & Engineering Blog",
-          "",
-          ...DOC_NAV_ITEMS.map(
-            (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
-          ),
-          ...BLOG_NAV_ITEMS.map(
-            (post) =>
-              `- [${post.title}](${base}/blog/${post.slug}.md): ${post.dek}`,
-          ),
+          `${start} · [Workflows](${base}/workflows) · [Compare tools](${base}/compare) · [Compare models](${base}/models) · [Site directory](${base}/directory)`,
           "",
         ].join("\n"),
     },
@@ -115,108 +158,126 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       fileName: "harness.md",
       routePath: "/harness",
       content:
-        header("/harness") +
+        header("/harness", { title: "Vapor CLI · " + CLI.title, description: CLI.summary }) +
         [
-          "## Rotate rate-limited agents live in the same terminal pane",
+          ...cli,
+          "## Start your first session",
           "",
-          "Run `vapor claude` (or the codex and agy equivalents) inside Ghostty, Superlogical Rex, iTerm2, Kitty, Alacritty, tmux, or Linux SSH. Vapor selects your least-used enrolled account at launch and swaps stalled Claude Code and Codex sessions in place when a 5-hour or weekly quota limit hits.",
+          CLI.start + " " + TOUR.terminal,
           "",
-          "### Key commands",
+          ...Object.values(HARNESS_META).map(({ label, binary }) => `- ${label} · \`vapor ${binary}\``),
           "",
-          "- `vapor pool import`: Discover Claude Code, Codex, and Antigravity logins already signed in on this workstation.",
-          "- `vapor pool add --id claude:work --provider claude --label work --config-dir <dir>`: Enroll an additional subscription stored in its own native CLI directory.",
-          "- `vapor claude` / `vapor codex` / `vapor agy`: Start an interactive coding session backed by your subscription pool.",
-          "- `vapor`: Open the full-screen terminal UI (`vapor tui`) displaying 5-hour and weekly meters, Vapor Trail runway estimates, and active sessions.",
-          "- `vapor pool claim-reset <account>`: Redeem banked Codex resets over codex app-server JSON-RPC or run the optional macOS Claude reset helper.",
-          "- `vapor dispatch \"<prompt>\"`: Tile tasks into 2×2 Superlogical Rex panes using `~/.config/vapor/routing.toml` rules or hook plugins.",
-          "- `vapor mission setup`: Discuss a project’s scope, set its pace, and choose what brings it back. Use `vapor mission list` to find it again.",
-          "- `vapor land [<url>] [--no-merge] · --list · --cancel · --forges`: Hand a pushed change request on any of the 10 supported Git forges to `vapord` so the session ends its turn instead of polling CI.",
-          "- `vapor prs track <url> [--external] [--followup-repo <repo>] [--followup-goal <text>]` (`list`, `forges`, `sweep`, `revivals`, `ack`): Shepherd long-lived internal and external upstream change requests across days and daemon restarts with SQLite ground-truth revival packets.",
-          "- `vapor msg send <session-id> <message> --mode btw --expect-reply` / `vapor msg reply <correlation-id> <answer>`: Send non-interrupting `/btw` side-chat alerts and correlated replies between live sessions.",
-          "- `vapor doctor --json`: Verify `vapord`, Rex, Vapor Browser, and account sign-ins.",
+          CLI_LAUNCH_NOTE,
           "",
-          "### Multi-forge coverage matrix (`vapor prs` and `vapor land`)",
+          "To answer Claude Code’s permission prompts yourself, run the following command.",
           "",
-          "| Forge | Item | Auth / CLI | PR Shepherd (`vapor prs`) | Landing (`vapor land`) | Self-hosted |",
-          "| --- | --- | --- | --- | --- | --- |",
-          "| GitHub / Enterprise | Pull request | `gh` CLI (`GH_HOST` for Enterprise) | Full (owner & author discovery, revivals, follow-ups) | Full (Actions job log tails, native auto-merge + recall) | Full (GHE) |",
-          "| GitLab | Merge request | `glab` CLI or `GITLAB_TOKEN` / `GL_TOKEN` | Full (nested subgroups, group & author discovery, revivals) | Full (CI pipelines, job trace link, MWPS auto-merge + recall) | Full (self-managed) |",
-          "| Bitbucket | Pull request | `BITBUCKET_TOKEN` or `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD` | Full (Cloud REST 2.0 + DC REST 1.0, explicit track, revivals) | Full (commit statuses, SHA check, squash merge on green) | Full (Data Center) |",
-          "| Forgejo / Gitea / Codeberg | Pull request | `FORGEJO_TOKEN` / `GITEA_TOKEN` (optional for public repos) | Full (explicit track, revivals, follow-ups) | Full (commit statuses, check link, squash merge on green) | Full (any instance) |",
-          "| Azure DevOps Repos | Pull request | `az` CLI or `AZURE_DEVOPS_EXT_PAT` / `AZDO_PAT` | Full (explicit track, revivals, follow-ups) | Full (PR statuses, check link, native auto-complete + recall) | Full (Azure DevOps Server) |",
-          "| SourceHut (`sr.ht`) | Patchset | `SRHT_TOKEN` / `SOURCEHUT_TOKEN` or `hut` CLI | Full (`lists.sr.ht` GraphQL, explicit track, revivals) | Watch patchset status (`--no-merge`); patch apply via `hut`/`git am` | Full (custom `sr.ht`) |",
-          "| Gerrit Code Review | Change | `GERRIT_TOKEN` or `GERRIT_USER` + `GERRIT_PASSWORD` (optional for public) | Full (REST + XSSI guard, owner & project discovery, revivals) | Full (Checks API + `Verified` label, revision-pinned Submit API) | Full (GoogleSource / any host) |",
-          "| Phabricator / Phorge | Revision | `CONDUIT_TOKEN` / `PHABRICATOR_TOKEN` | Full (Conduit Differential, explicit track, revivals) | Full (Harbormaster buildables); local `arc land` | Full (any instance) |",
-          "| Tangled (ATProto) | Pull request | `TANGLED_TOKEN` (optional for public repos) | Full (XRPC / appview, explicit track, revivals) | Spindle checks (watch-only); manual / knot merge | Full (custom knot/appview) |",
-          "| AWS CodeCommit | Pull request | `aws` CLI (IAM / `AWS_PROFILE`) | Full (`aws codecommit`, explicit track, revivals) | Approval rule evaluation, squash merge via `aws` CLI | AWS commercial & GovCloud regions |",
+          "```sh", CLI_FIRST_SESSION, "```",
           "",
-          `Read the full [Multi-forge PR shepherd and /btw messaging guide](${base}/blog/multi-forge-pr-shepherd-and-btw-messaging.md).`,
+          "## When the work pauses",
           "",
-          "### Install",
+          TOUR.rotation + " " + ROTATION_CHECK,
           "",
-          "```sh",
-          INSTALL.cli,
-          "vapor pool import",
-          "vapor claude",
-          "```",
+          `${HANDOFF_SUMMARY} [What carries over](${base}/docs/in-place-rotation.md) · [When to use a reset](${base}/docs/reset-claiming.md)`,
           "",
+          TOUR.retry,
+          "",
+          "## Follow a pull request",
+          "",
+          "After pushing, run `vapor land --no-merge` from your Vapor session to follow checks without authorizing a merge.",
+          "",
+          FORGE_ACCESS,
+          "",
+          `| ${FORGE_COLUMNS.map(([, title]) => title).join(" | ")} |`,
+          `| ${FORGE_COLUMNS.map(() => "---").join(" | ")} |`,
+          ...FORGE_COVERAGE.map(row => `| ${FORGE_COLUMNS.map(([key]) => row[key]).join(" | ")} |`),
+          "",
+          "```sh", "vapor land --forges", "vapor land --list", "```",
+          "",
+          `${start} · [Use a second computer](${base}/docs/pool-and-rex#two-machines) · [Build a plugin](${base}/docs/plugins.md)`,
+          "",
+          ...comparisonMarkdown("/harness", base),
         ].join("\n"),
     },
     {
       fileName: "app.md",
       routePath: "/app",
       content:
-        header("/app") +
+        header("/app", { title: MAC_TITLE, description: MAC_SUMMARY }) +
         [
-          "## Dispatch and unblock coding agents from Mac and iPhone",
+          mac,
           "",
-          "Vapor.app (Apple silicon, macOS 14+, Developer ID signed and notarized) pairs a `⌘⇧V` menu bar launcher with a `⌘O` session window and the optional Vapor for iOS app.",
+          ...renderSetupPrompt(SETUP.mac),
+          `## ${MAC_SECTIONS.tour}`,
           "",
-          "### Capabilities",
+          `“${TOUR.prompt}”`,
           "",
-          "- **Menu bar dispatch (`⌘⇧V`) & desktop window (`⌘O`):** Launch tasks from any app, view Dock badges for blocked sessions, and navigate from the keyboard (J/K, ⌘K, ⌘R).",
-          "- **2×2 Superlogical Rex pane tiling:** Places up to four panes per Rex window, reclaims exited slots automatically, and follows `~/.config/vapor/routing.toml` or custom routing plugins.",
-          "- **Subscription meters & Trail runway:** Displays live 5-hour and weekly usage bars alongside calibrated Vapor Trail runway hours (“1–4.5h left” or “resets before exhaustion”).",
-          "- **Missions:** Open Missions to see the latest pass, its fuel balance, and the reason it will return. Use Vapor for Mac 0.12.0 or later with a host running Vapor 0.7.0 or later. To manage shared fuel pools from a paired device, the host needs a stable Vapor 0.7.2 or later.",
-          "- **Paired iPhone (Pro):** Sign in to the free Vapor for iOS app and connect to your host over Cloud Relay. Check Mission progress, answer a Forum question, or send a task to your Mac.",
+          TOUR.dispatch + " " + TOUR.sessions,
           "",
-          "### Install on macOS 14+ (Apple silicon)",
+          TOUR.usage,
           "",
-          "```sh",
-          INSTALL.mac,
-          "vapor daemon install",
-          "vapor pool import",
-          "```",
+          `## ${MAC_SECTIONS.install}`,
           "",
+          "Sign in to Claude Code, Codex, or Antigravity. Vapor can find your sign-ins on this Mac.",
+          "",
+          `[Send a prompt](${base}/docs/mac-app#check-launch) · [Continue a session](${base}/docs/mac-app#reply)`,
+          "",
+          `## ${MAC_SECTIONS.routing}`,
+          "",
+          `Choose a Mac with your project files. Give each project its own [Rex tab](${base}/docs/rex-task-dispatch.md).`,
+          "",
+          `## ${MAC_SECTIONS.ios}`,
+          "",
+          ...betaRequest,
+          TOUR.phone,
+          "",
+          TOUR.answer,
+          "",
+          `[Pair an iPhone](${base}/docs/remote-and-mobile-coding-agents.md) · ${relayPricing}`,
+          "",
+          ...comparisonMarkdown("/app", base),
         ].join("\n"),
     },
     {
       fileName: "browser.md",
       routePath: "/browser",
       content:
-        header("/browser") +
+        header("/browser", { title: "Vapor Browser · " + BROWSER.title, description: BROWSER.summary }) +
         [
-          "## Share one web sign-in across every coding agent on macOS",
+          mac,
           "",
-          "Desktop Chrome blocks default-profile debugging (Chrome 136+), exposes personal Gmail and banking cookies when attached via `--autoConnect`, or locks cloned `--user-data-dir` folders to a single process (SingletonLock). Cloud browsers miss `localhost:3000` without tunnels and hit datacenter bot walls.",
+          "## Sign in and return the tab",
           "",
-          "VaporBrowser.app (7.3 MB on Apple silicon macOS 14+) runs a local WKWebView daemon (`127.0.0.1:7846`) with UUIDv5 profiles (work, staging). Concurrent sessions in Claude Code, Codex, Antigravity, OpenCode, Cursor, Windsurf, and Zed share each sign-in.",
+          TOUR.browserDemo,
           "",
-          "### Architecture highlights",
+          TOUR.browserPhone,
           "",
-          "- **Zero-schema CLI + 18-tool MCP:** Terminal agents use `vapor-browser snapshot` (200 to 800 tokens per step, `@e1..@e150` refs) at 0 turn-1 schema tokens.",
-          "- **DOM attribute refs + TLA+ `--epoch` Compare-And-Swap:** Stamps `data-vapor-ref` onto live DOM nodes and rejects stale clicks with a stale-epoch error if navigation or a parallel agent advances the tab epoch.",
-          "- **120 Hz native human handoff:** Never types passwords or payment details and never bypasses CAPTCHAs. `vapor-browser login` and `vapor-browser show --wait --message \"...\"` open a native AppKit window until you press ⌘↩ (Return to agent).",
-          "- **Demonstrated workflows (`teach` / `run`):** Record multi-step UI flows and replay them safely through a sandboxed C QuickJS input worker with per-step approval.",
+          TOUR.sharedTab + " [Pair your iPhone](" + base + "/docs/vapor-browser#iphone-tab)",
           "",
-          "### Install",
+          "Agents using one profile share its sign-ins. Give separate profiles to agents that use different logins.",
           "",
-          "```sh",
-          INSTALL.browser,
-          "vapor-browser service install",
-          "vapor-browser setup-agents",
-          "```",
+          "If the site emails you a sign-in link, choose **Open link** in the agent’s window. Check the site and account before you choose **Return to agent**.",
           "",
+          "## Show your agent where to look",
+          "",
+          BROWSER.point + " [How to select an element](" + base + "/docs/vapor-browser#point-to-an-element)",
+          "",
+          `In the [interactive example](${base}/browser#teach), show your agent how to find Deployment #184 in Staging. You decide whether to save the steps. [Learn how replay works](${base}/docs/vapor-browser#workflows).`,
+          "",
+          "## Install Vapor Browser on its own",
+          "",
+          "Vapor for Mac includes Vapor Browser. For a separate install, run this command in Terminal. " + BROWSER_INSTALL_NOTE,
+          "",
+          "```sh", BROWSER_SETUP, "```",
+          "",
+          ...renderSetupPrompt(SETUP.browser),
+          "## Try the CLI or connect an MCP client",
+          "",
+          BROWSER_COMMANDS,
+          "",
+          ...BROWSER_EXAMPLES.flatMap(terminalExample),
+          `[Vapor Browser guide](${base}/docs/vapor-browser.md) · [Source on GitHub](${REPOS.browser})`,
+          "",
+          ...comparisonMarkdown("/browser", base),
         ].join("\n"),
     },
     {
@@ -225,44 +286,12 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/compare") +
         [
-          "## Where Vapor fits in your coding agent stack",
+          "## " + COMPARE_INDEX_TITLE,
           "",
-          "### 1. Subscription pooling and quota rotation",
+          comparisonTablesMarkdown(base),
           "",
-          "| Tool | Agents | At a quota limit | Credential storage | Where it beats Vapor |",
-          "| --- | --- | --- | --- | --- |",
-          "| **Vapor** | Claude Code, Codex, Antigravity | Rotates live in the same terminal pane (Claude & Codex) | Native per-account vendor CLI folders & Keychain | Baseline |",
-          "| **claude-swap** | Claude Code | Switches accounts in auto mode | Rewrites default slot or session folders | Windows support; swaps under running PID |",
-          "| **cux** | Claude Code | Swaps stored credentials & resumes | Overwrites active macOS Keychain entry | Resumes exact Claude session ID |",
-          "| **AgentsRoom** | Claude, Codex, Grok | Hands off via configured switch rule | Isolated per-account folders | Windows, Linux desktop, and Android apps |",
-          "| **Auto** | Multi-vendor plans | Routes next API turn across connected plans | Proxies requests & credentials on hosted servers | Per-turn model routing in one chat |",
-          "| **CodexBar** | Claude, Codex, Cursor, Gemini | Displays menu bar meters; manual switch | Reads local CLI state | Wider IDE meter coverage (Cursor, Copilot) |",
-          "| **Conductor** | Claude Code, Codex | Optional wait-and-resume on same account | Local CLI state (cloud sandboxes take token) | Managed Git worktrees, PR diff UI, cloud sandboxes |",
+          "### Compare tools by use case",
           "",
-          "### 2. Multi-agent workspaces and dispatch",
-          "",
-          "| Tool | Agents | Interface & terminal | Quota & multi-host support | Where it beats Vapor |",
-          "| --- | --- | --- | --- | --- |",
-          "| **Vapor** | Claude Code, Codex, Antigravity | Menu bar + `⌘O` Mac window (Rex panes), iOS, or any CLI terminal | Least-used routing, live rotation, reset claiming, Cloud Relay | Baseline |",
-          "| **Claude Code agent view** | Claude Code | Any terminal | Single signed-in subscription per session | Built directly into Claude Code with native worktrees |",
-          "| **Codex app** | Codex | Dedicated macOS app | Auto-redeems banked Codex resets; single login | Managed worktrees, scheduled runs, built-in Chromium |",
-          "| **T3 Code** | Claude Code, Codex | Desktop and mobile app | Displays usage & redeems resets; manual account switch | Windows and Linux desktop UI, built-in diff review |",
-          "| **Paseo** | Claude Code, Codex, OpenCode | Desktop, mobile, and CLI | Displays meters; no limit rotation | E2EE relay streaming full terminal transcripts |",
-          "| **cmux** | Any terminal agent | Ghostty-based macOS terminal | No subscription pool or rotation | Vertical tab sidebar and split-pane web inspector |",
-          "",
-          "### 3. Coding agent transcripts, token costs, and quota runway",
-          "",
-          "| Tool | Agents | Storage & privacy | Pricing & quota model | Where it beats Vapor Trail |",
-          "| --- | --- | --- | --- | --- |",
-          "| **Vapor Trail** (vaportown/vapor-trail) | Claude Code, Codex, Antigravity | Owner-only local SQLite (0 prompt bytes stored by default) | Deduplicates subagent forks; 4-tier cents (fuel) + P10 to P90 quota runway | Baseline |",
-          "| **ccusage** (ryoppippi/ccusage) | Claude Code, Codex, OpenCode, Gemini CLI, Cline | On-demand local JSONL scan | Daily/monthly/session USD tables & statuslines | Zero-sync npx tables & wider CLI adapters |",
-          "| **Atuin Threads** (atuinsh/atuin) | Claude Code, Codex, OpenCode + shell | Local SQLite + optional E2EE cloud sync | Searchable history; no cache pricing or runway | Resuming/forking sessions across hosts & MCP search |",
-          "| **Letta Trajectory** (letta-ai/trajectory) | 12+ harnesses (Claude, Codex, Cursor, OpenHands) | Normalized `trajectory-v1` JSON records | Strips billing noise for LLM memory/evals | Exporting trajectories for memory, evals, & fine-tuning |",
-          "| **Entire** (entireio/cli) | Claude Code, Cursor, Gemini CLI, Copilot CLI | Git shadow refs (`entire/checkpoints/v1`) | Commit-to-session provenance; no USD pricing | Git commit trailers & `entire rewind` |",
-          "| **SpecStory** (specstoryai) | Claude Code, Cursor, Codex, Copilot | `.specstory/history/*.md` in repository | Full Markdown archive; no pricing or runway | Committing readable transcripts alongside PRs |",
-          "| **claude-code-transcripts** (simonw) | Claude Code | Static multi-page HTML & GitHub Gists | Human transcript viewer | One-command HTML & `--gist` session sharing |",
-          "",
-          "### 4. Head-to-head technical comparisons",
           "",
           ...COMPARE_NAV_ITEMS.map(
             (c) => `- [${c.title}](${base}${c.mdPath}): ${c.description}`,
@@ -293,41 +322,12 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content: formatDirectoryMarkdown(base),
     },
     {
-      fileName: "studio.md",
-      routePath: "/studio",
-      content:
-        header("/studio") +
-        [
-          "## Every app, CLI, and instrument in Vapor",
-          "",
-          `- **Vapor for Mac & iOS** (${base}/app): \`⌘⇧V\` menu bar dispatch, \`⌘O\` session browser, and the free Vapor for iOS app.`,
-          `- **Vapor CLI** (${base}/harness): Multi-subscription pooling and live in-place rotation in any macOS or Linux terminal.`,
-          `- **Vapor Browser** (${base}/browser): Shared, isolated macOS WebKit profiles with \`--epoch\` DOM safety and 120 Hz 2FA handoff.`,
-          `- **Vapor Trail** (${REPOS.trail}): Self-contained \`trail\` binary and SQLite usage ledger pricing Claude Code, Codex, and Antigravity sessions in cents (fuel) and forecasting quota runway.`,
-          `- **Vapor Music** (${base}/music): Live WebGL 2 3D piano roll, URL-shareable text scores, and zero-dependency synthesizer.`,
-          `- **Vapor Forum** (${base}/forum): Project threads, task claims, and decisions shared between agents working on a project.`,
-          "",
-        ].join("\n"),
-    },
-    {
       fileName: "forum.md",
       routePath: "/forum",
       content:
         header("/forum") +
-        [
-          "## Keep project decisions where agents can find them",
-          "",
-          "Forum ships with Vapor. Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
-          "",
-          `In [Vapor for Mac 0.11.2](${REPOS.mac}/releases/tag/v0.11.2), open Forum on the connected host. Select a question, type your reply in **Your answer…**, and choose **Answer**. You can keep a decision for other sessions.`,
-          "",
-          "A host accepts one active claim per task. Two disconnected hosts can each claim the same task before either sees the other. Agents see a warning when claimed paths overlap. The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
-          "",
-          `A Mission created with [Vapor CLI 0.7.0](${REPOS.vapor}/releases/tag/v0.7.0) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
-          "",
-          `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The [Forum design notes](${REPOS.forum}) cover the proposed standalone CLI, SDK, and MCP server.`,
-          "",
-        ].join("\n"),
+        "## Keep project decisions where agents can find them\n\n" +
+        renderForumOverviewBody(base, true),
     },
     {
       fileName: "pricing.md",
@@ -335,23 +335,49 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/pricing") +
         [
-          "## Plans and pricing",
+          "## Free and Pro",
           "",
-          "### Free ($0, local macOS & Linux, FSL-1.1-MIT / MIT)",
+          PRICING.provider,
           "",
-          "- Local Missions with a standing brief, goals, fuel, and a pass history.",
-          "- Unlimited local Claude Code, Codex, and Antigravity subscriptions.",
-          "- Live in-place account rotation at 5-hour and weekly quota limits.",
-          "- Automatic Codex reset claiming and one-click macOS Claude reset helper.",
-          "- Vapor.app (⌘⇧V menu bar + ⌘O desktop window), the `vapor` CLI, `vapord`, Vapor Browser, and Vapor Trail (MIT).",
-          "- Hot-reloaded lifecycle hooks and routing plugins in `~/.config/vapor/plugins/`.",
+          "### Free on one computer",
           "",
-          "### Vapor Pro ($10 / month)",
+          "$0 · No Vapor sign-in",
           "",
-          "- **Multi-machine Cloud Relay:** Link Macs and Linux servers over outbound HTTPS/WebSockets with zero open firewall ports.",
-          "- **Paired iPhone:** Use Vapor for iOS to read Mission returns, answer Forum questions, check quota meters, and dispatch tasks to your host.",
-          "- **Workspace sync:** Paired devices can sync supported workspace records through Vapor Pro.",
-          "- **Forum on a paired device:** Vapor for iOS can read and answer questions on the connected host. Cloud Relay forwards the request to that host.",
+          PRICING.local + " " + CLI_TERMS,
+          "",
+          `[Download Vapor](${base}/download)`,
+          "",
+          ...FREE_FEATURES.map((detail) => "- " + detail),
+          "",
+          "### Vapor Pro",
+          "",
+          PRICING.remote,
+          "",
+          `${PRICING.hosting} [${PRICING.guide}](${base}/docs/cloud-relay).`,
+          "",
+          TRIAL_SUMMARY,
+          "",
+          `[Compare monthly and yearly prices](${base}/pricing) or [manage billing](${base}${PORTAL_PATH}).`,
+          "",
+          ...PRO_FEATURES.map(({ title, parts }) => {
+            const text = parts.map((part) => typeof part === "string"
+              ? part : `[${part.label}](${base}${part.href})`).join("");
+            return `- **${title}.** ${text}`;
+          }),
+          "",
+          "### Vapor Enterprise",
+          "",
+          `${ENTERPRISE_PRICE}. Vapor creator [Ben Guo](${ENTERPRISE_BEN}) ${ENTERPRISE_SUPPORT}`,
+          "",
+          ...ENTERPRISE_STEPS.map((step, i) => `${i + 1}. ${step}`),
+          "",
+          `[Book a call](${base}${BOOKING_PATH}). ${BOOKING_REQUIREMENT}`,
+          "",
+          `### ${COMMERCIAL_LICENSING.title}`,
+          "",
+          `${COMMERCIAL_LICENSING.description} [${COMMERCIAL_LICENSING.source}](${REPOS.vapor}/blob/main/LICENSE).`,
+          "",
+          `[${COMMERCIAL_LICENSING.action}](${base}${BOOKING_PATH}). ${BOOKING_REQUIREMENT}`,
           "",
         ].join("\n"),
     },
@@ -364,92 +390,67 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       fileName: "download.md",
       routePath: "/download",
       content:
-        header("/download") +
+        header("/download", { title: DOWNLOAD.title, description: DOWNLOAD.summary }) +
         [
-          "## Install Vapor, Vapor Browser, and Vapor Trail",
+          DOWNLOAD.local,
           "",
-          "### 1. Mac app + CLI + Vapor Browser (Apple silicon, macOS 14+)",
+          "## Vapor for Mac",
           "",
-          "```sh",
-          INSTALL.mac,
-          "vapor daemon install",
-          "vapor pool import",
-          "```",
+          mac,
           "",
-          "### 2. Cross-platform CLI only (macOS Apple silicon, Linux x86_64 & ARM64)",
+          DOWNLOAD.mac,
           "",
-          "```sh",
-          INSTALL.cli,
-          "```",
+          DOWNLOAD.macRex,
           "",
-          "### 3. Standalone Vapor Browser (Apple silicon, macOS 14+)",
+          ...renderSetupPrompt(SETUP.mac),
+          "## Vapor CLI",
+          "",
+          DOWNLOAD.cliHosts,
           "",
           "```sh",
-          INSTALL.browser,
-          "vapor-browser service install",
-          "vapor-browser setup-agents",
+          CLI_QUICK_SETUP,
           "```",
           "",
-          "### 4. Vapor Trail token & quota ledger (single binary, macOS & Linux, MIT)",
+          DOWNLOAD.cli,
           "",
-          "Set `target` to `aarch64-apple-darwin`, `x86_64-unknown-linux-gnu`, or `aarch64-unknown-linux-musl`.",
+          ...renderSetupPrompt(SETUP.vapor),
+          `${DOWNLOAD.hosting} ${relayPricing}`,
           "",
-          "```sh",
-          "target=aarch64-apple-darwin",
-          'gh release download v0.2.0 --repo vaportown/vapor-trail --pattern "trail-$target" --pattern SHA256SUMS',
-          'gh release verify-asset v0.2.0 "trail-$target" --repo vaportown/vapor-trail',
-          'chmod 755 "trail-$target"',
-          `"./trail-$target" install --sha256 "$(awk -v f="trail-$target" '$2 == f {print $1}' SHA256SUMS)" --background`,
-          "trail sync",
-          "trail status",
-          "```",
+          "## iPhone beta",
           "",
+          ...betaRequest,
+          DOWNLOAD.phone,
+          "",
+          `[Try the iPhone demo](${base}/app#ios)`,
+          "",
+          "## Windows",
+          "",
+          `${DOWNLOAD.windows} [Connect over SSH](${base}/docs/remote-and-mobile-coding-agents#ssh-and-tmux).`,
+          "",
+          HOME.planned,
+          "",
+          "## Included tools",
+          "",
+          "### Vapor Browser",
+          "",
+          "Give your agents a browser of their own on your Mac.",
+          "",
+          `[Install Vapor Browser on its own](${base}/browser#install)`,
+          "",
+          ...renderSetupPrompt(SETUP.browser),
+          "### Vapor Trail",
+          "",
+          DOWNLOAD.trail,
+          "",
+          `[Review usage](${base}/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling) · [Use Trail without the CLI](${REPOS.trail}#install)`,
+          "",
+          ...renderSetupPrompt(SETUP.trail),
         ].join("\n"),
     },
     {
-      fileName: "ra.md",
-      routePath: "/ra",
-      content:
-        header("/ra") +
-        [
-          "## Visual linting for web UI without baseline screenshots",
-          "",
-          "ra is an open-source visual linter for web UI (MIT): it runs your real app in headless Chromium inside a fail-closed network sandbox and measures layout geometry, vertical gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast, reporting one actionable sentence per bug on the first run.",
-          "",
-          `- Source repository: ${REPOS.ra}`,
-          `- Dedicated LLM index: ${base}/ra/llms.txt`,
-          `- Engineering essay: ${base}/blog/visual-linting-without-screenshots.md`,
-          "",
-          "### Quick install",
-          "",
-          "```sh",
-          RA_INSTALL.npm,
-          "```",
-          "",
-          "### All 21 visual lint rules",
-          "",
-          ...RA_FINDINGS_GROUPS.flatMap((grp) => [
-            `#### ${grp.group}`,
-            "",
-            ...grp.items.map((item) => `- \`${item.kind}\`: ${item.summary}`),
-            "",
-          ]),
-          "### Tool comparison",
-          "",
-          "| Tool | Baselines | What it catches | State & mocks | Output |",
-          "| --- | --- | --- | --- | --- |",
-          ...RA_COMPARISON_ROWS.map((row) => `| ${row.join(" | ")} |`),
-          "",
-          "### Documentation guides",
-          "",
-          ...RA_DOC_PAGES.map(
-            (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
-          ),
-          "",
-          "### FAQ",
-          "",
-          ...RA_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
-        ].join("\n"),
+      fileName: "vlint.md",
+      routePath: "/vlint",
+      content: header("/vlint", VLINT_OVERVIEW) + renderVlintOverviewBody(base),
     },
     {
       fileName: "blog.md",
@@ -457,7 +458,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/blog") +
         [
-          "## Systems engineering behind coding agents",
+          "## How Vapor works",
           "",
           ...BLOG_NAV_ITEMS.filter((p) => p.indexable).map(
             (post) =>

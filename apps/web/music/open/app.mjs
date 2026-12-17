@@ -3,24 +3,26 @@
 
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, render, encodeWav, describeSound, describeBuses, sceneChanges} from '../index.mjs';
+import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
-import {cssColour} from './roll.mjs';
+import {cssColour} from './part-art.mjs';
 import {createDisplay} from './display.mjs';
 import {createDjDesk, receiveSubmission} from './dj-desk.mjs';
 import {generateForContext, djContext} from '../track/dj.mjs';
 import {randomSource} from '../compose/generate.mjs';
 import {scoreEditor} from './editor.mjs';
 import {createLibrary} from './library.mjs';
+import {createHookEditor} from './hook-editor.mjs';
 import {createLiveScore} from './live.mjs';
-import {scoreFromAddress, asLines, asScore} from './text.mjs';
+import {scoreFromAddress, asLines, asScore, changeLabel, nextCue} from './text.mjs';
+import {measureTaps, withTempo} from './tempo.mjs';
 import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
 const root = '/music/', budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
 const store = {
-  get auto() { try { return localStorage.getItem('vapor-music-autoplay') !== 'off'; } catch { return true; } },
+  get auto() { try { return localStorage.getItem('vapor-music-autoplay') === 'on'; } catch { return false; } },
   set auto(on) { try { localStorage.setItem('vapor-music-autoplay', on ? 'on' : 'off'); } catch { /* private mode */ } },
   get mode() { try { return localStorage.getItem('vapor-music-autoplay-mode') === 'extend' ? 'extend' : 'fade'; } catch { return 'fade'; } },
   set mode(value) { try { localStorage.setItem('vapor-music-autoplay-mode', value === 'extend' ? 'extend' : 'fade'); } catch { /* private mode */ } },
@@ -36,46 +38,46 @@ function say(message, onScore = false) {
   say.timer = setTimeout(() => { status.textContent = ''; }, 4200);
 }
 
-let sourceEditor, dj, playAttempt = 0;
+let sourceEditor, dj, playAttempt = 0, seekAttempt = 0;
 let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
-let roll, playback, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
+let roll, playback, hookEditor, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
 let autoMode = 'fade', autoDismissedForPiece = false;
 // The words the listener asked for, and how they were read. Autoplay keeps following them.
 let wanted = {prompt: '', intent: null, label: ''};
-let promptRequest = 0, stuckText = null;
+let promptRequest = 0, activeRead = null, stuckText = null;
 // The smart composer, once the listener opts in, and the plans behind the tracks it made, by score.
 let smart = null, asking = 0;                         // asking: listener requests in flight, which background growth never interrupts
 const plans = new Map();
 const planned = () => plans.get(text);
 const smartReady = () => smart?.state === 'ready';
 const pathName = {smart: 'Smart composer', nano: 'Browser model', words: 'Word list'};
-const ideas = ['rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow', 'epic cinematic battle'];
+const ideas = ['hyperpop, interlocking arpeggios and sliding synths', 'industrial techno, fast drums and distorted bass', 'rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow'];
 const mainEl = document.querySelector('main');
 const studioMode = mainEl?.dataset.studioMode || '';
-const studioPrompt = mainEl?.dataset.studioPrompt || '';
+const studioScore = mainEl?.dataset.studioScore || '';
+$('lesson-open')?.addEventListener('click', () => {
+  $('lesson').showModal();
+  $('lesson').scrollTop = 0;
+});
 const tapTimes = [];
 function registerTempoTap() {
-  const now = performance.now();
-  if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2500) tapTimes.length = 0;
-  tapTimes.push(now);
+  tapTimes.push(performance.now());
   if (tapTimes.length > 9) tapTimes.shift();
-  if (tapTimes.length < 2) {
-    say('Tap T (or Tap BPM) steadily on the beat to measure BPM');
+  const sample = measureTaps(tapTimes);
+  const reading = $('tap-reading');
+  if (!sample) {
+    reading.textContent = 'Tap again on the next beat';
     return;
   }
-  const intervals = [];
-  for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
-  const meanMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-  const exactBpm = 60000 / meanMs;
-  const clamped = Math.max(52, Math.min(200, Math.round(exactBpm)));
-  const tapBtn = $('tap-bpm-btn');
-  if (tapBtn) tapBtn.textContent = `Tap BPM · ${clamped}`;
-  if (text && /tempo=\d+/.test(text)) {
-    const updated = text.replace(/tempo=\d+/, `tempo=${clamped}`);
-    if (updated !== text) open(updated, {play: playback.playing, recipe: mix, editing: true});
+  const {bpm, tempo} = sample;
+  const measured = `Measured ${bpm.toFixed(1)} BPM`;
+  if ($('text').value !== asLines(text)) {
+    reading.textContent = measured + ' · apply your edits before changing tempo';
+    return;
   }
-  say(`Tapped ${exactBpm.toFixed(1)} BPM (${Math.round(meanMs)} ms/beat) · score locked to ${clamped} BPM`);
+  if (track.tempo !== tempo) open(withTempo(text, tempo), {play: playback.playing, recipe: mix});
+  reading.textContent = `${measured} · score ${track.tempo} BPM`;
 }
 let preserveLandingUrl = Boolean(studioMode);
 function releaseLandingUrl(push = false) {
@@ -88,7 +90,7 @@ function releaseLandingUrl(push = false) {
 function adopt(result, score) {
   text = score; track = result.track; performance_ = result.performance; sound = describeSound(performance_);
   const {sections, events, parts} = performance_;
-  changes = sections.map((sec, i) => i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into').map(c => c.kind === 'harmony' ? 'new chords' : c.text) : []);
+  changes = sections.map((sec, i) => i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into').map(c => c.kind === 'harmony' ? 'new chords' : changeLabel(c)) : []);
   sounding = sections.map(() => new Set());
   for (const e of events) sounding[e.section].add(parts[e.part].id);
   shownSection = -1;
@@ -119,9 +121,11 @@ function previewRecipe() {
     return;
   }
   const rhythm = styles[$('style').value], colour = styles[$('cross').value] || rhythm;
-  const rhythmLine = rhythm ? rhythm.name + ' rhythm · ' + rhythm.tempo.join('–') + ' bpm' : 'Random rhythm & tempo';
-  const harmonyLine = colour ? colour.name + ' harmony · ' + colour.space + ' reverb' : 'Harmony follows the rhythm style';
-  $('ingredients').textContent = rhythmLine + ' / ' + harmonyLine;
+  const rhythmLine = rhythm ? rhythm.name + ' rhythm · ' + rhythm.tempo.join('–') + ' bpm' : 'Random rhythm and tempo';
+  const harmonyLine = colour ? colour.name + ' harmony · ' + colour.space + ' reverb' : '';
+  const recipe = colour ? rhythmLine + ' / ' + harmonyLine : 'Random style and tempo';
+  $('ingredients').textContent = recipe;
+  $('ingredients').title = recipe;
 }
 
 function composeCandidate({initial = false, related = false, camelot = false} = {}) {
@@ -133,8 +137,8 @@ function composeCandidate({initial = false, related = false, camelot = false} = 
   if (wanted.intent && (!initial || wanted.fromAddress)) {
     const seed = randomSeed();
     const score = activeCtx
-      ? generateForContext(activeCtx, {intent: wanted.intent, seed, follow: camelot ? 'camelot' : 'exact', drafts: 3})
-      : generate({intent: wanted.intent, seed, drafts: 3});
+      ? generateForContext(activeCtx, {instrumental: true, intent: wanted.intent, seed, follow: camelot ? 'camelot' : 'exact', drafts: 3})
+      : generate({instrumental: true, intent: wanted.intent, seed, drafts: 3});
     return {score, recipe: ''};
   }
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -161,19 +165,20 @@ function composeCandidate({initial = false, related = false, camelot = false} = 
     }
     const score = activeCtx
       ? generateForContext(activeCtx, {
+          instrumental: true,
           style,
           with: cross || undefined,
           seed,
           follow: camelot ? 'camelot' : 'exact',
         })
-      : generate({style, with: cross || undefined, seed});
+      : generate({instrumental: true, style, with: cross || undefined, seed});
     const recipe = [style, cross && style !== cross && cross].filter(Boolean).join('.');
     if (attempt === 2 || !track?.title || !score.startsWith('v19.' + track.title.replace(/\s+/g, '-') + '/')) {
       return {score, recipe};
     }
   }
   const seed = randomSeed(), picked = surprise(seed);
-  return {score: generate({style: picked.style, seed}), recipe: picked.style};
+  return {score: generate({instrumental: true, style: picked.style, seed}), recipe: picked.style};
 }
 
 function fresh({initial = false, play = false, push = false, related = false} = {}) {
@@ -200,8 +205,8 @@ function queueAutoTrack({replace = false} = {}) {
 
 function scoreUrl(next = text) {
   const url = new URL(root + next, location.origin);
+  if (roll?.view === 'roll') url.searchParams.set('view', 'roll');
   if (mix) url.searchParams.set('mix', mix);
-  if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);
   return url;
 }
 function address(next, push = false) {
@@ -209,14 +214,20 @@ function address(next, push = false) {
   const url = scoreUrl(next);
   if (location.href !== url.href) history[push ? 'pushState' : 'replaceState'](null, '', url.href);
 }
+function describeTempo(section) {
+  const key = performance_.parts.some(p => p.kind === 'pitched') ? section?.keyLabel : '';
+  $('meta').textContent = [Math.round(section?.tempo ?? track.tempo) + ' bpm', key, track.by && 'by ' + track.by].filter(Boolean).join(' · ');
+}
 function showTitle() {
   const title = track.title || 'Untitled';
   if (!preserveLandingUrl) document.title = title + ' · Vapor Music';
   $('title').textContent = title;
+  if ($('lesson-pattern')) $('lesson-pattern').hidden = text !== studioScore;
 }
 
 /** Load a score: read it, draw it, hand it to the audio. Returns false (and says why) if it is not a score. */
-function open(next, {push = false, play = false, recipe = '', syncControls = true, editing = false, mixed = null} = {}) {
+function open(next, {push = false, play = false, recipe = '', syncControls = true, editing = false, mixed = null, startAt = 0} = {}) {
+  seekAttempt++;
   const keepDraft = mixed && $('text').value !== asLines(text);
   let result;
   try { result = mixed ?? check(next); } catch (error) { say(error.message); return false; }
@@ -246,7 +257,8 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   showTitle();
   const first = performance_.sections[0];
   const buses = describeBuses(track);
-  $('meta').textContent = [Math.round(track.tempo) + ' bpm', first?.keyLabel, track.by && 'by ' + track.by].filter(Boolean).join(' · ');
+  describeTempo(first);
+  if ($('tap-reading')) $('tap-reading').textContent = 'Tap once per beat';
   // The key to the roll names this piece's own room and echo.
   $('key-rev').textContent = 'reverb smoke: ' + (buses.space?.type ?? 'hall');
   $('key-echo').textContent = 'echo repeats: ' + ({'4': 'quarter', '8': 'eighth', '8d': 'dotted eighth', '16': 'sixteenth', '4d': 'dotted quarter', '8t': 'eighth triplet', '4t': 'quarter triplet', '2': 'half'}[buses.echo?.time] ?? buses.echo?.time ?? 'eighth');
@@ -266,13 +278,14 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   if (silent) {
     void pauseOwned();
     playback.text = null;
-    $('now').textContent = 'Nothing plays yet'; $('next').textContent = '';
+    $('now').textContent = 'Nothing plays yet';
+    $('next').textContent = $('next').title = '';
     editor(true);
     return true;
   }
   playback.text = text;
   if (!mixed) {
-    playback.load(text, 0);
+    playback.load(text, startAt);
     if (play || wasPlaying) void playOwned();
   }
   dj.refresh(true);
@@ -308,7 +321,10 @@ function describeParts(sectionIndex, playing) {
     const on = playing.has(part.id);
     button.classList.toggle('resting', !on);
     const line = on ? words.join(' · ') || part.name : 'resting';
-    if (button.children[2].textContent !== line) button.children[2].textContent = line;
+    if (button.children[2].textContent !== line) {
+      button.children[2].textContent = line;
+      button.title = line === part.name ? line : part.name + ' · ' + line;
+    }
   }
 }
 
@@ -335,10 +351,12 @@ function showWarnings(warnings) {
 }
 
 async function seek(seconds) {
-  if (silent) return;
+  if (silent || !Number.isFinite(seconds)) return;
+  const attempt = ++seekAttempt;
   autoDismissedForPiece = false;
   const at = Math.max(0, Math.min(performance_.seconds - .05, seconds));
   if (autoMode === 'extend') await growFrom(at);
+  if (attempt !== seekAttempt || disposed) return;
   playback.text = text; playback.load(text, at);
 }
 
@@ -478,7 +496,7 @@ async function growFromPlan(made, seam) {
     if (plan.sections.length <= made.plan.sections.length) throw new Error('The plan has no room for more sections');
     if (disposed || dj.pending || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing || playback.time > seam - .8) return;
     // One draft from the seed the piece was written with: every note before the seam stays as it was.
-    const score = smart.music.composeFromPlan(plan, {seed: made.seed, drafts: 1}).text;
+    const score = smart.music.composeFromPlan(plan, {instrumental: true, seed: made.seed, drafts: 1}).text;
     if (score.length > budget + 400) { queueAutoTrack(); return; }
     const after = check(score).performance.sections, kept = performance_.sections.length - 1;
     // Everything before the seam must stay where it was (a plan near the length cap is shortened as a whole).
@@ -529,14 +547,15 @@ function frame() {
   if (silent || !sections.length) return;
   let i = sections.findIndex(sec => now < sec.end);
   if (i < 0) i = sections.length - 1;
-  live.paint(now, i, playback.playing, focus);
+  if (!mainEl.classList.contains('watching')) live.paint(now, i, playback.playing, focus);
   if (playback.playing && now > lastTime) library.heard();
   lastTime = now;
   const sec = sections[i], chord = sec.chords.find(c => now < c.end) ?? sec.chords.at(-1);
   if (i !== shownSection || chord?.name !== shownChord) {
     shownSection = i; shownChord = chord?.name;
-    $('now').textContent = sec.name + (chord ? ' · ' + chord.name : '');
-    $('meta').textContent = [Math.round(sec.tempo) + ' bpm', sec.keyLabel, track.by && 'by ' + track.by].filter(Boolean).join(' · ');
+    const pitched = performance_.parts.some(p => p.kind === 'pitched');
+    $('now').textContent = sec.name + (pitched && chord ? ' · ' + chord.name : '');
+    describeTempo(sec);
     describeParts(i, sounding[i]);
     for (const cell of $('timeline').querySelectorAll('button')) cell.classList.toggle('current', Number(cell.dataset.index) === i);
     canvas.dataset.scene = sec.name;
@@ -544,9 +563,13 @@ function frame() {
   // What is about to change, said two bars before it does.
   const next = sections[i + 1], bar = (sec.end - sec.start) / Math.max(1, sec.bars), until = sec.end - now;
   let line = '';
-  if (next && until < bar * 2 + .01 && (next.name !== sec.name || changes[i + 1]?.length)) line = ['Next: ' + next.name, ...(changes[i + 1] ?? []).slice(0, 4)].join(' · ');
+  if (next && until < bar * 2 + .01 && (next.name !== sec.name || changes[i + 1]?.length)) line = nextCue(next.name, changes[i + 1] ?? []);
   else if (!next && until < bar * 2) line = dj.pending ? '' : ($('autoplay').checked && !autoDismissedForPiece) ? 'Ends here. Fading into next track' : 'Ends here';
-  if ($('next').textContent !== line) $('next').textContent = line;
+  const cue = $('next');
+  if (cue.textContent !== line) {
+    cue.textContent = line;
+    cue.title = line;
+  }
   $('playhead').style.left = (100 * Math.min(1, now / performance_.seconds)) + '%';
   $('timeline').setAttribute('aria-valuenow', String(Math.round(100 * now / performance_.seconds)));
   canvas.dataset.time = now.toFixed(2);
@@ -601,7 +624,7 @@ async function playOwned(prepareFrom = null) {
   }
 }
 async function toggle() {
-  releaseLandingUrl(false);
+  if (text !== studioScore && studioMode !== 'tap-tempo') releaseLandingUrl(false);
   clearTimeout(restartTimer);
   if (silent) { editor(true); say('Nothing plays yet. The notes below say why'); return; }
   if (playback.playing) {
@@ -619,33 +642,44 @@ function newPiece(related = false) {
 const blendLabel = intent => intent.blend.slice(0, 3).map(b => (styles[b.style]?.name ?? b.style) + (intent.blend.length > 1 ? ' ' + Math.round(b.weight * 100) + '%' : '')).join(' · ');
 const readings = new Map(), readBy = new WeakMap();
 /** Read the words: the vocabulary always, and this browser's own language model when it has one. */
-async function readPrompt(words) {
+async function readPrompt(words, stop = new AbortController()) {
   const base = interpret(words);
   if (readings.has(words)) return readings.get(words);
   const api = globalThis.LanguageModel;
   if (!api?.availability) { readings.set(words, base); return base; }
   // One deadline over the whole exchange: availability, session and answer.
-  const stop = new AbortController();
-  let session = null, timedOut = false;
+  const timer = setTimeout(() => stop.abort(), 4000);
+  const cancelled = new Promise(resolve => stop.signal.addEventListener('abort', () => resolve(base), {once: true}));
+  let session;
   const ask = (async () => {
-    if (await api.availability() !== 'available') return base;
+    if (await api.availability() !== 'available' || stop.signal.aborted) return base;
     session = await api.create({signal: stop.signal, initialPrompts: [{role: 'system', content: intentInstructions()}]});
+    if (stop.signal.aborted) { session.destroy?.(); session = null; return base; }
     const answer = await session.prompt(words, {responseConstraint: intentSchema, signal: stop.signal});
     const merged = mergeIntent(base, JSON.parse(String(answer)));
     readBy.set(merged, 'nano');
     return merged;
   })();
-  const deadline = new Promise(resolve => setTimeout(() => { timedOut = true; stop.abort(); resolve(base); }, 4000));
   let intent;
-  try { intent = await Promise.race([ask, deadline]); } catch { intent = base; }
-  finally { session?.destroy?.(); ask.then(() => session?.destroy?.(), () => {}); }
-  // A slow model may answer next time; only a real answer (or a clear no) is remembered.
-  if (!timedOut) readings.set(words, intent);
+  try { intent = await Promise.race([ask, cancelled]); } catch { intent = base; }
+  finally { clearTimeout(timer); session?.destroy?.(); }
+  if (!stop.signal.aborted) readings.set(words, intent);
   return intent;
 }
-function forgetPrompt() {
+function setPromptRead(controller) {
+  activeRead = controller;
+  for (const control of [$('newscore'), ...$('ideas').querySelectorAll('button')]) control.disabled = !!controller;
+}
+// The listener can leave the editor without applying. Keep both the words
+// and the last recipe, but never let an earlier response start a new track.
+function cancelComposition() {
   promptRequest++;
+  activeRead?.abort();
+  setPromptRead(null);
   smart?.cancel();
+}
+function forgetPrompt() {
+  cancelComposition();
   wanted = {prompt: '', intent: null, label: ''};
   $('prompt').value = ''; delete $('prompt').dataset.composed;
   relabel(); previewRecipe();
@@ -662,6 +696,7 @@ function takePromptFromAddress() {
 }
 /** Compose from the prompt box: words follow the words, an empty box keeps the style pickers (or a surprise). */
 async function composeFromPrompt() {
+  $('by-hand').open = false;
   if (dj.phase === 'mixing') { say('Still mixing into the next track; try again in a moment'); return; }
   const words = $('prompt').value.trim().replace(/\s+/g, ' ');
   if (!words) { forgetPrompt(); newPiece(); return; }
@@ -673,10 +708,11 @@ async function composeFromPrompt() {
     fallback = true;
   }
   if (fallback || words !== wanted.prompt || !wanted.intent) {
-    const id = ++promptRequest, controls = [$('newscore'), ...$('ideas').querySelectorAll('button')];
-    for (const control of controls) control.disabled = true;
+    const id = ++promptRequest, stop = new AbortController();
+    setPromptRead(stop);
     let intent;
-    try { intent = fallback ? interpret(words) : await readPrompt(words); } finally { if (id === promptRequest) for (const control of controls) control.disabled = false; }
+    try { intent = fallback ? interpret(words) : await readPrompt(words, stop); }
+    finally { if (activeRead === stop) setPromptRead(null); }
     // Newer words (or a hand-picked style) arrived while this was being read.
     if (id !== promptRequest) return;
     wanted = {prompt: words, intent, label: intent.blend.length ? blendLabel(intent) : '', by: readBy.get(intent) ?? 'words'};
@@ -731,7 +767,7 @@ async function changeSmart() {
 }
 /** Compose a plan into a score and play it, or fade into it while something plays. */
 function playPlan(plan, {prompt, seed, change = ''}) {
-  const piece = smart.music.composeFromPlan(plan, {seed, drafts: 3});
+  const piece = smart.music.composeFromPlan(plan, {instrumental: true, seed, drafts: 3});
   const blend = blendLabel({blend: plan.styles}), label = 'Smart composer: ' + blend;
   plans.set(piece.text, {plan, score: piece.text, seed: scoreSeed(piece.text) ?? seed, prompt, label, change});
   while (plans.size > 12) plans.delete(plans.keys().next().value);
@@ -764,7 +800,7 @@ function syncSmart(progress) {
   chip.querySelector('.smart-name').textContent = state === 'ready' ? 'Smart composer on' : state === 'loading' ? 'Smart composer ' + percent + '%' : 'Smart composer';
   chip.title = state === 'ready' ? 'Prompts are planned by a language model on your GPU. Press to turn it off and free the GPU.'
     : state === 'loading' ? 'Loading the smart composer. Press to cancel.'
-    : 'A small language model plans each track from your words, and the engine writes the notes. It downloads about 1 GB once and runs on your GPU.';
+    : 'A small language model plans each track from your words, and the engine writes the notes. The model downloads about 1 GB on first use and runs on your GPU.';
   $('smart-progress').hidden = state !== 'loading';
   $('change').hidden = !(state === 'ready' && planned() && !silent);
 }
@@ -809,31 +845,108 @@ function relabel() {
   $('newscore').textContent = words && words === $('prompt').dataset.composed ? 'New take' : playback?.playing ? 'Compose & fade' : 'Compose';
 }
 async function copy() {
-  const target = text ? scoreUrl(text).href : location.href;
+  if (!text) { say('Open a score before sharing.'); return; }
+  const target = scoreUrl(text).href;
   try { await navigator.clipboard.writeText(target); say('Link copied'); }
-  catch { say('Copy the address from the address bar'); }
+  catch {
+    if (text && scoreUrl(text).href === target) {
+      releaseLandingUrl(false);
+      address(text);
+      say('Copy the address from the address bar');
+    } else say('The score changed. Press Share to copy the current score.');
+  }
 }
 function save(name, bytes, type) {
-  const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([bytes], {type})), download: name});
+  const blob = bytes instanceof Blob ? bytes : new Blob([bytes], {type});
+  const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name});
   link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 }
-const fileName = () => (track.title || 'vapor-music').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase();
+// Keep one export in flight. Capture both the title and the score at the
+// click so a new edit or a DJ handoff cannot rename a download midway.
+let exporting;
+function finishExport(message) {
+  if (exporting) {
+    exporting.worker.terminate();
+    $(exporting.kind).textContent = exporting.label;
+    exporting = null;
+  }
+  $('wav').disabled = $('stems').disabled = false;
+  $('export-status').textContent = message;
+}
+function downloadScore(kind) {
+  if (exporting?.kind === kind) { finishExport('Export cancelled.'); return; }
+  if (exporting && kind !== 'midi') return;
+  try {
+    const score = asScore($('text').value);
+    const result = check(score);
+    if (!result.performance.sections.length) throw new Error('Add a scene before exporting.');
+    const title = (result.track.title || 'vapor-music').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase();
+    if (kind === 'midi') { save(title + '.mid', trackMidi(result.performance), 'audio/midi'); return; }
+    const filename = title + (kind === 'stems' ? '-stems.zip' : '.wav');
+    const worker = new Worker(new URL('./export-worker.mjs', import.meta.url), {type: 'module'});
+    exporting = {worker, kind, label: $(kind).textContent};
+    $(kind).textContent = 'Cancel export';
+    $(kind === 'wav' ? 'stems' : 'wav').disabled = true;
+    $('export-status').textContent = 'Rendering ' + filename + ' in this browser…';
+    worker.onmessage = ({data}) => {
+      if (worker !== exporting?.worker) return;
+      if (data.error) { finishExport(data.error); return; }
+      try { save(filename, data.blob); finishExport('Download started for ' + filename); }
+      catch (error) { finishExport(error.message); }
+    };
+    worker.onerror = worker.onmessageerror = () => {
+      if (worker === exporting?.worker) finishExport('Audio export failed. Try a shorter score.');
+    };
+    worker.postMessage({text: score, kind, mobile: matchMedia('(max-width: 720px), (pointer: coarse)').matches});
+  } catch (error) {
+    if (kind === 'midi') say(error.message);
+    else finishExport(error.message);
+  }
+}
+/** Keep the same transport and drawing surface when the controls recede. */
+function watch(on) {
+  clearTimeout(reveal.timer);
+  mainEl.classList.remove('hide-controls');
+  mainEl.classList.toggle('watching', on);
+  $('watch').setAttribute('aria-pressed', String(on));
+  $('watch').textContent = on ? 'Exit full view' : 'Full view';
+  fit();
+  roll.resize();
+  if (on) canvas.focus({preventScroll: true});
+  else if (roll.view === 'roll') $('watch').focus({preventScroll: true});
+  reveal();
+}
+function reveal() {
+  if (!mainEl.classList.contains('watching')) return;
+  mainEl.classList.remove('hide-controls');
+  clearTimeout(reveal.timer);
+  reveal.timer = setTimeout(() => mainEl.classList.add('hide-controls'), 2000);
+}
+
 /** Tell the roll which of its edges are covered, so the stage sits in what is left. */
 function fit() {
+  if (mainEl.classList.contains('watching')) { roll.inset({}); return; }
   const box = canvas.getBoundingClientRect(), phone = innerWidth <= 720, legend = $('parts').getBoundingClientRect();
   const header = document.querySelector('.hud.top');
-  const top = Math.max(...Array.from(header.children, child => child.getBoundingClientRect().bottom)) - box.top + 10;
-  canvas.parentElement.style.setProperty('--live-top', Math.ceil(top) + 'px');
+  const sidebar = document.querySelector('.hud.bottom').offsetLeft;
+  const edge = sidebar ? header.getBoundingClientRect().bottom : Math.max(...Array.from(header.children, child => child.getBoundingClientRect().bottom));
+  const top = Math.ceil(edge - box.top + 10);
+  mainEl.style.setProperty('--live-top', top + 'px');
   if (phone && !$('editor').hidden && window.visualViewport) {
     const viewport = window.visualViewport, bottom = viewport.offsetTop + viewport.height;
     $('editor').style.setProperty('--keyboard-inset', Math.max(0, box.bottom - bottom) + 'px');
     $('editor').style.setProperty('--editor-visible', Math.min(box.bottom, bottom) - Math.max(box.top, viewport.offsetTop) + 'px');
   }
-  const bottomEdge = phone ? legend.top : ($('deck-bar') && !$('deck-bar').hidden ? $('deck-bar').getBoundingClientRect().top : $('now').getBoundingClientRect().top);
+  const deck = $('deck-bar');
+  const firstControl = deck && !deck.hidden ? deck : document.querySelector('.transport-caption');
+  const bottomEdge = phone && legend.height ? legend.top : firstControl.getBoundingClientRect().top;
+  const bottom = Math.round(box.bottom - bottomEdge + 6);
+  mainEl.style.setProperty('--parts-bottom', bottom + 'px');
   roll.inset({
+    top, bottom, sidebar,
+    readout: phone && innerHeight > 420 && roll.view === 'score' && !$('live-body').hidden ? $('live-score').offsetHeight : 0,
     left: phone ? 0 : Math.round(legend.right - box.left + 14),
     right: phone || $('editor').hidden ? 0 : Math.round($('editor').getBoundingClientRect().width),
-    bottom: Math.round(box.bottom - bottomEdge + 6)
   });
 }
 function editor(show) {
@@ -854,8 +967,14 @@ function start() {
     onWarnings: diagnostics => $('edit').classList.toggle('warned', diagnostics.length > 0),
     onPlay: () => $('apply').click(), onClose: () => editor(false),
   });
-  roll = createDisplay(canvas, {onSeek: seconds => seek(seconds)});
-  live = createLiveScore($('live-score'));
+  roll = createDisplay(canvas, {onSeek: seconds => seek(seconds), onError: say, onView: mode => {
+    if (mode !== 'roll' && mainEl.classList.contains('watching')) watch(false);
+    if (text) address(text);
+    fit();
+  }});
+  $('watch').onclick = () => watch(!mainEl.classList.contains('watching'));
+  for (const event of ['pointermove', 'pointerdown', 'focusin']) mainEl.addEventListener(event, reveal);
+  live = createLiveScore($('live-score'), fit);
   library = createLibrary({
     onReplay: (score, label) => {
       forgetPrompt();
@@ -886,10 +1005,12 @@ function start() {
     worker: createWorker(), createWorker,
     onTransition: event => { dj.changed(event); fit(); },
     onInterrupt: () => {
+      hookEditor?.stop();
       dj?.session.release();
       dj?.refresh(true);
     },
     onError: error => {
+      hookEditor?.stop();
       if (playback?.playing) void pauseOwned();
       else dj?.session.release();
       say(error.message);
@@ -923,6 +1044,7 @@ function start() {
     modeControl: {sync: syncModeButtons},
     onCancel: wasAuto => { if (wasAuto) autoDismissedForPiece = true; fit(); },
     onEvict: () => {
+      hookEditor?.stop();
       playAttempt++;
       void playback.pause();
       dj.refresh(true);
@@ -935,6 +1057,28 @@ function start() {
       if (next.author === 'Generator') live.generated(track, performance_, planned()?.label ?? mixLabel(mix));
     },
   });
+  hookEditor = createHookEditor({
+    playback, session: dj.session,
+    apply: (before, next, startAt) => {
+      if (text !== before || $('text').value !== asLines(text)) return false;
+      releaseLandingUrl(false);
+      forgetPrompt();
+      if (!open(next, {push: true, play: true, recipe: mix, startAt})) return false;
+      live.edited(before, text);
+      return true;
+    },
+  });
+  $('hook-open').onclick = () => {
+    if (dj.phase === 'mixing') { say('Finish the crossfade before editing the score.'); return; }
+    if (dj.pending && dj.pendingOrigin !== 'auto') { say('Cancel the queued track or let it play before editing.'); return; }
+    if ($('text').value !== asLines(text)) { editor(true); say('Apply your score edits before adding a synth hook.'); return; }
+    if (silent || !hookEditor.show(text, shownSection)) { editor(true); say('Fix the score warnings before adding a synth hook.'); return; }
+    cancelComposition();
+    previewRecipe();
+    clearTimeout(restartTimer);
+    growing = null;
+    void pauseOwned();
+  };
   for (const select of [$('style'), $('cross')]) {
     select.onchange = () => {
       forgetPrompt();
@@ -951,7 +1095,7 @@ function start() {
   const urlMode = initialParams.get('auto');
   autoMode = urlMode === 'extend' || urlMode === 'fade' ? urlMode : store.mode;
   syncModeButtons();
-  setAuto(store.auto, false);
+  setAuto(urlMode === 'extend' || urlMode === 'fade' || (urlMode !== 'off' && store.auto), false);
   $('mode-fade')?.addEventListener('click', () => {
     setAutoMode('fade');
     say('Autoplay: prepares the next track ahead of time and fades into it');
@@ -974,37 +1118,27 @@ function start() {
   window.visualViewport?.addEventListener('scroll', editorViewport);
   for (const element of [document.body, document.querySelector('.hud.top'), document.querySelector('.hud.bottom')]) resize.observe(element);
   const given = scoreFromAddress(location.pathname, location.hash);
-  const addressMix = () => readMix(new URLSearchParams(location.search).get('mix'));
-  takePromptFromAddress();
-  if (!given && !wanted.intent && studioPrompt) {
-    wanted = {prompt: studioPrompt, intent: interpret(studioPrompt), label: studioPrompt};
-    $('prompt').value = studioPrompt;
+  const tools = $('more-tools');
+  if (given && roll.view === 'score' && !store.auto &&
+      !['view', 'mix', 'prompt', 'auto', 'smart'].some(key => initialParams.has(key))) {
+    tools.hidden = false;
+    mainEl.classList.add('listening');
+    tools.onclick = () => {
+      const compact = mainEl.classList.toggle('listening');
+      tools.setAttribute('aria-expanded', String(!compact));
+      tools.textContent = compact ? 'More tools' : 'Hide tools';
+      fit();
+    };
   }
-  if (!(given && open(given, {recipe: addressMix()}))) fresh({initial: true});
+  const addressMix = () => readMix(new URLSearchParams(location.search).get('mix'));
+  const hasPrompt = takePromptFromAddress();
+  // An explicit composition request takes precedence over a lesson's starting score.
+  const initial = given || (!hasPrompt && studioScore);
+  if (!initial || !open(initial, {recipe: given ? addressMix() : ''})) fresh({initial: true});
   if (studioMode === 'midi-editor') {
     editor(true);
-  } else if (studioMode === 'piano-roll') {
-    $('keybox').hidden = false;
-    $('key').setAttribute('aria-expanded', 'true');
-  } else if (studioMode === 'chord-generator') {
-    say('Describe a mood or style below, or open Styles by hand, and press Compose (N) for a new chord progression');
-  } else if (studioMode === 'synth') {
-    say('Press Play (Space) to hear the WebAudio synthesizer, or click any voice on the left to focus its effects');
   } else if (studioMode === 'tap-tempo') {
-    const playBtn = $('play');
-    if (playBtn && !$('tap-bpm-btn')) {
-      const tapBtn = Object.assign(document.createElement('button'), {
-        type: 'button',
-        id: 'tap-bpm-btn',
-        className: playBtn.className,
-        textContent: 'Tap BPM (T)',
-      });
-      tapBtn.onclick = registerTempoTap;
-      playBtn.after(tapBtn);
-    }
-    say('Press T repeatedly (or click Tap BPM) to measure exact song tempo and lock the groove');
-  } else if (studioPrompt) {
-    say('Press Play (Space) to audition ' + studioPrompt + ', or Edit score (E) to save MIDI');
+    $('tap-bpm-btn').onclick = registerTempoTap;
   }
   $('loading-score')?.remove();
   canvas.dataset.graphics = 'ready';
@@ -1037,8 +1171,8 @@ function start() {
       if (!silent) say('Playing your score');
     }
   };
-  $('wav').onclick = () => { say('Rendering…'); setTimeout(() => { const mix = render(text); save(fileName() + '.wav', encodeWav(mix.left, mix.right, mix.rate), 'audio/wav'); say('Saved'); }, 30); };
-  $('midi').onclick = () => save(fileName() + '.mid', trackMidi(performance_), 'audio/midi');
+  for (const kind of ['wav', 'midi', 'stems']) $(kind).onclick = () => downloadScore(kind);
+  addEventListener('pagehide', () => finishExport(''));
   $('key').onclick = () => { const box = $('keybox'); box.hidden = !box.hidden; $('key').setAttribute('aria-expanded', String(!box.hidden)); };
   $('timeline').onkeydown = event => {
     const i = Math.max(0, shownSection + (event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0));
@@ -1046,12 +1180,21 @@ function start() {
   };
   addEventListener('keydown', event => {
     if (event.defaultPrevented || document.querySelector('dialog[open]') || event.target.closest?.('textarea, input, select, [contenteditable=true], .cm-editor') || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (mainEl.classList.contains('watching')) {
+      if (event.key === 'Escape') { watch(false); event.preventDefault(); return; }
+      if (event.key !== ' ' && event.key !== 'Home') return;
+    }
     if (event.key === ' ' && !event.target.closest?.('button, a, summary, label')) { toggle(); event.preventDefault(); }
     else if (event.key === 'n') newPiece();
     else if (event.key === 'f' && dj.pending) { dj.fadeNow(); event.preventDefault(); }
     else if (event.key === 'a') { setAuto(!$('autoplay').checked); }
     else if (event.key === 'e') { editor($('editor').hidden); event.preventDefault(); }
-    else if (event.key === 't' && studioMode === 'tap-tempo') { registerTempoTap(); event.preventDefault(); }
+    else if (event.key === 'h' || event.key === 'v') { $('hook-open').click(); event.preventDefault(); }
+    else if (event.key === 't' && studioMode === 'tap-tempo') { if (!event.repeat) registerTempoTap(); event.preventDefault(); }
+    else if (event.key === 'Escape' && $('by-hand').open) {
+      $('by-hand').open = false;
+      $('by-hand').querySelector('summary').focus();
+    }
     else if (event.key === 'Escape') editor(false);
     else if (event.key === 'Home') roll.home();
   });
@@ -1061,13 +1204,13 @@ function start() {
       if (playback.playing) maintainContinuity(playback.time);
     }
   });
-  addEventListener('popstate', () => { if (!takePromptFromAddress()) forgetPrompt(); const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
+  addEventListener('popstate', () => { hookEditor.close(); if (!takePromptFromAddress()) forgetPrompt(); const score = scoreFromAddress(location.pathname, location.hash); if (score && (score !== text || addressMix() !== mix)) open(score, {recipe: addressMix()}); });
   let drag = null;
   canvas.onpointerdown = event => { drag = [event.clientX, event.clientY]; canvas.setPointerCapture(event.pointerId); };
   canvas.onpointermove = event => { if (!drag) return; roll.turn((event.clientX - drag[0]) * -.004, (event.clientY - drag[1]) * .006); drag = [event.clientX, event.clientY]; };
   canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
   canvas.ondblclick = () => roll.home();
-  addEventListener('pagehide', event => { playAttempt++; growing = null; clearTimeout(restartTimer); playback.pause(); if (!event.persisted) { disposed = true; void smart?.dispose(); smart = null; dj.session.close(); window.visualViewport?.removeEventListener('resize', editorViewport); window.visualViewport?.removeEventListener('scroll', editorViewport); sourceEditor.destroy(); resize.disconnect(); clearTimeout(restartTimer); cancelAnimationFrame(raf); playback.dispose(); roll.dispose(); } });
+  addEventListener('pagehide', event => { hookEditor.close(); playAttempt++; growing = null; clearTimeout(restartTimer); playback.pause(); if (!event.persisted) { disposed = true; void smart?.dispose(); smart = null; dj.session.close(); window.visualViewport?.removeEventListener('resize', editorViewport); window.visualViewport?.removeEventListener('scroll', editorViewport); sourceEditor.destroy(); resize.disconnect(); clearTimeout(restartTimer); cancelAnimationFrame(raf); playback.dispose(); roll.dispose(); } });
   frame();
   // The smart composer is never in the way of the first paint: it is offered once the page is idle.
   (globalThis.requestIdleCallback ?? (fn => setTimeout(fn, 1200)))(() => { void offerSmart(); }, {timeout: 5000});

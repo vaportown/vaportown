@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as THREE from "three";
-import { seaLifeAt } from "./habitat.js";
 import { sailboatPose, type SailboatPose } from "./sailboat-course.js";
-import { NORTH_HORIZON_XZ, type SeascapeState } from "./seascape-sim.js";
+import { type SeascapeState } from "./seascape-sim.js";
 import { inTownClearing } from "./village-site.js";
 import {
-  SKY_DOME_FRAG,
-  SKY_DOME_VERT,
   STAR_FRAG,
   STAR_VERT,
+  VOLUMETRIC_SKY_QUAD_FRAG,
+  VOLUMETRIC_SKY_QUAD_VERT,
 } from "./sky-shaders.js";
 import { buildStarField, starColor } from "./star-catalog.js";
+import { createVolumetricClouds } from "./volumetric-clouds.js";
 import {
   DIURNAL_SKY_REFLECTION_GLSL,
   PACIFIC_WAVE_HEIGHT_GLSL,
@@ -24,6 +24,11 @@ import {
 export interface OceanDeckAssembly {
   readonly group: THREE.Group;
   readonly update: (elapsedSec: number, seascape?: SeascapeState) => void;
+  readonly renderSkyPass: (
+    renderer: THREE.WebGLRenderer,
+    camera: THREE.PerspectiveCamera,
+    seascape: SeascapeState,
+  ) => void;
   /** Tells the sea whether the sloop is in the scene, so it draws a wake only behind a boat. */
   readonly setSailboatPresent: (present: boolean) => void;
   /** Scales Pine Island urban amphitheater trees into manicured park cypresses as eras modernize (0..1). */
@@ -258,6 +263,13 @@ uniform vec4 uBoat; // xz position, xz heading of the sailboat
 uniform float uFlash; // sheet lightning, 0..1
 uniform float uRain; // rain falling on the water, 0..1
 uniform float uWetSky; // a sky closed by rain or snow, 0..1
+uniform vec3 uSkyZenith;
+uniform vec3 uSkyHorizon;
+uniform vec3 uSkyDirect;
+uniform float uSkyHalo;
+uniform sampler2D uCloudSkyTex;
+uniform float uHasCloudTex;
+uniform vec2 uViewportSize;
 
 varying vec3 vWorldPos;
 
@@ -337,7 +349,20 @@ void main() {
   float fresnel = roughSeaFresnel(dot(N, V), sigma);
   vec3 R = reflect(-V, N);
   R.y = max(R.y, 0.0) + sigma * 0.55;
-  vec3 skyRefl = sampleDiurnalSky(normalize(R), sunDir, moonDir, uDaylight, uNight);
+  vec3 reflDir = normalize(R);
+  vec3 skyRefl = mix(uSkyHorizon, uSkyZenith, smoothstep(0.0, 0.55, reflDir.y));
+  float reflMu = max(dot(reflDir, activeLightDir), 0.0);
+  skyRefl += uSkyDirect * uSkyHalo * (0.04 * exp(-5.0 * (1.0 - reflMu)) + 0.16 * exp(-28.0 * (1.0 - reflMu)));
+  if (uHasCloudTex > 0.5 && uViewportSize.x > 1.0 && uViewportSize.y > 1.0) {
+    vec2 screenUv = gl_FragCoord.xy / uViewportSize;
+    vec2 cloudReflUv = vec2(
+      clamp(screenUv.x + N.x * 0.10, 0.01, 0.99),
+      clamp(1.0 - screenUv.y * 0.92 + N.z * 0.08, 0.42, 0.99)
+    );
+    vec3 cloudSrgb = texture2D(uCloudSkyTex, cloudReflUv).rgb;
+    vec3 cloudLin = pow(max(cloudSrgb, vec3(0.0)), vec3(2.08)) * 1.15;
+    skyRefl = mix(skyRefl, cloudLin, 0.62);
+  }
 
   vec3 color = mix(waterBody, skyRefl, clamp(fresnel, 0.0, 0.96));
 
@@ -496,24 +521,10 @@ void main() {
     }
   }
 
-  // Seamless diurnal horizon blend matched to SKY_DOME_FRAG
+  // Seamless horizon blend matched to the volumetric sky rig
   vec3 viewDir = normalize(vWorldPos - cameraPosition);
-  vec2 horizView = normalize(viewDir.xz + vec2(1e-5, 0.0));
-  vec2 sunHoriz = normalize(sunDir.xz + vec2(1e-5, 0.0));
-  float sunAzimuth = clamp(0.5 + 0.5 * dot(horizView, sunHoriz), 0.0, 1.0);
-  float moonCosH = max(dot(viewDir, moonDir), 0.0);
-
-  vec3 hazeDay = mix(vec3(0.50, 0.69, 0.86), vec3(0.72, 0.84, 0.95), pow(sunAzimuth, 1.2));
-  vec3 hazeGold = mix(vec3(0.46, 0.35, 0.45), vec3(1.34, 0.65, 0.32), pow(sunAzimuth, 1.2));
-  vec3 hazeTwi = mix(vec3(0.06, 0.08, 0.16), vec3(0.48, 0.22, 0.20), sq(sunAzimuth));
-  vec3 hazeNight = vec3(0.012, 0.020, 0.042) + vec3(0.028, 0.042, 0.072) * pow(moonCosH, 3.0) * step(0.0, moonDir.y);
-
-  vec3 horizonHaze = mix(hazeNight, hazeTwi, smoothstep(-0.24, -0.06, sunDir.y));
-  horizonHaze = mix(horizonHaze, hazeGold, smoothstep(-0.06, 0.08, sunDir.y));
-  horizonHaze = mix(horizonHaze, hazeDay, smoothstep(0.15, 0.44, sunDir.y));
-
-  float hazeLuma = dot(horizonHaze, vec3(0.3, 0.55, 0.15));
-  horizonHaze = mix(horizonHaze, vec3(hazeLuma) * vec3(0.90, 0.94, 1.0), uFog * 0.7);
+  float viewMu = max(dot(viewDir, activeLightDir), 0.0);
+  vec3 horizonHaze = uSkyHorizon + uSkyDirect * uSkyHalo * (0.03 * exp(-4.9 * (1.0 - viewMu)) + 0.14 * exp(-26.0 * (1.0 - viewMu)));
   float distFade = smoothstep(320.0, 1080.0, dist);
   float edgeFade = smoothstep(960.0, 1180.0, max(abs(vWorldPos.x), abs(vWorldPos.z)));
   float fogFade = uFog * smoothstep(40.0, 330.0, dist) * 0.94;
@@ -1738,6 +1749,8 @@ function buildArchipelagoAndLighthouse(
 export function buildOceanDeck(
   sunDir: THREE.Vector3,
   qualityTier: QualityTier = "high",
+  renderer?: THREE.WebGLRenderer,
+  softwareRenderer = false,
 ): OceanDeckAssembly {
   const reg = createRegistry();
   const group = new THREE.Group();
@@ -1753,7 +1766,7 @@ export function buildOceanDeck(
   const shared: SharedDiurnalUniforms = {
     uTime: { value: 0 },
     uSunDir: { value: normalizedSunDir.clone() },
-    uMoonDir: { value: new THREE.Vector3(-0.45, 0.14, -0.88).normalize() },
+    uMoonDir: { value: new THREE.Vector3(-0.31, 0.2, -0.93).normalize() },
     uKeyDir: { value: normalizedSunDir.clone() },
     uKeyColor: { value: new THREE.Color(1.0, 0.72, 0.42) },
     uSkyAmbient: { value: new THREE.Color(0.66, 0.75, 0.90) },
@@ -1771,71 +1784,55 @@ export function buildOceanDeck(
     uBeaconIntensity: { value: 0.0 },
     uLighthouseAngle: { value: 0.0 },
     uCelToWorld: { value: new THREE.Matrix3() },
-    uCloudCover: { value: 0.2 },
+    uCloudCover: { value: 0.34 },
     uFog: { value: 0 },
-    uMoonLight: { value: 0.5 },
+    uMoonLight: { value: 0.78 },
     uUrbanModern: { value: 0 },
   };
 
   const oceanFlashUniform = { value: 0 };
-  const cloudDriftUniform = { value: new THREE.Vector2() };
-  let lastCloudDriftSec = 0;
   let sailboatPresent = false;
   const moonSunDirUniform = { value: normalizedSunDir.clone() };
+  const skyPoleUniform = { value: new THREE.Vector3(0, 1, 0) };
   const oceanRainUniform = { value: 0 };
   const oceanWetSkyUniform = { value: 0 };
+  const skyZenithUniform = { value: new THREE.Vector3(0.009, 0.061, 0.185) };
+  const skyHorizonUniform = { value: new THREE.Vector3(0.96, 0.69, 0.49) };
+  const skyDirectUniform = { value: new THREE.Vector3(4.84, 2.27, 0.89) };
+  const skyHaloUniform = { value: 0.96 };
+  const viewportSizeUniform = { value: new THREE.Vector2(1280, 720) };
 
-  // 1. 360° Full-Diurnal Sky Dome
-  const skyGeo = reg.trackGeo(new THREE.SphereGeometry(1400, 48, 32));
+  // 1. Real-time WebGL 2 Volumetric Cloud & Atmospheric Scattering Backdrop
+  const volumetricClouds = renderer
+    ? createVolumetricClouds(renderer, qualityTier, softwareRenderer)
+    : null;
+  const cloudTexUniform = { value: volumetricClouds?.outputTexture ?? null };
+  const hasCloudTexUniform = { value: volumetricClouds ? 1.0 : 0.0 };
+
+  const skyQuadGeo = reg.trackGeo(new THREE.PlaneGeometry(2, 2));
   const skyMat = reg.trackMat(
     new THREE.ShaderMaterial({
-      vertexShader: SKY_DOME_VERT,
-      fragmentShader: SKY_DOME_FRAG,
+      vertexShader: VOLUMETRIC_SKY_QUAD_VERT,
+      fragmentShader: VOLUMETRIC_SKY_QUAD_FRAG,
       uniforms: {
-        uSunDir: shared.uSunDir,
-        uMoonDir: shared.uMoonDir,
-        uMoonSunDir: moonSunDirUniform,
-        uWindDir: shared.uWindDir,
-        uWindSpeed: shared.uWindSpeed,
-        uCloudDrift: cloudDriftUniform,
-        uCelToWorld: shared.uCelToWorld,
-        uPoleDir: { value: new THREE.Vector3(0, 1, 0) },
-        uNorthXZ: { value: new THREE.Vector2(NORTH_HORIZON_XZ[0], NORTH_HORIZON_XZ[1]) },
-        uCloudCover: shared.uCloudCover,
-        uStorm: { value: 0 },
-        uWet: { value: 0 },
-        uAurora: { value: 0 },
-        uLightning: { value: new THREE.Vector2(0, 0) },
-        uMeteorChance: { value: 0.3 },
-        uDaylight: shared.uDaylight,
-        uGolden: shared.uGolden,
-        uTwilight: shared.uTwilight,
-        uNight: shared.uNight,
-        uFog: shared.uFog,
-        uMoonLight: shared.uMoonLight,
-        uDarkClarity: shared.uDarkClarity,
-        uGreenFlash: shared.uGreenFlash,
-        uTime: shared.uTime,
+        uCloudSkyTex: cloudTexUniform,
+        uHasCloudTex: hasCloudTexUniform,
+        uFallbackZenith: skyZenithUniform,
+        uFallbackHorizon: skyHorizonUniform,
       },
-      side: THREE.BackSide,
+      depthTest: false,
       depthWrite: false,
       fog: false,
       toneMapped: false,
     }),
   );
-  const skyPoleUniform = skyMat.uniforms["uPoleDir"] as { value: THREE.Vector3 };
-  const skyStormUniform = skyMat.uniforms["uStorm"] as { value: number };
-  const skyWetUniform = skyMat.uniforms["uWet"] as { value: number };
-  const skyAuroraUniform = skyMat.uniforms["uAurora"] as { value: number };
-  const skyLightningUniform = skyMat.uniforms["uLightning"] as { value: THREE.Vector2 };
-  const skyMeteorUniform = skyMat.uniforms["uMeteorChance"] as { value: number };
-
-  const skyMesh = new THREE.Mesh(skyGeo, skyMat);
-  skyMesh.name = "DiurnalSkyDome";
+  const skyMesh = new THREE.Mesh(skyQuadGeo, skyMat);
+  skyMesh.name = "VolumetricCloudSkyBackdrop";
+  skyMesh.frustumCulled = false;
   skyMesh.renderOrder = -10;
   group.add(skyMesh);
 
-  // 1b. Star field: real bright stars plus a seeded faint field, one point each.
+  // 1b. Star field: real bright stars plus a seeded faint field, occluded by 3D cloud transmittance.
   const starRecords = buildStarField(qualityTier === "high" ? 26000 : 7000, qualityTier === "high" ? 8.8 : 7.4);
   const starPositions = new Float32Array(starRecords.length * 3);
   const starMeta = new Float32Array(starRecords.length * 3);
@@ -1866,10 +1863,9 @@ export function buildOceanDeck(
       uniforms: {
         uCelToWorld: shared.uCelToWorld,
         uMoonDir: shared.uMoonDir,
-        uCloudDrift: cloudDriftUniform,
-        uCloudCover: shared.uCloudCover,
+        uCloudSkyTex: cloudTexUniform,
+        uHasCloudTex: hasCloudTexUniform,
         uNight: shared.uNight,
-        uFog: shared.uFog,
         uDarkClarity: shared.uDarkClarity,
         uTime: shared.uTime,
         uPixelScale: starPixelScale,
@@ -1886,8 +1882,8 @@ export function buildOceanDeck(
   starPoints.name = "CelestialStarField";
   starPoints.frustumCulled = false;
   starPoints.renderOrder = -9;
-  starPoints.onBeforeRender = (renderer) => {
-    starPixelScale.value = renderer.getPixelRatio();
+  starPoints.onBeforeRender = (r) => {
+    starPixelScale.value = r.getPixelRatio();
   };
   group.add(starPoints);
 
@@ -1934,6 +1930,13 @@ export function buildOceanDeck(
         uFlash: oceanFlashUniform,
         uRain: oceanRainUniform,
         uWetSky: oceanWetSkyUniform,
+        uSkyZenith: skyZenithUniform,
+        uSkyHorizon: skyHorizonUniform,
+        uSkyDirect: skyDirectUniform,
+        uSkyHalo: skyHaloUniform,
+        uCloudSkyTex: cloudTexUniform,
+        uHasCloudTex: hasCloudTexUniform,
+        uViewportSize: viewportSizeUniform,
       },
       fog: false,
       toneMapped: false,
@@ -1942,6 +1945,9 @@ export function buildOceanDeck(
   const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
   oceanMesh.name = "PacificOcean360";
   oceanMesh.position.set(0, OCEAN_Y, 0);
+  oceanMesh.onBeforeRender = (r) => {
+    r.getDrawingBufferSize(viewportSizeUniform.value);
+  };
   group.add(oceanMesh);
 
   // 3. Archipelago, Sea Stacks, Wind-Swaying Pines & Headland Lighthouse
@@ -1982,13 +1988,6 @@ export function buildOceanDeck(
 
     shared.uWindDir.value.set(seascape.windDirXZ[0], seascape.windDirXZ[1]);
     shared.uWindSpeed.value = seascape.windSpeedMps;
-    // Clouds are carried a little further each frame; see uCloudDrift in the sky shader.
-    const driftStep = Math.min(1, Math.max(0, elapsedSec - lastCloudDriftSec));
-    lastCloudDriftSec = elapsedSec;
-    const windLength = Math.hypot(seascape.windDirXZ[0], seascape.windDirXZ[1]) || 1;
-    const cloudSpeed = (0.0008 + seascape.windSpeedMps * 0.00075) * driftStep;
-    cloudDriftUniform.value.x += (seascape.windDirXZ[0] / windLength) * cloudSpeed;
-    cloudDriftUniform.value.y += (seascape.windDirXZ[1] / windLength) * cloudSpeed;
     shared.uGust.value = seascape.gustStrength;
     shared.uTideOffset.value = seascape.tideOffsetUnits;
     shared.uDaylight.value = seascape.daylightFactor;
@@ -2001,26 +2000,23 @@ export function buildOceanDeck(
     shared.uBeaconIntensity.value = seascape.beaconIntensity;
     shared.uLighthouseAngle.value = seascape.lighthouseSweepAngleRad;
 
+    const rig = seascape.cloudRig;
+    skyZenithUniform.value.set(rig.zenith[0], rig.zenith[1], rig.zenith[2]);
+    skyHorizonUniform.value.set(rig.horizon[0], rig.horizon[1], rig.horizon[2]);
+    skyDirectUniform.value.set(rig.direct[0], rig.direct[1], rig.direct[2]);
+    skyHaloUniform.value = rig.halo;
+
     const m = seascape.celestialToWorld;
     shared.uCelToWorld.value.set(
       m[0] ?? 1, m[1] ?? 0, m[2] ?? 0,
       m[3] ?? 0, m[4] ?? 1, m[5] ?? 0,
       m[6] ?? 0, m[7] ?? 0, m[8] ?? 1,
     );
-    // The celestial pole is the image of the equatorial +Z axis.
     skyPoleUniform.value.set(m[2] ?? 0, m[5] ?? 1, m[8] ?? 0);
     shared.uCloudCover.value = seascape.cloudCover;
     shared.uFog.value = seascape.fogAmount;
     shared.uMoonLight.value = seascape.moonIllumination;
-    skyStormUniform.value = seascape.stormActivity;
-    // Steady rain already closes the sky; a downpour cannot close it further.
-    const wetSky = Math.min(1, 1.6 * Math.max(seascape.rainAmount, seascape.snowAmount * 0.7));
-    skyWetUniform.value = wetSky;
-    oceanWetSkyUniform.value = wetSky;
-    skyAuroraUniform.value = seascape.auroraActivity;
-    skyLightningUniform.value.set(seascape.lightningBearing, seascape.lightningFlash);
-    // The sky offers a meteor every 23 s slot; shower nights fill most of them.
-    skyMeteorUniform.value = Math.min(0.95, (seaLifeAt(seascape.worldMs).meteorRate * 23) / 60);
+    oceanWetSkyUniform.value = Math.min(1, 1.6 * Math.max(seascape.rainAmount, seascape.snowAmount * 0.7));
     starPoints.visible = seascape.nightFactor > 0.01;
     if (sailboatPresent) {
       sailboatPose(elapsedSec, boatPose);
@@ -2043,13 +2039,37 @@ export function buildOceanDeck(
     lighthouseRotor.visible = b > 0.01;
   };
 
+  const renderSkyPass = (
+    threeRenderer: THREE.WebGLRenderer,
+    camera: THREE.PerspectiveCamera,
+    seascape: SeascapeState,
+  ): void => {
+    if (!volumetricClouds) return;
+    volumetricClouds.render(threeRenderer, camera, {
+      preset: seascape.cloudPreset,
+      seed: seascape.cloudSeed,
+      lightDir: shared.uKeyDir.value,
+      moonDir: shared.uMoonDir.value,
+      moonSunDir: moonSunDirUniform.value,
+      poleDir: skyPoleUniform.value,
+      celToWorld: shared.uCelToWorld.value,
+      rig: seascape.cloudRig,
+      nightFactor: seascape.nightFactor,
+      darkClarity: seascape.darkSkyClarity,
+      windSpeed: seascape.windSpeedMps,
+      seconds: shared.uTime.value,
+    });
+  };
+
   const dispose = (): void => {
+    volumetricClouds?.dispose();
     reg.dispose();
   };
 
   return {
     group,
     update,
+    renderSkyPass,
     setSailboatPresent: (present: boolean): void => {
       sailboatPresent = present;
     },

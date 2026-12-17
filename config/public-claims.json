@@ -1,0 +1,1969 @@
+{
+  "tools.cumulus": [
+    "blog/documentation-drift.md",
+    "blog/documentation-drift/index.html",
+    "cumulus.md",
+    "cumulus/index.html",
+    "developers.md",
+    "developers/index.html",
+    "docs/clawhub-and-agent-skills-browser-automation.md",
+    "docs/clawhub-and-agent-skills-browser-automation/index.html",
+    "llms-full.txt"
+  ],
+  "tools.cumulus.install": [
+    "cumulus/index.html",
+    "cumulus.md",
+    "developers.md",
+    "developers/index.html",
+    "llms-full.txt"
+  ],
+  "tools.cumulus.cases": [
+    "blog/documentation-drift.md",
+    "blog/documentation-drift/index.html",
+    "blog/atom.xml",
+    "blog/rss.xml",
+    "blog/feed.xml",
+    "cumulus/index.html",
+    "cumulus.md"
+  ],
+  "tools.cumulus.replay": [
+    "blog/atom.xml",
+    "blog/documentation-drift.md",
+    "blog/documentation-drift/index.html",
+    "blog/feed.xml",
+    "blog/rss.xml",
+    "cumulus.md",
+    "cumulus/index.html",
+    "developers.md",
+    "developers/index.html",
+    "llms-full.txt"
+  ],
+  "tools.spec": [
+    "compare/aws-kiro-spec-driven-ide-vs-vapor/index.html",
+    "compare/aws-kiro-spec-driven-ide-vs-vapor.md",
+    "developers/index.html",
+    "developers.md",
+    "vapor-spec/index.html",
+    "vapor-spec.md",
+    "llms-full.txt"
+  ],
+  "tools.vlint": [
+    "blog/visual-linting-without-screenshots.md",
+    "blog/visual-linting-without-screenshots/index.html",
+    "compare/applitools-percy-chromatic-alternatives.md",
+    "compare/applitools-percy-chromatic-alternatives/index.html",
+    "compare/playwright-tohavescreenshot-vs-visual-linting.md",
+    "compare/playwright-tohavescreenshot-vs-visual-linting/index.html",
+    "developers.md",
+    "developers/index.html",
+    "docs/clawhub-and-agent-skills-browser-automation.md",
+    "docs/clawhub-and-agent-skills-browser-automation/index.html",
+    "vlint.md",
+    "vlint/docs/how-it-compares.md",
+    "vlint/docs/how-it-compares/index.html",
+    "vlint/docs/reference.md",
+    "vlint/docs/reference/index.html",
+    "vlint/docs/setting-up.md",
+    "vlint/docs/setting-up/index.html",
+    "vlint/index.html",
+    "llms-full.txt"
+  ],
+  "pro.monthly": [
+    "llms.txt",
+    "llms-full.txt",
+    "directory.md"
+  ],
+  "cli.platforms": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
+    "directory.md",
+    "directory/index.html",
+    "docs/faq.md",
+    "docs/faq/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "download/index.html",
+    "index.html",
+    "pricing/index.html",
+    "tools.md",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html",
+    "tools/index.html",
+    "llms-full.txt",
+    "index.md",
+    "download.md",
+    "harness/index.html",
+    "harness.md"
+  ],
+  "cli.license": [
+    "index.html",
+    "index.md",
+    "pricing.md",
+    "pricing/index.html"
+  ],
+  "cli.landing": [
+    "harness/index.html",
+    "harness.md",
+    "blog/atom.xml",
+    "blog/rss.xml",
+    "blog/feed.xml",
+    "compare/aws-codecommit-alternatives.md",
+    "compare/aws-codecommit-alternatives/index.html",
+    "compare/forgejo-vs-gitea.md",
+    "compare/forgejo-vs-gitea/index.html",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging.md",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html",
+    "compare/adversarial-agent-review-vs-ai-code-review-bots.md",
+    "compare/adversarial-agent-review-vs-ai-code-review-bots/index.html"
+  ],
+  "cli.tracking": [
+    "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging.md"
+  ],
+  "cli.missions": [
+    "blog/always-on-agent-harnesses-market-map.md",
+    "blog/claude-code-worktree-rust-disk-space.md",
+    "blog/claude-code-worktree-rust-disk-space/index.html",
+    "compare/claude-agent-teams-and-cowork-vs-vapor.md",
+    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html",
+    "compare/coding-agent-memory-and-coordination.md",
+    "compare/coding-agent-memory-and-coordination/index.html",
+    "compare/openclaw-vs-hermes-agent-vs-vapor.md",
+    "compare/openclaw-vs-hermes-agent-vs-vapor/index.html",
+    "docs/claude-code-auto-mode-and-permission-guardrails.md",
+    "docs/claude-code-channels-and-webhook-triggers.md",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "forum.md",
+    "llms-full.txt",
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/check-a-guide.md",
+    "workflows/check-a-guide/index.html"
+  ],
+  "cli.updates": [
+    "docs/updates.md"
+  ],
+  "cli.messaging": [
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html"
+  ],
+  "cli.commands": [
+    "harness.md",
+    "docs/getting-started.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "pricing/index.html",
+    "pricing.md",
+    "harness/index.html"
+  ],
+  "browser.install": [
+    "browser/index.html",
+    "browser.md",
+    "docs/vapor-browser.md",
+    "docs/faq.md",
+    "docs/getting-started.md",
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-agent-browser-and-browser-use.md",
+    "docs/clawhub-and-agent-skills-browser-automation.md",
+    "docs/clawhub-and-agent-skills-browser-automation/index.html",
+    "docs/vapor-browser/index.html",
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html",
+    "download/index.html",
+    "download.md",
+    "llms-full.txt"
+  ],
+  "browser.archive": [
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-agent-browser-and-browser-use.md",
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "compare/vapor-browser-vs-agent-browser-and-browser-use/index.html"
+  ],
+  "browser.commands": [
+    "browser/index.html",
+    "browser.md",
+    "docs/vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser.md",
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "docs/authenticated-browser-workflows-and-human-handoff.md",
+    "docs/authenticated-browser-workflows-and-human-handoff/index.html",
+    "docs/vapor-browser/index.html",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "templates/playwright-and-vapor-browser-testing.md",
+    "templates/playwright-and-vapor-browser-testing/index.html",
+    "llms-full.txt"
+  ],
+  "mac.install": [
+    "app.md",
+    "blog/always-on-agent-harnesses-market-map.md",
+    "compare/claude-code-ui-wrappers-vs-vapor.md",
+    "compare/claude-code-ui-wrappers-vs-vapor/index.html",
+    "docs/faq.md",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "download.md",
+    "download/index.html",
+    "index.html",
+    "index.md",
+    "app/index.html",
+    "llms-full.txt"
+  ],
+  "mac.launcher": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "buildlog.md",
+    "buildlog/index.html"
+  ],
+  "trail.install": [
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/agent-cost-calculator.md",
+    "models/claude-code-pricing-and-token-rates.md",
+    "models/claude-team-and-enterprise-coding.md",
+    "docs/faq.md",
+    "models/google-gemini-api-and-ai-ultra-pricing.md",
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "blog/agent-tracing-tools.md",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html",
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "download/index.html",
+    "download.md",
+    "pricing/index.html",
+    "pricing.md",
+    "llms-full.txt"
+  ],
+  "trail.fuel": [
+    "docs/coding-agent-pricing-and-quotas.md",
+    "tools/agent-cost-calculator.md",
+    "docs/faq.md",
+    "docs/missions.md",
+    "docs/quota-errors-and-limit-troubleshooting.md",
+    "models/claude-team-and-enterprise-coding.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "buildlog.md",
+    "buildlog/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
+  ],
+  "trail.privacy": [
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/faq.md",
+    "compare.md",
+    "tools/agent-cost-calculator.md",
+    "privacy.md",
+    "privacy/index.html",
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
+  ],
+  "trail.approvals": [
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html",
+    "privacy.md",
+    "privacy/index.html",
+    "docs/faq.md",
+    "docs/claude-code-auto-mode-and-permission-guardrails.md",
+    "blog/subscription-yield-measured-locally.md",
+    "docs/claude-code-auto-mode-and-permission-guardrails/index.html",
+    "llms-full.txt"
+  ],
+  "pro.trial": [
+    "docs/cloud-relay.md",
+    "pricing/index.html",
+    "llms-full.txt",
+    "pricing.md"
+  ],
+  "pro.enterprise": [
+    "pricing.md",
+    "pricing/index.html",
+    "llms-full.txt",
+    "account/index.html"
+  ],
+  "signin.email": [
+    "auth/index.html",
+    "auth/verify/index.html"
+  ],
+  "signin.passkey": [
+    "auth/index.html"
+  ],
+  "access.iphone-beta": [
+    "app.md",
+    "app/index.html",
+    "download.md",
+    "download/index.html",
+    "pricing.md",
+    "pricing/index.html",
+    "privacy.md",
+    "privacy/index.html",
+    "llms-full.txt"
+  ],
+  "billing.controls": [
+    "account/index.html",
+    "auth/index.html",
+    "auth/verify/index.html",
+    "docs/faq.md",
+    "docs/faq/index.html",
+    "pricing.md",
+    "pricing/index.html",
+    "llms-full.txt"
+  ],
+  "trail.commands": [
+    "docs/coding-agent-pricing-and-quotas.md",
+    "tools/agent-cost-calculator.md",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "docs/openai-codex-cli-install-config-and-pooling.md",
+    "compare/antigravity-vs-cursor.md",
+    "docs/quota-errors-and-limit-troubleshooting.md",
+    "models/deepseek-coding-models-api-pricing.md",
+    "models/cursor-pro-ultra-and-business-pricing.md",
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "blog/agent-tracing-tools.md",
+    "blog/always-on-agent-harnesses-market-map.md",
+    "compare/antigravity-vs-cursor/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html",
+    "docs/quota-errors-and-limit-troubleshooting/index.html",
+    "blog/claude-code-pricing-and-real-session-costs/index.html",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "tools/agent-cost-calculator/index.html",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html"
+  ],
+  "music.smart": [
+    "music/play/index.html",
+    "music/piano-roll/index.html",
+    "music/midi-editor/index.html",
+    "music/synth/index.html",
+    "music/chord-generator/index.html",
+    "music/circle-of-fifths/index.html",
+    "music/tap-tempo/index.html",
+    "music/808-drum-machine/index.html",
+    "music/minor-pentatonic-scale/index.html",
+    "music/a-minor-pentatonic-scale/index.html",
+    "music/e-minor-pentatonic-scale/index.html",
+    "music/major-pentatonic-scale/index.html",
+    "music/dorian-scale/index.html",
+    "music/piano-scales/index.html",
+    "music/common-chord-progressions/index.html",
+    "music/piano-chords/index.html",
+    "music/sad-chord-progressions/index.html",
+    "music/jazz-chord-progressions/index.html",
+    "music/royal-road-chord-progression/index.html"
+  ],
+  "cli.handoff": [
+    "harness/index.html",
+    "harness.md",
+    "docs/in-place-rotation.md",
+    "models/claude-pro-vs-max-5x-20x.md",
+    "blog/above-the-harness.md",
+    "blog/rex-and-the-layer-above-the-harness.md",
+    "blog/above-the-harness/index.html",
+    "blog/rex-and-the-layer-above-the-harness/index.html",
+    "docs/in-place-rotation/index.html",
+    "docs/getting-started/index.html"
+  ],
+  "cli.rotation": [
+    "harness/index.html",
+    "harness.md",
+    "docs/getting-started.md",
+    "docs/in-place-rotation.md",
+    "blog/above-the-harness.md",
+    "blog/rex-and-the-layer-above-the-harness.md",
+    "blog/above-the-harness/index.html",
+    "blog/rex-and-the-layer-above-the-harness/index.html",
+    "docs/in-place-rotation/index.html",
+    "docs/getting-started/index.html",
+    "index.html",
+    "index.md",
+    "pricing/index.html",
+    "pricing.md",
+    "compare/antigravity-vs-cursor.md",
+    "compare/antigravity-vs-cursor/index.html",
+    "models.md",
+    "models/index.html",
+    "tools/subscription-pool-planner.md",
+    "tools/subscription-pool-planner/index.html",
+    "compare.md",
+    "compare/index.html"
+  ],
+  "cli.forges": [
+    "harness/index.html",
+    "harness.md"
+  ],
+  "cli.forge-actions": [
+    "harness.md",
+    "compare/forgejo-vs-gitea.md",
+    "compare/forgejo-vs-gitea/index.html",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging.md",
+    "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html"
+  ],
+  "cli.routing": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
+  ],
+  "cli.update-restart": [
+    "docs/updates.md"
+  ],
+  "cli.harness": [
+    "docs/openai-codex-cli-install-config-and-pooling.md",
+    "docs/pool-and-rex.md",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "tools/coding-agent-workstation-bootstrap.md"
+  ],
+  "cli.daemon": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html",
+    "docs/updates.md",
+    "docs/updates/index.html",
+    "download.md",
+    "download/index.html",
+    "harness.md",
+    "harness/index.html",
+    "index.html",
+    "index.md",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html"
+  ],
+  "cli.cloud": [
+    "docs/cloud-relay.md",
+    "docs/remote-and-mobile-coding-agents.md",
+    "privacy.md",
+    "device/index.html",
+    "docs/cloud-relay/index.html",
+    "llms-full.txt"
+  ],
+  "cli.sessions": [
+    "docs/cloud-relay.md",
+    "docs/rex-task-dispatch.md",
+    "docs/git-worktrees-for-coding-agents.md"
+  ],
+  "cli.dispatch": [
+    "docs/git-worktrees-for-coding-agents.md",
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html",
+    "tools/routing-toml-simulator.md",
+    "tools/routing-toml-simulator/index.html",
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html"
+  ],
+  "cli.worktrees": [
+    "docs/git-worktrees-for-coding-agents.md",
+    "compare/codex-vs-claude-code.md",
+    "compare/codex-vs-claude-code/index.html"
+  ],
+  "cli.plugins": [
+    "docs/plugins.md",
+    "docs/hooks-and-cross-agent-lifecycle.md",
+    "docs/reset-claiming.md",
+    "docs/plugins/index.html",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "docs/hooks-and-cross-agent-lifecycle/index.html"
+  ],
+  "cli.files": [
+    "privacy.md",
+    "llms-full.txt"
+  ],
+  "cli.search": [
+    "llms-full.txt",
+    "forum.md",
+    "forum/index.html"
+  ],
+  "cli.ask": [
+    "workflows/editorial-missions.md",
+    "workflows/editorial-missions/index.html"
+  ],
+  "pro.grace": [
+    "docs/cloud-relay.md",
+    "llms-full.txt"
+  ],
+  "device.idle": [
+    "docs/cloud-relay.md",
+    "llms-full.txt"
+  ],
+  "browser.utilities": [
+    "docs/vapor-browser.md",
+    "docs/clawhub-and-agent-skills-browser-automation.md",
+    "docs/vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html"
+  ],
+  "mac.browser": [
+    "docs/vapor-browser.md",
+    "docs/getting-started.md",
+    "browser/index.html",
+    "docs/updates.md",
+    "download/index.html",
+    "download.md"
+  ],
+  "browser.telemetry": [
+    "privacy.md",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "mac.telemetry": [
+    "privacy.md",
+    "docs/telemetry.md"
+  ],
+  "tools.cumulus.passages": [
+    "cumulus/index.html",
+    "cumulus.md"
+  ],
+  "tools.cumulus.batch": [
+    "cumulus/index.html",
+    "cumulus.md"
+  ],
+  "cli.telemetry": [
+    "docs/faq.md",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "tools.skills": [
+    "docs/clawhub-and-agent-skills-browser-automation.md",
+    "docs/clawhub-and-agent-skills-browser-automation/index.html",
+    "llms-full.txt"
+  ],
+  "music.desktop": [
+    "music/index.html"
+  ],
+  "music.cli": [
+    "music/docs/index.html",
+    "music/skill.md",
+    "llms-full.txt"
+  ],
+  "music.buses": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "music.form": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "tools.vlint.exit": [
+    "vlint/docs/reference.md",
+    "vlint/docs/reference/index.html",
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html",
+    "blog/visual-linting-without-screenshots.md",
+    "blog/visual-linting-without-screenshots/index.html",
+    "vocab/skill.md",
+    "vocab/skill/index.html",
+    "llms-full.txt",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vlint.md",
+    "vlint/index.html"
+  ],
+  "tools.vlint.journeys": [
+    "vlint.md",
+    "vlint/docs/how-it-compares.md",
+    "vlint/docs/how-it-compares/index.html",
+    "vlint/docs/recipes.md",
+    "vlint/docs/recipes/index.html",
+    "vlint/docs/reference.md",
+    "vlint/docs/reference/index.html",
+    "vlint/docs/user-journeys.md",
+    "vlint/docs/user-journeys/index.html",
+    "vlint/index.html"
+  ],
+  "tools.vlint.limits": [
+    "vlint/docs/quickstart.md",
+    "vlint/docs/quickstart/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vlint/docs/how-it-works.md",
+    "vlint/docs/how-it-works/index.html",
+    "vlint.md",
+    "vlint/index.html"
+  ],
+  "browser.wait": [
+    "docs/authenticated-browser-workflows-and-human-handoff.md",
+    "docs/authenticated-browser-workflows-and-human-handoff/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html"
+  ],
+  "cli.crash": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "trail.tiers": [
+    "docs/context-engineering-compaction-and-subagents.md",
+    "docs/context-engineering-compaction-and-subagents/index.html",
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "forum/claude-code-200k-context-cliff-and-compact-timing.md",
+    "tools/context-window-and-compaction-simulator.md",
+    "tools/context-window-and-compaction-simulator/index.html"
+  ],
+  "cli.forum": [
+    "blog/always-on-agent-harnesses-market-map.md",
+    "blog/always-on-agent-harnesses-market-map/index.html",
+    "compare/coding-agent-memory-and-coordination.md",
+    "compare/coding-agent-memory-and-coordination/index.html",
+    "compare/openclaw-vs-claude-code.md",
+    "compare/openclaw-vs-claude-code/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "forum.md",
+    "forum/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "llms-full.txt",
+    "docs/remote-and-mobile-coding-agents/index.html",
+    "docs/remote-and-mobile-coding-agents.md",
+    "index.html",
+    "index.md",
+    "app/index.html",
+    "app.md",
+    "pricing/index.html",
+    "pricing.md"
+  ],
+  "mac.transport": [
+    "docs/post-quantum-security.md",
+    "docs/post-quantum-security/index.html",
+    "tools/post-quantum-readiness-calculator.md",
+    "tools/post-quantum-readiness-calculator/index.html"
+  ],
+  "cli.claude-reset": [
+    "docs/reset-claiming.md",
+    "docs/reset-claiming/index.html",
+    "docs/faq.md",
+    "docs/faq/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html"
+  ],
+  "tools.vlint.install": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html",
+    "vlint/docs/reference.md",
+    "vlint/docs/reference/index.html",
+    "vlint/docs/quickstart.md",
+    "vlint/docs/quickstart/index.html",
+    "blog/visual-linting-without-screenshots.md",
+    "blog/visual-linting-without-screenshots/index.html",
+    "vlint/docs/for-coding-agents.md",
+    "vlint/docs/for-coding-agents/index.html",
+    "developers.md",
+    "developers/index.html",
+    "llms-full.txt"
+  ],
+  "plans.auth": [
+    "docs/openai-codex-cli-install-config-and-pooling.md",
+    "docs/openai-codex-cli-install-config-and-pooling/index.html",
+    "docs/opencode-and-oh-my-opencode-setup-with-vapor.md",
+    "docs/opencode-and-oh-my-opencode-setup-with-vapor/index.html"
+  ],
+  "pricing.claude.seats": [
+    "models/claude-team-and-enterprise-coding.md",
+    "models/claude-team-and-enterprise-coding/index.html"
+  ],
+  "pricing.grok.legacy": [
+    "models/cursor-pro-ultra-and-business-pricing.md",
+    "models/cursor-pro-ultra-and-business-pricing/index.html"
+  ],
+  "pricing.google.carbon": [
+    "models/google-gemini-api-and-ai-ultra-pricing.md",
+    "models/google-gemini-api-and-ai-ultra-pricing/index.html"
+  ],
+  "pricing.planner": [
+    "tools/subscription-pool-planner.md",
+    "tools/subscription-pool-planner/index.html"
+  ],
+  "pricing.example.opus": [
+    "tools/agent-cost-calculator.md",
+    "tools/agent-cost-calculator/index.html"
+  ],
+  "pricing.claude.personal": [
+    "models/claude-code-pricing-and-token-rates.md",
+    "models/claude-code-pricing-and-token-rates/index.html",
+    "models/claude-pro-vs-max-5x-20x.md",
+    "models/claude-pro-vs-max-5x-20x/index.html"
+  ],
+  "pricing.claude.cache": [
+    "models/claude-code-pricing-and-token-rates.md",
+    "models/claude-code-pricing-and-token-rates/index.html",
+    "models/claude-pro-vs-max-5x-20x.md",
+    "models/claude-pro-vs-max-5x-20x/index.html",
+    "models/claude-opus-and-sonnet-api-pricing.md",
+    "models/claude-opus-and-sonnet-api-pricing/index.html",
+    "models/claude-team-and-enterprise-coding.md",
+    "models/claude-team-and-enterprise-coding/index.html",
+    "models/cursor-pro-ultra-and-business-pricing.md",
+    "models/cursor-pro-ultra-and-business-pricing/index.html",
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "blog/claude-code-pricing-and-real-session-costs/index.html"
+  ],
+  "pricing.openai": [
+    "models/openai-codex-and-gpt-api-pricing.md",
+    "models/openai-codex-and-gpt-api-pricing/index.html"
+  ],
+  "pricing.deepseek": [
+    "models/deepseek-coding-models-api-pricing.md",
+    "models/deepseek-coding-models-api-pricing/index.html"
+  ],
+  "pricing.reference": [
+    "tools/agent-cost-calculator.md",
+    "tools/agent-cost-calculator/index.html"
+  ],
+  "forge.forgejo": [
+    "compare/forgejo-vs-gitea.md",
+    "compare/forgejo-vs-gitea/index.html",
+    "compare.md",
+    "compare/index.html",
+    "directory.md"
+  ],
+  "forge.gitea": [
+    "compare/forgejo-vs-gitea.md",
+    "compare/forgejo-vs-gitea/index.html"
+  ],
+  "forge.review-models": [
+    "compare/aws-codecommit-alternatives.md",
+    "compare/aws-codecommit-alternatives/index.html"
+  ],
+  "tools.contrast": [
+    "tools/theme-contrast-checker.md",
+    "tools/theme-contrast-checker/index.html"
+  ],
+  "clients.usage": [
+    "docs/quota-errors-and-limit-troubleshooting.md",
+    "docs/quota-errors-and-limit-troubleshooting/index.html",
+    "compare/antigravity-vs-cursor.md",
+    "compare/antigravity-vs-cursor/index.html",
+    "models.md",
+    "models/index.html",
+    "tools/subscription-pool-planner.md",
+    "tools/subscription-pool-planner/index.html"
+  ],
+  "clients.install": [
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "docs/openai-codex-cli-install-config-and-pooling.md",
+    "docs/openai-codex-cli-install-config-and-pooling/index.html",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html"
+  ],
+  "clients.remove": [
+    "docs/clean-uninstall-and-reset-claude-code-codex-antigravity.md",
+    "docs/clean-uninstall-and-reset-claude-code-codex-antigravity/index.html"
+  ],
+  "apple.requirements": [
+    "browser/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html",
+    "index.html",
+    "docs/getting-started/index.html",
+    "docs/getting-started.md"
+  ],
+  "clients.cowork": [
+    "compare/claude-agent-teams-and-cowork-vs-vapor.md",
+    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html"
+  ],
+  "templates.cargo": [
+    "templates/rust-cargo-and-workspace.md",
+    "templates/rust-cargo-and-workspace/index.html"
+  ],
+  "skills.discovery": [
+    "docs/cli-skills-and-mcp-setup.md",
+    "docs/cli-skills-and-mcp-setup/index.html",
+    "templates/best-claude-code-skills-and-mcp-servers.md",
+    "templates/best-claude-code-skills-and-mcp-servers/index.html",
+    "blog/claude-code-skills-and-skill-md.md",
+    "blog/claude-code-skills-and-skill-md/index.html",
+    "docs/structured-agent-skills-and-tdd-workflows.md",
+    "docs/structured-agent-skills-and-tdd-workflows/index.html"
+  ],
+  "mcp.settings": [
+    "docs/cli-skills-and-mcp-setup.md",
+    "docs/cli-skills-and-mcp-setup/index.html",
+    "tools/mcp-vs-cli-token-estimator.md",
+    "tools/mcp-vs-cli-token-estimator/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html"
+  ],
+  "mcp.stdio": [
+    "forum/mcp-stdio-jsonrpc-stdout-corruption-and-schema-bloat.md",
+    "forum/mcp-stdio-jsonrpc-stdout-corruption-and-schema-bloat/index.html"
+  ],
+  "mcp.context": [
+    "docs/cli-skills-and-mcp-setup.md",
+    "docs/cli-skills-and-mcp-setup/index.html",
+    "tools/mcp-vs-cli-token-estimator.md",
+    "tools/mcp-vs-cli-token-estimator/index.html",
+    "forum/mcp-stdio-jsonrpc-stdout-corruption-and-schema-bloat.md",
+    "forum/mcp-stdio-jsonrpc-stdout-corruption-and-schema-bloat/index.html"
+  ],
+  "hooks.claude": [
+    "docs/hooks-and-cross-agent-lifecycle.md",
+    "docs/hooks-and-cross-agent-lifecycle/index.html",
+    "templates/claude-code-hooks-and-guardrails.md",
+    "templates/claude-code-hooks-and-guardrails/index.html"
+  ],
+  "clients.permissions": [
+    "docs/coding-agent-sandboxing-and-permissions.md",
+    "docs/coding-agent-sandboxing-and-permissions/index.html",
+    "docs/claude-code-auto-mode-and-permission-guardrails.md",
+    "docs/claude-code-auto-mode-and-permission-guardrails/index.html"
+  ],
+  "codex.sandbox": [
+    "docs/coding-agent-sandboxing-and-permissions.md",
+    "docs/coding-agent-sandboxing-and-permissions/index.html",
+    "forum/codex-cli-landlock-seatbelt-eperm-sandbox-fixes.md",
+    "forum/codex-cli-landlock-seatbelt-eperm-sandbox-fixes/index.html",
+    "tools/agent-sandbox-policy-builder.md",
+    "tools/agent-sandbox-policy-builder/index.html"
+  ],
+  "tools.permissions": [
+    "tools/agent-sandbox-policy-builder.md",
+    "tools/agent-sandbox-policy-builder/index.html",
+    "docs/claude-code-auto-mode-and-permission-guardrails.md",
+    "docs/claude-code-auto-mode-and-permission-guardrails/index.html",
+    "docs/coding-agent-sandboxing-and-permissions.md",
+    "docs/coding-agent-sandboxing-and-permissions/index.html"
+  ],
+  "tools.vlint.pixels": [
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "blog/dark-mode-contrast-linting.md",
+    "blog/dark-mode-contrast-linting/index.html"
+  ],
+  "tools.vlint.images": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vocab/defects/stretched-image.md",
+    "vocab/defects/stretched-image/index.html",
+    "vocab/aspect-ratio.md",
+    "vocab/aspect-ratio/index.html",
+    "vocab/masonry-layout.md",
+    "vocab/masonry-layout/index.html",
+    "vocab/avatar.md",
+    "vocab/avatar/index.html"
+  ],
+  "tools.vlint.requests": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vlint/docs/how-it-works.md",
+    "vlint/docs/how-it-works/index.html"
+  ],
+  "work.missions": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "workflows/index.html",
+    "workflows.md",
+    "index.md",
+    "index.html"
+  ],
+  "work.field": [
+    "forum.md",
+    "forum/index.html",
+    "llms.txt",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "docs/plugins.md",
+    "docs/plugins/index.html",
+    "index.html",
+    "index.md"
+  ],
+  "rex.panel": [
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html",
+    "llms-full.txt"
+  ],
+  "rex.placement": [
+    "app.md",
+    "app/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/git-worktrees-for-coding-agents.md",
+    "docs/git-worktrees-for-coding-agents/index.html",
+    "docs/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html",
+    "download.md",
+    "download/index.html",
+    "index.html",
+    "index.md"
+  ],
+  "rex.rules": [
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html",
+    "tools/routing-toml-simulator.md",
+    "tools/routing-toml-simulator/index.html"
+  ],
+  "ios.context": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html",
+    "docs/mac-app/index.html",
+    "docs/mac-app.md",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
+  ],
+  "ios.actions": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "relay.sessions": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "llms-full.txt"
+  ],
+  "tools.cumulus.metrics": [
+    "cumulus.md",
+    "cumulus/index.html",
+    "llms-full.txt"
+  ],
+  "tools.cumulus.delta": [
+    "blog/documentation-drift/index.html",
+    "blog/documentation-drift.md",
+    "cumulus.md",
+    "cumulus/index.html"
+  ],
+  "ios.access": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
+    "app.md",
+    "app/index.html",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "llms-full.txt",
+    "pricing.md",
+    "pricing/index.html",
+    "compare/claude-code-ui-wrappers-vs-vapor.md",
+    "compare/claude-code-ui-wrappers-vs-vapor/index.html",
+    "docs/remote-and-mobile-coding-agents.md",
+    "docs/remote-and-mobile-coding-agents/index.html",
+    "docs/faq.md",
+    "docs/faq/index.html",
+    "compare/claude-agent-teams-and-cowork-vs-vapor.md",
+    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html",
+    "download.md",
+    "download/index.html",
+    "docs/mac-app/index.html",
+    "docs/mac-app.md",
+    "docs/reset-claiming/index.html",
+    "docs/reset-claiming.md",
+    "browser.md",
+    "browser/index.html",
+    "index.html",
+    "index.md"
+  ],
+  "relay.storage": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html",
+    "pricing.md",
+    "pricing/index.html"
+  ],
+  "relay.alerts": [
+    "browser.md",
+    "browser/index.html",
+    "index.md",
+    "index.html",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "identity.deletion": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "llms-full.txt",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "pro.cancellation": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html"
+  ],
+  "site.discovery": [
+    "docs/llms-txt-guide.md",
+    "docs/llms-txt-guide/index.html"
+  ],
+  "pro.sync": [
+    "download.md",
+    "download/index.html",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "docs/faq.md",
+    "docs/getting-started.md",
+    "llms-full.txt",
+    "pricing/index.html",
+    "pricing.md"
+  ],
+  "relay.pairing": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "docs/faq.md",
+    "docs/remote-and-mobile-coding-agents.md",
+    "docs/remote-and-mobile-coding-agents/index.html",
+    "llms-full.txt",
+    "pricing.md",
+    "pricing/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "pricing.personal-tiers": [
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html"
+  ],
+  "clients.codex-review": [
+    "compare/codex-vs-claude-code.md",
+    "compare/codex-vs-claude-code/index.html"
+  ],
+  "clients.gemini-access": [
+    "compare/gemini-cli-vs-claude-code-and-codex.md",
+    "compare/gemini-cli-vs-claude-code-and-codex/index.html"
+  ],
+  "clients.opencode": [
+    "compare/opencode-vs-claude-code.md",
+    "compare/opencode-vs-claude-code/index.html"
+  ],
+  "forge.migration": [
+    "compare/forgejo-vs-gitea.md",
+    "compare/forgejo-vs-gitea/index.html"
+  ],
+  "forge.codecommit": [
+    "compare/aws-codecommit-alternatives.md",
+    "compare/aws-codecommit-alternatives/index.html"
+  ],
+  "cli.approvals": [
+    "docs/claude-code-auto-mode-and-permission-guardrails.md",
+    "docs/claude-code-auto-mode-and-permission-guardrails/index.html",
+    "docs/coding-agent-sandboxing-and-permissions.md",
+    "docs/coding-agent-sandboxing-and-permissions/index.html",
+    "tools/agent-sandbox-policy-builder.md",
+    "tools/agent-sandbox-policy-builder/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "harness.md",
+    "harness/index.html"
+  ],
+  "browser.session": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html",
+    "llms-full.txt"
+  ],
+  "browser.phone": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html",
+    "index.html",
+    "index.md"
+  ],
+  "browser.handoff": [
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html",
+    "docs/authenticated-browser-workflows-and-human-handoff.md",
+    "docs/authenticated-browser-workflows-and-human-handoff/index.html",
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "forum/macos-wkwebview-webauthn-passkey-notallowederror.md",
+    "forum/macos-wkwebview-webauthn-passkey-notallowederror/index.html",
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html",
+    "index.html",
+    "index.md"
+  ],
+  "tools.scrubber": [
+    "tools/agent-transcript-markdown-scrubber.md",
+    "tools/agent-transcript-markdown-scrubber/index.html"
+  ],
+  "trail.forecast": [
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "docs/quota-errors-and-limit-troubleshooting.md",
+    "docs/quota-errors-and-limit-troubleshooting/index.html"
+  ],
+  "tools.vlint.geometry": [
+    "blog/visual-linting-without-screenshots.md",
+    "blog/visual-linting-without-screenshots/index.html",
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html"
+  ],
+  "music.lessons": [
+    "music/docs/index.html",
+    "music/piano-roll.md",
+    "music/piano-roll/index.html",
+    "music/midi-editor.md",
+    "music/midi-editor/index.html",
+    "music/synth.md",
+    "music/synth/index.html",
+    "music/chord-generator.md",
+    "music/chord-generator/index.html",
+    "music/circle-of-fifths.md",
+    "music/circle-of-fifths/index.html",
+    "music/tap-tempo.md",
+    "music/tap-tempo/index.html",
+    "music/808-drum-machine.md",
+    "music/808-drum-machine/index.html",
+    "music/minor-pentatonic-scale.md",
+    "music/minor-pentatonic-scale/index.html",
+    "music/a-minor-pentatonic-scale.md",
+    "music/a-minor-pentatonic-scale/index.html",
+    "music/e-minor-pentatonic-scale.md",
+    "music/e-minor-pentatonic-scale/index.html",
+    "music/major-pentatonic-scale.md",
+    "music/major-pentatonic-scale/index.html",
+    "music/dorian-scale.md",
+    "music/dorian-scale/index.html",
+    "music/piano-scales.md",
+    "music/piano-scales/index.html",
+    "music/common-chord-progressions.md",
+    "music/common-chord-progressions/index.html",
+    "music/piano-chords.md",
+    "music/piano-chords/index.html",
+    "music/sad-chord-progressions.md",
+    "music/sad-chord-progressions/index.html",
+    "music/jazz-chord-progressions.md",
+    "music/jazz-chord-progressions/index.html",
+    "music/royal-road-chord-progression.md",
+    "music/royal-road-chord-progression/index.html"
+  ],
+  "music.tempo": [
+    "music/tap-tempo.md",
+    "music/tap-tempo/index.html",
+    "music/docs/index.html",
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt"
+  ],
+  "music.first-light": [
+    "blog/music-sequencer-in-a-url.md",
+    "blog/music-sequencer-in-a-url/index.html",
+    "blog/web-audio-sequencer.md",
+    "blog/web-audio-sequencer/index.html",
+    "compare/vapor-music-vs-strudel-and-sonic-pi.md",
+    "compare/vapor-music-vs-strudel-and-sonic-pi/index.html",
+    "music/docs/index.html"
+  ],
+  "music.audio": [
+    "blog/web-audio-sequencer.md",
+    "blog/web-audio-sequencer/index.html"
+  ],
+  "cli.continuation": [
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/coding-agent-outage-and-cross-vendor-failover.md",
+    "docs/coding-agent-outage-and-cross-vendor-failover/index.html",
+    "index.html",
+    "index.md",
+    "harness/index.html",
+    "harness.md",
+    "pricing/index.html",
+    "pricing.md"
+  ],
+  "site.identity": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "site.telemetry": [
+    "llms-full.txt",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "site.weather": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "cli.host-status": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html"
+  ],
+  "mac.notice": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "native.telemetry-events": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "native.crash-fields": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "native.identity": [
+    "docs/telemetry.md",
+    "docs/telemetry/index.html",
+    "llms-full.txt",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "tools.playwright.install": [
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "blog/visual-linting-without-screenshots.md",
+    "blog/visual-linting-without-screenshots/index.html",
+    "compare/playwright-tohavescreenshot-vs-visual-linting.md",
+    "compare/playwright-tohavescreenshot-vs-visual-linting/index.html",
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html",
+    "vlint/docs/quickstart.md",
+    "vlint/docs/quickstart/index.html"
+  ],
+  "cli.probe": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html"
+  ],
+  "browser.crash": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "cli.identity": [
+    "privacy.md",
+    "privacy/index.html",
+    "docs/telemetry.md",
+    "docs/telemetry/index.html"
+  ],
+  "cli.receipt": [
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html"
+  ],
+  "tools.vlint.receipt": [
+    "vlint.md",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vlint/docs/for-coding-agents.md",
+    "vlint/docs/for-coding-agents/index.html",
+    "vlint/docs/how-it-compares.md",
+    "vlint/docs/how-it-compares/index.html",
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html",
+    "vlint/docs/index.html",
+    "vlint/docs/quickstart.md",
+    "vlint/docs/quickstart/index.html",
+    "vlint/docs/recipes.md",
+    "vlint/docs/recipes/index.html",
+    "vlint/docs/reference.md",
+    "vlint/docs/reference/index.html",
+    "vlint/docs/setting-up.md",
+    "vlint/docs/setting-up/index.html",
+    "vlint/docs/user-journeys.md",
+    "vlint/docs/user-journeys/index.html",
+    "vlint/index.html",
+    "llms-full.txt",
+    "developers.md",
+    "developers/index.html"
+  ],
+  "cli.doctor": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html"
+  ],
+  "music.transfer": [
+    "music/transfer/index.html"
+  ],
+  "music.transfer.guides": [
+    "music/transfer/index.html"
+  ],
+  "music.sharing": [
+    "music/index.html",
+    "music/play/index.html",
+    "music/docs/index.html"
+  ],
+  "mac.recovery": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md"
+  ],
+  "cli.selection": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
+    "blog/atom.xml",
+    "blog/rss.xml",
+    "blog/feed.xml"
+  ],
+  "vocab.methods": [
+    "vocab/accordion.md",
+    "vocab/accordion/index.html",
+    "vocab/combobox.md",
+    "vocab/combobox/index.html",
+    "vocab/defects/low-contrast-surface.md",
+    "vocab/defects/low-contrast-surface/index.html",
+    "vocab/defects/cumulative-layout-shift.md",
+    "vocab/defects/cumulative-layout-shift/index.html",
+    "vocab/compare/dropdown-menu-vs-combobox.md",
+    "vocab/compare/dropdown-menu-vs-combobox/index.html"
+  ],
+  "vocab.skill": [
+    "vocab/skill.md",
+    "vocab/skill/index.html",
+    "vocab/compare/popover-vs-tooltip.md",
+    "vocab/compare/popover-vs-tooltip/index.html",
+    "llms-full.txt"
+  ],
+  "vocab.picker": [
+    "vocab/combobox.md",
+    "vocab/combobox/index.html",
+    "vocab/defects/broken-combobox-popup.md",
+    "vocab/defects/broken-combobox-popup/index.html",
+    "vocab/compare/dropdown-menu-vs-combobox.md",
+    "vocab/compare/dropdown-menu-vs-combobox/index.html"
+  ],
+  "pool.ranking": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "index.html"
+  ],
+  "pool.local": [
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html"
+  ],
+  "trail.sample": [
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html",
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/measuring-ai-subscription-subsidies/index.html"
+  ],
+  "trail.month": [
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "blog/claude-code-pricing-and-real-session-costs/index.html",
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html",
+    "tools/agent-cost-calculator.md",
+    "tools/agent-cost-calculator/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
+  ],
+  "cli.plugin-test": [
+    "docs/plugins.md",
+    "docs/plugins/index.html"
+  ],
+  "tools.vlint.clipping": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html"
+  ],
+  "cli.protocol-fixtures": [
+    "docs/post-quantum-security.md",
+    "docs/post-quantum-security/index.html",
+    "blog/post-quantum-readiness.md",
+    "blog/post-quantum-readiness/index.html",
+    "llms-full.txt",
+    "blog/atom.xml",
+    "blog/feed.xml",
+    "blog/rss.xml"
+  ],
+  "pricing.example.stops": [
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html"
+  ],
+  "music.reference": [
+    "music/docs/index.html"
+  ],
+  "cli.quick-install": [
+    "index.html",
+    "index.md",
+    "harness.md",
+    "harness/index.html",
+    "docs/getting-started/index.html",
+    "docs/getting-started.md",
+    "download/index.html",
+    "download.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
+  ],
+  "tools.vlint.findings": [
+    "vlint.md",
+    "vlint/index.html",
+    "vlint/docs/findings.md",
+    "vlint/docs/findings/index.html",
+    "vlint/llms.txt",
+    "llms.txt",
+    "llms-full.txt"
+  ],
+  "cli.switch-report": [
+    "docs/hooks-and-cross-agent-lifecycle.md",
+    "docs/hooks-and-cross-agent-lifecycle/index.html",
+    "docs/in-place-rotation.md",
+    "docs/in-place-rotation/index.html"
+  ],
+  "cli.trigger-test": [
+    "docs/hooks-and-cross-agent-lifecycle.md",
+    "docs/hooks-and-cross-agent-lifecycle/index.html"
+  ],
+  "pricing.example.context": [
+    "tools/context-window-and-compaction-simulator.md",
+    "tools/context-window-and-compaction-simulator/index.html",
+    "llms-full.txt"
+  ],
+  "pricing.example.models": [
+    "models/cursor-pro-ultra-and-business-pricing.md",
+    "models/cursor-pro-ultra-and-business-pricing/index.html",
+    "models/claude-pro-vs-max-5x-20x.md",
+    "models/claude-pro-vs-max-5x-20x/index.html",
+    "models/google-gemini-api-and-ai-ultra-pricing.md",
+    "models/google-gemini-api-and-ai-ultra-pricing/index.html"
+  ],
+  "pro.local": [
+    "download.md",
+    "download/index.html",
+    "pricing.md",
+    "pricing/index.html",
+    "index.html",
+    "index.md"
+  ],
+  "cli.rollback": [
+    "docs/updates.md",
+    "docs/updates/index.html"
+  ],
+  "mac.harnesses": [
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "app/index.html",
+    "app.md"
+  ],
+  "mac.meters": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "app.md",
+    "app/index.html"
+  ],
+  "mac.notifications": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html"
+  ],
+  "ios.update-check": [
+    "docs/updates.md",
+    "docs/updates/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "cli.update-data": [
+    "docs/updates.md",
+    "docs/updates/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "site.event-forwarding": [
+    "docs/telemetry.md",
+    "docs/telemetry/index.html",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "site.pairing-event": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "pro.call-retention": [
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "clients.codexbar": [
+    "blog/above-the-harness.md",
+    "blog/above-the-harness/index.html",
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html",
+    "blog/atom.xml",
+    "blog/feed.xml",
+    "blog/measuring-ai-subscription-subsidies.md",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "blog/rss.xml",
+    "compare.md",
+    "compare/index.html",
+    "llms-full.txt",
+    "app.md",
+    "app/index.html"
+  ],
+  "clients.agent-browser": [
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "blog/atom.xml",
+    "blog/feed.xml",
+    "blog/rss.xml",
+    "compare/vapor-browser-vs-agent-browser-and-browser-use.md",
+    "compare/vapor-browser-vs-agent-browser-and-browser-use/index.html",
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "llms-full.txt"
+  ],
+  "tools.cumulus.references": [
+    "cumulus.md",
+    "cumulus/index.html"
+  ],
+  "tools.crawler.agents": [
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html"
+  ],
+  "tools.crawler.policy": [
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html"
+  ],
+  "tools.crawler.audit": [
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html"
+  ],
+  "site.negotiation": [
+    "docs/llms-txt-guide.md",
+    "docs/llms-txt-guide/index.html",
+    "llms-full.txt"
+  ],
+  "pricing.weekly-limits": [
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
+  ],
+  "trail.weekly-study": [
+    "blog/atom.xml",
+    "blog/index.html",
+    "blog/rss.xml",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html",
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "tools/agent-cost-calculator.md",
+    "tools/agent-cost-calculator/index.html"
+  ],
+  "mac.power": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html"
+  ],
+  "cli.cargo": [
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/index.html",
+    "llms-full.txt"
+  ],
+  "browser.output": [
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html"
+  ],
+  "tools.cumulus.probe": [
+    "cumulus.md",
+    "cumulus/index.html"
+  ],
+  "mac.navigation": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "index.html",
+    "index.md",
+    "app/index.html",
+    "app.md"
+  ],
+  "mac.dispatch": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "index.html",
+    "index.md",
+    "app/index.html",
+    "app.md"
+  ],
+  "mac.attachments": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html"
+  ],
+  "mac.plan": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html"
+  ],
+  "pool.cooldown": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html"
+  ],
+  "spec.platforms": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html"
+  ],
+  "spec.windows": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html"
+  ],
+  "spec.android": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html"
+  ],
+  "spec.ios": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html"
+  ],
+  "mac.prompts": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md",
+    "compare/claude-code-ui-wrappers-vs-vapor/index.html",
+    "compare/claude-code-ui-wrappers-vs-vapor.md",
+    "docs/cloud-relay/index.html",
+    "docs/cloud-relay.md"
+  ],
+  "mac.passes": [
+    "docs/missions.md",
+    "docs/missions/index.html"
+  ],
+  "mac.session-input": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md",
+    "app.md",
+    "app/index.html"
+  ],
+  "mac.archive": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md"
+  ],
+  "clients.remote": [
+    "compare/claude-code-ui-wrappers-vs-vapor/index.html",
+    "compare/claude-code-ui-wrappers-vs-vapor.md",
+    "blog/above-the-harness/index.html",
+    "blog/above-the-harness.md",
+    "docs/remote-and-mobile-coding-agents/index.html",
+    "docs/remote-and-mobile-coding-agents.md",
+    "app.md",
+    "app/index.html"
+  ],
+  "mac.energy": [
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html"
+  ],
+  "tools.workstation": [
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "llms-full.txt",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html"
+  ],
+  "cli.chapters": [
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html"
+  ],
+  "work.apps": [
+    "docs/plugins.md",
+    "docs/plugins/index.html"
+  ],
+  "music.samples": [
+    "music/docs/index.html",
+    "music/skill.md"
+  ],
+  "music.stems": [
+    "music/docs/index.html"
+  ],
+  "tools.cumulus.field": [
+    "cumulus/index.html",
+    "cumulus.md"
+  ],
+  "music.inheritance": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "music.evolve": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "music.transitions": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "tools.cumulus.export": [
+    "cumulus/index.html",
+    "cumulus.md"
+  ],
+  "workflow.replay": [
+    "llms-full.txt",
+    "workflows/check-a-guide.md",
+    "workflows/check-a-guide/index.html",
+    "workflows.md",
+    "workflows/index.html"
+  ],
+  "tools.local-inputs": [
+    "directory.md",
+    "directory/index.html",
+    "tools.md",
+    "tools/index.html",
+    "tools/agents-md-token-auditor.md",
+    "tools/agents-md-token-auditor/index.html",
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html",
+    "tools/subscription-pool-planner.md",
+    "tools/subscription-pool-planner/index.html",
+    "llms.txt",
+    "llms-full.txt"
+  ],
+  "mission.families": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
+  ],
+  "mission.effort": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
+  ],
+  "clients.scheduled-reports": [
+    "compare/openclaw-vs-hermes-agent-vs-vapor.md",
+    "compare/openclaw-vs-hermes-agent-vs-vapor/index.html"
+  ],
+  "clients.playwright-profiles": [
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "browser.md",
+    "browser/index.html"
+  ],
+  "clients.agent-teams": [
+    "compare/claude-agent-teams-and-cowork-vs-vapor.md",
+    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html"
+  ],
+  "clients.atuin-threads": [
+    "compare.md",
+    "compare/index.html"
+  ],
+  "clients.compact": [
+    "docs/context-engineering-compaction-and-subagents.md",
+    "docs/context-engineering-compaction-and-subagents/index.html"
+  ],
+  "clients.claude-instructions": [
+    "docs/portable-agents-md-and-claude-md.md",
+    "docs/portable-agents-md-and-claude-md/index.html",
+    "templates/karpathy-minimal-claude-md-and-agents-md.md",
+    "templates/karpathy-minimal-claude-md-and-agents-md/index.html",
+    "tools/agents-md-token-auditor.md",
+    "tools/agents-md-token-auditor/index.html"
+  ],
+  "clients.openclaw-gateway": [
+    "compare/openclaw-vs-claude-code.md",
+    "compare/openclaw-vs-claude-code/index.html"
+  ],
+  "music.midi-editor": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/midi-editor.md",
+    "music/midi-editor/index.html"
+  ],
+  "music.chord-lesson": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/chord-generator.md",
+    "music/chord-generator/index.html"
+  ],
+  "music.synth-lesson": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/synth.md",
+    "music/synth/index.html"
+  ],
+  "music.tempo-beat": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/tap-tempo.md",
+    "music/tap-tempo/index.html"
+  ],
+  "tools.vlint.scroll": [
+    "vlint/docs/how-it-works.md",
+    "vlint/docs/how-it-works/index.html"
+  ],
+  "tools.cumulus.coverage": [
+    "cumulus.md",
+    "cumulus/index.html"
+  ],
+  "ios.file-access": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html",
+    "llms-full.txt"
+  ],
+  "site.app-recovery": [
+    "privacy/index.html",
+    "privacy.md",
+    "llms-full.txt",
+    "spaces/index.html"
+  ],
+  "tools.spec.title": [
+    "vapor-spec/index.html",
+    "vapor-spec.md",
+    "cumulus/index.html",
+    "cumulus.md",
+    "developers/index.html",
+    "developers.md"
+  ],
+  "tools.spec.citation": [
+    "vapor-spec.md",
+    "vapor-spec/index.html"
+  ],
+  "tools.spec.summary": [
+    "vapor-spec/index.html",
+    "vapor-spec.md"
+  ],
+  "site.usage-fields": [
+    "docs/telemetry.md",
+    "docs/telemetry/index.html",
+    "llms-full.txt",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "workflow.viewer": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt",
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/check-a-guide.md",
+    "workflows/check-a-guide/index.html",
+    "workflows/review-a-change.md",
+    "workflows/review-a-change/index.html"
+  ],
+  "workflow.batch": [
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/compare-items.md",
+    "workflows/compare-items/index.html",
+    "llms-full.txt"
+  ],
+  "workflow.scheduler": [
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/review-a-change.md",
+    "workflows/review-a-change/index.html",
+    "llms-full.txt"
+  ],
+  "tools.cumulus.unclaimed": [
+    "cumulus.md",
+    "cumulus/index.html"
+  ],
+  "tools.vlint.workflow": [
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html"
+  ],
+  "news.provenance": [
+    "news/index.html",
+    "news.md",
+    "news.json",
+    "news/rss.xml",
+    "news/feed.xml"
+  ],
+  "platform.plans": [
+    "download.md",
+    "download/index.html",
+    "index.html",
+    "index.md"
+  ],
+  "clients.chrome-profiles": [
+    "browser.md",
+    "browser/index.html"
+  ],
+  "clients.codex-resume": [
+    "harness.md",
+    "harness/index.html"
+  ],
+  "clients.claude-limits": [
+    "harness.md",
+    "harness/index.html"
+  ],
+  "cli.graphics": [
+    "index.md",
+    "index.html",
+    "harness.md",
+    "harness/index.html"
+  ]
+}

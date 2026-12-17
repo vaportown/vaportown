@@ -8,7 +8,6 @@ export const MAC_WALLPAPER_URLS = {
 
 const urls = {
   ...MAC_WALLPAPER_URLS,
-  panel: new URL("../assets/mac/vapor-panel-controls.webp", import.meta.url).href,
   dock: new URL("../assets/mac/dock-icons.webp", import.meta.url).href,
 };
 type Art = keyof typeof urls;
@@ -36,7 +35,7 @@ function load(key: Art): Promise<void> {
 /** Layers are shared across canvases. Flat previews request just their current wallpaper. */
 export async function preloadMacArtwork(mode?: Appearance): Promise<void> {
   if (typeof Image === "undefined") return;
-  const keys: Art[] = mode ? [mode, "dock", "panel"] : ["light", "dark", "dock", "panel"];
+  const keys: Art[] = mode ? [mode, "dock"] : ["light", "dark", "dock"];
   await Promise.all(keys.map(load));
 }
 
@@ -44,26 +43,8 @@ export function macArtworkRevision(mode: Appearance): number {
   return Number(Boolean(loaded[mode])) + 2 * Number(Boolean(loaded.dock));
 }
 
-export function hasMacArtwork(mode: Appearance, panelVisible: boolean): boolean {
-  return Boolean(loaded[mode] && loaded.dock && (!panelVisible || loaded.panel));
-}
-
-// Each row is a crop from the shipping panel at 2×. The caller chooses the
-// rendered width, preserving the source aspect ratio and native glyph spacing.
-const PANEL_STRIPS = {
-  compose: { y: 0, width: 128, height: 54 },
-  footer: { y: 54, width: 432, height: 54 },
-  accounts: { y: 108, width: 752, height: 60 },
-} as const;
-
-export function paintPanelStrip(
-  ctx: CanvasRenderingContext2D, name: keyof typeof PANEL_STRIPS, x: number, centerY: number, width: number,
-): boolean {
-  if (!loaded.panel) return false;
-  const strip = PANEL_STRIPS[name];
-  const height = width * strip.height / strip.width;
-  ctx.drawImage(loaded.panel, 0, strip.y, strip.width, strip.height, x, centerY - height / 2, width, height);
-  return true;
+export function hasMacArtwork(mode: Appearance): boolean {
+  return Boolean(loaded[mode] && loaded.dock);
 }
 
 export const MAC_DOCK_HEIGHT = 44;

@@ -1,44 +1,12 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { matchingChoices, type Choice } from "./match-choices.js";
+
+export { matchingChoices };
+
 // The select is the source of options and committed form value. Searching and
 // moving the active option are local to the popup until the listener chooses.
-const fold = (text: string) => text.normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().trim();
-
-function relevance(label: string, query: string): number {
-  if (label === query) return 0;
-  if (label.startsWith(query)) return 1;
-  const at = label.indexOf(query);
-  if (at >= 0) return 2 + at / (label.length + 1);
-  let next = 0, first = -1, gaps = 0, prior = -1;
-  for (const char of query) {
-    if (char === " ") continue;
-    const i = label.indexOf(char, next);
-    if (i < 0) return Infinity;
-    if (first === -1) first = i;
-    else gaps += i - prior - 1;
-    prior = i;
-    next = i + 1;
-  }
-  return 4 + gaps + first / (label.length + 1);
-}
-
-interface Choice {
-  label: string;
-  group: string;
-}
-
-/** Stable source order for equal scores. Subsequence matching accepts “ctyp” for City pop. */
-export function matchingChoices<T extends Choice>(choices: readonly T[], text: string): T[] {
-  const query = fold(text);
-  if (!query) return [...choices];
-  return choices.map(choice => {
-    const label = fold(choice.label);
-    const groupScore = choice.group ? relevance(fold(choice.group) + " " + label, query) : Infinity;
-    return {choice, score: Math.min(relevance(label, query), 10 + groupScore)};
-  }).filter(hit => Number.isFinite(hit.score)).sort((a, b) => a.score - b.score).map(hit => hit.choice);
-}
-
 interface Row extends Choice {
   option: HTMLOptionElement;
   disabled: boolean;
@@ -62,7 +30,9 @@ function nameFor(select: HTMLSelectElement): string {
   return [...select.labels].map(label => labelText(label).trim()).filter(Boolean).join(" ") || select.name || "Options";
 }
 
-export function enhanceSelect(select: HTMLSelectElement) {
+export type SelectLabel = (text: string, document: Document) => Node;
+
+export function enhanceSelect(select: HTMLSelectElement, renderLabel?: SelectLabel) {
   const doc = select.ownerDocument;
   const win = doc.defaultView!;
   const id = `ui-select-${++sequence}`;
@@ -123,7 +93,8 @@ export function enhanceSelect(select: HTMLSelectElement) {
     const anchor = trigger.getBoundingClientRect(), gap = 6, gutter = 8;
     const sheet = width <= 600 && win.matchMedia("(pointer: coarse)").matches;
     const maxWidth = Math.max(1, width - 2 * gutter);
-    const popWidth = sheet ? maxWidth : Math.min(maxWidth, Math.max(anchor.width, 272));
+    const minWidth = popup.classList.contains("has-descriptions") ? 368 : 272;
+    const popWidth = sheet ? maxWidth : Math.min(maxWidth, Math.max(anchor.width, minWidth));
     const below = top + height - gutter - anchor.bottom - gap, above = anchor.top - gap - top - gutter;
     const flip = below < 260 && above > below;
     const available = sheet ? height - 2 * gutter : flip ? above : below;
@@ -157,6 +128,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
       return {option, label: option.label, group: group?.label ?? "", disabled: option.disabled || !!group?.disabled};
     }).filter(row => !row.option.hidden && !row.option.closest("optgroup[hidden]"));
     rows = matchingChoices(options, input.value);
+    popup.classList.toggle("has-descriptions", options.some(row => row.option.dataset.description));
     const fragment = doc.createDocumentFragment();
     nodes = [];
     let groupName = "", parent: HTMLElement | DocumentFragment = fragment;
@@ -170,7 +142,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
           const heading = doc.createElement("div");
           heading.className = "ui-select-group";
           heading.setAttribute("aria-hidden", "true");
-          heading.textContent = groupName;
+          heading.append(renderLabel?.(groupName, doc) ?? groupName);
           group.append(heading);
           fragment.append(group);
           parent = group;
@@ -178,13 +150,19 @@ export function enhanceSelect(select: HTMLSelectElement) {
       }
       const node = doc.createElement("div");
       node.setAttribute("role", "option");
-      node.setAttribute("aria-label", row.label);
+      const description = row.option.dataset.description;
+      node.setAttribute("aria-label", description ? row.label + ", " + description : row.label);
       node.setAttribute("aria-selected", String(row.option.selected));
       if (row.disabled) node.setAttribute("aria-disabled", "true");
       node.id = list.id + "-" + row.option.index;
       node.dataset.value = row.option.value;
       node.dataset.index = String(index);
-      node.textContent = row.label;
+      node.append(renderLabel?.(row.label, doc) ?? row.label);
+      if (description) {
+        const detail = doc.createElement("small");
+        detail.textContent = description;
+        node.append(detail);
+      }
       parent.append(node);
       nodes.push(node);
     }
@@ -214,7 +192,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
     name = nameFor(select);
     const disabled = select.matches(":disabled");
     if (trigger.disabled !== disabled) trigger.disabled = disabled;
-    if (caption.textContent !== chosen) caption.textContent = chosen;
+    if (caption.textContent !== chosen) caption.replaceChildren(renderLabel?.(chosen, doc) ?? chosen);
     const description = chosen ? name + ": " + chosen : name;
     if (trigger.ariaLabel !== description) trigger.setAttribute("aria-label", description);
     if (openListeners) {
@@ -229,7 +207,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
     input.value = query;
     popup.setAttribute("aria-label", name);
     input.setAttribute("aria-label", name);
-    input.placeholder = "Filter options…";
+    input.placeholder = select.dataset.searchPlaceholder || "Filter options…";
     input.setAttribute("aria-expanded", "true");
     list.setAttribute("aria-label", name);
     trigger.setAttribute("aria-controls", id);

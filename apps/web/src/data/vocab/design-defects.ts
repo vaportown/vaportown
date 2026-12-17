@@ -2,1018 +2,950 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { VocabTerm } from "@vaportown/contracts";
+import { references } from "./references";
 
 export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
   {
     slug: "horizontal-overflow",
-    term: "Horizontal Overflow",
-    aka: ["page-scroll defect", "sideways scroll bug", "viewport blowout"],
+    term: "Horizontal page overflow",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "Horizontal overflow happens when one or more elements extend past the right edge of the layout viewport, forcing unwanted sideways page scrolling on mobile or narrow desktop screens. Common triggers include fixed pixel widths, unshrinking flex or grid tracks, wide tables without scroll wrappers, and 100vw elements inside padded containers.",
-    whenToUse: [
-      "Audit every new page layout at phone width (390px) and narrow desktop width to confirm document.documentElement.scrollWidth never exceeds viewport width.",
-      "Wrap wide data tables, code blocks, and horizontal strips in dedicated overflow-x: auto containers so only the widget scrolls.",
-      "Replace fixed widths with max-width: 100%, minmax(0, 1fr), and responsive grid tracks so content adapts inside the viewport.",
-    ],
-    whenNotToUse: [
-      "Do not mask horizontal overflow by slapping overflow-x: hidden on html or body, which breaks position: sticky descendants and hides clipped content.",
-      "Do not confuse an intentional horizontal carousel or scrollable table wrapper with document-level page-scroll.",
-    ],
+    summary: "Horizontal page overflow makes the document wider than the window. If a 340px-wide receipt begins 16px from the left of a 320px screen, the right edge lands 36px outside it. The total can disappear until someone scrolls sideways.",
+    whenToUse: ["Compare the document’s scrollWidth with its clientWidth. Locate the rightmost protruding box and inspect how its width, margins, and padding add up."],
+    whenNotToUse: ["A large data table can have its own horizontal scroller. Confirm that the surrounding instructions and controls fit the page before deciding which width to change."],
     anatomy: [
-      { id: "culprit", label: "Overflowing Element", role: "Box protruding past the viewport right edge" },
-      { id: "viewport", label: "Layout Viewport", role: "Reference width measured before touch zoom-out" },
-      { id: "overhang", label: "Pixel Overhang", role: "Exact horizontal protrusion reported by ra" },
-      { id: "containment", label: "Bounded Track", role: "minmax(0, 1fr) or inner overflow-x scroller fix" },
+      { id: "window", label: "Window", role: "Measure the available layout viewport in CSS pixels." },
+      {
+        id: "offending-box",
+        label: "Offending box",
+        role: "Find its left and right edges with getBoundingClientRect(). Compare the border box with the parent’s content width.",
+      },
+      {
+        id: "constraint",
+        label: "Constraint",
+        role: "Let the receipt keep its preferred size on a wide screen and cap it at the width of its parent.",
+      },
     ],
     confusedWith: [
       {
         slug: "flex-blowout",
-        difference: "Flex blowout is a specific flexbox child failure where missing min-width: 0 spills text or widens a track; horizontal overflow is the resulting document-level sideways scroll.",
+        difference: "A flex item’s minimum is one cause of page overflow. A fixed width, long word, or margin can cause it too.",
       },
       {
         slug: "text-clipping",
-        difference: "Text clipping hides content inside an overflow: hidden box, whereas horizontal overflow lets elements escape and widen the scrollable page.",
-      },
-      {
-        slug: "viewport-units",
-        difference: "Misusing 100vw on a page with a vertical scrollbar is a common root cause of horizontal overflow.",
+        difference: "Clipping can hide protruding text without widening the document.",
       },
     ],
-    agentPrompts: {
-      vague: "Fix the sideways scrolling on mobile.",
-      precise:
-        "Eliminate horizontal overflow at 390px phone width by replacing fixed widths with max-width: 100%, setting minmax(0, 1fr) on CSS Grid columns, and wrapping wide tables or code blocks in overflow-x: auto without adding overflow-x: hidden to body.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
-    },
-    raRules: [
+    manualCheck: "Read the total at 320px without moving sideways. Measure a 288px receipt, then widen the screen to 390px and check that the receipt returns to 340px.",
+    vlintRules: [
       {
         finding: "page-scroll",
+        defectLabel: "The document is wider than its layout viewport",
         status: "enforced",
-        defectLabel: "Document scrolls sideways past the layout viewport right edge",
-        expectedSignal: "Zero page-scroll findings; ra measures against the layout viewport so zoomed-out touch views are caught and names up to three protruding elements with pixel overhang.",
+        expectedSignal: "Check the whole page. The finding can name up to three elements past the right edge. A look restricted to one element skips this page-level check.",
       },
     ],
-    specimenKind: "defect-page-scroll",
-    tokensUsed: ["--page", "--gutter", "--pad-x", "--err"],
-    cssPrimitives: ["max-width: 100%", "minmax(0, 1fr)", "overflow-x: auto", "overflow-x: clip"],
+    cssPrimitives: ["max-inline-size: 100%", "box-sizing: border-box"],
+    agentPrompts: {
+      vague: "Get rid of the horizontal scrollbar.",
+      precise: "Reproduce the 340px receipt in a 320px window with 16px side margins. Keep the receipt at most 100% of the parent using border-box sizing. Verify the total and the preferred width at 390px.",
+    },
     faq: [
       {
-        q: "How does ra detect horizontal overflow on mobile viewports?",
-        a: "ra checks the rendered document against the layout viewport rather than the zoomed visual viewport, catching pages that mobile browsers silently zoom out to fit. Its page-scroll finding names up to three elements protruding past the right edge and reports the overhang in pixels while excluding fixed-position elements.",
+        q: "Why does the report blame a heading when the parent is too wide?",
+        a: "Both can extend over the edge by different amounts. Compare the rectangles, then change the parent width and remeasure the heading. The element named in the report is a place to start.",
       },
       {
-        q: "Why is body { overflow-x: hidden } a bad fix for horizontal overflow?",
-        a: "Setting overflow-x: hidden on body or html turns the page root into a scroll container, which breaks position: sticky headers and silently slices off overflowing controls instead of fixing the oversized track. Fix the offending element or use overflow-x: clip only where clipping is intentional.",
+        q: "Why avoid overflow-x: hidden as the first fix?",
+        a: "It can hide the missing total or a control along with the scrollbar. Make the contents fit, then decide whether anything decorative needs clipping.",
       },
     ],
     primaryKeyword: "horizontal overflow css",
-    secondaryKeywords: ["page-scroll visual lint", "mobile horizontal scroll bug", "visual testing", "automated ui testing"],
+    specimenKind: "defect-page-scroll",
+    sources: [
+      references["mdn-overflow"],
+      references["wcag-1-4-10"],
+      references["mdn-scrollwidth"],
+      references["mdn-clientwidth"],
+      references["mdn-box-sizing"],
+    ],
   },
   {
     slug: "element-overlap",
-    term: "Element Overlap",
-    aka: ["text collision", "overlapping text bug", "layout collision"],
+    term: "Overlapping text",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "Element overlap is a rendering defect where two pieces of text or adjacent layout boxes paint directly on top of each other within the same surface layer, making copy unreadable. It typically stems from fixed container heights, negative margins, hard-coded absolute coordinates, or zero-line-height collapses during narrow viewport reflow.",
-    whenToUse: [
-      "Audit dense cards, pricing rows, stat badges, and responsive headers across desktop and phone views to catch line-box collisions after text wraps.",
-      "Replace absolute positioning inside text cards with CSS Grid or Flexbox tracks so multi-line strings push neighboring elements apart automatically.",
-      "Verify localized or 80-character fixture names in ra to expose collisions that short placeholder copy hides.",
-    ],
-    whenNotToUse: [
-      "Do not treat intentional layered surfaces such as floating popovers, fixed headers with opaque backgrounds, or avatar stacks as same-layer text overlap.",
-      "Do not fix text overlap by shrinking font size below legible limits instead of switching to a wrapping or stacked layout.",
-    ],
+    summary: "Two lines overlap when they paint into the same space. A translated product name can wrap below its fixed-height row and cover the price in the next one. Both strings remain present in the document.",
+    whenToUse: ["Reproduce the longest label with the actual font, fallback font, and increased spacing. Inspect whether the row grew when the line wrapped."],
+    whenNotToUse: ["An overlay intentionally covering another layer is a separate question. Check whether the covered control needs to stay operable and whether dismissing the layer restores it."],
     anatomy: [
-      { id: "line-a", label: "First Text Box", role: "Rendered line rectangle painted in the shared layer" },
-      { id: "line-b", label: "Colliding Text Box", role: "Second line rectangle intersecting the first box" },
-      { id: "shared-layer", label: "Shared Surface", role: "Common stacking layer without separating background" },
-      { id: "flow-fix", label: "Flow Separation", role: "Flex or grid gap replacing fixed heights or offsets" },
+      {
+        id: "first-rectangle",
+        label: "First rectangle",
+        role: "Measure the last visible line of the upper text.",
+      },
+      {
+        id: "next-rectangle",
+        label: "Next rectangle",
+        role: "Check where the following line starts and whether a negative margin or fixed track pulled it upward.",
+      },
+      {
+        id: "flow",
+        label: "Flow",
+        role: "Restore space in normal layout so the second row moves when the first grows.",
+      },
     ],
     confusedWith: [
       {
         slug: "occluded-control",
-        difference: "Element overlap flags two text lines painted over each other in the same layer, whereas occluded-control flags any layer blocking the center hit target of an interactive control.",
+        difference: "Overlap concerns what the reader can see. An occluded control concerns what receives the input.",
       },
       {
-        slug: "stacking-context-bleed",
-        difference: "Stacking context bleed happens across separate z-index layers, while element overlap happens between co-planar text in the same surface layer.",
-      },
-      {
-        slug: "flex-blowout",
-        difference: "Flex blowout lets a child spill past its own box edge; element overlap occurs when that spilled text collides with sibling text.",
+        slug: "text-clipping",
+        difference: "A clipped line is cut by its container. An overlapping line can be fully painted over its neighbor.",
       },
     ],
-    agentPrompts: {
-      vague: "The labels in the card header are colliding on small screens.",
-      precise:
-        "Prevent element overlap in the card header by removing absolute positioning and fixed heights, using a flex-wrap row with 8px gap and min-width: 0 on the title so wrapped lines push metadata badges onto the next track.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
-    },
-    raRules: [
+    manualCheck: "Try one and three lines, enlarge text, and apply a longer translation. Check the bottom of the first item and the top of the second with the web font loaded and blocked.",
+    vlintRules: [
       {
         finding: "overlap",
+        defectLabel: "Two pieces of text share painted space",
         status: "enforced",
-        defectLabel: "Two pieces of text are painted on top of each other in the same layer",
-        expectedSignal: "Zero overlap findings; ra compares visible line boxes in the same layer, ignores separate backgrounds, transforms, or clipped ellipsis tails, and reports up to five pairs per look.",
+        expectedSignal: "The check looks for text crossing other text in the same layer. A floating panel with its own surface can require a different test.",
       },
     ],
-    specimenKind: "defect-overlap",
-    tokensUsed: ["--paper", "--ink-dark", "--err", "--gutter"],
-    cssPrimitives: ["display: flex", "flex-wrap: wrap", "gap", "min-height"],
+    cssPrimitives: ["line-height", "min-block-size", "row-gap"],
+    agentPrompts: {
+      vague: "Give these lines a higher z-index.",
+      precise: "Let the product row grow to fit a wrapped title. Replace its fixed height with a minimum. Keep the quantity and price aligned and put the next item after the tallest cell.",
+    },
     faq: [
       {
-        q: "How does ra distinguish element overlap from intentional overlays?",
-        a: "ra's overlap check compares visible text line boxes painted in the same surface layer. It deliberately excludes text inside an absolutely positioned, fixed, or transformed box, text on its own background surface, nested text, and hidden ellipsis tails.",
+        q: "Can z-index fix overlapping words?",
+        a: "It can decide which text paints last. To make both lines readable, change the layout, wrapping, or available space.",
       },
       {
-        q: "Why do vision models often miss subtle text overlap in screenshots?",
-        a: "Downscaled full-page screenshots blur 2px to 6px line-box collisions and miss overlap inside scrollable regions. Measuring the browser layout engine's line rectangles directly detects every same-layer intersection deterministically.",
+        q: "Why does it happen only after the font loads?",
+        a: "Different glyph widths can add a line. Compare the row height and line count in both fonts before changing line-height.",
       },
     ],
-    primaryKeyword: "overlapping text css bug",
-    secondaryKeywords: ["element overlap visual testing", "visual regression testing", "ra overlap finding"],
+    primaryKeyword: "css overlapping elements",
+    specimenKind: "defect-overlap",
+    sources: [references["mdn-line-height"], references["wcag-1-4-12"], references["mdn-align-items"]],
   },
   {
     slug: "flex-blowout",
-    term: "Flex Blowout",
-    aka: ["text spill", "min-width auto blowout", "flex child overflow"],
+    term: "Flex item overflow",
+    aka: ["Flex blowout"],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "Flex blowout is a CSS layout defect where a flex or grid child refuses to shrink below its minimum intrinsic content size, causing long words, URLs, or inline code spans to spill past the right or bottom edge of their container without clipping. Adding min-width: 0 and overflow-wrap: anywhere restores shrinkage.",
-    whenToUse: [
-      "Set min-width: 0 on every flex item and minmax(0, 1fr) on every grid column that holds dynamic text, URLs, commit SHAs, or file paths.",
-      "Pair min-width: 0 with overflow-wrap: anywhere (or word-break: break-word) when text should wrap, or text-overflow: ellipsis with overflow: hidden when single-line truncation is intended.",
-      "Test narrow 320px to 390px viewports with unbroken 40-character tokens so flex blowout surfaces before release.",
-    ],
-    whenNotToUse: [
-      "Do not add min-width: 0 to fixed icon buttons or badges that must keep their intrinsic width; put flex-shrink: 0 on icons and min-width: 0 on the adjacent text slot.",
-      "Do not apply overflow: hidden without text-overflow: ellipsis or wrapping, which converts a visible spill into a silent cut-off defect.",
-    ],
+    summary: "A flex row can outgrow its parent when a child refuses to shrink below its content. A long branch name can push the Copy button outside the card even with flex-shrink set to one.",
+    whenToUse: ["Inspect the automatic minimum on the flex item that contains the long text. Check each wrapper between that item and the actual line."],
+    whenNotToUse: ["If a user needs to compare every character of a code sample, a local scroller may be better than breaking the string. Keep the rest of the page within its bounds."],
     anatomy: [
-      { id: "flex-item", label: "Unshrinking Child", role: "Flex item defaulting to min-width: auto" },
-      { id: "long-token", label: "Unbroken Token", role: "Long URL, identifier, or fixed-height block spilling out" },
-      { id: "spill-delta", label: "Spill Distance", role: "Pixels of text drawn past the container boundary" },
-      { id: "shrink-rule", label: "Min-Width Zero", role: "min-width: 0 plus overflow-wrap enabling safe wrap" },
+      {
+        id: "row",
+        label: "Row",
+        role: "Measure the width left after the icon, gaps, and action button.",
+      },
+      {
+        id: "item",
+        label: "Item",
+        role: "Try min-inline-size: 0 on the item that needs to surrender space.",
+      },
+      {
+        id: "content",
+        label: "Content",
+        role: "Choose a separate text policy such as wrapping, an ellipsis with expansion, or local scrolling.",
+      },
     ],
     confusedWith: [
       {
         slug: "flex-truncation",
-        difference: "Flex truncation is the deliberate technique that shrinks and ellipsizes a flex child; flex blowout is the unclipped spill defect when min-width: 0 is omitted.",
-      },
-      {
-        slug: "text-clipping",
-        difference: "Flex blowout spills text outside an unclipped box (ra spill), whereas text clipping slices text inside an overflow: hidden box (ra cut-off).",
+        difference: "Truncation determines what the reader sees when space runs out. Flex sizing determines whether the box can get that narrow.",
       },
       {
         slug: "horizontal-overflow",
-        difference: "A flex blowout inside a full-width section can trigger horizontal overflow across the whole page, or spill locally inside a card.",
+        difference: "A flex item can spill across a neighbor while the document itself stays within the viewport.",
       },
     ],
-    agentPrompts: {
-      vague: "This long URL is breaking out of the card.",
-      precise:
-        "Fix flex blowout on the metadata row by setting min-width: 0 on the flex text container, flex-shrink: 0 on the leading icon, and overflow-wrap: anywhere on the URL span so zero text spills outside its box.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
-    },
-    raRules: [
+    manualCheck: "Test a 100-character branch name without spaces. Toggle the minimum size and wrapping separately. Compare the wrapper width, visible characters, and Copy hit area.",
+    vlintRules: [
       {
         finding: "spill",
+        defectLabel: "Text runs outside its box without clipping",
         status: "enforced",
-        defectLabel: "Text runs past the right, left, or bottom edge of its box without being clipped",
-        expectedSignal: "Zero spill findings; ra flags unclipped text extending outside its container while leaving scrolling or hidden-overflow boxes to cut-off and ignoring trailing pre-wrap spaces.",
+        expectedSignal: "Inspect the box containing the glyphs. A row can also cause page-scroll if the entire document widens. Clipped content follows a different rule.",
       },
     ],
-    specimenKind: "defect-spill",
-    tokensUsed: ["--paper", "--code-ink", "--err", "--rule-on-light"],
-    cssPrimitives: ["min-width: 0", "minmax(0, 1fr)", "overflow-wrap: anywhere", "flex-shrink: 0"],
+    cssPrimitives: ["min-inline-size: 0", "overflow-wrap: anywhere", "flex-shrink"],
+    agentPrompts: {
+      vague: "Make the branch row shrink.",
+      precise: "Keep Copy at its natural size. Let the branch-name wrapper shrink with min-inline-size: 0 and wrap unbroken names with overflow-wrap: anywhere. Preserve the full value on copy.",
+    },
     faq: [
       {
-        q: "Why do flex items ignore width: 100% and overflow their parent?",
-        a: "By CSS specification, flex items default to min-width: auto, which floors their minimum size at their intrinsic content width. Setting min-width: 0 overrides that floor so the browser can wrap or ellipsize long content inside the flex track.",
-      },
-      {
-        q: "What is the difference between ra's spill and cut-off findings?",
-        a: "ra reports spill when text paints outside its container box without being clipped, such as a flex child missing min-width: 0 or a fixed-height card. It reports cut-off when an overflow: hidden or overflow: clip box slices the text or control.",
+        q: "Why didn’t flex: 1 solve it?",
+        a: "The flex shorthand controls growth, shrinking, and basis. A minimum can constrain the final size. Follow the chain of flex items until you find the minimum that limits the row.",
       },
     ],
-    primaryKeyword: "flexbox overflow blowout",
-    secondaryKeywords: ["min-width 0 flex bug", "text spill layout defect", "automated ui testing"],
+    primaryKeyword: "flex item overflowing container",
+    specimenKind: "defect-spill",
+    sources: [references["mdn-min-width"], references["mdn-flex-shrink"], references["mdn-overflow-wrap"]],
   },
   {
     slug: "stacking-context-bleed",
-    term: "Stacking Context Bleed",
-    aka: ["z-index bleed", "layering leak", "overlay bleed-through"],
+    term: "A menu trapped behind another layer",
+    aka: ["Stacking context bleed"],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "Stacking context bleed occurs when an unexpected CSS stacking context or uncoordinated z-index value lets a sticky bar, tooltip, badge, or sibling card paint on top of a higher-priority overlay or interactive control. Transforms, filters, opacity below 1, and container isolation commonly trap child z-index values inside a lower layer.",
-    whenToUse: [
-      "Audit every sticky header, dropdown menu, popover, and modal against a centralized z-index scale or move overlays to the browser top layer via dialog.showModal() and the Popover API.",
-      "Portal floating menus and tooltips to document.body when an ancestor uses transform, opacity, or overflow: hidden.",
-      "Run ra check on states where dropdowns, drawers, and sticky bars coexist so accidental bleed over interactive triggers fails immediately.",
-    ],
-    whenNotToUse: [
-      "Do not escalate z-index to arbitrary values like 999999 to fight stacking context bleed; inspect which ancestor created an isolated stacking context instead.",
-      "Do not remove isolation: isolate when a component intentionally scopes internal decorative layers away from the global z-index scale.",
-    ],
+    summary: "A dropdown can sit behind a neighboring card even when its own z-index is 9999. If each card creates a stacking context, their paint order is resolved before the browser considers the open menu inside one card.",
+    whenToUse: ["Reproduce the collision with the menu open over the next card. Compare the nearest competing ancestors, including transforms and opacity."],
+    whenNotToUse: ["A perfectly straight cut at the scrolling panel’s edge may be clipping. Disable the clipping rule briefly to distinguish the two causes."],
     anatomy: [
-      { id: "trapped-root", label: "Trapped Ancestor", role: "Element with transform or opacity capping child z-index" },
-      { id: "bleed-layer", label: "Bleeding Layer", role: "Sticky header or sibling painted above the overlay" },
-      { id: "top-layer", label: "Portal / Top Layer", role: "Escape hatch lifting dialogs and menus above page chrome" },
-      { id: "scale", label: "Z-Index Scale", role: "Ordered token tiers for sticky, dropdown, modal, and toast" },
+      {
+        id: "child",
+        label: "Child",
+        role: "Locate the menu and the element covering it at the same screen coordinate.",
+      },
+      {
+        id: "parents",
+        label: "Parents",
+        role: "Follow both ancestor paths to the contexts that compete directly.",
+      },
+      {
+        id: "boundary",
+        label: "Boundary",
+        role: "Decide whether to adjust the parent order, move the popup, or use a browser top-layer API.",
+      },
     ],
     confusedWith: [
       {
         slug: "stacking-context",
-        difference: "Stacking context is the CSS rendering mechanism; stacking context bleed is the visual defect caused when an unintended stacking context breaks expected overlay order.",
+        difference: "A stacking context is the normal grouping mechanism. This defect occurs when the grouping traps an element that needs to cross the boundary.",
       },
       {
         slug: "occluded-control",
-        difference: "Occluded control is the symptom where a clickable element's center is blocked by another layer; stacking context bleed is the z-index architecture failure causing that occlusion.",
-      },
-      {
-        slug: "z-index-scale",
-        difference: "A z-index scale is the preventive token system that eliminates stacking context bleed across components.",
+        difference: "A control can lose pointer input even to a transparent overlay with no visible paint conflict.",
       },
     ],
-    agentPrompts: {
-      vague: "The dropdown menu is going behind the sticky header and cards.",
-      precise:
-        "Fix stacking context bleed by portalling the DropdownMenu popup outside the transformed card container (or using the native Popover API top layer) and assigning explicit z-index tiers: sticky header 40, dropdown 50, modal 60, toast 70.",
-      verifyCmd: "ra check --state dropdown-open",
-    },
-    raRules: [
+    manualCheck: "Temporarily disable the parent transform and then its overflow rule, one at a time. Restore each before the next test. Activate the last menu item by keyboard and pointer.",
+    vlintRules: [
       {
         finding: "covered",
+        defectLabel: "The visible item cannot receive a click",
         status: "enforced",
-        defectLabel: "Higher stacking context paints over an active menu item or control center",
-        expectedSignal: "Hit-testing every interactive control inside an open dropdown, bar, or card lands on the control rather than a bleeding sibling or header.",
+        expectedSignal: "Check which element takes the center hit. Some intentional overlays are excluded. A successful hit on another control cannot prove that the entire menu is visible.",
       },
     ],
-    specimenKind: "defect-covered",
-    tokensUsed: ["--dark", "--black", "--accent", "--err"],
-    cssPrimitives: ["isolation: isolate", "z-index", "position: sticky", "popover"],
+    cssPrimitives: ["z-index", "isolation", "overflow"],
+    agentPrompts: {
+      vague: "Make the dropdown win.",
+      precise: "Open the last row’s menu over the following card. Identify the two competing parent contexts. Give the popup a place where it can paint above both cards while preserving dismissal and keyboard focus.",
+    },
     faq: [
       {
-        q: "Why does z-index: 9999 still paint behind a sibling element with z-index: 10?",
-        a: "z-index values only compare within the same stacking context. If an ancestor sets transform, filter, opacity less than 1, will-change, or z-index with position, every descendant is locked inside that ancestor's layer and cannot rise above a higher sibling stacking context.",
-      },
-      {
-        q: "How do native dialog.showModal() and Popover API prevent stacking context bleed?",
-        a: "Both promote the element into the browser's top layer outside normal CSS stacking contexts, so no ancestor transform, overflow clip, or page z-index can paint above them.",
+        q: "Should I move every popup to the document body?",
+        a: "Moving it changes the ancestry used for layout and styling. Check positioning on scroll, focus return, keyboard order, and any native modal that must remain above the popup.",
       },
     ],
-    primaryKeyword: "z-index stacking context bug",
-    secondaryKeywords: ["stacking context bleed", "visual regression testing", "covered control defect"],
+    primaryKeyword: "z index not working",
+    specimenKind: "defect-covered",
+    sources: [
+      references["mdn-stacking-contexts"],
+      references["mdn-z-index"],
+      references["mdn-popover-api"],
+      references["mdn-overflow"],
+      references["mdn-elementfrompoint"],
+    ],
   },
   {
     slug: "text-clipping",
-    term: "Text Clipping",
-    aka: ["cut-off defect", "hidden overflow clipping", "truncated control bug"],
+    term: "Text clipping",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "Text clipping occurs when a box with overflow: hidden or overflow: clip slices off letters, numbers, or interactive buttons without an intentional ellipsis or scroll path, making content unreadable or unreachable. It commonly breaks buttons with fixed widths, localized labels, scaled containers, and compact dashboard cards.",
-    whenToUse: [
-      "Remove fixed widths and fixed heights from buttons, pills, and cards so wrapped or longer copy expands naturally instead of clipping.",
-      "If single-line or multi-line truncation is intentional, declare text-overflow: ellipsis or -webkit-line-clamp explicitly and expose the full text via expansion or detail view.",
-      "Test narrow phone views and long strings with ra look to catch accidental clipping before shipping.",
-    ],
-    whenNotToUse: [
-      "Do not flag deliberate text-overflow: ellipsis, -webkit-line-clamp, or visually hidden screen-reader-only utilities (.ui-sr-only) as defects.",
-      "Do not hide clipped controls by reducing font size below readable minimums when wrapping or horizontal scrolling is the right layout.",
-    ],
+    summary: "Clipped text loses part of a word or line at the edge of its box. A fixed-height validation message might show “Enter a date after” while hiding the only date that would let someone correct the field.",
+    whenToUse: ["Look for a boundary that hides overflow. Compare scrollHeight with clientHeight, inspect line-height, and test the copy after translation and font changes."],
+    whenNotToUse: ["An intentional excerpt can stop at a line limit if the full text is available elsewhere. A required instruction needs a way to be read in full where it matters."],
     anatomy: [
-      { id: "clip-box", label: "Clipping Ancestor", role: "Parent with overflow: hidden or clip slicing descendants" },
-      { id: "hidden-px", label: "Hidden Pixels", role: "Width or height of text or control cut off by the edge" },
-      { id: "intent-flag", label: "Explicit Truncation", role: "text-overflow: ellipsis or line-clamp signaling intent" },
-      { id: "fluid-fix", label: "Fluid Sizing", role: "min-height and wrapping replacing rigid box bounds" },
+      { id: "line", label: "Line", role: "Identify the last readable word or missing part of a glyph." },
+      {
+        id: "boundary",
+        label: "Boundary",
+        role: "Inspect the element and its ancestors for a fixed size, a clamp, hidden overflow, or a clipping path.",
+      },
+      {
+        id: "recovery",
+        label: "Recovery",
+        role: "Let the box grow or give the full text an accessible route into view.",
+      },
     ],
     confusedWith: [
       {
-        slug: "overflow-clipping",
-        difference: "Overflow clipping is the intentional CSS property behavior (overflow: clip / hidden); text clipping is the unintended defect where readable text or controls get sliced off.",
+        slug: "element-overlap",
+        difference: "Text can escape an undersized box and overlap a neighbor. Clipping removes the paint beyond the edge.",
       },
       {
         slug: "line-clamp",
-        difference: "Line clamp intentionally caps copy at N lines with a visible ellipsis, whereas text clipping abruptly chops characters mid-glyph.",
-      },
-      {
-        slug: "flex-blowout",
-        difference: "Flex blowout spills unclipped text past a box edge (ra spill), whereas text clipping hides overflowing text inside an overflow: hidden box (ra cut-off).",
+        difference: "A line clamp is an intentional limit. Check whether applying it removed information a reader needs.",
       },
     ],
-    agentPrompts: {
-      vague: "The button label is getting cut off on the right.",
-      precise:
-        "Fix text clipping on the action button by removing the fixed width and overflow: hidden, allowing padding-inline and wrapping (or applying text-overflow: ellipsis only on non-action metadata rows) so ra reports zero cut-off findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
-    },
-    raRules: [
+    manualCheck: "Trigger the longest error and increase text spacing. Read it aloud from the visible screen. Compare the last word with the actual message and check the next field’s position.",
+    vlintRules: [
       {
         finding: "cut-off",
+        defectLabel: "The last line crosses an edge that hides overflow",
         status: "enforced",
-        defectLabel: "Text or a control is clipped by an overflow: hidden or clip ancestor",
-        expectedSignal: "Zero cut-off findings; ra measures drawn coordinates including CSS transforms while intentionally leaving alone ellipses, -webkit-line-clamp, scrollable edges, trailing pre-wrap spaces, and sr-only text.",
+        expectedSignal: "The check looks for hidden text or controls. Deliberate ellipses, line clamps, and content that can be scrolled into view have exceptions.",
       },
     ],
-    specimenKind: "defect-cut-off",
-    tokensUsed: ["--paper", "--ink-dark", "--err", "--rule-on-light"],
-    cssPrimitives: ["overflow: visible", "text-overflow: ellipsis", "-webkit-line-clamp", "min-height"],
+    cssPrimitives: ["overflow", "block-size", "line-height"],
+    agentPrompts: {
+      vague: "Stop this label getting cut off.",
+      precise: "Let the date error wrap and make the row expand. Preserve the full date and year with a translated message at enlarged text size. Move the next field down with the expanded error.",
+    },
     faq: [
       {
-        q: "Does ra report false alarms on intentional ellipses or skip links?",
-        a: "No. ra's cut-off check deliberately leaves alone elements with text-overflow other than clip, -webkit-line-clamp, items past a scrollable edge, trailing pre-wrap spaces, screen-reader-only clipped nodes like unfocused skip links, and text inside non-tabbable role=\"img\" graphics.",
-      },
-      {
-        q: "How does ra handle a button pushed mostly off a non-scrolling edge?",
-        a: "A control pushed past a non-scrolling edge is reported as cut-off however few pixels still show, such as an icon button with only its trailing border left inside the box.",
+        q: "Why is the text present in my browser test?",
+        a: "A text lookup can find a string inside a box too small to display it. Add a layout check and inspect the last line at the problem width.",
       },
     ],
-    primaryKeyword: "text clipping overflow hidden",
-    secondaryKeywords: ["cut off text css bug", "ui audit", "visual testing"],
+    primaryKeyword: "text clipping css",
+    specimenKind: "defect-cut-off",
+    sources: [references["mdn-overflow"], references["wcag-1-4-12"], references["mdn-line-clamp"]],
   },
   {
     slug: "cumulative-layout-shift",
-    term: "Cumulative Layout Shift",
-    aka: ["CLS", "layout shift", "content jump", "janky reflow"],
+    term: "Cumulative Layout Shift (CLS)",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "Cumulative Layout Shift (CLS) measures unexpected movement of visible page elements after initial paint, quantified as the product of impact fraction and distance fraction across session windows. Unsized images, late web fonts without fallback metrics, async banners, and unreserved skeletons cause users to lose their reading line or tap the wrong control.",
-    whenToUse: [
-      "Declare explicit width, height, or CSS aspect-ratio on every img, video, iframe, and embedded canvas so the browser reserves exact space before bytes arrive.",
-      "Preload critical self-hosted WOFF2 fonts with font-display: swap and matched size-adjust fallback metrics to prevent heading reflow.",
-      "Reserve fixed height for async banners, cookie notices, or skeleton loaders and animate state changes with compositor-only transform properties.",
-    ],
-    whenNotToUse: [
-      "Do not count intentional user-initiated expansions within 500ms of a click or keypress (such as opening an accordion) as unexpected layout shift.",
-      "Do not hide layout shifts with full-page blank splash screens that delay First Contentful Paint.",
-    ],
+    summary: "Cumulative Layout Shift measures the largest burst of unexpected layout movements during a page visit. An image that loads above a button can move the button away from a waiting finger. A picture taken after loading misses that movement.",
+    whenToUse: ["Record a page while delayed data, images, and fonts arrive. Compare a run with reserved space against one with the same resources arriving into an empty slot."],
+    whenNotToUse: ["A single shift score is one event. A stable screenshot, the number of pixels moved, and a page’s CLS answer different questions."],
     anatomy: [
-      { id: "unsized-media", label: "Unsized Slot", role: "Image, embed, or async banner lacking reserved dimensions" },
-      { id: "impact", label: "Impact Fraction", role: "Share of viewport area affected by shifted elements" },
-      { id: "distance", label: "Distance Fraction", role: "Largest shift distance relative to viewport size" },
-      { id: "reservation", label: "Reserved Geometry", role: "aspect-ratio, skeleton height, and font metric lock" },
+      {
+        id: "event",
+        label: "Event",
+        role: "A shift score combines the fraction of the viewport affected with the relative distance moved.",
+      },
+      {
+        id: "window",
+        label: "Window",
+        role: "Group eligible shifts less than one second apart, for at most five seconds from the first shift.",
+      },
+      {
+        id: "score",
+        label: "Score",
+        role: "Sum each group and take the largest sum. Scores of 0.03 and 0.04 in one group followed by a separate 0.06 yield 0.07.",
+      },
     ],
     confusedWith: [
       {
         slug: "aspect-ratio",
-        difference: "Aspect ratio is the CSS property used to reserve box proportions and prevent cumulative layout shift.",
+        difference: "An aspect ratio can reserve room for an image. CLS measures the effect of movement across the whole visit.",
       },
       {
         slug: "skeleton-loader",
-        difference: "A skeleton loader prevents cumulative layout shift only when its placeholder dimensions match the final hydrated content.",
-      },
-      {
-        slug: "compositor-properties",
-        difference: "Animating layout properties like height or top triggers reflow, whereas compositor properties like transform move visuals without shifting document geometry.",
+        difference: "A skeleton can reduce movement if its dimensions match the final result.",
       },
     ],
+    manualCheck: "In browser developer tools, record a reload and a scroll through late content. Inspect a layout shift event, find the element that moved, and look immediately before it for the cause. Repeat after the edit.",
+    vlintRules: [],
+    cssPrimitives: ["aspect-ratio", "min-block-size"],
     agentPrompts: {
-      vague: "Stop the page from jumping around while it loads.",
-      precise:
-        "Eliminate cumulative layout shift (target CLS <= 0.1) by adding explicit width/height and CSS aspect-ratio to all images and embeds, preloading OpenMono Nerd WOFF2 with matched fallback metrics, and reserving fixed heights for async banners and skeleton slots.",
-      verifyCmd: "ra check --state hydrated-layout",
+      vague: "Fix the page jump.",
+      precise: "Delay the cover image above Buy, record a performance trace, then supply the original image dimensions and repeat. Compare the affected elements and largest cluster. Keep the image URL and viewport constant.",
     },
-    raRules: [
-      {
-        finding: "layout-shift",
-        status: "planned",
-        defectLabel: "Visible elements shift position after first paint during hydration or media load",
-        expectedSignal: "Measured CLS stays at or below 0.1 across load and hydration states.",
-      },
-      {
-        finding: "expect",
-        status: "journey-expect",
-        defectLabel: "Post-load bounding box check or ra diff reports unexpected geometry jump",
-        expectedSignal: "Primary headings and CTAs maintain identical y-coordinates before and after async data settles.",
-      },
-    ],
-    specimenKind: "defect-cls",
-    tokensUsed: ["--page", "--paper", "--warn", "--err"],
-    cssPrimitives: ["aspect-ratio", "min-height", "font-display: swap", "contain-intrinsic-size"],
     faq: [
       {
-        q: "What is a good Cumulative Layout Shift score?",
-        a: "Core Web Vitals defines a good CLS score as 0.1 or less at the 75th percentile of page loads. Scores between 0.1 and 0.25 need improvement, and scores above 0.25 represent disruptive visual jumping.",
+        q: "What is a good CLS score?",
+        a: "The Core Web Vitals guidance uses 0.1 or less at the 75th percentile of visits, with mobile and desktop considered separately. A single run on a development machine cannot establish that percentile.",
       },
       {
-        q: "How can coding agents detect layout shifts during local UI refactors?",
-        a: "Use explicit bounding-box assertions in ra state expectations or compare pre- and post-hydration renders with ra snap and ra diff, which report in words which elements moved or resized.",
+        q: "Why can production differ from a lab run?",
+        a: "A short load trace can end before someone scrolls to an image or opens a panel that fetches data. Field measurements can cover far more of the visit. Some shifts shortly after qualifying input are excluded.",
+      },
+      {
+        q: "Does a vlint look measure CLS?",
+        a: "A look inspects a rendered state. Use a performance recording or the web-vitals library to measure stability over time, then inspect the layout at the affected width.",
       },
     ],
-    primaryKeyword: "layout shift",
-    secondaryKeywords: ["cumulative layout shift cls", "core web vitals cls", "visual regression testing", "layout stability"],
+    primaryKeyword: "cumulative layout shift",
+    specimenKind: "defect-cls",
+    sources: [
+      references["web-dev-measuring-cls"],
+      references["web-dev-reducing-cls"],
+      references["mdn-html-images"],
+    ],
   },
   {
     slug: "cramped-touch-target",
-    term: "Cramped Touch Target",
-    aka: ["small-target defect", "crowded tap targets", "tiny mobile button"],
+    term: "Cramped touch targets",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "A cramped touch target defect occurs on touch viewports when an interactive button, icon, or link is smaller than 24x24 CSS pixels and sits close enough to a neighboring control that a finger tap can trigger the wrong action. Dense icon toolbars, compact pagination, and inline tag close buttons are frequent offenders.",
-    whenToUse: [
-      "Increase button dimensions to at least 44x44px on coarse-pointer viewports, or expand clickable area with padding or hit-slop while maintaining at least 8px gap between neighbors.",
-      "Wrap or collapse dense desktop action clusters into a DropdownMenu on phone breakpoints instead of shrinking buttons below 24px.",
-      "Verify rendered touch target boxes and neighbor clearance with ra look --at phone.",
-    ],
-    whenNotToUse: [
-      "Do not inflate inline sentence links inside prose paragraphs; WCAG 2.5.8 and ra both exempt inline text links inside running copy.",
-      "Do not expand a button's hit box so aggressively that its invisible area overlaps a neighboring control's center.",
-    ],
+    summary: "Touch targets are cramped when tapping one action can activate its neighbor. Two tiny icons for Archive and Delete can look distinct on a large monitor and be difficult to separate with a thumb.",
+    whenToUse: ["Measure the active rectangles on a touch screen. Look for a small target, a close neighbor, or a mismatch between the visible label and the clickable area."],
+    whenNotToUse: ["A small icon can sit inside a generous button. Avoid changing artwork until you have measured the controls that receive the taps."],
     anatomy: [
-      { id: "small-box", label: "Undersized Control", role: "Interactive target measuring under 24x24px on touch view" },
-      { id: "neighbor", label: "Crowded Neighbor", role: "Adjacent control within mis-tap proximity" },
-      { id: "clearance", label: "Clearance Ring", role: "Minimum separation preventing accidental activation" },
-      { id: "touch-fix", label: "Touch Sizing Fix", role: "44px touch box or overflow menu on phone widths" },
+      {
+        id: "area",
+        label: "Area",
+        role: "Inspect width and height including the part of the label that activates the action.",
+      },
+      {
+        id: "separation",
+        label: "Separation",
+        role: "Measure the nearest target, including the row above and below.",
+      },
+      {
+        id: "consequence",
+        label: "Consequence",
+        role: "Give destructive actions enough separation from common ones, or move them into an action menu.",
+      },
     ],
     confusedWith: [
       {
         slug: "touch-target-size",
-        difference: "Touch target size is the accessibility sizing standard; cramped touch target is the defect when controls violate both minimum size and neighbor spacing.",
+        difference: "Target size is a measurement. Cramping also depends on where the other targets are.",
       },
       {
         slug: "hit-slop",
-        difference: "Hit slop is a CSS technique for expanding a compact visual control's hit area to resolve a cramped touch target.",
-      },
-      {
-        slug: "occluded-control",
-        difference: "An occluded control is covered by another layer on top of it, whereas a cramped touch target is exposed but too small and close to a sibling.",
+        difference: "An expanded hit area can help a small control. Overlapping extensions can create a different error.",
       },
     ],
-    agentPrompts: {
-      vague: "The toolbar icons on mobile are too tiny and close together.",
-      precise:
-        "Resolve cramped touch targets on phone viewports by sizing toolbar icon buttons to 44x44px (or at least 24x24px with >= 8px gap) under @media (pointer: coarse) and moving secondary actions into a DropdownMenu so ra reports zero small-target findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
-    },
-    raRules: [
+    manualCheck: "Try the outer corners and the gap between targets with one hand. Repeat with labels enlarged. Measure the receiver, then check whether the next row moved closer.",
+    vlintRules: [
       {
         finding: "small-target",
+        defectLabel: "A small tap area lies near another control",
         status: "enforced",
-        defectLabel: "Control on a touch view is smaller than 24px and another control sits close enough to hit by mistake",
-        expectedSignal: "Zero small-target findings on touch views; ra leaves alone isolated small controls with room around them and inline links inside a sentence.",
+        expectedSignal: "Use a touch view. The default check considers nearby controls as well as a size below 24px. Inline links in prose have different treatment.",
       },
     ],
-    specimenKind: "defect-small-target",
-    tokensUsed: ["--gutter", "--accent", "--err", "--rule-on-light"],
-    cssPrimitives: ["min-width: 44px", "min-height: 44px", "gap: 8px", "@media (pointer: coarse)"],
+    cssPrimitives: ["padding", "gap"],
+    agentPrompts: {
+      vague: "Fix the icon spacing.",
+      precise: "Keep Archive visible, move Delete into the actions menu, and make both triggers roomy enough for touch. Keep the row label associated with the correct project and test the boundary between rows.",
+    },
     faq: [
       {
-        q: "When does ra leave a small control alone without firing small-target?",
-        a: "ra leaves alone any small control that has ample empty room around it, inline links inside running text, and off-screen controls on fixed layers (like hidden skip links) unless a scroller on that layer can bring them on screen.",
-      },
-      {
-        q: "How does ra measure a custom checkbox or label-wrapped input for small-target?",
-        a: "A control's measured area includes what it holds, such as a transparent input laid over a larger label, while excluding screen-reader-only text, regions clipped by an inner box, and floating tooltips.",
+        q: "Why did an isolated 20px button get no finding?",
+        a: "The rule also looks for a close neighbor. Consider the design goal and the WCAG spacing and other exceptions separately. An isolated target can be hard to use even when an automated check stays quiet.",
       },
     ],
-    primaryKeyword: "small touch target audit",
-    secondaryKeywords: ["cramped tap targets mobile", "wcag target size defect", "ui audit"],
+    primaryKeyword: "target size minimum",
+    specimenKind: "defect-small-target",
+    sources: [
+      references["wcag-2-5-8"],
+      references["wcag-2-5-5"],
+      references["web-dev-accessible-tap-targets"],
+    ],
   },
   {
     slug: "uneven-gutter",
-    term: "Uneven Gutter",
-    aka: ["asymmetric vertical gutter", "doubled spacing bug", "lopsided band gap"],
+    term: "Uneven gutters",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "An uneven gutter defect occurs when a compact framed bar such as a navigation strip, banner, or footer bar sits between two painted surfaces with noticeably unequal vertical gaps above and below it. It usually happens when a section's bottom margin fails to collapse against a flex or grid wrapper's top margin or padding.",
-    whenToUse: [
-      "Audit stacked bands, sticky bars, and framed footer strips so top and bottom gutters follow one spacing owner (typically parent flex or grid gap).",
-      "Eliminate double-counted vertical spacing where an upper section adds margin-bottom while a lower flex or grid container also adds margin-top or padding-top.",
-      "Verify stacked editorial sections with ra look across desktop and phone views.",
-    ],
-    whenNotToUse: [
-      "Do not force equal gutters where a bar intentionally sits flush (< 4px) against one edge or separates major chapters with wide (> 48px) section breaks.",
-      "Do not adjust uneven gutters with arbitrary negative margins instead of removing the duplicate spacing rule.",
-    ],
+    summary: "A framed toolbar can appear to belong to the wrong section when the gap above it is twice the gap below. A 10px margin and 10px of grid padding can combine to make the larger gap.",
+    whenToUse: ["Measure between visible edges and identify which box contributes each interval. Look for a parent adding space that its child also supplies."],
+    whenNotToUse: ["An intentionally wider gap can separate groups. Preserve the distinction when the toolbar belongs with the following section."],
     anatomy: [
-      { id: "framed-bar", label: "Framed Bar", role: "Compact horizontal bar 28px to 120px tall" },
-      { id: "top-gap", label: "Upper Gutter", role: "Vertical gap between upper painted surface and bar" },
-      { id: "bottom-gap", label: "Lower Gutter", role: "Vertical gap between bar and lower painted surface" },
-      { id: "single-owner", label: "Single Gap Owner", role: "Parent gap: var(--gutter) replacing stacked margins" },
+      {
+        id: "edges",
+        label: "Edges",
+        role: "Locate the bottom of the upper surface, both toolbar edges, and the top of the next surface.",
+      },
+      {
+        id: "contributors",
+        label: "Contributors",
+        role: "Inspect child margins, parent padding, and grid or flex gaps separately.",
+      },
+      {
+        id: "owner",
+        label: "Owner",
+        role: "Give a single layer responsibility for repeated spacing where possible.",
+      },
     ],
     confusedWith: [
       {
-        slug: "edge-sliver",
-        difference: "Uneven gutter flags unequal vertical gaps above and below a sandwiched bar, whereas edge sliver flags a thin stray gap below a full-bleed surface at the very bottom of the document.",
-      },
-      {
-        slug: "fluid-spacing",
-        difference: "Fluid spacing scales gutters proportionally across viewports; uneven gutter is the bug when two opposing gutters around the same bar become lopsided.",
-      },
-      {
         slug: "negative-space",
-        difference: "Negative space is deliberate visual breathing room; uneven gutter is accidental spacing asymmetry caused by non-collapsing margins.",
+        difference: "Negative space can communicate deliberate groups. An unintended extra gap can communicate the wrong group.",
+      },
+      {
+        slug: "edge-sliver",
+        difference: "An edge sliver is leftover space at the end of the document. An uneven gutter lies between surfaces.",
       },
     ],
-    agentPrompts: {
-      vague: "The spacing above and below the footer bar looks lopsided.",
-      precise:
-        "Fix the uneven gutter around the framed bar by removing duplicate bottom margin on the upper section and top padding on the flex wrapper, letting the parent stack control vertical spacing with a single gap: var(--gutter) rule.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
-    },
-    raRules: [
+    manualCheck: "Disable one spacing declaration at a time. Confirm that a 20px gap becomes 10px and the neighboring 10px gap stays unchanged. Repeat at the layout breakpoint.",
+    vlintRules: [
       {
         finding: "uneven-gutter",
+        defectLabel: "A framed bar has mismatched vertical gaps",
         status: "enforced",
-        defectLabel: "Compact framed bar (28px to 120px tall) sits between painted surfaces with asymmetric vertical gutters",
-        expectedSignal: "Zero uneven-gutter findings; ra fires when gaps are 4px to 48px, differ by >= 4px and >= 1.35x ratio, and either stack spacing across a non-collapsing boundary or break an established rhythm of three or more gutters.",
+        expectedSignal: "Look for a compact bar between distinct surfaces. The gaps must differ by at least 4px and a factor of 1.35. The check also looks for stacked spacing or an established spacing pattern.",
       },
     ],
-    specimenKind: "defect-uneven-gutter",
-    tokensUsed: ["--gutter", "--page", "--dark", "--paper", "--err"],
-    cssPrimitives: ["display: flex", "flex-direction: column", "gap: var(--gutter)", "margin-block: 0"],
+    cssPrimitives: ["gap", "margin-block", "padding-block"],
+    agentPrompts: {
+      vague: "Make all margins 10px.",
+      precise: "Measure both gaps around the summary bar. Remove the duplicate margin inside the grid and let the parent supply a 10px gap. Check the same bar when used outside the grid.",
+    },
     faq: [
       {
-        q: "Why do vertical margins suddenly double inside Flexbox and CSS Grid layouts?",
-        a: "In standard block flow, adjacent vertical margins collapse into the larger of the two. Inside Flexbox and CSS Grid containers, child margins never collapse with each other or with parent padding, so margin-bottom plus margin-top stack additively and create an uneven gutter.",
-      },
-      {
-        q: "What thresholds keep ra's uneven-gutter check from firing false alarms?",
-        a: "ra checks only compact framed bars (28px to 120px tall) between two painted surfaces with 4px to 48px gaps and no text inside either gap. It requires at least a 4px difference and 1.35x ratio plus evidence of dual-source spacing or a broken three-gutter stack rhythm.",
+        q: "Why did a grid conversion change the gap?",
+        a: "Margins between normal blocks can sometimes collapse. Margins of grid or flex items do not collapse with each other. Compare the contribution from each item and the container’s gap.",
       },
     ],
-    primaryKeyword: "uneven vertical spacing css",
-    secondaryKeywords: ["margin collapse uneven gutter", "visual testing", "ui audit"],
+    primaryKeyword: "css grid gap",
+    specimenKind: "defect-uneven-gutter",
+    sources: [
+      references["mdn-gap"],
+      references["gov-uk-spacing"],
+      references["mdn-box-sizing"],
+      references["mdn-grid-template-columns"],
+    ],
   },
   {
     slug: "edge-sliver",
-    term: "Edge Sliver",
-    aka: ["bottom gap sliver", "body padding strip", "full-bleed trailing gap"],
+    term: "A strip below a full-width footer",
+    aka: ["Edge sliver"],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "An edge sliver defect occurs when a full-bleed surface at the bottom of a web page stops 2px to 32px short of the bottom document edge, exposing a thin unintended strip of body background underneath. It is most often caused by global body padding-bottom or trailing margin below a full-bleed footer stage.",
-    whenToUse: [
-      "Zero out body padding-bottom (for example with body:has(.full-bleed-stage) { padding-bottom: 0; }) whenever a page ends with a full-bleed dark or tinted canvas.",
-      "Remove trailing margin-bottom on the final child inside a full-bleed section so the painted band meets the document bottom flush at 0px.",
-      "Verify full-page renders with ra look (without --in) so bottom edge slivers are caught across desktop and phone views.",
-    ],
-    whenNotToUse: [
-      "Do not flag inset cards with intentional side gutters or pages that display visible footer text and wide breathing room beneath the last card.",
-      "Do not hide an edge sliver by painting body the same dark color as one landing page if other routes expect a light --page canvas.",
-    ],
+    summary: "A strip of page color under a full-width footer can come from bottom padding on the body. On a long page the strip only appears when someone scrolls all the way to the end.",
+    whenToUse: ["Compare the document bottom with the lower edge of the last painted surface. Give the body a temporary contrasting color to see where it shows through."],
+    whenNotToUse: ["An inset card or a deliberate device safe area may need space below it. Check the intended boundary before removing any spacing."],
     anatomy: [
-      { id: "full-bleed", label: "Full-Bleed Band", role: "Bottom surface spanning 100% viewport width (>= 80px tall)" },
-      { id: "sliver-gap", label: "Exposed Sliver", role: "2px to 32px strip of body background below the band" },
-      { id: "stray-pad", label: "Stray Padding", role: "Global body padding-bottom or child margin-bottom" },
-      { id: "flush-edge", label: "Flush Bottom Edge", role: "0px gap between full-bleed band and document edge" },
+      {
+        id: "surface",
+        label: "Surface",
+        role: "Find the last full-width band and its bottom coordinate in document space.",
+      },
+      {
+        id: "gap",
+        label: "Gap",
+        role: "Subtract that coordinate from the document height. Check body padding and the last wrapper’s margin.",
+      },
+      {
+        id: "repair",
+        label: "Repair",
+        role: "Keep intentional padding inside the colored footer so the background reaches the edge.",
+      },
     ],
     confusedWith: [
       {
-        slug: "uneven-gutter",
-        difference: "Uneven gutter compares two gaps above and below a mid-page bar, whereas edge sliver detects a thin trailing strip beneath the final full-bleed surface at the document edge.",
-      },
-      {
         slug: "sticky-footer",
-        difference: "Sticky footer layout pins footer chrome to the viewport bottom on short pages; edge sliver occurs when a bottom full-bleed footer stops a few pixels shy of the edge.",
+        difference: "A sticky footer solves spare height on a short page. A thin strip can occur even on a page several screens long.",
       },
       {
-        slug: "safe-area-inset",
-        difference: "Safe area inset deliberately pads content above mobile home indicators inside the dark surface, rather than exposing bare body background outside it.",
+        slug: "uneven-gutter",
+        difference: "Gutters separate items. A sliver has no visible neighbor below it.",
       },
     ],
-    agentPrompts: {
-      vague: "There is a thin grey stripe showing under the bottom dark section.",
-      precise:
-        "Eliminate the bottom edge sliver by resetting body { padding-bottom: 0 } when the full-bleed footer stage is present (via body:has(...)) and zeroing trailing margins so the bottom band sits flush at 0px against the document edge.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
-    },
-    raRules: [
+    manualCheck: "Scroll to the document end in light and dark themes. Temporarily switch off the suspected padding and compare the bottom coordinate. Try a short page as well.",
+    vlintRules: [
       {
         finding: "edge-sliver",
+        defectLabel: "A full-width band stops a few pixels early",
         status: "enforced",
-        defectLabel: "Full-bleed bottom surface stops 2px to 32px short of the document edge, exposing body background",
-        expectedSignal: "Zero edge-sliver findings on full-page looks; ra checks full-width bottom bands >= 80px tall with no text beneath them and ignores inset cards or flush bands.",
+        expectedSignal: "Use a full-page look. The rule checks for a 2px to 32px strip after a band at least 80px tall, with evidence of padding or margin and no visible content below it.",
       },
     ],
-    specimenKind: "defect-edge-sliver",
-    tokensUsed: ["--page", "--black", "--gutter", "--err"],
-    cssPrimitives: ["body:has(...)", "padding-bottom: 0", "margin-bottom: 0", "min-height: 100vh"],
+    cssPrimitives: ["margin-block-end", "padding-block-end"],
+    agentPrompts: {
+      vague: "Cover the stripe at the bottom.",
+      precise: "The page background shows through for 8px below the footer. Move that padding from the body to the footer. Keep the text the same distance from the bottom edge.",
+    },
     faq: [
       {
-        q: "Why does ra's edge-sliver check run only on full-page looks?",
-        a: "edge-sliver measures the gap between the bottom-most full-bleed painted surface and the end of the document. Narrowing the look with ra look --in inspects a subtree where document bottom edges do not apply.",
-      },
-      {
-        q: "How does Vapor prevent edge slivers on full-bleed footer stages?",
-        a: "Vapor's stylesheet pairs global body padding (--gutter) with a targeted body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; } rule so standard card pages keep a framed perimeter while full-bleed stages sit flush at the bottom edge.",
+        q: "Will this catch a one-pixel seam?",
+        a: "The rule starts at two CSS pixels. For a finer seam, inspect borders, fractional sizes, transforms, and the screenshot at its original scale.",
       },
     ],
-    primaryKeyword: "bottom page gap css bug",
-    secondaryKeywords: ["full-bleed edge sliver", "body padding-bottom strip", "visual regression testing"],
+    primaryKeyword: "one pixel line css",
+    specimenKind: "defect-edge-sliver",
+    sources: [references["mdn-box-sizing"], references["gov-uk-spacing"], references["mdn-sticky-footers"]],
   },
   {
     slug: "occluded-control",
-    term: "Occluded Control",
-    aka: ["covered control defect", "blocked button bug", "intercepted click target"],
+    term: "Occluded control",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "An occluded control defect occurs when another DOM element sits on top of a button, link, or input's center point, causing clicks or taps to land on the covering layer instead of the control. Common culprits include sticky headers, fixed cookie or chat bars, stray pointer-events overlays, and mis-layered decorative pseudo-elements.",
-    whenToUse: [
-      "Set pointer-events: none on purely decorative overlays, scanline veils, gradient fades, and non-interactive corner badges.",
-      "Add scroll-margin-top (such as --anchor-offset) and bottom padding equal to any fixed bar height so scrolled controls stay unobstructed by sticky headers and fixed dock bars.",
-      "Hit-test every interactive control across scroll positions using ra look and ra check.",
-    ],
-    whenNotToUse: [
-      "Do not flag controls underneath an intentionally open modal dialog, floating popover, or expanded dropdown menu that exists specifically to cover the page.",
-      "Do not work around an occluded control by forcing pointer-events: none on an interactive header; adjust layout spacing or z-index tiers instead.",
-    ],
+    summary: "An occluded control is present but covered by something else. You can see a Subscribe button through a transparent panel while the panel receives every tap meant for the button.",
+    whenToUse: ["Inspect the point where the input lands. Compare pointer activation with keyboard activation and check the open, closing, and closed states of nearby layers."],
+    whenNotToUse: ["A modal should block the page behind it. Diagnose a problem when the obstruction prevents the action that should be available in the current state."],
     anatomy: [
-      { id: "target", label: "Target Control", role: "Interactive button, link, or input failing hit-test" },
-      { id: "center-pt", label: "Center Hit Point", role: "Coordinates queried with document.elementFromPoint" },
-      { id: "cover", label: "Covering Layer", role: "Fixed bar, decorative veil, or sibling intercepting clicks" },
-      { id: "clearance", label: "Pointer Clearance", role: "pointer-events: none or scroll padding clearing the target" },
+      { id: "target", label: "Target", role: "Find the intended button’s rectangle in the viewport." },
+      {
+        id: "hit-test",
+        label: "Hit test",
+        role: "Call document.elementFromPoint(x, y) at its center. A descendant of the button can be a valid result.",
+      },
+      {
+        id: "obstruction",
+        label: "Obstruction",
+        role: "Inspect the returned element and its ancestors for an invisible layer or a fixed bar.",
+      },
     ],
     confusedWith: [
       {
         slug: "stacking-context-bleed",
-        difference: "Stacking context bleed is specifically a z-index layering leak; an occluded control can also be caused by a decorative overlay missing pointer-events: none or a fixed cookie bar overlapping a fixed chat button.",
+        difference: "A stacking conflict is one cause. A transparent panel can block input even when the paint order looks right.",
       },
       {
         slug: "element-overlap",
-        difference: "Element overlap flags same-layer text painting over text, whereas occluded control hit-tests interactive controls across all layers.",
-      },
-      {
-        slug: "scroll-margin",
-        difference: "Scroll margin is the CSS offset that stops sticky headers from occluding anchored controls after hash navigation.",
+        difference: "Text can overlap without blocking a control, and a control can be blocked with no visible overlap.",
       },
     ],
-    agentPrompts: {
-      vague: "Users cannot click the submit button at the bottom of the page.",
-      precise:
-        "Fix the occluded control by setting pointer-events: none on decorative gradient overlays, adding bottom padding equal to the fixed dock height, and confirming a fixed chat trigger never collides with the cookie bar so ra reports zero covered findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
-    },
-    raRules: [
+    manualCheck: "Close the panel with the pointer and immediately press Subscribe. Repeat with Escape and Enter. Inspect the center hit during the exit animation and after it finishes.",
+    vlintRules: [
       {
         finding: "covered",
+        defectLabel: "A different layer receives the center hit",
         status: "enforced",
-        defectLabel: "Another element sits over the center of a control so clicks land on that element instead",
-        expectedSignal: "Zero covered findings; ra scrolls in half-screen steps (up to 40 screens), hit-tests each control center, names the covering overlay as a whole, and leaves alone open modals, popovers, labels over inputs, and custom form inputs.",
+        expectedSignal: "Check the intended state. The test can ignore controls beneath an open dialog, menu, or popover and controls that can be scrolled free of an obstruction.",
       },
     ],
-    specimenKind: "defect-covered",
-    tokensUsed: ["--anchor-offset", "--err", "--dark", "--accent"],
-    cssPrimitives: ["pointer-events: none", "scroll-margin-top", "padding-bottom", "z-index"],
+    cssPrimitives: ["pointer-events", "position: fixed"],
+    agentPrompts: {
+      vague: "Make the button clickable.",
+      precise: "After the filter panel closes, remove its backdrop from hit testing and keyboard navigation. Keep it blocking the page while the modal is open. Confirm Subscribe receives a single activation afterward.",
+    },
     faq: [
       {
-        q: "How does ra detect a covered button mid-scroll without false positives?",
-        a: "ra scrolls through the page in half-screen steps up to 40 screens and checks which element the browser reports on top at the center of each visible control. It deliberately excludes labels over their own inputs, custom checkbox/radio/file/range inputs, nearly transparent controls, controls beneath open floating popups, and scrolled items that normal scrolling brings into view.",
-      },
-      {
-        q: "Why does ra still report a fixed button sitting behind a fixed cookie bar?",
-        a: "Because both layers stay fixed during scrolling, scrolling the page can never move the fixed button away from the cookie bar. ra detects that permanently blocked state and reports the covering bar as a whole.",
+        q: "Can I use pointer-events: none to fix it?",
+        a: "That can work for a decorative overlay. It does not remove focusable content from the keyboard order. If a whole panel is closed, make the panel unavailable consistently.",
       },
     ],
-    primaryKeyword: "button covered by sticky header",
-    secondaryKeywords: ["occluded control hit test", "automated ui testing", "visual testing"],
+    primaryKeyword: "button not clickable",
+    specimenKind: "defect-covered",
+    sources: [
+      references["mdn-elementfrompoint"],
+      references["mdn-pointer-events"],
+      references["wcag-2-4-11"],
+      references["mdn-getboundingclientrect"],
+    ],
   },
   {
     slug: "low-contrast-surface",
-    term: "Low-Contrast Surface",
-    aka: ["contrast defect", "WCAG AA contrast failure", "illegible text surface"],
+    term: "Low text contrast",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "A low-contrast surface defect happens when rendered foreground text fails WCAG 2.1 Level AA luminance contrast against the true painted pixels behind it: below 4.5:1 for normal text or below 3:1 for large text (24px regular or 18.66px bold). Gradients, translucent glass overlays, and muted tokens on dark or light surfaces frequently fail.",
-    whenToUse: [
-      "Pair semantic foreground and background tokens deliberately (--ink-dark on --paper or --page; --ink-light on --dark or --black; --accent-ink on --accent) and verify rendered ratios in both light and dark modes.",
-      "Place an opaque scrim or dark gradient backdrop behind text laid over photography or animated canvases.",
-      "Verify contrast from painted pixels with ra look across default, dark, hover, and disabled-exempt states.",
-    ],
-    whenNotToUse: [
-      "Do not assume white text passes contrast on an orange or amber brand accent; Vapor sets --accent-ink to #121212 on --accent (#e85d2a) specifically for AA legibility.",
-      "Do not rely solely on static CSS color checkers, which cannot compute contrast over background images, CSS gradients, or alpha-blended overlays.",
-    ],
+    summary: "Low contrast can hide a label even when the page’s main text is readable. An SVG can inherit a light text color and set its own dark fill. On a dark card the fill is what the reader sees.",
+    whenToUse: ["Find the failing state and the two colors that meet at the letters. Inspect the computed fill of SVG text and any opacity on the way to the background."],
+    whenNotToUse: ["Making the entire page brighter can leave the troublesome pair unchanged. Avoid treating a passing check against the page background as evidence about a chart on a card."],
     anatomy: [
-      { id: "glyph-ink", label: "Foreground Ink", role: "Rendered glyph color sampled from the live page" },
-      { id: "true-bg", label: "Painted Background", role: "Pixel backdrop revealed when glyphs are made transparent" },
-      { id: "aa-floor", label: "WCAG AA Threshold", role: "4.5:1 normal text; 3:1 for 24px or 18.66px bold" },
-      { id: "token-pair", label: "Verified Token Pair", role: "High-contrast surface and ink token combination" },
+      {
+        id: "ink",
+        label: "Ink",
+        role: "Read the property the browser paints. SVG text can use fill even when the element inherits a different color.",
+      },
+      {
+        id: "surface",
+        label: "Surface",
+        role: "Inspect the actual pixels behind the words, including a tinted badge or gradient.",
+      },
+      {
+        id: "limit",
+        label: "Limit",
+        role: "Choose the relevant text threshold, compare the full ratio, and repeat on every supported background.",
+      },
     ],
     confusedWith: [
       {
         slug: "wcag-contrast-ratio",
-        difference: "WCAG contrast ratio is the mathematical luminance standard; low-contrast surface is the visual defect when painted pixels fall below that threshold.",
+        difference: "The WCAG ratio describes a particular pair. Finding the pair the reader sees is the first part of this investigation.",
       },
       {
         slug: "dark-mode-inversion",
-        difference: "Incomplete dark mode inversion is a common cause of low-contrast surfaces when dark ink remains on a newly darkened card.",
-      },
-      {
-        slug: "glassmorphism",
-        difference: "Translucent glassmorphism panels frequently create low-contrast surfaces when bright or busy imagery scrolls behind blurred text.",
+        difference: "A dark palette can preserve body contrast while a fixed SVG label keeps its original ink.",
       },
     ],
-    agentPrompts: {
-      vague: "The muted grey text on the card is hard to read.",
-      precise:
-        "Fix low-contrast text by switching secondary copy to --ink-dark-muted on --paper and --ink-light-muted on --dark, adding a dark scrim behind hero photo captions, and verifying every text line meets >= 4.5:1 painted WCAG AA contrast in ra.",
-      verifyCmd: "ra check",
-    },
-    raRules: [
+    manualCheck: "Compare #141414 on #191916 with #efede8 on the same surface. Inspect the label after a theme switch. Use the exact pair when a reading is near the limit.",
+    vlintRules: [
       {
         finding: "contrast",
+        defectLabel: "A label nearly matches the surface under it",
         status: "enforced",
-        defectLabel: "Text falls below WCAG AA ratio (4.5:1 normal, 3:1 large) against true painted background pixels",
-        expectedSignal: "Zero contrast findings; ra photographs the page twice (normal and with glyphs made transparent via a CSP-safe stylesheet) to measure exact pixel contrast over gradients, photos, overlays, and blends.",
+        expectedSignal: "Check the rendered state where the label disappears. The pixel test allows a small margin. A ratio of 4.499:1 can go unflagged and fall short of a 4.5:1 requirement.",
       },
     ],
-    specimenKind: "defect-contrast",
-    tokensUsed: ["--ink-dark", "--ink-dark-muted", "--ink-light", "--ink-light-muted", "--accent", "--accent-ink"],
-    cssPrimitives: ["color", "background-color", "backdrop-filter", "linear-gradient"],
+    cssPrimitives: ["color", "fill: currentColor", "background-color"],
+    agentPrompts: {
+      vague: "Make the chart brighter.",
+      precise: "Inspect the SVG text fill and the card behind it in both themes. Replace the fixed fill with currentColor where the label should inherit text color. Retest after a live switch and on a fresh load.",
+    },
     faq: [
       {
-        q: "How does ra measure contrast over gradients, photos, and translucent veils?",
-        a: "ra captures two screenshots of the rendered page: one normal and one with every text glyph made transparent by a stylesheet that bypasses Content-Security-Policy restrictions. Comparing the glyph color against the second image reveals the exact painted background pixels under every line of text.",
-      },
-      {
-        q: "How does ra report a single faint token reused across 40 elements?",
-        a: "Each failing text element is counted in the exit status and --json output, while the printed terminal summary lists the first ten elements sharing the same color pair and counts the rest so one bad muted token never buries other findings.",
+        q: "How can a screenshot test accept invisible text?",
+        a: "A screenshot comparison looks for change from a reference. If the reference has the same dark label on the same dark surface, the images can match. Check the contrast independently.",
       },
     ],
-    primaryKeyword: "wcag contrast ratio",
-    secondaryKeywords: ["low contrast text audit", "painted pixel contrast", "ui audit"],
+    primaryKeyword: "low contrast text",
+    specimenKind: "defect-contrast",
+    sources: [references["wcag-1-4-3"], references["wcag-1-4-11"], references["wcag-1-4-6"]],
   },
   {
     slug: "off-center-alignment",
-    term: "Off-Center Alignment",
-    aka: ["off-center defect", "misaligned icon", "lopsided pill text"],
+    term: "Off-center icons and labels",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "Off-center alignment is a vertical geometry defect where an inline icon sits visibly higher or lower than the middle of its companion text line, or where a compact single-line pill, badge, or button holds its text closer to the top or bottom border than the vertical center. Asymmetric line-height, mismatched font metrics, and baseline-aligned SVGs cause it.",
-    whenToUse: [
-      "Center icon-and-label rows using inline-flex with align-items: center and explicit icon line-height: 1 rather than default inline baseline alignment.",
-      "Use symmetrical vertical padding on compact single-line pills, badges, and buttons, checking both font layout box and cap-height visual centering.",
-      "Verify icon alignment and pill centering automatically with ra look.",
-    ],
-    whenNotToUse: [
-      "Do not force middle alignment on an icon intentionally pinned to the top line of a multi-line callout box.",
-      "Do not override natural baseline sharing between two spans of ordinary prose at different font sizes, superscripts, or subscripts.",
-    ],
+    summary: "An icon can look too high beside its label even with equal top and bottom padding. The image’s box, the letters’ line box, and the painted artwork each have their own center.",
+    whenToUse: ["Draw temporary outlines around the icon and text. First compare their boxes, then inspect the visible path within the SVG and the font’s capital letters."],
+    whenNotToUse: ["Different text sizes may share a baseline intentionally. A tall, multiline callout might align its icon with the first line instead of the whole block."],
     anatomy: [
-      { id: "icon-box", label: "Icon / Glyph Box", role: "SVG or Nerd Font glyph positioned beside text" },
-      { id: "text-mid", label: "Line Vertical Mid", role: "Font layout middle or cap-height optical center" },
-      { id: "delta-px", label: "Vertical Drift", role: "Pixel offset between icon or text and box center" },
-      { id: "flex-center", label: "Flex Centering", role: "inline-flex + align-items: center + symmetric padding" },
+      {
+        id: "container",
+        label: "Container",
+        role: "Check the row’s alignment rule and any asymmetric padding.",
+      },
+      {
+        id: "line",
+        label: "Line",
+        role: "Inspect the line height and the actual fallback font. Baseline alignment can leave space beneath an inline image.",
+      },
+      {
+        id: "ink",
+        label: "Ink",
+        role: "Inspect whitespace inside the SVG viewBox before moving the entire control.",
+      },
     ],
     confusedWith: [
       {
         slug: "optical-alignment",
-        difference: "Optical alignment intentionally nudges glyphs by 1px to match cap height; off-center alignment is unintentional drift outside both layout-box and cap-height centering tolerances.",
+        difference: "Optical adjustment balances the artwork after you have ruled out an incorrect box position.",
       },
       {
         slug: "baseline-grid",
-        difference: "Baseline grid aligns multi-line vertical text rhythm across columns, whereas off-center alignment concerns vertical centering inside a single inline row or compact badge.",
-      },
-      {
-        slug: "uneven-gutter",
-        difference: "Uneven gutter measures vertical gaps outside a bar between sections, while off-center alignment measures text or icon centering inside a single line or compact framed box.",
+        difference: "A shared baseline can make mixed sizes line up even when their geometric centers differ.",
       },
     ],
-    agentPrompts: {
-      vague: "The icons next to the button labels look slightly shifted up.",
-      precise:
-        "Fix off-center alignment on buttons and badges by using display: inline-flex with align-items: center, setting icon display: block and line-height: 1, and balancing top and bottom padding so ra reports zero off-center findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
-    },
-    raRules: [
+    manualCheck: "Try one line, a wrapped translation, and the fallback font. Compare the icon at the start of the line with the capital letters and confirm the focus ring surrounds the button evenly.",
+    vlintRules: [
       {
         finding: "off-center",
+        defectLabel: "An icon drifts vertically from nearby text",
         status: "enforced",
-        defectLabel: "Icon sits high or low beside text, or single-line framed box holds text off vertical center",
-        expectedSignal: "Zero off-center findings; ra accepts both font-box and cap-height optical centering, measures painted icon-font glyphs, and leaves alone wrapped multi-line rows, shared baselines, superscripts, and deliberate vertical-align.",
+        expectedSignal: "Check an icon beside text or text inside a small framed box. A shared baseline between two sizes of ordinary text can be intentional. Check horizontal balance separately.",
       },
     ],
-    specimenKind: "defect-off-center",
-    tokensUsed: ["--font-mono", "--radius", "--accent", "--err"],
-    cssPrimitives: ["display: inline-flex", "align-items: center", "line-height: 1", "padding-block"],
+    cssPrimitives: ["align-items: center", "line-height", "vertical-align"],
+    agentPrompts: {
+      vague: "Nudge the icon down.",
+      precise: "Compare the download icon and label bounds. Center the boxes, then inspect the icon’s own path. Keep the first line aligned when the label wraps and preserve the button’s hit area.",
+    },
     faq: [
       {
-        q: "Does ra's off-center rule accept optical alignment as well as flex centering?",
-        a: "Yes. ra accepts both the font's layout box middle and the capital letters' optical middle above the baseline, so both standard flex centering and cap-height optical nudges pass without false alarms.",
-      },
-      {
-        q: "Which boxes does ra evaluate for single-line vertical centering?",
-        a: "Single-line box centering applies strictly to compact closed boxes (elements with a painted background or both top and bottom borders) holding one horizontal line of text. Underlined headings, tables, lists, and multi-line cards are left alone.",
+        q: "Why does a one-pixel adjustment fail at a larger size?",
+        a: "The source may be a line-height mismatch or extra room in the SVG viewport. Correct that relationship first, then compare the mark at the sizes that actually ship.",
       },
     ],
-    primaryKeyword: "icon vertical alignment css",
-    secondaryKeywords: ["off-center icon text bug", "optical alignment defect", "visual testing"],
+    primaryKeyword: "css center icon",
+    specimenKind: "defect-off-center",
+    sources: [
+      references["mdn-align-items"],
+      references["mdn-line-height"],
+      references["mdn-getboundingclientrect"],
+    ],
   },
   {
     slug: "missing-accessible-name",
-    term: "Missing Accessible Name",
-    aka: ["no-name defect", "unlabeled icon button", "missing alt attribute"],
+    term: "Missing accessible name",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "A missing accessible name defect occurs when an interactive button, link, or form input exposes no readable label to assistive technology, or when a content image lacks an alt attribute. Screen readers announce unlabeled controls merely as button or link, leaving keyboard and non-visual users guessing what activation will do.",
-    whenToUse: [
-      "Give every icon-only button an explicit aria-label, aria-labelledby, or .ui-sr-only text span describing its action (for example Close dialog or Copy command).",
-      "Give every content img an informative alt description, and mark purely decorative icons or illustrations with alt=\"\" or aria-hidden=\"true\".",
-      "Remove hidden or decorative controls inside aria-hidden=\"true\" from the Tab order using tabindex=\"-1\" so keyboard users never land on silent controls.",
-    ],
-    whenNotToUse: [
-      "Do not stuff redundant alt text onto decorative dividers, background patterns, or icons paired beside visible button text; use alt=\"\" or aria-hidden=\"true\" instead.",
-      "Do not rely on the HTML title attribute as the sole accessible name, because touch devices and many screen readers ignore or delay title tooltips.",
-    ],
+    summary: "A button can display a recognizable trash icon and be announced as “button” with no action. The accessible name tells someone using assistive technology what the control does.",
+    whenToUse: ["Inspect the control’s computed name in the accessibility tree. Check the element that receives focus, its associated label, and the text referenced by any naming attributes."],
+    whenNotToUse: ["An empty alternative can be appropriate for a decorative image. When that image is the only content in a link, the link needs another way to get its name."],
     anatomy: [
-      { id: "control", label: "Unlabeled Control", role: "Icon button, link, input, or content img missing name" },
-      { id: "acc-tree", label: "Accessibility Tree", role: "Computed name string exposed to screen readers" },
-      { id: "label-src", label: "Name Source", role: "Visible text, <label>, aria-label, or alt attribute" },
-      { id: "decor-flag", label: "Decorative Exemption", role: "alt=\"\", role=presentation, or aria-hidden + tabindex=-1" },
+      { id: "control", label: "Control", role: "Identify the interactive element and its role." },
+      {
+        id: "name-source",
+        label: "Name source",
+        role: "Prefer visible text or a correctly associated label. For an icon-only control, supply an accessible name on the control.",
+      },
+      {
+        id: "context",
+        label: "Context",
+        role: "Distinguish repeated actions by naming the item they affect. Preserve the visible label in the name.",
+      },
     ],
     confusedWith: [
       {
-        slug: "affordance",
-        difference: "Affordance is the interactive capability of a control; missing accessible name means that capability is invisible in the accessibility tree.",
+        slug: "tooltip",
+        difference: "A tooltip can supply an additional description. The button needs a usable name even before the hint opens.",
       },
       {
         slug: "signifier",
-        difference: "An icon glyph may act as a visual signifier for sighted users while still failing as a missing accessible name for screen-reader users.",
+        difference: "A visible cue can suggest what to click while the accessibility tree contains no corresponding name.",
       },
+    ],
+    manualCheck: "List the buttons by accessible name without looking at the icons. Match each name to its row, then change the sort order and verify the association survives.",
+    vlintRules: [
       {
-        slug: "keyboard-navigation",
-        difference: "Keyboard navigation makes a control reachable via Tab; accessible naming announces what the focused control does.",
+        finding: "no-name",
+        defectLabel: "A control lacks a name or an image lacks an alt attribute",
+        status: "enforced",
+        expectedSignal: "Inspect unnamed controls and missing image alternatives. A deliberately empty alt can be appropriate for decoration. Names that exist but describe the wrong action require review.",
       },
     ],
     agentPrompts: {
-      vague: "Fix the accessibility labels on the header icon buttons and images.",
-      precise:
-        "Eliminate every missing accessible name by adding descriptive aria-label attributes to icon-only buttons, pairing all form inputs with <label>, setting alt=\"\" on decorative graphics, and adding tabindex=-1 to any focusable child inside aria-hidden=true.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at desktop",
+      vague: "Label the icons.",
+      precise: "Give the icon-only action beside the May report the name Download May report. Keep the arrow decorative. For a visible Download button, keep Download in its accessible name and include the report month.",
     },
-    raRules: [
-      {
-        finding: "no-name",
-        status: "enforced",
-        defectLabel: "Interactive control has no accessible name, or an image has no alt attribute",
-        expectedSignal: "Zero no-name findings; ra exempts decorative images (alt=\"\", role=presentation, aria-hidden), untabbable hidden controls, and shadow-root controls while flagging tabbable controls inside aria-hidden=true.",
-      },
-    ],
-    specimenKind: "defect-no-name",
-    tokensUsed: ["--err", "--ink-dark", "--ink-light", "--accent"],
-    cssPrimitives: [".ui-sr-only", "[aria-label]", "[aria-labelledby]", "[alt]"],
     faq: [
       {
-        q: "How should decorative images and icons be marked so ra's no-name rule stays quiet?",
-        a: "Set alt=\"\" on decorative img elements and aria-hidden=\"true\" (or role=\"presentation\") on decorative inline SVGs or icon glyphs paired with visible button text. ra recognizes all three as intentional decoration.",
+        q: "Why does a duplicate label pass a name check?",
+        a: "Two buttons can both be named Delete. Each has a name. Listen to the set out of context and decide whether someone can distinguish which item will be affected.",
       },
       {
-        q: "Why does ra flag a link inside aria-hidden=\"true\" if it is still tabbable?",
-        a: "aria-hidden=\"true\" hides the node from the accessibility tree without removing it from keyboard Tab order. A keyboard screen-reader user still lands on it and hears nothing. Adding tabindex=\"-1\" or using inert fixes both.",
+        q: "Should I add aria-label to every button?",
+        a: "Start with the visible text. An explicit name can override that text and drift away from it. Add context only where the native name needs it.",
       },
     ],
     primaryKeyword: "missing accessible name",
-    secondaryKeywords: ["icon button aria-label bug", "missing alt text audit", "automated ui testing"],
+    specimenKind: "defect-no-name",
+    sources: [
+      references["wcag-4-1-2"],
+      references["w3c-labeling-controls"],
+      references["w3c-choosing-alternative-text"],
+      references["wcag-2-5-3"],
+    ],
   },
   {
     slug: "stretched-image",
-    term: "Stretched Image",
-    aka: ["image distortion defect", "aspect-ratio warp", "broken image finding"],
+    term: "Stretched image",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "A stretched image defect occurs when a raster image is forced into a rendered box whose aspect ratio differs noticeably from its intrinsic naturalWidth/naturalHeight under default object-fit: fill, distorting faces, screenshots, or product marks, or when an img fails to load entirely and renders with zero natural dimensions.",
-    whenToUse: [
-      "Pair explicit container aspect-ratio or fixed dimensions with object-fit: cover (for photos and avatars) or object-fit: contain (for diagrams and screenshots).",
-      "Match img width and height attributes to the source image's intrinsic aspect ratio and set height: auto when width scales fluidly.",
-      "Verify every image loads and maintains its natural aspect ratio across desktop and mobile breakpoints with ra check.",
-    ],
-    whenNotToUse: [
-      "Do not use object-fit: cover on technical diagrams, UI screenshots, or logos where cropping edges destroys labels; use object-fit: contain instead.",
-      "Do not test tiny decorative spacers or SVGs under the raster stretching rule; ra intentionally exempts SVGs and images under 24px.",
-    ],
+    summary: "A stretched image changes the proportions of the subject. Put a 400 × 200 image into a 200 × 200 box with object-fit: fill and a circle becomes a tall oval. A crop would remove pixels at the edges instead.",
+    whenToUse: ["Compare the source dimensions with the content box, leaving out borders and padding. Check object-fit and the size rules the image inherits."],
+    whenNotToUse: ["A cropped face needs different framing. A broken request needs a source or delivery fix. Neither one is solved by changing the aspect ratio of the subject."],
     anatomy: [
-      { id: "intrinsic", label: "Intrinsic Ratio", role: "Source naturalWidth divided by naturalHeight" },
-      { id: "rendered", label: "Rendered Ratio", role: "Layout box width divided by height on screen" },
-      { id: "drift", label: "8% Distortion Gate", role: "Threshold where object-fit: fill triggers ra image" },
-      { id: "fit-rule", label: "Object-Fit Fix", role: "object-fit: cover or contain preserving proportions" },
+      { id: "source", label: "Source", role: "Divide naturalWidth by naturalHeight for a loaded image." },
+      {
+        id: "box",
+        label: "Box",
+        role: "Compare the content width and height after layout with the original proportions.",
+      },
+      {
+        id: "fit",
+        label: "Fit",
+        role: "Use automatic height when the frame can adapt, contain when every pixel matters, or cover when the frame must be full.",
+      },
     ],
     confusedWith: [
       {
         slug: "aspect-ratio",
-        difference: "Aspect ratio is the CSS property that locks container geometry; stretched image happens when an image fills a mismatched aspect-ratio box without object-fit: cover or contain.",
-      },
-      {
-        slug: "cumulative-layout-shift",
-        difference: "Omitting dimensions causes cumulative layout shift during load, whereas forcing mismatched dimensions with object-fit: fill causes a stretched image.",
+        difference: "An aspect ratio describes the shape of the frame or source. Stretching distorts one to occupy the other.",
       },
       {
         slug: "avatar",
-        difference: "Avatar components crop user portraits into squares or circles and must set object-fit: cover to avoid stretched images.",
+        difference: "Avatars often crop a wide photo. Check the subject’s position after preserving its proportions.",
       },
     ],
-    agentPrompts: {
-      vague: "The avatar and preview photos look squished on mobile.",
-      precise:
-        "Fix stretched images by applying object-fit: cover on avatar and hero thumbnails, object-fit: contain on product screenshots, and matching container aspect-ratio to natural dimensions so ra reports zero image findings.",
-      verifyCmd: "ra look http://127.0.0.1:4173/ --at phone",
-    },
-    raRules: [
+    manualCheck: "Use a diagram with a circle and text at every corner. Try fill, contain, and cover in the same frame. Check roundness, missing labels, and the space left at the sides.",
+    vlintRules: [
       {
         finding: "image",
+        defectLabel: "The asset did not load or its proportions changed",
         status: "enforced",
-        defectLabel: "Image failed to load or renders > 8% off its natural aspect ratio with object-fit: fill",
-        expectedSignal: "Zero image findings; ra catches broken image loads and raster stretching over 8% under object-fit: fill while exempting SVGs and images smaller than 24px.",
+        expectedSignal: "With object-fit: fill, vlint flags a change of more than 8% in aspect ratio when both content dimensions exceed 24px. The stretch check skips SVG URLs. A failed load can trigger an image finding at any size.",
       },
     ],
-    specimenKind: "defect-image",
-    tokensUsed: ["--radius", "--rule-on-light", "--err"],
-    cssPrimitives: ["object-fit: cover", "object-fit: contain", "aspect-ratio", "height: auto"],
+    cssPrimitives: ["object-fit: cover", "object-fit: contain", "block-size: auto"],
+    agentPrompts: {
+      vague: "Fix the weird image.",
+      precise: "Preserve the original proportions of the 400 × 200 diagram inside the square preview. Use contain to keep all four corner labels visible. Reserve the preview area before loading.",
+    },
     faq: [
       {
-        q: "How much aspect-ratio distortion triggers ra's image finding?",
-        a: "ra reports an image finding when an image fails to load or when a raster image at least 24px wide renders with an aspect ratio more than 8% off from its natural dimensions while using object-fit: fill.",
+        q: "What happens right at the threshold?",
+        a: "Show a square PNG at a height of 100px with object-fit: fill. Widths of 92px and 108px reach the limit. Widths of 91px and 109px cross it and produce a finding.",
       },
       {
-        q: "When should you pick object-fit: cover versus object-fit: contain?",
-        a: "Use object-fit: cover for portraits, avatars, and editorial photography where uniform grid framing matters and slight edge cropping is acceptable. Use object-fit: contain for screenshots, charts, and logos where cropping loses meaning.",
+        q: "Why is a cropped image missing from the report?",
+        a: "Cover preserves proportions by cropping the source. It can remove an important part of the picture without stretching it. Check object-position and inspect the result.",
       },
     ],
-    primaryKeyword: "stretched image aspect ratio",
-    secondaryKeywords: ["object-fit fill distortion", "broken image visual audit", "visual regression testing"],
+    primaryKeyword: "image stretched css",
+    specimenKind: "defect-image",
+    sources: [
+      references["mdn-object-fit"],
+      references["mdn-object-position"],
+      references["mdn-aspect-ratio"],
+      references["mdn-html-images"],
+    ],
   },
   {
     slug: "broken-combobox-popup",
-    term: "Broken Combobox Popup",
-    aka: ["combobox defect", "detached listbox popup", "stale aria-activedescendant"],
+    term: "Broken combobox popup",
+    aka: [],
     discipline: "design",
     pillar: "defects",
-    summary:
-      "A broken combobox popup defect happens when an expanded combobox (aria-expanded=\"true\") references a missing or inaccessible listbox via aria-controls or aria-owns, or points aria-activedescendant to an option outside the popup or hidden from assistive technology. Portalled menus and filtered lists frequently break this linkage after typing.",
-    whenToUse: [
-      "Keep aria-controls pointing to the mounted listbox ID whenever aria-expanded=\"true\", including when the popup renders through a React portal.",
-      "Recompute or remove aria-activedescendant on every filter keystroke so it never points to an unmounted or aria-hidden option.",
-      "Add a ra state that types a query and presses ArrowDown so keyboard selection after filtering is verified on every build.",
-    ],
-    whenNotToUse: [
-      "Do not force a fake highlighted option when filter results are empty; an expanded combobox with zero matching rows or no highlighted option is valid when the popup itself stays accessible.",
-      "Do not hide the portalled listbox container under an inert or aria-hidden ancestor while the input remains open.",
-    ],
+    summary: "A combobox can show the right suggestions and point assistive technology to an option that vanished during filtering. The visible highlight moves to a new airport while the active ID points to the old one.",
+    whenToUse: ["Inspect the open popup after typing, moving the highlight, and replacing the results. Check the field, the list, the selected option, and the value the form submits."],
+    whenNotToUse: ["A panel hidden behind a card may have all the right IDs. Inspect clipping and stacking separately from the relationships in the accessibility tree."],
     anatomy: [
-      { id: "input", label: "Combobox Input", role: "role=combobox with aria-expanded and aria-controls" },
-      { id: "popup", label: "Linked Listbox", role: "Accessible role=listbox reached via aria-controls or aria-owns" },
-      { id: "active-opt", label: "Active Option", role: "role=option matching aria-activedescendant inside popup" },
-      { id: "filter-sync", label: "Filter Sync", role: "Updates active option ID immediately as queries filter rows" },
+      {
+        id: "field",
+        label: "Field",
+        role: "For a listbox popup, aria-expanded reflects visibility and aria-controls identifies the actual list.",
+      },
+      {
+        id: "active-option",
+        label: "Active option",
+        role: "When focus stays on the input, aria-activedescendant refers to an exposed option belonging to the popup, if one is active.",
+      },
+      {
+        id: "results",
+        label: "Results",
+        role: "Clear or update the active ID when filtering removes its target. Expose an empty state when needed.",
+      },
     ],
     confusedWith: [
       {
         slug: "combobox",
-        difference: "Combobox is the interactive autocomplete widget pattern; broken combobox popup is the accessibility and keyboard defect caught by ra's combobox finding.",
+        difference: "The combobox entry covers choosing the pattern. This defect appears during changes to an open list.",
       },
       {
-        slug: "command-palette",
-        difference: "Command palettes embed a combobox pattern inside a modal and fail the exact same popup and active-option invariants if filtering leaves a stale option ID.",
+        slug: "stacking-context-bleed",
+        difference: "A panel trapped behind another layer can have valid accessibility references and remain invisible on the screen.",
       },
+    ],
+    manualCheck: "Inspect the field after each arrow key. Read the active ID, find that option in the accessibility tree, and compare it with the highlight. Press Enter and inspect the saved airport code.",
+    vlintRules: [
       {
-        slug: "dropdown-menu",
-        difference: "A dropdown menu opens an action menu with roving focus rather than a text-filtered listbox wired with aria-activedescendant.",
+        finding: "combobox",
+        defectLabel: "The field refers to an unavailable popup or active option",
+        status: "enforced",
+        expectedSignal: "Inspect a state that ends with the listbox open. A portalled list can work when the relationships are valid. An empty list or a field with no active option can also be valid.",
       },
     ],
     agentPrompts: {
-      vague: "The autocomplete dropdown breaks keyboard selection after typing.",
-      precise:
-        "Fix the broken combobox popup by wiring aria-controls to the portalled role=listbox ID whenever aria-expanded=true, keeping the popup outside aria-hidden containers, and resetting aria-activedescendant to a visible matching option (or removing it on empty results) on every filter update.",
-      verifyCmd: "ra check --state combobox-filtered",
+      vague: "Make the dropdown work.",
+      precise: "Type Port, highlight Portland, and narrow the query to Porto. Remove the obsolete active reference. When the result list is empty, keep focus on the input and leave no stale ID. Keep the last option reachable in a short window.",
     },
-    raRules: [
-      {
-        finding: "combobox",
-        status: "enforced",
-        defectLabel: "Expanded listbox picker references a missing popup or an active option outside the accessible popup",
-        expectedSignal: "Zero combobox findings; ra follows portalled lists and aria-owns groups, permits empty results or no active option, and validates highlighted option membership after typing and ArrowDown.",
-      },
-    ],
-    specimenKind: "defect-combobox",
-    uiComponent: "CommandMenu",
-    tokensUsed: ["--dark", "--ink-light", "--accent", "--err", "--rule-on-dark"],
-    cssPrimitives: ["role=\"combobox\"", "role=\"listbox\"", "aria-controls", "aria-activedescendant"],
     faq: [
       {
-        q: "How should you test a combobox popup in ra after filtering?",
-        a: "Define a named state in ra.config.ts with steps that focus the combobox, type a filter string, and press ArrowDown while leaving the list open. ra checks that the expanded picker resolves to an accessible popup and that the highlighted option belongs to it.",
+        q: "Why did the first page check miss this?",
+        a: "The popup started closed. Leave it open after typing and an arrow press, then repeat after the highlighted result disappears. A keyboard journey can check the value committed after Enter.",
       },
       {
-        q: "Does ra support portalled combobox popups rendered at document.body?",
-        a: "Yes. ra's combobox check follows portalled lists and option groups linked through aria-controls or aria-owns, flagging a finding only when the popup is missing, hidden from assistive tech, or disconnected from the highlighted option.",
+        q: "What if the popup is cut off at the bottom?",
+        a: "Find the closest clipping ancestor, measure the space above and below the field, and test the last option with the keyboard. Reposition or constrain the list and let it scroll within that space.",
       },
     ],
-    primaryKeyword: "broken combobox aria-controls",
-    secondaryKeywords: ["aria-activedescendant bug", "combobox popup accessibility", "automated ui testing"],
+    primaryKeyword: "dropdown cut off",
+    specimenKind: "defect-combobox",
+    sources: [references["apg-combobox"], references["apg-listbox"], references["wcag-2-4-3"]],
   },
 ];

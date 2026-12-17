@@ -9,6 +9,7 @@ import { it } from "node:test";
 import { unstable_readConfig } from "wrangler";
 import { buildDeployWranglerConfig } from "../../scripts/deploy-config.mjs";
 import { verifyHealth } from "../../scripts/deploy-health.mjs";
+import { DEVELOPER_TOOLS } from "../../apps/web/src/data/developer-tools.ts";
 import worker from "../../apps/web/src/worker.ts";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
 
@@ -16,14 +17,52 @@ const sha = "a".repeat(40);
 const env = { accountId: "0".repeat(32), databaseId: "00000000-0000-0000-0000-000000000000", databaseName: "fixture-db", appOrigin: "https://example.test", emailFrom: "signin@example.test" };
 const base = JSON.parse(readFileSync("apps/web/wrangler.jsonc", "utf8"));
 
+it("negotiates the guide, crawler tool, and developer pages before static assets can redirect them", async () => {
+  const routes = buildDeployWranglerConfig(base, env, sha).assets.run_worker_first;
+  assert.ok(Array.isArray(routes));
+  // A Worker route wildcard can span path separators. Asset exceptions win.
+  const matches = (path: string, rule: string) => new URLPattern({ pathname: rule }).test({ pathname: path });
+  const ASSETS = {
+    async fetch(input: RequestInfo | URL) {
+      const path = new URL(input instanceof Request ? input.url : input).pathname;
+      return new Response(path, { headers: { "content-type": path.endsWith(".md") ? "text/markdown" : "text/html" } });
+    },
+  };
+  for (const page of [
+    "/docs/getting-started",
+    "/tools/llms-txt-and-ai-crawler-validator",
+    "/developers",
+    ...DEVELOPER_TOOLS.map((tool) => tool.href),
+  ]) {
+    for (const path of [page, `${page}.md`]) {
+      assert.ok(routes.some((rule) => !rule.startsWith("!") && matches(path, rule)), `Missing run_worker_first route for ${path}`);
+      assert.ok(!routes.some((rule) => rule.startsWith("!") && matches(path, rule.slice(1))), `Assets bypass the Worker for ${path}`);
+    }
+    for (const accept of ["text/html", "text/markdown"]) {
+      const response = await worker.fetch(new Request(env.appOrigin + page, { headers: { accept } }), { ASSETS });
+      assert.equal(response.status, 200, page);
+      assert.equal(response.headers.get("vary"), "Accept");
+      assert.equal(response.headers.get("content-type")?.split(";")[0], accept);
+      if (accept === "text/html") assert.ok(response.headers.get("link")?.includes(`<${page}.md>; rel="alternate"; type="text/markdown"`));
+      assert.equal(await response.text(), accept === "text/html" ? `${page}/` : `${page}.md`);
+    }
+  }
+});
+
 it("production config binds live email to its configured sender", () => {
   const before = structuredClone(base);
   const deployed = buildDeployWranglerConfig(base, env, sha);
   assert.equal(deployed.vars.AUTH_MODE, "live");
   assert.equal(deployed.vars.COMMIT_SHA, sha);
   assert.deepEqual(deployed.send_email, [{ name: "SEND_EMAIL", allowed_sender_addresses: [env.emailFrom] }]);
-  assert.deepEqual(deployed.ratelimits, [{ name: "PASSKEY_RATE_LIMITER", namespace_id: "2001", simple: { limit: 30, period: 60 } }]);
-  assert.deepEqual((base as { ratelimits?: unknown[] }).ratelimits?.length, 1, "the dev-safe base declares the binding too");
+  assert.deepEqual(deployed.ratelimits, [
+    { name: "PASSKEY_RATE_LIMITER", namespace_id: "2001", simple: { limit: 30, period: 60 } },
+    { name: "SPACES_RATE_LIMITER", namespace_id: "2002", simple: { limit: 180, period: 60 } },
+  ]);
+  assert.deepEqual(base.ratelimits, [
+    { name: "PASSKEY_RATE_LIMITER", namespace_id: "1001", simple: { limit: 30, period: 60 } },
+    { name: "SPACES_RATE_LIMITER", namespace_id: "1002", simple: { limit: 180, period: 60 } },
+  ]);
   assert.deepEqual(base, before);
   assert.equal(base.send_email, undefined, "local development must not gain a remote email capability");
 
@@ -40,14 +79,18 @@ it("production config binds live email to its configured sender", () => {
   ]);
 });
 
-it("production email binding is accepted by the pinned Wrangler parser", () => {
+it("the pinned Wrangler parser accepts the production email and rate limit bindings", () => {
   const deployed = buildDeployWranglerConfig(base, env, sha);
   const directory = mkdtempSync(join(tmpdir(), "vaportown-mail-config-"));
   try {
     const configPath = join(directory, "wrangler.json");
-    writeFileSync(configPath, JSON.stringify({ name: "email-binding-fixture", compatibility_date: base.compatibility_date, send_email: deployed.send_email }));
+    writeFileSync(configPath, JSON.stringify({
+      name: "binding-fixture", compatibility_date: base.compatibility_date,
+      send_email: deployed.send_email, ratelimits: deployed.ratelimits,
+    }));
     const parsed = unstable_readConfig({ config: configPath }, { hideWarnings: true });
     assert.deepEqual(parsed.send_email, deployed.send_email);
+    assert.deepEqual(parsed.ratelimits, deployed.ratelimits);
     assert.equal(parsed.send_email[0]?.allowed_sender_addresses?.[0], env.emailFrom);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
@@ -105,6 +148,37 @@ it("deployment verification retries a stale revision until the exact candidate i
   assert.equal(verified.attempt, 2); assert.equal(requests, 2); assert.equal(delays, 1);
 });
 
+it("waits for a rolling deployment while preserving the six-request limit and exact identity", async () => {
+  const prior = "b".repeat(40);
+  const run = async (visibleAfter: number, previous: string, ready = true) => {
+    const waits: number[] = [];
+    let elapsed = 0, requests = 0;
+    const response = verifyHealth(env.appOrigin, sha, {
+      delay: async (ms: number) => { waits.push(ms); elapsed += ms; },
+      fetchImpl: async () => {
+        requests++;
+        return Response.json({
+          service: "vaportown", status: "ok", commitSha: elapsed >= visibleAfter ? sha : previous,
+          auth: { mode: "live", emailBindingReady: ready },
+        });
+      },
+    });
+    if (visibleAfter <= 60_000 && ready) {
+      const receipt = await response;
+      assert.equal(receipt.commitSha, sha);
+      assert.equal(receipt.attempt, requests);
+    } else {
+      await assert.rejects(response, /after 6 attempts/);
+    }
+    assert.equal(requests, 6);
+    return waits;
+  };
+  assert.deepEqual(await run(60_000, prior), [2500, 5000, 10000, 20000, 30000]);
+  assert.deepEqual(await run(Infinity, prior), [2500, 5000, 10000, 20000, 30000]);
+  assert.deepEqual(await run(Infinity, "bad"), [2500, 2500, 2500, 2500, 2500]);
+  assert.deepEqual(await run(0, prior, false), [2500, 2500, 2500, 2500, 2500]);
+});
+
 it("production config forwards the annual price and PostHog project id only when set", () => {
   const bare = buildDeployWranglerConfig(base, env, sha);
   for (const name of ["STRIPE_PRICE_ID_ANNUAL", "POSTHOG_PROJECT_ID", "POSTHOG_PERSONAL_API_KEY"]) {
@@ -120,9 +194,42 @@ it("production config forwards the annual price and PostHog project id only when
 it("the deploy workflow passes billing and PostHog settings from the right GitHub store", () => {
   const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
   const script = readFileSync("scripts/deploy.mjs", "utf8");
-  for (const [name, store] of [["STRIPE_PRICE_ID", "vars"], ["STRIPE_PRICE_ID_ANNUAL", "vars"], ["POSTHOG_PROJECT_ID", "vars"], ["POSTHOG_PERSONAL_API_KEY", "secrets"], ["STRIPE_SECRET_KEY", "secrets"]]) {
+  for (const [name, store] of [["STRIPE_PRICE_ID", "vars"], ["STRIPE_PRICE_ID_ANNUAL", "vars"], ["POSTHOG_PROJECT_ID", "vars"], ["POSTHOG_PERSONAL_API_KEY", "secrets"], ["STRIPE_SECRET_KEY", "secrets"], ["ENTERPRISE_BOOKING_URL", "secrets"]]) {
     assert.match(workflow, new RegExp(`\\n\\s+${name}: \\$\\{\\{ ${store}\\.${name} \\}\\}\\n`), `${name} comes from ${store}`);
     assert.match(script, new RegExp(`process\\.env\\.${name}\\?`), `deploy.mjs reads ${name}`);
   }
   assert.match(script, /POSTHOG_PERSONAL_API_KEY: posthogPersonalApiKey/, "the personal API key is forwarded in the secrets bundle");
+  assert.match(script, /ENTERPRISE_BOOKING_URL: enterpriseBookingUrl/);
+});
+
+it("checks the private calendar binding at deployment without sending mail or exposing its URL", async () => {
+  const url = "https://calendar.app.google/fixtureOnly";
+  const deployed = buildDeployWranglerConfig(base, { ...env, secrets: { ENTERPRISE_BOOKING_URL: url } }, sha);
+  assert.deepEqual(deployed, buildDeployWranglerConfig(base, env, sha), "the secret cannot affect public config");
+  const { db, d1 } = createSqliteD1Shim();
+  let sends = 0;
+  try {
+    const check = (value: string) => verifyHealth(env.appOrigin, sha, {
+      requireBooking: true, maxAttempts: 1,
+      fetchImpl: async (healthUrl: string) => {
+        const res = await worker.fetch(new Request(healthUrl), {
+          DB: d1, AUTH_MODE: "live", COMMIT_SHA: sha, EMAIL_FROM: env.emailFrom, ENTERPRISE_BOOKING_URL: value,
+          USER_POOL_DO: { idFromName: (id) => id, get() { throw new Error("Health must not call a live account"); } },
+          SEND_EMAIL: { async send() { sends++; } },
+        });
+        const { timestamp, ...health } = await res.clone().json() as { timestamp: string };
+        assert.equal(new Date(timestamp).toISOString(), timestamp);
+        assert.deepEqual(health, {
+          status: "ok", service: "vaportown", commitSha: sha,
+          auth: { mode: "live", emailBindingReady: true },
+          enterpriseBookingReady: value === url,
+        });
+        return res;
+      },
+    });
+    await assert.rejects(check(""), /booking readiness/);
+    await assert.rejects(check("https://example.test/fixtureOnly"), /booking readiness/);
+    assert.equal((await check(url)).commitSha, sha);
+    assert.equal(sends, 0);
+  } finally { db.close(); }
 });

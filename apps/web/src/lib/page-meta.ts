@@ -5,6 +5,7 @@ import { SITE_META } from "../data/doc-nav";
 
 export interface DocumentMetaSpec {
   readonly canonicalPath: string;
+  readonly noindex?: boolean;
   readonly markdownHref?: string;
   readonly ogType: string;
   readonly description: string;
@@ -20,7 +21,10 @@ function setMetaAttr(selector: string, attr: string, value: string): void {
 }
 
 function upsertOgVideoMeta(videoUrl: string | undefined): void {
-  if (!videoUrl) return;
+  if (!videoUrl) {
+    document.head.querySelectorAll('meta[property^="og:video"]').forEach(node => node.remove());
+    return;
+  }
   const selectors = [
     ['meta[property="og:video"]', "og:video", videoUrl],
     ['meta[property="og:video:url"]', "og:video:url", videoUrl],
@@ -43,10 +47,45 @@ function upsertOgVideoMeta(videoUrl: string | undefined): void {
   }
 }
 
+function alternate(selector: string, type: string, title: string, href?: string): void {
+  const existing = document.head.querySelector<HTMLLinkElement>(selector);
+  if (!href) {
+    existing?.remove();
+    return;
+  }
+  const link = existing ?? document.createElement("link");
+  link.rel = "alternate";
+  link.type = type;
+  link.title = title;
+  link.href = href;
+  if (!existing) document.head.append(link);
+}
+
+// The app changes pages without loading another HTML document. The original
+// article date and structured data only belong to the original canonical URL.
+let original: { url: string | undefined; video: string | undefined; nodes: NodeListOf<Element> } | undefined;
+
 export function applyDocumentMeta(spec: DocumentMetaSpec): void {
+  original ??= {
+    url: document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
+    video: document.head.querySelector<HTMLMetaElement>('meta[property="og:video"]')?.content,
+    nodes: document.head.querySelectorAll('script[type="application/ld+json"], meta[property="article:published_time"]'),
+  };
   const canonicalUrl = `${SITE_META.url}${spec.canonicalPath}`;
   const imageUrl = `${SITE_META.url}${spec.ogImage}`;
-  const videoUrl = spec.ogVideo ? `${SITE_META.url}${spec.ogVideo}` : undefined;
+  const atOriginal = original.url === canonicalUrl;
+  for (const node of original.nodes) {
+    if (!atOriginal) node.remove();
+    else if (!node.isConnected) document.head.append(node);
+  }
+  const robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (spec.noindex) {
+    const tag = robots ?? document.createElement("meta");
+    tag.name = "robots";
+    tag.content = "noindex, nofollow";
+    if (!robots) document.head.append(tag);
+  } else robots?.remove();
+  const videoUrl = spec.ogVideo ? `${SITE_META.url}${spec.ogVideo}` : atOriginal ? original.video : undefined;
   document.title = spec.title;
   setMetaAttr('meta[name="description"]', "content", spec.description);
   setMetaAttr('link[rel="canonical"]', "href", canonicalUrl);
@@ -61,7 +100,7 @@ export function applyDocumentMeta(spec: DocumentMetaSpec): void {
   setMetaAttr('meta[name="twitter:description"]', "content", spec.description);
   setMetaAttr('meta[name="twitter:image"]', "content", imageUrl);
   setMetaAttr('meta[name="twitter:image:alt"]', "content", spec.ogAlt);
-  if (spec.markdownHref) {
-    setMetaAttr('link[rel="alternate"][type="text/markdown"]', "href", spec.markdownHref);
-  }
+  alternate('link[rel="alternate"][type="text/markdown"]', "text/markdown", spec.title + " (Markdown)", spec.markdownHref);
+  const news = spec.canonicalPath === "/news" || spec.canonicalPath.startsWith("/news/");
+  alternate('link[rel="alternate"][href="/news/rss.xml"]', "application/rss+xml", "Vapor News", news ? "/news/rss.xml" : undefined);
 }

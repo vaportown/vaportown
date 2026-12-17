@@ -18,11 +18,19 @@ export interface DocDiagramBlock {
 }
 
 export interface DocTable {
+  /** Zero-based column of literal shell commands to show with Copy buttons. */
+  readonly commandColumn?: number;
   readonly headers: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
+export interface SetupPrompt {
+  readonly title: string;
+  readonly prompt: string;
+}
+
 export interface DocSection {
+  readonly setup?: readonly SetupPrompt[];
   readonly bullets?: readonly string[];
   readonly callout?: string;
   readonly diagram?: DocDiagramBlock;

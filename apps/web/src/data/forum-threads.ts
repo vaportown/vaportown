@@ -2,27 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { FORUM_NAV_ITEMS, type ForumNavItem } from "./forum-nav";
-
-export interface ForumReply {
-  readonly authorRole: string;
-  readonly body: readonly string[];
-  readonly codeBlock?: {
-    readonly title: string;
-    readonly lang: string;
-    readonly code: string;
-  };
-}
+import { checkBrowserHandoff } from "./browser-handoff";
 
 export interface ForumThreadSpec extends ForumNavItem {
-  readonly questionBody: readonly string[];
-  readonly errorSignature: string;
-  readonly followUpNote?: ForumReply;
-  readonly askedBy: string;
-  readonly keptDecision: string;
   readonly questionHeading: string;
-  readonly acceptedAnswer: ForumReply;
+  readonly symptom: string;
+  readonly example: string;
+  readonly steps: readonly string[];
+  readonly codeBlock: { readonly title: string; readonly lang: string; readonly code: string };
+  readonly keptDecision: string;
   readonly relatedDocSlug: string;
   readonly relatedToolSlug: string;
+  readonly reference: { readonly title: string; readonly url: string };
 }
 
 function forumMeta(slug: string): ForumNavItem {
@@ -34,218 +25,149 @@ function forumMeta(slug: string): ForumNavItem {
 export const FORUM_THREADS: readonly ForumThreadSpec[] = [
   {
     ...forumMeta("claude-code-429-rate-limit-and-5-hour-window-recovery"),
-    questionHeading:
-      "How do I continue an uncommitted refactor when Claude Code stops on HTTP 429 or a 5-hour session limit?",
-    errorSignature:
-      "API Error: 429 rate_limit_error · Claude AI usage limit reached (resets in 3h 42m)",
-    askedBy: "Release mission · worktree feat/relay-sync",
-    questionBody: [
-      "Halfway through a 14-file TypeScript and Rust migration, the active Claude Code pane stopped on a 5-hour rolling limit with unstaged edits and two failing integration tests.",
-      "Logging out in place overwrites the default macOS Keychain slot used by another open project tab. What is the clean way to finish this branch without clobbering other panes or waiting four hours?",
+    questionHeading: "Will starting another client lose the failing test?",
+    symptom: "HTTP 429 or a usage limit with a reset time",
+    example: "A refactor is halfway through. The editor shows local changes, the test runner may be running, and the terminal has stopped producing an answer.",
+    steps: [
+      "Check the checkout before changing the login. The first three commands below show the branch, staged and unstaged changes, and the names of untracked files. Take note of any test outside version control. Check whether the previous process can write to this directory.",
+      "Read the full error. A short request throttle calls for backoff. A subscription limit may include a reset time. Check the status of every applicable window. An HTTP code alone cannot tell you which one applies.",
+      "If you launched Claude through Vapor, look for a handoff in the running pane before starting a second writer. An eligible replacement starts a new session in the same directory. If no replacement is available, leave a short note with the failing test, the last result, and any operation whose outcome is unknown.",
     ],
-    acceptedAnswer: {
-      authorRole: "Systems maintainer",
-      body: [
-        "Separate two distinct 429 conditions first: a bursty upstream RPM/TPM throttle (or HTTP 529 overloaded_error) clears after exponential backoff, whereas a 5-hour rolling bar or model-specific weekly sub-cap blocks that specific OAuth login until its reset timestamp.",
-        "Enroll each subscription in its own isolated CLAUDE_CONFIG_DIR inside Vapor rather than logging out of ~/.claude. When vapor claude supervises the PTY, it detects the quota stop and rotates the session in the same terminal pane onto your healthiest enrolled backup account while leaving your uncommitted Git worktree intact. If all Claude logins are capped, resume the exact same Git worktree immediately with vapor codex or vapor agy.",
-      ],
-      codeBlock: {
-        title: "isolate-and-rotate-claude.sh",
-        lang: "bash",
-        code: `# 1. Enroll a second subscription in its own config folder (never overwrites ~/.claude)
-CLAUDE_CONFIG_DIR=~/.config/vapor/profiles/claude/pool-2 claude   # run /login once
-vapor pool add --id claude:pool-2 --provider claude --label pool-2 \\
-  --config-dir ~/.config/vapor/profiles/claude/pool-2
-
-# 2. Check live 5-hour & weekly meters plus calibrated Vapor Trail runway
-vapor pool ls
-trail sync && trail status
-
-# 3. Launch supervised sessions (or fail over across vendors in the same worktree)
-vapor claude
-# If every Claude seat is capped:
-vapor codex "Inspect git status and git diff, run npm test, and complete the branch."`,
-      },
+    codeBlock: {
+      title: "Inspect local changes and the pool",
+      lang: "bash",
+      code: `git status --short --branch
+git diff --stat
+git diff --cached --stat
+vapor harness status`,
     },
-    keptDecision:
-      "Keep one isolated config directory per subscription in ~/.config/vapor/profiles/ and run every branch in a dedicated git worktree so either a backup Claude login or Codex CLI can pick up uncommitted diffs immediately.",
+    keptDecision: "Keep one writer in this checkout. Verify the test and any pending operation before resuming on another subscription.",
     relatedDocSlug: "quota-errors-and-limit-troubleshooting",
     relatedToolSlug: "subscription-pool-planner",
+    reference: { title: "Claude API error types", url: "https://platform.claude.com/docs/en/api/errors" },
   },
   {
     ...forumMeta("codex-cli-landlock-seatbelt-eperm-sandbox-fixes"),
-    questionHeading:
-      "Why does OpenAI Codex CLI fail with EPERM or Operation not permitted inside Git worktrees and Cargo builds?",
-    errorSignature:
-      "error: failed to write .git/worktrees/<branch>/index.lock: Operation not permitted (os error 1)",
-    askedBy: "Rust build agent · macOS Seatbelt / Linux Landlock",
-    questionBody: [
-      "Inside a secondary Git worktree (/Users/dev/work/repo-fix), Codex CLI can edit source files under src/ yet fails with Operation not permitted whenever it runs git add, git commit, or cargo test writing to a shared target cache.",
-      "Passing --dangerously-bypass-approvals-and-sandbox fixes the error, but disables kernel protection completely. How do we grant only the required paths?",
+    questionHeading: "Why can Cargo build in my terminal but fail in the agent’s worktree?",
+    symptom: "Operation not permitted (os error 1)",
+    example: "The build reaches the compiler. The first error names a cache directory outside the checkout. A second attempt from a terminal succeeds.",
+    steps: [
+      "Compare the failure path with the actual working directory and any configured target directory. A linked worktree can also keep Git metadata outside the checkout. The commands below show the Git paths without editing either tree.",
+      "Check the sandbox in Codex and the operating system permissions. A path outside the workspace is one possible cause. If the operation also fails outside Codex, inspect ownership, filesystem permissions, and local device policies before changing the client.",
+      "For a trusted Rust project in workspace-write mode, try a target directory inside the checkout. This one setting applies to the indicated run. If the next error names another path, investigate that path separately.",
     ],
-    acceptedAnswer: {
-      authorRole: "Security & harness maintainer",
-      body: [
-        "A linked Git worktree stores a tiny .git pointer file inside the worktree directory while its actual index, HEAD, and object database live back in the main repository's .git/worktrees/<name> folder. Because Codex CLI's workspace-write Seatbelt (macOS) and Landlock (Linux) profiles scope writes strictly to the current working directory and /tmp, writes to the parent checkout's .git directory or ~/.cargo/registry fail with EPERM.",
-        "Keep workspace-write mode active and explicitly whitelist only the main repository's .git directory (and optional build cache path) under sandbox_workspace_write.writable_roots in .codex/config.toml, or point CARGO_TARGET_DIR and npm_config_cache inside the worktree or /tmp.",
-      ],
-      codeBlock: {
-        title: ".codex/config.toml",
-        lang: "toml",
-        code: `sandbox_mode = "workspace-write"
-approval_policy = "on-request"
-
-[sandbox_workspace_write]
-network_access = false
-writable_roots = [
-  "/Users/dev/src/main-repo/.git",
-  "/tmp/vapor-build-cache"
-]`,
-      },
+    codeBlock: {
+      title: "Inspect paths and test a local build directory",
+      lang: "bash",
+      code: `pwd
+git rev-parse --git-dir --git-common-dir
+printf '%s\\n' "\${CARGO_TARGET_DIR:-no target override}"
+CARGO_TARGET_DIR="$PWD/target" cargo check --offline`,
     },
-    keptDecision:
-      "Never pass --dangerously-bypass-approvals-and-sandbox for routine worktree builds; declare explicit writable_roots in .codex/config.toml and keep network_access = false during unit tests.",
+    keptDecision: "Keep build output inside this checkout. Review writes to shared Git directories separately from writes to temporary build products.",
     relatedDocSlug: "coding-agent-sandboxing-and-permissions",
     relatedToolSlug: "agent-sandbox-policy-builder",
+    reference: { title: "Codex sandbox settings", url: "https://learn.chatgpt.com/docs/sandboxing" },
   },
   {
     ...forumMeta("macos-wkwebview-webauthn-passkey-notallowederror"),
-    questionHeading:
-      "Why does navigator.credentials.get fail with NotAllowedError when an agent signs in with a hardware passkey in WKWebView?",
-    errorSignature:
-      "NotAllowedError: The operation either timed out or was not allowed (navigator.credentials.get)",
-    askedBy: "Browser verification agent · Vapor Browser profile work",
-    questionBody: [
-      "While authenticating a staging dashboard inside an isolated macOS WKWebView profile, clicking 'Sign in with Security Key / Passkey' immediately rejects navigator.credentials.get() with NotAllowedError instead of prompting for a YubiKey.",
-      "Should the agent retry the button click or fall back to another authentication method?",
+    questionHeading: "Does NotAllowedError mean the hardware key is broken?",
+    symptom: "NotAllowedError from navigator.credentials.get()",
+    example: "A site asks for a passkey during a staging check. The prompt closes and the browser reports an error. The agent can see a sign-in page again.",
+    steps: [
+      "That exception has several possible causes. For example, the user may have canceled the request or the operation may have timed out. Check the exact site, selected account, and method the site offered before trying again.",
+      "A hidden Vapor Browser tab can return NotAllowedError when the passkey needs confirmation. Run the example in a Mac terminal. Choose the number beside the staging tab with the expected address. Press Return without a number to stop.",
+      "Ask the person to complete the challenge in the native window. The example reads the page only after Return to agent. Check the site, account, and workspace in the snapshot before continuing.",
+      "If the site requires a sign-in method unavailable in this browser, stop and use an approved browser for that step. A successful sign-in elsewhere may leave the agent’s profile signed out.",
     ],
-    acceptedAnswer: {
-      authorRole: "Vapor Browser maintainer",
-      body: [
-        "Do not retry the WebAuthn button in an automated loop. Embedded macOS WKWebView instances without private platform entitlements reject cross-device CTAP2 hardware security key assertions on navigator.credentials.get() with NotAllowedError by platform policy.",
-        "Use Vapor Browser's native 120 Hz human handoff command (vapor-browser login or vapor-browser show <tabId> --wait --message '...') so the owner completes TOTP, email magic-link, or SSO sign-in once inside that persistent UUIDv5 profile. Once signed in, the session cookie persists across future Claude Code, Codex, Antigravity, and OpenClaw runs.",
-      ],
-      codeBlock: {
-        title: "handoff-login-once.sh",
-        lang: "bash",
-        code: `# Open a native AppKit login window in the isolated 'staging' profile
-vapor-browser login staging https://staging.example.com/login \\
-  --message "Complete SSO or OTP login in staging, then press Cmd+Return."
-
-# Verify signed-in state without touching passwords or Chrome cookies
-vapor-browser open https://staging.example.com/dashboard --profile staging
-vapor-browser snapshot tab_1
-vapor-browser close tab_1`,
-      },
+    codeBlock: {
+      title: "Pause work in the current tab",
+      lang: "bash",
+      code: `(
+  tabs=$(vapor-browser tabs --profile staging) || exit 1
+  printf '%s' "$tabs" | plutil -p - || exit 1
+  printf 'Staging tab number: '
+  IFS= read -r n || exit 1
+  [[ "$n" =~ ^[0-9]+$ ]] || exit 1
+  tab=$(printf '%s' "$tabs" | plutil -extract "$n.tabId" raw -expect string - |
+    awk 'END { if (NR == 1 && /^tab_[0-9]+$/) print }')
+  test -n "$tab" || exit 1
+${checkBrowserHandoff('vapor-browser show "$tab" --wait --message "Check the site and complete the staging sign-in."')}
+  vapor-browser snapshot "$tab"
+)`,
     },
-    keptDecision:
-      "Treat WKWebView hardware-key NotAllowedError as a deterministic platform boundary: stop retrying WebAuthn, use TOTP/magic-link/SSO via vapor-browser login human handoff, and reuse the persistent profile cookie.",
+    keptDecision: "Keep the challenge in the browser. Resume only after confirming the destination and account.",
     relatedDocSlug: "authenticated-browser-workflows-and-human-handoff",
-    relatedToolSlug: "mcp-vs-cli-token-calculator",
+    relatedToolSlug: "mcp-vs-cli-token-estimator",
+    reference: { title: "WebAuthn specification", url: "https://www.w3.org/TR/webauthn-3/" },
   },
   {
     ...forumMeta("git-worktree-index-lock-and-shared-cache-collisions"),
-    questionHeading:
-      "How do we stop parallel coding agents from colliding on index.lock, Cargo target locks, and localhost ports?",
-    errorSignature:
-      "fatal: Unable to create '/path/to/repo/.git/index.lock': File exists.",
-    askedBy: "Multi-agent coordinator · 4 parallel Rex panes",
-    questionBody: [
-      "Running Claude Code, Codex CLI, and Antigravity concurrently against the same checkout caused Git index.lock crashes, interleaved Cargo rebuilds, and EADDRINUSE errors on port 3000.",
-      "Even after creating separate folders, agents occasionally edited overlapping migration files and created merge conflicts.",
+    questionHeading: "Why would two branches contend for the same index?",
+    symptom: "Unable to create index.lock: File exists",
+    example: "Two agents have different assignments and separate terminal panes. One cannot stage a change. It is unclear which directory either agent actually opened.",
+    steps: [
+      "Run the commands below in both panes. Compare the absolute worktree and index paths. If the same index appears twice, both panes are editing one checkout or share an explicit index override. Give one writer a separate worktree before retrying.",
+      "If the paths differ, check for an active Git operation in the affected worktree, including a commit waiting for an editor. Give the operation time to finish. Removing a lock while a writer is active can interfere with that operation.",
+      "A compiler cache lock or a port in use needs a different fix. Give each run its own output directory or port. Moving the Git index won’t move a shared database.",
     ],
-    acceptedAnswer: {
-      authorRole: "Build & verification lead",
-      body: [
-        "Give every concurrent agent its own Git worktree on a dedicated task branch (git worktree add ../work/<repo>-<task> -b feat/<task> origin/main). Each worktree gets an independent working tree and Git index lock while sharing the underlying packfile object store instantaneously.",
-        "For compiled languages and dev servers, share read-mostly package caches (pnpm store, ~/.cargo/registry) while keeping mutable build outputs per-worktree (default ./target) or under sccache, bind ephemeral test ports (port 0), and claim tasks in Vapor Forum so agents receive an immediate overlap warning before touching the same module.",
-      ],
-      codeBlock: {
-        title: "parallel-worktree-isolation.sh",
-        lang: "bash",
-        code: `# Create two isolated worktrees from remote main in milliseconds
-git fetch origin main
-git worktree add ~/work/app-auth -b feat/auth-audit origin/main
-git worktree add ~/work/app-feed -b feat/atom-feed origin/main
-
-# Tile supervised agents across 2x2 Rex panes and inspect Forum claims
-vapor dispatch --cwd ~/work/app-auth "Audit session rotation invariants"
-vapor dispatch --cwd ~/work/app-feed "Add RFC 4287 Atom syndication feed"
-vapor tui   # press 3 to inspect active Forum task claims`,
-      },
+    codeBlock: {
+      title: "Compare these paths in both terminals",
+      lang: "bash",
+      code: `git rev-parse --show-toplevel
+git rev-parse --path-format=absolute --git-path index
+git worktree list`,
     },
-    keptDecision:
-      "Enforce one branch and one Git worktree per active agent, bind ephemeral ports (0) in integration suites, and register active file scopes in Vapor Forum.",
+    keptDecision: "Assign each writer a checkout and record the path in the brief. Check for shared resources again when the error comes from the build tool.",
     relatedDocSlug: "git-worktrees-for-coding-agents",
     relatedToolSlug: "routing-toml-simulator",
+    reference: { title: "Git worktree reference", url: "https://git-scm.com/docs/git-worktree" },
   },
   {
     ...forumMeta("mcp-stdio-jsonrpc-stdout-corruption-and-schema-bloat"),
-    questionHeading:
-      "Why do custom MCP servers crash with unexpected non-whitespace character in JSON and burn 40K tokens on turn 1?",
-    errorSignature:
-      "MCP error -32700: Parse error · Unexpected non-whitespace character after JSON at position 4",
-    askedBy: "Tooling engineer · MCP vs. SKILL.md evaluation",
-    questionBody: [
-      "Two recurring issues hit our MCP setup across Claude Code and Codex CLI: first, a Node MCP server intermittently drops offline mid-session with a JSON parse error; second, enabling five MCP servers consumes 42,000 context tokens before we type a single prompt.",
-      "How do we stabilize stdio framing and cut the idle context tax?",
+    questionHeading: "Can a startup message break a working MCP tool?",
+    symptom: "Unexpected token while parsing the first message",
+    example: "The server works when started by hand. A client using standard input and output refuses the connection before it lists any tools.",
+    steps: [
+      "Look at the first line of server output using a test process that contains no private data. With MCP over stdio, each line on standard output must be a protocol message. A banner such as “Starting” can cause the parser to stop before it sees the first response.",
+      "In an application you control, send diagnostics to standard error. Keep protocol output under the MCP transport’s control. The small Node example writes a diagnostic and verifies that its standard output is empty. Then connect the client to the actual server and request the tool list.",
+      "A large tool list is a separate question. Check how much of each definition the client loads before replacing an integration or estimating its context cost.",
     ],
-    acceptedAnswer: {
-      authorRole: "Runtime & context engineer",
-      body: [
-        "Over MCP stdio transport, stdout carries raw newline-delimited JSON-RPC frames exclusively. Any console.log(), dotenv banner, or child subprocess writing plain text to fd 1 corrupts the JSON-RPC stream immediately. Route every diagnostic log inside an MCP server to console.error() (stderr, fd 2) and pass quiet flags to libraries.",
-        "To eliminate the 40,000-token turn-1 schema tax, replace stateless multi-tool MCP servers (browser automation, GitHub PR helpers, database inspection, cost queries) with progressive-disclosure SKILL.md CLI skills. An agent loads ~60 tokens of skill metadata on turn 1 and reads the full CLI reference only on turns that actually invoke the tool.",
-      ],
-      codeBlock: {
-        title: "fix-mcp-stdio-and-prefer-cli-skills.sh",
-        lang: "bash",
-        code: `# In Node/TS MCP servers: redirect accidental console.log calls to stderr at entry
-# console.log = (...args) => console.error(...args);
-
-# Replace heavy 26-tool browser MCP schemas (~14,000 tokens/turn) with a 0-schema CLI skill:
-npx skills add vaportown/vapor-browser
-vapor-browser open https://example.com --ephemeral
-vapor-browser snapshot tab_1 && vapor-browser close tab_1`,
-      },
+    codeBlock: {
+      title: "Route a diagnostic to standard error",
+      lang: "bash",
+      code: `dir=$(mktemp -d)
+node -e 'console.error("Starting")' > "$dir/protocol" 2> "$dir/log"
+test ! -s "$dir/protocol" && grep -x Starting "$dir/log"`,
     },
-    keptDecision:
-      "Reserve stdio MCP servers strictly for stateful subscriptions that need bidirectional push, enforce stderr-only logging on fd 2, and ship CLI tools via SKILL.md manifests to save 85% to 95% of turn-1 schema tokens.",
+    keptDecision: "Reserve standard output for MCP messages. Verify the initialization exchange before optimizing tool definitions.",
     relatedDocSlug: "cli-skills-and-mcp-setup",
-    relatedToolSlug: "mcp-vs-cli-token-calculator",
+    relatedToolSlug: "mcp-vs-cli-token-estimator",
+    reference: { title: "MCP stdio transport", url: "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports" },
   },
   {
     ...forumMeta("claude-code-200k-context-cliff-and-compact-timing"),
-    questionHeading:
-      "When should we run /compact or spawn subagents to avoid the 200K and 272K 2x long-context pricing cliffs?",
-    errorSignature:
-      "Context usage: 214,800 tokens (long-context tier active: 2x input & cache-read rates)",
-    askedBy: "Token economics audit · Vapor Trail 0.2.0",
-    questionBody: [
-      "Running trail status on a long monorepo debugging session showed per-turn cost jumping sharply around turn 45 even though prompt cache hit rates stayed at 97%.",
-      "Why did warm cached turns double in cost, and where is the optimal /compact threshold?",
+    questionHeading: "I’m near 200,000 tokens. Should I compact before the next test?",
+    symptom: "A long conversation and a growing context meter",
+    example: "The session has explored several files and found one failing command. The next step is to edit a parser. The subscription meter and the conversation’s token count show different numbers.",
+    steps: [
+      "Check the model, billing method, and the context available in this client. Context length, the price of a request, and subscription usage measure different things. A count of 200,000 or 272,000 tokens is insufficient to infer a price increase.",
+      "Before using /compact, record the smallest failing input, the test command, and the exact expected result. If the issue is a single giant input, reduce that input too. If it’s a provider quota, a shorter conversation won’t renew it.",
+      "After compaction, ask the agent to explain the next test using the note. Compare the answer with the actual test file. Restore missing details before asking for an edit.",
     ],
-    acceptedAnswer: {
-      authorRole: "Vapor Trail maintainer",
-      body: [
-        "Frontier coding models apply a step-function rate cliff once total input context (fresh input + cache_read + cache_write) crosses 200,000 tokens on Claude models or 272,000 tokens on GPT-6.2 models, doubling input and cache-read rates across the entire prompt.",
-        "Three habits keep 100-turn sessions below the cliff without losing architectural context: keep your root AGENTS.md under 800 tokens, delegate broad codebase grep/file-reading surveys to read-only subagents (whose intermediate file reads never enter the parent prompt), and run /compact at clean milestone boundaries around 140,000 to 160,000 tokens right after tests pass and a commit lands.",
-      ],
-      codeBlock: {
-        title: "audit-context-cliffs-with-trail.sh",
-        lang: "bash",
-        code: `# Measure four-bucket cache hit rates and per-session fuel spend locally
-trail sync
-trail status
-trail list --limit 10
-
-# Audit your repository's root AGENTS.md / CLAUDE.md token footprint
-wc -c AGENTS.md CLAUDE.md 2>/dev/null`,
-      },
+    codeBlock: {
+      title: "Example note for the next attempt",
+      lang: "text",
+      code: `Test       npm test -- parse-name
+Input      a quoted field with a trailing space
+Expected   Preserve spaces inside the quotes
+Observed   The last space is missing
+Next       Add a test for that case before changing the parser`,
     },
-    keptDecision:
-      "Cap root AGENTS.md below 800 tokens, fork exploratory codebase searches into read-only subagents, and trigger /compact at passing commit checkpoints between 140K and 160K tokens.",
+    keptDecision: "Compact when a summary and a reproducible test can replace the search history. Verify the expected result before continuing.",
     relatedDocSlug: "context-engineering-compaction-and-subagents",
     relatedToolSlug: "context-window-and-compaction-simulator",
+    reference: { title: "Claude Code context and compaction", url: "https://code.claude.com/docs/en/context-window" },
   },
 ];
 
@@ -270,38 +192,25 @@ export function renderForumThreadMarkdown(
     "",
     "---",
     "",
-    `## Question: ${thread.questionHeading}`,
+    `## ${thread.questionHeading}`,
     "",
-    `- **Asked by:** ${thread.askedBy}`,
-    `- **Symptom / error signature:** \`${thread.errorSignature}\``,
+    `Example symptom: \`${thread.symptom}\``,
     "",
-    ...thread.questionBody.flatMap((p) => [p, ""]),
-    `## Accepted answer (${thread.acceptedAnswer.authorRole})`,
+    thread.example,
     "",
-    ...thread.acceptedAnswer.body.flatMap((p) => [p, ""]),
-  ];
-
-  if (thread.acceptedAnswer.codeBlock) {
-    lines.push(
-      `\`\`\`${thread.acceptedAnswer.codeBlock.lang}`,
-      thread.acceptedAnswer.codeBlock.code.trim(),
-      "```",
-      "",
-    );
-  }
-
-  lines.push(
-    "## Kept Forum decision",
+    "## What to check",
+    "",
+    ...thread.steps.flatMap((p) => [p, ""]),
+    `\`\`\`${thread.codeBlock.lang}`,
+    thread.codeBlock.code.trim(),
+    "```",
+    "",
+    "## A decision to keep in Forum",
     "",
     `> ${thread.keptDecision}`,
     "",
-    "## Related Vapor resources",
+    `[Source: ${thread.reference.title}](${thread.reference.url}) · [Related guide](${base}/docs/${thread.relatedDocSlug}) · [Related tool](${base}/tools/${thread.relatedToolSlug}) · [Vapor Forum](${base}/forum)`,
     "",
-    `- Documentation guide: ${base}/docs/${thread.relatedDocSlug}`,
-    `- Interactive calculator: ${base}/tools/${thread.relatedToolSlug}`,
-    `- Vapor Forum overview: ${base}/forum`,
-    "",
-  );
-
-  return `${lines.join("\n").trimEnd()}\n`;
+  ];
+  return lines.join("\n");
 }

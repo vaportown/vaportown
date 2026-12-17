@@ -302,9 +302,11 @@ export function parseShortcutText(
       const tokens = [...Array.from(unicodeMods), unicodeKey];
       segments.push({ kind: "kbd", tokens, raw });
     } else if (namedMod1 && namedKey) {
-      const tokens: string[] = [mapNamedPart(namedMod1, isMac)];
-      if (namedMod2) tokens.push(mapNamedPart(namedMod2, isMac));
-      tokens.push(mapNamedPart(namedKey, isMac));
+      // An explicit Cmd chord describes a Mac even when read on another OS.
+      const macKeys = namedMod1 === "Cmd" || isMac;
+      const tokens: string[] = [mapNamedPart(namedMod1, macKeys)];
+      if (namedMod2) tokens.push(mapNamedPart(namedMod2, macKeys));
+      tokens.push(mapNamedPart(namedKey, macKeys));
       segments.push({ kind: "kbd", tokens, raw });
     }
 

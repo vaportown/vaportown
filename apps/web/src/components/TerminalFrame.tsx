@@ -1,62 +1,86 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useState } from "react";
-import { useToast } from "@vaportown/ui";
-import { trackEvent } from "../lib/analytics";
+import { harnessText } from "./HarnessText";
+import type { ReactNode } from "react";
+import { wrapShell } from "../lib/shell-wrap";
+import { CodeCopyButton } from "./CodeCopyButton";
 
 export interface TerminalFrameProps {
   readonly title: string;
   readonly commands: readonly string[];
   readonly prompt?: string;
   readonly copyEventTarget?: string;
+  readonly interactive?: boolean;
 }
 
-export function TerminalFrame({ title, commands, prompt = "$", copyEventTarget }: TerminalFrameProps) {
-  const [copied, setCopied] = useState(false);
-  const toast = useToast();
+function groupWords(part: string) {
+  return wrapShell(part, (word, start, style) => <span key={start} className={style}>{word}</span>);
+}
 
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(commands.join("\n"));
-      setCopied(true);
-      if (copyEventTarget) {
-        void trackEvent("install_command_copied", {
-          install_target: copyEventTarget,
-          lang: "bash",
-        });
-      }
-      toast.push({
-        title: "Commands copied",
-        description: title,
-        tone: "ok",
-      });
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+const OPERATORS = new Set(["|", "||", "&&", ";", ">", ">>", "2>&1"]);
+
+function highlightShellLine(line: string): ReactNode {
+  if (line.trimStart().startsWith("#")) {
+    return <span className="tk-m">{line}</span>;
   }
 
+  const parts = line.split(/(\s+)/);
+  let expectCommand = true;
+
+  return parts.map((part, i) => {
+    if (!part || /^\s+$/.test(part)) return part;
+    if (OPERATORS.has(part)) {
+      expectCommand = true;
+      return <span className="tk-f" key={i}>{part}</span>;
+    }
+    if (expectCommand) {
+      expectCommand = false;
+      return <span className="tk-c" key={i}>{part}</span>;
+    }
+    if (/^https?:\/\//.test(part)) {
+      return <span className="tk-s" key={i}>{groupWords(part)}</span>;
+    }
+    if (/^["'].*["']$/.test(part) || /^[A-Z_][A-Z0-9_]*=/.test(part)) {
+      const eq = part.indexOf("=");
+      if (eq > 0 && /^[A-Z_][A-Z0-9_]*$/.test(part.slice(0, eq))) {
+        return (
+          <span key={i}>
+            <span className="tk-c">{part.slice(0, eq)}</span>
+            <span className="tk-f">=</span>
+            <span className="tk-s">{part.slice(eq + 1)}</span>
+          </span>
+        );
+      }
+      return <span className="tk-s" key={i}>{groupWords(part)}</span>;
+    }
+    if (/^--?[a-zA-Z0-9]/.test(part) || part === "--") {
+      return (
+        <span className="tk-f" key={i}>
+          {groupWords(part)}
+        </span>
+      );
+    }
+    return part;
+  });
+}
+
+export function TerminalFrame({ title, commands, prompt = "$", copyEventTarget, interactive = true }: TerminalFrameProps) {
   return (
     <figure className="term-frame code-frame has-caption">
-      <figcaption className="code-caption">{title}</figcaption>
-      <button
-        type="button"
-        className="code-copy"
-        data-copied={copied || undefined}
-        onClick={handleCopy}
-      >
-        {copied ? "Copied" : "Copy"}
-      </button>
+      <figcaption className="code-caption" data-type="ui">{harnessText(title)}</figcaption>
+      {interactive && <CodeCopyButton text={commands.join("\n")} lang="bash" copyEventTarget={copyEventTarget} />}
       <pre className="term-body">
         {commands.map((cmd, idx) => {
           const isComment = cmd.trimStart().startsWith("#");
           return (
             <div className="term-line" key={`${idx}-${cmd}`}>
-              {prompt && <span className="term-prompt" aria-hidden="true">
-                {isComment ? " " : prompt}
-              </span>}
-              <code style={isComment ? { opacity: 0.55 } : undefined}>{cmd}</code>
+              {prompt && (
+                <span className="term-prompt" aria-hidden="true">
+                  {isComment ? " " : prompt}
+                </span>
+              )}
+              <code>{highlightShellLine(cmd)}</code>
             </div>
           );
         })}

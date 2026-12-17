@@ -20,7 +20,11 @@ buildlog/.admissions-*/
 # Prepared from the installed vapor-music release and the site-owned player.
 apps/web/public/music/
 apps/web/public/music-assets/
+apps/web/public/music-updates.json
 apps/web/public/blog/
+apps/web/public/examples/documentation-drift.zip
+apps/web/public/examples/vendor-notice.zip
+apps/web/public/examples/subscription-usage.json
 apps/web/public/docs/
 apps/web/public/tools/
 apps/web/public/models/
@@ -30,6 +34,7 @@ apps/web/public/workflows/
 apps/web/public/compare/
 apps/web/public/forum/
 apps/web/public/ra/
+apps/web/public/vlint/
 apps/web/public/vocab/
 apps/web/public/vocab.md
 apps/web/public/sitemap.xml
@@ -41,6 +46,10 @@ apps/web/public/harness.md
 apps/web/public/app.md
 apps/web/public/browser.md
 apps/web/public/ra.md
+apps/web/public/vlint.md
+apps/web/public/cumulus.md
+apps/web/public/vapor-spec.md
+apps/web/public/developers.md
 apps/web/public/compare.md
 apps/web/public/tools.md
 apps/web/public/models.md

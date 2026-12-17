@@ -44,12 +44,13 @@ function ChromeStrip({ className, paint }: { className: string; paint: Paint }) 
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }
 
-export const MacMenuBar = memo(function MacMenuBar({ app = "Rex", status, activeVapor = false }: {
-  app?: string; status?: string; activeVapor?: boolean;
+export const MacMenuBar = memo(function MacMenuBar({ app = "Rex", status, activeVapor = false, time }: {
+  app?: string; status?: string; activeVapor?: boolean; time?: { day: string; clock: string };
 }) {
   return <ChromeStrip className="sl-menubar" paint={(ctx, width, height) => {
     drawMacMenuBar(ctx, {
-      width, height, app, dark: true, activeVapor, clock: `Fri Dec 4  ${COASTAL_TIME} PM`, compactClock: `${COASTAL_TIME} PM`,
+      width, height, app, dark: true, activeVapor,
+      clock: time ? `${time.day}  ${time.clock}` : `Fri Dec 4  ${COASTAL_TIME} PM`, compactClock: time?.clock ?? `${COASTAL_TIME} PM`,
       ...(status ? { statusText: status } : {}),
     });
   }} />;

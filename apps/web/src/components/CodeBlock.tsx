@@ -1,8 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
+/** @jsxRuntime automatic */
 
-import { useEffect, useMemo, useState } from "react";
-import { trackEvent } from "../lib/analytics";
+import { harnessText } from "./HarnessText";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { CodeCopyButton } from "./CodeCopyButton";
 import {
   cleanLangTag,
   escapeFallbackHtml,
@@ -19,6 +21,11 @@ export interface CodeBlockProps {
   /** Optional caption shown above the code, such as a file name or session. */
   readonly title?: string | undefined;
   readonly lineNumbers?: boolean | undefined;
+  /** Set false when the surrounding view handles copying or has no script. */
+  readonly copyable?: boolean | undefined;
+  /** Let readers finish copying a selection before replacing the fallback. */
+  readonly preserveSelection?: boolean | undefined;
+  readonly copyLabel?: string | undefined;
   readonly className?: string | undefined;
   /** Optional allowlisted telemetry target name reported on successful copy. */
   readonly copyEventTarget?: string | undefined;
@@ -35,13 +42,13 @@ export function CodeBlock({
   lang = "text",
   title,
   lineNumbers,
+  copyable = true,
+  preserveSelection = false,
+  copyLabel,
   className,
   copyEventTarget,
 }: CodeBlockProps) {
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
-
   const trimmed = code.replace(/\n$/, "");
-  const requestedLang = cleanLangTag(lang) || "text";
   const resolvedLang = normalizeLang(lang);
   const initialState: HighlightState = isPlainTextLang(lang)
     ? "plain"
@@ -49,55 +56,79 @@ export function CodeBlock({
       ? "unsupported"
       : "loading";
 
-  const fallbackHtml = useMemo(() => escapeFallbackHtml(trimmed), [trimmed]);
-  const [html, setHtml] = useState<string>(fallbackHtml);
-  const [highlightState, setHighlightState] = useState<HighlightState>(initialState);
+  // On the render that changes a command, show the new text immediately.
+  // A highlighter can resolve after the options change.
+  const source = useMemo(() => ({
+    text: trimmed, lang, fallback: escapeFallbackHtml(trimmed, lang),
+  }), [trimmed, lang]);
+  const [highlight, setHighlight] = useState<{
+    source: typeof source;
+    state: "ready" | "error";
+    html: string;
+  }>();
+  const current = highlight?.source === source ? highlight : undefined;
+  const html = current?.html ?? source.fallback;
+  const highlightState = current?.state ?? initialState;
   const lineCount = trimmed.split("\n").length;
   const showLines =
     lineNumbers ?? (lineCount >= 10 && !SHELL_LIKE.has(resolvedLang));
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setHtml(fallbackHtml);
-    setHighlightState(initialState);
     if (initialState !== "loading") return;
 
     let cancelled = false;
-    void highlightToHtmlAsync(trimmed, lang).then(
+    let stopWatching: (() => void) | undefined;
+    void highlightToHtmlAsync(source.text, source.lang).then(
       (highlighted) => {
-        if (!cancelled) {
-          setHtml(highlighted);
-          setHighlightState("ready");
-        }
+        // Replacing the fallback removes the range selected for manual copy.
+        const apply = () => {
+          if (cancelled) return;
+          const body = preserveSelection && bodyRef.current;
+          if (body) {
+            const doc = body.ownerDocument;
+            const selection = doc.getSelection();
+            if (selection && !selection.isCollapsed && selection.containsNode(body, true)) {
+              doc.addEventListener("selectionchange", apply, { once: true });
+              stopWatching = () => doc.removeEventListener("selectionchange", apply);
+              return;
+            }
+          }
+          setHighlight({ source, state: "ready", html: highlighted });
+        };
+        apply();
       },
       () => {
         if (!cancelled) {
-          setHighlightState("error");
+          setHighlight({ source, state: "error", html: source.fallback });
         }
       },
     );
     return () => {
       cancelled = true;
+      stopWatching?.();
     };
-  }, [trimmed, lang, fallbackHtml, initialState]);
+  }, [source, initialState, preserveSelection]);
 
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(trimmed);
-      setCopyState("copied");
-      if (copyEventTarget) {
-        void trackEvent("install_command_copied", {
-          install_target: copyEventTarget,
-          lang: resolvedLang,
-        });
-      }
-    } catch {
-      // Clipboard access can be refused (permissions, insecure context); say
-      // so, and the reader can still select the text by hand.
-      setCopyState("failed");
-    }
-    window.setTimeout(() => setCopyState("idle"), 1800);
-  }
+  return (
+    <CodeFrame lang={lang} title={title} className={className} lineNumbers={showLines}
+      highlightState={highlightState} highlightedHtml={html} bodyRef={bodyRef}>
+      {copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}
+    </CodeFrame>
+  );
+}
 
+type CodeFrameProps = Pick<CodeBlockProps, "lang" | "title" | "className" | "lineNumbers"> & {
+  readonly highlightedHtml: string;
+  readonly highlightState: HighlightState;
+  readonly bodyRef?: Ref<HTMLDivElement>;
+  readonly children?: ReactNode;
+};
+
+/** Shared by CodeBlock and prerenderers. Only pass HTML from the site highlighter. */
+export function CodeFrame({
+  lang, title, className, lineNumbers, highlightedHtml, highlightState, bodyRef, children,
+}: CodeFrameProps) {
   const classes = ["code-frame", title ? "has-caption" : "", className ?? ""]
     .filter(Boolean)
     .join(" ");
@@ -105,24 +136,17 @@ export function CodeBlock({
   return (
     <figure
       className={classes}
-      data-code-lang={requestedLang}
-      data-code-resolved-lang={resolvedLang}
+      data-code-lang={cleanLangTag(lang) || "text"}
+      data-code-resolved-lang={normalizeLang(lang)}
       data-highlight-state={highlightState}
     >
-      {title && <figcaption className="code-caption">{title}</figcaption>}
+      {title && <figcaption className="code-caption" data-type="ui">{harnessText(title)}</figcaption>}
       <div
-        className={showLines ? "code-body has-line-numbers" : "code-body"}
-        dangerouslySetInnerHTML={{ __html: html }}
+        ref={bodyRef}
+        className={lineNumbers ? "code-body has-line-numbers" : "code-body"}
+        dangerouslySetInnerHTML={{ __html: highlightedHtml }}
       />
-      <button
-        type="button"
-        className="code-copy"
-        data-copied={copyState === "copied" || undefined}
-        data-failed={copyState === "failed" || undefined}
-        onClick={handleCopy}
-      >
-        {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy"}
-      </button>
+      {children}
     </figure>
   );
 }

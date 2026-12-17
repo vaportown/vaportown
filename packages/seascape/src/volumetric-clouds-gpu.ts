@@ -133,40 +133,49 @@ function tileableValue3D(u: number, v: number, w: number, period: number, seed: 
   return y0v + (y1v - y0v) * uz;
 }
 
+const baseShapeCache = new Map<number, Uint8Array<ArrayBuffer>>();
+const detailShapeCache = new Map<number, Uint8Array<ArrayBuffer>>();
+const weatherMapCache = new Map<string, Uint8Array<ArrayBuffer>>();
+
 function createBaseShape3DTexture(size = 64): THREE.Data3DTexture {
-  const data = new Uint8Array(size * size * size * 4);
-  const g4 = buildWorleyGrid(4, 11);
-  const g8 = buildWorleyGrid(8, 29);
-  const g14 = buildWorleyGrid(14, 53);
+  let data = baseShapeCache.get(size);
+  if (!data) {
+    data = new Uint8Array(size * size * size * 4);
+    const g4 = buildWorleyGrid(4, 11);
+    const g8 = buildWorleyGrid(8, 29);
+    const g14 = buildWorleyGrid(14, 53);
 
-  let ptr = 0;
-  for (let z = 0; z < size; z++) {
-    const w = z / size;
-    for (let y = 0; y < size; y++) {
-      const v = y / size;
-      for (let x = 0; x < size; x++) {
-        const u = x / size;
-        // Tileable 3-octave Perlin-like smooth fBm
-        const pFbm =
-          tileableValue3D(u, v, w, 4, 101) * 0.56 +
-          tileableValue3D(u, v, w, 8, 137) * 0.29 +
-          tileableValue3D(u, v, w, 16, 179) * 0.15;
+    let ptr = 0;
+    for (let z = 0; z < size; z++) {
+      const w = z / size;
+      for (let y = 0; y < size; y++) {
+        const v = y / size;
+        for (let x = 0; x < size; x++) {
+          const u = x / size;
+          // Tileable 3-octave Perlin-like smooth fBm
+          const pFbm =
+            tileableValue3D(u, v, w, 4, 101) * 0.56 +
+            tileableValue3D(u, v, w, 8, 137) * 0.29 +
+            tileableValue3D(u, v, w, 16, 179) * 0.15;
 
-        const w4 = sampleTileableWorley3D(u, v, w, 4, g4);
-        const w8 = sampleTileableWorley3D(u, v, w, 8, g8);
-        const w14 = sampleTileableWorley3D(u, v, w, 14, g14);
-        const wFbm = w4 * 0.625 + w8 * 0.25 + w14 * 0.125;
+          const w4 = sampleTileableWorley3D(u, v, w, 4, g4);
+          const w8 = sampleTileableWorley3D(u, v, w, 8, g8);
+          const w14 = sampleTileableWorley3D(u, v, w, 14, g14);
+          const wFbm = w4 * 0.625 + w8 * 0.25 + w14 * 0.125;
 
-        // Schneider (2015) Perlin-Worley billow remap
-        const lo = 1.0 - wFbm;
-        const pw = Math.max(0, Math.min(1, (pFbm - lo * 0.58) / Math.max(1.0 - lo * 0.58, 0.12)));
+          // Schneider (2015) Perlin-Worley billow remap
+          const lo = 1.0 - wFbm;
+          const pw = Math.max(0, Math.min(1, (pFbm - lo * 0.58) / Math.max(1.0 - lo * 0.58, 0.12)));
 
-        data[ptr++] = Math.round(pw * 255);
-        data[ptr++] = Math.round(w4 * 255);
-        data[ptr++] = Math.round(w8 * 255);
-        data[ptr++] = Math.round(w14 * 255);
+          data[ptr++] = Math.round(pw * 255);
+          data[ptr++] = Math.round(w4 * 255);
+          data[ptr++] = Math.round(w8 * 255);
+          data[ptr++] = Math.round(w14 * 255);
+        }
       }
     }
+    if (baseShapeCache.size >= 3) baseShapeCache.clear();
+    baseShapeCache.set(size, data);
   }
 
   const tex = new THREE.Data3DTexture(data, size, size, size);
@@ -182,28 +191,33 @@ function createBaseShape3DTexture(size = 64): THREE.Data3DTexture {
 }
 
 function createDetail3DTexture(size = 32): THREE.Data3DTexture {
-  const data = new Uint8Array(size * size * size * 4);
-  const g4 = buildWorleyGrid(4, 211);
-  const g8 = buildWorleyGrid(8, 251);
-  const g12 = buildWorleyGrid(12, 293);
+  let data = detailShapeCache.get(size);
+  if (!data) {
+    data = new Uint8Array(size * size * size * 4);
+    const g4 = buildWorleyGrid(4, 211);
+    const g8 = buildWorleyGrid(8, 251);
+    const g12 = buildWorleyGrid(12, 293);
 
-  let ptr = 0;
-  for (let z = 0; z < size; z++) {
-    const w = z / size;
-    for (let y = 0; y < size; y++) {
-      const v = y / size;
-      for (let x = 0; x < size; x++) {
-        const u = x / size;
-        const w4 = sampleTileableWorley3D(u, v, w, 4, g4);
-        const w8 = sampleTileableWorley3D(u, v, w, 8, g8);
-        const w12 = sampleTileableWorley3D(u, v, w, 12, g12);
-        const curl = tileableValue3D(u, v, w, 6, 317);
-        data[ptr++] = Math.round(w4 * 255);
-        data[ptr++] = Math.round(w8 * 255);
-        data[ptr++] = Math.round(w12 * 255);
-        data[ptr++] = Math.round(curl * 255);
+    let ptr = 0;
+    for (let z = 0; z < size; z++) {
+      const w = z / size;
+      for (let y = 0; y < size; y++) {
+        const v = y / size;
+        for (let x = 0; x < size; x++) {
+          const u = x / size;
+          const w4 = sampleTileableWorley3D(u, v, w, 4, g4);
+          const w8 = sampleTileableWorley3D(u, v, w, 8, g8);
+          const w12 = sampleTileableWorley3D(u, v, w, 12, g12);
+          const curl = tileableValue3D(u, v, w, 6, 317);
+          data[ptr++] = Math.round(w4 * 255);
+          data[ptr++] = Math.round(w8 * 255);
+          data[ptr++] = Math.round(w12 * 255);
+          data[ptr++] = Math.round(curl * 255);
+        }
       }
     }
+    if (detailShapeCache.size >= 3) detailShapeCache.clear();
+    detailShapeCache.set(size, data);
   }
 
   const tex = new THREE.Data3DTexture(data, size, size, size);
@@ -216,6 +230,18 @@ function createDetail3DTexture(size = 32): THREE.Data3DTexture {
   tex.wrapR = THREE.RepeatWrapping;
   tex.needsUpdate = true;
   return tex;
+}
+
+function copyCachedWeatherMap(formation: CloudFormationId, out: Uint8Array, size: number): void {
+  const key = `${formation}:${size}`;
+  let cached = weatherMapCache.get(key);
+  if (!cached) {
+    cached = new Uint8Array(size * size * 4);
+    writeWeatherMap(formation, cached, size);
+    if (weatherMapCache.size >= 8) weatherMapCache.clear();
+    weatherMapCache.set(key, cached);
+  }
+  out.set(cached);
 }
 
 function tileableValue2D(u: number, v: number, period: number, seed: number): number {
@@ -852,6 +878,22 @@ vec2 dirToSkyEnvUv(vec3 dir) {
 }
 `;
 
+export interface VolumetricCloudsOptions {
+  readonly initialFormation?: CloudFormationId | undefined;
+  readonly shapeSize?: number | undefined;
+  readonly detailSize?: number | undefined;
+  readonly weatherSize?: number | undefined;
+  readonly envWidth?: number | undefined;
+  readonly envHeight?: number | undefined;
+  readonly skipViewportTargets?: boolean | undefined;
+}
+
+export interface VolumetricCloudsUpdateOptions {
+  readonly skipViewportPass?: boolean | undefined;
+  readonly envRefreshInterval?: number | undefined;
+  readonly envMaxSteps?: number | undefined;
+}
+
 export class VolumetricCloudsGpuEngine {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly quadScene: THREE.Scene;
@@ -863,6 +905,8 @@ export class VolumetricCloudsGpuEngine {
   readonly detail3DTex: THREE.Data3DTexture;
   readonly weatherTex: THREE.DataTexture;
   private readonly weatherRgba: Uint8Array;
+  private readonly weatherSize: number;
+  private readonly skipViewportTargets: boolean;
   private lastFormation: CloudFormationId | null = null;
 
   private readonly cloudRawRT: THREE.WebGLRenderTarget;
@@ -887,7 +931,12 @@ export class VolumetricCloudsGpuEngine {
     return this.cloudHistoryRTs[this.historyWriteIdx];
   }
 
-  constructor(renderer: THREE.WebGLRenderer, viewportW: number, viewportH: number) {
+  constructor(
+    renderer: THREE.WebGLRenderer,
+    viewportW: number,
+    viewportH: number,
+    opts?: VolumetricCloudsOptions,
+  ) {
     this.renderer = renderer;
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const hasFloat = Boolean(
@@ -895,23 +944,36 @@ export class VolumetricCloudsGpuEngine {
         (gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float")),
     );
     const texType = hasFloat ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    const shapeSize = opts?.shapeSize ?? 48;
+    const detailSize = opts?.detailSize ?? 24;
+    const weatherSize = opts?.weatherSize ?? 192;
+    const initialFormation = opts?.initialFormation ?? "towering-cumulonimbus";
+    const envWidth = opts?.envWidth ?? 256;
+    const envHeight = opts?.envHeight ?? 128;
+    this.weatherSize = weatherSize;
+    this.skipViewportTargets = Boolean(opts?.skipViewportTargets);
 
-    // 1. One-time deterministic 3D Perlin-Worley + 3D Worley Detail volume textures
-    this.shape3DTex = createBaseShape3DTexture(64);
-    this.detail3DTex = createDetail3DTexture(32);
+    // 1. One-time cached deterministic 3D Perlin-Worley + 3D Worley Detail volume textures
+    this.shape3DTex = createBaseShape3DTexture(shapeSize);
+    this.detail3DTex = createDetail3DTexture(detailSize);
 
-    this.weatherRgba = new Uint8Array(256 * 256 * 4);
-    writeWeatherMap("towering-cumulonimbus", this.weatherRgba, 256);
-    this.lastFormation = "towering-cumulonimbus";
-    this.weatherTex = new THREE.DataTexture(this.weatherRgba, 256, 256, THREE.RGBAFormat);
+    this.weatherRgba = new Uint8Array(weatherSize * weatherSize * 4);
+    copyCachedWeatherMap(initialFormation, this.weatherRgba, weatherSize);
+    this.lastFormation = initialFormation;
+    this.weatherTex = new THREE.DataTexture(
+      this.weatherRgba,
+      weatherSize,
+      weatherSize,
+      THREE.RGBAFormat,
+    );
     this.weatherTex.minFilter = THREE.LinearFilter;
     this.weatherTex.magFilter = THREE.LinearFilter;
     this.weatherTex.wrapS = THREE.RepeatWrapping;
     this.weatherTex.wrapT = THREE.RepeatWrapping;
     this.weatherTex.needsUpdate = true;
 
-    this.viewW = Math.max(128, Math.round(viewportW * 0.72));
-    this.viewH = Math.max(72, Math.round(viewportH * 0.72));
+    this.viewW = this.skipViewportTargets ? 4 : Math.max(128, Math.round(viewportW * 0.72));
+    this.viewH = this.skipViewportTargets ? 4 : Math.max(72, Math.round(viewportH * 0.72));
 
     const viewRtOpts: THREE.RenderTargetOptions = {
       type: texType,
@@ -930,7 +992,7 @@ export class VolumetricCloudsGpuEngine {
     ];
 
     // Real-time mipmapped upper-hemisphere HDR sky + 3D cloud reflection map!
-    this.skyEnvRT = new THREE.WebGLRenderTarget(384, 192, {
+    this.skyEnvRT = new THREE.WebGLRenderTarget(envWidth, envHeight, {
       type: texType,
       format: THREE.RGBAFormat,
       minFilter: THREE.LinearMipmapLinearFilter,
@@ -1021,6 +1083,7 @@ export class VolumetricCloudsGpuEngine {
   }
 
   resize(viewportW: number, viewportH: number, quality: LeonidaOceanParams["cloudQuality"]): void {
+    if (this.skipViewportTargets) return;
     const scale = quality === "ultra" ? 0.92 : quality === "balanced" ? 0.68 : 0.48;
     const w = Math.max(128, Math.round(viewportW * scale));
     const h = Math.max(72, Math.round(viewportH * scale));
@@ -1049,19 +1112,24 @@ export class VolumetricCloudsGpuEngine {
     skyViewTex: THREE.Texture,
     transmittanceTex: THREE.Texture,
     forceEnvRefresh: boolean,
+    updateOpts?: VolumetricCloudsUpdateOptions,
   ): void {
     if (params.cloudFormation !== this.lastFormation) {
       this.lastFormation = params.cloudFormation;
-      writeWeatherMap(params.cloudFormation, this.weatherRgba, 256);
+      copyCachedWeatherMap(params.cloudFormation, this.weatherRgba, this.weatherSize);
       this.weatherTex.needsUpdate = true;
       forceEnvRefresh = true;
     }
+
+    const skipViewportPass = this.skipViewportTargets || Boolean(updateOpts?.skipViewportPass);
+    const envRefreshInterval = Math.max(1, Math.floor(updateOpts?.envRefreshInterval ?? 2));
+    const envMaxSteps = Math.max(8, Math.floor(updateOpts?.envMaxSteps ?? 20));
 
     const solar = evaluateSolarState(params);
     const prof = CLOUD_FORMATION_PROFILES[params.cloudFormation];
     const [wx, wz] = this.getWindOffset(timeSec, params);
     const viewSteps =
-      params.cloudQuality === "ultra" ? 48 : params.cloudQuality === "balanced" ? 36 : 24;
+      params.cloudQuality === "ultra" ? 48 : params.cloudQuality === "balanced" ? 36 : 14;
 
     // Detect abrupt parameter jumps (preset/slider scrub) so temporal history resets cleanly with zero ghosting
     const histKey = `${params.cloudFormation}|${params.timeOfDayHours.toFixed(2)}|${params.cloudCoverage.toFixed(2)}|${params.cloudDensity.toFixed(2)}|${params.cloudHeightScale.toFixed(2)}|${params.rainAmount.toFixed(2)}`;
@@ -1098,51 +1166,59 @@ export class VolumetricCloudsGpuEngine {
       mat.uniforms.uTime!.value = timeSec;
     };
 
+    const shouldRefreshEnv =
+      forceEnvRefresh || this.envFrameCounter === 0 || this.envFrameCounter % envRefreshInterval === 0;
+    this.envFrameCounter += 1;
+
+    if (skipViewportPass && !shouldRefreshEnv) {
+      return;
+    }
+
     const prevTarget = this.renderer.getRenderTarget();
     const prevAutoClear = this.renderer.autoClear;
     this.renderer.autoClear = false;
 
-    // 1. Render view-aligned 3D volumetric cloud buffer (`cloudRawRT`) with animated golden-ratio jitter
-    this.frameCounter = (this.frameCounter + 1) % 64;
-    syncCommon(this.cloudViewMat, viewSteps);
-    const invProj = (this.cloudViewMat.uniforms.uInvProj!.value as THREE.Matrix4)
-      .copy(camera.projectionMatrix)
-      .invert();
-    const invViewRot = this.cloudViewMat.uniforms.uInvViewRot!.value as THREE.Matrix4;
-    invViewRot.copy(camera.matrixWorld);
-    invViewRot.setPosition(0, 0, 0);
-    this.cloudViewMat.uniforms.uFramePhase!.value = this.frameCounter;
+    if (!skipViewportPass) {
+      // 1. Render view-aligned 3D volumetric cloud buffer (`cloudRawRT`) with animated golden-ratio jitter
+      this.frameCounter = (this.frameCounter + 1) % 64;
+      syncCommon(this.cloudViewMat, viewSteps);
+      const invProj = (this.cloudViewMat.uniforms.uInvProj!.value as THREE.Matrix4)
+        .copy(camera.projectionMatrix)
+        .invert();
+      const invViewRot = this.cloudViewMat.uniforms.uInvViewRot!.value as THREE.Matrix4;
+      invViewRot.copy(camera.matrixWorld);
+      invViewRot.setPosition(0, 0, 0);
+      this.cloudViewMat.uniforms.uFramePhase!.value = this.frameCounter;
 
-    this.quadMesh.material = this.cloudViewMat;
-    this.renderer.setRenderTarget(this.cloudRawRT);
-    this.renderer.render(this.quadScene, this.quadCamera);
+      this.quadMesh.material = this.cloudViewMat;
+      this.renderer.setRenderTarget(this.cloudRawRT);
+      this.renderer.render(this.quadScene, this.quadCamera);
 
-    // 2. Combined 9-tap spatial denoise + camera-reprojected temporal variance-clamped accumulation
-    const readIdx: 0 | 1 = this.historyWriteIdx;
-    const writeIdx: 0 | 1 = readIdx === 0 ? 1 : 0;
-    this.cloudTemporalMat.uniforms.uCloudTex!.value = this.cloudRawRT.texture;
-    this.cloudTemporalMat.uniforms.uHistoryTex!.value = this.cloudHistoryRTs[readIdx].texture;
-    (this.cloudTemporalMat.uniforms.uInvProj!.value as THREE.Matrix4).copy(invProj);
-    (this.cloudTemporalMat.uniforms.uInvViewRot!.value as THREE.Matrix4).copy(invViewRot);
-    (this.cloudTemporalMat.uniforms.uPrevViewProjRot!.value as THREE.Matrix4).copy(this.prevViewProjRot);
-    this.cloudTemporalMat.uniforms.uHistoryBlend!.value = this.historyValid ? 0.80 : 0.0;
+      // 2. Combined 9-tap spatial denoise + camera-reprojected temporal variance-clamped accumulation
+      const readIdx: 0 | 1 = this.historyWriteIdx;
+      const writeIdx: 0 | 1 = readIdx === 0 ? 1 : 0;
+      this.cloudTemporalMat.uniforms.uCloudTex!.value = this.cloudRawRT.texture;
+      this.cloudTemporalMat.uniforms.uHistoryTex!.value = this.cloudHistoryRTs[readIdx].texture;
+      (this.cloudTemporalMat.uniforms.uInvProj!.value as THREE.Matrix4).copy(invProj);
+      (this.cloudTemporalMat.uniforms.uInvViewRot!.value as THREE.Matrix4).copy(invViewRot);
+      (this.cloudTemporalMat.uniforms.uPrevViewProjRot!.value as THREE.Matrix4).copy(this.prevViewProjRot);
+      this.cloudTemporalMat.uniforms.uHistoryBlend!.value = this.historyValid ? 0.80 : 0.0;
 
-    this.quadMesh.material = this.cloudTemporalMat;
-    this.renderer.setRenderTarget(this.cloudHistoryRTs[writeIdx]);
-    this.renderer.render(this.quadScene, this.quadCamera);
-    this.historyWriteIdx = writeIdx;
-    this.historyValid = true;
+      this.quadMesh.material = this.cloudTemporalMat;
+      this.renderer.setRenderTarget(this.cloudHistoryRTs[writeIdx]);
+      this.renderer.render(this.quadScene, this.quadCamera);
+      this.historyWriteIdx = writeIdx;
+      this.historyValid = true;
 
-    // Save current rotation-only ViewProj for next frame's reprojection
-    this.tmpViewRot.copy(camera.matrixWorldInverse);
-    this.tmpViewRot.setPosition(0, 0, 0);
-    this.prevViewProjRot.multiplyMatrices(camera.projectionMatrix, this.tmpViewRot);
+      // Save current rotation-only ViewProj for next frame's reprojection
+      this.tmpViewRot.copy(camera.matrixWorldInverse);
+      this.tmpViewRot.setPosition(0, 0, 0);
+      this.prevViewProjRot.multiplyMatrices(camera.projectionMatrix, this.tmpViewRot);
+    }
 
-    // 2. Render mipmapped 384x192 sky+3D-cloud reflection hemisphere (`skyEnvRT`)
-    // Refresh every 2nd frame during steady motion (or immediately on param change) for blazing speed!
-    this.envFrameCounter++;
-    if (forceEnvRefresh || this.envFrameCounter % 2 === 1) {
-      syncCommon(this.skyEnvMat, 22);
+    // 3. Render mipmapped sky+3D-cloud reflection hemisphere (`skyEnvRT`)
+    if (shouldRefreshEnv) {
+      syncCommon(this.skyEnvMat, envMaxSteps);
       this.quadMesh.material = this.skyEnvMat;
       this.renderer.setRenderTarget(this.skyEnvRT);
       this.renderer.render(this.quadScene, this.quadCamera);

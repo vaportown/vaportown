@@ -1,25 +1,34 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { GuideText } from "./HarnessText";
 import { Fragment, type ReactNode } from "react";
 import { marked, type Token, type Tokens } from "marked";
-import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
+import { Kbd, matchWholeShortcut } from "@vaportown/ui";
+import { InlineCode } from "./InlineCode";
 import { CodeBlock } from "./CodeBlock";
 import { VaporDiagram } from "./VaporDiagram";
 import { NerdGlyph } from "./NerdGlyph";
 import { classifyProseColumns } from "../lib/table-columns";
+import { slugifyHeading } from "../lib/heading-id";
 
 export interface MarkdownViewProps {
   readonly markdown: string;
   readonly className?: string;
+  readonly headingIds?: ReadonlyMap<string, string> | undefined;
+  // A generated table can name its reading columns even when every cell is short.
+  readonly readingColumns?: readonly string[] | undefined;
+  readonly sections?: readonly { id: string; markdown: string; alias: string | undefined }[] | undefined;
 }
 
-function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
+// Classify the label that people see. A long destination or nested emphasis
+// must not change the typeface of a whole column.
+function tableText(tokens: readonly Token[]): string {
+  return tokens.map(token => {
+    if ("tokens" in token && token.tokens?.length) return tableText(token.tokens);
+    if (token.type === "br") return " ";
+    return "text" in token && typeof token.text === "string" ? token.text : token.raw;
+  }).join("");
 }
 
 function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): ReactNode {
@@ -35,7 +44,7 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
         }
         return (
           <Fragment key={key}>
-            <ShortcutText text={t.text} />
+            <GuideText text={t.text} />
           </Fragment>
         );
       }
@@ -55,7 +64,7 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
         const t = token as Tokens.Codespan;
         const kbdTokens = matchWholeShortcut(t.text);
         if (kbdTokens) return <Kbd key={key} tokens={kbdTokens} />;
-        return <code key={key}>{t.text}</code>;
+        return <InlineCode key={key} text={t.text} />;
       }
       case "link": {
         const t = token as Tokens.Link;
@@ -84,7 +93,9 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
   });
 }
 
-function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
+function renderBlocks(tokens: readonly Token[], keyPrefix: string,
+  { headingIds, sections, readingColumns }: Pick<MarkdownViewProps, "headingIds" | "sections" | "readingColumns"> = {}): ReactNode {
+  let sectionIndex = 0;
   return tokens.map((token, idx) => {
     const key = `${keyPrefix}-${idx}`;
     switch (token.type) {
@@ -93,8 +104,13 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
 
       case "heading": {
         const t = token as Tokens.Heading;
-        const id = slugifyHeading(t.text);
+        const id = headingIds?.get(t.text) ?? slugifyHeading(t.text);
         const content = renderInline(t.tokens, key);
+        if (sections && t.depth === 2) {
+          const section = sections[sectionIndex++];
+          if (!section || section.markdown !== t.text) throw new Error("Unexpected Markdown section: " + t.text);
+          return <h2 key={key} id={section.id}>{section.alias ? <span id={section.alias}>{content}</span> : content}</h2>;
+        }
         if (t.depth === 1) return <h1 key={key} id={id}>{content}</h1>;
         if (t.depth === 2) return <h2 key={key} id={id}>{content}</h2>;
         if (t.depth === 3) return <h3 key={key} id={id}>{content}</h3>;
@@ -104,7 +120,26 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
 
       case "paragraph": {
         const t = token as Tokens.Paragraph;
-        return <p key={key}>{renderInline(t.tokens, key)}</p>;
+        const image = t.tokens[0];
+        if (t.tokens.length === 1 && image?.type === "image") {
+          // Keep the download URL absolute and serve the same drawing on local previews.
+          const path = /^https:\/\/vapor\.town(\/diagrams\/[a-z0-9-]+\/[a-z0-9-]+\.svg)$/.exec(image.href)?.[1];
+          if (path) {
+            return (
+              <a key={key} className="md-diagram" href={path}>
+                <svg viewBox="0 0 1600 840" role="img" aria-label={image.text}>
+                  <use href={path + "#drawing"} width="1600" height="840" />
+                </svg>
+                <span>Open full-size diagram ↗</span>
+              </a>
+            );
+          }
+        }
+        // A group of source links or a standalone action is interface text.
+        // Inline links in a sentence keep the surrounding reading face.
+        const linksOnly = t.tokens.some(part => part.type === "link") &&
+          t.tokens.every(part => part.type === "link" || (part.type === "text" && /^[\s·|•]*$/.test(part.raw)));
+        return <p key={key} data-type={linksOnly ? "ui" : undefined}>{renderInline(t.tokens, key)}</p>;
       }
 
       case "code": {
@@ -171,23 +206,28 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
         }
         return (
           <Fragment key={key}>
-            <ShortcutText text={t.text} />
+            <GuideText text={t.text} />
           </Fragment>
         );
       }
 
       case "table": {
         const t = token as Tokens.Table;
-        const prose = classifyProseColumns(t.rows.map((row) => row.map((cell) => cell.text)));
+        // Repeat the visible heading on narrow screens, without Markdown delimiters.
+        const labels = t.header.map(cell => tableText(cell.tokens));
+        const prose = readingColumns
+          ? labels.map(label => readingColumns.includes(label))
+          : classifyProseColumns(t.rows.map(row => row.map(cell => tableText(cell.tokens))), { headers: labels });
         const cellClass = (cIdx: number) => (prose[cIdx] ? "is-prose" : undefined);
         return (
           <div key={key} className="md-table-wrap">
-            <table>
+            <table className="cmp-table">
               <thead>
                 <tr>
                   {t.header.map((cell, cIdx) => (
                     <th
                       key={`${key}-th-${cIdx}`}
+                      scope="col"
                       className={cellClass(cIdx)}
                       style={{ textAlign: t.align[cIdx] ?? "left" }}
                     >
@@ -202,6 +242,7 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
                     {row.map((cell, cIdx) => (
                       <td
                         key={`${key}-td-${rIdx}-${cIdx}`}
+                        data-label={labels[cIdx]}
                         className={cellClass(cIdx)}
                         style={{ textAlign: t.align[cIdx] ?? "left" }}
                       >
@@ -225,11 +266,15 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
   });
 }
 
-export function MarkdownView({ markdown, className }: MarkdownViewProps) {
+export function MarkdownView(props: MarkdownViewProps) {
+  const { markdown, className, sections } = props;
   const tokens = marked.lexer(markdown, { gfm: true, breaks: false });
+  if (sections && sections.length !== tokens.filter(t => t.type === "heading" && t.depth === 2).length) {
+    throw new Error("Markdown headings do not match the section bookmarks");
+  }
   return (
     <div className={className ? `md-prose ${className}` : "md-prose"}>
-      {renderBlocks(tokens, "md")}
+      {renderBlocks(tokens, "md", props)}
     </div>
   );
 }

@@ -1,478 +1,179 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Link } from "@tanstack/react-router";
-import { NerdGlyph, ShortcutText } from "@vaportown/ui";
-import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
+import { harnessText } from "../components/HarnessText";
+import { useRef, useState } from "react";
+import { NerdGlyph, SegmentedControl, Tabs } from "@vaportown/ui";
+import { SearchSelect } from "@vaportown/ui/SearchSelect";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { CompareTable } from "../components/CompareTable";
+import { GuideMarks, toolMark } from "../components/CompareMarks";
+import { COMPARE_INDEX_TITLE, COMPARISON_GROUPS, type ComparisonGroup } from "../data/compare-groups";
+import { findComparisons } from "../lib/compare-guides";
+import "@vaportown/ui/primitives.css";
+import "../styles/compare.css";
 
-interface Row {
-  readonly name: string;
-  readonly href: string;
-  readonly cells: readonly string[];
+const viewLabel = "Compare by task";
+const orderOptions = [
+  { value: "default", label: "Default" },
+  { value: "name", label: "A–Z" },
+  { value: "topic", label: "By topic" },
+];
+
+function GuideList() {
+  const search: Record<string, unknown> = useRouterState({ select: state => state.location.search });
+  const navigate = useNavigate({ from: "/compare" });
+  const field = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState(typeof search.q === "string" ? search.q : "");
+  const order = search.order === "name" || search.order === "topic" ? search.order : "default";
+  const { guides, tables } = findComparisons(query, order);
+  const count = guides.length + tables.length;
+
+  function change(text: string, sort: string = order) {
+    setQuery(text);
+    void navigate({
+      replace: true, resetScroll: false, hash: true, hashScrollIntoView: false,
+      search: { ...(text && { q: text }), ...(sort !== "default" && { order: sort }) },
+    });
+  }
+
+  function clear() {
+    change("");
+    field.current?.focus();
+  }
+
+  return (
+    <>
+      <div className="compare-toolbar">
+        <div className="compare-search" role="search" aria-label="Comparison guides">
+          <NerdGlyph name="search" size="sm" />
+          <input ref={field} type="search" value={query} aria-label="Search comparisons"
+            placeholder="Find a tool or topic…" autoComplete="off" spellCheck={false}
+            onChange={event => change(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === "Escape" && query) {
+                event.preventDefault();
+                clear();
+              }
+            }} />
+          {query && (
+            <button type="button" aria-label="Clear search" onClick={clear}>
+              <NerdGlyph name="close" size="sm" />
+            </button>
+          )}
+        </div>
+        <span role="status" className="compare-count">
+          {count} {query ? (count === 1 ? "result" : "results") : "guides"}
+        </span>
+        <SegmentedControl ariaLabel="Sort comparisons" value={order} options={orderOptions}
+          onChange={value => change(query, value)} />
+      </div>
+      {guides.length > 0 && (
+        <ul className="compare-results" data-type="ui" aria-label="Head-to-head guides">
+          {guides.map(({ item, tools }) => (
+            <li key={item.slug}>
+              <Link to="/compare/$slug" params={{ slug: item.slug }} aria-label={[item.navLabel, ...tools].join(", ")}>
+                <GuideMarks slug={item.slug} />
+                <div className="compare-name">
+                  <span>{item.category}</span>
+                  <h2>{item.navLabel}</h2>
+                </div>
+                <p>
+                  {tools.length > 0 && <strong>{tools.join(", ")}</strong>}
+                  {harnessText(item.description)}
+                </p>
+                <NerdGlyph name="arrowRight" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {tables.length > 0 && (
+        <nav className="compare-matches" aria-label="Matching tables">
+          {tables.map(({ group, tools }) => (
+            <Link key={group.id} to="/compare" hash={group.id} search>
+              <strong>{group.label}</strong>
+              <span>{harnessText(tools.join(", ") || group.title)}</span>
+              <NerdGlyph name="arrowRight" />
+            </Link>
+          ))}
+        </nav>
+      )}
+      {count === 0 && (
+        <div className="compare-empty">
+          <p>No comparisons match your search.</p>
+          <button type="button" className="btn" onClick={clear}>Show all guides</button>
+        </div>
+      )}
+    </>
+  );
 }
 
-const LIMIT_COLUMNS = [
-  "Agents",
-  "At a quota limit",
-  "Credential storage",
-  "Claims resets",
-  "Where it beats Vapor",
-] as const;
-
-const LIMIT_ROWS: readonly Row[] = [
-  {
-    name: "Vapor",
-    href: "/",
-    cells: [
-      "Claude Code, Codex, and Antigravity",
-      "Continues in the same terminal pane on the next ready account (Claude Code and Codex)",
-      "Leaves credentials inside each vendor CLI's native directory or Keychain entry",
-      "Codex automatically; Claude in one click with optional helper",
-      "Baseline",
-    ],
-  },
-  {
-    name: "claude-swap",
-    href: "https://github.com/realiti4/claude-swap",
-    cells: [
-      "Claude Code",
-      "Switches accounts when running in its auto mode",
-      "Rewrites the default Claude credential slot; session mode isolates folders",
-      "No",
-      "Windows support; swaps credentials under a running process without restarting",
-    ],
-  },
-  {
-    name: "cux",
-    href: "https://github.com/inulute/cux",
-    cells: [
-      "Claude Code",
-      "Swaps stored credentials and relaunches with native resume",
-      "Overwrites the active credential entry (macOS Keychain)",
-      "No",
-      "Resumes the exact Claude session ID in place",
-    ],
-  },
-  {
-    name: "AgentsRoom",
-    href: "https://agentsroom.dev/features/account-auto-switch",
-    cells: [
-      "Claude, Codex, and Grok",
-      "Hands off after you configure an explicit switch rule",
-      "Isolated per-account directories",
-      "No",
-      "Windows, Linux desktop, and Android apps",
-    ],
-  },
-  {
-    name: "Auto",
-    href: "https://auto.sh/subscriptions",
-    cells: [
-      "Subscriptions across multiple model vendors",
-      "Routes the next API turn to another connected plan",
-      "Proxies requests and credentials through hosted servers",
-      "No",
-      "Per-turn model routing inside a single conversation",
-    ],
-  },
-  {
-    name: "CodexBar",
-    href: "https://github.com/steipete/CodexBar",
-    cells: [
-      "Claude, Codex, Cursor, Gemini, and API keys",
-      "Displays quota meters; switching accounts is manual",
-      "Reads local CLI state",
-      "No",
-      "Wider provider coverage for menu bar usage meters",
-    ],
-  },
-  {
-    name: "Conductor",
-    href: "https://www.conductor.build",
-    cells: [
-      "Claude Code, Codex, and others",
-      "Optional wait-and-resume on the same account when the timer resets",
-      "Local CLI state; hosted cloud workspaces accept an uploaded token",
-      "No",
-      "Managed git worktrees, pull-request diff review, and cloud sandboxes",
-    ],
-  },
-];
-
-const TASK_COLUMNS = [
-  "Agents",
-  "Interface & terminal",
-  "Quota & multi-host support",
-  "Where it beats Vapor",
-] as const;
-
-const TASK_ROWS: readonly Row[] = [
-  {
-    name: "Vapor",
-    href: "/app",
-    cells: [
-      "Claude Code, Codex, and Antigravity",
-      "Menu bar + ⌘O Mac window (Rex panes), iOS companion, or any terminal via CLI",
-      "Selects your least-used account, rotates in place, claims resets, and links hosts via Cloud Relay",
-      "Baseline",
-    ],
-  },
-  {
-    name: "Claude Code agent view (preview)",
-    href: "https://code.claude.com/docs/en/agent-view",
-    cells: [
-      "Claude Code",
-      "Any terminal",
-      "Uses a single signed-in subscription per session",
-      "Built directly into Claude Code with native worktree isolation",
-    ],
-  },
-  {
-    name: "Codex app",
-    href: "https://developers.openai.com/codex/app",
-    cells: [
-      "Codex",
-      "Dedicated macOS app",
-      "Optional automatic redemption of banked Codex resets; single active login",
-      "Managed git worktrees, scheduled background runs, and built-in Chromium view",
-    ],
-  },
-  {
-    name: "T3 Code",
-    href: "https://github.com/pingdotgg/t3code",
-    cells: [
-      "Claude Code, Codex, and others",
-      "Dedicated desktop and mobile app",
-      "Displays pooled usage and redeems banked resets; account switching is manual",
-      "Windows and Linux desktop UI, built-in diff review",
-    ],
-  },
-  {
-    name: "Paseo",
-    href: "https://github.com/getpaseo/paseo",
-    cells: [
-      "Claude Code, Codex, and OpenCode",
-      "Dedicated desktop app, mobile app, and CLI",
-      "Displays usage meters; does not switch accounts at a limit",
-      "End-to-end encrypted relay streaming full terminal transcripts",
-    ],
-  },
-  {
-    name: "cmux",
-    href: "https://github.com/manaflow-ai/cmux",
-    cells: [
-      "Any terminal agent",
-      "Dedicated Ghostty-based macOS terminal",
-      "No subscription pool or quota rotation",
-      "Vertical tab sidebar and embedded split-pane web inspector",
-    ],
-  },
-];
-
-const TRAIL_COLUMNS = [
-  "Agents",
-  "Storage & privacy",
-  "Pricing & quota model",
-  "Where it beats Vapor Trail",
-] as const;
-
-const TRAIL_ROWS: readonly Row[] = [
-  {
-    name: "Vapor Trail",
-    href: "https://github.com/vaportown/vapor-trail",
-    cells: [
-      "Claude Code, Codex, and Antigravity",
-      "Owner-only local SQLite storing 0 bytes of prompt or tool text by default",
-      "Deduplicates subagent forks; 4-tier cents (fuel) + calibrated P10 to P90 quota runway",
-      "Baseline",
-    ],
-  },
-  {
-    name: "ccusage",
-    href: "https://github.com/ryoppippi/ccusage",
-    cells: [
-      "Claude Code, Codex, OpenCode, Gemini CLI, and Cline",
-      "Reads local JSONL folders on demand (Node/Bun CLI)",
-      "Daily, monthly, and 5-hour block USD tables plus statusline hooks",
-      "Zero-sync npx tables and wider third-party CLI adapter coverage",
-    ],
-  },
-  {
-    name: "Atuin Threads",
-    href: "https://github.com/atuinsh/atuin",
-    cells: [
-      "Claude Code, Codex, OpenCode, and shell history",
-      "Local SQLite plus optional end-to-end encrypted cloud sync",
-      "Searchable shell and agent history; no cache-tier pricing or quota runway",
-      "Resuming or forking threads across machines and built-in MCP history search",
-    ],
-  },
-  {
-    name: "Letta Trajectory",
-    href: "https://github.com/letta-ai/trajectory",
-    cells: [
-      "12+ harnesses (Claude Code, Codex, Cursor, OpenHands, Letta)",
-      "Normalizes transcripts into typed trajectory-v1 JSON records",
-      "Strips billing noise for downstream LLM context; no API pricing",
-      "Exporting normalized prompt and tool trajectories for memory, evals, and fine-tuning",
-    ],
-  },
-  {
-    name: "Entire",
-    href: "https://github.com/entireio/cli",
-    cells: [
-      "Claude Code, Cursor, Gemini CLI, and Copilot CLI",
-      "Stores full prompts and checkpoints on Git shadow refs (entire/checkpoints/v1)",
-      "Links commits to agent sessions; no token cost or quota forecasting",
-      "Git commit provenance trailers and rewinding working trees with entire rewind",
-    ],
-  },
-  {
-    name: "SpecStory",
-    href: "https://github.com/specstoryai",
-    cells: [
-      "Claude Code, Cursor, Codex, and Copilot",
-      "Writes Markdown session transcripts into .specstory/history/ in the repo",
-      "Chronological prompt and tool archive; no dollar pricing or quota math",
-      "Committing human-readable Markdown transcripts alongside pull requests",
-    ],
-  },
-  {
-    name: "claude-code-transcripts",
-    href: "https://github.com/simonw/claude-code-transcripts",
-    cells: [
-      "Claude Code (CLI and web sessions)",
-      "Generates static multi-page HTML locally or publishes to GitHub Gists",
-      "Human transcript reader; no multi-vendor SQLite index or pricing",
-      "One-command HTML rendering and --gist sharing for session postmortems",
-    ],
-  },
-];
-
-function CompareTable({
-  columns,
-  rows,
-}: {
-  readonly columns: readonly string[];
-  readonly rows: readonly Row[];
-}) {
+function GroupTable({ group }: { group: ComparisonGroup }) {
   return (
-    <div className="doc-table-wrap">
-      <table className="doc-table cmp-table">
-        <thead>
-          <tr>
-            <th />
-            {columns.map((column) => (
-              <th key={column}>{column}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.name}>
-              <td>
-                {row.href.startsWith("/") ? (
-                  <strong>{row.name}</strong>
-                ) : (
-                  <a
-                    href={row.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="sl-link"
-                  >
-                    <strong>{row.name}</strong>
-                  </a>
-                )}
-              </td>
-              {row.cells.map((cell, index) => (
-                <td key={columns[index]} data-label={columns[index]}>
-                  <ShortcutText text={cell} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <section className="compare-group">
+      <h2>{group.title}</h2>
+      <p>{harnessText(group.scope)}</p>
+      <CompareTable {...group} mark={toolMark} />
+      <div className="compare-links">
+        <a href={group.article[0]} className="sl-link">{harnessText(group.article[1])} →</a>
+        {group.id === "trail" && (
+          <Link to="/tools/$slug" params={{ slug: "agent-cost-calculator" }} className="sl-link">
+            Open the cost calculator →
+          </Link>
+        )}
+      </div>
+    </section>
   );
 }
 
 export function ComparePage() {
+  const hash = useRouterState({ select: state => state.location.hash });
+  const navigate = useNavigate({ from: "/compare" });
+  const views = [
+    { id: "deep-dives", label: "All guides", keepMounted: true, content: <GuideList /> },
+    ...COMPARISON_GROUPS.map(group => ({
+      id: group.id, label: group.label, content: <GroupTable group={group} />,
+    })),
+  ];
+  const selected = views.find(view => view.id === hash) ?? views[0]!;
+  function show(id: string) {
+    void navigate({ search: true, hash: id, replace: true, resetScroll: false, hashScrollIntoView: false });
+  }
   return (
     <>
-      <section className="panel t-dark">
+      <section className="panel t-paper compare">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Stack comparison</div>
-          <div className="section-head">
-            <h1 className="section-title">
-              Where Vapor fits in your coding agent stack
-            </h1>
-            <p className="section-lead">
-              See how Vapor, Vapor Browser, and Vapor Trail compare with account
-              switchers, multi-agent workspaces like Conductor, terminals like
-              Rex, Chrome MCP setups, and transcript tools like Atuin Threads,
-              Letta Trajectory, and ccusage.
-            </p>
+          <header className="compare-header">
+            <div className="compare-meta">
+              <h1 className="section-title">{COMPARE_INDEX_TITLE}</h1>
+              <a href="/compare.md" className="sl-link">Read Markdown</a>
+            </div>
+            <p>Search for a pair of tools, or choose a table to compare how each tool works and when to use it.</p>
+          </header>
+          <div className="compare-menu">
+            <span>{viewLabel}</span>
+            <SearchSelect aria-label={viewLabel} data-search-placeholder="Find a table…"
+              value={selected.id} onChange={event => show(event.target.value)}>
+              {views.map(view => <option key={view.id} value={view.id}>{view.label}</option>)}
+            </SearchSelect>
           </div>
-          <div className="cols-3">
-            <article className="col-card">
-              <h3>Where Vapor fits</h3>
-              <p>
-                Routes Claude Code, Codex, and Antigravity by remaining
-                headroom, rotates in the same pane at quota limits, claims Codex
-                resets, and leaves tokens in vendor CLIs.
-              </p>
-            </article>
-            <article className="col-card">
-              <h3>Scope boundaries</h3>
-              <p>
-                Vapor is not an editor or diff viewer. It leaves git worktrees
-                and pull-request review to workspaces like Conductor and T3
-                Code.
-              </p>
-            </article>
-            <article className="col-card">
-              <h3>Pricing</h3>
-              <p>
-                Local CLI, Vapor.app, and Vapor Browser are free under
-                FSL-1.1-MIT with no account. Vapor Pro ($10/mo) adds Cloud
-                Relay, iOS, and cross-device workspace sync.
-              </p>
-            </article>
-          </div>
+          <Tabs ariaLabel={viewLabel} selectedKey={selected.id} onSelectionChange={show}
+            items={views.map(view => ({ ...view, anchorId: view.id }))} />
         </div>
       </section>
-
-      <section className="panel t-paper" id="limits">
+      <section className="panel t-light compare compare-browsers" id="browsers">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Subscription pools</div>
-          <div className="section-head">
-            <h2 className="section-title">
-              Compare credential storage and quota rotation
-            </h2>
-            <p className="section-lead">
-              Account switchers differ primarily in how they store credentials:
-              overwriting a single keychain slot, proxying requests through
-              hosted servers, or isolating per-account CLI configuration
-              folders.
-            </p>
+          <div>
+            <h2>Compare Vapor Browser with Chrome agent setups</h2>
+            <p>Choose a separate work profile on your Mac or use Chrome when you need its extensions.</p>
           </div>
-          <CompareTable columns={LIMIT_COLUMNS} rows={LIMIT_ROWS} />
-          <p className="ps-note">
-            Vapor never bypasses or inflates vendor rate limits. It routes work
-            across paid subscriptions you own, each authenticated through its
-            vendor&apos;s unmodified CLI.
-          </p>
-        </div>
-      </section>
-
-      <section className="panel t-light" id="tasks">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Multi-agent dispatch</div>
-          <div className="section-head">
-            <h2 className="section-title">
-              Dispatch tasks across agents and devices
-            </h2>
-            <p className="section-lead">
-              First-party apps integrate tightly with a single vendor.
-              Multi-vendor workspaces add worktrees and diff views while leaving
-              multi-account quota rotation manual.
-            </p>
-          </div>
-          <CompareTable columns={TASK_COLUMNS} rows={TASK_ROWS} />
-        </div>
-      </section>
-
-      <section className="panel t-paper" id="trail">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Transcripts and token economics</div>
-          <div className="section-head">
-            <h2 className="section-title">
-              Compare transcript tools, token pricing, and quota runway
-            </h2>
-            <p className="section-lead">
-              Tools reading local agent logs split between preserving full
-              conversational text for resumption, Git provenance, or training,
-              and pricing cache-tier token usage without storing prompts.
-            </p>
-          </div>
-          <CompareTable columns={TRAIL_COLUMNS} rows={TRAIL_ROWS} />
-          <div className="cta-row" style={{ marginTop: 18 }}>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "measuring-ai-subscription-subsidies" }}
-              className="btn"
-            >
-              <span>Read the transcript market map</span>
-              <NerdGlyph name="arrowRight" size="sm" />
-            </Link>
-            <Link
-              to="/tools/$slug"
-              params={{ slug: "agent-cost-calculator" }}
-              className="btn"
-            >
-              <span>Open agent cost calculator</span>
-              <NerdGlyph name="arrowRight" size="sm" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="panel t-light" id="deep-dives">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Head-to-head guides</div>
-          <div className="section-head">
-            <h2 className="section-title">
-              Detailed comparisons across harnesses, browsers, and terminals
-            </h2>
-            <p className="section-lead">
-              Each comparison breaks down sandboxing, cache-tier pricing,
-              $200/month subscription ceilings, where the alternative tool wins,
-              and how to combine tools on one workstation.
-            </p>
-          </div>
-          <div className="cols-3">
-            {COMPARE_NAV_ITEMS.map((item) => (
-              <article className="col-card" key={item.slug}>
-                <div className="eyebrow-quiet" style={{ marginBottom: 6 }}>
-                  {item.category}
-                </div>
-                <h3>{item.navLabel}</h3>
-                <p style={{ marginBottom: 14 }}>{item.description}</p>
-                <Link
-                  to="/compare/$slug"
-                  params={{ slug: item.slug }}
-                  className="sl-link"
-                >
-                  <span>Read comparison →</span>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="panel t-dark" id="browsers">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Agent browsers</div>
-          <div className="section-head" style={{ marginBottom: 22 }}>
-            <h2 className="section-title">
-              Compare Vapor Browser with Chrome agent setups
-            </h2>
-            <p className="section-lead">
-              See how shared WebKit profiles compare with attaching agents to
-              your personal Chrome session, opening Chrome remote-debugging
-              ports, or managing per-agent Chromium directories.
-            </p>
-          </div>
-          <div className="cta-row">
+          <div className="compare-links">
             <Link to="/browser" hash="compare" className="btn btn-primary">
               <span>Compare Vapor Browser</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
-            <Link to="/download" className="btn">
-              <span>Download Vapor</span>
-            </Link>
+            <Link to="/download" className="btn">Download Vapor</Link>
           </div>
         </div>
       </section>

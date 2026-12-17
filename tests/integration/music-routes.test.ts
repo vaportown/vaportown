@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { it } from "node:test";
+import demos from "../../apps/web/src/data/music-demos.json";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
 
 it("resolves text scores, signed scores, the guide and history transfer to their own documents", async () => {
@@ -18,12 +20,21 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     },
   };
   for (const [route, asset] of [
-    ["/music?seed=2", "/music/"],
+    ["/music", "/music/"],
+    ["/music?utm_source=studio", "/music/"],
+    ["/music/play", "/music/play/"],
+    ["/music/play/", "/music/play/"],
+    ["/music?seed=2", "/music/play/"],
+    ["/music/?prompt=slow%20jazz", "/music/play/"],
+    ["/music?view=3d", "/music/play/"],
+    ["/music?mix=electro", "/music/play/"],
+    ["/music?auto=extend", "/music/play/"],
+    ["/music?smart=1", "/music/play/"],
     ["/music/", "/music/"],
     // A text score is the whole path, slashes and all, and opens the player.
-    ["/music/v19.Glass-Hours/tempo=122/key=D.dor/pad:warm/A=chords:i9,IV9;pad:x", "/music/"],
-    ["/music/v19.Hi/keys:piano/A=chords:C;keys:x/", "/music/"],
-    ["/music/v20.Later", "/music/"],
+    ["/music/v19.Glass-Hours/tempo=122/key=D.dor/pad:warm/A=chords:i9,IV9;pad:x", "/music/play/"],
+    ["/music/v19.Hi/keys:piano/A=chords:C;keys:x/", "/music/play/"],
+    ["/music/v20.Later", "/music/play/"],
     // Signed scores from editions 1 to 18 open the desk they were made on.
     ["/music/v1.payload.digest", "/music/legacy/"],
     ["/music/v15.payload.digest", "/music/legacy/"],
@@ -54,7 +65,8 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     }
     // Only the front door, dedicated studio modes, and guides are indexed.
     const indexed = [
-      "/music?seed=2",
+      "/music",
+      "/music?utm_source=studio",
       "/music/",
       "/music/docs",
       "/music/docs/",
@@ -90,7 +102,46 @@ it("resolves text scores, signed scores, the guide and history transfer to their
   assert.equal((await worker.fetch(new Request(origin + "/music/v18.payload/extra"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/music/docs/more"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/music", { method: "POST" }), env)).status, 405);
-  assert.equal(requested.length, hits);
+  assert.deepEqual(requested.slice(hits), [origin + "/404/", origin + "/404/", origin + "/404/"]);
+});
+
+it("resolves only published SHA-256 addresses to the corresponding playable score", async () => {
+  const origin = "https://vapor.town";
+  const env: WorkerEnv = {
+    ASSETS: { async fetch(input) {
+      const path = new URL(String(input)).pathname;
+      const demo = demos.find(d => path === "/music-assets/scores/" + d.sha256 + ".txt");
+      if (path.startsWith("/music-assets/scores/") && !demo) return new Response(null, { status: 404 });
+      return new Response(demo?.score ?? String(input));
+    } },
+  };
+  for (const payload of ["v19.Other", "<html>fallback</html>", "https://invalid.test/"]) {
+    const broken = { ASSETS: { async fetch() { return new Response(payload); } } };
+    const invalid = await worker.fetch(new Request(origin + "/music/s/" + demos[0]!.sha256), broken);
+    assert.equal(invalid.status, 404);
+    assert.equal(invalid.headers.has("location"), false);
+  }
+  const hash = (score: string) => createHash("sha256").update(score, "utf8").digest("hex");
+  assert.ok(demos.some(demo => demo.archived));
+  assert.ok(demos.some(demo => !demo.archived));
+  assert.equal(new Set(demos.map(demo => demo.sha256)).size, demos.length);
+  for (const { sha256, score } of demos) {
+    assert.equal(hash(score), sha256);
+    const path = origin + "/music/s/" + sha256;
+    for (const method of ["GET", "HEAD"]) {
+      const response = await worker.fetch(new Request(path + "?prompt=private", { method }), env);
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get("location"), origin + "/music/" + score);
+    }
+    const page = await worker.fetch(new Request(origin + "/music/" + score), env);
+    assert.equal(await page.text(), origin + "/music/play/");
+    const edited = hash(score.replace(/^v19\./, "v19.Edited-"));
+    assert.notEqual(edited, sha256);
+    for (const unknown of [edited, sha256.slice(1), sha256 + "/more"]) {
+      assert.equal((await worker.fetch(new Request(origin + "/music/s/" + unknown), env)).status, 404);
+    }
+    assert.equal((await worker.fetch(new Request(path, { method: "POST" }), env)).status, 405);
+  }
 });
 
 it("tells agents where the music skill is", async () => {
@@ -107,4 +158,36 @@ it("tells agents where the music skill is", async () => {
   assert.match(map, /<loc>https:\/\/vapor\.town\/music\/midi-editor<\/loc>/);
   assert.match(map, /<loc>https:\/\/vapor\.town\/music\/synth<\/loc>/);
   assert.match(map, /<loc>https:\/\/vapor\.town\/music\/chord-generator<\/loc>/);
+});
+
+it("serves only the packaged guide at its content-addressed music URLs", async () => {
+  const root = "/music-assets/2.8.0-0123456789abcdef/";
+  const body = "[Listen](https://vapor.town/music/v19.First)";
+  const seen: string[] = [];
+  const env: WorkerEnv = {
+    ASSETS: {
+      async fetch(input) {
+        seen.push(new URL(String(input)).pathname);
+        return new Response(body);
+      },
+    },
+  };
+  for (const host of ["vapor.town", "vaportown.co"]) {
+    for (const file of ["docs/language", "docs/composing", "docs/vocals", "docs/stems", "docs/reference", "docs/dj", "skill/SKILL", "THIRD_PARTY"]) {
+      const path = root + file + ".md";
+      for (const method of ["GET", "HEAD"]) {
+        const response = await worker.fetch(new Request("https://" + host + path, { method }), env);
+        assert.equal(response.status, 200, path);
+        assert.equal(seen.at(-1), path);
+        assert.match(response.headers.get("content-type") ?? "", /^text\/markdown/);
+        assert.match(response.headers.get("cache-control") ?? "", /immutable/);
+        assert.equal(await response.text(), method === "GET" ? body : "");
+      }
+    }
+  }
+  seen.length = 0;
+  for (const path of [root + "private.md", root + "docs/drafts.md", "/music-assets/dev/docs/language.md", "/docs/vocals.md"]) {
+    assert.equal((await worker.fetch(new Request("https://vapor.town" + path), env)).status, 404, path);
+  }
+  assert.deepEqual(seen, []);
 });

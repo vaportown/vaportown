@@ -65,7 +65,7 @@
 }
 .ps-zoom {
   position: absolute; inset: 0; width: 100%; border: 0; background: transparent;
-  color: transparent; cursor: zoom-in; font: inherit; border-radius: inherit;
+  color: transparent; cursor: zoom-in; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; border-radius: inherit;
 }
 .ps-zoom span { position: absolute; inset: auto 0 0; display: block; font-size: 11px; line-height: 20px; color: #ced9e2; text-align: center; }
 .ps-zoom:hover span, .ps-zoom:focus-visible span { color: white; text-decoration: underline; }
@@ -75,7 +75,7 @@
 .ps-coastal-links a { color: var(--ink-light); text-underline-offset: 3px; padding: 5px 0; min-height: 28px; display: inline-flex; align-items: center; }
 .ps-inspector {
   max-width: min(1050px, 96vw); max-height: 96dvh; padding: clamp(10px, 2vw, 20px);
-  background: #141a22; color: var(--ink-light); border: 1px solid var(--rule);
+  background: var(--surface-overlay); color: var(--ink-light); border: 1px solid var(--rule);
   border-radius: 13px; margin: auto; overflow: auto;
 }
 .ps-inspector-overlay { position: fixed; inset: 0; display: flex; padding: 2dvh 2vw; background: rgba(8, 12, 17, .87); }
@@ -83,14 +83,19 @@
 .ps-inspector-toolbar, .ps-inspector-pages { display: flex; gap: 8px; align-items: center; }
 .ps-inspector-toolbar { justify-content: space-between; }
 .ps-inspector-toolbar .btn { padding: 6px 11px; }
-.ps-inspector-toolbar .btn:disabled { opacity: .35; }
+.ps-inspector-toolbar .btn:disabled { opacity: 1; color: var(--ink-light-muted); border-color: transparent; }
 .ps-inspector-stage { display: grid; place-items: center; padding: 10px 0; }
 .ps-inspector-stage[data-device="iPhone"] canvas { width: auto; height: min(67dvh, 904px); max-width: 100%; object-fit: contain; }
 .ps-inspector-stage[data-device="Mac"] { width: min(88vw, 1040px); max-width: 100%; }
 .ps-inspector-pages { justify-content: center; padding-bottom: 10px; }
-.ps-inspector-pages button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--rule); border-radius: 50%; width: 2rem; height: 2rem; cursor: pointer; }
+.ps-inspector-pages button { font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; color: inherit; background: transparent; border: 1px solid var(--rule); border-radius: 50%; width: 2rem; height: 2rem; cursor: pointer; }
 .ps-inspector-pages button[aria-pressed="true"] { background: var(--ink-light); color: var(--black); }
 .ps-inspector p { max-width: 65ch; margin: 10px 0 0; font-size: 13px; }
+@media (max-width: 600px), (pointer: coarse) {
+  .ps-inspector-toolbar .btn { min-height: 44px; }
+  .ps-inspector-pages button { width: 44px; height: 44px; }
+  .ps-inspector-stage[data-device="iPhone"] canvas { height: min(62dvh, 904px); }
+}
 @media (max-width: 600px) {
   .ps-coastal-handset { width: 58%; max-width: 175px; }
   .ps-coastal-handset .ps-coastal-phone { width: 100%; }

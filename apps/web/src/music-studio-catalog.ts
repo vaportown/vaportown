@@ -12,521 +12,520 @@ export interface MusicStudioFaq {
   readonly answer: string;
 }
 
-export interface MusicStudioRouteSpec extends MusicStudioNavItem {
-  readonly title: string;
-  readonly theoryFormula?: string;
-  readonly ogImage: `/og/music-${MusicStudioMode}.png`;
-  readonly h1: string;
-  readonly summary: string;
-  readonly highlights: readonly string[];
-  readonly faqs: readonly MusicStudioFaq[];
-  readonly initialPrompt?: string;
-  readonly ogAlt: string;
-}
+const ESSAYS = {
+  score: ["How a score fits in a URL", "/blog/music-sequencer-in-a-url"],
+  audio: ["How a browser schedules notes", "/blog/web-audio-sequencer"],
+  synth: ["How a synthesizer changes the sound of one note", "/blog/electronic-music-synthesis"],
+} as const;
 
 interface StudioDetail {
   readonly h1: string;
-  readonly highlights: readonly string[];
-  readonly ogAlt: string;
-  readonly faqs: readonly MusicStudioFaq[];
-  readonly theoryFormula?: string;
-  readonly initialPrompt?: string;
+  readonly initialScore: string;
+  readonly pattern: string;
   readonly summary: string;
-  readonly title: string;
+  readonly highlights: readonly [string, string, string];
+  readonly faqs: readonly MusicStudioFaq[];
+  readonly next: MusicStudioMode;
+  readonly essay: keyof typeof ESSAYS;
+  readonly reference?: readonly [label: string, url: string];
 }
+
+export interface MusicStudioRouteSpec extends MusicStudioNavItem, StudioDetail {
+  readonly title: string;
+  readonly ogImage: `/og/music-${MusicStudioMode}.png`;
+  readonly ogAlt: string;
+}
+
+// Each stop plays two major scales. K reads the degrees of the scene's own key.
+const FIFTHS = ["C", "G", "D", "A", "E", "B", "Fs", "Db", "Ab", "Eb", "Bb", "F"] as const;
+const keyLabel = (key: string) => key.replace("s", "♯").replace("b", "♭");
+export const FIFTH_PAIRS = FIFTHS.map((from, i) => {
+  const to = FIFTHS[(i + 1) % FIFTHS.length]!;
+  const scale = (key: string) => `key:${key};chords:${key};keys:K12345678`;
+  const score = `v19.${from}-to-${to}/tempo=76/human=0/auto=off/keys:piano/First=${scale(from)}/Next=${scale(to)}`;
+  return { from: keyLabel(from), to: keyLabel(to), score };
+});
 
 const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
   "piano-roll": {
-    title: "Online 3D Piano Roll and Live Score Visualizer · Vapor Music",
-    h1: "Online 3D Piano Roll",
-    ogAlt:
-      "Vapor Music 3D WebGL 2 online piano roll visualizing multi-voice chords, drum hits, and audio effects",
+    h1: "How to read a piano roll",
+    initialScore: "v19.One-note-at-a-time/tempo=84/human=0/auto=off/keys:piano/Steps=chords:C;keys:C4E4G4C5/Together=chords:C;keys:C4+E4+G4+C5",
+    pattern: "C E G C · four attacks, then one",
     summary:
-      "Vapor Music renders every voice, drum pattern, filter sweep, sidechain duck, chorus, echo, and reverb tail in real time on an interactive 3D WebGL 2 piano roll directly in your browser with zero login.",
+      "Play the same four notes as an arpeggio and a block chord. In the first bar you hear four separate starts. In the second you hear one. Watch where the blocks meet the bright line.",
     highlights: [
-      "Pitch runs horizontally while time flows toward the playhead line at 60 to 120 Hz.",
-      "Click any voice on the left legend to solo-focus its notes and inspect active DSP effects.",
-      "Drag to orbit the 3D view, double-click or press Home to reset camera framing, and export .mid or .wav.",
+      "Select 3D roll if you’re in another view. Press Play. Follow the four blocks as they cross the bright line. Time runs toward you. Higher notes sit farther to the right in the starting view.",
+      "In the second bar, all four blocks line up. Each is four times as long because the chord gets the whole bar.",
+      "Open Edit score. In Together, replace `C4+E4+G4+C5` with `C4+E4G4+C5`. Choose Play this, then Close. Each plus sign joins two notes. Watch C and E start on beat one, then G and the higher C on beat three.",
     ],
     faqs: [
       {
-        question: "How do I read effects and dynamics on the 3D piano roll?",
+        question: "How does this compare with a horizontal piano roll?",
         answer:
-          "Each instrument voice has its own color, and active DSP modifiers (low-pass filter, high-pass thinning, drive, bitcrush, tremolo, ducking, chorus, echo repeats, and reverb room smoke) draw directly on the notes as they cross the bright playhead line.",
+          "Many editors put pitch on the vertical axis and time on the horizontal axis. Here the keyboard runs across the screen and the length of a block shows duration.",
       },
       {
-        question: "Can I edit notes on the online piano roll and export MIDI?",
+        question: "Can I drag a note to move it?",
         answer:
-          "Yes. Press E or click Edit score to open the live score drawer alongside the piano roll, modify chords, melodies, drums, or tempos, press Cmd/Ctrl+Enter to hear changes immediately, and click Save MIDI (.mid) or Save WAV (.wav).",
+          "Dragging changes the view. Edit the note name in the score to move the pitch. On a keyboard, Home restores the starting view.",
       },
     ],
+    next: "piano-chords",
+    essay: "audio",
   },
   "midi-editor": {
-    title: "Online MIDI Editor and Live Text Score Studio · Vapor Music",
-    h1: "Online MIDI Editor",
-    ogAlt:
-      "Vapor Music online MIDI editor and live CodeMirror score drawer with one-click .mid and WAV export",
+    h1: "Edit a score and export a MIDI file",
+    initialScore: "v19.End-on-C/tempo=96/human=0/auto=off/keys:piano/A=chords:C;keys:C4E4G4C5",
+    pattern: "Text score · MIDI export only",
     summary:
-      "Edit multi-track chord progressions, melodies, basslines, and drum grooves in a zero-login browser score and MIDI editor backed by instant WebAudio playback, URL-shareable text scores, and standard multi-track .mid export.",
+      "The editor opens with C4, E4, G4, and C5 in Vapor Music’s text format. A new note starts on each beat. You can write a MIDI file from this score. If you need to import a .mid file, use a sequencer with MIDI import.",
     highlights: [
-      "Opens directly into the CodeMirror score editor with autocomplete (Ctrl+Space) and instant audition (Cmd/Ctrl+Enter).",
-      "Exports clean multi-track Standard MIDI Files (.mid) ready for Ableton Live, Logic Pro, FL Studio, Reaper, or Bitwig.",
-      "Every arrangement encodes deterministically in the URL so you can bookmark or share edits without sign-ups or cloud uploads.",
+      "On the last line, find `C4E4G4C5`. Read it from left to right. Each letter and octave number names one pitch.",
+      "Replace the last `C5` with `B4` and choose Play this. Listen for the ending one piano key below the original C.",
+      "Open Edit score if the editor is closed. Choose Save MIDI for notes you can arrange in another program, or Save WAV to keep this piano sound.",
     ],
     faqs: [
       {
-        question: "How do I export a Standard MIDI File (.mid) from the browser editor?",
+        question: "Why does the MIDI file sound different in another app?",
         answer:
-          "Edit or generate any multi-voice score in the open Score drawer, click Play this (Cmd/Ctrl+Enter) to verify timing and voicings, and click Save MIDI in the editor footer to download a multi-track .mid file locally.",
+          "A MIDI file stores performance instructions. The receiving app chooses the sound. Assign a piano to the imported part, or use the WAV if the sound matters.",
       },
       {
-        question: "Does this online MIDI editor require sign-up or upload files to a server?",
+        question: "How do I come back to the editable score?",
         answer:
-          "No. Synthesis, score checking, WAV rendering, and MIDI encoding run 100% client-side in your browser via WebAudio and Web Workers with zero registration.",
+          "Choose Play this to apply an edit. Share copies a link to the score you applied. Keep the link before trying another ending.",
       },
     ],
+    next: "piano-roll",
+    essay: "score",
+    reference: ["What a standard MIDI file contains", "https://midi.org/about-midi-part-4midi-files"],
   },
   synth: {
-    title: "Online WebAudio Synthesizer and Multi-Voice Desk · Vapor Music",
-    h1: "Online WebAudio Synth",
-    ogAlt:
-      "Vapor Music polyphonic WebAudio online synthesizer with per-voice filters, chorus, echo, and reverb",
+    h1: "Compare two synthesizer sounds at one pitch",
+    initialScore: "v19.One-pitch-two-tones/human=0/auto=off/round:sine/bright:saw/Sine=chords:Am;round:A4/Saw=chords:Am;bright:A4",
+    pattern: "A4 · sine, then sawtooth",
     summary:
-      "Vapor Music includes a zero-dependency browser WebAudio synthesizer engine featuring polyphonic pads, keys, leads, basses, plucked strings, and synthesized drum kits routed through per-voice filters, saturation, modulation, and send buses.",
+      "Both parts play the A above middle C. The second A starts four beats after the first. Listen past the start of the second note. Its buzz continues even as the pitch stays put.",
     highlights: [
-      "Off-main-thread audio worker rendering keeps synthesis glitch-free while the 3D WebGL 2 canvas animates.",
-      "Per-voice DSP chain includes low-pass and high-pass filters, drive, crush, chorus, phaser, flanger, tremolo, and kick ducking.",
-      "Offline bounce renders bit-accurate stereo WAV files alongside Standard MIDI File (.mid) export.",
+      "Press Play and count four beats on the first A. On the next downbeat, the part named bright takes over.",
+      "Open Edit score. Change `bright:saw` to `bright:square` and choose Play this. Only the second instrument changes.",
+      "To check your ear, try `bright:sine`. Listen again at the change of bar. Both parts use the same instrument and pitch.",
     ],
     faqs: [
       {
-        question: "What synthesis engines and effects run inside Vapor Music?",
+        question: "Where does the buzz come from?",
         answer:
-          "The browser engine combines subtractive, FM, physical-modeling pluck, and drum synthesis with per-voice filter envelopes, drive, bitcrushing, chorus, phaser, flanger, rotary speaker, tremolo, kick ducking, tempo-synced delay, and algorithmic hall, plate, and room reverb.",
+          "An ideal sine has one frequency. A sawtooth adds harmonics at whole-number multiples of that frequency. The synthesizer also shapes the attack and decay you hear.",
       },
       {
-        question: "Can AI coding agents compose for the Vapor Music online synth?",
+        question: "Why keep the notes in separate parts?",
         answer:
-          "Yes. Point Claude Code, Codex CLI, or Antigravity at https://vapor.town/music/skill.md so the agent can write a complete v19 URL score or join a live Auto-DJ browser session.",
+          "One instrument setting applies to a whole part. Two parts let you change the second sound while keeping a reference in the first bar.",
       },
     ],
+    next: "piano-roll",
+    essay: "synth",
   },
   "chord-generator": {
-    title: "Chord Progression Generator and Harmony Studio · Vapor Music",
-    h1: "Chord Progression Generator",
-    ogAlt:
-      "Vapor Music random chord progression generator with Camelot key mixing, WebAudio playback, and MIDI",
+    h1: "Chord progression generator for piano",
+    initialScore: "v19.Four-chords/tempo=112/human=0/auto=off/keys:piano/A=chords:C,G,Am,F;keys:x",
+    pattern: "C · G · Am · F",
     summary:
-      "Generate multi-section harmonic progressions with voice-led extensions, modal interchange, and Camelot-compatible key transitions across 20+ musical styles, audition them live in WebAudio, and export multi-track MIDI.",
+      "Press Play to hear four piano chords, one per bar. You can keep this rhythm and write different chords, or ask the composer for a new arrangement.",
     highlights: [
-      "Cross any Rhythm & tempo style with a separate Harmony & voices style (for example, Drum & Bass rhythm with Jazz or City Pop harmony).",
-      "Inspect exact chord symbols per scene on the interactive timeline bar and edit voicings directly in the score drawer.",
-      "Enable Autoplay in Extend or Fade mode to evolve new harmonic scenes continuously or harmonic-mix between keys.",
+      "Open Edit score. Change `chords:C,G,Am,F` to `chords:C,Am,F,G` and choose Play this. The first chord stays put. Listen for how the last one leads back to C.",
+      "Close the editor. Type “slow jazz trio” in the prompt and choose Compose. This generates a whole piece, so the rhythm, instruments, and tempo may change too.",
+      "Open Edit score and find the first chords line. Copy its sequence into the piano example to judge the harmony on its own. Use Share to keep a link to either version.",
     ],
     faqs: [
       {
-        question: "How do I generate a random chord progression in a specific style or key?",
+        question: "Can I ask for exactly four chords?",
         answer:
-          "Choose a Harmony & voices style (or leave it on Random) and a Rhythm & tempo feel at the bottom bar, then click Reroll & play (or press N). Open Edit score (E) to pin or change the key= header and chord symbols for any section, then click Save MIDI.",
+          "Write your four chord names after chords in the score. The composer interprets style and mood. A prompt does not guarantee a particular chord sequence.",
       },
       {
-        question: "Can I export generated chord progressions to my DAW?",
+        question: "Why does one x play four bars?",
         answer:
-          "Yes. Press E to open the score drawer and click Save MIDI to download the complete voiced chord progression, bassline, and rhythm voices as a Standard MIDI File (.mid), or click Save WAV for stereo audio.",
+          "Here x means play the current chord for a whole bar. A one-bar pattern repeats until the four chords run out. Try x-x- for two attacks per bar.",
       },
     ],
+    next: "common-chord-progressions",
+    essay: "score",
   },
   "circle-of-fifths": {
-    title: "Interactive Circle of Fifths and Camelot Wheel · Vapor Music",
-    h1: "Circle of Fifths Studio",
-    ogAlt:
-      "Interactive Circle of Fifths and Camelot harmonic mixing studio with WebAudio synth and MIDI export",
-    initialPrompt: "warm harmonic jazz and city pop chords, smooth key modulations",
-    theoryFormula:
-      "Clockwise fifths: C (8B) -> G (9B) -> D (10B) -> A (11B) -> E (12B) -> B (1B) -> F# (2B) -> Db (3B) -> Ab (4B) -> Eb (5B) -> Bb (6B) -> F (7B); Relative minors: Am (8A) -> Em (9A) -> Bm (10A) -> F#m (11A) -> C#m (12A) -> G#m (1A) -> D#m (2A) -> Bbm (3A) -> Fm (4A) -> Cm (5A) -> Gm (6A) -> Dm (7A).",
+    h1: "Hear neighboring keys on the circle of fifths",
+    initialScore: FIFTH_PAIRS[0]!.score,
+    pattern: "C → G · F becomes F♯",
     summary:
-      "The Circle of Fifths maps all 12 major keys and their relative minors by ascending perfect fifths (+7 semitones) clockwise and perfect fourths (+5 semitones) counter-clockwise. Vapor Music uses adjacent Circle-of-Fifths and Camelot steps in Fade Auto-DJ mode to transition smoothly between keys in real time.",
+      "C major and G major share six of their seven notes. Play the scales and listen for F in the first one, then F sharp immediately before the last G in the second.",
     highlights: [
-      "Adjacent clockwise and counter-clockwise keys share 6 of 7 diatonic notes, enabling seamless I-IV-V-vi pivots and Camelot harmonic DJ fades.",
-      "Press F while Autoplay Fade mode is active to hear a live Camelot key transition into a neighboring fifth, fourth, or relative minor.",
-      "Open Edit score (E) to inspect the key= header, transpose to any of the 12 major or minor keys, and download multi-track MIDI.",
+      "Start at C, at the top of the circle. Move one place clockwise to G, a perfect fifth above C.",
+      "Select a starting key to open that scale and its clockwise neighbor in a new tab. Press Play. Each scale runs from its first note to the octave.",
+      "Try F followed by C. The B flat in F major gives way to B natural in C major. Move counterclockwise to undo the change.",
     ],
     faqs: [
       {
-        question: "How do producers use the Circle of Fifths to write chord progressions?",
+        question: "Why do sharp names give way to flats?",
         answer:
-          "Pick any home key on the circle (for example C major): its immediate counter-clockwise neighbor is IV (F major), its clockwise neighbor is V (G major), and its inner-ring partner is the relative minor vi (A minor), giving the foundational I-IV-V-vi harmonic family.",
+          "F sharp and G flat share a piano key. The circle switches to flat names to keep the next keys easy to read. The next stop, D flat, sounds like C sharp on this keyboard.",
       },
       {
-        question: "How does the Circle of Fifths map to Camelot harmonic DJ mixing?",
+        question: "Does a neighboring key have to sound higher?",
         answer:
-          "Each clockwise fifth advances one Camelot number (8B C major to 9B G major, or 8A A minor to 9A E minor), while moving between outer major and inner relative minor switches B and A at the same number (8B <-> 8A). Vapor Music's Auto-DJ Fade engine follows these exact moves.",
+          "The direction of travel tells you the relationship between keys. Some scales here start lower to keep them near the middle of the piano. Compare the note names across octaves.",
       },
     ],
+    next: "piano-scales",
+    essay: "score",
+    reference: ["How the key signatures change around the circle", "https://musictheory.pugetsound.edu/mt21c/MajorKeySignatures.html"],
   },
   "tap-tempo": {
-    title: "Online Tap Tempo, BPM Counter, and Groove Studio · Vapor Music",
-    h1: "Tap Tempo & BPM Counter",
-    ogAlt:
-      "Zero-latency online tap tempo and BPM counter paired with a live WebAudio groove studio",
-    initialPrompt: "punchy house groove, crisp drums and warm Rhodes, 124 bpm",
-    theoryFormula:
-      "BPM = 60,000 / mean_inter_tap_ms (rolling 8-tap window; resets automatically after a 2.5s pause). Common ranges: Lo-Fi 70-88 BPM, Hip-Hop 85-100 BPM, House 120-128 BPM, Techno 130-142 BPM, Drum & Bass 165-176 BPM.",
+    h1: "Tap tempo and play a beat at your BPM",
+    initialScore: "v19.Tap-tempo/human=0/auto=off/drums:k808/Count=chords:C*4;drums.k:x.x.;drums.s:.x.x;drums.h:xxxx",
+    pattern: "Four taps mark three intervals",
     summary:
-      "Tap the T key (or click the Tap BPM button in the top bar) in rhythm with any song or internal melody to measure exact beats per minute over a rolling 8-tap window, then audition a full WebAudio drum and synth groove locked to that exact BPM.",
+      "Tap BPM once per beat, or press T on your keyboard. The first tap starts the clock. The second gives an estimate. Keep tapping for a steadier reading.",
     highlights: [
-      "Press T repeatedly (or click Tap BPM) to compute live average BPM, beat period in milliseconds, and matching genre tempo bands.",
-      "Applies your tapped BPM directly to the active score's tempo= header so you can hear drums, bass, and chords at your exact tempo.",
-      "Export the tempo-locked multi-track arrangement as a Standard MIDI File (.mid) with embedded MIDI tempo meta-events or stereo WAV.",
+      "Tap along with a recording for eight beats. Read the measured BPM and the tempo assigned to the score.",
+      "Press Play. The hi-hat marks each beat. If it runs twice as fast as the pulse you meant, try tapping every other hit.",
+      "Pause for more than 2.5 seconds before measuring another song. Your next tap starts a new count.",
     ],
     faqs: [
       {
-        question: "How do I measure BPM accurately with Tap Tempo?",
+        question: "How does the counter calculate BPM?",
         answer:
-          "Press the T key or click Tap BPM on four to eight consecutive quarter-note downbeats. The rolling interval estimator averages consecutive tap deltas for sub-BPM stability and resets cleanly if you pause for more than 2.5 seconds.",
+          "It keeps up to nine taps. Divide 60,000 by the mean time between taps in milliseconds. A 500 ms gap gives 120 beats per minute.",
       },
       {
-        question: "Does exported MIDI preserve the tapped BPM?",
+        question: "Why do the two numbers differ?",
         answer:
-          "Yes. Clicking Save MIDI writes the exact tempo= value into the Standard MIDI File Set Tempo meta-event (FF 51 03) so your DAW opens at the exact BPM you tapped.",
+          "The measurement shows one decimal place. The tap control sets a whole number between 52 and 200 BPM. For example, taps at 240 BPM give a score tempo of 200 BPM.",
       },
     ],
+    next: "808-drum-machine",
+    essay: "audio",
   },
   "808-drum-machine": {
-    title: "Online 808 Drum Machine and Sub-Bass Beat Studio · Vapor Music",
-    h1: "Online 808 Drum Machine",
-    ogAlt:
-      "Browser WebAudio 808 drum machine with pitched sub-bass kicks, crisp snares, hi-hat rolls, and MIDI",
-    initialPrompt: "booming 808 trap sub bass, crisp snare and fast hi-hats, dark pads, 140 bpm",
-    theoryFormula:
-      "TR-808 voice architecture: pitch-swept Bridged-T sine sub kick (45-65 Hz fundamental), dual-resonator + noise clap/snare, 6-oscillator metallic square cowbell/cymbal bank, and 16th/32nd hi-hat velocity rolls.",
+    h1: "Program an 808 drum beat in eight steps",
+    initialScore: "v19.One-extra-kick/tempo=96/human=0/auto=off/drums:k808/A=chords:C,C;drums.k:x...x...,x..xx...;drums.s:..x...x.;drums.h:xxxxxxxx",
+    pattern: "Kick · x...x... → x..xx...",
     summary:
-      "Play, edit, and bounce booming 808 sub-bass kicks, snappy snares, claps, open hats, and triplet hi-hat rolls directly in your browser's WebAudio drum synthesis engine without sample packs or sign-ups.",
+      "The snare and closed hi-hat repeat exactly. In the second bar, an extra kick lands halfway between beats two and three. Count “one and two and three and four and” to hear where it falls.",
     highlights: [
-      "Synthesizes punchy pitch-enveloped 808 kicks with automatic bass/pad ducking so low-end sub notes stay clean and loud.",
-      "Open Edit score (E) to tweak kick patterns, snare backbeats, hi-hat subdivisions, and saturation drive in plain text.",
-      "Bounce lossless stereo WAV stems for sampling or export multi-track MIDI (.mid) straight into FL Studio, Ableton, or Logic.",
+      "Play both bars. The kick lands on one and three in the first bar. The snare answers on two and four.",
+      "Open Edit score and find `drums.k`. A comma separates the bars. The letter `x` marks a hit and a dot leaves that step empty.",
+      "Move the extra hit one step earlier by changing `x..xx...` to `x.x.x...` and choose Play this. The added kick lands with the first snare.",
     ],
     faqs: [
       {
-        question: "How does Vapor Music keep 808 sub-bass kicks from clashing with chords?",
+        question: "Where do these sounds come from?",
         answer:
-          "Scores use per-voice high-pass filtering on pads and keys plus dynamic kick-triggered ducking envelopes so every 808 transient punches cleanly through the mix.",
+          "The score selects the k808 kit in Vapor Music’s browser synthesizer. The name describes the style of the sounds. The player does not connect to a Roland drum machine.",
       },
       {
-        question: "Can I change the tempo and drum pattern of the 808 beat?",
+        question: "How can I change only the hi-hat?",
         answer:
-          "Yes. Press E to open the live score drawer, edit the tempo= value or drum pattern lines, press Cmd/Ctrl+Enter to audition instantly, and click Save WAV or Save MIDI.",
+          "Change drums.h:xxxxxxxx to drums.h:x.x.x.x. for four evenly spaced hits per bar. Both bars use the same hat pattern.",
       },
     ],
+    next: "tap-tempo",
+    essay: "audio",
   },
   "minor-pentatonic-scale": {
-    title: "Minor Pentatonic Scale Interactive Piano Roll · Vapor Music",
-    h1: "Minor Pentatonic Scale",
-    ogAlt:
-      "Interactive minor pentatonic scale (1-b3-4-5-b7) 3D WebGL 2 piano roll and WebAudio synth player",
-    initialPrompt: "soulful minor pentatonic lead, warm electric piano and deep bass, 92 bpm",
-    theoryFormula:
-      "Scale degrees: 1 - b3 - 4 - 5 - b7 (semitone steps from root: 0, +3, +5, +7, +10). Omits the 2nd and 6th degrees so there are zero half-step dissonances against minor, blues, or dominant vamps.",
+    h1: "Build a minor pentatonic scale from any note",
+    initialScore: "v19.Move-the-pattern/tempo=84/key=Cm/human=0/auto=off/keys:piano/First=chords:Cm;keys:C4Eb4F4G4Bb4C5--/Second=key:Dm;chords:Dm;keys:D4F4G4A4C5D5--",
+    pattern: "3 · 2 · 2 · 3 · 2 semitones",
     summary:
-      "The minor pentatonic scale (1 - b3 - 4 - 5 - b7) is the five-note backbone of blues, rock, neo-soul, lo-fi, and electronic lead writing. Removing the second and sixth degrees eliminates tritone and semitone clashes, letting every note sit consonantly over minor seventh harmonies.",
+      "The quickest way to move this scale is to remember its gaps. Start on any piano key. Each step to the next key, white or black, counts as one semitone.",
     highlights: [
-      "Boots with a playable minor pentatonic melody and backing groove visualized across octaves on the 3D piano roll.",
-      "Solo the lead or bass voice on the left legend to trace exact 3-semitone and 2-semitone interval jumps as notes cross the playhead.",
-      "Open Edit score (E) to transpose key= to any root (Am, Cm, Dm, Em, Gm) and download the voiced MIDI file.",
+      "Start at C. Move up three semitones to E flat. Move two to F, two to G, three to B flat, and two to the next C.",
+      "Press Play. In the second bar the starting note moves up to D. Follow D, F, G, A, and C back to D. The shape of the melody stays the same.",
+      "Try starting on G with the same five gaps. Check your answer against G, B flat, C, D, F, and the higher G.",
     ],
     faqs: [
       {
-        question: "What is the interval formula of the minor pentatonic scale?",
+        question: "Why are there six notes in each bar?",
         answer:
-          "Starting from the root, move up a minor third (+3 semitones), whole step (+2), whole step (+2), minor third (+3), and whole step (+2) back to the octave, producing degrees 1, b3, 4, 5, and b7.",
+          "The sixth note repeats the first an octave higher. The five gaps add up to twelve semitones, one octave.",
       },
       {
-        question: "How do I turn the minor pentatonic scale into the blues scale?",
+        question: "What does 1 ♭3 4 5 ♭7 mean?",
         answer:
-          "Add the flat fifth (b5, +6 semitones above the root) as a chromatic passing tone between degrees 4 and 5 (1 - b3 - 4 - b5 - 5 - b7).",
+          "Count from the major scale on the same starting note. Lower the third and seventh by a semitone, and leave out the second and sixth. That gives the five notes of the minor pentatonic scale.",
       },
     ],
+    next: "a-minor-pentatonic-scale",
+    essay: "score",
+    reference: ["Berklee’s pentatonic scale exercise", "https://pulse.berklee.edu/content/public/pub_unit_assets/lessons/lesson1_banded/The_Pentatonic_Scale.pdf"],
   },
   "a-minor-pentatonic-scale": {
-    title: "A Minor Pentatonic Scale Notes & 3D Piano Roll · Vapor Music",
-    h1: "A Minor Pentatonic Scale",
-    ogAlt:
-      "A minor pentatonic scale (A-C-D-E-G) interactive 3D piano roll with WebAudio synth and MIDI export",
-    initialPrompt: "A minor pentatonic lead melody, dusty Rhodes chords and mellow groove, 86 bpm",
-    theoryFormula:
-      "Notes: A - C - D - E - G (100% white keys on piano; relative major: C major pentatonic C - D - E - G - A). Diatonic backing chords: Am7 - Dm7 - Em7 - Fmaj7 - G6.",
+    h1: "A minor pentatonic on piano",
+    initialScore: "v19.A-minor-pentatonic/tempo=84/key=Am/human=0/auto=off/keys:piano/A=chords:Am,Am;keys:A3-C4-D4-E4-,G4-E4-C4-..",
+    pattern: "A · C · D · E · G",
     summary:
-      "A minor pentatonic consists of the five white keys A, C, D, E, and G. Because it shares its exact pitch collection with C major pentatonic while centering A as the tonic gravity, it is the fastest five-note keyboard scale to visualize and improvise on.",
+      "Find middle C. The A two white keys to its left is your starting note. All five notes in this phrase are white keys. The last beat gives you room to answer.",
     highlights: [
-      "Uses only natural white keys (A - C - D - E - G), making octave shapes effortless to spot on the 3D piano roll.",
-      "Pairs naturally with Am7, Dm9, G, and Fmaj7 progressions in lo-fi, synthwave, house, and rock arrangements.",
-      "Click Save MIDI (.mid) in Edit score (E) to bring the A minor lead, bass, and chord voicings into any DAW.",
+      "Leave B and F out. Play A, C, D, E with one note on each beat, then G, E, C, and a beat of silence.",
+      "Fill the silence on your piano with the low A. Play the phrase again, this time answering with the higher A.",
+      "To hear the low ending in the player, open Edit score. Change the final `..` to `A3-` and choose Play this. Try `A4-` for the higher answer.",
     ],
     faqs: [
       {
-        question: "Which five notes are in the A minor pentatonic scale?",
+        question: "Which octave does the score use?",
         answer:
-          "The A minor pentatonic scale contains A (root), C (minor third), D (perfect fourth), E (perfect fifth), and G (minor seventh), with zero sharps or flats.",
+          "The score calls middle C C4. A3 is the A below it, and A4 is the A above it. The digit tells you which octave to use.",
       },
       {
-        question: "What chords sound best under an A minor pentatonic melody?",
+        question: "Are these the notes of C major pentatonic?",
         answer:
-          "Am7, Fmaj7, Cmaj7, G, Dm7, and Em7 all share the white-key diatonic collection, so every note of A minor pentatonic lands on a chord tone or sweet extension.",
+          "Yes. Start on C and arrange the notes as C, D, E, G, and A. The same piano keys can support a phrase that settles on C instead of A.",
       },
     ],
+    next: "e-minor-pentatonic-scale",
+    essay: "score",
+    reference: ["Berklee’s pentatonic scale exercise", "https://pulse.berklee.edu/content/public/pub_unit_assets/lessons/lesson1_banded/The_Pentatonic_Scale.pdf"],
   },
   "e-minor-pentatonic-scale": {
-    title: "E Minor Pentatonic Scale Notes & 3D Piano Roll · Vapor Music",
-    h1: "E Minor Pentatonic Scale",
-    ogAlt:
-      "E minor pentatonic scale (E-G-A-B-D) playable 3D WebGL 2 piano roll with WebAudio synth and MIDI",
-    initialPrompt: "E minor pentatonic pluck and synth lead, driving bass and drums, 118 bpm",
-    theoryFormula:
-      "Notes: E - G - A - B - D (zero sharps or flats; relative major: G major pentatonic G - A - B - D - E). Compatible chords: Em7 - Cmaj7 - D - Gmaj7 - Am7 - Bm7.",
+    h1: "E minor pentatonic on piano",
+    initialScore: "v19.E-minor-pentatonic/tempo=88/key=Em/human=0/auto=off/keys:piano/Eminor=chords:Em;keys:E4G4A4B4D5B4A4E4/Aminor=key:Am;chords:Am;keys:E4G4A4C5D5C5A4E4",
+    pattern: "E · G · A · B · D",
     summary:
-      "E minor pentatonic (E - G - A - B - D) contains zero accidentals on the keyboard and aligns with all six open strings on standard-tuned guitar, making it the universal bridge key between guitar riffs, synth basslines, and electronic leads.",
+      "Two bars start and end on E. In the first, the melody rises through E minor pentatonic. In the second, two strikes on B move up one piano key to C.",
     highlights: [
-      "All five notes (E, G, A, B, D) are white keys on piano and open-string pitches on guitar and bass.",
-      "Low E1 (41.2 Hz) sits right in club sub-bass territory, ideal for synthwave, deep house, rock, and trap basslines.",
-      "Audition live in WebAudio, inspect voice separation on the 3D piano roll, and export multi-track MIDI.",
+      "Find E to the right of middle C. Play E, G, A, B, D, then come back through B and A to E.",
+      "On the next pass, play C in place of each B. Four note names stay the same. You’re using the notes of A minor pentatonic.",
+      "Open Edit score and change the final `E4` in the second bar to `A3`. Choose Play this. Does the second phrase feel more settled on A?",
     ],
     faqs: [
       {
-        question: "Does the E minor pentatonic scale have an F#?",
+        question: "What distinguishes the two sets?",
         answer:
-          "No. While the seven-note E natural minor scale includes F# (its second degree), E minor pentatonic omits degrees 2 (F#) and b6 (C), leaving only E, G, A, B, and D.",
+          "E minor pentatonic has B where A minor pentatonic has C. They share E, G, A, and D. This exercise keeps the starting pitch fixed to make that difference audible.",
       },
       {
-        question: "What is the relative major of E minor pentatonic?",
+        question: "Is this E natural minor?",
         answer:
-          "G major pentatonic (G - A - B - D - E) uses the exact same five notes with G functioning as the tonal center instead of E.",
+          "E natural minor also includes F sharp and C. Leave out those two notes to get the five used in the first bar.",
       },
     ],
+    next: "a-minor-pentatonic-scale",
+    essay: "score",
+    reference: ["E minor pentatonic on guitar, with the same five note names", "https://www.fender.com/articles/scales/e-minor-pentatonic-scale"],
   },
   "major-pentatonic-scale": {
-    title: "Major Pentatonic Scale Formula & 3D Piano Roll · Vapor Music",
-    h1: "Major Pentatonic Scale",
-    ogAlt:
-      "Major pentatonic scale (1-2-3-5-6) interactive 3D browser piano roll with WebAudio playback and MIDI",
-    initialPrompt: "uplifting major pentatonic bells and warm synth pads, bright groove, 112 bpm",
-    theoryFormula:
-      "Scale degrees: 1 - 2 - 3 - 5 - 6 (semitone steps from root: 0, +2, +4, +7, +9). Example in C: C - D - E - G - A; in G: G - A - B - D - E; in F: F - G - A - C - D.",
+    h1: "Play the major pentatonic scale in C and G",
+    initialScore: "v19.Major-pentatonic/tempo=86/human=0/auto=off/keys:piano/First=chords:C;keys:C4D4E4G4A4C5--/Second=key:G;chords:G;keys:G3A3B3D4E4G4--",
+    pattern: "1 · 2 · 3 · 5 · 6 of the major scale",
     summary:
-      "The major pentatonic scale (1 - 2 - 3 - 5 - 6) drops the fourth and seventh degrees of the major scale, removing the F-B tritone tension and giving melodies an open, luminous, consonant character heard across soul, gospel, country, ambient, and house hooks.",
+      "Start with C major and skip F and B. That leaves C, D, E, G, and A. You can move this pattern to G without touching a black key, even though the full G major scale includes F sharp.",
     highlights: [
-      "Omits degrees 4 and 7 so melodies glide smoothly across I, IV, V, and vi chords without semitone friction.",
-      "Playable on black keys alone when transposed to F#/Gb major pentatonic (F# - G# - A# - C# - D#).",
-      "Inspect melodic contours live on the 3D WebGL 2 piano roll and export .mid or .wav in one click.",
+      "Play C, D, E, G, A, and the higher C. Listen for the larger gaps after E and A.",
+      "Start again from G. Keep the same spacing to get G, A, B, D, E, and the higher G.",
+      "In Edit score, replace `G3A3B3D4E4G4--` with `G3B3D4A3E4G4--`. Choose Play this. The pitches stay in the scale but change order.",
     ],
     faqs: [
       {
-        question: "What is the formula for the major pentatonic scale?",
+        question: "Which gaps should I count?",
         answer:
-          "Take scale degrees 1, 2, 3, 5, and 6 of any major scale (whole step, whole step, minor third, whole step, minor third to the octave).",
+          "Go up 2, 2, 3, 2, and 3 semitones. The final jump of three brings you back to your starting note one octave higher.",
       },
       {
-        question: "How are major pentatonic and minor pentatonic connected?",
+        question: "Why is there no F sharp in the second bar?",
         answer:
-          "Starting on the sixth degree of any major pentatonic scale gives its relative minor pentatonic using the exact same five pitches (for example, C major pentatonic C-D-E-G-A and A minor pentatonic A-C-D-E-G).",
+          "The seventh note of G major is F sharp. Major pentatonic leaves out the fourth and seventh notes of the major scale.",
       },
     ],
+    next: "piano-scales",
+    essay: "score",
+    reference: ["Berklee’s pentatonic scale exercise", "https://pulse.berklee.edu/content/public/pub_unit_assets/lessons/lesson1_banded/The_Pentatonic_Scale.pdf"],
   },
   "dorian-scale": {
-    title: "Dorian Scale Mode Formula & Playable Piano Roll · Vapor Music",
-    h1: "Dorian Scale Studio",
-    ogAlt:
-      "Dorian mode (1-2-b3-4-5-6-b7) interactive WebAudio Rhodes and 3D piano roll with MIDI export",
-    initialPrompt: "smoky Dorian jazz-funk Rhodes, syncopated bass and warm drums, 98 bpm",
-    theoryFormula:
-      "Scale degrees: 1 - 2 - b3 - 4 - 5 - 6 - b7 (minor scale with a natural major 6th). D Dorian uses all white keys (D-E-F-G-A-B-C); signature vamp: Dm7 <-> G7 (i7 - IV7) or Dm7 <-> Em7 (i7 - ii7).",
+    h1: "Hear Dorian against natural minor",
+    initialScore: "v19.Dorian-or-minor/tempo=88/key=Dm/human=0/auto=off/keys:piano/Minor=chords:Dm;keys:D4F4G4A4Bb4A4G4D4/Dorian=key:D.dor;chords:Dm;keys:D4F4G4A4B4A4G4D4",
+    pattern: "D E F G A B C · D Dorian",
     summary:
-      "Dorian is the second mode of the major scale: a minor mode distinguished by its bright natural sixth degree (6 instead of b6). That single raised note unlocks the classic i7 - IV7 soul, jazz-funk, deep house, and cinematic soundtrack vamp (such as Miles Davis's So What or Daft Punk's Get Lucky).",
+      "The phrase climbs to its highest note on beat three. The first time it reaches B flat. The second time it reaches B natural. That half step is the difference between D natural minor and D Dorian.",
     highlights: [
-      "Highlights the characteristic natural 6th interval against minor seventh Rhodes and synth voicings in live WebAudio.",
-      "D Dorian (D - E - F - G - A - B - C) plays on all white keys with B natural supplying the unmistakable Dorian color.",
-      "Edit voicings live in the score drawer (E) and download multi-track MIDI or WAV.",
+      "Press Play. Count four beats per bar and listen to the first note of beat three each time.",
+      "On a piano, keep one finger on A. Alternate the black key immediately above A with the next white key, B. Return to A after each one.",
+      "Open Edit score. Change `Bb4` in the first bar to `B4` and choose Play this. The two phrases should sound alike even though the section names differ.",
     ],
     faqs: [
       {
-        question: "How is the Dorian scale different from the natural minor scale?",
+        question: "Why does the second phrase sound minor?",
         answer:
-          "Both have a minor third (b3) and minor seventh (b7), but Dorian raises the sixth degree by one half step (natural 6 instead of b6), turning the iv chord into a bright major/dominant IV7 chord.",
+          "F is a minor third above D. Both phrases use it. Dorian raises the sixth of natural minor and leaves the third alone.",
       },
       {
-        question: "What is the classic two-chord Dorian progression?",
+        question: "Can I play D Dorian on white keys?",
         answer:
-          "Alternating i7 and IV7 (for example Dm9 to G13, or Am7 to D9) emphasizes both the minor third and the raised natural sixth that define Dorian harmony.",
+          "Yes. Start on D and use the white keys through the next D. Returning to D helps you hear it as home even though C major uses those same keys.",
       },
     ],
+    next: "minor-pentatonic-scale",
+    essay: "score",
+    reference: ["How the diatonic modes differ", "https://online.berklee.edu/takenote/music-modes-major-and-minor/"],
   },
   "piano-scales": {
-    title: "Interactive Piano Scales Chart and 3D Visualizer · Vapor Music",
-    h1: "Interactive Piano Scales",
-    ogAlt:
-      "Interactive 3D browser piano scales visualizer and WebAudio player with multi-track MIDI download",
-    initialPrompt: "expressive piano melody and harmonic pads, clear scale runs, 104 bpm",
-    theoryFormula:
-      "Core formulas: Major (1-2-3-4-5-6-7), Natural Minor (1-2-b3-4-5-b6-b7), Harmonic Minor (1-2-b3-4-5-b6-7), Dorian (1-2-b3-4-5-6-b7), Mixolydian (1-2-3-4-5-6-b7), Minor Pentatonic (1-b3-4-5-b7), Blues (1-b3-4-b5-5-b7).",
+    h1: "Compare three piano scales that start on C",
+    initialScore: "v19.Three-scales-on-C/tempo=76/human=0/auto=off/keys:piano/Major=chords:C;keys:C4D4E4F4G4A4B4C5/Natural=key:Cm;chords:Cm;keys:C4D4Eb4F4G4Ab4Bb4C5/Harmonic=key:C.hm;chords:Cm;keys:C4D4Eb4F4G4Ab4B4C5",
+    pattern: "Major · natural minor · harmonic minor",
     summary:
-      "Hear how major, natural minor, harmonic minor, pentatonic, blues, and modal piano scales function inside real multi-voice musical arrangements on an interactive 3D WebGL 2 piano roll rather than isolated dry textbook exercises.",
+      "Keep the same starting C for all three scales. Listen to the two notes at the end of each bar. The second bar finishes with a whole step. The first and third finish with a half step.",
     highlights: [
-      "Compare scale intervals in context against voiced chords and basslines at 60 to 120 Hz.",
-      "Switch keys or modes in the Edit score drawer (E) using plain-text key= headers (C, Am, D dorian, G mixolydian).",
-      "Download any scale study or generated arrangement as a Standard MIDI File (.mid) for keyboard practice.",
+      "Play the eight white keys from middle C through the next C. This is C major.",
+      "Lower E, A, and B to the black keys immediately to their left. Play C, D, E flat, F, G, A flat, B flat, and C for natural minor.",
+      "Move only B flat back to B. The gap from A flat to B grows to three semitones. The last step into C shrinks to one.",
     ],
     faqs: [
       {
-        question: "Which piano scales should producers and songwriters learn first?",
+        question: "Why does the last scale have a B natural?",
         answer:
-          "Start with Major (Ionian), Natural Minor (Aeolian), Major and Minor Pentatonic, and Dorian. Those five patterns cover more than 90% of pop, electronic, R&B, lo-fi, and film-score writing.",
+          "Harmonic minor raises the seventh note of natural minor by a half step. That brings it within a half step of the octave.",
       },
       {
-        question: "How do I change the key of a piano scale in Vapor Music?",
+        question: "How do I slow down the example?",
         answer:
-          "Press E to open the score drawer, update the key= line to your target root and mode, and press Cmd/Ctrl+Enter to re-voice and play immediately.",
+          "Open Edit score, change tempo=76 to tempo=60, and choose Play this. Each beat lasts one second at 60 BPM. There are two notes per beat in this exercise.",
       },
     ],
+    next: "circle-of-fifths",
+    essay: "audio",
+    reference: ["The three forms of minor scales", "https://musictheory.pugetsound.edu/mt21c/MinorScales.html"],
   },
   "common-chord-progressions": {
-    title: "Common Chord Progressions Chart & WebAudio Player · Vapor Music",
-    h1: "Common Chord Progressions",
-    ogAlt:
-      "Playable common chord progressions chart (I-V-vi-IV, vi-IV-I-V, ii-V-I) with WebAudio and MIDI",
-    initialPrompt: "anthemic pop synth and piano chords, warm bass and drums, 116 bpm",
-    theoryFormula:
-      "Essential formulas (in C): Pop Anthem I-V-vi-IV (C-G-Am-F); Sensitive Female/Pop Minor vi-IV-I-V (Am-F-C-G); 50s Doo-Wop I-vi-IV-V (C-Am-F-G); Mixolydian Rock I-bVII-IV (C-Bb-F); Jazz ii7-V7-Imaj7 (Dm7-G7-Cmaj7).",
+    h1: "Compare two common four-chord progressions",
+    initialScore: "v19.Where-the-loop-starts/tempo=120/human=0/auto=off/keys:piano/First=chords:C,G,Am,F;keys:C4+E4+G4,B3+D4+G4,A3+C4+E4,A3+C4+F4/Second=chords:Am,F,C,G;keys:A3+C4+E4,A3+C4+F4,C4+E4+G4,B3+D4+G4",
+    pattern: "C G Am F · Am F C G",
     summary:
-      "Audition, remix, and export the foundational chord progressions behind modern pop, electronic, indie, R&B, and film music in a zero-login WebAudio synthesizer with real voice leading on a 3D piano roll.",
+      "The second progression starts halfway through the first. Keep counting in groups of four bars. Which chord feels like the beginning when the group starts on A minor?",
     highlights: [
-      "See exact chord symbols light up on the section timeline bar as each bar plays in WebAudio.",
-      "Swap between 20+ harmonic and rhythmic styles at the bottom bar to hear how voicing and groove transform the same Roman numerals.",
-      "Export clean multi-track MIDI (.mid) voicings directly to your DAW with zero sign-up.",
+      "Press Play. Count four beats on each chord. The first four bars start on C. The next four start on A minor.",
+      "Open Edit score and look at each group of notes joined by plus signs. When a chord returns, its pitches stay in the same octave. That keeps a change in register from coloring the comparison.",
+      "To try your own order, replace the notes after `keys:` in each scene with `x`. Then reorder the four chord names after `chords:` and choose Play this. The player will choose the voicings.",
     ],
     faqs: [
       {
-        question: "What is the most common four-chord progression in modern music?",
+        question: "What do the Roman numerals mean?",
         answer:
-          "I - V - vi - IV (C - G - Am - F in C major) and its minor-starting rotation vi - IV - I - V (Am - F - C - G) anchor thousands of pop, rock, and EDM hooks because they balance tonic stability, dominant pull, and relative-minor warmth.",
+          "Count the chord roots from the notes of C major. C is I, G is V, A minor is vi, and F is IV. Here uppercase means major and lowercase means minor.",
       },
       {
-        question: "How do I make common chord progressions sound richer?",
+        question: "Does starting on A minor make it the key?",
         answer:
-          "Add diatonic extensions (maj7, m9, add9, sus2/sus4), keep shared common tones in the same octave for smooth voice leading, and use inversions so the top melody note moves by steps rather than wide leaps.",
+          "The starting chord is one clue. The melody, bass, and points of rest can pull the ear toward another chord. Try singing one ending on C and another on A.",
       },
     ],
+    next: "sad-chord-progressions",
+    essay: "score",
+    reference: ["Four-chord patterns and their rotations", "https://openmusictheory.github.io/popRockHarmony-sscp.html"],
   },
   "piano-chords": {
-    title: "Interactive Piano Chords Visualizer & MIDI Studio · Vapor Music",
-    h1: "Interactive Piano Chords",
-    ogAlt:
-      "Interactive 3D piano chords visualizer playing triads, 7ths, 9ths, and inversions in WebAudio",
-    initialPrompt: "rich warm grand piano and Rhodes chords, gentle rhythm, 88 bpm",
-    theoryFormula:
-      "Interval structures (semitones from root): Major (0-4-7), Minor (0-3-7), Maj7 (0-4-7-11), Dom7 (0-4-7-10), Min7 (0-3-7-10), Min9 (0-3-7-10-14), Maj9 (0-4-7-11-14), Sus2 (0-2-7), Sus4 (0-5-7), Half-Dim m7b5 (0-3-6-10).",
+    h1: "Turn a major piano chord into a minor chord",
+    initialScore: "v19.One-finger-moves/tempo=96/human=0/auto=off/keys:piano/Major=chords:C;keys:C4+E4+G4/Minor=key:Cm;chords:Cm;keys:C4+Eb4+G4",
+    pattern: "C E G · C E♭ G",
     summary:
-      "Inspect and hear how triads, seventh chords, lush ninths, suspended voicings, and smooth keyboard inversions sit across registers on an interactive 3D WebGL 2 piano roll with instant WebAudio synthesis.",
+      "Put your thumb on middle C and your little finger on G. Keep them there. The finger in the middle moves from E to the black key immediately to its left.",
     highlights: [
-      "Solo the chord or keys voice on the left legend to see exact note spacings and smooth voice-leading inversions in 3D.",
-      "Type any chord symbol (Cmaj9, Am11, Fmaj7#11, G13, Dm7b5) in the Edit score drawer (E) and hear it voiced immediately.",
-      "Download multi-track MIDI (.mid) or rendered stereo WAV (.wav) locally in your browser.",
+      "Play C, E, and G together. Count the four half steps from C to E. That interval is a major third.",
+      "Move E down to E flat. Count again. The three half steps from C to E flat give you a minor third.",
+      "Open Edit score. In the Minor section, append `+Bb4` to the last `G4` and change `chords:Cm` to `chords:Cm7`. Choose Play this to hear C minor seventh.",
     ],
     faqs: [
       {
-        question: "How are piano chords built from semitone intervals?",
+        question: "Do I have to put C on the bottom?",
         answer:
-          "Major triads stack a major third (+4 semitones) and perfect fifth (+7); minor triads lower the third to +3 semitones; seventh and ninth chords continue stacking thirds (+10 or +11 for sevenths, +14 for major ninths).",
+          "No. Play E, G, and the next C for a first inversion of C major. The chord has the same three note names with a different one in the bass.",
       },
       {
-        question: "Why do keyboardists use chord inversions instead of root-position jumps?",
+        question: "Why does the score use a plus sign?",
         answer:
-          "Inversions keep common notes stationary between adjacent chords (for example keeping C and E in place when moving from C major C-E-G to A minor C-E-A), creating smooth, professional voice leading.",
+          "C4+E4+G4 plays three notes at once. Remove the plus signs and the player fits three separate notes into the bar.",
       },
     ],
+    next: "jazz-chord-progressions",
+    essay: "score",
+    reference: ["Triads and seventh chords", "https://openmusictheory.github.io/triads.html"],
   },
   "sad-chord-progressions": {
-    title: "Sad & Emotional Minor Chord Progressions Player · Vapor Music",
-    h1: "Sad Chord Progressions",
-    ogAlt:
-      "Playable sad and emotional minor chord progressions on WebAudio piano, pads, and 3D piano roll",
-    initialPrompt: "sad piano ballad, emotional minor strings and soft atmospheric reverb, 76 bpm",
-    theoryFormula:
-      "Signature progressions (in A minor): Emotional Pop vi-IV-I-V (Am-F-C-G); Cinematic Epic i-VI-III-VII (Am-F-C-G / Cm-Ab-Eb-Bb); Heartbreak Borrowed Minor iv (Fmaj7-Fm6-Cmaj7); Descending Line Cliché (Am-Am(maj7)-Am7-Am6).",
+    h1: "What makes a chord progression sound sad?",
+    initialScore: "v19.Two-endings/tempo=86/key=Am/human=0/auto=off/keys:piano/First=chords:Am,F,C,Em;keys:A3+C4+E4,A3+C4+F4,G3+C4+E4,G3+B3+E4/Second=chords:Am,F,C,E;keys:A3+C4+E4,A3+C4+F4,G3+C4+E4,Gs3+B3+E4",
+    pattern: "Am F C Em · Am F C E",
     summary:
-      "Compose and audition poignant minor ballads, melancholic lo-fi loops, and bittersweet borrowed-minor cadences (such as IV to iv6) on warm WebAudio piano, Rhodes, and lush reverb pads.",
+      "Which ending sounds sadder to you? The two four-bar phrases differ by one note. Listen to the low note of the last chord in each phrase before you look at the answer.",
     highlights: [
-      "Pre-loaded with a slow, expressive minor piano and pad progression featuring long hall reverb tails.",
-      "Experiment with modal interchange (major IV collapsing to minor iv) in the Edit score drawer (E) for instant cinematic tension.",
-      "Save multi-track MIDI (.mid) voicings or stereo WAV audio with zero login.",
+      "Play through the fourth bar. The low G stays in place when the chord changes from C major to E minor.",
+      "Listen to the eighth bar. This time G rises to G sharp. Sing an A over the silence that follows. Does the second ending pull you toward it?",
+      "Open Edit score. Change `tempo=86` to `tempo=64`, then choose Play this. Compare the two endings again before deciding whether the harmony or the pace matters more to you.",
     ],
     faqs: [
       {
-        question: "What makes a chord progression sound sad or bittersweet?",
+        question: "Why does E major work in A minor?",
         answer:
-          "Slower tempos (68 to 84 BPM), minor-sixth intervals (such as VImaj7 and borrowed minor iv chords), suspended 9th/add9 extensions, and descending chromatic inner voices create the nostalgic tension listeners hear as sadness.",
+          "Its G sharp lies a half step below A. You can hear that same motion at the top of the A harmonic minor scale.",
       },
       {
-        question: "What is the IV to iv minor-plagal cadence?",
+        question: "Does a minor key guarantee a sad sound?",
         answer:
-          "In a major key (like C major), playing F major (IV) followed by borrowed F minor (iv) before resolving to Cmaj7 drops the A natural down to Ab by a single half step, producing an unmistakable bittersweet resolution.",
+          "Listeners bring their own associations. Register, rhythm, and the melody can change how the same chords feel. This example holds the instrument and rhythm steady so you can judge one change.",
       },
     ],
+    next: "common-chord-progressions",
+    essay: "audio",
   },
   "jazz-chord-progressions": {
-    title: "Jazz Chord Progressions (ii-V-I) WebAudio Studio · Vapor Music",
-    h1: "Jazz Chord Progressions",
-    ogAlt:
-      "Playable ii7-V7-Imaj9 jazz chord progressions on WebAudio Rhodes, upright bass, and brushed drums",
-    initialPrompt: "jazz trio, late and smoky, warm Rhodes ii-V-I chords and upright bass, 94 bpm",
-    theoryFormula:
-      "Core jazz cadences (in C): Major ii7-V7-Imaj9 (Dm9 - G13 - Cmaj9); Minor iiø7-V7alt-im9 (Dm7b5 - G7b9 - Cm9); Turnaround Imaj7-VI7-ii7-V7 (Cmaj7 - A7b9 - Dm9 - G13); Tritone Sub ii7-bII7-Imaj7 (Dm9 - Db7#11 - Cmaj9).",
+    h1: "Hear the inside notes of a jazz ii–V–I",
+    initialScore: "v19.Inside-a-two-five-one/tempo=96/human=0/auto=off/keys:piano/Chords=chords:Dm7,G7,Cmaj7;keys:D3+F3+A3+C4,G2+F3+B3+D4,C3+E3+B3+G4/Inside=chords:Dm7,G7,Cmaj7;keys:F3+C4,F3+B3,E3+B3",
+    pattern: "Dm7 → G7 → Cmaj7",
     summary:
-      "Hear voice-led ii7 - V7 - Imaj9 cadences, altered dominant turnarounds, shell voicings, and tritone substitutions played live by a smoky WebAudio electric piano, walking bass, and brushed drum kit.",
+      "In the second pass the piano drops the bass note and the fifth of each chord. Two notes remain. One holds while the other moves down a half step, then they trade jobs.",
     highlights: [
-      "Demonstrates smooth 3rd-to-7th guide-tone voice leading (F -> F/E, C -> B) across ii9 - V13 - Imaj9 turnarounds.",
-      "Cross Jazz harmony with Lo-Fi, House, or Drum & Bass rhythms at the bottom picker for instant nu-jazz and liquid DnB.",
-      "Export voiced multi-track MIDI (.mid) directly to study chord extensions in your DAW.",
+      "Press Play. Each chord lasts four beats. Count three bars for the full chords, then three more for the pair of notes inside them.",
+      "At the change from Dm7 to G7, follow C down to B while F stays. From G7 to Cmaj7, follow F down to E while B stays.",
+      "Open Edit score. Change the last `E3+B3` to `F3+B3` and choose Play this. Without the motion to E, would you know where the last chord begins?",
     ],
     faqs: [
       {
-        question: "Why is ii-V-I the most important progression in jazz?",
+        question: "Why call these notes guide tones?",
         answer:
-          "Root motion down by consecutive fifths (D -> G -> C) combines with effortless half-step guide-tone resolution: the 7th of Dm7 (C) drops one semitone to the 3rd of G7 (B), while the 3rd of G7 (B) and 7th of G7 (F) resolve to C and E in Cmaj7.",
+          "They are the third and seventh of each chord. Their movement lets you follow the harmony even when the player leaves out the roots and fifths.",
       },
       {
-        question: "What is a tritone substitution in a ii-V-I?",
+        question: "How do I find a ii–V–I in F major?",
         answer:
-          "Replacing V7 (G7, guide tones B and F) with the dominant chord six semitones away (Db7, which shares the exact same B/Cb and F tritone) turns the bassline into a silky chromatic descent: D -> Db -> C.",
+          "Count the second, fifth, and first notes of F major to get G, C, and F. The corresponding seventh chords are Gm7, C7, and Fmaj7.",
       },
     ],
+    next: "piano-chords",
+    essay: "score",
+    reference: ["How the thirds and sevenths move in a ii–V–I", "https://online.berklee.edu/takenote/voice-leading-for-guitar/"],
   },
   "royal-road-chord-progression": {
-    title: "Royal Road Chord Progression (IVmaj7-V7-iii7-vi) · Vapor Music",
-    h1: "Royal Road Chord Progression",
-    ogAlt:
-      "Playable IVmaj7-V7-iii7-vi7 Royal Road (Odo Shinko) J-pop and City Pop synth studio with MIDI",
-    initialPrompt: "rainy Tokyo night, City Pop Rhodes and glossy synth brass, Royal Road chords, 108 bpm",
-    theoryFormula:
-      "Formula: IVmaj7 - V7 - iii7 - vi7 (in C major: Fmaj7 - G7 - Em7 - Am7; secondary-dominant variant: Fmaj7 - G7 - E7 - Am9; anime chorus turnaround: Fmaj7 - G7 - Em7 - A7 -> Dm7 - G7 - Cmaj7).",
+    h1: "Play the Royal Road progression in C major",
+    initialScore: "v19.The-Royal-Road/tempo=112/human=0/auto=off/keys:piano/Royal=chords:F,G,Em,Am;keys:F3+A3+C4,G3+B3+D4,E3+G3+B3,A3+C4+E4/Compare=chords:F,G,C,Am;keys:F3+A3+C4,G3+B3+D4,E3+G3+C4,A3+C4+E4",
+    pattern: "IV V iii vi · F G Em Am",
     summary:
-      "The Royal Road progression (Odo Shinko: IVmaj7 - V7 - iii7 - vi7) powers City Pop, anime themes, J-pop choruses, and modern future-funk. By avoiding the tonic I chord completely, it sustains forward nostalgic momentum loop after loop.",
+      "Listen for the third chord. The first time G leads to E minor. The second time it leads to C major. The piano moves a single finger to make that change.",
     highlights: [
-      "Boots with a glossy Tokyo City Pop arrangement highlighting lush seventh and ninth voicings.",
-      "Try substituting E7 (III7) for Em7 (iii7) in Edit score (E) to hear the classic dramatic pull into Am9.",
-      "Download multi-track MIDI (.mid) or stereo WAV (.wav) directly from your browser.",
+      "Count one bar each on F, G, E minor, and A minor. In C major those roots are scale degrees four, five, three, and six.",
+      "Watch the highest note when G gives way to E minor. The G chord has D on top. The E minor chord lands on B.",
+      "Listen to the second pass. Its third chord has E and G in the same places, with C on top instead of B. Which pass makes the final A minor sound more like an arrival?",
     ],
     faqs: [
       {
-        question: "Why does the Royal Road progression feel both uplifting and nostalgic?",
+        question: "Which pass is the Royal Road progression?",
         answer:
-          "Starting on lush IVmaj7 and rising to V7 promises a bright major resolution, but stepping into iii7 and vi7 deflects into the relative minor without ever resting on the tonic I chord, creating endless forward yearning.",
+          "The first. This is the triad version of the J-pop progression often written IV–V–iii–vi. You may also hear seventh chords on those roots.",
       },
       {
-        question: "What is the secondary-dominant variation of Royal Road?",
+        question: "Why is the C chord written E, G, C?",
         answer:
-          "Raising the minor third of iii7 (Em7: E-G-B-D) by a half step into III7 (E7: E-G#-B-D) introduces a strong leading-tone G# -> A resolution into vi7 (Am9).",
+          "It is a first inversion of C major. Putting E on the bottom keeps the lower notes identical to the E minor chord in the first pass.",
       },
     ],
+    next: "common-chord-progressions",
+    essay: "score",
+    reference: ["A Royal Road variation with seventh chords (PDF)", "https://j-sounds.com/resources/files/progressions-en.pdf"],
   },
 };
 
@@ -536,10 +535,22 @@ export const MUSIC_STUDIO_CATALOG: readonly MusicStudioRouteSpec[] = MUSIC_STUDI
     return {
       ...nav,
       ...detail,
+      title: `${detail.h1} · Vapor Music`,
+      ogAlt: `Vapor Music · ${detail.h1}`,
       ogImage: `/og/music-${nav.slug}.png`,
     };
   },
 );
+
+export function studioLinks(studio: MusicStudioRouteSpec): readonly (readonly [string, string])[] {
+  const next = STUDIO_DETAILS[studio.next];
+  return [
+    [next.h1, `/music/${studio.next}`],
+    ESSAYS[studio.essay],
+    ["How to write a score", "/music/docs"],
+    ...(studio.reference ? [studio.reference] : []),
+  ];
+}
 
 export function renderMusicStudioMarkdown(
   studio: MusicStudioRouteSpec,
@@ -547,35 +558,31 @@ export function renderMusicStudioMarkdown(
 ): string {
   const site = origin.replace(/\/$/, "");
   return [
-    `# ${studio.title.replace(/ · Vapor Music$/, "")}`,
-    "",
-    `> ${studio.description}`,
-    "",
-    `- Canonical URL: ${site}${studio.path}`,
-    `- Markdown URL: ${site}${studio.mdPath}`,
-    `- Agent Composition Skill: ${site}/music/skill.md`,
-    `- Full Studio & Score Guide: ${site}/music/docs`,
-    "",
-    "---",
+    `# ${studio.h1}`,
     "",
     studio.summary,
     "",
-    ...(studio.theoryFormula
-      ? ["## Theory & Formula", "", studio.theoryFormula, ""]
+    `[Open the exercise](${site}${studio.path}) · [Open the starting score](${site}/music/${studio.initialScore})`,
+    "",
+    `**${studio.pattern}**`,
+    "",
+    ...studio.highlights.map((h, i) => `${i + 1}. ${h}`),
+    "",
+    ...(studio.slug === "circle-of-fifths"
+      ? ["## Choose a pair of major scales", "",
+          ...FIFTH_PAIRS.map(({ from, to, score }) => `- [${from} to ${to}](${site}/music/${score})`), ""]
       : []),
-    "## Capabilities",
+    "## Starting score",
     "",
-    ...studio.highlights.map((h) => `- ${h}`),
+    "```text",
+    studio.initialScore,
+    "```",
     "",
-    "## Frequently asked questions",
+    ...studio.faqs.flatMap((f) => [`## ${f.question}`, "", f.answer, ""]),
+    "## Related exercises and references",
     "",
-    ...studio.faqs.flatMap((f) => [`### ${f.question}`, "", f.answer, ""]),
-    "## Related Vapor Music modes",
-    "",
-    `- [Vapor Music Live Score Desk](${site}/music): Full WebGL 2 + WebAudio generative score player and Auto-DJ mixer.`,
-    ...MUSIC_STUDIO_CATALOG.filter((s) => s.slug !== studio.slug).map(
-      (s) => `- [${s.navLabel}](${site}${s.path}): ${s.description}`,
-    ),
+    ...studioLinks(studio).map(([name, path]) => `- [${name}](${path.startsWith("/") ? site + path : path})`),
+    `- [Write music with a coding agent](${site}/music/skill.md)`,
     "",
   ].join("\n");
 }

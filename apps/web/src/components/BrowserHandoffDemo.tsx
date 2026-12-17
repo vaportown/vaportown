@@ -2,138 +2,115 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useRef, useState } from "react";
-import { MacWindowTitleBar } from "@vaportown/mockups/mac-window";
-import { authenticatorIconUrl, fernhillDeployments } from "@vaportown/mockups/fernhill";
+import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
+import { Tabs } from "@vaportown/ui";
+import { TOUR, TOUR_TIME } from "../data/tour";
+import { BrowserPhoneDemo } from "./BrowserPhoneDemo";
+import { CheckoutSheet, DemoCursor, sheetResult, type Sheet } from "./CheckoutSheet";
+import { PhoneTour } from "./PhoneTour";
+import { TourControls, useTour } from "./TourControls";
 import "./browser-handoff.css";
 
-type Page = "signin" | "verify" | "deployments";
-type Handoff = "returned" | "open" | "cancelled" | "hidden";
+const chapters = [
+  { label: "Choose a login", short: "Login", caption: "Choose Work in the sample Google Sheets file. This demo stays on this page." },
+  { label: "Return the tab", short: "Return", caption: "Pick Mobile or Desktop, then choose Return to agent. Try Mobile for an iPhone alert." },
+  { label: "See the result", short: "Result", caption: "The agent reports what it found." },
+] as const;
 
-function AuthenticatorSource({ seconds }: { readonly seconds: number }) {
-  const r = 6.5;
-  const circumference = 2 * Math.PI * r;
-  const dashOffset = circumference * (1 - Math.max(0, Math.min(30, seconds)) / 30);
-  return <div className="fh-auth-source">
-    <img className="fh-auth-emblem" src={authenticatorIconUrl} alt="" width={25} height={25} />
-    <div className="fh-auth-meta">
-      <span className="fh-auth-origin">Authenticator · iPhone<span className="fh-auth-inline-code"> — 419 728</span></span>
-      <small>Copied via Universal Clipboard</small>
-    </div>
-    <div className="fh-auth-countdown" aria-hidden="true">
-      <svg viewBox="0 0 18 18" width="16" height="16">
-        <circle cx="9" cy="9" r={r} fill="none" stroke="#cfddd3" strokeWidth="2" />
-        <circle
-          className="fh-auth-ring"
-          cx="9"
-          cy="9"
-          r={r}
-          fill="none"
-          stroke={seconds <= 5 ? "#c25730" : "#1f5f4a"}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray={circumference.toFixed(2)}
-          strokeDashoffset={dashOffset.toFixed(2)}
-          transform="rotate(-90 9 9)"
-        />
-      </svg>
-      <span>{seconds}s</span>
-    </div>
-  </div>;
-}
+const frames = [
+  { chapter: 0, ms: 4800 },
+  { chapter: 1, ms: 5500 },
+  { chapter: 2, ms: 0 },
+  { chapter: -1, ms: 0 },
+] as const;
 
 export default function BrowserHandoffDemo() {
-  const [page, setPage] = useState<Page>("signin");
-  const [handoff, setHandoff] = useState<Handoff>("open");
-  const [totpSec, setTotpSec] = useState(18);
-  const title = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
-  const open = handoff === "open";
-  const closed = handoff === "cancelled" || handoff === "hidden";
+  return <Tabs className="bh-examples" ariaLabel="Browser handoff examples" items={[
+    { id: "mac", label: "On your Mac", content: <CheckoutDemo /> },
+    { id: "phone", label: "From your iPhone", content: <BrowserPhoneDemo /> },
+  ]} />;
+}
+
+function CheckoutDemo() {
+  const [sheet, setSheet] = useState<Sheet>("Mobile");
+  const [compact, setCompact] = useState<"mac" | "phone">("phone");
+  const playback = useTour(frames, 0, true, () => {
+    setSheet("Mobile");
+    setCompact("phone");
+  });
+  const { index, running, stage, seek } = playback;
+  const followAction = useRef(false);
+  const choosing = index === 0;
+  const answered = index === 2;
+  const result = answered ? sheetResult(sheet) : undefined;
+  const withPhone = result?.failed;
+  const cancelled = index === 3;
+  const step = ["choose", "sheet", "answer", "cancelled"][index];
+  const message = choosing ? "Choose Work so I can check the test results." :
+    answered ? "Control returned. Page stays open." : "Which sheet should I check?";
+  const reply = result ? "Agent · " + result.answer :
+    cancelled ? "You cancelled the handoff. The agent didn’t check the sheet." : undefined;
+
+  function select(next: number, focus = false) {
+    followAction.current = focus;
+    setCompact("phone");
+    if (next === 0) setSheet("Mobile");
+    seek(next);
+  }
+
   useEffect(() => {
-    if (moved.current) title.current?.focus({ preventScroll: true });
-  }, [page, handoff]);
+    if (followAction.current) stage.current?.querySelector<HTMLButtonElement>("[data-next]:not([inert] *)")?.focus({ preventScroll: true });
+    followAction.current = false;
+  }, [index, stage]);
 
-  useEffect(() => {
-    if (page !== "verify" || !open) return;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setTotpSec((s) => (s <= 1 ? 30 : s - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [page, open]);
-
-  function goTo(next: Page) {
-    moved.current = true;
-    if (next === "verify") setTotpSec(18);
-    setPage(next);
-  }
-  function changeHandoff(next: Handoff) {
-    moved.current = true;
-    setHandoff(next);
-  }
-  function restart() {
-    goTo("signin");
-    changeHandoff("open");
-  }
-
-  const instructions = {
-    signin: "Sign in to Fernhill in your work profile.",
-    verify: "Enter the example code from the authenticator.",
-    deployments: "You’re signed in. Return the window to the agent.",
-  };
-  return <section className="fh-demo" aria-label="Browser sign-in example" data-page={page} data-handoff={handoff}>
-    <MacWindowTitleBar title={`${closed ? "Vapor Browser" : "Fernhill Console"} — work [tab_1]`} />
-    {closed ? <div className="fh-closed" key={handoff}>
-      <h2 tabIndex={-1} ref={title}>{handoff === "cancelled" ? "Handoff cancelled" : "Window hidden"}</h2>
-      <p>{handoff === "cancelled" ? "The window closed and the agent received a cancelled response." : "The agent has control of the work profile."}</p>
-      <button className="btn" onClick={restart}>{handoff === "cancelled" ? "Retry handoff" : "Replay example"}</button>
-    </div> : <div className="fh-window-stage">
-      <div className="fh-brand"><i aria-hidden="true" />Fernhill <span>{page === "deployments" ? "Console / atlas" : "Console"}</span></div>
-      {page !== "deployments" ? <div className="fh-auth">
-        <div className="fh-paper"><div className="fh-form" key={page}>
-          {page === "signin" ? <>
-            <h2 ref={title} tabIndex={-1}>Sign in to Fernhill</h2>
-            <p>Use your work account to open the deployment console.</p>
-            <dl className="fh-fields">
-              <dt>Work email</dt><dd>dev@atlas-team.example</dd>
-              <dt>Password</dt><dd aria-label="Masked sample password">•••••••••••</dd>
-            </dl>
-            <button className="fh-primary" disabled={!open} onClick={() => goTo("verify")}>Continue</button>
-          </> : <>
-            <h2 ref={title} tabIndex={-1}>Two-step verification</h2>
-            <p>Verify the sample authenticator code for <strong>dev@atlas-team.example</strong>.</p>
-            <AuthenticatorSource seconds={totpSec} />
-            <div className="fh-code" aria-label="Sample authenticator code 419728">
-              {Array.from("419728", (digit, i) => <span aria-hidden="true" key={i}>{digit}</span>)}
+  return (
+    <section className="bh-demo" aria-label="Browser handoff example" data-shot="browser-handoff"
+      data-step={step} data-running={running}>
+      <div className="sl-desktop bh-stage" data-wallpaper="indigo" data-compact={withPhone ? compact : undefined} ref={stage}
+        onFocus={playback.pause} onKeyDown={event => {
+          if (event.key === "Escape" && !answered && !cancelled) select(3, true);
+          if (event.key === "Enter" && event.metaKey && index === 1) select(2, true);
+        }}>
+        <MacMenuBar app="Vapor Browser" time={TOUR_TIME} />
+        <div className="sl-window-wrap bh-window" inert={cancelled}>
+          <MacWindowTitleBar title={choosing ? "Google Sheets" : "Checkout tests - Google Sheets"} />
+          <CheckoutSheet choosing={choosing} sheet={sheet} answered={answered} cursor={running}
+            choose={name => { setSheet(name); select(1); }} onChooseWork={() => select(1, true)} />
+          <div className="bh-footer">
+            <div className="bh-instruction">
+              <strong data-type="reading">{message}</strong>
+              <small>profile: work · docs.google.com</small>
             </div>
-            <button className="fh-primary" disabled={!open} onClick={() => goTo("deployments")}>Verify code</button>
-          </>}
-        </div></div>
-      </div> : <div className="fh-dashboard">
-        <div className="fh-summary">
-          <h2 ref={title} tabIndex={-1}>Deployments</h2>
-          <p>Recent releases for the Atlas workspace.</p>
-          <table>
-            <thead><tr><th>Deployment</th><th>Environment</th><th>Updated</th></tr></thead>
-            <tbody>{fernhillDeployments.map(row => <tr key={row.id}><td>
-              <strong>{row.project} #{row.id}</strong><small>{row.branch} · {row.sha}</small>
-            </td><td>{row.target}</td><td>{row.age}</td></tr>)}</tbody>
-          </table>
+            <div className="bh-actions">
+              {answered ? <button type="button" data-next={withPhone ? undefined : ""} onClick={() => select(0, true)}>Start over</button> : (
+                <button type="button" onClick={() => select(3, true)}>Cancel</button>
+              )}
+              <button className="bh-primary" type="button" disabled={choosing || answered}
+                onClick={() => select(2, true)}>
+                {answered ? "Returned" : "Return to agent"}
+                {index === 1 && running && <DemoCursor />}
+              </button>
+            </div>
+          </div>
         </div>
-      </div>}
-      <div className="fh-native-footer">
-        <div><div role="status">{open ? instructions[page] : "Control returned. Page stays open."}</div>
-          <small>work · console.fernhill.example</small></div>
-        <div className="fh-actions">{open ? <>
-          <button onClick={() => changeHandoff("cancelled")}>Cancel</button>
-          <button className="fh-return" onClick={() => changeHandoff("returned")}>Return to agent</button>
-        </> : <>
-          <button onClick={() => changeHandoff("hidden")}>Hide</button>
-          <button disabled>Returned</button>
-        </>}</div>
+        {withPhone && <>
+          <PhoneTour fromAlert />
+          <div role="group" className="bh-devices" aria-label="Checkout result">
+            <button type="button" aria-pressed={compact === "mac"} onClick={() => setCompact("mac")}>Mac result</button>
+            <button type="button" aria-pressed={compact === "phone"} onClick={() => setCompact("phone")}>iPhone</button>
+            <button type="button" onClick={() => select(0, true)}>Start over</button>
+          </div>
+        </>}
+        {cancelled && (
+          <div className="bh-cancelled">
+            <span>Handoff cancelled</span>
+            <button className="btn btn-compact" type="button" onClick={() => select(0, true)} data-next>Try again</button>
+          </div>
+        )}
       </div>
-    </div>}
-  </section>;
+      <TourControls label="Browser demo playback" chapters={chapters} current={playback.chapter}
+        select={select} playback={playback} caption={reply} />
+      <p className="bh-note">{TOUR.browserPhone}</p>
+    </section>
+  );
 }

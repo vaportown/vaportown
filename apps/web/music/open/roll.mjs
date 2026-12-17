@@ -16,40 +16,14 @@
 //   white rim            new or changed here       dashed outline            what just dropped out
 import * as T from '../runtime/three.mjs';
 import {describeSound, describeBuses, sceneChanges, lanes as laneNames} from '../index.mjs';
+import {partColours, cssColour as css, closed, opened} from './part-art.mjs';
+import {changeLabel} from './text.mjs';
+import {batch} from './stage.mjs';
+import {lyricLines, lyricWindow, placeLyrics} from './live-lines.mjs';
 
 const padDepth = 1.75;                               // drum pads are long enough to carry their names
 const speed = 4;                                     // world units per second of music
 const laneOrder = ['k', 's', 'c', 'r', 'h', 'o', 'p', 'lt', 'mt', 'ht', 'rd', 'rb', 'cr', 'sh', 'tb', 'cb', 'cl', 'wb', 'tr', 'cgl', 'cgh', 'bgl', 'bgh', 'gu', 'sn', 'tk'];
-const familyHue = {drums: [.86, .86, .88], bass: [.36, .55, 1], keys: [1, .71, .33], pad: [.71, .55, 1], pluck: [.37, .92, .83], lead: [1, .42, .55],
-  mallets: [.99, .88, .28], voice: [.94, .67, .99], winds: [.53, .94, .67], brass: [.98, .57, .24], bowed: [.77, .71, .99], plucked: [.99, .8, .55], field: [.55, .62, .68]};
-
-/** A colour for each part: by family, shifted when a family appears twice so no two parts share one. */
-export function partColours(parts) {
-  const chosen = familyColours(parts);
-  // Neighbouring families can land close together (keys and plucked are both amber): turn the later one round the wheel.
-  chosen.forEach((colour, i) => {
-    for (let turn = 0; turn < 6 && chosen.slice(0, i).some((other, j) => !parts[j].hidden && Math.hypot(...colour.map((v, k) => v - other[k])) < .28); turn++) colour = chosen[i] = rotateHue(colour, 47);
-  });
-  return chosen;
-}
-function rotateHue([r, g, b], degrees) {
-  // Rodrigues rotation about the grey axis keeps lightness roughly where it was.
-  const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sqrt(1 / 3) * Math.sin(a), k = (1 - c) / 3;
-  const clamp = v => Math.min(1, Math.max(0, v));
-  return [clamp(r * (c + k) + g * (k - s) + b * (k + s)), clamp(r * (k + s) + g * (c + k) + b * (k - s)), clamp(r * (k - s) + g * (k + s) + b * (c + k))];
-}
-function familyColours(parts) {
-  const seen = new Map();
-  return parts.map(part => {
-    const base = familyHue[part.family] ?? [.8, .8, .8], n = seen.get(part.family) ?? 0;
-    seen.set(part.family, n + 1);
-    if (!n) return base;
-    const [r, g, b] = base, k = n % 2 ? .22 : -.18;      // rotate toward a neighbour hue and change lightness
-    return [Math.min(1, Math.max(0, r * (1 - k) + g * k + .08 * n)), Math.min(1, Math.max(0, g * (1 - k) + b * k)), Math.min(1, Math.max(0, b * (1 - k) + r * k + .05))];
-  });
-}
-const css = ([r, g, b]) => `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)})`;
-export const cssColour = ([r, g, b]) => `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)})`;
 
 const head = `precision highp float;
 uniform mat4 projectionMatrix, modelViewMatrix;
@@ -81,10 +55,14 @@ void main() {
   float px = vP.x, py = vP.y, ax = abs(px);
   float soft = vPx * (1.2 + lp * 7.);
   vec3 col = vInk.rgb; float alpha = 0.;
-  if (kind > 1.5 && kind < 2.5) {                         // a drum hit: a round pad sized by how hard it is struck
+  if (kind > 1.5 && kind < 2.5) {                         // a drum hit: a rimmed pad sized by how hard it is struck
     float r = length(vec2(px / half0, (py - len * .5) / (len * .5)));
-    alpha = smoothstep(1., 1. - 3. * vPx / half0, r) * (.35 + .65 * vInk.a);
-    col *= .7 + .6 * vInk.a;
+    float aa = max(2.2 * vPx / half0, .06);
+    float body = 1. - smoothstep(1. - aa, 1., r);
+    float rim = (1. - smoothstep(.08, .08 + aa, abs(r - .76))) * body;
+    float core = (1. - smoothstep(.32, .32 + aa, r)) * .45;
+    alpha = body * (.48 + .52 * vInk.a);
+    col = col * (.45 + .55 * vInk.a + rim * .7 + core) + vec3(.22) * rim * vInk.a;
     alpha = mix(alpha, alpha * step(.3, fract(py / .07)), step(.01, crush));
   } else {
     float hw = half0;
@@ -93,9 +71,12 @@ void main() {
     hw *= 1. - duck * .6 * exp(-fract(beat) * 5.);
     hw += drive * half0 * .24 * (abs(fract(py * 3.2) - .5) * 2. - .5);
     float ex = hw - ax, ey = min(py, len - py);
-    float body = smoothstep(0., soft, ex) * smoothstep(0., soft, ey);
+    float corner = min(hw * .32, len * .35);
+    float bevel = smoothstep(0., max(corner, .001), max(0., corner - ey)) * hw * .18;
+    float exb = ex - bevel;
+    float body = smoothstep(0., soft, exb) * smoothstep(0., soft, ey);
     float line = max(2.2 * vPx, half0 * .2);
-    float inner = smoothstep(0., soft, ex - line) * smoothstep(0., soft, ey - line);
+    float inner = smoothstep(0., soft, exb - line) * smoothstep(0., soft, ey - line);
     float hollow = kind > 2.5 ? 1. : hp;
     float fill = body - inner * hollow * .92;
     if (crush > 0.) fill *= step(fract(py / .13), 1. - .4 * crush) * step(fract((px / half0 * .5 + .5) * 3.), 1. - .34 * crush);
@@ -104,8 +85,15 @@ void main() {
     if (kind > 3.5) fill *= step(.5, fract(py * 3.5)) * .7;                           // dropped out: dashes
     alpha = fill;
     float level = .5 + .7 * vInk.a;
+    float u = clamp(px / max(hw, .001), -1., 1.);
+    float sheen = max(0., 1. - u * u) * .22 + pow(max(0., 1. - abs(u + .42)), 5.) * .24;
+    float edgeGlow = (body - inner) * .28;
+    float attack = exp(-max(0., py) * 6.5) * .32;
     col = mix(col, vec3(dot(col, vec3(.3333))), lp * .7) * (1. - .45 * lp) * level;
-    col += vec3(1., .42, .08) * drive * (1. - smoothstep(0., line * 2.4, ex)) * body;
+    col = col * (.86 + sheen + edgeGlow + attack) + vec3(.14) * (sheen + attack) * (1. - lp * .6);
+    col += vec3(1., .42, .08) * drive * (1. - smoothstep(0., line * 2.4, exb)) * body;
+    float ringMod = vBeat.w;
+    if (ringMod > 0.) col += vec3(.92, .38, .12) * ringMod * (body - inner) * (.5 + .5 * sin(py * 28. + uClock * 8.));
     float stripes = vMore.x;
     if (stripes > 0.) { float s = .5 + .5 * sin(6.2832 * (px / half0 * .7 + py * 1.5 - uClock * .7)); col *= 1. + stripes * (s - .5); alpha *= 1. - stripes * .4 * (1. - s); }
     col *= 1. + vKind.w * (px / half0) * .55;
@@ -119,7 +107,8 @@ void main() {
       alpha = max(alpha, step(1. - grain * .3, h) * (.4 + .6 * sin(uClock * 7. + h * 50.)) * step(-len * .1, ey + len * .1) * .8);
     }
     float sounding = step(t0, uNow);
-    col = mix(col, mix(col * 1.12, vec3(1.), .3), sounding);                          // the note under the line glows in its own colour
+    float nearLine = exp(-max(0., vT - uNow) * 18.) * sounding;
+    col = mix(col, mix(col * 1.15, vec3(1.), .32), sounding) + col * nearLine * .55 + vec3(.25) * nearLine;
     float rim = (body - inner) * vKind.z * (.65 + .35 * sin(uClock * 5.));
     col = mix(col, vec3(1.), rim * .85); alpha = max(alpha, rim);
   }
@@ -179,51 +168,72 @@ void main() {
   gl_FragColor = vec4(vInk.rgb, alpha);
 }`;
 
-const unit = {vertices: [-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], indices: [0, 1, 2, 0, 2, 3]};
-function batch(scene, count, vertexShader, fragmentShader, uniforms, order, additive = false) {
-  const material = new T.RawShaderMaterial({vertexShader, fragmentShader, uniforms, transparent: true, depthTest: false, depthWrite: false,
-    side: T.DoubleSide, blending: additive ? T.AdditiveBlending : T.NormalBlending});
-  // A geometry is made for a fixed number of instances: the renderer remembers that number, so more room means a new geometry.
-  const room = capacity => {
-    const geometry = new T.InstancedBufferGeometry();
-    geometry.setIndex(unit.indices);
-    geometry.setAttribute('position', new T.Float32BufferAttribute(unit.vertices, 3));
-    for (let i = 0; i < count; i++) geometry.setAttribute('a' + i, new T.InstancedBufferAttribute(new Float32Array(4 * capacity), 4).setUsage(T.DynamicDrawUsage));
-    geometry.instanceCount = 0;
-    return geometry;
-  };
-  let capacity = 16;
-  const mesh = new T.Mesh(room(capacity), material);
-  mesh.frustumCulled = false; mesh.renderOrder = order;
-  scene.add(mesh);
-  const set = rows => {
-    const n = rows.length / (4 * count);
-    if (n > capacity) {
-      capacity = 2 ** Math.ceil(Math.log2(n));
-      mesh.geometry.dispose(); mesh.geometry = room(capacity);
-    }
-    const geometry = mesh.geometry;
-    for (let i = 0; i < count; i++) {
-      const attribute = geometry.getAttribute('a' + i), array = attribute.array;
-      for (let j = 0; j < n; j++) for (let k = 0; k < 4; k++) array[4 * j + k] = rows[(j * count + i) * 4 + k];
-      attribute.needsUpdate = true;
-    }
-    geometry.instanceCount = n;
-  };
-  return {set, mesh, dispose() { mesh.geometry.dispose(); material.dispose(); }};
-}
+// Beveled piano keys, rimmed drum pads, and the strike rail at z = 0.
+const boardVS = head + `
+attribute vec3 position;
+attribute vec4 a0, a1, a2;
+varying vec2 vUV; varying vec4 vInk, vMeta;
+void main() {
+  float z = a0.y + (1. - position.y) * a0.w;
+  float press = a2.x < 1.5 ? a1.a * .009 * (1. - position.y) : 0.;
+  vec4 view = modelViewMatrix * vec4(a0.x + position.x * a0.z, a2.y - press, z, 1.);
+  gl_Position = projectionMatrix * view;
+  vUV = vec2(position.x * 2., position.y);
+  vInk = a1; vMeta = a2;
+}`;
+const boardFS = head + `
+varying vec2 vUV; varying vec4 vInk, vMeta;
+float band(float x, float w) { return 1. - smoothstep(w, w + .03, abs(x)); }
+void main() {
+  float u = vUV.x, v = vUV.y, ax = abs(u), kind = vMeta.x, on = vInk.a;
+  vec3 neon = vInk.rgb;
+  if (kind > 2.5) {
+    float core = 1. - smoothstep(.18, .92, abs(v - .5) * 2.);
+    gl_FragColor = vec4(vInk.rgb, vInk.a * (.35 + .65 * core));
+    return;
+  }
+  if (kind > 1.5) {
+    // Tactile drum pad with a subtle rim and concentric groove; stays dark behind the lane label.
+    vec2 p = vec2(u, (v - .5) * 2.);
+    float r = length(p);
+    float frame = 1. - smoothstep(.88, .98, max(ax, abs(p.y)));
+    float rim = band(r - .76, .035);
+    float groove = .5 + .5 * cos(r * 28.);
+    vec3 col = vec3(.11, .115, .13) * (.72 + .28 * frame);
+    col += vec3(.14, .16, .2) * rim * (.45 + .55 * abs(p.y));
+    col += neon * on * (.26 + .16 * groove + .68 * exp(-3.4 * r)) * step(r, .84);
+    col += neon * on * rim * .95;
+    col += neon * on * band(v - .96, .025) * 1.1;
+    gl_FragColor = vec4(col, 1.);
+    return;
+  }
+  // Beveled piano key with specular sheen, subtle C-octave tick, and hot strike-line highlight.
+  float black = kind;
+  float edge = 1. - smoothstep(.78, .94, ax);
+  float cap = smoothstep(.04, .1, v);
+  float gleam = band(ax - .85, .035);
+  float stripe = band(v - .08, .016);
+  float spec = pow(.5 + .5 * cos(vMeta.w * 12. + v * 2.2), 6.);
+  vec3 ivory = vec3(.34, .36, .41) * (.72 + .26 * edge + .18 * v + .16 * spec);
+  vec3 ebony = vec3(.065, .072, .092) * (.76 + .24 * edge + .22 * spec);
+  vec3 col = mix(ivory, ebony, black) * (.48 + .52 * cap);
+  col *= .74 + .26 * smoothstep(.04, .22, 1. - v);
+  col += vec3(.22, .23, .25) * stripe * (.5 + .5 * spec) * (1. - black * .65);
+  col += mix(vec3(.14, .15, .18), vec3(.12, .13, .16), black) * gleam * (.35 + .65 * cap);
+  if (vMeta.z > .5) col += vec3(.48, .34, .1) * band(v - .16, .014) * step(ax, .46);
+  col = mix(col, neon * (.52 + .34 * edge + .85 * v * v + .22 * gleam), smoothstep(0., .72, on));
+  col += neon * on * (gleam * .35 + 1.35 * band(v - .95, .028));
+  col *= .14 + .86 * (1. - smoothstep(.93, 1., ax));
+  gl_FragColor = vec4(col, 1.);
+}`;
 
-const closed = hz => hz ? Math.min(1, Math.max(0, 1 - Math.log2(hz / 220) / Math.log2(11000 / 220))) : 0;
-const opened = hz => hz ? Math.min(1, Math.max(0, Math.log2(hz / 60) / Math.log2(2500 / 60))) : 0;
-
-export function createRoll(canvas) {
-  const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: false, powerPreference: 'high-performance'});
-  renderer.setClearColor(0x121212, 1);
+export function createRoll(canvas, stage3d) {
+  const {renderer} = stage3d;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(42, 1, .1, 600);
   const uniforms = {uNow: {value: 0}, uSpeed: {value: speed}, uClock: {value: 0}, uFocus: {value: -1}, uFar: {value: 60}, uPixel: {value: .002}};
   const floor = batch(scene, 4, rectVS, rectFS, uniforms, 0);
   const notes = batch(scene, 7, noteVS, noteFS, uniforms, 2);
-  const board = batch(scene, 4, rectVS, rectFS, uniforms, 4);
+  const board = batch(scene, 3, boardVS, boardFS, uniforms, 4);
   const plumes = batch(scene, 2, plumeVS, plumeFS, uniforms, 5, true);
   const layer = Object.assign(document.createElement('div'), {className: 'words'});
   layer.setAttribute('aria-hidden', 'true');
@@ -256,23 +266,43 @@ export function createRoll(canvas) {
     const ratio = Math.min(2, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     width = w; height = h;
-    renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    stage3d.resize(w, h, ratio);
     frameCamera();
   }
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
 
   // Words are DOM text pinned to points on the floor: sharp at any size, and they shrink with distance like everything else.
   const point = new T.Vector3(), shown = new Map();
-  let labels = [];
+  let labels = [], lyrics = [];
+  const captions = [];
   function place(x, z) {
     point.set(x, 0, z).applyMatrix4(camera.matrixWorldInverse);
     const depth = -point.z;
     point.applyMatrix4(camera.projectionMatrix);
     return [(point.x * .5 + .5) * width, (.5 - point.y * .5) * height, depth];
   }
+  function paintLyrics(cues, now, reserved) {
+    const bounds = {left: inset.left + 6, right: width - inset.right - 6, top: Math.max(64, height * .36), bottom: height - inset.bottom};
+    const boxes = placeLyrics(cues, now, (pitch, ahead) => place(stage.pitchX(pitch), -ahead * speed), bounds, reserved);
+    // Reuse a small set of labels. A long performance only adds data to the seek index.
+    while (captions.length > boxes.length) captions.pop().remove();
+    for (const [i, box] of boxes.entries()) {
+      if (!captions[i]) {
+        const span = document.createElement('span');
+        span.className = 'lyric';
+        layer.append(span); captions.push(span);
+      }
+      const span = captions[i], {cue, left, right, top} = box;
+      if (span.textContent !== cue.word) span.textContent = cue.word;
+      span.classList.toggle('sung', box.current);
+      span.style.setProperty('--voice', css(colours[cue.part]));
+      span.style.width = (right - left) + 'px';
+      span.style.transform = `translate(${left}px,${top}px)`;
+    }
+  }
   function paintWords(now) {
     const far = uniforms.uFar.value, near = place(stage.right, 0)[2];
+    const cues = lyrics.length ? lyricWindow(lyrics, now, uniforms.uFocus.value) : null;
+    const reserved = cues?.length ? [] : null;
     for (const label of labels) {
       const heldScene = label.end != null && now > label.t && now < label.end - .6;
       const rawZ = -(label.t - now) * speed - label.lift;
@@ -294,14 +324,31 @@ export function createRoll(canvas) {
         layer.append(element); shown.set(label, element);
       }
       const halfCentre = (label.text.length * 8 + 16) * scale * .5;
-      const maxRight = width - Math.max(label.sub ? Math.max(label.text.length, label.sub.length) * 10 : label.text.length * 10, 44) * scale - 8;
+      // The mono scene names use 19 px on phones and 24 px elsewhere. Allow
+      // a full column for each character without measuring DOM nodes per frame.
+      const scene = label.kind.startsWith('scene');
+      const columns = Math.max(label.text.length + (label.kind === 'scene written' ? 2 : 0), label.sub?.length ?? 0);
+      const columnWidth = scene ? (width <= 720 ? 12 : 15) : 10;
+      const maxRight = width - Math.max(columns * columnWidth, 44) * scale - 8;
       const x = label.fixed ? rawX : label.centre ? Math.max(halfCentre + 6, Math.min(rawX, width - halfCentre - 6)) : Math.max(8, Math.min(rawX, maxRight));
       const fade = label.kind === 'change' ? 1 : rawFade;
       element.style.opacity = fade.toFixed(2);
       element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(3)}) ` + (label.fixed ? 'rotate(-90deg) translate(-50%,-50%)' : label.centre ? 'translate(-50%,-100%)' : 'translate(0,-100%)');
+      if (reserved) {
+        // Bound the mono text in screen pixels without forcing layout on every animation frame.
+        const w = ((scene ? 16 : 10) * columns + 14) * scale;
+        const left = label.centre ? x - w / 2 : x;
+        reserved.push(label.fixed ? {left: x - 7, right: x + 7, top: y - w / 2, bottom: y + w / 2}
+          : {left, right: left + w, top: y - (scene ? 50 : 21) * scale, bottom: y});
+      }
     }
+    if (cues) paintLyrics(cues, now, reserved);
   }
-  function clearWords() { for (const element of shown.values()) element.remove(); shown.clear(); }
+  function clearWords() {
+    for (const element of shown.values()) element.remove();
+    shown.clear();
+    while (captions.length) captions.pop().remove();
+  }
 
   /** Lay out a performance. Notes that begin at or after `bornFrom` seconds fade in from outlines. */
   function show(next, {bornFrom = Infinity, clock = 0} = {}) {
@@ -325,6 +372,7 @@ export function createRoll(canvas) {
 
     const N = [], P = [], F = [];
     labels = []; clearWords();
+    lyrics = lyricLines(next);
     const sectionAt = events.map(e => e.section);
     const firstBar = sec => sec.start + (sec.end - sec.start) / Math.max(1, sec.bars);
     // What each part plays in the first bar of each section, to see what changes at a boundary.
@@ -345,8 +393,8 @@ export function createRoll(canvas) {
       if (x != null && !part.hidden) { const sum = sums[sectionAt[index]][e.part]; sum[0] += x; sum[1]++; }
     });
     sums.forEach((row, i) => row.forEach(([sum, n], p) => { if (n) home[i][p] = sum / n; }));
-    const push = (x, t, d, w, colour, level, fx, mod, kind, born, changed, pan, y, spb, phase, stripes, grain, alpha, part) =>
-      N.push(x, t, d, w, colour[0], colour[1], colour[2], level, fx[0], fx[1], fx[2], fx[3], mod[0], mod[1], mod[2], mod[3], kind, born, changed, pan, y, spb, phase, 0, stripes, grain, alpha, part);
+    const push = (x, t, d, w, colour, level, fx, mod, kind, born, changed, pan, y, spb, phase, ringMod, stripes, grain, alpha, part) =>
+      N.push(x, t, d, w, colour[0], colour[1], colour[2], level, fx[0], fx[1], fx[2], fx[3], mod[0], mod[1], mod[2], mod[3], kind, born, changed, pan, y, spb, phase, ringMod, stripes, grain, alpha, part);
     events.forEach((e, index) => {
       const part = parts[e.part];
       if (part.hidden) return;
@@ -357,23 +405,24 @@ export function createRoll(canvas) {
       const changed = state[at][e.part] > 0 && e.t < firstBar(sec) ? 1 : 0;
       const volume = Math.min(1.25, Math.max(.3, 10 ** (fx('vol') / 20)));
       if (part.kind === 'field') { F.push((stage.left + stage.right) / 2, e.t, stage.right - stage.left, e.d, colour[0], colour[1], colour[2], .07, 0, .004, 0, 0, 0, 0, 0, 0); return; }
-      const effects = [closed(fx('lp')), opened(fx('hp')), Math.min(1, fx('drive') / 70), Math.min(1, fx('crush') / 70)];
+      const effects = [closed(fx('lp')), opened(fx('hp')), Math.min(1, (fx('drive') + fx('fold') * .5) / 70), Math.min(1, fx('crush') / 70)];
+      const ringMod = Math.min(1, fx('ring') / 60);
       const stut = fx('stut'), trem = fx('trem');
       const mod = stut ? [4 / spb, 2, fx('cho') / 100, fx('duck') / 100] : [5.5, Math.min(1, trem / 60), Math.min(1, fx('cho') / 60), Math.min(1, fx('duck') / 60)];
       const stripes = Math.min(1, Math.max(fx('pha'), fx('fla'), fx('rotary')) / 60), grain = Math.min(1, fx('grain') / 50), pan = Math.max(-1, Math.min(1, fx('pan') / 100));
       const phase = (e.beat ?? 0) % 1;
       if (part.kind === 'kit') {
         if (!lanes.includes(e.lane)) return;
-        push(laneX(e.lane), e.t, .085, laneW * (e.lane === 'k' ? .95 : .7), colour, e.vel, effects, mod, 2, born, changed, pan, y, spb, phase, stripes, grain, volume, e.part);
+        push(laneX(e.lane), e.t, .085, laneW * (e.lane === 'k' ? .95 : .7), colour, e.vel, effects, mod, 2, born, changed, pan, y, spb, phase, ringMod, stripes, grain, volume, e.part);
       } else {
         const x = pitchX(e.pitch), w = keyW * .9, long = e.ring ? Math.max(e.d, .55) : e.d;
-        push(x, e.t, long, w, colour, e.vel, effects, mod, e.ring ? 1 : 0, born, changed, pan, y, spb, phase, stripes, grain, volume, e.part);
+        push(x, e.t, long, w, colour, e.vel, effects, mod, e.ring ? 1 : 0, born, changed, pan, y, spb, phase, ringMod, stripes, grain, volume, e.part);
         // Echo: the repeats are drawn where they will sound.
         const send = fx('dly') / 100;
         if (send >= .08) {
           const gap = buses.echo.beats * spb, fb = Math.min(.9, (buses.echo.fb ?? 42) / 100);
           for (let k = 1, level = send * 1.4; k <= 4 && level > .1; k++, level *= fb)
-            push(x + (buses.echo.ping === false ? 0 : (k % 2 ? 1 : -1) * keyW * .22), e.t + k * gap, Math.min(long, .32), w, colour, e.vel, [0, 0, 0, 0], [0, 0, 0, 0], 3, born, 0, 0, y, spb, 0, 0, 0, Math.min(.8, level), e.part);
+            push(x + (buses.echo.ping === false ? 0 : (k % 2 ? 1 : -1) * keyW * .22), e.t + k * gap, Math.min(long, .32), w, colour, e.vel, [0, 0, 0, 0], [0, 0, 0, 0], 3, born, 0, 0, y, spb, 0, 0, 0, 0, Math.min(.8, level), e.part);
         }
         const room = fx('rev') / 100;
         if (room >= .08) {
@@ -388,7 +437,7 @@ export function createRoll(canvas) {
       const before = sections[i - 1], bar = firstBar(before) - before.start;
       events.forEach((e, index) => {
         if (e.part !== p || sectionAt[index] !== i - 1 || e.t >= before.start + bar) return;
-        push(pitchX(e.pitch), sec.start + (e.t - before.start), Math.min(e.d, bar), keyW * .9, colours[p], .5, [0, 0, 0, 0], [0, 0, 0, 0], 4, -100, 0, 0, .01, 1, 0, 0, 0, .55, p);
+        push(pitchX(e.pitch), sec.start + (e.t - before.start), Math.min(e.d, bar), keyW * .9, colours[p], .5, [0, 0, 0, 0], [0, 0, 0, 0], 4, -100, 0, 0, .01, 1, 0, 0, 0, 0, .55, p);
       });
     }));
 
@@ -407,7 +456,7 @@ export function createRoll(canvas) {
       const changes = i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into' && c.kind !== 'harmony').slice(0, 6) : [];
       changes.forEach((change, n) => {
         const p = change.part ? parts.findIndex(part => part.id === change.part) : -1, x = p < 0 ? null : home[i][p] ?? home[i - 1][p];
-        labels.push({kind: 'change', text: change.text, t: sec.start, x: x ?? rail, centre: x != null, lift: -(n + 1) * .66, colour: css(p < 0 ? ink : colours[p]), min: .62});
+        labels.push({kind: 'change', text: changeLabel(change), t: sec.start, x: x ?? rail, centre: x != null, lift: -(n + 1) * .66, colour: css(p < 0 ? ink : colours[p]), min: .62});
       });
       let last = sec.chords[0]?.name;
       for (const chord of sec.chords) {
@@ -448,11 +497,14 @@ export function createRoll(canvas) {
       const c = colours[e.part];
       live[index] = [c[0], c[1], c[2], 1];
     }
-    B.push((stage.left + stage.right) / 2, -.03, stage.right - stage.left + .4, .06, 1, 1, 1, .9, 2, .03, 0, 0, 0, 0, 0, 0);
+    B.push((stage.left + stage.right) / 2, -.045, stage.right - stage.left + .4, .09, 1, 1, 1, .92, 3, .03, 0, 0);
+    const span = Math.max(1, stage.high - stage.low);
     keys.forEach((key, i) => {
-      const lit = live[i], base = key.lane ? .17 : key.black ? .09 : .46, depth = key.lane ? padDepth : key.black ? .78 : 1.2;
-      const mix = (a, b) => a + (b - a) * lit[3] * (key.lane ? .5 : 1);
-      B.push(key.x, .06, key.w, depth, mix(base, lit[0]), mix(base, lit[1]), mix(base, lit[2]), 1, 2, key.black ? .012 : .008, 0, 0, 0, 0, 0, 0);
+      const lit = live[i], depth = key.lane ? padDepth : key.black ? .78 : 1.2;
+      const kind = key.lane ? 2 : key.black ? 1 : 0;
+      const octaveC = !key.lane && key.pitch % 12 === 0 ? 1 : 0;
+      const pos = key.lane ? 0 : (key.pitch - stage.low) / span;
+      B.push(key.x, .06, key.w, depth, lit[0], lit[1], lit[2], lit[3], kind, key.black ? .015 : .008, octaveC, pos);
     });
     board.set(B);
   }
@@ -474,10 +526,8 @@ export function createRoll(canvas) {
     colours: () => colours,
     resize,
     dispose() {
-      observer.disconnect();
       for (const item of [floor, notes, board, plumes]) item.dispose();
-      clearWords(); layer.remove(); renderer.dispose();
-      renderer.getContext().getExtension('WEBGL_lose_context')?.loseContext();
+      clearWords(); layer.remove();
     }
   };
 }

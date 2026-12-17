@@ -10,6 +10,12 @@
 @font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-BoldItalic-latin.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+2000-21FF,U+2300-232B}
 @font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-BoldItalic.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;unicode-range:U+0100-1FFF,U+2200-22FF,U+232C-10FFFF}
 
+/* @ibm/plex-sans 2.0.0, OFL-1.1 */
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-Regular-Latin1.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-Italic-Latin1.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-Bold-Latin1.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-BoldItalic-Latin1.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap}
+
 :root {
   --page: #c4c4c1;
   --dark: #232323;
@@ -39,10 +45,17 @@
   --code-ink-on-dark: #d39aa4;
 
   --radius: 12px;
+  /* spec[ref ui.design.site-and-app]
+     Primary and secondary actions share a radius. Compact buttons change size only. */
+  --radius-action: 8px;
   --gutter: 10px;
 
   --font-mono: "OpenMono Nerd", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-  font-family: var(--font-mono);
+  --font-reading: "IBM Plex Sans", system-ui, sans-serif;
+  --font-ui: var(--font-mono);
+  --font-code: var(--font-mono);
+  --font-role: var(--font-ui);
+  font-family: var(--font-role);
 }
 
 :root[data-theme] {
@@ -162,7 +175,48 @@
   }
 }
 
-button, input, select, option, optgroup, textarea, input::file-selector-button,
-code, pre, kbd, samp {
-  font-family: inherit;
+/* spec[impl ui.design.site-and-app] See docs/engineering/journeys.md. */
+:where(p, blockquote, figcaption, ul, ol, td.is-prose, .status-banner), [data-type="reading"] {
+  --font-role: var(--font-reading);
+  font-family: var(--font-role);
+  text-wrap: pretty;
+}
+
+:where(h1, h2, h3, h4, h5, h6, nav, nav ul, nav ol, dt, th, summary, label,
+       legend, time, kbd, button, input, select, option, optgroup, textarea, svg:not([data-sample-site]),
+       [role="button"], .btn), [data-type="ui"],
+td[data-label]::before, input::file-selector-button {
+  --font-role: var(--font-ui);
+  font-family: var(--font-role);
+}
+
+:where(code, pre, samp), [data-type="code"] {
+  --font-role: var(--font-code);
+  font-family: var(--font-role);
+}
+
+.nf-glyph {
+  --font-role: var(--font-mono);
+  font-family: var(--font-role);
+}
+
+/* Keep the icon and name together. Only reading text gets a chip. */
+.harness-name { white-space: nowrap; }
+.harness-name img {
+  width: 1.1em;
+  height: auto;
+  margin-right: .28em;
+  vertical-align: -.2em;
+}
+:where(p:not([data-type="ui"]), .doc-bullets, .plan-features, .md-prose li, blockquote, td.is-prose, [data-type="reading"]) .harness-name {
+  padding: .06em .32em .1em .22em;
+  border-radius: .36em;
+  box-shadow: inset 0 0 0 1px var(--rule, var(--rule-on-dark));
+  background: var(--surface-sub);
+  font-size: .9em;
+}
+
+:is(h1, h2) .harness-name img {
+  width: .86em;
+  vertical-align: -.08em;
 }

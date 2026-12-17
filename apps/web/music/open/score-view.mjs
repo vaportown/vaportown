@@ -7,6 +7,7 @@
 //   form ribbon      scenes, repeats (a scene name keeps its colour), key and tempo changes, how busy it is
 //   bar ruler        bar numbers
 //   chord track      each chord with its name and numeral, coloured by what it does in the key
+//   words            vocal attacks in the part's colour, with the sung word held at the playhead
 //   lanes            melody, harmony, bass, drums and texture; each part has its own colour
 //                    rows in the key are lighter, rows of the sounding chord tinted; keys on the left light up
 //   notes            brightness is how hard; a white dot is a colour tone, an outline a passing or
@@ -21,7 +22,9 @@
 // by binary search, and writes a small overlay buffer. Text is drawn from a glyph atlas made from the
 // site's own font at the screen's pixel density, so labels move with the music at no cost.
 import {describeSound, theory} from '../index.mjs';
-import {partColours} from './roll.mjs';
+import {createScrubber, formatTime, barStarts} from './scrubber.mjs';
+import {partColours} from './part-art.mjs';
+import {drumName, lyricLines, scoreLyrics} from './live-lines.mjs';
 import {chordTimeline, chordAt, classifyNotes, findMotifs, energyCurve, drumFigures, laneOf, laneKinds, tone, fnNames, toneNames} from './analysis.mjs';
 
 // ---- palette
@@ -32,9 +35,6 @@ const sceneHue = [[.56, .66, .86], [.86, .7, .5], [.55, .8, .72], [.84, .6, .78]
 const motifHue = [[1, .86, .55], [.55, .9, 1], [.85, .7, 1], [.7, 1, .7], [1, .7, .6], [.95, .95, .8]];
 const laneTitle = {melody: 'MELODY', harmony: 'HARMONY', bass: 'BASS', drums: 'DRUMS', texture: 'TEXTURE'};
 const drumOrder = ['rise', 'fall', 'rev', 'imp', 'nz', 'cr', 'rd', 'rb', 'o', 'h', 'p', 'sh', 'tb', 'tr', 'cb', 'wb', 'cl', 'gu', 'sn', 'bgh', 'bgl', 'cgh', 'cgl', 'ht', 'mt', 'lt', 'tk', 'r', 'c', 's', 'k'];
-const drumName = {k: 'Kick', s: 'Snare', c: 'Clap', r: 'Rim', h: 'Hat', o: 'Open', p: 'Pedal', cr: 'Crash', rd: 'Ride', rb: 'Bell', ht: 'Tom↑', mt: 'Tom', lt: 'Tom↓',
-  sh: 'Shakr', tb: 'Tamb', cb: 'Cowbl', cl: 'Clave', wb: 'Block', tr: 'Tri', cgh: 'Conga', cgl: 'Cnga↓', bgh: 'Bongo', bgl: 'Bngo↓', gu: 'Guiro', sn: 'Snap', tk: 'Taiko',
-  rise: 'Riser', fall: 'Down', rev: 'Rev', imp: 'Impct', nz: 'Noise'};
 const drumShape = id => /^(k|lt|mt|ht|tk|cg|bg)/.test(id) ? 0 : /^(s|c|r|cl|sn|wb)$/.test(id) ? 1 : 2;      // round skins, square snaps, diamond metal
 const sweepLanes = new Set(['rise', 'fall', 'rev', 'nz']);
 const effectWords = {lp: 'filter', hp: 'thin', drive: 'drive', crush: 'crush', cho: 'chorus', pha: 'phaser', fla: 'flanger', rotary: 'rotary', trem: 'trem',
@@ -347,8 +347,9 @@ export function createScoreView(canvas, {onSeek} = {}) {
   }
   const L = {
     back: layer(shapes, 5), frame: layer(shapes, 5), notes: layer(shapes, 5), curves: layer(segs, 3),
-    text: layer(glyphs, 4), fixedText: layer(glyphs, 4), overlay: layer(shapes, 5, 640),
+    text: layer(glyphs, 4), fixedText: layer(glyphs, 4), overlay: layer(shapes, 5, 640), lyrics: layer(glyphs, 4),
   };
+  const lyricRows = new Rows(16);
 
   // ---- the glyph atlas: the site's monospace face at this screen's pixel density
   const charset = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~♭♯°ø·–→↗↘′×♩−↑↓';
@@ -388,11 +389,23 @@ export function createScoreView(canvas, {onSeek} = {}) {
     atlas = {dpr, metrics, width: paper.width, height: paper.height, cells: new Float32Array(metrics.flatMap(m => [m.cellW, m.cellH, m.y, m.cols]))};
   }
   const textWidth = (text, size) => [...text].length * atlas.metrics[size].advance;
+  // A label: one glyph row per character. Sticky labels ride the left edge while their span shows.
+  const label = (rows, str, t0, t1, y, size, colour, {sticky = false, roomy = false, lead = 0, part = -1, b = 0, mode = 0, align = 0} = {}) => {
+    const w = textWidth(str, size), m = atlas.metrics[size];
+    const offset = align === 1 ? -w / 2 : align === 2 ? -w : 0;
+    let i = 0;
+    for (const ch of str) {
+      if (ch !== ' ') rows.push(mode === 0 ? t0 : 0, mode === 0 ? t1 - t0 : 0, t0, t1, w, i * m.advance, y, charIndex.get(ch) ?? charIndex.get('?'), size, (sticky ? 1 : 0) + (roomy ? 2 : 0), colour[0], colour[1], colour[2], colour[3] ?? 1, part, b, mode, lead + offset);
+      i++;
+    }
+    return w;
+  };
+  const cy = (size) => -atlas.metrics[size].cellH / dpr / 2;             // offset to centre a line of type on y
 
   // ---- state
   let performance = null, colours = [], analysis = null, sound = [], built = null;
   let width = 1, height = 1, dpr = 1, dirty = true, active = true, focus = -1;
-  const inset = {left: 0, right: 0, bottom: 0, top: 64};
+  const inset = {left: 0, right: 0, bottom: 0, top: 64, readout: 0, sidebar: 0};
   const view = {pps: 0, zoom: 1, tLeft: 0, x0: 0, span: 1, lastClock: 0, scrub: null, scrubUntil: 0, now: 0};
   const stats = {frames: 0, cpu: 0, worst: 0, build: 0, instances: 0};
 
@@ -430,16 +443,25 @@ export function createScoreView(canvas, {onSeek} = {}) {
 
   // ---- layout: where each band sits, in CSS pixels
   function layout() {
-    const phone = width <= 720;
-    const left = inset.left + (phone ? 6 : 4), right = width - inset.right - (phone ? 6 : 14);
-    const top = phone ? Math.max(inset.top + 34, 150) : Math.max(inset.top, 60), bottom = height - inset.bottom - 2;
+    const phone = width <= 720 || inset.sidebar > 0;
+    const left = (inset.sidebar || inset.left) + (phone ? 6 : 4), right = width - inset.right - (phone ? 6 : 14);
+    const reserved = inset.readout ? inset.readout + 6 : 34;
+    const top = inset.sidebar ? 6 : phone ? Math.max(inset.top + reserved, 150) : Math.max(inset.top, 60);
+    const bottom = height - inset.bottom - 2;
     const gutter = phone ? 26 : 38, plotL = left + gutter, plotR = Math.max(plotL + 40, right);
-    const ribbon = {y: top, h: phone ? 20 : 24};
-    const ruler = {y: ribbon.y + ribbon.h + 1, h: 13};
-    const chords = {y: ruler.y + ruler.h + 1, h: phone ? 26 : 30};
-    const minimap = {h: phone ? 14 : 18}; minimap.y = bottom - minimap.h;
-    const lanesTop = chords.y + chords.h + (phone ? 6 : 8), lanesBottom = minimap.y - (phone ? 8 : 10);
-    return {phone, left, right, top, bottom, gutter, plotL, plotR, plotW: plotR - plotL, ribbon, ruler, chords, minimap, lanesTop, lanesBottom,
+    // When tools leave little room, Live score already shows the scene and bar.
+    const compact = phone && (inset.sidebar || inset.readout) && bottom - top < 176;
+    const ribbon = {y: top, h: compact ? 0 : phone ? 20 : 24};
+    const ruler = {y: ribbon.y + ribbon.h + 1, h: compact ? 0 : 13};
+    const chords = {y: ruler.y + ruler.h + 1, h: compact ? 15 : phone ? 26 : 30};
+    const minimap = {h: 24}; minimap.y = bottom - minimap.h;
+    const lanesBottom = minimap.y - 24;
+    // On short screens keep chord names and give the numeral row to the words.
+    const vocal = analysis.lyrics.length > 0 && lanesBottom - chords.y >= 52;
+    if (vocal && lanesBottom - chords.y < 180) chords.h = 15;
+    const lyrics = vocal ? {y: chords.y + chords.h + 2, h: 18} : null;
+    const lanesTop = (lyrics ? lyrics.y + lyrics.h : chords.y + chords.h) + (phone ? 6 : 8);
+    return {phone, left, right, top, bottom, gutter, plotL, plotR, plotW: plotR - plotL, ribbon, ruler, chords, lyrics, minimap, lanesTop, lanesBottom,
       kbW: phone ? 7 : 9, header: phone ? 0 : 13, strip: phone ? 11 : 22, playhead: phone ? .24 : .27};
   }
 
@@ -483,10 +505,19 @@ export function createScoreView(canvas, {onSeek} = {}) {
       else if (lane.kind === 'drums') drumRows += lane.rows.length;
       else weight += lane.high - lane.low + 1;
     }
+    // On a short phone with notation open, keep notes above the scrubber even at the minimum row height.
+    if (box.phone && (inset.sidebar || inset.readout) && fixed + (weight + drumRows) * .5 > avail) {
+      for (const lane of lanes) if (lane.automation.length) {
+        fixed -= lane.automation.length * box.strip + 2;
+        lane.automation = [];
+      }
+    }
     // Drum rows carry names, so they keep a readable height; pitched lanes share what is left.
     const first = (avail - fixed) / Math.max(1, weight + drumRows * 1.7);
-    const drumRow = Math.max(box.phone ? 9 : 11, Math.min(box.phone ? 12 : 17, first * 1.7));
-    const unit = Math.max(1.4, Math.min(box.phone ? 8 : 13, (avail - fixed - drumRows * drumRow) / Math.max(1, weight)));
+    // In a short viewport, compress the rows before they overlap the seek control.
+    const drumRow = Math.max(.5, Math.min(Math.max(box.phone ? 9 : 11, first * 1.7), box.phone ? 12 : 17,
+      (avail - fixed - weight) / Math.max(1, drumRows)));
+    const unit = Math.max(.5, Math.min(box.phone ? 8 : 13, (avail - fixed - drumRows * drumRow) / Math.max(1, weight)));
     let used = fixed;
     for (const lane of lanes) used += lane.kind === 'drums' ? lane.rows.length * drumRow : lane.kind === 'texture' ? 0 : (lane.high - lane.low + 1) * unit;
     const spare = Math.max(0, avail - used), gapExtra = lanes.length > 1 ? Math.min(18, spare / (lanes.length - 1)) : 0;
@@ -515,18 +546,6 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const shape = (rows, mode, t, d, y, h, rgba, kind = K.rect, p = [0, 0, 0, 0], extra = [0, 0, 0], part = -1, b = 0) =>
       rows.push(mode === 0 ? t : 0, mode === 0 ? d : 0, t, d, y, h, rgba[0], rgba[1], rgba[2], rgba[3], kind, extra[0], extra[1], extra[2], p[0], p[1], p[2], p[3], part, b, mode, t);
     const rgba = (c, a) => [c[0], c[1], c[2], a];
-    // A label: one glyph row per character. Sticky labels ride the left edge while their span shows.
-    const label = (rows, str, t0, t1, y, size, colour, {sticky = false, roomy = false, lead = 0, part = -1, b = 0, mode = 0, align = 0} = {}) => {
-      const w = textWidth(str, size), m = atlas.metrics[size];
-      const offset = align === 1 ? -w / 2 : align === 2 ? -w : 0;
-      let i = 0;
-      for (const ch of str) {
-        if (ch !== ' ') rows.push(mode === 0 ? t0 : 0, mode === 0 ? t1 - t0 : 0, t0, t1, w, i * m.advance, y, charIndex.get(ch) ?? charIndex.get('?'), size, (sticky ? 1 : 0) + (roomy ? 2 : 0), colour[0], colour[1], colour[2], colour[3] ?? 1, part, b, mode, lead + offset);
-        i++;
-      }
-      return w;
-    };
-    const cy = (size) => -atlas.metrics[size].cellH / dpr / 2;             // offset to centre a line of type on y
 
     // Frame: the gutter, the keyboards, lane titles, the minimap.
     shape(frame, 2, box.left, box.gutter - 2, box.lanesTop - 4, box.lanesBottom - box.lanesTop + 8, rgba(bg, 1));
@@ -535,11 +554,11 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const names = [...new Set(sections.map(s => s.name))];
     const hueOf = name => sceneHue[names.indexOf(name) % sceneHue.length];
     const energy = analysis.energy;
-    for (let i = 0; i + 1 < energy.values.length && i * energy.step < seconds; i++) {
+    if (box.ribbon.h) for (let i = 0; i + 1 < energy.values.length && i * energy.step < seconds; i++) {
       const t = i * energy.step;
       shape(back, 0, t, Math.min(energy.step, seconds - t), box.ribbon.y + 2, box.ribbon.h - 3, [.85, .85, .85, .1], K.area, [energy.values[i] * .9, energy.values[i + 1] * .9, .28, 0], [0, 0, 0], -1, born(t));
     }
-    sections.forEach((sec, i) => {
+    if (box.ribbon.h) sections.forEach((sec, i) => {
       const hue = hueOf(sec.name), prev = sections[i - 1], b = born(sec.start);
       shape(back, 0, sec.start, sec.end - sec.start, box.ribbon.y, box.ribbon.h, rgba(hue, .1), K.rect, [2, 0, sec.end - sec.start, 2], [0, 0, 1], -1, b);
       shape(back, 0, sec.start, sec.end - sec.start, box.ribbon.y, 2, rgba(hue, .75), K.rect, [1, 0, sec.end - sec.start, 0], [0, 0, 0], -1, b);
@@ -567,7 +586,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
         shape(back, 0, t, 0, box.ruler.y + (k ? 7 : 0), plotBottom - box.ruler.y - (k ? 7 : 0), k ? [1, 1, 1, .09] : [1, 1, 1, .2], K.grid, [k ? bar : 1e3, 6, 0, 0], [0, 0, 0], -1, b);
         for (let q = 1; q < perBar; q++) shape(back, 0, t + q * beat, 0, box.chords.y + box.chords.h + 2, plotBottom - box.chords.y - box.chords.h - 2, [1, 1, 1, .035], K.grid, [beat, 9, 0, 0], [0, 0, 0], -1, b);
         const numW = textWidth(String(n), 0);
-        label(text, String(n), t, t + bar * Math.min(level, 64), box.ruler.y + 6.5 + cy(0), 0, rgba(faint, k ? .95 : 1), {roomy: true, lead: 3, b});
+        if (box.ruler.h) label(text, String(n), t, t + bar * Math.min(level, 64), box.ruler.y + 6.5 + cy(0), 0, rgba(faint, k ? .95 : 1), {roomy: true, lead: 3, b});
         void numW;
       }
     });
@@ -582,6 +601,11 @@ export function createScoreView(canvas, {onSeek} = {}) {
       label(text, ch.name, ch.start, ch.end, nameY, 1, rgba(c.map(v => v * .45 + .55), 1), {sticky: true, lead: 4, b});
       if (two && ch.roman) label(text, ch.roman, ch.start, ch.end, box.chords.y + 21 + cy(0), 0, rgba(c.map(v => v * .5 + .3), 1), {sticky: true, lead: 4, b});
     });
+    if (box.lyrics) {
+      const {y, h} = box.lyrics;
+      shape(frame, 2, box.plotL, box.plotW, y, h, rgba(ink, .035));
+      if (!box.phone) label(fixedText, 'Words', box.plotL - 4, 0, y + h / 2 + cy(0), 0, rgba(muted, 1), {mode: 2, align: 2});
+    }
 
     // Lanes.
     const laneOfPart = new Map(), rowOfLane = [];
@@ -598,7 +622,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
         if (lane.kind === 'drums') lane.rows.forEach((id, r) => {
           if (r % 2) shape(back, 0, 0, seconds, lane.y + r * lane.row, lane.row, [1, 1, 1, .018], K.rect);
           const short = box.phone ? (drumName[id] ?? id).slice(0, 3) : drumName[id] ?? id;
-          label(fixedText, short, box.plotL - 4, box.plotL - 4, drumY(lane, id) + cy(0), 0, rgba(muted, .9), {mode: 2, align: 2});
+          if (lane.row >= 8) label(fixedText, short, box.plotL - 4, box.plotL - 4, drumY(lane, id) + cy(0), 0, rgba(muted, .9), {mode: 2, align: 2});
         });
       } else {
         for (const ch of chords) shape(back, 0, ch.start, ch.end - ch.start, lane.y, lane.h, [.088, .089, .094, 1], K.laneBg, [ch.scaleMask, ch.triadMask, lane.low, lane.row], [0, 0, 0], ch.fn, 0);
@@ -741,6 +765,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
 
     // Minimap: scenes, how busy each lane is in each bar, and (per frame) the window.
     const mm = box.minimap;
+    Object.assign(overview.style, {left: box.plotL + 'px', top: (mm.y - 20) + 'px', width: box.plotW + 'px'});
     shape(frame, 2, box.plotL, box.plotW, mm.y, mm.h, [.11, .11, .115, 1], K.rect, [3, 0, 0, 0]);
     sections.forEach(sec => shape(frame, 1, sec.start, sec.end - sec.start, mm.y, mm.h, rgba(hueOf(sec.name), .16), K.rect, [0, 0, 0, 1]));
     sections.forEach(sec => shape(frame, 1, sec.start, 0, mm.y, mm.h, [1, 1, 1, .18], K.grid, [1e3, 0, 0, 0]));
@@ -757,10 +782,6 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const sets = {back, frame, notes, curves, text, fixedText};
     stats.instances = 0;
     for (const [name, rows] of Object.entries(sets)) { const s = rows.sorted(); L[name].set(s); stats.instances += s.n; }
-    // The live score sits over what has already played, at the foot of the lanes.
-    main.style.setProperty('--score-live-left', Math.round(box.plotL + 4) + 'px');
-    main.style.setProperty('--score-live-width', Math.round(Math.max(box.plotW * box.playhead - 16, 200)) + 'px');
-    main.style.setProperty('--score-live-bottom', Math.round(height - box.lanesBottom + 4) + 'px');
     // Notes are found by searching back from now over the longest note; the few longer than 12 s are kept apart and checked on their own.
     const longNotes = [];
     events.forEach((e, i) => { if (e.d > 12) longNotes.push(i); });
@@ -771,7 +792,11 @@ export function createScoreView(canvas, {onSeek} = {}) {
 
   let bornFrom = Infinity, bornClock = 0;
   function show(next, {bornFrom: from = Infinity, clock = 0} = {}) {
+    cancelDrag();
     performance = next; bornFrom = from; bornClock = clock;
+    overview.hidden = !active || !performance.events.length;
+    overview.querySelector('.duration').textContent = formatTime(next.seconds);
+    scrubber.reset(next.seconds, barStarts(next.sections));
     colours = partColours(next.parts);
     sound = describeSound(next);
     const chords = chordTimeline(next, theory.parseChord);
@@ -783,19 +808,34 @@ export function createScoreView(canvas, {onSeek} = {}) {
       if (group) for (const j of group) following[j] = i;
       cluster.set(e.part, [i]);
     });
-    analysis = {next: following, chords, classes: classifyNotes(next, chords), motifs: findMotifs(next), energy: energyCurve(next), drums: drumFigures(next)};
+    analysis = {next: following, chords, classes: classifyNotes(next, chords), motifs: findMotifs(next), energy: energyCurve(next), drums: drumFigures(next), lyrics: lyricLines(next)};
     canvas.dataset.notes = String(next.events.length);
     dirty = true;
   }
 
   // ---- interaction: click or drag to scrub and seek, wheel or pinch to zoom
+  const overview = main.querySelector('#score-seek');
+  const scrubber = createScrubber(overview, {
+    elapsed: overview.querySelector('.elapsed'),
+    preview(at) { clearTimeout(swipeTimer); view.scrub = at; view.scrubUntil = Infinity; },
+    seek: at => onSeek?.(at),
+  });
   const pointers = new Map();
   let gesture = null;
   const timeAt = x => view.tLeft + (x - built.box.plotL) / view.pps;
-  const mapTime = x => Math.max(0, Math.min(performance.seconds, (x - built.box.plotL) / built.box.plotW * performance.seconds));
+  function cancelDrag() {
+    pointers.clear();
+    gesture = null;
+    view.scrub = null;
+    clearTimeout(swipeTimer);
+    scrubber.cancel();
+  }
   function local(event) { const r = canvas.getBoundingClientRect(); return [event.clientX - r.left, event.clientY - r.top]; }
   function onDown(event) {
-    if (!active || !built || !performance) return;
+    if (!active || !built || !performance || event.button !== 0) return;
+    clearTimeout(swipeTimer);
+    view.scrub = null;
+    canvas.setPointerCapture(event.pointerId);
     const [x, y] = local(event);
     pointers.set(event.pointerId, [x, y]);
     if (pointers.size === 2) {
@@ -803,9 +843,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
       gesture = {kind: 'pinch', distance: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: view.zoom};
       return;
     }
-    const inMap = y >= built.box.minimap.y - 4 && y <= built.box.minimap.y + built.box.minimap.h + 4;
-    gesture = {kind: inMap ? 'map' : 'scrub', x, y, start: view.now, moved: false};
-    if (inMap) { view.scrub = mapTime(x); view.scrubUntil = Infinity; }
+    gesture = {kind: 'scrub', x, y, start: view.now, moved: false};
   }
   // Pointing at something says what it is: a note against its chord, a hit, a chord, a scene.
   const tip = Object.assign(document.createElement('div'), {className: 'score-tip'});
@@ -846,7 +884,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     }
     const ch = analysis.chords[chordAt(analysis.chords, e.t)], cls = analysis.classes[best];
     const degree = ch ? degreeNames[((e.pitch - ch.root) % 12 + 12) % 12] : '';
-    return `${theory.displayNote(e.pitch)} · ${part.id}\n${cls ? toneNames[cls] + ' · ' : ''}${degree} of ${ch?.name ?? ''}\nvelocity ${e.vel.toFixed(2)}${e.glideFrom != null ? ' · glide from ' + theory.displayNote(e.glideFrom) : ''}${e.ring ? ' · rings' : ''}`;
+    return `${e.word ? e.word + ' · ' : ''}${theory.displayNote(e.pitch)} · ${part.id}\n${cls ? toneNames[cls] + ' · ' : ''}${degree} of ${ch?.name ?? ''}\nvelocity ${e.vel.toFixed(2)}${e.glideFrom != null ? ' · glide from ' + theory.displayNote(e.glideFrom) : ''}${e.ring ? ' · rings' : ''}`;
   }
   function hover(event) {
     if (gesture || event.pointerType === 'touch' || !active) { tip.hidden = true; return; }
@@ -867,22 +905,21 @@ export function createScoreView(canvas, {onSeek} = {}) {
     if (gesture.kind === 'pinch' && pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       setZoom(gesture.zoom * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, gesture.distance));
-    } else if (gesture.kind === 'map') {
-      view.scrub = mapTime(x);
     } else if (gesture.kind === 'scrub') {
       if (Math.abs(x - gesture.x) > 4) gesture.moved = true;
       if (gesture.moved) { view.scrub = Math.max(0, Math.min(performance.seconds - .05, gesture.start - (x - gesture.x) / view.pps)); view.scrubUntil = Infinity; }
     }
   }
   function onUp(event) {
+    if (!pointers.has(event.pointerId) || !gesture) return;
+    if (event.type !== 'pointerup') { cancelDrag(); return; }
+    onMove(event);
     pointers.delete(event.pointerId);
-    if (!gesture) return;
     const g = gesture;
     gesture = pointers.size ? gesture : null;
     if (g.kind === 'pinch') { if (!pointers.size) gesture = null; return; }
     let target = null;
-    if (g.kind === 'map') target = view.scrub;
-    else if (g.moved) target = view.scrub;
+    if (g.moved) target = view.scrub;
     else if (g.y < built.box.lanesBottom && g.x >= built.box.plotL) target = Math.max(0, timeAt(g.x));
     if (target != null && performance) {
       view.scrub = target; view.scrubUntil = globalThis.performance.now() / 1000 + 1.5;
@@ -921,6 +958,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('lostpointercapture', onUp);
   canvas.addEventListener('wheel', onWheel, {passive: false});
 
   function barAt(t) {
@@ -969,7 +1007,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     view.x0 = box.plotL + (now - view.tLeft) * view.pps;
   }
 
-  // The overlay is rewritten every frame into one preallocated array, without making garbage.
+  // The playhead, key lights, and word backgrounds share a preallocated overlay.
   let overlayCount = 0;
   function put(mode, t, d, y, h, r, g, b, a, kind = K.rect, p0 = 0, flags = 0, p3 = 0) {
     if (overlayCount >= 640) return;
@@ -983,6 +1021,18 @@ export function createScoreView(canvas, {onSeek} = {}) {
     if (keyY[i] < 0 || e.t > now || e.t + e.d < now || (focus >= 0 && e.part !== focus)) return;
     const c = colours[e.part], black = (0b10101001010 >> (e.pitch % 12)) & 1;
     put(2, box.plotL - box.kbW - 1, box.kbW * (black ? .62 : 1), keyY[i] - keyH[i] / 2 + .25, keyH[i] - .5, Math.min(1, c[0] * 1.1 + .1), Math.min(1, c[1] * 1.1 + .1), Math.min(1, c[2] * 1.1 + .1), 1, K.rect, 1);
+  }
+  function writeLyrics(now) {
+    const {box} = built;
+    lyricRows.n = 0;
+    if (!box.lyrics) return;
+    const {y, h} = box.lyrics, size = box.phone ? 1 : 2;
+    for (const {cue, x, w, current} of scoreLyrics(analysis.lyrics, now, focus, box, view, atlas.metrics[size].advance)) {
+      const colour = colours[cue.part];
+      if (current) put(2, x, w, y + 1, h - 2, ...colour, 1, K.rect, 2);
+      label(lyricRows, cue.word, x + 4, 0, y + h / 2 + cy(size), size,
+        current ? bg : [...colour, cue.t > now ? .85 : .55], {mode: 2, part: cue.part});
+    }
   }
   function writeOverlay(now) {
     const box = built.box, data = L.overlay.data;
@@ -1008,6 +1058,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     put(1, Math.max(0, view.tLeft), Math.max(0, Math.min(performance.seconds, view.tLeft + view.span) - Math.max(0, view.tLeft)), mm.y - 1, mm.h + 2, 1, 1, 1, .75, K.rect, 2, 2, 1);
     put(1, now, 0, mm.y - 2, mm.h + 4, 1, .97, .92, .9, K.grid, 1e3);
     data[(overlayCount - 1) * 20 + 12] = 1e3;
+    writeLyrics(now);
     return overlayCount;
   }
   let cursor = 0;
@@ -1017,6 +1068,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const started = globalThis.performance.now();
     if (dirty) build();
     if (!built || !performance) { gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
+    scrubber.update(now);
     // While scrubbing, and briefly after a seek while the audio catches up, the view follows the scrub.
     if (view.scrub != null) {
       // Mid-drag the scrub holds wherever it is; after a seek it lets go once playback reaches it.
@@ -1047,6 +1099,8 @@ export function createScoreView(canvas, {onSeek} = {}) {
     L.overlay.flush(writeOverlay(now));
     uniforms(glyphs, now, clock);
     L.fixedText.draw(0, 0, false);
+    L.lyrics.data = lyricRows.data;
+    L.lyrics.flush(lyricRows.n);
     const spent = globalThis.performance.now() - started;
     stats.frames++; stats.cpu += (spent - stats.cpu) * .05; stats.worst = Math.max(stats.worst * .995, spent);
   }
@@ -1054,16 +1108,23 @@ export function createScoreView(canvas, {onSeek} = {}) {
   return {
     show, paint,
     focus(part) { focus = part ?? -1; },
-    inset({left = 0, right = 0, bottom = 0}) {
-      const top = parseFloat(getComputedStyle(canvas.parentElement).getPropertyValue('--live-top')) || inset.top;
-      if (inset.left !== left || inset.right !== right || inset.bottom !== bottom || inset.top !== top) { Object.assign(inset, {left, right, bottom, top}); dirty = true; }
+    inset({left = 0, right = 0, bottom = 0, top = inset.top, readout = 0, sidebar = 0}) {
+      const next = {left, right, bottom, top, readout, sidebar};
+      if (Object.keys(next).some(key => inset[key] !== next[key])) {
+        Object.assign(inset, next);
+        dirty = true;
+      }
     },
     colours: () => colours,
     turn() {},
     home() { view.zoom = 1; },
     resize,
     /** Pause drawing while the other view is shown. */
-    set active(on) { active = on; if (on) { dirty = true; resize(); } else tip.hidden = true; },
+    set active(on) {
+      active = on;
+      overview.hidden = !on || !performance?.events.length;
+      if (on) { dirty = true; resize(); } else { cancelDrag(); tip.hidden = true; }
+    },
     get active() { return active; },
     stats: () => ({...stats, drawn: Object.fromEntries(Object.entries(L).map(([k, l]) => [k, l.drawn])), pps: view.pps, span: view.span, box: built?.box}),
     dispose() {

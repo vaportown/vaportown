@@ -1,10 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Kbd, ShortcutText } from "./Kbd.js";
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
-import { matchingChoices } from "./search-select.js";
+import { matchingChoices } from "./match-choices.js";
 import { ModalSheet } from "./primitives.js";
 
 export interface CommandItem {
@@ -21,6 +21,7 @@ export interface CommandItem {
 
 export interface CommandMenuProps {
   readonly items: readonly CommandItem[];
+  readonly renderText?: (text: string) => ReactNode;
   readonly onOpenChange: (open: boolean) => void;
   readonly isOpen: boolean;
   readonly placeholder?: string | undefined;
@@ -30,6 +31,7 @@ export function CommandMenu({
   isOpen,
   onOpenChange,
   items,
+  renderText,
   placeholder = "Jump to docs, commands, or actions...",
 }: CommandMenuProps) {
   const [query, setQuery] = useState("");
@@ -158,11 +160,11 @@ export function CommandMenu({
                           />
                           <div className="ui-menu-item-text">
                             <span className="ui-menu-item-label">
-                              {item.label}
+                              {renderText ? <span>{renderText(item.label)}</span> : item.label}
                             </span>
                             {item.description && (
                               <span className="ui-menu-item-desc">
-                                <ShortcutText text={item.description} />
+                                {renderText ? renderText(item.description) : <ShortcutText text={item.description} />}
                               </span>
                             )}
                           </div>

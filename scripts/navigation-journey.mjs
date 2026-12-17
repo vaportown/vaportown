@@ -4,14 +4,16 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { openBrowser } from "@hraness/ra";
-import { assertReadableOverlay, assertSyntaxHighlighting, assertViewport } from "./navigation-assertions.mjs";
+import { openBrowser } from "@vaportown/vlint";
+import { assertReadableOverlay, assertSyntaxHighlighting, assertViewport, openInteractivePage } from "./navigation-assertions.mjs";
+import { verifyMusicTransfer } from "./music-transfer.mjs";
+import { verifyToolInputs } from "./tool-inputs.mjs";
 import { verifySiteTypography } from "./navigation-typography.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
 const origin = new URL(base).origin;
-const output = process.env.RA_WALK_DIR;
+const output = process.env.VLINT_WALK_DIR;
 const contrastOnly = process.argv.includes("--contrast-only");
 const legacy = process.argv.includes("--legacy-menu-buttons");
 const ALLOWED_SECTIONS = new Set([
@@ -46,9 +48,16 @@ const receipts = [];
 const errors = [];
 const consoleWarnings = [];
 let context;
-// The stub API has no forecast until a step supplies one: the island then
-// keeps its own sky and weather, which is also what a failed request gives.
-let weatherForecast = null;
+// The fixture returns a coarse forecast on load. A location request
+// switches the response to the rounded cell used in the recovery test.
+function weatherForecast(refined) {
+  const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  return {
+    v: 1, source: "fixture", precise: refined,
+    cell: refined ? { lat: 12.25, lon: -42.75 } : { lat: 48.25, lon: 11.5 },
+    hours: [0, 1, 2].map(offset => ({ t: hour + offset * 3_600_000, temp: 18 })),
+  };
+}
 const weatherQueries = [];
 let activeState = "starting";
 let originalFailure;
@@ -120,7 +129,7 @@ async function freshPage(touch = false, graphics = false) {
     if (url.pathname === "/api/analytics/config") return route.fulfill({ json: { enabled: false } });
     if (url.pathname === "/api/weather") {
       weatherQueries.push(url.search);
-      if (weatherForecast) return route.fulfill({ json: weatherForecast() });
+      return route.fulfill({ json: weatherForecast(url.searchParams.has("lat")) });
     }
     if (url.pathname.startsWith("/api/")) return route.fulfill({ status: 401, json: { ok: false, error: "UNAUTHORIZED" } });
     return route.continue();
@@ -184,11 +193,52 @@ async function scanScroll(page, locator, state) {
   assert.fail(`${state} needs more than 20 screens of navigation.`);
 }
 
+async function verifySuiteCards(page) {
+  for (const path of ["/docs/missions", "/blog", "/news"]) {
+    activeState = "suite-" + path.slice(1).replaceAll("/", "-") + "-" + page.viewportSize().width;
+    await openInteractivePage(page, origin + path);
+    const suite = page.locator("aside.vs-cta");
+    if (path.startsWith("/docs/")) {
+      await page.getByRole("navigation", { name: "Adjacent documentation" }).waitFor();
+      await assertViewport(page, page.locator(".docs-article h1"));
+      assert.equal(await suite.count(), 0, "Docs should continue to the next guide without a promotion.");
+    } else {
+      await suite.waitFor();
+      assert.equal(await suite.getByRole("link").count(), 1, activeState);
+      const link = suite.getByRole("link", { name: "Download Vapor" });
+      assert.equal(await link.getAttribute("href"), "/download");
+      assert.ok(await suite.evaluate(el => el.scrollWidth <= el.clientWidth), activeState);
+    }
+    receipts.push({ state: activeState, promotions: await suite.count() });
+  }
+}
+
+async function assertHeaderLayout(page) {
+  const header = page.getByRole("banner");
+  const aligned = await header.evaluate(async element => {
+    await document.fonts.ready;
+    const bar = element.getBoundingClientRect();
+    return Array.from(element.querySelectorAll("button, a")).every(control => {
+      const box = control.getBoundingClientRect();
+      if (!box.width) return true;
+      return box.left >= bar.left && box.right <= bar.right &&
+        Math.abs(box.y + box.height / 2 - (bar.y + bar.height / 2)) < 1;
+    });
+  });
+  assert.ok(aligned, `Keep header controls on one row at ${page.viewportSize().width}px.`);
+}
+
 async function desktopDocs(page, size) {
   activeState = `docs-${size.width}`;
   await page.setViewportSize(size);
-  await page.goto(`${origin}/harness`);
-  if (size.width === 1440) await checkpoint(page.locator("header"), "00-desktop-navigation.png");
+  await openInteractivePage(page, `${origin}/app`);
+  await assertHeaderLayout(page);
+  // spec[ref ui.design.site-and-app]
+  const download = page.getByRole("banner").getByRole("button", { name: "Download", exact: true });
+  const radius = element => getComputedStyle(element).borderRadius;
+  assert.equal(await download.evaluate(radius), await page.getByRole("link", { name: "Download Vapor for Mac", exact: true }).evaluate(radius),
+    "The header Download button must share the primary action radius.");
+  if (size.width === 1440) await checkpoint(page.getByRole("banner"), "00-desktop-navigation.png");
   const trigger = page.getByRole("navigation", { name: "Primary navigation" })
     .getByRole("button", { name: "Docs", exact: true });
   await trigger.click();
@@ -217,7 +267,8 @@ async function desktopDocs(page, size) {
   }
   const popover = page.locator(".ui-popover").filter({ has: menu });
   await scanScroll(page, popover, `docs-base-${size.width}`);
-  await checkpoint(popover, size.width === 1440 ? "01-docs-open.png" : "02-docs-compact.png");
+  if (size.width === 1440) await checkpoint(popover, "01-docs-open.png");
+  if (size.height === 420) await checkpoint(popover, "02-docs-compact.png");
   if (!legacy && size.width === 1440) {
     const sentinel = await page.addStyleTag({ content:
       ".ui-menu-item { background: currentColor !important; transition: none !important; }",
@@ -236,7 +287,9 @@ async function desktopDocs(page, size) {
   }
   if (contrastOnly) return;
   const items = menu.getByRole("menuitem");
-  assert.ok(await items.count() > 1, "Docs must offer direct guide selection.");
+  const links = await items.evaluateAll(rows => rows.map(row => row.getAttribute("href")));
+  assert.deepEqual(links, ["/docs/getting-started", "/docs/mac-app", "/docs/vapor-browser",
+    "/docs/in-place-rotation", "/directory#docs"], "Keep a short guide list with a way to reach every guide.");
   const filter = popover.getByRole("searchbox", { name: "Filter Docs", exact: true });
   await filter.fill("zz-no-guide");
   await popover.getByRole("status").getByText("No matches").waitFor();
@@ -244,7 +297,7 @@ async function desktopDocs(page, size) {
   await filter.fill("gttngstrtd");
   await items.first().waitFor();
   assert.match(await items.first().innerText(), /Getting Started/i);
-  await checkpoint(popover, "01b-filter-docs.png");
+  if (size.height === 420) await checkpoint(popover, "01b-filter-docs.png");
   await filter.fill("");
   await filter.press("ArrowDown");
   await focusIs(items.first(), "ArrowDown leaves the filter for the first guide.");
@@ -291,9 +344,179 @@ async function itemsStyle(page) {
   }));
 }
 
+async function duringStartup(page, path, chunk, inspect) {
+  const matches = url => url.origin === origin && chunk.test(url.pathname);
+  const release = Promise.withResolvers();
+  await page.route(matches, async route => { await release.promise; await route.continue(); }, { times: 1 });
+  try {
+    const requested = page.waitForRequest(request => matches(new URL(request.url())));
+    await page.goto(origin + path, { waitUntil: "domcontentloaded" });
+    await requested;
+    await inspect();
+  } finally {
+    release.resolve();
+  }
+  await page.locator("footer").waitFor();
+}
+
+function headingInView(el) {
+  const bounds = el.getBoundingClientRect();
+  const rail = document.querySelector(".ui-sticky-header-rail").getBoundingClientRect();
+  return bounds.top >= rail.bottom - 1 && bounds.bottom <= innerHeight;
+}
+
+// While the route chunk is in flight the reader can already use the
+// disclosure controls in the HTML. Preserve both choices and keyboard focus.
+async function examplesDuringStartup(page) {
+  for (const [path, chunk, selector] of [
+    ["/vapor-spec", /\/VaporSpecPage-[^/]+\.js$/, "#citation details"],
+    ["/cumulus", /\/DeveloperPages-[^/]+\.js$/, "#vendor-notice details"],
+    ["/pricing", /\/PricingPage-[^/]+\.js$/, ".pricing details"],
+  ]) {
+    const examples = page.locator(selector);
+    const focused = examples.last().locator("summary");
+    const state = () => examples.evaluateAll(nodes => nodes.map(el => el.open));
+    await duringStartup(page, path, chunk, async () => {
+      assert.deepEqual(await state(), [path === "/vapor-spec", false]);
+      if (path === "/vapor-spec") await examples.first().locator("summary").click();
+      await focused.press("Enter");
+      assert.deepEqual(await state(), [false, true]);
+    });
+    await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
+    assert.deepEqual(await state(), [false, true], path);
+    await focusIs(focused, "Keep focus on the selected example when the route loads.");
+    await page.keyboard.press("Space");
+    assert.deepEqual(await state(), [false, false]);
+  }
+}
+
+async function searchDuringStartup(page) {
+  const search = page.getByRole("combobox", { name: "Search commands" });
+  await duringStartup(page, "/pricing", /\/PricingPage-[^/]+\.js$/, async () => {
+    await page.getByRole("link", { name: "Choose a plan or manage billing", exact: true }).focus();
+    // Wait for the shortcut handler to take the key before the route loads.
+    await page.waitForFunction(() => !document.activeElement.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true }),
+    ));
+    await search.fill("workflows");
+  });
+  await focusIs(search, "The route must leave Search in control.");
+  assert.equal(await search.inputValue(), "workflows");
+  await search.fill("Claude Code");
+  await page.locator('.ui-command-list [role="option"] .harness-name').first().waitFor();
+  await focusIs(search, "Decorated results must leave Search in control.");
+  await page.keyboard.press("Escape");
+  await focusIs(page.getByRole("link", { name: "Open your account", exact: true }),
+    "Escape returns to the same destination after the server link changes wording.");
+
+  const guide = page.getByRole("heading", { name: "Check the public files" });
+  await duringStartup(page, "/workflows/editorial-missions", /\/SystemsPage-[^/]+\.js$/, async () => {
+    assert.equal(await page.locator(".workflow-steps > li:visible").count(), 1,
+      "Keep a single step visible while the diagram code is downloading.");
+    await guide.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  });
+  assert.ok(await guide.evaluate(headingInView),
+    "Keep the reading position when loading the interactive guide.");
+
+  for (const [guide, section] of [
+    ["mac-app", "install-app"],
+    ["vapor-browser", "point-to-an-element"],
+    ["mac-app", "reply"],
+  ]) {
+    await openInteractivePage(page, `${origin}/docs/${guide}#${section}`);
+    const heading = page.locator(`main #${section} > h2`);
+    await heading.waitFor();
+    // The browser may adjust the scroll position after painting the guide.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    assert.ok(await heading.evaluate(headingInView),
+      `Keep the ${guide}#${section} heading below the header after startup.`);
+  }
+}
+
+async function directoryNavigation(page, size) {
+  const summaries = page.getByLabel("Show summaries");
+  await duringStartup(page, "/directory", /\/DirectoryPage-[^/]+\.js$/, async () => {
+    await summaries.press("Space");
+    assert.ok(await summaries.isChecked());
+  });
+  await focusIs(summaries, "Keep focus on Show summaries when the directory loads.");
+  assert.ok(await summaries.isChecked());
+  const search = page.getByRole("searchbox", { name: "Find a page" });
+  const entries = page.locator(".directory-entry");
+  const total = await entries.count();
+  await search.fill("workflows review");
+  await page.locator('.directory-section a[href="/workflows/review-a-change.md"]').waitFor();
+  assert.equal(await entries.count(), 1);
+  assert.equal(await entries.getAttribute("href"), "/workflows/review-a-change");
+  if (size.width === 1440) await checkpoint(page.locator(".directory"), "02a-workflow-summary.png");
+  await search.fill("wrokflows");
+  await page.getByRole("heading", { name: "No matching pages" }).waitFor();
+  if (size.width === 320) await checkpoint(page.locator(".directory"), "02b-directory-empty.png");
+  await page.getByRole("button", { name: "show all pages" }).click();
+  await focusIs(search, "Return to the directory search after a miss.");
+  assert.equal(await entries.count(), total);
+  await search.fill("Astra");
+  const codex = page.locator('.directory-entry[href="/models/codex-models"]');
+  await codex.waitFor();
+  const fullTitle = await codex.innerText();
+  const twin = page.locator('.directory-section a[href="/models/codex-models.md"]');
+  assert.ok(await page.getByRole("link", { name: fullTitle.trim() + " Markdown", exact: true }).isVisible());
+  await summaries.uncheck();
+  assert.ok(!await twin.isVisible());
+  assert.notEqual((await codex.innerText()).trim(), fullTitle.trim());
+  await search.fill("codex-models");
+  await codex.waitFor();
+  await search.press("Escape");
+  assert.equal(await search.inputValue(), "");
+  assert.equal(await entries.count(), total);
+  await page.locator('.directory-jumps a[href="#docs"]').click();
+  await page.waitForURL("**/directory#docs");
+  assert.ok(await page.locator("h2#docs").evaluate(headingInView), "Keep the docs heading clear of the header.");
+
+  // A command changes the route in place. Private metadata must stay with
+  // the private page, and a return must restore the original public data.
+  if (size.width !== 1440) return;
+  const go = async path => {
+    await page.getByRole("button", { name: "Open command palette" }).click();
+    await page.getByRole("combobox", { name: "Search commands" }).fill(path);
+    await page.getByRole("option").filter({ hasText: "(" + path + ")" }).press("Enter");
+    await page.waitForURL(origin + path);
+    await page.locator(`link[rel="canonical"][href="https://vapor.town${path}"]`).waitFor({ state: "attached" });
+  };
+  const robots = page.locator('meta[name="robots"]');
+  const markdown = page.locator('link[rel="alternate"][type="text/markdown"]');
+  const structured = page.locator('script[type="application/ld+json"]');
+  const original = await structured.textContent();
+  await go("/account");
+  assert.equal(await robots.getAttribute("content"), "noindex, nofollow");
+  assert.equal(await markdown.count(), 0);
+  assert.equal(await structured.count(), 0);
+  await go("/directory");
+  assert.equal(await robots.count(), 0);
+  assert.equal(await markdown.getAttribute("href"), "/directory.md");
+  assert.equal(await structured.textContent(), original);
+  await openInteractivePage(page, origin + "/auth");
+  await go("/directory");
+  assert.equal(await robots.count(), 0);
+  assert.equal(await markdown.getAttribute("href"), "/directory.md");
+  await go("/news");
+  assert.equal(await page.locator('meta[property="og:type"]').getAttribute("content"), "website");
+  assert.equal(await page.locator('link[href="/news/rss.xml"]').count(), 1);
+  assert.equal(await page.locator('meta[property="og:video"][content$="/vapor-directory.mp4"]').count(), 0);
+  await go("/workflows");
+  assert.equal(await page.locator('link[href="/news/rss.xml"]').count(), 0);
+  assert.equal(await markdown.getAttribute("href"), "/workflows.md");
+}
+
 async function searchAndShortcuts(page, size) {
   activeState = `search-and-shortcuts-${size.width}`;
   await page.setViewportSize(size);
+  await examplesDuringStartup(page);
+  await searchDuringStartup(page);
+  await directoryNavigation(page, size);
   await page.goto(`${origin}/harness`);
   const trigger = page.getByRole("button", { name: "Open command palette", exact: true });
   await trigger.click();
@@ -303,6 +526,12 @@ async function searchAndShortcuts(page, size) {
   await focusIs(input, "Search must focus its input.");
   const results = dialog.getByRole("listbox", { name: "Results" });
   assert.equal(await input.getAttribute("aria-controls"), await results.getAttribute("id"));
+  const examples = results.getByRole("group", { name: "Workflows" });
+  assert.equal(await examples.count(), 0);
+  await input.fill("workflow");
+  await examples.getByRole("option").first().waitFor();
+  await input.fill("");
+  assert.equal(await examples.count(), 0);
   const options = results.getByRole("option");
   await input.press("ArrowUp");
   await focusIs(input, "Navigation retains the text caret.");
@@ -328,7 +557,7 @@ async function searchAndShortcuts(page, size) {
   await dialog.getByRole("status").getByText(/No commands match/).waitFor();
   assert.equal(await input.getAttribute("aria-activedescendant"), null);
   await inspect(page, page.locator(".ui-command-modal"), `search-empty-${size.width}`);
-  await checkpoint(page.locator(".ui-command-modal"), "03-search-recovery.png");
+  if (size.width === 320) await checkpoint(page.locator(".ui-command-modal"), "03-search-recovery.png");
   await input.fill("gttngstrtd");
   await dialog.getByRole("option").first().waitFor();
   await page.keyboard.press("ArrowDown");
@@ -374,13 +603,29 @@ async function mobileDrawer(page, size) {
   activeState = `drawer-${size.width}`;
   await page.setViewportSize(size);
   await page.goto(`${origin}/harness`);
+  await assertHeaderLayout(page);
   const trigger = page.getByRole("button", { name: "Open navigation menu", exact: true });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Mobile navigation", exact: true });
   await dialog.waitFor();
   const close = dialog.getByRole("button", { name: "Close navigation menu", exact: true });
   await focusIs(close, "Opening mobile navigation must focus its close control.");
-  await scanScroll(page, page.locator(".ui-drawer"), `drawer-${size.width}`);
+  const destinations = dialog.locator(".ui-drawer-body");
+  await inspect(page, page.locator(".ui-drawer"), `drawer-${size.width}-open`);
+  assert.ok(await destinations.evaluate(el =>
+    el.scrollHeight <= el.clientHeight || ["auto", "scroll"].includes(getComputedStyle(el).overflowY)),
+    "Long lists must scroll independently of Close.");
+  await scanScroll(page, destinations, `drawer-${size.width}`);
+  assert.ok(await destinations.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1));
+  const offset = await destinations.evaluate(el => el.scrollTop > 0
+    ? el.querySelector(".ui-menu-filter").getBoundingClientRect().top - el.getBoundingClientRect().top
+    : 0);
+  assert.ok(Math.abs(offset) <= 1, `The filter is ${offset}px from the top of the scrolled menu.`);
+  assert.ok(await close.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.width >= 44 && box.height >= 44 &&
+      el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+  }), "Close must stay reachable at the end of a long phone menu.");
   await checkpoint(page.locator(".ui-drawer"), size.width === 390 ? "04-phone-navigation.png" : "05-narrow-navigation.png");
   await close.focus();
   await page.keyboard.press("Shift+Tab");
@@ -405,7 +650,7 @@ async function mobileDrawer(page, size) {
   await filter.fill("zz-no-destination");
   await dialog.getByRole("status").getByText("No matches").waitFor();
   await filter.fill("dwnld");
-  await checkpoint(page.locator(".ui-drawer"), "04b-filter-phone.png");
+  if (size.width === 320) await checkpoint(page.locator(".ui-drawer"), "04b-filter-phone.png");
   await dialog.getByRole("link", { name: "Download", exact: true }).tap();
   await page.waitForURL("**/download");
   assert.equal(await dialog.count(), 0, "Download must close mobile navigation.");
@@ -415,33 +660,118 @@ async function mobileDrawer(page, size) {
   assert.equal(await dialog.count(), 0, "Navigation must close the drawer.");
 }
 
+async function checkIconPreviews(page) {
+  const previews = page.locator('.icon-workbench-preview svg[role="img"]');
+  await previews.first().waitFor();
+  async function paths() {
+    const views = await previews.evaluateAll(marks => marks.map(svg => ({
+      paths: [...svg.querySelectorAll(":scope > path")].map(path => path.getAttribute("d")),
+      targets: [...svg.querySelectorAll("[mask], [clip-path]")].map(part => {
+        const id = (part.getAttribute("mask") ?? part.getAttribute("clip-path")).match(/^url\(#(.+)\)$/)?.[1];
+        return id && svg.contains(document.getElementById(id));
+      }),
+    })));
+    assert.equal(views.length, 6);
+    for (const view of views) {
+      assert.ok(view.targets.length && view.targets.every(Boolean), "Each preview needs its own masks and clips.");
+      assert.deepEqual(view.paths, views[0].paths, "All sizes must show the selected mark.");
+    }
+    return views[0].paths;
+  }
+  const initial = await paths();
+  await page.locator(".icon-preset-card").last().click();
+  const selected = await paths();
+  assert.notDeepEqual(selected, initial);
+  await page.locator(".icon-slider-row input").first().press("ArrowRight");
+  assert.notDeepEqual(await paths(), selected);
+  await checkpoint(page.locator(".icon-workbench-preview"), "icon-previews.png");
+}
+
 async function recovery(page) {
   activeState = "destination-recovery";
-  await page.goto(`${origin}/docs/no-such-guide`);
-  await page.getByRole("heading", { name: "Guide not found.", exact: true }).waitFor();
-  const recover = page.getByRole("link", { name: "Browse documentation", exact: true });
-  await recover.click();
-  await page.waitForURL("**/docs/getting-started");
+  const mixedCase = await page.request.get(`${origin}/MUSIC?mix=AbC`, { maxRedirects: 0 });
+  assert.equal(mixedCase.status(), 308);
+  assert.equal(mixedCase.headers().location, `${origin}/music?mix=AbC`);
+  await page.goto(`${origin}/Docs/Getting-Started`);
+  await page.waitForURL(`${origin}/docs/getting-started`);
   for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/buildlog"], ["/changelog", "/buildlog"], ["/town", "/lab/town"]]) {
     await page.goto(`${origin}${path}`);
     await page.waitForURL(`${origin}${destination}`);
   }
   await page.goto(`${origin}/vision`);
-  await page.getByRole("heading", { level: 1, name: /The Vapor Manifesto/ }).waitFor();
+  await page.waitForURL(`${origin}/prompts`);
+  await page.getByRole("heading", { level: 1, name: "The prompts that built Vapor" }).waitFor();
   await page.goto(`${origin}/lab`);
   await page.getByRole("heading", { level: 1, name: "Unlisted experiments for Vapor visual craft" }).waitFor();
   await page.getByRole("link", { name: "Open Icons Lab" }).click();
   await page.waitForURL("**/lab/icons");
   await page.getByRole("heading", { level: 1, name: "App iconography for Vapor & Vapor Browser" }).waitFor();
+  await checkIconPreviews(page);
   await page.getByRole("link", { name: "Ripple", exact: true }).click();
   await page.waitForURL("**/lab/ripple");
   await page.getByRole("heading", { level: 1, name: "Leonida Hyperreal Ocean, Sky & Volumetric Cloud Engine" }).waitFor();
   await page.getByRole("link", { name: "Nanite", exact: true }).click();
   await page.waitForURL("**/lab/nanite");
   await page.getByRole("heading", { level: 1, name: "Nanite 4×4×4 Sparse Voxel Brickmap & Compute Visibility Buffer" }).waitFor();
-  await page.goto(`${origin}/no-such-coordinate`);
-  await page.getByRole("heading", { name: "Nothing at this coordinate.", exact: true }).waitFor();
-  await page.getByRole("link", { name: "Back to Index", exact: true }).click();
+  await notFound(page);
+}
+
+async function notFound(page) {
+  activeState = "not-found";
+  const desktop = page.viewportSize();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize(softwareWebGL ? { width: 900, height: 650 } : { width: 1440, height: 900 });
+  weatherQueries.length = 0;
+  const response = await page.goto(`${origin}/docs/no-such-guide`);
+  assert.equal(response?.status(), 404);
+  const heading = page.getByRole("heading", { name: "404 Page not found", exact: true });
+  await heading.waitFor();
+  const home = page.getByRole("link", { name: "Vapor home", exact: true });
+  const stage = page.locator(".not-found-ocean");
+  const canvas = stage.locator("canvas");
+  await canvas.waitFor({ timeout: canvasReadyBudget });
+  await page.waitForFunction(() => document.querySelector(".not-found-ocean")?.getAttribute("aria-busy") === "false",
+    undefined, { timeout: canvasReadyBudget });
+  const bounds = await canvas.boundingBox();
+  assert.equal(bounds?.width, page.viewportSize().width);
+  assert.equal(bounds?.height, page.viewportSize().height);
+  await page.mouse.move(bounds.width * 0.30, bounds.height * 0.67);
+  await page.mouse.down();
+  await page.mouse.move(bounds.width * 0.58, bounds.height * 0.70);
+  assert.equal(await canvas.getAttribute("data-dragging"), "true");
+  await page.mouse.up();
+  assert.equal(await canvas.getAttribute("data-dragging"), "false");
+
+  const atmosphere = stage.getByRole("button", { expanded: false }).first();
+  await atmosphere.click();
+  await stage.getByRole("region").waitFor();
+  // Only the test origin gets permission to read this synthetic position.
+  await stage.getByText("Auto-matched region", { exact: true }).waitFor();
+  assert.deepEqual(weatherQueries, [""]);
+  await page.context().setGeolocation({ latitude: 12.34, longitude: -42.69 });
+  await page.context().grantPermissions(["geolocation"], { origin });
+  try {
+    await stage.getByRole("button", { name: "Refine location", exact: true }).click();
+    await stage.getByText("Local sky on a 0.25° grid", { exact: true }).waitFor();
+    assert.deepEqual(weatherQueries, ["", "?lat=12.25&lon=-42.75"]);
+    receipts.push({ state: "404-forecast", defaultRequest: "coarse", gridDegrees: 0.25 });
+  } finally {
+    await page.context().clearPermissions();
+    await page.context().setGeolocation(null);
+  }
+  await page.keyboard.press("Escape");
+  assert.equal(await atmosphere.getAttribute("aria-expanded"), "false");
+  await assertViewport(page, heading);
+  await assertViewport(page, home);
+  await checkpoint(page.locator(".not-found-page"), "not-found.png", canvasReadyBudget);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await assertViewport(page, heading);
+  await assertViewport(page, home);
+  await assertViewport(page, atmosphere);
+  await checkpoint(page.locator(".not-found-page"), "not-found-phone.png", canvasReadyBudget);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(desktop);
+  await home.click();
   await page.waitForURL(`${origin}/`);
 }
 
@@ -477,14 +807,14 @@ async function coastalDemo(page) {
   });
   assert.deepEqual(cornerAlpha, [0, 0], "The desktop mask must clear both top corners.");
   await demo.getByText("Read the example prompt").click();
-  assert.match(await demo.locator("blockquote").innerText(), /tell me if the site is ready to ship/);
+  assert.match(await demo.locator("blockquote").innerText(), /Open Atlas in my work profile.+Did the latest build pass\?/);
   await demo.getByText("Read the example prompt").click();
 
   for (const [button, step, phoneLabel, image] of [
     ["Sign in", "handoff", /notification asking you to sign in/, "coastal-handoff.png"],
     ["Verify", "verify", /sign-in is waiting/, "coastal-verify.png"],
     ["Resume", "resume", /showing the staging smoke checks in progress/, "coastal-resume.png"],
-    ["Teach", "teach", /running staging task details/, "coastal-teach.png"],
+    ["Teach", "teach", /running staging session/, "coastal-teach.png"],
     ["Review", "done", /showing the staging smoke checks finished/, "coastal-result.png"],
   ]) {
     const control = demo.getByRole("button", { name: button, exact: true });
@@ -500,10 +830,22 @@ async function coastalDemo(page) {
     await checkpoint(demo, image);
   }
 
+  const enlargePhone = demo.getByRole("button", { name: "Enlarge iPhone screen" });
+  await enlargePhone.click();
+  const session = page.getByRole("dialog", { name: "iPhone screen detail" });
+  await session.locator("canvas[data-phone-screen=ready]").waitFor();
+  await session.getByRole("img", { name: /showing the staging smoke checks finished/ }).waitFor();
+  assert.equal(await session.getByRole("button", { name: "Next step" }).isDisabled(), true);
+  await inspect(page, page.locator(".ps-inspector"), "session-inspector");
+  await checkpoint(session, "coastal-session.png");
+  await page.keyboard.press("Escape");
+  await focusIs(enlargePhone, "Closing the session restores focus to the iPhone.");
+
   await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
   await demo.getByRole("button", { name: "Enlarge Mac screen" }).click();
   const mac = page.getByRole("dialog", { name: "Mac screen detail" });
   await mac.locator("canvas[data-desktop-artwork=ready]").waitFor();
+  await inspect(page, page.locator(".ps-inspector"), "mac-inspector");
   await checkpoint(mac.locator("canvas"), "coastal-mac-desktop.png");
   await page.keyboard.press("Escape");
   await focusIs(demo.getByRole("button", { name: "Enlarge Mac screen" }), "Closing the Mac inspector restores focus.");
@@ -533,6 +875,11 @@ async function coastalDemo(page) {
   const secondPage = await homeScreenParts(detailCanvas);
   assert.notEqual(secondPage.grid, firstPage.grid);
   assert.equal(secondPage.dock, firstPage.dock);
+  await inspect(page, page.locator(".ps-inspector"), "phone-inspector");
+  const touchTargets = await detail.locator("button").evaluateAll(buttons =>
+    buttons.map(button => button.getBoundingClientRect()).map(({ width, height }) => [width, height]));
+  assert.ok(touchTargets.length > 0 && touchTargets.every(([w, h]) => w >= 44 && h >= 44),
+    `The device controls need 44 px targets: ${JSON.stringify(touchTargets)}`);
   await checkpoint(detail, "coastal-app-icons.png");
   await commandShortcut(page);
   const search = page.getByRole("dialog", {name: "Command Palette"});
@@ -543,6 +890,7 @@ async function coastalDemo(page) {
   await focusIs(detail.getByRole("button", {name: "Home screen page 2"}), "Closing Search restores the home page control.");
   await detail.getByRole("button", { name: "Next step" }).click();
   await detail.getByRole("img", { name: /notification asking you to sign in/ }).waitFor();
+  await inspect(page, page.locator(".ps-inspector"), "phone-inspector-notification");
   await page.keyboard.press("Escape");
   await detail.waitFor({state: "hidden"});
   assert.equal(await demo.getByRole("button", { name: "Enlarge iPhone screen" }).evaluate(b => b === document.activeElement), true);
@@ -640,69 +988,41 @@ async function mockupOrbit(page) {
   assert.equal(await orbitButtons.count(), 0,
     "Always-on orbit must never render an Orbit or Lock button.");
 
-  // Live local seaside atmosphere HUD + optional 0.25°-snapped location matching.
+  // Curated seaside mood, volumetric cloud & sea controls.
   const seasideBar = showcase.getByRole("group", { name: "Live local seaside atmosphere", exact: true });
   await seasideBar.waitFor(graphicsWait);
   assert.equal(await showcase.getByText(/Apple Metal/i).count(), 0,
     "Homepage seaside stage must not display an Apple Metal technical badge.");
   await inspect(page, seasideBar, "desktop-seaside-atmosphere-hud");
-  await page.waitForFunction(() => Boolean(window.__VAPOR_SEASIDE_TELEMETRY__?.clockLabel), undefined, graphicsWait);
+  await page.waitForFunction(() => Boolean(window.__VAPOR_SEASIDE_TELEMETRY__?.moodId), undefined, graphicsWait);
 
-  // Compact sky & weather controls popover: switch to Night + Rain, then reset back to live.
+  // Compact mood & cloud controls popover: switch to Night + Marine Deck, then back to Gold + Cumulus.
   const skyToggle = seasideBar.locator('button[aria-controls="seaside-sky-controls"]');
   await skyToggle.click(graphicsWait);
-  const seasideSkyPanel = seasideBar.getByRole("region", { name: "Seaside time and weather controls", exact: true });
+  const seasideSkyPanel = seasideBar.getByRole("region", { name: "Seaside mood, clouds and sea controls", exact: true });
   await seasideSkyPanel.waitFor(graphicsWait);
   await inspect(page, seasideSkyPanel, "desktop-seaside-sky-controls");
   await seasideSkyPanel.getByRole("button", { name: "Night", exact: true }).click();
   await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.clockLabel === "23:00" && window.__VAPOR_SEASIDE_TELEMETRY__?.isCustom === true,
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.moodId === "night",
     undefined,
     graphicsWait,
   );
-  await seasideSkyPanel.getByRole("button", { name: "Rain", exact: true }).click();
+  await seasideSkyPanel.getByRole("button", { name: "Marine Deck", exact: true }).click();
   await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.weatherLabel === "Rain",
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.cloudPreset === "stratocumulus",
     undefined,
     graphicsWait,
   );
-  await seasideBar.getByRole("button", { name: "Back to live", exact: true }).click();
+  await seasideSkyPanel.getByRole("button", { name: "Gold", exact: true }).click();
+  await seasideSkyPanel.getByRole("button", { name: "Cumulus", exact: true }).click();
   await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.isCustom === false,
+    () => window.__VAPOR_SEASIDE_TELEMETRY__?.moodId === "gold" && window.__VAPOR_SEASIDE_TELEMETRY__?.cloudPreset === "cumulus",
     undefined,
     graphicsWait,
   );
   await page.keyboard.press("Escape");
   await seasideSkyPanel.waitFor({ state: "hidden" });
-
-  // Coarse location matches automatically on load — no redundant "Match my sky" pill on the top bar.
-  assert.equal(await seasideBar.getByRole("button", { name: "Match my sky", exact: true }).count(), 0,
-    "Top seaside HUD bar must not show a redundant 'Match my sky' button when coarse location is already live.");
-
-  // Refining exact location inside the sky controls popover must snap to the 0.25° grid cell.
-  weatherForecast = () => ({
-    v: 1, source: "journey", attribution: "Synthetic forecast for the journey",
-    licenseUrl: "https://example.com/license", cell: { lat: 12.25, lon: 56.75 }, precise: true,
-    hours: Array.from({ length: 48 }, (_, i) => ({
-      t: Math.floor(Date.now() / 3_600_000) * 3_600_000 + (i - 3) * 3_600_000,
-      cloud: 0.45, fog: 0.05, rain: 0, snow: 0, wind: 4, windFrom: 220, thunder: 0, temp: 22,
-    })),
-  });
-  await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({ latitude: 12.3456, longitude: 56.789 });
-  await skyToggle.click(graphicsWait);
-  await seasideSkyPanel.waitFor(graphicsWait);
-  const refineLocBtn = seasideSkyPanel.getByRole("button", { name: "Refine location", exact: true });
-  await refineLocBtn.click(graphicsWait);
-  for (let i = 0; i < 100 && !weatherQueries.includes("?lat=12.25&lon=56.75"); i++) await page.waitForTimeout(50);
-  assert.ok(weatherQueries.includes("?lat=12.25&lon=56.75"), "Refine location must send only the 0.25°-snapped cell.");
-  assert.ok(weatherQueries.every(query => !/12\.3|56\.78/.test(query)), "No exact coordinate may leave the browser.");
-  await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.weatherMatched === true, undefined, graphicsWait);
-  await page.keyboard.press("Escape");
-  await seasideSkyPanel.waitFor({ state: "hidden" });
-  weatherForecast = null;
-  weatherQueries.length = 0;
-  await context.clearPermissions();
 
   // Always-on drag orbit and page-wheel pass-through on the homepage seaside MacBook.
   const initialBounds = await canvas.boundingBox();
@@ -770,7 +1090,7 @@ async function mockupOrbit(page) {
     "/town must boot directly into Vapor Town without a desk-toggle button.");
   await inspect(page, coastalControls, "desktop-seascape-controls");
 
-  // Sky, time & sea progressive-disclosure popover: presets, sea, sky, rate.
+  // Mood, clouds & sea progressive-disclosure popover: 5 MECE moods, cloud formation, reseed, sea state.
   const skyTrigger = coastalControls.getByRole("button", { name: "Open sky, time and sea controls", exact: true });
   await skyTrigger.click(graphicsWait);
   const skyPanel = coastalControls.getByRole("region", { name: "Sky, time and sea controls", exact: true });
@@ -778,34 +1098,32 @@ async function mockupOrbit(page) {
   await inspect(page, skyPanel, "desktop-sky-popover");
   const dawnBtn = skyPanel.getByRole("button", { name: "Dawn", exact: true });
   await dawnBtn.click(graphicsWait);
-  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.live === false, undefined, graphicsWait);
-  assert.equal(await dawnBtn.getAttribute("aria-pressed"), "true", "Dawn must read as the chosen moment.");
-  const starsBtn = skyPanel.getByRole("button", { name: "Stars", exact: true });
-  await starsBtn.click(graphicsWait);
-  assert.equal(await starsBtn.getAttribute("aria-pressed"), "true", "Stars preset must mark itself active.");
+  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "dawn", undefined, graphicsWait);
+  assert.equal(await dawnBtn.getAttribute("aria-pressed"), "true", "Dawn must mark itself active.");
+  const nightBtn = skyPanel.getByRole("button", { name: "Night", exact: true });
+  await nightBtn.click(graphicsWait);
+  assert.equal(await nightBtn.getAttribute("aria-pressed"), "true", "Night mood must mark itself active.");
   await page.waitForFunction(() => {
     const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.bioluminescence > 0.6;
+    return t && t.moodId === "night" && t.bioluminescence > 0.6;
   }, undefined, graphicsWait);
+  const cloudBtn = skyPanel.getByRole("button", { name: /^Switch cloud formation/ });
+  await cloudBtn.click(graphicsWait);
+  await page.waitForFunction(
+    () => window.__VAPOR_SEASCAPE_TELEMETRY__?.cloudPreset === "stratocumulus",
+    undefined,
+    graphicsWait,
+  );
   const seaBtn = skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence/ });
-  await seaBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
-  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
-  await seaBtn.click(graphicsWait);
   await seaBtn.click(graphicsWait);
   await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Whitecap/ }).waitFor(graphicsWait);
   await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 0) > 1.0, undefined, graphicsWait);
-  const skyBtn = skyPanel.getByRole("button", { name: /^Cycle sky and weather/ });
-  await skyBtn.click(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.fogAmount === 0 && t.weatherLabel === "Clear";
-  }, undefined, graphicsWait);
-  const rateBtn = skyPanel.getByRole("button", { name: /^Change time rate/ });
-  assert.match(await rateBtn.getAttribute("aria-label"), /^Change time rate \(1×, real time\)/,
-    "The island must run in real time by default.");
-  await rateBtn.click(graphicsWait);
-  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.speed === 60, undefined, graphicsWait);
+  await seaBtn.click(graphicsWait);
+  await seaBtn.click(graphicsWait);
+  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
+  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
+  await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
+  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "sunset", undefined, graphicsWait);
   await page.keyboard.press("Escape");
   await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
   assert.equal(await skyTrigger.getAttribute("aria-expanded"), "false", "Escape must close the sky popover.");
@@ -829,74 +1147,6 @@ async function mockupOrbit(page) {
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("vapor.habitat") ?? "null"));
   assert.ok(stored && stored.v === 1 && stored.visits === 1 && stored.daysSeen === 1,
     "The visit must be recorded in the browser's habitat record.");
-
-  // Recovery: re-open Sky popover, return clock to live island time, and verify local weather privacy & fallback.
-  await skyTrigger.click(graphicsWait);
-  await skyPanel.waitFor(graphicsWait);
-  const goLive = skyPanel.getByRole("button", { name: /^Return to live island time/ });
-  await goLive.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /^Island time is live/ }).waitFor(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.live === true && t.speed === 1;
-  }, undefined, graphicsWait);
-  const placeBtn = skyPanel.getByRole("button", { name: /^Whose sky and weather the island shows/ });
-  assert.match(await placeBtn.getAttribute("aria-label"),
-    /shows: the island's own\. Press to use your precise location\.$/,
-    "Without a forecast the island must say it shows its own sky.");
-  assert.equal(await page.evaluate(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.weatherSource), "island",
-    "A stub or failed forecast must leave the island's own weather.");
-  weatherForecast = () => ({
-    v: 1, source: "journey", attribution: "Synthetic forecast for the journey",
-    licenseUrl: "https://example.com/license", cell: { lat: 12.25, lon: 56.75 }, precise: false,
-    hours: Array.from({ length: 48 }, (_, i) => ({
-      t: Math.floor(Date.now() / 3_600_000) * 3_600_000 + (i - 3) * 3_600_000,
-      cloud: 1, fog: 0, rain: 9, snow: 0, wind: 7, windFrom: 240, thunder: 0, temp: 11,
-    })),
-  });
-  await placeBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /shows: the approximate place near you\./ }).waitFor(graphicsWait);
-  assert.match(await placeBtn.getAttribute("title"), /location was not shared/,
-    "A refused location must be explained.");
-  for (let i = 0; i < 6; i++) await skyBtn.click(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.weatherSource === "local" && t.realSky === true && t.placeMode === "approx" &&
-      t.rainAmount > 0.6 && t.weatherLabel === "Heavy rain";
-  }, undefined, graphicsWait);
-  assert.match(await skyBtn.innerText(), /^Local · Heavy rain$/, "Real weather must read as Local.");
-  await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({ latitude: 12.3456, longitude: 56.789 });
-  await placeBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /shows: your precise location\./ }).waitFor(graphicsWait);
-  for (let i = 0; i < 100 && !weatherQueries.includes("?lat=12.25&lon=56.75"); i++) await page.waitForTimeout(50);
-  assert.ok(weatherQueries.includes("?lat=12.25&lon=56.75"), "The precise request must carry the snapped cell.");
-  assert.ok(weatherQueries.every(query => !/12\.3|56\.78/.test(query)), "No exact coordinate may be sent.");
-  await journalBtn.click(graphicsWait);
-  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
-  await journal.waitFor(graphicsWait);
-  assert.match(await journal.innerText(), /follow your precise location[\s\S]*Synthetic forecast for the journey/,
-    "The journal must credit the forecast and say whose sky it is.");
-  await inspect(page, journal, "desktop-island-journal-local-weather");
-  await page.keyboard.press("Escape");
-  await journal.waitFor({ state: "hidden", ...graphicsWait });
-  await skyTrigger.click(graphicsWait);
-  await skyPanel.waitFor(graphicsWait);
-  await placeBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /shows: the island's own\. Press to use the approximate place/ })
-    .waitFor(graphicsWait);
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.weatherSource === "island" && t.realSky === false && t.placeMode === "island";
-  }, undefined, graphicsWait);
-  const remembered = await page.evaluate(() => localStorage.getItem("vapor.habitat") ?? "");
-  assert.equal(JSON.parse(remembered).traits["weather.mode"], "island", "The choice must be remembered.");
-  assert.ok(!/12\.[23]|56\.7/.test(remembered), "No position may be stored.");
-  weatherForecast = null;
-  await skyBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
-  await page.keyboard.press("Escape");
-  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
 
   // Story & Era progressive-disclosure popover: 12-era jump selector, WebGL self-healing & reset.
   await eraTrigger.click(graphicsWait);
@@ -951,6 +1201,90 @@ async function mockupOrbit(page) {
   await page.keyboard.press("Escape");
   await eraPanel.waitFor({ state: "hidden", ...graphicsWait });
   assert.equal(await eraTrigger.getAttribute("aria-expanded"), "false", "Escape must close the story and era popover.");
+}
+
+async function panelReflections(page, colorScheme) {
+  activeState = "panel-reflections-" + colorScheme;
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+  // A readback on a software GPU can outlast the entire wake. Advance the
+  // browser clock only between observations, including the first sample.
+  const start = Date.parse("2026-06-01T20:00:00Z");
+  await page.clock.install({ time: new Date(start) });
+  // A shader compile error would otherwise pass the pixel check via the 2D fallback.
+  await page.addInitScript(() => {
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
+      window.motionRestored = !event.matches;
+    });
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (this.canvas.dataset.waveSurface === "hero") {
+        window.heroUsesWebGL = Boolean(source.getContext("webgl2"));
+      }
+      return draw.call(this, source, ...args);
+    };
+  });
+  await page.goto(origin);
+  await page.evaluate(() => document.fonts.ready);
+  const water = page.locator('.hero-panel canvas[data-seascape-wave="1"]');
+  await water.waitFor({ timeout: canvasReadyBudget });
+  // Let the lazy backdrop mount before stopping the clock.
+  await page.clock.pauseAt(new Date(start + 120_000));
+  await page.clock.runFor(64);
+  assert.deepEqual(await water.evaluate(el => [getComputedStyle(el).pointerEvents, el.getAttribute("aria-hidden")]),
+    ["none", "true"], "The water must leave controls and assistive technology alone.");
+
+  // Sample blue water well away from the sun's reflection at the right edge.
+  const read = (left = 400) => water.evaluate((el, { left, light }) => {
+    const rect = el.getBoundingClientRect();
+    const x = Math.round((left - rect.left) * el.width / rect.width);
+    const y = Math.round((220 - rect.top) * el.height / rect.height);
+    const pixels = el.getContext("2d").getImageData(x - 36, y - 30, 72, 60).data;
+    let gold = 0;
+    let blue = 0;
+    let white = 0;
+    let alpha = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const a = pixels[i + 3];
+      alpha += a;
+      const warmth = pixels[i] - pixels[i + 2];
+      // A saturated color can disappear over paper. Count its contribution
+      // after panel opacity, since getImageData returns unpremultiplied RGB.
+      if (light) {
+        if (warmth * a > 45 * 255) gold++;
+        if (-warmth * a > 25 * 255) blue++;
+        if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 244 && a > 128) white++;
+      } else if (warmth > 24 && a > 80) gold++;
+    }
+    return { gold, blue, white, alpha };
+  }, { left, light: colorScheme === "light" });
+  const idle = await read();
+  assert.ok(idle.alpha > 0, "The sampled water must be visible.");
+  assert.equal(await page.evaluate(() => window.heroUsesWebGL), true, "The hero shader must compile and draw.");
+  if (colorScheme === "light") {
+    const sun = await read(880);
+    const sky = await read(95);
+    assert.ok(sun.gold >= 20 && sun.white >= 10 && sky.blue >= 20,
+      `Expected reflections on paper, saw ${sun.gold} gold, ${sun.white} white, and ${sky.blue} blue pixels.`);
+  }
+  await page.mouse.move(400, 220);
+  await page.clock.runFor(64);
+  assert.deepEqual(await read(), idle, "Reduced motion must leave the water still.");
+
+  await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
+  // Media changes arrive on the browser's rendering cycle, independently
+  // of the simulated clock. Wait for the listener before moving the mouse.
+  await page.waitForFunction(() => window.motionRestored, undefined, { timeout: canvasReadyBudget });
+  await page.clock.runFor(64);
+  await page.mouse.move(410, 228);
+  await page.clock.runFor(32);
+  await page.clock.fastForward(160);
+  const wake = await read();
+  assert.ok(wake.gold >= idle.gold + 20, `Expected a local wake, saw ${wake.gold} gold pixels after ${idle.gold} idle.`);
+  await page.clock.fastForward(1_800);
+  const settled = await read();
+  assert.equal(settled.gold, idle.gold, "The gold wake must fade after the mouse stops.");
+  receipts.push({ state: activeState, idle, wake, settled });
 }
 
 async function appearanceMenu(page) {
@@ -1014,8 +1348,14 @@ try {
       receipts.push({ state: activeState, routes: await verifySiteTypography(page, origin) });
     }
     if (runs("docs")) {
+      await verifyToolInputs(owned.browser);
       await desktopDocs(page, { width: 901, height: 640 });
       await desktopDocs(page, { width: 901, height: 420 });
+      page = await freshPage(true);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await verifySuiteCards(page);
+      page = await freshPage();
+      await verifySuiteCards(page);
     }
     if (runs("search")) await searchAndShortcuts(page, { width: 1440, height: 900 });
     if (runs("mobile") || runs("search")) {
@@ -1026,8 +1366,16 @@ try {
       }
       if (runs("search")) await searchAndShortcuts(page, { width: 320, height: 640 });
     }
-    if (runs("recovery")) await recovery(page);
+    if (runs("recovery")) {
+      await recovery(page);
+      activeState = "music-transfer";
+      page = await freshPage();
+      await verifyMusicTransfer(page, origin);
+    }
     if (runs("coastal")) await coastalDemo(page);
+    if (runs("appearance")) {
+      for (const scheme of ["dark", "light"]) await panelReflections(await freshPage(), scheme);
+    }
     if (runs("orbit")) {
       activeState = "coarse-pointer-orbit";
       await freshBrowser(activeState);

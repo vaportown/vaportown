@@ -175,6 +175,8 @@ export interface StorageReportPage {
   readonly failedAccounts: number;
   /** The failure that stopped the page, if one did. */
   readonly failure: StorageFailureCategory | null;
+  /** Private working pages need their starting cursor for a contiguous merge. */
+  readonly startCursor?: number;
   /** Opaque resume point (a control-database row number), or null when the run reached the end. */
   readonly nextCursor: number | null;
   /** When a failure stopped the page: the cursor that skips the failed account. */

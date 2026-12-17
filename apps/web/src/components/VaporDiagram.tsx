@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import { useMemo, useState } from "react";
 import { useAppearance } from "@vaportown/ui";
 import {
@@ -12,7 +13,7 @@ import {
 } from "../lib/vapor-diagrams";
 import { CodeBlock } from "./CodeBlock";
 import { NerdGlyph } from "./NerdGlyph";
-import { VaporPlume } from "./VaporIconLab";
+import { VaporPlume } from "./VaporMark";
 
 export interface VaporDiagramProps {
   readonly diagram: CatalogDiagramId | DiagramSpec | string;
@@ -91,6 +92,8 @@ export function VaporDiagram({
 }: VaporDiagramProps) {
   const { resolvedMode } = useAppearance();
   const effectiveTheme = theme ?? resolvedMode;
+  // The router replaces the static reading view on load.
+  const interactive = typeof window !== "undefined";
   const [showSource, setShowSource] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -100,9 +103,10 @@ export function VaporDiagram({
     if (!resolved.ok) return null;
     return renderDiagram(resolved.spec, {
       theme: effectiveTheme,
+      inheritPalette: !theme,
       iconMode: "nerd-font",
     });
-  }, [resolved, effectiveTheme]);
+  }, [resolved, effectiveTheme, theme]);
 
   async function handleCopy() {
     try {
@@ -122,28 +126,30 @@ export function VaporDiagram({
       <div className="diagram-head">
         <span className="diagram-title">
           <VaporPlume size={15} className="vapor-plume-accent" />
-          <span>{displayTitle}</span>
+          <span>{harnessText(displayTitle)}</span>
         </span>
-        <div className="diagram-actions">
-          <button
-            type="button"
-            className="frame-btn"
-            data-active={showSource}
-            onClick={() => setShowSource((v) => !v)}
-          >
-            <NerdGlyph name={showSource ? "eye" : "code"} />
-            <span>{showSource ? "Diagram" : "Source"}</span>
-          </button>
-          <button type="button" className="frame-btn" onClick={handleCopy}>
-            <NerdGlyph name={copied ? "check" : "copy"} />
-            <span>{copied ? "Copied" : "Copy"}</span>
-          </button>
-        </div>
+        {interactive && (
+          <div className="diagram-actions">
+            <button
+              type="button"
+              className="frame-btn"
+              data-active={showSource}
+              onClick={() => setShowSource((v) => !v)}
+            >
+              <NerdGlyph name={showSource ? "eye" : "code"} />
+              <span>{showSource ? "Diagram" : "Source"}</span>
+            </button>
+            <button type="button" className="frame-btn" onClick={handleCopy}>
+              <NerdGlyph name={copied ? "check" : "copy"} />
+              <span>{copied ? "Copied" : "Copy"}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {showSource ? (
         <div style={{ padding: 12 }}>
-          <CodeBlock code={resolved.source} lang="json" lineNumbers />
+          <CodeBlock code={resolved.source} lang="json" lineNumbers copyable={false} />
         </div>
       ) : !resolved.ok ? (
         <div className="diagram-error">
@@ -155,6 +161,12 @@ export function VaporDiagram({
           className="diagram-stage"
           dangerouslySetInnerHTML={{ __html: svgHtml ?? "" }}
         />
+      )}
+      {!interactive && (
+        <details className="diagram-source">
+          <summary>Diagram source</summary>
+          <CodeBlock code={resolved.source} lang="json" copyable={false} />
+        </details>
       )}
     </figure>
   );

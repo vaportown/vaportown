@@ -5,6 +5,11 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import fc from "fast-check";
 import {matchingChoices} from "../../packages/ui/src/search-select.ts";
+import {matchingChoices as menuMatches} from "../../packages/ui/src/match-choices.ts";
+
+test("command menus and form fields rank choices with the same matcher", () => {
+  assert.equal(menuMatches, matchingChoices);
+});
 
 const text = fc.array(fc.constantFrom("a", "b", "c", " "), {maxLength: 12}).map(chars => chars.join(""));
 

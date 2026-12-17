@@ -1,17 +1,17 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Suspense } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
 import {
-  Link,
   Outlet,
   createRootRoute,
   createRoute,
   createRouter,
   redirect,
+  useRouterState,
 } from "@tanstack/react-router";
+import { showPage } from "./lib/initial-page";
 import { AppShell } from "./components/AppShell";
-import { Guides } from "./components/Guides";
 import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
 import { HomePage } from "./routes/HomePage";
 
@@ -23,9 +23,17 @@ const BuildlogPage = lazyWithRetry(
   () => import("./routes/BuildlogPage").then((m) => ({ default: m.BuildlogPage })),
   "BuildlogPage",
 );
-const VisionPage = lazyWithRetry(
-  () => import("./routes/VisionPage").then((m) => ({ default: m.VisionPage })),
-  "VisionPage",
+const PromptsPage = lazyWithRetry(
+  () => import("./routes/PromptsPage").then((m) => ({ default: m.PromptsPage })),
+  "PromptsPage",
+);
+const NewsIndexPage = lazyWithRetry(
+  () => import("./routes/NewsPage").then((m) => ({ default: m.NewsIndexPage })),
+  "NewsIndexPage",
+);
+const NewsTopicPage = lazyWithRetry(
+  () => import("./routes/NewsPage").then((m) => ({ default: m.NewsTopicPage })),
+  "NewsTopicPage",
 );
 const BlogIndexPage = lazyWithRetry(
   () => import("./data/blog").then((m) => ({ default: m.BlogIndexRoutePage })),
@@ -43,21 +51,29 @@ const BrowserPage = lazyWithRetry(
   () => import("./routes/BrowserPage").then((m) => ({ default: m.BrowserPage })),
   "BrowserPage",
 );
-const RaLandingPage = lazyWithRetry(
-  () => import("./routes/RaPage").then((m) => ({ default: m.RaLandingPage })),
-  "RaLandingPage",
+const DeveloperPage = lazyWithRetry(
+  () => import("./routes/DeveloperPages").then((m) => ({ default: m.DeveloperPage })),
+  "DeveloperPage",
 );
-const RaDocPage = lazyWithRetry(
-  () => import("./routes/RaPage").then((m) => ({ default: m.RaDocPage })),
-  "RaDocPage",
+const CumulusPage = lazyWithRetry(
+  () => import("./routes/DeveloperPages").then((m) => ({ default: m.CumulusPage })),
+  "CumulusPage",
+);
+const VaporSpecPage = lazyWithRetry(
+  () => import("./routes/VaporSpecPage").then((m) => ({ default: m.VaporSpecPage })),
+  "VaporSpecPage",
+);
+const VlintLandingPage = lazyWithRetry(
+  () => import("./routes/VlintPage").then((m) => ({ default: m.VlintLandingPage })),
+  "VlintLandingPage",
+);
+const VlintDocPage = lazyWithRetry(
+  () => import("./routes/VlintPage").then((m) => ({ default: m.VlintDocPage })),
+  "VlintDocPage",
 );
 const HarnessPage = lazyWithRetry(
   () => import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
   "HarnessPage",
-);
-const StudioPage = lazyWithRetry(
-  () => import("./routes/StudioPage").then((m) => ({ default: m.StudioPage })),
-  "StudioPage",
 );
 const TownPage = lazyWithRetry(
   () => import("./routes/TownPage").then((m) => ({ default: m.TownPage })),
@@ -66,6 +82,10 @@ const TownPage = lazyWithRetry(
 const LabIndexPage = lazyWithRetry(
   () => import("./routes/LabIndexPage").then((m) => ({ default: m.LabIndexPage })),
   "LabIndexPage",
+);
+const LabSessionsPage = lazyWithRetry(
+  () => import("./routes/LabSessionsPage").then((m) => ({ default: m.LabSessionsPage })),
+  "LabSessionsPage",
 );
 const LabIconsPage = lazyWithRetry(
   () => import("./routes/LabIconsPage").then((m) => ({ default: m.LabIconsPage })),
@@ -133,6 +153,10 @@ const DirectoryPage = lazyWithRetry(
   () => import("./routes/DirectoryPage").then((m) => ({ default: m.DirectoryPage })),
   "DirectoryPage",
 );
+const VocabIndexPage = lazyWithRetry(
+  () => import("./routes/VocabIndexPage").then((m) => ({ default: m.VocabIndexPage })),
+  "VocabIndexPage",
+);
 const VocabRouterView = lazyWithRetry(
   () => import("./routes/VocabPages").then((m) => ({ default: m.VocabRouterView })),
   "VocabRouterView",
@@ -162,52 +186,85 @@ const DevicePage = lazyWithRetry(
   "DevicePage",
 );
 
+const NotFoundPage = lazyWithRetry(() => import("./routes/NotFoundPage"), "NotFoundPage");
+
+// Attach the first route before its layout effects measure or focus elements.
+function InitialPage() {
+  useLayoutEffect(showPage, []);
+  return null;
+}
+
+// Mount inside the outlet’s Suspense boundary. The shell can appear before
+// the article chunk arrives, when its headings have no DOM nodes yet.
+function RouteScroll() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const previous = useRef({ pathname, hash });
+  useLayoutEffect(() => {
+    const moved = previous.current.pathname !== pathname || previous.current.hash !== hash;
+    previous.current = { pathname, hash };
+    // During a client navigation the address bar can still contain the previous
+    // guide's fragment. Use the destination that rendered this outlet.
+    if (!hash) {
+      // A reader can scroll the initial document while its route loads.
+      if (!moved) return;
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.querySelector<HTMLElement>(".docs-header h1[tabindex]")?.focus({ preventScroll: true });
+      return;
+    }
+    let id = hash;
+    try {
+      id = decodeURIComponent(hash);
+    } catch {
+      // A literal percent sign can also be part of an element ID.
+    }
+    // The device selectors mount after the home section. On a cold visit,
+    // keep the requested fragment for SessionTour and scroll to its heading.
+    const target = document.getElementById(id) ??
+      (pathname === "/" && ["ios", "resets", "tour"].includes(id) ? document.getElementById("menu") : null);
+    if (!target) return;
+    // The workflow inspector focuses the requested step and keeps the graph
+    // in view. A second jump here would scroll the graph off the page.
+    if (target.matches(".workflow-steps > li") && target === document.activeElement) return;
+    // On reload React can replace the disclosure the browser opened for the fragment.
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+    if (target.matches(".docs-sidebar")) target.focus({ preventScroll: true });
+
+    // A demo above a bookmark can grow when its chunk arrives. Realign
+    // once the preceding placeholders have gone, unless the reader moved on.
+    const pending = Array.from(document.querySelectorAll("[data-route-placeholder]"))
+      .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!pending.length) return;
+    const controller = new AbortController();
+    const stop = () => {
+      observer.disconnect();
+      controller.abort();
+    };
+    const observer = new MutationObserver(() => {
+      if (pending.some(node => node.isConnected)) return;
+      stop();
+      if (target.isConnected) target.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    for (const node of pending) observer.observe(node.parentElement!, { childList: true });
+    for (const type of ["wheel", "pointerdown", "touchstart", "keydown"]) {
+      window.addEventListener(type, stop, { passive: true, signal: controller.signal });
+    }
+    return stop;
+  }, [pathname, hash]);
+  return null;
+}
+
 function RootLayout() {
-  return (
-    <AppShell>
-      <Suspense fallback={null}>
-        <Outlet />
-      </Suspense>
-    </AppShell>
-  );
+  const notFound = useRouterState({ select: (state) => state.matches[0]?.globalNotFound });
+  const outlet = <Suspense fallback={null}><InitialPage /><Outlet /><RouteScroll /></Suspense>;
+  return notFound ? outlet : <AppShell>{outlet}</AppShell>;
 }
 
 function NotFoundView() {
-  return (
-    <section className="panel t-paper">
-      <Guides />
-      <div className="panel-inner">
-        <div className="meta bottom-rule">
-          <span>
-            <strong>404 · Page not found</strong>
-          </span>
-          <span>VAPOR.TOWN</span>
-        </div>
-        <h1 className="docs-title" style={{ marginTop: 20 }}>
-          Nothing at this coordinate.
-        </h1>
-        <p className="docs-desc">
-          Return to the index, browse the documentation, or explore Vapor
-          Browser.
-        </p>
-        <div className="cta-row">
-          <Link to="/" className="btn btn-primary">
-            Back to Index
-          </Link>
-          <Link
-            to="/docs/$slug"
-            params={{ slug: "getting-started" }}
-            className="btn"
-          >
-            Read Docs
-          </Link>
-          <Link to="/browser" className="btn">
-            Vapor Browser
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
+  return <Suspense fallback={null}><NotFoundPage /></Suspense>;
 }
 
 const rootRoute = createRootRoute({
@@ -266,16 +323,16 @@ const routerRoute = createRoute({
   },
 });
 
-const studioRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/studio",
-  component: StudioPage,
-});
-
 const labRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lab",
   component: LabIndexPage,
+});
+
+const labSessionsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lab/sessions",
+  component: LabSessionsPage,
 });
 
 const labIconsRoute = createRoute({
@@ -320,6 +377,11 @@ const forumSlugRoute = createRoute({
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/app",
+  beforeLoad: ({ location }) => {
+    if (location.hash === "missions") {
+      throw redirect({ to: "/docs/$slug", params: { slug: "missions" }, replace: true });
+    }
+  },
   component: AppPage,
 });
 
@@ -340,10 +402,19 @@ const updatesRoute = createRoute({
   },
 });
 
-const visionRoute = createRoute({
+const legacyVisionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vision",
-  component: VisionPage,
+  beforeLoad: ({ location }) => {
+    const hash = location.hash.replace(/^#/, "");
+    throw redirect({ to: "/prompts", ...(hash ? { hash } : {}), replace: true });
+  },
+});
+
+const promptsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/prompts",
+  component: PromptsPage,
 });
 
 const changelogRoute = createRoute({
@@ -379,6 +450,18 @@ const blogSlugRoute = createRoute({
     const { slug } = blogSlugRoute.useParams();
     return <BlogPostPage slug={slug} />;
   },
+});
+
+const newsIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/news",
+  component: NewsIndexPage,
+});
+
+const newsSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/news/$slug",
+  component: NewsTopicPage,
 });
 
 const authRoute = createRoute({
@@ -518,31 +601,49 @@ const townRoute = createRoute({
   },
 });
 
-const raRoute = createRoute({
+const developerRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/ra",
-  component: RaLandingPage,
+  path: "/developers",
+  component: DeveloperPage,
 });
 
-const raDocsIndexRoute = createRoute({
+const cumulusRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/ra/docs",
-  component: () => <RaDocPage slug="quickstart" />,
+  path: "/cumulus",
+  component: CumulusPage,
 });
 
-const raDocsSlugRoute = createRoute({
+const vaporSpecRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/ra/docs/$slug",
-  component: function RaDocSlugView() {
-    const { slug } = raDocsSlugRoute.useParams();
-    return <RaDocPage slug={slug} />;
+  path: "/vapor-spec",
+  component: VaporSpecPage,
+});
+
+const vlintRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vlint",
+  component: VlintLandingPage,
+});
+
+const vlintDocsIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vlint/docs",
+  component: () => <VlintDocPage slug="quickstart" />,
+});
+
+const vlintDocsSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vlint/docs/$slug",
+  component: function VlintDocSlugView() {
+    const { slug } = vlintDocsSlugRoute.useParams();
+    return <VlintDocPage slug={slug} />;
   },
 });
 
 const vocabIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vocab",
-  component: () => <VocabRouterView />,
+  component: () => <VocabIndexPage />,
 });
 
 const vocabSplatRoute = createRoute({
@@ -550,7 +651,8 @@ const vocabSplatRoute = createRoute({
   path: "/vocab/$",
   component: function VocabSplatView() {
     const { _splat } = vocabSplatRoute.useParams();
-    return <VocabRouterView splat={_splat ?? ""} />;
+      // TanStack can match /vocab with an empty splat on a direct visit.
+      return _splat ? <VocabRouterView splat={_splat} /> : <VocabIndexPage />;
   },
 });
 
@@ -560,9 +662,9 @@ const routeTree = rootRoute.addChildren([
   routerRoute,
   appRoute,
   dispatchRoute,
-  studioRoute,
   townRoute,
   labRoute,
+  labSessionsRoute,
   labIconsRoute,
   labRippleRoute,
   labNaniteRoute,
@@ -571,18 +673,24 @@ const routeTree = rootRoute.addChildren([
   forumSlugRoute,
   browserRoute,
   vaporBrowserRoute,
-  raRoute,
-  raDocsIndexRoute,
-  raDocsSlugRoute,
+  developerRoute,
+  cumulusRoute,
+  vaporSpecRoute,
+  vlintRoute,
+  vlintDocsIndexRoute,
+  vlintDocsSlugRoute,
   vocabIndexRoute,
   vocabSplatRoute,
   docsIndexRoute,
   docsSlugRoute,
   blogIndexRoute,
   blogSlugRoute,
+  newsIndexRoute,
+  newsSlugRoute,
   buildlogRoute,
   updatesRoute,
-  visionRoute,
+  promptsRoute,
+  legacyVisionRoute,
   changelogRoute,
   downloadRoute,
   pricingRoute,

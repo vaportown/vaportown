@@ -4,16 +4,13 @@
 import { useToast } from "@vaportown/ui";
 import { useMemo, useState } from "react";
 import {
-  CANONICAL_VAPOR_ICON_PARAMS,
   CURATED_VAPOR_PRESETS,
-  renderVaporIcon,
   type MathIncenseStyle,
   type VaporIconParams,
 } from "../lib/vapor-icon";
+import "./vapor-icon-lab.css";
 import { AnchorHeading } from "./AnchorHeading";
-import { VaporIconMark, VaporPlume } from "./VaporMark";
-
-export { VaporIconMark, VaporPlume };
+import { prepareMark, VaporIconMark, VaporPlume } from "./VaporMark";
 
 const STYLE_OPTIONS: readonly {
   readonly id: MathIncenseStyle;
@@ -30,19 +27,19 @@ const STYLE_OPTIONS: readonly {
 
 export function VaporIconLab() {
   const toast = useToast();
-  const initialPreset = CURATED_VAPOR_PRESETS[0]!;
-
-  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(
-    initialPreset.id,
+  const [presets] = useState(() =>
+    CURATED_VAPOR_PRESETS.map(({ params, ...preset }) => ({
+      ...preset,
+      mark: prepareMark(params),
+    })),
   );
-  const [params, setParams] = useState<VaporIconParams>(initialPreset.params);
+  const [rendered, setRendered] = useState(presets[0]!.mark);
   const [batchOffset, setBatchOffset] = useState<number>(1);
   const [showGrid, setShowGrid] = useState<boolean>(false);
-
-  const rendered = useMemo(() => renderVaporIcon(params), [params]);
+  const { params } = rendered;
 
   const batchVariations = useMemo(() => {
-    const items: { readonly label: string; readonly next: VaporIconParams }[] = [];
+    const items: { readonly label: string; readonly mark: ReturnType<typeof prepareMark> }[] = [];
     const flowOffsets = [-0.22, -0.1, 0.1, 0.22, -0.15, 0.16];
     const spreadOffsets = [-0.1, 0.08, -0.08, 0.12, 0.14, -0.12];
     for (let i = 0; i < 6; i++) {
@@ -60,12 +57,12 @@ export function VaporIconLab() {
           params.organic > 0.01
             ? `#${seed}`
             : `f${nextFlow.toFixed(2)} · s${nextSpread.toFixed(2)}`,
-        next: {
+        mark: prepareMark({
           ...params,
           seed,
           flow: params.organic > 0.01 ? params.flow : nextFlow,
           spread: params.organic > 0.01 ? params.spread : nextSpread,
-        },
+        }),
       });
     }
     return items;
@@ -75,8 +72,7 @@ export function VaporIconLab() {
     key: K,
     value: VaporIconParams[K],
   ) {
-    setSelectedPresetId(null);
-    setParams((prev) => ({ ...prev, [key]: value }));
+    setRendered((prev) => prepareMark({ ...prev.params, [key]: value }));
   }
 
   async function copySvg() {
@@ -152,25 +148,22 @@ export function VaporIconLab() {
           role="list"
           aria-label="Harmonic calligraphy studies"
         >
-          {CURATED_VAPOR_PRESETS.map((preset) => {
-            const isSelected = selectedPresetId === preset.id;
+          {presets.map((preset) => {
+            const isSelected = rendered === preset.mark;
             return (
               <button
                 key={preset.id}
                 type="button"
                 className="icon-preset-card"
                 data-selected={isSelected ? "true" : "false"}
-                onClick={() => {
-                  setSelectedPresetId(preset.id);
-                  setParams(preset.params);
-                }}
+                onClick={() => setRendered(preset.mark)}
               >
                 <div className="icon-preset-stage">
                   <div className="icon-swatch-dark">
-                    <VaporIconMark params={preset.params} size={86} />
+                    <VaporIconMark rendered={preset.mark} size={86} />
                   </div>
                   <div className="icon-swatch-light" aria-hidden="true">
-                    <VaporIconMark params={preset.params} size={46} />
+                    <VaporIconMark rendered={preset.mark} size={46} />
                   </div>
                 </div>
 
@@ -187,15 +180,15 @@ export function VaporIconLab() {
 
                 <div className="icon-preset-scales" aria-hidden="true">
                   <span className="icon-scale-chip">
-                    <VaporIconMark params={preset.params} size={16} />
+                    <VaporIconMark rendered={preset.mark} size={16} />
                     <span>16px</span>
                   </span>
                   <span className="icon-scale-chip">
-                    <VaporIconMark params={preset.params} size={24} />
+                    <VaporIconMark rendered={preset.mark} size={24} />
                     <span>24px</span>
                   </span>
                   <span className="icon-scale-chip">
-                    <VaporIconMark params={preset.params} size={34} />
+                    <VaporIconMark rendered={preset.mark} size={34} />
                     <span>34px</span>
                   </span>
                 </div>
@@ -240,14 +233,14 @@ export function VaporIconLab() {
                 className="icon-stage-box icon-stage-dark"
                 data-grid={showGrid ? "true" : "false"}
               >
-                <VaporIconMark params={params} size={168} />
+                <VaporIconMark rendered={rendered} size={168} />
                 <span className="icon-stage-caption">Dark · 1 color</span>
               </div>
               <div
                 className="icon-stage-box icon-stage-light"
                 data-grid={showGrid ? "true" : "false"}
               >
-                <VaporIconMark params={params} size={168} />
+                <VaporIconMark rendered={rendered} size={168} />
                 <span className="icon-stage-caption">Paper · 1 color</span>
               </div>
             </div>
@@ -255,16 +248,16 @@ export function VaporIconLab() {
             <div className="icon-lockup-bar">
               <div className="icon-lockup-item">
                 <span className="icon-favicon-tile">
-                  <VaporIconMark params={params} size={16} />
+                  <VaporIconMark rendered={rendered} size={16} />
                 </span>
                 <span>16px</span>
               </div>
               <div className="icon-lockup-item">
-                <VaporIconMark params={params} size={24} />
+                <VaporIconMark rendered={rendered} size={24} />
                 <span>24px</span>
               </div>
               <div className="icon-lockup-item icon-wordmark-lockup">
-                <VaporIconMark params={params} size={26} />
+                <VaporIconMark rendered={rendered} size={26} />
                 <strong>vapor</strong>
               </div>
               <div className="icon-lockup-item">
@@ -273,7 +266,7 @@ export function VaporIconLab() {
               </div>
               <div className="icon-lockup-item">
                 <span className="icon-app-tile">
-                  <VaporIconMark params={params} size={36} />
+                  <VaporIconMark rendered={rendered} size={36} />
                 </span>
                 <span>App</span>
               </div>
@@ -452,13 +445,10 @@ export function VaporIconLab() {
                 key={`${item.label}-${idx}`}
                 type="button"
                 className="icon-batch-tile"
-                onClick={() => {
-                  setSelectedPresetId(null);
-                  setParams(item.next);
-                }}
+                onClick={() => setRendered(item.mark)}
                 title={`Load ${item.label}`}
               >
-                <VaporIconMark params={item.next} size={64} />
+                <VaporIconMark rendered={item.mark} size={64} />
                 <code>{item.label}</code>
               </button>
             ))}

@@ -2,13 +2,9 @@
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
 #live-score {
-  position: absolute;
-  top: var(--live-top, 76px);
-  left: max(208px, calc(env(safe-area-inset-left) + 208px));
-  width: min(26rem, 42vw);
-  max-width: calc(100% - 226px);
+  display: flex; flex-direction: column; align-items: flex-start;
   color: var(--ink-light);
-  font: 500 13px/1.45 var(--font-mono);
+  font: 500 13px/1.45 var(--font-role);
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
   pointer-events: none;
@@ -16,16 +12,18 @@
 }
 #live-score:empty, main:has(#unavailable:not([hidden])) #live-score { display: none; }
 .live-toggle {
-  display: inline-flex; align-items: center; gap: 9px; max-width: 100%; min-height: 28px; padding: 0 8px;
+  display: inline-flex; flex: none; align-items: center; gap: 9px; max-width: 100%; min-height: 28px; padding: 0 8px;
   border-color: transparent; border-radius: 4px;
   background: color-mix(in srgb, var(--black) 78%, transparent);
   color: var(--ink-light); pointer-events: auto;
 }
+.live-body:focus-visible, .live-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 .live-toggle::before { content: '▾'; color: var(--accent); }
 .live-toggle[aria-expanded=false]::before { content: '▸'; }
-.live-label { text-transform: uppercase; font: 700 10px/1 var(--font-mono); letter-spacing: .09em; }
+.live-label { text-transform: uppercase; font: 700 10px/1 var(--font-role); letter-spacing: .09em; }
 .live-meter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-light-muted); }
 .live-body {
+  overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin;
   width: 100%; max-width: 100%;
   padding: 5px 10px 6px; border-inline-start: 1px solid var(--rule-on-dark); border-radius: 0 6px 6px 0;
   background: linear-gradient(90deg, color-mix(in srgb, var(--black) 94%, transparent) 0%, color-mix(in srgb, var(--black) 84%, transparent) 78%, color-mix(in srgb, var(--black) 48%, transparent));
@@ -47,16 +45,29 @@
   min-width: 0; line-height: 1.6;
 }
 .live-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--voice) 82%, var(--ink-light)); }
-.live-code { display: flex; align-items: center; font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: pre; color: var(--ink-light-muted); }
+.live-code { display: flex; align-items: center; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; overflow: hidden; text-overflow: ellipsis; white-space: pre; color: var(--ink-light-muted); }
 .live-prefix { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .live-expanded .live-prefix { max-width: 58%; }
-.live-phrase { flex: 1; min-width: 0; position: relative; overflow: hidden; white-space: pre; }
-.live-code mark { color: var(--voice); background: none; text-decoration: underline; }
+/* Show the end of the preceding phrase and the start of the next one.
+   Only the current step needs its full width as the sounding pitches change. */
+.live-phrase { flex: 1; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: pre; }
+.live-phrase > span { overflow: hidden; }
+.live-phrase > span:first-child { display: flex; justify-content: flex-end; }
+.live-code mark {
+  flex: none; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.25;
+  color: var(--voice); background: none; text-decoration: underline;
+}
 #live-score[data-playing=true] .live-code mark {
   color: var(--black); background: var(--voice); text-shadow: none; text-decoration: none; border-radius: 2px;
 }
 .live-heard { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 11px; color: var(--voice); }
 .live-heard:not(:empty)::before { content: '→ '; color: var(--ink-light-muted); }
+.live-line.live-vocal { grid-template-columns: min(var(--live-name-width), 34%) minmax(0, max-content) minmax(min(44%, 11ch), 1fr); }
+.live-vocal .live-heard { display: flex; gap: .65ch; align-items: center; max-width: 100%; }
+.live-vocal .live-heard::before { content: none; }
+.live-word, .live-pitches { overflow: hidden; text-overflow: ellipsis; }
+.live-word { min-width: 0; font-size: 12px; }
+.live-pitches { min-width: 3ch; max-width: 52%; color: var(--ink-light-muted); }
 .live-sounding .live-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--voice); }
 .live-sounding .live-prefix { color: var(--ink-light); }
 .live-write { margin: 5px 0 0; padding: 4px 0 0; border-top: 1px solid var(--rule-on-dark); pointer-events: auto; }
@@ -72,17 +83,69 @@
 .live-added { color: color-mix(in srgb, var(--ok) 45%, var(--ink-light)); }
 .live-removed { color: color-mix(in srgb, var(--err) 45%, var(--ink-light)); }
 .live-sign { user-select: none; }
-@media (max-width: 720px) {
-  #live-score { left: max(14px, env(safe-area-inset-left)); width: min(calc(100% - 28px), 22rem); max-width: calc(100% - 28px); font-size: 12px; }
+.words .lyric {
+  height: 20px; padding: 0 4px; border-radius: 3px; text-align: center; line-height: 20px;
+  overflow: hidden; text-overflow: ellipsis; text-shadow: none;
+  background: color-mix(in srgb, var(--black) 86%, transparent); color: var(--voice);
+}
+.words .lyric.sung { background: var(--voice); color: var(--black); }
+/* When paused, give the notes the empty column for sounding pitches. */
+#live-score[data-playing=false] .live-line:not(.live-vocal) {
+  grid-template-columns: var(--live-name-width) minmax(0, 1fr) auto;
+}
+@media (width > 720px) and (height > 420px) {
+  /* Reserve a share of the sidebar for notation when the instrument list is long. */
+  #live-score {
+    flex: 1 0 min(42%, 15rem); min-height: 0; margin-top: 8px; border-top: 1px solid var(--rule-on-dark);
+    font-size: 12px;
+  }
+  #live-score:has(.live-toggle[aria-expanded=false]) { flex-basis: 28px; }
+  .live-toggle { width: 100%; padding-inline: 5px; background: none; }
+  .live-meter { margin-left: auto; }
+  .live-body { padding: 3px 5px; border: none; background: none; text-shadow: none; }
+  .live-scene { flex-wrap: wrap; gap: 2px 8px; }
+  .live-scene b { font-size: 12px; }
+  .live-harmony, .live-bar { white-space: nowrap; }
+  .live-bar { margin-left: auto; }
+  .live-lines, .live-diff { max-height: none; overflow: visible; }
+  .live-line { grid-template-columns: min(var(--live-name-width), 35%) minmax(0, 1fr) auto; gap: 4px; }
+  .live-heard { max-width: 11ch; text-align: right; }
+  .live-heard:not(:empty)::before { content: none; }
+}
+@container sidebar (height < 200px) {
+  #live-score { margin-top: 3px; flex-shrink: 1; overflow: auto; scrollbar-width: thin; pointer-events: auto; }
+  .live-body { overflow: visible; flex: none; }
+}
+@media (max-width: 720px), (max-height: 420px) {
+  #live-score {
+    --live-space: calc(100% - var(--live-top, 76px) - var(--parts-bottom, 120px));
+    position: absolute; top: var(--live-top, 76px); left: max(14px, env(safe-area-inset-left));
+    width: min(calc(100% - 28px), 22rem); max-height: var(--live-space); font-size: 12px;
+  }
   .live-body { min-width: min(14rem, 100%); }
   .live-lines { max-height: min(13vh, 90px); }
   .live-diff { max-height: 8vh; }
 }
-@media (max-height: 460px) {
+@media (max-height: 420px), (max-width: 720px) and (max-height: 460px) {
   .live-lines { max-height: 48px; }
   .live-diff { max-height: 40px; }
   .live-write p { max-height: 2.8em; overflow-y: auto; }
 }
+@media (max-width: 720px) and (height > 420px) {
+  /* Keep the plot still as parts change. Leave 180px for the plot and a 6px gap. */
+  main[data-view=score] #live-score:has(.live-toggle[aria-expanded=true]) {
+    height: clamp(48px, min(var(--live-space) * .3, var(--live-space) - 186px), 170px);
+  }
+}
+@media (max-width: 720px), (max-height: 420px) {
+  main[data-view=score] :is(.live-lines, .live-diff) { max-height: none; overflow: visible; }
+  @media (max-height: 640px) {
+    main[data-view=score] .live-body { padding-block: 0; }
+    main[data-view=score] .live-scene { margin-bottom: 0; line-height: 1.25; flex-wrap: wrap; gap: 2px 6px; }
+    main[data-view=score] :is(.live-bar, .live-harmony) { white-space: nowrap; }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #live-score[data-playing=true] .live-code mark { color: var(--voice); text-decoration: underline; background: none; }
+  .words .lyric.sung { color: var(--voice); background: var(--black); text-decoration: underline; }
 }

@@ -1,9 +1,20 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// The score as an address and as editable lines. Pure text in, pure text out.
+// Read the score from an address, edit it as lines, and label changes during playback.
 
 const root = '/music/';
+
+/** Keep part and drum names intact in the cue and on the piano roll. */
+export function changeLabel({kind, text}) {
+  return kind === 'notes' ? text.replace(/^(.+) new pattern$/, 'new pattern on $1') : text;
+}
+
+/** A score may already call its second scene “Next”. */
+export function nextCue(scene, changes) {
+  const label = scene === 'Next' ? 'Next' : 'Next · ' + scene;
+  return [label, ...changes.slice(0, 4)].join(' · ');
+}
 
 /**
  * The score in a page address, or null when the address holds none.

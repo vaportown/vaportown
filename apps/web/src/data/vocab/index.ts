@@ -89,20 +89,4 @@ export function vocabSitemapPaths(): readonly string[] {
   return paths;
 }
 
-export function vocabLlmsSection(origin: string): string {
-  let base = origin;
-  while (base.endsWith("/")) {
-    base = base.slice(0, -1);
-  }
-  const designCount = getVocabTermsByDiscipline("design").length;
-  return [
-    "## Engineering Vocabulary",
-    "",
-    `- [Vapor Engineering Vocabulary Index](${base}/vocab.md): ${designCount} canonical design engineering terms, ${VOCAB_COMPARISONS.length} side-by-side disambiguations, live @vaportown/ui primitives, exact agent prompts, and deterministic ra visual lint rules.`,
-    `- [Vocabulary dedicated llms.txt](${base}/vocab/llms.txt): Complete Markdown index of every term, comparison, and visual defect page.`,
-    `- [Installable Vocabulary Skill (SKILL.md)](${base}/vocab/skill.md): Drop-in coding-agent skill teaching Claude Code, Codex, and Antigravity exact UI terminology and ra verification commands.`,
-    "",
-  ].join("\n");
-}
-
 export { VOCAB_DISCIPLINES, VOCAB_PILLARS };

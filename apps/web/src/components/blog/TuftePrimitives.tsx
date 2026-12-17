@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { markProseColumns } from "../../lib/table-columns";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
@@ -9,15 +10,15 @@ export { VAPOR_FONT_FAMILY };
 
 export interface SectionHeadingProps {
   readonly id: string;
-  readonly children: ReactNode;
+  readonly children: string;
 }
 
 export function SectionHeading({ id, children }: SectionHeadingProps) {
   return (
-    <h2 id={id}>
+    <h2 id={id} tabIndex={-1}>
       <span className="anchor-heading">
-        <span>{children}</span>
-        <a className="anchor-link" href={`#${id}`} aria-label="Link to section">
+        <span>{harnessText(children)}</span>
+        <a className="anchor-link" href={`#${id}`} aria-label={`Direct link to ${children}`}>
           #
         </a>
       </span>
@@ -34,7 +35,7 @@ export function TufteNote({ label, children }: TufteNoteProps) {
   return (
     <aside className="vb-note" aria-label={label}>
       <span className="vb-note-label">{label}</span>
-      <div className="vb-note-body">{children}</div>
+      <div className="vb-note-body" data-type="reading">{typeof children === "string" ? harnessText(children) : children}</div>
     </aside>
   );
 }
@@ -78,7 +79,7 @@ export function MarginNote({ id, term, number, children }: MarginNoteProps) {
         )}
         <span className="vb-margin-note-term">{term}</span>
       </div>
-      <div className="vb-margin-note-body">{children}</div>
+      <div className="vb-margin-note-body" data-type="reading">{typeof children === "string" ? harnessText(children) : children}</div>
     </aside>
   );
 }
@@ -117,8 +118,8 @@ export function TakeawayCard({
   return (
     <aside className="vb-takeaway" id={id} aria-label={kicker}>
       <div className="vb-takeaway-kicker">{kicker}</div>
-      <p className="vb-takeaway-title">{title}</p>
-      {children && <div className="vb-takeaway-body">{children}</div>}
+      <p className="vb-takeaway-title" data-type="ui">{title}</p>
+      {children && <div className="vb-takeaway-body" data-type="reading">{typeof children === "string" ? harnessText(children) : children}</div>}
       {items && items.length > 0 && (
         <ul className="vb-takeaway-list">
           {items.map((item, idx) => (

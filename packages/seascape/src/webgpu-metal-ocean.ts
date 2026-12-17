@@ -35,6 +35,8 @@ import {
   type LeonidaDisplayMode,
   type LeonidaOceanParams,
 } from "./leonida-ocean.js";
+import { CloudLabWebGpuEngine } from "./cloud-lab-webgpu.js";
+import type { CloudLabPresetId } from "./cloud-lab-forms.js";
 import {
   GALACTIC_CENTER_EQ,
   GALACTIC_NORTH_EQ,
@@ -42,6 +44,8 @@ import {
 } from "./celestial-sky.js";
 import {
   acquireMetalWebGpuDevice,
+  createComputePipelineCompat,
+  createRenderPipelineCompat,
   GPU_BUFFER_USAGE,
   GPU_MAP_MODE_READ,
   GPU_TEXTURE_USAGE,
@@ -385,15 +389,18 @@ fn intersectPlanetShell(ro: vec3<f32>, rd: vec3<f32>, r: f32) -> vec2<f32> {
   return vec2<f32>(-b - s, -b + s);
 }
 
-fn hgCloud(cosT: f32, g: f32) -> f32 {
-  let g2 = g * g;
-  return (1.0 - g2) / (12.56637 * pow(max(1.0 + g2 - 2.0 * g * cosT, 0.002), 1.5));
+// Cloud Lab 4-lobe Henyey-Greenstein forward/backscatter phase function:
+// isotropic base + warm forward glow (g=0.64) + tight silver-lining spike (g=0.89) + backscatter (-0.28).
+fn hgLab(mu: f32, g: f32) -> f32 {
+  let d = max(1.0 + g * g - 2.0 * g * mu, 0.0008);
+  return (1.0 - g * g) / (d * sqrt(d));
 }
 
-fn cloudPhaseDual(cosT: f32, eccScale: f32) -> f32 {
-  let fwd = hgCloud(cosT, clamp(0.78 * eccScale, 0.05, 0.88));
-  let bwd = hgCloud(cosT, -0.26 * eccScale);
-  return mix(fwd, bwd, 0.28);
+fn cloudLabPhase(mu: f32) -> f32 {
+  return 0.22
+    + 0.335 * hgLab(mu, 0.64)
+    + 0.043 * hgLab(mu, 0.89)
+    + 0.130 * hgLab(mu, -0.28);
 }
 
 // 2D smooth quintic value noise + 4-octave rotated fBm for organic non-lattice weather fronts
@@ -541,13 +548,15 @@ fn sampleCloudDensityPlanet(p: vec3<f32>, withDetail: bool, hNormOut: ptr<functi
   }
 
   if (withDetail) {
-    // High-frequency 3D cauliflower erosion carves crisp billowy puffs along every edge!
+    // Cloud Lab multi-scale 3D cauliflower erosion carves crisp backlit wisps & clefts!
     let updraft = u.camPos.w * 0.024;
-    let detP = vec3<f32>(wx + wWarp.x * 2.2, altKm - updraft, wz + wWarp.y * 2.2) * (shapeFreq * 2.65);
-    let billowDet = billowNoise3(detP);
-    let detMod = mix(billowDet, 1.0 - billowDet, smoothstep(0.15, 0.72, hNorm));
-    let erodeStrength = (1.0 - d * 0.35) * 0.42;
-    d = clamp((d - detMod * erodeStrength) / max(1.0 - detMod * erodeStrength, 0.16), 0.0, 1.0);
+    let detP = vec3<f32>(wx + wWarp.x * 2.2, altKm - updraft, wz + wWarp.y * 2.2) * (shapeFreq * 2.55);
+    let billowA = billowNoise3(detP);
+    let billowB = billowNoise3(detP * 2.35 + vec3<f32>(billowA * 0.45, -billowA * 0.35, billowA * 0.28));
+    let billowDet = billowA * 0.68 + billowB * 0.32;
+    let detMod = mix(billowDet, 1.0 - billowDet, smoothstep(0.12, 0.74, hNorm));
+    let erodeStrength = (1.0 - d * 0.30) * 0.50;
+    d = clamp((d - detMod * erodeStrength) / max(1.0 - detMod * erodeStrength, 0.14), 0.0, 1.0);
   }
 
   return d * u.cloudSpec.y * densScale * (1.05 + rain * 0.35);
@@ -742,7 +751,9 @@ fn compositeCirrusVeil(
   *trans *= (1.0 - alpha * distFade * 0.65);
 }
 
-// Fast 5-tap continuous light march + Wrenninge (2013) 3-octave multi-scattering + powder-sugar contrast
+// Cloud Lab multi-order anisotropic scattering:
+// 5-step exponentially expanding light cone + Wrenninge multi-order optical depth +
+// upper sky AO cone + lower ocean-bounce cone + lobe-to-lobe indirect irradiance + frontal relief shoulder.
 fn evalCloudLighting(
   p: vec3<f32>,
   lightDir: vec3<f32>,
@@ -753,45 +764,56 @@ fn evalCloudLighting(
   hFrac: f32,
   localDensity: f32,
 ) -> vec3<f32> {
-  var lightSteps = array<f32, 3>(0.28, 1.02, 2.85);
-  var tau = 0.0;
+  var lightSteps = array<f32, 5>(0.11, 0.32, 0.78, 1.78, 3.85);
+  var tau = localDensity * 0.08;
   var prevD = 0.0;
   var dummyH = 0.0;
-  for (var i : u32 = 0u; i < 3u; i = i + 1u) {
+  for (var i : u32 = 0u; i < 5u; i = i + 1u) {
     let dist = lightSteps[i];
     let seg = dist - prevD;
     prevD = dist;
-    let sd = sampleCloudDensityPlanet(p + lightDir * dist, false, &dummyH);
+    let sd = sampleCloudDensityPlanet(p + lightDir * dist, i < 2u, &dummyH);
     tau += sd * seg;
   }
 
   let rain = u.nightAndBio.w;
-  let absScale = mix(0.72, 1.65, rain);
+  let absScale = mix(0.88, 1.75, rain);
   tau *= absScale;
 
-  // Wrenninge (2013) 4-octave multiple-scattering approximation:
-  // Real water droplets have albedo ~0.9999, keeping fair-weather cumulus luminous alabaster-white!
-  var direct = 0.0;
-  var a = 1.0;
-  var b = 1.0;
-  var c = 1.0;
-  for (var oct : u32 = 0u; oct < 4u; oct = oct + 1u) {
-    let ph = cloudPhaseDual(cosTheta, c);
-    direct += b * exp(-tau * a) * ph;
-    a *= 0.42;
-    b *= 0.62;
-    c *= 0.48;
-  }
+  // Cloud Lab upward sky ambient occlusion cone & lower ocean-bounce visibility cone
+  let upDir = normalize(p);
+  let upCover = 0.45 * sampleCloudDensityPlanet(p + upDir * 0.28, false, &dummyH)
+              + 0.35 * sampleCloudDensityPlanet(p + upDir * 0.78, false, &dummyH)
+              + 0.20 * sampleCloudDensityPlanet(p + upDir * 1.65, false, &dummyH);
+  let openSky = exp(-3.4 * upCover);
 
-  let silverLining = max(u.cloudExtra.w, 0.5);
-  let powder = mix(1.0, 1.0 - exp(-localDensity * 1.65 - tau * 0.45), 0.32 * (1.0 - clamp(cosTheta, 0.0, 1.0) * 0.55));
-  let silver = pow(max(cosTheta, 0.0), 6.0) * exp(-tau * 0.34) * 1.15 * silverLining;
-  let directLight = lightCol * ((direct * (1.95 + 0.45 * silverLining) + silver) * powder);
+  let downCover = 0.55 * sampleCloudDensityPlanet(p - upDir * 0.26, false, &dummyH)
+                + 0.45 * sampleCloudDensityPlanet(p - upDir * 0.72, false, &dummyH);
+  let openBelow = exp(-3.6 * downCover);
 
-  // Sculptural sky bounce: sunlit pearl-white tops vs cool cerulean/lavender shadowed undersides
-  let ambOcc = mix(0.62, 1.0, smoothstep(0.0, 0.78, hFrac)) * mix(0.68, 1.0, exp(-tau * 0.16));
-  let ambient = mix(ambBot, ambTop, smoothstep(0.06, 0.84, hFrac)) * ambOcc;
-  return directLight + ambient;
+  // Cloud Lab 4-lobe HG direct beam + 3 successive Wrenninge multiple-scattering orders
+  let mu = clamp(cosTheta, -1.0, 1.0);
+  let phase = cloudLabPhase(mu);
+  let beam = phase * exp(-tau);
+  let multiple = (0.406 + 0.103 * mu) * exp(-0.32 * tau)
+               + (0.221 + 0.020 * mu) * exp(-0.094 * tau)
+               + 0.068 * exp(-0.034 * tau);
+
+  // Neighboring sunlit lobe indirect bounce approximation
+  let indirect = (0.67 * exp(-0.21 * tau) + 0.33 * exp(-0.047 * tau)) * (0.26 + 0.34 * openSky);
+
+  // Decoupled sky fill & lower ocean/horizon bounce
+  let fill = ambTop * (0.09 + 0.16 * hFrac + (0.22 + 0.42 * hFrac) * openSky)
+           + ambBot * (0.22 + 0.20 * (1.0 - hFrac) + 0.26 * openBelow);
+
+  // Cloud Lab frontal relief headroom: prevents front-lit clouds from washing out flat
+  let back = smoothstep(0.03, 0.91, -mu);
+  let relief = mix(0.42, 1.0, openSky);
+  let shoulder = mix(1.0, 0.52 * relief + 0.08, back);
+
+  let silverBoost = max(u.cloudExtra.w, 0.65);
+  let directTerm = lightCol * (beam * (0.62 + 0.24 * silverBoost) + (multiple + indirect * 0.55) * 0.92);
+  return (directTerm + fill) * shoulder;
 }
 
 // Smooth 2-tier continuous volumetric cloud raymarch (ZERO brick clipping, ZERO box walls!)
@@ -917,7 +939,17 @@ fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection
     let avgDistKm = weightedDist / weightSum;
     let aerial = 1.0 - exp(-avgDistKm * 0.015);
     let hazeCol = evalAtmosphereSky(rd, false);
-    accumLight = mix(accumLight, hazeCol * (1.0 - trans), aerial * 0.56);
+    accumLight = mix(accumLight, hazeCol * (1.0 - trans), aerial * 0.52);
+  }
+
+  // Cloud Lab forward-scattering crepuscular shafts streaming through sunlit/moonlit gaps
+  if (!forReflection) {
+    let fwdShaft = pow(max(cosTheta, 0.0), 7.0);
+    if (fwdShaft > 0.01) {
+      let gapTransmission = trans * (1.0 - smoothstep(0.0, 0.88, trans) * 0.35);
+      let shaftIntensity = fwdShaft * (0.14 + 0.42 * gapTransmission) * (1.0 - rain * 0.75);
+      accumLight += lightCol * shaftIntensity * 0.24;
+    }
   }
 
   let finalTrans = mix(1.0, trans, horizFade);
@@ -2392,10 +2424,11 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
   }
 
   // Full 3-channel chromatic dispersion across R/G/B refractive indices for crisp prism glints!
+  // Alpha = 0.0 marks foreground geometry so post-process sky god rays never bleed through.
   let colR = traceGlassRay(o, d, 1.506, 1.326).r;
   let colG = traceGlassRay(o, d, 1.519, 1.334).g;
   let colB = traceGlassRay(o, d, 1.535, 1.344).b;
-  return vec4<f32>(max(vec3<f32>(colR, colG, colB), vec3<f32>(0.0)), 1.0);
+  return vec4<f32>(max(vec3<f32>(colR, colG, colB), vec3<f32>(0.0)), 0.0);
 }
 `;
 
@@ -2511,8 +2544,9 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
 
   if (mat.flags.x > 0.5) {
     // Crisp 2K Vapor Menu Bar + Rex display texture (exposure-compensated for day & night!)
+    // Alpha = 0.0 masks out sky god rays so sunlight never shines through the laptop screen.
     let lin = pow(max(albedoSample, vec3<f32>(0.0)), vec3<f32>(2.2));
-    return vec4<f32>(lin * mc.hemiSky.w, 1.0);
+    return vec4<f32>(lin * mc.hemiSky.w, 0.0);
   }
 
   let N = select(normalize(in.worldNrm), bumpNorm, mat.flags.z > 0.5);
@@ -2601,7 +2635,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4<f32> {
     * (0.04 + mc.lightDir.w * 0.15);
   col += vec3<f32>(0.16, 0.28, 0.56) * screenFill;
 
-  return vec4<f32>(col, 1.0);
+  return vec4<f32>(col, 0.0);
 }
 `;
 
@@ -2639,10 +2673,14 @@ const OCEAN_PRESENT_WGSL = /* wgsl */ `
 struct PresentUniforms {
   exposure : vec4<f32>, // x = exposureLin, y = renderModeIdx, z = rainAmount, w = timeSec
   rain     : vec4<f32>, // x = rainTilt, y = rainSpeed, z = nightFactor, w = twilightFactor
+  emitter  : vec4<f32>, // xy = sun/moon screen UV [0..1], z = horizonUvY, w = aspect
+  shaft    : vec4<f32>, // xyz = radial god-ray linear RGB, w = bloomScale
 };
 
 @group(0) @binding(0) var<uniform> pu : PresentUniforms;
 @group(0) @binding(1) var hdrTex : texture_2d<f32>;
+@group(0) @binding(2) var cloudTex : texture_2d<f32>;
+@group(0) @binding(3) var cloudSamp : sampler;
 
 struct VsOut {
   @builtin(position) pos : vec4<f32>,
@@ -2675,17 +2713,62 @@ fn linearToSrgb(c: vec3<f32>) -> vec3<f32> {
   return clamp(select(hi, lo, c <= vec3<f32>(0.0031308)), vec3<f32>(0.0), vec3<f32>(1.0));
 }
 
+// Cloud Lab transmittance-based radial crepuscular god rays.
+// Samples actual cloud transmittance (cloudTex.a) along 24 radial steps toward
+// the projected sun/moon emitter, extracting high-frequency openings & clefts.
+fn lightShafts(uv: vec2<f32>, noise: f32) -> vec3<f32> {
+  let shaftCol = pu.shaft.xyz;
+  if (max(shaftCol.r, max(shaftCol.g, shaftCol.b)) <= 0.0001) {
+    return vec3<f32>(0.0);
+  }
+  let ray = pu.emitter.xy - uv;
+  let r = length(ray * vec2<f32>(pu.emitter.w, 1.0));
+  if (r > 1.08) {
+    return vec3<f32>(0.0);
+  }
+  // Full strength across the sky, softly feathering just below the horizon line
+  let skyFade = 1.0 - smoothstep(pu.emitter.z - 0.025, pu.emitter.z + 0.14, uv.y);
+  if (skyFade <= 0.001) {
+    return vec3<f32>(0.0);
+  }
+  let stop = min(0.99, 0.52 / max(r, 0.001));
+  var flux = 0.0;
+  let blurOff = vec2<f32>(0.024 / max(pu.emitter.w, 0.5), 0.024);
+  for (var i = 0; i < 24; i = i + 1) {
+    let t = (f32(i) + noise) / 24.0;
+    let p = clamp(uv + ray * (t * stop), vec2<f32>(0.002), vec2<f32>(0.998));
+    let aperture = textureSampleLevel(cloudTex, cloudSamp, p, 0.0).a;
+    // Wide local transmittance baseline isolates crisp sunbeams through clefts & rims
+    let b0 = textureSampleLevel(cloudTex, cloudSamp, clamp(p + vec2<f32>( blurOff.x, 0.0), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let b1 = textureSampleLevel(cloudTex, cloudSamp, clamp(p - vec2<f32>( blurOff.x, 0.0), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let b2 = textureSampleLevel(cloudTex, cloudSamp, clamp(p + vec2<f32>(0.0,  blurOff.y), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let b3 = textureSampleLevel(cloudTex, cloudSamp, clamp(p - vec2<f32>(0.0,  blurOff.y), vec2<f32>(0.002), vec2<f32>(0.998)), 0.0).a;
+    let base = (b0 + b1 + b2 + b3) * 0.25;
+    // Combine sharp cleft openings with broad backlit halo transmission
+    let beam = max(0.0, aperture - 0.66 * base) + aperture * 0.16 * exp(-3.2 * r);
+    flux += beam * (0.45 + t);
+  }
+  let falloff = exp(-2.2 * r) * (1.0 - smoothstep(0.76, 1.12, r));
+  return shaftCol * (flux / 24.0) * falloff * skyFade;
+}
+
 @fragment
 fn fsMain(@builtin(position) fragPos : vec4<f32>) -> @location(0) vec4<f32> {
   let dims = vec2<i32>(textureDimensions(hdrTex));
   let coord = clamp(vec2<i32>(fragPos.xy), vec2<i32>(0), dims - vec2<i32>(1));
   let uv = fragPos.xy / max(vec2<f32>(dims), vec2<f32>(1.0));
-  let lin = textureLoad(hdrTex, coord, 0).rgb * pu.exposure.x;
+  let hdrSample = textureLoad(hdrTex, coord, 0);
+  var lin = hdrSample.rgb * pu.exposure.x;
+  let skyMask = hdrSample.a;
+
+  let grain = fract(52.9829189 * fract(dot(fragPos.yx, vec2<f32>(0.06711056, 0.00583715))));
+  let beams = lightShafts(uv, grain);
+  lin += beams * skyMask;
 
   var mapped = acesFilm(lin);
   // Subtle filmic saturation balance & soft optical vignette
   let g = dot(mapped, vec3<f32>(0.2126, 0.7152, 0.0722));
-  mapped = clamp(mix(vec3<f32>(g), mapped, 1.05), vec3<f32>(0.0), vec3<f32>(1.0));
+  mapped = clamp(mix(vec3<f32>(g), mapped, 1.06), vec3<f32>(0.0), vec3<f32>(1.0));
   let vc = uv - vec2<f32>(0.5);
   mapped *= 1.0 - smoothstep(0.42, 1.08, sqrt(dot(vc, vc) * 2.0)) * 0.11;
 
@@ -2960,11 +3043,12 @@ export class WebGpuMetalOceanEngine {
   private cloudRawTex!: GPUTextureLike;
   private cloudHistoryTex0!: GPUTextureLike;
   private cloudHistoryTex1!: GPUTextureLike;
+  private readonly cloudLab: CloudLabWebGpuEngine;
   private cloudTraceBindGroup: unknown;
   private cloudResolveBindGroups: [unknown, unknown] = [null, null];
   private oceanSceneBindGroups: [unknown, unknown] = [null, null];
   private starBindGroups: [unknown, unknown] = [null, null];
-  private presentBindGroup: unknown;
+  private presentBindGroups: [unknown, unknown] = [null, null];
 
   private glassConfig: MetalGlassConfig | null = null;
   private glassVBuf: GPUBufferLike | null = null;
@@ -3003,6 +3087,21 @@ export class WebGpuMetalOceanEngine {
   private width = 1;
   private height = 1;
   private disposed = false;
+  private cloudScale = 0.5;
+  private causticIntervalSec = 0.05;
+  private enableReadbacks = true;
+  private readonly maxInFlightFrames: number;
+  private inFlightFrames = 0;
+  private submittedFrames = 0;
+
+  // Reusable per-frame uniform staging buffers (zero per-frame Float32Array GC)
+  private readonly fftDataBuf = new Float32Array(8);
+  private readonly sceneDataBuf = new Float32Array(72);
+  private readonly cloudTempDataBuf = new Float32Array(32);
+  private readonly presentDataBuf = new Float32Array(16);
+  private readonly starDataBuf = new Float32Array(36);
+  private readonly meshCamDataBuf = new Float32Array(52);
+  private readonly glassDataBuf = new Float32Array(60);
 
   private constructor(
     device: GPUDeviceLike,
@@ -3012,10 +3111,37 @@ export class WebGpuMetalOceanEngine {
     height: number,
     screenWidth: number,
     screenHeight: number,
+    cloudLab: CloudLabWebGpuEngine,
+    pipelines: {
+      readonly fftHorizPipeline: GPUComputePipelineLike;
+      readonly fftVertPipeline: GPUComputePipelineLike;
+      readonly cloudBrickPipeline: GPUComputePipelineLike;
+      readonly cloudTracePipeline: GPUComputePipelineLike;
+      readonly cloudResolvePipeline: GPUComputePipelineLike;
+      readonly oceanScenePipeline: GPUComputePipelineLike;
+      readonly starPipeline: GPURenderPipelineLike;
+      readonly causticClearPipeline: GPUComputePipelineLike;
+      readonly causticPhotonPipeline: GPUComputePipelineLike;
+      readonly causticResolvePipeline: GPUComputePipelineLike;
+      readonly glassPipeline: GPURenderPipelineLike;
+      readonly meshPipeline: GPURenderPipelineLike;
+      readonly mipBlitPipeline: GPURenderPipelineLike;
+      readonly presentPipeline: GPURenderPipelineLike;
+    },
+    options?: {
+      readonly cloudScale?: number | undefined;
+      readonly causticIntervalSec?: number | undefined;
+      readonly enableReadbacks?: boolean | undefined;
+      readonly maxInFlightFrames?: number | undefined;
+    },
   ) {
     this.device = device;
     this.caps = caps;
     this.ctx = ctx;
+    this.cloudScale = Math.max(0.25, Math.min(0.65, options?.cloudScale ?? 0.5));
+    this.causticIntervalSec = Math.max(0.03, options?.causticIntervalSec ?? 0.05);
+    this.enableReadbacks = options?.enableReadbacks ?? true;
+    this.maxInFlightFrames = Math.max(1, Math.min(4, Math.floor(options?.maxInFlightFrames ?? 2)));
 
     this.fftUniformBuf = device.createBuffer({
       label: "metal-fft-u",
@@ -3064,9 +3190,10 @@ export class WebGpuMetalOceanEngine {
 
     this.presentUniformBuf = device.createBuffer({
       label: "metal-present-u",
-      size: 32,
+      size: 64,
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
     });
+    this.cloudLab = cloudLab;
 
     this.meshCamUniformBuf = device.createBuffer({
       label: "metal-mesh-cam-u",
@@ -3163,186 +3290,20 @@ export class WebGpuMetalOceanEngine {
       }
     }
 
-    const fftMod = device.createShaderModule({ label: "metal-fft", code: OCEAN_FFT_WGSL });
-    this.fftHorizPipeline = device.createComputePipeline({
-      label: "metal-fft-h",
-      layout: "auto",
-      compute: { module: fftMod, entryPoint: "fftHorizontal" },
-    });
-    this.fftVertPipeline = device.createComputePipeline({
-      label: "metal-fft-v",
-      layout: "auto",
-      compute: { module: fftMod, entryPoint: "fftVertical" },
-    });
-
-    this.cloudBrickPipeline = device.createComputePipeline({
-      label: "metal-cloud-bricks",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-bricks", code: CLOUD_BRICK_WGSL }),
-        entryPoint: "main",
-      },
-    });
-
-    this.cloudTracePipeline = device.createComputePipeline({
-      label: "metal-cloud-trace",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-trace", code: CLOUD_TRACE_WGSL }),
-        entryPoint: "main",
-      },
-    });
-
-    this.cloudResolvePipeline = device.createComputePipeline({
-      label: "metal-cloud-resolve",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-resolve", code: CLOUD_RESOLVE_WGSL }),
-        entryPoint: "main",
-      },
-    });
-
-    this.oceanScenePipeline = device.createComputePipeline({
-      label: "metal-ocean-scene",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({
-          label: "ocean-scene",
-          code: buildOceanSceneWgsl(caps.hasF16),
-        }),
-        entryPoint: "main",
-      },
-    });
-
-    const starMod = device.createShaderModule({ label: "metal-stars", code: METAL_STARS_WGSL });
-    this.starPipeline = device.createRenderPipeline({
-      label: "metal-stars-j2000",
-      layout: "auto",
-      vertex: { module: starMod, entryPoint: "vsMain" },
-      fragment: {
-        module: starMod,
-        entryPoint: "fsMain",
-        targets: [
-          {
-            format: "rgba16float",
-            blend: {
-              color: { srcFactor: "one", dstFactor: "one", operation: "add" },
-              alpha: { srcFactor: "zero", dstFactor: "one", operation: "add" },
-            },
-          },
-        ],
-      },
-      primitive: { topology: "triangle-list", cullMode: "none" },
-    });
-
-    this.causticClearPipeline = device.createComputePipeline({
-      label: "metal-caustic-clear",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "caustic-clear", code: GLASS_CAUSTIC_CLEAR_WGSL }),
-        entryPoint: "main",
-      },
-    });
-    this.causticPhotonPipeline = device.createComputePipeline({
-      label: "metal-caustic-photon",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "caustic-photon", code: GLASS_CAUSTIC_PHOTON_WGSL }),
-        entryPoint: "main",
-      },
-    });
-    this.causticResolvePipeline = device.createComputePipeline({
-      label: "metal-caustic-resolve",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "caustic-resolve", code: GLASS_CAUSTIC_RESOLVE_WGSL }),
-        entryPoint: "main",
-      },
-    });
-
-    const glassMod = device.createShaderModule({ label: "metal-glass", code: METAL_GLASS_WGSL });
-    this.glassPipeline = device.createRenderPipeline({
-      label: "metal-glass-raytrace",
-      layout: "auto",
-      vertex: {
-        module: glassMod,
-        entryPoint: "vsMain",
-        buffers: [
-          {
-            arrayStride: 3 * 4,
-            attributes: [{ shaderLocation: 0, offset: 0, format: "float32x3" }],
-          },
-        ],
-      },
-      fragment: {
-        module: glassMod,
-        entryPoint: "fsMain",
-        targets: [{ format: "rgba16float" }],
-      },
-      primitive: { topology: "triangle-list", cullMode: "back" },
-      depthStencil: {
-        format: "depth24plus",
-        depthWriteEnabled: true,
-        depthCompare: "less",
-      },
-    });
-
-    const meshMod = device.createShaderModule({ label: "metal-mesh", code: METAL_MESH_WGSL });
-    this.meshPipeline = device.createRenderPipeline({
-      label: "metal-mesh-pbr",
-      layout: "auto",
-      vertex: {
-        module: meshMod,
-        entryPoint: "vsMain",
-        buffers: [
-          {
-            arrayStride: 8 * 4,
-            attributes: [
-              { shaderLocation: 0, offset: 0, format: "float32x3" },
-              { shaderLocation: 1, offset: 3 * 4, format: "float32x3" },
-              { shaderLocation: 2, offset: 6 * 4, format: "float32x2" },
-            ],
-          },
-        ],
-      },
-      fragment: {
-        module: meshMod,
-        entryPoint: "fsMain",
-        targets: [{ format: "rgba16float" }],
-      },
-      primitive: { topology: "triangle-list", cullMode: "none" },
-      depthStencil: {
-        format: "depth24plus",
-        depthWriteEnabled: true,
-        depthCompare: "less",
-      },
-    });
-
-    const mipMod = device.createShaderModule({ label: "metal-mip-blit", code: MIP_BLIT_WGSL });
-    this.mipBlitPipeline = device.createRenderPipeline({
-      label: "metal-mip-blit",
-      layout: "auto",
-      vertex: { module: mipMod, entryPoint: "vsMain" },
-      fragment: {
-        module: mipMod,
-        entryPoint: "fsMain",
-        targets: [{ format: "rgba8unorm" }],
-      },
-      primitive: { topology: "triangle-list" },
-    });
-
-    const presentMod = device.createShaderModule({ label: "metal-present", code: OCEAN_PRESENT_WGSL });
-    this.presentPipeline = device.createRenderPipeline({
-      label: "metal-present",
-      layout: "auto",
-      vertex: { module: presentMod, entryPoint: "vsMain" },
-      fragment: {
-        module: presentMod,
-        entryPoint: "fsMain",
-        targets: [{ format: caps.preferredFormat }],
-      },
-      primitive: { topology: "triangle-list" },
-    });
+    this.fftHorizPipeline = pipelines.fftHorizPipeline;
+    this.fftVertPipeline = pipelines.fftVertPipeline;
+    this.cloudBrickPipeline = pipelines.cloudBrickPipeline;
+    this.cloudTracePipeline = pipelines.cloudTracePipeline;
+    this.cloudResolvePipeline = pipelines.cloudResolvePipeline;
+    this.oceanScenePipeline = pipelines.oceanScenePipeline;
+    this.starPipeline = pipelines.starPipeline;
+    this.causticClearPipeline = pipelines.causticClearPipeline;
+    this.causticPhotonPipeline = pipelines.causticPhotonPipeline;
+    this.causticResolvePipeline = pipelines.causticResolvePipeline;
+    this.glassPipeline = pipelines.glassPipeline;
+    this.meshPipeline = pipelines.meshPipeline;
+    this.mipBlitPipeline = pipelines.mipBlitPipeline;
+    this.presentPipeline = pipelines.presentPipeline;
 
     this.fftHorizBindGroup = device.createBindGroup({
       layout: this.fftHorizPipeline.getBindGroupLayout(0),
@@ -3400,6 +3361,13 @@ export class WebGpuMetalOceanEngine {
     width: number,
     height: number,
     screenSize: readonly [number, number] = [16, 16],
+    options?: {
+      readonly onDeviceLost?: ((info: { readonly message: string; readonly reason?: string }) => void) | undefined;
+      readonly cloudScale?: number | undefined;
+      readonly causticIntervalSec?: number | undefined;
+      readonly enableReadbacks?: boolean | undefined;
+      readonly maxInFlightFrames?: number | undefined;
+    },
   ): Promise<WebGpuMetalOceanEngine | null> {
     const handle = await acquireMetalWebGpuDevice();
     if (!handle) return null;
@@ -3410,21 +3378,287 @@ export class WebGpuMetalOceanEngine {
       return null;
     }
 
-    ctx.configure({
-      device: handle.device,
-      format: handle.caps.preferredFormat,
-      alphaMode: "opaque",
-    });
+    const { device, caps } = handle;
+    try {
+      ctx.configure({
+        device,
+        format: caps.preferredFormat,
+        alphaMode: "opaque",
+      });
 
-    return new WebGpuMetalOceanEngine(
-      handle.device,
-      handle.caps,
-      ctx,
-      width,
-      height,
-      screenSize[0],
-      screenSize[1],
-    );
+      const fftMod = device.createShaderModule({ label: "metal-fft", code: OCEAN_FFT_WGSL });
+      const starMod = device.createShaderModule({ label: "metal-stars", code: METAL_STARS_WGSL });
+      const glassMod = device.createShaderModule({ label: "metal-glass", code: METAL_GLASS_WGSL });
+      const meshMod = device.createShaderModule({ label: "metal-mesh", code: METAL_MESH_WGSL });
+      const mipMod = device.createShaderModule({ label: "metal-mip-blit", code: MIP_BLIT_WGSL });
+      const presentMod = device.createShaderModule({ label: "metal-present", code: OCEAN_PRESENT_WGSL });
+
+      // Compile all 17 compute/render pipelines off the main thread concurrently
+      const [
+        cloudLab,
+        fftHorizPipeline,
+        fftVertPipeline,
+        cloudBrickPipeline,
+        cloudTracePipeline,
+        cloudResolvePipeline,
+        oceanScenePipeline,
+        starPipeline,
+        causticClearPipeline,
+        causticPhotonPipeline,
+        causticResolvePipeline,
+        glassPipeline,
+        meshPipeline,
+        mipBlitPipeline,
+        presentPipeline,
+      ] = await Promise.all([
+        CloudLabWebGpuEngine.createAsync(device),
+        createComputePipelineCompat(device, {
+          label: "metal-fft-h",
+          layout: "auto",
+          compute: { module: fftMod, entryPoint: "fftHorizontal" },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-fft-v",
+          layout: "auto",
+          compute: { module: fftMod, entryPoint: "fftVertical" },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-cloud-bricks",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-bricks", code: CLOUD_BRICK_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-cloud-trace",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-trace", code: CLOUD_TRACE_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-cloud-resolve",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-resolve", code: CLOUD_RESOLVE_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-ocean-scene",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({
+              label: "ocean-scene",
+              code: buildOceanSceneWgsl(caps.hasF16),
+            }),
+            entryPoint: "main",
+          },
+        }),
+        createRenderPipelineCompat(device, {
+          label: "metal-stars-j2000",
+          layout: "auto",
+          vertex: { module: starMod, entryPoint: "vsMain" },
+          fragment: {
+            module: starMod,
+            entryPoint: "fsMain",
+            targets: [
+              {
+                format: "rgba16float",
+                blend: {
+                  color: { srcFactor: "one", dstFactor: "one", operation: "add" },
+                  alpha: { srcFactor: "zero", dstFactor: "one", operation: "add" },
+                },
+              },
+            ],
+          },
+          primitive: { topology: "triangle-list", cullMode: "none" },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-caustic-clear",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "caustic-clear", code: GLASS_CAUSTIC_CLEAR_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-caustic-photon",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "caustic-photon", code: GLASS_CAUSTIC_PHOTON_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "metal-caustic-resolve",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "caustic-resolve", code: GLASS_CAUSTIC_RESOLVE_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createRenderPipelineCompat(device, {
+          label: "metal-glass-raytrace",
+          layout: "auto",
+          vertex: {
+            module: glassMod,
+            entryPoint: "vsMain",
+            buffers: [
+              {
+                arrayStride: 3 * 4,
+                attributes: [{ shaderLocation: 0, offset: 0, format: "float32x3" }],
+              },
+            ],
+          },
+          fragment: {
+            module: glassMod,
+            entryPoint: "fsMain",
+            targets: [{ format: "rgba16float" }],
+          },
+          primitive: { topology: "triangle-list", cullMode: "back" },
+          depthStencil: {
+            format: "depth24plus",
+            depthWriteEnabled: true,
+            depthCompare: "less",
+          },
+        }),
+        createRenderPipelineCompat(device, {
+          label: "metal-mesh-pbr",
+          layout: "auto",
+          vertex: {
+            module: meshMod,
+            entryPoint: "vsMain",
+            buffers: [
+              {
+                arrayStride: 8 * 4,
+                attributes: [
+                  { shaderLocation: 0, offset: 0, format: "float32x3" },
+                  { shaderLocation: 1, offset: 3 * 4, format: "float32x3" },
+                  { shaderLocation: 2, offset: 6 * 4, format: "float32x2" },
+                ],
+              },
+            ],
+          },
+          fragment: {
+            module: meshMod,
+            entryPoint: "fsMain",
+            targets: [{ format: "rgba16float" }],
+          },
+          primitive: { topology: "triangle-list", cullMode: "none" },
+          depthStencil: {
+            format: "depth24plus",
+            depthWriteEnabled: true,
+            depthCompare: "less",
+          },
+        }),
+        createRenderPipelineCompat(device, {
+          label: "metal-mip-blit",
+          layout: "auto",
+          vertex: { module: mipMod, entryPoint: "vsMain" },
+          fragment: {
+            module: mipMod,
+            entryPoint: "fsMain",
+            targets: [{ format: "rgba8unorm" }],
+          },
+          primitive: { topology: "triangle-list" },
+        }),
+        createRenderPipelineCompat(device, {
+          label: "metal-present",
+          layout: "auto",
+          vertex: { module: presentMod, entryPoint: "vsMain" },
+          fragment: {
+            module: presentMod,
+            entryPoint: "fsMain",
+            targets: [{ format: caps.preferredFormat }],
+          },
+          primitive: { topology: "triangle-list" },
+        }),
+      ]);
+
+      const engine = new WebGpuMetalOceanEngine(
+        device,
+        caps,
+        ctx,
+        width,
+        height,
+        screenSize[0],
+        screenSize[1],
+        cloudLab,
+        {
+          fftHorizPipeline,
+          fftVertPipeline,
+          cloudBrickPipeline,
+          cloudTracePipeline,
+          cloudResolvePipeline,
+          oceanScenePipeline,
+          starPipeline,
+          causticClearPipeline,
+          causticPhotonPipeline,
+          causticResolvePipeline,
+          glassPipeline,
+          meshPipeline,
+          mipBlitPipeline,
+          presentPipeline,
+        },
+        options,
+      );
+
+      void device.lost
+        ?.then((info) => {
+          if (engine.disposed) return;
+          engine.disposed = true;
+          options?.onDeviceLost?.(info);
+        })
+        .catch(() => {});
+
+      return engine;
+    } catch {
+      try {
+        device.destroy();
+      } catch {
+        // ignore cleanup failure
+      }
+      return null;
+    }
+  }
+
+  canAcceptFrame(): boolean {
+    return !this.disposed && this.inFlightFrames < this.maxInFlightFrames;
+  }
+
+  private qualityResizePending = false;
+
+  setQualityOptions(opts: {
+    readonly cloudScale?: number | undefined;
+    readonly causticIntervalSec?: number | undefined;
+    readonly enableReadbacks?: boolean | undefined;
+    readonly deferResize?: boolean | undefined;
+  }): void {
+    if (this.disposed) return;
+    let needResize = false;
+    if (typeof opts.cloudScale === "number" && Number.isFinite(opts.cloudScale)) {
+      const next = Math.max(0.25, Math.min(0.65, opts.cloudScale));
+      if (Math.abs(next - this.cloudScale) > 0.01) {
+        this.cloudScale = next;
+        needResize = true;
+      }
+    }
+    if (typeof opts.causticIntervalSec === "number" && Number.isFinite(opts.causticIntervalSec)) {
+      this.causticIntervalSec = Math.max(0.03, opts.causticIntervalSec);
+    }
+    if (typeof opts.enableReadbacks === "boolean") {
+      this.enableReadbacks = opts.enableReadbacks;
+    }
+    if (needResize) {
+      if (opts.deferResize) {
+        this.qualityResizePending = true;
+      } else {
+        this.resize(this.width, this.height, true);
+      }
+    }
   }
 
   private createMipmappedCanvasTexture(
@@ -3557,6 +3791,7 @@ export class WebGpuMetalOceanEngine {
   }
 
   setMeshes(specs: readonly MetalMeshUploadSpec[]): void {
+    if (this.disposed) return;
     for (const m of this.meshes) {
       m.vBuf.destroy();
       m.iBuf.destroy();
@@ -3707,10 +3942,13 @@ export class WebGpuMetalOceanEngine {
     );
   }
 
-  resize(width: number, height: number): void {
+  resize(width: number, height: number, force = false): void {
+    if (this.disposed) return;
     const w = Math.max(64, Math.round(width));
     const h = Math.max(64, Math.round(height));
-    if (w === this.width && h === this.height && this.hdrTex && this.depthTex && this.cloudRawTex) return;
+    const mustResize = force || this.qualityResizePending;
+    if (!mustResize && w === this.width && h === this.height && this.hdrTex && this.depthTex && this.cloudRawTex) return;
+    this.qualityResizePending = false;
 
     this.hdrTex?.destroy();
     this.depthTex?.destroy();
@@ -3720,8 +3958,8 @@ export class WebGpuMetalOceanEngine {
 
     this.width = w;
     this.height = h;
-    this.cloudW = Math.max(128, Math.round(w * 0.50));
-    this.cloudH = Math.max(72, Math.round(h * 0.50));
+    this.cloudW = Math.max(128, Math.round(w * this.cloudScale));
+    this.cloudH = Math.max(72, Math.round(h * this.cloudScale));
     this.cloudHistoryValid = false;
 
     this.hdrTex = this.device.createTexture({
@@ -3843,24 +4081,69 @@ export class WebGpuMetalOceanEngine {
       }),
     ];
 
-    this.presentBindGroup = this.device.createBindGroup({
-      layout: this.presentPipeline.getBindGroupLayout(0),
-      entries: [
-        { binding: 0, resource: { buffer: this.presentUniformBuf } },
-        { binding: 1, resource: hdrView },
-      ],
-    });
+    this.presentBindGroups = [
+      this.device.createBindGroup({
+        layout: this.presentPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.presentUniformBuf } },
+          { binding: 1, resource: hdrView },
+          { binding: 2, resource: cloudHist0View },
+          { binding: 3, resource: this.mipSampler },
+        ],
+      }),
+      this.device.createBindGroup({
+        layout: this.presentPipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.presentUniformBuf } },
+          { binding: 1, resource: hdrView },
+          { binding: 2, resource: cloudHist1View },
+          { binding: 3, resource: this.mipSampler },
+        ],
+      }),
+    ];
   }
 
   render(
     params: LeonidaOceanParams,
     camera: MetalOceanCamera,
     simTimeSec: number,
-    opts?: { readonly naniteCloudBrickDebug?: boolean },
-  ): void {
-    if (this.disposed) return;
+    opts?: {
+      readonly naniteCloudBrickDebug?: boolean;
+      readonly curatedSunDir?: readonly [number, number, number];
+      readonly curatedMoonDir?: readonly [number, number, number];
+      readonly curatedMoonIllumination?: number;
+      readonly curatedNightFactor?: number;
+      readonly curatedTwilightFactor?: number;
+      readonly curatedExposureGain?: number;
+      readonly cloudLabPreset?: CloudLabPresetId;
+      readonly cloudLabSeed?: number;
+      readonly cloudLabDirect?: readonly [number, number, number];
+      readonly cloudLabSky?: readonly [number, number, number];
+      readonly cloudLabBounce?: readonly [number, number, number];
+      readonly cloudLabRays?: number;
+      readonly cloudLabHaze?: number;
+      readonly cloudLabHalo?: number;
+      readonly bypassBackpressure?: boolean;
+    },
+  ): boolean {
+    if (this.disposed) return false;
+    if (!opts?.bypassBackpressure && this.inFlightFrames >= this.maxInFlightFrames) {
+      return false;
+    }
 
-    const solar = evaluateSolarState(params);
+    const baseSolar = evaluateSolarState(params);
+    const solar = opts?.curatedSunDir
+      ? {
+          ...baseSolar,
+          sunDir: opts.curatedSunDir,
+          sunElevationDeg: (Math.asin(Math.max(-1, Math.min(1, opts.curatedSunDir[1]))) * 180) / Math.PI,
+          moonDir: opts.curatedMoonDir ?? baseSolar.moonDir,
+          moonIllumination: opts.curatedMoonIllumination ?? baseSolar.moonIllumination,
+          nightFactor: opts.curatedNightFactor ?? baseSolar.nightFactor,
+          twilightFactor: opts.curatedTwilightFactor ?? baseSolar.twilightFactor,
+          autoExposureGain: opts.curatedExposureGain ?? baseSolar.autoExposureGain,
+        }
+      : baseSolar;
     const prof = CLOUD_FORMATION_PROFILES[params.cloudFormation];
     const windRad = (params.windAngleDeg * Math.PI) / 180;
     const windSpeedCloud = (0.045 + params.windSpeedMps * 0.012) * params.cloudWindSpeed;
@@ -3897,10 +4180,15 @@ export class WebGpuMetalOceanEngine {
     const L1 = 44;
     const L2 = 11;
 
-    const fftData = new Float32Array([
-      params.windSpeedMps, windRad, simTimeSec, params.choppiness,
-      L0, L1, L2, params.swell,
-    ]);
+    const fftData = this.fftDataBuf;
+    fftData[0] = params.windSpeedMps;
+    fftData[1] = windRad;
+    fftData[2] = simTimeSec;
+    fftData[3] = params.choppiness;
+    fftData[4] = L0;
+    fftData[5] = L1;
+    fftData[6] = L2;
+    fftData[7] = params.swell;
     this.device.queue.writeBuffer(this.fftUniformBuf, 0, fftData);
 
     const sandLin = hexToLinearRgb(params.sandColorHex);
@@ -3916,7 +4204,8 @@ export class WebGpuMetalOceanEngine {
       this.cloudHistoryValid = false;
     }
 
-    const sceneData = new Float32Array([
+    const sceneData = this.sceneDataBuf;
+    sceneData.set([
       pos[0], pos[1], pos[2], simTimeSec,
       rx, ry, rz, tanHalfFov,
       ux, uy, uz, aspect,
@@ -3942,7 +4231,7 @@ export class WebGpuMetalOceanEngine {
     // Rotation-only ViewProj for exact sky-ray temporal reprojection
     const curRotViewProj = buildViewProjMat4([0, 0, 0], [fx, fy, fz], camera.fovDeg, aspect, 0.2, 120);
     const historyBlend = this.cloudHistoryValid ? 0.78 : 0.0;
-    const cloudTempData = new Float32Array(32);
+    const cloudTempData = this.cloudTempDataBuf;
     cloudTempData.set(this.cloudHistoryValid ? this.prevRotViewProj : curRotViewProj, 0);
     cloudTempData.set([rx, ry, rz, tanHalfFov], 16);
     cloudTempData.set([ux, uy, uz, aspect], 20);
@@ -3952,25 +4241,89 @@ export class WebGpuMetalOceanEngine {
 
     const rainTilt = Math.max(-0.32, Math.min(0.32, Math.cos(windRad) * (0.04 + params.windSpeedMps * 0.015)));
     const rainSpeed = 0.85 + params.rainAmount * 0.55;
-    this.device.queue.writeBuffer(
-      this.presentUniformBuf,
-      0,
-      new Float32Array([
-        exposureLin,
-        modeIndex,
-        params.rainAmount,
-        simTimeSec,
-        rainTilt,
-        rainSpeed,
-        solar.nightFactor,
-        solar.twilightFactor,
-      ]),
-    );
+    // Project active Sun/Moon direction & horizon line into screen UV for Cloud Lab radial god rays
+    const isNightCloud = solar.nightFactor > 0.55;
+    const activeLightDir = isNightCloud ? solar.moonDir : solar.sunDir;
+    const ldFwd = activeLightDir[0] * fx + activeLightDir[1] * fy + activeLightDir[2] * fz;
+    const ldRgt = activeLightDir[0] * rx + activeLightDir[1] * ry + activeLightDir[2] * rz;
+    const ldUp = activeLightDir[0] * ux + activeLightDir[1] * uy + activeLightDir[2] * uz;
+    const emitterU = ldFwd > 0.01 ? 0.5 + (ldRgt / (ldFwd * tanHalfFov * aspect)) * 0.5 : 0.5;
+    const emitterV = ldFwd > 0.01 ? 0.5 - (ldUp / (ldFwd * tanHalfFov)) * 0.5 : 0.25;
+
+    // Project horizontal forward direction to screen V for horizon god-ray feathering
+    const hFwdLen = Math.hypot(fx, fz) || 1;
+    const hx = fx / hFwdLen;
+    const hz = fz / hFwdLen;
+    const hDotF = hx * fx + hz * fz;
+    const hDotU = hx * ux + hz * uz;
+    const horizonUvY = hDotF > 0.01 ? 0.5 - (hDotU / (hDotF * tanHalfFov)) * 0.5 : 0.52;
+
+    // Derive rich Cloud Lab lighting spectra (use caller's curated rig when supplied)
+    const warmTw = solar.twilightFactor;
+    const cloudDirect: readonly [number, number, number] = opts?.cloudLabDirect
+      ? opts.cloudLabDirect
+      : isNightCloud
+        ? [0.34, 0.56, 0.9]
+        : [
+            2.9 + warmTw * 2.95,
+            2.6 - warmTw * 0.72,
+            2.3 - warmTw * 1.68,
+          ];
+    const cloudSky: readonly [number, number, number] = opts?.cloudLabSky
+      ? opts.cloudLabSky
+      : isNightCloud
+        ? [0.05, 0.095, 0.21]
+        : [
+            0.32 - warmTw * 0.06,
+            0.48 - warmTw * 0.24,
+            0.82 - warmTw * 0.34,
+          ];
+    const cloudBounce: readonly [number, number, number] = opts?.cloudLabBounce
+      ? opts.cloudLabBounce
+      : isNightCloud
+        ? [0.012, 0.022, 0.044]
+        : [
+            0.12 + warmTw * 0.06,
+            0.14 - warmTw * 0.06,
+            0.2 - warmTw * 0.11,
+          ];
+    const cloudRays = opts?.cloudLabRays ?? (isNightCloud ? 0.95 : 1.55);
+    const cloudHaze = opts?.cloudLabHaze ?? (isNightCloud ? 0.72 : 1.15);
+    const cloudHalo = opts?.cloudLabHalo ?? (isNightCloud ? 0.62 : 1.18);
+
+    const edgeMargin = Math.min(emitterU, emitterV, 1 - emitterU, 1 - emitterV);
+    const inFront = ldFwd > 0.05;
+    const shaftEnergy = inFront
+      ? Math.min(1, Math.max(0, (edgeMargin + 0.28) * 3.2)) * cloudRays * cloudHaze * cloudHalo
+      : 0;
+    const shaftGain = isNightCloud ? 0.85 : 2.15;
+    const shaftR = Math.sqrt(Math.max(0, cloudDirect[0])) * shaftEnergy * shaftGain;
+    const shaftG = Math.sqrt(Math.max(0, cloudDirect[1])) * shaftEnergy * shaftGain;
+    const shaftB = Math.sqrt(Math.max(0, cloudDirect[2])) * shaftEnergy * shaftGain;
+
+    const presentData = this.presentDataBuf;
+    presentData[0] = exposureLin;
+    presentData[1] = modeIndex;
+    presentData[2] = params.rainAmount;
+    presentData[3] = simTimeSec;
+    presentData[4] = rainTilt;
+    presentData[5] = rainSpeed;
+    presentData[6] = solar.nightFactor;
+    presentData[7] = solar.twilightFactor;
+    presentData[8] = emitterU;
+    presentData[9] = emitterV;
+    presentData[10] = horizonUvY;
+    presentData[11] = aspect;
+    presentData[12] = shaftR;
+    presentData[13] = shaftG;
+    presentData[14] = shaftB;
+    presentData[15] = 1.0;
+    this.device.queue.writeBuffer(this.presentUniformBuf, 0, presentData);
 
     // Update real J2000 starfield uniforms (crisp pinpoint stars aligned with Milky Way)
     const dprScale = Math.max(1.0, Math.min(2.0, this.width / 1280));
     const starFluxGain = 1.0 / Math.max(exposureLin, 0.95);
-    const starData = new Float32Array(36);
+    const starData = this.starDataBuf;
     starData.set(curRotViewProj, 0);
     starData.set([m[0]!, m[1]!, m[2]!, solar.nightFactor], 16);
     starData.set([m[3]!, m[4]!, m[5]!, solar.moonIllumination], 20);
@@ -4084,7 +4437,7 @@ export class WebGpuMetalOceanEngine {
       const gPos = this.glassConfig?.position ?? [0, 0, 0];
       const gScale = this.glassConfig?.scale ?? 0;
 
-      const meshCam = new Float32Array(52);
+      const meshCam = this.meshCamDataBuf;
       meshCam.set(vp, 0);
       meshCam.set([pos[0], pos[1], pos[2], exposureLin], 16);
       meshCam.set([lightDir[0], Math.max(0.25, lightDir[1]), lightDir[2], solar.nightFactor], 20);
@@ -4103,7 +4456,7 @@ export class WebGpuMetalOceanEngine {
         const tiltX = sloshAmp * (Math.sin(simTimeSec * 1.65) + 0.45 * Math.sin(simTimeSec * 2.9 + 1.1));
         const tiltZ = sloshAmp * (Math.cos(simTimeSec * 1.42 + 0.7) + 0.4 * Math.sin(simTimeSec * 2.55));
 
-        const glassU = new Float32Array(60);
+        const glassU = this.glassDataBuf;
         glassU.set(vp, 0);
         glassU.set([pos[0], pos[1], pos[2], simTimeSec], 16);
         glassU.set([gPos[0], gPos[1], gPos[2], gScale], 20);
@@ -4118,10 +4471,12 @@ export class WebGpuMetalOceanEngine {
         glassU.set([6.1, -1.155, 2.395, solar.twilightFactor], 56);
         this.device.queue.writeBuffer(this.glassUniformBuf, 0, glassU);
 
-        // Throttle 36k-ray photon caustic updates to ~20 Hz (or immediately on light/weather change)
-        // so the stage stays pinned at 60/120 FPS without sacrificing smooth breeze shimmer.
+        // Throttle 36k-ray photon caustic updates per active quality tier (or immediately on light/weather change)
         const causticKey = `${cLx.toFixed(3)}|${cLy.toFixed(3)}|${cLz.toFixed(3)}|${params.rainAmount.toFixed(2)}`;
-        if (causticKey !== this.lastCausticKey || Math.abs(simTimeSec - this.lastCausticTimeSec) >= 0.05) {
+        if (
+          causticKey !== this.lastCausticKey ||
+          Math.abs(simTimeSec - this.lastCausticTimeSec) >= this.causticIntervalSec
+        ) {
           shouldTraceCaustics = true;
           this.lastCausticKey = causticKey;
           this.lastCausticTimeSec = simTimeSec;
@@ -4129,8 +4484,14 @@ export class WebGpuMetalOceanEngine {
       }
     }
 
+    this.submittedFrames += 1;
+    const sampleReadbackFrame =
+      this.enableReadbacks &&
+      (this.submittedFrames === 1 || this.submittedFrames % 30 === 0);
+
     const enc = this.device.createCommandEncoder({ label: "metal-ocean-frame" });
     const useTs =
+      sampleReadbackFrame &&
       this.tsQuerySet !== null &&
       this.tsResolveBuf !== null &&
       this.tsReadBuf !== null &&
@@ -4162,12 +4523,38 @@ export class WebGpuMetalOceanEngine {
       cloudPass.end();
     }
 
-    // Pass 2b: Adaptive-Res Continuous 3D Volumetric Cloud Trace (zero voxel/brick artifacts!)
-    const cloudTracePass = enc.beginComputePass({ label: "metal-cloud-trace" });
-    cloudTracePass.setPipeline(this.cloudTracePipeline);
-    cloudTracePass.setBindGroup(0, this.cloudTraceBindGroup);
-    cloudTracePass.dispatchWorkgroups(Math.ceil(this.cloudW / 8), Math.ceil(this.cloudH / 8));
-    cloudTracePass.end();
+    // Pass 2b: Cloud Lab 3D Volumetric Hero Cloud + Multi-Order Scattering + 3D Air Shafts
+    const cloudPreset: CloudLabPresetId =
+      opts?.cloudLabPreset ??
+      (params.cloudFormation === "stratocumulus" ? "stratocumulus" : "cumulus");
+    const cloudSeed = opts?.cloudLabSeed ?? 18;
+    const cloudExpScale = isNightCloud ? 0.78 : 1.18 / Math.max(0.45, exposureLin);
+    this.cloudLab.encodeTrace(
+      enc,
+      {
+        preset: cloudPreset,
+        seed: cloudSeed,
+        lightDirWorld: activeLightDir,
+        directRgb: cloudDirect,
+        skyRgb: cloudSky,
+        bounceRgb: cloudBounce,
+        scattering: 1.08,
+        rays: cloudRays,
+        haze: cloudHaze,
+        halo: cloudHalo,
+        exposureScale: cloudExpScale,
+        seconds: simTimeSec * (0.65 + params.windSpeedMps * 0.08),
+        camRight: [rx, ry, rz],
+        camUp: [ux, uy, uz],
+        camForward: [fx, fy, fz],
+        tanHalfFov,
+        aspect,
+        cloudW: this.cloudW,
+        cloudH: this.cloudH,
+        ignPhase: this.cloudFrameCounter % 64,
+      },
+      this.cloudRawTex,
+    );
 
     // Pass 2c: 9-Tap Spatial Denoise + Reprojected Temporal Variance-Clamped Accumulation
     const writeIdx: 0 | 1 = this.cloudHistoryWriteIdx === 0 ? 1 : 0;
@@ -4281,11 +4668,15 @@ export class WebGpuMetalOceanEngine {
       ],
     });
     presentPass.setPipeline(this.presentPipeline);
-    presentPass.setBindGroup(0, this.presentBindGroup);
+    presentPass.setBindGroup(0, this.presentBindGroups[writeIdx]);
     presentPass.draw(3);
     presentPass.end();
 
-    if (!this.brickReadPending && this.brickCounterReadBuf.mapState === "unmapped") {
+    const shouldReadBricks =
+      (sampleReadbackFrame || Boolean(opts?.naniteCloudBrickDebug)) &&
+      !this.brickReadPending &&
+      this.brickCounterReadBuf.mapState === "unmapped";
+    if (shouldReadBricks) {
       enc.copyBufferToBuffer(this.brickCounterBuf, 0, this.brickCounterReadBuf, 0, 4);
     }
     if (useTs && this.tsResolveBuf && this.tsReadBuf && this.tsReadBuf.mapState === "unmapped") {
@@ -4293,9 +4684,21 @@ export class WebGpuMetalOceanEngine {
       enc.copyBufferToBuffer(this.tsResolveBuf, 0, this.tsReadBuf, 0, 16);
     }
 
-    this.device.queue.submit([enc.finish()]);
+    const cmdBuf = enc.finish();
+    this.device.queue.submit([cmdBuf]);
+    this.inFlightFrames += 1;
+    if (typeof this.device.queue.onSubmittedWorkDone === "function") {
+      void this.device.queue
+        .onSubmittedWorkDone()
+        .catch(() => {})
+        .finally(() => {
+          this.inFlightFrames = Math.max(0, this.inFlightFrames - 1);
+        });
+    } else {
+      this.inFlightFrames = Math.max(0, this.inFlightFrames - 1);
+    }
 
-    if (!this.brickReadPending && this.brickCounterReadBuf.mapState === "unmapped") {
+    if (shouldReadBricks && this.brickCounterReadBuf.mapState === "unmapped") {
       this.brickReadPending = true;
       void this.brickCounterReadBuf
         .mapAsync(GPU_MAP_MODE_READ)
@@ -4332,6 +4735,7 @@ export class WebGpuMetalOceanEngine {
           this.tsPending = false;
         });
     }
+    return true;
   }
 
   getTelemetry(): MetalOceanTelemetry {
@@ -4383,6 +4787,7 @@ export class WebGpuMetalOceanEngine {
     this.cloudRawTex?.destroy();
     this.cloudHistoryTex0?.destroy();
     this.cloudHistoryTex1?.destroy();
+    this.cloudLab.dispose();
     this.tsResolveBuf?.destroy();
     this.tsReadBuf?.destroy();
     this.device.destroy();

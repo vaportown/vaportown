@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Recover saved files | Vapor</title>
+    <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1" />
+    <link rel="stylesheet" href="/src/spaces/recovery.css" />
+  </head>
+  <body>
+    <main>
+      <p class="brand" data-type="ui">Vapor</p>
+      <h1>Recover saved files</h1>
+      <section id="local" hidden>
+        <p>Use the browser profile where you saved your items. You can download a copy without changing the originals.</p>
+        <p>Keep the backup private. It includes your items, favorites, app designs, and saved app files. Signing keys stay in the browser.</p>
+        <button type="button">Find saved items</button>
+      </section>
+      <noscript>Turn on JavaScript to recover files in this browser.</noscript>
+      <p role="status"></p>
+      <div id="downloads"></div>
+    </main>
+    <script type="module" src="/src/spaces/recovery.ts"></script>
+  </body>
+</html>

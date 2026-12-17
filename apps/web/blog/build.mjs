@@ -1,12 +1,14 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { strToU8, zipSync } from "fflate";
+import sharp from "sharp";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 
 const require = createRequire(import.meta.url);
@@ -21,8 +23,8 @@ const publicModelsDir = path.join(publicDir, "models");
 const publicTemplatesDir = path.join(publicDir, "templates");
 const publicCompareDir = path.join(publicDir, "compare");
 const publicForumDir = path.join(publicDir, "forum");
-const publicRaDir = path.join(publicDir, "ra");
-const publicRaDocsDir = path.join(publicRaDir, "docs");
+const publicVlintDir = path.join(publicDir, "vlint");
+const publicVlintDocsDir = path.join(publicVlintDir, "docs");
 const publicVocabDir = path.join(publicDir, "vocab");
 const publicVocabCompareDir = path.join(publicVocabDir, "compare");
 const publicVocabDefectsDir = path.join(publicVocabDir, "defects");
@@ -30,6 +32,7 @@ const publicVocabOgDir = path.join(publicVocabDir, "og");
 const distClientDir = path.join(webRoot, "dist", "client");
 const CANONICAL_ORIGIN = "https://vapor.town";
 const { marked } = require("marked");
+const { monthly } = require("../../../config/public-plans.json");
 
 function renderMarkdownAsFeedHtml(markdownBody) {
   return String(marked.parse(String(markdownBody ?? ""), { async: false })).trim();
@@ -56,7 +59,7 @@ function serializeJsonLd(payload) {
   return JSON.stringify(payload).replaceAll("<", "\\u003c");
 }
 
-async function loadBlogBundle() {
+export async function loadBlogBundle() {
   const entry = path.join(webRoot, "src", "data", "blog", "build-entry.ts");
   const bundled = await build({
     entryPoints: [entry],
@@ -65,6 +68,15 @@ async function loadBlogBundle() {
     format: "cjs",
     write: false,
     jsx: "automatic",
+    // Pre-render the synth lab with the same entry as the browser. The Node
+    // entry also loads the optional recording tools through import.meta.url.
+    plugins: [{
+      name: "music-browser-entry",
+      setup(builder) {
+        const root = path.dirname(require.resolve("vapor-music/package.json"));
+        builder.onResolve({ filter: /^vapor-music$/ }, () => ({ path: path.join(root, "index.mjs") }));
+      },
+    }],
     external: [
       "react",
       "react-dom",
@@ -85,7 +97,7 @@ async function loadBlogBundle() {
   return mod.exports;
 }
 
-function formatPostMarkdown(post) {
+function formatPostMarkdown(post, reviewNote) {
   const header = [
     `# ${post.title}`,
     "",
@@ -95,7 +107,7 @@ function formatPostMarkdown(post) {
     `- **Published:** ${post.publishedAt}`,
     `- **Reading time:** ${post.readingMinutes} min`,
     `- **Canonical URL:** ${CANONICAL_ORIGIN}/blog/${post.slug}`,
-    `- **Provenance:** Drafted with AI from the source code and reviewed by ${post.review.reviewer} (${post.review.reviewerType}). Sources verified ${post.review.sourceCheckedAt}.`,
+    `- **Provenance:** ${reviewNote(post.review)}`,
     "",
     "---",
     "",
@@ -130,7 +142,7 @@ function formatRssXml(posts, selfPath = "/blog/rss.xml") {
     "  <channel>",
     "    <title>Vapor Engineering Blog</title>",
     `    <link>${CANONICAL_ORIGIN}/blog</link>`,
-    "    <description>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, always-on harnesses, and transcript economics, backed by shipped Rust, Swift, and TypeScript.</description>",
+    "    <description>Follow a code review through a quota limit, check a guide against a release, or try a Web Audio example.</description>",
     "    <language>en-us</language>",
     `    <atom:link href="${CANONICAL_ORIGIN}${selfPath}" rel="self" type="application/rss+xml" />`,
     items,
@@ -177,7 +189,7 @@ function formatAtomXml(posts) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<feed xmlns="http://www.w3.org/2005/Atom">',
     "  <title>Vapor Engineering Blog</title>",
-    "  <subtitle>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, always-on harnesses, and transcript economics.</subtitle>",
+    "  <subtitle>Follow a code review through a quota limit, check a guide against a release, or try a Web Audio example.</subtitle>",
     `  <link href="${CANONICAL_ORIGIN}/blog/atom.xml" rel="self" type="application/atom+xml" />`,
     `  <link href="${CANONICAL_ORIGIN}/blog" rel="alternate" type="text/html" />`,
     `  <id>${CANONICAL_ORIGIN}/blog</id>`,
@@ -258,7 +270,21 @@ function buildBreadcrumbs(items) {
   };
 }
 
-function buildRouteJsonLd(routePath, meta) {
+function resourceList(entries) {
+  return {
+    "@type": "ItemList",
+    itemListOrder: "https://schema.org/ItemListUnordered",
+    numberOfItems: entries.length,
+    itemListElement: entries.map(({ path, title }, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: title,
+      url: CANONICAL_ORIGIN + path,
+    })),
+  };
+}
+
+function buildRouteJsonLd(routePath, meta, bundle) {
   const org = buildOrgPublisher();
   const fullUrl = meta.canonicalUrl;
   const offers = [
@@ -271,9 +297,9 @@ function buildRouteJsonLd(routePath, meta) {
     },
     {
       "@type": "Offer",
-      name: "Vapor Pro (Cloud Relay & iOS)",
-      price: "10",
-      priceCurrency: "USD",
+      name: "Vapor Pro (monthly)",
+      price: String(monthly.amountCents / 100),
+      priceCurrency: monthly.currency.toUpperCase(),
       url: `${CANONICAL_ORIGIN}/pricing`,
     },
   ];
@@ -308,14 +334,16 @@ function buildRouteJsonLd(routePath, meta) {
     };
   }
 
-  const crumbName = meta.title.replace(/ · Vapor$/, "");
+  const workflow = bundle.WORKFLOWS.find(item => bundle.workflowPath(item) === routePath);
+  const crumbName = workflow?.title ?? meta.title.replace(/ (?:·|\|) Vapor$/, "");
   const breadcrumbs = buildBreadcrumbs([
     { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+    ...(workflow ? [{ name: "Workflows", url: CANONICAL_ORIGIN + "/workflows" }] : []),
     { name: crumbName, url: fullUrl },
   ]);
 
-  if (routePath === "/ra") {
-    const faqs = cachedBundle?.RA_FAQ_ITEMS ?? [];
+  if (routePath === "/vlint") {
+    const faqs = bundle.VLINT_FAQ_ITEMS;
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -323,14 +351,14 @@ function buildRouteJsonLd(routePath, meta) {
         breadcrumbs,
         {
           "@type": "SoftwareApplication",
-          name: "ra",
+          name: "vlint",
           applicationCategory: "DeveloperApplication",
           applicationSubCategory: "Visual Linter",
           operatingSystem: "macOS, Linux",
           description: meta.description,
           url: fullUrl,
-          codeRepository: "https://github.com/vaportown/ra",
-          license: "https://github.com/vaportown/ra/blob/main/LICENSE",
+          isBasedOn: { "@type": "SoftwareSourceCode", codeRepository: "https://github.com/vaportown/vlint" },
+          license: "https://github.com/vaportown/vlint/blob/main/LICENSE",
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
           offers: {
             "@type": "Offer",
@@ -359,6 +387,7 @@ function buildRouteJsonLd(routePath, meta) {
   }
 
   if (routePath === "/harness" || routePath === "/app" || routePath === "/browser") {
+    const alternatives = bundle.PRODUCT_COMPARISONS[routePath];
     const appSpec =
       routePath === "/harness"
         ? {
@@ -383,14 +412,25 @@ function buildRouteJsonLd(routePath, meta) {
         org,
         breadcrumbs,
         {
+          "@type": "WebPage",
+          "@id": fullUrl,
+          name: meta.title,
+          url: fullUrl,
+          description: meta.description,
+          mainEntity: { "@id": fullUrl + "#software" },
+          relatedLink: CANONICAL_ORIGIN + alternatives.href,
+          citation: alternatives.questions.map(item => item.url),
+        },
+        {
           "@type": "SoftwareApplication",
+          "@id": fullUrl + "#software",
           name: appSpec.name,
           applicationCategory: "DeveloperApplication",
           operatingSystem: appSpec.os,
           description: meta.description,
           url: fullUrl,
           downloadUrl: `${CANONICAL_ORIGIN}/download`,
-          codeRepository: appSpec.repo,
+          isBasedOn: { "@type": "SoftwareSourceCode", codeRepository: appSpec.repo },
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
           offers: [offers[0]],
         },
@@ -398,7 +438,7 @@ function buildRouteJsonLd(routePath, meta) {
     };
   }
 
-  if (routePath === "/buildlog" || routePath === "/vision") {
+  if (routePath === "/buildlog" || routePath === "/prompts") {
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -436,7 +476,7 @@ function buildRouteJsonLd(routePath, meta) {
   }
 
   if (routePath === "/vocab") {
-    const terms = cachedBundle?.VOCAB_TERMS ?? [];
+    const terms = bundle.VOCAB_TERMS;
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -445,7 +485,7 @@ function buildRouteJsonLd(routePath, meta) {
         {
           "@type": "DefinedTermSet",
           "@id": `${CANONICAL_ORIGIN}/vocab#definedtermset`,
-          name: "Vapor Engineering Vocabulary",
+          name: "UI design glossary",
           description: meta.description,
           url: fullUrl,
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
@@ -461,7 +501,14 @@ function buildRouteJsonLd(routePath, meta) {
     };
   }
 
-  if (routePath === "/directory" || routePath === "/models" || routePath === "/templates") {
+  // Use the same entries and titles as the links in the initial HTML.
+  const entries = {
+    "/compare": bundle.COMPARE_PAGES,
+    "/templates": bundle.TEMPLATE_PAGES,
+    "/tools": bundle.TOOL_PAGES,
+    "/workflows": bundle.WORKFLOWS.map(item => ({ title: item.title, path: bundle.workflowPath(item) })),
+  }[routePath];
+  if (routePath === "/directory" || routePath === "/models" || entries) {
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -473,6 +520,8 @@ function buildRouteJsonLd(routePath, meta) {
           description: meta.description,
           url: fullUrl,
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          ...(entries && { mainEntity: resourceList(entries) }),
+          ...(routePath === "/models" && { mainEntity: bundle.modelDatasetJsonLd(CANONICAL_ORIGIN) }),
         },
       ],
     };
@@ -623,7 +672,7 @@ function buildToolJsonLd(tool, imageUrl) {
         name: f.question,
         acceptedAnswer: {
           "@type": "Answer",
-          text: f.answer,
+          text: f.answer.replace(/`([^`]+)`/g, "$1"),
         },
       })),
     });
@@ -652,7 +701,7 @@ function buildComparisonJsonLd(cmp, imageUrl) {
       image: imageUrl,
       author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
       publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-      mainEntityOfPage: fullUrl,
+      mainEntityOfPage: { "@type": "WebPage", "@id": fullUrl, url: fullUrl, lastReviewed: cmp.reviewedAt },
     },
   ];
   if (Array.isArray(cmp.faqs) && cmp.faqs.length > 0) {
@@ -676,8 +725,6 @@ function buildComparisonJsonLd(cmp, imageUrl) {
 
 function buildForumThreadJsonLd(thread, imageUrl) {
   const fullUrl = `${CANONICAL_ORIGIN}${thread.path}`;
-  const answerText = thread.acceptedAnswer.body.join(" ");
-  const questionText = `${thread.errorSignature}. ${thread.questionBody.join(" ")}`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -688,56 +735,21 @@ function buildForumThreadJsonLd(thread, imageUrl) {
         { name: thread.title, url: fullUrl },
       ]),
       {
-        "@type": "DiscussionForumPosting",
+        "@type": "TechArticle",
         headline: thread.title,
         description: thread.description,
         articleSection: thread.category,
         datePublished: thread.publishedAt,
+        dateModified: "2026-12-13",
         url: fullUrl,
         image: imageUrl,
-        author: {
-          "@type": "Organization",
-          name: "Vapor Engineering",
-          url: CANONICAL_ORIGIN,
-        },
+        author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
         publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-        text: questionText,
-        commentCount: 1,
-        comment: [
-          {
-            "@type": "Comment",
-            author: {
-              "@type": "Organization",
-              name: thread.acceptedAnswer.authorRole,
-            },
-            datePublished: thread.publishedAt,
-            text: answerText,
-          },
-        ],
-      },
-      {
-        "@type": "QAPage",
-        mainEntity: {
-          "@type": "Question",
-          name: thread.questionHeading,
-          text: questionText,
-          answerCount: 1,
-          dateCreated: thread.publishedAt,
-          author: {
-            "@type": "Organization",
-            name: thread.askedBy,
-          },
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: answerText,
-            dateCreated: thread.publishedAt,
-            url: `${fullUrl}#accepted-answer`,
-            author: {
-              "@type": "Organization",
-              name: thread.acceptedAnswer.authorRole,
-            },
-          },
-        },
+        citation: thread.reference.url,
+        articleBody: [
+          thread.questionHeading, thread.symptom, thread.example, ...thread.steps,
+          thread.codeBlock.code, thread.keptDecision,
+        ].join("\n\n"),
       },
     ],
   };
@@ -749,20 +761,24 @@ function buildModelPageJsonLd(model, imageUrl) {
     buildOrgPublisher(),
     buildBreadcrumbs([
       { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
-      { name: "Model Pricing", url: `${CANONICAL_ORIGIN}/models` },
+      { name: "Coding models", url: `${CANONICAL_ORIGIN}/models` },
       { name: model.title, url: fullUrl },
     ]),
-    {
+    ...(model.rateTable ? [{
       "@type": "Dataset",
       name: model.title,
       description: model.description,
       url: fullUrl,
       dateModified: model.verifiedAt,
-      license: "https://opensource.org/licenses/MIT",
       creator: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-    },
+    }] : []),
     {
       "@type": "TechArticle",
+      ...(model.rows && {
+        about: model.rows.map(row => row.name),
+        citation: [...model.rows.map(row => row.terminalBenchSourceUrl), model.source[1]],
+        isBasedOn: { "@id": `${CANONICAL_ORIGIN}/models#terminal-bench` },
+      }),
       headline: model.title,
       description: model.description,
       articleSection: model.category,
@@ -799,16 +815,16 @@ function buildTemplatePageJsonLd(tmpl, imageUrl) {
     buildOrgPublisher(),
     buildBreadcrumbs([
       { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
-      { name: "AGENTS.md Blueprints", url: `${CANONICAL_ORIGIN}/templates` },
+      { name: "Project templates", url: `${CANONICAL_ORIGIN}/templates` },
       { name: tmpl.title, url: fullUrl },
     ]),
     {
       "@type": "SoftwareSourceCode",
       name: tmpl.title,
       description: tmpl.description,
-      programmingLanguage: tmpl.category,
+      programmingLanguage: [...new Set(tmpl.files.map((file) => file.lang))],
       url: fullUrl,
-      codeSampleType: "full solution",
+      codeSampleType: "snippet",
       author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
     },
     {
@@ -816,7 +832,8 @@ function buildTemplatePageJsonLd(tmpl, imageUrl) {
       headline: tmpl.title,
       description: tmpl.description,
       articleSection: tmpl.category,
-      dateModified: tmpl.verifiedAt,
+      dateModified: tmpl.reviewedAt,
+      citation: tmpl.reference.url,
       url: fullUrl,
       image: imageUrl,
       author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
@@ -865,6 +882,9 @@ function injectHeadMetadata(baseHtml, meta) {
     `    <title>${escapeXml(meta.title)}</title>`,
     `    <meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
     `    <link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    ...(meta.markdownHref === "/news.md" || meta.markdownHref?.startsWith("/news/") ? [
+      '    <link rel="alternate" type="application/rss+xml" title="Vapor News" href="/news/rss.xml" />',
+    ] : []),
     `    <link rel="alternate" type="application/rss+xml" title="Vapor Engineering Blog (RSS)" href="/blog/rss.xml" />`,
     `    <link rel="alternate" type="application/atom+xml" title="Vapor Engineering Blog (Atom)" href="/blog/atom.xml" />`,
     ...(meta.markdownHref
@@ -926,7 +946,8 @@ export async function prepareBlog() {
     DOC_PAGES,
     FORUM_THREADS,
     MODEL_PAGES,
-    RA_DOC_PAGES,
+    NEWS_NAV_ITEMS,
+    VLINT_DOC_PAGES,
     SITE_META,
     TEMPLATE_PAGES,
     TOOL_PAGES,
@@ -936,9 +957,13 @@ export async function prepareBlog() {
     blogLlmsSection,
     blogSitemapPaths,
     buildMarketingMarkdownDocs,
+    SETUP,
+    renderSetupPrompt,
     compareLlmsSection,
     compareSitemapPaths,
     formatModelPageMarkdown,
+    CHOICE_GUIDES, formatChoiceMarkdown,
+    MODEL_DOWNLOADS, modelDatasetFile, modelLastModified,
     formatTemplatePageMarkdown,
     forumLlmsSection,
     forumSitemapPaths,
@@ -946,14 +971,17 @@ export async function prepareBlog() {
     modelsSitemapPaths,
     musicLlmsSection,
     musicSitemapPaths,
-    raLlmsSection,
-    raSitemapPaths,
+    newsLlmsSection,
+    newsSitemapPaths,
+    vlintLlmsSection,
+    vlintSitemapPaths,
+    portableMarkdown,
     renderComparisonMarkdown,
     renderDocMarkdown,
     renderForumThreadMarkdown,
     renderLlmsTxt,
-    renderRaDocMarkdown,
-    renderRaStandaloneLlmsTxt,
+    renderVlintDocMarkdown,
+    renderVlintStandaloneLlmsTxt,
     renderSitemapXml,
     renderToolMarkdown,
     renderVocabComparisonDiagramSvg,
@@ -1003,25 +1031,43 @@ export async function prepareBlog() {
   await rm(publicBlogDir, { recursive: true, force: true });
   await mkdir(publicBlogDir, { recursive: true });
 
+  await mkdir(path.join(publicDir, "examples"), { recursive: true });
+  await writeFile(path.join(publicDir, "examples", "subscription-usage.json"),
+    JSON.stringify(bundle.usageStudy, null, 2) + "\n", "utf8");
+  // Package the exact sample strings. Keep both ZIPs independent of build time.
+  for (const [folder, files] of [["documentation-drift", bundle.RELEASE_EXAMPLE], ["vendor-notice", bundle.NOTICE_FILES]]) {
+    const archive = Object.fromEntries(Object.entries(files).map(([name, code]) =>
+      [folder + "/" + name, strToU8(code + "\n")]));
+    await writeFile(path.join(publicDir, "examples", folder + ".zip"),
+      zipSync(archive, { level: 0, mtime: new Date(2000, 0, 1) }));
+  }
+
+  // Readers can save any page or copy it out of the combined reference.
+  // Resolve links against that page before assembling the feeds and index.
+  const download = (page, text) => portableMarkdown(text, SITE_META.url + page);
+  const portablePosts = BLOG_POSTS.map((post) => ({
+    ...post,
+    markdownBody: download("/blog/" + post.slug, post.markdownBody),
+  }));
   const postMarkdownList = [];
-  for (const post of BLOG_POSTS) {
-    const md = formatPostMarkdown(post);
+  for (const post of portablePosts) {
+    const md = formatPostMarkdown(post, bundle.reviewNote);
     postMarkdownList.push({ post, md });
     await writeFile(path.join(publicBlogDir, `${post.slug}.md`), md, "utf8");
   }
   await writeFile(
     path.join(publicBlogDir, "rss.xml"),
-    formatRssXml(BLOG_POSTS, "/blog/rss.xml"),
+    formatRssXml(portablePosts, "/blog/rss.xml"),
     "utf8",
   );
   await writeFile(
     path.join(publicBlogDir, "feed.xml"),
-    formatRssXml(BLOG_POSTS, "/blog/feed.xml"),
+    formatRssXml(portablePosts, "/blog/feed.xml"),
     "utf8",
   );
   await writeFile(
     path.join(publicBlogDir, "atom.xml"),
-    formatAtomXml(BLOG_POSTS),
+    formatAtomXml(portablePosts),
     "utf8",
   );
 
@@ -1029,7 +1075,7 @@ export async function prepareBlog() {
   await mkdir(publicDocsDir, { recursive: true });
   const docMarkdownList = [];
   for (const doc of DOC_PAGES) {
-    const md = renderDocMarkdown(doc, SITE_META);
+    const md = download(doc.path, renderDocMarkdown(doc, SITE_META));
     docMarkdownList.push({ doc, md });
     await writeFile(path.join(publicDocsDir, `${doc.slug}.md`), md, "utf8");
   }
@@ -1038,7 +1084,7 @@ export async function prepareBlog() {
   await mkdir(publicToolsDir, { recursive: true });
   const toolMarkdownList = [];
   for (const tool of TOOL_PAGES) {
-    const md = renderToolMarkdown(tool, SITE_META.url);
+    const md = download(tool.path, renderToolMarkdown(tool, SITE_META.url));
     toolMarkdownList.push({ tool, md });
     await writeFile(path.join(publicToolsDir, `${tool.slug}.md`), md, "utf8");
   }
@@ -1047,7 +1093,7 @@ export async function prepareBlog() {
   await mkdir(publicCompareDir, { recursive: true });
   const compareMarkdownList = [];
   for (const cmp of COMPARE_PAGES) {
-    const md = renderComparisonMarkdown(cmp, SITE_META.url);
+    const md = download(cmp.path, renderComparisonMarkdown(cmp, SITE_META.url));
     compareMarkdownList.push({ cmp, md });
     await writeFile(path.join(publicCompareDir, `${cmp.slug}.md`), md, "utf8");
   }
@@ -1056,30 +1102,34 @@ export async function prepareBlog() {
   await mkdir(publicForumDir, { recursive: true });
   const forumMarkdownList = [];
   for (const thread of FORUM_THREADS) {
-    const md = renderForumThreadMarkdown(thread, SITE_META.url);
+    const md = download(thread.path, renderForumThreadMarkdown(thread, SITE_META.url));
     forumMarkdownList.push({ thread, md });
     await writeFile(path.join(publicForumDir, `${thread.slug}.md`), md, "utf8");
   }
 
-  await rm(publicRaDir, { recursive: true, force: true });
-  await mkdir(publicRaDocsDir, { recursive: true });
-  const raDocMarkdownList = [];
-  for (const doc of RA_DOC_PAGES) {
-    const md = renderRaDocMarkdown(doc, SITE_META.url);
-    raDocMarkdownList.push({ doc, md });
-    await writeFile(path.join(publicRaDocsDir, `${doc.slug}.md`), md, "utf8");
+  await rm(publicVlintDir, { recursive: true, force: true });
+  await mkdir(publicVlintDocsDir, { recursive: true });
+  const vlintDocMarkdownList = [];
+  for (const doc of VLINT_DOC_PAGES) {
+    const md = download(doc.path, renderVlintDocMarkdown(doc, SITE_META.url));
+    vlintDocMarkdownList.push({ doc, md });
+    await writeFile(path.join(publicVlintDocsDir, `${doc.slug}.md`), md, "utf8");
   }
   await writeFile(
-    path.join(publicRaDir, "llms.txt"),
-    renderRaStandaloneLlmsTxt(SITE_META.url),
+    path.join(publicVlintDir, "llms.txt"),
+    renderVlintStandaloneLlmsTxt(SITE_META.url),
     "utf8",
   );
 
   await rm(publicModelsDir, { recursive: true, force: true });
   await mkdir(publicModelsDir, { recursive: true });
+  for (const file of MODEL_DOWNLOADS) {
+    await writeFile(path.join(publicDir, file.path), modelDatasetFile(file.label), "utf8");
+  }
   const modelMarkdownList = [];
-  for (const model of MODEL_PAGES) {
-    const md = formatModelPageMarkdown(model, SITE_META.url);
+  for (const model of [...CHOICE_GUIDES, ...MODEL_PAGES]) {
+    const format = model.rows ? formatChoiceMarkdown : formatModelPageMarkdown;
+    const md = download(model.path, format(model, SITE_META.url));
     modelMarkdownList.push({ model, md });
     await writeFile(path.join(publicModelsDir, `${model.slug}.md`), md, "utf8");
   }
@@ -1088,7 +1138,7 @@ export async function prepareBlog() {
   await mkdir(publicTemplatesDir, { recursive: true });
   const templateMarkdownList = [];
   for (const tmpl of TEMPLATE_PAGES) {
-    const md = formatTemplatePageMarkdown(tmpl, SITE_META.url);
+    const md = download(tmpl.path, formatTemplatePageMarkdown(tmpl, SITE_META.url));
     templateMarkdownList.push({ tmpl, md });
     await writeFile(path.join(publicTemplatesDir, `${tmpl.slug}.md`), md, "utf8");
   }
@@ -1098,6 +1148,13 @@ export async function prepareBlog() {
   await mkdir(publicVocabDefectsDir, { recursive: true });
   await mkdir(publicVocabOgDir, { recursive: true });
 
+  // The stretch check uses the proportions of a decoded bitmap.
+  const diagram =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect width="400" height="200" fill="#f5ddbe"/>' +
+    '<circle cx="200" cy="100" r="76" fill="#973613"/><g font-size="30" fill="#222">' +
+    '<text x="8" y="34">A</text><text x="367" y="34">B</text><text x="8" y="188">C</text><text x="367" y="188">D</text></g></svg>';
+  await sharp(Buffer.from(diagram)).png().toFile(path.join(publicVocabDir, "aspect-diagram.png"));
+
   const vocabIndexMd = renderVocabIndexMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
   const vocabSkillMd = renderVocabSkillMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
   const vocabLlmsTxt = renderVocabLlmsTxt(VOCAB_TERMS, VOCAB_COMPARISONS, SITE_META.url);
@@ -1105,27 +1162,28 @@ export async function prepareBlog() {
   await writeFile(path.join(publicVocabDir, "skill.md"), vocabSkillMd, "utf8");
   await writeFile(path.join(publicVocabDir, "llms.txt"), vocabLlmsTxt, "utf8");
 
+  // Keep the SVG reference and serve a 1200 × 630 PNG to link previews.
+  const cards = [];
   for (const term of VOCAB_TERMS) {
-    const md = renderVocabTermMarkdown(term, SITE_META.url, VOCAB_TERM_MAP);
+    const md = renderVocabTermMarkdown(term, SITE_META.url, VOCAB_TERM_MAP, VOCAB_COMPARISONS);
     const mdTarget =
       term.pillar === "defects"
         ? path.join(publicVocabDefectsDir, `${term.slug}.md`)
         : path.join(publicVocabDir, `${term.slug}.md`);
     await writeFile(mdTarget, md, "utf8");
-    await writeFile(
-      path.join(publicVocabOgDir, `${term.slug}.svg`),
-      renderVocabDiagramSvg(term),
-      "utf8",
-    );
+    cards.push([term.slug, renderVocabDiagramSvg(term)]);
   }
   for (const cmp of VOCAB_COMPARISONS) {
     const md = renderVocabComparisonMarkdown(cmp, SITE_META.url, VOCAB_TERM_MAP);
     await writeFile(path.join(publicVocabCompareDir, `${cmp.slug}.md`), md, "utf8");
-    await writeFile(
-      path.join(publicVocabOgDir, `compare-${cmp.slug}.svg`),
-      renderVocabComparisonDiagramSvg(cmp),
-      "utf8",
-    );
+    cards.push([`compare-${cmp.slug}`, renderVocabComparisonDiagramSvg(cmp)]);
+  }
+  for (let i = 0; i < cards.length; i += 4) {
+    await Promise.all(cards.slice(i, i + 4).map(async ([name, svg]) => {
+      const stem = path.join(publicVocabOgDir, name);
+      await writeFile(stem + ".svg", svg, "utf8");
+      await sharp(Buffer.from(svg)).png({ compressionLevel: 2 }).toFile(stem + ".png");
+    }));
   }
 
   const sitemapXml = renderSitemapXml(
@@ -1136,19 +1194,20 @@ export async function prepareBlog() {
       "/index.md",
       "/pricing",
       "/pricing.md",
+      "/privacy",
+      "/privacy.md",
       "/harness",
       "/harness.md",
       "/app",
       "/app.md",
-      "/studio",
-      "/studio.md",
       "/forum",
       "/forum.md",
       ...forumSitemapPaths(),
       ...musicSitemapPaths(),
       "/browser",
       "/browser.md",
-      ...raSitemapPaths(),
+      "/developers", "/developers.md", "/cumulus", "/cumulus.md", "/vapor-spec", "/vapor-spec.md",
+      ...vlintSitemapPaths(),
       ...vocabSitemapPaths(),
       "/compare",
       "/compare.md",
@@ -1163,19 +1222,25 @@ export async function prepareBlog() {
       "/download.md",
       "/buildlog",
       "/buildlog.md",
-      "/vision",
-      "/vision.md",
+      "/prompts",
+      "/prompts.md",
+      ...newsSitemapPaths(),
       "/blog.md",
       ...blogSitemapPaths(),
-      "/docs",
       "/llms.txt",
       "/llms-full.txt",
     ],
     "2026-12-11",
+    modelLastModified,
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
-  const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
+  // An earlier build may have left this generated page in Vite's public directory.
+  // Let the Worker redirect both HTML and Markdown requests to Getting started.
+  await rm(path.join(publicDir, "studio.md"), { force: true });
+  const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url).map((doc) => ({
+    ...doc, content: download(doc.routePath, doc.content),
+  }));
   for (const mdoc of marketingDocs) {
     await mkdir(path.dirname(path.join(publicDir, mdoc.fileName)), { recursive: true });
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");
@@ -1186,7 +1251,7 @@ export async function prepareBlog() {
     "",
     suiteLlmsSection(SITE_META.url).trimEnd(),
     "",
-    raLlmsSection(SITE_META.url).trimEnd(),
+    vlintLlmsSection(SITE_META.url).trimEnd(),
     "",
     vocabLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -1204,33 +1269,46 @@ export async function prepareBlog() {
     "",
     blogLlmsSection(SITE_META.url).trimEnd(),
     "",
+    newsLlmsSection(NEWS_NAV_ITEMS, SITE_META.url).trimEnd(),
+    "",
     musicLlmsSection(SITE_META.url).trimEnd(),
     "",
   ].join("\n");
   await writeFile(path.join(publicDir, "llms.txt"), llmsBody, "utf8");
 
+  // Each standalone page includes the full request. Keep one copy per
+  // product in the combined reference, including the Music HTML guide.
+  const prompts = Object.values(SETUP).map(setup => renderSetupPrompt(setup).join("\n").trimEnd());
+  const withoutPrompts = md => prompts.reduce((text, prompt) => text.replaceAll("\n\n" + prompt, ""), md).trim();
   const fullSections = [
-    "# VAPOR.TOWN · Complete LLM Reference (llms-full.txt)",
-    "",
-    `> ${SITE_META.tagline}`,
-    "",
-    SITE_META.description,
-    "",
-    "---",
-    "",
-    ...marketingDocs.map((m) => m.content.trim()),
-    ...(existsSync(path.join(publicDir, "vision.md"))
-      ? [(await readFile(path.join(publicDir, "vision.md"), "utf8")).trim()]
+    [
+      "# VAPOR.TOWN · Complete LLM Reference (llms-full.txt)",
+      `> ${SITE_META.tagline}`,
+      SITE_META.description,
+    ].join("\n\n"),
+    ["## Agent setup prompts", ...prompts].join("\n\n"),
+    ...marketingDocs.map((m) => withoutPrompts(m.content)),
+    ...(existsSync(path.join(publicDir, "prompts.md"))
+      ? [(await readFile(path.join(publicDir, "prompts.md"), "utf8")).trim()]
       : []),
+    ...(existsSync(path.join(publicDir, "news.md"))
+      ? [(await readFile(path.join(publicDir, "news.md"), "utf8")).trim()]
+      : []),
+    ...(await Promise.all(
+      NEWS_NAV_ITEMS.map(async (n) => {
+        const p = path.join(publicDir, "news", `${n.slug}.md`);
+        return existsSync(p) ? (await readFile(p, "utf8")).trim() : "";
+      }),
+    )).filter(Boolean),
     vocabIndexMd.trim(),
     vocabSkillMd.trim(),
-    ...raDocMarkdownList.map((r) => r.md.trim()),
+    ...vlintDocMarkdownList.map((r) => r.md.trim()),
     ...toolMarkdownList.map((t) => t.md.trim()),
     ...modelMarkdownList.map((m) => m.md.trim()),
     ...templateMarkdownList.map((t) => t.md.trim()),
     ...compareMarkdownList.map((c) => c.md.trim()),
     ...forumMarkdownList.map((f) => f.md.trim()),
-    ...docMarkdownList.map((d) => d.md.trim()),
+    ...docMarkdownList.map((d) => withoutPrompts(d.md)),
     ...postMarkdownList
       .filter((p) => p.post.indexable)
       .map((p) => p.md.trim()),
@@ -1263,7 +1341,8 @@ export function emitStaticBlogHtmlPlugin() {
         DOC_PAGES,
         FORUM_THREADS,
         MODEL_PAGES,
-        RA_DOC_PAGES,
+        NEWS_NAV_ITEMS,
+        VLINT_DOC_PAGES,
         ROUTE_PAGE_META,
         TEMPLATE_PAGES,
         TOOL_PAGES,
@@ -1273,6 +1352,11 @@ export function emitStaticBlogHtmlPlugin() {
       } = bundle;
       const baseHtml = await readFile(indexHtmlPath, "utf8");
 
+      // Serve the downloadable vlint exercise without the site shell or its styles.
+      const examples = path.join(distClientDir, "examples");
+      await mkdir(path.join(examples, "receipt"), { recursive: true });
+      await copyFile(path.join(examples, "receipt.html.txt"), path.join(examples, "receipt", "index.html"));
+
       const writeRouteHtml = async (routePath, meta) => {
         const targetPath =
           routePath === "/"
@@ -1280,8 +1364,27 @@ export function emitStaticBlogHtmlPlugin() {
             : path.join(distClientDir, routePath.replace(/^\/+/, ""), "index.html");
         await mkdir(path.dirname(targetPath), { recursive: true });
         let html = injectHeadMetadata(baseHtml, meta);
-        const landingBody = renderLandingRouteHtml(routePath, bundle);
+        if (routePath === "/prompts") {
+          // A late font swap can shift a bookmarked date by several lines
+          // across the long archive, especially on a script-free phone.
+          html = html.replace("<head>", '<head>\n    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>');
+        }
+        let landingBody = renderLandingRouteHtml(routePath, bundle);
+        // For public pages without a custom reading view, use the exact download
+        // shipped with this build. Skip account pages and interactive labs.
+        if (!landingBody && !meta.noindex && meta.markdownHref === routePath + ".md" &&
+            !bundle.SYSTEM_PATHS.includes(routePath)) {
+          const download = await readFile(path.join(distClientDir, routePath.slice(1) + ".md"), "utf8");
+          landingBody = renderLandingRouteHtml(routePath, bundle, download);
+        }
         if (landingBody) {
+          // React hoists a link with precedence ahead of the fragment. Keep
+          // it outside the root so mounting the app never drops the grid.
+          const style = landingBody.match(/^<link rel="stylesheet" [^>]*data-precedence="page"[^>]*>/)?.[0];
+          if (style) {
+            html = html.replace("</head>", () => style + "</head>");
+            landingBody = landingBody.slice(style.length);
+          }
           html = html.replace('<div id="root"></div>', () => `<div id="root">${landingBody}</div>`);
         } else if (bundle.SYSTEM_PATHS.includes(routePath)) {
           if (routePath !== "/workflows") {
@@ -1293,8 +1396,9 @@ export function emitStaticBlogHtmlPlugin() {
             }
             await writeFile(path.join(path.dirname(targetPath), "diagram.txt"), bundle.workflowEmbedHtml(routePath), "utf8");
           }
-          html = html.replace("</head>", '<link rel="stylesheet" href="/styles/workflows.css"></head>');
-          html = html.replace('<div id="root"></div>', () => `<div id="root"><main><article class="systems-article" data-workflow-path="${routePath}">${bundle.systemArticleHtml(routePath)}</article></main></div>`);
+          const article = await bundle.highlightWorkflowHtml(bundle.systemArticleHtml(routePath));
+          html = html.replace("</head>", '<link rel="stylesheet" href="/styles/workflows.css?v=3f29bd6a4779"><link rel="stylesheet" href="/styles/workflow-code.css?v=1d7a068a04ed"></head>');
+          html = html.replace('<div id="root"></div>', () => `<div id="root"><main><article class="systems-article" data-workflow-path="${routePath}">${article}</article></main></div>`);
         }
         await writeFile(targetPath, html, "utf8");
       };
@@ -1314,15 +1418,15 @@ export function emitStaticBlogHtmlPlugin() {
           description: entry.description,
           canonicalUrl,
           markdownHref: entry.markdownHref,
-          ogType: entry.path === "/buildlog" || entry.path === "/vision" ? "article" : "website",
+          ogType: entry.path === "/buildlog" || entry.path === "/prompts" ? "article" : "website",
           imageUrl,
-          videoUrl,
+          videoUrl: entry.path.startsWith("/vocab") ? undefined : videoUrl,
           imageAlt: entry.ogAlt,
           noindex: Boolean(entry.noindex),
           jsonLd: null,
         };
         if (!entry.noindex) {
-          meta.jsonLd = buildRouteJsonLd(entry.path, meta);
+          meta.jsonLd = buildRouteJsonLd(entry.path, meta, bundle);
         }
         await writeRouteHtml(entry.path, meta);
       }
@@ -1394,6 +1498,67 @@ export function emitStaticBlogHtmlPlugin() {
         });
       }
 
+      // 3b. Primary-source technical news briefs (/news/<slug>)
+      for (const item of NEWS_NAV_ITEMS) {
+        const newsUrl = `${CANONICAL_ORIGIN}/news/${item.slug}`;
+        const newsImg = `${CANONICAL_ORIGIN}/og/vapor-blog.png`;
+        await writeRouteHtml(`/news/${item.slug}`, {
+          title: `${item.title} · Vapor`,
+          description: item.seoDescription,
+          canonicalUrl: newsUrl,
+          markdownHref: `/news/${item.slug}.md`,
+          ogType: "article",
+          publishedAt: item.publishedAt,
+          imageUrl: newsImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(item.title)}`,
+          imageAlt: `${item.title} (primary-source technical brief on Vapor)`,
+          noindex: false,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              buildOrgPublisher(),
+              buildBreadcrumbs([
+                { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+                { name: "News", url: `${CANONICAL_ORIGIN}/news` },
+                { name: item.title, url: newsUrl },
+              ]),
+              {
+                "@type": "NewsArticle",
+                "@id": `${newsUrl}#article`,
+                headline: item.title.replace(/`([^`]+)`/g, "$1"),
+                description: item.seoDescription.replace(/`([^`]+)`/g, "$1"),
+                articleSection: item.pillar,
+                datePublished: `${item.publishedAt}T12:00:00Z`,
+                dateModified: `${item.updatedAt}T12:00:00Z`,
+                citation: item.citationUrls,
+                url: newsUrl,
+                image: newsImg,
+                author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                mainEntityOfPage: newsUrl,
+                isAccessibleForFree: true,
+                inLanguage: "en-US",
+              },
+              ...(item.faqs.length > 0
+                ? [
+                    {
+                      "@type": "FAQPage",
+                      mainEntity: item.faqs.map((f) => ({
+                        "@type": "Question",
+                        name: f.question.replace(/`([^`]+)`/g, "$1"),
+                        acceptedAnswer: {
+                          "@type": "Answer",
+                          text: f.answer.replace(/`([^`]+)`/g, "$1"),
+                        },
+                      })),
+                    },
+                  ]
+                : []),
+            ],
+          },
+        });
+      }
+
       // 4. Interactive Tools (/tools/<slug>)
       for (const tool of TOOL_PAGES) {
         const toolImg = `${CANONICAL_ORIGIN}/og/tool-${tool.slug}.png`;
@@ -1440,24 +1605,24 @@ export function emitStaticBlogHtmlPlugin() {
           publishedAt: thread.publishedAt,
           imageUrl: forumImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(thread.title)}`,
-          imageAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
+          imageAlt: `${thread.title} Example discussion in Vapor Forum`,
           noindex: false,
           jsonLd: buildForumThreadJsonLd(thread, forumImg),
         });
       }
-      // 7. ra Visual Linter documentation guides (/ra/docs and /ra/docs/<slug>)
-      const raOgImg = `${CANONICAL_ORIGIN}/og/vapor-ra.png`;
-      const defaultRaDoc = RA_DOC_PAGES[0];
-      if (defaultRaDoc) {
-        await writeRouteHtml("/ra/docs", {
-          title: `${defaultRaDoc.searchTitle} · Vapor`,
-          description: defaultRaDoc.description,
-          canonicalUrl: `${CANONICAL_ORIGIN}${defaultRaDoc.path}`,
-          markdownHref: defaultRaDoc.mdPath,
+      // 7. vlint Visual Linter documentation guides (/vlint/docs and /vlint/docs/<slug>)
+      const vlintOgImg = `${CANONICAL_ORIGIN}/og/vapor-vlint.png`;
+      const defaultVlintDoc = VLINT_DOC_PAGES[0];
+      if (defaultVlintDoc) {
+        await writeRouteHtml("/vlint/docs", {
+          title: `${defaultVlintDoc.searchTitle} · Vapor`,
+          description: defaultVlintDoc.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${defaultVlintDoc.path}`,
+          markdownHref: defaultVlintDoc.mdPath,
           ogType: "article",
-          imageUrl: raOgImg,
-          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(defaultRaDoc.title)}`,
-          imageAlt: `${defaultRaDoc.title} — ra visual linter documentation on Vapor`,
+          imageUrl: vlintOgImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(defaultVlintDoc.title)}`,
+          imageAlt: `${defaultVlintDoc.title} · vlint documentation`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1465,32 +1630,32 @@ export function emitStaticBlogHtmlPlugin() {
               buildOrgPublisher(),
               buildBreadcrumbs([
                 { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
-                { name: "ra", url: `${CANONICAL_ORIGIN}/ra` },
-                { name: defaultRaDoc.title, url: `${CANONICAL_ORIGIN}${defaultRaDoc.path}` },
+                { name: "vlint", url: `${CANONICAL_ORIGIN}/vlint` },
+                { name: defaultVlintDoc.title, url: `${CANONICAL_ORIGIN}${defaultVlintDoc.path}` },
               ]),
               {
                 "@type": "TechArticle",
-                headline: defaultRaDoc.title,
-                description: defaultRaDoc.description,
-                url: `${CANONICAL_ORIGIN}${defaultRaDoc.path}`,
-                image: raOgImg,
+                headline: defaultVlintDoc.title,
+                description: defaultVlintDoc.description,
+                url: `${CANONICAL_ORIGIN}${defaultVlintDoc.path}`,
+                image: vlintOgImg,
                 publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
               },
             ],
           },
         });
       }
-      for (const raDoc of RA_DOC_PAGES) {
-        const raDocUrl = `${CANONICAL_ORIGIN}${raDoc.path}`;
-        await writeRouteHtml(raDoc.path, {
-          title: `${raDoc.searchTitle} · Vapor`,
-          description: raDoc.description,
-          canonicalUrl: raDocUrl,
-          markdownHref: raDoc.mdPath,
+      for (const vlintDoc of VLINT_DOC_PAGES) {
+        const vlintDocUrl = `${CANONICAL_ORIGIN}${vlintDoc.path}`;
+        await writeRouteHtml(vlintDoc.path, {
+          title: `${vlintDoc.searchTitle} · Vapor`,
+          description: vlintDoc.description,
+          canonicalUrl: vlintDocUrl,
+          markdownHref: vlintDoc.mdPath,
           ogType: "article",
-          imageUrl: raOgImg,
-          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(raDoc.title)}`,
-          imageAlt: `${raDoc.title} — ra visual linter documentation on Vapor`,
+          imageUrl: vlintOgImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(vlintDoc.title)}`,
+          imageAlt: `${vlintDoc.title} · vlint documentation`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1498,15 +1663,15 @@ export function emitStaticBlogHtmlPlugin() {
               buildOrgPublisher(),
               buildBreadcrumbs([
                 { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
-                { name: "ra", url: `${CANONICAL_ORIGIN}/ra` },
-                { name: raDoc.title, url: raDocUrl },
+                { name: "vlint", url: `${CANONICAL_ORIGIN}/vlint` },
+                { name: vlintDoc.title, url: vlintDocUrl },
               ]),
               {
                 "@type": "TechArticle",
-                headline: raDoc.title,
-                description: raDoc.description,
-                url: raDocUrl,
-                image: raOgImg,
+                headline: vlintDoc.title,
+                description: vlintDoc.description,
+                url: vlintDocUrl,
+                image: vlintOgImg,
                 publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
               },
             ],
@@ -1514,8 +1679,8 @@ export function emitStaticBlogHtmlPlugin() {
         });
       }
 
-      // 8. Model & Subscription Token Economics Directory (/models/<slug>)
-      for (const model of MODEL_PAGES) {
+      // 8. Coding model guides and pricing (/models/<slug>)
+      for (const model of [...bundle.CHOICE_GUIDES, ...MODEL_PAGES]) {
         const modelImg = `${CANONICAL_ORIGIN}/og/model-${model.slug}.png`;
         await writeRouteHtml(model.path, {
           title: `${model.title} · Vapor`,
@@ -1525,7 +1690,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           imageUrl: modelImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(model.title)}`,
-          imageAlt: `${model.title} token pricing card on Vapor`,
+          imageAlt: model.rows ? model.title : `${model.title} token pricing card on Vapor`,
           noindex: false,
           jsonLd: buildModelPageJsonLd(model, modelImg),
         });
@@ -1542,27 +1707,26 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           imageUrl: tmplImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(tmpl.title)}`,
-          imageAlt: `${tmpl.title} blueprint card on Vapor`,
+          imageAlt: `${tmpl.title} project template on Vapor`,
           noindex: false,
           jsonLd: buildTemplatePageJsonLd(tmpl, tmplImg),
         });
       }
 
-      // 10. Vapor Engineering Vocabulary (/vocab/<slug>, /vocab/defects/<slug>, /vocab/compare/<slug>)
+      // 10. UI design glossary (/vocab/<slug>, /vocab/defects/<slug>, /vocab/compare/<slug>)
       for (const term of VOCAB_TERMS) {
         const routePath =
           term.pillar === "defects" ? `/vocab/defects/${term.slug}` : `/vocab/${term.slug}`;
         const fullUrl = `${CANONICAL_ORIGIN}${routePath}`;
-        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/${term.slug}.svg`;
+        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/${term.slug}.png`;
         await writeRouteHtml(routePath, {
-          title: `${term.term} · Design Engineering Vocabulary · Vapor`,
+          title: `${term.term} · UI design · Vapor`,
           description: term.summary,
           canonicalUrl: fullUrl,
           markdownHref: `${routePath}.md`,
           ogType: "article",
           imageUrl: imgUrl,
-          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(term.term)}`,
-          imageAlt: `${term.term} anatomy, coding-agent prompt, and ra visual lint reference`,
+          imageAlt: `${term.term} and a manual test`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1584,7 +1748,8 @@ export function emitStaticBlogHtmlPlugin() {
               },
               {
                 "@type": "TechArticle",
-                headline: `${term.term}: definition, live component, and coding-agent prompt`,
+                headline: term.term,
+                citation: term.sources.map((source) => source.href),
                 description: term.summary,
                 url: fullUrl,
                 image: imgUrl,
@@ -1612,16 +1777,15 @@ export function emitStaticBlogHtmlPlugin() {
       for (const cmp of VOCAB_COMPARISONS) {
         const routePath = `/vocab/compare/${cmp.slug}`;
         const fullUrl = `${CANONICAL_ORIGIN}${routePath}`;
-        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/compare-${cmp.slug}.svg`;
+        const imgUrl = `${CANONICAL_ORIGIN}/vocab/og/compare-${cmp.slug}.png`;
         await writeRouteHtml(routePath, {
-          title: `${cmp.title} · Design Engineering Vocabulary · Vapor`,
+          title: `${cmp.title} · UI design · Vapor`,
           description: cmp.summary,
           canonicalUrl: fullUrl,
           markdownHref: `${routePath}.md`,
           ogType: "article",
           imageUrl: imgUrl,
-          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(cmp.title)}`,
-          imageAlt: `${cmp.title} side-by-side design engineering comparison`,
+          imageAlt: `${cmp.title} and how to choose`,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1635,6 +1799,9 @@ export function emitStaticBlogHtmlPlugin() {
               {
                 "@type": "TechArticle",
                 headline: cmp.title,
+                citation: bundle.vocabSources(
+                  bundle.VOCAB_TERM_MAP.get(cmp.leftSlug), bundle.VOCAB_TERM_MAP.get(cmp.rightSlug),
+                ).map((source) => source.href),
                 description: cmp.summary,
                 url: fullUrl,
                 image: imgUrl,

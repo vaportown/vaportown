@@ -40,39 +40,17 @@ export function createCloudflareEmailAdapter(
     ): Promise<Result<{ readonly messageId: string }, AuthError>> {
       const messageId = `msg_${crypto.randomUUID().replaceAll("-", "")}`;
 
-      if (mode === "live") {
-        if (!binding) {
-          return err({
-            code: "EMAIL_DELIVERY_FAILED",
-            message:
-              "Cloudflare Email Service binding is required when authMode is 'live'.",
-          });
-        }
-
-        try {
-          await binding.send({
-            from: message.from,
-            to: message.to,
-            subject: message.subject,
-            html: message.html,
-            text: message.text,
-          });
-          return ok({ messageId });
-        } catch (cause) {
-          return err({
-            code: "EMAIL_DELIVERY_FAILED",
-            message:
-              cause instanceof Error
-                ? cause.message
-                : "Cloudflare Email Service delivery failed.",
-          });
-        }
+      if (mode === "live" && !binding) {
+        return err({
+          code: "EMAIL_DELIVERY_FAILED",
+          message: "Cloudflare Email Service binding is required when authMode is 'live'.",
+        });
       }
 
       if (binding) {
         try {
           await binding.send({
-            from: message.from,
+            from: message.fromName ? { email: message.from, name: message.fromName } : message.from,
             to: message.to,
             subject: message.subject,
             html: message.html,

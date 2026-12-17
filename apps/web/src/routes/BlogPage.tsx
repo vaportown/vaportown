@@ -1,12 +1,21 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useEffect, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { harnessText } from "../components/HarnessText";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { NerdGlyph } from "../components/NerdGlyph";
+import { PageOutline } from "../components/PageOutline";
+import { SUBSCRIPTION_YIELDS_ARTICLE } from "../data/blog/manifest";
+import { usageStudy } from "../data/blog/subscription-study";
+import { usd } from "../data/blog/weekly-meter";
 import { VaporPlume } from "../components/VaporMark";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
-import type { BlogPostDocument, BlogPostMeta } from "../data/blog/types";
+import { readNext } from "../data/blog/read-next";
+import { reviewNote } from "../data/blog/provenance";
+import type { BlogPostDocument } from "../data/blog/types";
 import "../styles/blog.css";
+import "../styles/essays.css";
 
 function BlogRouteLink({
   to,
@@ -30,95 +39,136 @@ function BlogRouteLink({
 }
 
 export interface BlogIndexViewProps {
-  readonly posts: readonly BlogPostMeta[];
+  readonly posts: readonly BlogPostDocument[];
+}
+
+const publicationDate = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+});
+
+function PublicationDate({ date }: { readonly date: string }) {
+  return <time dateTime={date}>{publicationDate.format(new Date(date))}</time>;
+}
+
+function UsagePreview() {
+  const { dates, mixed, fable } = usageStudy.claude;
+  return (
+    <figure className="essay-meters">
+      <figcaption>Overall weekly usage at each limit</figcaption>
+      {[
+        { label: "At the Fable limit", used: fable.overallEnd, amount: fable.apiUsd },
+        { label: "At the overall limit", used: mixed.end, amount: mixed.apiUsd },
+      ].map(({ label, used, amount }) => (
+        <div key={label} className="essay-meter">
+          <span>{label}</span>
+          <strong>{used}%</strong>
+          <span className="essay-track" aria-hidden="true"><span style={{ width: used + "%" }} /></span>
+          <span>{usd(amount)} at API rates</span>
+        </div>
+      ))}
+      <small>{harnessText("Claude Ultra ·")} {dates}</small>
+    </figure>
+  );
 }
 
 export function BlogIndexView({ posts }: BlogIndexViewProps) {
   useEffect(() => {
-    document.title = "Engineering Blog · Vapor";
+    document.title = "Engineering blog · Vapor";
   }, []);
 
-  const visiblePosts = [...posts]
-    .filter((post) => post.indexable)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  // Keep the filter with this history entry so Back restores the list.
+  const navigate = useNavigate();
+  const saved = useRouterState({ select: ({ location }) =>
+    "essayFilter" in location.state ? location.state.essayFilter : "" });
+  const restored = typeof saved === "string" ? saved : "";
+  const [query, setQuery] = useState(restored);
+  // Back and Forward can change the visit while this component stays mounted.
+  useEffect(() => { setQuery(restored); }, [restored]);
+  const search = useRef<HTMLInputElement>(null);
+  function filter(value: string) {
+    setQuery(value);
+    void navigate({ to: "/blog", replace: true, resetScroll: false,
+      state: previous => ({ ...previous, essayFilter: value }), search: true });
+  }
+
+  const archive = useMemo(() => posts.filter(post => post.indexable)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .map(post => ({
+      post,
+      text: [post.title, post.category, post.dek, post.markdownBody].join(" ").toLowerCase(),
+    })), [posts]);
+  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const visiblePosts = archive.filter(({ text }) => words.every(word => text.includes(word)));
 
   return (
-    <section className="panel t-paper vb-page">
+    <section className="panel t-paper vb-page essay-index" data-no-waves="">
       <div className="vb-shell">
-        <header className="vb-masthead">
-          <div className="vb-kicker">
-            <VaporPlume size={14} />
-            <span>Engineering</span>
+        <header className="essay-index-head">
+          <div>
+            <div className="reading-kicker"><VaporPlume size={16} /> Engineering blog</div>
+            <h1 className="vb-title">How Vapor works</h1>
           </div>
-          <h1 className="vb-title">Systems engineering behind coding agents</h1>
-          <p className="vb-dek">
-            Deep dives on formal verification, live terminal handoffs, isolated
-            agent browsers, and token economics, linked to shipped Rust, Swift,
-            and TypeScript.
-          </p>
-          <div className="vb-meta-bar">
-            <div className="vb-meta-group">
-              <span>
-                {visiblePosts.length}{" "}
-                {visiblePosts.length === 1 ? "published essay" : "published essays"}
-              </span>
-              <span className="vb-meta-sep">·</span>
-              <span>Raw Markdown mirrored at /blog/&lt;slug&gt;.md</span>
-            </div>
-            <div className="vb-meta-group">
-              <a className="vb-pill-link" href="/blog/rss.xml">
-                RSS feed
-              </a>
-              <a className="vb-pill-link" href="/llms.txt">
-                /llms.txt
-              </a>
-            </div>
+          <div className="essay-filter" role="search" aria-label="Blog">
+            <label>
+              <NerdGlyph name="search" size="sm" />
+              <input type="search" ref={search} value={query} aria-label="Search essays"
+                placeholder="Search essays" autoComplete="off" spellCheck={false}
+                onChange={event => filter(event.target.value)} />
+            </label>
+            <span role="status">{visiblePosts.length} {visiblePosts.length === 1 ? "essay" : "essays"}</span>
           </div>
+          <a className="reading-link" href="/blog/rss.xml" aria-label="RSS feed">RSS<span>&nbsp;feed</span></a>
         </header>
 
-        <ol className="vb-index-list">
-          {visiblePosts.map((post) => (
-            <li key={post.slug} className="vb-index-card">
-              <div className="vb-index-card-meta">
-                <span className="vb-index-category">{post.category}</span>
-                <span className="vb-meta-sep">·</span>
-                <time dateTime={post.publishedAt}>{post.publishedAt}</time>
-                <span className="vb-meta-sep">·</span>
-                <span>{post.readingMinutes} min read</span>
-              </div>
-              <h2>
-                <BlogRouteLink to="/blog/$slug" params={{ slug: post.slug }}>
-                  {post.title}
-                </BlogRouteLink>
-              </h2>
-              <p className="vb-index-card-dek">{post.dek}</p>
-              {post.highlights.length > 0 && (
-                <ul className="vb-highlights" aria-label="Key findings">
-                  {post.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              )}
-              <div className="vb-index-card-actions">
-                <BlogRouteLink
-                  to="/blog/$slug"
-                  params={{ slug: post.slug }}
-                  className="vb-read-link"
-                >
-                  Read essay
-                </BlogRouteLink>
-                <a className="vb-pill-link" href={`/blog/${post.slug}.md`}>
-                  Raw .md
-                </a>
-              </div>
-            </li>
-          ))}
+        {visiblePosts.length === 0 && (
+          <div className="essay-empty">
+            <p>No essays match your search.</p>
+            <button type="button" className="btn btn-compact btn-outline"
+              onClick={() => { filter(""); search.current?.focus(); }}>Clear search</button>
+          </div>
+        )}
+        <ol className="vb-index-list" data-type="ui">
+          {visiblePosts.map(({ post }, index) => {
+            const lead = index === 0 && !words.length && post.slug === SUBSCRIPTION_YIELDS_ARTICLE.slug;
+            return (
+              <li key={post.slug} className={"vb-index-card essay-row" + (lead ? " essay-lead" : "")}>
+                <div className="essay-info">
+                  <span>{post.category}</span>
+                  <PublicationDate date={post.publishedAt} />
+                  <span>{post.readingMinutes} min</span>
+                </div>
+                <div className="essay-summary">
+                  <h2>
+                    <BlogRouteLink to="/blog/$slug" params={{ slug: post.slug }}>
+                      {harnessText(post.title)}
+                    </BlogRouteLink>
+                  </h2>
+                  <p>{harnessText(post.dek)}</p>
+                </div>
+                {lead && <UsagePreview />}
+                <div className="essay-links">
+                  {lead && (
+                    <BlogRouteLink className="reading-link" to="/blog/$slug" params={{ slug: post.slug }}>
+                      Read essay <NerdGlyph name="arrowRight" size="sm" />
+                    </BlogRouteLink>
+                  )}
+                  <a className="reading-link essay-markdown" href={`/blog/${post.slug}.md`}
+                    title="Markdown" aria-label={`Markdown for ${post.title}`}>
+                    <NerdGlyph name="markdown" size="md" /><span>Markdown</span>
+                  </a>
+                </div>
+              </li>
+            );
+          })}
         </ol>
 
+        <div className="essay-feed">
+          <a className="reading-link" href="/llms.txt">Markdown index</a>
+        </div>
         <VaporSuiteCta
           kicker="Vapor suite"
-          title="Run Claude Code, Codex, and Antigravity at scale with Vapor"
-          body="Pool subscriptions across accounts, schedule Vapor Missions on spare quota, and share isolated WebKit browser profiles on macOS and Linux."
+          title="Start a session on your Mac or Linux computer"
+          body="Use the coding subscription you already have."
         />
       </div>
     </section>
@@ -127,10 +177,9 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
 
 export interface BlogPostViewProps {
   readonly post: BlogPostDocument | undefined;
-  readonly allPosts: readonly BlogPostMeta[];
 }
 
-export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
+export function BlogPostView({ post }: BlogPostViewProps) {
   useEffect(() => {
     document.title = post ? `${post.title} · Vapor` : "Essay not found · Vapor";
   }, [post]);
@@ -145,9 +194,7 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
           </div>
           <h1 className="vb-title">Essay not found.</h1>
           <p className="vb-dek" style={{ marginBottom: 22 }}>
-            No essay matches this URL slug. Return to the engineering index to
-            read published notes or fetch <code>/llms.txt</code> for
-            machine-readable routes.
+            Look for the article in the blog index or open <code>/llms.txt</code> for links to the Markdown editions.
           </p>
           <div className="vb-meta-group">
             <BlogRouteLink to="/blog" className="vb-pill-link">
@@ -162,81 +209,42 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
     );
   }
 
-  const ordered = [...allPosts]
-    .filter((entry) => entry.indexable || entry.slug === post.slug)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  const currentIdx = ordered.findIndex((entry) => entry.slug === post.slug);
-  const prevPost = currentIdx > 0 ? ordered[currentIdx - 1] : undefined;
-  const nextPost =
-    currentIdx >= 0 && currentIdx < ordered.length - 1
-      ? ordered[currentIdx + 1]
-      : undefined;
-  const otherPosts = ordered.filter((entry) => entry.slug !== post.slug);
+  const next = readNext(post.slug);
 
   return (
-    <article className="panel t-paper vb-page">
+    <article className="panel t-paper vb-page essay-post" data-no-waves="">
       <div className="vb-shell">
-        <header className="vb-masthead">
-          <div className="vb-kicker">
-            <VaporPlume size={14} />
-            <BlogRouteLink to="/blog" className="vb-read-link">
-              Engineering
+        <header className="essay-header">
+          <div className="reading-kicker">
+            <BlogRouteLink to="/blog" className="reading-link">
+              <NerdGlyph name="arrowLeft" size="sm" /> All essays
             </BlogRouteLink>
-            <span className="vb-meta-sep">·</span>
             <span>{post.category}</span>
+            <a className="reading-link essay-markdown" href={`/blog/${post.slug}.md`} aria-label="Markdown" title="Markdown">
+              <NerdGlyph name="markdown" size="md" /><span>Markdown</span>
+            </a>
           </div>
-          <h1 className="vb-title">{post.title}</h1>
-          <p className="vb-dek">{post.dek}</p>
-          <div className="vb-meta-bar">
-            <div className="vb-meta-group">
-              <span>{post.review.author}</span>
-              <span className="vb-meta-sep">·</span>
-              <time dateTime={post.publishedAt}>{post.publishedAt}</time>
-              {post.updatedAt && post.updatedAt !== post.publishedAt && (
-                <>
-                  <span className="vb-meta-sep">·</span>
-                  <span>Updated {post.updatedAt}</span>
-                </>
-              )}
-              <span className="vb-meta-sep">·</span>
-              <span>{post.readingMinutes} min read</span>
-            </div>
-            <div className="vb-meta-group">
-              <a className="vb-pill-link" href={`/blog/${post.slug}.md`}>
-                Raw Markdown (.md)
-              </a>
-              <BlogRouteLink to="/blog" className="vb-pill-link">
-                All essays
-              </BlogRouteLink>
-            </div>
+          <h1 className="vb-title">{harnessText(post.title)}</h1>
+          <p className="vb-dek">{harnessText(post.dek)}</p>
+          <div className="essay-byline">
+            <span>{post.review.author}</span>
+            <PublicationDate date={post.publishedAt} />
+            {post.updatedAt && post.updatedAt !== post.publishedAt && (
+              <span>Updated <PublicationDate date={post.updatedAt} /></span>
+            )}
+            <span>{post.readingMinutes} min read</span>
           </div>
         </header>
-
         {post.headings.length > 0 && (
-          <nav className="vb-toc" aria-label="On this page">
-            <span className="vb-toc-label">Contents:</span>
-            {post.headings.map((heading) => (
-              <a key={heading.id} href={`#${heading.id}`}>
-                {heading.label}
-              </a>
-            ))}
-          </nav>
+          <PageOutline key={post.slug} headings={post.headings} />
         )}
 
         <div className="vb-prose">{post.renderBody()}</div>
 
-        <VaporSuiteCta
-          kicker="Put this workflow into practice"
-          title="Run parallel agents and scheduled Vapor Missions in one suite"
-          body="Download Vapor to pool Claude Code, Codex, and Antigravity sessions, automate recurring maintenance with Vapor Missions, and isolate browser logins in Vapor Browser."
-        />
-
         <footer className="vb-provenance" aria-label="Provenance and navigation">
           <div className="vb-provenance-card">
             <p>
-              <strong>Provenance:</strong> Drafted with AI from the source code
-              and reviewed by {post.review.reviewer} ({post.review.reviewerType}
-              ). Sources verified {post.review.sourceCheckedAt}.
+              <strong>Provenance:</strong> {harnessText(reviewNote(post.review))}
             </p>
             <div className="vb-meta-group">
               <a className="vb-pill-link" href={`/blog/${post.slug}.md`}>
@@ -248,46 +256,24 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
             </div>
           </div>
 
-          {(prevPost || nextPost || otherPosts.length > 0) && (
-            <nav className="vb-sibling-nav" aria-label="More engineering essays">
-              {prevPost ? (
-                <BlogRouteLink
-                  to="/blog/$slug"
-                  params={{ slug: prevPost.slug }}
-                  className="vb-sibling-card"
-                >
-                  <span className="vb-sibling-dir">Newer essay</span>
-                  <span className="vb-sibling-title">{prevPost.title}</span>
-                  <span className="vb-sibling-meta">
-                    {prevPost.category} · {prevPost.readingMinutes} min read
-                  </span>
-                </BlogRouteLink>
-              ) : (
-                <BlogRouteLink to="/blog" className="vb-sibling-card">
-                  <span className="vb-sibling-dir">Engineering index</span>
-                  <span className="vb-sibling-title">
-                    Browse all engineering notes
-                  </span>
-                  <span className="vb-sibling-meta">
-                    RSS feed and machine-readable Markdown
-                  </span>
-                </BlogRouteLink>
-              )}
-              {nextPost && (
-                <BlogRouteLink
-                  to="/blog/$slug"
-                  params={{ slug: nextPost.slug }}
-                  className="vb-sibling-card"
-                >
-                  <span className="vb-sibling-dir">Earlier essay</span>
-                  <span className="vb-sibling-title">{nextPost.title}</span>
-                  <span className="vb-sibling-meta">
-                    {nextPost.category} · {nextPost.readingMinutes} min read
-                  </span>
-                </BlogRouteLink>
-              )}
-            </nav>
-          )}
+          <nav className="vb-sibling-nav" aria-label="Continue reading">
+            <a href={next.href} className="vb-sibling-card">
+              <span className="vb-sibling-dir">Try it</span>
+              <span className="vb-sibling-title">{harnessText(next.title)}</span>
+              <span className="vb-sibling-meta">{harnessText(next.description)}</span>
+            </a>
+            <BlogRouteLink
+              to="/blog/$slug"
+              params={{ slug: next.article.slug }}
+              className="vb-sibling-card"
+            >
+              <span className="vb-sibling-dir">Related article</span>
+              <span className="vb-sibling-title">{harnessText(next.article.title)}</span>
+              <span className="vb-sibling-meta">
+                {next.article.category} · {next.article.readingMinutes} min read
+              </span>
+            </BlogRouteLink>
+          </nav>
         </footer>
       </div>
     </article>

@@ -16,30 +16,49 @@ export const DEVICE_TYPES = ["Desktop", "Mobile", "Tablet"] as const;
 export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
 export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;
 
+// Published interactive Music pages (parity with MUSIC_STUDIO_SLUGS enforced by tests).
+const MUSIC_STUDIO_PATHS = [
+  "piano-roll", "midi-editor", "synth", "chord-generator", "circle-of-fifths",
+  "tap-tempo", "808-drum-machine", "minor-pentatonic-scale", "a-minor-pentatonic-scale",
+  "e-minor-pentatonic-scale", "major-pentatonic-scale", "dorian-scale", "piano-scales",
+  "common-chord-progressions", "piano-chords", "sad-chord-progressions",
+  "jazz-chord-progressions", "royal-road-chord-progression",
+].map((slug) => `/music/${slug}`);
+
 const STATIC_SITE_PATHS = new Set([
   "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
-  "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
-  "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/pricing", "/privacy", "/ra", "/ra/docs", "/router",
-  "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
+  "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
+  "/lab/nanite", "/lab/ripple", "/lab/sessions", "/lab/town", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
+  "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/prompts", "/vocab", "/workflows",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",
+  ...MUSIC_STUDIO_PATHS,
 ]);
-/** Routes whose last segment is a page the site publishes (a slug), never user content. */
-const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/ra/docs/", "/templates/", "/tools/"];
+// Match the route shape. A slug can pass even when its page is missing.
+const SLUG_PREFIXES = [
+  "/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/",
+  "/vocab/", "/vocab/compare/", "/vocab/defects/", "/workflows/",
+];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**
- * Reduces a site path to a route the site publishes. A music score (the path
- * is the score itself) becomes `/music/score`; anything else unknown becomes
- * `/other`. Used by the site before sending and by the proxy again.
+ * Keep static paths and recognized slug shapes. Group other Music paths
+ * under `/music/score` and other unknown paths under `/other`.
  */
 export function normalizeSitePath(pathname: string): string {
-  const path = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const bare = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const path = /^\/music(?:\/|$)/i.test(bare) ? bare.toLowerCase() : bare;
   if (STATIC_SITE_PATHS.has(path)) return path;
   if (path.startsWith("/music/")) return "/music/score";
   for (const prefix of SLUG_PREFIXES) {
     if (path.startsWith(prefix) && SLUG_RE.test(path.slice(prefix.length))) return path;
   }
   return "/other";
+}
+
+// A score URL can contain parentheses, apostrophes, and a mix query.
+// Reduce the whole link before a text scrubber splits it at punctuation.
+export function maskMusicPaths(text: string): string {
+  return text.replace(/\/music[/?#][^\s"<>]*/gi, normalizeSitePath);
 }
 
 /** The site's own hosts (vapor.town and its mirror). */

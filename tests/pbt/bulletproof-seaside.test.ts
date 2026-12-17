@@ -225,7 +225,12 @@ describe("WebGPU Metal seascape shader artifact guards", () => {
     assert.ok(stageSrc.includes("setGlassConfig"), "WebGPU path must configure the refractive water glass");
     assert.ok(stageSrc.includes("buildGlassWithCaustics"), "WebGL2 fallback must mount the refractive water glass");
     assert.equal(stageSrc.includes("Match my sky"), false, "top bar must not show a redundant 'Match my sky' button");
-    assert.ok(stageSrc.includes("Refine location"), "popover must expose optional 0.25°-grid location refinement");
+    assert.ok(stageSrc.includes("SEASIDE_MOODS"), "stage must expose the 5 MECE curated lighting moods");
+    assert.ok(
+      stageSrc.includes('const DEFAULT_SEASIDE_MOOD_ID: SeasideMoodId = "gold";'),
+      "stage must default to Golden Hour",
+    );
+    assert.ok(stageSrc.includes("Marine Deck"), "stage must expose Cumulus and Marine Deck cloud formations");
   });
 
   it("computes true astronomical Dawn, Golden, and Blue Hour presets across all seasons and non-polar latitudes", () => {

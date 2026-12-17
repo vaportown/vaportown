@@ -152,6 +152,9 @@ function readDeployEnv() {
 
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY?.trim() ?? '';
   const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? '';
+  const enterpriseBookingUrl = process.env.ENTERPRISE_BOOKING_URL?.trim() ?? '';
+  // Only Wrangler's private secrets file needs this. Keep it out of the build.
+  delete process.env.ENTERPRISE_BOOKING_URL;
   const apnsKeyP8 = process.env.APNS_KEY_P8?.trim() ?? '';
   const cfD1ApiToken = process.env.CF_D1_API_TOKEN?.trim() ?? '';
   const githubReleasesToken = process.env.GITHUB_RELEASES_TOKEN?.trim() ?? '';
@@ -162,6 +165,9 @@ function readDeployEnv() {
   const updateAnalyticsDataset = process.env.CF_UPDATE_ANALYTICS_DATASET?.trim() ?? '';
 
   const errors = [];
+  if (enterpriseBookingUrl && !/^https:\/\/calendar\.app\.google\/[a-zA-Z0-9_-]{8,128}$/.test(enterpriseBookingUrl)) {
+    errors.push('ENTERPRISE_BOOKING_URL must be a Google Calendar booking short link');
+  }
   if (!token) errors.push('CLOUDFLARE_API_TOKEN is required');
   if (!accountId || !HEX32_RE.test(accountId)) {
     errors.push('CLOUDFLARE_ACCOUNT_ID must be a 32-hex Cloudflare account ID');
@@ -233,6 +239,7 @@ function readDeployEnv() {
     secrets: {
       ...(stripeSecretKey ? { STRIPE_SECRET_KEY: stripeSecretKey } : {}),
       ...(stripeWebhookSecret ? { STRIPE_WEBHOOK_SECRET: stripeWebhookSecret } : {}),
+      ...(enterpriseBookingUrl ? { ENTERPRISE_BOOKING_URL: enterpriseBookingUrl } : {}),
       ...(apnsKeyP8 ? { APNS_KEY_P8: apnsKeyP8 } : {}),
       ...(cfD1ApiToken ? { CF_D1_API_TOKEN: cfD1ApiToken } : {}),
       ...(githubReleasesToken ? { GITHUB_RELEASES_TOKEN: githubReleasesToken } : {}),
@@ -449,7 +456,9 @@ async function runDeploy(args) {
     await runCmd('npx', deployArgs, { cwd: WEB_DIR });
 
     console.log(`Verifying health at ${env.appOrigin}/api/health...`);
-    receipt.health = await verifyHealth(env.appOrigin, targetSha);
+    receipt.health = await verifyHealth(env.appOrigin, targetSha, {
+      requireBooking: Boolean(env.secrets.ENTERPRISE_BOOKING_URL),
+    });
     receipt.status = 'ok';
     receipt.completedAt = new Date().toISOString();
     console.log(`Deploy succeeded (${receipt.health.url} -> HTTP ${receipt.health.status}).`);

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { HighlighterCore, LanguageRegistration } from "shiki/core";
+import { shellGroups, wrapShell } from "./shell-wrap";
 
 export const PLAIN_TEXT_LANGS: ReadonlySet<string> = new Set([
   "",
@@ -179,14 +180,29 @@ function escapeHtml(raw: string): string {
     .replaceAll(">", "&gt;");
 }
 
+// Keep the same line treatment while Shiki loads. File headers name the
+// two sides of a patch, so leave them out of the edits.
+export function diffStyle(line: string) {
+  if (/^(?:---|\+\+\+)[ \t]/.test(line)) return;
+  if (line.startsWith("+")) return "diff-added";
+  if (line.startsWith("-")) return "diff-removed";
+}
+
 /**
- * Synchronous zero-cost fallback HTML rendered immediately while the Shiki
- * grammar chunk loads asynchronously on demand.
+ * Render escaped text while the Shiki grammar loads, or without scripts.
  */
-export function escapeFallbackHtml(code: string): string {
+export function escapeFallbackHtml(code: string, rawLang?: string): string {
+  const lang = normalizeLang(rawLang);
   const lines = code.replace(/\n$/, "").split("\n");
   const inner = lines
-    .map((line) => `<span class="line">${escapeHtml(line)}</span>`)
+    .map((line) => {
+      const escaped = escapeHtml(line);
+      const edit = lang === "diff" && diffStyle(line);
+      const body = lang === "bash"
+        ? wrapShell(escaped, (word, _, style) => `<span class="${style}">${word}</span>`).join("")
+        : escaped;
+      return `<span class="line${edit ? " " + edit : ""}">${body}</span>`;
+    })
     .join("\n");
   return `<pre class="shiki vesper" style="background-color:#101010;color:#FFF" tabindex="0"><code>${inner}</code></pre>`;
 }
@@ -194,6 +210,7 @@ export function escapeFallbackHtml(code: string): string {
 export async function highlightToHtmlAsync(
   code: string,
   rawLang?: string,
+  tokenizeTimeLimit = 500,
 ): Promise<string> {
   const trimmed = code.replace(/\n$/, "");
   const lang = normalizeLang(rawLang);
@@ -204,8 +221,19 @@ export async function highlightToHtmlAsync(
   const highlighter = await getHighlighter();
   await ensureLanguageLoaded(highlighter, lang);
 
+  const edits = lang === "diff" ? trimmed.split("\n").map(diffStyle) : undefined;
   return highlighter.codeToHtml(trimmed, {
     lang,
     theme: "vesper",
+    tokenizeTimeLimit,
+    transformers: edits ? [{
+      line(node, line) {
+        const edit = edits[line - 1];
+        if (edit) this.addClassToHast(node, edit);
+      },
+    }] : [],
+    decorations: lang === "bash" ? shellGroups(trimmed).map(({ start, end, style }) => ({
+      start, end, properties: { class: style },
+    })) : [],
   });
 }

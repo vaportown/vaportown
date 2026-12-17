@@ -1,0 +1,2255 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Vapor News",
+    "subtitle": "Reporting on AI tools, open source and the systems that run them.",
+    "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
+    "updatedAt": "2026-12-17T04:42:03.107Z"
+  },
+  "diversity": {
+    "mmrLambda": 0.68,
+    "serendipityQuota": 0.25,
+    "rollingWindowDays": 14,
+    "authorCooldownDays": 4,
+    "maxSameEntityPerBatch": 1,
+    "maxPillarShareInWindow": 0.35,
+    "minXEngagementLikes": 25,
+    "minXEngagementBookmarks": 8,
+    "minHnScore": 35
+  },
+  "pillars": [
+    {
+      "id": "agents-and-harnesses",
+      "label": "Coding agents and harnesses",
+      "shortLabel": "AI agents",
+      "summary": "Terminal sessions, multi-subscription routing, skills, tool protocols, browser profiles, and background swarms.",
+      "keywords": [
+        "coding agent",
+        "ai agent",
+        "claude code",
+        "codex",
+        "antigravity",
+        "antigravity cli",
+        "antigravity-cli",
+        "auto-compact",
+        "precompute compaction",
+        "harness",
+        "harnesses",
+        "skill.md",
+        "written rules in skills",
+        "rules in skills",
+        "mcp",
+        "subagent",
+        "worktree",
+        "agentic",
+        "tool use",
+        "browser automation",
+        "computer use",
+        "computer-use",
+        "skydive",
+        "coding assistant",
+        "swe-bench",
+        "opencode",
+        "cursor"
+      ]
+    },
+    {
+      "id": "generative-media-3d",
+      "label": "Generative audio, video, and 3D scenes",
+      "shortLabel": "Media & 3D",
+      "summary": "Procedural and neural synthesis across music, speech, video generation, WebGL shaders, and interactive 3D worlds.",
+      "keywords": [
+        "webgl",
+        "webgpu",
+        "three.js",
+        "shader",
+        "glsl",
+        "3d scene",
+        "3d game",
+        "open world",
+        "world model",
+        "gaussian splatting",
+        "video generation",
+        "generative video",
+        "visual model",
+        "audio synthesis",
+        "music generation",
+        "tts",
+        "speech synthesis",
+        "remotion",
+        "cinema 4d",
+        "houdini",
+        "animation",
+        "generative music",
+        "text to video",
+        "image generation"
+      ]
+    },
+    {
+      "id": "local-and-edge-models",
+      "label": "Local and on-device models",
+      "shortLabel": "Local AI",
+      "summary": "On-device weights, Apple silicon MLX runtimes, quantization, peer-to-peer weight distribution, and compact specialist models.",
+      "keywords": [
+        "mlx",
+        "apple silicon",
+        "on-device",
+        "local model",
+        "llama.cpp",
+        "gguf",
+        "quantization",
+        "lora",
+        "qwen",
+        "llama",
+        "gemma",
+        "deepseek",
+        "open weights",
+        "open-weight",
+        "open-source models",
+        "model weights",
+        "weights are out",
+        "unified memory",
+        "small model",
+        "bittorrent",
+        "mac mini",
+        "local inference",
+        "edge inference",
+        "on device ai"
+      ]
+    },
+    {
+      "id": "frontier-evals",
+      "label": "Frontier model evaluations and token economics",
+      "shortLabel": "Benchmarks",
+      "summary": "Reproducible capability proofs, mathematical reasoning, failure boundaries, prompt caching, and subscription economics.",
+      "keywords": [
+        "benchmark",
+        "evaluation",
+        "inference",
+        "token",
+        "prompt cache",
+        "usage limit",
+        "gpt-6",
+        "astra 6",
+        "claude opus",
+        "opus and sonnet",
+        "claude sonnet",
+        "gemini 4",
+        "openai/math",
+        "conjecture",
+        "llm output",
+        "decisions api",
+        "rf-detr",
+        "object detection",
+        "interpretability",
+        "model evaluation",
+        "reasoning model",
+        "model pricing",
+        "token usage"
+      ]
+    },
+    {
+      "id": "autonomous-business",
+      "label": "Software businesses and maintainers",
+      "shortLabel": "Business",
+      "summary": "Developer funding, software businesses and workflows for small teams.",
+      "keywords": [
+        "autonomous-drone",
+        "autonomous business",
+        "solo founder",
+        "unit economics",
+        "affiliate fee",
+        "marketplace",
+        "reinforcement learning",
+        "robotics",
+        "sponsors",
+        "payout",
+        "maintainer funding",
+        "enterprise signals",
+        "enterprise ai",
+        "ai adoption",
+        "infrastructure funding",
+        "series b",
+        "series c",
+        "series d",
+        "series e",
+        "series f",
+        "series g"
+      ]
+    },
+    {
+      "id": "systems-and-verification",
+      "label": "Systems, browsers, and formal verification",
+      "shortLabel": "Engineering",
+      "summary": "Compile-time safety, deterministic simulation, formal proofs, GPU drivers, storage engines, and security protocols.",
+      "keywords": [
+        "tla+",
+        "lean 4",
+        "kani",
+        "formal verification",
+        "deterministic simulation",
+        "memory safe",
+        "checked at compile time",
+        "compile time",
+        "vulkan",
+        "m4 macs",
+        "m5 launch",
+        "rust",
+        "go contributions",
+        "go binary",
+        "systems programming",
+        "sqlite",
+        "webkit",
+        "post-quantum",
+        "webrtc",
+        "timing leak",
+        "hdcp",
+        "data center",
+        "go compiler",
+        "infrastructure management",
+        "network automation",
+        "linux distribution",
+        "open source",
+        "data centers",
+        "testing library",
+        "linux kernel"
+      ]
+    },
+    {
+      "id": "serendipity",
+      "label": "Research and discoveries",
+      "shortLabel": "Research",
+      "summary": "Studies, technical experiments and findings outside the usual software release cycle.",
+      "keywords": []
+    }
+  ],
+  "stats": {
+    "totalTopics": 20,
+    "serendipityTopics": 2,
+    "multiSourceTopics": 16,
+    "totalPrimarySources": 48,
+    "pillarCounts": {
+      "agents-and-harnesses": 4,
+      "generative-media-3d": 2,
+      "local-and-edge-models": 3,
+      "frontier-evals": 1,
+      "autonomous-business": 2,
+      "systems-and-verification": 7,
+      "serendipity": 1
+    },
+    "channelCounts": {
+      "tbpn": 4,
+      "hacker-news": 17,
+      "x-feed": 3
+    },
+    "latestPublishedAt": "2026-12-16"
+  },
+  "topics": [
+    {
+      "slug": "redis-linux-package-signing-key-rotation",
+      "title": "Redis replaces its compromised Linux package signing key",
+      "dek": "APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.",
+      "seoDescription": "Redis revoked its compromised Linux package signing key after a December 14 GitHub Actions breach. Replace the APT or RPM key before updating.",
+      "directAnswer": "If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).",
+      "sourceIds": [
+        "incident",
+        "apt",
+        "rpm"
+      ],
+      "targetQuery": "redis packages.redis.io signing key replacement",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Redis",
+      "entities": [
+        "Redis",
+        "Redis Open Source",
+        "GitHub Actions",
+        "AWS KMS",
+        "Redis Cloud Terraform provider"
+      ],
+      "sections": [
+        {
+          "id": "replace-the-revoked-key",
+          "heading": "What to replace on APT and RPM hosts",
+          "paragraphs": [
+            "Redis marked the key from `packages.redis.io/gpg` (Key ID `5F4349D6BF53AA0C`) compromised and revoked. It re-signed APT metadata and RPM packages in AWS KMS, keeping private keys outside GitHub Actions. Removing the old key does not stop Redis.",
+            "On Debian and Ubuntu, remove keyrings holding the old key, or run `sudo apt-key del 5F4349D6BF53AA0C` if it is in `/etc/apt/trusted.gpg`. Switch scripts and Dockerfiles to `packages.redis.io/keys/deb` and verify the fingerprint.",
+            "On Rocky Linux and AlmaLinux, remove `gpg-pubkey-bf53aa0c` and import `packages.redis.io/keys/rpm`. Update the repository `gpgkey` URL and verify the RPM fingerprint."
+          ],
+          "sourceIds": [
+            "incident",
+            "apt",
+            "rpm"
+          ]
+        },
+        {
+          "id": "what-the-intrusion-exposed",
+          "heading": "What the intrusion exposed",
+          "paragraphs": [
+            "Redis reported an attacker accessed a test-results service on December 13 and read stored credentials. On December 14, the attacker used compromised GitHub tokens to add malicious workflows to internal and nine public repositories, including Redis Search, RedisJSON, and Redis Time Series.",
+            "Redis revoked the tokens, replaced three GitHub App keys, and disabled GitHub Actions across 208 repositories. The attacker took 8.4 MB of backups from 26 entry-level Redis databases purchased via third-party services in Redis-managed storage. Redis contacted affected owners and said no other tier was affected.",
+            "Redis said official client libraries were unaffected, and Redis Software storage logs showed attacker reads without writes. Docker Hub logs for `redis` and `redislabs` through December 15 at 04:55 UTC showed no confirmed attacker activity."
+          ],
+          "sourceIds": [
+            "incident"
+          ]
+        }
+      ],
+      "limits": "Verification of Redis Cloud Terraform provider 2.21.0 against source and build records is pending, though no malicious workflow reached its repo. Reviews also cover temporary branches, cloud keys, AI credentials, and the `jsonpath_rs` crates.io token.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "incident",
+          "title": "Security Incident: Update on Redis development systems and software releases",
+          "url": "https://redis.io/blog/security-incident-redis-development-systems-122026",
+          "publisher": "Redis",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-16"
+        },
+        {
+          "id": "apt",
+          "title": "Install Redis Open Source using APT",
+          "url": "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt",
+          "publisher": "Redis",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "rpm",
+          "title": "Install Redis Open Source using RPM",
+          "url": "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm",
+          "publisher": "Redis",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50923985",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-16"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Antigravity agent",
+        "sourceCheckedAt": "2026-12-17"
+      }
+    },
+    {
+      "slug": "gemini-live-duplex-session-billing",
+      "title": "Gemini Live Duplex 1 bills open sessions even during silence",
+      "dek": "Google also shipped Gemini Live 1 at token rates. Teams moving from Gemini 4 Live should check history seeding and inline media rules.",
+      "seoDescription": "Google launched Gemini Live 1 and Gemini Live Duplex 1. Compare per-second silence billing, token caching, transport rules, and Gemini 4 Live migration limits.",
+      "directAnswer": "Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16 on Free and Paid tiers. Duplex 1 streams simultaneous audio and video on v1beta, and paid sessions bill per second from connect to disconnect even during silence.",
+      "sourceIds": [
+        "release",
+        "duplex",
+        "live"
+      ],
+      "targetQuery": "gemini live 1 gemini live duplex 1 pricing api",
+      "pillar": "generative-media-3d",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Gemini Live 1",
+      "entities": [
+        "Gemini Live 1",
+        "Gemini Live Duplex 1",
+        "Gemini 4 Live",
+        "Google",
+        "Live Interactions API"
+      ],
+      "sections": [
+        {
+          "id": "duplex-billing-and-keepalive",
+          "heading": "Two meters and a WebSocket keepalive on Duplex 1",
+          "paragraphs": [
+            "Gemini Live Duplex 1 (`gemini-live-duplex-1`) listens, watches 1 FPS video, and speaks on one timeline without turn pauses. Background reasoning and function calls bill separately at $1.50 per million input tokens, $7.50 output, and $0.075 implicitly cached input. Until Google ships its planned $0.02 per minute standby rate, open paid sessions bill at full session rates during silence.",
+            "WebRTC sessions ending with no conversation incur a 15-second minimum per interaction, while WebSocket sessions bill exact whole seconds. Over direct WebSockets, clients must stream zero-PCM silence chunks every 100 ms to 500 ms to avoid stalling or triggering the 60-second idle timeout."
+          ],
+          "sourceIds": [
+            "duplex",
+            "release"
+          ]
+        },
+        {
+          "id": "upgrading-from-gemini-4-live",
+          "heading": "Upgrading production voice agents to Gemini Live 1",
+          "paragraphs": [
+            "Gemini Live 1 (`gemini-live-1`) keeps Gemini 4 Live’s paid token rates across over 2,000 preset voices, including $3.00 per million audio input tokens and $12.00 audio output. Implicit caching adds a 95% discount on cached input tokens. Apps on `BidiGenerateContent` WebSockets and partner integrations can upgrade by changing the model name.",
+            "Two migration catches apply: media must be sent inline rather than by File API URI, and `BidiGenerateContent` omits `setup.history_config` and model-turn history seeding. Teams needing that seeding can use create-time silent input on the Live Interactions API or stay on `gemini-4-live`, which has no announced shutdown date."
+          ],
+          "sourceIds": [
+            "live",
+            "release"
+          ]
+        }
+      ],
+      "evidenceTable": {
+        "caption": "Gemini Live 1 and Gemini Live Duplex 1",
+        "headers": [
+          "Detail",
+          "Gemini Live 1",
+          "Gemini Live Duplex 1"
+        ],
+        "rows": [
+          [
+            "Release stage",
+            "Stable, rolling out in Gemini app",
+            "v1beta only"
+          ],
+          [
+            "API transport",
+            "Live Interactions and Bidi WebSocket",
+            "Live Interactions only"
+          ],
+          [
+            "Languages",
+            "70+ languages",
+            "Optimized for English"
+          ],
+          [
+            "Paid billing",
+            "Per token, 95% cache discount",
+            "$0.09/min audio ($0.105 with video) plus thinking tokens"
+          ],
+          [
+            "Session timeout",
+            "1 hour disconnected",
+            "60 seconds idle or detached"
+          ]
+        ],
+        "sourceIds": [
+          "duplex",
+          "live",
+          "release"
+        ]
+      },
+      "limits": "Live Interactions sessions require setting `store` to false on both models, disabling cross-session persistence. Google advises against using Duplex 1 in always-on apps because continuous capture can record bystanders, and says voice quality outside English may vary.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Gemini Live 1 and Gemini Live Duplex 1",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-16"
+        },
+        {
+          "id": "duplex",
+          "title": "Gemini Live Duplex 1 documentation",
+          "url": "https://aistudio.google.com/docs/models/gemini-live-duplex-1.md",
+          "publisher": "Google AI Studio",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "live",
+          "title": "Gemini Live 1 documentation",
+          "url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+          "publisher": "Google AI Studio",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50925298",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-16"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Antigravity agent",
+        "sourceCheckedAt": "2026-12-17"
+      }
+    },
+    {
+      "slug": "windows-legacy-bios-boot-removal",
+      "title": "Future Windows releases remove Legacy BIOS boot code",
+      "dek": "Windows Insider Preview builds go UEFI-only in January 2027. Generation 1 VMs and Legacy BIOS installs cannot upgrade, while supported releases keep updates.",
+      "seoDescription": "Microsoft will drop Legacy BIOS boot code starting with January 2027 Insider builds. Check affected PCs, Hyper-V and Azure Generation 1 VMs, and support rules.",
+      "directAnswer": "Starting with January 2027 Insider Preview builds, future Windows 11 and Windows Server releases will require UEFI firmware. Microsoft is removing Legacy BIOS boot components, blocking upgrades and clean installs on Legacy BIOS machines and Generation 1 virtual machines.",
+      "sourceIds": [
+        "kb"
+      ],
+      "targetQuery": "windows legacy bios boot removal",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Windows",
+      "entities": [
+        "Windows 11",
+        "Windows Server",
+        "Microsoft",
+        "UEFI",
+        "Hyper-V",
+        "Azure"
+      ],
+      "sections": [
+        {
+          "id": "what-stops-installing",
+          "heading": "What stops installing and how to check",
+          "paragraphs": [
+            "Microsoft published the deprecation notice on December 12. Future Windows Setup media stops on Legacy BIOS systems with an error stating that the PC must use UEFI firmware. The cutoff affects Legacy BIOS hardware, Hyper-V and Azure Generation 1 virtual machines, and PXE or imaging templates targeting BIOS boot.",
+            "Check a Windows PC in `msinfo32` under BIOS Mode, or run `Get-VM | Select-Object Name, Generation` on a Hyper-V host. On Azure, check VM generation in the portal. Azure upgrades eligible Gen1 VMs to Gen2 through Trusted launch. Take a full backup or create restore points before changing the OS disk so you can recreate the Generation 1 VM if needed. Before upgrading, make sure the Windows OS disk uses GPT and has an EFI system partition. The upgraded VM cannot roll back in place."
+          ],
+          "sourceIds": [
+            "kb",
+            "azure"
+          ]
+        },
+        {
+          "id": "supported-versions-keep-working",
+          "heading": "Supported versions and Hyper-V hosts keep working",
+          "paragraphs": [
+            "Supported releases are unaffected, including Windows 11 versions 24H2 through 26H2 and Windows Server 2019, 2022, and 2025. They will continue running on Legacy BIOS devices and receiving security and quality updates, including Legacy BIOS boot fixes, under Microsoft’s published lifecycles.",
+            "Hyper-V will also keep running Generation 1 virtual machines with supported Windows releases, even on hosts upgraded to a future Windows version. Only the new Windows releases require a Generation 2 UEFI virtual machine."
+          ],
+          "sourceIds": [
+            "kb"
+          ]
+        }
+      ],
+      "limits": "Microsoft has not announced release dates for the next Windows 11 or Windows Server versions. Its planned additional guidance and tooling for converting Legacy BIOS installations to UEFI are unpublished.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "kb",
+          "title": "Legacy BIOS boot support removal from future Windows releases",
+          "url": "https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/12/kb5143468-legacy-bios-boot-support-removal-from-future-windows-releases",
+          "publisher": "Microsoft Support",
+          "channel": "primary",
+          "kind": "documentation",
+          "publishedAt": "2026-12-12"
+        },
+        {
+          "id": "azure",
+          "title": "Upgrade existing Azure Gen1 VMs to Gen2 (Trusted launch)",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/trusted-launch-existing-vm-gen-1",
+          "publisher": "Microsoft Learn",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50917281",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-16"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Antigravity agent",
+        "sourceCheckedAt": "2026-12-17"
+      }
+    },
+    {
+      "slug": "hcp-terraform-auto-apply-after-outage",
+      "title": "HCP Terraform is back with auto-apply off",
+      "dek": "Standard and Premium customers can save older audit records before December 28.",
+      "seoDescription": "HashiCorp disabled auto-apply when it restored HCP Terraform. Check which setting controls your runs and when the extra audit history expires.",
+      "directAnswer": "HashiCorp restored HCP Terraform on December 15 with auto-apply off for every run and workspace. If a Git push leaves a plan awaiting approval, check the workspace settings.",
+      "sourceIds": [
+        "update",
+        "settings"
+      ],
+      "targetQuery": "hcp terraform auto-apply after outage",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news",
+        "x-feed"
+      ],
+      "primaryEntity": "HCP Terraform",
+      "entities": [
+        "HCP Terraform",
+        "HashiCorp",
+        "Terraform Cloud"
+      ],
+      "sections": [
+        {
+          "id": "which-setting-controls-the-run",
+          "heading": "Which setting controls the run",
+          "paragraphs": [
+            "Workspace admins can open Settings and select General to review Auto-apply. The main switch covers runs that start in the web interface, through the API, or from a version control webhook.",
+            "If a successful run in one workspace starts a run in another, check the second workspace. It has a separate auto-apply setting for run triggers."
+          ],
+          "sourceIds": [
+            "settings"
+          ]
+        },
+        {
+          "id": "save-older-audit-records-before-december-28",
+          "heading": "Save older audit records before December 28",
+          "paragraphs": [
+            "Standard and Premium customers can retrieve audit records as far back as November 26. Use the Audit Trails API to save older records before HashiCorp restores the usual 14-day limit."
+          ],
+          "sourceIds": [
+            "update",
+            "audit"
+          ]
+        }
+      ],
+      "limits": "If the person who queued a plan lacks permission to apply it, someone with that permission must approve it even with auto-apply on.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "update",
+          "title": "HCP Terraform restoration and customer actions, December 15 update",
+          "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844",
+          "publisher": "HashiCorp",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-07"
+        },
+        {
+          "id": "settings",
+          "title": "Workspace settings",
+          "url": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings",
+          "publisher": "HashiCorp",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "audit",
+          "title": "Audit Trails API",
+          "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails",
+          "publisher": "HashiCorp",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Discussion during the outage",
+          "url": "https://news.ycombinator.com/item?id=50889233",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-14"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "fly-io-sprites-2-cli-migration",
+      "title": "The old CLI loses access when you enable Sprites 2",
+      "dek": "Fly.io leaves existing environments on version 1. The change in command-line access applies to them too.",
+      "seoDescription": "Once an organization enables Sprites 2, Fly.io’s standalone sprite command loses access to Sprites 1 too. See how to connect and what to move.",
+      "directAnswer": "Once your organization enables Sprites 2, the `sprite` command can’t reach even the Sprites still on version 1. Switch to `fly sprites` in flyctl v0.5.34 or later before the upgrade.",
+      "sourceIds": [
+        "move",
+        "overview"
+      ],
+      "targetQuery": "fly.io sprites 2 cli migration",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Sprites 2",
+      "entities": [
+        "Sprites 2",
+        "Fly.io",
+        "Sprites 1",
+        "flyctl"
+      ],
+      "sections": [
+        {
+          "id": "where-new-sprites-run",
+          "heading": "Where new Sprites run",
+          "paragraphs": [
+            "Fly.io made Sprites 2 generally available on December 15. A Sprite is a Linux environment that sleeps when idle.",
+            "Organizations creating their first Sprite start on version 2. If your team already uses version 1, an admin can switch new Sprites to version 2 in the organization’s settings. Existing Sprites stay on version 1."
+          ],
+          "sourceIds": [
+            "release",
+            "overview"
+          ]
+        },
+        {
+          "id": "moving-an-existing-sprite",
+          "heading": "Moving an existing Sprite",
+          "paragraphs": [
+            "Create a new Sprite with a durable disk and copy your files into it. An ephemeral disk resets on every cold start.",
+            "Version 2 uses a different base image, so reinstall your packages and language runtimes. Recreate your services and settings. The old Sprite can keep running while you test the new one."
+          ],
+          "sourceIds": [
+            "move",
+            "overview"
+          ]
+        }
+      ],
+      "limits": "Checkpoints stay with the old Sprite. Make a fresh checkpoint on version 2 before you retire the original.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "move",
+          "title": "Sprites migration guide",
+          "url": "https://docs.fly.io/sprites/sprites-2/move-from-sprites-1",
+          "publisher": "Fly.io",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "overview",
+          "title": "Sprites 2 overview",
+          "url": "https://docs.fly.io/sprites/sprites-2/overview",
+          "publisher": "Fly.io",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "release",
+          "title": "Sprites 2.0 general availability",
+          "url": "https://community.fly.io/t/sprites-2-0-is-generally-available/29346",
+          "publisher": "Fly.io",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50906969",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-15"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "gemini-decision-2-confidence-thresholds",
+      "title": "Gemini Decision 2 weighs the gap between ratings",
+      "dek": "Google’s API can now return a probability below 1% for a yes or no question.",
+      "seoDescription": "Gemini Decision 2 weighs the spread of possible ratings. Check confidence thresholds and the bounds on yes or no probabilities before you switch.",
+      "directAnswer": "If your app flags uncertain ratings for human review, retest the cutoff. Gemini Decision 2 now considers how close the likely ratings are when it reports confidence.",
+      "sourceIds": [
+        "release",
+        "migration"
+      ],
+      "targetQuery": "gemini decision 2 confidence thresholds",
+      "pillar": "frontier-evals",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Gemini Decision 2",
+      "entities": [
+        "Gemini Decision 2",
+        "Gemini Decision 1",
+        "Google",
+        "Decisions API"
+      ],
+      "sections": [
+        {
+          "id": "what-happens-in-a-tie",
+          "heading": "What happens in a tie",
+          "paragraphs": [
+            "Google released Gemini Decision 2 through the Decisions API in Google AI Studio on December 15. Its migration guide compares two predictions on a scale from 0 to 5.",
+            "One splits the probability evenly between 2 and 3. The other splits it evenly between 0 and 5. Gemini Decision 1 reported 0.5 confidence in both cases because it used the highest probability for any one rating. Decision 2 gives the first prediction higher confidence.",
+            "If you still need the old measure for a `score` answer, take the largest value in `probabilities`. Google recommends testing each question type on labeled examples from your own traffic before choosing a cutoff."
+          ],
+          "sourceIds": [
+            "release",
+            "migration"
+          ]
+        },
+        {
+          "id": "when-a-parser-rejects-a-valid-answer",
+          "heading": "When a parser rejects a valid answer",
+          "paragraphs": [
+            "For a yes or no question, `noul` gives the probability of yes. Decision 1 kept that value between 0.01 and 0.99. Decision 2 allows the full range from 0 to 1. A check for the old bounds would reject valid results such as 0.004 or 0.997."
+          ],
+          "sourceIds": [
+            "migration",
+            "reference"
+          ]
+        }
+      ],
+      "limits": "For multiple-choice questions, `confidence` still means the probability of the winning option.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Gemini Decision 2 release",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "migration",
+          "title": "Decisions API calibration and migration guide",
+          "url": "https://aistudio.google.com/docs/decisions-api.md",
+          "publisher": "Google AI Studio",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "reference",
+          "title": "Decisions API answer types",
+          "url": "https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions",
+          "publisher": "Google Cloud",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50911482",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-15"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "skydive-mac-chatgpt-codex-usage",
+      "title": "Skydive uses your Codex allowance even while it listens",
+      "dek": "OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.",
+      "seoDescription": "Skydive on Mac draws on the same allowance as ChatGPT and Codex. See which plans include it, when the meter runs and what OpenAI’s speed test measured.",
+      "directAnswer": "Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.",
+      "sourceIds": [
+        "guide",
+        "release"
+      ],
+      "post": {
+        "author": "OpenAI",
+        "url": "https://x.com/OpenAI/status/2132580140375040288",
+        "publishedAt": "2026-12-14",
+        "summary": "Steve Way tells Skydive where to cut a clip in Adobe Premiere, then asks it to move the clip into a new sequence."
+      },
+      "targetQuery": "skydive chatgpt mac usage limits",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "tbpn",
+        "hacker-news"
+      ],
+      "primaryEntity": "Skydive",
+      "entities": [
+        "Skydive",
+        "ChatGPT",
+        "OpenAI",
+        "Codex",
+        "macOS"
+      ],
+      "sections": [
+        {
+          "id": "access",
+          "heading": "Who can use it",
+          "paragraphs": [
+            "OpenAI began rolling out Skydive on December 14 in the ChatGPT desktop app for macOS 26 and later. Business Premium seats have access wherever ChatGPT is available. Pro plans exclude the UK, Switzerland and the European Economic Area.",
+            "Skydive needs permission to see the screen and a separate permission to click and type. You can ask it to point out a control before you let it make a change."
+          ],
+          "sourceIds": [
+            "guide",
+            "release"
+          ]
+        },
+        {
+          "id": "speed",
+          "heading": "A faster click and a shorter task",
+          "paragraphs": [
+            "OpenAI timed how quickly GPT-6.1 Terra could react to a change on screen and click. It compared Skydive with the same model on the Fast tier of ChatGPT’s existing computer use feature. OpenAI reports a 17× improvement at Default speed and 26× at Fastest.",
+            "On full OSWorld 2.1 tasks, the gap was smaller. OpenAI reports about two minutes per task, down from eleven, with similar accuracy.",
+            "Everyone with access gets Default speed. At launch, only Pro 500 includes Fastest."
+          ],
+          "sourceIds": [
+            "release"
+          ]
+        },
+        {
+          "id": "usage",
+          "heading": "Where to check your balance",
+          "paragraphs": [
+            "Open Settings and select Usage for the remaining allowance and reset times. OpenAI says text chats on Instant remain unlimited even after you reach the shared limit."
+          ],
+          "sourceIds": [
+            "guide",
+            "notes"
+          ]
+        }
+      ],
+      "limits": "OpenAI ran the tests. A faster click says little about how often a task needs a correction, and Fastest spends the shared allowance more quickly.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Meet Skydive",
+          "url": "https://openai.com/index/meet-skydive",
+          "publisher": "OpenAI",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-14"
+        },
+        {
+          "id": "guide",
+          "title": "Using Skydive on your Mac",
+          "url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+          "publisher": "OpenAI Help Center",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "notes",
+          "title": "Chat and Work are now in one place",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+          "publisher": "ChatGPT release notes",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-14"
+        },
+        {
+          "id": "show",
+          "title": "TBPN at 14:27",
+          "url": "https://share.transistor.fm/s/3656e9a1#t=14m27s",
+          "publisher": "TBPN",
+          "publishedAt": "2026-12-14",
+          "channel": "tbpn",
+          "kind": "transcript"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50895017",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "openai-enterprise-signals-output-per-user",
+      "title": "What OpenAI’s 8.1× gap between companies measures",
+      "dek": "Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.",
+      "seoDescription": "OpenAI reports an 8.1× gap in output tokens per active user. See how it groups companies and how Asana measured a Codex migration in engineering time.",
+      "directAnswer": "In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.",
+      "sourceIds": [
+        "data",
+        "report"
+      ],
+      "targetQuery": "OpenAI Enterprise Signals output tokens per user",
+      "pillar": "autonomous-business",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "tbpn",
+        "hacker-news"
+      ],
+      "primaryEntity": "OpenAI Enterprise Signals",
+      "entities": [
+        "OpenAI",
+        "ChatGPT Enterprise",
+        "Asana",
+        "Codex",
+        "Enzyme",
+        "React Testing Library"
+      ],
+      "sections": [
+        {
+          "id": "comparison",
+          "heading": "Who can compare usage",
+          "paragraphs": [
+            "On December 15, OpenAI added a way to compare your company’s usage with other firms in Enterprise Signals. Selected ChatGPT Enterprise users can sign in with their administrator’s approval. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change."
+          ],
+          "sourceIds": [
+            "report",
+            "data"
+          ]
+        },
+        {
+          "id": "migration",
+          "heading": "What Asana finished in two weeks",
+          "paragraphs": [
+            "OpenAI cites Asana’s move from Enzyme to React Testing Library. In August, Asana wrote about the project as part of a partnership with OpenAI. Its engineers had spent years moving tests and estimated another five years at their previous pace.",
+            "The team ran up to four Codex agents at once, each working in a separate directory. Asana says it finished the remaining migration in about a week and a half of engineering time spread across two calendar weeks."
+          ],
+          "sourceIds": [
+            "report",
+            "asana"
+          ]
+        }
+      ],
+      "limits": "Counting tokens tells you how much a model generated. It can’t tell you how many tests passed or how much time a team saved. Asana’s five years was an estimate, and the team had already built examples and test helpers that the agents could reuse.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "data",
+          "title": "Enterprise Signals data and ranking method",
+          "url": "https://openai.com/signals/enterprise-data",
+          "publisher": "OpenAI",
+          "channel": "primary",
+          "kind": "benchmark",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "report",
+          "title": "Enterprise AI usage and access to the comparison tool",
+          "url": "https://openai.com/index/enterprise-ai-in-2027",
+          "publisher": "OpenAI",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "asana",
+          "title": "How Asana finished migrating its Enzyme tests",
+          "url": "https://asana.com/inside-asana/migrating-off-enzyme-2-weeks",
+          "publisher": "Asana",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-08-07"
+        },
+        {
+          "id": "show",
+          "title": "TBPN interview at 54:05",
+          "url": "https://share.transistor.fm/s/934f5b5f#t=54m5s",
+          "publisher": "TBPN",
+          "publishedAt": "2026-12-15",
+          "channel": "tbpn",
+          "kind": "transcript"
+        },
+        {
+          "id": "hn",
+          "title": "Discussion of Asana’s estimate",
+          "url": "https://news.ycombinator.com/item?id=49370862",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "openrouter-token-usage-and-cost-2026",
+      "title": "Why token usage on OpenRouter grew faster than spending",
+      "dek": "OpenRouter’s average cost per million paid tokens fell from $0.88 to $0.14. You can check the charge for each API call and, when available, how much input came from cache.",
+      "seoDescription": "OpenRouter customers used 52 times as many paid tokens and spent 8.4 times as much. See how caching affects the cost of an API request.",
+      "targetQuery": "OpenRouter token usage and cost",
+      "primaryEntity": "OpenRouter",
+      "entities": [
+        "OpenRouter",
+        "Stripe",
+        "Chat Completions",
+        "prompt caching"
+      ],
+      "pillar": "agents-and-harnesses",
+      "channels": [
+        "tbpn"
+      ],
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "isSerendipity": false,
+      "directAnswer": "OpenRouter customers used 52 times as many paid tokens in the week of November 23 as in the week of January 5, 2026. They spent 8.4 times as much. Across the service, the average price per million paid tokens fell 84%, from $0.88 to $0.14.",
+      "sourceIds": [
+        "annual",
+        "data"
+      ],
+      "sections": [
+        {
+          "id": "repeated-input",
+          "heading": "Why repeated instructions can cost less",
+          "paragraphs": [
+            "A coding agent may send the same project instructions with every request. Each small piece of text counts as a token. When the provider saves its work on a repeated passage, it can charge less for those cached tokens even though they still count toward usage.",
+            "OpenRouter’s breakdown of the price drop ends two weeks earlier, on November 9. Between January 5 and November 9, the share of input tokens served from cache rose from 28% to 85%. Caching and a shift to cheaper open-weight models accounted for most of the decline over that period."
+          ],
+          "sourceIds": [
+            "data",
+            "stripe"
+          ]
+        },
+        {
+          "id": "one-request",
+          "heading": "How to check the cost of a request",
+          "paragraphs": [
+            "For a standard OpenRouter Chat Completions request, `usage.cost` gives the charge in credits. In `usage`, open `prompt_tokens_details` and look for `cached_tokens`. If it’s there, compare it with `usage.prompt_tokens` to see how much of the input came from cache. Add the charges for all the calls it took to finish the task."
+          ],
+          "sourceIds": [
+            "usage"
+          ]
+        }
+      ],
+      "limits": "OpenRouter published its report on December 8. The averages combine models and providers. The spending comparison excludes free models, requests using customers’ own provider keys, resellers, and internal accounts.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "annual",
+          "title": "State of AI 2026, figures V.1 and V.11",
+          "url": "https://openrouter.ai/state-of-ai/2026",
+          "publisher": "OpenRouter",
+          "publishedAt": "2026-12-08",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "data",
+          "title": "Weekly prices, spending, and cache use in the chart data (JSON)",
+          "url": "https://openrouter.ai/state-of-ai-2026.json",
+          "publisher": "OpenRouter",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "stripe",
+          "title": "What changed the average price of a token",
+          "url": "https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026",
+          "publisher": "Stripe",
+          "publishedAt": "2026-12-08",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "usage",
+          "title": "Token counts and charges in a Chat Completions response",
+          "url": "https://openrouter.ai/docs/cookbook/administration/usage-accounting",
+          "publisher": "OpenRouter API documentation",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "show",
+          "title": "TBPN discussion of OpenRouter spending at 1:40:02",
+          "url": "https://share.transistor.fm/s/934f5b5f#t=1h40m2s",
+          "publisher": "TBPN",
+          "publishedAt": "2026-12-15",
+          "channel": "tbpn",
+          "kind": "transcript"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "go-project-ai-contributions-review",
+      "title": "Go asks contributors to review their own AI-assisted code",
+      "dek": "Go maintainers can close unreviewed submissions. Authors need to understand every line of code they change and explain why a fix matters.",
+      "seoDescription": "Go expects every contributor to review their work, including AI-assisted changes. A rough patch is welcome if it’s labeled or shared as a question.",
+      "directAnswer": "A Go maintainer can close a patch without reviewing it if the author can’t explain the changes. The Go team’s December 14 policy allows AI assistance and holds the person submitting the work responsible.",
+      "sourceIds": [
+        "policy"
+      ],
+      "targetQuery": "go contributions llm policy",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Go",
+      "entities": [
+        "Go",
+        "LLMs"
+      ],
+      "sections": [
+        {
+          "id": "first-review",
+          "heading": "Before requesting a review",
+          "paragraphs": [
+            "The team expects contributors to understand each line of code they change and to review documentation, commit messages and issue reports too. Bug reports and fixes should explain who’s affected and why the problem matters.",
+            "The team requires a short summary at the top of each change description and prefers authors write it by hand. It bars listing AI tools as co-authors. Repeated violations can lead to a ban.",
+            "There’s room for rough work. Go accepts a draft marked as unfinished or included in a question about where the author got stuck."
+          ],
+          "sourceIds": [
+            "policy"
+          ]
+        },
+        {
+          "id": "submissions",
+          "heading": "How many changes made it in",
+          "paragraphs": [
+            "The Go team says total submissions more than doubled over three months compared with the same period a year earlier. It reports that casual contributions tripled while their acceptance rate fell by half to 30%."
+          ],
+          "sourceIds": [
+            "policy"
+          ]
+        }
+      ],
+      "limits": "Go counted GitHub pull requests and submissions from people with no changes accepted in the previous six months as casual. That category can include work written without AI.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "policy",
+          "title": "Go Contributions in the LLM Era",
+          "url": "https://go.dev/blog/llm-era",
+          "publisher": "The Go team",
+          "channel": "primary",
+          "kind": "documentation",
+          "publishedAt": "2026-12-14"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50905666",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "trace-act-id-ai-model-downloads",
+      "title": "Who would need a government ID under the TRACE Act?",
+      "dek": "An open-model advocacy group wants Congress to reject H.R. 11301. The House proposal sets different rules for people who share models and those who download them.",
+      "seoDescription": "The proposed TRACE Act would require certain AI model hosts to collect user details. See how the rules for uploads and downloads differ in H.R. 11301.",
+      "directAnswer": "The TRACE Act would require covered platforms to collect a government ID from individuals who upload a covered model. For downloads, the bill calls for contact and affiliation details. The Open Intelligence Foundation has asked Congress to reject the bill in its current form.",
+      "sourceIds": [
+        "bill",
+        "letter"
+      ],
+      "targetQuery": "TRACE Act AI model downloads",
+      "pillar": "local-and-edge-models",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "x-feed"
+      ],
+      "primaryEntity": "TRACE Act",
+      "entities": [
+        "TRACE Act",
+        "H.R. 11301",
+        "Open Intelligence Foundation",
+        "Open weights"
+      ],
+      "evidenceTable": {
+        "caption": "What a platform would collect before a transfer",
+        "headers": [
+          "Who",
+          "Required details"
+        ],
+        "rows": [
+          [
+            "Downloader",
+            "Name, country, the organization you’re acting for (if any), verified email and phone number, and payment details if applicable"
+          ],
+          [
+            "Individual uploader",
+            "Government ID"
+          ],
+          [
+            "Organization uploading a model",
+            "Formation or registration documents, an employer identification number if applicable, and names and identity verification for each beneficial owner"
+          ]
+        ],
+        "sourceIds": [
+          "bill"
+        ]
+      },
+      "sections": [
+        {
+          "id": "scope",
+          "heading": "Which downloads would count",
+          "paragraphs": [
+            "The proposal covers services based in the US or serving people in the US that offer covered models for download. A transfer of model files or weights through a command line or API counts, as does a download through a website.",
+            "The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model in that group qualifies only if it meets a size threshold, receives a Commerce Department designation or its uploader declares that it was trained, tuned or marketed for a use listed in the bill. The definitions also cover certain agents and tools."
+          ],
+          "sourceIds": [
+            "bill"
+          ]
+        },
+        {
+          "id": "petition",
+          "heading": "Why the foundation objects",
+          "paragraphs": [
+            "The foundation argues that having to identify yourself to obtain a public model could deter independent research. The bill would restrict how platforms could use the information and prohibit its sale."
+          ],
+          "sourceIds": [
+            "letter",
+            "bill"
+          ]
+        }
+      ],
+      "limits": "Representatives Josh Gottheimer and John Moolenaar introduced H.R. 11301 on December 9. The House referred it to the Energy and Commerce Committee. The registration rules are a proposal, and the text leaves the parameter threshold to the Commerce Department.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "bill",
+          "title": "H.R. 11301 as introduced in the House, section 2",
+          "url": "https://govinfo.gov/content/pkg/BILLS-119hr11301ih/html/BILLS-119hr11301ih.htm",
+          "publisher": "U.S. Government Publishing Office",
+          "channel": "primary",
+          "kind": "documentation",
+          "publishedAt": "2026-12-09"
+        },
+        {
+          "id": "letter",
+          "title": "Public petition on registration for access to open models",
+          "url": "https://openintelligence.foundation/protect-open-models",
+          "publisher": "Open Intelligence Foundation",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-12"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "go-openai-anthropic-sdk-binary-size",
+      "title": "Developer traces 75 MB in a Go binary to two AI libraries",
+      "dek": "Joseph Liu says a template package helped keep hundreds of OpenAI and Anthropic methods in his build. His program called only one.",
+      "seoDescription": "Joseph Liu traced 75 MB of one Go binary to the Anthropic and OpenAI SDKs. His test shows how reflection can keep unused methods in a build.",
+      "directAnswer": "Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.",
+      "sourceIds": [
+        "report"
+      ],
+      "targetQuery": "go binary size openai sdk",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Go SDKs",
+      "entities": [
+        "Go SDKs",
+        "Anthropic",
+        "OpenAI",
+        "Go",
+        "Joseph Liu"
+      ],
+      "sections": [
+        {
+          "id": "template",
+          "heading": "How the website affected the API client",
+          "paragraphs": [
+            "Liu used Go’s html/template package to build static pages in the same application. The package uses reflection to look up methods while a program runs. Liu says about 500 service methods from the two libraries made it into the executable."
+          ],
+          "sourceIds": [
+            "report"
+          ]
+        },
+        {
+          "id": "linker",
+          "heading": "Why the linker kept extra code",
+          "paragraphs": [
+            "Go’s documentation says that if the linker can’t determine which method a program will request by name, it retains every exported method. That can make code reachable even when the application has no direct call to it.",
+            "Liu reports that temporarily removing html/template reduced the size of the build. In an update, he says he replaced the libraries with direct HTTP calls."
+          ],
+          "sourceIds": [
+            "reflect",
+            "report"
+          ]
+        }
+      ],
+      "limits": "Liu’s account gives conflicting size estimates after the template change. It omits the Go and SDK versions, target platform and build flags. The 75 MB estimate applies to his original build.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "report",
+          "title": "The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB",
+          "url": "https://jo3-l.dev/posts/chonky-sdk",
+          "publisher": "Joseph Liu",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "reflect",
+          "title": "MethodByName in the reflect package",
+          "url": "https://pkg.go.dev/reflect#Value.MethodByName",
+          "publisher": "Go documentation",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50906767",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "github-sponsors-manual-payout-bug",
+      "title": "GitHub says a review backlog delayed Sponsors payouts",
+      "dek": "GitHub says it is working through pending reviews, including cases where maintainers haven’t contacted support.",
+      "seoDescription": "GitHub traced delayed Sponsors payouts to a manual review backlog. A maintainer describes a 131-day wait, and GitHub explains which cases it is reviewing.",
+      "directAnswer": "A GitHub Community administrator confirmed on December 14, 2026 that a backlog of manual reviews delayed some Sponsors payments. GitHub says it is reviewing pending cases even if a maintainer hasn’t contacted support.",
+      "sourceIds": [
+        "github"
+      ],
+      "post": {
+        "author": "Tadhg Lewis",
+        "url": "https://x.com/tadhglewis/status/2131764353997451699",
+        "publishedAt": "2026-12-12",
+        "summary": "Lewis asked GitHub to fix months-long delays in Sponsors payouts. Two days later, GitHub confirmed a backlog of manual reviews in its community forum."
+      },
+      "targetQuery": "github sponsors still not paying developers",
+      "pillar": "autonomous-business",
+      "isSerendipity": true,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "GitHub Sponsors",
+      "entities": [
+        "GitHub Sponsors",
+        "GitHub",
+        "Tadhg Lewis",
+        "Stripe"
+      ],
+      "sections": [
+        {
+          "id": "manual-payout-mechanism",
+          "heading": "A maintainer describes a 131-day wait",
+          "paragraphs": [
+            "Tadhg Lewis says his first sponsorship was worth A$750 in July 2025. He says support told him the account was still set to manual payouts pending review. Lewis reports that he received the money after 131 days."
+          ],
+          "sourceIds": [
+            "lewis"
+          ]
+        },
+        {
+          "id": "scale-and-contract-gaps",
+          "heading": "How the usual timetable works",
+          "paragraphs": [
+            "GitHub’s terms describe a 60-day initial waiting period for Stripe Connect. Payout dates can also vary by country, weekends and holidays. The administrator gave no date for clearing the backlog."
+          ],
+          "sourceIds": [
+            "terms",
+            "github"
+          ]
+        }
+      ],
+      "limits": "GitHub’s statement gives no count of affected accounts or total amount still outstanding.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "github",
+          "title": "Administrator’s response on payout delays",
+          "url": "https://github.com/orgs/community/discussions/208563#discussioncomment-20400533",
+          "publisher": "GitHub Community",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-14"
+        },
+        {
+          "id": "lewis",
+          "title": "A maintainer’s account of a delayed payment",
+          "url": "https://tadhglewis.dev/github-sponsors-not-paid",
+          "publisher": "Tadhg Lewis",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-14"
+        },
+        {
+          "id": "terms",
+          "title": "GitHub Sponsors Additional Terms",
+          "url": "https://docs.github.com/en/site-policy/github-terms/github-sponsors-additional-terms",
+          "publisher": "GitHub Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50888574",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "correction": "An earlier version described a software defect as the cause. GitHub attributed the delays to a backlog of manual reviews.",
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "google-antigravity-cli-task-log-write-amplification",
+      "title": "Antigravity CLI 1.5.31 fixes repeated log rewrites",
+      "dek": "One user reported 287 GB of writes while a log grew to 25 MB. A Mac tester explains why the problem seemed to persist after the update.",
+      "seoDescription": "Google’s Antigravity CLI 1.5.31 appends new output to background logs. A macOS test shows why an older process kept rewriting the file after an update.",
+      "directAnswer": "Google’s December 15 release appends new output to background logs. Older versions could rewrite the whole file every second. If you updated during a session, the old version may still be running.",
+      "sourceIds": [
+        "release",
+        "retest"
+      ],
+      "targetQuery": "google antigravity cli",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Antigravity CLI",
+      "entities": [
+        "Antigravity CLI",
+        "Google",
+        "agy",
+        "Linux"
+      ],
+      "sections": [
+        {
+          "id": "installed-and-running",
+          "heading": "Which version is running?",
+          "paragraphs": [
+            "On macOS, a tester saw 1.5.31 when checking the installed version. The updater had replaced the file on disk seconds after the session started. The running process was still on 1.5.30.",
+            "When the tester repeated the same experiment in a fresh 1.5.31 session, the log stayed intact. A Linux user also reported that the fix worked."
+          ],
+          "sourceIds": [
+            "retest",
+            "issue"
+          ]
+        },
+        {
+          "id": "how-full-file-rewrites-happen",
+          "heading": "What the file did",
+          "paragraphs": [
+            "On November 18, FaridSafi reported that an Antigravity CLI 1.5.11 process on Linux wrote 287 GB in about three and a half hours. A test runner kept redrawing its status after the model finished responding. Sampling the log every five milliseconds, FaridSafi saw it shrink to zero and grow back to 25 MB seven times in six seconds.",
+            "A macOS user reported a similar pattern on version 1.5.23 with an ordinary command that finished in about a minute. A Windows user reported it on 1.5.30."
+          ],
+          "sourceIds": [
+            "issue"
+          ]
+        },
+        {
+          "id": "cross-platform-and-nvme-measurements",
+          "heading": "How much reached the drive",
+          "paragraphs": [
+            "On December 13, a second Linux tester, 3zerevelt, measured a 1.5.30 task whose log grew by 60 bytes in 22 seconds. The tester recorded 88.9 MiB of writes across the CLI’s Linux control group.",
+            "The tester measured 69.1 MiB of writes across the whole drive over that interval, with an idle rate of 0.09 MiB per second. The filesystem used compression. A small log can still mean substantial disk activity."
+          ],
+          "sourceIds": [
+            "issue"
+          ]
+        }
+      ],
+      "limits": "The first measurement covered the entire process. It can’t tell us exactly how much of the 287 GB came from the log. The 1.5.31 retests cover two users’ machines.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Antigravity CLI 1.5.31 release notes",
+          "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.31",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "retest",
+          "title": "A fresh 1.5.31 session on macOS",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641#issuecomment-7723318890",
+          "publisher": "noobjun on GitHub",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "issue",
+          "title": "Issue 1641 and follow-up measurements",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+          "publisher": "Antigravity CLI issue tracker",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-11-18"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50888073",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "deepseek-v4-1-flash-1214",
+      "title": "DeepSeek updates Flash behind the same API name",
+      "dek": "The December 14 model can call tools in parallel. Anyone comparing runs across the change needs to record which release served each run.",
+      "seoDescription": "DeepSeek moved deepseek-flash to V4.1 Flash 1214. The API name stayed the same, and the published OSWorld result covers an offline subset of 82 tasks.",
+      "directAnswer": "Calls to deepseek-flash began reaching DeepSeek-V4.1-Flash-1214 on December 14. DeepSeek kept the API name and price the same, so two tests that use the same name can span different model releases.",
+      "sourceIds": [
+        "log"
+      ],
+      "targetQuery": "deepseek-v4.1-flash-1214",
+      "pillar": "local-and-edge-models",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news",
+        "x-feed"
+      ],
+      "primaryEntity": "DeepSeek-V4.1-Flash-1214",
+      "entities": [
+        "DeepSeek-V4.1-Flash-1214",
+        "DeepSeek",
+        "deepseek-flash"
+      ],
+      "sections": [
+        {
+          "id": "parallel-tools-and-computer-use",
+          "heading": "Where DeepSeek says it saves time",
+          "paragraphs": [
+            "DeepSeek says the model can issue tool calls in parallel. Compared with the 1017 release, it reports fewer waits for tools to return results at a similar total output length."
+          ],
+          "sourceIds": [
+            "log",
+            "card"
+          ]
+        },
+        {
+          "id": "benchmarks-and-independent-testing",
+          "heading": "Which tasks counted",
+          "paragraphs": [
+            "The company reports an OSWorld 2.1 score of 83.3 on the 82 tasks that run without internet access. A comparison with another model needs the same task set. DeepSeek used Claude Code for its coding results."
+          ],
+          "sourceIds": [
+            "log"
+          ]
+        },
+        {
+          "id": "open-weights-and-hosted-pricing",
+          "heading": "How to identify this release",
+          "paragraphs": [
+            "The model card lists the weights under the MIT license. The repository name ends in 1214, a version identifier you can record alongside results from a local run."
+          ],
+          "sourceIds": [
+            "card"
+          ]
+        }
+      ],
+      "limits": "Both documents come from DeepSeek. The reported speed gains depend on the tools and on which calls can run concurrently.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "log",
+          "title": "December 14 change log",
+          "url": "https://api-docs.deepseek.com/updates",
+          "publisher": "DeepSeek API",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-14"
+        },
+        {
+          "id": "card",
+          "title": "DeepSeek-V4.1-Flash-1214 model card",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+          "publisher": "DeepSeek on Hugging Face",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50889013",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "Gemini 4 Carbon",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "gravity-linux-m4-macs-vulkan-1-4",
+      "title": "Gravity Linux brings Vulkan 1.4 to M4 Macs in alpha",
+      "dek": "The team tested four machines itself. The installer puts other models behind Developer Mode, including every 14-inch MacBook Pro.",
+      "seoDescription": "Gravity Linux’s alpha adds Vulkan 1.4 and USB-C displays on M4 Macs. Check which machines the team tested and where Thunderbolt support stops.",
+      "directAnswer": "Gravity Linux’s alpha supports M4 Macs and MacBook Neo. The release adds Vulkan 1.4 and external displays over USB-C. Before installing, check where your machine falls on the project’s test list.",
+      "sourceIds": [
+        "release"
+      ],
+      "targetQuery": "linux for m4 macs with vulkan 1.4",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Gravity Linux",
+      "entities": [
+        "Gravity Linux",
+        "Apple silicon",
+        "Vulkan",
+        "M4",
+        "MacBook Neo"
+      ],
+      "evidenceTable": {
+        "caption": "Which Macs were tested",
+        "headers": [
+          "Tested by",
+          "Machines"
+        ],
+        "rows": [
+          [
+            "Core team",
+            "16-inch M4 Max MacBook Pro, 13-inch M4 MacBook Air, M4 Mac mini and MacBook Neo"
+          ],
+          [
+            "Community",
+            "15-inch M4 MacBook Air and M4 Pro Mac mini"
+          ],
+          [
+            "Untested at release",
+            "Other configurations, including iMacs and 14-inch MacBook Pros"
+          ]
+        ],
+        "sourceIds": [
+          "release"
+        ]
+      },
+      "sections": [
+        {
+          "id": "platform-trade-offs-and-m5-roadmap",
+          "heading": "The limits of a working display",
+          "paragraphs": [
+            "A monitor can work over USB-C even where other Thunderbolt features are missing. The project says USB and PCIe tunneling work only on the base M4. It also lists unreliable HDR and a fingerprint reader that doesn’t work."
+          ],
+          "sourceIds": [
+            "release"
+          ]
+        }
+      ],
+      "limits": "The installer puts machines the core team hasn’t tested behind Developer Mode. The project describes M5 MacBook Air support as upcoming.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "M4 release and testing notes",
+          "url": "https://gravitylinux.org/blog/m4-release",
+          "publisher": "Gravity Linux",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-13"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50880229",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "gpt-6-3-astra-launch",
+      "title": "OpenAI reports 89.6% on a code migration test for GPT-6.3 Astra",
+      "dek": "OpenAI’s release puts a price on each benchmark task and describes how one tester used the model to translate graphics code for Apple devices.",
+      "seoDescription": "OpenAI reports 89.6% at $46.77 per task on Vals Code Migration v1.1 for GPT-6.3 Astra. An example uses Metal to illustrate shader translation.",
+      "directAnswer": "OpenAI reports that GPT-6.3 Astra scored 89.6% at $46.77 per task on Vals Code Migration v1.1. The benchmark tests whether a program still behaves the same after a model rewrites it in another language.",
+      "sourceIds": [
+        "release",
+        "original"
+      ],
+      "post": {
+        "author": "OpenAI Developers",
+        "url": "https://x.com/OpenAIDevs/status/2131467829304320247",
+        "publishedAt": "2026-12-11",
+        "summary": "For migrations that take hours, OpenAI suggests using persistent mode in Codex or the Responses API."
+      },
+      "targetQuery": "astra 6.3 launch",
+      "pillar": "generative-media-3d",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "tbpn"
+      ],
+      "primaryEntity": "GPT-6.3 Astra",
+      "entities": [
+        "GPT-6.3 Astra",
+        "OpenAI",
+        "Metal"
+      ],
+      "sections": [
+        {
+          "id": "release-timeline-and-3d-workflows",
+          "heading": "The shader translation example",
+          "sourceIds": [
+            "release"
+          ],
+          "paragraphs": [
+            "OpenAI says an early tester used GPT-6.3 Astra to build a tool that translates shaders from DirectX and Vulkan to Metal, Apple’s graphics API. Shaders control visual effects such as reflections on water."
+          ]
+        },
+        {
+          "id": "migration-deadline",
+          "heading": "What deadline can you set in the Responses API?",
+          "sourceIds": [
+            "persistent"
+          ],
+          "paragraphs": [
+            "In the Responses API, persistent mode is in beta. The only supported deadline is `24h`. Astra can finish sooner, and you can renew the deadline for another 24 hours. Add the hosted `clock` tool and omit `reasoning.effort`."
+          ]
+        }
+      ],
+      "limits": "OpenAI’s table covers programming tasks across languages. Its shader example gives no success rate for porting a particular game or cost for translating its shaders.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Introducing GPT-6.3 Astra",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+          "publisher": "OpenAI",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-11"
+        },
+        {
+          "id": "original",
+          "title": "GPT-6 Astra announcement and December update",
+          "url": "https://openai.com/index/gpt-6-astra",
+          "publisher": "OpenAI archive",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-09-03"
+        },
+        {
+          "id": "persistent",
+          "title": "Persistent reasoning in the Responses API",
+          "url": "https://developers.openai.com/api/docs/guides/persistent-reasoning",
+          "publisher": "OpenAI API documentation",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "show",
+          "title": "TBPN at 1:21",
+          "url": "https://share.transistor.fm/s/f3a21916#t=1m21s",
+          "publisher": "TBPN",
+          "publishedAt": "2026-12-11",
+          "channel": "tbpn",
+          "kind": "transcript"
+        }
+      ],
+      "relatedLinks": [],
+      "correction": "An earlier version mixed results from the original GPT-6 Astra release with the GPT-6.3 Astra update linked on December 11, 2026. The table uses the GPT-6.3 Astra announcement.",
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      },
+      "evidenceTable": {
+        "caption": "OpenAI’s comparison on Vals Code Migration v1.1",
+        "headers": [
+          "Model",
+          "Score",
+          "Cost per task"
+        ],
+        "rows": [
+          [
+            "GPT-6.3 Astra",
+            "89.6%",
+            "$46.77"
+          ],
+          [
+            "Claude Opus 5.5",
+            "80.5%",
+            "$72.30"
+          ],
+          [
+            "Claude Fable 5.2",
+            "85.8%",
+            "$68.68"
+          ],
+          [
+            "Gemini 4 Neon",
+            "75.8%",
+            "$18.09"
+          ]
+        ],
+        "sourceIds": [
+          "release"
+        ]
+      }
+    },
+    {
+      "slug": "cve-2026-146431-dropbear-ssh-ecdsa-timing-leak",
+      "title": "Dropbear’s signing fix also depends on libtomcrypt",
+      "dek": "Most of the fix is in the library. Builds that link to a separate system copy require a patched version of that copy too.",
+      "seoDescription": "Dropbear 2026.95 addresses CVE-2026-146431 in ECDSA signing. The maintainers explain when a separate update to libtomcrypt is necessary.",
+      "directAnswer": "Dropbear 2026.95, released December 9, 2026, addresses a timing issue in ECDSA signing that could expose private keys. The maintainers identify the issue as CVE-2026-146431.",
+      "sourceIds": [
+        "release",
+        "changes"
+      ],
+      "targetQuery": "cve-2026-146431 dropbear ssh",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Dropbear",
+      "entities": [
+        "Dropbear",
+        "libtomcrypt",
+        "CVE-2026-146431"
+      ],
+      "sections": [
+        {
+          "id": "patching-and-linking-tradeoffs",
+          "heading": "When the system library matters",
+          "paragraphs": [
+            "The maintainers say libtomcrypt contains most of the fix. If a build uses a system copy of libtomcrypt in place of the bundled one, that system copy also needs the patch. The Dropbear version alone can’t establish that both components are up to date."
+          ],
+          "sourceIds": [
+            "release"
+          ]
+        }
+      ],
+      "limits": "The release notes identify which library needs the fix. They give no inventory of the systems that have received it.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Dropbear 2026.95 release notes",
+          "url": "https://github.com/mkj/dropbear/releases/tag/DROPBEAR_2026.95",
+          "publisher": "Dropbear maintainers",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-09"
+        },
+        {
+          "id": "changes",
+          "title": "Changes shipped in 2026.95",
+          "url": "https://raw.githubusercontent.com/mkj/dropbear/DROPBEAR_2026.95/CHANGES",
+          "publisher": "Dropbear change log",
+          "channel": "primary",
+          "kind": "documentation",
+          "publishedAt": "2026-12-09"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50883369",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "Gemini 4 Carbon",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "deterministic-bittorrent-infohashes-open-weight-models",
+      "title": "Why two torrents of the same model can get different IDs",
+      "dek": "Pirateface changed how it names the root of a torrent. That alone can give identical model files a different pair of identifiers.",
+      "seoDescription": "Pirateface’s packing standard fixes file order, padding and piece size for model torrents. The root name also affects both BitTorrent infohashes.",
+      "directAnswer": "A model packed from the same repository at the same revision can get different torrent IDs under Pirateface’s 1.0 and 1.1 rules. The change is in the name stored inside the torrent. The model weights can stay identical.",
+      "sourceIds": [
+        "spec"
+      ],
+      "targetQuery": "deterministic bittorrent infohashes for open-weight models",
+      "pillar": "local-and-edge-models",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Pirateface",
+      "entities": [
+        "Pirateface",
+        "BitTorrent",
+        "Model weights"
+      ],
+      "sections": [
+        {
+          "id": "why-open-weight-model-swarms-split",
+          "heading": "What changed in version 1.1",
+          "sourceIds": [
+            "spec"
+          ],
+          "paragraphs": [
+            "Version 1.0 used the repository name alone. Version 1.1 adds the first 12 characters of the commit ID and, when present, the repository owner’s name. Anyone trying to reproduce an older torrent’s identifiers needs the older naming rule."
+          ]
+        },
+        {
+          "id": "piece-sizing-sorting-and-hashing-rules",
+          "heading": "Which changes affect the IDs",
+          "sourceIds": [
+            "spec"
+          ],
+          "paragraphs": [
+            "The standard produces a hybrid torrent. Its BitTorrent v1 and v2 hashes both cover the same encoded file description, including the root name. Changing that name changes both IDs. Changing the tracker address affects neither."
+          ]
+        }
+      ],
+      "limits": "The new rule applies to repository revisions. A pack made from a local folder without a repository or commit still uses the folder’s own name.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "spec",
+          "title": "Packing Standard v1.1",
+          "url": "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
+          "publisher": "Pirateface",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50876782",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "alzheimers-cross-paper-image-duplication-audit",
+      "title": "An image audit flags possible reuse across Alzheimer’s papers",
+      "dek": "Casey Handmer says he found matches across papers from 17 groups. Missing images prevented him from testing how often his method misses known cases.",
+      "seoDescription": "Casey Handmer reports possible image reuse in 17 of 200 groups studying Alzheimer’s. Missing figures prevented a test of how many cases his search missed.",
+      "directAnswer": "Casey Handmer reports possible image reuse in Alzheimer’s papers from 17 of the 200 research groups he examined. In his December 10 post, he shows pairs of images that appear to share pixels even though the papers describe different experiments or samples.",
+      "sourceIds": [
+        "audit"
+      ],
+      "targetQuery": "alzheimer paper image duplication audit",
+      "pillar": "serendipity",
+      "isSerendipity": true,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Image duplication",
+      "entities": [
+        "Image duplication",
+        "Casey Handmer",
+        "Alzheimer’s research"
+      ],
+      "sections": [
+        {
+          "id": "automated-cross-paper-pixel-auditing",
+          "heading": "Which papers he compared",
+          "paragraphs": [
+            "Handmer ranked lab researchers by citations to papers on which they were the last or corresponding author. He says he compared roughly 86,000 figures from 14,700 papers published between 1995 and 2025. Each comparison stayed within one researcher’s list of papers."
+          ],
+          "sourceIds": [
+            "audit"
+          ]
+        },
+        {
+          "id": "coverage-limits-and-undiscovered-error-rates",
+          "heading": "Why the audit couldn’t measure what it missed",
+          "paragraphs": [
+            "Handmer says he included three researchers with 42 previously flagged or retracted papers to see how many the search would catch. PubMed Central’s open-access archive had the text of all 42 but none of their figure files. Only about half the sample’s papers in that archive had figures available, so a search that found nothing could still have missed cases."
+          ],
+          "sourceIds": [
+            "audit"
+          ]
+        }
+      ],
+      "limits": "The sample favors highly cited groups. A match could reflect a mislabeled file or an undisclosed shared control. It can’t establish intent or tell us whether a paper’s conclusions hold up. Handmer says those judgments require the underlying data and lab records.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "audit",
+          "title": "Cross-paper image comparisons in Alzheimer’s research",
+          "url": "https://science.caseyhandmer.com/alzheimers",
+          "publisher": "Casey Handmer",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-10"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50870018",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    }
+  ]
+}

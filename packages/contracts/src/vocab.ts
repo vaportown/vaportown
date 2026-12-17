@@ -44,37 +44,27 @@ export interface VocabPillarMeta {
   readonly description: string;
 }
 
-/** Real ra v0.5.0 finding kinds plus tracked roadmap checks for coverage accounting. */
-export type RaFindingId =
-  | "reduced-motion"
-  | "small-target"
-  | "contrast"
-  | "overlap"
-  | "edge-sliver"
-  | "blank"
-  | "cut-off"
-  | "page-scroll"
-  | "no-name"
-  | "covered"
-  | "console"
-  | "layout-shift"
-  | "spill"
-  | "document"
-  | "focus-trap"
-  | "focus-ring"
-  | "uneven-gutter"
-  | "combobox"
-  | "safe-area"
-  | "expect"
-  | "image"
-  | "off-center";
+/** Keep these names in sync with the findings in the installed vlint reference. */
+const findingIds = [
+  "page-scroll", "cut-off", "spill", "overlap", "off-center", "uneven-gutter", "edge-sliver",
+  "band-alignment", "floating-footer", "detached-heading", "sticky-gap", "covered",
+  "contrast", "small-target", "combobox", "panel", "no-name", "image", "blank", "document",
+  "error-overlay", "console", "request", "outside", "load", "busy", "expect", "steps",
+] as const;
 
-export type RaCoverageStatus = "enforced" | "journey-expect" | "planned";
+export type VlintFindingId = (typeof findingIds)[number];
+export const VLINT_ENFORCED_FINDINGS: ReadonlySet<VlintFindingId> = new Set(findingIds);
+export type VlintCoverageStatus = "enforced";
 
-export interface VocabRaRuleRef {
-  readonly status: RaCoverageStatus;
+export interface VocabSource {
+  readonly title: string;
+  readonly href: string;
+}
+
+export interface VocabVlintRuleRef {
+  readonly status: VlintCoverageStatus;
   readonly defectLabel: string;
-  readonly finding: RaFindingId;
+  readonly finding: VlintFindingId;
   readonly expectedSignal: string;
 }
 
@@ -87,7 +77,6 @@ export interface VocabAnatomyPart {
 export interface VocabPromptPair {
   readonly vague: string;
   readonly precise: string;
-  readonly verifyCmd: string;
 }
 
 export interface VocabFaqItem {
@@ -186,10 +175,10 @@ export interface VocabTerm {
   readonly cssPrimitives?: readonly string[];
   readonly anatomy: readonly VocabAnatomyPart[];
   readonly confusedWith: readonly VocabConfusionLink[];
-  readonly raRules: readonly VocabRaRuleRef[];
-  readonly uiComponent?: string;
+  readonly vlintRules: readonly VocabVlintRuleRef[];
+  readonly sources: readonly VocabSource[];
   readonly faq: readonly VocabFaqItem[];
-  readonly tokensUsed: readonly string[];
+  readonly manualCheck: string;
   readonly slug: string;
   readonly agentPrompts: VocabPromptPair;
   readonly summary: string;
@@ -206,8 +195,10 @@ export interface VocabComparisonRow {
 }
 
 export interface VocabComparison {
+  readonly tryExamples: string;
   readonly faq: readonly VocabFaqItem[];
   readonly decisionRule: string;
+  readonly manualCheck: string;
   readonly discipline: VocabDisciplineId;
   readonly agentPrompt: VocabPromptPair;
   readonly slug: string;
@@ -224,9 +215,9 @@ export interface VocabValidationError {
   readonly message: string;
 }
 
-export interface RaCoverageRow {
-  readonly status: RaCoverageStatus;
-  readonly finding: RaFindingId;
+export interface VlintCoverageRow {
+  readonly status: VlintCoverageStatus;
+  readonly finding: VlintFindingId;
   readonly termCount: number;
   readonly sampleSlugs: readonly string[];
 }
@@ -234,15 +225,15 @@ export interface RaCoverageRow {
 export const VOCAB_DISCIPLINES: readonly VocabDisciplineMeta[] = [
   {
     id: "design",
-    label: "Design Engineering",
+    label: "Design engineering",
     shortLabel: "Design",
     description:
-      "UI primitives, layout geometry, motion physics, surface craft, interaction accessibility, and deterministic ra visual defects.",
+      "Learn how a control behaves, what to ask for in a review, and how to test the result.",
     pillars: ["components", "layout", "motion", "surface", "interaction", "defects"],
   },
   {
     id: "software",
-    label: "Software Engineering",
+    label: "Software engineering",
     shortLabel: "Software",
     description:
       "Extensible vocabulary track for concurrency, distributed systems, formal verification, architecture, and systems performance.",
@@ -254,101 +245,81 @@ export const VOCAB_PILLARS: readonly VocabPillarMeta[] = [
   {
     id: "components",
     discipline: "design",
-    label: "Components and Primitives",
+    label: "Components and controls",
     shortLabel: "Components",
-    description: "Interactive UI controls, overlays, navigation structures, and feedback surfaces backed by @vaportown/ui.",
+    description: "Choose a control for a particular task. Trace what happens when someone opens it, changes a value, or leaves.",
   },
   {
     id: "layout",
     discipline: "design",
-    label: "Layout, Geometry, and Positioning",
+    label: "Layout and positioning",
     shortLabel: "Layout",
-    description: "Spatial grids, CSS positioning contexts, truncation, safe areas, and responsive collapse rules.",
+    description: "Follow the space from a grid down to the longest word in a row. See what moves when the page scrolls.",
   },
   {
     id: "motion",
     discipline: "design",
-    label: "Motion and Microinteractions",
+    label: "Motion and animation",
     shortLabel: "Motion",
-    description: "Easing curves, spring physics, shared transitions, choreography, and reduced-motion discipline.",
+    description: "Plan a transition, interrupt it halfway through, and check the result with reduced motion.",
   },
   {
     id: "surface",
     discipline: "design",
-    label: "Typography, Surface, and Color",
-    shortLabel: "Surface",
-    description: "Design tokens, optical alignment, tabular numerals, elevation, hairline borders, and painted contrast.",
+    label: "Type and color",
+    shortLabel: "Type and color",
+    description: "See how the background changes a label’s contrast and why a column of prices can move as you read it.",
   },
   {
     id: "interaction",
     discipline: "design",
-    label: "Interaction, Affordance, and Accessibility",
+    label: "Interaction and accessibility",
     shortLabel: "Interaction",
-    description: "Affordances, signifiers, focus management, keyboard roving, touch targets, and destructive guards.",
+    description: "Try a task with a keyboard or a finger. Decide where focus should go and how someone could undo a mistake.",
   },
   {
     id: "defects",
     discipline: "design",
-    label: "Visual Defects and ra Lint Taxonomy",
-    shortLabel: "Defects & ra",
-    description: "Failure modes coding agents introduce in CSS and DOM layout, mapped directly to deterministic ra findings.",
+    label: "Diagnose a UI defect",
+    shortLabel: "Defects",
+    description: "Start from a symptom such as missing text or a blocked button. Measure the cause and test a repair.",
   },
   {
     id: "concurrency",
     discipline: "software",
-    label: "Concurrency and Scheduling",
+    label: "Concurrency and scheduling",
     shortLabel: "Concurrency",
     description: "Locks, leases, backpressure, structured concurrency, and race-condition terminology.",
   },
   {
     id: "distributed",
     discipline: "software",
-    label: "Distributed Systems",
+    label: "Distributed systems",
     shortLabel: "Distributed",
     description: "Consistency models, idempotency, causal clocks, consensus, and partition behavior.",
   },
   {
     id: "verification",
     discipline: "software",
-    label: "Verification and Testing",
+    label: "Verification and testing",
     shortLabel: "Verification",
     description: "Property-based testing, deterministic simulation, model checking, and machine-checked proofs.",
   },
   {
     id: "architecture",
     discipline: "software",
-    label: "Architecture and Boundaries",
+    label: "Architecture and boundaries",
     shortLabel: "Architecture",
     description: "Hexagonal ports, state machines, schema evolution, and failure isolation.",
   },
   {
     id: "performance",
     discipline: "software",
-    label: "Performance and Budgets",
+    label: "Performance and budgets",
     shortLabel: "Performance",
     description: "Tail latency, memory layout, bundle budgets, and rendering throughput.",
   },
 ];
-
-export const RA_ENFORCED_FINDINGS: ReadonlySet<RaFindingId> = new Set([
-  "page-scroll",
-  "cut-off",
-  "spill",
-  "overlap",
-  "off-center",
-  "uneven-gutter",
-  "edge-sliver",
-  "covered",
-  "contrast",
-  "small-target",
-  "combobox",
-  "no-name",
-  "image",
-  "blank",
-  "document",
-  "console",
-  "expect",
-]);
 
 export function vocabTermPath(term: Pick<VocabTerm, "slug" | "pillar">): string {
   return term.pillar === "defects" ? `/vocab/defects/${term.slug}` : `/vocab/${term.slug}`;
