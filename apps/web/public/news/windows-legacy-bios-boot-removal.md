@@ -17,7 +17,7 @@ Starting with January 2027 Insider Preview builds, future Windows 11 and Windows
 
 Microsoft published the deprecation notice on December 12. Future Windows Setup media stops on Legacy BIOS systems with an error stating that the PC must use UEFI firmware. The cutoff affects Legacy BIOS hardware, Hyper-V and Azure Generation 1 virtual machines, and PXE or imaging templates targeting BIOS boot.
 
-Check a Windows PC in `msinfo32` under BIOS Mode, or run `Get-VM | Select-Object Name, Generation` on a Hyper-V host. On Azure, check VM generation in the portal. Azure requires Trusted launch for Gen1-to-Gen2 upgrades, prior MBR-to-GPT disk conversion on Windows, and a backup because VMs cannot roll back to Generation 1.
+Check a Windows PC in `msinfo32` under BIOS Mode, or run `Get-VM | Select-Object Name, Generation` on a Hyper-V host. On Azure, check VM generation in the portal. Azure upgrades eligible Gen1 VMs to Gen2 through Trusted launch. Take a full backup or create restore points before changing the OS disk so you can recreate the Generation 1 VM if needed. Before upgrading, make sure the Windows OS disk uses GPT and has an EFI system partition. The upgraded VM cannot roll back in place.
 
 [Microsoft Support](https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/12/kb5143468-legacy-bios-boot-support-removal-from-future-windows-releases) · [Microsoft Learn](https://learn.microsoft.com/en-us/azure/virtual-machines/trusted-launch-existing-vm-gen-1)
 

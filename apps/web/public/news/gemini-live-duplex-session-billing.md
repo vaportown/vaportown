@@ -35,7 +35,7 @@ WebRTC sessions ending with no conversation incur a 15-second minimum per intera
 
 ## Upgrading production voice agents to Gemini Live 1
 
-Gemini Live 1 (`gemini-live-1`) keeps Gemini 4 Live’s paid token rates across over 2,000 preset voices, including $3.00 per million audio input tokens and $12.00 audio output. Implicit caching adds a 95% discount on repeated input tokens. Apps on `BidiGenerateContent` WebSockets and partner integrations can upgrade by changing the model name.
+Gemini Live 1 (`gemini-live-1`) keeps Gemini 4 Live’s paid token rates across over 2,000 preset voices, including $3.00 per million audio input tokens and $12.00 audio output. Implicit caching adds a 95% discount on cached input tokens. Apps on `BidiGenerateContent` WebSockets and partner integrations can upgrade by changing the model name.
 
 Two migration catches apply: media must be sent inline rather than by File API URI, and `BidiGenerateContent` omits `setup.history_config` and model-turn history seeding. Teams needing that seeding can use create-time silent input on the Live Interactions API or stay on `gemini-4-live`, which has no announced shutdown date.
 

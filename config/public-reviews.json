@@ -872,8 +872,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the Redis signing-key rotation, Gemini Live Duplex 1 and Windows Legacy BIOS briefs with eight primary documents and three separate discussion links. An independent story reviewer checked the final wording and a second reviewer confirmed both normalized Redis documentation URLs redirect to the reviewed originals. Checked all 20 built briefs for matching HTML and Markdown headlines, source titles and URLs, reviewer and date, and NewsArticle primary citations. Verified the interactive archive, JSON, Markdown and both RSS addresses against the same source. Replaced an APT documentation href in a disposable copy and confirmed the verifier rejected it.",
-    "fingerprint": "66ff345cc8265c61e953c2ffd6d6955c98f7f2841cabf21dce29eb1cb5216724"
+    "evidence": "Compared the Redis signing-key rotation, Gemini Live Duplex 1 and Windows Legacy BIOS briefs with eight primary documents and three separate discussions. Independent reviews confirmed both normalized Redis documentation links, the Gemini cached-input discount, and the Azure backup and disk prerequisites. Checked all 20 built briefs for matching HTML and Markdown headlines, source titles and URLs, reviewer and date, and NewsArticle primary citations. Verified the interactive archive, JSON, Markdown and both RSS addresses against the same source. Replaced an APT documentation href in a disposable copy and confirmed the verifier rejected it. Replayed all 13 News reading steps on the corrected build.",
+    "fingerprint": "23f3ae3f853524ace06ae5babb01344ff065581b8aef88f712b384bd4712323b"
   },
   "plans.auth": {
     "assessment": "supported",
