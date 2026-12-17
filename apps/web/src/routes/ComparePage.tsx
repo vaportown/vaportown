@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useRef, useState } from "react";
 import { NerdGlyph, SegmentedControl, Tabs } from "@vaportown/ui";
 import { SearchSelect } from "@vaportown/ui/SearchSelect";
@@ -79,7 +80,7 @@ function GuideList() {
                 </div>
                 <p>
                   {tools.length > 0 && <strong>{tools.join(", ")}</strong>}
-                  {item.description}
+                  {harnessText(item.description)}
                 </p>
                 <NerdGlyph name="arrowRight" />
               </Link>
@@ -92,7 +93,7 @@ function GuideList() {
           {tables.map(({ group, tools }) => (
             <Link key={group.id} to="/compare" hash={group.id} search>
               <strong>{group.label}</strong>
-              <span>{tools.join(", ") || group.title}</span>
+              <span>{harnessText(tools.join(", ") || group.title)}</span>
               <NerdGlyph name="arrowRight" />
             </Link>
           ))}
@@ -112,10 +113,10 @@ function GroupTable({ group }: { group: ComparisonGroup }) {
   return (
     <section className="compare-group">
       <h2>{group.title}</h2>
-      <p>{group.scope}</p>
+      <p>{harnessText(group.scope)}</p>
       <CompareTable {...group} mark={toolMark} />
       <div className="compare-links">
-        <a href={group.article[0]} className="sl-link">{group.article[1]} →</a>
+        <a href={group.article[0]} className="sl-link">{harnessText(group.article[1])} →</a>
         {group.id === "trail" && (
           <Link to="/tools/$slug" params={{ slug: "agent-cost-calculator" }} className="sl-link">
             Open the cost calculator →

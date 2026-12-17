@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { clients, moment, states, type Chapter, type Session } from "../../data/session-replay";
 import { SessionMark, StateMark } from "./SessionMark";
@@ -35,7 +36,7 @@ export function Identity({ session, topic }: { session: Session; topic: string }
         <div className="ss-topic-name">{topic}</div>
         <strong><StateMark state={session.state} />{states[session.state]}</strong>
       </div>
-      <span>{clients[session.client]}</span>
+      <span>{harnessText(clients[session.client])}</span>
     </div>
   );
 }

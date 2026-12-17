@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useState, type ReactNode } from "react";
 
 interface Observation {
@@ -26,7 +27,7 @@ export function EvidenceSwitch({ id, topic, question, instructions, options, cap
     <figure className="vb-figure" id={id}>
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker" data-type="ui">{topic}</p>
+          <p className="vb-fig-kicker" data-type="ui">{harnessText(topic)}</p>
           <h3 className="vb-fig-title">{question}</h3>
           <p className="vb-fig-sub">{instructions}</p>
         </div>

@@ -17607,7 +17607,7 @@
         },
         {
           "path": "apps/web/src/routes/ModelsPage.tsx",
-          "line": "{sim.label} · Example with a ${sim.planFeeUsd} monthly budget"
+          "line": "{harnessText(sim.label)} · Example with a ${sim.planFeeUsd} monthly budget"
         }
       ],
       "mentions": [
@@ -24193,7 +24193,7 @@
         },
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
-          "line": "<p>{formatNewsProvenanceNote(topic.review)}</p>"
+          "line": "<p>{harnessText(formatNewsProvenanceNote(topic.review))}</p>"
         },
         {
           "path": "apps/web/src/data/blog/ReadingPage.tsx",

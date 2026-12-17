@@ -189,7 +189,7 @@
 .be-wave-receipts li { border-bottom: 1px solid var(--rule); padding: 9px 0; }
 .be-wave-receipts a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font: 11px/1.7 var(--font-role); text-decoration: none; }
 .be-wave-receipts a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.be-wave-receipts span { color: var(--muted); font-size: 9px; }
+.be-wave-receipts a > span:last-child { color: var(--muted); font-size: 9px; }
 .be-prompt-example { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 16px; }
 .be-prompt-example [role="group"] { display: flex; flex-wrap: wrap; gap: 5px; }
 .be-prompt-example button { font-size: 9px; padding: 5px 9px; min-height: 32px; }

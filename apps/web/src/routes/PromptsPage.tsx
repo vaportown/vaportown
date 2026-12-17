@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect, useState } from "react";
 import { VaporPlume } from "../components/VaporMark";
 import { PromptMap } from "../components/prompts/PromptMap";
@@ -20,7 +21,7 @@ function Prompt({ entry, onPick }: { entry: Excerpt; onPick: ((id: string) => vo
         <a href={"#" + id} aria-label={"Link to the " + clock(entry) + " excerpt"}>
           <time dateTime={entry.timestamp}>{clock(entry)}</time>
         </a>
-        {byline(entry)}
+        <span>{harnessText(byline(entry))}</span>
         {onPick
           ? <a className="pa-key" data-topic={topic.id} href="#prompt-map"
               aria-label={topic.name + ", show on the map, " + entry.change} onClick={() => onPick(entry.id)}>{topic.name} ↑</a>
@@ -66,7 +67,7 @@ function PromptStudy() {
           ))}
         </tbody>
       </table>
-      <details className="pa-method"><summary>How the study counted prompts</summary><p>{method}</p></details>
+      <details className="pa-method"><summary>How the study counted prompts</summary><p>{harnessText(method)}</p></details>
     </section>
   );
 }

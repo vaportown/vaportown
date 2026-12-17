@@ -1,8 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText, GuideText } from "./HarnessText";
 import { Fragment, type ReactNode } from "react";
-import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
+import { Kbd, matchWholeShortcut } from "@vaportown/ui";
 import { wrapShell } from "../lib/shell-wrap";
 
 export function InlineCode({ text }: { text: string }) {
@@ -18,9 +19,9 @@ function inlineCodeParts(text: string): string[] {
 /** `backtick` spans become inline code, matching the Markdown twin. */
 export function withInlineCode(text: string): ReactNode {
   const parts = inlineCodeParts(text);
-  if (parts.length === 1) return text;
+  if (parts.length === 1) return harnessText(text);
   return parts.map((part, idx) =>
-    idx % 2 === 1 ? <InlineCode key={idx} text={part} /> : <Fragment key={idx}>{part}</Fragment>,
+    idx % 2 === 1 ? <InlineCode key={idx} text={part} /> : <Fragment key={idx}>{harnessText(part)}</Fragment>,
   );
 }
 
@@ -48,7 +49,7 @@ export function withGuideLinks(text: string): ReactNode {
   return guideParts(text).map((part, idx) => {
     switch (part.kind) {
       case "text":
-        return <Fragment key={idx}><ShortcutText text={part.text} /></Fragment>;
+        return <Fragment key={idx}><GuideText text={part.text} /></Fragment>;
       case "code": {
         const keys = matchWholeShortcut(part.text);
         return keys ? <Kbd key={idx} tokens={keys} /> : <InlineCode key={idx} text={part.text} />;

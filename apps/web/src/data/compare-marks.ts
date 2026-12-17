@@ -1,6 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { HARNESS_META } from "./harnesses";
+export { markSource } from "./mark-source";
+
 // Only associate a mark with the named product. A human reviewer, a generic
 // workflow and a third-party Claude wrapper need no vendor logo.
 export const guideMarks: Record<string, readonly string[]> = {
@@ -56,12 +59,10 @@ const productMarks = new Map<string, string>([
   ["toHaveScreenshot", "playwright"], ["v0", "v0"], ["vapor-spec", "vapor"],
 ]);
 
-const families = new Map([
-  ["Claude Code", "claudecode"], ["Antigravity", "antigravity"], ["Codex", "codex"],
+const families = new Map<string, string>([
+  ...Object.values(HARNESS_META).map(({ label, mark }) => [label, mark] as const),
   ["Playwright", "playwright"], ["Grok Build", "grok"],
 ]);
-
-const studio = new Set(["vapor", "browser", "forum", "music", "trail"]);
 
 export function productMark(name: string) {
   const direct = productMarks.get(name);
@@ -70,10 +71,4 @@ export function productMark(name: string) {
   for (const [family, mark] of families) {
     if (name === family || name.startsWith(family + " ")) return mark;
   }
-}
-
-export function markSource(name: string) {
-  const folder = studio.has(name) ? "studio-icons" : "compare-icons";
-  const extension = name === "litellm" ? "png" : "svg";
-  return `/${folder}/${name}.${extension}`;
 }

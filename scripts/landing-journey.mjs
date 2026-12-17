@@ -451,9 +451,10 @@ async function checkComparisons(page, path) {
   const guide = section.getByRole("link", { name: link });
   assert.equal(await guide.getAttribute("href"), href);
   assert.ok(await guide.evaluate(el => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const lines = new Set(Array.from(range.getClientRects(), rect => rect.top)).size;
+    // The icon, label, and prose have different top edges on the same line.
+    // Count the link’s line tops. Its arrow can occupy a separate fragment.
+    if (getComputedStyle(el).display !== "inline") return false;
+    const lines = new Set(Array.from(el.getClientRects(), rect => rect.top)).size;
     return lines > 0 && lines <= (window.innerWidth < 600 ? 2 : 1);
   }), "The comparison link should fit in two lines on a phone and one on a desktop.");
   const cards = section.getByRole("article");

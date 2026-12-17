@@ -276,6 +276,9 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
     const tokenLedger = page.locator('details.be-token-ledger');
     await tokenLedger.locator('summary').click();
     await tokenLedger.locator('.be-token-table').first().waitFor();
+    assert.equal(await tokenLedger.locator('.be-caption').innerText(),
+      'Antigravity and Claude separate fresh input from cache reads (with Claude cache writes included once in input). ' +
+      'Codex includes cache reads in input and reasoning in output.');
     const returnsDetails = page.locator('details#returns');
     await returnsDetails.locator('summary').click();
     const sourceGroup = page.getByRole('group', { name: 'Explore an agent source', exact: true });

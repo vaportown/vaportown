@@ -1,8 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import type { ReactNode } from "react";
 import { CLI, ROTATION_CHECK, HANDOFF_SUMMARY } from "../data/product";
+import { HARNESS_META } from "../data/harnesses";
 import { TOUR } from "../data/tour";
 import { CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "../data/terminal-examples";
 import { CliInstall } from "./HomeInstall";
@@ -20,7 +22,7 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
             <div className="hero-claim-col">
               <div className="eyebrow-quiet">Vapor CLI</div>
               <h1 className="hero-claim">{CLI.title}</h1>
-              <p className="hero-sub">{CLI.summary}</p>
+              <p className="hero-sub">{harnessText(CLI.summary)}</p>
               <a className="sl-link" href="#commands">Start your first session ↓</a>
             </div>
             <div className="hero-term-col" id="install">
@@ -45,13 +47,16 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
             <p className="section-lead">{CLI.start}</p>
           </div>
           <div className="cols-3">
-            <article className="col-card"><h3>Claude Code</h3><code>vapor claude</code></article>
-            <article className="col-card"><h3>Codex</h3><code>vapor codex</code></article>
-            <article className="col-card"><h3>Antigravity</h3><code>vapor agy</code></article>
+            {Object.values(HARNESS_META).map(({ label, binary }) => (
+              <article className="col-card" key={binary}>
+                <h3>{harnessText(label)}</h3>
+                <code>vapor {binary}</code>
+              </article>
+            ))}
           </div>
           <p className="ps-note">{CLI_LAUNCH_NOTE}</p>
           <details className="product-detail">
-            <summary>Answer Claude Code’s permission prompts yourself</summary>
+            <summary>{harnessText("Answer Claude Code’s permission prompts yourself")}</summary>
             <TerminalFrame title="Start Claude Code with manual approvals" commands={[CLI_FIRST_SESSION]} interactive={interactive} />
           </details>
         </div>

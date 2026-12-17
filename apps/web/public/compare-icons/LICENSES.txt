@@ -1,4 +1,4 @@
-Product marks identify the tools being compared. Their respective owners retain all rights to their trademarks. Use does not imply affiliation or endorsement.
+Product marks identify the named tools on Vapor’s site and in its guides. Their respective owners retain all rights to their trademarks. Use does not imply affiliation or endorsement.
 
 Lobe Icons 1.107.0
 https://github.com/lobehub/lobe-icons

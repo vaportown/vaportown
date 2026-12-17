@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useState } from "react";
 import { SETUP } from "../data/guide-setup";
 import { MacDownload } from "../components/HomeInstall";
@@ -25,7 +26,7 @@ export function AppPage() {
           <div className="hero-grid home-grid">
             <div className="hero-claim-col">
               <h1 className="hero-claim">{MAC_TITLE}</h1>
-              <p className="hero-sub">{MAC_SUMMARY}</p>
+              <p className="hero-sub">{harnessText(MAC_SUMMARY)}</p>
             </div>
             <div className="hero-term-col home-install-mac">
               <p data-type="ui">Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
@@ -43,7 +44,7 @@ export function AppPage() {
         <div className="panel-inner">
           <div className="section-head">
             <h2 className="section-title">{MAC_SECTIONS.install}</h2>
-            <p className="section-lead">Send a prompt to Claude Code, Codex, or Antigravity without leaving the app you’re in.</p>
+            <p className="section-lead">{harnessText("Send a prompt to Claude Code, Codex, or Antigravity without leaving the app you’re in.")}</p>
           </div>
           <div className="cols-3">
             <article className="col-card" id="routing">

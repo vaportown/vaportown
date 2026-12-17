@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Tabs } from "@vaportown/ui";
@@ -18,7 +19,7 @@ import { ModelMark } from "../components/ModelCostChart";
 import { CHOICE_GUIDES } from "../data/model-guides";
 import { ModelChoiceGuide } from "./ModelChoiceGuide";
 import { MODEL_GUIDES, MODEL_NAV_ITEMS, guideForPricing } from "../data/model-nav";
-import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, getModelPageBySlug, type ModelPageSpec } from "../data/models";
+import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, MODEL_TRAIL_NOTE, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { readComparison } from "../lib/model-selection";
 import "../styles/tools.css";
@@ -55,7 +56,7 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
   return (
     <div className="col-card" style={{ padding: 20, marginTop: 18 }}>
       <div className="eyebrow-quiet" style={{ marginBottom: 8 }}>
-        {sim.label} · Example with a ${sim.planFeeUsd} monthly budget
+        {harnessText(sim.label)} · Example with a ${sim.planFeeUsd} monthly budget
       </div>
       <p style={{ lineHeight: 1.6, marginBottom: 16 }}>
         Assume one new conversation on each of 22 workdays. The first call uses{" "}
@@ -168,7 +169,7 @@ export function ModelsIndexPage() {
   const comparison = readComparison(search);
   const setupTabs = HARNESS_SETUP_GUIDES.map((guide) => ({
     id: guide.id,
-    label: guide.id === "routing" ? "Routing" : guide.label,
+    label: guide.id === "routing" ? "Routing" : harnessText(guide.label),
     content: (
       <div className="vt-setup-panel">
         <div>
@@ -177,7 +178,7 @@ export function ModelsIndexPage() {
           <p className="vt-setup-boundary">{withInlineCode(guide.boundaryNote)}</p>
           {guide.pricingGuideSlug && (
             <Link to="/models/$slug" params={{ slug: guide.pricingGuideSlug }} className="sl-link">
-              Read the {guide.label} pricing guide
+              Read the {harnessText(guide.label)} pricing guide
             </Link>
           )}
         </div>
@@ -202,8 +203,8 @@ export function ModelsIndexPage() {
                 <a className="sl-link" href="/models.md">Markdown</a>
               </nav>
             </div>
-            <h1 className="section-title">{MODELS_INDEX_TITLE}</h1>
-            <p>{MODELS_INDEX_LEAD}</p>
+            <h1 className="section-title">{harnessText(MODELS_INDEX_TITLE)}</h1>
+            <p>{harnessText(MODELS_INDEX_LEAD)}</p>
           </header>
           <ModelsComparisonExplorer comparison={comparison} />
         </div>
@@ -216,7 +217,7 @@ export function ModelsIndexPage() {
             {MODEL_GUIDES.map(guide => (
               <Link key={guide.slug} to="/models/$slug" params={{ slug: guide.slug }}>
                 <ModelMark harnessId={guide.agent} />
-                <span>{guide.title}</span>
+                <span>{harnessText(guide.title)}</span>
                 <span aria-hidden="true">→</span>
               </Link>
             ))}
@@ -271,10 +272,10 @@ export function ModelsIndexPage() {
               <article key={item.slug}>
                 <h3>
                   <Link to="/models/$slug" params={{ slug: item.slug }} className="sl-link">
-                    {item.title}
+                    {harnessText(item.title)}
                   </Link>
                 </h3>
-                <p>{item.description}</p>
+                <p>{harnessText(item.description)}</p>
               </article>
             ))}
           </div>
@@ -335,14 +336,14 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             <Link to="/models" className="sl-link">
               Models
             </Link>{" "}
-            / <span>{page.navLabel}</span>
+            / <span>{harnessText(page.navLabel)}</span>
           </nav>
           <div className="section-head">
-            <h1 className="section-title">{page.title}</h1>
-            <p className="section-lead">{page.description}</p>
+            <h1 className="section-title">{harnessText(page.title)}</h1>
+            <p className="section-lead">{harnessText(page.description)}</p>
           </div>
           {choice && (
-            <Link to="/models/$slug" params={{ slug: choice.slug }} className="sl-link">{choice.title}</Link>
+            <Link to="/models/$slug" params={{ slug: choice.slug }} className="sl-link">{harnessText(choice.title)}</Link>
           )}
           <div className="cta-row">
             <Link to="/models" className="btn">
@@ -371,7 +372,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             <h2 className="section-title">Plan fees and API prices</h2>
           </div>
           <p style={{ maxWidth: "76ch", fontSize: 15, lineHeight: 1.7, marginBottom: 18 }}>
-            {page.summary}
+            {harnessText(page.summary)}
           </p>
 
           <p style={{ marginBottom: 12 }}>
@@ -381,7 +382,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             {page.sources.map(([label, href]) => (
               <li key={href}>
                 <a className="sl-link" href={href} style={{ display: "inline-block", paddingBlock: 8 }}>
-                  {label}
+                  {harnessText(label)}
                 </a>
               </li>
             ))}
@@ -398,7 +399,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
                   <tr key={row.label + row.contextWindow}>
                     {MODEL_RATE_COLUMNS.map(([key, label]) => (
                       <td key={key} data-label={label} className={key === "planBenchmark" ? "is-prose" : undefined}>
-                        {key === "label" ? <strong>{row[key]}</strong> : row[key]}
+                        {key === "label" ? <strong>{harnessText(row[key])}</strong> : harnessText(row[key])}
                       </td>
                     ))}
                   </tr>
@@ -420,16 +421,12 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
           <ul style={{ maxWidth: "74ch", lineHeight: 1.7, marginBottom: 18 }}>
             {page.highlights.map((item, i) => (
               <li key={i} style={{ marginBottom: 8 }}>
-                {item}
+                {harnessText(item)}
               </li>
             ))}
           </ul>
           <div style={{ maxWidth: "76ch" }}>
-            <p style={{ marginBottom: 12 }}>
-              The bundled Vapor Trail companion prices supported Claude Code, Codex, and Antigravity
-              records for the current UTC month. Check coverage before comparing totals. Other clients
-              may need their own usage reports.
-            </p>
+            <p style={{ marginBottom: 12 }}>{harnessText(MODEL_TRAIL_NOTE)}</p>
             <CodeBlock title="trail-audit.sh" lang="bash" code={page.trailSnippet} />
           </div>
         </div>
@@ -444,15 +441,15 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
           <div className="cols-2">
             {page.faqs.map((faq) => (
               <article className="col-card" key={faq.question}>
-                <h3>{faq.question}</h3>
-                <p>{faq.answer}</p>
+                <h3>{harnessText(faq.question)}</h3>
+                <p>{harnessText(faq.answer)}</p>
               </article>
             ))}
           </div>
-          <div className="cta-row" style={{ marginTop: 24 }}>
+          <div className="cta-row vt-guide-nav" style={{ marginTop: 24 }}>
             {prev && (
               <Link to="/models/$slug" params={{ slug: prev.slug }} className="btn">
-                ← {prev.navLabel}
+                <span>← {harnessText(prev.navLabel)}</span>
               </Link>
             )}
             <Link to="/docs/$slug" params={{ slug: page.relatedDocSlug }} className="btn">
@@ -460,7 +457,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             </Link>
             {next && (
               <Link to="/models/$slug" params={{ slug: next.slug }} className="btn">
-                {next.navLabel} →
+                <span>{harnessText(next.navLabel)} →</span>
               </Link>
             )}
           </div>

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useRef, useState } from "react";
 import { DIRECTORY_SECTIONS } from "../data/directory-markdown";
 
@@ -86,10 +87,10 @@ export function DirectoryPage({ interactive = true }: { readonly interactive?: b
                 <li key={item.path}>
                   <a className="directory-entry" id={item.linkId} href={item.path}>
                     {item.navLabel && item.navLabel !== item.title
-                      ? <><span className="directory-short">{item.navLabel}</span>{" "}<span className="directory-full">{item.title}</span></>
-                      : item.title}
+                      ? <><span className="directory-short">{harnessText(item.navLabel)}</span>{" "}<span className="directory-full">{harnessText(item.title)}</span></>
+                      : harnessText(item.title)}
                   </a>{" "}
-                  <span className="directory-summary" data-type="reading">{item.description}{" "}
+                  <span className="directory-summary" data-type="reading">{harnessText(item.description)}{" "}
                     {item.mdPath === "/music/skill.md"
                       ? <a href={item.mdPath} data-type="ui">Music skill</a>
                       : <a href={item.mdPath} data-type="ui" id={item.linkId + "-md"} aria-labelledby={`${item.linkId} ${item.linkId}-md`}>Markdown</a>}

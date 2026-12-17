@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { TRAIL_CHECK, TRAIL_MONTH } from "./product";
-
-export type CodingHarnessId = "claude-code" | "codex" | "antigravity";
+import type { CodingHarnessId } from "./harnesses";
+export { HARNESS_META, type CodingHarnessId } from "./harnesses";
 export type HarnessFilterId = "all" | CodingHarnessId;
 export type ComparisonCostMetric = "benchmark" | "warmTurn";
 export type ComparisonSortKey = "score" | "benchmarkCost" | "warmTurnCost";
@@ -86,39 +86,6 @@ export const COMPARISON_SOURCES: readonly (readonly [label: string, href: string
     "Aggregates the three sources into one JSON catalog refreshed five times daily.",
   ],
 ];
-
-export const HARNESS_META: Record<
-  CodingHarnessId,
-  {
-    readonly label: "Claude Code" | "Codex" | "Antigravity";
-    readonly binary: "claude" | "codex" | "agy";
-    readonly vendor: "Anthropic" | "OpenAI" | "Google";
-    readonly shape: "circle" | "square" | "diamond";
-    readonly token: string;
-  }
-> = {
-  "claude-code": {
-    label: "Claude Code",
-    binary: "claude",
-    vendor: "Anthropic",
-    shape: "circle",
-    token: "var(--accent)",
-  },
-  codex: {
-    label: "Codex",
-    binary: "codex",
-    vendor: "OpenAI",
-    shape: "square",
-    token: "var(--ok)",
-  },
-  antigravity: {
-    label: "Antigravity",
-    binary: "agy",
-    vendor: "Google",
-    shape: "diamond",
-    token: "var(--code-ink-on-light)",
-  },
-};
 
 // Compute rates from counts and totals so we round once, at display precision.
 const runs: readonly Omit<CodingModelRecord, "terminalBenchPct" | "costPerProblemUsd">[] = [

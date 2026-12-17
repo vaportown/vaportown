@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import type { ReactNode } from "react";
 import { wrapShell } from "../lib/shell-wrap";
 import { CodeCopyButton } from "./CodeCopyButton";
@@ -67,7 +68,7 @@ function highlightShellLine(line: string): ReactNode {
 export function TerminalFrame({ title, commands, prompt = "$", copyEventTarget, interactive = true }: TerminalFrameProps) {
   return (
     <figure className="term-frame code-frame has-caption">
-      <figcaption className="code-caption" data-type="ui">{title}</figcaption>
+      <figcaption className="code-caption" data-type="ui">{harnessText(title)}</figcaption>
       {interactive && <CodeCopyButton text={commands.join("\n")} lang="bash" copyEventTarget={copyEventTarget} />}
       <pre className="term-body">
         {commands.map((cmd, idx) => {

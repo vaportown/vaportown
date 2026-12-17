@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion, useStageVisibility } from "@vaportown/mockups/use-stage-visibility";
 import "./tour-controls.css";
@@ -97,7 +98,7 @@ export function TourControls({ label, chapters, current, select, playback, capti
         )}
       </div>
       <p className="tour-caption" aria-live={playback?.running ? "off" : "polite"} aria-atomic="true">
-        {caption ?? chapters[current]!.caption}
+        {typeof caption === "string" ? harnessText(caption) : caption ?? harnessText(chapters[current]!.caption)}
       </p>
     </div>
   );

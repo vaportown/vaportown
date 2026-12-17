@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { marked } from "marked";
+import { marked, Renderer, type Tokens } from "marked";
+import { markedHarnessText } from "../lib/harness-names";
 import { CLI_SOURCE } from "./product";
 import { MAC_SHARE_CARD_ALT, type RouteMetaEntry } from "./route-meta";
 import { DIAGRAM_REVISION, SYSTEM_PATHS, WORKFLOWS, workflowPath, workflowStepHref, type SystemPath, type Workflow } from "./system-nav";
@@ -87,7 +88,14 @@ To pause future passes, run \`vapor mission pause guide\`. A pass that has alrea
 
 The macOS arm64 replay for Vapor 0.7.12 uses the published Vapor executables and local stand-ins for Rex and Claude. It exercises a restart, a Forum answer, a repeated event, and a pass whose measured Fuel exceeded its reservation. It runs without a live subscription. [Vapor release](https://github.com/vaportown/vapor/releases/tag/v0.7.12) · [Replay source](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/scripts/test-mission-lifecycle.py) · [Mission guide](https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/docs/missions.md)`;
 
-const article = (text: string) => marked.parse(text, { async: false })
+class WorkflowRenderer extends Renderer {
+  override text(token: Tokens.Text | Tokens.Escape) {
+    const text = super.text(token);
+    return token.type === "text" && !token.tokens && !token.escaped ? markedHarnessText(text) : text;
+  }
+}
+
+const article = (text: string) => marked.parse(text, { async: false, renderer: new WorkflowRenderer() })
   .replace(/<h2>(How it runs|Try it|Try the recovery case|Prerequisites and evidence)<\/h2>/g,
     (_, title: string) => `<h2 id="${title.toLowerCase().replaceAll(" ", "-")}">${title}</h2>`);
 const source = (item: Workflow) => item.slug === "editorial-missions"
@@ -132,7 +140,7 @@ export function systemMarkdown(path: SystemPath): string {
 
 export function workflowEmbedHtml(path: SystemPath): string {
   const { item, graph } = selection(path);
-  return `<!doctype html><html lang="en" data-theme="system"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${item.title} | Vapor Workflows</title><link rel="canonical" href="https://vapor.town${path}"><link rel="stylesheet" href="/styles/vapor-foundation.css?v=99e8340761a5"><link rel="stylesheet" href="/styles/workflows.css?v=24cfe50006a4"><link rel="stylesheet" href="/styles/workflow-code.css?v=1d7a068a04ed"></head><body class="workflow-embed"><main><h1>${item.title}</h1>${workflowPreview(item, graph, true)}<a href="${path}?rev=${item.revision}">Open full workflow</a></main></body></html>`;
+  return `<!doctype html><html lang="en" data-theme="system"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${item.title} | Vapor Workflows</title><link rel="canonical" href="https://vapor.town${path}"><link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1"><link rel="stylesheet" href="/styles/workflows.css?v=3f29bd6a4779"><link rel="stylesheet" href="/styles/workflow-code.css?v=1d7a068a04ed"></head><body class="workflow-embed"><main><h1>${item.title}</h1>${workflowPreview(item, graph, true)}<a href="${path}?rev=${item.revision}">Open full workflow</a></main></body></html>`;
 }
 
 // Only checked-in catalog values enter the HTML. Query values select existing rows.

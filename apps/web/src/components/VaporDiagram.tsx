@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import { useMemo, useState } from "react";
 import { useAppearance } from "@vaportown/ui";
 import {
@@ -125,7 +126,7 @@ export function VaporDiagram({
       <div className="diagram-head">
         <span className="diagram-title">
           <VaporPlume size={15} className="vapor-plume-accent" />
-          <span>{displayTitle}</span>
+          <span>{harnessText(displayTitle)}</span>
         </span>
         {interactive && (
           <div className="diagram-actions">

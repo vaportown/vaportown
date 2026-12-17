@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -368,7 +369,7 @@ export function PricingPage() {
               <section>
                 <h3>Included with both plans</h3>
                 <ul className="plan-features">
-                  {FREE_FEATURES.map((feature) => <li key={feature}>{feature}</li>)}
+                  {FREE_FEATURES.map((feature) => <li key={feature}>{harnessText(feature)}</li>)}
                 </ul>
                 <p className="plan-note">{CLI_TERMS}</p>
               </section>
@@ -378,7 +379,7 @@ export function PricingPage() {
                   {PRO_FEATURES.map(({ title, parts }) => (
                     <li key={title}>
                       <strong>{title}.</strong>{" "}
-                      {parts.map((part) => typeof part === "string" ? part : (
+                      {parts.map((part) => typeof part === "string" ? harnessText(part) : (
                         <a className="sl-link" key={part.href} href={part.href}>{part.label}</a>
                       ))}
                     </li>

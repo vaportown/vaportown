@@ -72,6 +72,9 @@ export interface ModelPageSpec extends ModelNavItem {
 // uses a row from the same table, with a single rate throughout its range.
 export const VERIFIED_DATE = PRICING_VERIFIED_DATE;
 
+export const MODEL_TRAIL_NOTE =
+  "The bundled Vapor Trail companion prices supported Claude Code, Codex, and Antigravity records for the current UTC month. Check coverage before comparing totals. Other clients may need their own usage reports.";
+
 type Source = readonly [label: string, href: string];
 type ModelDetail = Omit<ModelPageSpec, keyof ModelNavItem | "verifiedAt" | "relatedDocSlug" | "relatedToolSlug" | "trailSnippet">;
 type TextRate = Pick<AgentRateModel, "label" | "freshInputPerM" | "cacheWritePerM" | "cacheReadPerM" | "outputPerM">;
@@ -433,7 +436,7 @@ export function formatModelPageMarkdown(
     page.trailSnippet,
     "```",
     "",
-    "The bundled Vapor Trail companion prices supported Claude Code, Codex, and Antigravity records for the current UTC month. Check coverage before comparing totals. Other clients may need their own usage reports.",
+    MODEL_TRAIL_NOTE,
     "",
     "## Common questions",
     "",

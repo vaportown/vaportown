@@ -7,6 +7,7 @@ import { IPHONE_BETA_PATH } from "../lib/auth-return";
 import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
 import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
 import { comparisonMarkdown } from "./product-comparisons";
+import { HARNESS_META } from "./harnesses";
 import { TOUR } from "./tour";
 import { WORK } from "./work";
 import { SYSTEM_PATHS } from "./system-nav";
@@ -164,9 +165,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           CLI.start + " " + TOUR.terminal,
           "",
-          "- Claude Code · `vapor claude`",
-          "- Codex · `vapor codex`",
-          "- Antigravity · `vapor agy`",
+          ...Object.values(HARNESS_META).map(({ label, binary }) => `- ${label} · \`vapor ${binary}\``),
           "",
           CLI_LAUNCH_NOTE,
           "",

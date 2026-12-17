@@ -402,6 +402,9 @@ async function searchDuringStartup(page) {
   });
   await focusIs(search, "The route must leave Search in control.");
   assert.equal(await search.inputValue(), "workflows");
+  await search.fill("Claude Code");
+  await page.locator('.ui-command-list [role="option"] .harness-name').first().waitFor();
+  await focusIs(search, "Decorated results must leave Search in control.");
   await page.keyboard.press("Escape");
   await focusIs(page.getByRole("link", { name: "Open your account", exact: true }),
     "Escape returns to the same destination after the server link changes wording.");

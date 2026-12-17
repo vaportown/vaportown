@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { ToolPageSpec } from "../../data/tools/catalog";
@@ -28,8 +29,8 @@ export function ToolHeader({ tool, onReset }: {
           }}>Reset</button>
           <span className="ui-sr-only" role="status">{notice}</span>
         </div>
-        <h1>{tool.title}</h1>
-        <p>{tool.lead}</p>
+        <h1>{harnessText(tool.title)}</h1>
+        <p>{harnessText(tool.lead)}</p>
         <dialog ref={dialog} className="vt-reset" aria-labelledby="reset-title" aria-describedby="reset-description">
           <h2 id="reset-title">Reset this tool?</h2>
           <p id="reset-description">This replaces your inputs with the starting example.</p>
@@ -71,7 +72,7 @@ export function ToolQuestions({ tool }: { readonly tool: ToolPageSpec }) {
       <h2>Common questions</h2>
       {tool.faqs.map(faq => (
         <details key={faq.question}>
-          <summary>{faq.question}</summary>
+          <summary>{harnessText(faq.question)}</summary>
           <p>{withInlineCode(faq.answer)}</p>
         </details>
       ))}

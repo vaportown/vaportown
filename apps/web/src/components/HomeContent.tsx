@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import type { ReactNode } from "react";
 import { NerdGlyph } from "@vaportown/ui";
 import { BROWSER, HOME, REPOS } from "../data/product";
@@ -24,7 +25,7 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
             <div className="hero-claim-col">
               <div className="eyebrow-quiet">Vapor for Mac and CLI</div>
               <h1 className="hero-claim">{HOME.title}</h1>
-              <p className="hero-sub">{HOME.summary}</p>
+              <p className="hero-sub">{harnessText(HOME.summary)}</p>
             </div>
             <div className="hero-term-col">
               <HomeInstall interactive={Boolean(overview)} />
@@ -70,7 +71,7 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
           <div className="eyebrow-quiet">Vapor Browser</div>
           <div className="section-head">
             <h2 className="section-title">{BROWSER.title}</h2>
-            <p className="section-lead">{BROWSER.summary}</p>
+            <p className="section-lead">{harnessText(BROWSER.summary)}</p>
           </div>
           {browser ?? <><p>{TOUR.browserDemo}</p><p>{TOUR.browserPhone}</p><p>{TOUR.sharedTab}</p></>}
           <div className="cta-row">

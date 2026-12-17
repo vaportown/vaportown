@@ -30,7 +30,9 @@ function nameFor(select: HTMLSelectElement): string {
   return [...select.labels].map(label => labelText(label).trim()).filter(Boolean).join(" ") || select.name || "Options";
 }
 
-export function enhanceSelect(select: HTMLSelectElement) {
+export type SelectLabel = (text: string, document: Document) => Node;
+
+export function enhanceSelect(select: HTMLSelectElement, renderLabel?: SelectLabel) {
   const doc = select.ownerDocument;
   const win = doc.defaultView!;
   const id = `ui-select-${++sequence}`;
@@ -140,7 +142,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
           const heading = doc.createElement("div");
           heading.className = "ui-select-group";
           heading.setAttribute("aria-hidden", "true");
-          heading.textContent = groupName;
+          heading.append(renderLabel?.(groupName, doc) ?? groupName);
           group.append(heading);
           fragment.append(group);
           parent = group;
@@ -155,7 +157,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
       node.id = list.id + "-" + row.option.index;
       node.dataset.value = row.option.value;
       node.dataset.index = String(index);
-      node.textContent = row.label;
+      node.append(renderLabel?.(row.label, doc) ?? row.label);
       if (description) {
         const detail = doc.createElement("small");
         detail.textContent = description;
@@ -190,7 +192,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
     name = nameFor(select);
     const disabled = select.matches(":disabled");
     if (trigger.disabled !== disabled) trigger.disabled = disabled;
-    if (caption.textContent !== chosen) caption.textContent = chosen;
+    if (caption.textContent !== chosen) caption.replaceChildren(renderLabel?.(chosen, doc) ?? chosen);
     const description = chosen ? name + ": " + chosen : name;
     if (trigger.ariaLabel !== description) trigger.setAttribute("aria-label", description);
     if (openListeners) {

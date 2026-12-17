@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 /** @jsxRuntime automatic */
 
+import { harnessText } from "./HarnessText";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { CodeCopyButton } from "./CodeCopyButton";
 import {
@@ -139,7 +140,7 @@ export function CodeFrame({
       data-code-resolved-lang={normalizeLang(lang)}
       data-highlight-state={highlightState}
     >
-      {title && <figcaption className="code-caption" data-type="ui">{title}</figcaption>}
+      {title && <figcaption className="code-caption" data-type="ui">{harnessText(title)}</figcaption>}
       <div
         ref={bodyRef}
         className={lineNumbers ? "code-body has-line-numbers" : "code-body"}

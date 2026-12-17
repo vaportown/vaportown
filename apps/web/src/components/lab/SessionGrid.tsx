@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { clients, moment, states, type Session } from "../../data/session-replay";
 import { moveCell } from "../../lib/grid-navigation";
@@ -111,7 +112,7 @@ export function SessionGrid({ rows, members, visible, selected, columns, zoom, r
               <SessionMark id={s.key} />
               {recent ? (
                 <>
-                  <span className="ss-row-title"><strong>{s.title}</strong><small>{clients[s.client]} · {moment(s.latest)}</small></span>
+                  <span className="ss-row-title"><strong>{s.title}</strong><small>{harnessText(clients[s.client])} · {moment(s.latest)}</small></span>
                   <span className="ss-row-state"><StateMark state={s.state} />{states[s.state]}</span>
                 </>
               ) : (

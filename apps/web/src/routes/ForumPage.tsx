@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Kbd } from "@vaportown/ui";
@@ -91,10 +92,10 @@ export function ForumPage() {
                     params={{ slug: item.slug }}
                     className="sl-link"
                   >
-                    {item.title}
+                    {harnessText(item.title)}
                   </Link>
                 </h3>
-                <p>{item.description}</p>
+                <p>{harnessText(item.description)}</p>
               </article>
             ))}
           </div>
@@ -168,8 +169,8 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Forum example · {thread.category}</div>
           <div className="section-head">
-            <h1 className="section-title">{thread.title}</h1>
-            <p className="section-lead">{thread.description}</p>
+            <h1 className="section-title">{harnessText(thread.title)}</h1>
+            <p className="section-lead">{harnessText(thread.description)}</p>
           </div>
           <div className="cta-row">
             <Link to="/forum" className="btn">
@@ -199,7 +200,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
             <strong>Example symptom</strong>{" "}
             <code>{thread.symptom}</code>
           </p>
-          <p style={{ maxWidth: "74ch", fontSize: 15, lineHeight: 1.7 }}>{thread.example}</p>
+          <p style={{ maxWidth: "74ch", fontSize: 15, lineHeight: 1.7 }}>{harnessText(thread.example)}</p>
         </div>
       </section>
 
@@ -221,14 +222,14 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
                 marginBottom: 14,
               }}
             >
-              {p}
+              {harnessText(p)}
             </p>
           ))}
           <div style={{ maxWidth: "78ch", marginTop: 16 }}>
             <CodeBlock {...thread.codeBlock} />
           </div>
           <p style={{ marginTop: 16 }}>
-            <a className="sl-link" href={thread.reference.url}>{thread.reference.title}</a>
+            <a className="sl-link" href={thread.reference.url}>{harnessText(thread.reference.title)}</a>
           </p>
         </div>
       </section>
@@ -277,7 +278,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
                   <NerdGlyph name="arrowLeft" size="sm" />
                   <span>Previous thread</span>
                 </span>
-                <span className="pager-title">{prev.title}</span>
+                <span className="pager-title">{harnessText(prev.title)}</span>
               </Link>
             ) : (
               <div />
@@ -292,7 +293,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
                   <span>Next thread</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </span>
-                <span className="pager-title">{next.title}</span>
+                <span className="pager-title">{harnessText(next.title)}</span>
               </Link>
             )}
           </nav>

@@ -12,6 +12,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
+import { markedHarnessText } from "../src/lib/harness-names.ts";
 import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -61,12 +62,12 @@ function renderPricing(REPOS) {
     `<div class="pricing-hosting"><p>${esc(PRICING.hosting)}</p><a class="sl-link" href="/docs/cloud-relay">${esc(PRICING.guide)}</a></div></article>`,
     `<details class="pricing-features" data-example="pricing-features"><summary>Compare plan features</summary><div>`,
     `<section><h3>Included with both plans</h3><ul class="plan-features">`,
-    ...FREE_FEATURES.map((detail) => `<li>${esc(detail)}</li>`),
+    ...FREE_FEATURES.map((detail) => `<li>${markedHarnessText(esc(detail))}</li>`),
     `</ul><p class="plan-note">${esc(CLI_TERMS)}</p></section>`,
     `<section><h3>Vapor Pro adds</h3><ul class="plan-features">`,
     ...PRO_FEATURES.map(({ title, parts }) => {
       const text = parts.map((part) => typeof part === "string"
-        ? esc(part) : `<a class="sl-link" href="${esc(part.href)}">${esc(part.label)}</a>`).join("");
+        ? markedHarnessText(esc(part)) : `<a class="sl-link" href="${esc(part.href)}">${esc(part.label)}</a>`).join("");
       return `<li><strong>${esc(title)}.</strong> ${text}</li>`;
     }),
     `</ul><a href="/app" class="sl-link">See Mac and iOS apps</a></section></div></details></div>`,

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useRef, useState } from "react";
 import { ToolHeader, ToolQuestions, ToolReadout } from "../components/tools/ToolWorkspace";
 import { TOOL_GROUPS, filterTools, type ToolGroup } from "../data/tools/directory";
@@ -8,6 +9,7 @@ import { isSiteOrigin } from "../lib/tool-origin";
 import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../data/product";
 import { TRAIL_BENCHMARKS, rateTierLabel, ratesFor } from "../data/tools/rates";
 import { Link } from "@tanstack/react-router";
+import { harnessOption } from "../lib/harness-names";
 import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
@@ -193,7 +195,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     aria-pressed={presetId === preset.id}
                     onClick={() => applyPreset(preset.id)}
                   >
-                    {preset.label}
+                    {harnessText(preset.label)}
                   </button>
                 ))}
               </div>
@@ -355,7 +357,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <p className="ps-note" style={{ marginTop: 0, marginBottom: 14 }}>
                 {estimate.model.tier && (
                   <>
-                    {estimate.model.label} uses the {estimate.isLongContext ? "higher" : "base"} rate for this turn.
+                    {harnessText(estimate.model.label)} uses the {estimate.isLongContext ? "higher" : "base"} rate for this turn.
                     The higher rate applies above {estimate.model.tier.above.toLocaleString("en-US")} input tokens.{" "}
                   </>
                 )}
@@ -442,8 +444,8 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <tbody>
                 {TRAIL_BENCHMARKS.map((row) => (
                   <tr key={row.model}>
-                    <td data-label="Plan">{row.plan}</td>
-                    <td data-label="Model">{row.model}</td>
+                    <td data-label="Plan">{harnessText(row.plan)}</td>
+                    <td data-label="Model">{harnessText(row.model)}</td>
                     <td data-label="Monthly fee in study">{formatUsd(row.fee, 0)}</td>
                     <td data-label="Estimated monthly API value">{formatUsd(row.api, 0)}</td>
                   </tr>
@@ -486,7 +488,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     <td data-label="Model">
                       <code>{m.id}</code>
                     </td>
-                    <td data-label="Harness">{m.harness}</td>
+                    <td data-label="Harness">{harnessText(m.harness)}</td>
                     <td data-label="Fresh input">${m.freshInputPerM.toFixed(2)}</td>
                     <td data-label="Cache read">${m.cacheReadPerM.toFixed(2)}</td>
                     <td data-label="Cache write">{m.cacheWritePerM === null ? "Unlisted" : formatUsd(m.cacheWritePerM, 2)}</td>
@@ -519,7 +521,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               params={{ slug: "codex-vs-claude-code" }}
               className="btn"
             >
-              <span>Codex CLI vs. Claude Code</span>
+              <span>{harnessText("Codex CLI vs. Claude Code")}</span>
             </Link>
           </div>
         </div>
@@ -538,6 +540,7 @@ function ModelPicker({ id, value, choose, contextTokens, showTier }: {
   const vendors = new Set(AGENT_RATE_MODELS.map(m => m.vendor));
   return (
     <SearchSelect
+      renderLabel={harnessOption}
       id={id}
       value={value}
       data-search-placeholder="Find a model or provider"
@@ -789,7 +792,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
   function quantity(id: string, label: string, value: string, set: (v: string) => void, integer = false) {
     return (
       <label className="vt-field" key={id}>
-        <span className="vt-field-head">{label}</span>
+        <span className="vt-field-head"><span>{harnessText(label)}</span></span>
         <input id={id} className="vt-select" type="number" min={0} max={1_000_000}
           step={integer ? 1 : "any"} required aria-invalid={!valid(value, integer)} value={value}
           onChange={(event) => set(event.target.value)} />
@@ -824,7 +827,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                 {SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => (
                   <button key={p.id} type="button" className="vt-chip" aria-pressed={plan.id === p.id}
                     onClick={() => { setPlan(p); setExtra(String(sample.extraTurns)); }}>
-                    {p.label}
+                    {harnessText(p.label)}
                   </button>
                 ))}
               </div>
@@ -867,7 +870,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
               <h2 className="vt-step">4 · Compare a month at that pace</h2>
               <p className="vt-stat-sub" style={{ marginBottom: 14 }}>
                 {PLAN_FEE_NOTE} Check current prices for{" "}
-                <a href="https://claude.com/pricing">Claude</a>,{" "}
+                <a href="https://claude.com/pricing">{harnessText("Claude")}</a>,{" "}
                 <a href="https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers">ChatGPT Pro</a>, and{" "}
                 <a href="https://gemini.google/subscriptions/">Google AI</a>.
               </p>
@@ -944,7 +947,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
           <div className="vt-tool-grid">
             <ToolReadout label="Example risk">{policy.riskTier}</ToolReadout>
             <div className="vt-card" id="tool-inputs" tabIndex={-1}>
-              <h2 className="vt-step">1 · Ask before running these Claude Code commands</h2>
+              <h2 className="vt-step">{harnessText("1 · Ask before running these Claude Code commands")}</h2>
               <div className="vt-check-list">
                 {SANDBOX_CAPABILITIES.map((cap) => (
                   <label className="vt-check-row" key={cap.id}>
@@ -964,7 +967,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                 ))}
               </div>
 
-              <h2 className="vt-step">2 · Choose a checkout and Codex settings</h2>
+              <h2 className="vt-step">{harnessText("2 · Choose a checkout and Codex settings")}</h2>
               <div className="vt-check-list">
                 <label className="vt-check-row">
                   <input
@@ -983,7 +986,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                     onChange={(e) => setWorkspaceWrite(e.target.checked)}
                   />
                   <span>
-                    <strong>Allow Codex to write in the workspace</strong>
+                    <strong>{harnessText("Allow Codex to write in the workspace")}</strong>
                   </span>
                 </label>
                 <label className="vt-check-row">
@@ -993,7 +996,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                     onChange={(e) => setUnattended(e.target.checked)}
                   />
                   <span>
-                    <strong>Run Codex without approval requests</strong>
+                    <strong>{harnessText("Run Codex without approval requests")}</strong>
                   </span>
                 </label>
               </div>
@@ -1015,7 +1018,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                     {useWorktree ? "worktree" : "shared"}
                   </div>
                   <div className="vt-stat-sub">
-                    {unattended ? "Codex cannot request more access" : "Codex can request more access"}
+                    {harnessText(unattended ? "Codex cannot request more access" : "Codex can request more access")}
                   </div>
                 </div>
               </div>
@@ -1030,9 +1033,9 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                           ? "Advisory"
                           : "Action"}
                     </span>
-                    <strong>{f.title}</strong>
+                    <strong>{harnessText(f.title)}</strong>
                     <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
-                      {f.detail}
+                      {harnessText(f.detail)}
                     </div>
                   </li>
                 ))}
@@ -1044,12 +1047,12 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                 code={policy.worktreeSnippet}
               />
               <p className="vt-stat-sub" style={{ marginBlock: 14 }}>
-                Choose one client. For Claude Code, review the <a href="https://code.claude.com/docs/en/permissions">permission rules</a> before merging them into your settings in the intended checkout.
+                {harnessText("Choose one client. For Claude Code, review the")} <a href="https://code.claude.com/docs/en/permissions">permission rules</a> before merging them into your settings in the intended checkout.
               </p>
               <CodeBlock title="Claude Code · .claude/settings.json" lang="json" code={policy.claudeSettingsJson} />
               <CodeBlock title="Claude Code · supervised session" lang="bash" code={SUPERVISED_CLAUDE_COMMAND} />
               <p className="vt-stat-sub" style={{ marginBlock: 14 }}>
-                For Codex, review the <a href="https://developers.openai.com/codex/cli/reference/">sandbox and approval settings</a>. They apply independently of Claude Code rules.
+                {harnessText("For Codex, review the")} <a href="https://developers.openai.com/codex/cli/reference/">sandbox and approval settings</a>. {harnessText("They apply independently of Claude Code rules.")}
               </p>
               <CodeBlock title="Codex · launch command" lang="bash" code={policy.codexCommand} />
             </div>
@@ -1085,7 +1088,7 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
     return (
       <div className="vt-field" key={id}>
         <label htmlFor={id} className="vt-field-head">{label}</label>
-        <SearchSelect id={id} className="vt-select" value={provider}
+        <SearchSelect renderLabel={harnessOption} id={id} className="vt-select" value={provider}
           onChange={(e) => set(e.target.value as HarnessId)}>
           {HARNESS_OPTIONS.map((h) => <option value={h.id} key={h.id}>{h.label}</option>)}
         </SearchSelect>
@@ -1137,7 +1140,7 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <h2 className="vt-step">2 · Preview a dispatch</h2>
               <p id="route-result">
                 {sim.tag ? `${sim.tag} selects the ${sim.window} window.` : "No tag matched. Vapor chooses a window by topic."}
-                {" "}Client preference is {HARNESS_OPTIONS.find((h) => h.id === sim.provider)?.label}.
+                {" "}Client preference is {harnessText(HARNESS_OPTIONS.find((h) => h.id === sim.provider)?.label ?? "")}.
               </p>
               <p className="vt-stat-sub" style={{ marginBottom: 16 }}>
                 This preview assumes a dispatch without a provider flag or plugin overrides.
@@ -1241,11 +1244,11 @@ export function ToolsIndexPage() {
                   to="/tools/$slug"
                   params={{ slug: tool.slug }}
                 >
-                  {tool.navLabel}
+                  {harnessText(tool.navLabel)}
                   <NerdGlyph name="arrowRight" size="sm" />
                 </Link>
               </h2>
-              <p>{tool.description}</p>
+              <p>{harnessText(tool.description)}</p>
               <a className="vt-tool-md" href={tool.mdPath} aria-label={tool.navLabel + " Markdown"}>
                 .md
               </a>
@@ -1376,7 +1379,7 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     aria-pressed={presetId === p.id}
                     onClick={() => selectPreset(p.id)}
                   >
-                    {p.label}
+                    {harnessText(p.label)}
                   </button>
                 ))}
                 {draft !== null && presetId !== "custom" && (
@@ -1468,9 +1471,9 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
                           ? "Advisory"
                           : "Action"}
                     </span>
-                    <strong>{f.title}</strong>
+                    <strong>{harnessText(f.title)}</strong>
                     <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
-                      {f.detail}
+                      {harnessText(f.detail)}
                     </div>
                   </li>
                 ))}
@@ -1556,7 +1559,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                     aria-pressed={platform === p.id}
                     onClick={() => setPlatform(p.id)}
                   >
-                    {p.label}
+                    {harnessText(p.label)}
                   </button>
                 ))}
               </div>
@@ -1571,7 +1574,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                       onChange={() => toggleHarness(h.id)}
                     />
                     <span>
-                      <strong>{h.label}</strong>
+                      <strong>{harnessText(h.label)}</strong>
                     </span>
                   </label>
                 ))}
@@ -1584,7 +1587,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
               {harnesses.some((id) => id !== "agy") && (
                 <div className="vt-field" style={{ marginTop: 16 }}>
                   <label className="vt-field-head" htmlFor="boot-seats">
-                    <span>Sign-ins per client for Claude Code and Codex</span>
+                    <span>{harnessText("Sign-ins per client for Claude Code and Codex")}</span>
                     <span className="vt-field-val">{seats}</span>
                   </label>
                   <input
@@ -1600,7 +1603,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                 </div>
               )}
               {harnesses.includes("agy") && (
-                <p className="ps-note">Antigravity keeps one login per host. Signing in again replaces it.</p>
+                <p className="ps-note">{harnessText("Antigravity keeps one login per host. Signing in again replaces it.")}</p>
               )}
 
               <div className="vt-check-list" style={{ marginTop: 12 }}>
@@ -1651,7 +1654,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
 
               <p className="ps-note">
                 Save the script as <code>setup.sh</code> on the new host. Review the installers.
-                {harnesses.includes("codex") && " Install npm before you set up Codex."}
+                {harnesses.includes("codex") && harnessText(" Install npm before you set up Codex.")}
                 {seats > 1 && harnesses.some(id => id !== "agy") && " The script stops if a folder for an extra sign-in exists."}
               </p>
               <p className="ps-note">
@@ -1956,10 +1959,10 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
                 {format === "jsonl" && (
                   <>
                     <button type="button" className="vt-chip" onClick={() => setRawInput(TRANSCRIPT_SAMPLE_JSONL)}>
-                      Claude Code sample
+                      {harnessText("Claude Code sample")}
                     </button>
                     <button type="button" className="vt-chip" onClick={() => setRawInput(CODEX_SAMPLE_JSONL)}>
-                      Codex sample
+                      {harnessText("Codex sample")}
                     </button>
                   </>
                 )}
@@ -1994,7 +1997,7 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
           <nav className="vt-further" aria-label="Related reading">
             <Link to="/blog/$slug" params={{ slug: "agent-tracing-tools" }}>Compare tracing tools</Link>
             {TRANSCRIPT_GUIDES.map(({ label, url }) => (
-              <a key={url} href={url}>{label}</a>
+              <a key={url} href={url}><span>{harnessText(label)}</span></a>
             ))}
           </nav>
           <ToolQuestions tool={tool} />

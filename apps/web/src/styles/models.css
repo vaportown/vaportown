@@ -430,6 +430,13 @@
   .vt-pricing-guides, .vt-launch .vt-model-pair { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 440px) {
+  .vt-guide-nav .btn {
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 8px;
+    text-align: center;
+    text-wrap: balance;
+  }
   .vt-choice-data tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 12px; }
   .vt-choice-lead .vt-model-pair { font-size: 13px; }
   .vt-model-picker .ui-select-trigger { min-height: 80px; }

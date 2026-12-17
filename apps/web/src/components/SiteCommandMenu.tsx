@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { ComponentProps } from "react";
+import { GuideText } from "./HarnessText";
 import { CommandMenu } from "@vaportown/ui/CommandMenu";
 import type { CommandItem } from "@vaportown/ui";
 import { BLOG_NAV_ITEMS } from "../data/blog/manifest";
@@ -260,5 +261,5 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     keywords: ["workflow", item.purpose, item.mode, item.host],
     onSelect: () => go(workflowPath(item)),
   }));
-  return <CommandMenu {...props} items={[...pages, ...items, ...workflows]} />;
+  return <CommandMenu {...props} renderText={text => <GuideText text={text} />} items={[...pages, ...items, ...workflows]} />;
 }

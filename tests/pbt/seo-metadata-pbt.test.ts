@@ -752,7 +752,10 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         const markdown = readFileSync(path.join(DIST_CLIENT_DIR, route + ".md"), "utf8");
         const note = markdown.match(/^- \*\*Provenance:\*\* (.+)$/m)?.[1];
         assert.ok(note, route);
-        assert.ok(page.replaceAll("&#x27;", "'").replaceAll("&amp;", "&").includes(note), route);
+        const footer = elements(parseFragment(page), "footer").find(node =>
+          node.attrs.some(attr => attr.name === "class" && attr.value === "vb-provenance"));
+        assert.ok(footer, route);
+        assert.equal(text(footer).trim(), "Provenance: " + note, route);
       }
       assert.ok(page.includes(`data-prerendered-route="${route}"`), route);
       assert.equal(page.match(/<h1\b/g)?.length, 1, route);

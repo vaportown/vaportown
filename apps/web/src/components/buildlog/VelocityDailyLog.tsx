@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useState } from "react";
 import type { DailyHourlyRecord } from "@vaportown/domain";
 import { promptDayLink } from "../../data/prompt-day-links";
@@ -141,7 +142,7 @@ function DayVelocityCard({
               <div key={`${day.date}-${ch.id}`} className="bv-wave-item">
                 <div className="bv-wave-top">
                   <span className="bv-wave-index">W{ch.index}</span>
-                  <h5>{ch.title}</h5>
+                  <h5>{harnessText(ch.title)}</h5>
                   <span className="bv-wave-stats">
                     {plural(ch.commitsOnDay, "commit", "commits")} ·{" "}
                     {plural(ch.prsOnDay, "PR", "PRs")} · +
@@ -149,7 +150,7 @@ function DayVelocityCard({
                     {formatCompactCount(ch.deletionsOnDay)}
                   </span>
                 </div>
-                <p className="bv-wave-strategy">{ch.strategy}</p>
+                <p className="bv-wave-strategy">{harnessText(ch.strategy)}</p>
                 <div className="bv-wave-meta">
                   <div className="bv-wave-repos">
                     {ch.reposTouched.map((repoId) => (
@@ -164,7 +165,7 @@ function DayVelocityCard({
                     </summary>
                     <div className="bv-wave-narrative">
                       {ch.narrative.map((para, idx) => (
-                        <p key={idx}>{para}</p>
+                        <p key={idx}>{harnessText(para)}</p>
                       ))}
                     </div>
                     <div className="bv-wave-commits">
@@ -178,7 +179,7 @@ function DayVelocityCard({
                         >
                           <time>{clock(c.timestampMs, tzOffsetMinutes)}</time>
                           <span>{c.repo}</span>
-                          <strong>{c.subject}</strong>
+                          <strong>{harnessText(c.subject)}</strong>
                           <small>
                             +{formatCompactCount(c.insertions)}/−{formatCompactCount(c.deletions)}
                             {c.prNumber ? ` · #${c.prNumber}` : ""}

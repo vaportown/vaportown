@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useState } from "react";
 import { meterFields, readMeter, usd, type MeterFields } from "../../data/blog/weekly-meter";
 import { usageStudy } from "../../data/blog/subscription-study";
@@ -40,7 +41,7 @@ export function SubscriptionMeter() {
             <button key={label} className="vb-chip" type="button"
               aria-pressed={!interrupted && inputs.every(([field]) => preset[field] === fields[field])}
               onClick={() => { setFields(preset); setInterrupted(false); }}>
-              {label}
+              <span>{harnessText(label)}</span>
             </button>
           );
         })}
