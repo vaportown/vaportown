@@ -205,18 +205,10 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       }
     } else if (cleanPath.startsWith("/news/")) {
       const slug = cleanPath.slice("/news/".length);
-      void import("../data/news-nav").then(({ NEWS_NAV_ITEMS }) => {
+      void import("../data/news-nav").then(({ NEWS_NAV_ITEMS, newsArticleMeta }) => {
         const brief = NEWS_NAV_ITEMS.find((item) => item.slug === slug);
         if (brief) {
-          commitMeta({
-            title: `${brief.title} · Vapor`,
-            description: brief.seoDescription,
-            canonicalPath: `/news/${brief.slug}`,
-            ogImage: "/og/vapor-blog.png",
-            ogAlt: `${brief.title} technical brief on Vapor News`.slice(0, 125),
-            ogType: "article",
-            markdownHref: `/news/${brief.slug}.md`,
-          });
+          commitMeta(newsArticleMeta(brief));
         } else {
           commitMeta({
             title: "Brief not found · Vapor",

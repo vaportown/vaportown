@@ -8,10 +8,10 @@
  * Follows docs/editorial/guide.md:
  * 1. Inventories existing vapor.town routes (/blog, /compare, /tools, /docs) so
  *    each brief links relevant pages and avoids cannibalizing existing targets.
- * 2. Checks Google Search Console 28-day search analytics via search-lift.mjs.
+ * 2. Checks page-level Web traffic and indexing for the News archive.
  * 3. Queries Ahrefs Keywords Explorer using a one-day local cache + dual transport:
  *    - Primary: `ahrefs` CLI (`ahrefs keywords overview` & `matching-terms`) when
- *      remaining API key units >= 50.
+ *      the available units cover the requested rows.
  *    - Fallback: Signed-in `vapor-browser --profile ahrefs` Keywords Explorer read
  *      when API key units are exhausted (as noted in docs/editorial/guide.md).
  *
@@ -19,30 +19,15 @@
  *   ~/.local/state/vapor/missions/vaportown-news/
  */
 
-import { writeState } from "./news-state.mjs";
+import { readState, STATE_DIR, writeState } from "./news-state.mjs";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const STATE_DIR =
-  process.env.VAPOR_NEWS_STATE_DIR ??
-  resolve(homedir(), ".local/state/vapor/missions/vaportown-news");
-const AHREFS_CACHE_PATH = resolve(STATE_DIR, "ahrefs-cache.json");
-const BRIEFS_DIR = resolve(STATE_DIR, "briefs");
 const CACHE_TTL_MS = 24 * 3_600_000;
 const MIN_API_UNIT_RESERVE = 50;
-
-function readJsonSafe(filePath, fallback) {
-  if (!existsSync(filePath)) return fallback;
-  try {
-    return JSON.parse(readFileSync(filePath, "utf8"));
-  } catch {
-    return fallback;
-  }
-}
 
 function runCmd(bin, args, timeoutMs = 25_000) {
   const pathEnv = `${process.env.PATH ?? ""}:${resolve(homedir(), ".local/bin")}`;
@@ -56,9 +41,9 @@ function runCmd(bin, args, timeoutMs = 25_000) {
   }).trim();
 }
 
-export function checkAhrefsApiHeadroom() {
+export function checkAhrefsApiHeadroom(run = runCmd) {
   try {
-    const { limits_and_usage: limits } = JSON.parse(runCmd("ahrefs", ["account", "limits", "--json"], 12_000));
+    const { limits_and_usage: limits } = JSON.parse(run("ahrefs", ["account", "limits", "--json"], 12_000));
     const { units_limit_workspace: wsLimit, units_usage_workspace: wsUsed,
       units_limit_api_key: keyLimitNum, units_usage_api_key: keyUsed } = limits;
     if (![wsLimit, wsUsed, keyUsed].every(Number.isFinite) || !(keyLimitNum === null || Number.isFinite(keyLimitNum))) {
@@ -77,80 +62,73 @@ export function checkAhrefsApiHeadroom() {
       resetDate: limits.usage_reset_date ?? null,
       reason: remainingUnits >= MIN_API_UNIT_RESERVE ? "ok" : "api_unit_cap_near_limit",
     };
-  } catch (err) {
+  } catch {
     return {
       available: false,
       remainingUnits: 0,
       resetDate: null,
-      reason: err instanceof Error ? err.message : "ahrefs_cli_unavailable",
+      reason: "ahrefs_cli_unavailable",
     };
   }
 }
 
-function queryAhrefsCli(seedKeyword, country = "us") {
-  const today = new Date().toISOString().slice(0, 10);
-  const overviewRaw = runCmd("ahrefs", [
-    "keywords",
-    "overview",
-    "--country",
-    country,
-    "--select",
-    "keyword,volume,difficulty,traffic_potential,parent_topic,intents,serp_features",
-    "--json",
-    seedKeyword,
-  ]);
-  let matching = [];
-  try {
-    const matchRaw = runCmd("ahrefs", [
-      "keywords",
-      "matching-terms",
-      "--country",
-      country,
-      "--limit",
-      "6",
-      "--order-by",
-      "volume:desc",
-      "--select",
-      "keyword,volume,difficulty,traffic_potential,parent_topic",
-      "--json",
-      seedKeyword,
-    ]);
-    matching = JSON.parse(matchRaw)?.keywords ?? [];
-  } catch {
-    // Overview succeeded; matching-terms is supplementary.
+function normalizeTerm(value) {
+  return typeof value === "string" ? value.trim().toLowerCase().replace(/\s+/g, " ") : "";
+}
+
+function exactOverview(rows, seedKeyword, country) {
+  const matches = rows.filter(row => normalizeTerm(row?.keyword) === normalizeTerm(seedKeyword) &&
+    (row?.country == null || normalizeTerm(row.country) === country));
+  if (matches.length !== 1) return null;
+  const row = matches[0];
+  const result = { ...row, keyword: row.keyword.trim() };
+  const metrics = ["volume", "difficulty", "traffic_potential", "cpc", "clicks"];
+  for (const key of metrics) {
+    if (key === "volume" || key in row) {
+      result[key] = Number.isFinite(row[key]) && row[key] >= 0 ? row[key] : null;
+    }
   }
-  let questionTerms = [];
-  try {
-    const qRaw = runCmd("ahrefs", [
-      "keywords",
-      "matching-terms",
-      "--country",
-      country,
-      "--terms",
-      "questions",
-      "--limit",
-      "5",
-      "--order-by",
-      "volume:desc",
-      "--select",
-      "keyword,volume,difficulty",
-      "--json",
-      seedKeyword,
-    ]);
-    questionTerms = JSON.parse(qRaw)?.keywords ?? [];
-  } catch {
-    // Question queries are supplementary.
-  }
-  const overview = JSON.parse(overviewRaw)?.keywords?.[0] ?? null;
-  return {
-    source: "ahrefs-api-v3",
-    queriedAt: today,
-    country,
-    seedKeyword,
-    overview,
-    matchingTerms: matching,
-    questionTerms,
+  return metrics.some(key => result[key] != null) ? result : null;
+}
+
+// Batch the exact terms. The two suggestion lists belong only to the first
+// term, even if another term gets a higher volume or the first has no row.
+function queryAhrefsCli(seeds, country, remaining, run, primary) {
+  // https://docs.ahrefs.com/en/api/docs/limits-consumption
+  // Charge the full row limit against the available units before each request.
+  const query = (command, keywords, fields, limit, rowCost, extra = []) => {
+    const cost = Math.max(MIN_API_UNIT_RESERVE, limit * rowCost);
+    if (cost > remaining) return null;
+    remaining -= cost;
+    const { keywords: rows } = JSON.parse(run("ahrefs", [
+      "keywords", command, "--country", country, "--select", fields, "--limit", String(limit),
+      ...extra, "--json", "--keywords", keywords,
+    ]));
+    if (!Array.isArray(rows)) throw new Error("Missing keyword rows");
+    return rows;
   };
+  const rows = query("overview", seeds.join(","),
+    "keyword,volume,difficulty,traffic_potential,parent_topic,intents,serp_features", seeds.length, 43);
+  if (!rows) return null;
+  const suggestions = (fields, cost, extra = []) => {
+    if (seeds[0] !== primary) return null;
+    try {
+      return query("matching-terms", seeds[0], fields, 4, cost, ["--order-by", "volume:desc", ...extra]);
+    } catch {
+      return null;
+    }
+  };
+  const matching = suggestions("keyword,volume,difficulty,traffic_potential,parent_topic", 32);
+  const questions = suggestions("keyword,volume,difficulty", 21, ["--terms", "questions"]);
+  return seeds.map((seedKeyword, i) => ({
+    source: "ahrefs-api-v3",
+    queriedAt: new Date().toISOString().slice(0, 10),
+    country, seedKeyword,
+    overview: exactOverview(rows, seedKeyword, country),
+    matchingTerms: i ? [] : matching ?? [],
+    questionTerms: i ? [] : questions ?? [],
+    suggestions: seedKeyword !== primary ? "skipped" : matching && questions ? "ok" : "partial",
+  }));
 }
 
 export function normalizeAhrefsOpReceipt(receipt, seedKeyword, country = "us") {
@@ -171,12 +149,14 @@ export function normalizeAhrefsOpReceipt(receipt, seedKeyword, country = "us") {
     };
   }
   const rows = receipt.output?.keywords;
-  if (receipt.state !== "ok" || !Array.isArray(rows) || rows.length === 0) {
+  if (receipt.state !== "ok" || !Array.isArray(rows) || rows.length === 0 ||
+      (receipt.output.country != null && normalizeTerm(receipt.output.country) !== country)) {
     return null;
   }
-  const finiteOrNull = (val) => (typeof val === "number" && Number.isFinite(val) ? val : null);
+  const finiteOrNull = val => Number.isFinite(val) && val >= 0 ? val : null;
   const normalizedRows = rows
-    .filter((row) => row && typeof row === "object" && typeof row.keyword === "string" && row.keyword.trim())
+    .filter((row) => row && typeof row === "object" && typeof row.keyword === "string" && row.keyword.trim() &&
+      (row.country == null || normalizeTerm(row.country) === country))
     .map((row) => ({
       keyword: row.keyword.trim(),
       volume: finiteOrNull(row.volume),
@@ -185,18 +165,9 @@ export function normalizeAhrefsOpReceipt(receipt, seedKeyword, country = "us") {
       clicks: finiteOrNull(row.clicks),
       parent_topic: typeof row.parentTopic === "string" && row.parentTopic.trim() ? row.parentTopic.trim() : null,
     }));
-  if (normalizedRows.length === 0) return null;
-  const targetSeed = String(seedKeyword ?? "").trim().toLowerCase();
-  const primaryIdx = normalizedRows.findIndex((row) => row.keyword.toLowerCase() === targetSeed);
-  const resolvedIdx = primaryIdx >= 0 ? primaryIdx : 0;
-  const primary = normalizedRows[resolvedIdx];
-  const rest = normalizedRows.filter((_, idx) => idx !== resolvedIdx);
-  const hasSignal =
-    normalizedRows.length > 1 ||
-    [primary.volume, primary.difficulty, primary.cpc, primary.clicks, primary.parent_topic].some(
-      (v) => v !== null,
-    );
-  if (!hasSignal) return null;
+  const primary = exactOverview(normalizedRows, seedKeyword, country);
+  if (!primary) return null;
+  const rest = normalizedRows.filter(row => normalizeTerm(row.keyword) !== normalizeTerm(seedKeyword));
   return {
     source: "ahrefs-vapor-browser",
     rungUsed: typeof receipt.rungUsed === "string" ? receipt.rungUsed : "network_tap",
@@ -244,12 +215,17 @@ function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
       ],
       45_000,
     );
-    const viaOp = normalizeAhrefsOpReceipt(JSON.parse(raw), seedKeyword, country);
+    const receipt = JSON.parse(raw);
+    const viaOp = normalizeAhrefsOpReceipt(receipt, seedKeyword, country);
     if (viaOp) {
       if (viaOp.source === "ahrefs-vapor-browser-signed-out" && viaOp.handoffId) {
         closeVaporBrowserHandoffTab(viaOp.handoffId);
       }
       return viaOp;
+    }
+    if (receipt?.state === "ok" && Array.isArray(receipt.output?.keywords)) {
+      return { source: "ahrefs-vapor-browser", queriedAt: new Date().toISOString().slice(0, 10),
+        country, seedKeyword, overview: null, matchingTerms: [] };
     }
   } catch {
     // Fall back to snapshot/type/click DOM flow when running an older vapor-browser binary.
@@ -343,13 +319,6 @@ function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
         "eval",
         tabId,
         `(() => {
-          const title = document.title || "";
-          const url = location.href;
-          const bodyText = (document.body?.innerText || "").slice(0, 10000);
-          const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4"))
-            .map((h) => (h.textContent || "").trim())
-            .filter(Boolean)
-            .slice(0, 20);
           const tableRows = Array.from(document.querySelectorAll("table tr"))
             .slice(0, 18)
             .map((tr) =>
@@ -358,7 +327,7 @@ function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
                 .filter(Boolean),
             )
             .filter((r) => r.length >= 2);
-          return { url, title, headings, tableRows, snippet: bodyText.slice(0, 3500) };
+          return { tableRows };
         })()`,
       ]),
     );
@@ -368,19 +337,18 @@ function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
       queriedAt: new Date().toISOString().slice(0, 10),
       country,
       seedKeyword,
-      resultUrl: res.url,
-      pageTitle: res.title,
-      headings: res.headings ?? [],
+      overview: null,
+      matchingTerms: [],
+      needsManualReview: true,
       extractedRows: res.tableRows ?? [],
-      rawSnippet: res.snippet ?? "",
     };
-  } catch (err) {
+  } catch {
     return {
       source: "ahrefs-unavailable",
       queriedAt: new Date().toISOString().slice(0, 10),
       country,
       seedKeyword,
-      error: err instanceof Error ? err.message : String(err),
+      error: "browser_lookup_unavailable",
       overview: null,
       matchingTerms: [],
     };
@@ -395,51 +363,90 @@ function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
   }
 }
 
-export function lookupAhrefsKeyword(seedKeyword, country = "us") {
-  mkdirSync(STATE_DIR, { recursive: true });
-  const cache = readJsonSafe(AHREFS_CACHE_PATH, { entries: {} });
-  const key = `${country}:${seedKeyword.toLowerCase().trim()}`;
-  const cached = cache.entries?.[key];
-  if (cached && Date.now() - Date.parse(cached.cachedAt ?? "1970-01-01") < CACHE_TTL_MS) {
-    return { ...cached.payload, fromCache: true };
-  }
-
-  const headroom = checkAhrefsApiHeadroom();
-  let payload;
-  if (headroom.available) {
-    try {
-      payload = queryAhrefsCli(seedKeyword, country);
-    } catch {
-      payload = queryAhrefsVaporBrowser(seedKeyword, country);
-    }
-  } else {
-    payload = {
-      ...queryAhrefsVaporBrowser(seedKeyword, country),
-      apiSkippedReason: `${headroom.reason} (${headroom.remainingUnits} units left until ${headroom.resetDate ?? "reset"})`,
-    };
-  }
-
-  // Only cache positive lookups so transient sign-out/network errors retry on future passes.
-  if (payload.source === "ahrefs-api-v3" || payload.source === "ahrefs-vapor-browser") {
-    cache.entries = cache.entries ?? {};
-    cache.entries[key] = {
-      cachedAt: new Date().toISOString(),
-      payload,
-    };
-    writeState(AHREFS_CACHE_PATH, cache);
-  }
-  return payload;
+function validSeed(term) {
+  return /^[a-z0-9][a-z0-9 +.\-]{0,99}$/i.test(term);
 }
 
-export function querySearchConsoleSnapshot() {
+export function lookupAhrefsKeywords(seeds, country = "us",
+  { state = STATE_DIR, run = runCmd, browser = queryAhrefsVaporBrowser } = {}) {
+  if (!seeds.length || seeds.length > 3 || !seeds.every(term => typeof term === "string" && validSeed(term))) {
+    throw new Error("Choose one to three public search terms.");
+  }
+  const file = resolve(state, "ahrefs-cache.json");
+  let cache;
   try {
-    const raw = runCmd("node", ["scripts/search-lift.mjs", "--days=28", "--pages", "--queries", "--json"], 15_000);
-    return JSON.parse(raw);
-  } catch (err) {
-    return {
-      status: "unavailable",
-      reason: err instanceof Error ? err.message : String(err),
-    };
+    const saved = readState(file, { entries: {} });
+    if (saved?.entries && typeof saved.entries === "object" && !Array.isArray(saved.entries)) cache = saved;
+  } catch { /* Preserve a damaged cache and continue without it. */ }
+  const key = term => country + ":" + normalizeTerm(term);
+  const results = new Map();
+  for (const seed of seeds) {
+    const entry = cache?.entries[key(seed)];
+    const age = Date.now() - Date.parse(entry?.cachedAt);
+    const value = entry?.payload;
+    const overview = exactOverview([value?.overview], seed, country);
+    if (age >= 0 && age < CACHE_TTL_MS && value?.country === country && overview?.volume != null &&
+        normalizeTerm(value.seedKeyword) === normalizeTerm(seed) &&
+        !(seed === seeds[0] && value.suggestions === "skipped")) {
+      results.set(seed, { ...value, overview, fromCache: true });
+    }
+  }
+  const missing = seeds.filter(seed => !results.has(seed));
+  if (missing.length) {
+    const headroom = checkAhrefsApiHeadroom(run);
+    let fresh;
+    let reason = headroom.reason;
+    if (headroom.available) {
+      try {
+        fresh = queryAhrefsCli(missing, country, headroom.remainingUnits, run, seeds[0]);
+        if (!fresh) reason = "api_unit_cap_near_limit";
+      } catch {
+        reason = "api_unavailable";
+      }
+    }
+    if (!fresh) {
+      let blocked = false;
+      fresh = missing.map(seedKeyword => {
+        if (blocked) return { source: "ahrefs-skipped", seedKeyword, country, overview: null, matchingTerms: [] };
+        const value = browser(seedKeyword, country);
+        blocked = value.source !== "ahrefs-vapor-browser" || value.needsManualReview;
+        return { ...value, apiSkippedReason: reason };
+      });
+    }
+    let changed = false;
+    for (const value of fresh) {
+      results.set(value.seedKeyword, value);
+      if (!cache || value.overview?.volume == null) continue;
+      cache.entries[key(value.seedKeyword)] = { cachedAt: new Date().toISOString(), payload: value };
+      changed = true;
+    }
+    if (changed) {
+      try { writeState(file, cache); } catch { cache = null; }
+    }
+  }
+  return seeds.map(seed => {
+    const value = results.get(seed);
+    const volumeStatus = value.overview?.volume != null ? "measured"
+      : value.needsManualReview ? "manual_review"
+      : ["ahrefs-api-v3", "ahrefs-vapor-browser"].includes(value.source) ? "no_estimate" : "unavailable";
+    return { ...value, volumeStatus, ...(!cache && { cacheUnavailable: true }) };
+  });
+}
+
+export function lookupAhrefsKeyword(seedKeyword, country = "us") {
+  return lookupAhrefsKeywords([seedKeyword], country)[0];
+}
+
+export function querySearchConsoleSnapshot(run = runCmd, state = STATE_DIR) {
+  try {
+    const { recordedAt, file } = JSON.parse(run(process.execPath, ["scripts/news-search.mjs"], 50_000));
+    if (file !== recordedAt.replaceAll(":", "-") + "-search-console.json" ||
+        new Date(recordedAt).toISOString() !== recordedAt) throw new Error("Unrecognized report");
+    const report = readState(resolve(state, "briefs", file));
+    if (report.recordedAt !== recordedAt) throw new Error("Outdated report");
+    return { ...report, file };
+  } catch {
+    return { status: "unavailable", errors: ["search_console_unavailable"] };
   }
 }
 
@@ -448,8 +455,9 @@ export function loadVaporSiteInventory() {
     { href: "/harness", label: "Vapor CLI session router", topics: ["claude code", "codex", "antigravity", "quota", "harness", "pty", "worktree", "land"] },
     { href: "/app", label: "Vapor for Mac & Missions", topics: ["mission", "macos", "menu bar", "fuel", "iphone", "background agent"] },
     { href: "/browser", label: "Vapor Browser WebKit profiles", topics: ["browser", "webkit", "passkey", "2fa", "playwright", "mcp", "automation", "login"] },
+    { href: "/docs/coding-agent-pricing-and-quotas", label: "Coding agent pricing and quotas", topics: ["skydive", "allowance", "usage limits", "quotas", "quota"] },
     { href: "/models", label: "Model pricing & prompt caching rates", topics: ["pricing", "token", "cache", "claude", "gemini", "gpt", "deepseek", "cost"] },
-    { href: "/tools/agent-cost-calculator", label: "Coding agent cost calculator", topics: ["cost", "token", "subscription", "api", "yield", "subsidy"] },
+    { href: "/tools/agent-cost-calculator", label: "Coding agent cost calculator", topics: ["cost", "token", "subscription", "api", "yield", "subsidy", "openrouter", "cache"] },
     { href: "/tools/llms-txt-and-ai-crawler-validator", label: "llms.txt & AI crawler validator", topics: ["llms.txt", "aeo", "geo", "seo", "crawler", "markdown"] },
     { href: "/compare", label: "Compare coding agent routers & workspaces", topics: ["compare", "opencode", "cursor", "workspace", "router"] },
     { href: "/developers", label: "Cumulus, vapor-spec, and vlint developer tools", topics: ["verification", "spec", "documentation", "visual lint", "tla+", "lean 4"] },
@@ -459,37 +467,105 @@ export function loadVaporSiteInventory() {
   ];
 }
 
-export function deriveSeedKeyword(title, primaryEntity, pillar) {
-  const filler = new Set([
-    "the", "a", "an", "for", "with", "from", "into", "about", "after", "before",
-    "and", "or", "in", "on", "of", "to", "by", "at", "is", "are", "was", "were",
-    "i", "my", "found", "how", "what", "why", "pdf",
-  ]);
-  const tokens = title
-    .replace(/^@[A-Za-z0-9_]+:\s*/, "")
-    .replace(/[^A-Za-z0-9.+-]+/g, " ")
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((w) => w.length >= 2 && !filler.has(w));
-  const core = tokens.slice(0, 3).join(" ");
-  if (primaryEntity && primaryEntity.toLowerCase() !== "general") {
-    const ent = primaryEntity.toLowerCase();
-    if (core.includes(ent)) return core;
-    return `${ent} ${tokens.slice(0, 2).join(" ")}`.trim();
+// The public search title and opened document titles can contain different
+// parts of a name. Never use timeline text, handles, or other cluster labels.
+export function deriveKeywordSeeds(title, primaryEntity, pillar, publicTitles = []) {
+  function tokens(text) {
+    const clean = text.normalize("NFKC").replace(/\p{Dash_Punctuation}/gu, "-")
+      .replace(/https?:\/\/\S+|\S*@[\w.]+|['’]s\b|\bsupport for\b|\b\d+(?:\.\d+)?[%×]/gi, " ")
+      .replace(/\b[a-z0-9]+-[a-z]*\d[^ ]*/gi, word => word.replaceAll("-", " "));
+    return (clean.match(/[a-z0-9][a-z0-9.+-]*/gi) ?? [])
+      .filter(word => word.length <= 45).map(word => ({
+        term: word.toLowerCase().replace(/[.-]+$/, ""),
+        named: /^[A-Z]/.test(word), version: /^v?\d+(?:\.\d+)*$/i.test(word),
+      }));
   }
-  return core || pillar.replace(/-/g, " ");
+  const ignore = new Set(("a an and are as at before after by for from how i in is it its my of on or " +
+    "the to was were what who why with your pdf show ask hn confirms introducing announcing launches " +
+    "releases dropping keeps same future developer old updates uses replaces says id ids mb gb would " +
+    "need back even reports than between weighs fixes one two three").split(" "));
+  const original = tokens(title);
+  const headline = original.filter(w => !ignore.has(w.term));
+  const documents = publicTitles.map(tokens);
+  const inSources = word => documents.some(doc => doc.some(w => w.term === word.term));
+  const names = headline.filter(w => w.named && !w.version);
+  const entity = headline.find(w => w.term === normalizeTerm(primaryEntity));
+  const first = names.find(inSources) ?? entity ?? names[0] ?? headline.find(w => !w.version) ?? headline[0];
+  if (!first) return [pillar.replaceAll("-", " ")];
+
+  // Keep the release identifier beside the product it names.
+  const product = [first.term];
+  let release = [];
+  for (const words of [original, ...documents]) {
+    for (const [index, word] of words.entries()) {
+      if (word.term !== first.term) continue;
+      const phrase = [first.term];
+      for (const next of words.slice(index + 1, index + 5)) {
+        if (next.term === "api" || (!next.named && !next.version) || ignore.has(next.term)) break;
+        phrase.push(next.term);
+        if (next.version && phrase.length > release.length) release = [...phrase];
+        if (words === original && !next.version && phrase.length === 2 && product.length === 1) product.push(next.term);
+      }
+    }
+  }
+  const context = headline.filter(w => !product.includes(w.term) && !release.includes(w.term) && !w.version);
+  const words = [...new Set(context.map(w => w.term))];
+  const need = /\b(?:pricing|billing|bills|breach|costs?|limits?|migration|upgrade|outage|(?:token )?usage|signing key|api name|allowance|payouts?)\b/
+    .exec(words.join(" "))?.[0];
+  const action = need ? [need === "bills" ? "pricing" : need] :
+    context.filter(w => !documents.length || inSources(w) || w.named || w.term.includes("-")).slice(0, 2).map(w => w.term);
+  if (need && words.includes("api") && !need.includes("api")) action.unshift("api");
+  const subject = release.length === 2 && /^\d+$/.test(release[1]) ? release : product;
+  const phrases = [action.length ? [...subject, ...new Set(action)] : [], release, product].map(parts => parts.join(" "));
+  return [...new Set(phrases.filter(validSeed))];
 }
 
-export function buildPrivateSeoBrief(candidate, gscSnapshot = null) {
-  mkdirSync(BRIEFS_DIR, { recursive: true });
-  const seedKeyword = deriveSeedKeyword(candidate.title, candidate.primaryEntity, candidate.pillar);
-  const ahrefs = lookupAhrefsKeyword(seedKeyword, "us");
+export function deriveSeedKeyword(title, primaryEntity, pillar) {
+  return deriveKeywordSeeds(title, primaryEntity, pillar)[0];
+}
+
+function keywordPlan(candidate, state) {
+  const automatic = deriveKeywordSeeds(candidate.title, candidate.primaryEntity, candidate.pillar, candidate.publicTitles);
+  try {
+    const terms = readState(resolve(state, "keyword-map.json"), {})[candidate.clusterId];
+    if (terms === undefined) return { seeds: automatic, method: "title" };
+    if (Array.isArray(terms) && terms.length && terms.length <= 3 &&
+        terms.every(term => typeof term === "string" && validSeed(term.trim()))) {
+      return { seeds: [...new Set(terms.map(normalizeTerm))], method: "keyword-map" };
+    }
+  } catch { /* A bad optional file must not hold a story. */ }
+  return { seeds: automatic, method: "invalid_keyword_map" };
+}
+
+function summarizeSearch(report, seeds) {
+  if (!report) return { status: "skipped" };
+  const { status, recordedAt, file, startDate, endDate, firstIncompleteDate, errors, limits } = report;
+  const names = new Set(seeds.map(seed => seed.split(/[^a-z0-9]/, 1)[0]));
+  const matches = ({ page, query = "" }) =>
+    (page.slice(page.indexOf("/news") + 5) + " " + query).toLowerCase().split(/[^a-z0-9]+/).some(w => names.has(w));
+  const compact = ({ daily, ...row }) => row;
+  const summary = period => period && ({
+    metrics: period.metrics, disclosedQueryImpressions: period.disclosedQueryImpressions,
+    observedDays: period.daily.length,
+    relatedPages: period.pages.filter(matches).slice(0, 5).map(compact),
+    relatedPageQueries: period.pageQueries.filter(matches).slice(0, 8),
+  });
+  return { status, recordedAt, file, startDate, endDate, firstIncompleteDate, errors, limits,
+    final: summary(report.final), provisional: summary(report.provisional),
+    topPages: report.final?.pages.slice(0, 5).map(compact) ?? [],
+    topQueries: report.final?.pageQueries.slice(0, 8) ?? [] };
+}
+
+export function buildPrivateSeoBrief(candidate, gscSnapshot = null, options = {}) {
+  const state = options.state ?? STATE_DIR;
+  const { seeds, method } = keywordPlan(candidate, state);
+  const [ahrefs, ...alternatives] = lookupAhrefsKeywords(seeds, "us", options);
   const inventory = loadVaporSiteInventory();
-  const haystack = `${candidate.title} ${candidate.entities.join(" ")} ${candidate.pillar}`.toLowerCase();
+  const haystack = " " + [candidate.title, ...seeds].join(" ").toLowerCase().replace(/[^a-z0-9.]+/g, " ") + " ";
   const matchedInternalLinks = inventory
     .map((entry) => ({
       ...entry,
-      hits: entry.topics.filter((t) => haystack.includes(t)).length,
+      hits: entry.topics.filter(t => haystack.includes(" " + t + " ") || haystack.includes(" " + t + "s ")).length,
     }))
     .filter((entry) => entry.hits > 0)
     .sort((a, b) => b.hits - a.hits)
@@ -502,15 +578,10 @@ export function buildPrivateSeoBrief(candidate, gscSnapshot = null) {
     clusterId: candidate.clusterId,
     candidateTitle: candidate.title,
     pillar: candidate.pillar,
-    seedKeyword,
-    ahrefs,
-    gscSummary: gscSnapshot
-      ? {
-          status: gscSnapshot.segments?.all?.status ?? gscSnapshot.status ?? "unknown",
-          topPages: (gscSnapshot.topPages ?? []).slice(0, 5),
-          topQueries: (gscSnapshot.topNonBrandQueries ?? gscSnapshot.nonbrandQueries ?? gscSnapshot.queries ?? []).slice(0, 8),
-        }
-      : { status: "skipped" },
+    seedKeyword: seeds[0],
+    keywordSource: method,
+    ahrefs: { ...ahrefs, alternatives },
+    gscSummary: summarizeSearch(gscSnapshot, seeds),
     recommendedInternalLinks: matchedInternalLinks,
     optimizationChecklist: {
       seo: "Title <= 68 chars with primary entity/query early; unique meta description 110-160 chars; non-cannibalizing /news/<slug> URL.",
@@ -520,7 +591,7 @@ export function buildPrivateSeoBrief(candidate, gscSnapshot = null) {
   };
 
   const today = new Date().toISOString().slice(0, 10);
-  const briefPath = resolve(BRIEFS_DIR, `${today}-${candidate.clusterId}.json`);
+  const briefPath = resolve(state, "briefs", `${today}-${candidate.clusterId}.json`);
   writeState(briefPath, brief);
   return { brief, briefPath };
 }

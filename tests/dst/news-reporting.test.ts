@@ -433,8 +433,9 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   const state = workspace(t);
   const config = JSON.parse(readFileSync("news/config.json", "utf8"));
   const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
+  const excerpt = "A paid River account is required to sign Linux modules.";
   const doc = { url: "https://river.example/releases/1", title: "River compiler release", publisher: "River",
-    kind: "release", extract: "Median build time was 32 seconds on the test host. " +
+    kind: "release", extract: excerpt + " Median build time was 32 seconds on the test host. " +
       "The River team released a compiler that builds Linux modules on Mac. ".repeat(11) };
   const support = "The River team released a compiler that builds Linux modules on Mac.";
   const originals = await checkOriginals("Release", [doc], async () => ({ sources: [
@@ -460,21 +461,30 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   assert.equal((await reviewDraft({}, originals, async () => ({ issues: [] }))).length, 1);
   assert.equal((await reviewDraft({}, originals, async () => ({ approved: true, issues: ["wrong date"] })))[0], "wrong date");
 
-  const base = archive.topics.find(t => t.slug === "go-project-ai-contributions-review");
   const ids = ["src-1"];
-  const fixture = { ...base, sourceIds: ids, slug: "new-report", tables: [], faqs: [], post: { summary: secret },
-    dek: "The test build took 32 seconds on the developer’s machine.",
-    sections: base.sections.map(s => ({ ...s, sourceIds: ids })) };
+  const passage = "Signing those modules requires a paid account.";
+  const fixture = { sourceIds: ids, slug: "new-report", tables: [], faqs: [], post: { summary: secret },
+    title: "River builds Linux modules on a Mac", primaryEntity: "River", entities: ["River"],
+    targetQuery: "River compiler Mac", dek: "River reports a median build time of 32 seconds on its test host.",
+    seoDescription: "The River compiler can build Linux modules on a Mac. Check which account you need before you sign the modules.",
+    directAnswer: "You can use River on a Mac to build Linux modules. " + passage,
+    sections: [{ heading: "Build time", paragraphs: ["River measured a median of 32 seconds per build."], sourceIds: ids }],
+    limits: "River timed builds on its own test host." };
+  const finding = { kind: "exception", sourceId: ids[0], passage, excerpt,
+    decision: "Use a paid River account for a release that needs signed modules." };
+  const approve = (prompt: string) => ({ approved: true, issues: [], finding,
+    reviewId: JSON.parse(prompt.split("\n").at(-1)!).reviewId });
   const date = "2026-12-15";
   const vars = { config, archive: { ...archive, topics: [] }, date };
   const calls: string[] = [];
-  let fault = true;
-  const invoke = async (name: string, _schema: unknown, prompt: string) => {
+  let fault = true, reviewPath = "";
+  const invoke = async (name: string, schema: unknown, prompt: string) => {
     calls.push(name);
     assert.ok(!prompt.includes(secret));
     if (name === WRITER) return fixture;
     if (fault) throw new Error("timeout");
-    return { approved: true, issues: [] };
+    reviewPath = join(state, "working", date, fingerprint([date, name, schema, prompt]) + ".json");
+    return approve(prompt);
   };
   const model = resumableModel(state, date, invoke);
   const local = await draftStory(item, { ...vars, model });
@@ -496,6 +506,16 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   assert.deepEqual(calls, [WRITER, REVIEWER, REVIEWER]);
   assert.deepEqual(approved.issues, []);
   assert.equal(approved.topic.review.reviewer, "Gemini 4 Carbon");
+  assert.equal(approved.topic.review.draftedBy, "Gemini 4 Neon");
+  assert.equal(approved.topic.directAnswer, fixture.directAnswer);
+  assert.equal(statSync(reviewPath).mode & 0o777, 0o600);
+  const evidence = readState(reviewPath).output;
+  assert.deepEqual(evidence.finding, finding);
+  const { review, ...article } = approved.topic;
+  assert.equal(evidence.reviewId, fingerprint([article, originals]));
+  assert.ok(!JSON.stringify(approved).includes(excerpt));
+  assert.ok(!JSON.stringify(approved).includes(finding.decision));
+  assert.ok(!JSON.stringify(approved).includes(evidence.reviewId));
   assert.equal(approved.topic.figures, undefined);
   assert.ok(!JSON.stringify(approved.topic).includes("Median build time"));
   const duplicate = await draftStory(item, { ...enable, archive: { ...archive, topics: [approved.topic] } });
@@ -509,6 +529,52 @@ it("holds unsupported work, binds every review to the evidence and resumes after
     name === WRITER ? fixture : { approved: false, issues: [] } });
   assert.equal(refusal.topic, undefined);
   assert.match(refusal.issues[0], /did not approve/);
+  for (const [override, reason] of [
+    [{ finding: undefined }, /exception|scope/],
+    [{ finding: { ...finding, sourceId: "tbpn" } }, /primary source/],
+    [{ finding: { ...finding, excerpt: "No account is needed to sign Linux modules." } }, /excerpt/],
+    [{ finding: { ...finding, passage: "Any River account can sign the modules." } }, /passage/],
+    [{ issues: ["The guide contradicts this claim."] }, /contradicts/],
+  ] as const) {
+    const attempted: string[] = [];
+    const held = await draftStory(item, { ...enable, model: async (name: string, _schema: unknown, prompt: string) => {
+      attempted.push(name);
+      return name === WRITER ? fixture : { ...approve(prompt), ...override };
+    } });
+    assert.equal(held.topic, undefined);
+    assert.match(held.issues[0], reason);
+    assert.deepEqual(attempted, [WRITER, REVIEWER]);
+  }
+
+  // A cached answer to the first review must not authorize a revised version.
+  const title = "River can build Linux modules on macOS";
+  for (const replay of [true, false]) {
+    let oldApproval: ReturnType<typeof approve> | undefined;
+    const revise = async (name: string, _schema: unknown, prompt: string) => {
+      if (name === WRITER) return oldApproval ? { ...fixture, title } : fixture;
+      if (oldApproval) return replay ? oldApproval : approve(prompt);
+      oldApproval = approve(prompt);
+      return { ...oldApproval, approved: false, issues: ["Identify the host system in the headline."] };
+    };
+    const result = await draftStory(item, { ...enable, model: revise });
+    if (replay) {
+      assert.equal(result.topic, undefined);
+      assert.match(result.issues[0], /fresh review/);
+    } else {
+      assert.deepEqual(result.issues, []);
+      assert.equal(result.topic.title, title);
+    }
+  }
+
+  // Even a replacement that keeps the quoted sentence changes the evidence.
+  for (const stage of [WRITER, REVIEWER]) {
+    const changed = structuredClone(item);
+    const swap = async (name: string, _schema: unknown, prompt: string) => {
+      if (name === stage) changed.originals = [{ ...originals[0], extract: doc.extract + " Correction pending." }];
+      return name === WRITER ? fixture : approve(prompt);
+    };
+    await assert.rejects(draftStory(changed, { ...enable, model: swap }), /Evidence changed/);
+  }
 });
 
 it("reads recent RSS and Atom entries, isolates failed publishers and keeps old hits for manual follow-up", async t => {

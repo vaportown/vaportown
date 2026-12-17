@@ -13,12 +13,16 @@ import {
   newsCitationLabel,
   newsCitations,
   newsSourceGroups,
+  NEWS_CORRECTIONS_URL,
+  NEWS_PUBLISHER_NOTE,
 } from "@vaportown/domain";
 import { CodeBlock } from "../components/CodeBlock";
 import { ROUTE_PAGE_META } from "../data/route-meta";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { newsBookmarks } from "../lib/news-bookmarks";
+import { NewsByline } from "../components/NewsByline";
+import { newsArticleMeta } from "../data/news-article-meta";
 import newsCaptureUrl from "../data/news.generated.json?url";
 import "../styles/news.css";
 
@@ -149,6 +153,12 @@ function Story({ item, dataset, lead = false }: { item: NewsTopic; dataset: News
 }
 
 function NewsArchive({ dataset }: { dataset: NewsDataset }) {
+  // The browser may have followed a byline while the feed was loading.
+  useLayoutEffect(() => {
+    if (window.location.hash === "#reporting") {
+      document.getElementById("reporting")?.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, []);
   const search = useRouterState({ select: state => state.location.search }) as Record<string, unknown>;
   const navigate = useNavigate({ from: "/news" });
   const q = typeof search.q === "string" || typeof search.q === "number" ? String(search.q).slice(0, 140) : "";
@@ -218,7 +228,7 @@ function NewsArchive({ dataset }: { dataset: NewsDataset }) {
         const rows = front ? rest.slice(2) : items;
         return (
           <section className="vn-edition" key={date} aria-labelledby={"day-" + date}>
-            <h2 id={"day-" + date}><DateLine value={date} /></h2>
+            <h2 id={"day-" + date}><DateLine value={date} /> edition</h2>
             {front && first && (
               <div className={"vn-front" + (beside.length ? " vn-split" : "")}>
                 <Story item={first} dataset={dataset} lead />
@@ -236,6 +246,7 @@ function NewsArchive({ dataset }: { dataset: NewsDataset }) {
       <section className="vn-method" id="reporting">
         <h2>How we report</h2>
         <p>{dataset.meta.methodNote}</p>
+        <p>{NEWS_PUBLISHER_NOTE} <a href={NEWS_CORRECTIONS_URL}>Request a correction on GitHub</a>.</p>
         <nav aria-label="Download news">
           <a href="/news/rss.xml">RSS feed</a>
           <a href="/news.md">Markdown</a>
@@ -326,8 +337,8 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
         <article>
           <header className="vn-headline">
             <div className="vn-eyebrow">
-              <span>{label}</span><DateLine value={topic.publishedAt} />
-              {topic.publishedAt !== topic.updatedAt && <span>Updated <DateLine value={topic.updatedAt} /></span>}
+              <span>{label}</span>
+              <NewsByline topic={topic} />
               <span>{topic.readingMinutes} min</span>
             </div>
             <h1 className="vb-title">{renderInlineCode(topic.title)}</h1>
@@ -392,13 +403,13 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
                 </section>
               )}
               {topic.correction && <section id="correction"><h2>Correction</h2><p>{topic.correction}</p></section>}
-              <Sources topic={topic} aliases={aliases} />
               {topic.relatedLinks.length > 0 && (
                 <section id="related">
                   <h2 id={aliases.get("related")}>Related on Vapor</h2>
                   {topic.relatedLinks.map(link => <p key={link.href}><a href={link.href}>{harnessText(link.label)}</a> {harnessText(link.reason)}</p>)}
                 </section>
               )}
+              <Sources topic={topic} aliases={aliases} />
             </div>
           </div>
         </article>
@@ -416,11 +427,7 @@ export function NewsTopicPage() {
   const { dataset, failed, retry } = useNewsDataset();
   const topic = dataset?.topics.find(item => item.slug === slug);
   useEffect(() => {
-    if (topic) applyDocumentMeta({
-      title: topic.title + " · Vapor", description: topic.seoDescription, canonicalPath: "/news/" + topic.slug,
-      ogImage: "/og/vapor-blog.png", ogAlt: topic.title + " on Vapor News", ogType: "article",
-      markdownHref: "/news/" + topic.slug + ".md",
-    });
+    if (topic) applyDocumentMeta(newsArticleMeta(topic));
     else if (dataset) applyDocumentMeta({
       ...ROUTE_PAGE_META["/news"]!, title: "Story not found · Vapor", canonicalPath: "/news", ogType: "website",
     });

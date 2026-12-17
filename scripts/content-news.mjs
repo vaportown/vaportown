@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked } from "marked";
 import { parse } from "parse5";
-import { formatNewsProvenanceNote, newsCitations, newsSourceGroups } from "../packages/domain/src/news.ts";
+import { formatNewsProvenanceNote, NEWS_CORRECTIONS_URL, newsCitations, newsPublicationDates, newsSourceGroups } from "../packages/domain/src/news.ts";
 import { newsFiles } from "./news-files.mjs";
 
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
@@ -48,8 +48,12 @@ function verifyNewsMetadata(document, root, topic, headline) {
   assert.equal(article.headline, headline, label + " headline differs");
   assert.equal(article.url, "https://vapor.town/news/" + topic.slug, label + " URL differs");
   assert.deepEqual(article.citation, newsCitations(topic).map(s => s.url), label + " citations differ");
-  assert.equal(article.datePublished, topic.publishedAt + "T12:00:00Z", label + " publication date differs");
-  assert.equal(article.dateModified, topic.updatedAt + "T12:00:00Z", label + " update date differs");
+  const { published, modified } = newsPublicationDates(topic);
+  assert.equal(article.datePublished, published, label + " publication date differs");
+  assert.equal(article.dateModified, modified, label + " update date differs");
+  assert.deepEqual(article.author, { "@type": "Organization", name: "Vapor News", url: "https://vapor.town/news#reporting" },
+    label + " author differs");
+  assert.equal(article.image, "https://vapor.town/og/news-" + topic.slug + ".png", label + " image differs");
 }
 
 // A URL in navigation, a hidden copy of a note, or an HTML comment cannot
@@ -99,6 +103,55 @@ export function verifyNewsPublication(dataset, files, read) {
   }
 }
 
+export function verifyNewsSitemap(dataset, sitemap) {
+  const expected = [["https://vapor.town/news", dataset.meta.updatedAt], ...dataset.topics.map(topic =>
+    ["https://vapor.town/news/" + topic.slug, newsPublicationDates(topic).modified])];
+  const news = [];
+  for (const block of sitemap.split("<url>").slice(1)) {
+    const loc = /<loc>([^<]+)<\/loc>/.exec(block)?.[1];
+    if (loc && /^https:\/\/vapor\.town\/news(?:$|[./?#])/.test(loc)) {
+      news.push([loc, /<lastmod>([^<]+)<\/lastmod>/.exec(block)?.[1]]);
+    }
+  }
+  assert.deepEqual(news.sort(), expected.sort(), "News sitemap requires canonical pages with their actual revision dates");
+}
+
+function verifyNewsDiscovery(dataset, read, build) {
+  verifyNewsSitemap(dataset, read("sitemap.xml"));
+  const origin = "https://vapor.town";
+  for (const topic of [null, ...dataset.topics]) {
+    const base = topic ? "news/" + topic.slug : "news";
+    const root = parse(read(base + "/index.html"));
+    const markdown = parse(marked.parse(read(base + ".md"), { async: false }));
+    const links = (page, href, label) => [...elements(page, "a")].some(a =>
+      [href, origin + href].includes(attr(a, "href")) && (!label || collapse(text(a)) === label));
+    const image = "/og/" + (topic ? "news-" + topic.slug : "vapor-news") + ".png";
+    const card = readFileSync(join(build, image));
+    assert.equal(card.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", base + " expected a PNG");
+    assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], base + " sharing image size");
+    const meta = key => [...elements(root, "meta")]
+      .filter(m => (attr(m, "property") ?? attr(m, "name")) === key).map(m => attr(m, "content"));
+    for (const key of ["og:image", "twitter:image"]) assert.deepEqual(meta(key), [origin + image], base + " " + key);
+    assert.deepEqual(meta("og:video"), [], base + " unrelated video");
+    assert.ok(meta("og:image:alt")[0]?.trim(), base + " missing image description");
+    assert.deepEqual(meta("og:image:alt"), meta("twitter:image:alt"), base + " inconsistent image description");
+    if (!topic) {
+      assert.ok([...elements(root, "h2")].some(h => attr(h, "id") === "reporting"), "Missing reporting section");
+      for (const page of [root, markdown]) assert.ok(links(page, NEWS_CORRECTIONS_URL), "Missing corrections contact");
+      continue;
+    }
+    const { published, modified } = newsPublicationDates(topic);
+    assert.deepEqual(meta("article:published_time"), [published], base + " article publication");
+    assert.deepEqual(meta("article:modified_time"), [modified], base + " article revision");
+    const visible = [...elements(root, "time")].map(t => attr(t, "datetime"));
+    assert.ok(visible.includes(published) && visible.includes(modified), base + " visible dates");
+    for (const page of [root, markdown]) {
+      assert.ok(links(page, "/news#reporting", "Vapor News"), base + " missing byline");
+      for (const { href, label } of topic.relatedLinks) assert.ok(links(page, href, label), base + " missing " + href);
+    }
+  }
+}
+
 export function verifyNews(root, build) {
   const load = name => readFileSync(join(root, name), "utf8");
   const { dataset, files } = newsFiles(JSON.parse(load("news/config.json")), JSON.parse(load("news/topics.json")));
@@ -109,4 +162,5 @@ export function verifyNews(root, build) {
   assert.equal(assets.length, 1, "Expected one News data file for the interactive page.");
   assert.ok(read(join("assets", assets[0])) === files.get("news.json"), "Rebuild the interactive News page.");
   verifyNewsPublication(dataset, files, read);
+  verifyNewsDiscovery(dataset, read, build);
 }

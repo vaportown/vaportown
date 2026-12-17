@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { DOWNLOAD } from "./product";
+import { NEWS_HUB_CARD_ALT } from "./news-card-alt";
 
 export interface RouteMetaEntry {
   readonly path: string;
@@ -248,8 +249,8 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "Vapor News · AI tools, open source and systems",
     description:
       "Read developer news about AI tools, open source and systems. See what changed, who it affects and the original documents behind each story.",
-    ogImage: "/og/vapor-blog.png",
-    ogAlt: "Vapor News on AI tools, open source and systems.",
+    ogImage: "/og/vapor-news.png",
+    ogAlt: NEWS_HUB_CARD_ALT,
     markdownHref: "/news.md",
   },
   "/auth": {

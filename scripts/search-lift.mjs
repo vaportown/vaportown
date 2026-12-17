@@ -50,6 +50,10 @@ export function pacificDate(now = new Date()) {
   return ['year', 'month', 'day'].map((k) => parts.find((p) => p.type === k).value).join('-');
 }
 
+function analyticsEndpoint(siteUrl) {
+  return `${API}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
+}
+
 export function buildSegmentRequests({
   domain = 'vapor.town',
   brandRegex,
@@ -66,7 +70,7 @@ export function buildSegmentRequests({
     segment,
     startDate,
     endDate,
-    url: `${API}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`,
+    url: analyticsEndpoint(siteUrl),
     body: {
       startDate,
       endDate,
@@ -127,11 +131,11 @@ export function summarizeRows(rows, startDate, endDate) {
   };
 }
 
-async function queryGsc(fetchImpl, token, url, body) {
+async function queryGsc(fetchImpl, token, url, body, timeoutMs) {
   const response = await fetchImpl(url, {
     method: 'POST',
     redirect: 'error',
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       authorization: `Bearer ${token}`,
       accept: 'application/json',
@@ -145,12 +149,14 @@ async function queryGsc(fetchImpl, token, url, body) {
   return JSON.parse(await response.text());
 }
 
-async function localGoogleToken(serviceAccount) {
-  const { stdout } = await execute('gcloud', ['auth', 'print-access-token']);
+async function localGoogleToken(serviceAccount, timeoutMs) {
+  const { stdout } = await execute('gcloud', ['auth', 'print-access-token'], { timeout: timeoutMs });
   const response = await fetch(
     `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(serviceAccount)}:generateAccessToken`,
     {
       method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { authorization: `Bearer ${stdout.trim()}`, 'content-type': 'application/json' },
       body: JSON.stringify({
         scope: ['https://www.googleapis.com/auth/webmasters.readonly'],
@@ -181,25 +187,36 @@ export function parseLiftArgs(argv) {
   return opts;
 }
 
-async function main() {
-  const opts = parseLiftArgs(process.argv.slice(2));
-  const cfg = loadSeoConfig();
-  const domain = cfg.domains[0];
+// Keep credentials inside the client and bind both calls to Google's read-only endpoints.
+export async function searchConsoleReader(timeoutMs = 20_000) {
+  const { domains: [domain], brandRegex } = loadSeoConfig();
   const serviceAccount =
     process.env.GSC_READER_SERVICE_ACCOUNT ||
     process.env.GSC_PUBLISHER_SERVICE_ACCOUNT ||
     DEFAULT_SERVICE_ACCOUNT;
-  const token = process.env.GSC_ACCESS_TOKEN || (await localGoogleToken(serviceAccount));
+  const token = process.env.GSC_ACCESS_TOKEN || (await localGoogleToken(serviceAccount, timeoutMs));
+  const siteUrl = `sc-domain:${domain}`;
+  return {
+    domain, brandRegex,
+    analytics: body => queryGsc(fetch, token, analyticsEndpoint(siteUrl), body, timeoutMs),
+    inspect: inspectionUrl => queryGsc(fetch, token, 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',
+      { siteUrl, inspectionUrl }, timeoutMs),
+  };
+}
+
+async function main() {
+  const opts = parseLiftArgs(process.argv.slice(2));
+  const { domain, brandRegex, analytics } = await searchConsoleReader();
   const requests = buildSegmentRequests({
     domain,
-    brandRegex: cfg.brandRegex,
+    brandRegex,
     days: opts.days,
     lagDays: opts.lagDays,
   });
 
   const segments = {};
   for (const req of requests) {
-    const data = await queryGsc(fetch, token, req.url, req.body);
+    const data = await analytics(req.body);
     const rows = (data.rows ?? []).map((r) => ({
       date: r.keys[0],
       clicks: r.clicks,
@@ -216,9 +233,9 @@ async function main() {
     segments,
   };
 
-  const { startDate, endDate, url } = requests[0];
+  const { startDate, endDate } = requests[0];
   if (opts.includePages) {
-    const data = await queryGsc(fetch, token, url, {
+    const data = await analytics({
       startDate,
       endDate,
       dimensions: ['page'],
@@ -235,7 +252,7 @@ async function main() {
     }));
   }
   if (opts.includeQueries) {
-    const data = await queryGsc(fetch, token, url, {
+    const data = await analytics({
       startDate,
       endDate,
       dimensions: ['query'],
@@ -246,7 +263,7 @@ async function main() {
         {
           groupType: 'and',
           filters: [
-            { dimension: 'query', operator: 'excludingRegex', expression: cfg.brandRegex },
+            { dimension: 'query', operator: 'excludingRegex', expression: brandRegex },
           ],
         },
       ],

@@ -1,9 +1,10 @@
-# DeepSeek updates Flash behind the same API name
+# DeepSeek V4.1 Flash 1214 keeps the same API name
 
 > The December 14 model can call tools in parallel. Anyone comparing runs across the change needs to record which release served each run.
 
 - Canonical URL: https://vapor.town/news/deepseek-v4-1-flash-1214
-- Published: 2026-12-14 (Updated 2026-12-15)
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-14T17:35:17.270Z (Updated 2026-12-15)
 - Discovery channels: Hacker News, X feed
 - Reading time: 1 min
 

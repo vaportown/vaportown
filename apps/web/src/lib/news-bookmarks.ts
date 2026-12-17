@@ -14,8 +14,8 @@ export function newsBookmarks(topic: NewsTopic) {
     { id: "limits", heading: "Limits" },
     ...(topic.faqs.length ? [{ id: "questions", heading: "Common questions" }] : []),
     ...(topic.correction ? [{ id: "correction", heading: "Correction" }] : []),
-    ...newsSourceGroups(topic).map(({ id, label }) => ({ id, heading: label })),
     ...(topic.relatedLinks.length ? [{ id: "related", heading: "Related on Vapor" }] : []),
+    ...newsSourceGroups(topic).map(({ id, label }) => ({ id, heading: label })),
   ];
   const used = new Set(["root", "table-title", ...sections.map(section => section.id)]);
   return sections.map(({ id, heading }) => {

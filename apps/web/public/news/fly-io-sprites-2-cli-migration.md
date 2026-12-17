@@ -1,15 +1,16 @@
 # The old CLI loses access when you enable Sprites 2
 
-> Fly.io leaves existing environments on version 1. The change in command-line access applies to them too.
+> Version 2 runs only in Virginia. Check which workloads can move and how to keep access to the ones that stay behind.
 
 - Canonical URL: https://vapor.town/news/fly-io-sprites-2-cli-migration
-- Published: 2026-12-15
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-16T02:29:52.786Z (Updated 2026-12-17T12:48:01.480Z)
 - Discovery channels: Hacker News
 - Reading time: 1 min
 
 ---
 
-Once your organization enables Sprites 2, the `sprite` command can’t reach even the Sprites still on version 1. Switch to `fly sprites` in flyctl v0.5.34 or later before the upgrade.
+Enabling Sprites 2 cuts off the `sprite` CLI for the whole organization, even for Sprites 1. Fly.io advises keeping workloads on version 1 if they require its SOC 2 report or EU data processing terms.
 
 [Sprites migration guide](https://docs.fly.io/sprites/sprites-2/move-from-sprites-1) · [Sprites 2 overview](https://docs.fly.io/sprites/sprites-2/overview)
 
@@ -17,21 +18,29 @@ Once your organization enables Sprites 2, the `sprite` command can’t reach eve
 
 Fly.io made Sprites 2 generally available on December 15. A Sprite is a Linux environment that sleeps when idle.
 
+Sprites 2 runs only in Virginia (`iad`). You can’t choose another region.
+
 Organizations creating their first Sprite start on version 2. If your team already uses version 1, an admin can switch new Sprites to version 2 in the organization’s settings. Existing Sprites stay on version 1.
 
 [Sprites 2 overview](https://docs.fly.io/sprites/sprites-2/overview) · [Fly.io release](https://community.fly.io/t/sprites-2-0-is-generally-available/29346)
 
 ## Moving an existing Sprite
 
-Create a new Sprite with a durable disk and copy your files into it. An ephemeral disk resets on every cold start.
+Before enabling version 2, switch to `fly sprites` in flyctl v0.5.34 or later. You can use it to manage the old Sprite too.
 
-Version 2 uses a different base image, so reinstall your packages and language runtimes. Recreate your services and settings. The old Sprite can keep running while you test the new one.
+Create a new Sprite with a durable disk. An ephemeral disk resets on every cold start. To approve your SSH key in a browser, run `ssh my-org@sprites.dev` with your organization’s slug in place of `my-org`. Until then, file transfers with `scp` and remote commands can fail with `Connection closed`.
+
+Copy your files, then reinstall packages and language runtimes on the new base image. Recreate your services and settings. The old Sprite can keep running while you test the new one.
 
 [Sprites migration guide](https://docs.fly.io/sprites/sprites-2/move-from-sprites-1) · [Sprites 2 overview](https://docs.fly.io/sprites/sprites-2/overview)
 
 ## Limits
 
 Checkpoints stay with the old Sprite. Make a fresh checkpoint on version 2 before you retire the original.
+
+## Correction
+
+December 17, 2026. The original migration advice omitted Fly.io’s restrictions on region, SOC 2 coverage, and EU data processing terms.
 
 ## Primary sources
 
@@ -45,4 +54,4 @@ Checkpoints stay with the old Sprite. Make a fresh checkpoint on version 2 befor
 
 ---
 
-Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-15.
+Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-17.
