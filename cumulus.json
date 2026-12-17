@@ -2192,12 +2192,37 @@
       ]
     },
     "browser.commands": {
-      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request. The Mac helper also supports embedded sign-in. The standalone app offers Use passkey for conditional requests and requires separate approval, even for one matching passkey.",
-      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission. Test the same main page and embedded example with the signed helper in the Mac release manifest. Compare the conditional capability in each release. Check the separate approval and return to agent while waiting. Check which installed service opens an agent tab.",
+      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request. The bundled Mac helper also supports embedded sign-in. Both services offer Use passkey for conditional requests and require separate approval, even for one matching passkey. A persistent tab can record a short reason from the CLI or MCP. History opens with ⌘Y and the Agents filter shows recorded agent visits, including older entries as you scroll.",
+      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission. Test the same main page and embedded example with the signed helper in the Mac release manifest. Compare the conditional capability in each release. Check the separate approval and return to agent while waiting. Check which installed service opens an agent tab. Open persistent tabs with different reasons through the CLI and MCP. Compare the recorded visits after a restart with an ephemeral visit. Verify ⌘Y, the Agents filter and an older page in the history journey.",
       "dependsOn": [
         "mac.browser"
       ],
       "sources": [
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/Protocol.swift",
+          "contains": "For persistent tabs, briefly explain the visit in history"
+        },
+        {
+          "repository": "browser",
+          "path": "README.md",
+          "contains": "Use `--reason` to say why a page matters."
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/BrowserHistoryRows.swift",
+          "contains": "[\"All\", \"You\", \"Agents\"]"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/DesktopBrowserWindow.swift",
+          "contains": "case \"y\": showHistory()"
+        },
+        {
+          "repository": "browser",
+          "path": "README.md",
+          "contains": "Scroll to read older entries."
+        },
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Protocol.swift",
@@ -2426,6 +2451,9 @@
         }
       ],
       "mentions": [
+        "For a persistent tab, add",
+        "Press ⌘Y in Vapor Browser",
+        "Scroll for older visits",
         "vapor-browser snapshot",
         "vapor-browser click",
         "vapor-browser type",
@@ -2519,7 +2547,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.63/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.71/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2544,7 +2572,7 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.46\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.49\""
         },
         {
           "repository": "mac",
@@ -2602,11 +2630,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.46\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.49\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.63\";"
+          "line": "export const MAC_VERSION = \"0.14.71\";"
         },
         {
           "repository": "mac",
@@ -2629,7 +2657,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "public static let pinnedRelease = \"v0.7.46\""
+          "line": "public static let pinnedRelease = \"v0.7.49\""
         },
         {
           "repository": "mac",
@@ -2691,7 +2719,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.63\""
+          "line": "public static let current = \"0.14.71\""
         },
         {
           "repository": "mac",
@@ -7040,11 +7068,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.63\";"
+          "line": "export const MAC_VERSION = \"0.14.71\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_BROWSER_VERSION = \"0.12.3\";"
+          "line": "export const MAC_BROWSER_VERSION = \"0.12.12\";"
         },
         {
           "repository": "mac",
@@ -7077,7 +7105,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.63\""
+          "line": "public static let current = \"0.14.71\""
         }
       ],
       "mentions": [
@@ -7094,7 +7122,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.63 includes Browser 0.12.3",
+        "0.14.71 includes Browser 0.12.12",
         "the Vapor Browser included with the Mac app",
         "The Mac app includes Vapor Browser"
       ],
@@ -8748,12 +8776,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.63\";"
+          "line": "export const MAC_VERSION = \"0.14.71\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.63\""
+          "line": "public static let current = \"0.14.71\""
         },
         {
           "repository": "mac",
@@ -13368,12 +13396,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.46\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.49\";"
         },
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.46\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.49\""
         },
         {
           "repository": "vapor",
@@ -20091,7 +20119,7 @@
           "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
           "range": {
             "start": "let shownState = display.progress ?? (small ? nil : SessionMarkView.spokenState(mark))",
-            "end": "if let line = display.status, !line.isEmpty, line != shownState {"
+            "end": "} else if let line = display.status, !line.isEmpty, line != shownState {"
           }
         },
         {
@@ -20695,7 +20723,7 @@
           "path": "Sources/VaporMacCore/CurrentPromptDraft.swift",
           "range": {
             "start": "public func recoverClearedDraft() {",
-            "end": "entries.body = cleared"
+            "end": "entries.writing.body = cleared"
           }
         },
         {

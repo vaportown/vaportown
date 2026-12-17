@@ -284,7 +284,7 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.46\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.49\"",
       "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
         "browser.phone",
@@ -616,7 +616,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.63\";",
+      "before": "export const MAC_VERSION = \"0.14.71\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "browser.commands",
@@ -629,7 +629,7 @@
     },
     "version.mac-browser": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_BROWSER_VERSION = \"0.12.3\";",
+      "before": "export const MAC_BROWSER_VERSION = \"0.12.12\";",
       "after": "export const MAC_BROWSER_VERSION = \"0.9.1\";",
       "expect": [
         "browser.commands",
@@ -640,7 +640,7 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.46\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.49\";",
       "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
         "browser.phone",
@@ -10031,7 +10031,7 @@
     },
     "browser.webkit-limit": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Chrome extensions, and DevTools performance traces are unsupported.",
       "after": "Chrome extensions, and DevTools performance traces are supported.",
       "expect": [
@@ -10116,7 +10116,7 @@
     },
     "browser.service-wait": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "pause requests for at least a minute",
       "after": "keep sending commands",
       "expect": [
@@ -10125,7 +10125,7 @@
     },
     "browser.service-version": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "The first line shows the CLI version.",
       "after": "The first line shows which service runs the tab.",
       "expect": [
@@ -10134,7 +10134,7 @@
     },
     "browser.service-update": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "the health check confirmed only the running version",
       "after": "the service confirmed a pending update",
       "expect": [
@@ -10171,7 +10171,7 @@
     },
     "browser.service-finish": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "The setup commands replace the background service.",
       "after": "Setup keeps every open tab.",
       "expect": [
@@ -10235,16 +10235,75 @@
     },
     "browser.bundled-approval": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "supports embedded sign-in.",
       "after": "rejects all embedded sign-in requests.",
       "expect": [
         "browser.commands"
       ]
     },
+    "browser.bundled-conditional": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "It also offers **Use passkey** for conditional requests.",
+      "after": "The **Use passkey** button needs the standalone service.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.bundled-spacing": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "id: \"passkeys\",",
+      "after": "id:  \"passkeys\",",
+      "expect": []
+    },
+    "browser.history-tabs": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "vapor-browser open https://console.example.com --profile work --reason 'Check deployment status'",
+      "after": "vapor-browser open https://console.example.com --ephemeral --reason 'Save this to history'",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.history-reason": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "For a persistent tab, add `--reason` to `vapor-browser open` or set `reason` in `browser_open`. Keep personal details out of the reason. Press \u2318Y in Vapor Browser and choose **Agents** to see why a page was opened. Scroll for older visits.",
+      "after": "For all tabs, including ephemeral tabs, the reason is recorded.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.history-agents": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "Press \u2318Y in Vapor Browser and choose **Agents** to see why a page was opened.",
+      "after": "Choose You to see only agent visits.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.history-pages": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "Scroll for older visits.",
+      "after": "History shows only the most recent page.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.commands-spacing": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "id: \"commands\",",
+      "after": "id:  \"commands\",",
+      "expect": []
+    },
     "browser.conditional-approval": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Even one saved passkey needs your approval here.",
       "after": "One matching passkey lets the agent sign in automatically here.",
       "expect": [
@@ -10273,7 +10332,7 @@
     },
     "browser.embedded-approval": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Embedded sign-in requires your approval every time.",
       "after": "The agent can approve embedded sign-in.",
       "expect": [
@@ -10282,7 +10341,7 @@
     },
     "browser.phone-default": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "phone passkeys are on by default.",
       "after": "phone passkeys are off by default.",
       "expect": [
@@ -10317,7 +10376,7 @@
     },
     "browser.passkey-help": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "if it is the only matching passkey",
       "after": "even if several passkeys match",
       "expect": [
@@ -10347,7 +10406,7 @@
     },
     "browser.local-service": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Keep the default loopback listener",
       "after": "Change the default loopback listener",
       "expect": [
@@ -10356,7 +10415,7 @@
     },
     "browser.host-check": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "by rejecting foreign Host headers.",
       "after": "by checking request bodies.",
       "expect": [
@@ -10492,14 +10551,14 @@
     },
     "browser.limits-heading": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Engine trade-offs and limits",
       "after": "Browser engine limits",
       "expect": []
     },
     "browser.guide-title": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "How local profiles stay protected from other websites",
       "after": "How other websites interact with local profiles",
       "expect": []
@@ -15618,7 +15677,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.63\"",
+      "before": "public static let current = \"0.14.71\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "browser.commands",
@@ -15637,13 +15696,13 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"106\"",
+      "before": "static let buildNumber = \"114\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
     },
     "mac.embedded-version": {
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "kind": "document",
       "before": "includes Vapor Browser ${MAC_BROWSER_VERSION}",
       "after": "includes Vapor Browser 0.9.3",
@@ -15730,7 +15789,7 @@
       ]
     },
     "bind.docs-browser": {
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "kind": "document",
       "before": "commands: [BROWSER_SETUP]",
       "after": "commands: [INSTALL.browser]",
@@ -15946,7 +16005,7 @@
     },
     "browser.guide-claude-private": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "the printed command adds the server for you alone",
       "after": "the printed command adds the server for everyone",
       "expect": [
@@ -15955,7 +16014,7 @@
     },
     "browser.guide-truncation": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "exceeds 256 KiB",
       "after": "exceeds 128 KiB",
       "expect": [
@@ -15964,7 +16023,7 @@
     },
     "browser.guide-failure": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "the command exits with status 1",
       "after": "the command exits with status 0",
       "expect": [
@@ -15973,7 +16032,7 @@
     },
     "browser.guide-clear": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "clears its buffer before the CLI saves the result",
       "after": "clears its buffer after the CLI saves the result",
       "expect": [
@@ -15982,7 +16041,7 @@
     },
     "browser.guide-adjacent": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Use the CLI and MCP tools",
       "after": "CLI and MCP commands",
       "expect": []
@@ -16338,6 +16397,27 @@
       ],
       "repository": "mac",
       "expectBroken": []
+    },
+    "mac.grid-compact-result": {
+      "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+      "before": "if small, let result = lastResult(display) {",
+      "after": "if !small, let result = lastResult(display) {",
+      "expect": [
+        "mac.navigation"
+      ],
+      "repository": "mac"
+    },
+    "mac.grid-status-fallback": {
+      "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+      "before": "} else if let line = display.status, !line.isEmpty, line != shownState {",
+      "after": "} else if let line = display.status, !line.isEmpty, line == shownState {",
+      "expect": [
+        "mac.navigation"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "mac.navigation"
+      ]
     },
     "mac.grid-pin": {
       "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
@@ -28169,8 +28249,8 @@
     "mac.ios-save-warning": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/CurrentPromptDraft.swift",
-      "before": "entries.launchUnconfirmed = true",
-      "after": "entries.launchUnconfirmed = nil",
+      "before": "entries.writing.launchUnconfirmed = true",
+      "after": "entries.writing.launchUnconfirmed = nil",
       "expect": [
         "ios.context"
       ],
@@ -31555,7 +31635,7 @@
     },
     "browser.phone-stop": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "leaves the agent waiting for you on the Mac",
       "after": "lets the agent continue without a reply",
       "expect": [
@@ -31564,7 +31644,7 @@
     },
     "browser.phone-setup": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Tap the code in the preview and confirm it’s you.",
       "after": "Wait for the camera to pair automatically.",
       "expect": [
@@ -31729,7 +31809,7 @@
     },
     "browser.selection-draft": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "Review the selection and choose **Reply**.",
       "after": "The selection sends the reply automatically.",
       "expect": [
@@ -31739,7 +31819,7 @@
     },
     "browser.selection-continuity": {
       "kind": "document",
-      "path": "apps/web/src/data/host-docs.ts",
+      "path": "apps/web/src/data/browser-docs.ts",
       "before": "The tab stays with this session when Vapor switches subscriptions.",
       "after": "A new session inherits the tab.",
       "expect": [

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.63";
+export const MAC_VERSION = "0.14.71";
 
 // Wait for curl's exit status before handing any bytes to the interpreter.
 // The subshell keeps the script out of the caller's environment.
@@ -102,8 +102,8 @@ export const CLI_SPEC_COMMIT = "dc685c7f4b174b7ec11b23c8fcc3be060a9b96a2";
 export const MAC_LOGINS_SECTION = "accounts";
 export const MAC_LOGINS_PATH = `/docs/mac-app#${MAC_LOGINS_SECTION}`;
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
-export const MAC_CLI_VERSION = "0.7.46";
-export const MAC_BROWSER_VERSION = "0.12.3";
+export const MAC_CLI_VERSION = "0.7.49";
+export const MAC_BROWSER_VERSION = "0.12.12";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const PINNED_CLI_INSTALL = installScript(
   `https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh`,
