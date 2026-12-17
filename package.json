@@ -61,6 +61,7 @@
     "news:build": "node --import tsx scripts/news.mjs build",
     "news:check": "node --import tsx scripts/news.mjs check",
     "news:verify": "npm run news:check && npm run verify:public && npm run build && npm run budgets",
+    "news:verify-live": "node --import tsx scripts/news-live.mjs",
     "missions:editorial": "node scripts/missions-editorial.mjs",
     "deploy:preflight": "node scripts/deploy.mjs --preflight",
     "deploy": "node scripts/deploy.mjs",
