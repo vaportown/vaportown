@@ -40,6 +40,18 @@ export function isOurs(loc) {
   }
 }
 
+const NEWS = SITE + '/news';
+const newsSlug = slug => typeof slug === 'string' && slug.length <= 76 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+const inNews = url => /^\/news(?:$|[./])/.test(new URL(url).pathname);
+const canonicalNews = url => url === NEWS || (url.startsWith(NEWS + '/') && newsSlug(url.slice(NEWS.length + 1)));
+
+function bounded(urls) {
+  if (urls.length > MAX_URLS) {
+    throw new Error(`IndexNow takes ${MAX_URLS} addresses at a time; the sitemap has ${urls.length}.`);
+  }
+  return urls;
+}
+
 export function urlsToSubmit(xml) {
   const listed = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].flatMap(([, entry]) => {
     const loc = entry.match(/<loc>\s*([^<\s]+)\s*<\/loc>/)?.[1];
@@ -48,11 +60,22 @@ export function urlsToSubmit(xml) {
   if (!listed.length) throw new Error('The sitemap lists no pages.');
   const foreign = listed.find((loc) => !isOurs(loc));
   if (foreign) throw new Error(`The sitemap names an address outside ${SITE}/: ${foreign}`);
-  const urls = [...new Set(listed)];
-  if (urls.length > MAX_URLS) {
-    throw new Error(`IndexNow takes ${MAX_URLS} addresses at a time; the sitemap has ${urls.length}.`);
+  return bounded([...new Set(listed.filter(url => !inNews(url) || canonicalNews(url)))]);
+}
+
+// A cached sitemap can contain an older edition, Markdown twins, and feeds.
+// Use the public archive for the list of current stories without reading drafts.
+function includeNews(urls, archive) {
+  if (!Array.isArray(archive?.topics)) throw new Error('Missing published News archive.');
+  const stories = new Set([NEWS]);
+  for (const topic of archive.topics) {
+    const slug = topic?.slug;
+    if (!newsSlug(slug) || stories.has(NEWS + '/' + slug)) {
+      throw new Error('Invalid or duplicate News story.');
+    }
+    stories.add(NEWS + '/' + slug);
   }
-  return urls;
+  return bounded([...urls.filter(url => !inNews(url)), ...stories]);
 }
 
 export function readableText(html) {
@@ -109,6 +132,7 @@ export async function run(args, fetcher = fetch, log = console.log) {
   };
 
   let urls = urlsToSubmit(await get(`${SITE}/sitemap.xml`));
+  if (urls.includes(NEWS)) urls = includeNews(urls, JSON.parse(await get(NEWS + '.json')));
   const current = {};
   if (options.state) {
     for (const url of urls) current[url] = fingerprint(await get(url));

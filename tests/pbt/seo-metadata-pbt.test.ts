@@ -554,7 +554,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       { numRuns: 60 },
     );
 
-    for (const path of modelsSitemapPaths()) {
+    for (const path of [...modelsSitemapPaths(), ...NEWS_SITEMAP.keys()]) {
       for (const host of ["vapor.town", "vaportown.co"]) for (const suffix of [".md", ""]) {
         const response = await worker.fetch(
           new Request(`https://${host}${path}${suffix}`, { headers: { accept: "text/markdown" } }), env,
@@ -652,6 +652,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       });
       assert.equal(head.status, 200);
       assert.equal(head.headers.get("content-type"), "application/xml; charset=utf-8");
+      assert.equal(head.headers.get("cache-control"), body.includes("<urlset") ? "no-cache" : "no-store");
       assert.equal(head.body, null);
     }
 
@@ -667,6 +668,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.equal(new URL(loc[1]!).hostname, "vapor.town");
     }
     assert.ok(locMatches.some((m) => new URL(m[1]!).pathname === "/models"));
+    const newsEntries = sitemapText.split("<url>").slice(1).map(s => s.split("</url>")[0]!)
+      .filter(s => s.includes("<loc>https://vapor.town/news"));
+    assert.equal(newsEntries.length, 1, "Without the built sitemap only the hub is known");
+    assert.match(newsEntries[0]!, /<loc>https:\/\/vapor\.town\/news<\/loc>/);
+    assert.ok(!newsEntries[0]!.includes("<lastmod>"), "Do not invent a News date during an asset outage");
     for (const [alias, canonical] of [["/docs", "/docs/getting-started"], ["/vlint/docs", "/vlint/docs/quickstart"]]) {
       assert.ok(!sitemapText.includes(`<loc>https://vapor.town${alias}</loc>`));
       assert.ok(sitemapText.includes(`<loc>https://vapor.town${canonical}</loc>`));

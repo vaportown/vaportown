@@ -12478,7 +12478,14 @@
           "path": "apps/web/src/worker.ts",
           "range": {
             "start": "if (isRead && pathname === \"/sitemap.xml\") {",
-            "end": "SITEMAP_LASTMOD,"
+            "end": "path => path === \"/news\" ? \"\" : modelLastModified(path),"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "const newsPath = /^\\/news(?:\\/[a-z0-9-]+)?\\.md$/.test(assetPath) ? assetPath.slice(0, -3) : undefined;",
+            "end": "if (canonical) headers.append(\"link\", `<${SITE_META.url}${canonical}>; rel=\"canonical\"`);"
           }
         },
         {
