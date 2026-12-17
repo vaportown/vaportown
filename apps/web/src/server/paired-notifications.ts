@@ -9,7 +9,7 @@ import {
   notificationIssuer,
   object,
   reply,
-  type Operation,
+  type RequestData,
 } from "./paired-notification-wire";
 import type { WebSocketLike } from "./user-pool-do";
 
@@ -25,16 +25,31 @@ export interface VerifiedPair {
   host_device_id: string;
   device_id: string;
 }
-interface Connections {
+export interface Connections {
   host(id: string): MailboxHost | undefined;
   refresh(hostId: string): Promise<boolean>;
   pair(account: string, host: MailboxHost, phone: string): Promise<VerifiedPair | null>;
+}
+interface Envelope {
+  locator: { host_id: string; device_id: string; grant_id: string };
+  submission?: { request_id: string };
+  request_id?: string;
+}
+interface Channel<T extends Envelope> {
+  feature: string;
+  audience: string;
+  type: string;
+  operations: readonly string[];
+  claims: readonly string[];
+  explicitClaim?: boolean;
+  admits(op: string, input: unknown): input is T;
+  reply(op: string, value: unknown, input: T): boolean;
 }
 interface Pending {
   readonly account: string;
   readonly phone: string;
   readonly host: MailboxHost;
-  readonly operation: Operation;
+  readonly operation: string;
   readonly grant: string;
   readonly receipt: string | undefined;
   claimed: boolean;
@@ -43,9 +58,9 @@ interface Pending {
 const respond = (value: unknown, status = 200) =>
   Response.json(value, { status, headers: { "cache-control": "no-store" } });
 const unavailable = (status: number) => respond({ kind: "unavailable" }, status);
-const scope = (p: VerifiedPair) => ({
+const scope = (p: VerifiedPair, audience: string) => ({
   issuer: notificationIssuer,
-  audience: notificationAudience,
+  audience,
   host_id: p.host_id,
   host_device_id: p.host_device_id,
   account_id: p.account_id,
@@ -53,9 +68,13 @@ const scope = (p: VerifiedPair) => ({
 });
 
 /** A phone's request, the current WebSocket owner and its one-time admission are never persisted in the relay. */
-export class PairedNotifications {
+export class PairedMailbox<T extends Envelope> {
   private readonly pending = new Map<string, Pending>();
-  constructor(private readonly connections: Connections) {}
+  constructor(private readonly connections: Connections, private readonly channel: Channel<T>) {}
+
+  handles(op: string) {
+    return this.channel.operations.includes(op);
+  }
 
   // A restored socket has identity but no capabilities until a fresh hello.
   // Never carry a request across a newer socket for the same host.
@@ -67,25 +86,25 @@ export class PairedNotifications {
     const host = this.connections.host(hostId);
     if (!deviceId(hostId) || !deviceId(phone) || !host || caller !== host.deviceId) return unavailable(403);
     if (!await this.ready(host)) return unavailable(503);
-    if (!host.sessionViewFeatures?.includes(notificationFeature)) return unavailable(404);
+    if (!host.sessionViewFeatures?.includes(this.channel.feature)) return unavailable(404);
     const pair = await this.connections.pair(account, host, phone);
-    return pair && this.connections.host(hostId) === host ? respond(scope(pair)) : unavailable(403);
+    return pair && this.connections.host(hostId) === host ? respond(scope(pair, this.channel.audience)) : unavailable(403);
   }
 
   async request(
     account: string,
     caller: string,
-    op: Operation,
+    op: string,
     input: unknown,
     signal: AbortSignal,
   ): Promise<Response> {
-    if (!admits(op, input)) return unavailable(400);
+    if (!this.handles(op) || !this.channel.admits(op, input)) return unavailable(400);
     const loc = input.locator;
     const host = this.connections.host(loc.host_id);
     if (caller !== loc.device_id) return unavailable(403);
     if (!host) return unavailable(404);
     if (!await this.ready(host)) return unavailable(503);
-    if (!host.sessionViewFeatures?.includes(notificationFeature)) return unavailable(404);
+    if (!host.sessionViewFeatures?.includes(this.channel.feature)) return unavailable(404);
     const pair = await this.connections.pair(account, host, caller);
     if (!pair || this.connections.host(host.hostId) !== host) return unavailable(403);
     if (this.pending.size >= 32 || signal.aborted) return unavailable(503);
@@ -105,7 +124,7 @@ export class PairedNotifications {
         host,
         operation: op,
         grant: loc.grant_id,
-        receipt: input.submission?.request_id,
+        receipt: input.submission?.request_id ?? input.request_id,
         claimed: false,
         finish,
       });
@@ -113,10 +132,10 @@ export class PairedNotifications {
       try {
         host.ws.send(
           JSON.stringify({
-            type: "paired_notification",
+            type: this.channel.type,
             exchange_id: request,
             operation: op,
-            authority: scope(pair),
+            authority: scope(pair, this.channel.audience),
             ...input,
           }),
         );
@@ -124,11 +143,12 @@ export class PairedNotifications {
         clear();
       }
     });
-    if (!reply(op, result, input)) return unavailable(404);
+    if (!this.channel.reply(op, result, input)) return unavailable(404);
     // Nothing from the result is returned across a replaced, revoked or now-unentitled pair.
     if (
       !(await this.connections.pair(account, host, caller)) ||
       this.connections.host(host.hostId) !== host ||
+      !host.sessionViewFeatures?.includes(this.channel.feature) ||
       signal.aborted
     )
       return unavailable(403);
@@ -138,9 +158,11 @@ export class PairedNotifications {
   /** The authenticated host obtains one admission for exactly this waiting phone request.
    * A held/expired frame, reconnection, two simultaneous claims or subsequent revocation cannot issue another. */
   async claim(account: string, caller: string, body: unknown): Promise<Response> {
+    // Only the older notification protocol has a single implicit claim operation.
+    const explicit = this.channel.explicitClaim === true;
     if (
       !object(body) ||
-      Object.keys(body).length !== 3 ||
+      Object.keys(body).length !== (explicit ? 4 : 3) ||
       typeof body.exchange_id !== "string" ||
       typeof body.grant_id !== "string" ||
       typeof body.request_id !== "string"
@@ -150,7 +172,8 @@ export class PairedNotifications {
     const pending = this.pending.get(id);
     if (
       !pending ||
-      pending.operation !== "answer" ||
+      !this.channel.claims.includes(pending.operation) ||
+      (explicit && body.operation !== pending.operation) ||
       pending.account !== account ||
       pending.host.deviceId !== caller ||
       pending.grant !== body.grant_id ||
@@ -162,13 +185,15 @@ export class PairedNotifications {
     if (
       !pair ||
       this.connections.host(pending.host.hostId) !== pending.host ||
+      !pending.host.sessionViewFeatures?.includes(this.channel.feature) ||
       this.pending.get(id) !== pending ||
       pending.claimed
     )
       return unavailable(403);
     pending.claimed = true;
     return respond({
-      authority: scope(pair),
+      authority: scope(pair, this.channel.audience),
+      ...(explicit ? { operation: pending.operation } : {}),
       exchange_id: id,
       grant_id: pending.grant,
       request_id: pending.receipt,
@@ -183,7 +208,7 @@ export class PairedNotifications {
     } catch {
       return false;
     }
-    if (!object(data) || data.type !== "paired_notification_result") return false;
+    if (!object(data) || data.type !== this.channel.type + "_result") return false;
     if (new TextEncoder().encode(wire).length > 100 * 1024) return true;
     if (
       Object.keys(data).length !== 3 ||
@@ -193,12 +218,21 @@ export class PairedNotifications {
       return true;
     const pending = this.pending.get(data.exchange_id);
     if (pending?.host !== host || this.connections.host(host.hostId) !== host) return true;
-    if (pending.operation === "answer" && !pending.claimed) return true;
+    if (this.channel.claims.includes(pending.operation) && !pending.claimed) return true;
     pending.finish(data.result);
     return true;
   }
 
   disconnect(host: MailboxHost): void {
     for (const pending of this.pending.values()) if (pending.host === host) pending.finish(null);
+  }
+}
+
+export class PairedNotifications extends PairedMailbox<RequestData> {
+  constructor(connections: Connections) {
+    super(connections, {
+      feature: notificationFeature, audience: notificationAudience, type: "paired_notification",
+      operations: ["show", "answer", "receipt"], claims: ["answer"], admits, reply,
+    });
   }
 }
