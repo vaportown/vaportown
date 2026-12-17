@@ -775,6 +775,10 @@ function describeTwilight(seconds: number) {
   return `${twilightLabel(seconds)}, ${twilightSlider(seconds).toFixed(1)} of ${TWILIGHT_SECONDS} seconds`;
 }
 
+function elapsedTwilight(seconds: number) {
+  return `${twilightSlider(seconds).toFixed(1)} s`;
+}
+
 function describeCanvas(canvas: HTMLCanvasElement, oceanOnly: boolean) {
   canvas.setAttribute("aria-label", oceanOnly
     ? "Sky and its reflection on the ocean"
@@ -791,6 +795,7 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
   const [sky, setSky] = useState(INITIAL_SKY);
   const [staticSky, setStaticSky] = useState(true);
   const sliderRef = useRef<HTMLInputElement | null>(null);
+  const elapsedRef = useRef<HTMLElement | null>(null);
   const skyButtonRef = useRef<HTMLButtonElement | null>(null);
   const overrideRevisionRef = useRef(0);
   const requestRenderRef = useRef<(() => void) | null>(null);
@@ -801,11 +806,21 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
   const [cloudPreset, setCloudPreset] = useState<SeasideCloudPreset>("cumulus");
   const [seaState, setSeaState] = useState<SeasideSeaStateOverride>("breezy");
 
+  // Sync the track and readout on each tenth without rerendering the panel
+  // or announcing an aria-live update on every step during playback.
+  const syncSlider = (seconds: number) => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+    slider.value = String(twilightSlider(seconds));
+    slider.setAttribute("aria-valuetext", describeTwilight(seconds));
+    if (elapsedRef.current) elapsedRef.current.textContent = elapsedTwilight(seconds);
+  };
+
   const changeSky = (change: Partial<typeof INITIAL_SKY>) => {
     const next = { ...skyClock.current, ...change };
     skyClock.current = next;
     setSky(next);
-    if (sliderRef.current) sliderRef.current.value = String(twilightSlider(next.seconds));
+    syncSlider(next.seconds);
     overrideRevisionRef.current += 1;
     requestRenderRef.current?.();
   };
@@ -923,10 +938,7 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
         if (twilightLabel(seconds) !== twilightLabel(clock.seconds)
           || twilightWeather(seconds) !== twilightWeather(clock.seconds)) setSky(skyClock.current);
         const slider = sliderRef.current;
-        if (slider && slider.valueAsNumber !== twilightSlider(seconds)) {
-          slider.value = String(twilightSlider(seconds));
-          slider.setAttribute("aria-valuetext", describeTwilight(seconds));
-        }
+        if (slider && slider.valueAsNumber !== twilightSlider(seconds)) syncSlider(seconds);
       }
       const mood = moodRef.current;
       const frame = mood === "day" || mood === "night" ? undefined
@@ -2538,6 +2550,7 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
                 defaultValue={twilightSlider(skyClock.current.seconds)}
                 onChange={e => setCycle(air * TWILIGHT_SECONDS + e.currentTarget.valueAsNumber, false)}
               />
+              <small ref={elapsedRef} aria-hidden="true">{elapsedTwilight(skyClock.current.seconds)}</small>
               {!staticSky && (
                 <button
                   type="button"

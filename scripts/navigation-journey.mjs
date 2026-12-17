@@ -995,6 +995,8 @@ async function twilightJourney(page, showcase, toggle, panel, graphicsWait) {
       && sky.solarElevation < -5 && sky.warp === 0;
   }, time, graphicsWait);
   assert.match(await slider.getAttribute("aria-valuetext"), /^Blue Hour/);
+  const readout = panel.locator(".seaside-time small");
+  assert.equal(await readout.textContent(), `${time.toFixed(1)} s`);
   await button("Volcanic").click();
   assert.equal(await button("Volcanic").getAttribute("aria-pressed"), "true");
   await button("Ocean view").click();
@@ -1015,8 +1017,10 @@ async function twilightJourney(page, showcase, toggle, panel, graphicsWait) {
   }, time, graphicsWait);
   await focusIs(toggle, "Escape returns to the same moment at the desk.");
   await toggle.click();
+  assert.equal(await readout.textContent(), `${time.toFixed(1)} s`);
   await button("Coastal").click();
   await slider.press("Home");
+  assert.equal(await readout.textContent(), "0.0 s");
   await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.skySeconds === 0,
     undefined, graphicsWait);
   receipts.push({ state: "twilight", midpoint, keyboardStep: time, oceanAndBack: true });
