@@ -6,7 +6,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { buildPushForPoolEvent } from "../../apps/web/src/server/apns.ts";
 import { validAuthReturn } from "../../apps/web/src/lib/auth-return.ts";
-import { agentHostId, parseHarnessAction, redactRelayValue } from "../../apps/web/src/server/user-pool-do.ts";
+import { agentHostId, forumHostQuery, parseHarnessAction, redactRelayValue } from "../../apps/web/src/server/user-pool-do.ts";
 import { isSubscriptionActive, toPublicDeviceView } from "../../apps/web/src/server/billing-store.ts";
 import { computeStripeSignatureHmac, verifyStripeWebhookSignature } from "../../apps/web/src/server/stripe.ts";
 
@@ -55,6 +55,24 @@ it("routes harness actions only when the host appears once across query and body
       }
     },
   ), { numRuns: 100 });
+});
+
+// spec[verify forum.view.documents]
+it("preserves the Forum post and decimal byte offset only for unambiguous thread reads", () => {
+  fc.assert(fc.property(fc.string({ minLength: 1 }), fc.stringMatching(/^[A-Za-z0-9_-]{1,128}$/),
+    fc.bigInt({ min: 0n, max: (1n << 64n) - 1n }), (project, post, value) => {
+      const offset = value.toString();
+      const params = new URLSearchParams({ project, thread: "t", host_id: "one", post, offset, unrelated: "omit" });
+      const baseline = new URLSearchParams({ project, thread: "t" });
+      assert.equal(forumHostQuery(params, false)?.toString(), baseline.toString());
+      const page = new URLSearchParams({ project, thread: "t", post, offset });
+      assert.equal(forumHostQuery(params, true)?.toString(), page.toString());
+      for (const key of ["project", "thread", "host_id", "hostId", "post", "offset"]) {
+        const ambiguous = new URLSearchParams(params);
+        ambiguous.append(key, "other");
+        assert.equal(forumHostQuery(ambiguous, true), null);
+      }
+    }));
 });
 
 it("recursively strips private auth fields without changing public JSON and is idempotent", () => {
