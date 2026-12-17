@@ -19,9 +19,9 @@ const scoreLink = score => scoreURL(score, location.origin).slice(location.origi
 // ---- try it
 const box = $('try-text');
 let status = $('try-status');
-function previewStatus(message) {
-  status.hidden = !message;
-  status.textContent = message;
+function previewStatus(message, target = status) {
+  target.hidden = !message;
+  target.textContent = message;
 }
 const sourceEditor = scoreEditor(box, {
   warnings: $('try-warnings'), onInput: () => read(), onPlay: () => $('try-play').click(),
@@ -39,8 +39,8 @@ function read() {
   return score.startsWith('v') ? score : null;
 }
 $('try-save').onclick = () => {
-  try { previewStatus('Download started for ' + saveScore(asScore(box.value))); }
-  catch (error) { previewStatus(error.message); }
+  try { previewStatus('Download started for ' + saveScore(asScore(box.value)), $('try-status')); }
+  catch (error) { previewStatus(error.message, $('try-status')); }
 };
 const examples = [
   {name: 'First Light', text: 'v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs'},

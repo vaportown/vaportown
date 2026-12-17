@@ -44,6 +44,12 @@ async function extract(blob: Blob) {
   return files;
 }
 
+test('the score in the stem ZIP uses the same sharps as a desktop score', async () => {
+  const input = 'v19.Blue/tempo=240/meter=1.4/key=F#m/p:piano/A=chords:F%23m;p:F#4';
+  const files = await extract(exportFile({text: input, kind: 'stems'}, music));
+  assert.equal(files.get('score.v19')!.toString(), 'v19.Blue/tempo=240/meter=1.4/key=Fsm/p:piano/A=chords:Fsm;p:Fs4');
+});
+
 const text = 'v19.Take/tempo=300/meter=1.4/human=0/fx:fuse/aA:emma.words=go,low.dly25/aa:filament/A=chords:Am;fx:1;aA:K1p5;into:rise';
 
 test('stems line up with the standalone WAV and include the score, lyrics, silence, and transition effects', async () => {

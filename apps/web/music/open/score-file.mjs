@@ -2,7 +2,17 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import {performanceFor} from '../check.mjs';
-import {portableText} from './text.mjs';
+import {formatTrack} from '../track/parse.mjs';
+import {scoreURL} from '../track/source.mjs';
+import {portableText, rewriteIssue} from './text.mjs';
+
+// Preflight the same address before staging a mix and before opening a
+// score. Formatting a decoded slash could introduce a second instruction.
+export function playerSource(score, result) {
+  const source = result.warnings.length || rewriteIssue(score) ? score : formatTrack(result.track);
+  scoreURL(source);
+  return source;
+}
 
 export function save(name, bytes, type) {
   const blob = bytes instanceof Blob ? bytes : new Blob([bytes], {type});

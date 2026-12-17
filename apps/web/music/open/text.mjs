@@ -38,13 +38,24 @@ export function scoreFromAddress(pathname, hash = '') {
   return /^v(?:19|[2-9]\d|\d{3,})(?:[./]|$)/.test(score) ? score : null;
 }
 
+// Keep line and field boundaries intact. Only titles allow spaces.
+function titleWords(score) {
+  return score.replace(/^v\d+\.[^/]*/, head => head.replace(/%20| +/g, '-'));
+}
+
+export function rewriteIssue(score) {
+  if (/[\uD800-\uDFFF]/u.test(score)) return 'Replace the incomplete character in the score.';
+  if (score.includes('%') && /%(?!23)/.test(titleWords(score)))
+    return 'Remove % from the title or replace URL escapes in the score.';
+  return '';
+}
+
 // Studio and the embedded player expect compact text. Spell sharps the
 // same way as the score reader, without decoding escaped delimiters.
 export function portableText(score) {
-  if (/[\uD800-\uDFFF]/u.test(score)) throw new RangeError('Replace the incomplete character in the score.');
-  const text = score.replace(/%23|#/g, 's');
-  if (text.includes('%')) throw new RangeError('Remove % from the title or replace URL escapes in the score before saving or embedding.');
-  return text;
+  const issue = rewriteIssue(score);
+  if (issue) throw new RangeError(issue);
+  return titleWords(score).replace(/%23|#/g, 's');
 }
 
 const scene = /^[A-Z][A-Za-z0-9]*=/;

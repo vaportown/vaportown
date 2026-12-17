@@ -7784,7 +7784,7 @@
         {
           "path": "apps/web/package.json",
           "pointer": "/dependencies/vapor-music",
-          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.13.0/vapor-music-2.13.0.tgz"
+          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.13.2/vapor-music-2.13.2.tgz"
         },
         {
           "path": "apps/web/music/build.mjs",
@@ -7792,7 +7792,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "commit: \"882a453aaf0c0ef0e6d2988213b99f48cc4652aa\","
+          "line": "commit: \"ba6a62ca0094e84508197c7fe85500707b3aede6\","
         },
         {
           "path": "scripts/content-music.mjs",
@@ -15893,7 +15893,7 @@
         {
           "path": "apps/web/music/open/text.mjs",
           "range": {
-            "start": "export function portableText(score) {",
+            "start": "function titleWords(score) {",
             "end": "const scene = /^[A-Z][A-Za-z0-9]*=/;"
           }
         },
@@ -15907,6 +15907,14 @@
         {
           "path": "apps/web/music/open/app.mjs",
           "line": "$('save-score').onclick = () => downloadScore('score');"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "source = playerSource(next, result);"
+        },
+        {
+          "path": "apps/web/music/open/dj-desk.mjs",
+          "line": "playerSource(score, result);"
         },
         {
           "path": "apps/web/music/open/docs.mjs",
@@ -21430,7 +21438,7 @@
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
+          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.13.2/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
         },
         {
           "repository": "music",
@@ -21450,12 +21458,12 @@
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/vocals.md#build-a-local-bank)."
+          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.13.2/docs/vocals.md#build-a-local-bank)."
         },
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
+          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.13.2/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
         },
         {
           "repository": "music",
@@ -25588,8 +25596,8 @@
       "maxAgeDays": 180
     },
     "music.recordings": {
-      "statement": "Studio and the command line can split WAV audio into time-aligned harmonic and percussive layers or turn a melody into editable notes and MIDI. Instrument separation and polyphonic inference use optional models.",
-      "review": "Run both guide commands on disposable WAV files. Recombine the layers and compare note times. Open the same file in Studio and audition a phrase as B. Check the model setup, output names, timing defaults, and local file rules against the recording guide.",
+      "statement": "Studio and the command line can split WAV audio into time-aligned harmonic and percussive layers or turn a melody into editable notes and MIDI. Studio can copy selected chords into a new score without changing the transcribed notes or their timing. Instrument separation and polyphonic inference use optional models.",
+      "review": "Run both guide commands on disposable WAV files. Recombine the layers and compare note times. Open the same file in Studio and audition a phrase as B. Copy a selection into a new project, correct a chord, and compare the notes and MIDI before and after adding the chord chart. Check the model setup, output names, timing defaults, and local file rules against the recording guide.",
       "sources": [
         {
           "path": "apps/web/package.json",
@@ -25632,7 +25640,7 @@
         {
           "repository": "music",
           "path": "audio/media-notes.mjs",
-          "line": "export function transcribe(events, {kind, patch = patches.get(kind), bpm, grid, beats, meter, minimum, duration, timing = 'grid'}) {"
+          "line": "export function transcribe(events, {kind, patch = patches.get(kind), bpm, grid, beats, meter, minimum, duration, timing = 'grid', harmony}) {"
         },
         {
           "repository": "music",
@@ -25669,6 +25677,27 @@
           "path": "cumulus.reviews.json",
           "pointer": "/audio.recordings/assessment",
           "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "studio/recording.mjs",
+          "line": "const {key, chords} = recordingHarmony(target.harmony());"
+        },
+        {
+          "repository": "music",
+          "path": "studio/recording.mjs",
+          "line": "if (open(withRecordingHarmony(take.score, harmony))) dialog.close();"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.recording-harmony/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.recording-harmony/assessment",
+          "equals": "supported"
         }
       ],
       "mentions": [
@@ -25683,13 +25712,16 @@
         "layers/harmonic.wav",
         "take/notes.mid",
         "Basic Pitch",
-        "Demucs"
+        "Demucs",
+        "Key and chords for a new project",
+        "Use selected bars"
       ],
       "terms": [
         "recording guide",
         "Split layers",
         "Save MIDI to keep",
-        "harmonic layer"
+        "harmonic layer",
+        "chords under a bass line"
       ],
       "maxAgeDays": 180
     },

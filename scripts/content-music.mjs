@@ -53,7 +53,7 @@ export function musicSampleRecipe(version, documents) {
   links("skill/SKILL.md", [
     ["the local singer", "docs/vocals.md#record-a-connected-line"],
     ["sample pack", "docs/samples.md"],
-    ["recordings", "docs/media.md"],
+    ["models", "docs/media.md"],
   ]);
   links("docs/stems.md", [
     ["local syllables", "docs/vocals.md#build-a-local-bank"],

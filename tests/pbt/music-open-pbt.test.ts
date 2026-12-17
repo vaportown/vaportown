@@ -76,6 +76,9 @@ test("escaped whitespace cannot turn a new part into a continuation in the edito
 
 test("the file and embed keep accidentals, and reject text that would change in UTF-8", () => {
   const expected = "v19.Glass/tempo=99/key=Fsm/auto=off/p:piano/A=chords:Fsm;p:Fs4A4Cs5";
+  for (const title of ["Blue Sky", "Blue%20Sky"]) {
+    assert.equal(portableText(expected.replace("Glass", title)), expected.replace("Glass", "Blue-Sky"));
+  }
   const sharp = fc.constantFrom("s", "#", "%23");
   fc.assert(fc.property(sharp, sharp, sharp, sharp, (a, b, c, d) => {
     const score = "v19.Glass/tempo=99/key=F" + a + "m/auto=off/p:piano/A=chords:F" + b + "m;p:F" + c + "4A4C" + d + "5";

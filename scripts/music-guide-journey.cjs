@@ -101,6 +101,10 @@ async function verifyRooms(page, {sounding, image}) {
   await page.setViewportSize({width:1280,height:800});
   await page.locator('#rooms').evaluate(el=>el.scrollIntoView());
   await image(page,'music-kora-1280.png');
+  // Saving a draft reports back beside the editor, even after the room test.
+  await page.locator('#try-save').click();
+  assert.match(await page.locator('#try-status').textContent(), /Download started/);
+  assert.ok(await page.locator('#room-status').isHidden());
   await page.locator('#try-play').click();
   assert.equal(await booth.getAttribute('aria-pressed'),'false');
   await page.locator('#try-play').click();

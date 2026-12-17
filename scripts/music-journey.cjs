@@ -252,6 +252,23 @@ async function verifyHooks(browser) {
           return start.apply(this, args);
         };
       });
+      if (!touch) {
+        // Hook editing and Extend both format a parsed track. An escaped
+        // slash in one setting must never introduce another setting.
+        const escaped = 'v19.Pulse/auto=extend.tmp%2Ftempo=160/p:piano/A=chords:C;p:C4E4G4';
+        await page.goto(base + '/music/' + escaped + '?auto=extend');
+        await ready(page);
+        await tap(page, 'play');
+        await sounding(page);
+        assert.equal(await field(page, 'score'), escaped);
+        assert.equal(await page.locator('#autoplay').isChecked(), false);
+        await tap(page, 'play');
+        await page.keyboard.press('h');
+        assert.ok(await page.locator('#hook-editor').isHidden());
+        assert.ok(await page.locator('#editor').isVisible());
+        assert.match(await page.locator('#status').textContent(), /Remove %/);
+        assert.equal(await field(page, 'score'), escaped);
+      }
       const first = short + '/C=A;chords:E;bars:1/auto=off';
       await page.goto(base + first);
       await ready(page);

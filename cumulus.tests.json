@@ -481,7 +481,7 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.13.0/vapor-music-2.13.0.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.13.2/vapor-music-2.13.2.tgz\"",
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v0.0.0/vapor-music-0.0.0.tgz\"",
       "expect": [
         "music.audio",
@@ -8295,6 +8295,14 @@
       "path": "apps/web/music/docs.html",
       "before": "It opens as A in a separate project",
       "after": "It opens as B in the current project",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-handoff": {
+      "path": "apps/web/music/open/dj-desk.mjs",
+      "before": "playerSource(score, result);",
+      "after": "if (result.warnings.length) playerSource(score, result);",
       "expect": [
         "music.score-files"
       ]
@@ -20116,7 +20124,7 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "\n    commit: \"882a453aaf0c0ef0e6d2988213b99f48cc4652aa\",",
+      "before": "\n    commit: \"ba6a62ca0094e84508197c7fe85500707b3aede6\",",
       "after": "\n    commit: \"0000000000000000000000000000000000000000\",",
       "expect": [
         "music.cli"
@@ -20656,8 +20664,8 @@
     },
     "music-export.pack": {
       "path": "apps/web/music/open/export-files.mjs",
-      "before": "zip.add('score.v19', [utf8.encode(score)]);",
-      "after": "zip.add('draft.v19', [utf8.encode(score)]);",
+      "before": "zip.add('score.v19',",
+      "after": "zip.add('draft.v19',",
       "expect": [
         "music.stems"
       ],
@@ -33078,6 +33086,64 @@
         "music.recordings",
         "music.sharing"
       ]
+    },
+    "music-proof.audio.recording-harmony.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recording-harmony/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.audio.recording-harmony.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recording-harmony/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": [
+        "music.recordings"
+      ]
+    },
+    "music-proof.audio.recording-harmony.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recording-harmony/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.recording-chart-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "Copy the changes with <strong>Use selected bars</strong>",
+      "after": "The player infers the chords from the audio",
+      "expect": [
+        "music.recordings"
+      ]
+    },
+    "music.recording-chart-source": {
+      "repository": "music",
+      "path": "studio/recording.mjs",
+      "before": "if (open(withRecordingHarmony(take.score, harmony))) dialog.close();",
+      "after": "if (open(take.score)) dialog.close();",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": [
+        "music.recordings"
+      ]
+    },
+    "music.recording-chart-control": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "For a separate melody recording",
+      "after": "For a melody you recorded on its own",
+      "expect": []
     }
   }
 }

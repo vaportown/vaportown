@@ -3,7 +3,7 @@
 
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {scoreURL, check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
+import {scoreURL, check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
 import {cssColour} from './part-art.mjs';
@@ -18,10 +18,10 @@ import {performanceFor} from '../check.mjs';
 import {createLibrary} from './library.mjs';
 import {createHookEditor} from './hook-editor.mjs';
 import {createLiveScore} from './live.mjs';
-import {scoreFromAddress, asLines, asScore, portableText, changeLabel, nextCue} from './text.mjs';
-import {save, saveScore} from './score-file.mjs';
+import {scoreFromAddress, asLines, asScore, portableText, rewriteIssue, changeLabel, nextCue} from './text.mjs';
+import {playerSource, save, saveScore} from './score-file.mjs';
 import {measureTaps, withTempo} from './tempo.mjs';
-import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
+import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, keepsOpening, smartOffered, modelCached} from './smart.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
 const budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
@@ -92,7 +92,7 @@ function releaseLandingUrl(push = false) {
 
 /** Take a checked score as the current one and work out what a listener is told about it. */
 function adopt(result, score) {
-  firstWarning = result.warnings[0] ?? '';
+  firstWarning = result.warnings[0] ?? rewriteIssue(score);
   text = score; track = result.track; performance_ = result.performance; sound = describeSound(performance_);
   const {sections, events, parts} = performance_;
   changes = sections.map((sec, i) => i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into').map(c => c.kind === 'harmony' ? 'new chords' : changeLabel(c)) : []);
@@ -237,10 +237,7 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   let result, source;
   try {
     result = mixed ?? check(next);
-    // A formatter can turn an escaped slash inside a value into a new
-    // instruction. Keep the source in that case and for flagged drafts.
-    source = result.warnings.length || /%(?!23)/.test(next) ? next : formatTrack(result.track);
-    scoreURL(source);
+    source = playerSource(next, result);
   } catch (error) { say(error.message); return false; }
   if (!mixed) dj.beforeLoad();
   adopt(result, source);
@@ -452,10 +449,19 @@ function maintainContinuity(now) {
   }
   void grow(now);
 }
+// Both forms of Extend write a formatted track. Leave a flagged score
+// intact and pause extension for this song without changing preferences.
+function pauseUnsafeExtension() {
+  if (!firstWarning) return false;
+  setAuto(false, false);
+  say('Extend paused. ' + firstWarning);
+  return true;
+}
 /** While playing in Extend mode: write the next scene early enough that it follows without a gap. */
 async function grow(now) {
   if (text === stuckText) return;
   if (growing || dj.pending || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing) return;
+  if (pauseUnsafeExtension()) return;
   if (text.length > budget) {
     const remaining = performance_.seconds - now;
     if (remaining > .2 && remaining < 22) queueAutoTrack();
@@ -504,20 +510,15 @@ async function growFromPlan(made, seam) {
   growing = job;
   try {
     const more = await smart.continueFrom(made.plan);
-    const plan = continuePlan(made.plan, more);
+    const plan = continuePlan(made.plan, more, smart.music.normalizePlan);
     if (plan.sections.length <= made.plan.sections.length) throw new Error('The plan has no room for more sections');
     if (disposed || dj.pending || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend' || !playback.playing || playback.time > seam - .8) return;
     // One draft from the seed the piece was written with: every note before the seam stays as it was.
     const score = smart.music.composeFromPlan(plan, {instrumental: true, seed: made.seed, drafts: 1}).text;
     if (score.length > budget + 400) { queueAutoTrack(); return; }
-    const after = check(score).performance.sections, kept = performance_.sections.length - 1;
-    // Everything before the seam must stay where it was (a plan near the length cap is shortened as a whole).
-    for (let i = 0; i < kept; i++) {
-      if (!after[i] || after[i].name !== performance_.sections[i].name || Math.abs(after[i].start - performance_.sections[i].start) > 1e-6)
-        throw new Error('The continuation would move music already played');
-    }
-    const scene = after[performance_.sections.length]?.name;
-    if (!scene) throw new Error('The continuation added no scene');
+    const after = check(score).performance;
+    if (!keepsOpening(performance_, after)) throw new Error('The continuation would change music already played');
+    const scene = after.sections[performance_.sections.length].name;
     plans.set(score, {...made, plan, score});
     take({text: score, scene, about: more.why || 'the plan continues'}, seam, 'smart');
     playback.text = text; playback.extend(text);
@@ -531,6 +532,7 @@ async function growFromPlan(made, seam) {
  */
 async function growFrom(at) {
   if (growing || dj.pending || !$('autoplay').checked || autoMode !== 'extend' || text.length > budget) return false;
+  if (pauseUnsafeExtension()) return false;
   const seam = seamOf(performance_);
   if (at >= seam || seam - at >= 9) return false;
   const job = {}, from = text;
@@ -1118,6 +1120,7 @@ function start() {
     if (dj.phase === 'mixing') { say('Finish the crossfade before editing the score.'); return; }
     if (dj.pending && dj.pendingOrigin !== 'auto') { say('Cancel the queued track or let it play before editing.'); return; }
     if ($('text').value !== asLines(text)) { editor(true); say('Apply your score edits before adding a synth hook.'); return; }
+    if (firstWarning) { editor(true); say(firstWarning); return; }
     if (silent || !hookEditor.show(text, shownSection)) { editor(true); say('Fix the score warnings before adding a synth hook.'); return; }
     cancelComposition();
     previewRecipe();
