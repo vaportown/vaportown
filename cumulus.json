@@ -1907,8 +1907,8 @@
       "maxAgeDays": 180
     },
     "browser.install": {
-      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script. The standalone background service can run an older version while a tab, a request, or a visible window keeps it busy. Running the standalone setup replaces the background service. Opening another desktop copy leaves agent tabs on their service. The first line of check-updates describes the CLI and Running service identifies the version serving tabs.",
-      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service. Compare check-updates with a current and an older service, and verify what resets the idle timer. Compare a standalone CLI with the bundled service. Check the LaunchAgent replacement and verify the service version before opening another tab.",
+      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script. The standalone background service can run an older version while a tab, a request, or a visible window keeps it busy. Running the standalone setup replaces the background service. Opening another desktop copy leaves agent tabs on their service. The first line of check-updates describes the CLI and Running service identifies the version serving tabs. A pending version comes from the service. A health reply alone confirms the running version.",
+      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service. Compare check-updates with a current and an older service, and verify what resets the idle timer. Compare a standalone CLI with the bundled service. Check the LaunchAgent replacement and verify the service version before opening another tab. Compare a pending update, no pending update, and an incomplete report with a successful health check.",
       "sources": [
         {
           "repository": "browser",
@@ -1995,7 +1995,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.5\""
+          "line": "public static let current = \"0.12.7\""
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -2028,7 +2028,7 @@
           "path": "Sources/VaporBrowser/main.swift",
           "range": {
             "start": "case \"check-updates\":",
-            "end": "print(\"Running service: v\\(features.version)\\(skew)\")"
+            "end": "print(\"Running service: v\\(running) (update status unavailable)\")"
           }
         },
         {
@@ -2071,6 +2071,14 @@
           "range": {
             "start": "private func isInstalledServiceBinary() -> Bool {",
             "end": "return URL(fileURLWithPath: binary).resolvingSymlinksInPath().standardizedFileURL.path == mine"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "range": {
+            "start": "private func installedServiceFeatures() -> DaemonFeatures? {",
+            "end": "return (try? JSONDecoder().decode([String: String].self, from: data))?[\"version\"]"
           }
         }
       ],
@@ -2133,7 +2141,8 @@
         "If the standalone service is waiting for an update",
         "The setup commands replace the background service",
         "Switching from the bundled service?",
-        "Check the CPU, macOS version, and installed copies"
+        "Check the CPU, macOS version, and installed copies",
+        "Service update waiting to install"
       ],
       "terms": [
         "VaporBrowser.app",
@@ -2152,7 +2161,7 @@
         {
           "path": "apps/web/src/data/browser-archive.json",
           "pointer": "/unpackedBytes",
-          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.12.5/VaporBrowser-0.12.5-macos.zip"
+          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.12.7/VaporBrowser-0.12.7-macos.zip"
         },
         {
           "path": "apps/web/src/data/browser-archive.json",
@@ -2165,7 +2174,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.5\""
+          "line": "public static let current = \"0.12.7\""
         }
       ],
       "mentions": [
@@ -7647,7 +7656,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.5\""
+          "line": "public static let current = \"0.12.7\""
         }
       ],
       "mentions": [
@@ -19681,7 +19690,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.5\""
+          "line": "public static let current = \"0.12.7\""
         }
       ],
       "mentions": [

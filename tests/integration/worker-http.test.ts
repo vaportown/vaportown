@@ -599,6 +599,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "supports embedded sign-in", "Opening the desktop app leaves the agent tab on its original service",
           "The setup commands replace the background service", "Waiting for an update won’t switch installations",
           "The first line shows the CLI version", "before asking your agent to open a new tab",
+          "Service update waiting to install", "update status unavailable", "look for 0.12.5 or later",
           "choose another sign-in method if the site offers one"],
         ["/browser", TOUR.browserDemo, TOUR.sharedTab, "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
         ["/docs/cloud-relay", "Choose Logins to check quota", "(Add attachment)", "The phone sends a copy", "one file and one reading", "Photos, Camera, or Files", "Phone context", "Add to preview", "Share and send",
