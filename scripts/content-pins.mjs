@@ -47,9 +47,9 @@ export const pins = {
   "cli-spec": { commit: CLI_SPEC_COMMIT },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
-    commit: "9c1d3e27426af4bca94cb310aff56f6db2979ace",
+    commit: "054e1627c73b49fe5eea928ec7b23f8974aea3ff",
   },
-  mac: { tag: "v" + MAC_VERSION, commit: "d455c86ffb136b67a3a4e41cce393a00785d63dd" },
+  mac: { tag: "v" + MAC_VERSION, commit: "9b55dc31de22de2d10754eb91fe4dcd82e2899b2" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "19970e424adcd97d68024eaee6f48fcdcef43c1d",

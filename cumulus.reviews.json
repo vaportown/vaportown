@@ -20,14 +20,14 @@
   "browser.archive": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.2 build 43 at 9c1d3e27. GitHub verified the immutable 8,813,134-byte ZIP. SHA-256 5e5a6e84cec6a59ac0afa80a8193c8adb38e5a60f9c94dc1086c0f7baf99726f matched the release. The appcast signature verified with the earlier updater key. The 590 entries expand to 25,527,926 bytes, or 25.5 MB. Compared content:browser with both comparison pages and the Browser article in HTML and Markdown. Kept the dated measurements separate.",
-    "fingerprint": "79f0788dfbb4e4776054f9df431c4091b1f7e424a5ed01350be012d75a15ebf1"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. GitHub verified the immutable 8,828,095-byte ZIP. SHA-256 9a3028f33b5b6260d24ad2f0571ca2b0de3d01e8704199ddb32c390c8ad77cfb matched the release. Verified the appcast signature with the previous update key and rejected a changed input. The 590 entries expand to 25,570,966 bytes. The content:browser check, both comparisons, and the article agree on 25.6 MB in HTML and Markdown. Historical measurements retain their dates.",
+    "fingerprint": "56bc35b03a456ad21d8294294035a75c571570a564f3c8cddef58f5f4753e9bd"
   },
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.2 at 9c1d3e27 listed 29 MCP tools. In a disposable profile, changing the page invalidated the old reference and epoch. The fresh pair pressed the intended second-page control. A support check on two loopback origins in the signed app offered phone passkeys on the main page and a permitted direct frame. Frames with missing or denied permission got a negative answer. The WebKit tests used a test signer for an approved request, checked both sites, and refused a revoked permission. A sole matching local passkey can sign in on the top page of its original site in its profile. Embedded requests require approval every time. The signed Browser 0.10.5 asset at cdd6a6f7 matches the Vapor for Mac 0.14.60 manifest at d455c86f. It reported phone support only for the main page in the same fixture. PasskeyBridge.swift lines 139 to 150 at cdd6a6f7 reject embedded requests. All sign-in tests used synthetic sites.",
-    "fingerprint": "7b558f1dd6f1a937ee0ca7f67e750a12dea4d748c31eaec362f0c63081ffebbe"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed CLI listed 29 MCP tools. A stale reference and epoch failed on a changed local page. The fresh pair pressed the intended button. The signed app and the 0.12.3 helper bundled with Vapor for Mac 0.14.63 allowed phone passkeys on a main page and a permitted direct frame. Both refused undelegated and denied frames. Only 0.12.5 offered conditional sign-in. In a hidden tab the conditional request waited until abort, while the ordinary request failed without approval. Run 49982080661 covered the Use passkey control, separate approval for one match, both site names, revoked permission, handoff cancellation, a local signature, and a simulated phone. All sites and signers were fixtures.",
+    "fingerprint": "efa85791fa93f8a52e90fc938813cde51b77449f0d6216308b2b23b30b0ed31a"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -44,26 +44,26 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the 0.12.2 installer and package at 9c1d3e27 with the signed arm64 app and phone helper. The plist requires macOS 14. The installer links the CLI and accepts --no-agent-rules. Host setup fixtures stopped at an empty or partial download and at a service failure. Disposable homes covered preview, setup, upgrade, and uninstall. The signed check-updates command distinguished a current service, 0.10.4, and an invalid reply. UpdatePolicy.swift and main.swift require a minute with no open tabs, in-flight requests, or visible desktop window. The Vapor for Mac pin at d455c86f selects Browser 0.10.5 separately.",
-    "fingerprint": "ade1016c2c365ba44234d029c81dc34dfe534941b97cbd6fbde9fa5917af0b16"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed arm64 app and phone helper passed notarization checks. The plist and Package.swift specify macOS 14. The installer links the CLI and accepts --no-agent-rules. Verified preview, upgrade from 0.12.4, linked and edited files, and removal in default and custom temporary homes. The setup suite stopped on transfer, installer, and service failures. check-updates distinguished a current and an older service and omitted the version on a malformed reply. Open tabs, visible windows, and active connections reset the minute of idle checks.",
+    "fingerprint": "b8ffc3d7752987e6f32497d7f01e43d79938c5e8dac03885faeb4cb706738602"
   },
   "browser.output": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran scripts/test-cli-output.py with the 0.12.2 binary at 9c1d3e27. Snapshot JSON and logs stayed inline through 262,144 bytes. Larger results gave a preview of at most 16,384 bytes and a spillPath. Checked the saved bytes, explicit --out, and a denied write with exit 1. WebKitEngine.swift clears the buffer before the daemon sends the reply that main.swift writes.",
-    "fingerprint": "a7c157e0efa3a20f3b4c10d84e95463dc2a1f0a5da4c12fb9df08e0d85fc73bc"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. Ran test-cli-output.py against the signed CLI and a private fixture service. Through 262,144 bytes the log and snapshot results stayed inline. Above the limit the preview stayed within 16,384 bytes. Verified the saved bytes, explicit output, and exit 1 on a denied write. WebKitEngine clears logs before the daemon replies, ahead of the file write in main.swift.",
+    "fingerprint": "bfa8b3761db5f18648b73bacddb31ca4b3de65bd19e5509513ea76b153e30187"
   },
   "browser.phone": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.60 at d455c86f pins Browser 0.10.5 and CLI 0.7.40. Traced IOSTabLauncher, the Mac listener, the paired device route, and IOSTabSheet. The Mac tab link and iOS access tests covered a fresh offer, revocation, stopping, and confirmed return. Compared the two demo widths with the iOS 26.5 simulator in portrait and landscape and with its stopped and returned states. The demo and simulator use sample data. Confirmed the test build distribution. Browser 0.12.2 at 9c1d3e27 passed the phone exchange and sharing cases. The iPhone button shares a tab. The Use phone button approves a passkey request.",
-    "fingerprint": "a1ba65c28bcebb6879b92736cf0b0377e3f1ac063bfbc4c057ee9dcc84c42285"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The Mac installer pins CLI 0.7.46 and the signed app bundles Browser 0.12.3. Checked the saved-profile and pairing requirements in the tab offer, listener, and iPhone controls. In run 49975285580 all 29 TabLink tests passed, along with the phone simulator sharing, stopping, and return cases. These fixtures used a synthetic page. Sharing the tab and approving a phone passkey have separate controls.",
+    "fingerprint": "754a304d84e5a5085b189163e0fb8b27ef1cf79930b7b2aa52d5e145154b209b"
   },
   "browser.session": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "At 9c1d3e27, the Browser picker and handoff tests exercised two controls, keyboard and mouse selection without activation, a replaced node, navigation, and cancellation. Compared the session routes and context with the store and panel tests at d455c86f. Another session cannot take a selected element. A change of provider leaves a linked tab with its session. Checked adding and removing a draft and the selection request against the sample page. The phone points the person to their Mac to select the element.",
-    "fingerprint": "786e90407dc356c178f69a65ee31715f730666dac8a393a94bbf1a6d7d298646"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Run 49975285580 passed the SessionBrowserContext, SessionBrowserPanel, and SessionBrowserStore tests for linked tabs, session and provider changes, selection, drafting, and removal. The phone points to the Mac. Browser 0.12.5 at 054e1627 exercised native approval, mouse and keyboard selection, cancellation, and a replaced owner. The signed app rejected an old reference after navigation and clicked the intended button in a fresh snapshot.",
+    "fingerprint": "13dfaad6594be40d6fead1739303e03f75d78d64c4e4d3a3e888ca112f701a1f"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -176,8 +176,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared the Forum text fields, reply actions, and version with f5622580. Ran CompanionForumTests, ForumDraftsTests, ForumHostTests, SessionForumQuestionTests, and MissionRecoveryTests for separate projects, changed questions, a lost receipt, and reading the saved answer before retrying. The simulator exercised a pending sync notice on edit and reopen. The decision option starts off. On Vapor 0.7.44 at 05fb627e ran the Forum store, local command, and terminal tests. Checked timed claims, the issuing host, path overlap, expiry, restart, and read-only access through the workspace key. The page, template, and guide use the same reply options. Compared the selections at d455c86f for 0.14.60. The selected version line advances. The remaining Forum behavior is unchanged.",
-    "fingerprint": "ee06afbef25f9ab703d33f12c11a11c32eb37347ca3bf351aa1a8bd9694bf9a1"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The renamed IOSSessionsView keeps the session question bound to the selected host and pass. The other reply and answer selectors match d455c86f. Run 49975285580 passed 3 CompanionForum, 5 ForumDrafts, 24 ForumHost, 9 SessionForumQuestion, and 34 MissionRecovery tests, including lost confirmation, changed questions, pending drafts, and a read before retrying. The iPhone simulator expanded the Forum panel. The terminal, timed claim, and template checks from the 0.7.44 review at 05fb627e apply to the same CLI sources.",
+    "fingerprint": "ddd8a352ea349642a2ab5325943d22928142ff3aadefcf1d158d537707b9bedc"
   },
   "cli.graphics": {
     "assessment": "supported",
@@ -541,21 +541,21 @@
   },
   "ios.access": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Compared ios-testflight.py at 97446145 with the unchanged App, Download and Pricing pages. The release script targets internal groups. The dated request for native interfaces makes no distribution promise. The workflow distinguishes a simulator check from public availability.",
-    "fingerprint": "086d132b9df074ed6c6bb7b2a2d47e5697d191efb371adfef8ddd3791d296b0b"
+    "date": "2026-12-17",
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The TestFlight script selects internal groups. On December 17 the US App Store lookup returned no match for the iOS bundle. The App and Download pages describe access to a test build. The Cloud Relay instructions require pairing and Pro separately. Compared device sign-in, the host picker, Sessions labels, and Logins meters against IOSPoolStore, IOSSessionsView, and the shared label and quota formatters. The five SessionRowAction cases in run 49975285580 include directing a terminal request to its device without offering a permission grant.",
+    "fingerprint": "970c22b594a5b024d2f5394375e74a6be06f441212a09bcc1710d2c6a2da316b"
   },
   "ios.actions": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. IOSMissionAutomationSettings and IOSPlaceSettings separate explanatory text from the controls and selected title. Compared the settings with f5622580. MissionAutomationTests and PhoneInterruptionTests covered grant changes, revocation, cooldown after relaunch, clock rollback, and the five-minute reminder cutoff. The 30-day grant, minute between commands, 200 metre radius, and authentication checks are unchanged. No live location or push delivery was required. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "d30ce45d750df8bb8f4608bde73259d7f320d8b3673756c800f346c7d3a3f294"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. IOSMissionAutomationSettings adds earlier Missions to the selection. Verified the 30-day expiry and 60-second cooldown in MissionAutomation, the 200 metre radius in IOSPlaceSettings, and the half-open 300 second response interval in PhoneInterruption. All five automation and both interruption cases passed in run 49975285580, including rollback and revocation.",
+    "fingerprint": "225b0ecb724621c4fa582d9e1e52fa31b8a0c3bbf3609ed9a42da14b4a592b05"
   },
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared the phone capture, context, share review, and session controls with f5622580. The 256 KiB capture limit, 4 KiB shared text limit, and host copy check agree. Verified that contact and calendar previews expose a name and availability. CaptureImportTests, ReviewedCaptureTests, PromptShareInboxTests, and CurrentPromptDraftTests passed for a synthetic photo with location metadata, an identity change, and a replaced share. Replayed the empty and populated list, host picker, Recent prompts, attachment menu, Mission brief and Back, and a lost reply on disposable simulators. A relaunch kept the warning. Only Send again repeated the request. Shared link review kept the trailing period through draft restoration. No personal device or sign-in data was used. In 0.14.60 at d455c86f the recovery test waits for each control and checks the same warning. The selected phone implementation matches c0923a41.",
-    "fingerprint": "e3758f1ad3b103743d684f3a48823673aa48950f6779ef26357df5aebd88732e"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Followed the controls into IOSSessionsView. IOSCapture changes how text and PDF pages are previewed. IOSSharedPromptReview uses a five-line preview. Compared the transfer and confirmation boundaries with the prior pin. Run 49975285580 passed the ReviewedCapture, PhoneContext, and PromptShareInbox suites and the iPhone share, cancellation, restoration, and host switch fixtures.",
+    "fingerprint": "b702fbf69b84f99ef884921a45751ab89e5cd42fbcd99d54bfcad79722c26412"
   },
   "ios.file-access": {
     "assessment": "supported",
@@ -584,8 +584,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.60 build 103 at d455c86f. Verified the signed ZIP and mounted disk image against browser-release.json. Both include the arm64 Vapor Browser 0.10.5 build 35 from cdd6a6f7. Compared the embedded helper with the admitted standalone release, including files, modes, and symbolic links. MainWindowKeys binds Command-Shift-B to openBrowser. MainWindowController exposes Open VaporBrowser in View. Eleven BrowserOpenTests passed, including an empty list, an open tab, and a closed tab. The guide names the same helper and shortcut.",
-    "fingerprint": "0fd37eab4a1607c707fe0e97573ef7d9fd35eeea2251a7872e46587e1e735003"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The notarized ZIP and read-only disk image both contain arm64 Browser 0.12.3 build 44 from a0b732d1. Compared every file, mode, and link target with the signed standalone app identified by browser-release.json. Checked Command-Shift-B in KeyChord and AppDelegate, Open VaporBrowser in the View menu, and all 11 BrowserOpenTests in run 49975285580. Tested conditional requests separately in standalone Browser.",
+    "fingerprint": "0d03222e097332bb7df6caad5cc8eab30ab6cb66bee3aff638376ca4d6fee156"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -608,8 +608,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.60 build 103 at d455c86f. Verified the signed ZIP and disk image for Apple silicon, macOS 14 minimum, and the Sparkle signature. Replayed setup in a temporary destination with the signed app and simulated host commands. Only a new pair started the host. Matching and newer pairs stayed in place. A mismatch, missing daemon, and interrupted download left the app installed. Offline status stopped import. A corrupt ZIP stopped installation. The installer selects 0.7.40. Compared setup, checklist, and recovery tests with the menu and Welcome. Verified the release links, installer tag, version option, and Finder instructions. The app swap leaves the running process open. No separate physical macOS 14 machine was used.",
-    "fingerprint": "d101f24cdf05ac6c4a4e6c0d61eaebc4b4e38fc321b3d01d8300a6e0092bb3d2"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Verified both notarized downloads and the Sparkle signature. The app includes arm64 and sets macOS 14 as its minimum. Ran the tagged installer twice with the published ZIP in a temporary Applications directory. The tagged installer and the setup prompt both select CLI 0.7.46. All 19 host installer tests passed, including new, matching, newer, incomplete, and active hosts. The site setup tests exercised failed transfers, installation and service checks before import, and left launch to Finder.",
+    "fingerprint": "7641274eba1fd0c5c53030811e6411764d3969d48075f28b281ae4c586c8b4b6"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -626,8 +626,8 @@
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared the session summary selection with f5622580 and replayed the menu, session grid, archived rows, and prompt focus. Summary labels and sentinels are separate from the source. Active changes, elapsed time, and landing updates keep their row. SessionSummaryTests and SessionGridAppTests passed. The window uses Command-N for the prompt and Command-K for search. Session shortcuts and Forum navigation retain the same command bindings. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "ade6dc782826da10a8e17aa375cd4a602db53479a1dad439599c4c274aa9c98e"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Traced the key map through MainWindowController, including focus cancellation before opening a selection. OlderSessions keeps Show older and scopes results to the selected source and filter. Compared the wide and compact session views, footer, and key labels in run 49975285580 with the shortcut table. All 12 MainWindowKeys and 7 OlderSession tests passed.",
+    "fingerprint": "ac14f0ffa4ebca8be1b669f4427fdce8e38e3a26aaef2096ac45a83ababc54c8"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -637,15 +637,15 @@
   },
   "mac.notifications": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "At a45d387, Settings controls the bundled app’s requests to Notification Center. The tagged fixtures emitted intents for limits, eligible resets, committed handoffs, and waiting sessions. They suppressed initial snapshots and duplicate handoffs. The watched settings, reducer, and delivery ranges match 0.14.28. No system banner was requested. Checked the relocated notification guidance against the 0.14.33 preferences, launch, and form tests.",
-    "fingerprint": "1123ba7a3223a844bfab7c08780871fc8922245aed7de715270ec33dc53d5b7e"
+    "date": "2026-12-17",
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Traced the toggle in SettingsView through setNotifications and NotificationLaunch.prepare. PoolReducer and NotificationManager retain the eligibility, handoff, and withdrawal checks. Run 49975285580 passed 5 preference, 11 launch, and 13 form tests. No personal notification settings changed.",
+    "fingerprint": "488570531fb40c3dd19d58cbe2490a81324a6b3cd5928280bacad4ccb41babfe"
   },
   "mac.passes": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Read the grid and replayed Missions and the menu at compact and wide sizes. New Mission, the active Mission card, Session, and Archived keep their actions. The pass detail uses MissionResult for the complete result. Checked expanding results with wrapped links, empty history, and reopening the linked conversation. The change leaves fuel and wake fields on their original paths. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "0eed89f036e5d68c689457939ae47797d5ed90879bcd6e47452b68feb898cfcf"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Compared MainWindowView and VaporMissionWorkspace with the wide and compact fixtures in run 49975285580. New Mission, Archived, the budget, and the session action retain their labels. The workspace follows the selected host and can load earlier passes while scrolling. The 44 MissionGrid and 34 MissionRecovery tests passed.",
+    "fingerprint": "f4ba860d7d97a2d3d58bd5be64b5ce0059f3eb17b071a77979d491913f2b6e95"
   },
   "mac.plan": {
     "assessment": "supported",
@@ -668,14 +668,14 @@
   "mac.recovery": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. PendingDispatchDetailView separates the title from the explanation and keeps the source for Edit draft. Compared the other ten selected sources with f5622580. Replayed the launch failure screen and ran PendingDispatch, DispatchTimeout, and QueuedDispatch tests. Check launch reads the prior request on its original connection. Retry and Send again can submit. Editing keeps an occupied draft intact. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "8fb166c05a780b115effb9d474ae2e13878bea250fa99e81fc2bc62424b7b770"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The changed PendingDispatchDetailView passes wheel input to the viewport. The recovery labels and connection checks match the last review. Run 49975285580 passed 58 PendingDispatch, 19 DispatchTimeout, and 31 QueuedDispatch tests covering a lost launch receipt, refusal, status checks, occupied drafts, and a changed connection.",
+    "fingerprint": "0e3499a4593ff9999e4d4d47c2e0a7ff454e8306cbcea5ca975699f8ff2d515e"
   },
   "mac.session-input": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. The title in SessionRequests uses the Markdown preview. PoolStore tracks the Notes capability separately from the confirmed approval host. SessionInputTests, SessionApprovalControlTests, and the send-from-menu replay passed for editor entry, idle replies, the queue, cancellation, a lost receipt, an edited prompt, and changes of host. Compared the local host gate with 0.7.44 at 05fb627e. The reply and queue exclusions and approval controls are unchanged. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "297b7cc33aa1a45842d6f2fbce918ee5e2645b27eb30a0958c762d12b5a98a03"
+    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. PoolStore reads the selected host before a permission decision. Checked the local host capability in DaemonFeatures, Reply and Queue in SessionInputControl, the menu and the pending update notice. The 30 SessionInput tests in run 49975285580 cover eligibility, the queue, missing receipts, cancellation, editing, and a changed connection.",
+    "fingerprint": "418ecc73d9ecc0b7231f34daa9910db80d6892d8b9e5f62dc95bc662c7aec402"
   },
   "mac.telemetry": {
     "assessment": "supported",
@@ -698,8 +698,8 @@
   "mcp.settings": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Checked the Claude Code, Codex, and Antigravity client references for project and user files, trust, and list commands. The 0.12.2 CLI at 9c1d3e27 printed the eight named configurations and a generic server in a temporary home. Parsed the JSON, TOML, and YAML snippets. The two guide examples matched the generated settings. Antigravity listed both paths. An unknown client failed and none of the commands wrote settings.",
-    "fingerprint": "8baa88ab4c0de3d5901e4e8e99b322ca6f9d847f4b094b869390f7802f772f3d"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. Checked project and user locations, trust, and list commands in the three client references. Ran mcp-config with eight named clients and the generic option in a disposable home. Parsed the JSON, TOML, and YAML snippets and compared the two examples. Verified both Antigravity paths, a rejected client name, and no settings written.",
+    "fingerprint": "5421d22c2111638ad1a451e2636a6870713bd5ff206b685538a7895616845dde"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1328,8 +1328,8 @@
   "tools.skills": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "The 0.12.2 app at 9c1d3e27 contains the Browser skill from that tag. With disposable Claude Code, Codex, and Antigravity homes, setup replaced managed copies and preserved linked and edited copies. Verified the names and publishers in seo:listings, installed all seven project skills in a temporary directory, and repeated the install. Of the four vaportown ClawHub downloads, three matched their repositories. Vapor Music 1.0.0 differed from main. The guide identifies its listing and publisher without promising file equality. The signed Vapor 0.7.44 CLI reported a missing service, an empty pool, and a missing Mission in an isolated state directory.",
-    "fingerprint": "145ba676bdfde00be7b8f45006898117fd8cce9e4cdeefb9fa9ef9f03d773753"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The bundled skill matched the tag. In temporary homes an upgrade replaced managed files and preserved linked and edited files. Installed all seven project skills with skills 1.11.0 and repeated a project install. The signed Vapor 0.7.44 CLI reported an unavailable service, then an empty pool and a missing Mission on a local fixture. Checked publishers and versions with seo:listings. Three of four vaportown ClawHub files matched. Vapor Music 1.0.0 differed from main. The guide identifies its listing and publisher.",
+    "fingerprint": "b20b8e842026ea7b421ae8a627f78003221b3666e9ee369a667661c98ca7acfd"
   },
   "tools.spec": {
     "assessment": "supported",
