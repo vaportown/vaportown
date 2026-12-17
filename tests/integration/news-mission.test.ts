@@ -92,6 +92,19 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   assert.match(initial.missions[0].brief.instructions, /news:posts -- --check/);
   assert.match(initial.missions[0].brief.instructions, /sibling worktree based on origin\/main/);
   assert.match(initial.missions[0].brief.instructions, /Save the next wake before removing/);
+  for (const condition of ["News correction queue", "compare all three feeds", "News-only Search Console",
+    "A different agent", "exact final wording", "Repeat after edits", "independent PR review",
+    "first unfinished goal", "next daily scan", "quiet day", "Finish the turn immediately"]) {
+    assert.ok(initial.missions[0].brief.instructions.includes(condition), condition);
+  }
+  const drifted = structuredClone(initial);
+  drifted.missions[0].brief.instructions = "A stale brief with private notes.";
+  write(drifted);
+  const drift = run("status");
+  assert.equal(drift.status, 2);
+  assert.match(drift.stderr, /brief differs/);
+  assert.doesNotMatch(drift.stderr + drift.stdout, /private notes/);
+  assert.deepEqual(read(), drifted);
   initial.missions[0].brief.wake = { kind: "interval", every_secs: 14400, next_at_secs: 111 };
   write(initial);
   const updated = run(...setup, "--update-only");
@@ -120,6 +133,15 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   occupied.notifications[0].state = "resolved";
   write(occupied);
   assert.equal(run("status").status, 0, "ignore closed requests and other sessions");
+  for (const need of ["question", "error"]) {
+    occupied.notifications = [{ ...pending, need, state: "open" }];
+    write(occupied);
+    const alert = run("status");
+    assert.equal(alert.status, 2);
+    assert.match(alert.stderr, new RegExp(need + ".*current"));
+    assert.doesNotMatch(alert.stderr + alert.stdout, /private request message/);
+    assert.deepEqual(read(), occupied);
+  }
 
   occupied.missions[0].active_run_id = "abandoned";
   occupied.passes = [{ id: "abandoned", state: "checkpointed", started_at_secs: Date.parse(before) / 1000 - 5400 }];

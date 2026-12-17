@@ -3,7 +3,8 @@
 > Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.
 
 - Canonical URL: https://vapor.town/news/openai-enterprise-signals-output-per-user
-- Published: 2026-12-15
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-15T23:00:28.290Z
 - Discovery channels: TBPN, Hacker News
 - Reading time: 1 min
 

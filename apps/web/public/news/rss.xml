@@ -1,33 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>Vapor News · Vapor</title>
     <link>https://vapor.town/news</link>
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 04:42:03 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 12:48:01 GMT</lastBuildDate>
     <item>
       <title>Redis replaces its compromised Linux package signing key</title>
       <link>https://vapor.town/news/redis-linux-package-signing-key-rotation</link>
       <guid isPermaLink="true">https://vapor.town/news/redis-linux-package-signing-key-rotation</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Thu, 17 Dec 2026 05:18:59 GMT</pubDate>
+      <dc:date>2026-12-17T05:18:59.643Z</dc:date>
       <category>systems-and-verification</category>
       <description>If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).</description>
     </item>
     <item>
-      <title>Gemini Live Duplex 1 bills open sessions even during silence</title>
+      <title>Paid Gemini Live Duplex 1 sessions bill for silence</title>
       <link>https://vapor.town/news/gemini-live-duplex-session-billing</link>
       <guid isPermaLink="true">https://vapor.town/news/gemini-live-duplex-session-billing</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Thu, 17 Dec 2026 05:18:59 GMT</pubDate>
+      <dc:date>2026-12-17T05:18:59.643Z</dc:date>
       <category>generative-media-3d</category>
-      <description>Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16 on Free and Paid tiers. Duplex 1 streams simultaneous audio and video on v1beta, and paid sessions bill per second from connect to disconnect even during silence.</description>
+      <description>Google charges for every second a paid Gemini Live Duplex 1 session stays connected, even when nobody speaks. At $0.09 a minute, 10 minutes of audio alone cost $0.90 before any reasoning charges. The free tier has no session fee.</description>
     </item>
     <item>
       <title>Future Windows releases remove Legacy BIOS boot code</title>
       <link>https://vapor.town/news/windows-legacy-bios-boot-removal</link>
       <guid isPermaLink="true">https://vapor.town/news/windows-legacy-bios-boot-removal</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Thu, 17 Dec 2026 05:18:59 GMT</pubDate>
+      <dc:date>2026-12-17T05:18:59.643Z</dc:date>
       <category>systems-and-verification</category>
       <description>Starting with January 2027 Insider Preview builds, future Windows 11 and Windows Server releases will require UEFI firmware. Microsoft is removing Legacy BIOS boot components, blocking upgrades and clean installs on Legacy BIOS machines and Generation 1 virtual machines.</description>
     </item>
@@ -35,7 +38,8 @@
       <title>HCP Terraform is back with auto-apply off</title>
       <link>https://vapor.town/news/hcp-terraform-auto-apply-after-outage</link>
       <guid isPermaLink="true">https://vapor.town/news/hcp-terraform-auto-apply-after-outage</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Wed, 16 Dec 2026 02:29:52 GMT</pubDate>
+      <dc:date>2026-12-16T02:29:52.786Z</dc:date>
       <category>systems-and-verification</category>
       <description>HashiCorp restored HCP Terraform on December 15 with auto-apply off for every run and workspace. If a Git push leaves a plan awaiting approval, check the workspace settings.</description>
     </item>
@@ -43,15 +47,17 @@
       <title>The old CLI loses access when you enable Sprites 2</title>
       <link>https://vapor.town/news/fly-io-sprites-2-cli-migration</link>
       <guid isPermaLink="true">https://vapor.town/news/fly-io-sprites-2-cli-migration</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Wed, 16 Dec 2026 02:29:52 GMT</pubDate>
+      <dc:date>2026-12-16T02:29:52.786Z</dc:date>
       <category>agents-and-harnesses</category>
-      <description>Once your organization enables Sprites 2, the sprite command can’t reach even the Sprites still on version 1. Switch to fly sprites in flyctl v0.5.34 or later before the upgrade.</description>
+      <description>Enabling Sprites 2 cuts off the sprite CLI for the whole organization, even for Sprites 1. Fly.io advises keeping workloads on version 1 if they require its SOC 2 report or EU data processing terms.</description>
     </item>
     <item>
       <title>Gemini Decision 2 weighs the gap between ratings</title>
       <link>https://vapor.town/news/gemini-decision-2-confidence-thresholds</link>
       <guid isPermaLink="true">https://vapor.town/news/gemini-decision-2-confidence-thresholds</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Wed, 16 Dec 2026 02:29:52 GMT</pubDate>
+      <dc:date>2026-12-16T02:29:52.786Z</dc:date>
       <category>frontier-evals</category>
       <description>If your app flags uncertain ratings for human review, retest the cutoff. Gemini Decision 2 now considers how close the likely ratings are when it reports confidence.</description>
     </item>
@@ -59,7 +65,8 @@
       <title>Skydive uses your Codex allowance even while it listens</title>
       <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>
       <guid isPermaLink="true">https://vapor.town/news/skydive-mac-chatgpt-codex-usage</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Tue, 15 Dec 2026 23:00:28 GMT</pubDate>
+      <dc:date>2026-12-15T23:00:28.290Z</dc:date>
       <category>agents-and-harnesses</category>
       <description>Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.</description>
     </item>
@@ -67,7 +74,8 @@
       <title>What OpenAI’s 8.1× gap between companies measures</title>
       <link>https://vapor.town/news/openai-enterprise-signals-output-per-user</link>
       <guid isPermaLink="true">https://vapor.town/news/openai-enterprise-signals-output-per-user</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Tue, 15 Dec 2026 23:00:28 GMT</pubDate>
+      <dc:date>2026-12-15T23:00:28.290Z</dc:date>
       <category>autonomous-business</category>
       <description>In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.</description>
     </item>
@@ -75,7 +83,8 @@
       <title>Why token usage on OpenRouter grew faster than spending</title>
       <link>https://vapor.town/news/openrouter-token-usage-and-cost-2026</link>
       <guid isPermaLink="true">https://vapor.town/news/openrouter-token-usage-and-cost-2026</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Wed, 16 Dec 2026 01:24:58 GMT</pubDate>
+      <dc:date>2026-12-16T01:24:58.397Z</dc:date>
       <category>agents-and-harnesses</category>
       <description>OpenRouter customers used 52 times as many paid tokens in the week of November 23 as in the week of January 5, 2026. They spent 8.4 times as much. Across the service, the average price per million paid tokens fell 84%, from $0.88 to $0.14.</description>
     </item>
@@ -83,7 +92,8 @@
       <title>Go asks contributors to review their own AI-assisted code</title>
       <link>https://vapor.town/news/go-project-ai-contributions-review</link>
       <guid isPermaLink="true">https://vapor.town/news/go-project-ai-contributions-review</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Tue, 15 Dec 2026 23:00:28 GMT</pubDate>
+      <dc:date>2026-12-15T23:00:28.290Z</dc:date>
       <category>systems-and-verification</category>
       <description>A Go maintainer can close a patch without reviewing it if the author can’t explain the changes. The Go team’s December 14 policy allows AI assistance and holds the person submitting the work responsible.</description>
     </item>
@@ -91,7 +101,8 @@
       <title>Who would need a government ID under the TRACE Act?</title>
       <link>https://vapor.town/news/trace-act-id-ai-model-downloads</link>
       <guid isPermaLink="true">https://vapor.town/news/trace-act-id-ai-model-downloads</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Tue, 15 Dec 2026 23:00:28 GMT</pubDate>
+      <dc:date>2026-12-15T23:00:28.290Z</dc:date>
       <category>local-and-edge-models</category>
       <description>The TRACE Act would require covered platforms to collect a government ID from individuals who upload a covered model. For downloads, the bill calls for contact and affiliation details. The Open Intelligence Foundation has asked Congress to reject the bill in its current form.</description>
     </item>
@@ -99,7 +110,8 @@
       <title>Developer traces 75 MB in a Go binary to two AI libraries</title>
       <link>https://vapor.town/news/go-openai-anthropic-sdk-binary-size</link>
       <guid isPermaLink="true">https://vapor.town/news/go-openai-anthropic-sdk-binary-size</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Tue, 15 Dec 2026 23:00:28 GMT</pubDate>
+      <dc:date>2026-12-15T23:00:28.290Z</dc:date>
       <category>systems-and-verification</category>
       <description>Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.</description>
     </item>
@@ -107,7 +119,8 @@
       <title>GitHub says a review backlog delayed Sponsors payouts</title>
       <link>https://vapor.town/news/github-sponsors-manual-payout-bug</link>
       <guid isPermaLink="true">https://vapor.town/news/github-sponsors-manual-payout-bug</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 17:35:17 GMT</pubDate>
+      <dc:date>2026-12-14T17:35:17.270Z</dc:date>
       <category>autonomous-business</category>
       <description>A GitHub Community administrator confirmed on December 14, 2026 that a backlog of manual reviews delayed some Sponsors payments. GitHub says it is reviewing pending cases even if a maintainer hasn’t contacted support.</description>
     </item>
@@ -115,15 +128,17 @@
       <title>Antigravity CLI 1.5.31 fixes repeated log rewrites</title>
       <link>https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</link>
       <guid isPermaLink="true">https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 17:35:17 GMT</pubDate>
+      <dc:date>2026-12-14T17:35:17.270Z</dc:date>
       <category>agents-and-harnesses</category>
       <description>Google’s December 15 release appends new output to background logs. Older versions could rewrite the whole file every second. If you updated during a session, the old version may still be running.</description>
     </item>
     <item>
-      <title>DeepSeek updates Flash behind the same API name</title>
+      <title>DeepSeek V4.1 Flash 1214 keeps the same API name</title>
       <link>https://vapor.town/news/deepseek-v4-1-flash-1214</link>
       <guid isPermaLink="true">https://vapor.town/news/deepseek-v4-1-flash-1214</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 17:35:17 GMT</pubDate>
+      <dc:date>2026-12-14T17:35:17.270Z</dc:date>
       <category>local-and-edge-models</category>
       <description>Calls to deepseek-flash began reaching DeepSeek-V4.1-Flash-1214 on December 14. DeepSeek kept the API name and price the same, so two tests that use the same name can span different model releases.</description>
     </item>
@@ -131,7 +146,8 @@
       <title>Gravity Linux brings Vulkan 1.4 to M4 Macs in alpha</title>
       <link>https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4</link>
       <guid isPermaLink="true">https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 16:33:41 GMT</pubDate>
+      <dc:date>2026-12-14T16:33:41.694Z</dc:date>
       <category>systems-and-verification</category>
       <description>Gravity Linux’s alpha supports M4 Macs and MacBook Neo. The release adds Vulkan 1.4 and external displays over USB-C. Before installing, check where your machine falls on the project’s test list.</description>
     </item>
@@ -139,7 +155,8 @@
       <title>OpenAI reports 89.6% on a code migration test for GPT-6.3 Astra</title>
       <link>https://vapor.town/news/gpt-6-3-astra-launch</link>
       <guid isPermaLink="true">https://vapor.town/news/gpt-6-3-astra-launch</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 16:33:41 GMT</pubDate>
+      <dc:date>2026-12-14T16:33:41.694Z</dc:date>
       <category>generative-media-3d</category>
       <description>OpenAI reports that GPT-6.3 Astra scored 89.6% at $46.77 per task on Vals Code Migration v1.1. The benchmark tests whether a program still behaves the same after a model rewrites it in another language.</description>
     </item>
@@ -147,7 +164,8 @@
       <title>Dropbear’s signing fix also depends on libtomcrypt</title>
       <link>https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</link>
       <guid isPermaLink="true">https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 17:35:17 GMT</pubDate>
+      <dc:date>2026-12-14T17:35:17.270Z</dc:date>
       <category>systems-and-verification</category>
       <description>Dropbear 2026.95, released December 9, 2026, addresses a timing issue in ECDSA signing that could expose private keys. The maintainers identify the issue as CVE-2026-146431.</description>
     </item>
@@ -155,7 +173,8 @@
       <title>Why two torrents of the same model can get different IDs</title>
       <link>https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</link>
       <guid isPermaLink="true">https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 16:33:41 GMT</pubDate>
+      <dc:date>2026-12-14T16:33:41.694Z</dc:date>
       <category>local-and-edge-models</category>
       <description>A model packed from the same repository at the same revision can get different torrent IDs under Pirateface’s 1.0 and 1.1 rules. The change is in the name stored inside the torrent. The model weights can stay identical.</description>
     </item>
@@ -163,7 +182,8 @@
       <title>An image audit flags possible reuse across Alzheimer’s papers</title>
       <link>https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</link>
       <guid isPermaLink="true">https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <pubDate>Mon, 14 Dec 2026 16:33:41 GMT</pubDate>
+      <dc:date>2026-12-14T16:33:41.694Z</dc:date>
       <category>serendipity</category>
       <description>Casey Handmer reports possible image reuse in Alzheimer’s papers from 17 of the 200 research groups he examined. In his December 10 post, he shows pairs of images that appear to share pixels even though the papers describe different experiments or samples.</description>
     </item>

@@ -3,7 +3,8 @@
 > APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.
 
 - Canonical URL: https://vapor.town/news/redis-linux-package-signing-key-rotation
-- Published: 2026-12-16
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-17T05:18:59.643Z
 - Discovery channels: Hacker News
 - Reading time: 2 min
 

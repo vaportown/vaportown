@@ -3,7 +3,8 @@
 > GitHub says it is working through pending reviews, including cases where maintainers haven’t contacted support.
 
 - Canonical URL: https://vapor.town/news/github-sponsors-manual-payout-bug
-- Published: 2026-12-14 (Updated 2026-12-15)
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-14T17:35:17.270Z (Updated 2026-12-15)
 - Discovery channels: Hacker News
 - Reading time: 1 min
 

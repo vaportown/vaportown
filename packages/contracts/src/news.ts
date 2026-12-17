@@ -174,6 +174,10 @@ export interface NewsTopic {
   readonly isSerendipity: boolean;
   readonly publishedAt: string;
   readonly updatedAt: string;
+  /** First verified production time in UTC. The issue can precede this day. */
+  readonly publishedTime?: string;
+  /** UTC time of the substantive editorial revision dated updatedAt. */
+  readonly updatedTime?: string;
   readonly readingMinutes: number;
   readonly channels: readonly Exclude<NewsSourceChannel, "primary">[];
   readonly primaryEntity: string;

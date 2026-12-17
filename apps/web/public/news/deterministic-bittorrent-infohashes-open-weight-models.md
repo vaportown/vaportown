@@ -3,7 +3,8 @@
 > Pirateface changed how it names the root of a torrent. That alone can give identical model files a different pair of identifiers.
 
 - Canonical URL: https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models
-- Published: 2026-12-14 (Updated 2026-12-15)
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-14T16:33:41.694Z (Updated 2026-12-15)
 - Discovery channels: Hacker News
 - Reading time: 1 min
 

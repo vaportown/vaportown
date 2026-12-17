@@ -10,8 +10,8 @@ import { elements, text } from "../support/html.ts";
 import { loadBlogBundle } from "../../apps/web/blog/build.mjs";
 import { renderLandingRouteHtml } from "../../apps/web/blog/landing-prerender.mjs";
 import { newsBookmarks } from "../../apps/web/src/lib/news-bookmarks.ts";
-import { compileNewsDataset, formatNewsProvenanceNote, isNewsDataset, newsCitations, newsSourceGroups } from "@vaportown/domain";
-import { verifyNewsArticle, verifyNewsPublication } from "../../scripts/content-news.mjs";
+import { compileNewsDataset, formatNewsProvenanceNote, isNewsDataset, newsCitations, newsPublicationDates, newsSourceGroups } from "@vaportown/domain";
+import { verifyNewsArticle, verifyNewsPublication, verifyNewsSitemap } from "../../scripts/content-news.mjs";
 import { newsFiles } from "../../scripts/news-files.mjs";
 import { passages, serialize } from "../../scripts/content-review.mjs";
 import { scopeOf } from "../../scripts/content-leads.mjs";
@@ -94,7 +94,8 @@ function sourceLink({ title, url }: { title: string; url: string }) {
 
 function metadata(urls: string[], slug = "example", date = "2026-01-03", updated = date, headline = "Sample brief") {
   const article = { headline, "@type": "NewsArticle", url: "https://vapor.town/news/" + slug, citation: urls,
-    datePublished: date + "T12:00:00Z", dateModified: updated + "T12:00:00Z" };
+    author: { "@type": "Organization", name: "Vapor News", url: "https://vapor.town/news#reporting" },
+    image: "https://vapor.town/og/news-" + slug + ".png", datePublished: date, dateModified: updated };
   return '<script type="application/ld+json">' + JSON.stringify({ "@graph": [article] }) + "</script>";
 }
 
@@ -114,7 +115,8 @@ it("compares the visible source titles, URLs, and review on the same brief", () 
       assert.throws(() => check(page(html.join(""), note, "Another brief")), /example.*headline/);
       for (const graph of [
         "", metadata(urls.slice(1)), metadata(urls, "another"), metadata(urls, "example", "2026-01-02"),
-        metadata(urls).replace("T12:00:00Z", "Tinvalid"), metadata(urls).replace("Sample brief", "Another brief"),
+        metadata(urls).replace("2026-01-03", "2026-01-03T12:00:00Z"), metadata(urls).replace("Sample brief", "Another brief"),
+        metadata(urls).replace("news-example.png", "vapor-blog.png"), metadata(urls).replace("#reporting", "#other"),
       ]) {
         assert.throws(() => check(page(html.join("")), graph), /example.*NewsArticle/);
       }
@@ -153,8 +155,9 @@ it("checks both RSS names, the JSON feed, and Markdown against the archive", () 
     const links = newsSourceGroups(topic).map(group =>
       "<h2>" + group.label + "</h2><ul>" + group.links.map(sourceLink).join("") + "</ul>").join("");
     const title = topic.title.replace(/`([^`]+)`/g, "$1");
+    const dates = newsPublicationDates(topic);
     const graph = metadata(newsCitations(topic).map(s => s.url),
-      topic.slug, topic.publishedAt, topic.updatedAt, title);
+      topic.slug, dates.published, dates.modified, title);
     const { post } = topic;
     const example = post ? '<p><a href="' + post.url + '">' + escapeHtml(post.author) + ' on X</a> · ' +
       post.publishedAt + "<br>" + escapeHtml(post.summary) + "</p>" : "";
@@ -207,7 +210,7 @@ it("rejects impossible calendar dates before emitting a feed or a review note", 
   const config = JSON.parse(readFileSync("news/config.json", "utf8"));
   const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
   const topic = archive.topics[0];
-  const compile = (fields: object) => newsFiles(config, { ...archive, topics: [{ ...topic, ...fields }] });
+  const compile = (fields: object) => newsFiles(config, { ...archive, topics: [{ ...topic, publishedTime: undefined, updatedTime: undefined, ...fields }] });
   fc.assert(fc.property(fc.integer({ min: 1900, max: 2100 }), year => {
     const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     const valid = year + (leap ? "-02-29" : "-02-28");
@@ -219,6 +222,48 @@ it("rejects impossible calendar dates before emitting a feed or a review note", 
     assert.throws(() => compile({ updatedAt: invalid }), /updatedAt/);
     assert.throws(() => compile({ sources: [{ ...topic.sources[0], publishedAt: invalid }] }), /publishedAt/);
   }), { numRuns: 12, examples: [[1900], [2000], [2100]] });
+});
+
+it("lists just the News hub and canonical stories with each substantive revision", () => {
+  const dataset = { meta: { updatedAt: "2026-12-17T13:00:00Z" },
+    topics: [{ slug: "story", publishedAt: "2026-12-14", updatedAt: "2026-12-16" }] };
+  const row = (path: string, date: string) => "<url><loc>https://vapor.town" + path + "</loc><lastmod>" + date + "</lastmod></url>";
+  const hub = row("/news", dataset.meta.updatedAt);
+  const story = row("/news/story", "2026-12-16");
+  verifyNewsSitemap(dataset, hub + row("/newsroom", "2026-12-05") + story);
+  for (const bad of [hub, hub + story + story, hub + story.replace("12-16", "12-11"),
+    ...[".md", "/rss.xml", "/feed.xml", "/story.md", ".json"].map(suffix => hub + story + row("/news" + suffix, "2026-12-16"))]) {
+    assert.throws(() => verifyNewsSitemap(dataset, bad), /News sitemap/);
+  }
+});
+
+it("does not invent a time for a date-only edition or backdate delivery after midnight", () => {
+  const config = JSON.parse(readFileSync("news/config.json", "utf8"));
+  const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
+  const story = { ...archive.topics[0], publishedAt: "2026-12-15", updatedAt: "2026-12-15",
+    publishedTime: undefined, updatedTime: undefined,
+    review: { ...archive.topics[0].review, sourceCheckedAt: "2026-12-17" } };
+  const compile = (item: object) => newsFiles(config, { ...archive, topics: [{ ...story, ...item }] });
+  const onlyDate = compile({});
+  const rss = onlyDate.files.get("news/rss.xml");
+  assert.match(rss, /<dc:date>2026-12-15<\/dc:date>/);
+  assert.doesNotMatch(rss, /<pubDate>/);
+  fc.assert(fc.property(fc.integer({ min: 0, max: 86399 }), seconds => {
+    const time = new Date(Date.UTC(2026, 11, 16, 0, 0, seconds));
+    const publishedTime = time.toISOString();
+    const { files, dataset } = compile({ publishedTime });
+    assert.equal(isNewsDataset(dataset), true);
+    assert.deepEqual(newsPublicationDates(dataset.topics[0]), { published: publishedTime, modified: publishedTime });
+    assert.ok(files.get("news/rss.xml").includes("<pubDate>" + time.toUTCString() + "</pubDate>"));
+    assert.ok(files.get("news/" + story.slug + ".md").includes("- Published: " + publishedTime));
+    const earlier = new Date(time.valueOf() - 1).toISOString();
+    assert.throws(() => compile({ publishedTime, updatedAt: "2026-12-16", updatedTime: earlier }), /chronological/);
+  }), { numRuns: 20 });
+  for (const publishedTime of [null, {}, "2026-02-30T01:00:00Z", "2026-12-16T24:00:00Z",
+    "2026-12-14T23:59:59Z", "2026-12-16T04:00:00", "2026-12-16T05:00:00Z\n"]) {
+    assert.throws(() => compile({ publishedTime }), /chronological/);
+    assert.equal(isNewsDataset({ ...onlyDate.dataset, topics: [{ ...story, publishedTime }] }), false);
+  }
 });
 
 it("keeps the list name and source line for a feed value shared with a code sample", () => {

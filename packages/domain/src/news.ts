@@ -850,9 +850,28 @@ export interface CompileNewsResult {
 
 // Date.parse can roll February 30 into March. Require the same calendar day.
 function isNewsDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const timestamp = Date.parse(value);
   return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
+}
+
+type NewsDates = Pick<NewsTopic, "publishedAt" | "updatedAt" | "publishedTime" | "updatedTime">;
+
+// An issue can go live after midnight UTC. Never synthesize a time from its label.
+export function newsPublicationDates(topic: NewsDates) {
+  const published = topic.publishedTime ?? topic.publishedAt;
+  const modified = topic.updatedTime ?? (topic.updatedAt === topic.publishedAt ? published : topic.updatedAt);
+  return { published, modified };
+}
+
+function validNewsTimes(topic: NewsDates): boolean {
+  const utc = (value: string) => typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{3})?Z$/.test(value) &&
+    isNewsDate(value.slice(0, 10));
+  if (topic.publishedTime !== undefined && (!utc(topic.publishedTime) || topic.publishedTime.slice(0, 10) < topic.publishedAt)) return false;
+  if (topic.updatedTime !== undefined && (!utc(topic.updatedTime) || topic.updatedTime.slice(0, 10) !== topic.updatedAt)) return false;
+  const { published, modified } = newsPublicationDates(topic);
+  return modified.length === 10 ? modified >= published.slice(0, 10) : Date.parse(modified) >= Date.parse(published);
 }
 
 // The timestamp is encoded in the high bits of an X Snowflake. Keep IDs
@@ -998,6 +1017,9 @@ export function compileNewsDataset(
     }
     if (!isNewsDate(topic.updatedAt)) {
       errors.push(`${prefix}.updatedAt must be a calendar date in YYYY-MM-DD format.`);
+    }
+    if (isNewsDate(topic.publishedAt) && isNewsDate(topic.updatedAt) && !validNewsTimes(topic)) {
+      errors.push(prefix + ": use verified UTC publication and update times in chronological order.");
     }
     if (!Number.isSafeInteger(topic.readingMinutes) || topic.readingMinutes < 1 || topic.readingMinutes > 30) {
       errors.push(`${prefix}.readingMinutes: must be integer in [1, 30].`);
@@ -1210,7 +1232,7 @@ export function isNewsDataset(value: unknown): value is NewsDataset {
     const candidate = rawTopic as NewsTopic;
     if (![candidate.title, candidate.dek, candidate.directAnswer, candidate.primaryEntity, candidate.limits,
         candidate.review?.reviewer, candidate.review?.draftedBy].every(v => typeof v === "string") ||
-        !isNewsDate(candidate.publishedAt) || !isNewsDate(candidate.updatedAt) ||
+        !isNewsDate(candidate.publishedAt) || !isNewsDate(candidate.updatedAt) || !validNewsTimes(candidate) ||
         !textList(candidate.entities) || !textList(candidate.channels) || !candidate.channels.length ||
         !candidate.channels.every(c => ["tbpn", "hacker-news", "x-feed"].includes(c)) ||
         !ALL_NEWS_PILLARS.includes(candidate.pillar) || typeof candidate.targetQuery !== "string" ||
@@ -1320,14 +1342,19 @@ function escapeMarkdownLinkHref(url: string): string {
   return url.replaceAll("(", "%28").replaceAll(")", "%29").replace(/\s+/g, "%20");
 }
 
+export const NEWS_CORRECTIONS_URL = "https://github.com/vaportown/vaportown/issues/new?title=News%20correction";
+export const NEWS_PUBLISHER_NOTE = "XTE Industries LLC publishes Vapor News. Include the story URL and a link to the original source when reporting an error. GitHub issues are public. Leave out private details.";
+
 export function renderNewsTopicMarkdown(topic: NewsTopic, siteOrigin = "https://vapor.town"): string {
+  const { published, modified } = newsPublicationDates(topic);
   const lines: string[] = [
     `# ${escapeMarkdownInlineHtml(topic.title)}`,
     "",
     `> ${escapeMarkdownInlineHtml(topic.dek)}`,
     "",
     `- Canonical URL: ${siteOrigin}/news/${topic.slug}`,
-    `- Published: ${topic.publishedAt}${topic.updatedAt !== topic.publishedAt ? ` (Updated ${topic.updatedAt})` : ""}`,
+    `- By [Vapor News](${siteOrigin}/news#reporting)`,
+    `- Published: ${published}${modified !== published ? ` (Updated ${modified})` : ""}`,
     `- Discovery channels: ${topic.channels.map(formatNewsChannelLabel).join(", ")}`,
     `- Reading time: ${topic.readingMinutes} min`,
     "",
@@ -1386,21 +1413,21 @@ export function renderNewsTopicMarkdown(topic: NewsTopic, siteOrigin = "https://
     lines.push("## Correction", "", escapeMarkdownInlineHtml(topic.correction), "");
   }
 
-  for (const group of newsSourceGroups(topic)) {
-    lines.push(`## ${group.label}`, "");
-    for (const src of group.links) {
-      lines.push(
-        `- [${escapeMarkdownLinkText(src.title)}](${escapeMarkdownLinkHref(src.url)}) · ${escapeMarkdownInlineHtml(src.publisher)}${src.publishedAt ? " · " + src.publishedAt : ""}`,
-      );
-    }
-    lines.push("");
-  }
-
   if (topic.relatedLinks.length > 0) {
     lines.push("## Related on Vapor", "");
     for (const rel of topic.relatedLinks) {
       lines.push(
         `- [${escapeMarkdownLinkText(rel.label)}](${escapeMarkdownLinkHref(`${siteOrigin}${rel.href}`)}): ${escapeMarkdownInlineHtml(rel.reason)}`,
+      );
+    }
+    lines.push("");
+  }
+
+  for (const group of newsSourceGroups(topic)) {
+    lines.push(`## ${group.label}`, "");
+    for (const src of group.links) {
+      lines.push(
+        `- [${escapeMarkdownLinkText(src.title)}](${escapeMarkdownLinkHref(src.url)}) · ${escapeMarkdownInlineHtml(src.publisher)}${src.publishedAt ? " · " + src.publishedAt : ""}`,
       );
     }
     lines.push("");
@@ -1425,7 +1452,13 @@ export function renderNewsIndexMarkdown(dataset: NewsDataset, siteOrigin = "http
     "",
     `[RSS](${siteOrigin}/news/rss.xml) · [JSON](${siteOrigin}/news.json)`,
     "",
+    "## Reporting",
+    "",
     escapeMarkdownInlineHtml(dataset.meta.methodNote),
+    "",
+    NEWS_PUBLISHER_NOTE,
+    "",
+    `[Request a correction on GitHub](${NEWS_CORRECTIONS_URL})`,
     "",
     "## Latest stories",
     "",
@@ -1437,7 +1470,7 @@ export function renderNewsIndexMarkdown(dataset: NewsDataset, siteOrigin = "http
     lines.push(
       `### [${escapeMarkdownLinkText(topic.title)}](${siteOrigin}/news/${topic.slug})`,
       "",
-      `${topic.publishedAt} · ${escapeMarkdownInlineHtml(label)} · [Markdown](${siteOrigin}/news/${topic.slug}.md)`,
+      `${topic.publishedAt} edition · ${escapeMarkdownInlineHtml(label)} · [Markdown](${siteOrigin}/news/${topic.slug}.md)`,
       "",
       escapeMarkdownInlineHtml(topic.dek),
       "",
@@ -1464,13 +1497,14 @@ export function renderNewsRssXml(dataset: NewsDataset, siteOrigin = "https://vap
   const items = dataset.topics
     .map((topic) => {
       const url = `${siteOrigin}/news/${topic.slug}`;
-      const pubDate = new Date(`${topic.publishedAt}T12:00:00Z`).toUTCString();
+      const { published } = newsPublicationDates(topic);
       return [
         "    <item>",
         `      <title>${escapeXml(stripInlineCodeBackticks(topic.title))}</title>`,
         `      <link>${escapeXml(url)}</link>`,
         `      <guid isPermaLink="true">${escapeXml(url)}</guid>`,
-        `      <pubDate>${escapeXml(pubDate)}</pubDate>`,
+        ...(topic.publishedTime ? [`      <pubDate>${new Date(published).toUTCString()}</pubDate>`] : []),
+        `      <dc:date>${escapeXml(published)}</dc:date>`,
         `      <category>${escapeXml(topic.pillar)}</category>`,
         `      <description>${escapeXml(stripInlineCodeBackticks(topic.directAnswer))}</description>`,
         "    </item>",
@@ -1481,7 +1515,7 @@ export function renderNewsRssXml(dataset: NewsDataset, siteOrigin = "https://vap
   const buildDate = new Date(dataset.meta.updatedAt).toUTCString();
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
     "  <channel>",
     `    <title>${escapeXml(dataset.meta.title)} · Vapor</title>`,
     `    <link>${escapeXml(siteOrigin)}/news</link>`,
