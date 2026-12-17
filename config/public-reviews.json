@@ -721,27 +721,27 @@
   },
   "music.audio": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Music 2.12.0 rendered First Light into 529,200 frames per channel at 44.1 kHz. The left channel carried signal beyond eight seconds. The clock tests passed all three examples and the explicit two-deck start.",
-    "fingerprint": "7fcfad62a515848bac72b1359181f12f3b7e79c41fb9156a2d02d8dfd75bb04a"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The eight-second example rendered its four-second tail. The clock tests shifted later buffers consistently and checked explicit start times separately.",
+    "fingerprint": "e78177b564203005162b51cdb07cb20630e379be6a2671674f69ea8d262c8f30"
   },
   "music.buses": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Compared the 2.12.0 skill with the installed copy. The bus tests parsed all five echo divisions. Each channel preserved the first 8 ms of a kick and returned within 2% of the control at 130 ms. The isolated hi-hat matched the control. The engine tests exercised both ends of the pump and recovery ranges.",
-    "fingerprint": "1eef7e14dfcd329cf0562f724262a631c411d0e1ac031de7c2f6350f7224bf7d"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The skill tests parsed the echo divisions and mixer settings and compared the master response to a kick and a hi-hat. The downloaded skill matched the package.",
+    "fingerprint": "2f22972c4a2bf59d4f894105d211258f7b7f8b63285a863498e26c6a613bf0c5"
   },
   "music.chord-lesson": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Replayed the two progressions in the pinned Music 2.12.0 engine. C, G, Am, F and C, Am, F, G each had four attacks with x and eight with x-x-. The player passed the interpreted request and seed to generate. The same slow jazz trio request produced different chord plans at seeds 1 and 2. The lesson text matches e4781aa6.",
-    "fingerprint": "ccd65e29f5035aed45c2066d40524e73dbf3c18c7ad4f12c185ea510c95f858d"
+    "evidence": "Music 2.12.1. The lesson properties checked chord changes and the played attacks. The player journey opened the lesson and edited its score at phone width.",
+    "fingerprint": "98bbd792bda4741e1e459d4a2f19b75295d79943da489c17697fcafb44724c41"
   },
   "music.cli": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The installed 2.12.0 archive matched GitHub, npm, and the pinned files at 118a078. verifyMusicExamples compared the skill and guides, checked the sample link, inspected standard input, and submitted club and lofi scores from a local brief. Retries kept each score URL.",
-    "fingerprint": "06e95ee80feb30809e142f4a43cadd71ab2f33ccecadcfabd9a39279df6ea8d0"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The locked archive matched the GitHub checksum and npm integrity. The CLI examples verified the installed code, the downloads, both seeded styles, and identical submission URLs after retry.",
+    "fingerprint": "e45a6cb4d33f254e1caf2c2cf5e8bb31c701befcb3a07b14d5ed59d58c481c54"
   },
   "music.desktop": {
     "assessment": "supported",
@@ -751,51 +751,51 @@
   },
   "music.evolve": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The 2.12.0 CLI extended Glass Hours by three distinct scenes, kept the preceding sections unchanged, and moved the final fade to the end of the longer piece. The CLI rejected zero steps.",
-    "fingerprint": "9eee990afa3926cbad443574a71ab4c17eedf11de4019a2f4698578dc2031e8e"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The scene test ran the published Glass Hours evolution count and checked the final fade. The player journey extended the arrangement and reopened it.",
+    "fingerprint": "4aa5fd2fd224ab52754f7ca019e351571cc31305146c1f47d41e7535bd39b38c"
   },
   "music.first-light": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Checked seven First Light links with the 2.12.0 CLI and matched the Markdown and HTML targets. At 118, 120, and 128 BPM the house version gave 88, 16, and 42 events by part. Deep added 20 drum hits. The 90 BPM variation kept all 146 house events. Seed 9 repeated the same link.",
-    "fingerprint": "0f91f7ff577167aa9f1b03fde7c2fcaaac2521d0e3f51192e0f6b7e2c8a8f0d8"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. First Light kept four bars across tempo and drum changes in the score properties. The rendered tail and playback checks passed on the pinned engine.",
+    "fingerprint": "b40b4f80ec4e7dd56b1cb84f80cd03b39eb9db639f214b1ffc27eaaa6a0284d6"
   },
   "music.form": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The 2.12.0 skill’s Glass Hours link gave 160 beats across ten four-bar sections in 80.672 seconds at 119 BPM. At 120 BPM that form took 80 seconds. The form test counted repeated sections and verified 128 seconds for sixteen.",
-    "fingerprint": "5b5d637fdd264598d9b6b9e947003df150af6176e5096945f3b637b940db6c47"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The skill tests distinguished the ten-entry example from the sixteen-scene example and checked repeats at other tempos and meters. The CLI rendered Glass Hours.",
+    "fingerprint": "e399e1ed16f73fc60905003141177a3c5c1e65aadc40a0e7a63c48abe5279c65"
   },
   "music.inheritance": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The 2.12.0 scene test varied the tempo and ending while comparing a copy with the printed override. The override played F, G, Am, Am with the inherited bass, omitted keys and the ending, and left both performances of A unchanged.",
-    "fingerprint": "e6df3e256cb80516d92fbf9b644040600f1a9eb847a9024b0f74a26158fd307e"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The scene property copied a section and cleared its keys and ending without changing the original. Bar timing and inherited lyric properties passed.",
+    "fingerprint": "e04d1183390c877b36a39a63d82a1fb4b6711841c334d004f75bb45a4b727ac7"
   },
   "music.lessons": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Music 2.12.0. Compared the 18 exercise routes and their Markdown with e4781aa6. The lesson properties checked distinct, finite scores, the 12 pairs on the circle of fifths, and the unchanged chord starts after one and three added periods. The browser replay opened the lesson and played the score. The updated document loader applies column roles after parsing the reference.",
-    "fingerprint": "4d2dcf7d3885f5f121c3547736d28ae03d52d84945142fa1b692a14601dea4d9"
+    "evidence": "Music 2.12.1. The lesson properties matched the editable default scores to Markdown and checked the circle of fifths. The browser journey replayed lessons at desktop and phone widths.",
+    "fingerprint": "a907fa89f374c967822b41782e99dfa9803cba0eafce54a1f652881bf1b005d1"
   },
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Checked the 2.12.0 MIDI editor exercise and the built lesson. Notes 60, 64, 67, and 72 started on beats zero through three. Substituting B4 produced a 106-byte MThd file containing note 71. The text score reader rejected the bytes. The browser replay exercised script-free instructions and the WAV and stem export. Changed the score editor and fallback textarea to the code role. The MIDI input mutation detected a file chooser in the editor. Verified different code and interface faces.",
-    "fingerprint": "9458cd8291bdb2e6fff84a3533037689368487435395afc59fcb7f84528148cd"
+    "evidence": "Music 2.12.1. The player journey edited a text score, exported a 357-byte MIDI file, and checked the MIDI instructions without JavaScript at 320 pixels. The stem export included the score, MIDI, and WAV.",
+    "fingerprint": "c44c7cd1434ab58b60a48bb541d733df3ea7c58d6927e91a067ac7914ad1b2c2"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "The script-free Music guide links to language.md and reference.md in the same versioned folder. Compared those files and composing.md, stems.md, and dj.md byte for byte against the installed vapor-music 2.12.0 package. The generated folder is 2.12.0-b77acf59c6e61196. Replayed the Music and DJ journeys, including the narrow player and recovery.",
-    "fingerprint": "3a87a99e48815a924e40d5809004730fb41d1be83b36ca2a6dd44c45f1efc027"
+    "evidence": "Music 2.12.1. The example verifier compared the language, reference, composing, DJ, and stems documents byte for byte with the installed package and checked the versioned downloads.",
+    "fingerprint": "2a61b9ff2ccdd7957975aa5301dd337c7575b7b4ab562a6402efbbb829fa9d53"
   },
   "music.samples": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Ran the 2.12.0 Flash recipe with a test tone in the left channel. Both parts used the recording. The mix, three parts, and returns each held 352,800 stereo frames. The CLI rejected a changed recording. Chromium played the guide without a pack.",
-    "fingerprint": "c4721c6cec5dd487a7edd3faf57c3b6b5bcd5df25a4068654eba2b411292d81a"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The pack example rendered the left-channel sample and its chops. It refused an overwritten destination and rejected the WAV after its bytes changed.",
+    "fingerprint": "dc4205bbb2d08d8570bad606b557f088b5153361373724b572b7a75b434c7fa1"
   },
   "music.sharing": {
     "assessment": "supported",
@@ -811,15 +811,15 @@
   },
   "music.stems": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Canceled an export of an edited draft in the 2.12.0 browser player. The retry produced a ZIP with the edited score, MIDI, two part WAVs, returns, and mix. The WAVs aligned and the mix matched Save WAV.",
-    "fingerprint": "3969c9f39b677d5eb16eb6663a60e717ddecce686a9f776b3e5bcc4ca01bdca7"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The browser journey exported the editor draft with a score, MIDI, mix, shared returns, and two parts. The export properties compared timing and transition effects with the standalone WAV.",
+    "fingerprint": "db395c79a790e95460f5545c184d2db2c98f36d2ef502538d5f6ddfcdc1d8241"
   },
   "music.synth-lesson": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Checked the published synth example with Music 2.12.0. The original and square and sine substitutions each played note 69 on beats zero and four. The B4 control changed the second pitch to 71. The rendered exercise and Markdown preserved the original score and instructions.",
-    "fingerprint": "2264a30f575b8dd482eba6733ece69009c1dd786505bf6036b6b857f44279efe"
+    "evidence": "Music 2.12.1. The lesson checks compared the edited notes and instruments. The browser measured audible previews at 1280, 390, and 320 pixels and inspected the narrow score.",
+    "fingerprint": "208102a9d0d424b0fd433c78f4382631f11cf475a84a7063de0b69459208a201"
   },
   "music.tempo": {
     "assessment": "supported",
@@ -830,8 +830,8 @@
   "music.tempo-beat": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran the 2.12.0 tap exercise with four taps 500 ms apart. At 120 BPM the published hi-hat pattern produced sixteen half-second starts through 7.5 seconds. Replacing xxxx with x... produced four starts at 0, 2, 4, and 6 seconds. Compared the displayed example with the Markdown score.",
-    "fingerprint": "84ad9354c5f5b3516fa25b885c46cf999007795ca28b372b343f2f02625e4c7e"
+    "evidence": "Music 2.12.1. The tap exercise at 320 pixels displayed the measured 240 BPM and the 200 BPM score limit. The tempo properties covered rounding and preserved notes across repeated edits.",
+    "fingerprint": "f30501b98ac5ff686a0bc20b2996609c69dff8db07b771c8523846304990c8ba"
   },
   "music.transfer": {
     "assessment": "supported",
@@ -847,9 +847,9 @@
   },
   "music.transitions": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The 2.12.0 scene tests placed a two-bar snare roll four seconds into an eight-second section. The stereo render tests verified the six repeats, slowdown, and cut on the last beat of the piano and its shared effects.",
-    "fingerprint": "8a50682f8ae8420fa9da0e287f0c4d00d9fc25bdd8abb9489d27447e19233f0e"
+    "date": "2026-12-17",
+    "evidence": "Music 2.12.1. The scene tests measured the two-bar roll from the midpoint and checked the final beat of the piano and shared effects on both channels.",
+    "fingerprint": "eab6a9b231bcaa6371e4014845595db69809817afa311afe0eea4e618d5bf8e0"
   },
   "native.crash-fields": {
     "assessment": "supported",
