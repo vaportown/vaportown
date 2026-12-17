@@ -8,8 +8,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.60 build 103 at d455c86f. The Mac README, Package.swift, and signed app specify Apple silicon and macOS 14 or later. The Browser README and Package.swift at cdd6a6f7 agree with the verified arm64 helper, whose plist names macOS 14. The app and setup guides separate viewing sessions on macOS 14 from opening a local pane with Rex on macOS 15 or later.",
-    "fingerprint": "1e32d104a7611e9b23d61f473758806ec7d33649b1f1eb0f7e4111efcb81ba6f"
+    "evidence": "Checked the signed Mac 0.14.71 ZIP and DMG at d67f4dba against the tagged README and Package.swift. The app has x86_64 and arm64 slices. Its Browser 0.12.12 helper and standalone Browser 0.12.7 have arm64 only. All three declare macOS 14.0. The setup instructions require Apple silicon and distinguish local Rex dispatch on macOS 15 or later.",
+    "fingerprint": "c7538da39b740d75f058454812c613f29778920643d636e8305db413b0a60e2b"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. The signed CLI exposed 29 MCP tools and passed 373 fixtures across 85 operations. Tested a changed page with a stale reference and a fresh snapshot. The main page and a permitted direct frame advertised conditional sign-in. Denied and undelegated frames did not. A hidden tab waited until abort. Run 49991888344 checked both site names, approval of one match, cancellation, and the phone option. The 0.12.3 helper in Vapor for Mac 0.14.63 supports a permitted embedded request without the conditional choice. All sign-in tests used fixtures.",
-    "fingerprint": "d2f7c3e1be70092e76d5a3f638df1f20257bd8547738b6bb74085d262525ce9d"
+    "evidence": "Compared the signed Browser 0.12.7 archive at bf6d355e with the signed 0.12.12 helper from Mac 0.14.71. Both returned 29 matching HTTP and stdio tools, rejected a stale click without acting and accepted a fresh one. Main pages and permitted direct frames supported conditional sign-in. A hidden request stayed pending until aborted and revocation removed support. Verified the separate approval path in the native tests. A CLI reason and an MCP reason survived restart. The ephemeral visit did not. The history replay exercised Command-Y, Agents and older results.",
+    "fingerprint": "f260420014efb8588c226eb6845f411203cbe565385f4660faf223cfffa601e8"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -38,32 +38,32 @@
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "At 9c1d3e27, LoginHandoff.swift accepts done and cancelled. WebKitWorkflows.swift returns learned for a saved workflow. Compared all eight guarded login, show, and teach examples in the rendered docs, blog, comparison, and Forum with their Markdown. Ran their plutil and awk checks on 104 synthetic replies. Only the expected single status continued. Cancellation, interruption, a missing field, malformed JSON, and an extra line all stopped before the next command.",
-    "fingerprint": "dca7ffb7a42603ddb76c6dafa68c17e24b88923ea33a5d07c4f0e441aadb598b"
+    "evidence": "The guide moved to browser-docs.ts. Its complete page data stayed identical across the move. Checked the five handoff excerpts in bf6d355e and the current release. Replayed the example tests for a single returned tab ID and exact status. Login and show require done. Teach requires learned. Cancellation, malformed replies, missing fields and a second line stop the command chain.",
+    "fingerprint": "32e52db32c028f9e4afcb81752e295d339d23257cd40ba2dcb3495102506b2af"
   },
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Verified the notarized arm64 release, macOS 14 minimum, CLI link, and installer with --no-agent-rules. The installer and service selection match 0.12.5. Reviewed launchd replacement and idle gates. Preview, upgrade, linked and edited files, and removal passed in two temporary homes. The signed CLI identified a bundled 0.12.3 and standalone 0.12.5 on private ports. Replayed 27 version combinations and six malformed, disconnected, and health replies. The service supplied the pending version. A health reply alone confirmed only the running version. Verified the setup link in HTML and Markdown.",
-    "fingerprint": "482abd2865121cc887a7769e369dffea6543fd246ad917ae1099110f21d857ae"
+    "evidence": "Rechecked the signed 0.12.7 archive at bf6d355e and its macOS 14.0 arm64 executable. The standalone setup and service references moved with the guide, with identical page data. The existing checks for preview, edited and linked skills, the opt-out flag and a pending update still refer to the same installer. Replayed failed setup and identity boundaries. Compared the installed 0.12.14 service with the 0.12.12 helper from Mac 0.14.71. The two binaries report their own versions.",
+    "fingerprint": "08239869648e5eaaf84aa0c7d5e8b706de065455efb1704d807930a641851c9f"
   },
   "browser.output": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Ran test-cli-output.py against the signed CLI with a private loopback fixture. At 262,144 bytes, snapshots and logs stayed inline. Larger results returned a preview and a file containing the full JSON. Checked multibyte content, --out, and failed writes after --clear. WebKitEngine clears the log before the CLI writes the file.",
-    "fingerprint": "dfdca7dfd7ba3089def50488dfcd026cc51711677cde755f77b8d3d28c4d84a0"
+    "evidence": "Ran the bf6d355e output fixture with the signed 0.12.7 CLI and an isolated loopback daemon. Checked inline JSON through 262,144 bytes, larger snapshots and logs, UTF-8 boundaries, explicit paths and failed writes. A failed write reported a bounded preview and no spill path. After --clear the error also identified that the log had already been cleared. The file move preserved these instructions.",
+    "fingerprint": "56647d656bb13a45afaadbc792f5acb9f8656d040e984ca2bf60c2b368bf8265"
   },
   "browser.phone": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The Mac installer pins CLI 0.7.46 and the signed app bundles Browser 0.12.3. Checked the saved-profile and pairing requirements in the tab offer, listener, and iPhone controls. In run 49975285580 all 29 TabLink tests passed, along with the phone simulator sharing, stopping, and return cases. These fixtures used a synthetic page. Sharing the tab and approving a phone passkey have separate controls.",
-    "fingerprint": "754a304d84e5a5085b189163e0fb8b27ef1cf79930b7b2aa52d5e145154b209b"
+    "evidence": "The signed Mac 0.14.71 package at d67f4dba bundles Browser 0.12.12 and installs CLI 0.7.49 on a new host. Verified the tab offer and phone permissions and ran all 29 TabLink tests. The synthetic iOS captures from runs 50043017498 and 50047785805 show portrait, landscape, return and stop states. Sharing controls and phone passkey approval remain separate.",
+    "fingerprint": "b501a7d9dc7d455945ec729885908f1735add883dce5824268f1c483be3a9137"
   },
   "browser.session": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Run 49975285580 passed the SessionBrowserContext, SessionBrowserPanel, and SessionBrowserStore tests for linked tabs, session and provider changes, selection, drafting, and removal. The phone points to the Mac. Browser 0.12.5 at 054e1627 exercised native approval, mouse and keyboard selection, cancellation, and a replaced owner. The signed app rejected an old reference after navigation and clicked the intended button in a fresh snapshot.",
-    "fingerprint": "13dfaad6594be40d6fead1739303e03f75d78d64c4e4d3a3e888ca112f701a1f"
+    "evidence": "At d67f4dba, 39 tests in SessionBrowser, SessionBrowserContext, SessionBrowserStore and SessionBrowserPanel covered tab association, provider changes, selection, removal and drafting. Checked that the phone refers the user to the Mac for pointing. The CLI tutorial and the bundled host retain the same session checks. The picker, session and footer sources agree in Browser 0.12.7 and 0.12.12.",
+    "fingerprint": "c7a12cad3786b50f66b150ce7287d21db6b6ff385b266aa679dfa93cc533d051"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -73,15 +73,15 @@
   },
   "browser.utilities": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Traced health, profiles, skill, and serve in Browser 0.9.3 main.swift, the health handler in HttpServer.swift, and tab limits in Lifecycle.swift. Compared with the released help, --max-tabs, --idle-ttl, and bundled skill. The manual command checks health after service setup. The README request uses --version and leaves profiles untouched.",
-    "fingerprint": "6602545b7eafd487ebb0d36e7a3032e62fc4615f15e9ba4176ae777743de7f3d"
+    "date": "2026-12-17",
+    "evidence": "The page move preserved the utility examples. Compared all 22 excerpts in Browser 0.12.7 and 0.12.14, including idle and protected tabs. Ran the signed 0.12.7 binary with a disposable home. The loopback service, versioned health response, profile listing, embedded skill and cleanup passed without changing installed profiles.",
+    "fingerprint": "3551dfbac95c7344946ab9e91c31dcf580e2714ea0bc1fea22d1b03e9de3e1e7"
   },
   "browser.wait": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "At 9c1d3e27, main.swift requires a tab and a nonempty --selector or --text. In a disposable profile the signed 0.12.2 CLI exited 2 for a tab alone. A selector, visible text, and both together matched the sample buttons. Checked the two guides in HTML, Markdown, and the combined reference. Both use a tab ID and --selector main. Compared the selector and text examples in the packaged skill. Neither version of the Browser article runs wait.",
-    "fingerprint": "bff35d5f20d7f443f739fe10c55c293504ee5d02bf4b45862c3c0506737417a4"
+    "evidence": "The guide move preserved the examples. Compared the wait parser in Browser 0.12.7 and 0.12.14. With the signed 0.12.7 CLI and a temporary tab, a tab ID alone produced usage error 2. A button selector, its visible text and both together matched the same synthetic button. Checked the guide and skill examples against the required condition.",
+    "fingerprint": "cc9b8a8fc0f9fbf15947f86c09fa895acd529c5431dab01d25629c923cab8ae4"
   },
   "cli.approvals": {
     "assessment": "supported",
@@ -176,13 +176,13 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The renamed IOSSessionsView keeps the session question bound to the selected host and pass. The other reply and answer selectors match d455c86f. Run 49975285580 passed 3 CompanionForum, 5 ForumDrafts, 24 ForumHost, 9 SessionForumQuestion, and 34 MissionRecovery tests, including lost confirmation, changed questions, pending drafts, and a read before retrying. The iPhone simulator expanded the Forum panel. The terminal, timed claim, and template checks from the 0.7.44 review at 05fb627e apply to the same CLI sources.",
-    "fingerprint": "ddd8a352ea349642a2ab5325943d22928142ff3aadefcf1d158d537707b9bedc"
+    "evidence": "Replayed the terminal Forum at the 0.7.44 guide pin 05fb627e. Nine timed-claim checks passed. Compared key 3 and the project, thread and cursor fields with 0.7.49 and 0.7.51. The newer reader requests pages asynchronously. The terminal view remains read-only. Mac 0.14.71 tests covered reply, answer, pending drafts and refresh. The phone simulator used a sample Forum.",
+    "fingerprint": "7251269edb64609b0999176f4adbb2dbc085c01f31c2a3bc44e134a190104b05"
   },
   "cli.graphics": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. Compared the Pool text and graphic paths in ui.rs, provider_marks.rs, and graphics.rs. The changed span adds the attachment overlay. Provider marks and remaining quota use the same inputs as the prior release. The workspace render tests passed, and the signed TUI help includes both graphics overrides.",
+    "date": "2026-12-17",
+    "evidence": "Rendered the seven terminal captures from 0.7.51 at 9a593e89 using the synthetic checkout and a separate reference run. Compared the text fallback with Kitty at 52 and 104 columns. Claude personal fell from 2% to 0% and checkout moved to Claude work at 66%. Age restarted on the new harness. Both widths show provider marks. Only the wider Pool view includes the readiness gauge. Compared the 0.7.44 tutorial controls with the later renderer.",
     "fingerprint": "3958806b8ed8405d2176920d2a73fa86cfd263df1608cce1f0945c2593641fb6"
   },
   "cli.handoff": {
@@ -554,8 +554,8 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Followed the controls into IOSSessionsView. IOSCapture changes how text and PDF pages are previewed. IOSSharedPromptReview uses a five-line preview. Compared the transfer and confirmation boundaries with the prior pin. Run 49975285580 passed the ReviewedCapture, PhoneContext, and PromptShareInbox suites and the iPhone share, cancellation, restoration, and host switch fixtures.",
-    "fingerprint": "b702fbf69b84f99ef884921a45751ab89e5cd42fbcd99d54bfcad79722c26412"
+    "evidence": "Compared the 0.14.71 phone and host sources. ReviewedCapture and the capture route cap a reviewed file at 256 KiB. PromptShareInbox limits Shortcut context to 4,096 UTF-8 bytes. Followed the draft, confirmation, host choice, retry and recovery controls. Simulator runs 50043017498 and 50047785805 used synthetic material for sharing, returning, cancellation and pairing changes. The restored draft and held item are visible in the captures.",
+    "fingerprint": "9f3e6d1018914733ad0e78596dc4a5cdbc416141a3bbc3d28c4343bf39a2f973"
   },
   "ios.file-access": {
     "assessment": "supported",
@@ -584,8 +584,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The notarized ZIP and read-only disk image both contain arm64 Browser 0.12.3 build 44 from a0b732d1. Compared every file, mode, and link target with the signed standalone app identified by browser-release.json. Checked Command-Shift-B in KeyChord and AppDelegate, Open VaporBrowser in the View menu, and all 11 BrowserOpenTests in run 49975285580. Tested conditional requests separately in standalone Browser.",
-    "fingerprint": "0d03222e097332bb7df6caad5cc8eab30ab6cb66bee3aff638376ca4d6fee156"
+    "evidence": "Vapor for Mac 0.14.71 build 114 at d67f4dba. Compared the 590 entries in the embedded helper with the signed arm64 Browser 0.12.12 build 53 from a52313a4, including file modes and symlink targets. The manifest, ZIP digest and contained version agree. AppDelegate and MainWindowController bind the View action and Command-Shift-B. Checked the standalone service separately.",
+    "fingerprint": "057e060c7fc62294a50f59ecf50482775e7a9b8b70db0571458a8d1e62693eea"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -608,8 +608,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Verified both notarized downloads and the Sparkle signature. The app includes arm64 and sets macOS 14 as its minimum. Ran the tagged installer twice with the published ZIP in a temporary Applications directory. The tagged installer and the setup prompt both select CLI 0.7.46. All 19 host installer tests passed, including new, matching, newer, incomplete, and active hosts. The site setup tests exercised failed transfers, installation and service checks before import, and left launch to Finder.",
-    "fingerprint": "7641274eba1fd0c5c53030811e6411764d3969d48075f28b281ae4c586c8b4b6"
+    "evidence": "Matched the 0.14.71 installer at d67f4dba, the download links, both signed assets, and the installed app. Verified Gatekeeper, notarization, the Sparkle enclosure and signature, and the macOS 14 minimum. The script selects CLI 0.7.49 for a fresh host. The 19 installer cases cover matching and newer pairs, partial and mismatched installs, and when a new service starts. The workstation fixture stopped on a failed status check before importing sign-ins.",
+    "fingerprint": "ce7fcd8a392c8e49cf0e094f7d4f6dea48af3f5b29489440afa600e1ba784ebe"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -626,8 +626,8 @@
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. Traced the key map through MainWindowController, including focus cancellation before opening a selection. OlderSessions keeps Show older and scopes results to the selected source and filter. Compared the wide and compact session views, footer, and key labels in run 49975285580 with the shortcut table. All 12 MainWindowKeys and 7 OlderSession tests passed.",
-    "fingerprint": "ac14f0ffa4ebca8be1b669f4427fdce8e38e3a26aaef2096ac45a83ababc54c8"
+    "evidence": "At d67f4dba, followed the 90295b96 app key map through the Mac window and composer. The keyboard journey restored unsent text and selection. Seven older-session tests covered the next page and the explicit action. Compared the narrow and wide grid, host filter, menu panel and session detail with the joined status branch in SessionGridView. Scrolling continues after a page advances.",
+    "fingerprint": "e03689c7562a576118ce59a504de6a359b37a13aa708038a441fa26edb69890c"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -662,20 +662,20 @@
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared 19 selected sources with f5622580. VaporDraftHistory uses Markdown in the preview and expanded text with a separate reuse button. Ran the prompt history, filter, and editor tests, including cancellation, attachments, and restoring a draft. Selecting a link leaves the row alone. File paths, the host check, and the explicit send action are unchanged. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "bb5bbad86f681bb1c364733d2cf585d8926088f200ae50769c2370d887789db2"
+    "evidence": "Vapor for Mac 0.14.71 at d67f4dba. The prompt history and keyboard replays exercised reuse and unsent drafts. Traced prompt matching and recovery through SessionBrowser and CurrentPromptDraft. ModelPicker, PendingDispatch and nine RemoteAttachment tests cover host choice, a missing host, remote files and retrying on the original host. Named models and Ultra require a single target host.",
+    "fingerprint": "e1c237a94c817330e34da3c04b56d293a65999dd53e7d7d958e0ba0540a146ae"
   },
   "mac.recovery": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The changed PendingDispatchDetailView passes wheel input to the viewport. The recovery labels and connection checks match the last review. Run 49975285580 passed 58 PendingDispatch, 19 DispatchTimeout, and 31 QueuedDispatch tests covering a lost launch receipt, refusal, status checks, occupied drafts, and a changed connection.",
-    "fingerprint": "0e3499a4593ff9999e4d4d47c2e0a7ff454e8306cbcea5ca975699f8ff2d515e"
+    "evidence": "Checked the four actions at d67f4dba in PendingDispatch, its action handler and the idle editor guard. A launch receipt offers Check launch. A refusal allows Retry. An uncertain start offers Send again. Replayed recovery and ran the pending dispatch, file, sequence, store and 19 timeout tests, including a changed connection and an editor with unrelated work.",
+    "fingerprint": "e623b1dba2d53bb1ff0feee49660f97e80e37710cecaff687216624c29e79e12"
   },
   "mac.session-input": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. PoolStore reads the selected host before a permission decision. Checked the local host capability in DaemonFeatures, Reply and Queue in SessionInputControl, the menu and the pending update notice. The 30 SessionInput tests in run 49975285580 cover eligibility, the queue, missing receipts, cancellation, editing, and a changed connection.",
-    "fingerprint": "418ecc73d9ecc0b7231f34daa9910db80d6892d8b9e5f62dc95bc662c7aec402"
+    "evidence": "Compared the moved instructions with the previous guide and the 18 matching Mac excerpts at d67f4dba. Thirty SessionInput tests passed. The feature requires a running host advertising local-session-input-v1, introduced in 0.7.35. The default is local access. The one-hour grant, pending reply checks, Mission exclusion and relay boundary remain in the tagged host and Mac controls.",
+    "fingerprint": "9757fe21a775cf50af563c0262cec9a905751ffb9e11baab6c1ec7f549958676"
   },
   "mac.telemetry": {
     "assessment": "supported",
@@ -698,8 +698,8 @@
   "mcp.settings": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Verified the project and user locations against all three client references. Ran mcp-config for nine clients including the generic format in temporary homes. Compared the emitted paths and snippets. An unsupported client failed. No client settings were written.",
-    "fingerprint": "c5fe1b517d7f50bbddddffcf4eb56efa3d0bc7cb4c0558040471af94ec38d12d"
+    "evidence": "Moving the guide preserved the configuration table. Checked the pinned client references and the generated forms for Claude, Codex, Antigravity, OpenCode, Cursor, Windsurf, Zed, Goose and a generic client in a temporary home. The signed Browser 0.12.7 CLI returned the expected nine paths and the decoded generic HTTP URL ended at /mcp. No installed client configuration changed.",
+    "fingerprint": "cc88b788107a55c63766f035be9a80b13e2a2ef579dd408849a855386dea2382"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1526,8 +1526,8 @@
   "work.apps": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared NativeAppsPage with f5622580 and ran NativeAppsFlowTests and the native Apps replay. Saving a design produced an empty copy for the recipient. The sender kept the entries. Dates and tags use the interface face while notes render as Markdown. Tested a pinned item at two widths. Vapor 0.7.44 at 05fb627e passed the two-library store test and the native_apps_share_a_design_between_devices terminal journey. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "cfe01ad2404ad63991cc8133e8b5a968fa26544257697aee55ad975ec91e2649"
+    "evidence": "The 0.7.44 Apps replay and Mac 0.14.71 native replay both opened the library, edited an app and checked what a friend could reuse. Checked sharing and confirmation in the tagged store and the 0.7.49 and 0.7.51 terminal readers. Sharing signs the definition. The recipient starts with empty item data. Selection and scrolling preserve that boundary.",
+    "fingerprint": "e4fd0ec8e5937d12f7235b61b8c0bf43d52116e66ce44a08a6a85c4d7e5be0f2"
   },
   "work.field": {
     "assessment": "supported",
