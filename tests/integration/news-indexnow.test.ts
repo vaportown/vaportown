@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
@@ -67,4 +67,45 @@ it("only the manual dispatch uses the live site without a build receipt", t => {
   assert.deepEqual(run("workflow_run"), [...args, "--deploy-receipt", join(dir, "deployment/deploy.json")]);
   assert.deepEqual(run("workflow_dispatch"), args);
   assert.deepEqual(run("workflow_dispatch", "--all"), [...args, "--all"]);
+});
+
+it("only restores state.json from a successful run of the same workflow on main", t => {
+  const dir = mkdtempSync(join(tmpdir(), "indexnow-state-"));
+  t.after(() => rmSync(dir, { force: true, recursive: true }));
+  const run = { path: ".github/workflows/indexnow.yml", event: "workflow_run", head_branch: "main",
+    head_repository: { full_name: "team/site" }, status: "completed", conclusion: "success" };
+  const attempts = [run, { ...run, head_branch: "topic" }, { ...run, conclusion: "failure" },
+    { ...run, path: ".github/workflows/ci.yml" }, { ...run, head_repository: { full_name: "fork/site" } }];
+  const artifacts = attempts.map((entry, i) => {
+    writeFileSync(join(dir, "run-" + (i + 1)), JSON.stringify(entry));
+    return { id: 11 + i, name: "indexnow-fingerprints", expired: false, created_at: "2026-04-0" + (i + 1),
+      workflow_run: { id: i + 1 } };
+  });
+  const fake = `gh() {
+    case "$2" in
+      */artifacts\\?*) cat "$RUNNER_TEMP/artifacts" ;;
+      */runs/*) cat "$RUNNER_TEMP/run-$(basename "$2")" ;;
+      */artifacts/11/zip) echo accepted ;;
+      *) echo "unexpected artifact" >&2; return 1 ;;
+    esac
+  }
+  unzip() {
+    [[ "$1" == -p && "$3" == state.json && "$(cat "$2")" == accepted ]] || return 1
+    echo '{"https://vapor.town/":"known"}'
+  }\n`;
+  const state = join(dir, "state");
+  const execute = (entries: typeof artifacts) => {
+    writeFileSync(join(dir, "artifacts"), JSON.stringify({ artifacts: entries }));
+    return spawnSync("bash", ["--noprofile", "--norc", "-ec", fake + script("previous")], {
+      env: { GITHUB_REPOSITORY: "team/site", RUNNER_TEMP: dir, STATE: state, PATH: "/usr/bin:/bin" },
+      encoding: "utf8",
+    });
+  };
+  assert.equal(execute([]).status, 0);
+  assert.notEqual(execute(artifacts.slice(1)).status, 0);
+  assert.equal(existsSync(join(state, "state.json")), false);
+  const valid = execute(artifacts);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(readFileSync(join(dir, "before.json"), "utf8"), '{"https://vapor.town/":"known"}\n');
+  assert.equal(readFileSync(join(state, "state.json"), "utf8"), readFileSync(join(dir, "before.json"), "utf8"));
 });

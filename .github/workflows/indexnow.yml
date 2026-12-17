@@ -64,6 +64,7 @@ jobs:
             --name "vaportown-deploy-$DEPLOY_ID-$ATTEMPT" --dir "$RUNNER_TEMP/deployment"
           test -s "$RUNNER_TEMP/deployment/deploy.json"
       - name: Fetch previous accepted fingerprints
+        id: previous
         if: steps.deployment.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,13 +73,28 @@ jobs:
           set -euo pipefail
           mkdir -p "$STATE"
           : > "$RUNNER_TEMP/before.json"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=indexnow-fingerprints&per_page=100" \
-            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
-          if [ -n "$id" ]; then
+          # Artifact names are shared by all workflows. A job from a branch
+          # cannot establish which fingerprints IndexNow accepted on main.
+          candidates=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=indexnow-fingerprints&per_page=100" | \
+            jq -r '[.artifacts[] | select(.expired == false and .name == "indexnow-fingerprints")] |
+              sort_by(.created_at, .id) | reverse[] | [.id, .workflow_run.id] | @tsv')
+          if [[ -z "$candidates" ]]; then exit 0; fi
+          while read -r id run; do
+            [[ "$run" =~ ^[0-9]+$ && "$id" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$RUNNER_TEMP/producer.json"
+            jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .path == ".github/workflows/indexnow.yml" and .head_repository.full_name == $repo and
+              .head_branch == "main" and .status == "completed" and .conclusion == "success" and
+              (.event == "workflow_run" or .event == "workflow_dispatch")
+            ' "$RUNNER_TEMP/producer.json" > /dev/null || continue
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/fingerprints.zip"
-            unzip -q -o "$RUNNER_TEMP/fingerprints.zip" -d "$STATE"
+            unzip -p "$RUNNER_TEMP/fingerprints.zip" state.json > "$STATE/state.json"
             cp "$STATE/state.json" "$RUNNER_TEMP/before.json"
-          fi
+            echo "Restored fingerprints from IndexNow run $run."
+            exit 0
+          done <<< "$candidates"
+          echo "Could not verify the previous IndexNow inventory." >&2
+          exit 1
       - name: Submit changed URLs
         id: submit
         if: steps.deployment.outputs.skip != 'true'
