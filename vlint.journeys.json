@@ -3,7 +3,7 @@
   "journeys": {
     "explore-sessions": {
       "title": "Find a session, read its latest change and fork an earlier chapter",
-      "start": "Serve the site build on loopback and set VAPOR_URL. The session map replays public pull request reports from December 15, 2026. The pinned browser needs no sign-in or local model.",
+      "start": "Serve the site build on loopback and set VAPOR_URL. The session map replays public pull request reports through December 15, 2026. The pinned browser needs no sign-in or local model.",
       "steps": [
         {
           "action": "Open Sessions from the Lab index.",
@@ -22,7 +22,7 @@
         },
         {
           "action": "Return to Map and press Enter on Studio.",
-          "expect": "The reader opens at the latest chapter. It links to vapor-music#41.",
+          "expect": "The latest chapter links to vapor-music#41. Its 14:17 merge precedes the last activity at 14:23.",
           "image": "04-latest.png"
         },
         {
@@ -44,6 +44,11 @@
           "action": "Visit a related session, reset the replay and enter a search with no match.",
           "expect": "The page offers a reset. Clearing the search restores all 94 sessions and returns focus to search.",
           "image": "08-empty.png"
+        },
+        {
+          "action": "Open Tracing requirements to guides. Choose its first chapter with the keyboard.",
+          "expect": "Focus returns to chapter one of 27. Tab moves through the merge links to Fork from here.",
+          "image": "08-long-history.png"
         },
         {
           "action": "Open the map directly on a 320 px phone.",

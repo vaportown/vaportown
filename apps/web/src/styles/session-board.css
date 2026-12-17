@@ -311,6 +311,7 @@ body:has(.ss-sheet[open]) { overflow: hidden; }
 .ss-about h3,.ss-chapters h3 { font-size: 14px; font-weight: 700; color: var(--ink-dark); margin-top: 24px; }
 .ss-reading { background: var(--ss-fill); border-radius: 5px; padding: var(--inset); margin-top: 24px; }
 .ss-reading .ss-row { font-size: 11px; color: var(--ss-muted); margin-bottom: 10px; }
+.ss-reading h3.ss-row:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .ss-reading .ss-row span:last-child { white-space: nowrap; }
 .ss-reading .ss-branch { padding-top: 16px; margin-top: 12px; border-top: var(--ss-line); }
 .ss-branch p { font-size: 14px; }

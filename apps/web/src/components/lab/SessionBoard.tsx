@@ -33,7 +33,9 @@ function About({ edition, chapters }: { edition: Edition | undefined; chapters: 
           <h3>Reading the replay</h3>
           <p>At 14:45 on December 15, 2026 (UTC−4), 94 sessions had reported 735 merged pull requests.
             This replay includes the sessions we could match to public changes in the <a href="/buildlog#day-2026-12-15">buildlog</a>.
-            Names describe their latest changes. A new chapter begins when a session’s work moves to a different buildlog chapter.</p>
+            A new chapter begins when a session’s work moves to a different buildlog chapter.</p>
+          <p>Last activity is the most recent prompt or report we saw. Recent uses this time.
+            Chapters follow merge order. A report can arrive well after a merge.</p>
           <p>In progress means the latest recorded turn spans that moment. Follow-up means a newer request came after the last merge.
             Reported means we saw a delivery with no newer request. Unknown means the recording lacks an end time.
             None of these signals confirms a session was closed.</p>
@@ -236,11 +238,14 @@ export function SessionBoard({ replay, initial, edition }: { replay: Replay; ini
                 <Identity session={selected} topic={replay.topics[selected.topic]!} />
                 <h2>{selected.title}</h2>
                 <div className="ss-meta">
-                  {moment(selected.latest)}{selected.turns && " · " + selected.turns + (selected.turns === 1 ? " prompt" : " prompts")}
-                  {!!chapter && " · " + selected.chapters.length + (selected.chapters.length === 1 ? " chapter" : " chapters")}
+                  Last activity · {moment(selected.latest)}
+                  {chapter && <div>
+                    {selected.turns && selected.turns + (selected.turns === 1 ? " prompt · " : " prompts · ")}
+                    {selected.chapters.length}{selected.chapters.length === 1 ? " chapter" : " chapters"}
+                  </div>}
                 </div>
                 {chapter && <div className="ss-current">
-                  <h3>{selected.parent ? "Fork point" : edition?.heading ?? "Latest reported change"}</h3>
+                  <h3>{selected.parent ? "Fork point" : edition?.heading ?? "Latest merge · " + moment(chapter.at)}</h3>
                   {edition?.content?.(chapter, false) ?? <ChapterText chapter={chapter} />}
                 </div>}
                 <div className="ss-actions">

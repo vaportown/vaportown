@@ -111,6 +111,8 @@ async function desktop(page) {
   await button(page, "Map").click();
   await pick(page).press("Enter");
   const reader = page.getByRole("dialog", { name: "Session reader" });
+  assert.match(await reader.locator(".ss-meta").textContent(), /Last activity Dec 15 · 14:23/);
+  assert.match(await reader.locator(".ss-reading h3").textContent(), /Merged Dec 15 · 14:17/);
   assert.match(await reader.locator(".ss-reading").textContent(), /audition edits/);
   assert.equal(await reader.locator(".ss-reading a").last().getAttribute("href"),
     "https://github.com/vaportown/vapor-music/pull/41");
@@ -156,6 +158,22 @@ async function desktop(page) {
   await button(page, "Show all matches").click();
   assert.ok(await search.evaluate(el => el === document.activeElement));
   await selection(page, studio.key);
+  await page.locator('[data-cell="vlint-43"]').press("Space");
+  await selection(page, "vlint-43");
+  await pick(page).press("Enter");
+  const first = button(reader, /^Ch\. 1 /);
+  await first.focus();
+  assert.ok(await reader.evaluate(el => el.scrollTop > el.clientHeight));
+  await first.press("Enter");
+  const heading = reader.getByRole("heading", { name: /Earlier chapter/ });
+  assert.ok(await heading.evaluate(el => el === document.activeElement && el.getBoundingClientRect().top > 0));
+  assert.match(await heading.textContent(), /1 \/ 27/);
+  await shot(page, "08-long-history");
+  const linkCount = await reader.locator(".ss-reading a").count();
+  for (let i = 0; i <= linkCount; i++) await page.keyboard.press("Tab");
+  assert.ok(await button(reader, "Fork from here").evaluate(el => el === document.activeElement));
+  await page.keyboard.press("Escape");
+  await selection(page, "vlint-43");
 }
 
 async function phone(page) {

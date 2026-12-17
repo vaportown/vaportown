@@ -69,31 +69,41 @@ export function SessionReader({ session, topic, initial, content, onFork, close 
   close: () => void;
 }) {
   const last = session.chapters.length - 1;
-  const [index, setIndex] = useState(initial);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [choice, select] = useState<{ index: number }>();
+  const index = choice?.index ?? initial;
   const current = session.chapters[index];
   const earlier = index !== last;
+  useLayoutEffect(() => {
+    if (!choice || !heading.current) return;
+    // Move focus with the reading position, even when the selected button
+    // was several screens down. Tab visits this chapter's links and actions.
+    const reader = heading.current.closest("dialog");
+    if (reader) reader.scrollTop = 0;
+    heading.current.focus();
+  }, [choice]);
   return (
     <Sheet label="Session reader" close={close}>
       <Identity session={session} topic={topic} />
       <h2>{session.title}</h2>
       <div className="ss-meta">
-        {session.parent ? "Local fork" : "Started " + moment(session.started)} · Latest {moment(session.latest)}
+        {session.parent ? "Local fork" : "Started " + moment(session.started)} · Last activity {moment(session.latest)}
         {session.turns !== undefined && " · " + session.turns + (session.turns === 1 ? " prompt" : " prompts")}
       </div>
       {current ? (
         <>
           <div className="ss-reading">
-            <div className="ss-row">
-              <span>{earlier ? "Earlier chapter" : "Latest chapter"} · {moment(current.at)}</span>
+            <h3 className="ss-row" ref={heading} tabIndex={-1}>
+              <span>{earlier ? "Earlier chapter" : "Latest chapter"} · {current.changes.length > 0 && "Merged "}{moment(current.at)}</span>
               <span>{index + 1} / {last + 1}</span>
-            </div>
+            </h3>
             <div aria-live="polite">{content?.(current, true) ?? <ChapterText chapter={current} expanded />}</div>
             {earlier && (
               <div className="ss-branch">
                 <p>Start a copy through this chapter. Later changes stay in the original. This fork lasts until you reload.</p>
                 <div className="ss-row">
                   <button type="button" className="ss-action ss-primary" onClick={() => onFork(index)}>Fork from here</button>
-                  <button type="button" className="ss-link" onClick={() => setIndex(last)}>Back to latest ↑</button>
+                  <button type="button" className="ss-link" onClick={() => select({ index: last })}>Back to latest ↑</button>
                 </div>
               </div>
             )}
@@ -102,11 +112,7 @@ export function SessionReader({ session, topic, initial, content, onFork, close 
             <div className="ss-chapters" role="group" aria-label="Choose a chapter">
               <h3>Chapters</h3>
               {session.chapters.map((chapter, i) => (
-                <button type="button" key={i} aria-pressed={i === index} onClick={e => {
-                  setIndex(i);
-                  const reader = e.currentTarget.closest("dialog");
-                  if (reader) reader.scrollTop = 0;
-                }}>
+                <button type="button" key={i} aria-pressed={i === index} onClick={() => select({ index: i })}>
                   <span>{i === last ? "Latest" : "Ch. " + (i + 1)}</span>
                   <span>{chapter.summary}</span>
                   <span>{moment(chapter.at)}</span>
