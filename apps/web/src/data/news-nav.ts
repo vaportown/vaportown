@@ -22,6 +22,68 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "redis-linux-package-signing-key-rotation",
+    "title": "Redis replaces its compromised Linux package signing key",
+    "dek": "APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.",
+    "seoDescription": "Redis revoked its compromised Linux package signing key after a December 14 GitHub Actions breach. Replace the APT or RPM key before updating.",
+    "directAnswer": "If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-16",
+    "readingMinutes": 2,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://redis.io/blog/security-incident-redis-development-systems-122026",
+      "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt",
+      "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm"
+    ]
+  },
+  {
+    "slug": "gemini-live-duplex-session-billing",
+    "title": "Gemini Live Duplex 1 bills open sessions even during silence",
+    "dek": "Google also shipped Gemini Live 1 at token rates. Teams moving from Gemini 4 Live should check history seeding and inline media rules.",
+    "seoDescription": "Google launched Gemini Live 1 and Gemini Live Duplex 1. Compare per-second silence billing, token caching, transport rules, and Gemini 4 Live migration limits.",
+    "directAnswer": "Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16 on Free and Paid tiers. Duplex 1 streams simultaneous audio and video on v1beta, and paid sessions bill per second from connect to disconnect even during silence.",
+    "pillar": "generative-media-3d",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-16",
+    "readingMinutes": 2,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1",
+      "https://aistudio.google.com/docs/models/gemini-live-duplex-1.md",
+      "https://aistudio.google.com/docs/models/gemini-live-1.md"
+    ]
+  },
+  {
+    "slug": "windows-legacy-bios-boot-removal",
+    "title": "Future Windows releases remove Legacy BIOS boot code",
+    "dek": "Windows Insider Preview builds go UEFI-only in January 2027. Generation 1 VMs and Legacy BIOS installs cannot upgrade, while supported releases keep updates.",
+    "seoDescription": "Microsoft will drop Legacy BIOS boot code starting with January 2027 Insider builds. Check affected PCs, Hyper-V and Azure Generation 1 VMs, and support rules.",
+    "directAnswer": "Starting with January 2027 Insider Preview builds, future Windows 11 and Windows Server releases will require UEFI firmware. Microsoft is removing Legacy BIOS boot components, blocking upgrades and clean installs on Legacy BIOS machines and Generation 1 virtual machines.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-16",
+    "updatedAt": "2026-12-16",
+    "readingMinutes": 2,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/12/kb5143468-legacy-bios-boot-support-removal-from-future-windows-releases",
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/trusted-launch-existing-vm-gen-1"
+    ]
+  },
+  {
     "slug": "hcp-terraform-auto-apply-after-outage",
     "title": "HCP Terraform is back with auto-apply off",
     "dek": "Standard and Premium customers can save older audit records before December 28.",

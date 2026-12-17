@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-16T01:43:54.483Z
+- Updated: 2026-12-17T04:42:03.107Z
 
 ---
 
@@ -14,6 +14,24 @@
 We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.
 
 ## Latest stories
+
+### [Redis replaces its compromised Linux package signing key](https://vapor.town/news/redis-linux-package-signing-key-rotation)
+
+2026-12-16 · Engineering · [Markdown](https://vapor.town/news/redis-linux-package-signing-key-rotation.md)
+
+APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.
+
+### [Gemini Live Duplex 1 bills open sessions even during silence](https://vapor.town/news/gemini-live-duplex-session-billing)
+
+2026-12-16 · Media & 3D · [Markdown](https://vapor.town/news/gemini-live-duplex-session-billing.md)
+
+Google also shipped Gemini Live 1 at token rates. Teams moving from Gemini 4 Live should check history seeding and inline media rules.
+
+### [Future Windows releases remove Legacy BIOS boot code](https://vapor.town/news/windows-legacy-bios-boot-removal)
+
+2026-12-16 · Engineering · [Markdown](https://vapor.town/news/windows-legacy-bios-boot-removal.md)
+
+Windows Insider Preview builds go UEFI-only in January 2027. Generation 1 VMs and Legacy BIOS installs cannot upgrade, while supported releases keep updates.
 
 ### [HCP Terraform is back with auto-apply off](https://vapor.town/news/hcp-terraform-auto-apply-after-outage)
 
