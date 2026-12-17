@@ -18,7 +18,7 @@ const { drizzle } = require("drizzle-orm/d1");
 // Compare the production adapter and the original Drizzle statements on
 // separate, fully migrated SQLite databases. Physical rows expose binding
 // mistakes even if a read were to make the same mistake in the other direction.
-it("matches Drizzle on auth records, optional legacy columns, lookup scope, and inclusive time bounds", async () => {
+it("matches Drizzle on auth records and rate counts, and refuses link use and rotation at expiry", async () => {
   await fc.assert(fc.asyncProperty(
     fc.string({ maxLength: 40 }), fc.integer({ min: 1, max: 2_000_000_000_000 }),
     fc.nat(1_000_000), fc.constantFrom(-7, -257), fc.boolean(),
@@ -104,10 +104,25 @@ it("matches Drizzle on auth records, optional legacy columns, lookup scope, and 
           assert.ok(!failed.ok);
           assert.equal(failed.error.code, code);
         }
-        const once = await subject.consumeMagicLinkAtomic("link-2" + alice, at + 202);
+        const once = await subject.consumeMagicLinkAtomic("link-2" + alice, at + 201);
         assert.ok(once.ok);
         assert.equal(once.value.intent, "enterprise");
-        assert.equal((await subject.consumeMagicLinkAtomic("link-2" + alice, at + 202)).ok, false);
+        const replay = await subject.consumeMagicLinkAtomic("link-2" + alice, at + 202);
+        assert.ok(!replay.ok);
+        assert.equal(replay.error.code, "TOKEN_ALREADY_USED");
+        const expired = await subject.consumeMagicLinkAtomic("link-2" + bob, at + 202);
+        assert.ok(!expired.ok);
+        assert.equal(expired.error.code, "EXPIRED_TOKEN");
+
+        const active = await subject.getSession("s-" + (revoked ? bob : alice));
+        assert.ok(active && active.revokedAtMs === null);
+        const rotated = await subject.rotateSessionAtomic(active.id, {
+          ...active, id: "replacement", version: active.version + 1, createdAtMs: at + 700, expiresAtMs: at + 1400,
+        }, at + 700);
+        assert.ok(!rotated.ok);
+        assert.equal(rotated.error.code, "SESSION_EXPIRED");
+        assert.deepEqual(await subject.getSession(active.id), active);
+        assert.equal(await subject.getSession("replacement"), null);
       } finally {
         left.db.close();
         right.db.close();

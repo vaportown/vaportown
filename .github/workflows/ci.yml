@@ -61,7 +61,8 @@ jobs:
               .github/workflows/ci.yml .node-version package.json package-lock.json tsconfig.json tsconfig.base.json \
               specs scripts/run-tla.mjs packages/contracts packages/domain packages/adapters packages/db \
               apps/web/music apps/web/package.json tests/dst/music-dj-session.test.ts \
-              'tests/pbt/auth-*.test.ts' 'tests/support/auth-*.ts' tests/integration/d1-auth.test.ts tests/integration/ci-gate.test.ts; then
+              'tests/pbt/auth-*.test.ts' tests/pbt/d1-control-storage-pbt.test.ts 'tests/support/auth-*.ts' \
+              tests/integration/d1-auth.test.ts tests/integration/ci-gate.test.ts; then
             echo "formal=false" >> "$GITHUB_OUTPUT"
           else
             echo "formal=true" >> "$GITHUB_OUTPUT"

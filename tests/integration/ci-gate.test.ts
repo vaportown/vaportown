@@ -69,22 +69,28 @@ it("selects every sign-in model and comparison input, including removed files", 
     "specs/tla/AuthProtocol.tla", "specs/tla/AuthProtocol.cfg", "specs/tla/AuthProtocol.rate.cfg",
     "scripts/run-tla.mjs", "packages/contracts/src/auth.ts", "packages/domain/src/auth-machine.ts",
     "packages/domain/src/auth-service.ts", "packages/adapters/src/d1-auth-store.ts",
-    "tests/pbt/auth-pbt.test.ts", "tests/pbt/auth-oracle.test.ts", "tests/support/auth-commands.ts",
+    "tests/pbt/auth-pbt.test.ts", "tests/pbt/auth-oracle.test.ts", "tests/pbt/d1-control-storage-pbt.test.ts",
+    "tests/support/auth-commands.ts",
     "tests/support/auth-window.ts", "tests/integration/d1-auth.test.ts", "tests/integration/ci-gate.test.ts",
     "tests/dst/music-dj-session.test.ts",
   ]) assert.ok(files.has(input), `${input} must select the formal checks`);
   assert.ok(!files.has("README.md"));
 });
 
-it("builds the Lean oracle and requires a comparison in the same job", () => {
+it("requires TLC and the built Lean comparison unless the selector explicitly says false", () => {
   const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
   const lean = workflow.match(/^  lean:\n((?:    .*\n)+)/m)?.[1];
-  assert.ok(lean);
+  const tla = workflow.match(/^  tla:\n((?:    .*\n)+)/m)?.[1];
+  assert.ok(lean && tla);
+  for (const job of [lean, tla]) {
+    assert.match(job, /^    needs: \[changes\]$/m);
+    assert.doesNotMatch(job, /^    if:|continue-on-error/m);
+  }
+  assert.match(tla, /^        if: needs\.changes\.outputs\.formal != 'false'\n        run: npm run spec:tla$/m);
   const runs = [...lean.matchAll(/^        if: needs\.changes\.outputs\.formal != 'false'\n        run: (npm .*)$/gm)];
   assert.deepEqual(runs.map(match => match[1]), [
     "npm ci --ignore-scripts", "npm run spec:lean", "npm run test:auth-oracle",
   ]);
-  assert.doesNotMatch(lean, /continue-on-error/);
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   assert.equal(pkg.scripts["test:auth-oracle"],
     "VAPOR_REQUIRE_AUTH_ORACLE=1 node --import tsx --test tests/pbt/auth-oracle.test.ts");

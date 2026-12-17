@@ -10,7 +10,7 @@ import fc from "fast-check";
 import { DEFAULT_AUTH_POLICY, type AuthCommand, type AuthMachineState } from "@vaportown/contracts";
 import { createEmptyAuthState, stepAuthMachine, type AuthEvent } from "@vaportown/domain";
 import { commandSteps } from "../support/auth-commands.ts";
-import { windowRequests } from "../support/auth-window.ts";
+import { expiryCases, issuedAt, linkExpiresAt, sessionExpiresAt, verifiedAt, windowRequests } from "../support/auth-window.ts";
 
 const oracle = resolve("specs/lean/.lake/build/bin/vaportown-oracle");
 const required = process.env.VAPOR_REQUIRE_AUTH_ORACLE === "1";
@@ -119,12 +119,23 @@ it("compares every sign-in result, event and state against Lean", {
   assert.throws(() => compare(window, output.replace('"requestTimestampsByEmail"', '"missing"')),
     /Wrong event or state at step 1/);
 
+  const issue = { type: "IssueMagicLink", email, tokenHash: "tok", nowMs: issuedAt } as const;
+  const redeem = { type: "VerifyMagicLink", tokenHash: "tok", newAccountId: "a",
+    newSessionId: "s", nowMs: verifiedAt } as const;
+  for (const { offset, link, rotation } of expiryCases) {
+    assert.deepEqual(check([issue, { ...redeem, nowMs: linkExpiresAt + offset }]),
+      ["MagicLinkIssued", link]);
+    assert.deepEqual(check([
+      issue, redeem,
+      { type: "RotateSession", sessionId: "s", replacementSessionId: "r", nowMs: sessionExpiresAt + offset },
+    ]), ["MagicLinkIssued", "MagicLinkVerified", rotation]);
+  }
+
   const register = { type: "RegisterPasskey", accountId: "a", credentialId: "c",
     publicKeyBase64Url: "pk", label: " Key " } as const;
   const verify = { type: "VerifyPasskey", credentialId: "c", nextCounter: 1 } as const;
   assert.deepEqual(check([
-    { type: "IssueMagicLink", email, tokenHash: "tok", nowMs: 1 },
-    { type: "VerifyMagicLink", tokenHash: "tok", newAccountId: "a", newSessionId: "s", nowMs: 2 },
+    issue, redeem,
     { ...register, nowMs: 3 },
     { ...register, nowMs: 4 },
     { ...verify, newSessionId: "s", nowMs: 5 },
@@ -139,6 +150,8 @@ it("compares every sign-in result, event and state against Lean", {
     "SessionRevoked", "SESSION_REVOKED",
   ]);
 
+  assert.equal(comparisons, 33, "Expected all eight fixed histories before generating commands");
+
   // Stay within the common validator domain and Lean's natural-number counters.
   const steps = commandSteps([email, "bob@vaportown.dev"], 0);
   let generated = 0;
@@ -151,6 +164,6 @@ it("compares every sign-in result, event and state against Lean", {
     generated++;
   }), { numRuns: 40 });
   assert.equal(generated, 40);
-  assert.ok(comparisons >= 18 + generated);
-  t.diagnostic(`Lean compared ${comparisons} commands across 2 fixed and ${generated} generated histories`);
+  assert.ok(comparisons >= 33 + generated);
+  t.diagnostic(`Lean compared ${comparisons} commands across 8 fixed and ${generated} generated histories`);
 });
