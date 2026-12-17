@@ -5,9 +5,8 @@
  * Usage:
  *   node --import tsx scripts/vlint-shard.mjs --shard=1/4 --jobs=4 --url=http://127.0.0.1:4173
  */
-import { spawnSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
-import { resolve } from "node:path";
+import { loadProject } from "@vaportown/vlint";
+import { checkBatch } from "./vlint-shard-check.mjs";
 
 const argVal = (prefix) => process.argv.find((a) => a.startsWith(prefix))?.slice(prefix.length);
 
@@ -27,9 +26,8 @@ if (!url) {
   process.exit(1);
 }
 
-const configMod = await import(pathToFileURL(resolve("vlint.config.ts")).href);
-const config = configMod.default ?? configMod;
-const allStates = Object.keys(config.states ?? {});
+const project = await loadProject();
+const allStates = project.states.map(state => state.name);
 if (allStates.length === 0) {
   console.error("No states found in vlint.config.ts.");
   process.exit(1);
@@ -61,10 +59,10 @@ const otherStates = selected.filter(state => state !== "home");
 if (otherStates.length) batches.push({ states: otherStates, jobs });
 
 for (const batch of batches) {
-  const result = spawnSync(
-    "npx",
-    ["--no-install", "vlint", "check", "--jobs", batch.jobs, "--url", url, ...batch.states],
-    { stdio: "inherit", env: process.env },
-  );
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  const states = project.states.filter(state => batch.states.includes(state.name));
+  const status = checkBatch({ states, jobs: batch.jobs, url });
+  if (status !== 0) {
+    process.exitCode = status;
+    break;
+  }
 }
