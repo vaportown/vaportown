@@ -1,9 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText, GuideText } from "../components/HarnessText";
 import { Link } from "@tanstack/react-router";
 import { renderDocMarkdown } from "@vaportown/domain";
-import { ShortcutText } from "@vaportown/ui";
 import { withGuideLinks } from "../components/InlineCode";
 import { GuideTable } from "../components/GuideTable";
 import { CodeBlock } from "../components/CodeBlock";
@@ -52,9 +52,9 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
         <div className="docs-shell">
           <article className="docs-article">
             <header className="docs-header">
-              <GuideKicker index="#vapor-guides">{doc.eyebrow}</GuideKicker>
-              <h1 className="docs-title" tabIndex={-1}>{doc.title}</h1>
-              <p className="docs-desc"><ShortcutText text={doc.description} /></p>
+              <GuideKicker index="#vapor-guides">{harnessText(doc.eyebrow)}</GuideKicker>
+              <h1 className="docs-title" tabIndex={-1}>{harnessText(doc.title)}</h1>
+              <p className="docs-desc"><GuideText text={doc.description} /></p>
               <GuideActions path={doc.mdPath} value={viewMode} onChange={setViewMode} />
             </header>
 
@@ -75,7 +75,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                     key={section.id}
                   >
                     <h2 className="anchor-heading">
-                      <span className="anchor-heading-text"><ShortcutText text={section.heading} /></span>
+                      <span className="anchor-heading-text"><GuideText text={section.heading} /></span>
                       <a
                         href={`#${section.id}`}
                         className="anchor-link"
@@ -152,7 +152,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                     <NerdGlyph name="arrowLeft" size="sm" />
                     <span>Previous</span>
                   </span>
-                  <span className="pager-title">{prev.navLabel}</span>
+                  <span className="pager-title">{harnessText(prev.navLabel)}</span>
                 </Link>
               ) : (
                 <div />
@@ -168,7 +168,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                     <span>Next</span>
                     <NerdGlyph name="arrowRight" size="sm" />
                   </span>
-                  <span className="pager-title">{next.navLabel}</span>
+                  <span className="pager-title">{harnessText(next.navLabel)}</span>
                 </Link>
               )}
             </nav>
@@ -191,7 +191,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                           data-active={item.slug === doc.slug}
                           aria-current={item.slug === doc.slug ? "page" : undefined}
                         >
-                          <span>{item.navLabel}</span>
+                          <span>{harnessText(item.navLabel)}</span>
                         </Link>
                       </li>
                     ))}

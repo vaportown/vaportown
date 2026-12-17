@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "@vaportown/ui";
 import { withGuideLinks } from "../components/InlineCode";
@@ -61,7 +62,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
             </nav>
           </header>
           <section id="matrix">
-            <h2>{page.table.title}</h2>
+            <h2>{harnessText(page.table.title)}</h2>
             <CompareTable {...page.table} mark={toolMark} />
           </section>
         </div>
@@ -70,16 +71,16 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
       <section className="panel t-paper compare" id="guide">
         <div className="panel-inner compare-reading">
           <nav aria-label="Guide sections">
-            <a href="#matrix" className="sl-link">{page.table.title}</a>
+            <a href="#matrix" className="sl-link">{harnessText(page.table.title)}</a>
             {page.sections.map(section => (
-              <a key={section.id} href={`#${section.id}`} className="sl-link">{section.heading}</a>
+              <a key={section.id} href={`#${section.id}`} className="sl-link">{harnessText(section.heading)}</a>
             ))}
             <a href="#faq" className="sl-link">Frequently asked questions</a>
           </nav>
           <div>
             {page.sections.map(section => (
               <section key={section.id} id={section.id}>
-                <h2>{section.heading}</h2>
+                <h2>{harnessText(section.heading)}</h2>
                 {section.paragraphs.map((paragraph, i) => (
                   <p key={i}>{withGuideLinks(paragraph)}</p>
                 ))}
@@ -87,7 +88,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                 {section.references && (
                   <ul className="doc-bullets">
                     {section.references.map(([label, href]) => (
-                      <li key={href}><a href={href} className="sl-link">{label}</a></li>
+                      <li key={href}><a href={href} className="sl-link">{harnessText(label)}</a></li>
                     ))}
                   </ul>
                 )}
@@ -97,13 +98,13 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
               <h2>Frequently asked questions</h2>
               {page.faqs.map(faq => (
                 <article key={faq.question}>
-                  <h3>{faq.question}</h3>
+                  <h3>{harnessText(faq.question)}</h3>
                   <p>{withGuideLinks(faq.answer)}</p>
                 </article>
               ))}
               <nav className="compare-links" aria-label="Related resources">
                 {page.related.map(([label, href]) => (
-                  <a key={href} href={href} className="sl-link">{label}</a>
+                  <a key={href} href={href} className="sl-link">{harnessText(label)}</a>
                 ))}
               </nav>
             </section>
@@ -115,7 +116,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                   <NerdGlyph name="arrowLeft" size="sm" />
                   <span>Previous comparison</span>
                 </span>
-                <span className="pager-title">{prev.navLabel}</span>
+                <span className="pager-title">{harnessText(prev.navLabel)}</span>
               </Link>
             ) : <div />}
             {next && (
@@ -124,7 +125,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                   <span>Next comparison</span>
                   <NerdGlyph name="arrowRight" size="sm" />
                 </span>
-                <span className="pager-title">{next.navLabel}</span>
+                <span className="pager-title">{harnessText(next.navLabel)}</span>
               </Link>
             )}
           </nav>

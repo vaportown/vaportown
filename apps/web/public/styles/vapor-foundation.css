@@ -199,3 +199,24 @@ td[data-label]::before, input::file-selector-button {
   --font-role: var(--font-mono);
   font-family: var(--font-role);
 }
+
+/* Keep the icon and name together. Only reading text gets a chip. */
+.harness-name { white-space: nowrap; }
+.harness-name img {
+  width: 1.1em;
+  height: auto;
+  margin-right: .28em;
+  vertical-align: -.2em;
+}
+:where(p:not([data-type="ui"]), .doc-bullets, .plan-features, .md-prose li, blockquote, td.is-prose, [data-type="reading"]) .harness-name {
+  padding: .06em .32em .1em .22em;
+  border-radius: .36em;
+  box-shadow: inset 0 0 0 1px var(--rule, var(--rule-on-dark));
+  background: var(--surface-sub);
+  font-size: .9em;
+}
+
+:is(h1, h2) .harness-name img {
+  width: .86em;
+  vertical-align: -.08em;
+}

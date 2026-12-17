@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import { useEffect, useId, useRef, useState } from "react";
 import { NerdGlyph } from "./NerdGlyph";
 import "./page-outline.css";
@@ -87,7 +88,7 @@ export function PageOutline({ headings }: { readonly headings: readonly OutlineI
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 expand(false);
               }}>
-              {item.label}
+              <span>{harnessText(item.label)}</span>
             </a>
           </li>
         ))}

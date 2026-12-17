@@ -25,9 +25,13 @@ test("the workflow names the released fixture host and distinguishes the sample 
   const item = WORKFLOWS.find((row) => row.slug === "check-a-guide")!;
   assert.equal(item.host, replay.host);
   assert.equal(item.evidence, "Released host replay");
+  const standIns = "local stand-ins for " + replay.clients.join(" and ");
+  for (const path of ["/workflows", workflowPath(item)] as const) {
+    assert.ok(systemMarkdown(path).includes(standIns));
+    assert.ok(text(parseFragment(systemArticleHtml(path))).includes(standIns));
+  }
   for (const index of [systemMarkdown("/workflows"), systemArticleHtml("/workflows")]) {
     assert.ok(index.includes(replay.host + " replay for Vapor " + release.version));
-    assert.ok(index.includes("local stand-ins for " + replay.clients.join(" and ")));
   }
   assert.equal(replay.liveSubscription, false);
   const repo = "https://github.com/vaportown/vapor";
@@ -35,7 +39,6 @@ test("the workflow names the released fixture host and distinguishes the sample 
     assert.ok(guide.includes(replay.host + " replay for Vapor " + release.version));
     assert.ok(guide.includes(repo + "/blob/" + release.commit + "/" + replay.script));
     assert.ok(guide.includes(repo + "/releases/tag/v" + release.version));
-    assert.ok(guide.includes("local stand-ins for " + replay.clients.join(" and ")));
     assert.ok(guide.includes("without a live subscription"));
     assert.ok(guide.includes("vapor mission signal guide release.published"));
     assert.equal(guide.includes("vapor mission signal " + replay.project + " " + replay.event), false);

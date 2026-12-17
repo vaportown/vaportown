@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect, useMemo, useState } from "react";
 import type { BuildlogDataset } from "@vaportown/contracts";
 import {
@@ -381,7 +382,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
                   const providerTurns = events.filter((event) => buildlogProviderOf(event) === source.provider).length;
                   return (
                     <tr key={source.provider} data-provider={source.provider}>
-                      <th scope="row">{PROVIDERS[source.provider].label}</th>
+                      <th scope="row">{harnessText(PROVIDERS[source.provider].label)}</th>
                       <td>{tokenNumber(usage?.inputTokens ?? null)}</td>
                       <td>{tokenNumber(usage?.cachedInputTokens ?? null)}</td>
                       <td>{tokenNumber(usage?.outputTokens ?? null)}</td>
@@ -410,7 +411,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
                 <tbody>
                   {workers.map((row) => (
                     <tr data-provider={row.provider} key={row.provider}>
-                      <th scope="row">{PROVIDERS[row.provider].label}</th>
+                      <th scope="row">{harnessText(PROVIDERS[row.provider].label)}</th>
                       <td>{tokenNumber(row.inputTokens)}</td>
                       <td>{tokenNumber(row.cachedInputTokens)}</td>
                       <td>{tokenNumber(row.outputTokens)}</td>
@@ -424,8 +425,8 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
             </div>
           )}
           <p className="be-caption">
-            Antigravity and Claude separate fresh input from cache reads (with Claude cache writes
-            included once in input). Codex includes cache reads in input and reasoning in output.
+            {harnessText("Antigravity and Claude separate fresh input from cache reads (with Claude cache writes")}
+            {harnessText("included once in input). Codex includes cache reads in input and reasoning in output.")}
           </p>
         </details>
 
@@ -467,12 +468,12 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
             ))}
           </div>
           <div className="be-selection-label" aria-live="polite">
-            <strong>{sourceTitle}</strong> · {summary.prompts} prompts · {summary.sessions}{" "}
+            <strong>{harnessText(sourceTitle)}</strong> · {summary.prompts} prompts · {summary.sessions}{" "}
             sessions · {summary.mergedPRs} linked merged PRs
           </div>
           {summary.prompts === 0 && (
             <div className="be-source-empty" role="status">
-              <strong>{sourceTitle} is prepared for its first captured Vapor conversation.</strong>
+              <strong>{harnessText(sourceTitle)} is prepared for its first captured Vapor conversation.</strong>
               <p>There is no sample to estimate yet.</p>
               <button type="button" onClick={() => chooseProvider(null)}>
                 Return to all sources

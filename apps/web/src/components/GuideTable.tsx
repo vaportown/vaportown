@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import type { DocTable } from "@vaportown/contracts";
 import type { ReactNode } from "react";
 import { classifyProseColumns } from "../lib/table-columns";
@@ -24,7 +25,7 @@ export function GuideTable({ table, render, reading }: {
       <table className="doc-table cmp-table">
         <thead>
           <tr>
-            {table.headers.map(header => <th key={header} scope="col">{header}</th>)}
+            {table.headers.map(header => <th key={header} scope="col">{harnessText(header)}</th>)}
           </tr>
         </thead>
         <tbody>

@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { inspectPage } from "@vaportown/vlint";
+import { HARNESS_META } from "../apps/web/src/data/harnesses.ts";
 import { assertVerticalAlignment } from "./navigation-assertions.mjs";
 
 // Pin both halves of mixed content independently of the markup and the CSS.
@@ -63,6 +64,64 @@ async function checkExamples(page, examples) {
     assert.ok(face.includes(expected === "reading" ? "IBM Plex Sans" : "OpenMono Nerd"),
       [page.url(), selector, face, expected].join(" "));
   }
+}
+
+// spec[verify ui.design.site-and-app]
+// Check the reading view on a phone and the interactive page on desktop.
+// Script-free HTML cannot rely on client code to repair a missing label.
+async function checkHarnessNames(page, path) {
+  const clients = Object.values(HARNESS_META);
+  if (path === "/" || path === "/harness") {
+    const names = page.locator(".hero-sub .harness-name");
+    assert.deepEqual(await names.allTextContents(), clients.map(client => client.label), path);
+  }
+  if (path === "/harness") {
+    const cards = page.locator("#commands .col-card");
+    assert.deepEqual(await cards.locator("h3 .harness-name").allTextContents(), clients.map(client => client.label));
+    assert.deepEqual(await cards.locator("code").allTextContents(), clients.map(client => "vapor " + client.binary));
+  }
+  if (path === "/docs/cli-skills-and-mcp-setup") {
+    const link = page.getByRole("link", { name: "Antigravity", exact: true })
+      .and(page.locator('td a[href="https://antigravity.google/docs/skills/"]'));
+    assert.equal(await link.locator(".harness-name").count(), 1, "Keep the mark inside the named skills link.");
+  }
+  const failures = await page.locator(".harness-name").evaluateAll(async labels => {
+    const problems = [];
+    const context = document.createElement("canvas").getContext("2d");
+    for (const label of labels) {
+      const icon = label.querySelector(":scope > img");
+      if (!icon || icon.getAttribute("alt") !== "" || label.querySelector("a, button, .harness-name") ||
+          label.closest("pre, code, kbd, select, [data-type=code]") || label.tabIndex >= 0) {
+        problems.push([label.textContent, "duplicate, interactive, or literal"]);
+        continue;
+      }
+      if (!label.getClientRects().length) continue;
+      await icon.decode();
+      const box = icon.getBoundingClientRect();
+      const style = getComputedStyle(label);
+      const em = parseFloat(style.fontSize);
+      if (box.width < .8 * em || box.width > 1.3 * em || Math.abs(box.height - box.width) > 1) {
+        problems.push([label.textContent, "size", box.width, box.height, em]);
+      }
+      if (label.closest(".hero-sub, #commands h3")) {
+        // Compare the icon center with the ink of a capital, independent of line spacing.
+        const baseline = document.createElement("span");
+        baseline.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+        label.append(baseline);
+        const y = baseline.getBoundingClientRect().top;
+        baseline.remove();
+        context.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+        const center = y - context.measureText("H").actualBoundingBoxAscent / 2;
+        if (Math.abs(box.top + box.height / 2 - center) > 1) problems.push([label.textContent, "alignment"]);
+        const chip = style.boxShadow !== "none";
+        if (chip !== Boolean(label.closest(".hero-sub"))) problems.push([label.textContent, "border"]);
+      }
+      const list = label.closest(".page-outline ol");
+      if (list && list.scrollWidth > list.clientWidth + 1) problems.push([label.textContent, "outline overflow"]);
+    }
+    return problems;
+  });
+  assert.deepEqual(failures, [], path);
 }
 
 // Distinguish code and interface even though both ship with the same family.
@@ -137,6 +196,7 @@ export async function verifySiteTypography(page, origin) {
       assert.equal(response?.status(), 200, path);
       if (path === "/directory") await showDirectorySummaries(mobile);
       await checkExamples(mobile, runsByPath.get(path));
+      await checkHarnessNames(mobile, path);
       assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
     }
     const column = mobile.locator("td.is-prose[data-label]").first();
@@ -230,6 +290,7 @@ export async function verifySiteTypography(page, origin) {
     await assertVerticalAlignment(page);
     const examples = runsByPath.get(path);
     if (examples) await checkExamples(page, examples);
+    await checkHarnessNames(page, path);
     if (path === "/music/docs") {
       // The editor enhances a sample below the introduction. It must leave the reader at the title.
       await page.locator(".score-source .cm-editor").first().waitFor();

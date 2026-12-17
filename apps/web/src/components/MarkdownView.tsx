@@ -1,9 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { GuideText } from "./HarnessText";
 import { Fragment, type ReactNode } from "react";
 import { marked, type Token, type Tokens } from "marked";
-import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
+import { Kbd, matchWholeShortcut } from "@vaportown/ui";
 import { InlineCode } from "./InlineCode";
 import { CodeBlock } from "./CodeBlock";
 import { VaporDiagram } from "./VaporDiagram";
@@ -43,7 +44,7 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
         }
         return (
           <Fragment key={key}>
-            <ShortcutText text={t.text} />
+            <GuideText text={t.text} />
           </Fragment>
         );
       }
@@ -205,7 +206,7 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string,
         }
         return (
           <Fragment key={key}>
-            <ShortcutText text={t.text} />
+            <GuideText text={t.text} />
           </Fragment>
         );
       }

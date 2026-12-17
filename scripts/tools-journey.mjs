@@ -68,6 +68,13 @@ async function discover() {
   await picker.press("Enter");
   const menu = page.getByRole("dialog", { name: "Model", exact: true });
   const query = menu.getByRole("combobox");
+  await query.fill("Claude Fable");
+  const fable = menu.getByRole("option", { name: /^Claude Fable/ });
+  assert.equal(await fable.locator(".harness-name").textContent(), "Claude");
+  await query.press("Enter");
+  assert.equal(await picker.locator(".harness-name").textContent(), "Claude");
+  assert.match(await picker.getAttribute("aria-label"), /^Model: Claude Fable/);
+  await picker.press("Enter");
   await query.fill("OpenAI");
   assert.equal(await menu.getByRole("option").count(), 2);
   await assertViewport(page, menu);

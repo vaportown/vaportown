@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useState } from "react";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
@@ -65,7 +66,7 @@ export function RexEcosystemMapFigure() {
         <h4><a href={decision.source}>{decision.title}</a></h4>
         <dl className="vb-kv-grid">
           <div><dt>What to inspect</dt><dd data-type="reading">{decision.view}</dd></div>
-          <div><dt>Next step</dt><dd data-type="reading">{decision.next}</dd></div>
+          <div><dt>Next step</dt><dd data-type="reading">{harnessText(decision.next)}</dd></div>
         </dl>
       </div>
       <figcaption className="vb-fig-cap">
@@ -1265,12 +1266,12 @@ export function RexSwapTimelineFigure() {
           style={{ marginTop: "12px" }}
         >
           <div className="vb-receipt-head">
-            <h4>{activePhase.title}</h4>
+            <h4>{harnessText(activePhase.title)}</h4>
             <span className="vb-status-pill" data-tone="err">
               {activePhase.windowLabel}
             </span>
           </div>
-          <p>{activePhase.detail}</p>
+          <p>{harnessText(activePhase.detail)}</p>
           <p style={{ marginBottom: 0 }}>
             <strong>Condition</strong> <code>{activePhase.invariant}</code>
           </p>

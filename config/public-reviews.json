@@ -788,8 +788,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Matched the two fallback links in the generated Music guide to the packaged 2.12.0 language and reference files. Compared language.md, reference.md, composing.md, stems.md, and dj.md byte for byte with the installed package. The loaded guide showed numeric and explanation columns in their assigned faces.",
-    "fingerprint": "a7093c52c86ecb48aaf922a0e5907f0934ee68ea62ad2a18b6f49e4921c69c70"
+    "evidence": "The script-free Music guide links to language.md and reference.md in the same versioned folder. Compared those files and composing.md, stems.md, and dj.md byte for byte against the installed vapor-music 2.12.0 package. The generated folder is 2.12.0-b77acf59c6e61196. Replayed the Music and DJ journeys, including the narrow player and recovery.",
+    "fingerprint": "3a87a99e48815a924e40d5809004730fb41d1be83b36ca2a6dd44c45f1efc027"
   },
   "music.samples": {
     "assessment": "supported",
@@ -872,8 +872,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "The 17 topic records and the two feeds match the previous edition at e4781aa6. The News integrity check passed. Compared source links, dates, review credits, and article text in the generated HTML and Markdown. Replayed read-vapor-news with and without scripts and followed the cited source and discussion links in the narrow and wide layouts.",
-    "fingerprint": "ac354d01c50e31bc2b54eaf87684b8749d0054e6b740b6829537c7bc1ef2e0d9"
+    "evidence": "Compared the source titles, links, review dates, and credits on both sides of 25610787. Inline marks preserve the source text. The News integrity check passed for 17 topics. The archive, JSON and RSS tests passed, including the second RSS address. Replayed read-vapor-news on narrow and wide views with and without scripts. Verified the Antigravity source link inherits the title size and the publisher line retains its own type.",
+    "fingerprint": "ef8a3de5083cb5726e60f84993d6b51a5ff95e7eb79b1fab8268017cdb0fbeab"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -937,9 +937,9 @@
   },
   "pricing.example.models": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The simulator reads the planFeeUsd and model label from each model page. The three starting examples use Sonnet at $20 on Cursor, Sonnet at $100 on the Claude plan page, and Carbon at $200 on Gemini. The HTML and Markdown name the same budgets. Changing only a different model’s default left these examples alone.",
-    "fingerprint": "95d021d6b6f1692783a21ccb34da2fdfa15ab18ed3e736800cf6c530f18a3ffa"
+    "date": "2026-12-17",
+    "evidence": "Compared defaultSimulator in models.ts with the label and budget in each HTML and Markdown example. Cursor starts at $20 and Claude at $100 with Claude Sonnet 5.5. The Gemini example starts at $200 with Gemini 4 Carbon. All 12 editorial pricing tests passed, including the exact text of the model cells.",
+    "fingerprint": "9e13b8f367ccbe3dbd90b072d7cb2a527215d524d134bda27e4a76bbc934c1bc"
   },
   "pricing.example.opus": {
     "assessment": "supported",
@@ -979,9 +979,9 @@
   },
   "pricing.planner": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "All seven example rows matched in HTML and Markdown. The three fees sum to $599.99 before rounding to $600. The sample budgets cover 120 of 150 turns in five hours, leaving 30. At 22 days and 1.96 cents per turn, 5,280 turns cost $103.49. Changing fees, including cents, left demand and API cost intact. Varying panes, pace, hours, days, and API price preserved the fee. The replay showed 99% at 149 turns, 100% after adding one, and $528.00 at ten cents per turn.",
-    "fingerprint": "947e06087aadc77ee29da8719f233f47e8a9c333c734584325cf019e66ea0c4b"
+    "date": "2026-12-17",
+    "evidence": "Compared all seven plan defaults and the calculator with 25610787. The three-plan starting fee rounds $599.99 to $600. The example supplies 120 of 150 turns and reaches full coverage with 30 more. With three panes, eight hours, ten turns per hour, and 22 days, 5,280 turns at 1.96 cents give $103.49. Tested fees with cents and zero. A changed fee changes the ratio and leaves the turn count and API cost intact.",
+    "fingerprint": "2e3436abb7701b746a49b05f0ce3d3c65f42f485db970eea5b425299e073797e"
   },
   "pricing.reference": {
     "assessment": "supported",
@@ -1100,8 +1100,8 @@
   "site.app-recovery": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the Spaces page with e4781aa6. The type role changes leave the local recovery code and request policy intact. Replayed recover-saved-design and the fragment tests. The two signed fixtures retained their exact bytes. Broken fragments, empty storage, and isolated backups kept other sign-ins and signing keys out of the export. The backup remained read-only. The versioned stylesheet URL matches the shared foundation bytes. The observer admits that precise query on a stylesheet GET only. Repeated the backup replay with this check.",
-    "fingerprint": "7dbf768aa165c35fc110fdba290fc139558ae3b4611eade73897169c7100467b"
+    "evidence": "Compared the Spaces document and recovery sources against 25610787. The page requests the versioned foundation sheet. The local data, export, and request rules are unchanged. Replayed recover-saved-design and the portable app properties with synthetic profiles. Verified signed design and publisher bytes in the link fragment, rejected damaged links, and kept other sign-ins and signing keys out of the local export.",
+    "fingerprint": "38f6f532786c907215c80499915a75270c1c848b4814cba911e56cf679496a11"
   },
   "site.discovery": {
     "assessment": "supported",
@@ -1298,8 +1298,8 @@
   "tools.local-inputs": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the Markdown, built HTML, and three tool handlers. Ran node scripts/tool-inputs.mjs with intercepted analytics. A sample restored the edited draft. Changing the pasted crawler file changed the exclusion count from one to zero. Additional turns took coverage from 80% to 100% and back. Neither the pasted content nor model and directory searches entered requests, URLs, or browser storage. The observer accepts the exact stylesheet digest from the built file. It caught an extra parameter, an attempted write, and a page view containing input.",
-    "fingerprint": "07e2e82c597fbddada0fb9d8a2182076b14d40ad0ced1cf48f8912342df8114f"
+    "evidence": "Ran tool-inputs.mjs with intercepted requests and replayed use-vapor-tools. Edited the instruction draft, pasted crawler rules, and took plan coverage from 80% to 100% and back. The input marker and turn count stayed local. Four fixed local icon paths are available to image requests. A URL with a query, a write, and a sample that sent input all tripped the controls. Verified that typing a model name and changing the selection by keyboard retain the option value.",
+    "fingerprint": "042a7969780ab2e7f42da048b4d0e47112e54c88353ea3fc0629882c58fe224e"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -1496,8 +1496,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Against fff69445 the weekly calculator change marks the figure label. The data, six benchmark rows, rate date, and reader versions agree with the article. Compared the download and the paired benchmark with Trail 0.6.10 at 4ecd3611. Replayed read-vapor-blog at phone and desktop widths. The interruption cleared the estimate, the $514 example yielded $2,202.86 and 11.0×, and a zero entry showed a field error. The study keeps observed and partial measurements separate.",
-    "fingerprint": "6f4f57c14a2d05f7bea715dd8f69497daf0a42e8a0b319e941282ade49efdc73"
+    "evidence": "Compared SubscriptionMeter and the post with 25610787. Only the label presentation changes. Checked the December 13 meter readings and the separate December 3 rate estimates in the HTML and Markdown against the study data. The subscription meter properties distinguish the partial Google sample from the full Claude and Codex readings. Replayed read-vapor-blog, including the $514 input and an interrupted edit. Both receipt examples retain the rate date.",
+    "fingerprint": "d9f7cd1a54b1a113e5b668fc4f95925ed8ae99de77156f5ac55398dae6ea8ba5"
   },
   "vocab.methods": {
     "assessment": "supported",
@@ -1513,9 +1513,9 @@
   },
   "vocab.skill": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the site preview, download, both clipboard paths, and project copies for Codex and Claude Code with the generated skill. At 320 and 1280 pixels, Tab reached Status and Reset. Escape returned to Filter, and the tooltip kept focus on its button. With a contrast finding in vlint 0.9.4, look exited 0 and check exited 1. Accepting that finding changed check to 0. The repository install, the deployed skill, and the ClawHub 1.0.0 download match byte for byte.",
-    "fingerprint": "26cbef33bee4e631818bcd324984420572d341f2d54cd3999c46d026c5cff0ab"
+    "date": "2026-12-17",
+    "evidence": "Read the generated vapor-design-vocab skill and compared its interaction, failing case, and neighboring control steps with the download and the HTML preview. Confirmed .agents/skills/vapor-design-vocab/SKILL.md for Codex and .claude/skills/vapor-design-vocab/SKILL.md for Claude Code. Replayed explore-ui-glossary on phone and desktop, including keyboard interaction and clipboard recovery.",
+    "fingerprint": "cb16823ce995778724f3d18d5a75982faefd1f1a6631f85213b37b321b4032db"
   },
   "work.apps": {
     "assessment": "supported",
@@ -1543,9 +1543,9 @@
   },
   "workflow.replay": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Verified the 0.7.12 Apple silicon archive and script hashes, job 149363757465 and script at 35c266f5. Replayed the published binaries on macOS arm64 with local Rex and Claude stand-ins. The sample recovered after a restart, a Forum answer, the repeated request and a fuel overrun. Its sample project and review.published event differ from guide and release.published. HTML and Markdown disclose the stand-ins.",
-    "fingerprint": "23054354e729f1e71717f89723451a80535189ecebebe61f318dea9593e9a942"
+    "date": "2026-12-17",
+    "evidence": "Verified the SHA-256 of the Vapor 0.7.12 Apple silicon archive and test-mission-lifecycle.py at 35c266f5. Job 149363757465 passed. Replayed the binaries on macOS arm64 with local Rex and Claude stand-ins. Verified restart, Forum answer, event handling, and overrun recovery. The HTML and Markdown name both stand-ins. The example signals guide with release.published. The fixture uses sample and review.published.",
+    "fingerprint": "048769e19ba5aacd783b717e6220e6d9083ede0c3f4edaa0c2714aa8111e3101"
   },
   "workflow.scheduler": {
     "assessment": "supported",

@@ -133,6 +133,24 @@ Keep the product inside a demo true to its own interface. Use release captures f
 
 Canvas and standalone SVG use `VAPOR_FONT_FAMILY` from `@vaportown/ui/typography`. Rebuild the music desk's GPU glyph atlas from the bundled regular and bold faces with `python3 scripts/build-music-type.py` (Pillow with WOFF2 support). `npm run test:unit` checks the foundation, documents and atlas provenance. Against a fresh build with `VAPOR_URL` set, run `npm run test:navigation -- --section=typography` for rendered type coverage.
 
+#### Harness names on the site
+
+Keep the name in the sentence. In “Run Claude Code with your subscription,” set the sentence in reading type. Give “Claude Code” one compact chip in interface type. In a launch card, put a larger icon beside the unboxed heading and keep the command on its own line in code type.
+
+| Context | Treatment |
+| --- | --- |
+| Introduction, explanation, list of steps, or reading cell | Keep the name and icon together. Let the sentence wrap on either side. Leave commas, possessives, and full stops outside the chip. |
+| Heading, navigation, caption label, button, or menu choice | Use the icon and name without a second border. Scale the icon down in display headings and align it with the letters. |
+| Link | Put the mark inside the link. Preserve the destination, accessible name, keyboard focus, and underline. The icon has empty alternative text. A mention on its own has no action. |
+| Comparison heading, chart key, or terminal demo | Keep the product marks or legend that identify the series. Preserve the terminal’s own output. |
+| Command, path, identifier, URL, search input, or original Markdown | Preserve the literal characters. Copy and search use the source string. |
+
+Use `harnessText` on display strings. In Markdown and guides, format the text tokens after parsing links and setting code aside. Keep a mixed label inside one element in a flex row. Searchable selects use `harnessOption` for the visible label and a string for the native option. Check that the label works without images or JavaScript.
+
+For a new client, register its product name, binary, and local mark in `apps/web/src/data/harnesses.ts`. Add the mark and its credit under `apps/web/public/compare-icons/`. Use `apps/web/src/lib/harness-names.ts` for aliases that people use in prose. Check the name against related products and command examples. The launch cards and their Markdown list use the same registry. Verify that the released CLI accepts the command before listing it.
+
+Run `node --import tsx --test tests/pbt/harness-names-pbt.test.ts tests/pbt/compare-guides-pbt.test.ts`. On a loopback build, run `npx --no-install vlint walk navigate-vapor-town use-vapor-tools`. Inspect the home introduction, the commands under `/harness#commands`, a linked guide name, and the model picker at phone and desktop widths.
+
 ## Product controls
 
 A label should tell someone whether a control takes an action, changes a view, or opens another page.

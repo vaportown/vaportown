@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -144,7 +145,7 @@ function ReadingList({ title, links }: { readonly title: string; readonly links:
     <section>
       <h2>{title}</h2>
       <ul className="vv-list">
-        {links.map(({ title, href }) => <li key={href}><a className="sl-link" href={href}>{title}</a></li>)}
+        {links.map(({ title, href }) => <li key={href}><a className="sl-link" href={href}>{harnessText(title)}</a></li>)}
       </ul>
     </section>
   );
@@ -324,7 +325,7 @@ export function VocabSkillPage() {
             <h2>Use it in a project</h2>
             <p>Review the file, then save a copy at the path for your project. Both paths start at the repository root.</p>
             {VOCAB_SKILL_SETUP.map(({ name, docs, path }) => (
-              <p key={path}><a className="sl-link" href={docs}>{name}</a> · <code>{path}</code></p>
+              <p key={path}><a className="sl-link" href={docs}>{harnessText(name)}</a> · <code>{path}</code></p>
             ))}
             <p>Ask the agent to use <code>vapor-design-vocab</code> to add a date filter. Tell it you need to read the
               results while choosing the range. Check whether you can dismiss the filter without losing the last applied dates.</p>

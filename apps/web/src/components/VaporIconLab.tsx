@@ -8,6 +8,7 @@ import {
   type MathIncenseStyle,
   type VaporIconParams,
 } from "../lib/vapor-icon";
+import "./vapor-icon-lab.css";
 import { AnchorHeading } from "./AnchorHeading";
 import { prepareMark, VaporIconMark, VaporPlume } from "./VaporMark";
 

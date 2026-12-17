@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
@@ -70,10 +71,10 @@ export function TemplatesIndexPage() {
                 </div>
                 <h3>
                   <Link to="/templates/$slug" params={{ slug: item.slug }} className="sl-link">
-                    {item.title}
+                    {harnessText(item.title)}
                   </Link>
                 </h3>
-                <p>{item.description}</p>
+                <p>{harnessText(item.description)}</p>
               </article>
             ))}
           </div>
@@ -135,11 +136,11 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
             <Link to="/templates" className="sl-link">
               Templates
             </Link>{" "}
-            / <span>{page.navLabel}</span>
+            / <span>{harnessText(page.navLabel)}</span>
           </nav>
           <div className="section-head">
-            <h1 className="section-title">{page.title}</h1>
-            <p className="section-lead">{page.description}</p>
+            <h1 className="section-title">{harnessText(page.title)}</h1>
+            <p className="section-lead">{harnessText(page.description)}</p>
           </div>
           <div className="cta-row">
             <Link to="/templates" className="btn">
@@ -162,13 +163,13 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
       <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            {page.category} · ~{page.estimatedTokens} tokens · {page.clients.join(" · ")}
+            {page.category} · ~{page.estimatedTokens} tokens · {harnessText(page.clients.join(" · "))}
           </div>
           <div className="section-head" style={{ marginBottom: 14 }}>
             <h2 className="section-title">Files to adapt</h2>
           </div>
           <p style={{ maxWidth: "76ch", fontSize: 15, lineHeight: 1.7, marginBottom: 18 }}>
-            {page.summary}
+            {harnessText(page.summary)}
           </p>
 
           {page.files.map((file) => (
@@ -191,12 +192,12 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
             </div>
           )}
           <p style={{ marginBottom: 14 }}>
-            <a className="sl-link" href={page.reference.url}>{page.reference.title}</a>
+            <a className="sl-link" href={page.reference.url}>{harnessText(page.reference.title)}</a>
           </p>
           <ul style={{ maxWidth: "74ch", lineHeight: 1.7, marginBottom: 20 }}>
             {page.notes.map((item, i) => (
               <li key={i} style={{ marginBottom: 8 }}>
-                {item}
+                {harnessText(item)}
               </li>
             ))}
           </ul>
@@ -227,15 +228,15 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
           <div className="cols-2">
             {page.faqs.map((faq) => (
               <article className="col-card" key={faq.question}>
-                <h3>{faq.question}</h3>
-                <p>{faq.answer}</p>
+                <h3>{harnessText(faq.question)}</h3>
+                <p>{harnessText(faq.answer)}</p>
               </article>
             ))}
           </div>
           <div className="cta-row" style={{ marginTop: 24 }}>
             {prev && (
               <Link to="/templates/$slug" params={{ slug: prev.slug }} className="btn">
-                ← {prev.navLabel}
+                <span>← {harnessText(prev.navLabel)}</span>
               </Link>
             )}
             <Link to="/docs/$slug" params={{ slug: page.relatedDocSlug }} className="btn">
@@ -243,7 +244,7 @@ export function TemplateDetailPage({ slug }: { readonly slug: string }) {
             </Link>
             {next && (
               <Link to="/templates/$slug" params={{ slug: next.slug }} className="btn">
-                {next.navLabel} →
+                <span>{harnessText(next.navLabel)} →</span>
               </Link>
             )}
           </div>

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BuildlogDataset } from "@vaportown/contracts";
 import { filterBuildlogChapters } from "@vaportown/domain";
@@ -40,7 +41,7 @@ export function EssayChronicle({ dataset, selectedId, onSelect, selectedPromptId
     {current && chapter ? <div className="be-chronicle-layout">
       <div ref={picker} className="be-wave-picker" role="group" aria-label="Choose a strategic wave">
         {filtered.map(({ chapter: item }) => <button type="button" key={item.id} data-chapter-id={item.id} aria-pressed={item.id === chapter.id} aria-controls="chronicle-detail" onClick={() => onSelect(item.id)}>
-          <span className="be-wave-index">{item.index}</span><span className="be-wave-title"><strong>{item.title}</strong><small>{dayClock(item.windowStartMs, offset)} · {item.commitCount} commits · +{compact(item.insertions)} / −{compact(item.deletions)}</small></span>
+          <span className="be-wave-index">{item.index}</span><span className="be-wave-title"><strong>{harnessText(item.title)}</strong><small>{dayClock(item.windowStartMs, offset)} · {item.commitCount} commits · +{compact(item.insertions)} / −{compact(item.deletions)}</small></span>
         </button>)}
       </div>
       <div className="be-chapter" id="chronicle-detail" data-chapter-id={chapter.id} tabIndex={-1}>
@@ -49,7 +50,7 @@ export function EssayChronicle({ dataset, selectedId, onSelect, selectedPromptId
           <button type="button" aria-label="Next strategic wave" disabled={currentIndex >= filtered.length - 1} onClick={() => onSelect(filtered[currentIndex + 1]!.chapter.id)}>→</button>
         </div></div>
         <dl className="be-wave-numbers"><div><dd>{chapter.commitCount}</dd><dt>commits</dt></div><div><dd>{new Set(chapter.commits.map(c => c.repo)).size}</dd><dt>repositories</dt></div><div><dd>{compact(chapter.insertions + chapter.deletions)}</dd><dt>changed lines</dt></div></dl>
-        <h3>{chapter.title}</h3><p className="be-strategy">{chapter.strategy}</p>
+        <h3>{harnessText(chapter.title)}</h3><p className="be-strategy">{harnessText(chapter.strategy)}</p>
 
         {prompt && <div className="be-prompt-example">
           {prompts.length > 1 ? <div role="group" aria-label="Prompts in this wave">{prompts.map(item => <button type="button" key={item.id} aria-pressed={item.id === prompt.id} onClick={() => onSelectPrompt(item.id)}>{item.habit}</button>)}</div> : <span className="be-kicker">THE INSTRUCTION</span>}
@@ -58,10 +59,10 @@ export function EssayChronicle({ dataset, selectedId, onSelect, selectedPromptId
         </div>}
         {chapter.highlights.length > 0 && <ul className="be-wave-receipts" aria-label={`Highlights in Wave ${chapter.index}`}>{chapter.highlights.slice(0, 3).map(highlight => {
           const receipt = chapter.commits.find(commit => commit.repo === highlight.repo && commit.sha === highlight.sha);
-          return receipt && <li key={`${highlight.repo}:${highlight.sha}`}><a href={receipt.prUrl ?? receipt.commitUrl} target="_blank" rel="noreferrer">{highlight.label} <span>{highlight.repo}{highlight.prNumber ? ` #${highlight.prNumber}` : ` ${highlight.sha.slice(0, 7)}`} ↗</span></a></li>;
+          return receipt && <li key={`${highlight.repo}:${highlight.sha}`}><a href={receipt.prUrl ?? receipt.commitUrl} target="_blank" rel="noreferrer"><span>{harnessText(highlight.label)}</span> <span>{highlight.repo}{highlight.prNumber ? ` #${highlight.prNumber}` : ` ${highlight.sha.slice(0, 7)}`} ↗</span></a></li>;
         })}</ul>}
         <details className="be-wave-notes" key={chapter.id}><summary>Read the wave notes</summary>
-          <div className="be-chapter-copy">{chapter.narrative.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></details>
+          <div className="be-chapter-copy">{chapter.narrative.map((paragraph, index) => <p key={index}>{harnessText(paragraph)}</p>)}</div></details>
         <button className="be-ledger-toggle" type="button" aria-expanded={ledgerOpen} onClick={toggleLedger}>{ledgerOpen ? "Hide" : "Inspect"} {current.matchingCommits.length} commits in Wave {chapter.index}</button>
         {ledgerOpen && <div role="region" aria-label={`Commits in Wave ${chapter.index}`} className="be-ledger">{current.matchingCommits.map(commit => <a key={`${commit.repo}:${commit.sha}`} className="be-commit-link" href={commit.commitUrl} target="_blank" rel="noreferrer"><time>{dayClock(commit.timestampMs, offset)}</time><span>{commit.repo}</span><strong>{commit.subject}</strong><small>+{number(commit.insertions)} / −{number(commit.deletions)}</small></a>)}</div>}
       </div>

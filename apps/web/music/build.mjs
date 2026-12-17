@@ -30,7 +30,11 @@ function escapeXml(value) {
 async function loadMusicRoutesModule() {
   const bundled = await build({
     stdin: {
-      contents: "export * from '../src/music-studio-catalog.ts'; export { SETUP } from '../src/data/guide-setup.ts';",
+      contents: [
+        "export * from '../src/music-studio-catalog.ts';",
+        "export { SETUP } from '../src/data/guide-setup.ts';",
+        "export { markedHarnessText } from '../src/lib/harness-names.ts';",
+      ].join("\n"),
       resolveDir: source,
     },
     bundle: true,
@@ -402,6 +406,7 @@ export async function prepareMusic() {
   const {music} = catalog.SETUP;
   const replaceTokens = raw =>
     raw
+      .replaceAll(/<span data-harness>([^<]+)<\/span>/g, (_, text) => catalog.markedHarnessText(escapeXml(text)))
       .replaceAll('__MUSIC_ASSETS__', base + '/runtime')
       .replaceAll('__MUSIC_BASE__', base)
       .replaceAll('__MUSIC_SETUP_TITLE__', () => escapeXml(music.title))

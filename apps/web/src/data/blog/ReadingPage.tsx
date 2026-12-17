@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Build-only. The app replaces this reading view when the router loads.
+import { harnessText } from "../../components/HarnessText";
 import { isNewsDataset, renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import news from "../news.generated.json";
 import { promptDayLink } from "../prompt-day-links";
@@ -242,9 +243,9 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
         </nav>
         {page ? (
           <>
-            <h1 id={path === "/vlint" ? "start" : undefined}>{page.title}</h1>
+            <h1 id={path === "/vlint" ? "start" : undefined}>{harnessText(page.title)}</h1>
             {page.date && <time dateTime={page.date}>{path.startsWith("/compare/") ? "Reviewed " : ""}{page.date}</time>}
-            {page.description && <p>{page.description}</p>}
+            {page.description && <p>{harnessText(page.description)}</p>}
             {(path.startsWith("/tools/") || path === "/models" || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}
             <MarkdownView
               markdown={page.body}
@@ -255,31 +256,31 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
             />
             {page.review && (
               <footer className="vb-provenance" data-type="reading">
-                <strong data-type="ui">Provenance:</strong> {reviewNote(page.review)}
+                <strong data-type="ui">Provenance:</strong> {harnessText(reviewNote(page.review))}
               </footer>
             )}
           </>
         ) : index && (
           <>
-            <h1>{index.title}</h1>
+            <h1>{harnessText(index.title)}</h1>
             {path === "/tools" && <p>{TOOL_DIRECTORY_LEAD}</p>}
             {path === "/blog" && <a href="/blog/rss.xml">RSS feed</a>}
             {path === "/compare" && <>
               <a href="#deep-dives">Skip to all guides</a>
               {COMPARISON_GROUPS.map((group) => (
                 <section key={group.id} id={group.id}>
-                  <h2>{group.title}</h2>
-                  <p>{group.scope}</p>
+                  <h2>{harnessText(group.title)}</h2>
+                  <p>{harnessText(group.scope)}</p>
                   <CompareTable {...group} />
-                  <a href={group.article[0]}>{group.article[1]}</a>
+                  <a href={group.article[0]}>{harnessText(group.article[1])}</a>
                 </section>
               ))}
               <h2 id="deep-dives">All comparisons</h2>
             </>}
             {index.items.map((item) => (
               <section key={item.path}>
-                <h2><a href={item.path}>{item.title}</a></h2>
-                <p>{item.description}</p>
+                <h2><a href={item.path}>{harnessText(item.title)}</a></h2>
+                <p>{harnessText(item.description)}</p>
               </section>
             ))}
           </>

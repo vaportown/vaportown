@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnchoredPopover, SegmentedControl } from "@vaportown/ui";
 import {
@@ -89,7 +90,7 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
   const active = targets[hover];
   const cost = (model: CodingModelRecord) => axes[metric].format(metricCostUsd(model, metric));
   const details = ({ model }: ChartPoint) => (
-    <><strong>{model.name}</strong><span>{formatPct(model.terminalBenchPct)} · {cost(model)}</span></>
+    <><strong>{harnessText(model.name)}</strong><span>{formatPct(model.terminalBenchPct)} · {cost(model)}</span></>
   );
 
   function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -236,7 +237,7 @@ export function ModelCostChart({ models, pair, metric, frontier, onMetric, onSel
       <div className="vt-x-axis">{axis.label} (log scale)</div>
       <figcaption>
         <span className="vt-dash" /> The frontier connects the highest pass rates at each budget.
-        {" "}Select a point to replace <a className="sl-link" href="#compare-models">{pair[0].name}</a>.
+        {" "}Select a point to replace <a className="sl-link" href="#compare-models">{harnessText(pair[0].name)}</a>.
         {" "}Overlapping points open a list.
         {metric === "warmTurn" && " A warm turn uses 100k input tokens (90% cached) and 1k output tokens."}
       </figcaption>

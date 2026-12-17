@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../HarnessText";
 import { useRef, useState } from "react";
 import { NerdGlyph } from "@vaportown/ui";
 import { archive, buildlogDay, byline, clock, type Excerpt } from "../../data/prompt-archive";
@@ -43,7 +44,7 @@ function Inspector({ entry, interactive, results, onPick }: Pick<MapProps, "inte
         </div>
         <h2 tabIndex={-1} ref={heading}>{entry.change}</h2>
         <div className="pa-meta">
-          <time dateTime={entry.timestamp}>{day.short} · {clock(entry)}</time> · {byline(entry)}
+          <time dateTime={entry.timestamp}>{day.short} · {clock(entry)}</time> · {harnessText(byline(entry))}
         </div>
         <blockquote>{entry.quote}</blockquote>
         <div className="pa-evidence">

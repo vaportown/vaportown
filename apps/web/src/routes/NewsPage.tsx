@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { classifyProseColumns } from "../lib/table-columns";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
@@ -22,13 +23,13 @@ import newsCaptureUrl from "../data/news.generated.json?url";
 import "../styles/news.css";
 
 function renderInlineCode(text: string): ReactNode {
-  if (!text.includes("`")) return text;
+  if (!text.includes("`")) return harnessText(text);
   const parts = text.split(/(`[^`]+`)/g);
   return parts.map((part, idx) =>
     part.startsWith("`") && part.endsWith("`") && part.length >= 2 ? (
       <code key={idx}>{part.slice(1, -1)}</code>
     ) : (
-      part
+      harnessText(part)
     ),
   );
 }
@@ -264,7 +265,7 @@ function Citations({ topic, ids }: { topic: NewsTopic; ids?: readonly string[] |
     <p className="vn-citations" data-type="ui">
       {newsCitations(topic, ids).map(source => (
         <a key={source.id} href={source.url} title={source.title}>
-          {newsCitationLabel(topic, source)}<span aria-hidden="true">&nbsp;↗</span>
+          {harnessText(newsCitationLabel(topic, source))}<span aria-hidden="true">&nbsp;↗</span>
         </a>
       ))}
     </p>
@@ -280,15 +281,15 @@ function Sources({ topic, aliases }: { topic: NewsTopic; aliases: ReadonlyMap<st
           <ul data-type="ui">
             {group.links.map(src => (
               <li key={src.id}>
-                <a href={src.url}>{src.title}</a>
-                <span>{src.publisher}{src.publishedAt && <> · <DateLine value={src.publishedAt} /></>}</span>
+                <a href={src.url}>{harnessText(src.title)}</a>
+                <span>{harnessText(src.publisher)}{src.publishedAt && <> · <DateLine value={src.publishedAt} /></>}</span>
               </li>
             ))}
           </ul>
         </section>
       ))}
       <p data-type="ui">Found via {topic.channels.map(formatNewsChannelLabel).join(" · ")}</p>
-      <p>{formatNewsProvenanceNote(topic.review)}</p>
+      <p>{harnessText(formatNewsProvenanceNote(topic.review))}</p>
     </footer>
   );
 }
@@ -340,7 +341,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
                   </a>
                   <DateLine value={topic.post.publishedAt} />
                 </div>
-                <p>{topic.post.summary}</p>
+                <p>{harnessText(topic.post.summary)}</p>
               </aside>
             )}
           </header>
@@ -395,7 +396,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
               {topic.relatedLinks.length > 0 && (
                 <section id="related">
                   <h2 id={aliases.get("related")}>Related on Vapor</h2>
-                  {topic.relatedLinks.map(link => <p key={link.href}><a href={link.href}>{link.label}</a> {link.reason}</p>)}
+                  {topic.relatedLinks.map(link => <p key={link.href}><a href={link.href}>{harnessText(link.label)}</a> {harnessText(link.reason)}</p>)}
                 </section>
               )}
             </div>
@@ -403,7 +404,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
         </article>
         <nav aria-label="More news" className="vn-next">
           <Link to="/news">All stories</Link>
-          {next && <Link to="/news/$slug" params={{ slug: next.slug }}>{renderInlineCode(next.title)} <span aria-hidden="true">→</span></Link>}
+          {next && <Link to="/news/$slug" params={{ slug: next.slug }}><span>{renderInlineCode(next.title)}</span> <span aria-hidden="true">→</span></Link>}
         </nav>
       </div>
     </NewsFrame>

@@ -7,6 +7,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups";
 import { guideMarks, markSource, productMark } from "../../apps/web/src/data/compare-marks";
+import { HARNESS_META } from "../../apps/web/src/data/harnesses";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav";
 import { COMPARE_PAGES } from "../../apps/web/src/data/comparisons";
 import { findComparisons } from "../../apps/web/src/lib/compare-guides";
@@ -77,6 +78,10 @@ it("finds both products in either order and keeps the same guides under each sor
 it("gives every guide local marks and keeps the asset inventory and credits complete", () => {
   assert.deepEqual(new Set(Object.keys(guideMarks)), new Set(slugs));
   const assets = new Set<string>();
+  for (const { label, mark } of Object.values(HARNESS_META)) {
+    assert.equal(productMark(label), mark, label);
+    assets.add(markSource(mark));
+  }
   for (const slug of slugs) {
     const marks = guideMarks[slug]!;
     assert.ok(marks.length && marks.length === new Set(marks).size, slug);

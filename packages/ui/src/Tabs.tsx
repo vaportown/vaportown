@@ -13,7 +13,7 @@ export interface TabItem {
   readonly glyph?: NerdGlyphName | undefined;
   readonly id: string;
   readonly content: ReactNode;
-  readonly label: string;
+  readonly label: ReactNode;
 }
 
 export interface TabsProps {

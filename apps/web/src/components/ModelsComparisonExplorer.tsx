@@ -1,9 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "./HarnessText";
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { NerdGlyph, SegmentedControl } from "@vaportown/ui";
+import { harnessOption } from "../lib/harness-names";
 import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import "@vaportown/ui/primitives.css";
 import { CodeBlock } from "./CodeBlock";
@@ -56,8 +58,9 @@ interface ModelPickerProps {
 function ModelPicker({ model, models, label, select }: ModelPickerProps) {
   return (
     <div className="vt-model-picker">
-      <span className="vt-picker-agent"><ModelMark harnessId={model.harnessId} />{model.harnessLabel}</span>
+      <span className="vt-picker-agent">{harnessText(model.harnessLabel)}</span>
       <SearchSelect
+        renderLabel={harnessOption}
         value={model.slug}
         aria-label={label}
         data-search-placeholder="Find a model or agent…"
@@ -122,8 +125,8 @@ function ModelDetails({ pair }: { pair: ModelPair }) {
       <div className="vt-model-pair">
         {pair.map(m => (
           <div key={m.slug}>
-            <strong>{m.name}</strong>
-            <p>{m.planNote}</p>
+            <strong>{harnessText(m.name)}</strong>
+            <p>{harnessText(m.planNote)}</p>
             <Link to="/models/$slug" params={{ slug: m.pricingGuideSlug }} className="sl-link">Pricing guide</Link>
             <a href={m.aichartsUrl} className="sl-link">aicharts</a>
             <a href={m.terminalBenchSourceUrl} className="sl-link">Benchmark run</a>
@@ -149,7 +152,7 @@ function LaunchCommands({ pair }: { pair: ModelPair }) {
           return (
             <div key={model.slug} role="group" aria-label={model.name}>
               <CodeBlock title={model.name} lang="bash" code={command ?? "agy models"} />
-              {!command && <p>Check your sign-in for the {model.name} ID before launching.</p>}
+              {!command && <p>Check your sign-in for the {harnessText(model.name)} ID before launching.</p>}
             </div>
           );
         })}
@@ -211,11 +214,11 @@ function Rankings({ comparison, frontier, select }: {
                 <th scope="row">
                   <button type="button" onClick={() => select(model)} aria-pressed={selected === 0}>
                     <ModelMark harnessId={model.harnessId} />
-                    <span>{model.name}</span>
+                    <span>{harnessText(model.name)}</span>
                     {frontier.has(model.slug) && <span className="vt-frontier">{frontierLabel}</span>}
                   </button>
                 </th>
-                <td className="vt-run">{model.harnessLabel} · v{model.terminalBenchVersion} · {model.terminalBenchEffort}</td>
+                <td className="vt-run">{harnessText(model.harnessLabel)} · v{model.terminalBenchVersion} · {model.terminalBenchEffort}</td>
                 <td>
                   <span className="vt-score">
                     <span aria-hidden="true"><i style={{ width: formatPct(model.terminalBenchPct), background: HARNESS_META[model.harnessId].token }} /></span>

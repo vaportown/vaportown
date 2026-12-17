@@ -8283,7 +8283,7 @@
     "music.landing-credit-control": {
       "kind": "document",
       "path": "apps/web/music/landing.html",
-      "before": "Vapor Music · Mix and phrase edits by Codex",
+      "before": "Vapor Music · Mix and phrase edits by <span data-harness>Codex</span>",
       "after": "From the Vapor Music generator",
       "expect": []
     },
@@ -28405,7 +28405,7 @@
     },
     "news.article-note": {
       "path": "apps/web/src/routes/NewsPage.tsx",
-      "before": "{formatNewsProvenanceNote(topic.review)}",
+      "before": "{harnessText(formatNewsProvenanceNote(topic.review))}",
       "after": "{topic.review.author}",
       "expect": [
         "news.provenance"

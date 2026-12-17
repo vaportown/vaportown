@@ -7,6 +7,8 @@ import path from "node:path";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
+import { parse } from "parse5";
+import { elements, text } from "../support/html";
 import { formatModelsIndexMarkdown, getModelPageBySlug } from "../../apps/web/src/data/models";
 import {
   CODING_MODELS,
@@ -304,8 +306,9 @@ it("renders every coding model, decision pattern, and setup guide in /models.md 
   const staticHtml = path.join(root, "apps/web/dist/client/models/index.html");
   if (existsSync(staticHtml)) {
     const html = readFileSync(staticHtml, "utf8");
+    const cells = new Set(elements(parse(html), "td").map(text));
     for (const model of CODING_MODELS) {
-      assert.ok(html.includes(model.name), `Missing ${model.name} in prerendered /models/index.html`);
+      assert.ok(cells.has(model.name), `Missing ${model.name} in prerendered /models/index.html`);
     }
     assert.ok(html.includes("Enable JavaScript to use the interactive controls."));
   }

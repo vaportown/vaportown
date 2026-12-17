@@ -59,7 +59,7 @@
 }
 .systems-article input[type="checkbox"] { margin: 0; }
 .systems-article :not(pre) > code { font-size: .93em; }
-.systems-article img { display: block; width: 100%; height: auto; }
+.systems-article picture img { display: block; width: 100%; height: auto; }
 
 .wf-head, .wf-head nav, .wf-crumbs, .wf-sources,
 .wf-map-label, .wf-trial-meta, .wf-trial-values, .wf-trial li, .wf-attempt-note {

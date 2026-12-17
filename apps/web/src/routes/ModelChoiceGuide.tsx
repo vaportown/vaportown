@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
@@ -26,14 +27,14 @@ export function ModelChoiceGuide({ guide }: { guide: ChoiceGuide }) {
           </div>
           <div className="vt-choice-lead">
             <header>
-              <h1 className="section-title">{guide.title}</h1>
-              <p>{guide.answer}</p>
+              <h1 className="section-title">{harnessText(guide.title)}</h1>
+              <p>{harnessText(guide.answer)}</p>
             </header>
             <div>
               <div className="vt-model-pair">
                 {[first, second].map(model => (
                   <div key={model.slug}>
-                    <strong>{model.name}</strong>
+                    <strong>{harnessText(model.name)}</strong>
                     <span>{formatPct(model.terminalBenchPct)} pass rate</span>
                     <span>{formatShortUsd(costPerPass(model))} per pass</span>
                     <div className="vt-solved-bar" aria-hidden="true">
@@ -50,8 +51,8 @@ export function ModelChoiceGuide({ guide }: { guide: ChoiceGuide }) {
             </div>
           </div>
           <section className="vt-choice-data" id="results">
-            <h2>{guide.category} on Terminal-Bench</h2>
-            <p>{guide.method}</p>
+            <h2>{harnessText(guide.category)} on Terminal-Bench</h2>
+            <p>{harnessText(guide.method)}</p>
             <table aria-label={guide.category + " benchmark submissions"}>
               <thead><tr>
                 {RUN_HEADERS.map(label => <th key={label} scope="col">{label}</th>)}
@@ -60,7 +61,7 @@ export function ModelChoiceGuide({ guide }: { guide: ChoiceGuide }) {
                 {guide.rows.map(model => (
                   <tr key={model.slug}>
                     <th scope="row">
-                      <a href={model.terminalBenchSourceUrl} className="sl-link">{model.name}</a>
+                      <a href={model.terminalBenchSourceUrl} className="sl-link">{harnessText(model.name)}</a>
                       {guide.agent === "antigravity" && <small> {antigravityId(model)}</small>}
                     </th>
                     {runCells(model).slice(1).map((value, i) => (
@@ -82,19 +83,19 @@ export function ModelChoiceGuide({ guide }: { guide: ChoiceGuide }) {
       <section className="panel t-light vt-models-section">
         <div className="panel-inner vt-setup-panel">
           <div>
-            <h2 className="section-title">{guide.question}</h2>
-            {guide.explanation.map(text => <p key={text}>{text}</p>)}
+            <h2 className="section-title">{harnessText(guide.question)}</h2>
+            {guide.explanation.map(text => <p key={text}>{harnessText(text)}</p>)}
             <Link className="sl-link" to="/models/$slug" params={{ slug: guide.price.slug }}>
-              {guide.price.navLabel}
+              {harnessText(guide.price.navLabel)}
             </Link>
           </div>
           <div>
-            <h2 className="section-title">{guide.launch}</h2>
+            <h2 className="section-title">{harnessText(guide.launch)}</h2>
             <p>{withInlineCode(guide.instruction)}</p>
             {guide.commands.map(({ name, command }) => (
               <CodeBlock key={name} title={name} lang="bash" code={command} />
             ))}
-            <a href={guide.source[1]} className="sl-link">{guide.source[0]}</a>
+            <a href={guide.source[1]} className="sl-link">{harnessText(guide.source[0] ?? "")}</a>
           </div>
         </div>
       </section>

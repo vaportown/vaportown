@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { harnessText } from "../components/HarnessText";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -65,7 +66,7 @@ function UsagePreview() {
           <span>{usd(amount)} at API rates</span>
         </div>
       ))}
-      <small>Claude Ultra · {dates}</small>
+      <small>{harnessText("Claude Ultra ·")} {dates}</small>
     </figure>
   );
 }
@@ -139,10 +140,10 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
                 <div className="essay-summary">
                   <h2>
                     <BlogRouteLink to="/blog/$slug" params={{ slug: post.slug }}>
-                      {post.title}
+                      {harnessText(post.title)}
                     </BlogRouteLink>
                   </h2>
-                  <p>{post.dek}</p>
+                  <p>{harnessText(post.dek)}</p>
                 </div>
                 {lead && <UsagePreview />}
                 <div className="essay-links">
@@ -223,8 +224,8 @@ export function BlogPostView({ post }: BlogPostViewProps) {
               <NerdGlyph name="markdown" size="md" /><span>Markdown</span>
             </a>
           </div>
-          <h1 className="vb-title">{post.title}</h1>
-          <p className="vb-dek">{post.dek}</p>
+          <h1 className="vb-title">{harnessText(post.title)}</h1>
+          <p className="vb-dek">{harnessText(post.dek)}</p>
           <div className="essay-byline">
             <span>{post.review.author}</span>
             <PublicationDate date={post.publishedAt} />
@@ -243,7 +244,7 @@ export function BlogPostView({ post }: BlogPostViewProps) {
         <footer className="vb-provenance" aria-label="Provenance and navigation">
           <div className="vb-provenance-card">
             <p>
-              <strong>Provenance:</strong> {reviewNote(post.review)}
+              <strong>Provenance:</strong> {harnessText(reviewNote(post.review))}
             </p>
             <div className="vb-meta-group">
               <a className="vb-pill-link" href={`/blog/${post.slug}.md`}>
@@ -258,8 +259,8 @@ export function BlogPostView({ post }: BlogPostViewProps) {
           <nav className="vb-sibling-nav" aria-label="Continue reading">
             <a href={next.href} className="vb-sibling-card">
               <span className="vb-sibling-dir">Try it</span>
-              <span className="vb-sibling-title">{next.title}</span>
-              <span className="vb-sibling-meta">{next.description}</span>
+              <span className="vb-sibling-title">{harnessText(next.title)}</span>
+              <span className="vb-sibling-meta">{harnessText(next.description)}</span>
             </a>
             <BlogRouteLink
               to="/blog/$slug"
@@ -267,7 +268,7 @@ export function BlogPostView({ post }: BlogPostViewProps) {
               className="vb-sibling-card"
             >
               <span className="vb-sibling-dir">Related article</span>
-              <span className="vb-sibling-title">{next.article.title}</span>
+              <span className="vb-sibling-title">{harnessText(next.article.title)}</span>
               <span className="vb-sibling-meta">
                 {next.article.category} · {next.article.readingMinutes} min read
               </span>

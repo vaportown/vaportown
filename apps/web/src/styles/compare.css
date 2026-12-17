@@ -121,7 +121,7 @@
 }
 .compare-mark img { display: block; object-fit: contain; }
 .compare-heading .compare-mark { width: 48px; height: 48px; }
-.compare-heading img { width: 34px; height: 34px; }
+.compare-heading .compare-mark img { width: 34px; height: 34px; }
 .compare-results { list-style: none; padding: 0; margin: 20px 0 0; border-top: 1px solid var(--rule); }
 .compare-results li { border-bottom: 1px solid var(--rule); }
 .compare-results li > a {
@@ -166,7 +166,7 @@
 .compare .doc-table .sl-link:hover strong { text-decoration-thickness: 2px; }
 .compare .doc-table .nf-glyph { width: 28px; height: 28px; flex: none; color: var(--muted); }
 .compare .doc-table .compare-mark { width: 28px; height: 28px; border-radius: 6px; }
-.compare .doc-table img { width: 20px; height: 20px; }
+.compare .doc-table .compare-mark img { width: 20px; height: 20px; }
 
 .compare-reading {
   display: grid;
@@ -206,7 +206,7 @@
   .compare-reading { display: block; }
   .compare-reading > nav:first-child { display: none; }
   .compare-heading .compare-mark { width: 38px; height: 38px; }
-  .compare-heading img { width: 25px; height: 25px; }
+  .compare-heading .compare-mark img { width: 25px; height: 25px; }
 }
 @media (max-width: 720px) {
   .compare-heading { align-items: flex-start; flex-direction: column; }
@@ -221,7 +221,7 @@
   .compare-name { display: contents; }
   .compare-name > span { display: block; }
   .compare-results .compare-mark { width: 32px; height: 32px; border-radius: 7px; }
-  .compare-results img { width: 22px; height: 22px; }
+  .compare-results .compare-mark img { width: 22px; height: 22px; }
   .compare-results { margin-top: 14px; }
   .compare-results h2 { margin-top: 2px; }
 }
