@@ -250,6 +250,7 @@ export async function musicAssets() {
   files.delete('audio/recording.mjs');
   files.delete('audio/media-dsp.mjs');
   files.delete('audio/media-notes.mjs');
+  files.delete('audio/media-snare.mjs');
   for (const name of ['index.mjs', 'check.mjs', 'skill/SKILL.md', 'docs/language.md', 'docs/composing.md', 'docs/reference.md', 'docs/dj.md', 'docs/stems.md', 'docs/media.md'])
     files.set(name, await readFile(path.join(root, name)));
   // Keep every hand-written melody in the guide, including scores originally

@@ -152,6 +152,7 @@ export function verifyMusicExamples(build, source) {
   // alone cannot bind their results to the files selected by Cumulus.
   for (const file of ["package.json", ...documents, tool, "bin/pack.mjs", "bin/stems.mjs", "check.mjs",
     "bin/media.mjs", "bin/media-io.mjs", "bin/media.py", "audio/media-dsp.mjs", "audio/media-notes.mjs",
+    "audio/media-snare.mjs",
     "audio/recording.mjs", "track/pulse.mjs", "audio/element.mjs", "audio/live.mjs", "examples/studies.mjs",
     "bin/set.mjs", "compose/set.mjs", "compose/production.mjs", "examples/listening.mjs", "studio/core.mjs",
     "audio/analyze.mjs", "track/catalog.mjs", "track/theory.mjs", "track/midi.mjs",
@@ -169,7 +170,7 @@ export function verifyMusicExamples(build, source) {
   const prefix = "npx -y " + REPOS.music + "/releases/download/v" + version + "/vapor-music-" + version + ".tgz ";
   const guide = read(build, "music/docs/index.html");
   const folder = musicReferences(guide, version);
-  for (const file of ["recording.mjs", "media-dsp.mjs", "media-notes.mjs"]) {
+  for (const file of ["recording.mjs", "media-dsp.mjs", "media-notes.mjs", "media-snare.mjs"]) {
     assert.ok(!existsSync(join(build, "music-assets", folder, "audio", file)),
       "Desktop recording code in browser assets: " + file);
   }

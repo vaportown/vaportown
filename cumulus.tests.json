@@ -481,7 +481,7 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.13.2/vapor-music-2.13.2.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.14.0/vapor-music-2.14.0.tgz\"",
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v0.0.0/vapor-music-0.0.0.tgz\"",
       "expect": [
         "music.audio",
@@ -20124,7 +20124,7 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "\n    commit: \"ba6a62ca0094e84508197c7fe85500707b3aede6\",",
+      "before": "\n    commit: \"af5edbdf20a85187777773b98217c0855873dc8f\",",
       "after": "\n    commit: \"0000000000000000000000000000000000000000\",",
       "expect": [
         "music.cli"
@@ -32569,6 +32569,15 @@
       "path": "audio/recording.mjs",
       "before": "export async function splitRecording(",
       "after": "export async function splitMix(",
+      "expect": [
+        "music.recordings"
+      ]
+    },
+    "music.recordings-snare": {
+      "repository": "music",
+      "path": "audio/media-snare.mjs",
+      "before": "export function quietSnares(",
+      "after": "export function quietDrums(",
       "expect": [
         "music.recordings"
       ]

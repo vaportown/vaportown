@@ -722,128 +722,128 @@
   "music.audio": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Music 2.13.2 rendered First Light at 120 BPM to 529,200 stereo frames at 44,100 Hz. Both channels run for 12 seconds, with signal past the eight-second phrase. The clock tests in content-music-pbt replayed all three starts, including the shift below 10 ms and the separate rule for a timed deck.",
-    "fingerprint": "984b79b0d9a90b77afae37dee848fd8ee44c807dd2c3c018ff4d3e91f966665e"
+    "evidence": "Music 2.14.0 rendered First Light at 120 BPM to 529,200 stereo frames at 44,100 Hz. Both channels run for 12 seconds, with signal past the eight-second phrase. The clock tests in content-music-pbt replayed all three starts, including the shift below 10 ms and the separate rule for a timed deck.",
+    "fingerprint": "d222d805bca53fbac39b8d0dab05dccc4a9c706cf7ce0a138052321ed0576d54"
   },
   "music.buses": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Against the 2.13.2 skill, music-skill-pbt parsed all five divisions as 1, 1/2, 3/4, 1/3, and 1/4 beat and tested both parameter boundaries. With pump55.recover130, both 16 kHz channels matched the control through 8 ms, dipped by 12 ms, and came within 2% of it at 130 ms. A hat left both channels unchanged.",
-    "fingerprint": "145bf99f6f52ea8e8182ee5527cf4048a9c9aa3e15afec992306dab0053564b9"
+    "evidence": "Against the 2.14.0 skill, music-skill-pbt parsed all five divisions as 1, 1/2, 3/4, 1/3, and 1/4 beat and tested both parameter boundaries. With pump55.recover130, both 16 kHz channels matched the control through 8 ms, dipped by 12 ms, and came within 2% of it at 130 ms. A hat left both channels unchanged.",
+    "fingerprint": "ea6d3ec3b8fc8b8ef4f2bde7b28f6e5dfdf9820835be84dcf1b8643c815ae3e7"
   },
   "music.chord-lesson": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Played the 2.13.2 chord lesson and ran the lesson properties. Checked the changed progression and note attacks. The composer takes an interpreted prompt, a seed, and three drafts. Slow jazz trio with seeds 1 and 2 opened on I69 and Imaj9. The first seed repeated.",
-    "fingerprint": "85909e0d1d11e0dafbd93fc6cc77da403b7276c9f9c9fdbf6391a42d531dd1a9"
+    "evidence": "Played the 2.14.0 chord lesson and ran the lesson properties. Checked the changed progression and note attacks. The composer takes an interpreted prompt, a seed, and three drafts. Slow jazz trio with seeds 1 and 2 opened on I69 and Imaj9. The first seed repeated.",
+    "fingerprint": "6637c4829c3c604a45fbd9e05e065437ae546f85ada7b1a52bc7a75a9e806758"
   },
   "music.cli": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the skill and six Markdown downloads with Music 2.13.2 at ba6a62c. The content-music exercise inspected the sample through stdin without diagnostics. From the same local DJ brief, club seed 7 and lofi seed 29 produced score URLs. Repeating submit with each ID produced the same URL, session, and score path. Neither link was submitted to a live session. Followed the script link in the guide to the matching v2.13.2 section of docs/dj.md.",
-    "fingerprint": "a1d1d1cdf49c6da023c696a18a1a8ec0f210ef1d6ca8c0a0c69b6adf81970c9e"
+    "evidence": "Compared the skill and six Markdown downloads with Music 2.14.0 at af5edbd. The content-music exercise inspected the sample through stdin without diagnostics. From the same local DJ brief, club seed 7 and lofi seed 29 produced score URLs. Repeating submit with each ID produced the same URL, session, and score path. Neither link was submitted to a live session. Followed the script link in the guide to the matching v2.14.0 section of docs/dj.md.",
+    "fingerprint": "46e3d60af7d90e49168c832764bb493ded4216e46dd7bbd48449f39b672cb03c"
   },
   "music.coedit": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "On Studio 0.4.2 at ba6a62c, combined a bass from A with a kick from B, kept the selection, and undid it during playback at 320 to 1320 px. Also exercised the three-part request, local edits before the reply, a rejected incomplete reply, and sound changes in a simulated session. Followed Agent setup to the matching desktop instructions.",
-    "fingerprint": "e60e9fa0ccecc6c701e314301f4ff16765646bae36ce9a93ff37305255cc8a3a"
+    "evidence": "On Studio 0.4.3 at af5edbd, combined a bass from A with a kick from B, kept the selection, and undid it during playback at 320 to 1320 px. Also exercised the three-part request, local edits before the reply, a rejected incomplete reply, and sound changes in a simulated session. Followed Agent setup to the matching desktop instructions.",
+    "fingerprint": "464a5f1c3dcd08361643eefbd140e4ac1a6710bf102a71218a5503e1aab84509"
   },
   "music.comparison": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.13.2 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples. Compared the shareable program link and the workshop shortcuts with the Strudel editor documentation. In the guide the .v19 action stayed disabled during the pending edit and downloaded the accepted third bar.",
-    "fingerprint": "2445948ac5826b890b7550288cc47129ef80c83408a98101f99506e34ea343cf"
+    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.14.0 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Read 20 notes from the downloaded MIDI. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples. Compared the shareable program link and the workshop shortcuts with the Strudel editor documentation. In the guide the .v19 action stayed disabled during the pending edit and downloaded the accepted third bar.",
+    "fingerprint": "4816d6642a639b4015ed1262a313f9204a06ed9f96dc549b5614287017c689f4"
   },
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Followed Install guide and Agent setup with and without JavaScript at 320 to 1360 px. Confirmed the targets in the guide tagged desktop-v0.4.2 at ba6a62c. Compared both update sizes, both Mac downloads, and the Linux archive to the attested release. Imported 107 web downloads with the signed build’s Studio reader in a temporary browser profile. Reload and Undo left the demo in place.",
-    "fingerprint": "ea21d96aa905cea562f020b3716a0f52e065bd5db4227be467cc9beb96022fea"
+    "evidence": "Followed Install guide and Agent setup with and without JavaScript at 320 to 1360 px. Confirmed the targets in the guide tagged desktop-v0.4.3 at af5edbd. Compared both update sizes, both Mac downloads, and the Linux archive to the attested release. Imported 107 web downloads with the signed build’s Studio reader in a temporary browser profile. Reload and Undo left the demo in place.",
+    "fingerprint": "8dcb92cbcb42dbfda8b7ef0dfa405227f1f30590df69f34de3f1a81724ed46da"
   },
   "music.embed": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Played the 2.13.2 guide and its iframe on a second origin in Chromium. Replayed edits requested in bars 2 and 4, rejection of a second request while pending, and the restored score. Compared the published embed with the component and worker. The file for the changed third bar became available after the change took effect.",
-    "fingerprint": "7a6642161cfae3292e73456314683cf320e6a96904bad4350a035efd15beb344"
+    "evidence": "Played the 2.14.0 guide and its iframe on a second origin in Chromium. Replayed edits requested in bars 2 and 4, rejection of a second request while pending, and the restored score. Compared the published embed with the component and worker. The file for the changed third bar became available after the change took effect.",
+    "fingerprint": "bdf1a7e9d3e98d3c609ba803ec3068642a82309092cfc7a9953d4f8a818625af"
   },
   "music.evolve": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran the installed 2.13.2 CLI on Glass Hours in music-scenes-pbt. Three distinct scene names appeared before the original ending, the opening sequence was preserved, and the last scene kept its fade. Zero steps exited with status 1.",
-    "fingerprint": "5cc6405e49f759edbf3150e00f542756872136ea028dbcca24009067910ebcde"
+    "evidence": "Ran the installed 2.14.0 CLI on Glass Hours in music-scenes-pbt. Three distinct scene names appeared before the original ending, the opening sequence was preserved, and the last scene kept its fade. Zero steps exited with status 1.",
+    "fingerprint": "75825d143ea795ff1e0f1e0e7513cbda2b5ea52098dc478331a6b250dc04892e"
   },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Against 2.13.2, content-music-pbt kept First Light at four bars with 146 notes at 118, 120, and 128 BPM. Deep changed the 88 drum hits to 108 without moving the counts of 16 bass and 42 keys events. Opened the example in the browser, kept an unapplied draft, saved first-light.v19, and replayed the 146-note file in Studio. Replayed the original at 118 and a 90 BPM edit. Switched examples after saving the room edit. The previous confirmation cleared, and a draft survived the switch until reload.",
-    "fingerprint": "3fca29dc1a88e9e12299e3136f70e4b85172fb7a11d2cdf7a3d3fa59dfb73df2"
+    "evidence": "Against 2.14.0, content-music-pbt kept First Light at four bars with 146 notes at 118, 120, and 128 BPM. Deep changed the 88 drum hits to 108 without moving the counts of 16 bass and 42 keys events. Opened the example in the browser, kept an unapplied draft, saved first-light.v19, and replayed the 146-note file in Studio. Replayed the original at 118 and a 90 BPM edit. Switched examples after saving the room edit. The previous confirmation cleared, and a draft survived the switch until reload.",
+    "fingerprint": "a9826d269a3eb4ff145c7ebd481032a8f067ca31645017b6d2423a4528f8d145"
   },
   "music.form": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "On 2.13.2, music-skill-pbt checked Glass Hours at 119 BPM, counted all ten occurrences including repeats, and compared the final fade with the section clock. At 120 BPM in 4/4 the written sections lasted 80 seconds for ten entries and 128 seconds for sixteen, before the audio tail. Other tempos and meters changed those times.",
-    "fingerprint": "fdccd0b9497c5a7d2cea70fb0473c135a7b632e8035e1bf0e65c02c5b4ecfee5"
+    "evidence": "On 2.14.0, music-skill-pbt checked Glass Hours at 119 BPM, counted all ten occurrences including repeats, and compared the final fade with the section clock. At 120 BPM in 4/4 the written sections lasted 80 seconds for ten entries and 128 seconds for sixteen, before the audio tail. Other tempos and meters changed those times.",
+    "fingerprint": "1faa6b0c7bc985d1f75b8710ba249fb26875deabc412be291205aeb86a0af1f5"
   },
   "music.inheritance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared B=A with the skill’s B edit using Music 2.13.2. The second scene played F, G, Am, and Am, dropped the keys, followed the four roots in the bass, and cleared the ending. The A sections on either side stayed intact across the tempo and ending variations.",
-    "fingerprint": "610b3565952b81dd4a8307bd4d67e364fa88a0d44a78973a0d8d2a2e7bafee7d"
+    "evidence": "Compared B=A with the skill’s B edit using Music 2.14.0. The second scene played F, G, Am, and Am, dropped the keys, followed the four roots in the bass, and cleared the ending. The A sections on either side stayed intact across the tempo and ending variations.",
+    "fingerprint": "0846422be3ee40a0d0b176bba727311cf2b6c8ae95123de9bd9b7cc17d4043a7"
   },
   "music.lessons": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared all 18 distinct starting scores in the built lessons, Markdown, and the 2.13.2 catalog. The lesson tests covered the 12 pairs of adjacent keys. In the piano roll one or three periods kept all pitches and onsets while dividing the four chord durations by two or four. The browser journey exercised Lesson, the linked exercises, prompt handling, and scene names during playback at narrow and wide widths.",
-    "fingerprint": "3036620bd5d679057b930d0c3b52e2b212e7c58e5f635652c4ee9a9618a30c7f"
+    "evidence": "Compared all 18 distinct starting scores in the built lessons, Markdown, and the 2.14.0 catalog. The lesson tests covered the 12 pairs of adjacent keys. In the piano roll one or three periods kept all pitches and onsets while dividing the four chord durations by two or four. The browser journey exercised Lesson, the linked exercises, prompt handling, and scene names during playback at narrow and wide widths.",
+    "fingerprint": "9662f5d3d92689b4ada64d2b27ca5b6c261dbc1e64299ffb9e81e5763de4ae44"
   },
   "music.library": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Matched all 52 active score hashes, style IDs, listening bars, edit instructions, and studies to the 2.13.2 Studio catalog. Verified the published redirects including 67 earlier addresses. Played all 52 originals and all 52 alternatives in Chromium. A damaged long score failed before playback and the same address recovered on reload. Saved each A and B separately and compared the downloaded .v19 text with the corresponding track and edit.",
-    "fingerprint": "9be8109e54ba1f6dffe9556c92684157fe21b4e338a38c5a2c2ffe4796f4b210"
+    "evidence": "Matched all 52 active score hashes, style IDs, listening bars, edit instructions, and studies to the 2.14.0 Studio catalog. Verified the published redirects including 73 earlier addresses. Played all 52 originals and all 52 alternatives in Chromium. A damaged long score failed before playback and the same address recovered on reload. Saved each A and B separately and compared the downloaded .v19 text with the corresponding track and edit. At 44.1 and 48 kHz each arrangement rendered a start, replay, and dense passage. All 10,608 directed pairs across styles produced a transition.",
+    "fingerprint": "307f64cb747259a1f0ef1c864dcb479e4cde192bba6125d83131247ee0139303"
   },
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Checked the lesson and directory labels, text input, URL reader, and absence of an import control. The 2.13.2 lesson starts with MIDI pitches 60, 64, 67, and 72. Replaced C5 with B4 in Chromium. The downloaded MIDI had 60, 64, 67, and 71 on beats 0 through 3 and Save WAV returned a RIFF file. The editor rejected the MIDI header as score text. Replayed the revised URL reader in the lesson. The same edit produced four notes and a 1146644-byte WAV.",
-    "fingerprint": "251b93eb74c5ecb8345e83ff8d19fda2c988f9dd396bfffda866b80b18ebb04b"
+    "evidence": "Checked the lesson and directory labels, text input, URL reader, and absence of an import control. The 2.14.0 lesson starts with MIDI pitches 60, 64, 67, and 72. Replaced C5 with B4 in Chromium. The downloaded MIDI had 60, 64, 67, and 71 on beats 0 through 3 and Save WAV returned a RIFF file. The editor rejected the MIDI header as score text. Replayed the revised URL reader in the lesson. The same edit produced four notes and a 1146644-byte WAV.",
+    "fingerprint": "40f2fef0e15099cad129b093f535ccb3eb056fc2950d5ce579959beb65713c9a"
   },
   "music.queue": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran the club set and deck examples with 2.13.2. The reply advanced revision 8 to 9 and suggested three tracks outside the playing, pinned, and skipped entries. Replayed two revisions, skip, pin, cue, playback, and return to Studio 0.4.2 with session and manual input. The web mix held its four-bar overlap and switched ownership when the first tab froze.",
-    "fingerprint": "0d01a2193f94d77ff445066c6edaeedd02ab3b6a94f02b501b5d7f4351d62891"
+    "evidence": "Ran the club set and deck examples with 2.14.0. The reply advanced revision 8 to 9 and suggested three tracks outside the playing, pinned, and skipped entries. Replayed two revisions, skip, pin, cue, playback, and return to Studio 0.4.3 with session and manual input. The web mix held its four-bar overlap and switched ownership when the first tab froze.",
+    "fingerprint": "6a217e34c146c4eea06b73d2aa45be8e0082cacab8bac6eedfa6e102764b2d76"
   },
   "music.recordings": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran the 2.13.2 split and notes commands on disposable WAVs. HPSS returned both layers. YIN found A3. Verified local weights, Demucs with four and six tracks, and Basic Pitch. In Studio 0.4.2 copied four bars, corrected an invalid chord, and saved MIDI matching 37 events from the CLI. The C Mixolydian chart kept bVII13 at bar four. Compared the unaccompanied score and MIDI without the chart. Tested As played and audition as B. The guide saves MIDI before B closes the dialog.",
-    "fingerprint": "50c2735e30e6a84c55ef285fd15e338eac46e9f5a4639d75a249e611ffc22ed9"
+    "evidence": "Ran the 2.14.0 split and notes commands on disposable WAVs. HPSS returned both layers. YIN found A3. Verified local weights, Demucs with four and six tracks, and Basic Pitch. In Studio 0.4.3 copied four bars, corrected an invalid chord, and saved MIDI matching 37 events from the CLI. The C Mixolydian chart kept bVII13 at bar four. Compared the unaccompanied score and MIDI without the chart. Tested As played and audition as B. The guide saves MIDI before B closes the dialog. Matched media-snare.mjs with the package and checked that the four recording modules stayed out of the browser build.",
+    "fingerprint": "ae96b16fc0185d20078673db88b834cf5e7c5d184d8b584bceca77db606b27a7"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "With page JavaScript disabled at 320 px, followed both Markdown fallbacks into the versioned 2.13.2 directory. Language, reference, composing, stems, DJ, and media responses matched the six files at ba6a62c byte for byte. Repeated both fallback links and all six byte comparisons with the revised example picker.",
-    "fingerprint": "ae48f03a0f4894127b9b0655a79db98af6c9fd8c17d852079f40133fab02df8d"
+    "evidence": "With page JavaScript disabled at 320 px, followed both Markdown fallbacks into the versioned 2.14.0 directory. Language, reference, composing, stems, DJ, and media responses matched the six files at af5edbd byte for byte. Repeated both fallback links and all six byte comparisons with the revised example picker.",
+    "fingerprint": "274726417cf6e74cf2861ad5758790ef9946bcdd523465f9a9b85199b100fea8"
   },
   "music.rooms": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Rendered the 2.13.2 booth and chamber with violin, flute, and kora at matching send and gain. Checked the longer chamber tail after two seconds. Recomputed all 960 levels from 882 stereo frames each at 44.1 kHz. Played the pair, changed the instrument, and checked the violin link against the score. Matched the instrument list and help to the package.",
-    "fingerprint": "c646720d3bf15a4c60988b8f0b2264e5424088d8d139940eae64098181c8587d"
+    "evidence": "Rendered the 2.14.0 booth and chamber with violin, flute, and kora at matching send and gain. Checked the longer chamber tail after two seconds. Recomputed all 960 levels from 882 stereo frames each at 44.1 kHz. Played the pair, changed the instrument, and checked the violin link against the score. Matched the instrument list and help to the package. The after-two-second energy differences were 79.81, 79.47, and 1.12 dB in that order.",
+    "fingerprint": "87b6ef88afdcbce2e74cea451142193fa39d7e7016cc28d54b00f3a08d9638db"
   },
   "music.samples": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "The 2.13.2 sample exercise packed a left-only tone. Both the lead and its chopped reply had right-channel peaks below 1% of their left peaks. A one-byte WAV edit failed the digest check. With no local pack in the browser, the emma part produced audible guide audio in the exported stem.",
-    "fingerprint": "463eb1c1bc587ea1d427887b4d4ecaeb5667ad8b69228774516ae45c04d1de99"
+    "evidence": "With Music 2.14.0, the sample exercise packed a left-only tone. Both the lead and its chopped reply had right-channel peaks below 1% of their left peaks. A one-byte WAV edit failed the digest check. With no local pack in the browser, the emma part produced audible guide audio in the exported stem.",
+    "fingerprint": "26cee73741008f520f893f8491df9e786a809ce7a2c462def2947184f6090f71"
   },
   "music.score-files": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Downloaded A and B for all 52 tracks in Chromium. Both sets matched their sources byte for byte, including 180,890 note events. Saved a 90 BPM draft while the original played, the accepted bar 3 in Courtyard, and a part with sharps. Exercised the signed Studio 0.4.0 file reader and renderer with a test picker. The 107 files and one duplicate opened as A in separate projects. Reload and Undo preserved earlier work. Canceled, invalid, and oversized imports left storage unchanged. Hook editing and Extend preserved the original tempo on a score with an escaped slash. Played the kora room preview and saved the draft. The editor reported the download.",
-    "fingerprint": "b5adc070a32570cc5ba2ac15d57bd35c6771521b324853e5aee71a176ac3ea49"
+    "evidence": "Downloaded A and B for all 52 tracks in Chromium. Both sets matched their sources byte for byte, including 180,822 note events. Saved a 90 BPM draft while the original played, the accepted bar 3 in Courtyard, and a part with sharps. Exercised the signed Studio 0.4.3 file reader and renderer with a test picker. The 107 files and one duplicate opened as A in separate projects. Reload and Undo preserved earlier work. Canceled, invalid, and oversized imports left storage unchanged. Hook editing and Extend preserved the original tempo on a score with an escaped slash. Played the kora room preview and saved the draft. The editor reported the download. Replaced selected text while the browser editor loaded, while composing, and offline. All three files included the change.",
+    "fingerprint": "e8e956fb9d7fad65d52f1e61073c9ad9ae9db4d0a8f85b3234d1b94e94c6c836"
   },
   "music.sharing": {
     "assessment": "supported",
@@ -860,14 +860,14 @@
   "music.stems": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Canceled the first export from the Chromium editor and exported the unapplied Draft score again. The ZIP held score.v19, an MThd MIDI file, mix.wav, the shared returns, and two part WAVs. The float WAVs matched the master frame count. Save WAV returned the same bytes as mix.wav. Saving the .v19 score during the first render left its Cancel export action available. Retrieved the .v19 file from a test stem archive and matched the compact sharps in F sharp minor.",
-    "fingerprint": "9fbfacda2e9b08258277b3544158ea4b03d01b0b8fa99d80d2a94304970bf518"
+    "evidence": "On 2.14.0, canceled the first export from the Chromium editor and exported the unapplied Draft score again. The ZIP held score.v19, an MThd MIDI file, mix.wav, the shared returns, and two part WAVs. The float WAVs matched the master frame count. Save WAV returned the same bytes as mix.wav. Saving the .v19 score during the first render left its Cancel export action available. Retrieved the .v19 file from a test stem archive and matched the compact sharps in F sharp minor.",
+    "fingerprint": "6d595b4685df842cf617dc82b6fae5b02c5057fcca2071e1fb9dd7704329849f"
   },
   "music.synth-lesson": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "With the 2.13.2 guide and music-lessons tests, changed the second patch of the synth lesson to square and sine. Both notes remained at A4. Confirmed that the second note changes when its written pitch changes.",
-    "fingerprint": "2dee62f15e59159b98940fbb6e3908645d01511145c6c46fa7de2ab7c7ab966a"
+    "evidence": "With the 2.14.0 guide and music-lessons tests, changed the second patch of the synth lesson to square and sine. Both notes remained at A4. Confirmed that the second note changes when its written pitch changes.",
+    "fingerprint": "f7d3d58be11d8530f6defdf2ffa18a9458dc0b8916a4c114b28493555d8a8bce"
   },
   "music.tempo": {
     "assessment": "supported",
@@ -878,8 +878,8 @@
   "music.tempo-beat": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "The 2.13.2 tap lesson had 16 hi-hats. Four taps 500 ms apart gave 120 BPM and half-second intervals across the eight-second phrase. Replayed rounding, replacement without moving the notes in the score, and the last eight intervals.",
-    "fingerprint": "55f61a55db1767e91eb5dc0b669bcaeb8792d3960217b07318aeee03cae7411e"
+    "evidence": "The 2.14.0 tap lesson had 16 hi-hats. Four taps 500 ms apart gave 120 BPM and half-second intervals across the eight-second phrase. Replayed rounding, replacement without moving the notes in the score, and the last eight intervals.",
+    "fingerprint": "eca88004d355034ee4d8a83eac0582cfa0b712385ecbf28f04fcedd8c8a33d8f"
   },
   "music.transfer": {
     "assessment": "supported",
@@ -896,8 +896,8 @@
   "music.transitions": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Matched the 2.13.2 skill and language examples with music-scenes-pbt. The build2 snare started halfway through the four-bar scene. On both channels with shared effects the six chop slices repeated, the brake read progressively earlier audio, and cut silenced the final half beat.",
-    "fingerprint": "8270f6b5c03076bbba9a43972932c0f3a0df90c33f894b31cdc770bb7d693ce9"
+    "evidence": "Matched the 2.14.0 skill and language examples with music-scenes-pbt. The build2 snare started halfway through the four-bar scene. On both channels with shared effects the six chop slices repeated, the brake read progressively earlier audio, and cut silenced the final half beat.",
+    "fingerprint": "b277f306cf51148965d9f488c42a128a81b82a52195ef311021c74ae55f145ad"
   },
   "native.crash-fields": {
     "assessment": "supported",
