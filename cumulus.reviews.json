@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.2 at 9c1d3e27 listed 29 MCP tools. In a disposable profile, changing the page invalidated the old reference and epoch. The fresh pair pressed the intended second-page control. A support check on two loopback origins in the signed app offered phone passkeys on the main page and a permitted direct frame. Frames with missing or denied permission got a negative answer. The WebKit tests used a test signer for an approved request, checked both sites, and refused a revoked permission. A sole matching local passkey can sign in on the top page of its original site in its profile. Embedded requests require approval every time. All sign-in tests used synthetic sites.",
-    "fingerprint": "e564d71043082fdce38604e6d433cd065409c0e4998bd989cd8ff8adab59cc1c"
+    "evidence": "Vapor Browser 0.12.2 at 9c1d3e27 listed 29 MCP tools. In a disposable profile, changing the page invalidated the old reference and epoch. The fresh pair pressed the intended second-page control. A support check on two loopback origins in the signed app offered phone passkeys on the main page and a permitted direct frame. Frames with missing or denied permission got a negative answer. The WebKit tests used a test signer for an approved request, checked both sites, and refused a revoked permission. A sole matching local passkey can sign in on the top page of its original site in its profile. Embedded requests require approval every time. The signed Browser 0.10.5 asset at cdd6a6f7 matches the Vapor for Mac 0.14.60 manifest at d455c86f. It reported phone support only for the main page in the same fixture. PasskeyBridge.swift lines 139 to 150 at cdd6a6f7 reject embedded requests. All sign-in tests used synthetic sites.",
+    "fingerprint": "7b558f1dd6f1a937ee0ca7f67e750a12dea4d748c31eaec362f0c63081ffebbe"
   },
   "browser.crash": {
     "assessment": "supported",

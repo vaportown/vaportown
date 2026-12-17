@@ -619,6 +619,7 @@
       "before": "export const MAC_VERSION = \"0.14.60\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "cli.forum",
@@ -631,6 +632,7 @@
       "before": "export const MAC_BROWSER_VERSION = \"0.10.5\";",
       "after": "export const MAC_BROWSER_VERSION = \"0.9.1\";",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "mac.browser"
@@ -6806,6 +6808,7 @@
       "before": "let browser = KeyChord([.command, .shift], \"B\")",
       "after": "let browser = KeyChord([.command, .option], \"B\")",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "mac.browser"
@@ -10150,6 +10153,15 @@
       "before": "private static let relatedOriginsCacheLimit = 64",
       "after": "private static let relatedOriginsCacheLimit = 48",
       "expect": []
+    },
+    "browser.bundled-approval": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "accepts passkey requests only from the main page",
+      "after": "lets an embedded service use your passkey",
+      "expect": [
+        "browser.commands"
+      ]
     },
     "browser.embedded-approval": {
       "kind": "document",
@@ -15489,6 +15501,7 @@
       "before": "public static let current = \"0.14.60\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "cli.forum",
@@ -15515,6 +15528,7 @@
       "before": "includes Vapor Browser ${MAC_BROWSER_VERSION}",
       "after": "includes Vapor Browser 0.9.3",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "mac.browser"
@@ -30232,6 +30246,7 @@
       "before": "Vapor Browser comes with the app.",
       "after": "Vapor Browser requires a separate download.",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "mac.browser",
@@ -30253,6 +30268,7 @@
       "before": "Included with Vapor for Mac",
       "after": "Separate purchase",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "mac.browser"
@@ -30823,6 +30839,7 @@
       "before": "can install the CLI for you.",
       "after": "always installs the CLI.",
       "expect": [
+        "browser.commands",
         "browser.phone",
         "browser.session",
         "cli.platforms",

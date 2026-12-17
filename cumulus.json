@@ -2162,8 +2162,11 @@
       ]
     },
     "browser.commands": {
-      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request.",
-      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission.",
+      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request. The helper bundled with Vapor for Mac accepts passkey requests only from the main page.",
+      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission. Test the same main page and embedded example with the signed helper in the Mac release manifest.",
+      "dependsOn": [
+        "mac.browser"
+      ],
       "sources": [
         {
           "repository": "browser",
@@ -2409,6 +2412,7 @@
         "phone passkeys are on by default",
         "give it permission to request a passkey",
         "Only a request can open the prompt",
+        "accepts passkey requests only from the main page",
         "Agent tabs cannot use iCloud Keychain",
         "Check both sites for an embedded sign-in"
       ],

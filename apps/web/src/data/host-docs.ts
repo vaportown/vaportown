@@ -318,13 +318,15 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           // claim[browser.commands]
           "After you enter your password, a site may ask for a passkey. Keep the agent tab visible on your Mac. In [standalone Vapor Browser 0.12.2](https://github.com/vaportown/vapor-browser/releases/tag/v0.12.2), phone passkeys are on by default.",
           // claim[browser.commands]
-          "A shop can [embed a sign-in service](https://www.w3.org/TR/webauthn-3/#sctn-iframe-guidance) and give it permission to request a passkey. Check both site names on the prompt. Approve only if you recognize both. Embedded sign-in requires your approval every time.",
+          "A shop can [embed a sign-in service](https://www.w3.org/TR/webauthn-3/#sctn-iframe-guidance) and give it permission to request a passkey. In the standalone app, check both site names on the prompt. Approve only if you recognize both. Embedded sign-in requires your approval every time.",
+          // claim[browser.commands]
+          `**Using Vapor for Mac ${MAC_VERSION}?** Its [bundled Browser ${MAC_BROWSER_VERSION}](https://github.com/vaportown/vapor-browser/blob/v${MAC_BROWSER_VERSION}/README.md#passkeys) accepts passkey requests only from the main page. An embedded sign-in can’t open a passkey prompt in that version.`,
+          // claim[browser.commands]
+          "**No QR code?** A site can check for passkey support without requesting a passkey. Only a request can open the prompt. Try **Back** if available and choose another sign-in method if the site offers one. If the same step repeats, choose **Cancel**.",
           // claim[browser.commands]
           "For a passkey on your phone, choose **Use phone** when the prompt appears. Turn on Bluetooth, scan the QR code with your phone, and approve on the phone. Once the site confirms sign-in, choose **Return to agent**. If you turned off phone passkeys, choose **Enable phone passkeys** in desktop Settings.",
           // claim[browser.phone]
           "The **iPhone** button starts [tab sharing](/docs/vapor-browser#iphone-tab) so you can tap and scroll. Stop sharing to use a passkey on your Mac.",
-          // claim[browser.commands]
-          "**No QR code?** A site can check for passkey support without requesting a passkey. Only a request can open the prompt. Try **Back** if available to see other choices. If the same step repeats, choose **Cancel**.",
           // claim[browser.install]
           "**Missing a prompt after an update?** If you installed the standalone background service, run `vapor-browser check-updates`. Compare **Running service** with the version on the first line. If the service is older, save your work, close Browser tabs and windows, and pause requests for at least a minute. Check again before you retry.",
           // claim[browser.commands]
