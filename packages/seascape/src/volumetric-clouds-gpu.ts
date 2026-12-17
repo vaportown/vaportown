@@ -23,7 +23,7 @@
  */
 
 import * as THREE from "three";
-import { TWILIGHT_FLOATS, type TwilightFrame } from "./twilight.js";
+import { TwilightGlBuffer, type TwilightFrame } from "./twilight.js";
 import { TWILIGHT_CLOUD_GLSL, TWILIGHT_SKY_GLSL } from "./twilight-shaders.js";
 import {
   CLOUD_FORMATION_PROFILES,
@@ -947,7 +947,11 @@ export class VolumetricCloudsGpuEngine {
   private historyWriteIdx: 0 | 1 = 0;
   private historyValid = false;
   private lastHistoryKey = "";
-  private readonly inactiveSky = new Float32Array(TWILIGHT_FLOATS);
+  private readonly twilightBuffer?: TwilightGlBuffer;
+  readonly twilightUniforms?: {
+    tw: { value: Float32Array };
+    uTwilightTable: { value: THREE.DataTexture };
+  };
   private readonly prevViewProjRot = new THREE.Matrix4();
   private readonly tmpViewRot = new THREE.Matrix4();
   readonly skyEnvRT: THREE.WebGLRenderTarget;
@@ -1043,8 +1047,17 @@ export class VolumetricCloudsGpuEngine {
     this.quadGeo = new THREE.PlaneGeometry(2, 2);
 
     const defines = opts?.twilight ? { SEASIDE_TWILIGHT: 1 } : {};
+    if (opts?.twilight) {
+      const buffer = new TwilightGlBuffer();
+      const texture = new THREE.DataTexture(
+        buffer.table, TwilightGlBuffer.width, 1, THREE.RGBAFormat, THREE.FloatType,
+      );
+      texture.needsUpdate = true;
+      this.twilightBuffer = buffer;
+      this.twilightUniforms = { tw: { value: buffer.header }, uTwilightTable: { value: texture } };
+    }
     const makeSharedUniforms = () => ({
-      tw: { value: this.inactiveSky },
+      ...this.twilightUniforms,
       uShape3DTex: { value: this.shape3DTex },
       uDetail3DTex: { value: this.detail3DTex },
       uWeatherTex: { value: this.weatherTex },
@@ -1163,6 +1176,9 @@ export class VolumetricCloudsGpuEngine {
     const envMaxSteps = Math.max(8, Math.floor(updateOpts?.envMaxSteps ?? 20));
 
     const twilight = updateOpts?.twilight;
+    // The ocean reads these bindings even when Cloud Lab renders the sky.
+    this.twilightBuffer?.update(twilight);
+    if (twilight && this.twilightUniforms) this.twilightUniforms.uTwilightTable.value.needsUpdate = true;
     if (twilight && skipViewportPass) return; // Reflect the actual Cloud Lab sky instead.
     const solar = evaluateSolarState(params);
     const prof = CLOUD_FORMATION_PROFILES[params.cloudFormation];
@@ -1182,7 +1198,6 @@ export class VolumetricCloudsGpuEngine {
     const syncCommon = (mat: THREE.ShaderMaterial, steps: number) => {
       mat.uniforms.uSkyViewTex!.value = skyViewTex;
       mat.uniforms.uTransmittanceTex!.value = transmittanceTex;
-      mat.uniforms.tw!.value = twilight?.uniforms ?? this.inactiveSky;
       const sun = twilight?.sunDir ?? solar.sunDir;
       mat.uniforms.uSunDir!.value.set(sun[0], sun[1], sun[2]);
       mat.uniforms.uMoonDir!.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
@@ -1272,6 +1287,7 @@ export class VolumetricCloudsGpuEngine {
   }
 
   dispose(): void {
+    this.twilightUniforms?.uTwilightTable.value.dispose();
     this.shape3DTex.dispose();
     this.detail3DTex.dispose();
     this.weatherTex.dispose();

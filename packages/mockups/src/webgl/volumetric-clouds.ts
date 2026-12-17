@@ -21,7 +21,7 @@
 
 import * as THREE from "three";
 import { buildCloudScaffold as buildCoastalScaffold } from "@vaportown/seascape/cloud-lab-forms";
-import { TWILIGHT_FLOATS, type TwilightFrame } from "@vaportown/seascape/twilight";
+import { TwilightGlBuffer, type TwilightFrame } from "@vaportown/seascape/twilight";
 import { TWILIGHT_CLOUD_GLSL, TWILIGHT_SKY_GLSL } from "@vaportown/seascape/twilight-shaders";
 import type { CloudLightingRig, CloudPresetId } from "./seascape-sim.js";
 
@@ -1093,6 +1093,8 @@ export function createVolumetricClouds(
   let layersFb: WebGLFramebuffer;
   let traceTargets: Array<{ readonly fb: WebGLFramebuffer; readonly tex: WebGLTexture }>;
   let outputTarget: THREE.WebGLRenderTarget;
+  const twilightBuffer = options.twilight ? new TwilightGlBuffer() : null;
+  let twilightTexture: WebGLTexture | null = null;
 
   const V = gl.TEXTURE_3D;
   const T = gl.TEXTURE_2D;
@@ -1145,6 +1147,13 @@ export function createVolumetricClouds(
       if (target === V) gl.texParameteri(target, gl.TEXTURE_WRAP_R, wrap);
       return tex;
     };
+
+    if (twilightBuffer) {
+      twilightTexture = createTex(T, false);
+      gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texStorage2D(T, 1, gl.RGBA32F, TwilightGlBuffer.width, 1);
+    }
 
     const createVolume = (
       size: readonly [number, number, number],
@@ -1246,7 +1255,6 @@ export function createVolumetricClouds(
   let fieldKey = "";
   let lightKey = "";
   let prevFrameKey = "";
-  const inactiveSky = options.twilight ? new Float32Array(TWILIGHT_FLOATS) : undefined;
   let offset: readonly [number, number, number] = [0, 0, 0];
   let sequence = 0;
   let targetW = 0;
@@ -1295,7 +1303,13 @@ export function createVolumetricClouds(
     gl.disable(gl.SCISSOR_TEST);
     gl.colorMask(true, true, true, true);
 
-    // 1. CPU ellipsoidal scaffold (only when preset or seed changes)
+    // The laptop canvas upload can leave Three's 2D unpack flags enabled.
+    // WebGL rejects either flag for a 3D upload. The raw spectral table
+    // must also preserve the RGB values independently of its alpha channel.
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+
+    // 1. CPU ellipsoidal scaffold (only when preset, arrangement or seed changes)
     const coastal = params.twilight && spec.kind === 0;
     const nextFormKey = `${params.preset}:${params.seed}:${coastal ? "coastal" : "lab"}`;
     if (nextFormKey !== formKey) {
@@ -1425,6 +1439,14 @@ export function createVolumetricClouds(
     for (let i = 0; i < 9; i++) celArr[i] = ce[i]!;
 
     // 4. Raymarch volumetric clouds into ping-pong target
+    if (twilightBuffer) {
+      twilightBuffer.update(params.twilight);
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(T, twilightTexture);
+      if (params.twilight) {
+        gl.texSubImage2D(T, 0, 0, 0, TwilightGlBuffer.width, 1, gl.RGBA, gl.FLOAT, twilightBuffer.table);
+      }
+    }
     gl.viewport(0, 0, w, h);
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(T, read.tex);
@@ -1442,7 +1464,8 @@ export function createVolumetricClouds(
       invProj: camera.projectionMatrixInverse.elements,
       cloudYaw: dynamicCloudYaw,
       eye: coastal ? [0, 0, -19.4] : [0, spec.eyeY, spec.eyeZ],
-      "tw[0]": params.twilight?.uniforms ?? inactiveSky,
+      "tw[0]": twilightBuffer?.header,
+      uTwilightTable: 5,
       zenith: params.rig.zenith,
       horizon: params.rig.horizon,
       below: params.rig.below,

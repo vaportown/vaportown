@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import fc from "fast-check";
 import {
   ANGLE_OFFSET, CLOUD_OFFSET, PEARL_OFFSET, POLAR_OFFSET, SKY_HEADER, SUN_OFFSET, TWILIGHT_FLOATS, TWILIGHT_PERIOD,
-  TWILIGHT_PRESETS, TWILIGHT_SECONDS, TWILIGHT_WEATHER, TwilightSampler, dropletPhase,
+  TWILIGHT_PRESETS, TWILIGHT_SECONDS, TWILIGHT_WEATHER, TwilightGlBuffer, TwilightSampler, dropletPhase,
   TWILIGHT_SLIDER_MAX, advanceTwilight, twilightConditions, twilightSlider, twilightTime, twilightWeather, wrapTwilight,
 } from "../../packages/seascape/src/twilight.ts";
 import {
@@ -198,6 +198,21 @@ describe("Continuous seaside sky", () => {
     assert.deepEqual(sampler.sample(TWILIGHT_PERIOD).uniforms, zero);
     const approaching = sampler.sample(-.00001).uniforms;
     approaching.forEach((value, i) => close(value, zero[i]!, .0001 * Math.max(1, Math.abs(zero[i]!))));
+  });
+
+  it("preserves every spectral sample and the signed limb weights on the WebGL texture path", () => {
+    const packet = new TwilightGlBuffer();
+    assert.equal(packet.header.length, SKY_HEADER * 4);
+    assert.equal(packet.table.length, TwilightGlBuffer.width * 4);
+    const sampler = new TwilightSampler();
+    for (const t of [19.9, 31, 60.3, 344, 440]) {
+      const frame = sampler.sample(t);
+      packet.update(frame);
+      assert.deepEqual(packet.header, frame.uniforms.subarray(0, SKY_HEADER * 4));
+      assert.deepEqual(packet.table, frame.uniforms.subarray(SKY_HEADER * 4));
+      packet.update(undefined);
+      assert.ok(packet.header.every(value => value === 0), "day and night must bypass the spectral table");
+    }
   });
 
   it("replays reverse scrubs exactly and switches the optical warp independently of daylight", () => {

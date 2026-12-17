@@ -8,7 +8,7 @@
  * Browser frame intervals describe page responsiveness. Read the stage's own
  * telemetry for submitted FPS, backend, tier and optional GPU timestamps.
  *
- * OUT_DIR=/tmp/seascape-bench npm run bench:seascape -- [--motion] [--software-webgl]
+ * OUT_DIR=/tmp/seascape-bench npm run bench:seascape -- [--motion] [--webgl | --software-webgl]
  */
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -58,6 +58,7 @@ const outArg = process.argv.find((arg) => arg.startsWith("--out="))?.slice(6);
 const outDir = outArg || process.env.OUT_DIR || "";
 const softwareWebGL =
   process.platform === "linux" || process.argv.includes("--software-webgl");
+const forceWebGL = softwareWebGL || process.argv.includes("--webgl");
 
 const browserOptions = {
   args: softwareWebGL
@@ -131,6 +132,9 @@ try {
   });
 
   const page = await context.newPage();
+  if (forceWebGL) {
+    await page.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: undefined }));
+  }
   page.setDefaultTimeout(timeoutMs);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
@@ -203,6 +207,7 @@ try {
   });
 
   const phaseCaptures = [];
+  if (forceWebGL) assert.equal(frameStats.telemetry?.backend, "webgl2");
   async function capture(name) {
     const sky = await page.evaluate(() => window.__VAPOR_SEASIDE_TELEMETRY__);
     assert.ok(sky?.backend, "Expecting the rendered homepage seascape.");
@@ -312,7 +317,7 @@ try {
   }
 
   const report = {
-    mode: softwareWebGL ? "swiftshader-software" : "default-adapter",
+    mode: softwareWebGL ? "swiftshader-software" : forceWebGL ? "webgl2" : "default-adapter",
     motion,
     dpr,
     canvasReadyMs,
@@ -328,6 +333,8 @@ try {
   }
   console.log(JSON.stringify(report, null, 2));
   assert.equal(errors.length, 0, `Uncaught page errors: ${errors.join("; ")}`);
+  assert.deepEqual(warnings.filter(message => /WebGL: INVALID_|GL_INVALID_|WebGPU validation/i.test(message)), [],
+    "The renderer rejected a graphics command during a scene change.");
 } finally {
   await owned.close();
 }

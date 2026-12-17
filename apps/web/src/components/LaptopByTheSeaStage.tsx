@@ -17,7 +17,7 @@ import { getScenarioById } from "@vaportown/mockups/scenarios";
 import { getThemeById } from "@vaportown/mockups/themes";
 import { MOOD_BY_ID, type CloudLightingRig } from "@vaportown/mockups/seascape-sim";
 import {
-  TWILIGHT_FLOATS, TWILIGHT_PRESETS, TWILIGHT_SECONDS, TWILIGHT_WEATHER, TwilightSampler,
+  TWILIGHT_PRESETS, TWILIGHT_SECONDS, TWILIGHT_WEATHER, TwilightSampler,
   TWILIGHT_SLIDER_MAX, advanceTwilight, prepareTwilight, twilightLabel, twilightSlider, twilightTime, twilightWeather,
   type TwilightFrame,
 } from "@vaportown/seascape/twilight";
@@ -1112,10 +1112,8 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
         uFogWindVel: { value: new THREE.Vector2(1.0, 0.3) },
       };
 
-      const inactiveSky = new Float32Array(TWILIGHT_FLOATS);
-      const twilightUniform = { value: inactiveSky as Float32Array };
       const skyUniforms = {
-        tw: twilightUniform,
+        ...cloudEngine.twilightUniforms,
         ...sharedFogUniforms,
         uSkyViewTex: { value: atmosEngine.skyViewRT.texture },
         uTransmittanceTex: { value: atmosEngine.transmittanceRT.texture },
@@ -1223,7 +1221,7 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
 
       const oceanGeo = buildRadialOceanGeometry(compactVolumes ? 72 : 120, compactVolumes ? 96 : 160);
       const oceanUniforms = {
-        tw: twilightUniform,
+        ...cloudEngine.twilightUniforms,
         uCloudProjection: { value: new THREE.Vector3() },
         ...sharedFogUniforms,
         uDisp0: { value: null as THREE.Texture | null },
@@ -1582,7 +1580,6 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
         camera.lookAt(...view.target);
         camera.updateMatrixWorld();
 
-        twilightUniform.value = twilight?.uniforms ?? inactiveSky;
         const atmosDirty = !twilight && atmosEngine.update(p);
         cloudEngine.update(
           camera,

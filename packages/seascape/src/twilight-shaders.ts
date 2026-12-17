@@ -4,7 +4,7 @@
 import { PEARL_CHORD, PEARL_SAMPLES, PHASE_COUNT } from "./twilight-particles.js";
 import { ANGLE_COUNT, ANGLE_SCALE, ANGLE_STEP } from "./twilight-refraction.js";
 import { CLOUD_ROWS, SPECTRAL_COUNT, SUN_RADIUS } from "./twilight-atmosphere.js";
-import { ANGLE_OFFSET, CLOUD_OFFSET, PEARL_OFFSET, POLAR_OFFSET, SUN_OFFSET, SKY_COLUMNS, SKY_HEADER, SKY_ROWS, SKY_STRIDE, TWILIGHT_VECTORS } from "./twilight.js";
+import { ANGLE_OFFSET, CLOUD_OFFSET, PEARL_OFFSET, POLAR_OFFSET, SUN_OFFSET, SKY_COLUMNS, SKY_HEADER, SKY_ROWS, SKY_STRIDE } from "./twilight.js";
 
 // Both renderers sample the same spectral table. The cloud trace needs
 // only the header when the full resolution sky is shaded separately.
@@ -371,7 +371,14 @@ fn upperLayers(d: vec3<f32>, seconds: f32, pixelAngle: f32) -> vec4<f32> {
 `;
 
 export const TWILIGHT_SKY_GLSL = /* glsl */ `
-uniform vec4 tw[${TWILIGHT_VECTORS}];
+// Keep the short, frequently read cloud header in uniforms. A single
+// unfiltered RGBA32F row holds the larger direction and limb tables,
+// leaving room for the sea on devices with small fragment uniform limits.
+uniform vec4 tw[${SKY_HEADER}];
+uniform highp sampler2D uTwilightTable;
+vec4 skyEntry(int i) {
+  return texelFetch(uTwilightTable, ivec2(i - ${SKY_HEADER}, 0), 0);
+}
 
 // A rotating elliptical front with a small third angular harmonic. The
 // metric remains homogeneous along a radius, so the caustic and the
@@ -417,7 +424,7 @@ vec3 foldCaustic(vec3 v, vec3 star, vec4 wave) {
 }
 
 vec2 rayBending(int i) {
-  vec4 pair = tw[${ANGLE_OFFSET} + i / 2];
+  vec4 pair = skyEntry(${ANGLE_OFFSET} + i / 2);
   if (i % 2 == 0) return pair.xy;
   return pair.zw;
 }
@@ -429,7 +436,7 @@ vec2 rayBending(int i) {
 vec3 solarImage(vec3 d, vec3 star, float pixel) {
   float x = dot(d, normalize(vec3(-star.z, 0.0, star.x)));
   float y = asin(clamp(d.y, 0.0, 1.0));
-  vec2 source = tw[${ANGLE_OFFSET + (ANGLE_COUNT - 1) / 2}].zw;
+  vec2 source = skyEntry(${ANGLE_OFFSET + (ANGLE_COUNT - 1) / 2}).zw;
   vec3 energy = vec3(0.0);
   for (int j = 0; j < 4; j++) {
     float angle = max(0.0, y + (0.25 * float(j) - 0.375) * pixel);
@@ -437,7 +444,7 @@ vec3 solarImage(vec3 d, vec3 star, float pixel) {
     int i = min(int(row), ${ANGLE_COUNT - 2});
     vec2 bend = mix(rayBending(i), rayBending(i+1), row - float(i));
     for (int k = 0; k < ${SPECTRAL_COUNT}; k++) {
-      vec4 band = tw[${SUN_OFFSET} + k];
+      vec4 band = skyEntry(${SUN_OFFSET} + k);
       float dy = bend.x + band.w * bend.y - source.x;
       float chord = sqrt(max(0.0, ${SUN_RADIUS} * ${SUN_RADIUS} - dy * dy));
       float visible = max(0.0, min(x + 0.5 * pixel, chord) - max(x - 0.5 * pixel, -chord));
@@ -461,13 +468,13 @@ vec3 twilightSky(vec3 ray, bool disc, float pixelAngle) {
   int j = ${SKY_HEADER} + cell.y * ${SKY_STRIDE};
   int i = j + cell.x;
   int n = i + ${SKY_STRIDE};
-  vec3 sky = mix(mix(tw[i].rgb, tw[i+1].rgb, f.x), mix(tw[n].rgb, tw[n+1].rgb, f.x), f.y);
-  vec3 aerosol = mix(tw[j+${SKY_COLUMNS}].rgb, tw[j+${SKY_COLUMNS + SKY_STRIDE}].rgb, f.y);
+  vec3 sky = mix(mix(skyEntry(i).rgb, skyEntry(i+1).rgb, f.x), mix(skyEntry(n).rgb, skyEntry(n+1).rgb, f.x), f.y);
+  vec3 aerosol = mix(skyEntry(j+${SKY_COLUMNS}).rgb, skyEntry(j+${SKY_COLUMNS + SKY_STRIDE}).rgb, f.y);
   float a = sqrt(clamp(0.5 * length(d - star), 0.0, 1.0)) * ${PHASE_COUNT - 1}.0;
   int bin = min(int(a), ${PHASE_COUNT - 2});
   int first = ${SKY_HEADER} + 3 * bin;
-  vec3 nearPhase = vec3(tw[first].w, tw[first+1].w, tw[first+2].w);
-  vec3 farPhase = vec3(tw[first+3].w, tw[first+4].w, tw[first+5].w);
+  vec3 nearPhase = vec3(skyEntry(first).w, skyEntry(first+1).w, skyEntry(first+2).w);
+  vec3 farPhase = vec3(skyEntry(first+3).w, skyEntry(first+4).w, skyEntry(first+5).w);
   sky += aerosol * mix(nearPhase, farPhase, a - float(bin));
 
   float radius = distance(d, star);

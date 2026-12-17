@@ -610,7 +610,7 @@ fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
   var col = mix(mix(skyDay, skyTwi, twilight), skyNit, night);
 
   // Physical Chappuis ozone-absorption Blue Hour dome (-0.8° .. -10.5°, peaking around -4.6° solar depression)
-  let blueHour = (1.0 - smoothstep(-0.055, 0.015, sunEl)) * smoothstep(-0.185, -0.090, sunEl);
+  let blueHour = smoothstep(-0.185, -0.090, sunEl) * (1.0 - smoothstep(-0.055, 0.015, sunEl));
   if (blueHour > 0.002) {
     let blueZen = vec3<f32>(0.005, 0.022, 0.135);
     let blueMid = mix(vec3<f32>(0.012, 0.056, 0.245), vec3<f32>(0.028, 0.088, 0.305), pow(sunAz, 1.25));
@@ -869,7 +869,7 @@ fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection
 
   let skyZenith = evalAtmosphereSky(vec3<f32>(0.0, 1.0, 0.0), false);
   let skyHoriz = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.05, rd.z)), false);
-  let blueHour = (1.0 - smoothstep(-0.055, 0.015, sunDir.y)) * smoothstep(-0.185, -0.090, sunDir.y);
+  let blueHour = smoothstep(-0.185, -0.090, sunDir.y) * (1.0 - smoothstep(-0.055, 0.015, sunDir.y));
   let dayGain = (1.0 - night) * (1.0 - rain * 0.45) * (1.0 - blueHour * 0.65);
   let twiWarm = twilight * (1.0 - rain * 0.65) * (1.0 - blueHour * 0.78) * smoothstep(-0.10, 0.04, sunDir.y);
   let ambTop = skyZenith * 0.92
@@ -1588,7 +1588,7 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let rain = u.nightAndBio.w;
   let lightDir = select(sunDir, moonDir, night > 0.65);
 
-  let blueHour = (1.0 - smoothstep(-0.055, 0.015, sunDir.y)) * smoothstep(-0.185, -0.090, sunDir.y);
+  let blueHour = smoothstep(-0.185, -0.090, sunDir.y) * (1.0 - smoothstep(-0.055, 0.015, sunDir.y));
   let dayWaterScale = mix(1.0, 4.4, smoothstep(0.05, 0.50, sunDir.y));
   let sandLit = u.sandColor.rgb * absorb * select(max(sunDir.y, 0.12) * dayWaterScale * 1.18 * (1.0 - rain * 0.45) * (1.0 - blueHour * 0.65), 0.04, night > 0.65);
   let deepDay = mix(vec3<f32>(0.016, 0.168, 0.285) * dayWaterScale, vec3<f32>(0.022, 0.068, 0.118), twilight);

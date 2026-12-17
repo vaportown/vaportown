@@ -48,11 +48,11 @@ Warp is fictional. Near seconds 9, 27, 51 and 68 an elliptical wave rotates and 
 
 ## Replay and verification
 
-Follow the [browser checks](journeys.md#seascape-and-device-artwork). The CPU solves a 17 by 5 sky table five times per second and keeps two adjacent results. The shaders interpolate the table and resolve the narrow aerosol peak separately. The disc, reflection and lens move at the display rate. The clock stops offscreen. Slower devices can reduce resolution or hold a frame.
+Follow the [browser checks](journeys.md#seascape-and-device-artwork). The CPU solves a 17 by 5 sky table five times per second and keeps two adjacent results. The shaders interpolate the table and resolve the narrow aerosol peak separately. WebGPU reads the packet from one uniform buffer. WebGL2 keeps 63 vectors in uniforms and reads the other 130 from a single row of unfiltered 32-bit floating-point texels. The disc, reflection and lens move at the display rate. The clock stops offscreen. Slower devices can reduce resolution or hold a frame.
 
 ```sh
 node --import tsx --test tests/pbt/twilight-pbt.test.ts
 VAPOR_URL=http://127.0.0.1:PORT OUT_DIR=/tmp/twilight npm run bench:seascape -- --motion
 ```
 
-Compare `07-afterglow.png` and `07b-unwarped.png` at the same time. Check `telemetry.fps` in `bench-report.json` for stage playback. Page animation callbacks can continue even when a renderer is idle. On a GPU, replace `--motion` with `--posters` to regenerate the two stills in the output directory. Inspect the desk and the phone crop before copying the WebP files to `apps/web/public/product/`.
+Compare `07-afterglow.png` and `07b-unwarped.png` at the same time. Repeat with `--motion --webgl` to force the WebGL2 path on a GPU. Check that Day to Gold replaces the large cloud with the scattered coastal formation and leaves no WebGL errors. Check `telemetry.fps` in `bench-report.json` for stage playback. Page animation callbacks can continue even when a renderer is idle. On a GPU, replace `--motion` with `--posters` to regenerate the two stills in the output directory. Inspect the desk and the phone crop before copying the WebP files to `apps/web/public/product/`.

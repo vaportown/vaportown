@@ -252,6 +252,20 @@ export interface TwilightFrame {
   readonly seconds: number;
 }
 
+/** Split the same float32 packet across the two WebGL bindings. The
+ * header is read inside the ray march. The rest is a one-row texture. */
+export class TwilightGlBuffer {
+  static readonly width = TWILIGHT_VECTORS - SKY_HEADER;
+  private readonly packet = new Float32Array(TWILIGHT_FLOATS);
+  readonly header = this.packet.subarray(0, 4 * SKY_HEADER);
+  readonly table = this.packet.subarray(4 * SKY_HEADER);
+
+  update(frame: TwilightFrame | undefined) {
+    if (frame) this.packet.set(frame.uniforms);
+    else this.header.fill(0);
+  }
+}
+
 /** Two adjacent samples suffice for playback, reverse scrubs and wrapping.
  * The returned uniform storage belongs to this sampler until the next call. */
 export class TwilightSampler {
