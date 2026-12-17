@@ -7,7 +7,9 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
-import { musicSampleRecipe } from "../../scripts/content-examples.mjs";
+import { check } from "vapor-music";
+import { comparisonExamples } from "../../apps/web/music/guide.mjs";
+import { musicSampleRecipe, verifyMusicComparison } from "../../scripts/content-music.mjs";
 
 const installed = createRequire(new URL("../../apps/web/package.json", import.meta.url));
 const root = dirname(installed.resolve("vapor-music/package.json"));
@@ -24,7 +26,7 @@ function altered(path: string, before: string, after: string) {
 it("checks every Music release destination even when another guide links to the same file", () => {
   const links = ["skill/SKILL.md", "docs/language.md", "docs/stems.md"].flatMap(file => Array.from(
     docs.get(file)!.matchAll(/https:\/\/github\.com\/vaportown\/vapor-music\/blob\/v[^)]+/g), ([url]) => ({ file, url })));
-  assert.equal(links.length, 5);
+  assert.equal(links.length, 6);
   fc.assert(fc.property(fc.nat(999), fc.nat(999), (minor, patch) => {
     const tag = "100." + minor + "." + patch;
     const upgraded = new Map([...docs].map(([file, text]) =>
@@ -50,4 +52,22 @@ it("requires visible vocal sections and the complete Music skill pipeline", () =
     assert.throws(() => musicSampleRecipe(version, altered("skill/SKILL.md", fragment, "")));
   }
   assert.doesNotThrow(() => musicSampleRecipe(version, altered("docs/stems.md", "for a remix", "for mixing")));
+});
+
+it("keeps the comparison link, pasted code, bass, and bar-three edit in sync", () => {
+  const guide = comparisonExamples(readFileSync(new URL("../../apps/web/music/docs.html", import.meta.url), "utf8"));
+  assert.doesNotThrow(() => verifyMusicComparison(guide, check));
+  for (const [before, after] of [
+    ["https://strudel.cc/#", "https://strudel.cc/#x"],
+    ["setcps(0.5)", "setcps(1)"],
+    ["e5 d5 c5 b4", "d5 d5 c5 b4"],
+    ["E5D5C5B4", "E5D5B4C5"],
+    ["bar: 3, expectedRevision", "bar: 2, expectedRevision"],
+    ["C3,G2,A2,F2", "C3,G2,C3,F2"],
+    ["C5B4A4G4", "C5B4A4.."],
+    ["v19.Courtyard/tempo=120", "v19.Courtyard/tempo=150"],
+  ]) {
+    assert.ok(guide.includes(before), before);
+    assert.throws(() => verifyMusicComparison(guide.replaceAll(before, after), check), before);
+  }
 });

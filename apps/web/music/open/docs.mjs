@@ -1,103 +1,44 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// The documentation page. Its text is the package's own Markdown, and its tables
-// come from the same files the player runs, so the page cannot describe a
-// language the player does not speak.
+// The guide is built with the score engine. This script adds the interactive examples.
+import {defineVaporScore} from '../audio/element.mjs';
 import {scoreEditor} from './editor.mjs';
-import {check, styleNames} from '../index.mjs';
+import {check} from '../check.mjs';
+import {scoreURL} from '../track/source.mjs';
+import {styleNames} from '../compose/styles.mjs';
 import {createPreview} from './preview.mjs';
 import {enhanceSelect} from './search-select.mjs';
-import {markProseColumns} from './table-columns.mjs';
 import {tracks} from '../examples/tracks.mjs';
 import {asLines, asScore} from './text.mjs';
 
-const base = document.querySelector('script[data-base]')?.dataset.base ?? new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const $ = id => document.getElementById(id);
-const escape = text => text.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const pages = ['language', 'composing', 'stems', 'reference'];
-const scoreIn = text => /^(?:https:\/\/vapor\.town\/music\/)?(v19\.[A-Za-z0-9\-._~,;:=+/*]+)$/.exec(text)?.[1];
-
-function link(href, page) {
-  const score = scoreIn(href);
-  if (score) return '/music/' + score;
-  if (href === '../THIRD_PARTY.md') return base + '/' + href.slice(3);
-  if (/^https?:/.test(href)) return href;
-  const [file, hash] = href.split('#'), name = /([a-z]+)\.md$/.exec(file)?.[1];
-  if (name === 'vocals') return 'https://github.com/vaportown/vapor-music/blob/main/docs/' + href;
-  if (pages.includes(name)) return '#' + (hash ? name + '-' + hash : name);
-  if (!file && hash) return '#' + page + '-' + hash;
-  return 'https://github.com/vaportown/vapor-music/blob/main/' + file.replace(/^(\.\.\/)+/, '');
-}
-function inline(text, page) {
-  return escape(text)
-    .replace(/`([^`]+)`/g, (_, code) => '<code>' + code + '</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => `<a href="${link(href, page)}">${label}</a>`);
-}
-/** The small part of Markdown these documents use: headings, paragraphs, lists, tables, fenced code. */
-function markdown(source, page) {
-  const out = [], lines = source.split('\n');
-  let i = 0;
-  const cells = row => row.replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
-  while (i < lines.length) {
-    const line = lines[i];
-    if (!line.trim()) { i++; continue; }
-    // Commands under a numbered step inherit its indentation in Markdown.
-    const fence = /^( {0,3})```/.exec(line);
-    if (fence) {
-      const body = [], indent = fence[1].length;
-      for (i++; i < lines.length && !/^ {0,3}```/.test(lines[i]); i++) body.push(lines[i].slice(indent));
-      i++;
-      const text = body.join('\n'), score = body.length === 1 ? scoreIn(text) : null;
-      out.push(`<pre${score ? ' class="score"' : ''}><code>${escape(text)}</code></pre>` + (score ? `<p class="open" data-type="ui"><a href="/music/${escape(score)}">Play this</a></p>` : ''));
-    } else if (/^#{1,4} /.test(line)) {
-      const level = line.indexOf(' '), text = line.slice(level + 1), id = level === 1 ? page : page + '-' + slug(text);
-      out.push(`<h${level + 1} id="${id}">${inline(text, page)}</h${level + 1}>`); i++;
-    } else if (line.startsWith('|') && /^\|[\s:|-]+\|$/.test(lines[i + 1] ?? '')) {
-      const head = cells(line), rows = [];
-      for (i += 2; i < lines.length && lines[i].startsWith('|'); i++) rows.push(cells(lines[i]));
-      out.push('<div class="table"><table>' + (head.some(Boolean) ? '<thead><tr>' + head.map(cell => `<th>${inline(cell, page)}</th>`).join('') + '</tr></thead>' : '')
-        + '<tbody>' + rows.map(row => '<tr>' + row.map(cell => `<td>${inline(cell, page)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
-    } else if (/^(- |\d+\. )/.test(line)) {
-      const ordered = /^\d/.test(line), items = [];
-      for (; i < lines.length && (/^(- |\d+\. )/.test(lines[i]) || /^ {2,}\S/.test(lines[i])); i++) {
-        if (/^ {2,}/.test(lines[i])) items[items.length - 1] += ' ' + lines[i].trim(); else items.push(lines[i].replace(/^(- |\d+\. )/, ''));
-      }
-      const start = ordered && !line.startsWith('1.') ? ` start="${parseInt(line, 10)}"` : '';
-      out.push(`<${ordered ? 'ol' : 'ul'}${start}>` + items.map(item => `<li>${inline(item, page)}</li>`).join('') + `</${ordered ? 'ol' : 'ul'}>`);
-    } else {
-      const body = [];
-      for (; i < lines.length && lines[i].trim() && !/^(#{1,4} |```|\||- |\d+\. )/.test(lines[i]); i++) body.push(lines[i]);
-      out.push(`<p>${inline(body.join(' '), page)}</p>`);
-    }
-  }
-  return out.join('\n');
-}
+const scoreLink = score => scoreURL(score, location.origin).slice(location.origin.length);
 
 // ---- try it
 const box = $('try-text');
-const previewStatus = message => {
-  const status = $('try-status');
+let status = $('try-status');
+function previewStatus(message) {
   status.hidden = !message;
   status.textContent = message;
-};
+}
 const sourceEditor = scoreEditor(box, {
   warnings: $('try-warnings'), onInput: () => read(), onPlay: () => $('try-play').click(),
 });
 function read() {
   const score = asScore(box.value);
+  updateButtons(score);
   if (!sourceEditor.enhanced) {
     let warnings;
     try { warnings = check(score).warnings; } catch (error) { warnings = [error.message]; }
     $('try-warnings').replaceChildren(...warnings.map(warning => Object.assign(document.createElement('li'), {textContent: warning})));
   }
-  $('try-open').href = '/music/' + encodeURI(score);
+  try { $('try-open').href = scoreLink(score); }
+  catch { $('try-open').removeAttribute('href'); }
   return score.startsWith('v') ? score : null;
 }
 const examples = [
+  {name: 'First Light', text: 'v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs'},
   {
     name: 'High Wire',
     text: [
@@ -121,19 +62,92 @@ const examples = [
   },
   ...tracks,
 ];
-for (const track of examples) $('try-example').append(new Option(track.name));
-enhanceSelect($('try-example'));
-$('try-example').onchange = event => {
-  const pick = examples.find(track => track.name === event.target.value);
-  if (pick) { sourceEditor.setSource(asLines(pick.text), true); read(); stop(); }
+const picker = $('try-example');
+const playDraft = $('try-play'), playExample = $('try-original');
+for (const track of examples) picker.append(new Option(track.name));
+let selected = examples[0], playing = null;
+picker.value = selected.name;
+enhanceSelect(picker);
+// Drafts stay in this page's memory. Keep even a blank or incomplete edit.
+const drafts = new Map();
+picker.onchange = () => {
+  const next = examples.find(track => track.name === picker.value);
+  if (!next || next === selected) return;
+  stop();
+  drafts.set(selected, box.value);
+  selected = next;
+  previewStatus('');
+  sourceEditor.setSource(drafts.get(next) ?? asLines(next.text), true);
+  read();
 };
-box.value = asLines('v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs');
+box.value = asLines(selected.text);
 sourceEditor.show(false);
-const {stop, toggle} = createPreview({
+function updateButtons(score) {
+  const changed = score !== selected.text;
+  playDraft.textContent = playing === playDraft ? 'Stop' : changed ? 'Play edit' : 'Play';
+  playDraft.disabled = !score.startsWith('v') && playing !== playDraft;
+  playExample.hidden = !changed && playing !== playExample;
+  playExample.textContent = playing === playExample ? 'Stop original' : 'Play original';
+}
+const rooms = [...document.querySelectorAll('#room-pair button')];
+const roomVoice = $('room-voice');
+const currentPair = () => JSON.parse(roomVoice.selectedOptions[0].dataset.pair);
+let pair = currentPair(), space = 'booth';
+function showRoom() {
+  const room = pair[space];
+  $('room-open').href = scoreLink(room.score);
+  $('room-open').textContent = space === 'booth' ? 'Open booth in player' : 'Open chamber in player';
+}
+function drawRooms() {
+  for (const button of rooms) {
+    const levels = pair[button.dataset.room].levels;
+    const bars = levels.map((y, i) => 'M' + (2 * i + 1) + ',' + (32 - Math.max(.35, y)) + 'v' + Math.max(.7, 2 * y));
+    button.querySelector('path').setAttribute('d', bars.join(' '));
+  }
+  showRoom();
+}
+const {stop, toggle, bindScore} = createPreview({
   previewStatus, styleNames,
-  onActive: active => { $('try-play').textContent = active ? 'Stop' : 'Play'; },
+  onActive(button) {
+    playing = button;
+    updateButtons(asScore(box.value));
+    for (const row of rooms) {
+      row.setAttribute('aria-pressed', String(row === button));
+      row.setAttribute('aria-label', (row === button ? 'Stop ' : 'Play ') + row.dataset.room);
+      row.querySelector('line').setAttribute('visibility', 'hidden');
+    }
+  },
+  onTick(seconds) {
+    if (!playing?.dataset.room) return;
+    const cursor = playing.querySelector('line');
+    cursor.setAttribute('visibility', seconds >= 3.2 ? 'hidden' : 'visible');
+    cursor.setAttribute('transform', `translate(${100 * seconds} 0)`);
+  },
 });
-$('try-play').onclick = () => toggle($('try-play'), read());
+function audition(button) {
+  previewStatus('');
+  if (button.dataset.room) {
+    status = $('room-status');
+    space = button.dataset.room;
+    showRoom();
+    toggle(button, pair[space].score);
+  } else {
+    status = $('try-status');
+    toggle(button, button === playExample ? selected.text : read());
+  }
+}
+for (const button of [playDraft, playExample, ...rooms]) button.onclick = () => audition(button);
+roomVoice.onchange = () => {
+  const active = playing;
+  pair = currentPair();
+  drawRooms();
+  if (active?.dataset.room) {
+    stop();
+    audition(active);
+  }
+};
+drawRooms();
+$('room-test').hidden = false;
 addEventListener('pagehide', event => { if (!event.persisted) sourceEditor.destroy(); });
 read();
 
@@ -158,23 +172,136 @@ copyPrompt.onclick = async () => {
 
 // ---- the skill
 const skillUrl = '/music/skill.md';
-$('copy-skill').onclick = async () => {
-  const button = $('copy-skill');
-  try { await navigator.clipboard.writeText(await (await fetch(skillUrl)).text()); button.textContent = 'Copied'; }
-  catch { button.textContent = 'Use the download link'; }
-  setTimeout(() => { button.textContent = 'Copy the skill'; }, 2400);
+const copySkill = $('copy-skill');
+copySkill.hidden = false;
+let restoreSkill;
+copySkill.onclick = async () => {
+  clearTimeout(restoreSkill);
+  copySkill.disabled = true;
+  try {
+    const response = await fetch(skillUrl);
+    const skill = response.ok ? await response.text() : '';
+    if (!skill.startsWith('---\nname: vapor-music\n') || !skill.includes('vapor-music demo'))
+      throw new Error('Missing Music skill');
+    await navigator.clipboard.writeText(skill);
+    copySkill.textContent = 'Copied';
+  } catch {
+    copySkill.textContent = 'Use the download link';
+  } finally {
+    copySkill.disabled = false;
+    restoreSkill = setTimeout(() => { copySkill.textContent = 'Copy the skill'; }, 2400);
+  }
 };
 
-// ---- the guide
-const texts = await Promise.all(pages.map(name => fetch(`${base}/docs/${name}.md`).then(response => response.ok ? response.text() : Promise.reject(new Error(name)))))
-  .catch(() => null);
-if (!texts) $('pages').innerHTML = '<p role="alert">The guide could not be loaded. Reload to try again, or read it on <a href="https://github.com/vaportown/vapor-music/tree/main/docs">GitHub</a>.</p>';
-else {
-  $('pages').innerHTML = pages.map((name, i) => `<section class="page">${markdown(texts[i], name)}</section>`).join('');
-  for (const table of $('pages').querySelectorAll('table')) markProseColumns(table);
-  const contents = [['', 'Music as a link', 1], ['lessons', 'Listening exercises', 1], ['hooks', 'Synth hooks and breaks', 1], ['export', 'Save stems', 1], ['agents', 'Write with an agent', 1], ['dj', 'Live DJ sets', 1]];
-  for (const heading of $('pages').querySelectorAll('h2, h3')) contents.push([heading.id, heading.textContent, heading.tagName === 'H2' ? 1 : 2]);
-  $('contents').innerHTML = '<ul>' + contents.map(([id, label, level]) => `<li class="l${level}"><a href="#${id}">${escape(label)}</a></li>`).join('') + '</ul>';
-  if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
-  document.documentElement.dataset.docs = 'ready';
+// This is the host's copy of the score. Apply an edit only after the
+// player confirms it took the requested downbeat.
+defineVaporScore();
+const live = document.querySelector('vapor-score');
+const original = live.score;
+const raised = original.replace('C5B4A4G4', 'E5D5C5B4');
+const change = $('change-bar');
+const receipt = $('edit-result');
+function sync() {
+  change.disabled = live.state !== 'playing' || live.pending;
+  change.textContent = live.score === original ? 'Raise bar 3' : 'Restore bar 3';
+  if (!live.pending) {
+    const phrase = live.score === original ? 'C5 B4 A4 G4' : 'E5 D5 C5 B4';
+    const state = live.state === 'playing' ? 'Bar 3' : 'Press Play';
+    receipt.textContent = state + ' · ' + phrase;
+  }
 }
+bindScore(live, message => { receipt.textContent = message; });
+for (const event of ['play', 'pause', 'stop', 'ended', 'change', 'error']) live.addEventListener(event, sync);
+addEventListener('pageshow', sync);
+change.onclick = async () => {
+  change.disabled = true;
+  receipt.textContent = 'Waiting for bar 3';
+  try {
+    const {score, revision} = live.snapshot();
+    await live.edit(score === original ? raised : original, {bar:3, expectedRevision:revision});
+  } catch (error) {
+    if (error.name === 'AbortError') receipt.textContent = 'Edit canceled';
+    // Other failures appear in the player.
+  } finally { sync(); }
+};
+for (const button of document.querySelectorAll('[data-copy]')) {
+  const target = $(button.dataset.copy), name = button.textContent;
+  const label = button.closest('.snippet-heading')?.querySelector('span');
+  if (label) {
+    label.id = button.dataset.copy + '-label';
+    button.setAttribute('aria-describedby', label.id);
+  }
+  button.setAttribute('aria-live', 'polite');
+  button.hidden = false;
+  let reset;
+  button.onclick = async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(target.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      button.textContent = 'Copy the selection';
+    }
+    reset = setTimeout(() => { button.textContent = name; }, 1800);
+  };
+}
+
+// The same index is a sticky column on desktop and a drawer on phones.
+const index = $('contents');
+const sections = index.querySelectorAll('a');
+const targets = Array.from(sections, a => $(a.hash.slice(1)));
+const narrow = matchMedia('(max-width: 900px)');
+const contentButton = $('content-button');
+function closeIndex() {
+  contentButton.hidden = !narrow.matches;
+  contentButton.setAttribute('aria-expanded', 'false');
+  index.hidden = narrow.matches;
+}
+narrow.addEventListener('change', () => {
+  closeIndex();
+  showActive();
+});
+closeIndex();
+contentButton.onclick = () => {
+  index.hidden = !index.hidden;
+  contentButton.setAttribute('aria-expanded', String(!index.hidden));
+  showActive();
+};
+index.addEventListener('click', e => {
+  if (e.target.closest('a') && narrow.matches) closeIndex();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && narrow.matches && !index.hidden) {
+    closeIndex();
+    contentButton.focus();
+  }
+});
+document.addEventListener('click', e => {
+  if (narrow.matches && !index.hidden && !e.target.closest('.guide-index')) closeIndex();
+});
+let active;
+const sticky = document.querySelector('.ui-sticky-header-rail');
+function highlight() {
+  const cutoff = sticky.offsetHeight + (narrow.matches ? 60 : 16) + 30;
+  const selected = targets.findLastIndex(heading => heading && heading.getBoundingClientRect().top <= cutoff);
+  const link = sections[Math.max(selected, 0)];
+  if (active === link) return;
+  active?.removeAttribute('aria-current');
+  link.setAttribute('aria-current', 'location');
+  active = link;
+  $('where').textContent = link.textContent;
+  showActive();
+}
+function showActive() {
+  if (!active || index.hidden || index.contains(document.activeElement)) return;
+  const delta = active.getBoundingClientRect().top - index.getBoundingClientRect().top;
+  if (delta < 0 || delta + active.offsetHeight > index.clientHeight) index.scrollTop += delta - 72;
+}
+highlight();
+addEventListener('scroll', highlight, {passive:true});
+addEventListener('resize', highlight);
+document.documentElement.dataset.docs = 'ready';

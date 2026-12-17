@@ -12,7 +12,8 @@ import { jointReview } from "./content-batch.mjs";
 import { markdownText } from "./content-inline.mjs";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
-import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifySetupPrompts, verifyMissionInstall, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, verifyExampleText, workstationScript } from "./content-examples.mjs";
+import { verifyMusicExamples } from "./content-music.mjs";
+import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifySetupPrompts, verifyMissionInstall, verifyHandoffPassage, verifyTrailExamples, verifyVlintExamples, verifyExampleText, workstationScript } from "./content-examples.mjs";
 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.

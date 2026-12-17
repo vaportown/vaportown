@@ -3,9 +3,12 @@
 
 import { CLI_SOURCE, MAC_HOST_SETUP, MAC_VERSION, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, VLINT_RELEASE } from "./product";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
-import { type ComparisonTable, tableMarkdown } from "./compare-groups";
+import type { ComparisonPageSpec } from "./compare-page";
+import { MUSIC_COMPARISON } from "./music-comparison";
 import browserArchive from "./browser-archive.json";
 import { checkBrowserHandoff } from "./browser-handoff";
+
+export { type ComparisonPageSpec, renderComparisonMarkdown } from "./compare-page";
 
 // claim[browser.archive]
 const browserFootprint = `Vapor Browser ${browserArchive.version}, ${(browserArchive.unpackedBytes / 1_000_000).toFixed(1)} MB unpacked`;
@@ -13,25 +16,6 @@ const browserFootprint = `Vapor Browser ${browserArchive.version}, ${(browserArc
 // The two amounts use the same hypothetical increase. Count only stops the plan avoids.
 const monthlyIncrease = 100;
 const costPerStop = (avoided: number) => monthlyIncrease / avoided;
-
-type Link = readonly [label: string, href: string];
-
-interface ComparisonSection {
-  readonly id: string;
-  readonly heading: string;
-  readonly paragraphs: readonly string[];
-  readonly references?: readonly Link[];
-  readonly codeBlock?: { title: string; lang: string; code: string };
-}
-
-export interface ComparisonPageSpec extends CompareNavItem {
-  readonly reviewedAt: string;
-  readonly summary: string;
-  readonly table: ComparisonTable;
-  readonly sections: readonly ComparisonSection[];
-  readonly faqs: readonly { question: string; answer: string }[];
-  readonly related: readonly Link[];
-}
 
 function navMeta(slug: string): CompareNavItem {
   const found = COMPARE_NAV_ITEMS.find((c) => c.slug === slug);
@@ -507,60 +491,7 @@ tmux list-panes -t review -F '#{pane_pid}'`,
   },
   {
     ...navMeta("vapor-music-vs-strudel-and-sonic-pi"),
-    reviewedAt: "2026-12-13",
-    summary: "Try Strudel if you want to rewrite a pattern while it plays. Use Sonic Pi if you prefer to perform with live loops on your computer. BeepBox and Vapor Music both put songs in links. Choose between them by deciding whether you want to draw notes or edit a score in text.",
-    table: {
-      title: "How would you change the next bar?",
-      columns: ["What you edit", "What to pass to a collaborator", "Better than Vapor Music at"],
-      rows: [
-        ["Vapor Music", "/music", "Named parts, patterns, and scenes in a score", "A score URL that opens the player", "A shared score describes a performance. Export audio to preserve the exact sound."],
-        ["Strudel", "https://strudel.cc/workshop/first-sounds/", "Patterns in the browser editor", "The program and any samples it uses", "Transforming patterns during a performance"],
-        ["Sonic Pi", "https://sonic-pi.net/tutorial.html", "Code and live loops", "The code, external samples, and playback instructions", "Performing layered loops in a local coding environment"],
-        ["BeepBox", "https://www.beepbox.co/", "Notes and patterns on a grid", "A URL containing the song", "Drawing each note and arranging patterns by sight"],
-        ["Tone.js", "https://tonejs.github.io/", "JavaScript for synthesis and scheduling", "An application or source files", "Building a custom instrument or transport in a browser"],
-        ["Ableton Learning Music", "https://learningmusic.ableton.com/", "Notes in a guided exercise", "A lesson to try", "Learning beats or harmony before choosing a language"],
-      ],
-    },
-    sections: [
-      {
-        id: "where-strudel-and-sonic-pi-win",
-        heading: "Listen for the downbeat of bar four",
-        paragraphs: [
-          "Play First Light at 118 beats per minute. Count four groups of four beats from the first kick. Open the faster version and count again. Both versions have the same 146 note events. The four bars last about 8.14 seconds at 118 and 7.50 at 128.",
-          "To try the same exercise in another instrument, use its clock or tempo control and leave the note pattern alone. A pattern system can also fit twice as many notes into the same span. Listen for the difference between those edits.",
-        ],
-        references: [
-          ["Play First Light at 118 BPM", "/music/v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs"],
-          ["Play First Light at 128 BPM", "/music/v19.First-Light/tempo=128/key=Am/drums:k909/bass:sub/keys:epiano/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs"],
-        ],
-      },
-      {
-        id: "where-vapor-music-wins",
-        heading: "Send one edit to someone else",
-        paragraphs: [
-          "In Vapor Music, choose Edit score and find the drum pattern. Change ~house to ~deep and keep the tempo at 118. The number of drum events rises from 88 to 108 while the bass and keyboard parts keep their counts. Choose Play this, then Share. Open the copied link in a fresh tab to check the handoff.",
-          "BeepBox is a close alternative for that last step. Try it when the person receiving the link wants to move a single note by dragging. For a performance in which a pattern keeps evolving, sending the Strudel or Sonic Pi program may preserve more of the musician’s intent.",
-        ],
-        references: [
-          ["Hear First Light with the other drum pattern", "/music/v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano/A=chords:Am9,Fmaj7,C,G;drums:~deep;bass:~pump;keys:~stabs"],
-        ],
-      },
-    ],
-    faqs: [
-      {
-        question: "Does a score URL contain a recording?",
-        answer: "No. The player interprets the score and synthesizes audio. Send a recording if the exact take, effects, or sound of another instrument matters.",
-      },
-      {
-        question: "When should I build this in Tone.js?",
-        answer: "Choose a library when the controls are part of your product. A custom sequencer might schedule a note from a game event or another person’s input.",
-      },
-    ],
-    related: [
-      ["Play three demo scores", "/music"],
-      ["Read a score URL", "/blog/music-sequencer-in-a-url"],
-      ["See how the sequencer keeps time", "/blog/web-audio-sequencer"],
-    ],
+    ...MUSIC_COMPARISON,
   },
   {
     ...navMeta("user-journey-verification-vs-visual-regression"),
@@ -1749,37 +1680,4 @@ npx vlint look http://127.0.0.1:4183/report.html --at desktop,phone`,
 
 export function getComparisonBySlug(slug: string): ComparisonPageSpec | undefined {
   return COMPARE_PAGES.find((page) => page.slug === slug);
-}
-
-export function renderComparisonMarkdown(page: ComparisonPageSpec, origin: string): string {
-  const base = origin.replace(/\/+$/, "");
-  const link = ([label, href]: Link) => `- [${label}](${new URL(href, base).href})`;
-  const lines: string[] = [
-    `# ${page.title}`,
-    "",
-    `> ${page.description}`,
-    "",
-    `- Category: ${page.category}`,
-    `- Reviewed: ${page.reviewedAt}`,
-    `- Canonical URL: ${base}${page.path}`,
-    `- Markdown URL: ${base}${page.mdPath}`,
-    "",
-    "---",
-    "",
-    page.summary,
-    "",
-    `## ${page.table.title}`,
-    "",
-    ...tableMarkdown(page.table, base),
-    "",
-  ];
-  for (const { heading, paragraphs, codeBlock, references } of page.sections) {
-    lines.push(`## ${heading}`, "", ...paragraphs.flatMap((text) => [text, ""]));
-    if (codeBlock) lines.push(codeBlock.title, "", "```" + codeBlock.lang, codeBlock.code.trim(), "```", "");
-    if (references) lines.push(...references.map(link), "");
-  }
-  lines.push("## Frequently asked questions", "");
-  for (const { question, answer } of page.faqs) lines.push(`### ${question}`, "", answer, "");
-  lines.push("## Related resources", "", ...page.related.map(link));
-  return lines.join("\n") + "\n";
 }

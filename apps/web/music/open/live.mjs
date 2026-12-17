@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // A view of the score that shares the roll's transport and part colours.
-import {sceneFields, instrument, expandIdiom, lane, lanes, limits, formatTrack} from '../index.mjs';
+import {writtenBar, sceneFields, instrument, expandIdiom, lane, lanes, limits, formatTrack} from '../index.mjs';
 import {asLines} from './text.mjs';
-import {clipBars, drumName, scoreEdits, writtenBar, transitionCues, sungChord} from './live-lines.mjs';
+import {clipBars, drumName, scoreEdits, transitionCues, sungChord} from './live-lines.mjs';
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
 const pitches = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -149,7 +149,7 @@ export function createLiveScore(root, onToggle) {
     lastPlay = playing;
     const section = score.sections[index], pos = writtenBar(now, section, score.track);
     put(barNumber, 'bar ' + (pos.bar + 1) + '/' + section.bars);
-    const beat = 1 + Math.floor(pos.phase * score.track.meter[0]);
+    const beat = 1 + Math.floor(pos.phase * section.meter[0]);
     put(meter, body.hidden ? section.name + ' · ' + (pos.bar + 1) + '.' + beat : 'beat ' + beat);
     const chord = section.chords.find(span => now < span.end) ?? section.chords.at(-1);
     put(harmony, !chord ? '' : chord.symbol === chord.name ? chord.name : chord.symbol + ' → ' + chord.name);

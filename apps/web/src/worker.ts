@@ -265,7 +265,7 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
 const SPA_SHELL_PATHS = new Set(["/changelog", "/dispatch", "/router", "/town", "/updates", "/vapor-browser"]);
 // The worker handles /*.md before static assets. Only admit Markdown from the
 // same immutable directory as the player modules built by music/build.mjs.
-const MUSIC_MARKDOWN_ASSET = /^\/music-assets\/\d+\.\d+\.\d+-[a-f0-9]{16}\/(?:docs\/(?:language|composing|vocals|stems|reference|dj)|skill\/SKILL|THIRD_PARTY)\.md$/;
+const MUSIC_MARKDOWN_ASSET = /^\/music-assets\/\d+\.\d+\.\d+-[a-f0-9]{16}\/(?:docs\/(?:language|composing|vocals|stems|reference|dj|media)|skill\/SKILL|THIRD_PARTY)\.md$/;
 const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|music-assets)(?:\/|$)/i;
 
 async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<string | null> {
@@ -756,13 +756,17 @@ export default {
         if (file.ok) {
           const score = await file.text();
           if (score.startsWith("v19.") && await createWebCryptoAdapter().sha256Hex(score) === demo[1]) {
-            return Response.redirect(new URL("/music/" + score, url.origin), 308);
+            // Keep long published scores out of both the redirect header
+            // and the request line. The player verifies the asset on load.
+            const route = "/music/" + score;
+            const target = route.length <= 6144 ? route : "/music/play/?published=" + demo[1];
+            return Response.redirect(new URL(target, url.origin), 308);
           }
         }
       }
       const studioRoute = getMusicStudioRoute(pathname);
-      const negotiatedMusicMd = Boolean(studioRoute && !pathname.endsWith(".md") && prefersMarkdown(request));
-      const documentPath = negotiatedMusicMd && studioRoute ? studioRoute.mdPath : musicDocument(pathname, url.searchParams);
+      const negotiatedMusicMd = studioRoute && prefersMarkdown(request);
+      const documentPath = negotiatedMusicMd ? studioRoute.mdPath : musicDocument(pathname, url.searchParams);
       if (!documentPath) {
         return isPageRequest(request, pathname)
           ? servePageNotFound(url, method, env.ASSETS)
@@ -772,7 +776,13 @@ export default {
       const transfer = documentPath === "/music/transfer/";
       const page = await env.ASSETS.fetch(new URL(documentPath, url.origin));
       const headers = new Headers(page.headers);
-      headers.set("cache-control", transfer ? "no-cache, no-transform" : "no-cache");
+      const embedded = documentPath === "/music/embed/";
+      headers.set("cache-control", transfer || embedded ? "no-cache, no-transform" : "no-cache");
+      if (embedded) {
+        // A read-only player for third-party pages. The score arrives in the fragment.
+        headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self'; img-src 'self'; media-src data:; base-uri 'none'; form-action 'none'");
+        headers.set("referrer-policy", "no-referrer");
+      }
       if (transfer) {
         // A history file is verified and saved on this device, even on a CDN that injects analytics.
         headers.set("content-security-policy", "script-src 'self'; connect-src 'none'; form-action 'none'");
