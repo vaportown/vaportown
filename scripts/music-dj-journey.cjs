@@ -113,9 +113,12 @@ async function run() {
     await owner.getByText('Agent brief copied.', {exact:true}).first().waitFor();
     const brief = await owner.evaluate(async () => JSON.parse(await navigator.clipboard.readText()));
     assert.equal(brief.title, 'Night Bus'); assert.equal(brief.tempo, 120); assert.ok(brief.sessionId);
-    for (const [i, path] of ['/..', '/%2e%2e'].entries()) {
+    // The last score plays without warnings, but preserving its escape
+    // would leave a backslash in the address after a successful mix.
+    const unsafe = [first + '/..', first + '/%2e%2e', 'v19.Test\\Title/p:piano/A=chords:C;p:%434;bars:8'];
+    for (const [i, score] of unsafe.entries()) {
       const refused = await owner.evaluate(request => vaporMusic.submit(request), {
-        version:1, sessionId:brief.sessionId, requestId:'unsafe-path-' + i, score:first + path,
+        version:1, sessionId:brief.sessionId, requestId:'unsafe-path-' + i, score,
       });
       assert.equal(refused.status,'rejected');
       assert.equal(await owner.evaluate(async () => (await vaporMusic.context()).context.upNext), null);

@@ -26,11 +26,37 @@ export function scoreFromAddress(pathname, hash = '') {
   if (at < 0) return null;
   const path = pathname.slice(at + root.length);
   let raw = /^play\/?$/.test(path) && hash.startsWith('#/') ? hash.slice(2) : path + hash;
-  try { raw = decodeURI(raw); } catch { /* Let the score reader report malformed escapes. */ }
+  // The score reader decodes each segment once. Preserve nested escapes
+  // and whitespace that the editor could mistake for indentation.
+  // A literal backslash would turn into a path separator on reload.
+  try {
+    const decoded = decodeURI(raw);
+    if (!raw.includes('%25') && !/[\s\\]/.test(decoded)) raw = decoded;
+  } catch { /* Let the score reader report malformed escapes. */ }
   let end = raw.length;
   while (end > 0 && raw.charCodeAt(end - 1) === 47) end--;
   const score = raw.slice(0, end);
   return /^v(?:19|[2-9]\d|\d{3,})(?:[./]|$)/.test(score) ? score : null;
+}
+
+// Keep line and field boundaries intact. Only titles allow spaces.
+function titleWords(score) {
+  return score.replace(/^v\d+\.[^/]*/, head => head.replace(/%20| +/g, '-'));
+}
+
+export function rewriteIssue(score) {
+  if (/[\uD800-\uDFFF]/u.test(score)) return 'Replace the incomplete character in the score.';
+  if (score.includes('%') && /%(?!23)/.test(titleWords(score)))
+    return 'Remove % from the title or replace URL escapes in the score.';
+  return '';
+}
+
+// Studio and the embedded player expect compact text. Spell sharps the
+// same way as the score reader, without decoding escaped delimiters.
+export function portableText(score) {
+  const issue = rewriteIssue(score);
+  if (issue) throw new RangeError(issue);
+  return titleWords(score).replace(/%23|#/g, 's');
 }
 
 const scene = /^[A-Z][A-Za-z0-9]*=/;

@@ -7,7 +7,7 @@ import {djContext, planTransition, readSubmission} from '../track/dj.mjs';
 import {createDjSession} from './dj-session.mjs';
 import {asScore} from './text.mjs';
 import {check} from '../check.mjs';
-import {scoreURL} from '../track/source.mjs';
+import {playerSource} from './score-file.mjs';
 import {styleNames} from '../compose/styles.mjs';
 
 const $ = id => document.getElementById(id);
@@ -56,9 +56,7 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
       score = asScore(score);
       result = check(score);
       if (!result.performance.events.length) return refusal('The submitted score has no playable notes.');
-      // open() preserves a score with warnings verbatim. Its URL must survive
-      // the handoff before we let that score reach the incoming deck.
-      if (result.warnings.length) scoreURL(score);
+      playerSource(score, result);
       const leadSeconds = mode === 'outro' ? 1.5 : .9;
       plan = planTransition(current().performance, result.performance, {at: playback.time, leadSeconds, mode, drums: true});
     } catch (error) { return refusal(error.message); }

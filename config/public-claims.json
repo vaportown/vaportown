@@ -569,7 +569,8 @@
     "llms-full.txt"
   ],
   "music.desktop": [
-    "music/index.html"
+    "music/index.html",
+    "music/docs/index.html"
   ],
   "music.cli": [
     "music/docs/index.html",
@@ -1349,6 +1350,11 @@
   ],
   "music.transfer.guides": [
     "music/transfer/index.html"
+  ],
+  "music.score-files": [
+    "music/index.html",
+    "music/play/index.html",
+    "music/docs/index.html"
   ],
   "music.sharing": [
     "music/index.html",

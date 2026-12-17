@@ -8,7 +8,7 @@ import fc from "fast-check";
 import * as music from "vapor-music";
 const { compactPlan, studentSystem } = music;
 import {
-  MODEL, MAX_TOKENS, TUNED, appConfigFor, smartOffered, continuePlan, createSmartComposer, hasWebGPU, isAbort, readReply, scoreSeed,
+  MODEL, MAX_TOKENS, TUNED, appConfigFor, smartOffered, continuePlan, keepsOpening, createSmartComposer, hasWebGPU, isAbort, readReply, scoreSeed,
 } from "../../apps/web/music/open/smart.mjs";
 
 const { normalizePlan, planGrammar, continueGrammar, composeFromPlan, check, planSchema } = music;
@@ -181,13 +181,46 @@ test("the reply's JSON survives a leading think block, and a compact plan has no
   });
 });
 
+test("a matching section name and start cannot hide a shortened bar, a changed note, or a moved player", () => {
+  const score = (intro: string, parts = "p:piano") => check("v19.Take/tempo=120/" + parts +
+    "/A=chords:C;" + intro + "/B=chords:G;p:x/C=chords:F;p:x/form=A.B.C").performance;
+  const intro = "p:K1234;bars:2";
+  const before = check("v19.Take/tempo=120/p:piano/A=chords:C;" + intro + "/B=chords:G;p:x;into:fade/form=A.B").performance;
+  assert.ok(keepsOpening(before, score(intro)));
+  assert.equal(keepsOpening(before, before), false);
+  assert.equal(keepsOpening(before, score("p:K1234;bars:1")), false);
+  assert.equal(keepsOpening(before, score("p:K1235;bars:2")), false);
+  assert.equal(keepsOpening(before, score(intro, "pad:epiano/p:piano")), false);
+  assert.equal(keepsOpening(before, score("p:K1234;bars:2;q:K1", "p:piano/q:flute")), false);
+});
+
+test("near ten minutes the continuation shortens its own last section and leaves the playing bars intact", () => {
+  const section = (role: string, bars: number) => ({ role, bars, play: ["lead"], energy: .6 });
+  const plan = normalizePlan({ ...sample, tempo: 40, meter: "12/8", sections: [section("intro", 32), section("verse", 32)] });
+  const more = { sections: [section("chorus", 4), section("outro", 16)] };
+  const result = continuePlan(plan, more, normalizePlan);
+  assert.deepEqual(result.sections.map((s: { bars: number }) => s.bars), [32, 32, 2]);
+  assert.deepEqual(result.sections.slice(0, 2), plan.sections);
+  assert.equal(more.sections[0].bars, 4, "the proposal remains available for another draft");
+  assert.deepEqual(continuePlan(result, more, normalizePlan).sections, result.sections);
+  const score = composeFromPlan(result, { seed: 22 });
+  assert.equal(check(score.text).performance.seconds, 594);
+});
+
 test("a continuation keeps every note before the plan's last section, so Extend can append it while playing", () => {
+  const sax = {
+    title: "A", styles: [{ style: "jazz", weight: 1 }], tempo: 50, tonic: "C", mode: "major", meter: "4/4",
+    mood: { energy: 0, valence: 0, space: 0, density: 0, complexity: 0, warmth: 0 },
+    band: [{ role: "bass", instrument: "barisax" }, { role: "lead", instrument: "piano" }],
+    sections: [{ role: "pre", bars: 2, energy: 0, play: ["bass"] }, { role: "intro", bars: 2, energy: 0, play: ["lead"] }],
+  };
+  const more = { ...sax, sections: [sax.sections[1], { ...sax.sections[1], play: ["bass", "lead"] }] };
   fc.assert(fc.property(arbitraryPlan, arbitraryPlan, fc.nat(1e6), (raw, other, asked) => {
     const plan = normalizePlan(raw);
     const piece = composeFromPlan(plan, { seed: asked, drafts: 3 });
     const seed = scoreSeed(piece.text);
     assert.equal(composeFromPlan(plan, { seed, drafts: 1 }).text, piece.text, "the score's seed reproduces the chosen draft");
-    const longer = composeFromPlan(continuePlan(plan, normalizePlan({ ...plan, sections: other.sections })), { seed, drafts: 1 }).text;
+    const longer = composeFromPlan(continuePlan(plan, normalizePlan({ ...plan, sections: other.sections }), normalizePlan), { seed, drafts: 1 }).text;
     const before = check(piece.text).performance, after = check(longer).performance;
     const seam = before.sections.at(-1).start;
     // The player's stream switches scores at the first scene whose name or timing differs, so those must agree before the seam.
@@ -203,7 +236,8 @@ test("a continuation keeps every note before the plan's last section, so Extend 
       .map(e => [performance.parts[e.part].id, e.t.toFixed(4), e.pitch, e.d.toFixed(4), e.vel].join(":")).sort();
     assert.deepEqual(notes(after), notes(before));
     assert.ok(after.sections.length > before.sections.length);
-  }), { numRuns: 40 });
+    assert.ok(keepsOpening(before, after));
+  }), { numRuns: 40, examples: [[sax, more, 622915]] });
 });
 
 test("the smart composer is offered only once tuned, or on a page opened with ?smart=1", () => {

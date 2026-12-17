@@ -148,6 +148,8 @@ li:has(.compare[aria-expanded=true]) .edit-range { display: block; }
 .shortcut { display: block; font-size: .75rem; margin-top: 6px; color: var(--ink-light-muted); }
 @media (pointer: coarse) { .shortcut { display: none; } }
 .brief, .exercise { min-height: 44px; font-size: .85rem; }
+.score-files { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .8rem; }
+.score-files a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .3em; }
 .guide { grid-column: 1 / -1; margin: -8px 0 -12px 30px; border-top: 1px solid var(--rule-on-dark); }
 .guide summary { font-size: .85rem; min-height: 44px; }
 .guide > div:first-of-type { display: grid; gap: 16px 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
