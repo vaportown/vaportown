@@ -44,7 +44,7 @@ export default defineConfig(async () => {
     resolve: {
       dedupe: ["three", "react", "react-dom"],
     },
-    // The Worker is a deployed ES module. Vite otherwise leaves SSR output uncompressed.
+    // The Worker ships as one ES module. Compress it independently of browser chunks.
     environments: {
       client: {
         build: {
@@ -57,7 +57,12 @@ export default defineConfig(async () => {
           },
         },
       },
-      vaportown: { build: { minify: true } },
+      vaportown: {
+        build: {
+          minify: "terser",
+          terserOptions: { ecma: 2022, module: true, compress: { passes: 3 }, maxWorkers: 1 },
+        },
+      },
     },
     // The standalone music templates have their own hashed module graph.
     optimizeDeps: { entries: ["index.html"] },
