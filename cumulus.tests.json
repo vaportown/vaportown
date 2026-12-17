@@ -32983,6 +32983,33 @@
       "expectBroken": [
         "music.first-light"
       ]
+    },
+    "music.comparison-share-link": {
+      "path": "apps/web/src/data/music-comparison.ts",
+      "before": "A pattern URL and any external samples it needs",
+      "after": "An audio recording without the code",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-column": {
+      "path": "apps/web/src/data/music-comparison.ts",
+      "before": "What to pass to a collaborator",
+      "after": "What to share",
+      "expect": []
+    },
+    "music.recordings-midi-dialog": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "choose <strong>Save MIDI</strong> before leaving the dialog",
+      "after": "choose Save WAV after leaving the dialog",
+      "expect": [
+        "music.recordings",
+        "music.sharing"
+      ]
     }
   }
 }

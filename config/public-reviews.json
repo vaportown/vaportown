@@ -740,8 +740,8 @@
   "music.cli": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the skill and six Markdown downloads with Music 2.13.0 at 882a453. The content-music exercise inspected the sample through stdin without diagnostics. From the same local DJ brief, club seed 7 and lofi seed 29 produced score URLs. Repeating submit with each ID produced the same URL, session, and score path. Neither link was submitted to a live session.",
-    "fingerprint": "2ec0097499ccf4a7cd9fea2424b3d37d225eb6720b02e9933f09471b7b35d404"
+    "evidence": "Compared the skill and six Markdown downloads with Music 2.13.0 at 882a453. The content-music exercise inspected the sample through stdin without diagnostics. From the same local DJ brief, club seed 7 and lofi seed 29 produced score URLs. Repeating submit with each ID produced the same URL, session, and score path. Neither link was submitted to a live session. Followed the script link in the guide to the matching v2.13.0 section of docs/dj.md.",
+    "fingerprint": "ba258dcdec00b83455e7affbf22d389463786ec714d7d6ab64631e5cef2b8f1c"
   },
   "music.coedit": {
     "assessment": "supported",
@@ -752,8 +752,8 @@
   "music.comparison": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.13.0 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples.",
-    "fingerprint": "5080836b664c99bd49430f8e63021b144b2801fde3d268e30644b1d31f587f47"
+    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.13.0 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples. Compared the shareable program link and the workshop shortcuts with the Strudel editor documentation.",
+    "fingerprint": "3f6d5b426bc2056764f68898dd48f16a23d087998191a73028b1238b04d8d19e"
   },
   "music.desktop": {
     "assessment": "supported",
@@ -818,14 +818,14 @@
   "music.recordings": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran the 2.13.0 media commands on disposable WAVs. HPSS produced harmonic and percussive files of the input length, with reconstruction covered by the recording tests. YIN found A3 and wrote MIDI. Studio auditioned an imported phrase. Verified local model hashes and ran four- and six-source Demucs and Basic Pitch on short clips. No model is required for the two built-in commands.",
-    "fingerprint": "481056e2e986cfc33dc2e9c5c0192c303752494b21725d984399a21a3a83d024"
+    "evidence": "Ran the 2.13.0 media commands on disposable WAVs. HPSS produced harmonic and percussive files of the input length, with reconstruction covered by the recording tests. YIN found A3 and wrote MIDI. Studio auditioned an imported phrase. Verified local model hashes and ran four- and six-source Demucs and Basic Pitch on short clips. No model is required for the two built-in commands. Verified the As played timing control and MIDI download in Studio at 882a453. Applying B closes the recording dialog and releases the take, so the guide saves MIDI first.",
+    "fingerprint": "23f97ad23db250472933170fba10e6b1dcc2caf540df5c7838b6ee2cc8fa50e3"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-17",
     "evidence": "With page JavaScript disabled at 320 px, followed both Markdown fallbacks into the versioned 2.13.0 directory. Language, reference, composing, stems, DJ, and media responses matched the six files at 882a453 byte for byte.",
-    "fingerprint": "3e9339e00ed42408193ef5c2503801ec64191ad08891479b897498a9b681c9b1"
+    "fingerprint": "aa61911e1825225d98a5fa286612d0480e4157f1408c8a16f2c0563d2e4d169b"
   },
   "music.rooms": {
     "assessment": "supported",
@@ -842,8 +842,8 @@
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score.",
-    "fingerprint": "3c5e1c97f254a457336ea5e56b540b45f6213beb0bcf8a5faac46afd1049f014"
+    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space.",
+    "fingerprint": "7a79fc7b0085ad398fdbbd071669a9bf73ebeb8151d81959b6f91e0baf595708"
   },
   "music.smart": {
     "assessment": "supported",

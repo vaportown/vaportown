@@ -55,7 +55,7 @@
 }
 .snippet-heading button {
   flex: none; padding: 4px 10px; min-height: 40px; cursor: pointer;
-  font: inherit; color: inherit; border: 0; background: none;
+  font: 12px/1.4 var(--font-role); color: inherit; border: 0; background: none;
 }
 .snippet-heading button:hover { text-decoration: underline; }
 .snippet-heading button:focus-visible { outline-offset: -3px; outline-color: currentColor; }
@@ -113,7 +113,6 @@
 textarea { display: block; width: 100%; height: 100%; padding: 10px; border: none; background: transparent; color: inherit; font: 13px/1.6 var(--font-role); white-space: pre-wrap; overflow-wrap: anywhere; resize: none; }
 .try .score-source {
   height: 15rem; color-scheme: dark; color: var(--code-fg);
-  --ink-light: var(--code-fg); --ink-light-muted: #b2aea5; --dark: #232321; --rule-on-dark: #474642;
 }
 code, pre code, textarea { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0; }
 #doc #room-test .row { margin: 0 0 14px; gap: 8px 12px; }
@@ -153,7 +152,7 @@ code, pre code, textarea { font-variant-ligatures: none; font-feature-settings: 
 #doc .row > button.primary { background: var(--ink-dark); color: var(--paper); font-weight: 700; }
 #doc :is(#try-status, #try-warnings:not(:empty)) { margin: 10px 0 0; }
 #doc .score-source .cm-tooltip ul { gap: 0; padding: 0; }
-#doc .score-source .cm-tooltip li { font: inherit; }
+#doc .score-source .cm-tooltip li { font: 13px/1.5 var(--font-role); }
 
 @media (max-width: 900px) {
   :root { --anchor-offset: calc(var(--music-bar) + 54px); }
@@ -178,6 +177,12 @@ code, pre code, textarea { font-variant-ligatures: none; font-feature-settings: 
   #doc .ui-select-slot, #doc .ui-select-trigger { width: 100%; }
   #doc .row > a { padding: 8px 0; }
 }
+/* Keep the label and a 24-character drum lane beside each other down to
+   320px. In narrower panes the label gets a line of its own. */
+@container (max-width: 275px) {
+  #doc table:not([data-columns="2"]) tbody :is(th, td) { display: block; }
+}
+
 @media (scripting: none) {
   .try, #copy-skill { display: none; }
   .guide-index { position: static; }

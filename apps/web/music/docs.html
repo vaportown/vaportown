@@ -128,7 +128,7 @@
           <p>For an <code>emma</code> part, the score link plays a guide voice. To share your own recording, follow the <a href="/music/skill.md">sample pack example</a> and send the rendered WAV or stems.</p>
           <h3 id="recording">Start with a recording</h3>
           <p>Select bars in the desktop app and choose <strong>Import recording</strong> from the folder menu. Open a WAV and drag over a phrase. For a full mix, try <strong>Split layers</strong>. Listen for the melody in the harmonic layer.</p>
-          <p>Choose <strong>Find notes</strong> and <strong>Try as B</strong> to hear the phrase with the band. Use <strong>Save MIDI</strong> to keep the timing of the recording. Listen for missed notes and extra attacks before you keep a take.</p>
+          <p>Select <strong>As played</strong> and choose <strong>Find notes</strong>. To keep the timing of the recording, choose <strong>Save MIDI</strong> before leaving the dialog. <strong>Try as B</strong> closes the dialog so you can hear the phrase with the band. Listen for missed notes and extra attacks before you keep the take.</p>
           <p>In a terminal with Node.js 20 or later, choose a command for your recording. Each one writes to a new folder.</p>
           <p>For a full mix named <code>mix.wav</code>, split the sustained sounds from the attacks.</p>
           <div class="snippet-heading" data-type="ui"><span>Split layers · Shell</span><button type="button" data-copy="split-layers" hidden>Copy</button></div>
@@ -180,7 +180,7 @@ Return a playable link.</code></pre>
           <h3>Plan a queue on desktop</h3>
           <p>Open <strong>DJ set</strong> and choose <strong>Play set</strong>. Choose <strong>Pin next</strong> to keep a track at the front of the queue. Describe a direction, choose an agent, and select <strong>Review request</strong>. With <a href="/docs/getting-started">Vapor</a> and a configured subscription, start a session to let the agent replace unpinned tracks as you listen. You can also choose <strong>Copy request</strong> and bring back a queue from another session.</p>
           <p>Mark a bar with <strong>More like this</strong> or <strong>Less like this</strong>. Ask for another pass in the terminal. For example, “Keep the bass pattern from the bar I marked. Give the horns eight bars off.” The mark records the track and bar. It leaves the wording of the request to you.</p>
-          <p>The agent can use the queue, clock, pins, skips, and marks in <code>deck.json</code> to suggest three tracks. See the <a href="__MUSIC_BASE__/docs/dj.md#send-a-set-from-a-script">instructions for replying to the set</a>.</p>
+          <p>The agent can use the queue, clock, pins, skips, and marks in <code>deck.json</code> to suggest three tracks. See the <a href="https://github.com/vaportown/vapor-music/blob/v__MUSIC_VERSION__/docs/dj.md#send-a-set-from-a-script">instructions for replying to the set</a>.</p>
           <div class="snippet-heading" data-type="ui"><span>Read the deck · Shell</span><button type="button" data-copy="live-deck" hidden>Copy</button></div>
           <pre><code id="live-deck">npx -y __MUSIC_PACKAGE__ set --deck deck.json --count 3</code></pre>
           <p>With <strong>Auto fill</strong> on, choose <strong>Refill</strong> to hear how your marks change the automatic picks.</p>
@@ -249,7 +249,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory node_modules/vapor-musi
           <h2>Vapor Music vs. Strudel</h2>
           <p>Choose Vapor Music to pass a complete arrangement between a web page, a desktop editor, and a coding agent. Choose <a href="https://strudel.cc/">Strudel</a> to perform by rewriting patterns as they cycle. You can embed either one and change the music while it plays.</p>
           <h3>Try the same edit in both</h3>
-          <p>Use the <a href="#change-bar-example">four-bar player above</a> for Vapor Music. In Strudel, <a href="__STRUDEL_REPL__" rel="noreferrer">open Courtyard in the REPL</a> and play it. Change <code>c5 b4 a4 g4</code> to <code>e5 d5 c5 b4</code> in the third group and update the pattern. Each group lasts one cycle, two seconds at this tempo. The bass repeats unchanged.</p>
+          <p>Use the <a href="#change-bar-example">four-bar player above</a> for Vapor Music. In Strudel, <a href="__STRUDEL_REPL__" rel="noreferrer">open Courtyard in the REPL</a> and play it. Change <code>c5 b4 a4 g4</code> to <code>e5 d5 c5 b4</code> in the third group. Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to update the pattern and <kbd>Ctrl</kbd> + <kbd>.</kbd> to stop. Each group lasts one cycle, two seconds at this tempo. The bass repeats unchanged.</p>
           <pre class="score"><code id="strudel-code">__STRUDEL_CODE__</code></pre>
           <div class="row"><button type="button" data-copy="strudel-code" hidden>Copy Strudel pattern</button></div>
           <p>Both parts use the same pitches and attack times in the two examples. The instruments and envelopes differ. Listen for the downbeat of bar three, four seconds in.</p>

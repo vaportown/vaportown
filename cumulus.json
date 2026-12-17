@@ -25875,7 +25875,7 @@
         {
           "path": "apps/web/src/data/music-comparison.ts",
           "url": "https://strudel.cc/workshop/first-sounds/",
-          "line": "[\"Strudel\", \"https://strudel.cc/workshop/first-sounds/\", \"Patterns in the browser editor\", \"The program and any samples it uses\", \"Transforming patterns during a performance\"],"
+          "line": "[\"Strudel\", \"https://strudel.cc/workshop/first-sounds/\", \"Patterns in the browser editor\", \"A pattern URL and any external samples it needs\", \"Transforming patterns during a performance\"],"
         },
         {
           "path": "apps/web/src/data/music-comparison.ts",

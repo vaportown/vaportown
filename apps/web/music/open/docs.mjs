@@ -106,7 +106,7 @@ function drawRooms() {
   }
   showRoom();
 }
-const {stop, toggle} = createPreview({
+const {stop, toggle, bindScore} = createPreview({
   previewStatus, styleNames,
   onActive(button) {
     playing = button;
@@ -125,7 +125,6 @@ const {stop, toggle} = createPreview({
   },
 });
 function audition(button) {
-  if (live.state === 'playing' || live.pending) live.pause();
   previewStatus('');
   if (button.dataset.room) {
     status = $('room-status');
@@ -211,8 +210,8 @@ function sync() {
     receipt.textContent = state + ' · ' + phrase;
   }
 }
-live.addEventListener('play', stop);
-for (const event of ['play', 'pause', 'stop', 'change', 'error']) live.addEventListener(event, sync);
+bindScore(live, message => { receipt.textContent = message; });
+for (const event of ['play', 'pause', 'stop', 'ended', 'change', 'error']) live.addEventListener(event, sync);
 addEventListener('pageshow', sync);
 change.onclick = async () => {
   change.disabled = true;

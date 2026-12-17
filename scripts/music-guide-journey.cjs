@@ -350,6 +350,18 @@ async function verifyGuide({base, browser, watch, ready, image, sounding, pick})
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), snippet);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#text').inputValue(),draft);
+    // Compact spelling for the snippet must not erase a skipped directive,
+    // even when the score contains an escape that needs normalization.
+    for (const typo of ['typo', 'typo%20here']) {
+      await page.goto(base + '/music/' + score + '/' + typo);
+      await ready(page);
+      await page.locator('#edit').click();
+      await page.locator('#embed-score').click();
+      await page.locator('#embed-status').filter({hasText:'Skipped'}).waitFor();
+      assert.ok(await page.locator('#embed-snippet').isHidden());
+      assert.ok(await page.locator('#embed-copy').isHidden());
+      await page.keyboard.press('Escape');
+    }
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 

@@ -8,10 +8,10 @@ export const MUSIC_COMPARISON = {
   summary: "Use Vapor Music to compare takes in a desktop editor or put an arrangement in your own app. Try Strudel to perform by rewriting patterns in a browser. Use Sonic Pi for live loops on your computer. If you prefer to draw notes on a grid and send a link, try BeepBox.",
   table: {
     title: "How would you change the next bar?",
-    columns: ["What you edit", "What to pass to a collaborator", "Choose it for"],
+    columns: ["What you edit", "What to pass to a collaborator", "Better than Vapor Music at"],
     rows: [
-      ["Vapor Music", "/music", "Named parts, patterns, and scenes in a score", "A score URL that opens the player", "Comparing takes over the same bars and embedding the arrangement in a page"],
-      ["Strudel", "https://strudel.cc/workshop/first-sounds/", "Patterns in the browser editor", "The program and any samples it uses", "Transforming patterns during a performance"],
+      ["Vapor Music", "/music", "Named parts, patterns, and scenes in a score", "A score URL that opens the player", "Reference for comparing two takes over the same bars"],
+      ["Strudel", "https://strudel.cc/workshop/first-sounds/", "Patterns in the browser editor", "A pattern URL and any external samples it needs", "Transforming patterns during a performance"],
       ["Sonic Pi", "https://sonic-pi.net/tutorial.html", "Code and live loops", "The code, external samples, and playback instructions", "Performing layered loops in a local coding environment"],
       ["BeepBox", "https://www.beepbox.co/", "Notes and patterns on a grid", "A URL containing the song", "Drawing each note and arranging patterns by sight"],
       ["Tone.js", "https://tonejs.github.io/", "JavaScript for synthesis and scheduling", "An application or source files", "Building a custom instrument or transport in a browser"],
@@ -69,8 +69,8 @@ export const MUSIC_COMPARISON = {
     },
   ],
   related: [
-    ["Browse the Vapor Music library", "/music#listen"],
-    ["Read the Tone.js synthesis examples", "https://tonejs.github.io/"],
+    ["Browse the Vapor Music library", "/music"],
+    ["Read the score and embedding guide", "/music/docs"],
     ["Read a score URL", "/blog/music-sequencer-in-a-url"],
     ["See how the sequencer keeps time", "/blog/web-audio-sequencer"],
   ],

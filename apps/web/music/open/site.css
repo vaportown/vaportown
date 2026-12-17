@@ -24,7 +24,7 @@ main { flex: 1; }
   width: min(230px, 92vw); max-height: calc(100dvh - 80px); font-size: 13px;
   box-shadow: 0 12px 28px rgb(0 0 0 / .18);
 }
-#appearance select { width: 100%; font: inherit; margin-top: 6px; padding: 6px; color: inherit; background: var(--paper); }
+#appearance select { width: 100%; font: 13px/1.4 var(--font-role); margin-top: 6px; padding: 6px; color: inherit; background: var(--paper); }
 #appearance label { display: block; }
 #appearance label + label { margin-top: 14px; }
 /* Sticky library controls and guide contents scroll with their section. */
@@ -41,11 +41,12 @@ main { flex: 1; }
   .ui-sticky-header-rail:has(#menu-button[hidden]) { position: static; }
 }
 @media (max-width: 540px) {
-  :root { --pad-x: 16px; --pad-y: 26px; --gutter: 6px; --music-bar: 60px; }
+  :root { --pad-x: 16px; --pad-y: 26px; --music-bar: 60px; }
   .sl-footer-links { gap: 8px 14px; }
   .sl-footer-links a { padding-block: 6px; }
 }
 @media (max-width: 359px) {
+  :root { --pad-x: 12px; }
   .nav-brand { font-size: 13px; }
   .nav-aux .btn { font-size: 10px; letter-spacing: .04em; }
   .music-mark { width: 24px; }

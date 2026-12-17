@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -169,6 +169,10 @@ export function verifyMusicExamples(build, source) {
   const prefix = "npx -y " + REPOS.music + "/releases/download/v" + version + "/vapor-music-" + version + ".tgz ";
   const guide = read(build, "music/docs/index.html");
   const folder = musicReferences(guide, version);
+  for (const file of ["recording.mjs", "media-dsp.mjs", "media-notes.mjs"]) {
+    assert.ok(!existsSync(join(build, "music-assets", folder, "audio", file)),
+      "Desktop recording code in browser assets: " + file);
+  }
   assert.ok(download.equals(readFileSync(join(build, "music-assets", folder, "skill/SKILL.md"))),
     "The versioned Music skill differs from the download");
   for (const page of published) {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import {check, formatTrack, perform, theory} from '../index.mjs';
+import {sceneTime, writtenBar} from '../track/pulse.mjs';
 import {editableHooks, hookClip, hookTrack, previewTrack, tones, updateHook} from './hook-score.mjs';
 
 const $ = id => document.getElementById('hook-' + id);
@@ -37,7 +38,7 @@ function stepColumns() {
   const columns = Number(getComputedStyle($('steps')).getPropertyValue('--step-columns'));
   return columns === 4 || columns === 8 ? columns : 16;
 }
-function waveform(canvas, audio, rows) {
+function waveform(canvas, audio, rows, bar) {
   const scale = Math.min(2, devicePixelRatio || 1);
   const w = canvas.width = Math.round(canvas.clientWidth * scale), h = canvas.height = Math.round(canvas.clientHeight * scale);
   if (!w || !h) return;
@@ -47,11 +48,14 @@ function waveform(canvas, audio, rows) {
   const points = rows * w;
   const step = Math.max(1, Math.round(scale));
   if (!audio) return;
-  const {left, right} = audio;
+  const {left, right, rate, timing: {scene, track}} = audio;
+  // Draw each step over the time it will occupy after swing and rubato.
+  const frame = x => Math.min(left.length, Math.floor(rate * sceneTime(
+    (bar + Math.min(1, x / points)) * scene.beatsPerBar, scene, track)));
   for (let x = 0; x < points; x += step) {
     let peak = 0;
-    const until = Math.min(left.length, Math.floor((x + step) * left.length / points));
-    for (let i = Math.floor(x * left.length / points); i < until; i++)
+    const until = frame(x + step);
+    for (let i = frame(x); i < until; i++)
       peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
     const y = h * (Math.floor(x / w) + .5) / rows;
     const radius = Math.max(.5 * scale, Math.min(1, Math.sqrt(1.5 * peak)) * (h / rows - 44 * scale) * .5);
@@ -83,16 +87,20 @@ export function createHookEditor({playback, session, apply}) {
     const repeats = score.performance.sections.filter(s => s.name === select.value).length;
     return 'Loops in ' + select.value + (repeats > 1 ? ' · ' + repeats + ' appearances' : '') + '. Back restores the score.';
   };
-  let rows = 1;
-  function redraw(audio) {
+  let rows = 1, displayedBar = 0, timing;
+  function redraw(audio, bar = 0) {
+    displayedBar = bar;
     rows = 16 / stepColumns();
-    waveform(canvas, audio, rows);
+    waveform(canvas, audio, rows, bar);
   }
-  const resize = new ResizeObserver(() => redraw(take));
+  const resize = new ResizeObserver(() => redraw(take, displayedBar));
 
   function paint() {
     if (!source || !running) return;
-    const progress = Math.max(0, context.currentTime - started) / source.buffer.duration % 1 * rows;
+    const elapsed = Math.max(0, context.currentTime - started) % source.buffer.duration;
+    const {bar, phase} = writtenBar(elapsed, timing.scene, timing.track);
+    if (take && bar !== displayedBar) redraw(take, bar);
+    const progress = phase * rows;
     $('beat').style.left = progress % 1 * 100 + '%';
     $('beat').style.top = Math.floor(progress) * 100 / rows + '%';
     anim = requestAnimationFrame(paint);
@@ -131,6 +139,7 @@ export function createHookEditor({playback, session, apply}) {
     stopSource(fade);
     source = context.createBufferSource();
     source.buffer = buffer; source.loop = true;
+    timing = take.timing;
     volume = context.createGain();
     volume.gain.setValueAtTime(0, now);
     volume.gain.linearRampToValueAtTime(1, now + fade);
@@ -281,7 +290,7 @@ export function createHookEditor({playback, session, apply}) {
     const active = current(), hits = pattern.steps.some(Boolean);
     const example = {...pattern, steps: Array.from({length: 16}, (_, i) => i < 8
       ? {degree: i + 1, tone: 'Pluck', span: 1, glide: false} : null)};
-    const notes = perform(previewTrack(score, select.value, example)).events.map(e =>
+    const notes = perform(previewTrack(score, select.value, example)).events.slice(0, 8).map(e =>
       theory.displayPitchClass(e.pitch) + (Math.floor(e.pitch / 12) - 1));
     const scene = section();
     $('key').textContent = scene.keyLabel + ' · ' + scene.tempo + ' bpm';

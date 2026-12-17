@@ -92,7 +92,7 @@ li {
   gap: 0 24px; padding: 12px 0 2px;
 }
 li:has(.listen[aria-pressed=true]) strong { color: var(--accent); }
-button { text-align: left; padding: 0; background: none; border: none; font: inherit; color: inherit; cursor: pointer; }
+button { text-align: left; padding: 0; background: none; border: none; font-size: inherit; line-height: inherit; color: inherit; cursor: pointer; }
 .listen { grid-area: play; gap: 14px; }
 .number { color: var(--ink-light-muted); font-size: .78rem; }
 .symbol { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ink-light-muted); }
@@ -228,4 +228,15 @@ dialog textarea { color: inherit; background: var(--guide-on-dark); width: 100%;
   .release { font-size: .68rem; }
   .stamp svg { margin-left: 4px; }
   .study { padding: 14px; }
+}
+/* Leave room for the track under the listener's thumb. On short screens
+   keep the listening controls in reach while the site header scrolls away. */
+@media (max-height: 760px) {
+  :root { --music-bar: 0px; }
+  .ui-sticky-header-rail { position: static; margin-inline: var(--gutter); }
+  .ui-sticky-header-rail .nav-panel { margin-inline: 0; }
+}
+@media (max-height: 480px) {
+  .filters { position: static; }
+  .library { --filter-space: 0px; }
 }

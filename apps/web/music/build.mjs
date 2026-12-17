@@ -246,6 +246,10 @@ export async function musicAssets() {
   // The web player fetches only the selected score.
   files.delete('compose/production.mjs');
   files.delete('compose/set.mjs');
+  // Recording import runs in Studio and the CLI. Its WAV reader is outside the browser tree.
+  files.delete('audio/recording.mjs');
+  files.delete('audio/media-dsp.mjs');
+  files.delete('audio/media-notes.mjs');
   for (const name of ['index.mjs', 'check.mjs', 'skill/SKILL.md', 'docs/language.md', 'docs/composing.md', 'docs/reference.md', 'docs/dj.md', 'docs/stems.md', 'docs/media.md'])
     files.set(name, await readFile(path.join(root, name)));
   // Keep every hand-written melody in the guide, including scores originally

@@ -43,7 +43,7 @@ function say(message, onScore = false) {
 
 let sourceEditor, dj, playAttempt = 0, seekAttempt = 0;
 let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
-let roll, playback, hookEditor, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
+let roll, playback, hookEditor, text = '', firstWarning = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
 let autoMode = 'fade', autoDismissedForPiece = false;
 // The words the listener asked for, and how they were read. Autoplay keeps following them.
@@ -91,6 +91,7 @@ function releaseLandingUrl(push = false) {
 
 /** Take a checked score as the current one and work out what a listener is told about it. */
 function adopt(result, score) {
+  firstWarning = result.warnings[0] ?? '';
   text = score; track = result.track; performance_ = result.performance; sound = describeSound(performance_);
   const {sections, events, parts} = performance_;
   changes = sections.map((sec, i) => i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into').map(c => c.kind === 'harmony' ? 'new chords' : changeLabel(c)) : []);
@@ -870,6 +871,7 @@ function showEmbed() {
   try {
     // A playing tune can use sharps typed in a URL. Spell them as compact
     // score tokens. Reject warnings or a song beyond the live player's limits.
+    if (firstWarning) throw new RangeError(firstWarning);
     const compact = /[%?#\s]/.test(text) ? formatTrack(track) : text;
     performanceFor(compact);
     field.value = embedCode(compact);

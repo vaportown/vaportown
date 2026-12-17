@@ -740,8 +740,8 @@
   "music.cli": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the skill and six Markdown downloads with Music 2.13.0 at 882a453. The content-music exercise inspected the sample through stdin without diagnostics. From the same local DJ brief, club seed 7 and lofi seed 29 produced score URLs. Repeating submit with each ID produced the same URL, session, and score path. Neither link was submitted to a live session.",
-    "fingerprint": "89ed5fd7a34d08dc25ef13723abbe0e485df4efc8407f86d03f723d1e342a467"
+    "evidence": "Compared the skill and six Markdown downloads with Music 2.13.0 at 882a453. The content-music exercise inspected the sample through stdin without diagnostics. From the same local DJ brief, club seed 7 and lofi seed 29 produced score URLs. Repeating submit with each ID produced the same URL, session, and score path. Neither link was submitted to a live session. Followed the script link in the guide to the matching v2.13.0 section of docs/dj.md.",
+    "fingerprint": "4305b5842a5a414d5b60390b0dcef41f0a8717e12d4ba787607e75412768618a"
   },
   "music.coedit": {
     "assessment": "supported",
@@ -752,8 +752,8 @@
   "music.comparison": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.13.0 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples.",
-    "fingerprint": "5ff38ca849ca685229fbdbfdec04c722641d3201474aa209a3ea270e487d56ea"
+    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.13.0 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples. Compared the shareable program link and the workshop shortcuts with the Strudel editor documentation.",
+    "fingerprint": "5b3b86a7cd86721aa53a8589cbb351e60d552666f64651d1c43ab95a4e037724"
   },
   "music.desktop": {
     "assessment": "supported",
@@ -812,14 +812,14 @@
   "music.queue": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "With Music 2.13.0 the club set example returned four tracks. The deck example advanced revision 8 to 9 and suggested three tracks outside the current, pinned, and skipped entries. The desktop journeys exercised session and paste replies, cue, skip, and pin across two revisions. Queue tests kept the active mix and rejected stale replacements.",
-    "fingerprint": "697dd294df40aac5a2f1f5186cde8773c4406d740469d8c76d41664033b0673d"
+    "evidence": "With Music 2.13.0 the club set example returned four tracks. The deck example advanced revision 8 to 9 and suggested three tracks outside the current, pinned, and skipped entries. The desktop journeys exercised session and paste replies, cue, skip, and pin across two revisions. Queue tests kept the active mix and rejected stale replacements. Verified the 2.13.0 DJ guide’s script section and a four-second handoff in Chromium. A late replacement was declined, and a mid-fade pause, seek, device loss, and reload each cleared the cue in the mixer fixture.",
+    "fingerprint": "2abdbad39c4cb710b687b005a36ae7a9d8e25d116b5940c2299e986fbf05c14c"
   },
   "music.recordings": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran the 2.13.0 media commands on disposable WAVs. HPSS produced harmonic and percussive files of the input length, with reconstruction covered by the recording tests. YIN found A3 and wrote MIDI. Studio auditioned an imported phrase. Verified local model hashes and ran four- and six-source Demucs and Basic Pitch on short clips. No model is required for the two built-in commands.",
-    "fingerprint": "a18c47176911029d317ca0205674db7c0c98ffc6a54cf26eefb45282608fe029"
+    "evidence": "Ran the 2.13.0 media commands on disposable WAVs. HPSS produced harmonic and percussive files of the input length, with reconstruction covered by the recording tests. YIN found A3 and wrote MIDI. Studio auditioned an imported phrase. Verified local model hashes and ran four- and six-source Demucs and Basic Pitch on short clips. No model is required for the two built-in commands. Verified the As played timing control and MIDI download in Studio at 882a453. Applying B closes the recording dialog and releases the take, so the guide saves MIDI first.",
+    "fingerprint": "21027c25686faf659a86ef0c47b960a7890e11da8967846acc1872b56bcea0dc"
   },
   "music.reference": {
     "assessment": "supported",
@@ -842,8 +842,8 @@
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score.",
-    "fingerprint": "3c7758118ce9341f901a3b26ac521587d25e57875b4bf8321d067b2ca6d3929a"
+    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space.",
+    "fingerprint": "720686e5745582875b78b6fb5483ba10a6575236ed85fc523633b579f80f2f4f"
   },
   "music.smart": {
     "assessment": "supported",
