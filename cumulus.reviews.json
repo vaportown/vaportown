@@ -1118,8 +1118,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Built the site from the reviewed archive. Compared both generated llms files byte for byte through the Worker asset binding at the canonical and mirror hosts with GET and HEAD, including preview origin rewriting. The integration suite exercised Markdown negotiation. Verified the privacy HTML and Markdown URLs, the News hub and 20 canonical article URLs and dates in sitemap.xml. News Markdown and both feeds remain accessible as alternate formats. The verifier rejected a stale lastmod.",
-    "fingerprint": "368cce9bb464ceabfa3787d13140d98cd509d4e523752b90333920b10168764c"
+    "evidence": "Built the site with the canonical News links. Compared the generated sitemap and both llms files with Worker GET and HEAD on production, mirror, and preview origins. Verified the alternate and HTML routes for Privacy, 252 direct and negotiated News Markdown responses, and dates on the 21 News pages. The fallback exposes the hub without an invented change date. Replaying an older sitemap dropped alternate News formats and found no duplicate submissions.",
+    "fingerprint": "cdeb3d7a025548914d38bbc99c41ea19854ef1c386cd8c499ed527cf5d90cb0a"
   },
   "site.event-forwarding": {
     "assessment": "supported",

@@ -32291,6 +32291,19 @@
       ],
       "expectBroken": []
     },
+    "news.sitemap-outage": {
+      "path": "apps/web/src/worker.ts",
+      "before": "path => path === \"/news\" ? \"\" : modelLastModified(path),",
+      "after": "modelLastModified,",
+      "expect": ["site.discovery"],
+      "expectBroken": ["site.discovery"]
+    },
+    "news.markdown-canonical": {
+      "path": "apps/web/src/worker.ts",
+      "before": "systemPath ?? modelPath ?? newsPath ?? (mirrorHost ? assetPath : undefined)",
+      "after": "systemPath ?? modelPath ?? (mirrorHost ? assetPath : undefined)",
+      "expect": ["site.discovery"]
+    },
     "news.sitemap-modified": {
       "path": "apps/web/blog/build.mjs",
       "before": "NEWS_SITEMAP.get(path) ?? modelLastModified(path)",
