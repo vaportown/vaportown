@@ -1316,7 +1316,7 @@
           "image": "not-found-phone.png"
         },
         {
-          "action": "Open the homepage sky controls with reduced motion enabled. Click halfway along Twilight, press Right, choose Volcanic and enter Ocean view.",
+          "action": "Open /#seascape with reduced motion enabled. Open the sky controls, click halfway along Twilight, press Right, choose Volcanic and enter Ocean view.",
           "expect": "The sky starts at Golden Hour. The slider reaches Blue Hour, Right advances one step and changing the atmosphere keeps the same solar phase. The desk disappears. Warp stays off.",
           "image": "06a-ocean-twilight.png"
         },

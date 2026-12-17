@@ -1,6 +1,6 @@
 # Twilight at the seaside desk
 
-Scroll to the bottom of the home page and open **Golden Hour · Coastal**. The label changes as the sun moves. Choose **Ocean view** to see the whole sky. Drag the time slider to hold a moment. Changing the atmosphere keeps the same time. Close the panel and press Escape to bring the desk back.
+Open the [seascape](https://vapor.town/#seascape) at the bottom of the home page. Choose **Golden Hour · Coastal**. The label changes as the sun moves. Choose **Ocean view** to see the whole sky. Drag the time slider to hold a moment. Changing the atmosphere keeps the same time. Close the panel and press Escape to bring the desk back.
 
 One sunset and sunrise take 80 seconds. Six crossings take eight minutes. The wind keeps moving across the joins. **Pause** holds the sky while the sea continues to move. **Warp** switches the optical effect on or off, including on a paused frame. With reduced motion, the whole scene holds still and the slider jumps directly to the chosen sky.
 

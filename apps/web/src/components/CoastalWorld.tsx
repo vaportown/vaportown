@@ -49,7 +49,7 @@ export function CoastalWorld({ footer }: { readonly footer: RefObject<HTMLDivEle
   );
 
   return (
-    <section ref={world} aria-label="Vapor 3D workstation showcase" className="home-showcase-stage">
+    <section id="seascape" ref={world} aria-label="Vapor 3D workstation showcase" className="home-showcase-stage">
       {shouldLoad ? (
         <StageErrorBoundary name="LaptopByTheSeaStage" fallback={poster}>
           <Suspense fallback={poster}>

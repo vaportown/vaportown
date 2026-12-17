@@ -1026,12 +1026,17 @@ async function mockupOrbit(page) {
   activeState = "mockup-orbit";
   const graphicsWait = { timeout: canvasReadyBudget };
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(origin);
+  await page.goto(origin + "/#seascape");
   const showcase = page.getByRole("region", { name: "Vapor 3D workstation showcase", exact: true });
-  // The Laptop-by-the-Sea stage sits below the product tour and only starts WebGL near the viewport.
-  await revealShowcase(showcase, graphicsWait);
+  // Let the bookmark reveal the stage on a cold visit. A manual scroll
+  // here would hide a broken anchor or layout shift in the tour above it.
   await canvasReady(page, "fine-pointer-canvas-ready");
   await showcase.waitFor(graphicsWait);
+  await page.waitForFunction(() => {
+    const box = document.getElementById("seascape")?.getBoundingClientRect();
+    return box && box.top >= 0 && box.bottom <= innerHeight + 1
+      && !document.querySelector(".sl-desktop[aria-hidden=true]");
+  }, undefined, graphicsWait);
   await assertWorldReachesFooter(showcase);
   const orbitButtons = showcase.locator('button[aria-label$="3D drag orbit"]');
   const canvas = showcase.getByLabel(/^3D MacBook Air terminal mockup/);
