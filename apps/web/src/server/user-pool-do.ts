@@ -8,7 +8,7 @@ import { MAINTENANCE_SLICE_MS, maintainTenant, nextQuotaMonth, SyncMaintenance, 
 import { enterpriseReady, updateEnterpriseCall, type EnterpriseEnv } from "./enterprise";
 import { PairedMailbox, PairedNotifications, type Connections } from "./paired-notifications";
 import { inputChannel, inputFeature } from "./paired-input-wire";
-import { notificationFeature } from "./paired-notification-wire";
+import { decisionFeature, notificationFeature } from "./paired-notification-wire";
 import {
   cancelAllStripeSubscriptions,
   expireCheckoutSession,
@@ -155,6 +155,7 @@ export interface DurableObjectNamespaceLike {
 
 export interface UserPoolEnv extends EnterpriseEnv {
   readonly PAIRED_NOTIFICATION_ANSWERS_ENABLED?: string;
+  readonly PAIRED_SESSION_DECISIONS_ENABLED?: string;
   readonly PAIRED_SESSION_INPUT_ENABLED?: string;
   readonly USER_BLOBS?: R2BucketLike;
   readonly CF_ACCOUNT_ID?: string;
@@ -452,7 +453,9 @@ export class UserPoolDO {
     },
     pair: (account, host, phone) => this.pairedViews.notificationPair(account, host, phone),
   };
-  private readonly mailbox = new PairedNotifications(this.pairedConnections);
+  private readonly mailbox = new PairedNotifications(
+    this.pairedConnections, () => this.env.PAIRED_SESSION_DECISIONS_ENABLED === "true",
+  );
   private readonly sessionInput = new PairedMailbox(this.pairedConnections, inputChannel);
   private readonly clients = new Set<WebSocketLike>();
   private readonly clientDeviceIds = new Map<WebSocketLike, string>();
@@ -1602,7 +1605,7 @@ export class UserPoolDO {
             !["accounts", "leases", "tasks", "projects"].every(key => Array.isArray(msg[key])))) return;
       const features = msg["sessionViewFeatures"];
       host.sessionViewFeatures = Array.isArray(features)
-        ? [pairedSessionRead, pairedSessionSubscriptions, browserViewFeature, notificationFeature, inputFeature].filter(feature => features.includes(feature)) : [];
+        ? [pairedSessionRead, pairedSessionSubscriptions, browserViewFeature, notificationFeature, decisionFeature, inputFeature].filter(feature => features.includes(feature)) : [];
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
       host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
@@ -1993,12 +1996,15 @@ export class UserPoolDO {
         return denied(403);
       const operation = pathname.slice(mailboxPrefix.length);
       if (operation === "recipient") {
-        if (method !== "GET" || url.searchParams.size !== 2) return denied(400);
+        const decision = !sessionInput && url.searchParams.get("decisions") === "once";
+        if (method !== "GET" || url.searchParams.size !== (decision ? 3 : 2)) return denied(400);
+        if (decision && this.env.PAIRED_SESSION_DECISIONS_ENABLED !== "true") return denied(404);
         return mailbox.recipient(
           headerAccountId,
           caller,
           url.searchParams.get("host_id") ?? "",
           url.searchParams.get("device_id") ?? "",
+          decision ? decisionFeature : undefined,
         );
       }
       if (operation !== "claim" && !mailbox.handles(operation))

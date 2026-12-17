@@ -7,6 +7,7 @@ import { PairedNotifications, type MailboxHost } from "../../apps/web/src/server
 import {
   admits,
   reply,
+  decisionFeature,
   notificationAudience,
   notificationFeature,
   notificationIssuer,
@@ -52,7 +53,7 @@ const form = {
     expires: null,
   },
 };
-function fixture() {
+function fixture(decisions = false, onPair?: (host: MailboxHost) => void) {
   type Wire = { exchange_id: string; operation: string; authority: Record<string, string> };
   let resolve: ((message: Wire) => void) | undefined;
   const sent = new Promise<Wire>((done) => {
@@ -72,6 +73,7 @@ function fixture() {
     host: () => current,
     pair: async (account, host, phone) => {
       pairs++;
+      onPair?.(host);
       return allowed && account === "sample" && phone === "phone" && host === current
         ? {
             account_id: account,
@@ -81,7 +83,7 @@ function fixture() {
           }
         : null;
     },
-  });
+  }, () => decisions);
   return {
     api,
     sent,
@@ -199,4 +201,84 @@ test("the mailbox wire represents only the selected generation and content-free 
     ),
     false,
   );
+});
+
+test("session decisions need a second switch and exactly the two reviewed one-time buttons", () => {
+  const approval = {
+    ...form.request,
+    answer: { kind: "approval" },
+    actions: [
+      { id: "allow_once", label: "Allow once", surfaces: ["ios"] },
+      { id: "reject_once", label: "Reject once", surfaces: ["ios"] },
+    ],
+  };
+  const { host_id, seen_updated } = locator;
+  const sends = (action: string, enabled = true, extra = {}) =>
+    admits("answer", { locator, submission: { host_id, seen_updated, request_id, action, ...extra } }, enabled);
+  const shows = (request: unknown, context = {}) =>
+    reply("show", { ...form, request, ...context }, { locator }, true);
+  assert.equal(reply("show", { ...form, request: approval }, { locator }), false);
+  assert.ok(shows(approval));
+  assert.ok(shows({ ...approval, actions: [...approval.actions].reverse() }));
+  for (const action of approval.actions) {
+    assert.ok(sends(action.id));
+    assert.equal(sends(action.id, false), false);
+    assert.equal(sends(action.id, true, { text: "also" }), false);
+    assert.equal(sends(action.id, true, { value: null }), false);
+    assert.equal(shows({ ...approval, actions: [action] }), false);
+    assert.equal(shows({ ...approval, actions: [action, action] }), false);
+  }
+  for (const action of ["allow_always", "reject_always", "dismiss", "approve", "decline"]) {
+    assert.equal(sends(action), false);
+  }
+  const [allow, reject] = approval.actions;
+  for (const change of [{ label: reject.label }, { id: "allow_always" }, { surfaces: ["mac"] }]) {
+    assert.equal(shows({ ...approval, actions: [{ ...allow, ...change }, reject] }), false);
+  }
+  assert.equal(shows(approval, { mission_id: "build" }), false);
+  assert.equal(shows(approval, { session_id: null }), false);
+  assert.equal(shows(approval, { updated: "2026-12-01T10:00:01.000Z" }), false);
+  assert.equal(shows({ ...approval, answer_path: "keys" }), false);
+  assert.equal(shows({ ...approval, actions: [...approval.actions, ...form.request.actions] }), false);
+  assert.equal(shows({ ...approval, answer: { kind: "text" } }), false);
+  assert.equal(shows({ ...approval, answer: { kind: "approval", options: ["always"] } }), false);
+});
+
+test("an older host cannot see a decision or claim one after feature withdrawal", async () => {
+  const f = fixture(true);
+  const { host_id, seen_updated } = locator;
+  const input = { locator, submission: { host_id, seen_updated, request_id, action: "allow_once" } };
+  const abort = new AbortController();
+  const request = () => f.api.request("sample", "phone", "answer", input, abort.signal);
+  assert.equal((await request()).status, 404);
+  f.first.sessionViewFeatures = [notificationFeature, decisionFeature];
+  const pending = request();
+  const m = await f.sent;
+  f.first.sessionViewFeatures = [notificationFeature];
+  const body = { exchange_id: m.exchange_id, grant_id: locator.grant_id, request_id };
+  assert.equal((await f.api.claim("sample", "laptop", body)).status, 403);
+  abort.abort();
+  assert.notEqual((await pending).status, 200);
+});
+
+test("an old host cannot project even a well-formed decision", async () => {
+  const f = fixture(true);
+  const response = f.api.request("sample", "phone", "show", { locator }, new AbortController().signal);
+  const m = await f.sent;
+  const request = { ...form.request, answer: { kind: "approval" }, actions: [
+    { id: "allow_once", label: "Allow once", surfaces: ["ios"] },
+    { id: "reject_once", label: "Reject once", surfaces: ["ios"] },
+  ] };
+  f.api.accept(f.first, JSON.stringify({ type: "paired_notification_result", exchange_id: m.exchange_id,
+    result: { ...form, request } }));
+  assert.equal((await response).status, 403);
+});
+
+test("an updated host must still advertise both features after the device lookup", async () => {
+  for (const retained of [notificationFeature, decisionFeature]) {
+    const f = fixture(true, host => { host.sessionViewFeatures = [retained]; });
+    f.first.sessionViewFeatures = [notificationFeature, decisionFeature];
+    const result = await f.api.recipient("sample", "laptop", "fixture", "phone", decisionFeature);
+    assert.equal(result.status, 404);
+  }
 });

@@ -3,6 +3,7 @@
 
 export const notificationIssuer = "https://vapor.town";
 export const notificationAudience = "vapor.notifications.answer.paired.v1";
+export const decisionFeature = "paired-session-decisions-v1";
 export const notificationFeature = "paired-notification-mailbox-v1";
 export type Operation = "show" | "answer" | "receipt";
 type ObjectValue = Record<string, unknown>;
@@ -61,7 +62,9 @@ function locator(v: unknown): v is Locator {
     time(v.seen_updated)
   );
 }
-// The phone can answer a reviewed question. Approval and dismissal stay local.
+// One-time decisions need a separate opt-in on top of the question path.
+// Never project arbitrary action labels as permission buttons.
+const decisionLabels = new Map([["allow_once", "Allow once"], ["reject_once", "Reject once"]]);
 const actions = new Set(["choose", "choose_many", "reply"]);
 const dispositions = new Set([
   "applied",
@@ -85,7 +88,16 @@ export interface RequestData {
     text?: string;
   };
 }
-export function admits(op: Operation, v: unknown): v is RequestData {
+// The original mailbox capability also exists on hosts that predate the
+// session-only checks. Do not let a newer phone send them a decision.
+export function requiredFeature(input: RequestData, result?: unknown) {
+  if (decisionLabels.has(input.submission?.action ?? "")) return decisionFeature;
+  if (object(result) && object(result.request) && object(result.request.answer) &&
+      result.request.answer.kind === "approval") return decisionFeature;
+  return undefined;
+}
+
+export function admits(op: Operation, v: unknown, decisions = false): v is RequestData {
   if (!object(v) || !locator(v.locator)) return false;
   const l = v.locator;
   if (op === "show") return fields(v, ["locator"]);
@@ -103,9 +115,11 @@ export function admits(op: Operation, v: unknown): v is RequestData {
     !receiptId(s.request_id) ||
     s.seen_updated !== l.seen_updated ||
     typeof s.action !== "string" ||
-    !actions.has(s.action)
+    (!actions.has(s.action) && !(decisions && decisionLabels.has(s.action)))
   )
     return false;
+  // Host checks its current, inspected grant and the exact notification generation.
+  if (decisionLabels.has(s.action)) return !("text" in s) && !("value" in s);
   if (s.action === "reply")
     return (
       s.value == null &&
@@ -125,7 +139,7 @@ export function admits(op: Operation, v: unknown): v is RequestData {
     );
   return false;
 }
-export function reply(op: Operation, value: unknown, req: RequestData): boolean {
+export function reply(op: Operation, value: unknown, req: RequestData, decisions = false): boolean {
   if (!object(value)) return false;
   if (op !== "show")
     return (
@@ -180,7 +194,7 @@ export function reply(op: Operation, value: unknown, req: RequestData): boolean 
       !object(a) ||
       !fields(a, ["id", "label", "surfaces"]) ||
       typeof a.id !== "string" ||
-      !actions.has(a.id) ||
+      (!actions.has(a.id) && !(decisions && decisionLabels.has(a.id) && a.label === decisionLabels.get(a.id))) ||
       !cleanLine(a.label, 48) ||
       !Array.isArray(a.surfaces) ||
       a.surfaces.length !== 1 ||
@@ -199,6 +213,10 @@ export function reply(op: Operation, value: unknown, req: RequestData): boolean 
     (seen.has("choose_many") && a.kind !== "multi")
   )
     return false;
+  if (a.kind === "approval")
+    return decisions && value.mission_id == null && opts.length === 0 &&
+      seen.size === 2 && seen.has("allow_once") && seen.has("reject_once");
+  if (Array.from(seen).some(id => decisionLabels.has(id))) return false;
   if (a.kind === "choice" || a.kind === "multi")
     return opts.length >= 2 && opts.length <= 8 && opts.every(choice) && new Set(opts).size === opts.length;
   return a.kind === "text" && opts.length === 0;
