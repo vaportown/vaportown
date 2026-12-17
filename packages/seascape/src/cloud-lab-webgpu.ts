@@ -19,6 +19,8 @@
  *      crepuscular air shafts.
  */
 
+import { SKY_HEADER, type TwilightFrame } from "./twilight.js";
+import { TWILIGHT_CLOUD_WGSL } from "./twilight-shaders.js";
 import {
   CLOUD_LAB_PRESETS,
   buildCloudScaffold,
@@ -316,6 +318,7 @@ struct CloudTraceUniforms {
   camForward    : vec4<f32>, // xyz = camForward, w = cloudW
   cloudBasisFwd : vec4<f32>, // xyz = horizontal cloud forward in world XZ, w = cloudH
   cloudBasisRgt : vec4<f32>, // xyz = horizontal cloud right in world XZ, w = exposureScale
+  tw            : array<vec4<f32>, ${SKY_HEADER}>,
 };
 
 @group(0) @binding(0) var<uniform> tu : CloudTraceUniforms;
@@ -357,6 +360,13 @@ fn advect(p: vec3<f32>) -> vec3<f32> {
   if (isBlanket) {
     q.y += 0.34 * sin(q.x * 0.43 + q.z * 0.13 + seconds * 0.002);
   }
+  if (tu.tw[0].w > 0.0) {
+    // Advect the same density and light fields through a sheared updraft.
+    let growth = tu.tw[2].w;
+    let thermal = sin(0.61 * p.x + 0.78 * p.z + 2.8 * tu.tw[7].w + 1.9 * tu.tw[7].z);
+    q.y += (0.54 - growth + 0.20 * thermal) * (1.18 * (p.y - 1.0) + 0.62 * (w.g - 0.5));
+    q.x += 1.12 * tu.tw[7].z + (h - 0.46) * tu.tw[7].w * 2.9;
+  }
   let edge = abs(uv0 - 0.5);
   let wall = select(max(max(edge.x, edge.y), edge.z), edge.y, isBlanket);
   return mix(q, p, smoothstep(0.396, 0.499, wall));
@@ -379,7 +389,9 @@ fn forwardPhase(mu: f32, g: f32) -> f32 {
   return (1.0 - g * g) / (d * sqrt(max(d, 1e-5)));
 }
 
-fn scatter(p: vec3<f32>, mu: f32, k: f32, phase: f32) -> vec3<f32> {
+${TWILIGHT_CLOUD_WGSL}
+
+fn scatter(p: vec3<f32>, mu: f32, k: f32, phase: f32, liquid: f32) -> vec3<f32> {
   let span = tu.spanAndExt.xyz;
   let ext = tu.spanAndExt.w;
   let origin = tu.originAndEro.xyz;
@@ -394,7 +406,8 @@ fn scatter(p: vec3<f32>, mu: f32, k: f32, phase: f32) -> vec3<f32> {
   let k1 = clMask(d);
   let k2 = textureSampleLevel(fieldTex, volSamp, uv + 0.128 * dir, 0.0).g;
   let cache = textureSampleLevel(lightTex, volSamp, uv + 0.205 * dir, 0.0);
-  let tau = (0.014 * k + 0.063 * k1 + 0.128 * k2) * ext + (1.0 / max(0.022, cache.r) - 1.0) / 0.24;
+  let tau = (0.014 * k + 0.063 * k1 * liquid + 0.128 * k2 * liquid) * ext
+          + liquid * (1.0 / max(0.022, cache.r) - 1.0) / 0.24;
 
   let h = sat((p.y + 0.22) / max(origin.y * 2.2, 0.1));
   let aperture = textureSampleLevel(lightTex, volSamp, uv, 0.0);
@@ -411,7 +424,10 @@ fn scatter(p: vec3<f32>, mu: f32, k: f32, phase: f32) -> vec3<f32> {
   let wide = textureSampleLevel(lightBlurTex, volSamp, uv + vec3<f32>(0.0, 0.042, 0.0), 0.0);
   let indirect = local.b * 0.31 + wide.b * 0.52;
 
-  let direct = tu.directAndHaze.xyz;
+  var direct = tu.directAndHaze.xyz;
+  if (tu.tw[0].w > 0.0) {
+    direct = mix(tu.tw[2].rgb, tu.tw[3].rgb, smoothstep(0.6, 3.5, p.y));
+  }
   let skyCol = tu.skyAndHalo.xyz;
   let bounce = tu.bounceAndSeq.xyz;
   var fill = skyCol * (0.038 + 0.095 * h + (0.16 + 0.34 * h) * openSky)
@@ -446,12 +462,14 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
 
   let uv01 = (vec2<f32>(f32(gid.x) + 0.5, f32(gid.y) + 0.5)) / vec2<f32>(f32(cw), f32(ch));
   let ndc = vec2<f32>(uv01.x * 2.0 - 1.0, 1.0 - uv01.y * 2.0);
-  let rdWorld = normalize(
+  let cameraRay = normalize(
     tu.camForward.xyz
     + tu.camRight.xyz * (ndc.x * tu.camRight.w * tu.camUp.w)
     + tu.camUp.xyz * (ndc.y * tu.camRight.w)
   );
 
+  let twilight = tu.tw[0].w > 0.0;
+  let rdWorld = foldedRay(cameraRay, tu.tw[0].xyz, tu.tw[7], tu.tw[9]);
   if (rdWorld.y < -0.02) {
     textureStore(outCloudRaw, vec2<i32>(gid.xy), vec4<f32>(0.0, 0.0, 0.0, 1.0));
     return;
@@ -478,7 +496,10 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   }
 
   // Cloud Lab 4-lobe HG phase (crisp forward silver lining + back-scatter)
-  let phase = 0.22 + 0.345 * forwardPhase(mu, 0.64) + 0.048 * forwardPhase(mu, 0.89) + 0.13 * forwardPhase(mu, -0.28);
+  var phase = 0.22 + 0.345 * forwardPhase(mu, 0.64) + 0.048 * forwardPhase(mu, 0.89) + 0.13 * forwardPhase(mu, -0.28);
+  if (twilight) { phase = 0.48 * dropletPhase(mu, tu.tw[8]); }
+  let shower = select(0.0, showerStrength(tu.tw[7].z), twilight && !isBlanket);
+  let streakLight = 0.274 * tu.tw[4].rgb + tu.tw[2].rgb * (0.115 + 0.68 * pow(max(mu, 0.0), 24.0));
   var T = 1.0;
   var sum = vec3<f32>(0.0);
   var t = bounds.x;
@@ -492,6 +513,16 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
       if (t >= bounds.y || T < 0.004) { break; }
       var ds = stepSize * (0.55 + 0.45 * smoothstep(0.0, 0.72, t) + 0.04 * t);
       if (isBlanket) { ds += max(0.0, t - 6.0) * 0.019; }
+      let height = eye.y + (t + jitter * ds) * rd.y;
+      if (shower > 0.0 && height < 1.08 && height > 0.03) {
+        let source = advect(fallSource(eye + (t + jitter * ds) * rd));
+        let core = textureSampleLevel(fieldTex, volSamp, clCoord(source, tu.originAndEro.xyz, tu.spanAndExt.xyz), 0.0).r;
+        let rain = shower * virga(source, height, core, tu.eyeAndSec.w);
+        let r = T * (1.0 - exp(-2.64 * rain * ds));
+        first += r * t;
+        sum += r * streakLight;
+        T -= r;
+      }
       let p = advect(eye + (t + jitter * ds) * rd);
       var d = textureSampleLevel(fieldTex, volSamp, clCoord(p, tu.originAndEro.xyz, tu.spanAndExt.xyz), 0.0).r - 0.5;
       if (d < -skirt - 0.016) {
@@ -501,9 +532,17 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
       if (d < 0.39) {
         d = boundary(p, d, true);
       }
-      let k = clMask(d);
+      var liquid = 1.0;
+      if (twilight && !isBlanket) {
+        let dry = dryAir(p);
+        // Below cloud base droplets evaporate. Small gaps keep wisps of scud.
+        let base = 0.73 + 0.22 * dry + 0.039 * sin(p.z * 1.93 + p.x);
+        d = min(d - dry * 0.84, 1.86 * (height - base));
+        liquid = exp(-3.1 * dry);
+      }
+      let k = clMask(d) * liquid;
       if (k > 0.0002) {
-        let light = scatter(p, mu, k, phase);
+        let light = scatter(p, mu, k, phase, liquid);
         let w = T * (1.0 - exp(-k * ext * ds));
         first += w * t;
         sum += w * light;
@@ -542,6 +581,15 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
     sum *= exp(-min(0.65, shadowStr * (0.045 + forward * 0.065) * (0.66 + 0.34 * T)));
   }
 
+  if (twilight) {
+    sum = coastalMist(sum, T, travel, mu);
+    // Mid-level tufts and fibrous cirrus sit behind the near volume. Their
+    // transmittance masks both the solar limb and its reflection.
+    let upper = upperLayers(rdWorld, tu.eyeAndSec.w, 2.0 * tu.camRight.w / tu.cloudBasisFwd.w);
+    sum += T * upper.rgb;
+    T *= upper.a;
+  }
+
   // Horizon fade so clouds never clip harshly below the sea line
   let horizMask = smoothstep(-0.015, 0.025, rdWorld.y);
   let outRgb = (sum + shaftAdd) * tu.cloudBasisRgt.w * horizMask;
@@ -571,6 +619,7 @@ export interface CloudLabWebGpuParams {
   readonly cloudW: number;
   readonly cloudH: number;
   readonly ignPhase: number;
+  readonly twilight?: TwilightFrame | undefined;
 }
 
 interface CloudLabPipelines {
@@ -595,7 +644,7 @@ export class CloudLabWebGpuEngine {
   private readonly bakeUniformBuf: GPUBufferLike;
   private readonly traceUniformBuf: GPUBufferLike;
   private readonly bakeData = new Float32Array(16);
-  private readonly traceData = new Float32Array(56);
+  private readonly traceData = new Float32Array(56 + SKY_HEADER * 4);
 
   private readonly noisePipeline: GPUComputePipelineLike;
   private readonly fieldPipeline: GPUComputePipelineLike;
@@ -739,7 +788,7 @@ export class CloudLabWebGpuEngine {
 
     this.traceUniformBuf = device.createBuffer({
       label: "cloud-lab-trace-uniforms",
-      size: 224,
+      size: this.traceData.byteLength,
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
     });
 
@@ -839,8 +888,9 @@ export class CloudLabWebGpuEngine {
     const cleftAngle = isBlanket ? 0.0 : 0.042;
     const ca = Math.cos(cleftAngle);
     const sa = Math.sin(cleftAngle);
-    const cloudFwdX = baseFwdX * ca - baseFwdZ * sa;
-    const cloudFwdZ = baseFwdX * sa + baseFwdZ * ca;
+    // The moving sun passes through gaps in a geographically fixed bank.
+    const cloudFwdX = params.twilight ? 0 : baseFwdX * ca - baseFwdZ * sa;
+    const cloudFwdZ = params.twilight ? -1 : baseFwdX * sa + baseFwdZ * ca;
     // Right-handed horizontal right vector (cloudRight × UP = -cloudFwd -> wait:
     // we want dot(rd, cloudRight) = +X screen right when looking along cloudFwd)
     // In Three.js/WebGPU world (+Y up), looking along fwd = (fx, 0, fz),
@@ -871,10 +921,11 @@ export class CloudLabWebGpuEngine {
     }
 
     // 2. Rebuild scaffold & eroded field when preset or seed changes
-    const nextFormKey = `${params.preset}|${params.seed}`;
+    const arrangement = params.twilight && !isBlanket ? "coastal" : "lab";
+    const nextFormKey = `${params.preset}|${params.seed}|${arrangement}`;
     let fieldRebuilt = false;
     if (nextFormKey !== this.formKey) {
-      const scaffold = buildCloudScaffold(params.preset, params.seed, FORM_GRID);
+      const scaffold = buildCloudScaffold(params.preset, params.seed, FORM_GRID, arrangement);
       this.scaffoldOffset = scaffold.offset;
       this.uploadFormScaffold(scaffold.data);
       this.formKey = nextFormKey;
@@ -976,8 +1027,8 @@ export class CloudLabWebGpuEngine {
     t[14] = slz;
     t[15] = params.scattering;
     t[16] = 0;
-    t[17] = spec.eyeY;
-    t[18] = spec.eyeZ;
+    t[17] = arrangement === "coastal" ? 0 : spec.eyeY;
+    t[18] = arrangement === "coastal" ? -19.4 : spec.eyeZ;
     t[19] = params.seconds;
     t[20] = spec.shear;
     t[21] = spec.lift;
@@ -1015,6 +1066,8 @@ export class CloudLabWebGpuEngine {
     t[53] = 0;
     t[54] = cloudRgtZ;
     t[55] = params.exposureScale;
+    if (params.twilight) t.set(params.twilight.uniforms.subarray(0, SKY_HEADER * 4), 56);
+    else t.fill(0, 56);
     this.device.queue.writeBuffer(this.traceUniformBuf, 0, t);
 
     if (

@@ -39,18 +39,25 @@ export function CoastalWorld({ footer }: { readonly footer: RefObject<HTMLDivEle
     scene.style.setProperty("--vt-stage-bleed-bottom", "0px");
   }, [footer]);
 
-  const fallback = <div className="home-showcase-preview" aria-hidden="true" />;
+  // Fetch a single still only when the desk approaches the viewport.
+  // It covers shader compilation and stays if graphics are unavailable.
+  const poster = (
+    <picture className="home-showcase-preview">
+      <source media="(max-width: 640px)" srcSet="/product/seaside-phone.webp" />
+      <img src="/product/seaside.webp" alt="A laptop and a glass of water facing the sun over the ocean" />
+    </picture>
+  );
 
   return (
     <section ref={world} aria-label="Vapor 3D workstation showcase" className="home-showcase-stage">
       {shouldLoad ? (
-        <StageErrorBoundary name="LaptopByTheSeaStage" fallback={fallback}>
-          <Suspense fallback={fallback}>
-            <LaptopByTheSeaStage />
+        <StageErrorBoundary name="LaptopByTheSeaStage" fallback={poster}>
+          <Suspense fallback={poster}>
+            <LaptopByTheSeaStage poster={poster} />
           </Suspense>
         </StageErrorBoundary>
       ) : (
-        fallback
+        <div className="home-showcase-preview" aria-hidden="true" />
       )}
     </section>
   );

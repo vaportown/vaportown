@@ -89,9 +89,10 @@ export function buildCloudScaffold(
   preset: CloudLabPresetId,
   seed: number,
   grid: readonly [number, number, number] = [112, 80, 112],
+  arrangement: "lab" | "coastal" = "lab",
 ): CloudScaffoldData {
   const [nx, ny, nz] = grid;
-  const cacheKey = `${preset}|${seed >>> 0}|${nx}x${ny}x${nz}`;
+  const cacheKey = `${preset}|${arrangement}|${seed >>> 0}|${nx}x${ny}x${nz}`;
   const cached = scaffoldCache.get(cacheKey);
   if (cached) {
     // Refresh LRU order and return defensive copies so callers cannot mutate cache state.
@@ -124,7 +125,46 @@ export function buildCloudScaffold(
   let blend = 0.65;
   let blanket = false;
 
-  if (preset === "cumulus") {
+  if (preset === "cumulus" && arrangement === "coastal") {
+    // Broken trade-wind streets seen along a clearing. The distant, shallower
+    // cells condense at much the same height as the near, rising towers.
+    // Keep the clear slot in world space so the sun can move behind the edges.
+    blend = 0.21;
+    const tower = (x: number, z: number, radius: number, lift: number) => {
+      const base = 0.94 + 0.25 * rand();
+      const lean = (rand() - 0.7) * 0.48;
+      add(x, base + 0.24, z, radius, 0.42, radius * 0.71);
+      for (let i = 0; i < 4; ++i) {
+        const t = i / 3;
+        const r = radius * (0.79 - t * 0.39);
+        const dx = (rand() - 0.5) * r;
+        add(x + lean * t + dx, base + lift * t, z + (rand() - 0.5) * r,
+          r, 0.36 + rand() * 0.42, r * 0.85);
+      }
+    };
+    tower(-8.52, -4.6, 1.67, 1.55);
+    tower(-7.54, -0.78, 1.14, 0.59);
+    tower(-3.45, 4.23, 1.48, 0.98);
+    tower(-1.5, 3.42, 0.82, 0.52);
+    tower(1.8, 2.42, 1.3, 1.09);
+    tower(4.1, 1.56, 1.46, 1.81);
+    tower(5.68, -3.62, 1.71, 3.01);
+    tower(7.4, -3.9, 1.72, 1.92);
+    tower(8.96, -2.47, 1.03, 0.89);
+    // A nearer broken row grows through the seaward gap as moist air
+    // reaches the lifting condensation level. Its density follows the wind.
+    tower(-2.75, -3.23, 1.08, 1.85);
+    tower(-1.88, -3.57, 1.09, 1.14);
+    tower(-0.74, -4.22, 0.74, 0.39);
+    tower(2.4, -4.82, 0.88, 0.74);
+    add(-2.55, 0.98, -3.53, 1.77, 0.54, 1.42);
+    add(-5.9, 1.14, 5.61, 0.95, 0.31, 0.52);
+    add(4.51, 1.07, 4.02, 1.12, 0.36, 1.24);
+    add(-8.1, 1.16, 0.9, 2.5, 0.55, 1.72);
+    add(-0.42, 1.02, 4.9, 2.35, 0.41, 1.29);
+    add(3.82, 1.28, 1.22, 2.64, 0.55, 1.86);
+    add(6.76, 1.14, -1.86, 2.95, 0.54, 1.74);
+  } else if (preset === "cumulus") {
     blend = 0.68;
     // Multi-cloud coastal skyscape:
     // 1. Left-center hero cumulus (tucked in front of the setting sun with open glowing clefts)

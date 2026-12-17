@@ -20,6 +20,9 @@
  */
 
 import * as THREE from "three";
+import { buildCloudScaffold as buildCoastalScaffold } from "@vaportown/seascape/cloud-lab-forms";
+import { TWILIGHT_FLOATS, type TwilightFrame } from "@vaportown/seascape/twilight";
+import { TWILIGHT_CLOUD_GLSL, TWILIGHT_SKY_GLSL } from "@vaportown/seascape/twilight-shaders";
 import type { CloudLightingRig, CloudPresetId } from "./seascape-sim.js";
 
 export type { CloudLightingRig, CloudPresetId };
@@ -33,6 +36,8 @@ export interface CloudRenderParams {
   readonly poleDir: THREE.Vector3;
   readonly celToWorld: THREE.Matrix3;
   readonly rig: CloudLightingRig;
+  readonly twilight?: TwilightFrame | undefined;
+  readonly resetHistory?: boolean;
   readonly nightFactor: number;
   readonly darkClarity: number;
   readonly windSpeed: number;
@@ -590,6 +595,9 @@ uniform vec3 flow;
 out vec4 frag;
 
 ${MOON_HELPER_GLSL}
+#ifdef SEASIDE_TWILIGHT
+${TWILIGHT_SKY_GLSL}
+#endif
 
 // Rotate world ray (+X right, +Y up, -Z forward) into Cloud Lab space (+Z forward).
 vec3 worldToCloudDir(vec3 w) {
@@ -679,6 +687,14 @@ vec3 advect(vec3 p) {
   q.y -= flow.y * (0.22 * sin(t * 1.67) * (0.5 + w.r) + 0.142 * billow) * smoothstep(0.05, 0.52, h);
   q += (0.174 + 0.21 * flow.z * sin(0.68 * t)) * (w.rgb - 0.5);
   q.x += 0.09 * sin(0.017 * seconds + 0.8 * p.y);
+#ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) {
+    float growth = tw[2].w;
+    float thermal = sin(0.61 * p.x + 0.78 * p.z + 2.8 * tw[7].w + 1.9 * tw[7].z);
+    q.y += (0.54 - growth + 0.20 * thermal) * (1.18 * (p.y - 1.0) + 0.62 * (w.g - 0.5));
+    q.x += 1.12 * tw[7].z + (h - 0.46) * tw[7].w * 2.9;
+  }
+#endif
   vec3 edge = abs(coord(p) - 0.5);
   float wall = blanket() ? edge.y : max(max(edge.x, edge.y), edge.z);
   return mix(q, p, smoothstep(0.396, 0.499, wall));
@@ -701,7 +717,11 @@ float forwardPhase(float mu, float g) {
   return (1.0 - g * g) / (d * sqrt(d));
 }
 
-vec3 scatter(vec3 p, float mu, float k, float phase) {
+#ifdef SEASIDE_TWILIGHT
+${TWILIGHT_CLOUD_GLSL}
+#endif
+
+vec3 scatter(vec3 p, float mu, float k, float phase, float liquid) {
   vec3 uv = coord(p);
   vec3 dir = sun / span;
   vec3 nearP = p + 0.035 * sun;
@@ -710,8 +730,8 @@ vec3 scatter(vec3 p, float mu, float k, float phase) {
   float k1 = mask(d);
   float k2 = textureLod(field, uv + 0.128 * dir, 0.0).g;
   vec4 cache = textureLod(lighting, uv + 0.205 * dir, 0.0);
-  float tau = (0.014 * k + 0.063 * k1 + 0.128 * k2) * extinction
-            + (1.0 / max(0.022, cache.r) - 1.0) / 0.24;
+  float tau = (0.014 * k + 0.063 * k1 * liquid + 0.128 * k2 * liquid) * extinction
+            + liquid * (1.0 / max(0.022, cache.r) - 1.0) / 0.24;
   float h = sat((p.y + 0.22) / (origin.y * 2.2));
   vec4 aperture = textureLod(lighting, uv, 0.0);
   float openSky = aperture.g;
@@ -724,15 +744,19 @@ vec3 scatter(vec3 p, float mu, float k, float phase) {
   vec4 wide = textureLod(lighting, uv + UP * 0.042, 3.6);
   float indirect = local.b * 0.31 + wide.b * 0.52;
 
+  vec3 beamColor = direct;
+#ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) beamColor = mix(tw[2].rgb, tw[3].rgb, smoothstep(0.6, 3.5, p.y));
+#endif
   vec3 fill = sky * (0.038 + 0.095 * h + (0.16 + 0.34 * h) * openSky)
             + bounce * (0.245 + 0.19 * (1.0 - h));
   fill += aperture.a * 0.24 * (bounce * 0.76 + direct * 0.041 + sky * 0.092);
 
-  vec3 reflected = direct * (multiple + indirect) + fill;
+  vec3 reflected = beamColor * (multiple + indirect) + fill;
   float back = smoothstep(0.03, 0.91, -mu);
   float relief = mix(0.42, 1.0, openSky);
   float shoulder = mix(1.0, 0.49 * relief + 0.06, back);
-  return (direct * beam + scattering * reflected) * shoulder;
+  return (beamColor * beam + scattering * reflected) * shoulder;
 }
 
 vec2 intersect(vec3 p, vec3 rd) {
@@ -761,6 +785,11 @@ vec3 integrate(vec3 rd, float mu, float jitter, vec3 background, vec3 air, out f
               + 0.335 * forwardPhase(mu, 0.64)
               + 0.043 * forwardPhase(mu, 0.89)
               + 0.130 * forwardPhase(mu, -0.28);
+#ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) phase = 0.48 * dropletPhase(mu, tw[8]);
+  float shower = tw[0].w > 0.0 && !blanket() ? showerStrength(tw[7].z) : 0.0;
+  vec3 streakLight = 0.274 * tw[4].rgb + tw[2].rgb * (0.115 + 0.68 * pow(max(mu, 0.0), 24.0));
+#endif
   float T = 1.0;
   vec3 sum = vec3(0.0);
   float t = bounds.x;
@@ -772,6 +801,18 @@ vec3 integrate(vec3 rd, float mu, float jitter, vec3 background, vec3 air, out f
     if (i >= maxSteps || t >= bounds.y || T < 0.004) break;
     float ds = stepSize * (0.55 + 0.45 * smoothstep(0.0, 0.72, t) + 0.04 * t);
     if (blanket()) ds += max(0.0, t - 6.0) * 0.022;
+#ifdef SEASIDE_TWILIGHT
+    float height = eye.y + (t + jitter * ds) * rd.y;
+    if (shower > 0.0 && height < 1.08 && height > 0.03) {
+      vec3 source = advect(fallSource(eye + (t + jitter * ds) * rd));
+      float core = textureLod(field, coord(source), 0.0).r;
+      float rain = shower * virga(source, height, core, seconds);
+      float r = T * (1.0 - exp(-2.64 * rain * ds));
+      first += r * t;
+      sum += r * streakLight;
+      T -= r;
+    }
+#endif
     vec3 p = advect(eye + (t + jitter * ds) * rd);
     float d = textureLod(field, coord(p), 0.0).r - 0.5;
     float skirt = 0.15 * min(1.48, erosion * 0.74);
@@ -780,9 +821,19 @@ vec3 integrate(vec3 rd, float mu, float jitter, vec3 background, vec3 air, out f
       continue;
     }
     if (d < 0.39) d = boundary(p, d, quality > 1);
-    float k = mask(d);
+    float liquid = 1.0;
+#ifdef SEASIDE_TWILIGHT
+    if (tw[0].w > 0.0 && !blanket()) {
+      float dry = dryAir(p);
+      // Below cloud base droplets evaporate. Small gaps keep wisps of scud.
+      float base = 0.73 + 0.22 * dry + 0.039 * sin(p.z * 1.93 + p.x);
+      d = min(d - dry * 0.84, 1.86 * (height - base));
+      liquid = exp(-3.1 * dry);
+    }
+#endif
+    float k = mask(d) * liquid;
     if (k > 0.0002) {
-      vec3 light = scatter(p, mu, k, phase);
+      vec3 light = scatter(p, mu, k, phase, liquid);
       float w = T * (1.0 - exp(-k * extinction * ds));
       first += w * t;
       sum += w * light;
@@ -796,7 +847,11 @@ vec3 integrate(vec3 rd, float mu, float jitter, vec3 background, vec3 air, out f
   float travel = first + T * limit;
   float fog = 1.0 - exp(-0.0062 * haze * travel);
   if (blanket()) fog = 1.0 - (1.0 - fog) * (1.0 - smoothstep(7.0, 38.0, travel));
-  vec3 rad = mix(sum, air * (1.0 - T), fog) + T * background;
+  vec3 front = mix(sum, air * (1.0 - T), fog);
+#ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) front = coastalMist(sum, T, travel, mu);
+#endif
+  vec3 rad = front + T * background;
 
   // 3D volumetric air shafts in unoccupied air (always active for crepuscular rays)
   float len = min(23.0, travel);
@@ -832,15 +887,36 @@ void main() {
   vec2 ndc = 2.0 * (gl_FragCoord.xy + subpixel) / resolution - 1.0;
   vec4 viewPos = invProj * vec4(ndc, 1.0, 1.0);
   vec3 worldRd = normalize(camBasis * (viewPos.xyz / viewPos.w));
-  vec3 rd = worldToCloudDir(worldRd);
+  bool spectral = false;
+  vec3 skyRay = worldRd;
+#ifdef SEASIDE_TWILIGHT
+  spectral = tw[0].w > 0.0;
+  skyRay = foldedRay(worldRd, tw[0].xyz, tw[7], tw[9]);
+#endif
+  vec3 rd = worldToCloudDir(skyRay);
 
   float jitter = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + sequence);
   float mu = clamp(dot(rd, sun), -1.0, 1.0);
   vec3 air;
-  vec3 bg = skyLight(rd, worldRd, mu, air);
+  vec3 bg;
+  float highTrans = 1.0;
+#ifdef SEASIDE_TWILIGHT
+  if (spectral) {
+    air = vec3(0.0); // coastalMist gets the in-scattered radiance from the table
+    vec4 upper = upperLayers(skyRay, seconds, 2.0 * invProj[1][1] / resolution.y);
+    bg = twilightSky(worldRd, true, 2.0 * invProj[1][1] / resolution.y) * upper.a + upper.rgb;
+    highTrans = upper.a;
+  } else
+#endif
+  {
+    bg = skyLight(rd, worldRd, mu, air);
+  }
   float transmittance = 1.0;
   vec3 rad = integrate(rd, mu, jitter, bg, air, transmittance);
-  vec3 color = film(rad);
+  // Preserve relative radiance through the RGBA8 temporal pass. The sky
+  // quad and reflected rays decode this before the scene's display transform.
+  vec3 color = spectral ? sqrt(rad / (1.0 + rad)) : film(rad);
+  transmittance *= highTrans;
 
   vec4 old = textureLod(history, gl_FragCoord.xy / resolution, 0.0);
   frag = mix(vec4(color, transmittance), old, blend) + vec4(vec3((jitter - 0.5) / 255.0), 0.0);
@@ -929,6 +1005,7 @@ export function createVolumetricClouds(
   renderer: THREE.WebGLRenderer,
   qualityTier: "low" | "high",
   softwareRenderer: boolean,
+  options: { readonly twilight?: boolean } = {},
 ): VolumetricCloudsAssembly | null {
   const rawGl = renderer.getContext();
   if (
@@ -995,6 +1072,7 @@ export function createVolumetricClouds(
         if (type === gl.FLOAT) gl.uniform1f(loc, value as number);
         else if (type === gl.FLOAT_VEC2) gl.uniform2fv(loc, value as Float32List);
         else if (type === gl.FLOAT_VEC3) gl.uniform3fv(loc, value as Float32List);
+        else if (type === gl.FLOAT_VEC4) gl.uniform4fv(loc, value as Float32List);
         else if (type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(loc, false, value as Float32List);
         else if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(loc, false, value as Float32List);
         else gl.uniform1i(loc, value as number);
@@ -1036,8 +1114,11 @@ export function createVolumetricClouds(
       `${GLSL_HEADER}${VOLUME_SHARED_GLSL}${BAKE_BODY_GLSL}`,
       "Sunlight",
     );
+    // The town and Cloud Lab use the original lighting path. Keep their
+    // shader compilation, context recovery and uniform limits independent.
+    const defines = options.twilight ? "#define SEASIDE_TWILIGHT\n" : "";
     traceProg = makeProgram(
-      `${GLSL_HEADER}${VOLUME_SHARED_GLSL}${TRACE_BODY_GLSL}`,
+      `${GLSL_HEADER}${defines}${VOLUME_SHARED_GLSL}${TRACE_BODY_GLSL}`,
       "Trace",
     );
     finishProg = makeProgram(FINISH_FRAG, "Finish");
@@ -1165,6 +1246,7 @@ export function createVolumetricClouds(
   let fieldKey = "";
   let lightKey = "";
   let prevFrameKey = "";
+  const inactiveSky = options.twilight ? new Float32Array(TWILIGHT_FLOATS) : undefined;
   let offset: readonly [number, number, number] = [0, 0, 0];
   let sequence = 0;
   let targetW = 0;
@@ -1214,9 +1296,12 @@ export function createVolumetricClouds(
     gl.colorMask(true, true, true, true);
 
     // 1. CPU ellipsoidal scaffold (only when preset or seed changes)
-    const nextFormKey = `${params.preset}:${params.seed}`;
+    const coastal = params.twilight && spec.kind === 0;
+    const nextFormKey = `${params.preset}:${params.seed}:${coastal ? "coastal" : "lab"}`;
     if (nextFormKey !== formKey) {
-      const scaffold = buildCloudScaffold(params.preset, params.seed, formGrid);
+      const scaffold = coastal
+        ? buildCoastalScaffold(params.preset, params.seed, formGrid, "coastal")
+        : buildCloudScaffold(params.preset, params.seed, formGrid);
       offset = scaffold.offset;
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.activeTexture(gl.TEXTURE1);
@@ -1242,7 +1327,7 @@ export function createVolumetricClouds(
     const fx = params.lightDir.x;
     const fy = params.lightDir.y;
     const fz = -params.lightDir.z;
-    const dynamicCloudYaw =
+    const dynamicCloudYaw = params.twilight ? 0 :
       Math.hypot(fx, fz) > 1e-4
         ? Math.atan2(-fx, fz) + (spec.kind === 0 ? 0.042 : 0.0)
         : HERO_CLOUD_YAW_RAD;
@@ -1298,7 +1383,8 @@ export function createVolumetricClouds(
     }
 
     // 3. GPU 3D lighting & visibility cache (only when field or sun/moon angle changes)
-    const nextLightKey = `${nextFieldKey}:${tmpSunCloud.x.toFixed(3)},${tmpSunCloud.y.toFixed(3)},${tmpSunCloud.z.toFixed(3)}`;
+    const precision = params.twilight ? 2 : 3;
+    const nextLightKey = `${nextFieldKey}:${tmpSunCloud.x.toFixed(precision)},${tmpSunCloud.y.toFixed(precision)},${tmpSunCloud.z.toFixed(precision)}`;
     if (nextLightKey !== lightKey) {
       bakeVolume(lightVol, illuminateProg, common, true);
       lightKey = nextLightKey;
@@ -1323,7 +1409,7 @@ export function createVolumetricClouds(
 
     // Reset temporal history when camera or mood moves significantly
     const camKey = `${nextLightKey}|${camForward.x.toFixed(4)},${camForward.y.toFixed(4)},${camForward.z.toFixed(4)}|${camRight.x.toFixed(4)}|${camera.fov.toFixed(2)}|${params.rig.exposure.toFixed(2)}|${params.rig.zenith[0].toFixed(3)}`;
-    const cameraMoved = camKey !== prevFrameKey;
+    const cameraMoved = params.resetHistory || camKey !== prevFrameKey;
     prevFrameKey = camKey;
     if (cameraMoved) sequence = 0;
 
@@ -1333,7 +1419,7 @@ export function createVolumetricClouds(
       ? 0.0
       : cameraMoved
         ? 0.0
-        : Math.min(0.84, sequence / (sequence + 1));
+        : Math.min(0.84 - 0.5 * Math.abs(params.twilight?.warp ?? 0), sequence / (sequence + 1));
 
     const ce = params.celToWorld.elements;
     for (let i = 0; i < 9; i++) celArr[i] = ce[i]!;
@@ -1355,7 +1441,8 @@ export function createVolumetricClouds(
       camBasis: camBasisArr,
       invProj: camera.projectionMatrixInverse.elements,
       cloudYaw: dynamicCloudYaw,
-      eye: [0, spec.eyeY, spec.eyeZ],
+      eye: coastal ? [0, 0, -19.4] : [0, spec.eyeY, spec.eyeZ],
+      "tw[0]": params.twilight?.uniforms ?? inactiveSky,
       zenith: params.rig.zenith,
       horizon: params.rig.horizon,
       below: params.rig.below,
@@ -1368,7 +1455,7 @@ export function createVolumetricClouds(
       celToWorld: celArr,
       nightFactor: params.nightFactor,
       darkClarity: params.darkClarity,
-      seconds: params.seconds * (0.65 + params.windSpeed * 0.09),
+      seconds: params.twilight ? params.seconds : params.seconds * (0.65 + params.windSpeed * 0.09),
       scattering: params.rig.scattering,
       rays: params.rig.rays,
       haze: params.rig.haze * params.rig.mist,

@@ -972,6 +972,56 @@ async function dragShowcase(page, canvas, graphicsWait, selector = 'canvas[aria-
   }, selector, graphicsWait);
 }
 
+async function twilightJourney(page, showcase, toggle, panel, graphicsWait) {
+  const button = name => panel.getByRole("button", { name, exact: true });
+  const slider = panel.getByRole("slider", { name: "Twilight" });
+  const initial = await page.evaluate(() => window.__VAPOR_SEASIDE_TELEMETRY__);
+  assert.equal(initial.skySeconds, 0, "Reduced motion holds Golden Hour.");
+  assert.equal(initial.warp, 0);
+  assert.equal(await button("Warp").count(), 0);
+  assert.equal(await button("Pause twilight").count(), 0);
+  assert.equal(await button("Coastal").getAttribute("aria-pressed"), "true");
+
+  // Use both the track and the keyboard. A preference for reduced motion
+  // still permits choosing any sky, without playing the intervening frames.
+  await slider.click();
+  const midpoint = Number(await slider.inputValue());
+  await slider.press("ArrowRight");
+  const time = Number(await slider.inputValue());
+  assert.ok(Math.abs(time - midpoint - 0.1) < 1e-6);
+  await page.waitForFunction(expected => {
+    const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
+    return sky?.skySeconds === expected && sky.moodLabel === "Blue Hour"
+      && sky.solarElevation < -5 && sky.warp === 0;
+  }, time, graphicsWait);
+  assert.match(await slider.getAttribute("aria-valuetext"), /^Blue Hour/);
+  await button("Volcanic").click();
+  assert.equal(await button("Volcanic").getAttribute("aria-pressed"), "true");
+  await button("Ocean view").click();
+  await panel.waitFor({ state: "hidden" });
+  await page.waitForFunction(expected => {
+    const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
+    return sky?.oceanOnly && sky.atmosphere === "Volcanic"
+      && Math.abs(sky.skySeconds - expected) < 1e-6 && sky.warp === 0;
+  }, time, graphicsWait);
+  await focusIs(toggle, "Ocean view returns focus to the sky controls.");
+  await showcase.getByLabel("Sky and its reflection on the ocean").waitFor(graphicsWait);
+  await checkpoint(showcase, "06a-ocean-twilight.png", canvasReadyBudget);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(expected => {
+    const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
+    return sky && !sky.oceanOnly && sky.atmosphere === "Volcanic"
+      && Math.abs(sky.skySeconds - expected) < 1e-6;
+  }, time, graphicsWait);
+  await focusIs(toggle, "Escape returns to the same moment at the desk.");
+  await toggle.click();
+  await button("Coastal").click();
+  await slider.press("Home");
+  await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.skySeconds === 0,
+    undefined, graphicsWait);
+  receipts.push({ state: "twilight", midpoint, keyboardStep: time, oceanAndBack: true });
+}
+
 async function mockupOrbit(page) {
   activeState = "mockup-orbit";
   const graphicsWait = { timeout: canvasReadyBudget };
@@ -989,7 +1039,7 @@ async function mockupOrbit(page) {
     "Always-on orbit must never render an Orbit or Lock button.");
 
   // Curated seaside mood, volumetric cloud & sea controls.
-  const seasideBar = showcase.getByRole("group", { name: "Live local seaside atmosphere", exact: true });
+  const seasideBar = showcase.getByRole("group", { name: "Seaside atmosphere", exact: true });
   await seasideBar.waitFor(graphicsWait);
   assert.equal(await showcase.getByText(/Apple Metal/i).count(), 0,
     "Homepage seaside stage must not display an Apple Metal technical badge.");
@@ -1002,6 +1052,7 @@ async function mockupOrbit(page) {
   const seasideSkyPanel = seasideBar.getByRole("region", { name: "Seaside mood, clouds and sea controls", exact: true });
   await seasideSkyPanel.waitFor(graphicsWait);
   await inspect(page, seasideSkyPanel, "desktop-seaside-sky-controls");
+  await twilightJourney(page, showcase, skyToggle, seasideSkyPanel, graphicsWait);
   await seasideSkyPanel.getByRole("button", { name: "Night", exact: true }).click();
   await page.waitForFunction(
     () => window.__VAPOR_SEASIDE_TELEMETRY__?.moodId === "night",
@@ -1055,6 +1106,11 @@ async function mockupOrbit(page) {
   await revealShowcase(showcase, graphicsWait);
   await canvasReady(page, "phone-canvas-ready");
   await assertWorldReachesFooter(showcase);
+  await skyToggle.click(graphicsWait);
+  await inspect(page, seasideSkyPanel, "phone-seaside-sky-controls");
+  await checkpoint(showcase, "06b-twilight-phone.png", canvasReadyBudget);
+  await page.keyboard.press("Escape");
+  await focusIs(skyToggle, "The phone sky controls restore focus on Escape.");
   assert.equal(await orbitButtons.count(), 0, "Phone must have always-on orbit with no Orbit button.");
   await page.waitForFunction(() => {
     const element = document.querySelector('canvas[aria-label^="3D MacBook Air terminal mockup"]');
