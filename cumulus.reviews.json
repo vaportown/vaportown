@@ -872,14 +872,20 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the Redis signing-key rotation, Gemini Live Duplex 1 and Windows Legacy BIOS briefs with eight primary documents and three separate discussions. Independent reviews confirmed both normalized Redis documentation links, the Gemini cached-input discount, and the Azure backup and disk prerequisites. Checked all 20 built briefs for matching HTML and Markdown headlines, source titles and URLs, reviewer and date, and NewsArticle primary citations. Verified the interactive archive, JSON, Markdown and both RSS addresses against the same source. Replaced an APT documentation href in a disposable copy and confirmed the verifier rejected it. Replayed all 13 News reading steps on the corrected build.",
-    "fingerprint": "094a27ed794f4c68aa35015d23ac09ea2ed1424bc3db794a1a256da3716c4324"
+    "evidence": "Compared the five revised briefs with their primary documents and independent final wording review. Confirmed the Gemini billing minimum, Fly regional and compliance limits, Skydive credit use, OpenRouter paid-input denominator, and DeepSeek release. Verified initial production times against successful deployment receipts. All 20 articles, Markdown, JSON, both RSS feeds, bylines, dates, and 21 sharing images passed build checks. The publication verifier rejected altered citation, author, next link, image, sitemap date, and both damaged feeds. The 320 px and desktop journey passed byline recovery, bookmarks, and the no-script checks.",
+    "fingerprint": "d85fe8af348349684de6f90090c9f6adf1d3aa05915ad7eb307bf93defbfafb0"
+  },
+  "news.research": {
+    "assessment": "supported",
+    "date": "2026-12-17",
+    "evidence": "Compared product, release and action seeds with the public documents and the live market response. Exact matches retained estimates. Absent terms stayed unknown. PBT and seeded tests distinguished another country, a zero, and a missing estimate. Verified a News-filtered Web snapshot, page totals, separate provisional dates, and inspection results. Synthetic tests covered quiet days, failed requests, duplicate checks, and both inspection milestones. Only the private state directory holds the results.",
+    "fingerprint": "624f339719b550a4a4a1cc3e82ab3167325906a984d98cb1a3aee7db74b2db65"
   },
   "news.schedule": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Compared the 23:45 UTC News brief with the helper and ran the recording CLI test. Creating and updating News preserves the interval and skips an unchanged update. The rejected archive setup and signal tests leave the saved briefs alone. All 39 published News files match the base.",
-    "fingerprint": "a2a9d2520a62bbac610d0c5a975c2ccf1c02578082848c673828b5f964eca0c4"
+    "date": "2026-12-17",
+    "evidence": "Compared the interval and wake handling with the pinned Mission CLI and store. tests/integration/news-mission.test.ts passed midnight and year rollover, update-only setup, stale instructions, repeated setup, preserved custom fields, and active-pass refusal. It checked open errors, questions and permissions on the correct session without returning the message body. The recording substitute confirmed only an explicit wake starts an early pass.",
+    "fingerprint": "a5967b7b7b4f67699348441b4dd806bef59112060100cd7edf1d64dc8b42fcab"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -1111,9 +1117,9 @@
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Compared the build, sitemap, directory and both LLM exports with Worker GET and HEAD behavior. The prompt page and Markdown edition replace the essay. Old HTML, Markdown and JSON addresses redirect to their counterparts. The static buildlog retains its full text and a link to the archive.",
-    "fingerprint": "cf5edeb4a03396daf886d807b4a3be49af055f6dddf731d99bd8d5b463339db1"
+    "date": "2026-12-17",
+    "evidence": "Built the site with the canonical News links. Compared the generated sitemap and both llms files with Worker GET and HEAD on production, mirror, and preview origins. Verified the alternate and HTML routes for Privacy, 252 direct and negotiated News Markdown responses, and dates on the 21 News pages. The fallback exposes the hub without an invented change date. Replaying an older sitemap dropped alternate News formats and found no duplicate submissions.",
+    "fingerprint": "cdeb3d7a025548914d38bbc99c41ea19854ef1c386cd8c499ed527cf5d90cb0a"
   },
   "site.event-forwarding": {
     "assessment": "supported",

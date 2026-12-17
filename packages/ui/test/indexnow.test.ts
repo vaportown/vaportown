@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   accepted,
@@ -41,6 +44,51 @@ describe('IndexNow submission helper', () => {
       () => urlsToSubmit('<urlset><url><loc>https://evil.example/</loc></url></urlset>'),
       /outside https:\/\/vapor\.town\//,
     );
+  });
+
+  it('uses canonical News pages from the live archive when the sitemap lags a deployment', async () => {
+    const paths = ['/news', '/news.md', '/news/rss.xml', '/news/feed.xml', '/news/old', '/news/old.md',
+      '/news/old?view=md', '/news/old#sources', '/news.json', '/news/old/', '/news/removed', '/blog.md', '/docs/a.md'];
+    const sitemap = '<urlset>' + paths.map(p => '<url><loc>https://vapor.town' + p + '</loc></url>').join('') + '</urlset>';
+    assert.deepEqual(urlsToSubmit(sitemap), ['/news', '/news/old', '/news/removed', '/blog.md', '/docs/a.md'].map(p => 'https://vapor.town' + p));
+    const archive = { topics: [{ slug: 'old' }, { slug: 'fresh-2' }] };
+    const logs: string[] = [];
+    const fetcher = async (url: string) => {
+      if (url === 'https://vapor.town/sitemap.xml') return new Response(sitemap);
+      if (url === 'https://vapor.town/news.json') return Response.json(archive);
+      throw new Error('Unexpected outbound request');
+    };
+    const check = () => run(['--dry-run'], fetcher as unknown as typeof fetch, (line: string) => logs.push(line));
+    assert.equal(await check(), 0);
+    assert.deepEqual(JSON.parse(logs[0]!).urlList.sort(),
+      ['/news', '/news/old', '/news/fresh-2', '/blog.md', '/docs/a.md'].map(p => 'https://vapor.town' + p).sort());
+    for (const slug of ['../elsewhere', 'old', 'bad?x=y', 'foo.md', 'a'.repeat(77)]) {
+      archive.topics[1]!.slug = slug;
+      await assert.rejects(check(), /News/);
+    }
+  });
+
+  it('keeps the accepted state on an interrupted News scan and prunes aliases without resubmitting', async t => {
+    const root = await mkdtemp(join(tmpdir(), 'indexnow-news-'));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const state = join(root, 'state.json');
+    const news = 'https://vapor.town/news';
+    const previous = { [news]: fingerprint('Hub'), [news + '.md']: fingerprint('Markdown') };
+    await writeFile(state, JSON.stringify(previous));
+    let unavailable = true;
+    const fetcher = async (url: string) => {
+      if (url === 'https://vapor.town/sitemap.xml') return new Response('<urlset><url><loc>' + news + '</loc></url></urlset>');
+      if (url === news + '.json') return unavailable ? new Response('', { status: 503 }) : Response.json({ topics: [] });
+      if (url === news) return new Response('Hub');
+      throw new Error('Unexpected outbound request');
+    };
+    const check = () => run(['--state', state], fetcher as unknown as typeof fetch, () => {});
+    await assert.rejects(check(), /503/);
+    assert.deepEqual(JSON.parse(await readFile(state, 'utf8')), previous);
+    unavailable = false;
+    assert.equal(await check(), 0);
+    assert.deepEqual(JSON.parse(await readFile(state, 'utf8')), { [news]: previous[news] });
+    assert.equal(await check(), 0);
   });
 
   it('fingerprints readable text while ignoring script changes', () => {

@@ -6,7 +6,8 @@ import { FrameAdmission, PushCooldowns, RelaySockets, relayRoute, routeVerdict, 
 import { blobHash, readVerifiedBlob, repairBlob, validJsonBlob, verifyBlob } from "./sync-blobs";
 import { MAINTENANCE_SLICE_MS, maintainTenant, nextQuotaMonth, SyncMaintenance, type SyncStorage } from "./sync-maintenance";
 import { enterpriseReady, updateEnterpriseCall, type EnterpriseEnv } from "./enterprise";
-import { PairedNotifications } from "./paired-notifications";
+import { PairedMailbox, PairedNotifications, type Connections } from "./paired-notifications";
+import { inputChannel, inputFeature } from "./paired-input-wire";
 import { notificationFeature } from "./paired-notification-wire";
 import {
   cancelAllStripeSubscriptions,
@@ -154,6 +155,7 @@ export interface DurableObjectNamespaceLike {
 
 export interface UserPoolEnv extends EnterpriseEnv {
   readonly PAIRED_NOTIFICATION_ANSWERS_ENABLED?: string;
+  readonly PAIRED_SESSION_INPUT_ENABLED?: string;
   readonly USER_BLOBS?: R2BucketLike;
   readonly CF_ACCOUNT_ID?: string;
   readonly CF_D1_API_TOKEN?: string;
@@ -442,14 +444,16 @@ export class UserPoolDO {
   };
   private readonly pairedViews = new PairedSessionViews(this.pairedSources);
   private readonly browserViews = new BrowserViews(this.pairedSources, () => this.nowMs());
-  private readonly mailbox = new PairedNotifications({
+  private readonly pairedConnections: Connections = {
     refresh: id => this.freshSnapshots(id),
     host: id => {
       const host = this.hosts.get(id);
       return host && !this.isDemoHost(host) ? host : undefined;
     },
     pair: (account, host, phone) => this.pairedViews.notificationPair(account, host, phone),
-  });
+  };
+  private readonly mailbox = new PairedNotifications(this.pairedConnections);
+  private readonly sessionInput = new PairedMailbox(this.pairedConnections, inputChannel);
   private readonly clients = new Set<WebSocketLike>();
   private readonly clientDeviceIds = new Map<WebSocketLike, string>();
   private readonly pendingRpcs = new Map<string, PendingRpc>();
@@ -1265,6 +1269,7 @@ export class UserPoolDO {
       if (this.hosts.get(host.hostId) !== host) return;
       // Paired results enforce their own two-endpoint authorization.
       if (this.env.PAIRED_NOTIFICATION_ANSWERS_ENABLED === "true" && this.mailbox.accept(host, data)) return;
+      if (this.env.PAIRED_SESSION_INPUT_ENABLED === "true" && this.sessionInput.accept(host, data)) return;
       if (this.browserViews.acceptWire(host, data) || this.pairedViews.acceptWire(host, data)) return;
       if (!await this.revalidateConnections(host.deviceId)) {
         this.removeHost(host.hostId, host.ws, false);
@@ -1597,7 +1602,7 @@ export class UserPoolDO {
             !["accounts", "leases", "tasks", "projects"].every(key => Array.isArray(msg[key])))) return;
       const features = msg["sessionViewFeatures"];
       host.sessionViewFeatures = Array.isArray(features)
-        ? [pairedSessionRead, pairedSessionSubscriptions, browserViewFeature, notificationFeature].filter(feature => features.includes(feature)) : [];
+        ? [pairedSessionRead, pairedSessionSubscriptions, browserViewFeature, notificationFeature, inputFeature].filter(feature => features.includes(feature)) : [];
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
       host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
@@ -1694,6 +1699,7 @@ export class UserPoolDO {
     this.pairedViews.disconnected(existing);
     this.browserViews.disconnected(existing);
     this.mailbox.disconnect(existing);
+    this.sessionInput.disconnect(existing);
     this.hosts.delete(hostId);
 
     for (const [reqId, pending] of Array.from(this.pendingRpcs.entries())) {
@@ -1974,24 +1980,28 @@ export class UserPoolDO {
     }
     // Device lookup at the Worker authenticates each HTTP request. Revalidate attached
     // sockets immediately before a broadcast or when a device/subscription is revoked.
-    const mailboxPrefix = "/api/relay/v2/paired-notifications/";
+    const inputPrefix = "/api/relay/v2/paired-session-input/";
+    const sessionInput = pathname.startsWith(inputPrefix);
+    const mailboxPrefix = sessionInput ? inputPrefix : "/api/relay/v2/paired-notifications/";
     if (pathname.startsWith(mailboxPrefix)) {
       const denied = (status: number) => pairedResponse({ kind: "unavailable" }, status);
-      if (this.env.PAIRED_NOTIFICATION_ANSWERS_ENABLED !== "true") return denied(404);
+      const enabled = sessionInput ? this.env.PAIRED_SESSION_INPUT_ENABLED : this.env.PAIRED_NOTIFICATION_ANSWERS_ENABLED;
+      if (enabled !== "true") return denied(404);
+      const mailbox = sessionInput ? this.sessionInput : this.mailbox;
       const caller = request.headers.get("x-vapor-device-id");
       if (!headerAccountId || !caller || this.accountDeleted || request.headers.has("origin"))
         return denied(403);
       const operation = pathname.slice(mailboxPrefix.length);
       if (operation === "recipient") {
         if (method !== "GET" || url.searchParams.size !== 2) return denied(400);
-        return this.mailbox.recipient(
+        return mailbox.recipient(
           headerAccountId,
           caller,
           url.searchParams.get("host_id") ?? "",
           url.searchParams.get("device_id") ?? "",
         );
       }
-      if (operation !== "show" && operation !== "answer" && operation !== "receipt" && operation !== "claim")
+      if (operation !== "claim" && !mailbox.handles(operation))
         return denied(404);
       if (
         method !== "POST" ||
@@ -2008,8 +2018,8 @@ export class UserPoolDO {
         return denied(400);
       }
       return operation === "claim"
-        ? this.mailbox.claim(headerAccountId, caller, body)
-        : this.mailbox.request(headerAccountId, caller, operation, body, request.signal);
+        ? mailbox.claim(headerAccountId, caller, body)
+        : mailbox.request(headerAccountId, caller, operation, body, request.signal);
     }
     const browserView = pathname === "/api/relay/v2/browser-view";
     if (browserView || pathname === "/api/relay/v2/queries/read" || pathname === "/api/relay/v2/subscriptions"

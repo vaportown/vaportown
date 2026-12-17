@@ -971,7 +971,7 @@ export default {
               status: 200,
               headers: {
                 "content-type": "application/xml; charset=utf-8",
-                "cache-control": "public, max-age=300",
+                "cache-control": "no-cache",
               },
             });
           }
@@ -1021,21 +1021,20 @@ export default {
             "/prompts",
             "/prompts.md",
             "/news",
-            "/news.md",
-            "/news/rss.xml",
             "/blog.md",
             ...blogSitemapPaths(),
             "/llms.txt",
             "/llms-full.txt",
           ],
           SITEMAP_LASTMOD,
-          modelLastModified,
+          // The article dates live in the built sitemap. Omit a date when only the hub is known.
+          path => path === "/news" ? "" : modelLastModified(path),
         ),
         {
           status: 200,
           headers: {
             "content-type": "application/xml; charset=utf-8",
-            "cache-control": "public, max-age=300",
+            "cache-control": "no-store",
           },
         },
       );
@@ -1088,11 +1087,9 @@ export default {
       if (negotiated) headers.set("vary", "Accept");
       const systemPath = SYSTEM_PATHS.find((path) => path + ".md" === assetPath);
       const modelPath = assetPath === "/models.md" ? "/models" : MODEL_LINKS.find(item => item.mdPath === assetPath)?.path;
-      if (systemPath || modelPath) {
-        headers.append("link", `<${SITE_META.url}${systemPath ?? modelPath}>; rel="canonical"`);
-      } else if (mirrorHost) {
-        headers.append("link", `<${SITE_META.url}${assetPath}>; rel="canonical"`);
-      }
+      const newsPath = /^\/news(?:\/[a-z0-9-]+)?\.md$/.test(assetPath) ? assetPath.slice(0, -3) : undefined;
+      const canonical = systemPath ?? modelPath ?? newsPath ?? (mirrorHost ? assetPath : undefined);
+      if (canonical) headers.append("link", `<${SITE_META.url}${canonical}>; rel="canonical"`);
       return new Response(method === "HEAD" ? null : text, { status: 200, headers });
     };
 

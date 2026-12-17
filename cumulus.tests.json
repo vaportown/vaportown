@@ -28748,9 +28748,7 @@
       "expect": [
         "news.provenance"
       ],
-      "expectBroken": [
-        "news.provenance"
-      ]
+      "expectBroken": []
     },
     "news.timestamp": {
       "path": "packages/domain/src/news.ts",
@@ -28968,8 +28966,8 @@
     },
     "news.schedule-permission": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "n.need === \"permission\"",
-      "after": "n.need === \"none\"",
+      "before": "[\"permission\", \"question\", \"error\"]",
+      "after": "[\"question\", \"error\"]",
       "expect": [
         "news.schedule"
       ],
@@ -32204,6 +32202,244 @@
       "expect": [
         "cli.rotation",
         "cli.daemon"
+      ]
+    },
+    "news.review-stage": {
+      "path": "news/mission.json",
+      "pointer": "/stages/2/verification",
+      "value": "Skip this step.",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.publish-stage": {
+      "path": "news/mission.json",
+      "pointer": "/stages/3/verification",
+      "value": "Skip this step.",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.search-stage": {
+      "path": "news/mission.json",
+      "pointer": "/stages/1/verification",
+      "value": "Skip this step.",
+      "expect": [
+        "news.research"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-drift": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "live.brief[k] !== value",
+      "after": "false",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-stages": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "stageLines,",
+      "after": "\"\",",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": [
+        "news.schedule"
+      ]
+    },
+    "news.byline-link": {
+      "path": "apps/web/src/components/NewsByline.tsx",
+      "before": "href=\"/news#reporting\"",
+      "after": "href=\"/news\"",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.byline-static": {
+      "path": "apps/web/src/data/blog/ReadingPage.tsx",
+      "before": "<NewsByline topic={newsTopics.get(path)!} />",
+      "after": "Vapor News",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": [
+        "news.provenance"
+      ]
+    },
+    "news.byline-reader": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "<NewsByline topic={topic} />",
+      "after": "Vapor News",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": [
+        "news.provenance"
+      ]
+    },
+    "news.story-card": {
+      "path": "apps/web/src/data/news-article-meta.ts",
+      "before": "\"/og/news-\" + topic.slug + \".png\"",
+      "after": "\"/og/vapor-blog.png\"",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.sitemap-outage": {
+      "path": "apps/web/src/worker.ts",
+      "before": "path => path === \"/news\" ? \"\" : modelLastModified(path),",
+      "after": "modelLastModified,",
+      "expect": ["site.discovery"],
+      "expectBroken": ["site.discovery"]
+    },
+    "news.markdown-canonical": {
+      "path": "apps/web/src/worker.ts",
+      "before": "systemPath ?? modelPath ?? newsPath ?? (mirrorHost ? assetPath : undefined)",
+      "after": "systemPath ?? modelPath ?? (mirrorHost ? assetPath : undefined)",
+      "expect": ["site.discovery"]
+    },
+    "news.sitemap-modified": {
+      "path": "apps/web/blog/build.mjs",
+      "before": "NEWS_SITEMAP.get(path) ?? modelLastModified(path)",
+      "after": "modelLastModified(path)",
+      "expect": [
+        "news.provenance",
+        "site.discovery"
+      ],
+      "expectBroken": [
+        "news.provenance"
+      ]
+    },
+    "news.rss-review": {
+      "path": "scripts/content-review.mjs",
+      "before": "name === \"news/rss.xml\"",
+      "after": "false",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": [
+        "news.provenance"
+      ]
+    },
+    "news.review-id": {
+      "path": "scripts/news-draft.mjs",
+      "before": "result.reviewId !== reviewId",
+      "after": "false",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.review-source": {
+      "path": "scripts/news-draft.mjs",
+      "before": "!verbatim(document.extract, excerpt)",
+      "after": "false",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.review-credit": {
+      "path": "scripts/news-draft.mjs",
+      "before": "if (fingerprint(item.originals) !== evidenceId) throw new Error(\"Evidence changed during review.",
+      "after": "if (false) throw new Error(\"Evidence changed during review.",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.review-control": {
+      "path": "scripts/news-draft.mjs",
+      "before": "Already covered. Check for a dated update.",
+      "after": "Previously covered.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "news.seed-exact": {
+      "path": "scripts/news-seo.mjs",
+      "before": "normalizeTerm(row?.keyword) === normalizeTerm(seedKeyword)",
+      "after": "true",
+      "expect": [
+        "news.research"
+      ],
+      "expectBroken": []
+    },
+    "news.seed-control": {
+      "path": "scripts/news-seo.mjs",
+      "before": "{ href: \"/harness\", label: \"Vapor CLI session router\", topics: [\"claude code\", \"codex\", \"antigravity\", \"quota\", \"harness\", \"pty\", \"worktree\", \"land\"] },",
+      "after": "{ href: \"/harness\", label: \"Vapor CLI session router\", topics: [\"claude code\", \"codex\", \"antigravity\", \"quota\", \"harness\", \"pty\", \"worktree\", \"land\"] }, // unrelated",
+      "expect": [],
+      "expectBroken": []
+    },
+    "news.news-only": {
+      "path": "scripts/news-search.mjs",
+      "before": "operator: \"includingRegex\"",
+      "after": "operator: \"excludingRegex\"",
+      "expect": [
+        "news.research"
+      ],
+      "expectBroken": []
+    },
+    "news.inspect-week": {
+      "path": "scripts/news-search.mjs",
+      "before": "age >= 7 * DAY",
+      "after": "age >= 10 * DAY",
+      "expect": [
+        "news.research"
+      ],
+      "expectBroken": []
+    },
+    "news.search-quiet": {
+      "path": "scripts/news.mjs",
+      "before": "pending.length ? querySearchConsoleSnapshot() : null",
+      "after": "null",
+      "expect": [
+        "news.research"
+      ],
+      "expectBroken": [
+        "news.research"
+      ]
+    },
+    "news.review-final": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "A bare approval is insufficient",
+      "after": "A bare approval is sufficient",
+      "expect": [
+        "news.provenance"
+      ]
+    },
+    "news.monitor": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "It compares the installed News brief",
+      "after": "It ignores the installed News brief",
+      "expect": [
+        "news.schedule"
+      ]
+    },
+    "news.exact-volume": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "Accept volume only for the exact phrase and market",
+      "after": "Accept related queries",
+      "expect": [
+        "news.research"
+      ]
+    },
+    "news.search-dates": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "Keep provisional dates separate",
+      "after": "Combine all dates",
+      "expect": [
+        "news.research"
       ]
     }
   }

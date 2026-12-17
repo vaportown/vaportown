@@ -10,6 +10,7 @@ import { build } from "esbuild";
 import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
+import { writeNewsCards } from "./news-cards.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -925,6 +926,9 @@ function injectHeadMetadata(baseHtml, meta) {
       `    <meta property="article:published_time" content="${escapeHtmlAttr(meta.publishedAt)}" />`,
     );
   }
+  if (meta.modifiedAt) {
+    headTags.push(`    <meta property="article:modified_time" content="${escapeHtmlAttr(meta.modifiedAt)}" />`);
+  }
   if (meta.jsonLd) {
     headTags.push(
       `    <script type="application/ld+json">${serializeJsonLd(meta.jsonLd)}</script>`,
@@ -972,7 +976,7 @@ export async function prepareBlog() {
     musicLlmsSection,
     musicSitemapPaths,
     newsLlmsSection,
-    newsSitemapPaths,
+    NEWS_SITEMAP,
     vlintLlmsSection,
     vlintSitemapPaths,
     portableMarkdown,
@@ -1224,14 +1228,14 @@ export async function prepareBlog() {
       "/buildlog.md",
       "/prompts",
       "/prompts.md",
-      ...newsSitemapPaths(),
+      ...NEWS_SITEMAP.keys(),
       "/blog.md",
       ...blogSitemapPaths(),
       "/llms.txt",
       "/llms-full.txt",
     ],
     "2026-12-11",
-    modelLastModified,
+    (path) => NEWS_SITEMAP.get(path) ?? modelLastModified(path),
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
@@ -1420,7 +1424,7 @@ export function emitStaticBlogHtmlPlugin() {
           markdownHref: entry.markdownHref,
           ogType: entry.path === "/buildlog" || entry.path === "/prompts" ? "article" : "website",
           imageUrl,
-          videoUrl: entry.path.startsWith("/vocab") ? undefined : videoUrl,
+          videoUrl: entry.path.startsWith("/vocab") || entry.path === "/news" ? undefined : videoUrl,
           imageAlt: entry.ogAlt,
           noindex: Boolean(entry.noindex),
           jsonLd: null,
@@ -1499,19 +1503,17 @@ export function emitStaticBlogHtmlPlugin() {
       }
 
       // 3b. Primary-source technical news briefs (/news/<slug>)
+      const archive = JSON.parse(await readFile(path.join(distClientDir, "news.json"), "utf8"));
+      await writeNewsCards(distClientDir, archive.topics);
       for (const item of NEWS_NAV_ITEMS) {
-        const newsUrl = `${CANONICAL_ORIGIN}/news/${item.slug}`;
-        const newsImg = `${CANONICAL_ORIGIN}/og/vapor-blog.png`;
-        await writeRouteHtml(`/news/${item.slug}`, {
-          title: `${item.title} · Vapor`,
-          description: item.seoDescription,
+        const meta = bundle.newsArticleMeta(item);
+        const newsUrl = CANONICAL_ORIGIN + meta.canonicalPath;
+        const newsImg = CANONICAL_ORIGIN + meta.ogImage;
+        await writeRouteHtml(meta.canonicalPath, {
+          ...meta,
           canonicalUrl: newsUrl,
-          markdownHref: `/news/${item.slug}.md`,
-          ogType: "article",
-          publishedAt: item.publishedAt,
           imageUrl: newsImg,
-          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(item.title)}`,
-          imageAlt: `${item.title} (primary-source technical brief on Vapor)`,
+          imageAlt: meta.ogAlt,
           noindex: false,
           jsonLd: {
             "@context": "https://schema.org",
@@ -1528,12 +1530,12 @@ export function emitStaticBlogHtmlPlugin() {
                 headline: item.title.replace(/`([^`]+)`/g, "$1"),
                 description: item.seoDescription.replace(/`([^`]+)`/g, "$1"),
                 articleSection: item.pillar,
-                datePublished: `${item.publishedAt}T12:00:00Z`,
-                dateModified: `${item.updatedAt}T12:00:00Z`,
+                datePublished: meta.publishedAt,
+                dateModified: meta.modifiedAt,
                 citation: item.citationUrls,
                 url: newsUrl,
                 image: newsImg,
-                author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                author: { "@type": "Organization", name: "Vapor News", url: CANONICAL_ORIGIN + "/news#reporting" },
                 publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
                 mainEntityOfPage: newsUrl,
                 isAccessibleForFree: true,

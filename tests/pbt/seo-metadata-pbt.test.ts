@@ -4,6 +4,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -18,7 +20,8 @@ import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups.ts";
 import { FORUM_THREADS } from "../../apps/web/src/data/forum-threads.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
 import { MODEL_LINKS, MODEL_DOWNLOADS, MODEL_GUIDES, modelsSitemapPaths, modelLastModified } from "../../apps/web/src/data/model-nav.ts";
-import { NEWS_NAV_ITEMS } from "../../apps/web/src/data/news-nav.ts";
+import { NEWS_NAV_ITEMS, NEWS_SITEMAP, newsArticleMeta } from "../../apps/web/src/data/news-nav.ts";
+import { writeNewsCards } from "../../apps/web/blog/news-cards.mjs";
 import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
 import { DOWNLOAD } from "../../apps/web/src/data/product.ts";
 import { PRODUCT_COMPARISONS } from "../../apps/web/src/data/product-comparisons.ts";
@@ -83,9 +86,13 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.doesNotMatch(ROUTE_PAGE_META["/pricing"]!.description, /Missions/);
   });
 
-  it("enforces unique titles, 110-160 char descriptions, <=125 char OG alt text, and valid OG PNG assets", () => {
+  it("enforces unique titles, 110-160 char descriptions, <=125 char OG alt text, and valid OG PNG assets", async t => {
     const seenTitles = new Set<string>();
     const seenDescriptions = new Set<string>();
+    // The hub card is drawn at build time. This property also runs before Vite.
+    const cards = await mkdtemp(path.join(tmpdir(), "news-meta-"));
+    t.after(() => rm(cards, { recursive: true, force: true }));
+    await writeNewsCards(cards, []);
 
     for (const entry of Object.values(ROUTE_PAGE_META)) {
       assert.ok(!entry.title.includes("\u2014"), `Em dash in title: ${entry.path}`);
@@ -100,7 +107,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         entry.ogAlt.length <= 125,
         `Route ${entry.path} ogAlt length ${entry.ogAlt.length} > 125`,
       );
-      const ogFile = path.join(PUBLIC_DIR, entry.ogImage.replace(/^\/+/, ""));
+      const ogFile = path.join(entry.path === "/news" ? cards : PUBLIC_DIR, entry.ogImage.replace(/^\/+/, ""));
       assert.ok(existsSync(ogFile), `Missing OG PNG asset: ${entry.ogImage}`);
       const pngMagic = readFileSync(ogFile).subarray(0, 8);
       assert.deepEqual(
@@ -388,8 +395,12 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         assert.ok(rawLd.includes('"NewsArticle"'), `Expected NewsArticle schema on ${route}`);
         const story = NEWS_NAV_ITEMS.find(item => route === "/news/" + item.slug);
         assert.ok(story);
-        assert.ok(html.includes('<time dateTime="' + story.publishedAt + '"') ||
-          html.includes('<time datetime="' + story.publishedAt + '"'), "Keep the story date without JavaScript");
+        const { publishedAt, modifiedAt, ogImage } = newsArticleMeta(story);
+        assert.equal(NEWS_SITEMAP.get(route), modifiedAt);
+        assert.ok(html.includes('<time dateTime="' + publishedAt + '"') ||
+          html.includes('<time datetime="' + publishedAt + '"'), "Keep the story date without JavaScript");
+        assert.ok(html.includes('href="/news#reporting"'), "Show the byline without JavaScript");
+        assert.ok(existsSync(path.join(DIST_CLIENT_DIR, ogImage)), "Build the sharing image");
         assert.ok(html.includes('href="/news">Vapor News</a>'), "Keep a way back to News without JavaScript");
         assert.equal(rawLd.includes('"FAQPage"'), story.faqs.length > 0, "Only show structured questions that appear in the story");
         assert.match(html, /type="application\/rss\+xml"[^>]+href="\/news\/rss\.xml"/);
@@ -543,7 +554,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       { numRuns: 60 },
     );
 
-    for (const path of modelsSitemapPaths()) {
+    for (const path of [...modelsSitemapPaths(), ...NEWS_SITEMAP.keys()]) {
       for (const host of ["vapor.town", "vaportown.co"]) for (const suffix of [".md", ""]) {
         const response = await worker.fetch(
           new Request(`https://${host}${path}${suffix}`, { headers: { accept: "text/markdown" } }), env,
@@ -641,6 +652,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       });
       assert.equal(head.status, 200);
       assert.equal(head.headers.get("content-type"), "application/xml; charset=utf-8");
+      assert.equal(head.headers.get("cache-control"), body.includes("<urlset") ? "no-cache" : "no-store");
       assert.equal(head.body, null);
     }
 
@@ -656,6 +668,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.equal(new URL(loc[1]!).hostname, "vapor.town");
     }
     assert.ok(locMatches.some((m) => new URL(m[1]!).pathname === "/models"));
+    const newsEntries = sitemapText.split("<url>").slice(1).map(s => s.split("</url>")[0]!)
+      .filter(s => s.includes("<loc>https://vapor.town/news"));
+    assert.equal(newsEntries.length, 1, "Without the built sitemap only the hub is known");
+    assert.match(newsEntries[0]!, /<loc>https:\/\/vapor\.town\/news<\/loc>/);
+    assert.ok(!newsEntries[0]!.includes("<lastmod>"), "Do not invent a News date during an asset outage");
     for (const [alias, canonical] of [["/docs", "/docs/getting-started"], ["/vlint/docs", "/vlint/docs/quickstart"]]) {
       assert.ok(!sitemapText.includes(`<loc>https://vapor.town${alias}</loc>`));
       assert.ok(sitemapText.includes(`<loc>https://vapor.town${canonical}</loc>`));
