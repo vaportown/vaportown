@@ -184,6 +184,47 @@ for (const capture of [undefined, { kind: "text", data: "YWJj" }]) {
   });
 }
 
+// spec[ref library.capture.prompt-links+2]
+it("carries the composer signal only for a live device and a specific Mac", async () => {
+  const h = await relayHarness({ __rpcTimeoutMs: 2000 });
+  const sent: unknown[] = [];
+  for (const [index, socket] of h.sockets.entries()) {
+    socket.send(JSON.stringify({ type: "host_hello", accounts: [], projects: [], tasks: [] }));
+    socket.addEventListener("message", event => {
+      const rpc = JSON.parse(String(event.data));
+      if (rpc.type !== "rpc_request") return;
+      sent.push([index, rpc.path, rpc.body]);
+      socket.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 200, body: {} }));
+    });
+  }
+  await h.flush();
+  const prompt = { host_id: "mac2", prompt: "Read https://example.org" };
+  const model = { ...prompt, route: { choice: "auto", ultra: false } };
+  const v1 = "/api/relay/v1/dispatch?prompt_author=person";
+  const v2 = "/api/relay/v2/dispatch?host_id=mac2";
+  const author = { "x-vapor-prompt-author": "person" };
+  const send = (path: string, body: unknown, headers = {}, id = "phone") =>
+    h.request(path, id, { method: "POST", headers, body: JSON.stringify(body) });
+  assert.equal((await send(v1, prompt)).status, 200);
+  assert.equal((await send(v2, model, author)).status, 200);
+  assert.equal((await send(v2, model)).status, 200);
+  const file = { ...model, capture: { kind: "text", data: "YWJj" } };
+  assert.equal((await send(v2, file, author)).status, 200);
+  assert.equal((await send(v1, { prompt: "No host" })).status, 400);
+  assert.equal((await send(v1 + "&host_id=mac1", prompt)).status, 400);
+  assert.equal((await send(v1 + "&prompt_author=person", prompt)).status, 400);
+  assert.equal((await send(v1, { ...prompt, hostId: "mac1" })).status, 400);
+  assert.equal((await send(v2, { ...model, host_id: "mac1" }, author)).status, 400);
+  await h.store.insertDevice({ ...device("cli"), kind: "cli" });
+  assert.equal((await send(v2, model, author, "cli")).status, 403);
+  await h.store.revokeDevice("phone", "user", 101);
+  assert.equal((await send(v2, model, author)).status, 403);
+  assert.deepEqual(sent, [
+    [1, "/v1/dispatch?prompt_author=person", prompt], [1, "/v2/dispatch?prompt_author=person", model],
+    [1, "/v2/dispatch", model], [1, "/v2/dispatch", file],
+  ]);
+});
+
 it("requires a current host version before forwarding a pool replacement", async () => {
   const relay = await relayHarness();
   const host = relay.sockets[0]!;

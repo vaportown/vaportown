@@ -1720,6 +1720,19 @@ export class UserPoolDO {
     return hosts.find((host) => !this.isDemoHost(host)) ?? hosts[0] ?? null;
   }
 
+  // spec[ref library.capture.prompt-links+2]
+  // An app can identify a prompt it sent from the composer. The receiving
+  // host owns the opt-in and captures links only after accepting the launch.
+  private async dispatchPersonPrompt(deviceId: string, host: string, path: "/v1/dispatch" | "/v2/dispatch", body: unknown) {
+    const account = this.accountId;
+    const sender = await this.resolveStore()?.getDeviceById(deviceId);
+    if (!account || !sender || sender.accountId !== account || !isDeviceTokenLive(sender, this.nowMs())
+        || (sender.kind !== "ios" && sender.kind !== "mac")) {
+      return jsonResponse({ error: "Select a paired device." }, 403);
+    }
+    return this.dispatchToAuthorizedHost(account, host, "POST", path + "?prompt_author=person", body);
+  }
+
   private async dispatchToAuthorizedHost(
     accountId: string, hostId: string, method: string, path: string, body: unknown,
     inferredHarness?: string,
@@ -1737,7 +1750,7 @@ export class UserPoolDO {
       return jsonResponse({ error: "Select the Mac that owns this harness" }, 503);
     }
     if (this.isDemoHost(host)) {
-      if (path === "/v2/dispatch" || path === "/v2/meta") {
+      if (path === "/v2/dispatch" || path === "/v2/meta" || path.endsWith("?prompt_author=person")) {
         return jsonResponse({ error: "Select a paired host for model selection." }, 503);
       }
       if (path.startsWith("/v1/forum/posts/")) return jsonResponse({ error: "A paired Forum host is required" }, 503);
@@ -1765,7 +1778,8 @@ export class UserPoolDO {
     if ((route && !await this.authorizeUpgrade(route)) || this.hosts.get(host.hostId) !== host ||
         !this.sockets.maySend(host.ws)) return jsonResponse({ error: "Selected host is offline" }, 503);
     const requestId = `rpc_${crypto.randomUUID().replaceAll("-", "")}`;
-    const probesModels = method === "POST" && (path === "/v1/routing/preview" || path === "/v2/dispatch");
+    const probesModels = method === "POST" && (path === "/v1/routing/preview" || path === "/v2/dispatch"
+      || path === "/v2/dispatch?prompt_author=person");
     const routeTimeoutMs = probesModels
       ? MODEL_DISCOVERY_RPC_TIMEOUT_MS
       : DEFAULT_RPC_TIMEOUT_MS;
@@ -2734,6 +2748,11 @@ export class UserPoolDO {
       if (!isModelDispatch(body, host)) {
         return jsonResponse({ error: "Confirm the selected host and model." }, 400);
       }
+      // Older relays accept only host_id in the v2 query. Ignore this
+      // optional header for file shares and requests from a web page.
+      if (request.headers.get("x-vapor-prompt-author") === "person" && !request.headers.has("origin") && !body.capture) {
+        return this.dispatchPersonPrompt(deviceId, host, "/v2/dispatch", body);
+      }
       return this.dispatchToAuthorizedHost(this.accountId, host, method, relaySubPath, body);
     }
     // A Forum start spends fuel on one paired host. Its daemon resolves the post and
@@ -2963,6 +2982,16 @@ export class UserPoolDO {
         asStr(bodyObj?.["project_id"]) ??
         asStr(bodyObj?.["project"]) ??
         asStr(bodyObj?.["cwd"]);
+      // The v1 native transport carries query items, without custom headers.
+      if (url.searchParams.has("prompt_author")) {
+        if (url.searchParams.size !== 1 || url.searchParams.get("prompt_author") !== "person"
+            || !explicitHostId || explicitHostId !== bodyObj?.["host_id"] || bodyObj?.["hostId"] !== undefined
+            || typeof bodyObj?.["prompt"] !== "string" || !bodyObj["prompt"].trim()
+            || bodyObj["capture"] !== undefined || request.headers.has("origin")) {
+          return jsonResponse({ error: "Confirm the selected host and prompt." }, 400);
+        }
+        return this.dispatchPersonPrompt(deviceId, explicitHostId, "/v1/dispatch", body);
+      }
       const host = this.selectTargetHost({
         explicitHostId,
         projectIdOrPath: projectKey,
