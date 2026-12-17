@@ -835,10 +835,11 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
 
   const setCycle = (seconds: number, playing: boolean) => {
     const previous = skyClock.current;
-    const easing = previous.playing && playing && !staticSky
-      && twilightWeather(previous.seconds) !== twilightWeather(seconds);
+    const changingAir = twilightWeather(previous.seconds) !== twilightWeather(seconds);
+    const easing = changingAir && previous.playing && playing && !staticSky;
     if (easing) sampler.changeWeather(previous.seconds, seconds);
-    else if (seconds !== previous.seconds) sampler.resetWeather();
+    else if (changingAir) sampler.resetWeather();
+    else if (seconds !== previous.seconds) sampler.seek(previous.seconds, seconds);
     moodRef.current = "gold";
     setMoodId("gold");
     changeSky({ seconds, playing, cycling: true }, easing);

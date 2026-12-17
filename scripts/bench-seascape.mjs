@@ -311,6 +311,20 @@ try {
         const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
         return sky?.atmosphere === "Polar" && sky.solarElevation < -6 && sky.solarElevation > -9;
       });
+      await button("Pause twilight").click();
+      const held = Number(await timeline.inputValue());
+      const readElevation = async (time, tolerance) => {
+        const frame = await page.waitForFunction(([t, tolerance]) => {
+          const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
+          return sky?.atmosphere === "Polar" && Math.abs(sky.skySeconds - t) <= tolerance && sky;
+        }, [time, tolerance]);
+        return (await frame.jsonValue()).solarElevation;
+      };
+      const elevation = await readElevation(held, .051);
+      await timeline.press("ArrowRight");
+      const stepped = await readElevation(held + .1, 1e-6);
+      assert.ok(Math.abs(stepped - elevation) < .2, "One slider step should keep the partial blend.");
+      await button("Play twilight").click();
       await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.solarElevation < -10);
       await button("Pause twilight").click();
       await page.keyboard.press("Escape");

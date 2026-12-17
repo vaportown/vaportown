@@ -1,6 +1,6 @@
 # Twilight at the seaside desk
 
-Open the [seascape](https://vapor.town/#seascape) at the bottom of the home page. Choose **Golden Hour · Coastal**. The label changes as the sun moves. Choose **Ocean view** to see the whole sky. Open the phase label again and drag the slider to hold a moment. The number beside it shows seconds into this crossing. Choose another atmosphere during playback to ease into it over eight seconds. Choose it while paused to compare the two skies immediately at the same time. Press Escape to close the panel and again to bring the desk back.
+Open the [seascape](https://vapor.town/#seascape) at the bottom of the home page. Choose **Golden Hour · Coastal**. The label changes as the sun moves. Choose **Ocean view** to see the whole sky. Open the phase label again and drag the slider to hold a moment. The number beside it shows seconds into this crossing. Choose another atmosphere during playback to ease into it over eight seconds. If you pause midway, moving the slider keeps the current blend. Choose another atmosphere while paused to compare skies immediately at the same time. Press Escape to close the panel and again to bring the desk back.
 
 One sunset and sunrise take five minutes. The six atmospheres take half an hour. Over the last minute of each sunrise the air gradually changes, and the wind carries the clouds into the next cycle. **Pause** holds the sky while the sea continues to move. With reduced motion, the whole scene holds still and the slider jumps directly to the chosen sky.
 
@@ -44,7 +44,7 @@ The [WebGPU](../../packages/seascape/src/cloud-lab-webgpu.ts) and [WebGL2](../..
 - Winter [nacreous ice](https://doi.org/10.1364/AO.54.00B140) at 22 km uses a narrow particle distribution around 1.05 µm. We rescale its angular diffraction pattern as crystals grow along a wave.
 - Summer [noctilucent ice](https://doi.org/10.5194/angeo-40-407-2022) at 82 km uses a median radius of 50 nm and a vertical optical depth of 0.0001 at 550 nm. Look for gravity waves in the thin sunlit layer after the lower sky darkens.
 
-The wind clock runs separately from the waves. The sun moves along a smooth curve through ten observations spaced 30 seconds apart. Between seconds 240 and 300, the atmosphere solver gradually takes on the next sky’s aerosol load, ozone, cloud cover and crystal alignment. The blend starts and ends with zero slope. Choosing a different atmosphere during playback starts a shorter blend from the air currently in view. The clouds keep their position and the sun stays on course. The water reflects the changing sky throughout.
+The wind clock runs separately from the waves. The sun moves along a smooth curve through ten observations spaced 30 seconds apart. Between seconds 240 and 300, the atmosphere solver gradually takes on the next sky’s aerosol load, ozone, cloud cover and crystal alignment. The blend starts and ends with zero slope. Choosing a different atmosphere during playback starts a shorter blend from the air currently in view. Clouds keep drifting and the sun moves smoothly, even on the deeper Polar crossing. The water reflects the changing sky throughout.
 
 ## Replay and verification
 

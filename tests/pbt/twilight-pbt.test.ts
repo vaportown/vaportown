@@ -266,6 +266,29 @@ describe("Continuous seaside sky", () => {
     assert.deepEqual(sky.sample(0).uniforms, steady.sample(0).uniforms);
   });
 
+  it("keeps wind and a partial change continuous when the paused slider moves", () => {
+    const sky = new TwilightSampler();
+    const coastal = new TwilightSampler();
+    const ice = 3 * TWILIGHT_SECONDS + 150;
+    sky.changeWeather(150, ice);
+    const before = sky.sample(ice + 11.1).uniforms.slice(28, 30);
+    sky.seek(ice + 11.1, ice + 11.2);
+    const after = sky.sample(ice + 11.2).uniforms.slice(28, 30);
+    assert.deepEqual(after, coastal.sample(161.2).uniforms.slice(28, 30));
+    after.forEach((v, i) => close(v, before[i]!, .003));
+
+    sky.resetWeather();
+    const polar = 5 * TWILIGHT_SECONDS + 150;
+    sky.changeWeather(150, polar);
+    const held = sky.sample(polar + 1.1).elevation;
+    sky.seek(polar + 1.1, polar + 1.2);
+    close(sky.sample(polar + 1.2).elevation, held, .01);
+    sky.seek(polar + 1.2, polar - 5);
+    sky.seek(polar - 5, polar + 1.1);
+    close(sky.sample(polar + 1.1).elevation, held, 1e-10);
+    assert.ok(sky.sample(polar + 7).elevation < -10, "Play should continue the interrupted change.");
+  });
+
   it("replays reverse scrubs exactly and resolves both horizon crossings between solves", () => {
     const sampler = new TwilightSampler();
     for (const time of [74.1, 101.25, 222.2, 284.6, 1799.91]) {

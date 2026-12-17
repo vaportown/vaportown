@@ -300,6 +300,15 @@ export class TwilightSampler {
     this.slots.fill(-1);
   }
 
+  /** Moving the time slider pauses a live change. Rebase its clock so
+   * the mixture and wind stay continuous, including on a reverse seek. */
+  seek(previous: number, next: number) {
+    if (!this.change) return;
+    const elapsed = wrapTwilight(previous - this.change.start);
+    this.change = { ...this.change, start: next - elapsed };
+    this.slots.fill(-1);
+  }
+
   resetWeather() {
     if (this.change) this.slots.fill(-1);
     this.change = undefined;
@@ -319,7 +328,8 @@ export class TwilightSampler {
 
   sample(seconds: number): TwilightFrame {
     const t = wrapTwilight(seconds);
-    if (this.change && wrapTwilight(t - this.change.start) >= CHANGE_SECONDS) this.change = undefined;
+    // Retire the change once both cached samples use the new atmosphere.
+    if (this.change && wrapTwilight(t - this.change.start) >= CHANGE_SECONDS + 1 / RATE) this.change = undefined;
     const k = Math.floor(t * RATE);
     const f = t * RATE - k;
     const a = this.table(k);
