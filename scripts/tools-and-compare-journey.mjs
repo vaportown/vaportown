@@ -780,6 +780,14 @@ try {
       assert.deepEqual(fields.slice(0, 2), ["meters", "work-claude"], route);
       assert.equal(fields.length, 3, route);
     }
+    // spec[impl ui.journey.evidence]
+    if (route === "/docs/quota-errors-and-limit-troubleshooting") {
+      for (const command of ["agy usage", "vapor daemon status"]) {
+        const link = page.locator("main a").filter({ hasText: command });
+        assert.doesNotMatch(await link.innerText(), /`/, command);
+        assert.deepEqual(await link.locator("code").allTextContents(), [command]);
+      }
+    }
     if (route === "/tools/coding-agent-workstation-bootstrap") {
       await checkWorkstationPlatforms(page);
       const setup = page.locator("figure").filter({ hasText: "Workstation setup script" });
