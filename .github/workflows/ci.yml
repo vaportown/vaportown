@@ -407,7 +407,7 @@ jobs:
         env:
           DST_SHARD: ${{ matrix.shard }}
           DST_RUNS: "250"
-        run: npm run test:dst
+        run: node scripts/run-dst-shard.ts
 
   integration:
     name: Integration tests
