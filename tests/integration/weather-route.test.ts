@@ -277,7 +277,7 @@ describe("GET /api/weather", () => {
         modules: true,
         script: bundled.outputFiles[0]!.text,
         compatibilityDate: "2026-04-01",
-        compatibilityFlags: ["nodejs_compat"],
+        compatibilityFlags: [],
         bindings: { APP_ORIGIN: "https://vapor.town", AUTH_MODE: "dev" },
         outboundService(request: Request) {
           upstreamCalls++;

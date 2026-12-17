@@ -9,7 +9,7 @@ type ObjectValue = Record<string, unknown>;
 export function object(value: unknown): value is ObjectValue {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
-function fields(x: ObjectValue, accepted: string[], required = accepted): boolean {
+export function fields(x: ObjectValue, accepted: string[], required = accepted): boolean {
   return Object.keys(x).every((k) => accepted.includes(k)) && required.every((k) => Object.hasOwn(x, k));
 }
 export function deviceId(x: unknown): x is string {

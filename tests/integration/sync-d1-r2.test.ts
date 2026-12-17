@@ -594,7 +594,7 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
         modules: true,
         script: bundled.outputFiles[0]!.text,
         compatibilityDate: "2026-04-01",
-        compatibilityFlags: ["nodejs_compat"],
+        compatibilityFlags: [],
         bindings: {
           CF_ACCOUNT_ID: "0".repeat(32),
           CF_D1_API_TOKEN: "fixture-token",
