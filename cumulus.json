@@ -7784,7 +7784,7 @@
         {
           "path": "apps/web/package.json",
           "pointer": "/dependencies/vapor-music",
-          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.13.2/vapor-music-2.13.2.tgz"
+          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.14.0/vapor-music-2.14.0.tgz"
         },
         {
           "path": "apps/web/music/build.mjs",
@@ -7792,7 +7792,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "commit: \"ba6a62ca0094e84508197c7fe85500707b3aede6\","
+          "line": "commit: \"af5edbdf20a85187777773b98217c0855873dc8f\","
         },
         {
           "path": "scripts/content-music.mjs",
@@ -21438,7 +21438,7 @@
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.13.2/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
+          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.14.0/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
         },
         {
           "repository": "music",
@@ -21458,12 +21458,12 @@
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.13.2/docs/vocals.md#build-a-local-bank)."
+          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.14.0/docs/vocals.md#build-a-local-bank)."
         },
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.13.2/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
+          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.14.0/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
         },
         {
           "repository": "music",
@@ -25636,6 +25636,11 @@
           "repository": "music",
           "path": "audio/media-dsp.mjs",
           "line": "export async function melody(audio, kind, signal) {"
+        },
+        {
+          "repository": "music",
+          "path": "audio/media-snare.mjs",
+          "line": "export function quietSnares({samples, frames, profile, anchors, known, rise, median, hop, size, rate}) {"
         },
         {
           "repository": "music",
