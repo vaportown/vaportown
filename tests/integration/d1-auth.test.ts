@@ -7,6 +7,9 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createD1AuthStore } from "@vaportown/adapters";
+import { ok } from "@vaportown/contracts";
+import { createAuthService } from "@vaportown/domain";
+import { windowRequests } from "../support/auth-window.ts";
 import type {
   D1DatabaseLike,
   D1PreparedStatementLike,
@@ -166,6 +169,31 @@ function createTestEnv() {
 }
 
 describe("D1 auth store integration (node:sqlite shim)", () => {
+  it("counts the oldest sign-in link at ten minutes and admits the next millisecond", async () => {
+    const { sqlite, store } = createTestEnv();
+    try {
+      let now = 0;
+      let sent = 0;
+      const service = createAuthService({
+        store,
+        clock: { nowMs: () => now },
+        rng: { randomId: () => assert.fail("Unexpected ID"), randomTokenHex: () => "token_" + now },
+        crypto: { sha256Hex: async token => token },
+        email: { send: async () => ok({ messageId: String(++sent) }) },
+        config: { authMode: "dev", appOrigin: "https://example.test", emailFrom: "test@example.test" },
+      });
+      for (const [time, expected] of windowRequests) {
+        now = time;
+        const result = await service.requestMagicLink("alice@example.com");
+        assert.equal(result.ok ? "MagicLinkIssued" : result.error.code, expected, "time " + time);
+      }
+      assert.equal(sent, 6);
+      assert.equal(await store.countRecentMagicLinks("alice@example.com", 0), 6);
+    } finally {
+      sqlite.close();
+    }
+  });
+
   // spec[verify identity.delete.effects]
   it("adds the beta table to a populated database and cascades deletion by an older Worker", () => {
     const db = new DatabaseSync(":memory:");

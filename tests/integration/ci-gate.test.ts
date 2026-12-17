@@ -52,3 +52,40 @@ it("the required build check reports every failed, cancelled, or skipped prerequ
     }
   }
 });
+
+it("selects every sign-in model and comparison input, including removed files", () => {
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+  const selector = workflow.match(
+    /if git diff --quiet --no-renames "\$BASE" "\$HEAD" -- \\\n((?: +[^;\n]+\n)* +[^;\n]+); then\s+echo "formal=false" >> "\$GITHUB_OUTPUT"\s+else\s+echo "formal=true" >> "\$GITHUB_OUTPUT"/,
+  )?.[1];
+  assert.ok(selector);
+  const paths = selector.replaceAll("\\\n", " ").replaceAll("'", "").trim().split(/\s+/);
+  const match = spawnSync("git", ["ls-files", "-z", "--", ...paths], { encoding: "utf8", timeout: 5000 });
+  assert.equal(match.status, 0, match.stderr);
+  const files = new Set(match.stdout.split("\0"));
+  for (const input of [
+    ".github/workflows/ci.yml", ".node-version", "package.json", "package-lock.json",
+    "specs/lean/Main.lean", "specs/lean/VaporTown/Auth.lean", "specs/lean/lean-toolchain",
+    "specs/tla/AuthProtocol.tla", "specs/tla/AuthProtocol.cfg", "specs/tla/AuthProtocol.rate.cfg",
+    "scripts/run-tla.mjs", "packages/contracts/src/auth.ts", "packages/domain/src/auth-machine.ts",
+    "packages/domain/src/auth-service.ts", "packages/adapters/src/d1-auth-store.ts",
+    "tests/pbt/auth-pbt.test.ts", "tests/pbt/auth-oracle.test.ts", "tests/support/auth-commands.ts",
+    "tests/support/auth-window.ts", "tests/integration/d1-auth.test.ts", "tests/integration/ci-gate.test.ts",
+    "tests/dst/music-dj-session.test.ts",
+  ]) assert.ok(files.has(input), `${input} must select the formal checks`);
+  assert.ok(!files.has("README.md"));
+});
+
+it("builds the Lean oracle and requires a comparison in the same job", () => {
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+  const lean = workflow.match(/^  lean:\n((?:    .*\n)+)/m)?.[1];
+  assert.ok(lean);
+  const runs = [...lean.matchAll(/^        if: needs\.changes\.outputs\.formal != 'false'\n        run: (npm .*)$/gm)];
+  assert.deepEqual(runs.map(match => match[1]), [
+    "npm ci --ignore-scripts", "npm run spec:lean", "npm run test:auth-oracle",
+  ]);
+  assert.doesNotMatch(lean, /continue-on-error/);
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.equal(pkg.scripts["test:auth-oracle"],
+    "VAPOR_REQUIRE_AUTH_ORACLE=1 node --import tsx --test tests/pbt/auth-oracle.test.ts");
+});

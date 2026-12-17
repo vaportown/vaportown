@@ -25,6 +25,7 @@
     "typecheck": "tsc -b",
     "test:unit": "node --import tsx --test packages/*/test/*.test.ts",
     "test:pbt": "node --import tsx --test tests/pbt/*.test.ts",
+    "test:auth-oracle": "VAPOR_REQUIRE_AUTH_ORACLE=1 node --import tsx --test tests/pbt/auth-oracle.test.ts",
     "test:dst": "node --import tsx --test tests/dst/*.test.ts",
     "test:integration": "node --import tsx --test tests/integration/*.test.ts",
     "test:navigation": "node scripts/navigation-journey.mjs",
