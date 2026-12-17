@@ -52,6 +52,10 @@ async function open(phone) {
   await page.waitForURL(origin + "/lab/sessions");
   await page.locator(".ss-map .ss-cell").first().waitFor();
   assert.equal(await page.locator('meta[name="robots"]').first().getAttribute("content"), "noindex, nofollow");
+  assert.deepEqual(await page.locator(".ss-board").evaluate(board => {
+    const face = selector => getComputedStyle(board.querySelector(selector)).fontFamily.split(",")[0];
+    return [face("h2"), face(".ss-current p"), face(".ss-proof a")];
+  }), ['"OpenMono Nerd"', '"IBM Plex Sans"', '"OpenMono Nerd"']);
   return page;
 }
 
@@ -111,6 +115,8 @@ async function desktop(page) {
   await button(page, "Map").click();
   await pick(page).press("Enter");
   const reader = page.getByRole("dialog", { name: "Session reader" });
+  assert.deepEqual(await reader.locator(".ss-chapters button").first().locator("span").evaluateAll(nodes =>
+    nodes.map(n => getComputedStyle(n).fontFamily.split(",")[0])), ['"OpenMono Nerd"', '"IBM Plex Sans"', '"OpenMono Nerd"']);
   assert.match(await reader.locator(".ss-meta").textContent(), /Last activity Dec 15 · 14:23/);
   assert.match(await reader.locator(".ss-reading h3").textContent(), /Merged Dec 15 · 14:17/);
   assert.match(await reader.locator(".ss-reading").textContent(), /audition edits/);

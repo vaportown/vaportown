@@ -43,7 +43,7 @@ export function Identity({ session, topic }: { session: Session; topic: string }
 function PullRequest({ change }: { change: string }) {
   const [repo, number] = change.split("#");
   return (
-    <a href={"https://github.com/vaportown/" + repo + "/pull/" + number} target="_blank" rel="noreferrer">
+    <a href={"https://github.com/vaportown/" + repo + "/pull/" + number} target="_blank" rel="noreferrer" data-type="code">
       {change} <span aria-hidden="true">↗</span>
     </a>
   );
@@ -114,7 +114,7 @@ export function SessionReader({ session, topic, initial, content, onFork, close 
               {session.chapters.map((chapter, i) => (
                 <button type="button" key={i} aria-pressed={i === index} onClick={() => select({ index: i })}>
                   <span>{i === last ? "Latest" : "Ch. " + (i + 1)}</span>
-                  <span>{chapter.summary}</span>
+                  <span data-type="reading">{chapter.summary}</span>
                   <span>{moment(chapter.at)}</span>
                 </button>
               )).reverse()}

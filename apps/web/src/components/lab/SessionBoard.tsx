@@ -138,7 +138,7 @@ export function SessionBoard({ replay, initial, edition }: { replay: Replay; ini
   }
 
   return (
-    <section className="panel t-paper ss-board" role="region" aria-label="Session explorer">
+    <section className="panel t-paper ss-board" role="region" aria-label="Session explorer" data-type="ui">
       <div className="panel-inner">
         <div className="ss-head">
           <div>
@@ -231,7 +231,7 @@ export function SessionBoard({ replay, initial, edition }: { replay: Replay; ini
               <span>{visible.length} of {here.length} {here.length === 1 ? "session" : "sessions"}</span>
               <button type="button" className="ss-link" onClick={() => setPanel("about")}>How it works</button>
             </div>
-            {previous && <div className="ss-feedback" role="status"><span>{previous.message}</span>
+            {previous && <div className="ss-feedback" role="status"><span data-type="reading">{previous.message}</span>
               <button type="button" className="ss-link" onClick={() => undo(previous)}>Undo</button></div>}
             {selected && (
               <article key={selected.key} data-selection={selected.key} aria-label="Session preview">
@@ -275,7 +275,7 @@ export function SessionBoard({ replay, initial, edition }: { replay: Replay; ini
           </div>
         </div>
         <div className="ss-foot">
-          <span>{edition?.footer ?? "Public buildlog replay · Moves and forks reset on reload."}</span>
+          <span data-type="reading">{edition?.footer ?? "Public buildlog replay · Moves and forks reset on reload."}</span>
           {changed && <button type="button" className="ss-link" onClick={() => setPanel("reset")}>Reset replay</button>}
           {!edition && <a href="/buildlog#day-2026-12-15">Open the buildlog ↗</a>}
         </div>
