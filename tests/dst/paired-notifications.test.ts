@@ -46,7 +46,7 @@ const form = {
   state: "open",
   snoozed_until: null,
   request: {
-    answer: null,
+    answer: { kind: "text" },
     actions: [{ id: "reply", label: "Reply", surfaces: ["ios"] }],
     answer_path: "mailbox",
     expires: null,
@@ -153,6 +153,32 @@ test("an admitted form is withdrawn if the issuer removes membership at egress",
   assert.equal((await response).status, 403);
   assert.equal(f.pairs(), 2);
 });
+test("the phone can choose or reply but cannot approve, reject or dismiss on either side of the relay", () => {
+  const shows = (id: string, answer: unknown) =>
+    reply("show", {
+      ...form,
+      request: { ...form.request, answer, actions: [{ ...form.request.actions[0], id }] },
+    }, { locator });
+  const { host_id, seen_updated } = locator;
+  const sends = (action: string, value?: unknown) =>
+    admits("answer", { locator, submission: { host_id, seen_updated, request_id, action, value } });
+  for (const action of [
+    "allow_once", "allow_always", "reject_once", "reject_always", "approve", "decline", "dismiss",
+  ]) {
+    assert.equal(shows(action, { kind: "text" }), false);
+    assert.equal(sends(action), false);
+  }
+  assert.equal(shows("reply", { kind: "approval" }), false);
+  assert.equal(shows("reply", null), false);
+  assert.equal(reply("show", { ...form, session_id: null }, { locator }), false);
+  assert.ok(shows("reply", { kind: "text" }));
+  const options = ["red", "blue"];
+  assert.ok(shows("choose", { kind: "choice", options }));
+  assert.ok(shows("choose_many", { kind: "multi", options }));
+  assert.ok(sends("choose", options[0]));
+  assert.ok(sends("choose_many", options));
+});
+
 test("the mailbox wire represents only the selected generation and content-free statuses", () => {
   assert.ok(admits("answer", submit));
   assert.ok(admits("show", { locator }));

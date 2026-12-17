@@ -15,6 +15,7 @@ it("production generation restricts the configured sender without mutating local
     const before = structuredClone(base);
     const config = buildDeployWranglerConfig(base, { emailFrom, appOrigin: "https://example.test", databaseName: "fixture", databaseId: "00000000-0000-0000-0000-000000000000" }, sha);
     assert.equal(config.vars.EMAIL_FROM, emailFrom);
+    assert.equal(config.vars.PAIRED_NOTIFICATION_ANSWERS_ENABLED, "false");
     assert.deepEqual(config.send_email.filter((binding: { name: string }) => binding.name === "SEND_EMAIL"), [{ name: "SEND_EMAIL", allowed_sender_addresses: [emailFrom] }]);
     assert.deepEqual(config.send_email.filter((binding: { name: string }) => binding.name !== "SEND_EMAIL"), plainOthers);
     assert.deepEqual(base, before);
