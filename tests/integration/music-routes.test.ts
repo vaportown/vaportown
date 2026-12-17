@@ -4,7 +4,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { it } from "node:test";
-import demos from "../../apps/web/src/data/music-demos.json";
+import { demoCatalog } from "../../apps/web/music/demos.mjs";
+import issued from "../../apps/web/src/data/music-demos.json";
+import { MUSIC_STUDIO_SLUGS } from "../../apps/web/src/music-route.ts";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
 
 it("resolves text scores, signed scores, the guide and history transfer to their own documents", async () => {
@@ -24,6 +26,8 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     ["/music?utm_source=studio", "/music/"],
     ["/music/play", "/music/play/"],
     ["/music/play/", "/music/play/"],
+    ["/music/embed", "/music/embed/"],
+    ["/music/embed/", "/music/embed/"],
     ["/music?seed=2", "/music/play/"],
     ["/music/?prompt=slow%20jazz", "/music/play/"],
     ["/music?view=3d", "/music/play/"],
@@ -57,7 +61,14 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     assert.equal(page.status, 200);
     assert.equal(await page.text(), "document " + origin + asset);
     assert.equal(page.headers.get("content-type"), route.endsWith(".md") ? "text/markdown; charset=utf-8" : "text/html");
-    if (asset === "/music/transfer/") {
+    if (asset === "/music/embed/") {
+      assert.equal(page.headers.get("cache-control"), "no-cache, no-transform");
+      assert.equal(page.headers.get("referrer-policy"), "no-referrer");
+      const policy = page.headers.get("content-security-policy");
+      assert.match(policy ?? "", /default-src 'none'; script-src 'self';/);
+      assert.match(policy ?? "", /worker-src 'self';/);
+      assert.doesNotMatch(policy ?? "", /connect-src|unsafe-eval/);
+    } else if (asset === "/music/transfer/") {
       assert.equal(page.headers.get("cache-control"), "no-cache, no-transform");
       assert.equal(page.headers.get("content-security-policy"), "script-src 'self'; connect-src 'none'; form-action 'none'");
     } else {
@@ -105,7 +116,40 @@ it("resolves text scores, signed scores, the guide and history transfer to their
   assert.deepEqual(requested.slice(hits), [origin + "/404/", origin + "/404/", origin + "/404/"]);
 });
 
+it("serves each lesson as HTML and Markdown without treating a score or an embed as a lesson", async () => {
+  const origin = "https://vapor.town";
+  const env: WorkerEnv = {
+    ASSETS: { async fetch(url) { return new Response(new URL(String(url)).pathname); } },
+  };
+  const open = (path: string, accept = "text/markdown") =>
+    worker.fetch(new Request(origin + path, { headers: { accept } }), env);
+  for (const slug of MUSIC_STUDIO_SLUGS) {
+    const path = "/music/" + slug;
+    const html = await open(path, "text/html");
+    assert.equal(await html.text(), path + "/");
+    assert.equal(html.headers.get("vary"), "Accept");
+    const negotiated = await open(path);
+    const file = await open(path + ".md", "text/html");
+    for (const page of [negotiated, file]) {
+      assert.equal(await page.text(), path + ".md");
+      assert.equal(page.headers.get("access-control-allow-origin"), "*");
+      assert.equal(page.headers.get("x-robots-tag"), null);
+    }
+    assert.equal(negotiated.headers.get("vary"), "Accept");
+  }
+  for (const path of ["/music/embed", "/music/play", "/music/v19.private"]) {
+    const page = await open(path);
+    assert.equal(page.headers.get("x-robots-tag"), "noindex");
+    assert.equal(page.headers.get("vary"), null);
+  }
+});
+
 it("resolves only published SHA-256 addresses to the corresponding playable score", async () => {
+  const demos = await demoCatalog();
+  const archived = demos.filter(row => row.archived).map(row => row.sha256);
+  assert.equal(archived.length, 67);
+  assert.deepEqual(archived.sort(), [...issued].sort());
+  assert.equal(demos.length, 119);
   const origin = "https://vapor.town";
   const env: WorkerEnv = {
     ASSETS: { async fetch(input) {
@@ -128,12 +172,14 @@ it("resolves only published SHA-256 addresses to the corresponding playable scor
   for (const { sha256, score } of demos) {
     assert.equal(hash(score), sha256);
     const path = origin + "/music/s/" + sha256;
+    const destination = origin + (score.length + "/music/".length > 6144 ? "/music/play/?published=" + sha256 : "/music/" + score);
     for (const method of ["GET", "HEAD"]) {
       const response = await worker.fetch(new Request(path + "?prompt=private", { method }), env);
       assert.equal(response.status, 308);
-      assert.equal(response.headers.get("location"), origin + "/music/" + score);
+      assert.equal(response.headers.get("location"), destination);
+      assert.ok(destination.length < 6200);
     }
-    const page = await worker.fetch(new Request(origin + "/music/" + score), env);
+    const page = await worker.fetch(new Request(destination), env);
     assert.equal(await page.text(), origin + "/music/play/");
     const edited = hash(score.replace(/^v19\./, "v19.Edited-"));
     assert.notEqual(edited, sha256);
@@ -173,7 +219,7 @@ it("serves only the packaged guide at its content-addressed music URLs", async (
     },
   };
   for (const host of ["vapor.town", "vaportown.co"]) {
-    for (const file of ["docs/language", "docs/composing", "docs/vocals", "docs/stems", "docs/reference", "docs/dj", "skill/SKILL", "THIRD_PARTY"]) {
+    for (const file of ["docs/language", "docs/composing", "docs/vocals", "docs/stems", "docs/reference", "docs/dj", "docs/media", "skill/SKILL", "THIRD_PARTY"]) {
       const path = root + file + ".md";
       for (const method of ["GET", "HEAD"]) {
         const response = await worker.fetch(new Request("https://" + host + path, { method }), env);

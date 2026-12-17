@@ -69,7 +69,8 @@ function session(seed: number) {
     }
     // A delayed audition uses its own voice, even after other hooks have been saved.
     const audition = check(formatTrack(preview)) as Score;
-    assert.equal(audition.performance.events.length, 1);
+    assert.equal(audition.performance.events.length, score.performance.sections.find(s => s.name === name)!.bars);
+    assert.equal(audition.performance.parts.length, 1);
     assert.equal(audition.performance.parts[0]!.id.slice(-1), seat({id: '', tone}));
   }
   return trace;

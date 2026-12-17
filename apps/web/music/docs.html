@@ -1,20 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system" data-palette="paper">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#232323" />
-    <meta name="description" content="Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change." />
-    <title>Vapor Music guide · Scores, synth hooks, and the agent skill</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#d6d4cd" />
+    <meta name="description" content="Edit four bars, write with a coding agent, or embed a player. Compare Vapor Music with Strudel on the same melody and export the parts to WAV and MIDI." />
+    <title>Vapor Music guide · Edit, embed, and share a score</title>
     <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="__MUSIC_BASE__/open/site.css" />
+    <script type="module" src="__MUSIC_BASE__/open/navigation.mjs"></script>
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
     <link rel="canonical" href="https://vapor.town/music/docs" />
     <link rel="alternate" type="text/markdown" title="Vapor Music agent skill (Markdown)" href="/music/skill.md" />
     <meta property="og:site_name" content="Vapor" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="Vapor Music guide · Scores, synth hooks, and the agent skill" />
-    <meta property="og:description" content="Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change." />
+    <meta property="og:title" content="Vapor Music guide · Edit, embed, and share a score" />
+    <meta property="og:description" content="Edit four bars, write with a coding agent, or embed a player. Compare Vapor Music with Strudel on the same melody and export the parts to WAV and MIDI." />
     <meta property="og:url" content="https://vapor.town/music/docs" />
     <meta property="og:image" content="https://vapor.town/og/vapor-music.png" />
     <meta property="og:image:width" content="1200" />
@@ -26,40 +30,42 @@
     <meta property="og:video:width" content="1200" />
     <meta property="og:video:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Vapor Music guide · Scores, synth hooks, and the agent skill" />
-    <meta name="twitter:description" content="Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change." />
+    <meta name="twitter:title" content="Vapor Music guide · Edit, embed, and share a score" />
+    <meta name="twitter:description" content="Edit four bars, write with a coding agent, or embed a player. Compare Vapor Music with Strudel on the same melody and export the parts to WAV and MIDI." />
     <meta name="twitter:image" content="https://vapor.town/og/vapor-music.png" />
     <meta name="twitter:image:alt" content="Vapor Music score language documentation and AI agent composition guide" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vapor Music guide · Scores, synth hooks, and the agent skill","description":"Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change.","url":"https://vapor.town/music/docs","image":"https://vapor.town/og/vapor-music.png"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vapor Music guide · Edit, embed, and share a score","description":"Edit four bars, write with a coding agent, or embed a player. Compare Vapor Music with Strudel on the same melody and export the parts to WAV and MIDI.","url":"https://vapor.town/music/docs","image":"https://vapor.town/og/vapor-music.png"}</script>
     <link rel="stylesheet" href="__MUSIC_BASE__/open/docs.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/editor.css" />
   </head>
   <body>
-    <nav class="product-bar" aria-label="Vapor">
-      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor</a>
-      <a href="/music">Music</a>
-      <span aria-current="page">Docs</span>
-      <a class="source" href="https://github.com/vaportown/vapor-music">Source</a>
-    </nav>
-    <main>
-      <nav id="contents" aria-label="Contents"></nav>
-      <article id="doc">
-        <header class="lede">
-          <h1>Music as a link</h1>
-          <p>The text after <code>vapor.town/music/</code> holds the parts and sections of a score. Change <code>tempo=118</code> to <code>tempo=90</code> in the example. Press Play, then open the result in the player to share your version.</p>
-          <p>In the score editor, choose <strong>Play this</strong> to apply an edit. <strong>Copy link</strong> shares the active score. Share and Copy link leave out your prompt. Anyone with the link can read the score. <strong>Save MIDI</strong> uses the text in the editor, including edits you haven’t played.</p>
+    __DOCS_NAV__
+    <main id="main" class="panel t-paper">
+     <div class="panel-inner guide-layout">
+      <aside class="guide-index">
+        <button id="content-button" type="button" hidden aria-controls="contents" aria-expanded="false">Contents <span id="where"></span></button>
+        <nav id="contents" aria-label="Contents">__GUIDE_LINKS__</nav>
+      </aside>
+      <article id="doc" class="md-prose">
+        <header class="lede" id="start">
+          <p class="eyebrow-quiet" data-type="ui"><a href="/music">Vapor Music</a> / Guide / Engine __MUSIC_VERSION__</p>
+          <h1>Play and edit a score</h1>
+          <p>In <strong>First Light</strong>, press <strong>Play</strong> to hear four bars of electric piano, bass, and drums. Change <code>tempo=118</code> to <code>tempo=90</code> and play it again. Tap along with the kick. You have more time between beats, and the chords land in the same places in each bar.</p>
           <noscript><p>Enable JavaScript to hear the examples. The exercises below include the notes and the starting scores.</p></noscript>
           <div class="try">
-            <p class="try-caption">Edit the example and press Play. Ctrl-Space completes names.</p>
+            <p class="try-caption">Edit a note to compare your version with the original. This tab keeps each draft until you reload the guide. Ctrl-Space completes names.</p>
             <div class="score-source" data-type="code"><textarea data-type="code" id="try-text" aria-label="Example score" spellcheck="false" autocapitalize="off" rows="7"></textarea></div>
             <ul id="try-warnings" aria-live="polite"></ul>
             <p class="row" data-type="ui">
               <button id="try-play" type="button" class="primary">Play</button>
+              <button id="try-original" type="button" hidden>Play original</button>
               <a id="try-open" href="/music/play">Open in the player</a>
-              <select id="try-example" aria-label="Load an example"><option value="" selected disabled hidden>Choose an example</option></select>
+              <select id="try-example" aria-label="Choose an example"></select>
             </p>
             <p id="try-status" role="status" hidden></p>
           </div>
+          <p>Select <strong>Open in the player</strong>. In the score editor, choose <strong>Play this</strong> to apply an edit. <strong>Copy link</strong> shares the active score. Share and Copy link leave out your prompt. Anyone with the link can read the score. <strong>Save MIDI</strong> uses the text in the editor, including edits you haven’t played.</p>
+          <p>Follow the <a href="#lessons">listening exercises</a>, give an <a href="#agents">agent a phrase</a>, or use <a href="#embed">the same engine in your app</a>. See how <a href="#strudel">Strudel handles the same edit</a>.</p>
         </header>
         <section id="lessons">
           <h2>Listening exercises</h2>
@@ -85,13 +91,34 @@
           <p>Choose <strong>Cold Press</strong> for a folded bass and a metallic break. Replace <code>into:brake</code> with <code>into:chop6</code> to repeat the first sixth of the last beat before the break.</p>
           <h3>Write a one-bar answer</h3>
           <ol>
-            <li>Choose <strong>Open in the player</strong>, then <strong>Synth hook</strong> or press <kbd>H</kbd>.</li>
+            <li>Choose <strong>Open in the player</strong>, then press <kbd>H</kbd>. To use the controls, open <strong>More tools</strong> if you see it, then choose <strong>Synth hook</strong>.</li>
             <li>Pick a scene and a register. Choose <strong>Pinwheel</strong> to start with a fast pattern.</li>
             <li>Select a step, choose Pluck, Sine, or Saw, and set its pitch and length. Each attack ends the previous note. <strong>Glide in</strong> connects notes on the same synth.</li>
             <li>Use <strong>Preview loop</strong> to hear the bar on its own. Try <strong>Fold</strong> for a buzz, <strong>Ring</strong> for metallic overtones, or <strong>Lift</strong> to bring out quieter sounds.</li>
             <li>Choose <strong>Add and play</strong> to repeat the hook throughout the scene. Press <kbd>H</kbd> to edit it again. Set <strong>Layer</strong> to <strong>New layer</strong> for a second part in a different register.</li>
           </ol>
           <p>The browser synthesizes every note and drum hit from the score. <a href="#stems">Export stems</a> to mix the parts separately.</p>
+          <h3 id="rooms">Hear the room</h3>
+          <p>Play the four notes in the booth and then in the chamber. Listen for the last A after the flute stops. The larger room holds the note longer. Try the kora next. Can you hear where the string stops ringing and the room takes over?</p>
+          <div id="room-test" class="try" hidden>
+            <div class="row" data-type="ui">
+              <label for="room-voice">Instrument</label>
+              <select id="room-voice">__ROOM_OPTIONS__</select>
+              <a id="room-open" href="/music/play">Open in the player</a>
+            </div>
+            <div id="room-pair" data-type="ui">
+              <button type="button" data-room="booth" aria-pressed="false" aria-label="Play booth">
+                <span>Booth</span><svg viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true"><path/><line y2="64" visibility="hidden"/></svg>
+              </button>
+              <button type="button" data-room="chamber" aria-pressed="false" aria-label="Play chamber">
+                <span>Chamber</span><svg viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true"><path/><line y2="64" visibility="hidden"/></svg>
+              </button>
+            </div>
+            <p class="room-key">Each line shows the first 3.2 seconds of the mix at the same scale. The last note starts at 1.25 seconds.</p>
+            <p id="room-status" role="status" hidden></p>
+          </div>
+          <p>In an arrangement, try changing the <code>space</code> setting to <code>space=booth</code> and then to <code>space=chamber</code>. Listen for the <a href="/music#style-mande">kora</a>, <a href="/music#style-celtic">violin</a>, or <a href="/music#style-bossa">flute</a>.</p>
+          <p>Look up the <a href="#reference">__MUSIC_INSTRUMENTS__ instruments and their controls</a>. For a different attack, try changing a single part from <code>violin</code> to <code>flute</code> and listen to the start of each note.</p>
         </section>
         <section id="export">
           <h2>Move a score into your music software</h2>
@@ -99,16 +126,39 @@
           <p>Import the numbered WAV files together at time zero. Each part has its own inserts and level. <code>00-returns.wav</code> holds the shared effects. Use <code>mix.wav</code> as the mastered reference and mute it while mixing the parts. The ZIP includes <code>score.v19</code> and <code>score.mid</code>.</p>
           <p>For a single file, use <strong>Save WAV</strong> or <strong>Save MIDI</strong>. For longer arrangements or a different sample rate, <a href="#stems">export from the command line</a>.</p>
           <p>For an <code>emma</code> part, the score link plays a guide voice. To share your own recording, follow the <a href="/music/skill.md">sample pack example</a> and send the rendered WAV or stems.</p>
+          <h3 id="recording">Start with a recording</h3>
+          <p>Select bars in the desktop app and choose <strong>Import recording</strong> from the folder menu. Open a WAV and drag over a phrase. For a full mix, try <strong>Split layers</strong>. Listen for the melody in the harmonic layer.</p>
+          <p>Select <strong>As played</strong> and choose <strong>Find notes</strong>. To keep the timing of the recording, choose <strong>Save MIDI</strong> before leaving the dialog. <strong>Try as B</strong> closes the dialog so you can hear the phrase with the band. Listen for missed notes and extra attacks before you keep the take.</p>
+          <p>In a terminal with Node.js 20 or later, choose a command for your recording. Each one writes to a new folder.</p>
+          <p>For a full mix named <code>mix.wav</code>, split the sustained sounds from the attacks.</p>
+          <div class="snippet-heading" data-type="ui"><span>Split layers · Shell</span><button type="button" data-copy="split-layers" hidden>Copy</button></div>
+          <pre><code id="split-layers">npx -y __MUSIC_PACKAGE__ media stems mix.wav --out layers</code></pre>
+          <p>Play <code>layers/harmonic.wav</code> and <code>layers/percussive.wav</code> together. Both start at the same time.</p>
+          <p>For a separate melody recording named <code>line.wav</code>, turn the pitches into MIDI and an editable score.</p>
+          <div class="snippet-heading" data-type="ui"><span>Find notes · Shell</span><button type="button" data-copy="find-notes" hidden>Copy</button></div>
+          <pre><code id="find-notes">npx -y __MUSIC_PACKAGE__ media notes line.wav --out take</code></pre>
+          <p>Check <code>take/notes.mid</code> against the recording. The <a href="#media">recording guide</a> covers combining parts into a single score, separating instruments with Demucs, and transcribing chords with Basic Pitch.</p>
         </section>
         <section id="agents">
           <h2>Write music with a coding agent</h2>
-          <p>Give your agent a tempo, a key, and one musical instruction you can check by ear. Ask for a link you can play and edit.</p>
-          <pre><code>Read https://vapor.town/music/skill.md and write a hyperpop track at 168 bpm in F minor.
+          <p>Open <a href="/music#style-shoegaze">Gold Window</a> and compare A and B from the same bar. Choose <strong>Copy agent brief</strong> to ask for another version of that phrase. Click the elapsed time to copy a link with the bar number for feedback.</p>
+          <div class="snippet-heading" data-type="ui"><span>Study the edit · Shell</span><button type="button" data-copy="study-notes" hidden>Copy</button></div>
+          <pre><code id="study-notes">npx -y __MUSIC_PACKAGE__ demo shoegaze notes</code></pre>
+          <p>For the same notes in JSON, read <code>highlight.bar</code> for the listening cue and <code>passage.start</code> for the first bar of the edit. In this piece the edit starts before the highlight.</p>
+          <h3>Compare takes while you play</h3>
+          <p>In the <a href="/music">desktop app</a>, loop a phrase and select the bass. In <strong>Agent</strong>, ask for a change you can hear, like “Let the kick play alone on beat one.” Choose <strong>Review</strong> and open <strong>Edit more parts</strong> to include the kick. Check the bars.</p>
+          <p>For a session inside the editor, <a href="/docs/getting-started">install Vapor</a> and configure your subscription. To use another session, choose <strong>Copy request</strong> and paste the JSON reply into Studio.</p>
+          <p>Move a bass note while the agent works. Choose <strong>Hear B</strong>, then <strong>Review B</strong>. Pick the bass from A and the kick from B. Choose <strong>Selection</strong> to hear them together and <strong>Keep selection</strong> to save the edit. Use <strong>New request</strong> to move to another phrase.</p>
+          <p>For a different sound, select a whole scene and choose <strong>Sound only</strong> in the review. Try <a href="#composing-try-another-sound">moving a guitar farther into the room</a> without changing the notes.</p>
+          <h3>Start from a prompt</h3>
+          <p>Give your agent a tempo, a key, and one musical instruction. Ask for a link you can play and edit.</p>
+          <div class="snippet-heading" data-type="ui"><span>Agent request</span><button type="button" data-copy="agent-example" hidden>Copy</button></div>
+          <pre><code id="agent-example">Read https://vapor.town/music/skill.md and write a hyperpop track at 168 bpm in F minor.
 Split an arpeggio between two plucks and let a saw answer in the second bar.
 Return a playable link.</code></pre>
           <p>For <span data-harness>Claude Code</span>, save the skill as <code>~/.claude/skills/vapor-music/SKILL.md</code>. For an agent without web access, paste the skill into the conversation.</p>
           <p class="row" data-type="ui">
-            <button id="copy-skill" type="button" class="primary">Copy the skill</button>
+            <button id="copy-skill" type="button" class="primary" hidden aria-live="polite">Copy the skill</button>
             <a id="skill-link" href="/music/skill.md" download="SKILL.md">Download SKILL.md</a>
           </p>
           <div class="setup-request">
@@ -119,27 +169,117 @@ Return a playable link.</code></pre>
             <button id="copy-prompt" type="button" aria-live="polite" hidden>Copy prompt</button>
           </div>
           <p>Use Node.js 20 or later to check a link or inspect a score saved as <code>piece.txt</code>.</p>
-          <pre><code id="check-command">npx -y __MUSIC_PACKAGE__ check "&lt;link&gt;"
-npx -y __MUSIC_PACKAGE__ inspect - &lt; piece.txt</code></pre>
+          <div class="snippet-heading" data-type="ui"><span>Check a link · Shell</span><button type="button" data-copy="check-command" hidden>Copy</button></div>
+          <pre><code id="check-command">npx -y __MUSIC_PACKAGE__ check "&lt;link&gt;"</code></pre>
+          <div class="snippet-heading" data-type="ui"><span>Inspect a file · Shell</span><button type="button" data-copy="inspect-command" hidden>Copy</button></div>
+          <pre><code id="inspect-command">npx -y __MUSIC_PACKAGE__ inspect - &lt; piece.txt</code></pre>
           <p>The inspection JSON includes syntax tokens, scene and part declarations, and diagnostic ranges. The editor uses those ranges to select the source of a warning when you click it.</p>
         </section>
         <section id="dj">
-          <h2>Write the next track for a live DJ set</h2>
-          <p>Play a score, open <strong>DJ set</strong>, and choose <strong>Copy agent brief</strong>. Give the JSON to your coding agent as <code>brief.json</code>. It describes the score, the current scene and chord, tempo, key and meter, and identifies this listening session.</p>
+          <h2>Direct a live DJ set</h2>
+          <h3>Plan a queue on desktop</h3>
+          <p>Open <strong>DJ set</strong> and choose <strong>Play set</strong>. Choose <strong>Pin next</strong> to keep a track at the front of the queue. Describe a direction, choose an agent, and select <strong>Review request</strong>. With <a href="/docs/getting-started">Vapor</a> and a configured subscription, start a session to let the agent replace unpinned tracks as you listen. You can also choose <strong>Copy request</strong> and bring back a queue from another session.</p>
+          <p>Mark a bar with <strong>More like this</strong> or <strong>Less like this</strong>. Ask for another pass in the terminal. For example, “Keep the bass pattern from the bar I marked. Give the horns eight bars off.” The mark records the track and bar. It leaves the wording of the request to you.</p>
+          <p>The agent can use the queue, clock, pins, skips, and marks in <code>deck.json</code> to suggest three tracks. See the <a href="https://github.com/vaportown/vapor-music/blob/v__MUSIC_VERSION__/docs/dj.md#send-a-set-from-a-script">instructions for replying to the set</a>.</p>
+          <div class="snippet-heading" data-type="ui"><span>Read the deck · Shell</span><button type="button" data-copy="live-deck" hidden>Copy</button></div>
+          <pre><code id="live-deck">npx -y __MUSIC_PACKAGE__ set --deck deck.json --count 3</code></pre>
+          <p>With <strong>Auto fill</strong> on, choose <strong>Refill</strong> to hear how your marks change the automatic picks.</p>
+          <p>To try a four-track rise in energy without starting a session, run this command. It starts planning from the Deep house style, <code>club</code>.</p>
+          <div class="snippet-heading" data-type="ui"><span>Plan a set · Shell</span><button type="button" data-copy="lift-set" hidden>Copy</button></div>
+          <pre><code id="lift-set">npx -y __MUSIC_PACKAGE__ set --from club --arc lift --count 4</code></pre>
+          <p>In <strong>Paste a set</strong>, paste the JSON and choose <strong>Use queue</strong>. Check the pinned tracks and the next cue.</p>
+          <h3>Send the next track to the browser</h3>
+          <p>Play a score in the browser. If you opened a shared score, choose <strong>More tools</strong>. Open <strong>DJ set</strong> and choose <strong>Copy agent brief</strong>. Give the JSON to your coding agent as <code>brief.json</code>. It describes the score, the current scene and chord, tempo, key, and meter, and identifies this listening session.</p>
           <p>Use the brief to write a score, or generate one and prepare a handoff link with the released CLI.</p>
-          <pre><code>npx -y __MUSIC_PACKAGE__ new --context brief.json --style club --seed 7 &gt; next.txt
+          <div class="snippet-heading" data-type="ui"><span>Send a track · Shell</span><button type="button" data-copy="send-track" hidden>Copy</button></div>
+          <pre><code id="send-track">npx -y __MUSIC_PACKAGE__ new --context brief.json --style club --seed 7 &gt; next.txt
 npx -y __MUSIC_PACKAGE__ submit - --context brief.json --id take-7 &lt; next.txt</code></pre>
           <p>Open the printed link in the same browser profile as the playing tab. It returns a receipt. The playing tab cues both tracks on one audio clock. Reopening the link retries the same request. A paused or closed set needs a fresh brief.</p>
           <p>An agent with browser access can use the player directly. Read the current context with <code>await vaporMusic.context()</code>. In that browser, submit a new score with a stable request ID.</p>
-          <pre><code>const {context} = await vaporMusic.context()
+          <div class="snippet-heading" data-type="ui"><span>Send a score · JavaScript</span><button type="button" data-copy="js-submit" hidden>Copy</button></div>
+          <pre><code id="js-submit">const {context} = await vaporMusic.context()
 await vaporMusic.submit({version: 1, sessionId: context.sessionId,
   requestId: "take-7", score: nextScore})</code></pre>
           <p data-type="ui"><a href="__MUSIC_BASE__/docs/dj.md">Protocol reference</a> · <a href="__MUSIC_BASE__/track/dj-v1.schema.json">DJ request and context schema</a></p>
         </section>
-        <div id="pages"><p role="status">Loading the score reference…</p></div>
+        <section id="embed">
+          <h2>Embed a music player</h2>
+          <p>To put a tune in a post, open <strong>Edit score</strong> in the <a href="/music/play">browser player</a>, apply your edits with <strong>Play this</strong>, and choose <strong>Embed</strong>. Paste the HTML into a page that allows iframes. The visitor presses Play. Use <strong>Edit a copy</strong> to open the score in a new tab.</p>
+          <pre class="score"><code id="embed-code">__EMBED_CODE__</code></pre>
+          <div class="row"><button type="button" data-copy="embed-code" hidden>Copy HTML</button><a href="/music/embed/#/__COURTYARD__">Open this player</a></div>
+          <p>The fragment after <code>#/</code> contains the score. Anyone who reads the HTML can recover those notes. The player synthesizes them in the browser. For a finished mix with recorded vocals, use an <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/audio">audio element</a> with your rendered file.</p>
+
+          <h3 id="change-bar-example">Change bar three during playback</h3>
+          <p>Use the JavaScript element when your page needs to change the music. Play <em>Courtyard</em> and choose <strong>Raise bar 3</strong> during the first two bars. The melody lands on E instead of C. The bass plays the same A. If the downbeat has passed, the change waits for the next loop.</p>
+          <div class="try live-example">
+            <vapor-score loop score="__COURTYARD__"></vapor-score>
+            <div class="row"><button type="button" class="primary" id="change-bar" disabled>Raise bar 3</button>
+              <output id="edit-result">Press Play to start the loop.</output></div>
+          </div>
+          <p>Call <code>snapshot()</code> when you ask an agent for a change. It reads the score, revision, bar, and time together. Pass that revision to <code>edit()</code> when the agent answers. If another edit has landed, the player rejects the late reply. Setting the <code>score</code> attribute directly stops playback.</p>
+          <pre class="score"><code id="element-code">&lt;vapor-score loop score="__COURTYARD__"&gt;&lt;/vapor-score&gt;</code></pre>
+          <div class="row"><button type="button" data-copy="element-code" hidden>Copy element</button></div>
+          <p>This import uses a bundler or an import map to find <code>vapor-music/element</code>. Register the element once. Call <code>raiseThirdBar()</code> from your own button after playback starts.</p>
+          <pre><code id="live-code">import {defineVaporScore} from 'vapor-music/element'
+
+defineVaporScore()
+const player = document.querySelector('vapor-score')
+
+async function raiseThirdBar() {
+  const {score, revision} = player.snapshot()
+  const next = score.replace('C5B4A4G4', 'E5D5C5B4')
+  try {
+    const cue = await player.edit(next, {
+      bar: 3, expectedRevision: revision
+    })
+    console.log(cue.bar, cue.revision)
+  } catch (error) {
+    console.warn(error.message)
+  }
+}</code></pre>
+          <div class="row"><button type="button" data-copy="live-code" hidden>Copy JavaScript</button><a href="https://github.com/vaportown/vapor-music/blob/v__MUSIC_VERSION__/examples/element.html">Complete HTML example</a></div>
+          <p>Install <code>vapor-music</code> in an empty folder. These commands serve the packaged example on your machine with Python 3. Open <code>http://127.0.0.1:8000/examples/element.html</code>. The example uses a relative import so you can run it without a bundler.</p>
+          <pre class="score"><code id="embed-install">npm install __MUSIC_PACKAGE__
+python3 -m http.server 8000 --bind 127.0.0.1 --directory node_modules/vapor-music</code></pre>
+          <div class="row"><button type="button" data-copy="embed-install" hidden>Copy setup</button></div>
+          <p>For your own controls, <a href="https://github.com/vaportown/vapor-music/blob/v__MUSIC_VERSION__/audio/live.d.mts">createLivePlayer</a> accepts an audio context and an output node. Start playback from a click. Serve the module worker beside the player, or pass <code>createWorker</code> to load a fresh worker for each take. Check the worker URL in your production build.</p>
+          <p>Both players take a compact v19 score with no warnings, up to four minutes, 128 scenes, 20,000 notes, and 65,536 characters. While a replacement loads, the previous take plays. A stale revision or an invalid edit rejects the promise. Use <code>cancelEdit()</code> to withdraw a pending change.</p>
+        </section>
+        <section id="strudel">
+          <h2>Vapor Music vs. Strudel</h2>
+          <p>Choose Vapor Music to pass a complete arrangement between a web page, a desktop editor, and a coding agent. Choose <a href="https://strudel.cc/">Strudel</a> to perform by rewriting patterns as they cycle. You can embed either one and change the music while it plays.</p>
+          <h3>Try the same edit in both</h3>
+          <p>Use the <a href="#change-bar-example">four-bar player above</a> for Vapor Music. In Strudel, <a href="__STRUDEL_REPL__" rel="noreferrer">open Courtyard in the REPL</a> and play it. Change <code>c5 b4 a4 g4</code> to <code>e5 d5 c5 b4</code> in the third group. Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to update the pattern and <kbd>Ctrl</kbd> + <kbd>.</kbd> to stop. Each group lasts one cycle, two seconds at this tempo. The bass repeats unchanged.</p>
+          <pre class="score"><code id="strudel-code">__STRUDEL_CODE__</code></pre>
+          <div class="row"><button type="button" data-copy="strudel-code" hidden>Copy Strudel pattern</button></div>
+          <p>Both parts use the same pitches and attack times in the two examples. The instruments and envelopes differ. Listen for the downbeat of bar three, four seconds in.</p>
+          <div class="comparison">
+            <section>
+              <h3>What the host stores</h3>
+              <p><strong>Vapor Music</strong> stores a text score with a beginning and an end. Name a part and a bar range, keep a second take, and compare it to the original. Loop playback when you want to repeat a passage.</p>
+              <p><strong>Strudel</strong> stores code for a pattern. <a href="https://strudel.cc/learn/mini-notation/">Mini notation</a> divides time inside cycles. Use <a href="https://strudel.cc/learn/factories/#arrange"><code>arrange</code></a> to set the length of each section in cycles. <a href="https://strudel.cc/technical-manual/internals/#queryarc">queryArc</a> returns events for an interval. Use that model when the performance can grow in several directions without a fixed ending.</p>
+            </section>
+            <section>
+              <h3>What you can embed</h3>
+              <p><strong>Vapor Music</strong> offers a player iframe, a custom element, and a JavaScript transport that can send sound into your own audio graph. A host can accept an agent’s score as data and schedule it at a specific bar. The engine uses the <a href="https://github.com/vaportown/vapor-music/blob/v__MUSIC_VERSION__/LICENSE">MIT license</a>.</p>
+              <p><strong>Strudel</strong> offers <a href="https://strudel.cc/technical-manual/project-start/">iframes, an editor component, and JavaScript packages</a>. Use <code>@strudel/repl</code> if visitors should write live code in your page. Use <code>@strudel/web</code> if your app supplies the controls. Both packages list <a href="https://strudel.cc/technical-manual/project-start/#respect-the-license">AGPL-3.0-or-later</a>.</p>
+            </section>
+            <section>
+              <h3>What leaves the session</h3>
+              <p><strong>Vapor Music</strong> produces a playable link, a MIDI file, a stereo WAV, and <a href="#export">aligned stems</a>. The score is also the input for the CLI, so a build can render the same arrangement without a browser.</p>
+              <p><strong>Strudel</strong> can <a href="https://strudel.cc/technical-manual/project-start/">share code in a link</a>, <a href="https://strudel.cc/learn/input-output/">send MIDI to another instrument</a>, and <a href="https://unpkg.com/@strudel/webaudio@1.4.0/webaudio.mjs">render audio for a range of cycles</a>.</p>
+            </section>
+          </div>
+          <p>We tested this melody in Chromium with <a href="https://github.com/vaportown/vapor-music/releases/tag/v__MUSIC_VERSION__">Vapor Music __MUSIC_VERSION__</a> and <a href="https://www.npmjs.com/package/@strudel/web/v/1.4.0">@strudel/web 1.4.0</a>. Both played the four bars, accepted the higher phrase, and rendered WAV audio. The tests cover this passage and these versions.</p>
+          <p>If your application already owns every event and needs a clock for synths and effects, consider <a href="https://tonejs.github.io/guides/basics/transport/">Tone.js Transport</a>.</p>
+          <p>Choosing a tool for writing or performing music? <a href="/compare/vapor-music-vs-strudel-and-sonic-pi">Compare six ways to edit the next bar</a>, including Sonic Pi and BeepBox.</p>
+        </section>
+        <div id="pages">__GUIDE_PAGES__</div>
         <noscript><p><a href="__MUSIC_BASE__/docs/language.md">Read the score language in Markdown</a> or <a href="__MUSIC_BASE__/docs/reference.md">look up an instrument or effect</a>.</p></noscript>
       </article>
+     </div>
     </main>
-    <script type="module" src="__MUSIC_BASE__/open/docs.mjs" data-base="__MUSIC_BASE__"></script>
+    __SITE_FOOTER__
+    <script type="module" src="__MUSIC_BASE__/open/docs.mjs"></script>
   </body>
 </html>

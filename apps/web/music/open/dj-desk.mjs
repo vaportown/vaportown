@@ -7,6 +7,7 @@ import {djContext, planTransition, readSubmission} from '../track/dj.mjs';
 import {createDjSession} from './dj-session.mjs';
 import {asScore} from './text.mjs';
 import {check} from '../check.mjs';
+import {scoreURL} from '../track/source.mjs';
 import {styleNames} from '../compose/styles.mjs';
 
 const $ = id => document.getElementById(id);
@@ -18,26 +19,25 @@ function rejection(reason) {
   return reason || 'The playing tab declined this score.';
 }
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-const strategyWord = strategy => strategy === 'blend' ? 'blend' : strategy === 'echo' ? 'echo handoff' : 'quick cut';
+const strategyWord = strategy => ({blend: 'blend', pickup: 'drum pickup', echo: 'echo handoff', cut: 'quick cut'})[strategy];
 
 export function createDjDesk({playback, current, switchTo, generate, onCancel, onEvict, modeControl, announce}) {
   const dialog = $('dj-set');
   let pending = null, lastReceipt = '', lastKey = '';
+  // The gains can be changing before the main thread receives the cue marker.
+  const phase = (progress = playback.transitionProgress) => pending ? progress?.phase ?? pending.phase : 'idle';
   const getContext = () => {
     const {score, performance, recipe} = current();
     if (!playback.playing || !performance?.sections.length) return null;
     return {...djContext(score, performance, Math.min(performance.seconds, playback.time)), mix: recipe || undefined,
-      upNext: pending ? {title: pending.title, phase: pending.phase, strategy: pending.plan.strategy, auto: pending.origin === 'auto'} : null,
+      upNext: pending ? {title: pending.title, phase: phase(), strategy: pending.plan.strategy, auto: pending.origin === 'auto'} : null,
       skill: new URL('/music/skill.md', location.origin).href};
   };
   const session = createDjSession({
     styleNames,
     getContext,
-    onEvict: () => {
-      pending = null;
-      refresh(true);
-      onEvict?.();
-    },
+    // Pause settles the mixer first. It can still report a completed fade.
+    onEvict,
     accept: request => queue(request.score, request.mix, 'Submission', true, {origin: 'explicit', mode: 'soon', replaceAuto: true}),
   });
   function receipt(message, quiet = false) {
@@ -49,46 +49,52 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
 
   function queue(score, recipe, author, syncControls = true, {origin = 'explicit', mode = 'soon', replace = false, replaceAuto = true} = {}) {
     if (!playback.playing) return refusal('Start playback before submitting a track.');
-    const canSupersede = pending && pending.phase !== 'mixing' && (replace || (replaceAuto && pending.origin === 'auto'));
+    const canSupersede = pending && phase() !== 'mixing' && (replace || (replaceAuto && pending.origin === 'auto'));
     if (pending && !canSupersede) return refusal('A track is already on deck. Submit a new request after it plays.');
     let result, plan;
     try {
       score = asScore(score);
       result = check(score);
       if (!result.performance.events.length) return refusal('The submitted score has no playable notes.');
+      // open() preserves a score with warnings verbatim. Its URL must survive
+      // the handoff before we let that score reach the incoming deck.
+      if (result.warnings.length) scoreURL(score);
       const leadSeconds = mode === 'outro' ? 1.5 : .9;
-      plan = planTransition(current().performance, result.performance, {at: playback.time, leadSeconds, mode});
+      plan = planTransition(current().performance, result.performance, {at: playback.time, leadSeconds, mode, drums: true});
     } catch (error) { return refusal(error.message); }
     const next = {
       score, recipe, author, syncControls, origin, mode, result, plan,
       phase: 'preparing', title: result.track.title || 'Untitled',
     };
-    const shouldReplace = Boolean(pending);
-    pending = next;
-    lastReceipt = '';
+    const previous = playback.transitionState;
     try {
       const completion = playback.transition(score, plan, {
         origin,
         cueKind: mode === 'outro' ? 'outro' : 'soon',
-        replace: shouldReplace,
+        replace: Boolean(pending),
       });
       Promise.resolve(completion).then(state => {
-        if (pending === next && !state?.replaced) changed(state);
+        if (pending === next) changed(state);
       }, error => {
         if (pending === next) changed({phase: 'failed', reason: error.message});
       });
-    } catch (error) { pending = null; refresh(true); return refusal(error.message); }
-    if (!playback.transitionState) {
-      pending = null;
+    } catch (error) { return refusal(error.message); }
+    // The clock can pass the cue even while checking the new score. On
+    // refusal the mixer retains its state object and the old cue stays ours.
+    const accepted = playback.transitionState;
+    if (!accepted || accepted === previous) {
       refresh(true);
       return refusal('The next track could not be cued. Try again while the current track is playing.');
     }
-    refresh(true);
-    return {status: 'queued', title: next.title, plan};
+    pending = next;
+    lastReceipt = '';
+    // The mixer publishes its first state synchronously inside transition().
+    changed(accepted);
+    return {status: 'queued', title: next.title, plan: next.plan};
   }
 
   function fadeNow() {
-    if (!pending || pending.phase === 'mixing' || !playback.playing) return false;
+    if (!pending || phase() === 'mixing' || !playback.playing) return false;
     const answer = queue(pending.score, pending.recipe, pending.author, pending.syncControls, {
       origin: 'explicit',
       mode: 'soon',
@@ -102,14 +108,25 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
   }
 
   function cancel(userInitiated = true) {
-    if (!pending) return;
+    if (!pending || phase() === 'mixing') return;
     const wasAuto = pending.origin === 'auto';
     playback.cancelTransition();
     if (userInitiated) onCancel?.(wasAuto);
   }
 
+  // A manual load chooses its own score. The mixer can report a previous
+  // handoff synchronously inside load() before a delayed marker arrives.
+  function beforeLoad() {
+    if (!pending) return;
+    pending = null;
+    receipt('');
+    refresh(true);
+  }
+
   function changed(event) {
-    if (!event || event.replaced || !pending) return;
+    // Replacement, pause, seek, and device interruption all retire the cue.
+    // A successor is installed only after the mixer accepts it.
+    if (!event || !pending) return;
     const phase = event.phase ?? event.status;
     if (!phase || (event.text && event.text !== pending.score)) return;
     if (event.plan) pending.plan = event.plan;
@@ -122,7 +139,7 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
     } else if (phase === 'cancelled' || phase === 'failed') {
       const wasAuto = pending.origin === 'auto';
       pending = null;
-      if (!wasAuto || phase === 'failed') {
+      if ((!wasAuto && !event.replaced) || phase === 'failed') {
         receipt(phase === 'cancelled' ? 'Queued mix cancelled.' : (event.message || event.reason || 'The next score could not be cued.'));
       }
     }
@@ -132,14 +149,15 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
   function refresh(force = false) {
     const progress = playback.transitionProgress;
     const second = Math.floor(playback.time);
+    const currentPhase = phase(progress);
     const pct = progress?.phase === 'mixing' ? Math.round(progress.progress * 100) : -1;
     const wait = progress ? Math.ceil(progress.startsIn) : -1;
-    const key = [dialog.open, playback.playing, second, pending?.score ?? '', pending?.phase ?? '', pct, wait, lastReceipt].join('|');
+    const key = [dialog.open, playback.playing, second, pending?.score ?? '', currentPhase, pct, wait, lastReceipt].join('|');
     if (!force && key === lastKey) return;
     lastKey = key;
 
     const active = current(), plan = pending?.plan;
-    const running = pending?.phase === 'mixing';
+    const running = currentPhase === 'mixing';
     const bars = plan?.barSeconds ? Math.max(1, Math.round(plan.duration / plan.barSeconds)) : null;
     const blendDetail = plan
       ? (plan.strategy === 'blend' && bars ? bars + (bars === 1 ? '-bar blend' : '-bar blend') : strategyWord(plan.strategy))
@@ -147,18 +165,18 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
     const countdown = wait > 0 ? clock(wait) : 'next beat';
     const cue = !pending ? ''
       : running ? 'Mixing · ' + Math.max(1, pct) + '%'
-      : pending.phase === 'preparing' ? 'Preparing'
+      : currentPhase === 'preparing' ? 'Preparing'
       : 'Fade in ' + countdown;
 
     const bar = $('deck-bar');
     if (bar) {
       bar.hidden = !pending;
-      bar.dataset.phase = pending?.phase ?? 'idle';
+      bar.dataset.phase = currentPhase;
       bar.style.setProperty('--mix-progress', running ? (Math.max(0.02, progress?.progress ?? 0) * 100).toFixed(1) + '%' : '0%');
       if (pending) {
         $('deck-badge').textContent = running ? 'Mixing' : pending.origin === 'auto' ? 'Auto-DJ' : 'Up next';
         $('deck-title').textContent = pending.title;
-        $('deck-cue').textContent = running ? blendDetail + ' · ' + Math.max(1, pct) + '%' : blendDetail + ' · ' + (pending.phase === 'preparing' ? 'buffering' : countdown);
+        $('deck-cue').textContent = running ? blendDetail + ' · ' + Math.max(1, pct) + '%' : blendDetail + ' · ' + (currentPhase === 'preparing' ? 'buffering' : countdown);
         $('deck-now').hidden = running || wait <= 2;
         $('deck-cancel').hidden = running;
       }
@@ -218,10 +236,10 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
   dialog.addEventListener('close', () => { $('dj-brief').hidden = true; $('dj-brief').value = ''; });
   dialog.addEventListener('keydown', event => event.stopPropagation());
   return {
-    queue, fadeNow, cancel, changed, refresh, send, submit, session,
+    queue, fadeNow, cancel, beforeLoad, changed, refresh, send, submit, session,
     get pending() { return pending !== null; },
     get pendingOrigin() { return pending?.origin ?? null; },
-    get phase() { return pending?.phase ?? 'idle'; },
+    get phase() { return phase(); },
     receipt,
   };
 }

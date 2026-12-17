@@ -481,15 +481,22 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.12.1/vapor-music-2.12.1.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.13.0/vapor-music-2.13.0.tgz\"",
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v0.0.0/vapor-music-0.0.0.tgz\"",
       "expect": [
         "music.audio",
         "music.chord-lesson",
         "music.cli",
+        "music.coedit",
+        "music.comparison",
+        "music.embed",
         "music.first-light",
         "music.lessons",
+        "music.library",
         "music.midi-editor",
+        "music.queue",
+        "music.recordings",
+        "music.rooms",
         "music.synth-lesson",
         "music.tempo-beat"
       ],
@@ -5736,7 +5743,7 @@
       ]
     },
     "examples.music-only": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "seed === \"7\" ? \"-\" : next",
       "after": "seed === \"7\" ? next : \"-\"",
       "expect": [
@@ -5771,7 +5778,7 @@
       ]
     },
     "music.fallback-parse": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "parse(html, { scriptingEnabled: false })",
       "after": "parse(html, { scriptingEnabled: true })",
       "expect": [
@@ -6053,7 +6060,7 @@
       "repository": "music"
     },
     "music-skill.compare-package": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "assert.ok(readFileSync(join(pkg, file)).equals(readFileSync(join(source, file))),",
       "after": "assert.ok(true || readFileSync(join(pkg, file)).equals(readFileSync(join(source, file))),",
       "expect": [
@@ -6062,7 +6069,7 @@
       "expectBroken": []
     },
     "music-skill.compare-download": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "assert.ok(download.equals(readFileSync(join(pkg, \"skill/SKILL.md\"))),",
       "after": "assert.ok(true || download.equals(readFileSync(join(pkg, \"skill/SKILL.md\"))),",
       "expect": [
@@ -6071,7 +6078,7 @@
       "expectBroken": []
     },
     "music-skill.compare-versioned": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "assert.ok(download.equals(readFileSync(join(build, \"music-assets\", folder, \"skill/SKILL.md\"))),",
       "after": "assert.ok(true || download.equals(readFileSync(join(build, \"music-assets\", folder, \"skill/SKILL.md\"))),",
       "expect": [
@@ -6103,8 +6110,8 @@
     },
     "music-skill.master-settings": {
       "path": "audio/fx.mjs",
-      "before": "ceil: -1, gain: 0, ...settings",
-      "after": "ceil: -1, gain: 0",
+      "before": "...masterDefaults, ...settings",
+      "after": "...masterDefaults",
       "expect": [
         "music.buses"
       ],
@@ -6151,7 +6158,7 @@
     },
     "music-skill.parse-meter": {
       "path": "track/parse.mjs",
-      "before": "track.meter = [Number(match[1]), Number(match[2])];",
+      "before": "track.meter = readMeter(value);",
       "after": "track.meter = [4, 4];",
       "expect": [
         "music.form"
@@ -6211,7 +6218,7 @@
       "repository": "music"
     },
     "music.reference-probe": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "The Music fallback needs",
       "after": "The guide needs",
       "expect": [
@@ -10270,7 +10277,7 @@
     "browser.history-reason": {
       "kind": "document",
       "path": "apps/web/src/data/browser-docs.ts",
-      "before": "For a persistent tab, add `--reason` to `vapor-browser open` or set `reason` in `browser_open`. Keep personal details out of the reason. Press \u2318Y in Vapor Browser and choose **Agents** to see why a page was opened. Scroll for older visits.",
+      "before": "For a persistent tab, add `--reason` to `vapor-browser open` or set `reason` in `browser_open`. Keep personal details out of the reason. Press ⌘Y in Vapor Browser and choose **Agents** to see why a page was opened. Scroll for older visits.",
       "after": "For all tabs, including ephemeral tabs, the reason is recorded.",
       "expect": [
         "browser.commands"
@@ -10279,7 +10286,7 @@
     "browser.history-agents": {
       "kind": "document",
       "path": "apps/web/src/data/browser-docs.ts",
-      "before": "Press \u2318Y in Vapor Browser and choose **Agents** to see why a page was opened.",
+      "before": "Press ⌘Y in Vapor Browser and choose **Agents** to see why a page was opened.",
       "after": "Choose You to see only agent visits.",
       "expect": [
         "browser.commands"
@@ -20076,8 +20083,8 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "19970e424adcd97d68024eaee6f48fcdcef43c1d",
-      "after": "0000000000000000000000000000000000000000",
+      "before": "\n    commit: \"882a453aaf0c0ef0e6d2988213b99f48cc4652aa\",",
+      "after": "\n    commit: \"0000000000000000000000000000000000000000\",",
       "expect": [
         "music.cli"
       ],
@@ -20086,7 +20093,7 @@
       ]
     },
     "music.verified-source": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "\"audio/describe.mjs\", \"audio/fx.mjs\",",
       "after": "\"audio/fx.mjs\",",
       "expect": [
@@ -20095,7 +20102,7 @@
       "expectBroken": []
     },
     "music.verify-control": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "The executable examples use the installed package.",
       "after": "Use the package in this checkout.",
       "expect": [],
@@ -20164,8 +20171,8 @@
     "music.render-control": {
       "repository": "music",
       "path": "audio/mixer.mjs",
-      "before": "voiceBank} = {}, bindings, capture) {",
-      "after": "voiceBank } = {}, bindings, capture) {",
+      "before": "voiceBank, fader} = {}, bindings, capture, history) {",
+      "after": "voiceBank, fader } = {}, bindings, capture, history) {",
       "expect": [],
       "expectBroken": []
     },
@@ -20185,7 +20192,8 @@
       "pointer": "/audio.buses/fingerprint",
       "value": "0000000000000000000000000000000000000000000000000000000000000000",
       "expect": [
-        "music.buses"
+        "music.buses",
+        "music.rooms"
       ],
       "expectBroken": []
     },
@@ -20195,10 +20203,12 @@
       "pointer": "/audio.buses/assessment",
       "value": "contradicted",
       "expect": [
-        "music.buses"
+        "music.buses",
+        "music.rooms"
       ],
       "expectBroken": [
-        "music.buses"
+        "music.buses",
+        "music.rooms"
       ]
     },
     "music-proof.audio.buses.date": {
@@ -20510,7 +20520,7 @@
       ]
     },
     "music-pack.verify-words": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "[\"light\", \"night\"]);",
       "after": "[\"wrong\"]);",
       "expect": [
@@ -20519,7 +20529,7 @@
       "expectBroken": []
     },
     "music-pack.verify-channels": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "right < left / 100",
       "after": "right < left",
       "expect": [
@@ -20528,7 +20538,7 @@
       "expectBroken": []
     },
     "music-pack.verify-links": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "matches[0].raw.trim() === \"## \" + title",
       "after": "true",
       "expect": [
@@ -20537,7 +20547,7 @@
       "expectBroken": []
     },
     "music-pack.verify-bytes": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "take[44] ^= 1;",
       "after": "take[44] ^= 0;",
       "expect": [
@@ -20546,7 +20556,7 @@
       "expectBroken": []
     },
     "music-pack.verify-control": {
-      "path": "scripts/content-examples.mjs",
+      "path": "scripts/content-music.mjs",
       "before": "The left-only take should be audible",
       "after": "The input tone should play",
       "expect": [],
@@ -32440,6 +32450,578 @@
       "after": "Combine all dates",
       "expect": [
         "news.research"
+      ]
+    },
+    "music.library-source": {
+      "path": "apps/web/music/demos.mjs",
+      "before": "checkLink(replaceClip(score, song))",
+      "after": "checkLink(score)",
+      "expect": [
+        "music.library"
+      ]
+    },
+    "music.library-copy": {
+      "kind": "document",
+      "path": "apps/web/music/landing.html",
+      "before": "compare one phrase in A/B",
+      "after": "compare an entire arrangement in A/B",
+      "expect": [
+        "music.library"
+      ]
+    },
+    "music.library-control": {
+      "repository": "music",
+      "path": "compose/production.mjs",
+      "before": "Write a fresh instrumental draft",
+      "after": "Compose a fresh instrumental draft",
+      "expect": []
+    },
+    "music.rooms-source": {
+      "repository": "music",
+      "path": "audio/rooms.mjs",
+      "before": "chamber: {size: 43, decay: 14",
+      "after": "chamber: {size: 43, decay: 1",
+      "expect": [
+        "music.rooms"
+      ]
+    },
+    "music.rooms-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "The larger room holds the note longer",
+      "after": "The larger room cuts the tail",
+      "expect": [
+        "music.rooms"
+      ]
+    },
+    "music.rooms-control": {
+      "repository": "music",
+      "path": "audio/rooms.mjs",
+      "before": "export function springFilter(rate, hz)",
+      "after": "export function alternateSpring(rate, hz)",
+      "expect": []
+    },
+    "music.recordings-source": {
+      "repository": "music",
+      "path": "audio/recording.mjs",
+      "before": "export async function splitRecording(",
+      "after": "export async function splitMix(",
+      "expect": [
+        "music.recordings"
+      ]
+    },
+    "music.recordings-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "layers/harmonic.wav",
+      "after": "layers/vocals.wav",
+      "expect": [
+        "music.recordings"
+      ]
+    },
+    "music.recordings-control": {
+      "repository": "music",
+      "path": "audio/analyze.mjs",
+      "before": "export function envelopeCurve(",
+      "after": "export function previewEnvelope(",
+      "expect": []
+    },
+    "music.coedit-source": {
+      "repository": "music",
+      "path": "studio/live-revision.mjs",
+      "before": "export function reviewBars(",
+      "after": "export function reviewSounds(",
+      "expect": [
+        "music.coedit"
+      ]
+    },
+    "music.coedit-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "Move a bass note",
+      "after": "Delete the bass part",
+      "expect": [
+        "music.coedit"
+      ]
+    },
+    "music.coedit-control": {
+      "repository": "music",
+      "path": "studio/live-revision.mjs",
+      "before": "export function moveTakes(",
+      "after": "export function reorderTakes(",
+      "expect": []
+    },
+    "music.queue-source": {
+      "repository": "music",
+      "path": "compose/set.mjs",
+      "before": "export function applySet(",
+      "after": "export function reviseSet(",
+      "expect": [
+        "music.queue"
+      ]
+    },
+    "music.queue-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "--deck deck.json --count 3",
+      "after": "--deck deck.json --count 0",
+      "expect": [
+        "music.cli",
+        "music.queue"
+      ]
+    },
+    "music.queue-control": {
+      "repository": "music",
+      "path": "compose/set.mjs",
+      "before": "export const arcs =",
+      "after": "export const shapes =",
+      "expect": []
+    },
+    "music.embed-source": {
+      "repository": "music",
+      "path": "audio/live.mjs",
+      "before": "expectedRevision!==undefined && expectedRevision!==revision",
+      "after": "expectedRevision!==undefined && expectedRevision===revision",
+      "expect": [
+        "music.embed"
+      ]
+    },
+    "music.embed-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "the player rejects the late reply",
+      "after": "the player accepts the late reply",
+      "expect": [
+        "music.embed"
+      ]
+    },
+    "music.embed-control": {
+      "repository": "music",
+      "path": "audio/live.mjs",
+      "before": "function indexAt(starts, seconds)",
+      "after": "function barIndex(starts, seconds)",
+      "expect": []
+    },
+    "music.comparison-source": {
+      "path": "apps/web/music/guide.mjs",
+      "before": "const pattern = `setcps(0.5)",
+      "after": "const pattern = `setcps(0.25)",
+      "expect": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "Each group lasts one cycle",
+      "after": "Each group lasts two cycles",
+      "expect": [
+        "music.comparison"
+      ]
+    },
+    "music-proof.studio.listening.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.listening/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.library"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.studio.listening.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.listening/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.library"
+      ],
+      "expectBroken": [
+        "music.library"
+      ]
+    },
+    "music-proof.studio.listening.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.listening/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.audio.recordings.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recordings/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.audio.recordings.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recordings/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": [
+        "music.recordings"
+      ]
+    },
+    "music-proof.audio.recordings.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recordings/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.session.takes.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/session.takes/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.coedit"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.session.takes.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/session.takes/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.coedit"
+      ],
+      "expectBroken": [
+        "music.coedit"
+      ]
+    },
+    "music-proof.session.takes.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/session.takes/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.studio.selection.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.selection/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.coedit"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.studio.selection.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.selection/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.coedit"
+      ],
+      "expectBroken": [
+        "music.coedit"
+      ]
+    },
+    "music-proof.studio.selection.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.selection/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.studio.sound.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.sound/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.coedit"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.studio.sound.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.sound/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.coedit"
+      ],
+      "expectBroken": [
+        "music.coedit"
+      ]
+    },
+    "music-proof.studio.sound.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/studio.sound/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.dj.set.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/dj.set/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.queue"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.dj.set.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/dj.set/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.queue"
+      ],
+      "expectBroken": [
+        "music.queue"
+      ]
+    },
+    "music-proof.dj.set.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/dj.set/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.audio.live.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.live/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.embed"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.audio.live.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.live/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.embed"
+      ],
+      "expectBroken": [
+        "music.embed"
+      ]
+    },
+    "music-proof.audio.live.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.live/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.guide-media": {
+      "repository": "music",
+      "path": "docs/media.md",
+      "before": "# Split a recording or turn it into MIDI",
+      "after": "# Overview",
+      "expect": [
+        "music.recordings",
+        "music.reference"
+      ],
+      "expectBroken": [
+        "music.reference"
+      ]
+    },
+    "music.comparison-ref-mini-notation": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://strudel.cc/learn/mini-notation/\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-ref-arrange": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://strudel.cc/learn/factories/#arrange\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-ref-queryarc": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://strudel.cc/technical-manual/internals/#queryarc\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-ref-respect-the-license": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://strudel.cc/technical-manual/project-start/#respect-the-license\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-ref-input-output": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://strudel.cc/learn/input-output/\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-ref-webaudio": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://unpkg.com/@strudel/webaudio@1.4.0/webaudio.mjs\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-ref-1": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://www.npmjs.com/package/@strudel/web/v/1.4.0\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-ref-transport": {
+      "path": "apps/web/music/docs.html",
+      "before": "\"https://tonejs.github.io/guides/basics/transport/\"",
+      "after": "\"https://example.com/\"",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.guide-first-light": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "v19.First-Light/tempo=118",
+      "after": "v19.First-Light/tempo=168",
+      "expect": [
+        "music.first-light"
+      ],
+      "expectBroken": [
+        "music.first-light"
+      ]
+    },
+    "music.guide-draft": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "drafts.get(next) ??",
+      "after": "drafts.get(next) ||",
+      "expect": [
+        "music.first-light"
+      ]
+    },
+    "music.guide-draft-label": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "This tab keeps each draft until you reload the guide",
+      "after": "Reload to restore your draft",
+      "expect": [
+        "music.first-light"
+      ]
+    },
+    "music.rooms-measure": {
+      "path": "apps/web/music/guide.mjs",
+      "before": "rate / 50",
+      "after": "rate / 25",
+      "expect": [
+        "music.rooms"
+      ]
+    },
+    "music.rooms-compare": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "toggle(button, pair[space].score);",
+      "after": "toggle(button, pair.booth.score);",
+      "expect": [
+        "music.rooms"
+      ],
+      "expectBroken": [
+        "music.rooms"
+      ]
+    },
+    "music.rooms-plot": {
+      "path": "apps/web/music/docs.html",
+      "kind": "document",
+      "before": "Each line shows the first 3.2 seconds",
+      "after": "Each line shows the first 16 seconds",
+      "expect": [
+        "music.rooms"
+      ]
+    },
+    "music.guide-original": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "button === playExample ? selected.text : read()",
+      "after": "button === playExample ? read() : read()",
+      "expect": [
+        "music.first-light"
+      ],
+      "expectBroken": [
+        "music.first-light"
+      ]
+    },
+    "music.comparison-share-link": {
+      "path": "apps/web/src/data/music-comparison.ts",
+      "before": "A pattern URL and any external samples it needs",
+      "after": "An audio recording without the code",
+      "expect": [
+        "music.comparison"
+      ],
+      "expectBroken": [
+        "music.comparison"
+      ]
+    },
+    "music.comparison-column": {
+      "path": "apps/web/src/data/music-comparison.ts",
+      "before": "What to pass to a collaborator",
+      "after": "What to share",
+      "expect": []
+    },
+    "music.recordings-midi-dialog": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "choose <strong>Save MIDI</strong> before leaving the dialog",
+      "after": "choose Save WAV after leaving the dialog",
+      "expect": [
+        "music.recordings",
+        "music.sharing"
       ]
     }
   }

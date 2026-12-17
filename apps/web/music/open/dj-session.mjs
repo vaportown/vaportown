@@ -149,7 +149,7 @@ export function createDjSession({getContext, accept, onEvict, styleNames = [], b
     return request.version === 1 &&
       typeof request.sessionId === 'string' && idPattern.test(request.sessionId) &&
       typeof request.requestId === 'string' && idPattern.test(request.requestId) &&
-      typeof request.score === 'string' && request.score.length > 0 && request.score.length <= 16384;
+      typeof request.score === 'string' && request.score.length > 0 && request.score.length <= 32768;
   }
 
   function receive(message) {

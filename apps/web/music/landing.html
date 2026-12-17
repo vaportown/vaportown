@@ -1,19 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system" data-palette="paper">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#121212" />
-    <title>Vapor Music · Write and share playable scores</title>
-    <meta name="description" content="Download Vapor Music for macOS or Linux. Compare takes with your coding agent beside the score, or play and share music in your browser." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#d6d4cd" />
+    <title>Vapor Music · Compose with a coding agent and embed playable scores</title>
+    <meta name="description" content="Download Vapor Music for Mac or Linux to write with your coding agent. Play a score in your browser, share a link, or embed the music engine in your app." />
     <link rel="canonical" href="https://vapor.town/music" />
     <link rel="alternate" type="text/markdown" title="Vapor Music agent skill" href="/music/skill.md" />
     <link rel="icon" type="image/svg+xml" href="/brand/vapor-music.svg" />
     <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="__MUSIC_BASE__/open/site.css" />
+    <script type="module" src="__MUSIC_BASE__/open/navigation.mjs"></script>
     <link rel="stylesheet" href="__MUSIC_BASE__/open/landing.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Vapor Music · Write and share playable scores" />
+    <meta property="og:title" content="Vapor Music · Compose with a coding agent and embed playable scores" />
     <meta property="og:description" content="Open a score, change a note, and share your version in a link." />
     <meta property="og:url" content="https://vapor.town/music" />
     <meta property="og:image" content="https://vapor.town/og/vapor-music.png" />
@@ -21,46 +25,68 @@
     <script type="module" src="__MUSIC_BASE__/open/landing.mjs"></script>
   </head>
   <body>
-    <nav aria-label="Vapor">
-      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="24" height="24" alt="" />Vapor</a>
-      <a href="/music/docs#lessons">Lessons</a>
-      <a href="/music/docs">Guide</a>
-      <a href="/music/skill.md">Agent skill</a>
-    </nav>
-    <main>
-      <header>
-        <div>
-          <h1><img src="/brand/vapor-music.svg" width="56" height="56" alt="" />Vapor Music</h1>
-          <p>Loop a bass line and ask your coding agent for a second take. Read the replies beside the score and compare both versions.</p>
-          <div class="links">
-            <a href="/music/play">Play in browser <span aria-hidden="true">→</span></a>
-            <a href="__DESKTOP_GUIDE__#ask-for-a-take">Agent setup <span aria-hidden="true">↗</span></a>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <symbol id="copy" viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M10 3V2H2V10H3"/></symbol>
+    </svg>
+    __MUSIC_NAV__
+    <main id="main">
+      <header class="panel t-dark">
+        <div class="panel-inner">
+          <div class="hero-grid">
+            <div class="hero-claim-col">
+              <p class="eyebrow-quiet" data-type="ui">Compose with a coding agent</p>
+              <h1 class="hero-claim"><img src="/brand/vapor-music.svg" width="48" height="48" alt="" />Vapor Music</h1>
+              <p class="hero-sub">Loop eight bars in the desktop app. Ask your agent to rewrite the guitar while the band plays. Compare takes and share the song as a text score that plays in a browser or your own app.</p>
+              <div class="actions">
+                <a class="btn btn-primary" aria-label="Download for Mac, Apple silicon, macOS 13 or later" href="__DESKTOP_DOWNLOAD__/Vapor-Music-darwin-arm64.dmg">
+                  <span class="download-label"><span class="platform-icon" aria-hidden="true">&#xf179;</span> <span><span class="download-verb">Download for </span>Mac</span></span>
+                  <small>Apple silicon <span>macOS 13+</span></small>
+                </a>
+                <a class="btn" aria-label="Download for Linux, x64 desktop" href="__DESKTOP_DOWNLOAD__/Vapor-Music-linux-x64.tar.gz">
+                  <span class="download-label"><span class="platform-icon" aria-hidden="true">&#xf31a;</span> <span><span class="download-verb">Download for </span>Linux</span></span>
+                  <small>x64 desktop <span>tar.gz</span></small>
+                </a>
+                <div class="release">
+                  <a href="__DESKTOP_GUIDE__#ask-for-a-take">Agent setup</a>
+                  <a href="__DESKTOP_GUIDE__">Install guide</a>
+                  <a href="__DESKTOP_RELEASE__">Checksums</a>
+                </div>
+              </div>
+            </div>
+            <div class="hero-term-col">
+              __FEATURE__
+            </div>
           </div>
-        </div>
-        <div class="actions">
-          <a class="primary" aria-label="Download for Mac, Apple silicon, macOS 13 or later" href="__DESKTOP_DOWNLOAD__/Vapor-Music-darwin-arm64.dmg">
-            <span class="download-label"><span class="platform-icon" aria-hidden="true">&#xf179;</span> <span><span class="download-verb">Download for </span>Mac</span></span>
-            <small>Apple silicon <span>macOS 13+</span></small>
-          </a>
-          <a aria-label="Download for Linux, x64 desktop" href="__DESKTOP_DOWNLOAD__/Vapor-Music-linux-x64.tar.gz">
-            <span class="download-label"><span class="platform-icon" aria-hidden="true">&#xf31a;</span> <span><span class="download-verb">Download for </span>Linux</span></span>
-            <small>x64 desktop <span>tar.gz</span></small>
-          </a>
-          <div class="release">
-            <a href="__DESKTOP_GUIDE__">Install guide</a>
-            <a href="__DESKTOP_RELEASE__">Checksums</a>
+          <div class="paths">
+            <section>
+              <h2><a href="/music/play">Play in browser →</a></h2>
+              <p>Change the notes or tempo and send a link. Anyone who opens it can edit their own copy.</p>
+            </section>
+            <section>
+              <h2><a href="/music/docs#dj">Direct a DJ set →</a></h2>
+              <p>Pin a track and mark a groove you like. Your agent can plan the next mix while you listen.</p>
+            </section>
+            <section>
+              <h2><a href="/music/docs#recording">Transcribe audio →</a></h2>
+              <p>Split a recording, try its melody in your song, and save the notes as MIDI. Run the same steps from the CLI.</p>
+            </section>
+            <section>
+              <h2><a href="/music/docs#embed">Embed the engine →</a></h2>
+              <p>Embed a player. Use the MIT JavaScript package to edit a bar during playback or render a WAV in Node.js. <a href="/music/docs#strudel">Compare with Strudel</a>.</p>
+            </section>
           </div>
         </div>
       </header>
-      <section aria-labelledby="listen">
+      <section class="panel t-paper library" aria-labelledby="listen">
+       <div class="panel-inner">
         <div class="heading">
-          <h2 id="listen">Style library</h2>
+          <h2 class="section-title" id="listen">Style library</h2>
           <span>Vapor Music · Mix and phrase edits by <span data-harness>Codex</span></span>
         </div>
         <div class="filters" hidden>
           <label class="search">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input type="search" id="query" aria-label="Search by style or track" placeholder="Find a style or track" aria-keyshortcuts="/" autocomplete="off" />
+            <input type="search" id="query" aria-label="Search styles, tracks, instruments, or production notes" placeholder="Style, track, sound" aria-keyshortcuts="/" autocomplete="off" />
             <kbd>/</kbd>
           </label>
           <select id="family" aria-label="Style" data-search-placeholder="Find a style or family">
@@ -69,12 +95,13 @@
           <output id="count" for="query family"></output>
           <button id="pause" hidden><span></span><span></span></button>
         </div>
-        <p class="hint">Play a highlight or drag across a score to cue a moment. Copy the time to share feedback.</p>
+        <p class="hint">Explore __MUSIC_STYLES__ arrangements. Play a highlight, compare one phrase in A/B, or open the score. Tap the time to copy the track and bar number.</p>
         <p id="empty" hidden>No matching tracks. <button>Show all styles</button></p>
-        <p id="status" role="status"></p>
+        <p id="status" data-type="ui" role="status"></p>
         <ol data-type="ui">__DEMOS__</ol>
+       </div>
       </section>
-      <footer>
+      <section class="panel t-light start" aria-label="Write a score"><div class="panel-inner">
         <p>Open a score, choose <strong>Edit score</strong>, change the tempo, and press <strong>Play this</strong>. <strong>Share</strong> copies a link that contains the score and leaves out your prompt.</p>
         <a href="/music/docs#lessons">Try a lesson →</a>
         <details>
@@ -82,7 +109,15 @@
           <p id="prompt">Read https://vapor.town/music/skill.md and write an instrumental track. Give me a playable link and a second version with a different bass line. Keep the melody and tempo the same.</p>
           <button id="copy-prompt" disabled>Copy prompt</button>
         </details>
-      </footer>
+      </div></section>
     </main>
+    __SITE_FOOTER__
+    <dialog id="clipboard" aria-labelledby="copy-label">
+      <form method="dialog">
+        <label id="copy-label" for="copy-text">Select and copy the text</label>
+        <button>Close</button>
+      </form>
+      <textarea data-type="code" id="copy-text" readonly rows="8" spellcheck="false"></textarea>
+    </dialog>
   </body>
 </html>

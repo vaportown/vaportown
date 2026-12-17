@@ -91,14 +91,17 @@ export function hookTrack(score, scene, pattern) {
   return write(score, nextId(score.track), scene, pattern);
 }
 
-/** Audition only the active synths, with the scene's timing and sends. */
+// Perform the hook across its scene before taking the listening excerpt.
+// A glide at the start of the next bar can lengthen the last held note.
 export function previewTrack(score, sceneName, pattern) {
   const {track} = score, {section, settings} = context(score, sceneName);
   const layer = lines(nextId(track), pattern);
-  const fields = [field('bars', '1'), field('chords', settings.get('chords') ?? '.')];
+  const fields = [field('bars', String(section.bars)), field('chords', settings.get('chords') ?? '.')];
+  if (section.rubato) fields.push({target: 'tempo', sub: 'rubato',
+    value: section.rubato.map(row => row.slice(1).join('_')).join(',')});
   if (settings.has('energy')) fields.push(field('energy', settings.get('energy')));
   for (const {part, clip} of layer) fields.push(field(part.id, clip));
-  return {...track, key: section.key, tempo: section.tempo, auto: [], parts: layer.map(line => line.part),
+  return {...track, key: section.key, meter: section.meter, tempo: section.tempo, auto: [], parts: layer.map(line => line.part),
     scenes: [{name: sceneName, base: null, fields}], form: [sceneName], formWritten: ''};
 }
 
