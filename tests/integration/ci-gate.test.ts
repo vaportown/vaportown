@@ -53,13 +53,29 @@ it("the required build check reports every failed, cancelled, or skipped prerequ
   }
 });
 
-it("selects every sign-in model and comparison input, including removed files", () => {
+function formalPaths(workflow: string): string[] {
+  const lines = workflow.split("\n").map(line => line.trim());
+  const skip = 'echo "formal=false" >> "$GITHUB_OUTPUT"';
+  const end = lines.indexOf(skip);
+  assert.ok(end > 0 && end === lines.lastIndexOf(skip), "expected one formal selector");
+  assert.deepEqual(lines.slice(end, end + 4), [skip, "else", 'echo "formal=true" >> "$GITHUB_OUTPUT"', "fi"]);
+  const start = lines.lastIndexOf('if git diff --quiet --no-renames "$BASE" "$HEAD" -- \\', end - 1);
+  assert.ok(start >= 0 && start + 1 < end, "expected a path list before formal=false");
+  return lines.slice(start + 1, end).flatMap((line, index, block) => {
+    const suffix = index === block.length - 1 ? "; then" : " \\";
+    assert.ok(line.endsWith(suffix), "expected a continued path list ending in ; then");
+    return line.slice(0, -suffix.length).replaceAll("'", "").split(/\s+/);
+  });
+}
+
+it("rejects an incomplete formal selector even when the sealed selector is intact", () => {
   const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
-  const selector = workflow.match(
-    /if git diff --quiet --no-renames "\$BASE" "\$HEAD" -- \\\n((?: +[^;\n]+\n)* +[^;\n]+); then\s+echo "formal=false" >> "\$GITHUB_OUTPUT"\s+else\s+echo "formal=true" >> "\$GITHUB_OUTPUT"/,
-  )?.[1];
-  assert.ok(selector);
-  const paths = selector.replaceAll("\\\n", " ").replaceAll("'", "").trim().split(/\s+/);
+  assert.throws(() => formalPaths(workflow.replace("formal=false", "other=false")));
+  assert.throws(() => formalPaths(workflow.replace('echo "formal=false"', 'broken\n echo "formal=false"')));
+});
+
+it("selects every sign-in model and comparison input, including removed files", () => {
+  const paths = formalPaths(readFileSync(".github/workflows/ci.yml", "utf8"));
   const match = spawnSync("git", ["ls-files", "-z", "--", ...paths], { encoding: "utf8", timeout: 5000 });
   assert.equal(match.status, 0, match.stderr);
   const files = new Set(match.stdout.split("\0"));
