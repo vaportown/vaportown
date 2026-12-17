@@ -35,6 +35,8 @@ import {
   type LeonidaDisplayMode,
   type LeonidaOceanParams,
 } from "./leonida-ocean.js";
+import { TWILIGHT_FLOATS, TWILIGHT_VECTORS, type TwilightFrame } from "./twilight.js";
+import { TWILIGHT_SKY_WGSL } from "./twilight-shaders.js";
 import { CloudLabWebGpuEngine } from "./cloud-lab-webgpu.js";
 import type { CloudLabPresetId } from "./cloud-lab-forms.js";
 import {
@@ -89,6 +91,7 @@ export interface MetalOceanCamera {
 }
 
 export interface MetalGlassConfig {
+  readonly tableZ?: readonly [number, number];
   readonly position: readonly [number, number, number];
   readonly scale: number;
 }
@@ -290,6 +293,7 @@ struct SceneUniforms {
   eqRow1      : vec4<f32>, // xyz = localToEq row 1, w = twilightFactor
   eqRow2      : vec4<f32>, // xyz = localToEq row 2, w = depthScaleM
   cloudExtra  : vec4<f32>, // x = framePhase, y = cloudW, z = cloudH, w = silverLining
+  tw          : array<vec4<f32>, ${TWILIGHT_VECTORS}>,
 };
 
 struct CloudBrick {
@@ -562,7 +566,10 @@ fn sampleCloudDensityPlanet(p: vec3<f32>, withDetail: bool, hNormOut: ptr<functi
   return d * u.cloudSpec.y * densScale * (1.05 + rain * 0.35);
 }
 
+${TWILIGHT_SKY_WGSL}
+
 fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
+  if (u.tw[0].w > 0.0) { return twilightSky(normalize(rd), includeStars, 2.0 * u.camRight.w / u.screen.y); }
   let sunDir = normalize(u.sunDir.xyz);
   let moonDir = normalize(u.moonDir.xyz);
   let night = u.nightAndBio.x;
@@ -603,7 +610,7 @@ fn evalAtmosphereSky(rd: vec3<f32>, includeStars: bool) -> vec3<f32> {
   var col = mix(mix(skyDay, skyTwi, twilight), skyNit, night);
 
   // Physical Chappuis ozone-absorption Blue Hour dome (-0.8° .. -10.5°, peaking around -4.6° solar depression)
-  let blueHour = smoothstep(0.015, -0.055, sunEl) * smoothstep(-0.185, -0.090, sunEl);
+  let blueHour = smoothstep(-0.185, -0.090, sunEl) * (1.0 - smoothstep(-0.055, 0.015, sunEl));
   if (blueHour > 0.002) {
     let blueZen = vec3<f32>(0.005, 0.022, 0.135);
     let blueMid = mix(vec3<f32>(0.012, 0.056, 0.245), vec3<f32>(0.028, 0.088, 0.305), pow(sunAz, 1.25));
@@ -862,7 +869,7 @@ fn traceContinuousClouds(rd: vec3<f32>, jitter: f32, maxIter: u32, forReflection
 
   let skyZenith = evalAtmosphereSky(vec3<f32>(0.0, 1.0, 0.0), false);
   let skyHoriz = evalAtmosphereSky(normalize(vec3<f32>(rd.x, 0.05, rd.z)), false);
-  let blueHour = smoothstep(0.015, -0.055, sunDir.y) * smoothstep(-0.185, -0.090, sunDir.y);
+  let blueHour = smoothstep(-0.185, -0.090, sunDir.y) * (1.0 - smoothstep(-0.055, 0.015, sunDir.y));
   let dayGain = (1.0 - night) * (1.0 - rain * 0.45) * (1.0 - blueHour * 0.65);
   let twiWarm = twilight * (1.0 - rain * 0.65) * (1.0 - blueHour * 0.78) * smoothstep(-0.10, 0.04, sunDir.y);
   let ambTop = skyZenith * 0.92
@@ -1117,7 +1124,8 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let s8 = loadRaw(p + vec2<i32>(-1, -1), maxC);
 
   // Crisp center-weighted 9-tap spatial filter removes IGN stippling while preserving sharp cauliflower rims!
-  let curSmooth = (s0 * 8.0 + (s1 + s2 + s3 + s4) * 2.0 + (s5 + s6 + s7 + s8)) * (1.0 / 20.0);
+  let filtered = (s0 * 8.0 + (s1 + s2 + s3 + s4) * 2.0 + (s5 + s6 + s7 + s8)) * (1.0 / 20.0);
+  let curSmooth = mix(filtered, s0, tu.dims.w);
 
   let blend = tu.camForward.w;
   if (blend <= 0.01) {
@@ -1382,9 +1390,46 @@ fn evalOceanSurface(worldXZ: vec2<f32>, dist: f32) -> OceanSample {
     let k = waveFreqs[wi];
     let omega = sqrt(9.81 * k) * 0.62;
     let ph = dot(worldXZ, dir) * k - t * omega + f32(wi) * 1.97;
-    let dSlope = cos(ph) * waveAmps[wi] * windScale * capFade;
+    var dSlope = cos(ph) * waveAmps[wi] * windScale * capFade;
+    if (u.tw[0].w > 0.0) {
+      let projected = dot(dir, normalize(worldXZ - u.camPos.xz));
+      let span = 2.0 * u.camRight.w * dist / u.screen.y;
+      let width = k * span * (1.0 + dist * abs(projected) / max(0.5, u.camPos.y));
+      dSlope *= exp(-0.17 * width * width);
+    }
     sx += dir.x * dSlope;
     sz += dir.y * dSlope;
+  }
+
+  if (u.tw[0].w > 0.0 && dist < 95.0) {
+    // Resolve the centimetre-to-metre waves missing between the FFT and
+    // the statistical glint lobe. Deep-water gravity/capillary dispersion:
+    // omega² = g k + (surface tension / density) k³. Wave numbers in rad/m.
+    // As grazing footprints grow, smoothly hand energy back to the lobe.
+    let along = dot(worldXZ, wDir);
+    let crossWind = vec2<f32>(-wDir.y, wDir.x);
+    let across = dot(worldXZ, crossWind);
+    let projectedDir = normalize(worldXZ - u.camPos.xz);
+    let gust = noise2(vec2<f32>(along * 0.72 - t * 0.21, across * 0.38));
+    let drift = noise2(worldXZ * 1.76 - wDir * t * 0.51);
+    let wind = smoothstep(1.0, 11.0, u.oceanSpec.x);
+    let gain = (0.29 + 1.18 * wind) * (0.52 + 1.17 * gust) * (1.0 - smoothstep(46.0, 94.0, dist));
+    let footprint = 2.0 * u.camRight.w * dist / u.screen.y;
+    var shortSlope = vec2<f32>(0.0);
+    for (var j = 0; j < 12; j++) {
+      let band = f32(j);
+      let k = 5.14 * exp2(0.41 * band);
+      let theta = 1.21 * sin(2.43 * band + 0.61);
+      let dir = wDir * cos(theta) + crossWind * sin(theta);
+      let omega = sqrt(k * (9.81 + 0.000074 * k * k));
+      let angle = dot(dir, worldXZ) * k - t * omega * 0.62 + band * 0.91
+        + sin(3.71 * band) * (4.5 * gust + 1.65 * drift);
+      let filterWidth = footprint * k * (1.0 + dist * abs(dot(dir, projectedDir)) / max(0.5, u.camPos.y));
+      let amplitude = 0.034 * exp(-0.058 * band - 0.18 * filterWidth * filterWidth);
+      shortSlope += dir * (cos(angle) * amplitude);
+    }
+    sx += gain * shortSlope.x;
+    sz += gain * shortSlope.y;
   }
 
   let waveSlope = vec2<f32>(sx, sz);
@@ -1505,7 +1550,17 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
 
   // Reflected Sky + Screen-Space Reprojected Volumetric Clouds (1 bilinear fetch -> 5x faster GPU!)
   var reflDir = reflect(rd, N);
+  if (u.tw[0].w > 0.0) {
+    // A second facet occludes a ray directed below the horizon. Approximate
+    // this interreflection without smearing the solar image across troughs.
+    reflDir.y = abs(reflDir.y);
+  }
   reflDir.y = max(reflDir.y, 0.014);
+  // Blend out undersampled facets as the water footprint stretches to the horizon.
+  if (u.tw[0].w > 0.0) {
+    let grazing = smoothstep(48.0, 360.0, dist);
+    reflDir = normalize(mix(reflDir, vec3<f32>(rd.x, 0.035, rd.z), 0.87 * grazing));
+  }
   let reflSky = evalAtmosphereSky(reflDir, false);
   var reflClouds = vec4<f32>(0.0, 0.0, 0.0, 1.0);
   let rFwd = dot(reflDir, u.camForward.xyz);
@@ -1533,7 +1588,7 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   let rain = u.nightAndBio.w;
   let lightDir = select(sunDir, moonDir, night > 0.65);
 
-  let blueHour = smoothstep(0.015, -0.055, sunDir.y) * smoothstep(-0.185, -0.090, sunDir.y);
+  let blueHour = smoothstep(-0.185, -0.090, sunDir.y) * (1.0 - smoothstep(-0.055, 0.015, sunDir.y));
   let dayWaterScale = mix(1.0, 4.4, smoothstep(0.05, 0.50, sunDir.y));
   let sandLit = u.sandColor.rgb * absorb * select(max(sunDir.y, 0.12) * dayWaterScale * 1.18 * (1.0 - rain * 0.45) * (1.0 - blueHour * 0.65), 0.04, night > 0.65);
   let deepDay = mix(vec3<f32>(0.016, 0.168, 0.285) * dayWaterScale, vec3<f32>(0.022, 0.068, 0.118), twilight);
@@ -1565,16 +1620,34 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
     vec3<f32>(0.55, 0.72, 1.0) * ((0.25 + u.moonDir.w * 0.9) * (1.0 - rain * 0.70)),
     night > 0.65,
   );
-  let spec = pow(NdotH, specPow) * specTint * (1.7 / (rough * 12.0 + 0.4)) * specLightVis;
+  var spec = pow(NdotH, specPow) * specTint * (1.7 / (rough * 12.0 + 0.4)) * specLightVis;
+  if (u.tw[0].w > 0.0) {
+    // Cox-Munk isotropic mean square slope. The FFT already resolves the
+    // larger facets. Only the unresolved fraction broadens the sun image.
+    let variance = (0.003 + 0.00512 * u.oceanSpec.x) * mix(0.047, 0.91, smoothstep(6.0, 214.0, dist));
+    let cos2 = max(NdotH * NdotH, 0.001);
+    let slope2 = (1.0 - cos2) / cos2;
+    let ribbon = exp(-slope2 / variance) / (cos2 * cos2);
+    let depth = dot(sunDir, u.camForward.xyz);
+    let proj = vec2<f32>(dot(sunDir, u.camRight.xyz) / u.camUp.w, -dot(sunDir, u.camUp.xyz));
+    let sunUv = vec2<f32>(0.5) + 0.5 * proj / (max(0.05, depth) * u.camRight.w);
+    let visibility = textureSampleLevel(cloudResolvedTex, cloudSamp, clamp(sunUv, vec2<f32>(0.0), vec2<f32>(1.0)), 0.0).a;
+    spec = u.tw[1].rgb * u.tw[1].w * ribbon * (0.04 + 8.1 * visibility);
+  }
 
   let reflCap = mix(0.92, 0.72, smoothstep(0.08, 0.48, sunDir.y));
   var waterCol = mix(bodyCol, envRefl, clamp(fresnel * reflCap, 0.04, reflCap)) + spec;
+  if (u.tw[0].w > 0.0) {
+    let incident = u.tw[6].rgb * 2.3 + u.tw[2].rgb * 0.38;
+    waterCol = mix(bodyCol * incident, envRefl, clamp(fresnel, 0.055, 0.98)) + spec;
+  }
 
   // Breaking wave crest foam & glistening ocean raindrop splash crowns/ripples (diurnal tinted & exposure-matched)
   let dayFoamScale = mix(1.0, 2.35, smoothstep(0.08, 0.48, sunDir.y));
   let foamDay = mix(vec3<f32>(0.90, 0.94, 0.98) * dayFoamScale, vec3<f32>(1.08, 0.78, 0.58), twilight * (1.0 - blueHour));
   let foamTwi = mix(foamDay, vec3<f32>(0.36, 0.52, 0.82), blueHour * 0.88);
-  let foamCol = mix(foamTwi * (1.0 - rain * 0.25), vec3<f32>(0.08, 0.13, 0.20), night);
+  var foamCol = mix(foamTwi * (1.0 - rain * 0.25), vec3<f32>(0.08, 0.13, 0.20), night);
+  if (u.tw[0].w > 0.0) { foamCol = u.tw[6].rgb + 0.57 * u.tw[2].rgb; }
   waterCol = mix(waterCol, foamCol, surf.foam * 0.82);
   if (surf.rainSplash > 0.002) {
     let expInv = 1.0 / max(u.camForward.w, 0.20);
@@ -1629,7 +1702,10 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
     waterCol = u.bioColor.rgb * (bioOnly * 2.4);
   }
 
-  textureStore(outHdr, vec2<i32>(gid.xy), vec4<f32>(waterCol, 1.0));
+  // Distinguish water from sky (1) and the opaque desk pass (0) when
+  // filtering subpixel glitter. The HDR buffer never leaves this pipeline.
+  let mask = select(1.0, 0.5, u.tw[0].w > 0.0);
+  textureStore(outHdr, vec2<i32>(gid.xy), vec4<f32>(waterCol, mask));
 }
 `;
 }
@@ -1771,7 +1847,7 @@ struct GlassUniforms {
   tilt       : vec4<f32>,   // xy = slosh tilt, z = wavyAmt, w = nightFactor
   hemiSky    : vec4<f32>,   // rgb = sky hemi, w = exposureGain
   hemiGround : vec4<f32>,   // rgb = ground hemi, w = rainAmount
-  tableInfo  : vec4<f32>,   // x = halfW (6.1), y = zMin (-1.155), z = zMax (2.395), w = twilightFactor
+  tableInfo  : vec4<f32>,   // x = halfW (6.1), y = zMin, z = zMax, w = twilightFactor
 };
 
 const G_R0 : f32 = 2.75;
@@ -2300,7 +2376,7 @@ fn shadeGlassTable(plCm: vec3<f32>, rd: vec3<f32>) -> vec3<f32> {
 
   // Match createBeveledTableGeometry planar wood UVs + repeat [2.2, 1.0]
   let uRaw = (worldXZ.x + 6.1) / 12.2;
-  let vRaw = (worldXZ.y - 0.62 + 1.775) / 3.55;
+  let vRaw = (worldXZ.y - gu.tableInfo.y) / (gu.tableInfo.z - gu.tableInfo.y);
   let uv = fract(vec2<f32>(uRaw, 1.0 - vRaw) * vec2<f32>(2.2, 1.0));
   let woodSrgb = textureSampleLevel(woodAlbedoTex, repeatSamp, uv, 0.0).rgb;
   let albedo = pow(max(woodSrgb, vec3<f32>(0.0)), vec3<f32>(2.2));
@@ -2759,11 +2835,26 @@ fn fsMain(@builtin(position) fragPos : vec4<f32>) -> @location(0) vec4<f32> {
   let uv = fragPos.xy / max(vec2<f32>(dims), vec2<f32>(1.0));
   let hdrSample = textureLoad(hdrTex, coord, 0);
   var lin = hdrSample.rgb * pu.exposure.x;
-  let skyMask = hdrSample.a;
+  let skyMask = select(0.0, 1.0, hdrSample.a == 1.0);
+  if (hdrSample.a == 0.5) {
+    // A short elliptical reconstruction kernel along wave crests. Reject
+    // foreground taps so the glass, laptop and skyline keep a clean edge.
+    var radiance = hdrSample.rgb * 8.0;
+    var weight = 8.0;
+    for (var y = -1; y <= 1; y++) {
+      for (var x = -1; x <= 1; x++) {
+        if (x == 0 && y == 0) { continue; }
+        let tap = textureLoad(hdrTex, clamp(coord + vec2<i32>(x, y), vec2<i32>(0), dims - vec2<i32>(1)), 0);
+        let w = select(0.0, 1.0 / (0.75 * f32(abs(x)) + 1.25 * f32(abs(y))), tap.a == 0.5);
+        radiance += w * tap.rgb;
+        weight += w;
+      }
+    }
+    lin = pu.exposure.x * radiance / weight;
+  }
 
   let grain = fract(52.9829189 * fract(dot(fragPos.yx, vec2<f32>(0.06711056, 0.00583715))));
-  let beams = lightShafts(uv, grain);
-  lin += beams * skyMask;
+  if (skyMask > 0.0) { lin += lightShafts(uv, grain); }
 
   var mapped = acesFilm(lin);
   // Subtle filmic saturation balance & soft optical vignette
@@ -3096,7 +3187,7 @@ export class WebGpuMetalOceanEngine {
 
   // Reusable per-frame uniform staging buffers (zero per-frame Float32Array GC)
   private readonly fftDataBuf = new Float32Array(8);
-  private readonly sceneDataBuf = new Float32Array(72);
+  private readonly sceneDataBuf = new Float32Array(72 + TWILIGHT_FLOATS);
   private readonly cloudTempDataBuf = new Float32Array(32);
   private readonly presentDataBuf = new Float32Array(16);
   private readonly starDataBuf = new Float32Array(36);
@@ -3161,7 +3252,7 @@ export class WebGpuMetalOceanEngine {
 
     this.sceneUniformBuf = device.createBuffer({
       label: "metal-ocean-scene-u",
-      size: 18 * 16,
+      size: this.sceneDataBuf.byteLength,
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
     });
 
@@ -4117,12 +4208,16 @@ export class WebGpuMetalOceanEngine {
       readonly curatedExposureGain?: number;
       readonly cloudLabPreset?: CloudLabPresetId;
       readonly cloudLabSeed?: number;
+      readonly cloudLabSeconds?: number | undefined;
       readonly cloudLabDirect?: readonly [number, number, number];
       readonly cloudLabSky?: readonly [number, number, number];
       readonly cloudLabBounce?: readonly [number, number, number];
       readonly cloudLabRays?: number;
       readonly cloudLabHaze?: number;
       readonly cloudLabHalo?: number;
+      readonly twilight?: TwilightFrame | undefined;
+      readonly oceanOnly?: boolean;
+      readonly resetHistory?: boolean;
       readonly bypassBackpressure?: boolean;
     },
   ): boolean {
@@ -4199,7 +4294,7 @@ export class WebGpuMetalOceanEngine {
     const modeIndex = DISPLAY_MODE_INDEX[params.displayMode] ?? 0;
     this.cloudFrameCounter = (this.cloudFrameCounter + 1) % 64;
     const histKey = `${params.cloudFormation}|${params.timeOfDayHours.toFixed(2)}|${params.cloudCoverage.toFixed(2)}|${params.cloudDensity.toFixed(2)}|${params.cloudHeightScale.toFixed(2)}|${params.rainAmount.toFixed(2)}|${opts?.naniteCloudBrickDebug ? 1 : 0}`;
-    if (histKey !== this.lastCloudHistKey) {
+    if (opts?.resetHistory || histKey !== this.lastCloudHistKey) {
       this.lastCloudHistKey = histKey;
       this.cloudHistoryValid = false;
     }
@@ -4225,18 +4320,20 @@ export class WebGpuMetalOceanEngine {
       m[6]!, m[7]!, m[8]!, params.shelfDepthScale * 18,
       this.cloudFrameCounter, this.cloudW, this.cloudH, params.cloudSilverLining,
     ]);
+    if (opts?.twilight) sceneData.set(opts.twilight.uniforms, 72);
+    else sceneData[75] = 0;
     this.device.queue.writeBuffer(this.sceneUniformBuf, 0, sceneData);
     this.device.queue.writeBuffer(this.brickCounterBuf, 0, this.brickCounterZero);
 
     // Rotation-only ViewProj for exact sky-ray temporal reprojection
     const curRotViewProj = buildViewProjMat4([0, 0, 0], [fx, fy, fz], camera.fovDeg, aspect, 0.2, 120);
-    const historyBlend = this.cloudHistoryValid ? 0.78 : 0.0;
+    const historyBlend = this.cloudHistoryValid ? 0.78 - 0.42 * Math.abs(opts?.twilight?.warp ?? 0) : 0.0;
     const cloudTempData = this.cloudTempDataBuf;
     cloudTempData.set(this.cloudHistoryValid ? this.prevRotViewProj : curRotViewProj, 0);
     cloudTempData.set([rx, ry, rz, tanHalfFov], 16);
     cloudTempData.set([ux, uy, uz, aspect], 20);
     cloudTempData.set([fx, fy, fz, historyBlend], 24);
-    cloudTempData.set([this.cloudW, this.cloudH, this.cloudFrameCounter, 0], 28);
+    cloudTempData.set([this.cloudW, this.cloudH, this.cloudFrameCounter, opts?.twilight ? 0.55 : 0], 28);
     this.device.queue.writeBuffer(this.cloudTemporalUniformBuf, 0, cloudTempData);
 
     const rainTilt = Math.max(-0.32, Math.min(0.32, Math.cos(windRad) * (0.04 + params.windSpeedMps * 0.015)));
@@ -4296,7 +4393,7 @@ export class WebGpuMetalOceanEngine {
     const shaftEnergy = inFront
       ? Math.min(1, Math.max(0, (edgeMargin + 0.28) * 3.2)) * cloudRays * cloudHaze * cloudHalo
       : 0;
-    const shaftGain = isNightCloud ? 0.85 : 2.15;
+    const shaftGain = opts?.twilight ? 0.72 : isNightCloud ? 0.85 : 2.15;
     const shaftR = Math.sqrt(Math.max(0, cloudDirect[0])) * shaftEnergy * shaftGain;
     const shaftG = Math.sqrt(Math.max(0, cloudDirect[1])) * shaftEnergy * shaftGain;
     const shaftB = Math.sqrt(Math.max(0, cloudDirect[2])) * shaftEnergy * shaftGain;
@@ -4333,9 +4430,10 @@ export class WebGpuMetalOceanEngine {
     this.device.queue.writeBuffer(this.starUniformBuf, 0, starData);
 
     // Update optional MacBook PBR mesh camera, diurnal physical lighting & glass optical caustics
-    const hasGlass = this.glassConfig !== null && this.glassVBuf !== null && this.glassIBuf !== null;
+    const hasGlass = !opts?.oceanOnly && this.glassConfig !== null && this.glassVBuf !== null && this.glassIBuf !== null;
+    const showProps = !opts?.oceanOnly && (this.meshes.length > 0 || hasGlass);
     let shouldTraceCaustics = false;
-    if (this.meshes.length > 0 || hasGlass) {
+    if (showProps) {
       const vp = buildViewProjMat4(pos, tgt, camera.fovDeg, aspect, 0.2, 120);
       const isNight = solar.nightFactor > 0.55;
       const sunUp = Math.max(0, Math.min(1, (solar.sunElevationDeg + 4) / 18));
@@ -4357,7 +4455,10 @@ export class WebGpuMetalOceanEngine {
       const bhKeyG = 0.66 * rainDim * expInv;
       const bhKeyB = 1.16 * rainDim * expInv;
 
-      const keyCol: readonly [number, number, number] = isNight
+      const sky = opts?.twilight;
+      const keyCol: readonly [number, number, number] = sky
+        ? [sky.sunshine[0] * 1.65, sky.sunshine[1] * 1.65, sky.sunshine[2] * 1.65]
+        : isNight
         ? [
             0.42 * (0.45 + solar.moonIllumination * 0.85),
             0.55 * (0.45 + solar.moonIllumination * 0.85),
@@ -4371,14 +4472,16 @@ export class WebGpuMetalOceanEngine {
       const dayHemiR = (0.70 + warmMix * 0.22) * (0.50 + sunUp * 0.24) * expInv;
       const dayHemiG = (0.80 - warmMix * 0.14) * (0.50 + sunUp * 0.24) * expInv;
       const dayHemiB = (0.96 - warmMix * 0.26) * (0.50 + sunUp * 0.24) * expInv;
-      const hemiSky: readonly [number, number, number] = isNight
+      const hemiSky: readonly [number, number, number] = sky
+        ? [sky.ambient[0] * 2.2, sky.ambient[1] * 2.2, sky.ambient[2] * 2.2]
+        : isNight
         ? [0.13, 0.21, 0.35]
         : [
             dayHemiR * (1 - blueHour) + 0.22 * expInv * blueHour,
             dayHemiG * (1 - blueHour) + 0.44 * expInv * blueHour,
             dayHemiB * (1 - blueHour) + 0.88 * expInv * blueHour,
           ];
-      const hemiGround: readonly [number, number, number] = isNight
+      const hemiGround: readonly [number, number, number] = sky ? sky.bounce : isNight
         ? [0.04, 0.08, 0.14]
         : [0.16 * expInv * 0.55, 0.28 * expInv * 0.55, 0.38 * expInv * 0.55];
 
@@ -4468,7 +4571,8 @@ export class WebGpuMetalOceanEngine {
         glassU.set([tiltX, tiltZ, 1.0, solar.nightFactor], 44);
         glassU.set([hemiSky[0], hemiSky[1], hemiSky[2], exposureLin], 48);
         glassU.set([hemiGround[0], hemiGround[1], hemiGround[2], params.rainAmount], 52);
-        glassU.set([6.1, -1.155, 2.395, solar.twilightFactor], 56);
+        const table = this.glassConfig?.tableZ ?? [-1.155, 2.395];
+        glassU.set([6.1, table[0], table[1], solar.twilightFactor], 56);
         this.device.queue.writeBuffer(this.glassUniformBuf, 0, glassU);
 
         // Throttle 36k-ray photon caustic updates per active quality tier (or immediately on light/weather change)
@@ -4542,8 +4646,9 @@ export class WebGpuMetalOceanEngine {
         rays: cloudRays,
         haze: cloudHaze,
         halo: cloudHalo,
-        exposureScale: cloudExpScale,
-        seconds: simTimeSec * (0.65 + params.windSpeedMps * 0.08),
+        twilight: opts?.twilight,
+        exposureScale: opts?.twilight ? 1 : cloudExpScale,
+        seconds: opts?.cloudLabSeconds ?? simTimeSec * (0.65 + params.windSpeedMps * 0.08),
         camRight: [rx, ry, rz],
         camUp: [ux, uy, uz],
         camForward: [fx, fy, fz],
@@ -4618,7 +4723,7 @@ export class WebGpuMetalOceanEngine {
     }
 
     // Pass 4 (Optional): Hardware Depth-Tested Apple Metal PBR Mesh Pass (MacBook + Walnut Ledge + Water Glass!)
-    if (this.meshes.length > 0 || hasGlass) {
+    if (showProps) {
       const meshPass = enc.beginRenderPass({
         label: "metal-macbook-pbr",
         colorAttachments: [

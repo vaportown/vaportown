@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
+import "../styles/seaside.css";
 import * as THREE from "three";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 import {
@@ -14,7 +15,12 @@ import { buildMacBookPro } from "@vaportown/mockups/macbook-geometry";
 import { buildGlassWithCaustics } from "@vaportown/mockups/glass-caustics";
 import { getScenarioById } from "@vaportown/mockups/scenarios";
 import { getThemeById } from "@vaportown/mockups/themes";
-import { MOOD_BY_ID } from "@vaportown/mockups/seascape-sim";
+import { MOOD_BY_ID, type CloudLightingRig } from "@vaportown/mockups/seascape-sim";
+import {
+  TWILIGHT_PRESETS, TWILIGHT_SECONDS, TWILIGHT_WEATHER, TwilightSampler,
+  TWILIGHT_SLIDER_MAX, advanceTwilight, prepareTwilight, twilightLabel, twilightSlider, twilightTime, twilightWeather,
+  type TwilightFrame,
+} from "@vaportown/seascape/twilight";
 import { createVolumetricClouds } from "@vaportown/mockups/volumetric-clouds";
 import {
   DEFAULT_LEONIDA_PARAMS,
@@ -25,10 +31,7 @@ import {
   type LeonidaOceanParams,
 } from "@vaportown/mockups/leonida-ocean";
 import { trackEvent } from "../lib/analytics";
-import {
-  getSeascapeWaveSignal,
-  publishSeascapeSceneFrame,
-} from "../lib/seascape-wave-bus";
+import { publishSeascapeSceneFrame } from "../lib/seascape-wave-bus";
 import { OceanFftGpuEngine } from "./lab/ocean-fft-gpu";
 import { OceanPdeGpuEngine } from "./lab/ocean-pde-gpu";
 import { SkyAtmosphereGpuEngine } from "./lab/sky-atmosphere-gpu";
@@ -74,6 +77,11 @@ declare global {
       readonly gpuUs?: number | null;
       readonly occupiedCloudBricks?: number;
       readonly moodId: SeasideMoodId;
+      readonly skySeconds: number | null;
+      readonly atmosphere: string | null;
+      readonly solarElevation: number;
+      readonly warp: number;
+      readonly oceanOnly: boolean;
       readonly moodLabel: string;
       readonly cloudPreset: SeasideCloudPreset;
       readonly seaLabel: string;
@@ -300,7 +308,7 @@ function createBeveledTableGeometry(width: number, height: number, depth: number
     const x = pos.getX(i);
     const z = pos.getZ(i);
     uv[i * 2 + 0] = (x + hw) / width;
-    uv[i * 2 + 1] = (z + hd) / depth;
+    uv[i * 2 + 1] = (z + hd) / 4.1; // scene units per walnut tile
   }
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   return geo;
@@ -575,16 +583,28 @@ function buildCuratedSeasideScene(
   moodId: SeasideMoodId,
   cloudPreset: SeasideCloudPreset,
   seaState: SeasideSeaStateOverride,
+  twilight: TwilightFrame | undefined,
+  cycling: boolean,
 ): {
+  readonly twilight: TwilightFrame | undefined;
   readonly mood: CuratedMoodSpec;
-  readonly cloudLabel: string;
+  readonly cloudRig: CloudLightingRig;
+  readonly seed: number;
+  readonly darkClarity: number;
   readonly seaLabel: string;
   readonly params: LeonidaOceanParams;
   readonly sunDir: readonly [number, number, number];
   readonly moonDir: readonly [number, number, number];
 } {
-  const mood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
-  const cloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
+  const preset = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
+  const mood = twilight ? {
+    ...preset,
+    phaseLabel: cycling ? twilightLabel(twilight.seconds) : preset.phaseLabel,
+    sunElDeg: twilight.elevation,
+    twilightFactor: Math.min(1, Math.max(0, 1 - twilight.elevation / 12)),
+    nightFactor: Math.max(0, -twilight.elevation / 24),
+    exposureGain: 1,
+  } : preset;
   const seaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Breezy";
 
   const seaProfile =
@@ -617,22 +637,166 @@ function buildCuratedSeasideScene(
     exposureEv: 0.0,
   };
 
+  const spec = MOOD_BY_ID[twilight ? "gold" : moodId];
+  const cloudRig = twilight ? {
+    ...spec.cloudRig,
+    direct: twilight.direct, sky: twilight.ambient, bounce: twilight.bounce,
+    rays: twilight.rays, haze: .84, mist: 1, halo: 1,
+  } : spec.cloudRig;
   return {
     mood,
-    cloudLabel,
+    twilight,
+    cloudRig,
+    seed: spec.defaultSeed,
+    darkClarity: spec.darkSkyClarity,
     seaLabel,
     params,
-    sunDir: unitDirFromAzEl(mood.sunAzDeg, mood.sunElDeg),
+    sunDir: twilight?.sunDir ?? unitDirFromAzEl(mood.sunAzDeg, mood.sunElDeg),
     moonDir: unitDirFromAzEl(mood.moonAzDeg, mood.moonElDeg),
   };
 }
 
-export function LaptopByTheSeaStage() {
+function skyTelemetry({ mood, twilight }: ReturnType<typeof buildCuratedSeasideScene>) {
+  return {
+    moodId: mood.id,
+    moodLabel: mood.phaseLabel,
+    skySeconds: twilight ? twilightTime(twilight.seconds) : null,
+    atmosphere: twilight ? TWILIGHT_WEATHER[twilightWeather(twilight.seconds)]!.name : null,
+    solarElevation: mood.sunElDeg,
+    warp: twilight?.warp ?? 0,
+  };
+}
+
+// Publish only the sun and sea that made it to the screen, including when
+// a manual change arrives during a long frame or an offscreen pause.
+function publishWaveFrame(
+  scene: ReturnType<typeof buildCuratedSeasideScene>,
+  simTimeSec: number,
+  cameraYawDeg: number,
+  cameraPitchDeg: number,
+  revision: number,
+  force: boolean,
+) {
+  const { params, mood, sunDir } = scene;
+  publishSeascapeSceneFrame({
+    simTimeSec,
+    windSpeedMps: params.windSpeedMps,
+    windDirectionDeg: params.windAngleDeg,
+    swell: params.swell,
+    turbulence: params.turbulence,
+    choppiness: params.choppiness,
+    rainAmount: params.rainAmount,
+    cloudCoverage: params.cloudCoverage,
+    sunElevationDeg: mood.sunElDeg,
+    sunAzimuthRad: Math.atan2(sunDir[0], -sunDir[2]),
+    nightFactor: mood.nightFactor,
+    cameraYawDeg, cameraPitchDeg, revision,
+  }, force);
+}
+
+// HemisphereLight contributes diffuse irradiance in Three. Anodized metal
+// needs the view-dependent term as well. Give Three's own roughness/Fresnel
+// integral the same two-lobe environment as the native WebGPU mesh pass.
+function addSkyReflections(group: THREE.Group) {
+  const sky = new THREE.Color(0);
+  const ground = new THREE.Color(0);
+  group.traverse(child => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const mat = child.material;
+    if (!(mat instanceof THREE.MeshStandardMaterial) || mat.metalness < 0.15) return;
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.seasideSky = { value: sky };
+      shader.uniforms.seasideGround = { value: ground };
+      shader.fragmentShader = /* glsl */ `
+        uniform vec3 seasideSky;
+        uniform vec3 seasideGround;
+      ` + shader.fragmentShader.replace("#include <lights_fragment_end>", /* glsl */ `
+        vec3 reflected = reflect(-geometryViewDir, geometryNormal);
+        vec3 worldRay = transformDirectionByInverseViewMatrix(reflected, viewMatrix);
+        vec3 environment = mix(seasideGround, seasideSky, 0.5 + 0.5 * worldRay.y);
+        radiance += environment * (0.24 + 0.46 * metalnessFactor);
+        clearcoatRadiance += environment * 0.25;
+        #include <lights_fragment_end>
+      `);
+    };
+  });
+  return (light: TwilightFrame | undefined) => {
+    if (light) {
+      sky.setRGB(...light.ambient).multiplyScalar(2.97);
+      ground.setRGB(...light.bounce).multiplyScalar(1.35);
+    } else {
+      sky.setScalar(0);
+      ground.setScalar(0);
+    }
+  };
+}
+
+const DESK_Y = 1.56;
+// The front edge stays below even the widest vertical field of view.
+const DESK_DEPTH = 6.2;
+const DESK_BACK = -1.155;
+
+function seasideCamera(aspect: number, yawDeg: number, pitchDeg: number, oceanOnly: boolean) {
+  const portrait = Math.min(1, Math.max(0, (1.44 - aspect) / 0.63));
+  // Keep the sun over open water even in the portrait crop. Orbit around the
+  // laptop so that the shift in azimuth does not push it off screen.
+  const yaw = yawDeg * Math.PI / 180 + portrait * (oceanOnly ? 0.218 : 0.052);
+  const pitch = pitchDeg * Math.PI / 180;
+  const radius = 5.15 + 1.2 * portrait;
+  const center = oceanOnly ? 0 : -0.32 * portrait;
+  return {
+    position: [
+      center + Math.sin(yaw) * Math.cos(pitch) * radius,
+      DESK_Y + 0.88 + Math.sin(pitch) * radius * 0.56,
+      0.05 + Math.cos(yaw) * Math.cos(pitch) * radius,
+    ] as const,
+    target: [center - Math.sin(yaw) * 2.2, DESK_Y + (oceanOnly ? 1.98 : 0.92), -2.4] as const,
+    fovDeg: frameFov(aspect),
+  };
+}
+
+function frameFov(aspect: number): number {
+  // A portrait crop should still frame the glass, laptop and horizon.
+  return Math.max(40, Math.min(72, 2 * Math.atan(0.427 / aspect) * 180 / Math.PI));
+}
+
+const SKY_GUIDE = {
+  Coastal: "Trade winds and sea spray",
+  Clear: "Mirages over warm water",
+  Volcanic: "Red afterglow from high haze",
+  Ice: "Sun pillars and 22° halos",
+  Pearl: "Iridescent ice after sunset",
+  Polar: "Silver clouds at blue hour",
+} as const;
+
+const INITIAL_SKY = { seconds: 0, playing: true, cycling: true, warp: true, oceanOnly: false };
+
+function describeTwilight(seconds: number) {
+  return `${twilightLabel(seconds)}, ${twilightSlider(seconds).toFixed(1)} of ${TWILIGHT_SECONDS} seconds`;
+}
+
+function elapsedTwilight(seconds: number) {
+  return `${twilightSlider(seconds).toFixed(1)} s`;
+}
+
+function describeCanvas(canvas: HTMLCanvasElement, oceanOnly: boolean) {
+  canvas.setAttribute("aria-label", oceanOnly
+    ? "Sky and its reflection on the ocean"
+    : "3D MacBook Air terminal mockup facing the sea");
+}
+
+export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement }) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsGroupRef = useRef<HTMLDivElement | null>(null);
   const moodRef = useRef<SeasideMoodId>(DEFAULT_SEASIDE_MOOD_ID);
   const cloudRef = useRef<SeasideCloudPreset>("cumulus");
   const seaRef = useRef<SeasideSeaStateOverride>("breezy");
+  const skyClock = useRef({ ...INITIAL_SKY });
+  const [sky, setSky] = useState(INITIAL_SKY);
+  const [staticSky, setStaticSky] = useState(true);
+  const sliderRef = useRef<HTMLInputElement | null>(null);
+  const elapsedRef = useRef<HTMLElement | null>(null);
+  const skyButtonRef = useRef<HTMLButtonElement | null>(null);
   const overrideRevisionRef = useRef(0);
   const requestRenderRef = useRef<(() => void) | null>(null);
   const [webglFallback, setWebglFallback] = useState(false);
@@ -642,44 +806,43 @@ export function LaptopByTheSeaStage() {
   const [cloudPreset, setCloudPreset] = useState<SeasideCloudPreset>("cumulus");
   const [seaState, setSeaState] = useState<SeasideSeaStateOverride>("breezy");
 
-  const publishWaveSignal = () => {
-    const curated = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
-    const p = curated.params;
-    const prev = getSeascapeWaveSignal();
-    publishSeascapeSceneFrame(
-      {
-        simTimeSec: prev.simTimeSec,
-        windSpeedMps: p.windSpeedMps,
-        windDirectionDeg: p.windAngleDeg,
-        swell: p.swell,
-        turbulence: p.turbulence,
-        choppiness: p.choppiness,
-        rainAmount: p.rainAmount,
-        cloudCoverage: p.cloudCoverage,
-        sunElevationDeg: curated.mood.sunElDeg,
-        sunAzimuthRad: Math.atan2(curated.sunDir[0], -curated.sunDir[2]),
-        nightFactor: curated.mood.nightFactor,
-        cameraYawDeg: prev.cameraYawDeg,
-        cameraPitchDeg: prev.cameraPitchDeg,
-        revision: overrideRevisionRef.current,
-      },
-      true,
-    );
+  // Sync the track and readout on each tenth without rerendering the panel
+  // or announcing an aria-live update on every step during playback.
+  const syncSlider = (seconds: number) => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+    slider.value = String(twilightSlider(seconds));
+    slider.setAttribute("aria-valuetext", describeTwilight(seconds));
+    if (elapsedRef.current) elapsedRef.current.textContent = elapsedTwilight(seconds);
   };
 
-  const handleSetMood = (next: SeasideMoodId) => {
-    moodRef.current = next;
+  const changeSky = (change: Partial<typeof INITIAL_SKY>) => {
+    const next = { ...skyClock.current, ...change };
+    skyClock.current = next;
+    setSky(next);
+    syncSlider(next.seconds);
     overrideRevisionRef.current += 1;
-    setMoodId(next);
-    publishWaveSignal();
     requestRenderRef.current?.();
+  };
+
+  const selectMood = (next: SeasideMoodId) => {
+    const start = twilightWeather(skyClock.current.seconds) * TWILIGHT_SECONDS;
+    const seconds = start + (next === "night" || next === "day" ? 0 : TWILIGHT_PRESETS[next]);
+    moodRef.current = next;
+    setMoodId(next);
+    changeSky({ cycling: false, playing: false, seconds });
+  };
+
+  const setCycle = (seconds: number, playing: boolean) => {
+    moodRef.current = "gold";
+    setMoodId("gold");
+    changeSky({ seconds, playing, cycling: true });
   };
 
   const handleSetCloud = (next: SeasideCloudPreset) => {
     cloudRef.current = next;
     overrideRevisionRef.current += 1;
     setCloudPreset(next);
-    publishWaveSignal();
     requestRenderRef.current?.();
   };
 
@@ -687,15 +850,29 @@ export function LaptopByTheSeaStage() {
     seaRef.current = next;
     overrideRevisionRef.current += 1;
     setSeaState(next);
-    publishWaveSignal();
     requestRenderRef.current?.();
   };
+
+  useEffect(() => {
+    if (!sky.oceanOnly || controlsOpen) return;
+    const returnToDesk = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector('[aria-modal="true"]')) {
+        changeSky({ oceanOnly: false });
+        skyButtonRef.current?.focus({ preventScroll: true });
+      }
+    };
+    window.addEventListener("keydown", returnToDesk);
+    return () => window.removeEventListener("keydown", returnToDesk);
+  }, [sky.oceanOnly, controlsOpen]);
 
   // Dismiss sky & cloud popover on Escape or outside pointer click
   useEffect(() => {
     if (!controlsOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setControlsOpen(false);
+      if (e.key === "Escape") {
+        setControlsOpen(false);
+        skyButtonRef.current?.focus({ preventScroll: true });
+      }
     };
     const onPointerDown = (e: PointerEvent) => {
       const node = controlsGroupRef.current;
@@ -718,8 +895,6 @@ export function LaptopByTheSeaStage() {
       nextCloud?: SeasideCloudPreset,
       nextSea?: SeasideSeaStateOverride,
     ) => {
-      moodRef.current = nextMood;
-      setMoodId(nextMood);
       if (nextCloud) {
         cloudRef.current = nextCloud;
         setCloudPreset(nextCloud);
@@ -728,9 +903,7 @@ export function LaptopByTheSeaStage() {
         seaRef.current = nextSea;
         setSeaState(nextSea);
       }
-      overrideRevisionRef.current += 1;
-      publishWaveSignal();
-      requestRenderRef.current?.();
+      selectMood(nextMood);
     };
     return () => {
       delete window.__VAPOR_SEASIDE_SET__;
@@ -744,6 +917,39 @@ export function LaptopByTheSeaStage() {
     const guard = { cancelled: false };
     let activeCleanup: (() => void) | null = null;
     const bootStart = performance.now();
+    const sampler = new TwilightSampler();
+    // Integrate a wind clock so changing the sea never teleports cloud banks.
+    // Holding the timeline freezes the entire sky while the sea keeps moving.
+    let cloudSeconds = 5.35;
+    let previousStatic = true;
+    const currentScene = (dtMs: number, still: boolean) => {
+      // This clock advances only on frames the renderer accepts. A background
+      // tab, reduced motion, or GPU backpressure must not skip a sunset.
+      const clock = skyClock.current;
+      if (still !== previousStatic) {
+        // A static frame must not blend with a warped predecessor.
+        previousStatic = still;
+        overrideRevisionRef.current += 1;
+        setStaticSky(still);
+      }
+      if (clock.playing && !still && dtMs > 0) {
+        const seconds = advanceTwilight(clock.seconds, dtMs);
+        skyClock.current = { ...clock, seconds };
+        if (twilightLabel(seconds) !== twilightLabel(clock.seconds)
+          || twilightWeather(seconds) !== twilightWeather(clock.seconds)) setSky(skyClock.current);
+        const slider = sliderRef.current;
+        if (slider && slider.valueAsNumber !== twilightSlider(seconds)) syncSlider(seconds);
+      }
+      const mood = moodRef.current;
+      const frame = mood === "day" || mood === "night" ? undefined
+        : sampler.sample(skyClock.current.seconds, clock.cycling && clock.warp && !still);
+      const scene = buildCuratedSeasideScene(mood, cloudRef.current, seaRef.current, frame, clock.cycling);
+      const wind = scene.params.windSpeedMps;
+      const wavePace = 0.56 + Math.min(0.42, Math.max(0, wind - 4.5) * 0.024);
+      const simDt = still ? 0 : Math.min(dtMs, 50) * 0.001 * wavePace;
+      if (!clock.cycling || clock.playing) cloudSeconds += simDt * (0.65 + wind * 0.08);
+      return { ...scene, simDt };
+    };
 
     const startWebGl2 = async () => {
       if (guard.cancelled) return;
@@ -802,7 +1008,7 @@ export function LaptopByTheSeaStage() {
       renderer.setPixelRatio(dpr);
       renderer.setSize(initW, initH, false);
       renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-      renderer.domElement.setAttribute("aria-label", "3D MacBook Air terminal mockup facing the sea");
+      describeCanvas(renderer.domElement, skyClock.current.oceanOnly);
       renderer.domElement.style.display = "block";
       renderer.domElement.style.width = "100%";
       renderer.domElement.style.height = "100%";
@@ -822,7 +1028,7 @@ export function LaptopByTheSeaStage() {
         }
       };
 
-      let curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
+      let curatedScene = currentScene(0, reducedMotion || governor.tier === "static");
       let syncedOverrideRev = overrideRevisionRef.current;
 
       // Chunk heavy startup work across yields so hero scrolling and clicks stay responsive.
@@ -831,7 +1037,9 @@ export function LaptopByTheSeaStage() {
         return;
       }
 
-      const fftEngine = new OceanFftGpuEngine(renderer, toFftEngineParams(curatedScene.params));
+      const fftParams = (p: LeonidaOceanParams) =>
+        toFftEngineParams(isSoftwareGl ? { ...p, fftSize: 64 } : p);
+      const fftEngine = new OceanFftGpuEngine(renderer, fftParams(curatedScene.params));
       const pdeEngine = new OceanPdeGpuEngine(renderer, isSoftwareGl ? 64 : 128);
       const atmosEngine = new SkyAtmosphereGpuEngine(renderer);
 
@@ -850,7 +1058,7 @@ export function LaptopByTheSeaStage() {
       const useCloudLab = !isSoftwareGl;
       const compactVolumes = isSoftwareGl || initialTier === "low";
       const cloudLab = useCloudLab
-        ? createVolumetricClouds(renderer, initialTier === "high" ? "high" : "low", false)
+        ? createVolumetricClouds(renderer, initialTier === "high" ? "high" : "low", false, { twilight: true })
         : null;
 
       if (!(await yieldToMain(guard))) {
@@ -870,7 +1078,11 @@ export function LaptopByTheSeaStage() {
         envWidth: compactVolumes ? 192 : 256,
         envHeight: compactVolumes ? 96 : 128,
         skipViewportTargets: Boolean(cloudLab),
+        twilight: true,
       });
+      // The constructor's default is 72%. Honor the adapter budget on
+      // the first draw too, before the first ResizeObserver notification.
+      cloudEngine.resize(pixelW, pixelH, getStage3dTierBudget(initialTier, isSoftwareGl).cloudQuality);
       const postPipeline = new LeonidaPostPipeline(renderer, pixelW, pixelH);
 
       if (!(await yieldToMain(guard))) {
@@ -899,7 +1111,7 @@ export function LaptopByTheSeaStage() {
       bathTex.needsUpdate = true;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, initW / initH, 0.2, 4200);
+      const camera = new THREE.PerspectiveCamera(frameFov(initW / initH), initW / initH, 0.2, 4200);
 
       // --- 1. Hillaire 2020 Sky, Real J2000 Star Sphere & Leonida Calm Ocean ---
       const eqToLocalMat = new THREE.Matrix3();
@@ -913,6 +1125,7 @@ export function LaptopByTheSeaStage() {
       };
 
       const skyUniforms = {
+        ...cloudEngine.twilightUniforms,
         ...sharedFogUniforms,
         uSkyViewTex: { value: atmosEngine.skyViewRT.texture },
         uTransmittanceTex: { value: atmosEngine.transmittanceRT.texture },
@@ -928,6 +1141,7 @@ export function LaptopByTheSeaStage() {
 
       const cloudQuadUniforms = {
         uCloudSkyTex: { value: cloudLab?.outputTexture ?? null },
+        uSpectral: { value: false },
         uExposureLin: { value: 0.86 },
       };
       const skyGeo = cloudLab
@@ -945,9 +1159,15 @@ export function LaptopByTheSeaStage() {
             fragmentShader: `
               uniform sampler2D uCloudSkyTex;
               uniform float uExposureLin;
+              uniform bool uSpectral;
               varying vec2 vUv;
               void main() {
                 vec3 srgb = texture2D(uCloudSkyTex, vUv).rgb;
+                if (uSpectral) {
+                  vec3 encoded = srgb * srgb;
+                  gl_FragColor = vec4(encoded / max(vec3(0.002), 1.0 - encoded), 1.0);
+                  return;
+                }
                 // Invert display gamma + undo post-process exposure so Cloud Lab's exact
                 // film-mapped clouds & shafts pass cleanly through LeonidaPostPipeline.
                 vec3 lin = pow(max(srgb, vec3(0.0)), vec3(2.12));
@@ -963,6 +1183,7 @@ export function LaptopByTheSeaStage() {
         : new THREE.ShaderMaterial({
             glslVersion: THREE.GLSL3,
             vertexShader: LEONIDA_SKY_VERT,
+            defines: { SEASIDE_TWILIGHT: 1 },
             fragmentShader: LEONIDA_SKY_FRAG,
             uniforms: skyUniforms,
             side: THREE.BackSide,
@@ -1012,6 +1233,8 @@ export function LaptopByTheSeaStage() {
 
       const oceanGeo = buildRadialOceanGeometry(compactVolumes ? 72 : 120, compactVolumes ? 96 : 160);
       const oceanUniforms = {
+        ...cloudEngine.twilightUniforms,
+        uCloudProjection: { value: new THREE.Vector3() },
         ...sharedFogUniforms,
         uDisp0: { value: null as THREE.Texture | null },
         uDisp1: { value: null as THREE.Texture | null },
@@ -1021,7 +1244,7 @@ export function LaptopByTheSeaStage() {
         uDeriv2: { value: null as THREE.Texture | null },
         uPdeTex: { value: pdeEngine.getTexture() },
         uBathymetryTex: { value: bathTex },
-        uSkyEnvTex: { value: cloudEngine.skyEnvRT.texture },
+        uSkyEnvTex: { value: cloudEngine.skyEnvRT.texture as THREE.Texture },
         uSkyViewTex: { value: atmosEngine.skyViewRT.texture },
         uTransmittanceTex: { value: atmosEngine.transmittanceRT.texture },
         uWeatherTex: { value: cloudEngine.weatherTex },
@@ -1070,6 +1293,7 @@ export function LaptopByTheSeaStage() {
       const oceanMat = new THREE.ShaderMaterial({
         glslVersion: THREE.GLSL3,
         vertexShader: LEONIDA_OCEAN_VERT,
+        defines: { SEASIDE_TWILIGHT: 1 },
         fragmentShader: LEONIDA_OCEAN_FRAG,
         uniforms: oceanUniforms,
       });
@@ -1111,10 +1335,9 @@ export function LaptopByTheSeaStage() {
       screenTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 
       const deskGroup = new THREE.Group();
-      const DESK_Y = 1.56;
 
       const woodTex = buildSeasideWoodTextures(compactVolumes);
-      const tableGeo = createBeveledTableGeometry(12.2, 0.22, 3.55);
+      const tableGeo = createBeveledTableGeometry(12.2, 0.22, DESK_DEPTH);
       const tableMat = new THREE.MeshStandardMaterial({
         map: woodTex.colorTex,
         bumpMap: woodTex.bumpTex,
@@ -1123,10 +1346,11 @@ export function LaptopByTheSeaStage() {
         metalness: 0.03,
       });
       const tableMesh = new THREE.Mesh(tableGeo, tableMat);
-      tableMesh.position.set(0, DESK_Y - 0.11, 0.62);
+      tableMesh.position.set(0, DESK_Y - 0.11, DESK_BACK + DESK_DEPTH / 2);
       deskGroup.add(tableMesh);
 
       const macbook = buildMacBookPro(screenTexture, "dark");
+      const updateSkyReflections = addSkyReflections(macbook.group);
       macbook.group.position.set(0, DESK_Y, 0.35);
       deskGroup.add(macbook.group);
 
@@ -1165,6 +1389,15 @@ export function LaptopByTheSeaStage() {
       deskGroup.add(glass.group);
       scene.add(deskGroup);
 
+      // Physical lighting on the MacBook & coastal teak deck synced to real sun/moon/sky!
+      const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.2);
+      scene.add(keyLight);
+      const hemiLight = new THREE.HemisphereLight(0x9ec5ff, 0x204868, 1.15);
+      scene.add(hemiLight);
+      const screenFillLight = new THREE.PointLight(0x7aa2f7, 0.7, 4.5, 1.8);
+      screenFillLight.position.set(0, DESK_Y + 0.85, 0.15);
+      scene.add(screenFillLight);
+
       if (!(await yieldToMain(guard))) {
         glass.dispose();
         macbook.dispose();
@@ -1188,15 +1421,6 @@ export function LaptopByTheSeaStage() {
         renderer.dispose();
         return;
       }
-
-      // Physical lighting on the MacBook & coastal teak deck synced to real sun/moon/sky!
-      const keyLight = new THREE.DirectionalLight(0xfff2dc, 2.2);
-      scene.add(keyLight);
-      const hemiLight = new THREE.HemisphereLight(0x9ec5ff, 0x204868, 1.15);
-      scene.add(hemiLight);
-      const screenFillLight = new THREE.PointLight(0x7aa2f7, 0.7, 4.5, 1.8);
-      screenFillLight.position.set(0, DESK_Y + 0.85, 0.15);
-      scene.add(screenFillLight);
 
       let lastScreenRev = initialScreenScene.revisionKey;
       let screenElapsedMs = 1800;
@@ -1285,6 +1509,7 @@ export function LaptopByTheSeaStage() {
         renderer.setPixelRatio(curDpr);
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
+        camera.fov = frameFov(camera.aspect);
         camera.updateProjectionMatrix();
         cloudEngine.resize(pw, ph, budget.cloudQuality);
         postPipeline.resize(pw, ph);
@@ -1306,7 +1531,6 @@ export function LaptopByTheSeaStage() {
             if (!visibleNow || !inViewport) pausedGap = true;
             inViewport = visibleNow;
           },
-          { rootMargin: "200px 0px" },
         );
         io.observe(container);
       }
@@ -1321,8 +1545,8 @@ export function LaptopByTheSeaStage() {
           backend: "webgl2",
           tier: governor.tier,
           pausedByWatchdog: governor.pausedByWatchdog,
-          moodId: curatedScene.mood.id,
-          moodLabel: curatedScene.mood.phaseLabel,
+          ...skyTelemetry(curatedScene),
+          oceanOnly: skyClock.current.oceanOnly,
           cloudPreset: cloudRef.current,
           seaLabel: curatedScene.seaLabel,
           cloudFormation: curatedScene.params.cloudFormation,
@@ -1332,27 +1556,30 @@ export function LaptopByTheSeaStage() {
 
       const renderFrame = (dtMs: number) => {
         if (contextLost || renderer.getContext().isContextLost()) return;
-        let weatherChanged = false;
-        if (syncedOverrideRev !== overrideRevisionRef.current) {
-          curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
-          weatherChanged = true;
-          syncedOverrideRev = overrideRevisionRef.current;
-        }
+        const still = reducedMotion || governor.tier === "static";
+        curatedScene = currentScene(dtMs, still);
+        const weatherChanged = syncedOverrideRev !== overrideRevisionRef.current;
+        syncedOverrideRev = overrideRevisionRef.current;
+        dtMs = Math.min(50, dtMs);
+        const twilight = curatedScene.twilight;
+        const oceanOnly = skyClock.current.oceanOnly;
+        if (!firstFrameReported || weatherChanged) describeCanvas(renderer.domElement, oceanOnly);
+        deskGroup.visible = !oceanOnly;
+        updateSkyReflections(twilight);
 
         const budget = getStage3dTierBudget(governor.tier, isSoftwareGl);
         const p =
           budget.cloudQuality === "fast"
             ? { ...curatedScene.params, cloudQuality: "fast" as const }
             : curatedScene.params;
-        const wavePace = 0.56 + Math.min(0.42, Math.max(0, p.windSpeedMps - 4.5) * 0.024);
-        const simDt = reducedMotion || governor.tier === "static" ? 0 : dtMs * 0.001 * wavePace;
+        const { simDt } = curatedScene;
         simTimeSec += simDt;
 
         if (!reducedMotion && governor.tier !== "static") {
           screenElapsedMs = (screenElapsedMs + dtMs) % FLEET_SCENARIO.durationMs;
         }
         const screenScene = FLEET_SCENARIO.evaluate(screenElapsedMs);
-        if (screenScene.revisionKey !== lastScreenRev) {
+        if (!oceanOnly && screenScene.revisionKey !== lastScreenRev) {
           renderSceneToCanvas(screenCanvas, screenScene, MAC_THEME);
           screenTexture.needsUpdate = true;
           lastScreenRev = screenScene.revisionKey;
@@ -1360,28 +1587,21 @@ export function LaptopByTheSeaStage() {
 
         yawDeg += (targetYawDeg - yawDeg) * Math.min(1, dtMs * 0.012);
         pitchDeg += (targetPitchDeg - pitchDeg) * Math.min(1, dtMs * 0.012);
-        const yRad = (yawDeg * Math.PI) / 180;
-        const pRad = (pitchDeg * Math.PI) / 180;
-        const orbitDist = 5.15;
-        const pivotZ = 0.05;
-        const pivotY = DESK_Y + 0.88;
-        camera.position.set(
-          Math.sin(yRad) * Math.cos(pRad) * orbitDist,
-          pivotY + Math.sin(pRad) * orbitDist * 0.56,
-          pivotZ + Math.cos(yRad) * Math.cos(pRad) * orbitDist,
-        );
-        camera.lookAt(-Math.sin(yRad) * 2.2, DESK_Y + 0.92, -2.4);
+        const view = seasideCamera(camera.aspect, yawDeg, pitchDeg, oceanOnly);
+        camera.position.set(...view.position);
+        camera.lookAt(...view.target);
         camera.updateMatrixWorld();
 
-        const atmosDirty = atmosEngine.update(p);
+        const atmosDirty = !twilight && atmosEngine.update(p);
         cloudEngine.update(
           camera,
           p,
-          simTimeSec,
+          twilight ? cloudSeconds : simTimeSec,
           atmosEngine.skyViewRT.texture,
           atmosEngine.transmittanceRT.texture,
           atmosDirty || weatherChanged,
           {
+            twilight,
             skipViewportPass: Boolean(cloudLab),
             envRefreshInterval: budget.envRefreshInterval,
             envMaxSteps: isSoftwareGl ? 12 : 18,
@@ -1389,14 +1609,13 @@ export function LaptopByTheSeaStage() {
         );
 
         if (fftEngine.supported) {
-          fftEngine.update(simTimeSec, simDt, toFftEngineParams(p));
+          fftEngine.update(simTimeSec, simDt, fftParams(p));
         }
         if (simDt > 0 && p.rainAmount > 0.02) {
           pdeEngine.step(simTimeSec, simDt, 0, p.rainAmount);
         }
 
         const baseSolar = evaluateSolarState(p);
-        const moodSpec = MOOD_BY_ID[curatedScene.mood.id];
         const solar = {
           ...baseSolar,
           sunDir: curatedScene.sunDir,
@@ -1408,7 +1627,7 @@ export function LaptopByTheSeaStage() {
           autoExposureGain: curatedScene.mood.exposureGain,
         };
         const cloudProf = CLOUD_FORMATION_PROFILES[p.cloudFormation];
-        const [cwx, cwz] = cloudEngine.getWindOffset(simTimeSec, p);
+        const [cwx, cwz] = cloudEngine.getWindOffset(twilight ? cloudSeconds : simTimeSec, p);
         const wRad = (p.windAngleDeg * Math.PI) / 180;
         const wxDir = Math.cos(wRad);
         const wzDir = Math.sin(wRad);
@@ -1436,6 +1655,10 @@ export function LaptopByTheSeaStage() {
         starUniforms.uFogDensity.value = p.fogDensity;
         starUniforms.uTime.value = simTimeSec;
 
+        oceanUniforms.uSkyEnvTex.value = twilight ? skyUniforms.uCloudViewTex.value : cloudEngine.skyEnvRT.texture;
+        oceanUniforms.uCloudProjection.value.set(
+          camera.projectionMatrix.elements[0]!, camera.projectionMatrix.elements[5]!, cloudLab ? 1 : 0,
+        );
         oceanUniforms.uSunDir.value.copy(skyUniforms.uSunDir.value);
         oceanUniforms.uMoonDir.value.copy(skyUniforms.uMoonDir.value);
         oceanUniforms.uMoonIllum.value = solar.moonIllumination;
@@ -1478,7 +1701,15 @@ export function LaptopByTheSeaStage() {
 
         const lightDir = isNight ? solar.moonDir : solar.sunDir;
         keyLight.position.set(lightDir[0] * 18, Math.max(3, lightDir[1] * 18), lightDir[2] * 18 + 4);
-        if (isNight) {
+        if (twilight) {
+          keyLight.color.setRGB(...twilight.sunshine);
+          keyLight.intensity = 1.65;
+          hemiLight.color.setRGB(...twilight.ambient);
+          hemiLight.groundColor.setRGB(...twilight.bounce);
+          // Three's diffuse irradiance is divided by π when shaded.
+          hemiLight.intensity = 2.1 * Math.PI;
+          screenFillLight.intensity = .75;
+        } else if (isNight) {
           keyLight.color.setHex(0x9ec0ff);
           keyLight.intensity = 0.45 + solar.moonIllumination * 0.85;
           hemiLight.color.setHex(0x28436e);
@@ -1502,16 +1733,17 @@ export function LaptopByTheSeaStage() {
         const glassKeyIntensity = isNight
           ? 0.42 + solar.moonIllumination * 0.72
           : (1.95 + sunUp * 1.15) * (1 - p.rainAmount * 0.52);
-        glass.update(
+        if (!oceanOnly) glass.update(
           renderer,
           simTimeSec,
           Math.max(0.28, (1 - p.cloudCoverage * 0.35) * (1 - p.rainAmount * 0.6)),
           {
             keyLightDir: [lightDir[0], Math.max(0.22, lightDir[1]), lightDir[2]],
-            keyLightIntensity: glassKeyIntensity,
-            keyLightColor: glassKeyColor,
+            keyLightIntensity: twilight ? glassKeyIntensity * twilight.sunshine[0] : glassKeyIntensity,
+            keyLightColor: twilight?.sunshine ?? glassKeyColor,
+            seaside: twilight ? { ambient: twilight.ambient, horizon: twilight.horizon, tableBackZ: DESK_BACK } : undefined,
             gustStrength: Math.min(1, p.windSpeedMps / 14),
-          } as unknown as Parameters<typeof glass.update>[3],
+          },
           exposureLin,
         );
 
@@ -1521,21 +1753,24 @@ export function LaptopByTheSeaStage() {
           cloudLightVec.set(lightDir[0], lightDir[1], lightDir[2]).normalize();
           cloudMoonVec.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]).normalize();
           cloudLab.render(renderer, camera, {
+            twilight,
+            resetHistory: weatherChanged,
             preset: cloudRef.current,
-            seed: moodSpec.defaultSeed,
+            seed: curatedScene.seed,
             lightDir: cloudLightVec,
             moonDir: cloudMoonVec,
             moonSunDir: cloudMoonSunVec,
             poleDir: cloudPoleVec,
             celToWorld: eqToLocalMat,
-            rig: moodSpec.cloudRig,
+            rig: curatedScene.cloudRig,
             nightFactor: solar.nightFactor,
-            darkClarity: moodSpec.darkSkyClarity,
+            darkClarity: curatedScene.darkClarity,
             windSpeed: p.windSpeedMps,
-            seconds: simTimeSec,
+            seconds: twilight ? cloudSeconds : simTimeSec,
           });
           cloudQuadUniforms.uCloudSkyTex.value = cloudLab.outputTexture;
           cloudQuadUniforms.uExposureLin.value = exposureLin;
+          cloudQuadUniforms.uSpectral.value = !!twilight;
         } else {
           skyMesh.position.copy(camera.position);
         }
@@ -1543,30 +1778,12 @@ export function LaptopByTheSeaStage() {
         renderer.setRenderTarget(postPipeline.sceneRT);
         renderer.clear();
         renderer.render(scene, camera);
-        postPipeline.render({ ...p, rainAmount: 0 }, simTimeSec, yawDeg);
+        postPipeline.render({ ...p, rainAmount: 0 }, simTimeSec, yawDeg, !!twilight);
 
-        publishSeascapeSceneFrame(
-          {
-            simTimeSec,
-            windSpeedMps: p.windSpeedMps,
-            windDirectionDeg: p.windAngleDeg,
-            swell: p.swell,
-            turbulence: p.turbulence,
-            choppiness: p.choppiness,
-            rainAmount: p.rainAmount,
-            cloudCoverage: p.cloudCoverage,
-            sunElevationDeg: solar.sunElevationDeg,
-            sunAzimuthRad: Math.atan2(solar.sunDir[0], -solar.sunDir[2]),
-            nightFactor: solar.nightFactor,
-            cameraYawDeg: yawDeg,
-            cameraPitchDeg: pitchDeg,
-            revision: syncedOverrideRev,
-          },
-          weatherChanged || dragging,
-        );
+        publishWaveFrame(curatedScene, simTimeSec, yawDeg, pitchDeg, syncedOverrideRev, weatherChanged || dragging);
 
         if (weatherChanged) {
-          publishTelemetry(window.__VAPOR_SEASIDE_TELEMETRY__?.fps ?? 60);
+          publishTelemetry(still ? 0 : window.__VAPOR_SEASIDE_TELEMETRY__?.fps || 60);
         }
 
         if (!firstFrameReported) {
@@ -1634,7 +1851,7 @@ export function LaptopByTheSeaStage() {
           const wasGap = pausedGap;
           pausedGap = false;
           lastRenderNow = now;
-          const workMs = safeRenderFrame(Math.min(Math.max(elapsedSinceRender, 1), 50));
+          const workMs = safeRenderFrame(wasGap ? 0 : Math.min(Math.max(elapsedSinceRender, 1), 120));
           const frameDeltaMs = !wasGap && Number.isFinite(prevRender) ? now - prevRender : 0;
           const step = governor.recordFrame(workMs, frameDeltaMs, targetIntervalMs);
           if (step.tierChanged) {
@@ -1643,6 +1860,7 @@ export function LaptopByTheSeaStage() {
           }
           if (step.shouldPause) {
             stopLoop();
+            scheduleOneShot();
             publishTelemetry(0);
             return;
           }
@@ -1699,7 +1917,7 @@ export function LaptopByTheSeaStage() {
         }
       };
 
-      safeRenderFrame(16);
+      safeRenderFrame(0);
       if (!reducedMotion && governor.tier !== "static") {
         startLoop();
       }
@@ -1744,6 +1962,7 @@ export function LaptopByTheSeaStage() {
 
     // Prefer native Apple Metal via WebGPU (async pipeline compile + GPU backpressure + adaptive governor).
     void (async () => {
+      if (!(await prepareTwilight(() => yieldToMain(guard)))) return;
       const reducedMotionMql =
         typeof window !== "undefined" && typeof window.matchMedia === "function"
           ? window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -1763,13 +1982,17 @@ export function LaptopByTheSeaStage() {
 
       const initW = Math.max(container.clientWidth || 1280, 64);
       const initH = Math.max(container.clientHeight || 640, 64);
+      // A still frame gets no detail back from temporal accumulation. Spend
+      // a little more per shot on WebGPU when reduced motion is requested.
       const resolveMetalDpr = () =>
-        Math.min(window.devicePixelRatio || 1, getStage3dTierBudget(governor.tier, false).maxDpr);
+        Math.min(window.devicePixelRatio || 1, reducedMotion ? 1 : getStage3dTierBudget(governor.tier, false).maxDpr);
+      const cloudScale = (tier: RenderTier, base: number) =>
+        reducedMotion || tier === "high" ? 0.65 : tier === "balanced" ? 0.5 : base;
       let dpr = resolveMetalDpr();
       const metalCanvas = document.createElement("canvas");
       metalCanvas.width = Math.max(64, Math.round(initW * dpr));
       metalCanvas.height = Math.max(64, Math.round(initH * dpr));
-      metalCanvas.setAttribute("aria-label", "3D MacBook Air terminal mockup facing the sea");
+      describeCanvas(metalCanvas, skyClock.current.oceanOnly);
       metalCanvas.style.display = "block";
       metalCanvas.style.width = "100%";
       metalCanvas.style.height = "100%";
@@ -1797,7 +2020,7 @@ export function LaptopByTheSeaStage() {
         metalCanvas.height,
         [CANVAS_WIDTH, CANVAS_HEIGHT],
         {
-          cloudScale: initialBudget.cloudScale,
+          cloudScale: cloudScale(initialTier, initialBudget.cloudScale),
           causticIntervalSec: initialBudget.causticIntervalSec,
           enableReadbacks: initialBudget.enableReadbacks,
           maxInFlightFrames: 2,
@@ -1828,7 +2051,6 @@ export function LaptopByTheSeaStage() {
       }
 
       // Build CAD MacBook Air + teak ledge once, extract into native Metal GPUBuffers
-      const DESK_Y = 1.56;
       const screenCanvas = document.createElement("canvas");
       screenCanvas.width = CANVAS_WIDTH;
       screenCanvas.height = CANVAS_HEIGHT;
@@ -1839,7 +2061,7 @@ export function LaptopByTheSeaStage() {
       const dummyScreenTex = new THREE.CanvasTexture(screenCanvas);
       const deskGroup = new THREE.Group();
       const woodTex = buildSeasideWoodTextures(initialTier === "low");
-      const tableGeo = createBeveledTableGeometry(12.2, 0.22, 3.55);
+      const tableGeo = createBeveledTableGeometry(12.2, 0.22, DESK_DEPTH);
       const tableMat = new THREE.MeshStandardMaterial({
         map: woodTex.colorTex,
         bumpMap: woodTex.bumpTex,
@@ -1848,7 +2070,7 @@ export function LaptopByTheSeaStage() {
         metalness: 0.03,
       });
       const tableMesh = new THREE.Mesh(tableGeo, tableMat);
-      tableMesh.position.set(0, DESK_Y - 0.11, 0.62);
+      tableMesh.position.set(0, DESK_Y - 0.11, DESK_BACK + DESK_DEPTH / 2);
       deskGroup.add(tableMesh);
 
       const macbook = buildMacBookPro(dummyScreenTex, "dark");
@@ -1870,6 +2092,7 @@ export function LaptopByTheSeaStage() {
       metalEngine.setGlassConfig({
         position: SEASIDE_GLASS_POS,
         scale: SEASIDE_GLASS_SCALE,
+        tableZ: [DESK_BACK, DESK_BACK + DESK_DEPTH],
       });
 
       if (!(await yieldToMain(metalBootGuard))) {
@@ -1888,7 +2111,7 @@ export function LaptopByTheSeaStage() {
       let rafId = 0;
       let oneShotRafId = 0;
       let consecutiveErrors = 0;
-      let curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
+      let curatedScene = currentScene(0, reducedMotion || governor.tier === "static");
       let syncedOverrideRev = overrideRevisionRef.current;
       let yawDeg = 0;
       let targetYawDeg = 0;
@@ -1997,7 +2220,7 @@ export function LaptopByTheSeaStage() {
           metalCanvas.height = ph;
         }
         metalEngine.setQualityOptions({
-          cloudScale: budget.cloudScale,
+          cloudScale: cloudScale(governor.tier, budget.cloudScale),
           causticIntervalSec: budget.causticIntervalSec,
           enableReadbacks: budget.enableReadbacks,
           deferResize: true,
@@ -2017,7 +2240,7 @@ export function LaptopByTheSeaStage() {
               const visibleNow = entries[0]?.isIntersecting ?? true;
               if (!visibleNow || !inViewport) metalPausedGap = true;
               inViewport = visibleNow;
-            }, { rootMargin: "160px" })
+            })
           : null;
       io?.observe(container);
       const onMetalVisibilityChange = () => {
@@ -2034,8 +2257,8 @@ export function LaptopByTheSeaStage() {
           pausedByWatchdog: governor.pausedByWatchdog,
           gpuUs: mt.gpuUs,
           occupiedCloudBricks: mt.occupiedCloudBricks,
-          moodId: curatedScene.mood.id,
-          moodLabel: curatedScene.mood.phaseLabel,
+          ...skyTelemetry(curatedScene),
+          oceanOnly: skyClock.current.oceanOnly,
           cloudPreset: cloudRef.current,
           seaLabel: curatedScene.seaLabel,
           cloudFormation: curatedScene.params.cloudFormation,
@@ -2045,24 +2268,23 @@ export function LaptopByTheSeaStage() {
 
       const renderMetalFrame = (dtMs: number, force = false): boolean => {
         if (metalLost) return false;
-        const weatherPending = syncedOverrideRev !== overrideRevisionRef.current;
-        if (!force && !weatherPending && !metalEngine.canAcceptFrame()) return false;
-        let weatherChanged = false;
-        if (weatherPending) {
-          curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
-          weatherChanged = true;
-          syncedOverrideRev = overrideRevisionRef.current;
-        }
+        if (!force && !metalEngine.canAcceptFrame()) return false;
+        const still = reducedMotion || governor.tier === "static";
+        curatedScene = currentScene(dtMs, still);
+        const weatherChanged = syncedOverrideRev !== overrideRevisionRef.current;
+        syncedOverrideRev = overrideRevisionRef.current;
+        dtMs = Math.min(50, dtMs);
+        const twilight = curatedScene.twilight;
+        const oceanOnly = skyClock.current.oceanOnly;
+        if (!firstReported || weatherChanged) describeCanvas(metalCanvas, oceanOnly);
 
-        const wavePace = 0.56 + Math.min(0.42, Math.max(0, curatedScene.params.windSpeedMps - 4.5) * 0.024);
-        const simDt = reducedMotion || governor.tier === "static" ? 0 : dtMs * 0.001 * wavePace;
-        simTimeSec += simDt;
+        simTimeSec += curatedScene.simDt;
 
         if (!reducedMotion && governor.tier !== "static") {
           screenElapsedMs = (screenElapsedMs + dtMs) % FLEET_SCENARIO.durationMs;
         }
         const screenScene = FLEET_SCENARIO.evaluate(screenElapsedMs);
-        if (screenScene.revisionKey !== lastScreenRev) {
+        if (!oceanOnly && screenScene.revisionKey !== lastScreenRev) {
           renderSceneToCanvas(screenCanvas, screenScene, MAC_THEME);
           metalEngine.uploadScreenCanvas(screenCanvas);
           lastScreenRev = screenScene.revisionKey;
@@ -2070,27 +2292,14 @@ export function LaptopByTheSeaStage() {
 
         yawDeg += (targetYawDeg - yawDeg) * Math.min(1, dtMs * 0.012);
         pitchDeg += (targetPitchDeg - pitchDeg) * Math.min(1, dtMs * 0.012);
-        const yRad = (yawDeg * Math.PI) / 180;
-        const pRad = (pitchDeg * Math.PI) / 180;
-        const orbitDist = 5.15;
-        const pivotZ = 0.05;
-        const pivotY = DESK_Y + 0.88;
 
-        const moodSpec = MOOD_BY_ID[moodRef.current];
-        const moodRig = moodSpec.cloudRig;
+        const moodRig = curatedScene.cloudRig;
         const submitted = metalEngine.render(
           curatedScene.params,
-          {
-            position: [
-              Math.sin(yRad) * Math.cos(pRad) * orbitDist,
-              pivotY + Math.sin(pRad) * orbitDist * 0.56,
-              pivotZ + Math.cos(yRad) * Math.cos(pRad) * orbitDist,
-            ],
-            target: [-Math.sin(yRad) * 2.2, DESK_Y + 0.92, -2.4],
-            fovDeg: 40,
-          },
+          seasideCamera(metalCanvas.width / metalCanvas.height, yawDeg, pitchDeg, oceanOnly),
           simTimeSec,
           {
+            twilight, oceanOnly, resetHistory: weatherChanged,
             curatedSunDir: curatedScene.sunDir,
             curatedMoonDir: curatedScene.moonDir,
             curatedMoonIllumination: 0.82,
@@ -2098,41 +2307,23 @@ export function LaptopByTheSeaStage() {
             curatedTwilightFactor: curatedScene.mood.twilightFactor,
             curatedExposureGain: curatedScene.mood.exposureGain,
             cloudLabPreset: cloudRef.current,
-            cloudLabSeed: moodSpec.defaultSeed,
+            cloudLabSeconds: twilight ? cloudSeconds : undefined,
+            cloudLabSeed: curatedScene.seed,
             cloudLabDirect: [moodRig.direct[0], moodRig.direct[1], moodRig.direct[2]],
             cloudLabSky: [moodRig.sky[0], moodRig.sky[1], moodRig.sky[2]],
             cloudLabBounce: [moodRig.bounce[0], moodRig.bounce[1], moodRig.bounce[2]],
             cloudLabRays: moodRig.rays,
             cloudLabHaze: moodRig.haze * moodRig.mist,
             cloudLabHalo: moodRig.halo,
-            bypassBackpressure: force || weatherChanged,
+            bypassBackpressure: force,
           },
         );
         if (!submitted) return false;
 
-        const metalParams = curatedScene.params;
-        publishSeascapeSceneFrame(
-          {
-            simTimeSec,
-            windSpeedMps: metalParams.windSpeedMps,
-            windDirectionDeg: metalParams.windAngleDeg,
-            swell: metalParams.swell,
-            turbulence: metalParams.turbulence,
-            choppiness: metalParams.choppiness,
-            rainAmount: metalParams.rainAmount,
-            cloudCoverage: metalParams.cloudCoverage,
-            sunElevationDeg: curatedScene.mood.sunElDeg,
-            sunAzimuthRad: Math.atan2(curatedScene.sunDir[0], -curatedScene.sunDir[2]),
-            nightFactor: curatedScene.mood.nightFactor,
-            cameraYawDeg: yawDeg,
-            cameraPitchDeg: pitchDeg,
-            revision: syncedOverrideRev,
-          },
-          weatherChanged || dragging,
-        );
+        publishWaveFrame(curatedScene, simTimeSec, yawDeg, pitchDeg, syncedOverrideRev, weatherChanged || dragging);
 
         if (weatherChanged) {
-          publishMetalTelemetry(window.__VAPOR_SEASIDE_TELEMETRY__?.fps ?? 60);
+          publishMetalTelemetry(still ? 0 : window.__VAPOR_SEASIDE_TELEMETRY__?.fps || 60);
         }
 
         if (!firstReported) {
@@ -2201,7 +2392,7 @@ export function LaptopByTheSeaStage() {
 
           const prevRender = lastRenderNow;
           const wasGap = metalPausedGap;
-          const { workMs, submitted } = safeRenderMetalFrame(Math.min(Math.max(elapsedSinceRender, 1), 50));
+          const { workMs, submitted } = safeRenderMetalFrame(wasGap ? 0 : Math.min(Math.max(elapsedSinceRender, 1), 120));
           if (!submitted) return;
           metalPausedGap = false;
           lastRenderNow = now;
@@ -2214,6 +2405,7 @@ export function LaptopByTheSeaStage() {
           }
           if (step.shouldPause) {
             stopLoop();
+            scheduleOneShot();
             publishMetalTelemetry(0);
             return;
           }
@@ -2255,7 +2447,7 @@ export function LaptopByTheSeaStage() {
       };
 
       // Render warm initial frame (plus a second temporal frame under static/reduced motion)
-      safeRenderMetalFrame(16, true);
+      safeRenderMetalFrame(0, true);
       if (reducedMotion || governor.tier === "static") {
         scheduleOneShot();
       } else {
@@ -2290,179 +2482,157 @@ export function LaptopByTheSeaStage() {
     };
   }, []);
 
-  if (webglFallback) {
-    return (
-      <div
-        className="home-showcase-preview"
-        style={{
-          display: "grid",
-          placeItems: "center",
-          background: "linear-gradient(180deg, #1b2842 0%, #3a547a 52%, #183650 100%)",
-          color: "#e2e8f0",
-          padding: 24,
-        }}
-      >
-        <div style={{ textAlign: "center", fontSize: 13 }}>
-          <p style={{ margin: 0 }}>Calm coastal live stage requires WebGL 2 or WebGPU.</p>
-        </div>
-      </div>
-    );
-  }
+  if (webglFallback) return poster;
 
-  const pillStyle: React.CSSProperties = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 6,
-    padding: "4px 10px",
-    borderRadius: 9999,
-    border: "1px solid rgba(255, 255, 255, 0.20)",
-    background: "rgba(11, 15, 24, 0.78)",
-    backdropFilter: "blur(10px)",
-    color: "#f1f5f9",
-    fontSize: 11,
-    lineHeight: 1.3,
-    textDecoration: "none",
-    cursor: "pointer",
-  };
-
-  const chipStyle = (active: boolean): React.CSSProperties => ({
-    padding: "4px 9px",
-    borderRadius: 9999,
-    border: active ? "1px solid #38bdf8" : "1px solid rgba(255, 255, 255, 0.16)",
-    background: active ? "rgba(14, 116, 144, 0.58)" : "rgba(255, 255, 255, 0.06)",
-    color: active ? "#e0f2fe" : "#e2e8f0",
-    fontSize: 11,
-    lineHeight: 1.25,
-    cursor: "pointer",
-  });
-
+  const air = twilightWeather(sky.seconds);
+  const inTwilight = moodId !== "day" && moodId !== "night";
+  const weather = TWILIGHT_WEATHER[air]!.name;
+  const phase = twilightTime(sky.seconds);
+  const marker = moodId === "night" ? "#93c5fd" : moodId === "day" ? "#38bdf8"
+    : phase >= 36 && phase < 45 ? "#93c5fd" : phase >= 29 && phase < 53 ? "#c4b5fd"
+    : phase >= 13 && phase < 70 ? "#fda4af" : "#fbbf24";
   const activeMood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
   const activeCloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
   const activeSeaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Calm";
 
   return (
-    <div aria-busy={stageReady ? "false" : "true"} style={{ position: "relative", width: "100%", height: "100%" }}>
+    <div className="seaside-stage" aria-busy={!stageReady}>
       <div ref={mountRef} style={{ width: "100%", height: "100%" }} />
-
-      {/* Curated seaside mood, volumetric cloud & sea controls */}
+      {!stageReady && poster}
       <div
+        className="seaside-hud"
         ref={controlsGroupRef}
         role="group"
-        aria-label="Live local seaside atmosphere"
-        style={{
-          position: "absolute",
-          top: 14,
-          left: 16,
-          right: 16,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          gap: 8,
-          pointerEvents: "none",
-          zIndex: 3,
-        }}
+        aria-label="Seaside atmosphere"
       >
-        <div style={{ display: "inline-flex", flexWrap: "wrap", gap: 6, pointerEvents: "auto" }}>
-          <button
-            type="button"
-            aria-expanded={controlsOpen}
-            aria-controls="seaside-sky-controls"
-            onClick={() => setControlsOpen((v) => !v)}
-            style={{ ...pillStyle, fontVariantNumeric: "tabular-nums" }}
-            title="Switch lighting mood, cloud formation, or sea state"
-          >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: 999,
-                background: moodId === "night" ? "#93c5fd" : moodId === "day" ? "#38bdf8" : "#f59e0b",
-              }}
-            />
-            {activeMood.phaseLabel} · {activeCloudLabel} · {activeSeaLabel} Sea
-            <span aria-hidden="true" style={{ opacity: 0.72, marginLeft: 2 }}>
-              {controlsOpen ? "▴" : "▾"}
-            </span>
-          </button>
-        </div>
-
+        <button
+          type="button"
+          className="btn btn-compact seaside-trigger"
+          aria-expanded={controlsOpen}
+          ref={skyButtonRef}
+          aria-controls="seaside-sky-controls"
+          onClick={() => setControlsOpen(v => !v)}
+          title={`Explore twilight, clouds and sea · ${activeCloudLabel} · ${activeSeaLabel} Sea`}
+        >
+          <i aria-hidden="true" style={{ background: marker }} />
+          {sky.cycling ? twilightLabel(sky.seconds) : activeMood.phaseLabel}
+          {inTwilight ? ` · ${weather}` : ` · ${activeCloudLabel}`}
+          {sky.oceanOnly && " · Ocean view"}
+          <span aria-hidden="true">{controlsOpen ? "▴" : "▾"}</span>
+        </button>
         {controlsOpen && (
           <div
             id="seaside-sky-controls"
+            className="seaside-panel"
             role="region"
             aria-label="Seaside mood, clouds and sea controls"
-            style={{
-              pointerEvents: "auto",
-              width: "min(380px, calc(100vw - 32px))",
-              padding: "12px 14px",
-              borderRadius: 12,
-              border: "1px solid rgba(255, 255, 255, 0.18)",
-              background: "rgba(11, 15, 24, 0.90)",
-              backdropFilter: "blur(14px)",
-              color: "#f1f5f9",
-              display: "flex",
-              flexDirection: "column",
-              gap: 10,
-              fontSize: 11,
-              boxShadow: "0 12px 32px rgba(0, 0, 0, 0.42)",
-            }}
           >
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
-                Mood
-              </span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                {SEASIDE_MOODS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    aria-pressed={moodId === m.id}
-                    onClick={() => handleSetMood(m.id)}
-                    style={chipStyle(moodId === m.id)}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
+            <div className="seaside-set seaside-time" role="group" aria-label="Twilight">
+              <span>Twilight · Sunset to sunrise</span>
+              {!staticSky && (
+                <button
+                  type="button"
+                  className="btn btn-compact"
+                  aria-label={sky.playing ? "Pause twilight" : "Play twilight"}
+                  onClick={() => setCycle(skyClock.current.seconds, !sky.playing)}
+                >
+                  {sky.playing ? "Pause" : "Play"}
+                </button>
+              )}
+              <input
+                ref={sliderRef}
+                type="range"
+                aria-label="Twilight"
+                aria-valuetext={describeTwilight(skyClock.current.seconds)}
+                min={0}
+                max={TWILIGHT_SLIDER_MAX}
+                step={0.1}
+                defaultValue={twilightSlider(skyClock.current.seconds)}
+                onChange={e => setCycle(air * TWILIGHT_SECONDS + e.currentTarget.valueAsNumber, false)}
+              />
+              <small ref={elapsedRef} aria-hidden="true">{elapsedTwilight(skyClock.current.seconds)}</small>
+              {!staticSky && (
+                <button
+                  type="button"
+                  className="btn btn-compact"
+                  title="Bend the sky and its reflection during twilight"
+                  aria-pressed={sky.warp && sky.cycling}
+                  disabled={!sky.cycling}
+                  onClick={() => changeSky({ warp: !sky.warp })}
+                >
+                  Warp
+                </button>
+              )}
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
-                Clouds
-              </span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                {SEASIDE_CLOUD_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-pressed={cloudPreset === opt.id}
-                    onClick={() => handleSetCloud(opt.id)}
-                    style={chipStyle(cloudPreset === opt.id)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+            <div className="seaside-set seaside-air" role="group" aria-label="Atmosphere">
+              <span>Atmosphere{inTwilight && ` · ${SKY_GUIDE[weather]}`}</span>
+              {TWILIGHT_WEATHER.map((weather, index) => (
+                <button
+                  key={weather.name}
+                  type="button"
+                  className="btn btn-compact"
+                  title={SKY_GUIDE[weather.name]}
+                  aria-pressed={index === air && inTwilight}
+                  onClick={() => setCycle(index * TWILIGHT_SECONDS + twilightTime(skyClock.current.seconds), sky.playing)}
+                >
+                  {weather.name}
+                </button>
+              ))}
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ color: "#cbd5e1", letterSpacing: "0.04em", textTransform: "uppercase", fontSize: 10 }}>
-                Sea
-              </span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                {SEA_STATE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-pressed={seaState === opt.id}
-                    onClick={() => handleSetSeaState(opt.id)}
-                    style={chipStyle(seaState === opt.id)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
+            <div className="seaside-set seaside-moods" role="group" aria-label="Mood">
+              <span>Mood</span>
+              {SEASIDE_MOODS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="btn btn-compact"
+                  aria-pressed={!sky.cycling && moodId === m.id}
+                  onClick={() => selectMood(m.id)}
+                >
+                  {m.label}
+                </button>
+              ))}
             </div>
+            <div className="seaside-set seaside-clouds" role="group" aria-label="Clouds">
+              <span>Clouds</span>
+              {SEASIDE_CLOUD_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="btn btn-compact"
+                  aria-pressed={cloudPreset === opt.id}
+                  onClick={() => handleSetCloud(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <div className="seaside-set seaside-sea" role="group" aria-label="Sea">
+              <span>Sea</span>
+              {SEA_STATE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="btn btn-compact"
+                  aria-pressed={seaState === opt.id}
+                  onClick={() => handleSetSeaState(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn btn-compact seaside-view"
+              aria-pressed={sky.oceanOnly}
+              onClick={() => {
+                changeSky({ oceanOnly: !sky.oceanOnly });
+                setControlsOpen(false);
+                skyButtonRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              {sky.oceanOnly ? "Return to desk" : "Ocean view"}
+            </button>
           </div>
         )}
       </div>

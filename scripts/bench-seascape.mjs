@@ -3,24 +3,18 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * Seascape WebGL Performance, Telemetry & Visual Fidelity Benchmark Harness.
+ * The default sweep holds the real homepage still for reproducible frames.
+ * On a GPU, add --motion to time live playback and compare both sides of Warp.
+ * Browser frame intervals describe page responsiveness. Read the stage's own
+ * telemetry for submitted FPS, backend, tier and optional GPU timestamps.
  *
- * Measures:
- *   - canvasReadyMs & sceneReadyMs (progressive Stage 0..3 assembly)
- *   - Frame-time p50 / p95 / avg across a live 90-frame render window
- *   - WebGL draw calls, triangle count, shader programs, geometries, textures
- *   - Diurnal & sea-state phase sweep (Dawn, Noon, Sunset, Dusk, Moon, Stars + Whitecap)
- *     with pixel luminance/contrast telemetry and PNG visual captures
- *
- * Run against a local server:
- *   VAPOR_URL=http://127.0.0.1:4173 OUT_DIR=/tmp/seascape-bench node scripts/bench-seascape.mjs [--software-webgl]
+ * OUT_DIR=/tmp/seascape-bench npm run bench:seascape -- [--motion] [--webgl | --software-webgl]
  */
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openBrowser } from "@vaportown/vlint";
-
 
 /** The showcase sits below the fold and starts only once it is on screen. */
 async function revealShowcase(page, timeout) {
@@ -64,6 +58,7 @@ const outArg = process.argv.find((arg) => arg.startsWith("--out="))?.slice(6);
 const outDir = outArg || process.env.OUT_DIR || "";
 const softwareWebGL =
   process.platform === "linux" || process.argv.includes("--software-webgl");
+const forceWebGL = softwareWebGL || process.argv.includes("--webgl");
 
 const browserOptions = {
   args: softwareWebGL
@@ -75,6 +70,9 @@ const browserOptions = {
     : [],
 };
 
+const motion = process.argv.includes("--motion");
+const posters = process.argv.includes("--posters");
+if (posters) assert.ok(outDir && !motion && !softwareWebGL, "Use --posters with OUT_DIR on a GPU in still mode.");
 const dpr = softwareWebGL ? 0.5 : 1;
 const timeoutMs = 45_000;
 
@@ -85,7 +83,7 @@ const warnings = [];
 try {
   const context = await owned.browser.newContext({
     viewport: { width: 1440, height: 900 },
-    reducedMotion: "reduce",
+    reducedMotion: motion ? "no-preference" : "reduce",
     deviceScaleFactor: dpr,
   });
 
@@ -134,9 +132,15 @@ try {
   });
 
   const page = await context.newPage();
+  if (forceWebGL) {
+    await page.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: undefined }));
+  }
+  page.setDefaultTimeout(timeoutMs);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
-    if (msg.type() === "error" || msg.type() === "warning") {
+    if (msg.type() === "error") {
+      errors.push(msg.text().slice(0, 600));
+    } else if (msg.type() === "warning") {
       warnings.push(`${msg.type()}: ${msg.text().slice(0, 300)}`);
     }
   });
@@ -169,8 +173,10 @@ try {
   );
   const sceneReadyMs = +(performance.now() - navStart).toFixed(1);
 
-  // Measure 24 RAF frame intervals on the live scene
-  const frameCount = softwareWebGL ? 16 : 45;
+  if (motion) {
+    await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.skySeconds > 0.25);
+  }
+  const frameCount = motion ? 120 : 16;
   const frameStats = await page.evaluate(async (nFrames) => {
     const deltas = [];
     let prev = performance.now();
@@ -185,7 +191,7 @@ try {
     const avg = sum / Math.max(1, deltas.length);
     const p50 = deltas[Math.floor(deltas.length * 0.5)] ?? 0;
     const p95 = deltas[Math.floor(deltas.length * 0.95)] ?? 0;
-    const telemetry = window.__VAPOR_SEASCAPE_TELEMETRY__ ?? null;
+    const telemetry = window.__VAPOR_SEASIDE_TELEMETRY__ ?? null;
     return {
       avgFrameMs: +avg.toFixed(2),
       p50FrameMs: +p50.toFixed(2),
@@ -201,6 +207,19 @@ try {
   });
 
   const phaseCaptures = [];
+  if (forceWebGL) assert.equal(frameStats.telemetry?.backend, "webgl2");
+  async function capture(name) {
+    const sky = await page.evaluate(() => window.__VAPOR_SEASIDE_TELEMETRY__);
+    assert.ok(sky?.backend, "Expecting the rendered homepage seascape.");
+    phaseCaptures.push({ name, ...sky });
+    if (outDir) {
+      await showcase.screenshot({
+        path: join(outDir, `${name}.png`),
+        animations: "disabled",
+        timeout: timeoutMs,
+      });
+    }
+  }
   if (outDir) {
     await mkdir(outDir, { recursive: true });
     await showcase.screenshot({
@@ -208,52 +227,98 @@ try {
       animations: "disabled",
       timeout: timeoutMs,
     });
+    if (posters) {
+      const { default: sharp } = await import("sharp");
+      const saveStill = async name => {
+        const image = await showcase.screenshot({ style: ".seaside-hud { visibility: hidden !important; }" });
+        await sharp(image).webp({ quality: 86 }).toFile(join(outDir, name));
+      };
+      await saveStill("seaside.webp");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await revealShowcase(page, timeoutMs);
+      await saveStill("seaside-phone.webp");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await revealShowcase(page, timeoutMs);
+    }
   }
 
-  // If interactive seascape phase controls are mounted, sweep all presets & capture PNGs + telemetry
-  const controlKind = await page.evaluate(() =>
-    typeof window.__VAPOR_SEASIDE_SET__ === "function"
-      ? "seaside"
-      : typeof window.__VAPOR_SEASCAPE_SET__ === "function"
-        ? "seascape"
-        : "none",
-  );
-  if (controlKind !== "none") {
-    const sweeps = [
-      { name: "01-dawn-cumulus", mood: "dawn", sea: "calm", cloud: "cumulus" },
-      { name: "02-day-cumulus", mood: "day", sea: "breezy", cloud: "cumulus" },
-      { name: "03-gold-cumulus", mood: "gold", sea: "calm", cloud: "cumulus" },
-      { name: "04-sunset-stratocumulus", mood: "sunset", sea: "calm", cloud: "stratocumulus" },
-      { name: "05-night-cumulus", mood: "night", sea: "calm", cloud: "cumulus" },
-      { name: "06-gold-stratocumulus", mood: "gold", sea: "breezy", cloud: "stratocumulus" },
-    ];
-    for (const s of sweeps) {
-      const snap = await page.evaluate(async ({ cfg, kind }) => {
-        if (kind === "seaside") {
-          window.__VAPOR_SEASIDE_SET__(cfg.mood, cfg.cloud, cfg.sea);
-        } else {
-          window.__VAPOR_SEASCAPE_SET__(cfg.mood, cfg.sea === "breezy" ? "moderate" : cfg.sea, cfg.cloud);
-        }
-        for (let i = 0; i < 10; i++) {
-          await new Promise((r) => requestAnimationFrame(r));
-        }
-        return kind === "seaside"
-          ? (window.__VAPOR_SEASIDE_TELEMETRY__ ?? null)
-          : (window.__VAPOR_SEASCAPE_TELEMETRY__ ?? null);
-      }, { cfg: s, kind: controlKind });
-      phaseCaptures.push({ name: s.name, ...snap });
-      if (outDir) {
-        await showcase.screenshot({
-          path: join(outDir, `${s.name}.png`),
-          animations: "disabled",
-          timeout: timeoutMs,
-        });
-      }
+  // The six fixed scenes cover both low cloud formations and the two
+  // legacy lighting paths. Wait for a matching rendered frame on every jump.
+  const sweeps = [
+    ["01-dawn-cumulus", "dawn", "calm", "cumulus"],
+    ["02-day-cumulus", "day", "breezy", "cumulus"],
+    ["03-gold-cumulus", "gold", "calm", "cumulus"],
+    ["04-sunset-stratocumulus", "sunset", "calm", "stratocumulus"],
+    ["05-night-cumulus", "night", "calm", "cumulus"],
+    ["06-gold-stratocumulus", "gold", "breezy", "stratocumulus"],
+  ];
+  for (const [name, mood, sea, cloud] of sweeps) {
+    await page.evaluate(([m, c, s]) => window.__VAPOR_SEASIDE_SET__(m, c, s), [mood, cloud, sea]);
+    await page.waitForFunction(([m, c, s]) => {
+      const scene = window.__VAPOR_SEASIDE_TELEMETRY__;
+      return scene?.moodId === m && scene.cloudPreset === c && scene.seaLabel.toLowerCase() === s;
+    }, [mood, cloud, sea]);
+    await capture(name);
+  }
+
+  const toggle = showcase.locator('[aria-controls="seaside-sky-controls"]');
+  const panel = showcase.locator("#seaside-sky-controls");
+  const button = name => panel.getByRole("button", { name, exact: true });
+  const timeline = panel.getByRole("slider", { name: "Twilight" });
+  await toggle.click();
+  await button("Cumulus").click();
+  await button("Ocean view").click();
+  for (const [name, air, time] of [
+    ["07-afterglow", "Coastal", 27],
+    ["08-blue-hour", "Clear", 40],
+    ["09-sulfate", "Volcanic", 33],
+    ["10-cirrus", "Ice", 61],
+    ["11-nacreous", "Pearl", 24],
+    ["12-noctilucent", "Polar", 40],
+  ]) {
+    await toggle.click();
+    await button(air).click();
+    await timeline.fill(String(time));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(([a, t]) => {
+      const scene = window.__VAPOR_SEASIDE_TELEMETRY__;
+      return scene?.oceanOnly && scene.cloudPreset === "cumulus"
+        && scene.atmosphere === a && scene.skySeconds === t;
+    }, [air, time]);
+    await capture(name);
+    if (!motion) assert.equal(phaseCaptures.at(-1).warp, 0);
+    if (motion && time === 27) {
+      assert.equal(phaseCaptures.at(-1).warp, -1);
+      // Switching the OS preference in mid-fold must discard history,
+      // hold this exact time and restore the user's setting on return.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.waitForFunction(t => {
+        const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
+        return sky?.skySeconds === t && sky.fps === 0 && sky.warp === 0;
+      }, time);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.waitForFunction(t => {
+        const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
+        return sky?.skySeconds === t && sky.warp === -1;
+      }, time);
+      await toggle.click();
+      await button("Warp").click();
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.warp === 0);
+      await capture("07b-unwarped");
+      assert.equal(phaseCaptures.at(-1).skySeconds, time);
+      await toggle.click();
+      await button("Play twilight").click();
+      await page.waitForFunction(t => window.__VAPOR_SEASIDE_TELEMETRY__?.skySeconds > t, time);
+      await button("Pause twilight").click();
+      await button("Warp").click();
+      await page.keyboard.press("Escape");
     }
   }
 
   const report = {
-    mode: softwareWebGL ? "swiftshader-software" : "hardware-gpu",
+    mode: softwareWebGL ? "swiftshader-software" : forceWebGL ? "webgl2" : "default-adapter",
+    motion,
     dpr,
     canvasReadyMs,
     sceneReadyMs,
@@ -268,6 +333,8 @@ try {
   }
   console.log(JSON.stringify(report, null, 2));
   assert.equal(errors.length, 0, `Uncaught page errors: ${errors.join("; ")}`);
+  assert.deepEqual(warnings.filter(message => /WebGL: INVALID_|GL_INVALID_|WebGPU validation/i.test(message)), [],
+    "The renderer rejected a graphics command during a scene change.");
 } finally {
   await owned.close();
 }

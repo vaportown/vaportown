@@ -8,6 +8,7 @@ import {
   GALACTIC_NORTH_EQ,
   getAllSkyStarCatalog,
 } from "./celestial-sky.js";
+import { TWILIGHT_SKY_GLSL } from "./twilight-shaders.js";
 import { HILLAIRE_SKY_LOOKUP_GLSL } from "./sky-atmosphere-gpu.js";
 import { SKY_ENVMAP_LOOKUP_GLSL } from "./volumetric-clouds-gpu.js";
 /**
@@ -204,6 +205,9 @@ uniform float uTime;
 
 ${WATER_NOISE_AND_TONEMAP_GLSL}
 ${HILLAIRE_SKY_LOOKUP_GLSL}
+#ifdef SEASIDE_TWILIGHT
+${TWILIGHT_SKY_GLSL}
+#endif
 ${VOLUMETRIC_FOG_GLSL}
 
 // Seam-free 3D quintic value noise on S^2 for continuous galactic star clouds (no atan ±π cut)
@@ -297,6 +301,13 @@ void main() {
   float sunCos = max(dot(d, sunDir), 0.0);
   vec3 sunTrans = sampleHillaireTransmittance(uTransmittanceTex, 0.05, max(sunDir.y, -0.04));
   float sunVis = smoothstep(-0.045, 0.015, sunDir.y);
+  #ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) {
+    sky = twilightSky(d, true, 0.73 / max(1.0, uViewportSize.y));
+    sunTrans = tw[1].rgb;
+    sunVis = tw[1].w;
+  } else
+  #endif
   if (sunDir.y > -0.05) {
     float disc = smoothstep(cos(0.0135), cos(0.0095), sunCos);
     float corona = pow(sunCos, 240.0) * 1.85;
@@ -476,6 +487,21 @@ uniform sampler2D uDeriv2;
 uniform sampler2D uPdeTex;
 uniform sampler2D uBathymetryTex;
 uniform sampler2D uSkyEnvTex;
+#ifdef SEASIDE_TWILIGHT
+uniform vec3 uCloudProjection; // xy perspective scale, z packed Cloud Lab radiance
+// In the detailed view the environment texture is the resolved viewport.
+// Reproject a reflected ray and fade into the sky dome beyond the frustum.
+vec4 projectedCloud(vec3 dir, vec3 clearSky) {
+  vec3 cameraRay = mat3(viewMatrix) * dir;
+  vec2 uv = 0.5 + 0.5 * cameraRay.xy * uCloudProjection.xy / max(0.001, -cameraRay.z);
+  vec4 s = textureLod(uSkyEnvTex, clamp(uv, vec2(0.0), vec2(1.0)), 0.0);
+  vec3 encoded = s.rgb * s.rgb;
+  vec3 decoded = uCloudProjection.z > 0.5 ? encoded / max(vec3(0.002), 1.0 - encoded) : clearSky * s.a + s.rgb;
+  vec2 edge = min(uv, 1.0 - uv);
+  float w = smoothstep(0.0, 0.05, min(edge.x, edge.y)) * step(0.0, -cameraRay.z);
+  return vec4(decoded, w);
+}
+#endif
 uniform sampler2D uSkyViewTex;
 uniform sampler2D uTransmittanceTex;
 uniform sampler2D uWeatherTex;
@@ -534,6 +560,9 @@ out vec4 fragColor;
 ${WATER_NOISE_AND_TONEMAP_GLSL}
 ${WATER_OPTICS_GLSL}
 ${HILLAIRE_SKY_LOOKUP_GLSL}
+#ifdef SEASIDE_TWILIGHT
+${TWILIGHT_SKY_GLSL}
+#endif
 ${SKY_ENVMAP_LOOKUP_GLSL}
 ${VOLUMETRIC_FOG_GLSL}
 
@@ -785,7 +814,16 @@ void main() {
 
   // 3. Real 3D Volumetric Cloud & Hillaire Sky Reflection via mipmapped SkyEnvMap!
   float reflMip = clamp(effAlpha * 6.2, 0.0, 5.2);
-  vec3 skyRefl = textureLod(uSkyEnvTex, dirToSkyEnvUv(R), reflMip).rgb;
+  vec3 skyRefl;
+  #ifdef SEASIDE_TWILIGHT
+  bool projected = tw[0].w > 0.0 && uCloudProjection.x > 0.0;
+  if (projected) {
+    vec3 base = twilightSky(R, false, 0.0);
+    vec4 reflection = projectedCloud(R, base);
+    skyRefl = mix(base, reflection.rgb, reflection.a);
+  } else
+  #endif
+  skyRefl = textureLod(uSkyEnvTex, dirToSkyEnvUv(R), reflMip).rgb;
 
   // Multi-bounce raymarched wave-on-wave self-reflection & grazing trough occlusion
   if (uFftActive == 1 && uSelfReflection > 0.01 && rawR.y < 0.32 && vCamDist < 340.0) {
@@ -801,6 +839,9 @@ void main() {
     }
     if (selfOccl > 0.005) {
       vec3 bounceEnv = textureLod(uSkyEnvTex, dirToSkyEnvUv(normalize(vec3(R.x, abs(R.y) + 0.25, R.z))), 3.2).rgb * 0.24;
+      #ifdef SEASIDE_TWILIGHT
+      if (projected) bounceEnv = tw[6].rgb * 0.19;
+      #endif
       skyRefl = mix(skyRefl, bounceEnv, selfOccl * uSelfReflection * nearFade * 0.85);
     }
   }
@@ -835,6 +876,19 @@ void main() {
   vec3 skyMid = sampleHillaireSky(uSkyViewTex, normalize(vec3(sunDir.x, 0.26, sunDir.z)));
   vec3 sunTrans = sampleHillaireTransmittance(uTransmittanceTex, 0.05, max(sunDir.y, -0.05));
   float sunVis = smoothstep(-0.045, 0.025, sunDir.y);
+  #ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) {
+    sunTrans = tw[1].rgb;
+    sunVis = tw[1].w;
+    skyZen = tw[6].rgb * 0.6;
+    skyMid = tw[6].rgb;
+    if (projected && sunVis > 0.0) {
+      vec3 localSun = mat3(viewMatrix) * sunDir;
+      vec2 sunUv = 0.5 + 0.5 * localSun.xy * uCloudProjection.xy / max(0.001, -localSun.z);
+      cloudShadow = 0.08 + 0.92 * textureLod(uSkyEnvTex, clamp(sunUv, vec2(0.0), vec2(1.0)), 0.0).a;
+    }
+  }
+  #endif
   float moonVis = smoothstep(-0.02, 0.06, moonDir.y);
   vec3 directSunIrr = sunTrans * 3.8 * max(sunDir.y, 0.04) * sunVis * cloudShadow;
   vec3 directMoonIrr = vec3(0.58, 0.74, 1.0) * (0.02 + 0.26 * uMoonIllum) * max(moonDir.y, 0.05) * moonVis * uNightFactor;
@@ -1013,6 +1067,9 @@ void main() {
   vec3 horizDir = normalize(vec3(viewDir.x, 0.003, viewDir.z));
   vec3 horizonSky = sampleHillaireSky(uSkyViewTex, horizDir) + vec3(0.0035, 0.008, 0.020) * uNightFactor;
   float distFade = smoothstep(260.0, 1780.0, vCamDist);
+  #ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0 && distFade > 0.0) horizonSky = twilightSky(horizDir, false, 0.0);
+  #endif
   color = mix(color, horizonSky, distFade);
 
   // Optional Physical Inspection Overlays

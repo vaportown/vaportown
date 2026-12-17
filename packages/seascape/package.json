@@ -28,6 +28,8 @@
     "./open-ocean-shaders": "./src/open-ocean-shaders.ts",
     "./open-ocean-stage": "./src/open-ocean-stage.ts",
     "./cloud-lab-forms": "./src/cloud-lab-forms.ts",
+    "./twilight": "./src/twilight.ts",
+    "./twilight-shaders": "./src/twilight-shaders.ts",
     "./render-governor": "./src/render-governor.ts"
   },
   "scripts": {
