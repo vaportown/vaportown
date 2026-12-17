@@ -328,7 +328,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/lab/sessions",
     title: "Session map · Vapor Lab",
     description:
-      "Explore a day of agent work by topic or time. Open the latest change in a session or try a fork from an earlier chapter.",
+      "Explore 94 sessions from the public buildlog by topic or time. Open the latest change or try a fork from an earlier chapter.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab session map",
     noindex: true,
