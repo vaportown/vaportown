@@ -32359,6 +32359,27 @@
         "news.provenance"
       ]
     },
+    "news.live-receipt": {
+      "path": "scripts/news-live.mjs",
+      "before": "assert.deepEqual(built, news,",
+      "after": "assert.deepEqual(built, built,",
+      "expect": ["news.provenance"],
+      "expectBroken": ["news.provenance"]
+    },
+    "news.live-instructions": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "Never republish to retry verification.",
+      "after": "Publish another copy to retry verification.",
+      "expect": ["news.provenance"]
+    },
+    "news.live-control": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "Follow AGENTS.md for the remaining checks",
+      "after": "Read AGENTS.md for the remaining checks",
+      "expect": []
+    },
     "news.rss-review": {
       "path": "scripts/content-review.mjs",
       "before": "name === \"news/rss.xml\"",

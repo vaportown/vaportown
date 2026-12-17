@@ -230,10 +230,16 @@ it("lists just the News hub and canonical stories with each substantive revision
   const row = (path: string, date: string) => "<url><loc>https://vapor.town" + path + "</loc><lastmod>" + date + "</lastmod></url>";
   const hub = row("/news", dataset.meta.updatedAt);
   const story = row("/news/story", "2026-12-16");
-  verifyNewsSitemap(dataset, hub + row("/newsroom", "2026-12-05") + story);
+  const wrap = (rows: string) => '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + rows + "</urlset>";
+  verifyNewsSitemap(dataset, wrap(hub + row("/newsroom", "2026-12-05") + story));
+  for (const bad of [wrap(hub + story).replace("</urlset>", ""), wrap(hub + "<!--" + story + "-->"),
+    wrap(hub + story.replace("</loc>", "</loc><loc>https://vapor.town/missing</loc>")),
+    wrap(hub + story.replace("</lastmod>", "</lastmod><lastmod>2026-12-15</lastmod>"))]) {
+    assert.throws(() => verifyNewsSitemap(dataset, bad));
+  }
   for (const bad of [hub, hub + story + story, hub + story.replace("12-16", "12-11"),
     ...[".md", "/rss.xml", "/feed.xml", "/story.md", ".json"].map(suffix => hub + story + row("/news" + suffix, "2026-12-16"))]) {
-    assert.throws(() => verifyNewsSitemap(dataset, bad), /News sitemap/);
+    assert.throws(() => verifyNewsSitemap(dataset, wrap(bad)), /News sitemap/);
   }
 });
 
