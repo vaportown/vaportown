@@ -109,7 +109,7 @@ function Roving({ broken }: ExampleProps) {
 }
 
 function Targets({ broken, close = false }: ExampleProps & { readonly close?: boolean }) {
-  const [result, setResult] = useState("Try the edge of each button.");
+  const [result, setResult] = useState("");
   const size = close ? 12 : 16;
   const target = broken ? size + 4 : 44;
   return (
@@ -125,7 +125,7 @@ function Targets({ broken, close = false }: ExampleProps & { readonly close?: bo
             </button>)}
         </Row>
       </div>
-      <output>{result}</output>
+      <output data-type={result ? "ui" : "reading"}>{result || "Try the edge of each button."}</output>
       <Note>Square icon · {size}px. Square button · {target}px. The 44px target is the design choice in this example.</Note>
     </>
   );

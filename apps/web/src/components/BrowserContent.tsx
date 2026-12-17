@@ -33,7 +33,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
                 <MacDownload location="browser_hero" />
                 <a href="#install" className="sl-link">Install standalone</a>
               </div>
-              <p className="ps-note">Apple silicon, macOS 14+ · Included with Vapor for Mac</p>
+              <p className="ps-note" data-type="ui">Apple silicon, macOS 14+ · Included with Vapor for Mac</p>
             </div>
           </div>
           {handoff ?? <><p>{TOUR.browserDemo}</p><p>{TOUR.browserPhone}</p><p>{TOUR.sharedTab}</p></>}

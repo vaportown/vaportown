@@ -25,7 +25,7 @@ body {
   margin: 0;
   background: var(--surface);
   color: var(--ink);
-  font: 16px/1.55 var(--font-mono);
+  font: 16px/1.55 var(--font-role);
 }
 header {
   display: flex;
@@ -33,7 +33,7 @@ header {
   align-items: center;
   border-bottom: 1px solid var(--rule);
   padding: 1rem max(5vw, 1.15rem);
-  font: .88rem/1.5 var(--font-mono);
+  font: .88rem/1.5 var(--font-role);
 }
 .brand { font-weight: 700; }
 header a { color: var(--ink); text-decoration: none; }
@@ -44,14 +44,14 @@ main {
   padding: 0 1.25rem;
 }
 h1 {
-  font: normal clamp(2.5rem, 7vw, 4.4rem)/1.06 var(--font-mono);
+  font: normal clamp(2.5rem, 7vw, 4.4rem)/1.06 var(--font-role);
   letter-spacing: -.045em;
   margin: 0 0 1.45rem;
 }
 .export { margin: 1.2rem 0 2rem; }
 .file-label, legend { display: block; font-weight: 700; }
 .file-label { margin-bottom: .5rem; }
-input[type=file] { font: inherit; width: 100%; color: var(--muted); }
+input[type=file] { font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; width: 100%; color: var(--muted); }
 input::file-selector-button, button {
   border: 1px solid var(--muted);
   border-radius: calc(var(--radius) / 3);
@@ -59,7 +59,10 @@ input::file-selector-button, button {
   min-height: 44px;
   background: var(--surface);
   color: var(--ink);
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   cursor: pointer;
 }
 input::file-selector-button { margin-inline-end: .65rem; }

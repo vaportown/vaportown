@@ -105,7 +105,6 @@ a {
   justify-content: center;
   width: 1.15em;
   height: 1em;
-  font-family: var(--font-mono);
   font-style: normal;
   font-weight: 400;
   font-size: 22px;
@@ -468,7 +467,7 @@ a {
 }
 .vs-cta-compact { margin-top: 28px; }
 .vs-cta > div { flex: 1 1 40ch; }
-.vs-cta h2 { font: 700 clamp(17px, 2vw, 22px)/1.28 var(--font-mono); margin: 0; }
+.vs-cta h2 { font: 700 clamp(17px, 2vw, 22px)/1.28 var(--font-role); margin: 0; }
 .vs-cta p { max-width: 65ch; margin: 6px 0 0; font-size: 14px; line-height: 1.65; color: var(--muted); }
 .section-title { text-wrap: balance; }
 .home-grid .cta-row { align-items: center; gap: 20px; }
@@ -562,7 +561,7 @@ a {
 .setup-request summary {
   cursor: pointer;
   padding: 18px 0;
-  font: 500 12.5px/1.6 var(--font-mono);
+  font: 500 12.5px/1.6 var(--font-role);
 }
 .setup-request:has(button) summary { margin-right: 101px; }
 .setup-request .code-copy {
@@ -586,13 +585,6 @@ a {
   font-size: clamp(28px, 3.8vw, 48px);
   line-height: 1.08;
   letter-spacing: -0.03em;
-}
-
-/* spec[impl ui.design.site-and-app] */
-:where(.hero-sub, p.section-lead, .col-card p, .vs-cta p, .product-detail > p, .home-platforms,
-       .reading-page > p, .reading-page > section > p, .md-prose :is(p, ol, ul, blockquote, td.is-prose)) {
-  font-family: var(--font-reading);
-  text-wrap: pretty;
 }
 
 .hero-sub {
@@ -780,12 +772,6 @@ a code:not(pre code) {
   color: var(--muted);
 }
 
-.cols-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--rule);
-}
-
 .cols-2,
 .cols-3 {
   display: grid;
@@ -842,14 +828,6 @@ a code:not(pre code) {
   align-items: center;
   min-height: 32px;
   font-size: 13.5px;
-}
-
-.col-meta {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-  font-size: 11px;
-  color: var(--muted);
 }
 
 /* ==========================================================================
@@ -938,7 +916,7 @@ a code:not(pre code) {
   border-radius: 5px;
   background: var(--code-bg, #141414);
   color: rgba(242, 242, 240, 0.62);
-  font: 400 11px/1.4 var(--font-mono);
+  font: 400 11px/1.4 var(--font-role);
   cursor: pointer;
   transition: color 120ms ease, border-color 120ms ease;
 }
@@ -1050,7 +1028,6 @@ a code:not(pre code) {
   padding: 13px 16px;
   background: transparent !important;
   overflow-x: auto;
-  font-family: var(--font-mono);
   font-size: 12.5px;
   line-height: 1.68;
 }
@@ -1283,7 +1260,6 @@ a code:not(pre code) {
 .md-prose h2,
 .md-prose h3,
 .md-prose h4 {
-  font-family: var(--font-mono);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -1827,10 +1803,6 @@ span.status-banner-icon {
     grid-column: span 12;
   }
 
-  .cols-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .cols-2,
   .cols-3 {
     grid-template-columns: minmax(0, 1fr);
@@ -1867,10 +1839,6 @@ span.status-banner-icon {
 }
 
 @media (max-width: 640px) {
-  .cols-4 {
-    grid-template-columns: 1fr;
-  }
-
   .col-card {
     border-right: none;
     padding: 18px 0;
@@ -1961,7 +1929,10 @@ span.status-banner-icon {
 
 .icon-preset-card {
   appearance: none;
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   color: inherit;
   text-align: left;
   background: rgba(255, 255, 255, 0.025);
@@ -2219,7 +2190,9 @@ span.status-banner-icon {
 
 .icon-pill {
   appearance: none;
-  font: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   color: inherit;
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid var(--rule);
@@ -2315,7 +2288,10 @@ span.status-banner-icon {
 
 .icon-batch-tile {
   appearance: none;
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   color: var(--ink-light);
   background: var(--surface-sub);
   border: 1px solid var(--rule);

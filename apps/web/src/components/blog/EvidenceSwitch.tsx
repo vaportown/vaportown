@@ -26,7 +26,7 @@ export function EvidenceSwitch({ id, topic, question, instructions, options, cap
     <figure className="vb-figure" id={id}>
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker">{topic}</p>
+          <p className="vb-fig-kicker" data-type="ui">{topic}</p>
           <h3 className="vb-fig-title">{question}</h3>
           <p className="vb-fig-sub">{instructions}</p>
         </div>

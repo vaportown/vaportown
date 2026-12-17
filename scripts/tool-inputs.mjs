@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { openBrowser } from "@vaportown/vlint";
+import { isFoundationStylesheet } from "../tests/support/stylesheet-request.mjs";
 import { openInteractivePage } from "./navigation-assertions.mjs";
 
 // Serve the built pages entirely through Playwright. No server or provider is
@@ -38,7 +39,7 @@ export async function verifyToolInputs(browser) {
       };
       const raw = [req.url(), JSON.stringify(req.headers()), req.postData() ?? ""].join("\n");
       if (hasInput(raw)) return block("input in request");
-      if (host !== origin || search) return block("unexpected URL");
+      if (host !== origin || (search && !isFoundationStylesheet(req, origin))) return block("unexpected URL");
       if (pathname === "/t/batch" && req.method() === "POST") {
         let batch;
         try { batch = req.postDataJSON().batch; } catch { return block("bad batch"); }
@@ -108,9 +109,16 @@ export async function verifyToolInputs(browser) {
       assert.ok(!hasInput(stored), "tool input in URL or browser storage");
     }
 
-    // Prove both denial paths receive requests. A mock that silently drops
+    // Prove the denial paths receive requests. A mock that silently drops
     // everything, including the normal page views, cannot pass.
     await page.evaluate(async value => {
+      await new Promise(resolve => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = document.querySelector('link[href^="/styles/vapor-foundation.css"]').href + "&extra=1";
+        link.onload = link.onerror = resolve;
+        document.head.append(link);
+      });
       await fetch("/api/test-reset", { method: "POST" }).catch(() => {});
       await fetch("/t/batch", { method: "POST", body: JSON.stringify({
         batch: [{ event: "$pageview", properties: { draft: value } }],
@@ -118,7 +126,7 @@ export async function verifyToolInputs(browser) {
     }, marker);
     await page.goto("about:blank");
     assert.deepEqual(views, new Set(routes));
-    assert.deepEqual(failures, ["unexpected write", "input in request"]);
+    assert.deepEqual(failures, ["unexpected URL", "unexpected write", "input in request"]);
   } finally {
     await context.close();
   }

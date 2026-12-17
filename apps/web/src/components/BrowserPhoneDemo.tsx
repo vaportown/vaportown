@@ -161,7 +161,7 @@ export function BrowserPhoneDemo() {
           </div>
           <div className="bh-footer" inert={offer}>
             <div className="bh-instruction">
-              <strong>{returned ? "Control returned. Page stays open." : "Pick a time for the checkout review."}</strong>
+              <strong data-type="reading">{returned ? "Control returned. Page stays open." : "Pick a time for the checkout review."}</strong>
               <small>{sharing ? (viewing ? "Sharing with iPhone" : "Waiting for iPhone") + " · https://calendar.example" :
                 "profile: work · calendar.example"}</small>
             </div>

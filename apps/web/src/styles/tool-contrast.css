@@ -102,7 +102,7 @@
 }
 
 .vt-pair-metrics strong {
-  font: 600 24px/1.2 var(--font-mono);
+  font: 600 24px/1.2 var(--font-role);
   overflow-wrap: anywhere;
 }
 
@@ -113,7 +113,7 @@
 
 .vt-pair-metrics span,
 .vt-pair dd {
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   margin: 0 0 0 auto;
 }
 

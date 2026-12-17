@@ -28,7 +28,7 @@ export function SubscriptionMeter() {
     <figure className="vb-figure vb-weekly" id="weekly-meter" aria-labelledby="weekly-meter-title">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker">Weekly usage calculator</p>
+          <p className="vb-fig-kicker" data-type="ui">Weekly usage calculator</p>
           <h3 className="vb-fig-title" id="weekly-meter-title">How much of the meter did you measure?</h3>
           <p className="vb-fig-sub">Enter the percentage used. If you have 30% left, enter 70.</p>
         </div>

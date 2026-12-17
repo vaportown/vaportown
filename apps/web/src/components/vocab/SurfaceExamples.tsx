@@ -355,7 +355,7 @@ function Density({ broken }: ExampleProps) {
           </div>
         ))}
       </div>
-      <output>{selection || "Select project 5 in both views."}</output>
+      <output data-type={selection ? "ui" : "reading"}>{selection || "Select project 5 in both views."}</output>
     </>
   );
 }

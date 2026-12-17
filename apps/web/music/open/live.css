@@ -4,7 +4,7 @@
 #live-score {
   display: flex; flex-direction: column; align-items: flex-start;
   color: var(--ink-light);
-  font: 500 13px/1.45 var(--font-mono);
+  font: 500 13px/1.45 var(--font-role);
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;
   pointer-events: none;
@@ -20,7 +20,7 @@
 .live-body:focus-visible, .live-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 .live-toggle::before { content: '▾'; color: var(--accent); }
 .live-toggle[aria-expanded=false]::before { content: '▸'; }
-.live-label { text-transform: uppercase; font: 700 10px/1 var(--font-mono); letter-spacing: .09em; }
+.live-label { text-transform: uppercase; font: 700 10px/1 var(--font-role); letter-spacing: .09em; }
 .live-meter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--ink-light-muted); }
 .live-body {
   overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin;
@@ -45,7 +45,7 @@
   min-width: 0; line-height: 1.6;
 }
 .live-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--voice) 82%, var(--ink-light)); }
-.live-code { display: flex; align-items: center; font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: pre; color: var(--ink-light-muted); }
+.live-code { display: flex; align-items: center; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; overflow: hidden; text-overflow: ellipsis; white-space: pre; color: var(--ink-light-muted); }
 .live-prefix { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .live-expanded .live-prefix { max-width: 58%; }
 /* Show the end of the preceding phrase and the start of the next one.

@@ -8,6 +8,7 @@ import {scoreEditor} from './editor.mjs';
 import {check, styleNames} from '../index.mjs';
 import {createPreview} from './preview.mjs';
 import {enhanceSelect} from './search-select.mjs';
+import {markProseColumns} from './table-columns.mjs';
 import {tracks} from '../examples/tracks.mjs';
 import {asLines, asScore} from './text.mjs';
 
@@ -51,7 +52,7 @@ function markdown(source, page) {
       for (i++; i < lines.length && !/^ {0,3}```/.test(lines[i]); i++) body.push(lines[i].slice(indent));
       i++;
       const text = body.join('\n'), score = body.length === 1 ? scoreIn(text) : null;
-      out.push(`<pre${score ? ' class="score"' : ''}><code>${escape(text)}</code></pre>` + (score ? `<p class="open"><a href="/music/${escape(score)}">Play this</a></p>` : ''));
+      out.push(`<pre${score ? ' class="score"' : ''}><code>${escape(text)}</code></pre>` + (score ? `<p class="open" data-type="ui"><a href="/music/${escape(score)}">Play this</a></p>` : ''));
     } else if (/^#{1,4} /.test(line)) {
       const level = line.indexOf(' '), text = line.slice(level + 1), id = level === 1 ? page : page + '-' + slug(text);
       out.push(`<h${level + 1} id="${id}">${inline(text, page)}</h${level + 1}>`); i++;
@@ -170,6 +171,7 @@ const texts = await Promise.all(pages.map(name => fetch(`${base}/docs/${name}.md
 if (!texts) $('pages').innerHTML = '<p role="alert">The guide could not be loaded. Reload to try again, or read it on <a href="https://github.com/vaportown/vapor-music/tree/main/docs">GitHub</a>.</p>';
 else {
   $('pages').innerHTML = pages.map((name, i) => `<section class="page">${markdown(texts[i], name)}</section>`).join('');
+  for (const table of $('pages').querySelectorAll('table')) markProseColumns(table);
   const contents = [['', 'Music as a link', 1], ['lessons', 'Listening exercises', 1], ['hooks', 'Synth hooks and breaks', 1], ['export', 'Save stems', 1], ['agents', 'Write with an agent', 1], ['dj', 'Live DJ sets', 1]];
   for (const heading of $('pages').querySelectorAll('h2, h3')) contents.push([heading.id, heading.textContent, heading.tagName === 'H2' ? 1 : 2]);
   $('contents').innerHTML = '<ul>' + contents.map(([id, label, level]) => `<li class="l${level}"><a href="#${id}">${escape(label)}</a></li>`).join('') + '</ul>';

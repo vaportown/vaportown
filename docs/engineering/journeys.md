@@ -63,9 +63,71 @@ npx --no-install vlint walk device-recovery
 
 ## Site design foundation
 
-Every vapor.town HTML entry links `/styles/vapor-foundation.css`. This sheet defines the paper and charcoal palette, ink, rules, accent, radius, gutter, and local fonts. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning.
+Each page loads `/styles/vapor-foundation.css` with a version derived from its contents. Run `node scripts/version-styles.mjs` after editing a stylesheet in `apps/web/public/styles/`. It updates the links in the HTML, React routes, and Worker fallbacks so returning browsers fetch the matching styles. The foundation defines the paper and charcoal palette, ink, rules, accent, radius, gutter, and local fonts. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning.
 
-Use `var(--font-reading)` for paragraphs, quotations, and lists of sentences. The site serves IBM Plex Sans in regular, bold, italic, and bold italic. Headings, labels, controls, code, and charts use OpenMono Nerd through `var(--font-mono)`. End CSS `font` shorthands with the token for that role. Check the same passage with scripts on and off.
+### Typography across Vapor
+
+Choose a role for the smallest meaningful part. In a session card, the title identifies the session, the question asks the reader to make a decision, and a command inside that question needs exact spacing. Use interface, reading, and code in that order. Keep those choices when the same question moves from the grid to the menu or the full conversation.
+
+| Role | Default face | Use it for |
+| --- | --- | --- |
+| Interface | OpenMono Nerd | Page and card titles, headings, navigation, labels, tabs, buttons, form controls, shortcuts, badges, and compact statuses |
+| Interface | OpenMono Nerd | Product and author names in headers, dates, version and compatibility lines, counts, prices, chart labels, table headers, and source lists |
+| Reading | IBM Plex Sans | Introductions, instructions, help and recovery messages, lists of steps, definitions, quotations, and captions that explain a figure |
+| Reading | IBM Plex Sans | Prompts, questions, replies, summaries, Mission briefs and results, Forum posts, and descriptions in otherwise compact cards |
+| Code | OpenMono Nerd | Commands, code spans and blocks, paths, identifiers, diffs, and literal output |
+
+Interface and code have separate settings in the app. Keep each role when someone chooses a different face. Preserve the bundled symbol font for icons. Size, weight, color, available width, and the number of words are independent of role.
+
+- **Links and emphasis** inherit the surrounding run. A sentence can contain a bold phrase and a link in Plex Sans. A standalone action, a chip label, or a keyboard shortcut uses the interface face. A command in a heading uses code.
+- **Mixed components** split where the purpose of the text changes. Pair a mono field label with a reading hint, a mono price with a plan description, and a mono chart axis with a reading caption. A list of destinations uses interface. A list of instructions uses reading.
+- **Captions and titles** can both use `figcaption`. A title that identifies a code sample, such as “Start Claude Code with manual approvals,” uses interface type. A sentence explaining what the example does uses reading type. A figure with both gets a separate run for each.
+- **Inputs** use interface for search, filters, names, and quantities. Use code for a draft that will render as Markdown, a file or command, an address, or source you can copy back into a tool. Use reading for a freeform comment with no markup. Keep the field label in interface and the explanation below it in reading.
+- **Transcripts** use reading for incoming speech and Markdown for a saved note. A terminal transcript and a file preview preserve their original text and spacing in code. Operating system dialogs keep the system controls and type.
+- **Tables** have a default role per column. Labels, numbers, and repeated headings use interface. Explanations and descriptive captions use reading. An identifier inside an explanation keeps its code face. A linked tool name stays in interface type even when its destination spans several lines.
+- **Layout** preserves the type hierarchy across breakpoints. Start body copy near 1.5 to 1.7 line height. Check the longest measure, bold and italic runs, descenders, and where the final line wraps. Allow extra lines at higher text sizes. Truncate only a preview whose full text remains reachable.
+- **App Markdown** uses the shared preview in rows and the document renderer in detail. Keep status prefixes separate. Show the same link destination in both views. Align a chip’s icon to the visible letters and keep the full chip interactive. Leave editors, terminal output, and approval inputs literal.
+
+#### Where roles meet
+
+Ask what changes when you replace one value. In “Budget · 360 fuel available,” changing the number updates a balance. Keep the whole value in interface type. In “Wake the Mission to continue,” the words explain what to do. Use reading type even at the size of a label.
+
+| Surface | Interface | Reading | Code |
+| --- | --- | --- | --- |
+| Home and product pages | Hero heading, primary action, availability, and version | Lead, feature explanation, and demo narration | Install snippet |
+| Pricing and sign-in | Plan, price, cadence, field label, and compact state | Plan benefits, field help, and error recovery | Customer ID or diagnostic value |
+| Guides and news | Article title, section heading, author, date, and contents | Body, list of steps, figure description, and table explanation | File path, sample, and output |
+| Session, Mission, and Forum | Title, project, activity, prefix, link chip, and time | Submitted prompt, question, update, answer, and brief | Inline command, original Markdown, and exact output |
+| Settings and tools | Control name, choice, counter, shortcut, and progress | Rationale, input hint, and next step | Editable source and values meant to be copied literally |
+
+**Keep content intact when the role changes.** A prompt editor shows the source. Its submitted form renders the Markdown. “Show original” displays the source with invisible controls marked. “Copy” preserves the original text. A permission request keeps the supplied text visible for review. Keep a URL inside code literal. A link in app prose uses a chip, and the full destination remains available before opening it. Website prose keeps ordinary inline links in the surrounding family.
+
+**Use the same role at every size.** A title that wraps stays a heading. An explanation that fits on one line stays prose. A loading placeholder, an error, and a final result can occupy the same space and have different roles. Show the status word in interface type and the recovery sentence in reading type. Scope code to the command within that sentence.
+
+#### Native implementation
+
+Use `VaporFont.regular` or `bold` for the interface, `reading` for prose, and `code` for literal source. Resolve the selected faces again when Appearance changes. Keep the system or bundled symbol face for icons. In a native text editor, use the same source face to measure, restore, and type a draft. Search and filter inputs remain interface controls.
+
+Use `VaporMarkdownPreview` for a compact row and `VaporMarkdown` for detail. Pass the original source, then set the line limit on the view. Supply the prefix and suffix separately so “Question” and the project name stay in interface type. Never infer a destination from a clipped address. Test a pointer down, content replacement, and pointer up, and confirm that the replaced link stays closed. Check the row action outside the chip and its assistive actions.
+
+**Distinguish a Link field from a link in prose.** Use `MarkdownAddress` for a saved or shared address. The entire field is one destination. Preserve every character, including a final period, query, or fragment. In a note, parse sentence punctuation with the Markdown renderer. In a custom app, a pinned tab, and a Space, keep the item title in interface type, the note in reading type, and dates, tags, and authors in interface type. A tag that looks like a URL is a tag. Keep the exact Markdown and address visible in the confirmation before a person posts a copy.
+
+#### Web implementation
+
+Use semantic HTML first. The foundation selects reading for `p`, `blockquote`, `figcaption`, prose list containers, and `td.is-prose`. Headings, controls, navigation lists, table headings, and code start their own runs. For a nonstandard element, put `data-type="reading"`, `data-type="ui"`, or `data-type="code"` on the smallest element that owns that text.
+
+```html
+<p data-type="ui">macOS 14+ · Apple silicon</p>
+<p>Run <code>vapor login</code> to pair your Mac.</p>
+```
+
+An explicit role overrides the HTML default on the same element. It does not change the role of a nested control, heading, or code span. For example, a list of steps inside a navigation panel can opt into reading. The button inside each step keeps its interface face. Use `kbd` for a shortcut and `code` for a command.
+
+The foundation maps `--font-role` to `--font-reading`, `--font-ui`, or `--font-code`. Prefer `font-size`, `font-weight`, and `line-height` in components. End a `font` shorthand with `var(--font-role)`. An inline `font-family: inherit` can erase a nested role. Keep family assignments in the foundation.
+
+For a table with a known schema, declare the reading columns in the component. For Markdown, pass the visible labels to `classifyProseColumns` in `apps/web/src/lib/table-columns.ts`. A model name stays a label, and a short note stays prose. When the header gives no guidance, the classifier looks for long text that can wrap. Check the same column with a short label, a long link destination, and the repeated heading on a phone.
+
+Test interface and code with two different faces so a swapped role is visible. On Mac, use Settings → Appearance → Typefaces to change one role at a time. A change to Interface should leave a command inside a reply and the surrounding sentence untouched. Review a narrow and a wide page with scripts on and off. Check mixed runs before and after loading, including a failed request. Increase line height and letter, word, and paragraph spacing. Check that labels fit, controls stay reachable, and metadata wraps without covering the next item. Add a pair of examples in `scripts/navigation-typography.mjs` when a new component combines roles.
 
 Keep the product inside a demo true to its own interface. Use release captures for Vapor screens and the renderer’s native graphics for terminals. The illustrated Google Sheets workbook uses Arial inside `.gs-sheet`. Both type checks enforce that boundary. The tour caption uses IBM Plex Sans. The controls use OpenMono Nerd. Use local examples and keep sign-in choices and replies on the page.
 
@@ -125,7 +187,7 @@ For the coastal workstation demo, replay `inspect-device-artwork` as above. Add 
 Use the same checkout example across the three views. Ask the agent to fix the checkout button on mobile. The iPhone keyboard covers Pay. The agent checks the layout, reaches a usage limit, continues on the work subscription, and asks where Pay should go. Compare the answer on the paired phone with the inspector on Mac.
 
 - Capture only synthetic sessions in a separate application state. Keep the active session, provider, subscription, and time consistent across the views. Export lossless WebP at the source resolution under `apps/web/public/product/tour`.
-- The Mac and menu captures use Vapor for Mac 0.14.51 with its SwiftUI marketing renderer, an 876 × 588 point window, and a 396 × 516 point menu panel at 2×. Capture a neutral response to a custom answer as well as the suggested answer. The iPhone screens use the same source in an iPhone 16 simulator at 393 × 852 points and 3×. When replacing a capture, remeasure the controls in points. Test the reply field, decision switch, and send action at both widths.
+- Run `MarketingTourTests` in the Mac repository with `VAPOR_TEST_IMAGES` set to an empty output directory. It renders an 876 × 588 point window and a 396 × 516 point menu panel at 2×. Check the neutral response to a custom answer as well as the suggested answer. The iPhone checkout screens use the iOS target from the Mac repository at tag `v0.14.51` in an iPhone 16 simulator at 393 × 852 points and 3×. When replacing a capture, remeasure the controls in points. Test the reply field, decision switch, and send action at both widths.
 - Capture the shared tab separately. The `ios-tab-*.webp` images come from the iPhone 16 simulator on iOS 26.5 with the viewer at [279d4eb6](https://github.com/vaportown/vapor-mac/commit/279d4eb67ce1fd72fc1eed166027e87a8a7c57be). Use the Debug `browser-tab` scenario in `IOSTabPreview.swift` and `IOSTabScreenTests.testSharedMacTabInPortraitAndLandscape`. Check that the calendar matches `ios/Fixtures/TabFixture.swift` for each time, then confirm the return and stop states.
 - Capture the terminal at 104 × 24 and 52 × 24 cells. The Sessions and question images use Vapor CLI 0.7.39. For Pool, use Vapor CLI 0.7.40. Confirm that Age shows the time on the current harness and starts over when checkout moves. Capture the text grid and Kitty graphics together, including repeated placements of the same provider icon. Check that Pool shows 2% left on Claude personal before the switch and 0% afterward. Select Claude work and verify that checkout appears under Active sessions. Both widths show provider icons. Only the wider capture includes the gauge showing how many subscriptions are ready.
 - The client transcript and the Google Sheets example are local illustrations. The workbook contains six checkout tests. Keep the example independent of live sign-ins and network requests. The phone demo keeps replies in memory and clears them on Replay.

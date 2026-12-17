@@ -2039,7 +2039,7 @@
         },
         {
           "path": "apps/web/src/components/BrowserContent.tsx",
-          "quote": "<p className=\"ps-note\">Apple silicon, macOS 14+",
+          "quote": "Apple silicon, macOS 14+ · Included with Vapor for Mac",
           "context": "line"
         },
         {
@@ -2375,7 +2375,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.56/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.60/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2462,7 +2462,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.56\";"
+          "line": "export const MAC_VERSION = \"0.14.60\";"
         },
         {
           "repository": "mac",
@@ -2547,7 +2547,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.56\""
+          "line": "public static let current = \"0.14.60\""
         },
         {
           "repository": "mac",
@@ -6896,11 +6896,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.56\";"
+          "line": "export const MAC_VERSION = \"0.14.60\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_BROWSER_VERSION = \"0.10.3\";"
+          "line": "export const MAC_BROWSER_VERSION = \"0.10.5\";"
         },
         {
           "repository": "mac",
@@ -6933,7 +6933,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.56\""
+          "line": "public static let current = \"0.14.60\""
         }
       ],
       "mentions": [
@@ -6950,7 +6950,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.56 includes Browser 0.10.3",
+        "0.14.60 includes Browser 0.10.5",
         "the Vapor Browser included with the Mac app",
         "The Mac app includes Vapor Browser"
       ],
@@ -8604,12 +8604,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.56\";"
+          "line": "export const MAC_VERSION = \"0.14.60\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.56\""
+          "line": "public static let current = \"0.14.60\""
         },
         {
           "repository": "mac",
@@ -9179,7 +9179,7 @@
           "path": "Sources/VaporApp/ProviderLoginsSection.swift",
           "range": {
             "start": "if available, detailed, account.usage == nil, let openBrowserSettings, store.offersBrowserSetup(for: account) {",
-            "end": "Text(\"Optional for Claude reset checks.\")"
+            "end": "Text(\"Optional for Claude reset checks.\").font(VaporFont.reading(11.5))"
           }
         },
         {
@@ -11424,7 +11424,7 @@
           "path": "Sources/VaporIOS/IOSTasksView.swift",
           "range": {
             "start": "@ViewBuilder private var attachmentOptions: some View {",
-            "end": "Text(\"Choose a Mac to send this session.\").font(IOSType.meta)"
+            "end": "Text(\"Choose a Mac to send this session.\").font(IOSType.caption)"
           }
         },
         {
@@ -13206,7 +13206,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporIOS/Tab/IOSTabSheet.swift",
-          "line": "Button(\"Open shared tab\") { session.open() }"
+          "line": "Button(\"Open shared tab\") { session.open(local: local) }"
         },
         {
           "repository": "mac",
@@ -16275,7 +16275,7 @@
           "path": "apps/web/src/components/vocab/ControlExamples.tsx",
           "range": {
             "start": "const airports = [",
-            "end": "<output>{submitted ? \"Submitted locally · \" + submitted : \"Type Port, then press Down twice and Escape.\"}</output>"
+            "end": "<output data-type={submitted ? \"ui\" : \"reading\"}>{submitted ? \"Submitted locally · \" + submitted : \"Type Port, then press Down twice and Escape.\"}</output>"
           }
         },
         {
@@ -17630,11 +17630,11 @@
         },
         {
           "path": "apps/web/src/routes/PricingPage.tsx",
-          "contains": "className=\"plan-price\">$0 · "
+          "contains": "$0 · No Vapor sign-in"
         },
         {
           "path": "apps/web/blog/landing-prerender.mjs",
-          "contains": "<p class=\"plan-price\">$0 · No Vapor sign-in</p>"
+          "contains": "$0 · No Vapor sign-in"
         },
         {
           "path": "apps/web/src/data/marketing-markdown.ts",
@@ -17656,7 +17656,7 @@
         "for free on one machine",
         "Use Vapor for free on one computer",
         "Free locally ($0",
-        "className=\"plan-price\">$0",
+        "className=\"plan-price\" data-type=\"ui\">$0",
         "Start for free on your computer",
         "Free Mac app and CLI"
       ],
@@ -22132,6 +22132,9 @@
           "path": "scripts/tool-inputs.mjs"
         },
         {
+          "path": "tests/support/stylesheet-request.mjs"
+        },
+        {
           "path": "scripts/navigation-journey.mjs",
           "line": "await verifyToolInputs(owned.browser);"
         }
@@ -24404,7 +24407,7 @@
           "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
           "range": {
             "start": "struct MissionPassHistory: View {",
-            "end": "if let result = pass.checkpoint?.result { VaporMarkdown(result) }"
+            "end": "MissionResult(title: \"Pass result\", text: result).id(result)"
           }
         },
         {
@@ -24555,7 +24558,7 @@
           "path": "Sources/VaporApp/SessionRequests.swift",
           "range": {
             "start": "if task.needsYou && !rows.isEmpty {",
-            "end": "Text(row.title).lineLimit(2).multilineTextAlignment(.leading)"
+            "end": "VaporMarkdownPreview(row.title, size: 12, role: .title).lineLimit(2).multilineTextAlignment(.leading)"
           }
         },
         {

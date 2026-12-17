@@ -78,7 +78,7 @@ function CheckoutDemo() {
             choose={name => { setSheet(name); select(1); }} onChooseWork={() => select(1, true)} />
           <div className="bh-footer">
             <div className="bh-instruction">
-              <strong>{message}</strong>
+              <strong data-type="reading">{message}</strong>
               <small>profile: work · docs.google.com</small>
             </div>
             <div className="bh-actions">

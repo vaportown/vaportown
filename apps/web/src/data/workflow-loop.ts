@@ -58,7 +58,7 @@ export function loopHtml() {
     </div>
     <div class="wf-trial" data-practice="loop">
       <div class="wf-trial-meta"><strong>Sample results</strong><span>${reason}</span></div>
-      <ol aria-label="Sample attempts">${results}</ol>
+      <ol aria-label="Sample attempts" data-type="ui">${results}</ol>
     </div>
   </section>`;
 }

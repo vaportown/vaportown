@@ -1397,7 +1397,7 @@ export function emitStaticBlogHtmlPlugin() {
             await writeFile(path.join(path.dirname(targetPath), "diagram.txt"), bundle.workflowEmbedHtml(routePath), "utf8");
           }
           const article = await bundle.highlightWorkflowHtml(bundle.systemArticleHtml(routePath));
-          html = html.replace("</head>", '<link rel="stylesheet" href="/styles/workflows.css"><link rel="stylesheet" href="/styles/workflow-code.css"></head>');
+          html = html.replace("</head>", '<link rel="stylesheet" href="/styles/workflows.css?v=24cfe50006a4"><link rel="stylesheet" href="/styles/workflow-code.css?v=1d7a068a04ed"></head>');
           html = html.replace('<div id="root"></div>', () => `<div id="root"><main><article class="systems-article" data-workflow-path="${routePath}">${article}</article></main></div>`);
         }
         await writeFile(targetPath, html, "utf8");

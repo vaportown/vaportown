@@ -81,9 +81,13 @@ export function mountEditor(textarea, {onInput, onDiagnostics, onPlay, onClose})
   const start = textarea.selectionStart, end = textarea.selectionEnd;
   view = new EditorView({state: stateFor(textarea.value), parent});
   function select(from, to = from, focus = true) {
-    view.dispatch({selection: EditorSelection.single(from, to),
+    const selection = EditorSelection.single(from, to);
+    // A sample can load below the introduction or above a linked lesson.
+    // Restore its selection without moving the reader to an unfocused cursor.
+    if (!focus) return view.dispatch({selection});
+    view.dispatch({selection,
       effects: EditorView.scrollIntoView(from, from ? {y: 'center'} : {y: 'start', yMargin: 32})});
-    if (focus) view.focus();
+    view.focus();
   }
   try {
     diagnose();

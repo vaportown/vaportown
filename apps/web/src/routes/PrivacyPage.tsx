@@ -1,5 +1,6 @@
 import { withGuideLinks, withInlineCode } from "../components/InlineCode";
 import { GuideOutline } from "../components/GuideActions";
+import { GuideTable } from "../components/GuideTable";
 import { CodeBlock } from "../components/CodeBlock";
 import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE } from "../data/privacy";
 
@@ -36,28 +37,7 @@ export function PrivacyPage() {
                     ))}
                   </ul>
                 )}
-                {section.table && (
-                  <div className="doc-table-wrap">
-                    <table className="doc-table cmp-table">
-                      <thead>
-                        <tr>
-                          {section.table.headers.map((header) => (
-                            <th key={header} scope="col">{header}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {section.table.rows.map((row, rIdx) => (
-                          <tr key={rIdx}>
-                            {row.map((cell, cIdx) => (
-                              <td key={cIdx} data-label={section.table?.headers[cIdx]}>{withInlineCode(cell)}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                {section.table && <GuideTable table={section.table} render={withInlineCode} reading={[1]} />}
                 {section.codeBlocks?.map((block, idx) => (
                   <CodeBlock key={idx} title={block.title} lang={block.lang} code={block.code} />
                 ))}

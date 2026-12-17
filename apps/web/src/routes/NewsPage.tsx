@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { classifyProseColumns } from "../lib/table-columns";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
 import type { NewsDataset, NewsTopic } from "@vaportown/contracts";
@@ -260,7 +261,7 @@ export function NewsIndexPage() {
 
 function Citations({ topic, ids }: { topic: NewsTopic; ids?: readonly string[] | undefined }) {
   return (
-    <p className="vn-citations">
+    <p className="vn-citations" data-type="ui">
       {newsCitations(topic, ids).map(source => (
         <a key={source.id} href={source.url} title={source.title}>
           {newsCitationLabel(topic, source)}<span aria-hidden="true">&nbsp;↗</span>
@@ -276,7 +277,7 @@ function Sources({ topic, aliases }: { topic: NewsTopic; aliases: ReadonlyMap<st
       {newsSourceGroups(topic).map(group => (
         <section id={group.id} key={group.id}>
           <h2 id={aliases.get(group.id)}>{group.label}</h2>
-          <ul>
+          <ul data-type="ui">
             {group.links.map(src => (
               <li key={src.id}>
                 <a href={src.url}>{src.title}</a>
@@ -286,7 +287,7 @@ function Sources({ topic, aliases }: { topic: NewsTopic; aliases: ReadonlyMap<st
           </ul>
         </section>
       ))}
-      <p>Found via {topic.channels.map(formatNewsChannelLabel).join(" · ")}</p>
+      <p data-type="ui">Found via {topic.channels.map(formatNewsChannelLabel).join(" · ")}</p>
       <p>{formatNewsProvenanceNote(topic.review)}</p>
     </footer>
   );
@@ -310,6 +311,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
   const aliases = new Map(bookmarks.map(({ id, alias }) => [id, alias]));
   const label = dataset.pillars.find(p => p.id === topic.pillar)?.shortLabel;
   const table = topic.evidenceTable;
+  const prose = table && classifyProseColumns(table.rows, { headers: table.headers });
   const multiple = newsCitations(topic).length > 1;
   const others = dataset.topics.filter(t => t.slug !== topic.slug);
   const next = others.find(t => t.pillar === topic.pillar) ?? others[0];
@@ -356,7 +358,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
                     <tbody>
                       {table.rows.map((row, i) => (
                         <tr key={i}>{row.map((cell, j) => (
-                          <td key={j} data-label={table.headers[j]}>{renderInlineCode(cell)}</td>
+                          <td key={j} data-label={table.headers[j]} className={prose?.[j] ? "is-prose" : undefined}>{renderInlineCode(cell)}</td>
                         ))}</tr>
                       ))}
                     </tbody>

@@ -1,11 +1,6 @@
 /* Copyright 2026 XTE Industries LLC
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
-.compare-header p, .compare-results p, .compare section > p {
-  font-family: var(--font-reading);
-  text-wrap: pretty;
-}
-
 /* spec[impl ui.design.site-and-app] */
 .panel.compare {
   overflow: clip;
@@ -80,7 +75,10 @@
   color: var(--ink-dark);
   border: 0;
   background: transparent;
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   outline: none;
 }
 .compare-search input::placeholder { color: var(--muted); opacity: 1; }

@@ -879,13 +879,23 @@ async function fits(page) {
       el.scrollWidth > el.clientWidth + 1).map(el => el.closest("section")?.id || el.className));
     assert.deepEqual(clipped, [], "Shell examples and command tables must be readable without panning.");
   }
-  const clipped = await page.locator(".sl-cli-caption").evaluateAll(elements =>
-    elements.filter(element => {
-      const bounds = element.getBoundingClientRect();
-      const panel = element.closest("section").getBoundingClientRect();
-      return bounds.right > panel.right + 1;
-    }).length);
-  assert.equal(clipped, 0, "Section captions are clipped by their panel.");
+  if (new URL(page.url()).pathname === "/harness") {
+    for (const selector of ["#commands .section-lead", "#commands .ps-note"]) {
+      const caption = page.locator(selector);
+      await caption.waitFor({ state: "visible" });
+      const [fitsPanel, font] = await caption.evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        const panel = element.closest("section").getBoundingClientRect();
+        return [
+          bounds.left >= panel.left - 1 && bounds.right <= panel.right + 1
+            && element.scrollWidth <= element.clientWidth + 1,
+          getComputedStyle(element).fontFamily,
+        ];
+      });
+      assert.ok(fitsPanel, selector + " must fit the CLI panel.");
+      assert.match(font, /IBM Plex Sans/, selector);
+    }
+  }
 }
 
 try {

@@ -249,7 +249,6 @@ function clamp(v: number, min: number, max: number): number {
 
 const HUD_PILL = {
   appearance: "none",
-  fontFamily: "inherit",
   fontSize: "11px",
   fontWeight: 500,
   padding: "3px 7px",
@@ -2206,6 +2205,7 @@ export function StageWebGL({
       {webglError ? (
         <div
           role="status"
+          data-type="ui"
           style={{
             position: "absolute",
             inset: 0,
@@ -2229,6 +2229,7 @@ export function StageWebGL({
             3D WebGL stage unavailable
           </div>
           <div
+            data-type="reading"
             style={{
               fontSize: "12px",
               color: "#6b6459",
@@ -2306,6 +2307,7 @@ export function StageWebGL({
         {!webglError ? (
           <div
             ref={hudRef}
+            data-type="ui"
             role="group"
             aria-label="Coastal time of day and sea state"
             style={{
@@ -2323,7 +2325,6 @@ export function StageWebGL({
               border: "1px solid rgba(255, 255, 255, 0.22)",
               backgroundColor: "rgba(13, 16, 23, 0.94)",
               boxShadow: "0 4px 18px rgba(0, 0, 0, 0.32)",
-              fontFamily: "var(--font-mono)",
               fontSize: compactHud ? "10.5px" : "11px",
             }}
           >
@@ -2800,7 +2801,6 @@ export function StageWebGL({
                           display: "flex",
                           alignItems: "center",
                           minHeight: "30px",
-                          fontFamily: "inherit",
                           fontSize: "11px",
                           fontWeight: active ? 700 : 500,
                           lineHeight: 1.3,
@@ -2901,9 +2901,10 @@ export function StageWebGL({
                   flexShrink: 0,
                 }}
               />
-              <span>{scene.callout.title}</span>
+              <span data-type="ui">{scene.callout.title}</span>
             </div>
             <div
+              data-type="reading"
               style={{
                 fontSize: "11px",
                 lineHeight: 1.4,

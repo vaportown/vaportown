@@ -52,7 +52,7 @@ function Copy({ text, label }: { readonly text: string; readonly label: "request
       {copied === false && (
         <label className="vv-copy-recovery">
           Select the text and copy it manually.
-          <textarea ref={manual} readOnly value={text} rows={4} />
+          <textarea data-type="code" ref={manual} readOnly value={text} rows={4} />
         </label>
       )}
     </>
@@ -291,8 +291,8 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
                   {cmp.matrix.map((row) => (
                     <tr key={row.criterion}>
                       <th scope="row">{row.criterion}</th>
-                      <td data-label={left.term}>{row.left}</td>
-                      <td data-label={right.term}>{row.right}</td>
+                      <td data-label={left.term} data-type="reading">{row.left}</td>
+                      <td data-label={right.term} data-type="reading">{row.right}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -48,7 +48,7 @@ export function RexEcosystemMapFigure() {
     <figure className="vb-figure" id="fig-ecosystem-map">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker">Figure 1 · One code review</p>
+          <p className="vb-fig-kicker" data-type="ui">Figure 1 · One code review</p>
           <h3 className="vb-fig-title">Which decision comes next?</h3>
           <p className="vb-fig-sub">Pick a step to see one tool and the information you would look for there.</p>
         </div>
@@ -64,8 +64,8 @@ export function RexEcosystemMapFigure() {
       <div className="vb-detail-card" aria-live="polite" aria-atomic="true">
         <h4><a href={decision.source}>{decision.title}</a></h4>
         <dl className="vb-kv-grid">
-          <div><dt>What to inspect</dt><dd>{decision.view}</dd></div>
-          <div><dt>Next step</dt><dd>{decision.next}</dd></div>
+          <div><dt>What to inspect</dt><dd data-type="reading">{decision.view}</dd></div>
+          <div><dt>Next step</dt><dd data-type="reading">{decision.next}</dd></div>
         </dl>
       </div>
       <figcaption className="vb-fig-cap">
@@ -122,7 +122,7 @@ export function RexHourglassStackFigure() {
     <figure className="vb-figure" id="fig-hourglass-stack">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker">
+          <p className="vb-fig-kicker" data-type="ui">
             Figure 2 · Process boundaries
           </p>
           <h3 className="vb-fig-title">
@@ -1066,7 +1066,7 @@ export function RexSwapTimelineFigure() {
     <figure className="vb-figure" id="fig-swap-timeline">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker">
+          <p className="vb-fig-kicker" data-type="ui">
             Figure 3 · Worked example
           </p>
           <h3 className="vb-fig-title">Two processes share a pane in turn</h3>

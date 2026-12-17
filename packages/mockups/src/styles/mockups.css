@@ -16,7 +16,7 @@
   min-height: 480px;
   background: var(--mk-bg, #101218);
   color: var(--mk-fg, #f2f2f0);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 11.5px;
   line-height: 1.45;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -184,7 +184,7 @@
 }
 
 .mk-rex-tb-cmd {
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 11.5px;
   font-weight: 500;
   line-height: 1;
@@ -392,7 +392,7 @@
   padding: 0 11px;
   border-radius: 10px;
   border: 1px solid transparent;
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 11.5px;
   font-weight: 500;
   color: var(--mk-muted, #8a90a2);
@@ -619,7 +619,7 @@
 }
 
 .mk-rex-pane-title {
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 11.5px;
   font-weight: 500;
   color: var(--mk-muted, #8a90a2);
@@ -764,7 +764,7 @@
   min-height: 0;
   background: var(--mk-bg, #101218);
   color: var(--mk-fg, #e6edf7);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
   font-size: 11px;
   line-height: 1.38;
   border-radius: 0;
@@ -855,7 +855,7 @@
 
 .mk-cc-mascot {
   margin: 0;
-  font-family: inherit;
+  font-family: var(--font-role);
   font-size: 10.5px;
   line-height: 1.15;
   color: var(--mk-claude, #e85d2a);

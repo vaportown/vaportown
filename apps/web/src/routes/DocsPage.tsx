@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { renderDocMarkdown } from "@vaportown/domain";
 import { ShortcutText } from "@vaportown/ui";
 import { withGuideLinks } from "../components/InlineCode";
+import { GuideTable } from "../components/GuideTable";
 import { CodeBlock } from "../components/CodeBlock";
 import { portableMarkdown } from "../lib/portable-markdown";
 import { GuideActions, GuideKicker, GuideOutline, GuideSidebar, useGuideFormat } from "../components/GuideActions";
@@ -100,32 +101,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                       </ul>
                     )}
 
-                    {section.table && (
-                      <div className="doc-table-wrap">
-                        <table className="doc-table cmp-table">
-                          <thead>
-                            <tr>
-                              {section.table.headers.map((header) => (
-                                <th key={header} scope="col">{header}</th>
-                              ))}
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {section.table.rows.map((row, rIdx) => (
-                              <tr key={rIdx}>
-                                {row.map((cell, cIdx) => (
-                                  <td key={cIdx} data-label={section.table?.headers[cIdx]}>
-                                    {section.table?.commandColumn === cIdx
-                                      ? <CodeBlock code={cell} lang="bash" />
-                                      : withGuideLinks(cell)}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
+                    {section.table && <GuideTable table={section.table} render={withGuideLinks} />}
 
                     {section.diagram && (
                       <VaporDiagram
@@ -155,7 +131,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                     {section.setup?.map((request) => <ProductSetup key={request.title} request={request} showProduct />)}
 
                     {section.callout && (
-                      <aside className="doc-callout">
+                      <aside className="doc-callout" data-type="reading">
                         <NerdGlyph name="info" size="lg" className="glyph-accent" />
                         <span>{withGuideLinks(section.callout)}</span>
                       </aside>

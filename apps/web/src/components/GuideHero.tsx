@@ -15,7 +15,7 @@ export function GuideHero({ tool, children }: { tool: keyof typeof tools; childr
   const { name, version, guide, title } = tools[tool];
   return (
     <section className="panel t-dark guide-hero" id="start">
-      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/developer-tools.css?v=7d73f5a802ba" precedence="page" />
       <div className="panel-inner">
         <div className="hero-grid">
           <div className="hero-claim-col">

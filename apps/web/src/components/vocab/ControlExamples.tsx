@@ -101,7 +101,7 @@ function Airport({ broken }: ExampleProps) {
         {!results.length && <span role="status">No matching airports</span>}
       </div>
       <Row><button>Submit</button><span>Selected · {chosen.code}</span></Row>
-      <output>{submitted ? "Submitted locally · " + submitted : "Type Port, then press Down twice and Escape."}</output>
+      <output data-type={submitted ? "ui" : "reading"}>{submitted ? "Submitted locally · " + submitted : "Type Port, then press Down twice and Escape."}</output>
     </form>
   );
 }
@@ -286,9 +286,9 @@ function Invoices({ broken }: ExampleProps) {
       </label>
       <Box>
         {broken && (!count || failure || month === "June") ? "Nothing here" : failure ? (
-          <>Could not load invoices<button onClick={() => setFailure(false)}>Retry</button></>
+          <><span data-type="reading">Could not load invoices</span><button onClick={() => setFailure(false)}>Retry</button></>
         ) : !count ? (
-          <>Start an invoice for May<button onClick={() => { setCount(1); setMonth("May"); }}>Create invoice</button></>
+          <><span data-type="reading">Start an invoice for May</span><button onClick={() => { setCount(1); setMonth("May"); }}>Create invoice</button></>
         ) : month === "June" ? (
           <>No invoices for June<button onClick={() => setMonth("All dates")}>Show all dates</button></>
         ) : "Invoice 1 · May"}

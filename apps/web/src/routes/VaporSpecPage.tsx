@@ -14,7 +14,7 @@ import {
 export function VaporSpecPage() {
   return (
     <>
-      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/developer-tools.css?v=7d73f5a802ba" precedence="page" />
       <section className="panel t-dark">
         <div className="panel-inner hero-grid">
           <div className="hero-claim-col">
@@ -26,15 +26,15 @@ export function VaporSpecPage() {
               <a className="btn" href="#ask-your-agent">Ask your agent</a>
               <a className="sl-link" href={REPOS.spec}>GitHub</a>
             </div>
-            <p className="ps-note">
+            <p className="ps-note" data-type="ui">
               {/* watch[tools.spec.summary] */}
               Git and <a className="sl-link" href="/cumulus">Cumulus 0.15 or later</a> · <a className="sl-link" href="/vapor-spec.md">Markdown</a>
             </p>
           </div>
           <figure className="hero-term-col spec-trace">
             {/* watch[tools.spec.title] */}
-            <figcaption><code>{TITLE_REVISION}</code><span>{SPEC_TAG}</span></figcaption>
-            <ol>
+            <figcaption data-type="ui"><code>{TITLE_REVISION}</code><span>{SPEC_TAG}</span></figcaption>
+            <ol data-type="ui">
               {SPEC_TRAIL.map(item => (
                 <li key={item.label}>
                   <div>
@@ -71,7 +71,7 @@ export function VaporSpecPage() {
             </div>
             <div>
               <CodeBlock title="Search the Rust crates" lang="bash" code={TITLE_SEARCH} />
-              <p className="guide-links">
+              <p className="guide-links" data-type="ui">
                 {/* watch[tools.spec.title] */}
                 <a className="sl-link" href={SPEC_TRAIL[1].href}>Read the validator</a>
                 {/* watch[tools.spec.title] */}

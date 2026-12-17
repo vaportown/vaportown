@@ -132,7 +132,7 @@ export function systemMarkdown(path: SystemPath): string {
 
 export function workflowEmbedHtml(path: SystemPath): string {
   const { item, graph } = selection(path);
-  return `<!doctype html><html lang="en" data-theme="system"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${item.title} | Vapor Workflows</title><link rel="canonical" href="https://vapor.town${path}"><link rel="stylesheet" href="/styles/vapor-foundation.css"><link rel="stylesheet" href="/styles/workflows.css"><link rel="stylesheet" href="/styles/workflow-code.css"></head><body class="workflow-embed"><main><h1>${item.title}</h1>${workflowPreview(item, graph, true)}<a href="${path}?rev=${item.revision}">Open full workflow</a></main></body></html>`;
+  return `<!doctype html><html lang="en" data-theme="system"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${item.title} | Vapor Workflows</title><link rel="canonical" href="https://vapor.town${path}"><link rel="stylesheet" href="/styles/vapor-foundation.css?v=99e8340761a5"><link rel="stylesheet" href="/styles/workflows.css?v=24cfe50006a4"><link rel="stylesheet" href="/styles/workflow-code.css?v=1d7a068a04ed"></head><body class="workflow-embed"><main><h1>${item.title}</h1>${workflowPreview(item, graph, true)}<a href="${path}?rev=${item.revision}">Open full workflow</a></main></body></html>`;
 }
 
 // Only checked-in catalog values enter the HTML. Query values select existing rows.
@@ -165,7 +165,7 @@ export function systemArticleHtml(path: SystemPath, query = new URLSearchParams(
     workflowPreview(item, graph),
     `<nav class="wf-sources" aria-label="Workflow files">${sources.join(" ")}</nav>`,
     `<div class="wf-instructions" id="instructions"><aside><h2>${info.action}</h2>
-      <p>${info.boundary}</p><p class="wf-proof">${item.evidence} · ${item.host}</p><a href="/docs/missions#repeat">When to use a Mission →</a></aside>
+      <p>${info.boundary}</p><p class="wf-proof" data-type="ui">${item.evidence} · ${item.host}</p><a href="/docs/missions#repeat">When to use a Mission →</a></aside>
       <div>${article(evidence(item))}</div></div>`,
   ].join("\n");
 }

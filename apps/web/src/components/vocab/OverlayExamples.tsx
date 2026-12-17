@@ -99,7 +99,7 @@ function Discard({ broken }: ExampleProps) {
   const [draft, setDraft] = useState("Catch the early train");
   return (
     <>
-      <label>Trip notes<textarea value={draft} onChange={(e) => setDraft(e.target.value)} /></label>
+      <label>Trip notes<textarea data-type="reading" value={draft} onChange={(e) => setDraft(e.target.value)} /></label>
       <Row>
         <button onClick={() => broken ? dialog.current?.show() : dialog.current?.showModal()}>Discard draft</button>
         <button onClick={() => setDraft("Catch the early train")}>Reset notes</button>

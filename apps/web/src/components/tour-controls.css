@@ -1,11 +1,6 @@
 /* Copyright 2026 XTE Industries LLC
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
-.tour-caption {
-  font-family: var(--font-reading);
-  text-wrap: pretty;
-}
-
 .tour-controls { container-type: inline-size; }
 .tour-steps {
   display: flex;
@@ -20,7 +15,7 @@
   gap: 8px;
   align-items: center;
   justify-content: center;
-  font: inherit;
+  font-style: inherit;
   font-size: clamp(12px, 1.5cqi, 14px);
   line-height: 20px;
   font-weight: 500;

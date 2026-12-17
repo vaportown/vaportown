@@ -93,7 +93,7 @@ function PublicProTerms() {
   return (
     <div aria-live="polite">
       {!plans ? <p>Loading Pro prices…</p> : plans.length ? (
-        <p className="plan-price">{plans.map(formatPlanPrice).join(" or ")}</p>
+        <p className="plan-price" data-type="ui">{plans.map(formatPlanPrice).join(" or ")}</p>
       ) : (
         <div className="cta-row">
           <p>Pro pricing is unavailable.</p>

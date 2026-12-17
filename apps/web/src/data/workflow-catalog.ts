@@ -131,7 +131,7 @@ export function workflowCatalogHtml(query: URLSearchParams, preview: (item: Work
   return applyWorkflowFilters(`<div class="wf-catalog">
     <div class="wf-controls"><!--workflow-controls--><!--/workflow-controls--></div>
     <span class="wf-status" role="status"></span>
-    <ul class="workflow-list">${items.join("")}</ul></div>`, query);
+    <ul class="workflow-list" data-type="ui">${items.join("")}</ul></div>`, query);
 }
 
 export function workflowCatalogMarkdown(query: URLSearchParams): string {

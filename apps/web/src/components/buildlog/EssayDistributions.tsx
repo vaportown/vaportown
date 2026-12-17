@@ -42,7 +42,7 @@ function Distribution({ analysis, metric, activeProvider, selectedPromptId, onSe
   return <figure className="be-distribution be-figure">
     <div className="be-figure-heading"><div><span className="be-kicker">{isTime ? "ONE MARK / LINKED PR" : "ONE MARK / LINKED PROMPT"}</span>
       <h3>{isTime ? "Time to a merged PR" : "The size of a prompt’s return"}</h3></div>
-      <p><strong>{display(stats.median)}</strong><span>{activeProvider ? PROVIDERS[activeProvider].label : "All-source"} median</span><span>n = {stats.count}</span></p></div>
+      <p data-type="ui"><strong>{display(stats.median)}</strong><span>{activeProvider ? PROVIDERS[activeProvider].label : "All-source"} median</span><span>n = {stats.count}</span></p></div>
     <div className="be-scale-control" role="group" aria-label={`${isTime ? "Delivery time" : "Change size"} scale`}>
       <button type="button" aria-pressed={scale === "linear"} onClick={() => setScale("linear")}>Linear</button>
       <button type="button" aria-pressed={scale === "log"} onClick={() => setScale("log")}>Log</button>

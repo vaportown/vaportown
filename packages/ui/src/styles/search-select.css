@@ -8,7 +8,7 @@ select[data-ui-select-source][hidden] { display: none !important; }
   color: var(--select-ink, var(--ink-light));
   background: var(--select-bg, var(--dark));
   border: 1px solid var(--select-rule, var(--rule-on-dark));
-  font: 500 13px/1.3 var(--font-mono);
+  font: 500 13px/1.3 var(--font-role);
 }
 .t-paper, .t-light {
   --select-bg: var(--paper);
@@ -40,13 +40,13 @@ select[data-ui-select-source][hidden] { display: none !important; }
 .ui-select-header { display: flex; align-items: center; gap: 4px; padding: 5px; border-bottom: 1px solid var(--select-rule, var(--rule-on-dark)); }
 .ui-select-header input {
   flex: 1; min-width: 0; min-height: 34px; margin: 0; border: 0; border-radius: 3px; padding: 4px 8px;
-  color: inherit; background: transparent; font: inherit;
+  color: inherit; background: transparent; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit;
 }
 .ui-select-header input::placeholder { color: var(--select-muted, var(--ink-light-muted)); opacity: 1; }
 .ui-select-header input:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 .ui-select-header .ui-select-dismiss {
   flex: none; width: 34px; height: 34px; min-height: 0; padding: 0; border: 0;
-  background: transparent; color: inherit; font: 500 20px/1 var(--font-mono); cursor: pointer;
+  background: transparent; color: inherit; font: 500 20px/1 var(--font-role); cursor: pointer;
 }
 .ui-select-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
 .ui-select-list [role=option] {

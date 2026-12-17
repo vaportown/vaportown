@@ -127,7 +127,7 @@ export function PhoneTour({ fromAlert, onReply, onViewMac }: {
             )}
             {editing && (
               <>
-                <textarea className="ios-field" aria-label="Your answer" aria-description={frames[1].alt} value={draft} data-next
+                <textarea data-type="code" className="ios-field" aria-label="Your answer" aria-description={frames[1].alt} value={draft} data-next
                   onChange={event => setDraft(event.target.value)} rows={2} autoComplete="off" spellCheck={false}
                   maxLength={86} placeholder="Your answer" />
                 <button type="button" className="ios-keep" role="switch" aria-checked={keep}

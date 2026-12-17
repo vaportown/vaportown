@@ -79,7 +79,7 @@ function Masonry({ broken }: ExampleProps) {
       </div>
       <Row>
         <button onClick={() => setLoaded(!loaded)}>{loaded ? "Shrink" : "Load"} tile 2</button>
-        <output id={id}>{selected ? "Selected · " + selected : "Tab through the tiles"}</output>
+        <output id={id} data-type={selected ? "ui" : "reading"}>{selected ? "Selected · " + selected : "Tab through the tiles"}</output>
       </Row>
       <Note>Each number is the tile’s position in the document. Changing a height can move later tiles.</Note>
     </>

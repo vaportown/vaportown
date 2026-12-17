@@ -17,6 +17,7 @@ import type {
 import { DEVELOPER_TOOLS } from "../../apps/web/src/data/developer-tools.ts";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { prepareBlog } from "../../apps/web/blog/build.mjs";
+import { workflowEmbedHtml } from "../../apps/web/src/data/systems.ts";
 import { WORK } from "../../apps/web/src/data/work.ts";
 import { TOUR } from "../../apps/web/src/data/tour.ts";
 import { createSoftwareAuthenticator } from "../support/webauthn-authenticator.ts";
@@ -58,6 +59,20 @@ it("serves only the named Markdown attribution under /fonts on GET and HEAD", as
     else assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes);
     assert.equal((await fetchPage(notice.toLowerCase())).status, 404);
     assert.equal((await fetchPage("/fonts/other.md")).status, 404);
+  }
+});
+
+// spec[verify ui.design.site-and-app]
+it("keeps the foundation URL on a workflow diagram and both HTML fallbacks in sync with the site", async () => {
+  const target = "/workflows/check-a-guide";
+  const links = (html: string) => html.match(/href="\/styles\/vapor-foundation\.css[^"]*"/g);
+  const expected = links(readFileSync(resolve("apps/web/index.html"), "utf8"));
+  assert.equal(expected?.length, 1);
+  assert.deepEqual(links(workflowEmbedHtml(target)), expected);
+  for (const path of ["/workflows/no-such-guide", target + "?rev=unavailable"]) {
+    const response = await worker.fetch(new Request("https://vapor.town" + path), {});
+    assert.equal(response.status, 404);
+    assert.deepEqual(links(await response.text()), expected, path);
   }
 });
 

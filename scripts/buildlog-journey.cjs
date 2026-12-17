@@ -190,19 +190,27 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
     assert.equal(await btn.getAttribute('aria-pressed'), 'true');
   }
   assert.equal(await page.locator('.bv-matrix-table tbody tr').count(), velocity.projects.rows.length);
+  const fontOf = selector => page.locator(selector).first().evaluate(el => getComputedStyle(el).fontFamily);
+  const hourNote = '.bv-hour-heading > :last-child';
+  assert.match(await fontOf('.bv-toolbar-note'), /IBM Plex Sans/);
+  assert.match(await fontOf('.bv-hour-heading > :first-child'), /OpenMono Nerd/);
+  assert.match(await fontOf(hourNote), /IBM Plex Sans/);
   const firstProject = velocity.projects.rows[0].repoId;
   const excerptLinks = await page.locator('.bv-excerpts').count();
+  if (excerptLinks > 0) assert.match(await fontOf('.bv-excerpts'), /OpenMono Nerd/);
   const firstRepoBtn = page.locator('.bv-matrix-table tbody .bv-repo-btn').first();
   await firstRepoBtn.click();
   assert.equal(await firstRepoBtn.getAttribute('aria-pressed'), 'true');
   await page.locator('#projects .bv-filter-pill').getByText(firstProject).waitFor();
   assert.equal(await page.locator('.bv-excerpts').count(), 0, 'A project filter must not show whole-day excerpt counts.');
+  assert.match(await fontOf(hourNote), /OpenMono Nerd/);
   if (saveCheckpoints && !isPhone) {
     await screenshot(page, '02-project-matrix.png', '#projects');
   }
   await page.locator('#projects .bv-filter-pill button', { hasText: 'All projects' }).click();
   assert.equal(await page.locator('#projects .bv-filter-pill').count(), 0);
   assert.equal(await page.locator('.bv-excerpts').count(), excerptLinks);
+  assert.match(await fontOf(hourNote), /IBM Plex Sans/);
 
   // Exercise compact 24-hour activity overlays and work summaries (no bulky hour-receipt drawer).
   const dayCards = page.locator('.bv-day-card');

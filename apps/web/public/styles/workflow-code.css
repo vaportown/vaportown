@@ -48,7 +48,7 @@
   color: var(--code-fg, #f2f2f0);
   background: var(--code-surface);
   border-radius: var(--radius-action);
-  font: .83rem/1.6 var(--font-mono);
+  font: .83rem/1.6 var(--font-role);
 }
 .workflow-rehearsal .rehearsal-lines li {
   list-style: decimal;
@@ -57,7 +57,7 @@
   overflow-wrap: anywhere;
 }
 .rehearsal-lines li::marker { color: #b6b6b6; }
-.workflow-rehearsal .rehearsal-lines code { background: none; color: inherit; font: inherit; }
+.workflow-rehearsal .rehearsal-lines code { background: none; color: inherit; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; }
 .rehearsal-lines .diff-added { color: #99ffe4; background: #15312b; }
 .rehearsal-lines .diff-removed { color: #ff9393; background: #391f23; }
 .rehearsal-lines .wf-failed strong { color: #ffc799; }
