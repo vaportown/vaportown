@@ -19,15 +19,15 @@
   },
   "browser.archive": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Downloaded the signed Browser 0.10.3 build 33 ZIP from the release at 43a0fe7c. Its 8,942,769 bytes have SHA-256 d6a046f8af538268ba96f328e05b186f482ffdb687ac38dcd222661922afbef8. The 482 entries unpack to 26,404,193 bytes, or 26.4 MB in comparisons.ts. The tag, plist, appcast signature, and content:browser check agree.",
-    "fingerprint": "77649fc4a9888cbbb4c88723ec51f8c9388e09ea81e1f0a588422b31a30bfdab"
+    "date": "2026-12-17",
+    "evidence": "Vapor Browser 0.12.2 build 43 at 9c1d3e27. GitHub verified the immutable 8,813,134-byte ZIP. SHA-256 5e5a6e84cec6a59ac0afa80a8193c8adb38e5a60f9c94dc1086c0f7baf99726f matched the release. The appcast signature verified with the earlier updater key. The 590 entries expand to 25,527,926 bytes, or 25.5 MB. Compared content:browser with both comparison pages and the Browser article in HTML and Markdown. Kept the dated measurements separate.",
+    "fingerprint": "79f0788dfbb4e4776054f9df431c4091b1f7e424a5ed01350be012d75a15ebf1"
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "All 26 selected CLI, MCP, profile, and epoch passages match between f7629751 and 43a0fe7c. Version 0.10.3 adds social site operations and an optional matchIndex in SiteCapabilityContracts.swift. That option belongs to the site operation driver. The session picker, workflow replay, and ordinary open, wait, snapshot, click, teach, capabilities, run, and close commands retain their prior contracts. The signed helper listed 29 tools over both transports and resolved a tab from the same session through the local command link.",
-    "fingerprint": "2e97a48b6925d3b9353cfa2e7f30c569c4829c7fc6a83fc66874befa0fc40cdf"
+    "date": "2026-12-17",
+    "evidence": "Vapor Browser 0.12.2 at 9c1d3e27 listed 29 MCP tools. In a disposable profile, changing the page invalidated the old reference and epoch. The fresh pair pressed the intended second-page control. A support check on two loopback origins in the signed app offered phone passkeys on the main page and a permitted direct frame. Frames with missing or denied permission got a negative answer. The WebKit tests used a test signer for an approved request, checked both sites, and refused a revoked permission. A sole matching local passkey can sign in on the top page of its original site in its profile. Embedded requests require approval every time. The signed Browser 0.10.5 asset at cdd6a6f7 matches the Vapor for Mac 0.14.60 manifest at d455c86f. It reported phone support only for the main page in the same fixture. PasskeyBridge.swift lines 139 to 150 at cdd6a6f7 reject embedded requests. All sign-in tests used synthetic sites.",
+    "fingerprint": "7b558f1dd6f1a937ee0ca7f67e750a12dea4d748c31eaec362f0c63081ffebbe"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -37,33 +37,33 @@
   },
   "browser.handoff": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "All five upstream handoff selections match between f7629751 and 43a0fe7c. Login and show require done, teach requires learned, and picker cancellation returns cancelled without an element. The published plutil and awk checks continue to target login, show, and teach. I tested the site status guard with 32 synthetic cases in Bash and Zsh. Only the expected status let the next command run.",
-    "fingerprint": "dcb1d2e07e723058c2082902a686b30dd546f12582062930e4f825ca3c01d6b8"
+    "date": "2026-12-17",
+    "evidence": "At 9c1d3e27, LoginHandoff.swift accepts done and cancelled. WebKitWorkflows.swift returns learned for a saved workflow. Compared all eight guarded login, show, and teach examples in the rendered docs, blog, comparison, and Forum with their Markdown. Ran their plutil and awk checks on 104 synthetic replies. Only the expected single status continued. Cancellation, interruption, a missing field, malformed JSON, and an extra line all stopped before the next command.",
+    "fingerprint": "dca7ffb7a42603ddb76c6dafa68c17e24b88923ea33a5d07c4f0e441aadb598b"
   },
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.60 build 103 at d455c86f. Verified the standalone 0.10.3 archive size and SHA-256 at the dated comparison, and the 0.10.5 ZIP from cdd6a6f7 against its release digest. The installer and package minimum are unchanged across those tags. The arm64 build 35 helper reports macOS 14. The script accepts --no-agent-rules. Four host setup tests covered a failed download, an installer failure, and the browser service and health sequence.",
-    "fingerprint": "ed8a6e7eebebd51165171cd409564809c46622c089c3d429fb14be41cef35089"
+    "evidence": "Compared the 0.12.2 installer and package at 9c1d3e27 with the signed arm64 app and phone helper. The plist requires macOS 14. The installer links the CLI and accepts --no-agent-rules. Host setup fixtures stopped at an empty or partial download and at a service failure. Disposable homes covered preview, setup, upgrade, and uninstall. The signed check-updates command distinguished a current service, 0.10.4, and an invalid reply. UpdatePolicy.swift and main.swift require a minute with no open tabs, in-flight requests, or visible desktop window. The Vapor for Mac pin at d455c86f selects Browser 0.10.5 separately.",
+    "fingerprint": "ade1016c2c365ba44234d029c81dc34dfe534941b97cbd6fbde9fa5917af0b16"
   },
   "browser.output": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The five output code passages at 43a0fe7c match f7629751. ToolOutputCap.swift lines 35–110 and main.swift lines 1087–1139, 1292–1374, and 1543–1562 keep snapshot --json and logs inline through 262,144 bytes. Oversize output returns a preview of up to 16,384 bytes, truncated, totalBytes, and spillPath. A write failure returns error and exits 1. Explicit --out uses the requested file. WebKitEngine.swift lines 1342–1355 clear the logs before the CLI writes. The signed 0.10.3 helper passed inline, output file, and failed-write tests.",
-    "fingerprint": "2c2bfbcb3e4d8e481f9df0789751d02d60c107c78d7c34337fa40b3a1799b741"
+    "date": "2026-12-17",
+    "evidence": "Ran scripts/test-cli-output.py with the 0.12.2 binary at 9c1d3e27. Snapshot JSON and logs stayed inline through 262,144 bytes. Larger results gave a preview of at most 16,384 bytes and a spillPath. Checked the saved bytes, explicit --out, and a denied write with exit 1. WebKitEngine.swift clears the buffer before the daemon sends the reply that main.swift writes.",
+    "fingerprint": "a7c157e0efa3a20f3b4c10d84e95463dc2a1f0a5da4c12fb9df08e0d85fc73bc"
   },
   "browser.phone": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Browser 0.10.5 build 35 matches the embedded helper at cdd6a6f7. Traced the requested tab and device checks from IOSTabLauncher to the Mac listener. Compared IOSTabSheet and IOSTabSession with f5622580, including the local path and the explicit return. Ran all 29 TabLinkTests for a fresh share, an interrupted opening, stopping, and confirming return. Compared the two widths of the sample demo with the paired simulator's portrait and landscape screens, stopped result, and returned result. The simulator uses synthetic data on iOS 27.2. The distribution script selects internal TestFlight groups. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "b39716a90e37e6d61807a8e96ca52e6928b6f90b1fcefb5dc5f2ac4df520ff0b"
+    "evidence": "Vapor for Mac 0.14.60 at d455c86f pins Browser 0.10.5 and CLI 0.7.40. Traced IOSTabLauncher, the Mac listener, the paired device route, and IOSTabSheet. The Mac tab link and iOS access tests covered a fresh offer, revocation, stopping, and confirmed return. Compared the two demo widths with the iOS 26.5 simulator in portrait and landscape and with its stopped and returned states. The demo and simulator use sample data. Confirmed the test build distribution. Browser 0.12.2 at 9c1d3e27 passed the phone exchange and sharing cases. The iPhone button shares a tab. The Use phone button approves a passkey request.",
+    "fingerprint": "a1ba65c28bcebb6879b92736cf0b0377e3f1ac063bfbc4c057ee9dcc84c42285"
   },
   "browser.session": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared SessionBrowserPanel with f5622580. A pinned tab requires one matching session and tab. Navigation, another session, or a missing pin cannot substitute a different selection. Ran 14 panel tests and the compact and wide session-browser journeys for adding and removing page and element drafts and handling a request. The iPhone journey directs selection to the Mac. At Browser cdd6a6f7, 24 tests across the WebKit picker, handoff layout, handoff session, and session context exercised two Export buttons, keyboard and mouse, a replaced node, and a provider switch. Used a local sample page. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "eb54c78e363e39e1967dbe0c9c1fc103abc135d090920053280a12b8bbd2873b"
+    "evidence": "At 9c1d3e27, the Browser picker and handoff tests exercised two controls, keyboard and mouse selection without activation, a replaced node, navigation, and cancellation. Compared the session routes and context with the store and panel tests at d455c86f. Another session cannot take a selected element. A change of provider leaves a linked tab with its session. Checked adding and removing a draft and the selection request against the sample page. The phone points the person to their Mac to select the element.",
+    "fingerprint": "786e90407dc356c178f69a65ee31715f730666dac8a393a94bbf1a6d7d298646"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -79,9 +79,9 @@
   },
   "browser.wait": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.9.2 wait parser requires a tab and a selector or text. A bare invocation exited 2. Both guide examples use a tab and --selector main. The passage checks reject missing tab IDs, empty selectors, and duplicate options. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
-    "fingerprint": "67a7ed962f3b145adf382c4bae3fa01f942c0d19744e7d97e4c024d47dfbaac2"
+    "date": "2026-12-17",
+    "evidence": "At 9c1d3e27, main.swift requires a tab and a nonempty --selector or --text. In a disposable profile the signed 0.12.2 CLI exited 2 for a tab alone. A selector, visible text, and both together matched the sample buttons. Checked the two guides in HTML, Markdown, and the combined reference. Both use a tab ID and --selector main. Compared the selector and text examples in the packaged skill. Neither version of the Browser article runs wait.",
+    "fingerprint": "bff35d5f20d7f443f739fe10c55c293504ee5d02bf4b45862c3c0506737417a4"
   },
   "cli.approvals": {
     "assessment": "supported",
@@ -697,9 +697,9 @@
   },
   "mcp.settings": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "AgentConfig.swift is byte-identical at f7629751 and 43a0fe7c. The eight named client examples and the generic HTTP target remain documented in README.md lines 228–242. The Claude and Antigravity scope guidance is unchanged. Both JSON and TOML snippets parsed with mcp as the only argument. The signed helper exposed the documented tools over stdio and Streamable HTTP. Client services were outside the test.",
-    "fingerprint": "754eceb2221d0fc533cf3e799a48e3bdf9c4a05a671fe80a3d4702cb2d8387a7"
+    "date": "2026-12-17",
+    "evidence": "Checked the Claude Code, Codex, and Antigravity client references for project and user files, trust, and list commands. The 0.12.2 CLI at 9c1d3e27 printed the eight named configurations and a generic server in a temporary home. Parsed the JSON, TOML, and YAML snippets. The two guide examples matched the generated settings. Antigravity listed both paths. An unknown client failed and none of the commands wrote settings.",
+    "fingerprint": "8baa88ab4c0de3d5901e4e8e99b322ca6f9d847f4b094b869390f7802f772f3d"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1327,9 +1327,9 @@
   },
   "tools.skills": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "I compared SKILL.md at 43a0fe7c with Snapshot.swift lines 645–827 and the final newline added by AgentSetup.swift lines 218–219. The exact bytes occur in the local 0.10.3 app executable. SHA-256 c3bc8d7a6e43a659083cc0bc6796d6eddd4e5211ef644cacf89ed441ebdef1cc matches AgentSetup.swift line 243. Lines 237–249 and 398–402 retain the recognized 0.9.9 and 0.10.0–0.10.3 copies and skip a modified skill. SKILL.md lines 141–143 cover pick and context. In three disposable client homes, the signed helper upgraded a previous copy, preserved local edits, and removed unchanged files on request. Marketplace listings were outside this test.",
-    "fingerprint": "e1740fdc3d683e5b2f8207d64fe5d3f2076f5ebee67b34874defb76b666a3755"
+    "date": "2026-12-17",
+    "evidence": "The 0.12.2 app at 9c1d3e27 contains the Browser skill from that tag. With disposable Claude Code, Codex, and Antigravity homes, setup replaced managed copies and preserved linked and edited copies. Verified the names and publishers in seo:listings, installed all seven project skills in a temporary directory, and repeated the install. Of the four vaportown ClawHub downloads, three matched their repositories. Vapor Music 1.0.0 differed from main. The guide identifies its listing and publisher without promising file equality. The signed Vapor 0.7.44 CLI reported a missing service, an empty pool, and a missing Mission in an isolated state directory.",
+    "fingerprint": "145ba676bdfde00be7b8f45006898117fd8cce9e4cdeefb9fa9ef9f03d773753"
   },
   "tools.spec": {
     "assessment": "supported",
