@@ -20,14 +20,14 @@
   "browser.archive": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. GitHub verified the immutable 8,828,095-byte ZIP. SHA-256 9a3028f33b5b6260d24ad2f0571ca2b0de3d01e8704199ddb32c390c8ad77cfb matched the release. Verified the appcast signature with the previous update key and rejected a changed input. The 590 entries expand to 25,570,966 bytes. The content:browser check, both comparisons, and the article agree on 25.6 MB in HTML and Markdown. Historical measurements retain their dates.",
-    "fingerprint": "8ee4b90e26fb589d298f38491a323fe727d3013176434d0398d2129050ea78d3"
+    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. GitHub verified the immutable 8,834,426-byte ZIP. SHA-256 69efa73fe19c1cb7061d03018abafb60f6cac4782a2570b401f9cb9879ae1350 matched the published digest. unzip -l counted 25,588,118 unpacked bytes. Both comparison pages and the article showed 25.6 MB and cited this release in HTML and Markdown.",
+    "fingerprint": "06675d749d572b0d3d90d95d23376ad69a53b212faa28810deb1ee0ad563b1f8"
   },
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed CLI listed 29 MCP tools. A stale reference and epoch failed on a changed local page. The fresh pair pressed the intended button. The signed app and the 0.12.3 helper bundled with Vapor for Mac 0.14.63 allowed phone passkeys on a main page and a permitted direct frame. Both refused undelegated and denied frames. Only 0.12.5 offered conditional sign-in. In a hidden tab the conditional request waited until abort, while the ordinary request failed without approval. Run 49982080661 covered the Use passkey control, separate approval for one match, both site names, revoked permission, handoff cancellation, a local signature, and a simulated phone. All sites and signers were fixtures. Opening another desktop copy leaves agent tabs on the service that opened them. Verified the registered binary check in main.swift and the service selection in Vapor for Mac at 9b55dc31.",
-    "fingerprint": "d910ae7a37e329f67978b1c9c75b124ef3139f7163cab60bb57e380245c2e3ea"
+    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. The signed CLI exposed 29 MCP tools and passed 373 fixtures across 85 operations. Tested a changed page with a stale reference and a fresh snapshot. The main page and a permitted direct frame advertised conditional sign-in. Denied and undelegated frames did not. A hidden tab waited until abort. Run 49991888344 checked both site names, approval of one match, cancellation, and the phone option. The 0.12.3 helper in Vapor for Mac 0.14.63 supports a permitted embedded request without the conditional choice. All sign-in tests used fixtures.",
+    "fingerprint": "ad4a459f048710eab4ab56a4eee2c0bd51c3cd3b13195f88fa09643cc3173d36"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -38,20 +38,20 @@
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. LoginHandoff accepts done and cancelled. WebKitWorkflows returns learned for a saved workflow. Ran all eight published predicates and compared them between HTML and Markdown. Of 104 simulated replies, only the expected single status continued. Cancellation, interruption, a missing field, invalid JSON, and an extra line all stopped before the next command. Checked the tab ID and selector in both wait examples.",
-    "fingerprint": "88d640295ef5d6a330191c04eec4a774c2f2fcb83879838c39b135343d290d07"
+    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. LoginHandoff permits done or cancelled. A saved workflow returns learned in WebKitWorkflows. Compared eight status checks in HTML and Markdown, including both waits with a tab ID and selector. Of 104 synthetic replies, only the expected single success status continued. Missing, cancelled, interrupted, malformed, and extra replies stopped before the next step.",
+    "fingerprint": "78be557bc0c76c56a0e20cf2f714a70cc17e5a237db5d1f0cc9147e5af49cc7d"
   },
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed arm64 app and phone helper passed notarization checks. The plist and Package.swift specify macOS 14. The installer links the CLI and accepts --no-agent-rules. Verified preview, upgrade from 0.12.4, linked and edited files, and removal in default and custom temporary homes. The setup suite stopped on transfer, installer, and service failures. check-updates distinguished a current and an older service and omitted the version on a malformed reply. Open tabs, visible windows, and active connections reset the minute of idle checks. On isolated ports, the standalone 0.12.5 CLI reported a running service of 0.12.3 with the bundled helper and 0.12.5 with the standalone service. The CLI prediction of a restart across installations disagreed with the restart policy. Verified service replacement in main.swift and followed the setup link with and without JavaScript at 320 and 1,360 pixels.",
-    "fingerprint": "7e1bd229b648c65c685b6cbb803f863d940f8e818a1dc6205dfad30332c6fbf2"
+    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Verified the notarized arm64 release, macOS 14 minimum, CLI link, and installer with --no-agent-rules. The installer and service selection match 0.12.5. Reviewed launchd replacement and idle gates. Preview, upgrade, linked and edited files, and removal passed in two temporary homes. The signed CLI identified a bundled 0.12.3 and standalone 0.12.5 on private ports. Replayed 27 version combinations and six malformed, disconnected, and health replies. The service supplied the pending version. A health reply alone confirmed only the running version. Verified the setup link in HTML and Markdown.",
+    "fingerprint": "0ed417e1c93afac53009537594f5556bff9da68b52369d1d78bdf168fea32022"
   },
   "browser.output": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. Ran test-cli-output.py against the signed CLI and a private fixture service. Through 262,144 bytes the log and snapshot results stayed inline. Above the limit the preview stayed within 16,384 bytes. Verified the saved bytes, explicit output, and exit 1 on a denied write. WebKitEngine clears logs before the daemon replies, ahead of the file write in main.swift.",
-    "fingerprint": "b32bcd813c42cb23a82dbdb7a91c3275890726cdbd91b97cb4c24f4319f268af"
+    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Ran test-cli-output.py against the signed CLI with a private loopback fixture. At 262,144 bytes, snapshots and logs stayed inline. Larger results returned a preview and a file containing the full JSON. Checked multibyte content, --out, and failed writes after --clear. WebKitEngine clears the log before the CLI writes the file.",
+    "fingerprint": "cd42227408869d8c6f1e793d9e93393252c79414d19f4cccdaf69c0ea6fd0385"
   },
   "browser.phone": {
     "assessment": "supported",
@@ -698,8 +698,8 @@
   "mcp.settings": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. Checked project and user locations, trust, and list commands in the three client references. Ran mcp-config with eight named clients and the generic option in a disposable home. Parsed the JSON, TOML, and YAML snippets and compared the two examples. Verified both Antigravity paths, a rejected client name, and no settings written.",
-    "fingerprint": "1a992e9eb358d9b7546f48afa7aab02a78fc2b01e8395cff45f433717cb4fef7"
+    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Verified the project and user locations against all three client references. Ran mcp-config for nine clients including the generic format in temporary homes. Compared the emitted paths and snippets. An unsupported client failed. No client settings were written.",
+    "fingerprint": "f938c438c852373caf7cc1eb39394e0446bf958941e2bddd85330bd59d77c8d8"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1322,8 +1322,8 @@
   "tools.skills": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The bundled skill matched the tag. In temporary homes an upgrade replaced managed files and preserved linked and edited files. Installed all seven project skills with skills 1.11.0 and repeated a project install. The signed Vapor 0.7.44 CLI reported an unavailable service, then an empty pool and a missing Mission on a local fixture. Checked publishers and versions with seo:listings. Three of four vaportown ClawHub files matched. Vapor Music 1.0.0 differed from main. The guide identifies its listing and publisher.",
-    "fingerprint": "45a1aa7b332bdaf4e3481a27ae9eb4911c1f2f148421b02918d368f030cf6dce"
+    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. The skill matches the tag. Installer and skill files match 0.12.5. Tested upgrades, preview, and removal with edited files and symlinks in default and custom temporary homes. Rechecked the Browser listings on skills.sh, ClawHub, and the MCP Registry. ClawHub’s Vapor Music 1.0.0 file differed from main. The guide identifies the listing and publisher.",
+    "fingerprint": "c07a5e80d3473ebc8f956cbcfe74b61ff298dae58926b19065084389975e979d"
   },
   "tools.spec": {
     "assessment": "supported",
