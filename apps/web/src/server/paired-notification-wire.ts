@@ -61,18 +61,8 @@ function locator(v: unknown): v is Locator {
     time(v.seen_updated)
   );
 }
-const actions = new Set([
-  "allow_once",
-  "allow_always",
-  "reject_once",
-  "reject_always",
-  "approve",
-  "decline",
-  "choose",
-  "choose_many",
-  "reply",
-  "dismiss",
-]);
+// The phone can answer a reviewed question. Approval and dismissal stay local.
+const actions = new Set(["choose", "choose_many", "reply"]);
 const dispositions = new Set([
   "applied",
   "already_resolved_elsewhere",
@@ -133,7 +123,7 @@ export function admits(op: Operation, v: unknown): v is RequestData {
       s.value.every(choice) &&
       new Set(s.value).size === s.value.length
     );
-  return s.text == null && s.value == null;
+  return false;
 }
 export function reply(op: Operation, value: unknown, req: RequestData): boolean {
   if (!object(value)) return false;
@@ -166,7 +156,7 @@ export function reply(op: Operation, value: unknown, req: RequestData): boolean 
     value.updated !== source.seen_updated ||
     (value.state !== "open" && value.state !== "acknowledged") ||
     !ref(value.mission_id) ||
-    !ref(value.session_id) ||
+    value.session_id == null || !ref(value.session_id) ||
     !cleanLine(value.title, 200) ||
     !optionalText(value.body) ||
     !optionalText(value.detail) ||
@@ -201,7 +191,6 @@ export function reply(op: Operation, value: unknown, req: RequestData): boolean 
     seen.add(a.id);
   }
   const a = r.answer;
-  if (a == null) return !seen.has("choose") && !seen.has("choose_many");
   if (!object(a) || !fields(a, ["kind", "options"], ["kind"])) return false;
   const opts = a.options ?? [];
   if (
@@ -212,5 +201,5 @@ export function reply(op: Operation, value: unknown, req: RequestData): boolean 
     return false;
   if (a.kind === "choice" || a.kind === "multi")
     return opts.length >= 2 && opts.length <= 8 && opts.every(choice) && new Set(opts).size === opts.length;
-  return (a.kind === "text" || a.kind === "approval") && opts.length === 0;
+  return a.kind === "text" && opts.length === 0;
 }
