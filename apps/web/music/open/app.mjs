@@ -3,7 +3,7 @@
 
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
+import {scoreURL, check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
 import {cssColour} from './part-art.mjs';
@@ -12,6 +12,9 @@ import {createDjDesk, receiveSubmission} from './dj-desk.mjs';
 import {generateForContext, djContext} from '../track/dj.mjs';
 import {randomSource} from '../compose/generate.mjs';
 import {scoreEditor} from './editor.mjs';
+import {loadScore} from './catalog.mjs';
+import {embedCode} from './embed-code.mjs';
+import {performanceFor} from '../check.mjs';
 import {createLibrary} from './library.mjs';
 import {createHookEditor} from './hook-editor.mjs';
 import {createLiveScore} from './live.mjs';
@@ -20,7 +23,7 @@ import {measureTaps, withTempo} from './tempo.mjs';
 import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
-const root = '/music/', budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
+const budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
 const store = {
   get auto() { try { return localStorage.getItem('vapor-music-autoplay') === 'on'; } catch { return false; } },
   set auto(on) { try { localStorage.setItem('vapor-music-autoplay', on ? 'on' : 'off'); } catch { /* private mode */ } },
@@ -204,7 +207,7 @@ function queueAutoTrack({replace = false} = {}) {
 }
 
 function scoreUrl(next = text) {
-  const url = new URL(root + next, location.origin);
+  const url = new URL(scoreURL(next, location.origin));
   if (roll?.view === 'roll') url.searchParams.set('view', 'roll');
   if (mix) url.searchParams.set('mix', mix);
   return url;
@@ -230,7 +233,11 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   seekAttempt++;
   const keepDraft = mixed && $('text').value !== asLines(text);
   let result;
-  try { result = mixed ?? check(next); } catch (error) { say(error.message); return false; }
+  try {
+    result = mixed ?? check(next);
+    // Reject unsafe path segments before changing the current piece.
+    if (result.warnings.length) scoreURL(next);
+  } catch (error) { say(error.message); return false; }
   // A clean score is kept in its plainest spelling. One with something wrong is kept as it was written, so nothing typed is lost.
   adopt(result, result.warnings.length ? next : formatTrack(result.track));
   // A plan-made score keeps its plan under the spelling it is kept in.
@@ -856,6 +863,35 @@ async function copy() {
     } else say('The score changed. Press Share to copy the current score.');
   }
 }
+function showEmbed() {
+  const field = $('embed-snippet'), button = $('embed-copy'), info = $('embed-status');
+  field.hidden = button.hidden = $('embed-message').hidden = false;
+  info.textContent = '';
+  try {
+    // A playing tune can use sharps typed in a URL. Spell them as compact
+    // score tokens. Reject warnings or a song beyond the live player's limits.
+    const compact = /[%?#\s]/.test(text) ? formatTrack(track) : text;
+    performanceFor(compact);
+    field.value = embedCode(compact);
+    button.onclick = async () => {
+      const html = field.value;
+      try {
+        await navigator.clipboard.writeText(html);
+        if (field.value === html) info.textContent = 'HTML copied';
+      } catch {
+        if (field.value !== html || !$('embed').open) return;
+        field.focus();
+        field.select();
+        info.textContent = 'Copy the selected HTML.';
+      }
+    };
+  } catch (error) {
+    field.hidden = button.hidden = $('embed-message').hidden = true;
+    field.value = '';
+    info.textContent = 'To embed this score, fix the following problem and choose Play this. ' + error.message;
+  }
+  $('embed').showModal();
+}
 function save(name, bytes, type) {
   const blob = bytes instanceof Blob ? bytes : new Blob([bytes], {type});
   const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name});
@@ -1160,6 +1196,7 @@ function start() {
       : 'Autoplay off: the piece ends where it is written to');
   };
   $('share').onclick = copy; $('copytext').onclick = copy;
+  $('embed-score').onclick = showEmbed;
   $('edit').onclick = () => editor($('editor').hidden);
   $('close').onclick = () => editor(false);
   $('apply').onclick = () => {
@@ -1216,7 +1253,16 @@ function start() {
   (globalThis.requestIdleCallback ?? (fn => setTimeout(fn, 1200)))(() => { void offerSmart(); }, {timeout: 5000});
 }
 
-try { if (!receiveSubmission(location.href)) start(); } catch (error) {
+try {
+  const initial = new URL(location.href);
+  if (/^\/music\/play\/?$/.test(initial.pathname) && initial.searchParams.has('published')) {
+    // Read a long published score outside the redirect header. A direct
+    // link opened while the download was in flight owns the address.
+    const score = await loadScore(initial.searchParams.get('published'));
+    if (location.href === initial.href) history.replaceState(null, '', scoreURL(score, initial.origin));
+  }
+  if (!receiveSubmission(location.href)) start();
+} catch (error) {
   console.error(error);
   $('loading-score')?.remove();
   canvas.hidden = true;

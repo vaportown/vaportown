@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import fc from "fast-check";
 // @ts-expect-error The engine's text-score entry is plain JavaScript.
-import { check, generate, styleNames, evolve } from "vapor-music";
+import { check, generate, styleNames, evolve, scoreURL } from "vapor-music";
+import { embedCode, embeddedScore } from "../../apps/web/music/open/embed-code.mjs";
 import { asLines, asScore, scoreFromAddress } from "../../apps/web/music/open/text.mjs";
 import { MUSIC_STUDIO_ROUTES, musicDocument } from "../../apps/web/src/music-route.ts";
 
@@ -31,6 +32,26 @@ test("a written score is its own address: the URL parser leaves it as it is and 
     }),
     { numRuns: 60 },
   );
+});
+
+test("the editor and player read shared links on both sides of the path limit", () => {
+  fc.assert(fc.property(shaped, fc.integer({ min: 5890, max: 8200 }), fc.boolean(), (head, length, sharp) => {
+    const text = head + "/key=" + (sharp ? "F#m" : "Fm") + "/A=" + "p:1---,".repeat(Math.floor(length / 7));
+    const url = new URL(scoreURL(text));
+    url.searchParams.set("mix", "ambient");
+    assert.equal(url.pathname === "/music/play/", new URL("https://vapor.town/music/" + text.replace("#", "%23")).pathname.length > 6144);
+    assert.equal(musicDocument(url.pathname), "/music/play/");
+    const decoded = (score: string | null) => score?.replace(/%23/g, "#");
+    assert.equal(decoded(scoreFromAddress(url.pathname, url.hash)), text);
+    assert.equal(decoded(asScore(url.href)), text);
+    assert.equal(decoded(asScore(url.pathname + url.search + url.hash)), text);
+    assert.equal(decoded(asScore(asLines(text))), text);
+  }));
+  assert.equal(scoreFromAddress("/music/play", "#/v19.Test///"), "v19.Test");
+  for (const hash of ["#v19.Test", "#/v18.Test", "#/bad/v19.Test", ""]) {
+    assert.equal(scoreFromAddress("/music/play/", hash), null);
+  }
+  assert.equal(scoreFromAddress("/music/docs/", "#/v19.Test"), null);
 });
 
 test("editing lines and link text are the same score", () => {
@@ -59,6 +80,23 @@ test("a sharp typed as # is still part of the score", () => {
   );
 });
 
+test("an embedded score has exactly one HTML address and keeps every note in its fragment", () => {
+  fc.assert(fc.property(shaped, fc.string({ maxLength: 64 }), (score, extra) => {
+    const input = score + extra.toWellFormed();
+    const html = embedCode(input);
+    const match = /src="([^"<>&]+)"><\/iframe>$/.exec(html);
+    assert.ok(match);
+    const url = new URL(match[1]!);
+    assert.equal(url.origin, "https://vapor.town");
+    assert.equal(url.pathname + url.search, "/music/embed/");
+    assert.equal(decodeURIComponent(url.hash.slice(2)), input);
+    assert.equal(embeddedScore(url.hash), /[%?#\s\\]/.test(input) ? null : input);
+  }));
+  for (const bad of ["", "#/v1.legacy", "#/v19.%", "#/v19.%0a", "#/v19." + "a".repeat(65533)]) {
+    assert.equal(embeddedScore(bad), null);
+  }
+});
+
 test("every music path has at most one document, and the same one with or without a closing slash", () => {
   const segment = fc.stringMatching(/^[A-Za-z0-9.~_=:;,+-]{1,20}$/);
   fc.assert(
@@ -73,6 +111,7 @@ test("every music path has at most one document, and the same one with or withou
       else if (edition && Number(edition[1]) >= 19) assert.equal(document, "/music/play/");
       else if (segments.length > 1) assert.equal(document, null);
       else if (segments[0] === "play") assert.equal(document, "/music/play/");
+      else if (segments[0] === "embed") assert.equal(document, "/music/embed/");
       else if (segments[0] === "docs") assert.equal(document, "/music/docs/");
       else if (segments[0] === "transfer") assert.equal(document, "/music/transfer/");
       else if (studioSlugs.has(segments[0]!)) assert.equal(document, `/music/${segments[0]}/`);

@@ -4589,11 +4589,11 @@
         },
         {
           "path": "apps/web/music/open/app.mjs",
-          "contains": "The model downloads about 1 GB on first use and runs on your GPU."
+          "line": ": 'A small language model plans each track from your words, and the engine writes the notes. The model downloads about 1 GB on first use and runs on your GPU.';"
         },
         {
           "path": "apps/web/music/player.html",
-          "contains": "class=\"smart-chip\" aria-pressed=\"false\" hidden title="
+          "line": "<button id=\"smart\" type=\"button\" class=\"smart-chip\" aria-pressed=\"false\" hidden title=\"A small language model plans each track from your words, and the engine writes the notes. The model downloads about 1 GB on first use and runs on your GPU.\"><span class=\"smart-name\">Smart composer</span><span class=\"smart-detail\">downloads about 1 GB on first use, runs on your GPU</span><span class=\"smart-short\">about 1 GB, your GPU</span></button>"
         }
       ],
       "mentions": [
@@ -7748,7 +7748,7 @@
       ],
       "mentions": [
         "Download Vapor Music for",
-        "Loop a bass line",
+        "Loop eight bars in the desktop app",
         "macOS 13+",
         "x64 desktop",
         "__DESKTOP_"
@@ -7781,39 +7781,39 @@
         {
           "path": "apps/web/package.json",
           "pointer": "/dependencies/vapor-music",
-          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.12.1/vapor-music-2.12.1.tgz"
+          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.13.0/vapor-music-2.13.0.tgz"
         },
         {
           "path": "apps/web/music/build.mjs",
-          "contains": ".replaceAll('__MUSIC_PACKAGE__',"
+          "line": ".replaceAll('__MUSIC_PACKAGE__', ['https://github.com', 'vaportown', 'vapor-music',"
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "commit: \"19970e424adcd97d68024eaee6f48fcdcef43c1d\","
+          "line": "commit: \"882a453aaf0c0ef0e6d2988213b99f48cc4652aa\","
         },
         {
-          "path": "scripts/content-examples.mjs",
+          "path": "scripts/content-music.mjs",
           "range": {
             "start": "export function verifyMusicExamples(build, source) {",
             "end": "const documents = [\"skill/SKILL.md\", ...published, \"docs/vocals.md\", \"docs/samples.md\", \"README.md\"];"
           }
         },
         {
-          "path": "scripts/content-examples.mjs",
+          "path": "scripts/content-music.mjs",
           "range": {
             "start": "for (const file of [\"package.json\", ...documents, tool, \"bin/pack.mjs\", \"bin/stems.mjs\", \"check.mjs\",",
             "end": "const recipe = musicSampleRecipe(version, new Map(documents.map(file => [file, read(pkg, file)])));"
           }
         },
         {
-          "path": "scripts/content-examples.mjs",
+          "path": "scripts/content-music.mjs",
           "range": {
             "start": "const blocks = samples(guide);",
             "end": "const cli = (args, input = \"\", timeout = 20_000) => execFileSync(process.execPath, [join(pkg, tool), ...args], {"
           }
         },
         {
-          "path": "scripts/content-examples.mjs",
+          "path": "scripts/content-music.mjs",
           "range": {
             "start": "cli([\"check\", sample], \"\", 120_000);",
             "end": "assert.equal(submit(), url.href);"
@@ -7921,7 +7921,7 @@
         {
           "repository": "music",
           "path": "audio/mixer.mjs",
-          "line": "const ctx = {kicks, time: 0, beat: 0, beatStep: 0, beatsPerBar: 4, secondsPerBeat: .5, lastKick: -10, nextKick: Infinity,"
+          "line": "const ctx = {kicks, time: 0, bar: 0, beat: 0, beatStep: 0, beatsPerBar: 4, secondsPerBeat: .5, lastKick: -10, nextKick: Infinity,"
         },
         {
           "repository": "music",
@@ -7939,12 +7939,12 @@
         {
           "repository": "music",
           "path": "audio/fx.mjs",
-          "line": "const s = {glue: 35, sat: 12, air: 0, low: 0, wide: 100, tape: 0, ceil: -1, gain: 0, ...settings};"
+          "line": "export const masterDefaults = table({glue: 35, sat: 12, air: 0, low: 0, wide: 100, tape: 0, ceil: -1, gain: 0});"
         },
         {
           "repository": "music",
           "path": "audio/fx.mjs",
-          "line": "const s = {time: '8d', fb: 42, tone: 55, ping: true, wow: 12, lo: 180, ...settings};"
+          "line": "export const echoDefaults = table({time: '8d', fb: 42, tone: 55, ping: true, wow: 12, lo: 180});"
         },
         {
           "repository": "music",
@@ -7992,6 +7992,16 @@
           "path": "cumulus.reviews.json",
           "pointer": "/audio.buses/assessment",
           "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const s = {...masterDefaults, ...settings};"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const s = {...echoDefaults, ...settings};"
         }
       ],
       "maxAgeDays": 180,
@@ -8023,7 +8033,7 @@
         {
           "repository": "music",
           "path": "track/perform.mjs",
-          "line": "const bq = track.meter[0] * 4 / track.meter[1];"
+          "line": "const bq = meter[0] * 4 / meter[1];"
         },
         {
           "repository": "music",
@@ -8066,8 +8076,8 @@
           "repository": "music",
           "path": "track/parse.mjs",
           "range": {
-            "start": "case 'meter': {",
-            "end": "track.meter = [Number(match[1]), Number(match[2])];"
+            "start": "function readMeter(value) {",
+            "end": "return [Number(match[1]), Number(match[2])];"
           }
         },
         {
@@ -8101,6 +8111,16 @@
           "path": "cumulus.reviews.json",
           "pointer": "/score.duration/assessment",
           "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "line": "case 'meter': track.meter = readMeter(value); break;"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "try { meter = sceneMeter(track, fields); }"
         }
       ],
       "maxAgeDays": 180,
@@ -13952,8 +13972,8 @@
       "maxAgeDays": 180
     },
     "music.first-light": {
-      "statement": "First Light plays 146 events in four bars at 118 and 128 BPM. Switching from ~house to ~deep at 118 adds 20 drum hits. The bass and piano parts keep their event counts.",
-      "review": "Check every First Light URL in the two articles and comparison against its Markdown twin. Run Vapor Music check and count the events by part in the installed engine. Compare 118, 120, and 128 BPM, then change only the drum pattern at 118. Check the edit and share controls. Repeat the guide example at 118 and 90 BPM. Run the seeded command twice.",
+      "statement": "First Light plays 146 events in four bars at 118 and 128 BPM. Switching from ~house to ~deep at 118 adds 20 drum hits. The bass and piano parts keep their event counts. In the guide a listener can play an edit or the original. Changing examples keeps each draft on the page until reload.",
+      "review": "Check every First Light URL in the two articles and comparison against its Markdown twin. Run Vapor Music check and count the events by part in the installed engine. Compare 118, 120, and 128 BPM, then change only the drum pattern at 118. Check the edit and share controls. Repeat the guide example at 118 and 90 BPM. Run the seeded command twice. Edit the tempo and play both versions. Switch to a blank draft in another example, return to each draft, and reload.",
       "sources": [
         {
           "path": "apps/web/package.json",
@@ -13961,15 +13981,15 @@
         },
         {
           "path": "apps/web/music/player.html",
-          "contains": ">Edit score</button>"
+          "line": "<button id=\"edit\" type=\"button\" aria-expanded=\"false\" aria-controls=\"editor\" title=\"Read and change the score (E)\">Edit score</button>"
         },
         {
           "path": "apps/web/music/player.html",
-          "contains": ">Play this</button>"
+          "line": "<button id=\"apply\" title=\"Play the edited score (Ctrl or Command + Enter)\" aria-keyshortcuts=\"Control+Enter Meta+Enter\" type=\"button\" class=\"primary\">Play this</button>"
         },
         {
           "path": "apps/web/music/player.html",
-          "contains": ">Share</button>"
+          "line": "<button id=\"share\" type=\"button\" title=\"Copy the link to this piece\">Share</button>"
         },
         {
           "path": "apps/web/music/open/app.mjs",
@@ -13981,7 +14001,7 @@
         },
         {
           "path": "apps/web/music/open/docs.mjs",
-          "line": "box.value = asLines('v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs');"
+          "line": "{name: 'First Light', text: 'v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs'},"
         },
         {
           "repository": "music",
@@ -14010,6 +14030,17 @@
           "repository": "music",
           "path": "track/idioms.mjs",
           "line": "stabs: {V: 'x--x--x-', R: '1--1--1-'},"
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "range": {
+            "start": "const picker = $('try-example');",
+            "end": "playExample.textContent = playing === playExample ? 'Stop original' : 'Play original';"
+          }
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "line": "toggle(button, button === playExample ? selected.text : read());"
         }
       ],
       "mentions": [
@@ -14030,7 +14061,8 @@
         "Change <code>tempo=118</code> to <code>tempo=90</code>",
         "Both versions have the same 146 note events",
         "new --style hyperpop --seed 9",
-        "Play this version with a different drum pattern"
+        "Play this version with a different drum pattern",
+        "This tab keeps each draft until you reload the guide"
       ],
       "terms": [
         "First Light",
@@ -14057,7 +14089,7 @@
           "path": "audio/play.mjs",
           "range": {
             "start": "function place(chunk) {",
-            "end": "source.start(when);"
+            "end": "else source.start(when);"
           }
         },
         {
@@ -15839,8 +15871,12 @@
       "review": "Apply a short score. Edit its title without playing it. Compare the downloaded MIDI name and file signature with the copied address and reopen it. Compose from words and check that the copied path matches the score and omits the prompt. Reopen a link with a synthetic prompt and repeat.",
       "sources": [
         {
-          "path": "apps/web/music/open/app.mjs",
-          "contains": "const root = '/music/',"
+          "repository": "music",
+          "path": "track/source.mjs",
+          "range": {
+            "start": "export function scoreURL(source, origin = 'https://vapor.town') {",
+            "end": "return url.href;"
+          }
         },
         {
           "path": "apps/web/music/open/app.mjs",
@@ -17108,7 +17144,7 @@
       "maxAgeDays": 180
     },
     "music.reference": {
-      "statement": "With scripts disabled, the Music guide links to the score language and instrument reference from one release. The site serves the composing, stems, and DJ guides from that release.",
+      "statement": "With scripts disabled, the Music guide links to the score language and instrument reference from one release. The site serves the composing, stems, DJ, and recording guides from that release.",
       "sources": [
         {
           "repository": "music",
@@ -17120,10 +17156,10 @@
         },
         {
           "path": "apps/web/music/build.mjs",
-          "contains": "'docs/language.md', 'docs/composing.md', 'docs/reference.md'"
+          "line": "for (const name of ['index.mjs', 'check.mjs', 'skill/SKILL.md', 'docs/language.md', 'docs/composing.md', 'docs/reference.md', 'docs/dj.md', 'docs/stems.md', 'docs/media.md'])"
         },
         {
-          "path": "scripts/content-examples.mjs",
+          "path": "scripts/content-music.mjs",
           "range": {
             "start": "export function musicReferences(html, version) {",
             "end": "return folder;"
@@ -17143,12 +17179,17 @@
           "repository": "music",
           "path": "docs/stems.md",
           "line": "# Export stems for a remix"
+        },
+        {
+          "repository": "music",
+          "path": "docs/media.md",
+          "line": "# Split a recording or turn it into MIDI"
         }
       ],
       "mentions": [
         "Read the score language in Markdown"
       ],
-      "review": "Parse both fallback links with scripting disabled. Check the installed version and asset directory. Compare the five served Markdown guides with the release.",
+      "review": "Parse both fallback links with scripting disabled. Check the installed version and asset directory. Compare the six served Markdown guides with the release.",
       "maxAgeDays": 180
     },
     "cli.quick-install": {
@@ -21287,7 +21328,7 @@
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.12.1/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
+          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
         },
         {
           "repository": "music",
@@ -21307,12 +21348,12 @@
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.12.1/docs/vocals.md#build-a-local-bank)."
+          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/vocals.md#build-a-local-bank)."
         },
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.12.1/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
+          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
         },
         {
           "repository": "music",
@@ -21424,14 +21465,14 @@
           "line": "const out = bank?.render(patch, note, rate) ?? guide(patch, note, rate);"
         },
         {
-          "path": "scripts/content-examples.mjs",
+          "path": "scripts/content-music.mjs",
           "range": {
             "start": "export function musicSampleRecipe(version, documents) {",
             "end": "return { pack, check, render, score };"
           }
         },
         {
-          "path": "scripts/content-examples.mjs",
+          "path": "scripts/content-music.mjs",
           "range": {
             "start": "const { encodeWav } = installed(join(pkg, \"audio/wav.mjs\"));",
             "end": "assert.throws(() => cli(recipe.check, recipe.score), { status: 1, stderr: /SHA-256 mismatch for line\\.wav/ });"
@@ -21871,7 +21912,7 @@
           "path": "bin/vapor-music.mjs",
           "range": {
             "start": "} else if (command === 'evolve') {",
-            "end": "console.log(site + text);"
+            "end": "console.log(scoreURL(text));"
           }
         },
         {
@@ -21959,7 +22000,7 @@
         {
           "repository": "music",
           "path": "track/perform.mjs",
-          "line": "keyLabel: keyLabel(sec.key), into: sec.into,"
+          "line": "keyLabel: keyLabel(sec.key), into: sec.into, ...(sec.rubato && {rubato: sec.rubato}),"
         },
         {
           "repository": "music",
@@ -22553,7 +22594,7 @@
           "path": "apps/web/music/open/text.mjs",
           "range": {
             "start": "export function asScore(lines) {",
-            "end": "return out.join('/').replace(/^(?:https?:\\/\\/[^/]+)?\\/music\\//i, '').replace(/\\?[^#]*/, '');"
+            "end": "return out.join('/').replace(/^(?:https?:\\/\\/[^/]+)?\\/music\\//i, '').replace(/\\?[^#]*/, '').replace(/^play\\/?#\\//, '');"
           }
         },
         {
@@ -22712,7 +22753,7 @@
         {
           "repository": "music",
           "path": "track/perform.mjs",
-          "line": "const bq = track.meter[0] * 4 / track.meter[1];"
+          "line": "const bq = meter[0] * 4 / meter[1];"
         }
       ],
       "mentions": [
@@ -22751,7 +22792,7 @@
         {
           "repository": "music",
           "path": "track/clips.mjs",
-          "line": "else if (c === 'x') steps.push({level: .74});"
+          "line": "} else if (c === 'x') step.level = .74;"
         },
         {
           "repository": "music",
@@ -22768,7 +22809,7 @@
           "path": "track/perform.mjs",
           "range": {
             "start": "for (const [id, text] of laneClips) {",
-            "end": "if (step.flam) push({t: t - .028, d: .028, beat: section.startBeat + at, lane: id, pitch: lanes[id].gm,"
+            "end": "const event = {t: t - .028, d: .028, beat: section.startBeat + at, lane: id, pitch: lanes[id].gm,"
           }
         }
       ],
@@ -25305,6 +25346,565 @@
         "search-inspections.json"
       ],
       "maxAgeDays": 180
+    },
+    "music.library": {
+      "statement": "Each style has a published arrangement, a listening cue, an edit to one part, and a study. The player opens old score addresses and lists the current takes.",
+      "review": "Match the style IDs with the public demos and the desktop library. Hash each A, open its link, compare the listening bar and edited part with demo notes, and play both takes. Replay an address from each earlier collection.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "path": "apps/web/music/demos.mjs"
+        },
+        {
+          "repository": "music",
+          "path": "examples/listening.mjs",
+          "line": "export const listeningSet = ["
+        },
+        {
+          "repository": "music",
+          "path": "examples/studies.mjs",
+          "line": "export const studies = {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/core.mjs",
+          "line": "export function replaceClip(text, scope) {"
+        },
+        {
+          "repository": "music",
+          "path": "compose/production.mjs",
+          "line": "export function produce({style, seed = 1} = {}) {"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.listening/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.listening/assessment",
+          "equals": "supported"
+        }
+      ],
+      "mentions": [
+        "Style library",
+        "__MUSIC_STYLES__ arrangements",
+        "demo shoegaze notes",
+        "highlight.bar",
+        "Copy agent brief",
+        "compare one phrase in A/B"
+      ],
+      "terms": [
+        "style library",
+        "listening cue",
+        "phrase in A/B",
+        "demo shoegaze"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.rooms": {
+      "statement": "The chamber has a longer tail than the booth. A part can switch between a bowed violin and a flute in the same score. The room comparison uses two renders of the same phrase at one send level. The two plots show the first 3.2 seconds at one scale.",
+      "review": "Render a short note with identical send and gain in both rooms. Compare energy after note off, then switch the instrument. Check the instrument count and help against the package. Check the 160 stereo RMS samples at 20 ms per step. Play both rooms, change instruments, and follow the link to the last score.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "repository": "music",
+          "path": "audio/rooms.mjs",
+          "range": {
+            "start": "export const rooms = table({",
+            "end": "export function geometry(type, size, rate, preDelay, early) {"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "export function createSpace(rate, settings = {}) {"
+        },
+        {
+          "repository": "music",
+          "path": "track/catalog.mjs",
+          "line": "export const instruments = Object.freeze(["
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.buses/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.buses/assessment",
+          "equals": "supported"
+        },
+        {
+          "path": "apps/web/music/guide.mjs",
+          "range": {
+            "start": "export function roomPair(instrument) {",
+            "end": "return {booth: take('booth'), chamber: take('chamber')};"
+          }
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "line": "toggle(button, pair[space].score);"
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "line": "$('room-open').href = scoreLink(room.score);"
+        }
+      ],
+      "mentions": [
+        "Hear the room",
+        "space=booth",
+        "space=chamber",
+        "__MUSIC_INSTRUMENTS__ instruments",
+        "Each line shows the first 3.2 seconds",
+        "Play the four notes in the booth"
+      ],
+      "terms": [
+        "room holds",
+        "kora, violin",
+        "larger room"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.recordings": {
+      "statement": "Studio and the command line can split WAV audio into time-aligned harmonic and percussive layers or turn a melody into editable notes and MIDI. Instrument separation and polyphonic inference use optional models.",
+      "review": "Run both guide commands on disposable WAV files. Recombine the layers and compare note times. Open the same file in Studio and audition a phrase as B. Check the model setup, output names, timing defaults, and local file rules against the recording guide.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "repository": "music",
+          "path": "docs/media.md"
+        },
+        {
+          "repository": "music",
+          "path": "bin/media.mjs",
+          "line": "export async function runMedia([command, ...args]) {"
+        },
+        {
+          "repository": "music",
+          "path": "bin/media-io.mjs",
+          "line": "export async function recording(file, stage, signal, from, to) {"
+        },
+        {
+          "repository": "music",
+          "path": "bin/media.py",
+          "line": "def separate(model, audio, rate):"
+        },
+        {
+          "repository": "music",
+          "path": "bin/media.py",
+          "line": "def predict(model, samples):"
+        },
+        {
+          "repository": "music",
+          "path": "audio/media-dsp.mjs",
+          "line": "export async function separate({rate, left, right}, signal) {"
+        },
+        {
+          "repository": "music",
+          "path": "audio/media-dsp.mjs",
+          "line": "export async function melody(audio, kind, signal) {"
+        },
+        {
+          "repository": "music",
+          "path": "audio/media-notes.mjs",
+          "line": "export function transcribe(events, {kind, patch = patches.get(kind), bpm, grid, beats, meter, minimum, duration, timing = 'grid'}) {"
+        },
+        {
+          "repository": "music",
+          "path": "audio/analyze.mjs",
+          "line": "export function fft(re, im) {"
+        },
+        {
+          "repository": "music",
+          "path": "track/theory.mjs",
+          "line": "export const noteName = (midi, flat = true) => pitchClassName(midi, flat) + (Math.floor(midi / 12) - 1);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/recording.mjs",
+          "line": "export async function splitRecording(recording, options = {}) {"
+        },
+        {
+          "repository": "music",
+          "path": "audio/recording.mjs",
+          "line": "export async function transcribeRecording(recording, options = {}) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/recording-reader.mjs",
+          "line": "const layers = await splitRecording(audio, {signal});"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.recordings/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.recordings/assessment",
+          "equals": "supported"
+        }
+      ],
+      "mentions": [
+        "Transcribe audio",
+        "Split a recording",
+        "Start with a recording",
+        "Import recording",
+        "Split layers",
+        "Find notes",
+        "media stems mix.wav",
+        "media notes line.wav",
+        "layers/harmonic.wav",
+        "take/notes.mid",
+        "Basic Pitch",
+        "Demucs"
+      ],
+      "terms": [
+        "recording guide",
+        "Split layers",
+        "Save MIDI to keep",
+        "harmonic layer"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.coedit": {
+      "statement": "Studio can send a selection to a connected agent or accept a pasted answer. Review lets a listener combine a local edit with part of a proposed take and audition the result.",
+      "review": "Play a phrase and request edits to two parts. Change the bass by hand before the reply. Audition the proposed take, combine the bass from A with the kick from B, keep the selection, and undo. Try a sound edit and a stale request.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "repository": "music",
+          "path": "studio/live-revision.mjs",
+          "line": "export function reconcile(project, source) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/live-revision.mjs",
+          "line": "export function reviewBars(project, option) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/live-revision.mjs",
+          "line": "export function resolve(project, option, useB) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/core.mjs",
+          "line": "export function replaceClips(text, scopes) {"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/session.takes/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/session.takes/assessment",
+          "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.selection/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.selection/assessment",
+          "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.sound/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.sound/assessment",
+          "equals": "supported"
+        }
+      ],
+      "mentions": [
+        "loop a phrase and select the bass",
+        "Edit more parts",
+        "Move a bass note",
+        "Keep selection",
+        "Sound only",
+        "Copy request",
+        "paste the JSON reply"
+      ],
+      "terms": [
+        "Hear B",
+        "Keep selection",
+        "agent works",
+        "Edit more parts"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.queue": {
+      "statement": "On desktop a DJ can pin the next track, mark a bar, and use a deck file or a live session to plan the queue. The set command can return a replacement for unpinned tracks.",
+      "review": "Plan a queue from club. Pin a track, play a mix, and mark a bar. Ask for three tracks from the deck snapshot, check the pins and active handoff, and replay the same reply. Check the session and manual paste paths separately.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "repository": "music",
+          "path": "bin/set.mjs",
+          "line": "export async function runSet(args) {"
+        },
+        {
+          "repository": "music",
+          "path": "compose/set.mjs",
+          "line": "export function chooseSet(start, {arc='keep', count=4, seed=1, avoid=[], pinned=[], feedback=[]}={}) {"
+        },
+        {
+          "repository": "music",
+          "path": "compose/set.mjs",
+          "line": "export function makeBrief(current, instruction, queue, {arc = 'keep', skipped = [], feedback=[]} = {}) {"
+        },
+        {
+          "repository": "music",
+          "path": "compose/set.mjs",
+          "line": "export function applySet(incoming, current, {active, mixing=false, veto=[]}) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/dj-feedback.mjs",
+          "line": "export function markHere(desk, preference) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/dj-feedback.mjs",
+          "line": "export function deckWriter(send, active, missed, recovered) {"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/dj.set/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/dj.set/assessment",
+          "equals": "supported"
+        }
+      ],
+      "mentions": [
+        "Direct a DJ set",
+        "Pin a track",
+        "Plan a queue on desktop",
+        "Pin next",
+        "Mark a bar",
+        "deck.json",
+        "set --from club",
+        "Paste a set",
+        "choose Play set"
+      ],
+      "terms": [
+        "pins, skips",
+        "More like this",
+        "pinned tracks",
+        "deck.json"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.embed": {
+      "statement": "A host can embed a player iframe, register a custom element, or route playback to its own audio graph. An edit targets a bar and can require the revision from a snapshot. A stale revision leaves the current take intact.",
+      "review": "Run the guide iframe and its element example in a fresh browser. Click during bars one and two, after bar three, and again while an edit is pending. Compare the revision and active score after rejection and cancellation. Check the limits and the host output node.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "path": "apps/web/music/open/embed-code.mjs"
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "line": "await live.edit(score === original ? raised : original, {bar:3, expectedRevision:revision});"
+        },
+        {
+          "repository": "music",
+          "path": "audio/element.mjs",
+          "line": "export function defineVaporScore() {"
+        },
+        {
+          "repository": "music",
+          "path": "audio/element.mjs",
+          "line": "edit(score, options) { return this.#request(true, score, options); }"
+        },
+        {
+          "repository": "music",
+          "path": "audio/live.mjs",
+          "line": "let context = options.context ?? destination?.context ?? null;"
+        },
+        {
+          "repository": "music",
+          "path": "audio/live.mjs",
+          "line": "if (expectedRevision!==undefined && expectedRevision!==revision)"
+        },
+        {
+          "repository": "music",
+          "path": "track/pulse.mjs",
+          "line": "export function playedBeat(at, swing, meter, tempo, curve, bars = Infinity) {"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.live/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.live/assessment",
+          "equals": "supported"
+        }
+      ],
+      "mentions": [
+        "Embed the engine",
+        "Embed a player",
+        "Embed a music player",
+        "allows iframes",
+        "Edit a copy",
+        "Change bar three during playback",
+        "Raise bar 3",
+        "snapshot()",
+        "expectedRevision",
+        "vapor-music/element",
+        "createLivePlayer",
+        "cancelEdit()",
+        "a custom element",
+        "revision the edit belongs"
+      ],
+      "terms": [
+        "player iframe",
+        "snapshot()",
+        "rejection",
+        "stale revision",
+        "JavaScript transport"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.comparison": {
+      "statement": "The Courtyard examples use the same melody, bass pitches, and attack times in Vapor Music and Strudel. Both can play an edit and render audio. The host passes a score and a revision to one and a pattern program to the other.",
+      "review": "Compare notes, octave numbers, elapsed seconds, and bar three before and after the edit. Run the pinned packages in Chromium and inspect the two WAV files. Read Strudel’s guides and package manifests for embedding, arrange, queryArc, MIDI, and licensing. Check the other choices against their own examples.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "path": "apps/web/music/guide.mjs",
+          "range": {
+            "start": "export function comparisonExamples(html) {",
+            "end": "function link(href, page, version) {"
+          }
+        },
+        {
+          "path": "scripts/content-music.mjs",
+          "range": {
+            "start": "export function verifyMusicComparison(guide, check) {",
+            "end": "export function verifyMusicExamples(build, source) {"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "package.json",
+          "pointer": "/license"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://strudel.cc/learn/mini-notation/",
+          "line": "<p><strong>Strudel</strong> stores code for a pattern. <a href=\"https://strudel.cc/learn/mini-notation/\">Mini notation</a> divides time inside cycles. Use <a href=\"https://strudel.cc/learn/factories/#arrange\"><code>arrange</code></a> to set the length of each section in cycles. <a href=\"https://strudel.cc/technical-manual/internals/#queryarc\">queryArc</a> returns events for an interval. Use that model when the performance can grow in several directions without a fixed ending.</p>"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://strudel.cc/learn/factories/#arrange",
+          "line": "<p><strong>Strudel</strong> stores code for a pattern. <a href=\"https://strudel.cc/learn/mini-notation/\">Mini notation</a> divides time inside cycles. Use <a href=\"https://strudel.cc/learn/factories/#arrange\"><code>arrange</code></a> to set the length of each section in cycles. <a href=\"https://strudel.cc/technical-manual/internals/#queryarc\">queryArc</a> returns events for an interval. Use that model when the performance can grow in several directions without a fixed ending.</p>"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://strudel.cc/technical-manual/internals/#queryarc",
+          "line": "<p><strong>Strudel</strong> stores code for a pattern. <a href=\"https://strudel.cc/learn/mini-notation/\">Mini notation</a> divides time inside cycles. Use <a href=\"https://strudel.cc/learn/factories/#arrange\"><code>arrange</code></a> to set the length of each section in cycles. <a href=\"https://strudel.cc/technical-manual/internals/#queryarc\">queryArc</a> returns events for an interval. Use that model when the performance can grow in several directions without a fixed ending.</p>"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://strudel.cc/technical-manual/project-start/#respect-the-license",
+          "line": "<p><strong>Strudel</strong> offers <a href=\"https://strudel.cc/technical-manual/project-start/\">iframes, an editor component, and JavaScript packages</a>. Use <code>@strudel/repl</code> if visitors should write live code in your page. Use <code>@strudel/web</code> if your app supplies the controls. Both packages list <a href=\"https://strudel.cc/technical-manual/project-start/#respect-the-license\">AGPL-3.0-or-later</a>.</p>"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://strudel.cc/learn/input-output/",
+          "line": "<p><strong>Strudel</strong> can <a href=\"https://strudel.cc/technical-manual/project-start/\">share code in a link</a>, <a href=\"https://strudel.cc/learn/input-output/\">send MIDI to another instrument</a>, and <a href=\"https://unpkg.com/@strudel/webaudio@1.4.0/webaudio.mjs\">render audio for a range of cycles</a>.</p>"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://unpkg.com/@strudel/webaudio@1.4.0/webaudio.mjs",
+          "line": "<p><strong>Strudel</strong> can <a href=\"https://strudel.cc/technical-manual/project-start/\">share code in a link</a>, <a href=\"https://strudel.cc/learn/input-output/\">send MIDI to another instrument</a>, and <a href=\"https://unpkg.com/@strudel/webaudio@1.4.0/webaudio.mjs\">render audio for a range of cycles</a>.</p>"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://www.npmjs.com/package/@strudel/web/v/1.4.0",
+          "line": "<p>We tested this melody in Chromium with <a href=\"https://github.com/vaportown/vapor-music/releases/tag/v__MUSIC_VERSION__\">Vapor Music __MUSIC_VERSION__</a> and <a href=\"https://www.npmjs.com/package/@strudel/web/v/1.4.0\">@strudel/web 1.4.0</a>. Both played the four bars, accepted the higher phrase, and rendered WAV audio. The tests cover this passage and these versions.</p>"
+        },
+        {
+          "path": "apps/web/music/docs.html",
+          "url": "https://tonejs.github.io/guides/basics/transport/",
+          "line": "<p>If your application already owns every event and needs a clock for synths and effects, consider <a href=\"https://tonejs.github.io/guides/basics/transport/\">Tone.js Transport</a>.</p>"
+        },
+        {
+          "path": "apps/web/src/data/music-comparison.ts",
+          "url": "https://strudel.cc/workshop/first-sounds/",
+          "line": "[\"Strudel\", \"https://strudel.cc/workshop/first-sounds/\", \"Patterns in the browser editor\", \"The program and any samples it uses\", \"Transforming patterns during a performance\"],"
+        },
+        {
+          "path": "apps/web/src/data/music-comparison.ts",
+          "url": "https://strudel.cc/technical-manual/project-start/",
+          "line": "[\"Embed the Strudel editor\", \"https://strudel.cc/technical-manual/project-start/\"],"
+        }
+      ],
+      "mentions": [
+        "Strudel",
+        "Courtyard",
+        "Each group lasts one cycle",
+        "same pitches and attack times",
+        "What the host stores",
+        "What you can embed",
+        "What leaves the session",
+        "Both played the four bars",
+        "Tone.js Transport",
+        "@strudel/web",
+        "Changing the next bar",
+        "If your application already owns every event"
+      ],
+      "terms": [
+        "Strudel",
+        "Courtyard",
+        "queryArc",
+        "setcps",
+        "range of cycles"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

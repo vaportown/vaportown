@@ -21,7 +21,7 @@
 // static buffers keyed by time; a frame sets a few uniforms, finds the visible run of each buffer
 // by binary search, and writes a small overlay buffer. Text is drawn from a glyph atlas made from the
 // site's own font at the screen's pixel density, so labels move with the music at no cost.
-import {describeSound, theory} from '../index.mjs';
+import {describeSound, sceneTime, theory} from '../index.mjs';
 import {createScrubber, formatTime, barStarts} from './scrubber.mjs';
 import {partColours} from './part-art.mjs';
 import {drumName, lyricLines, scoreLyrics} from './live-lines.mjs';
@@ -567,6 +567,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
       const nameW = label(text, name, sec.start, sec.end, box.ribbon.y + 4 + (box.ribbon.h - 4) / 2 + cy(2), 2, rgba(hue.map(v => v * .35 + .62), 1), {sticky: true, b});
       const changes = [];
       if (!prev || prev.keyLabel !== sec.keyLabel) changes.push(sec.keyLabel);
+      if (!prev || prev.meter.join() !== sec.meter.join()) changes.push(sec.meter.join('/'));
       if (!prev || Math.round(prev.tempo) !== Math.round(sec.tempo)) changes.push('♩' + Math.round(sec.tempo));
       if (changes.length && !box.phone) {
         const meta = changes.join(' · '), metaW = textWidth(meta, 0);
@@ -579,12 +580,12 @@ export function createScoreView(canvas, {onSeek} = {}) {
     // Bars, beats and the ruler.
     const plotTop = box.ruler.y, plotBottom = box.lanesBottom;
     sections.forEach(sec => {
-      const bar = (sec.end - sec.start) / Math.max(1, sec.bars), perBar = sec.beatsPerBar || 4, beat = bar / perBar;
+      const bar = (sec.end - sec.start) / Math.max(1, sec.bars), perBar = sec.meter[0], beat = bar / perBar;
       for (let k = 0; k < sec.bars; k++) {
         const t = sec.start + k * bar, n = (sec.startBar ?? 0) + k + 1, b = born(t);
         const level = k === 0 ? 64 : 2 ** Math.min(6, Math.log2(((n - 1) & -(n - 1)) || 64));
         shape(back, 0, t, 0, box.ruler.y + (k ? 7 : 0), plotBottom - box.ruler.y - (k ? 7 : 0), k ? [1, 1, 1, .09] : [1, 1, 1, .2], K.grid, [k ? bar : 1e3, 6, 0, 0], [0, 0, 0], -1, b);
-        for (let q = 1; q < perBar; q++) shape(back, 0, t + q * beat, 0, box.chords.y + box.chords.h + 2, plotBottom - box.chords.y - box.chords.h - 2, [1, 1, 1, .035], K.grid, [beat, 9, 0, 0], [0, 0, 0], -1, b);
+        for (let q = 1; q < perBar; q++) shape(back, 0, sceneTime((k + q / perBar) * sec.beatsPerBar, sec, performance.track), 0, box.chords.y + box.chords.h + 2, plotBottom - box.chords.y - box.chords.h - 2, [1, 1, 1, .035], K.grid, [beat, 9, 0, 0], [0, 0, 0], -1, b);
         const numW = textWidth(String(n), 0);
         if (box.ruler.h) label(text, String(n), t, t + bar * Math.min(level, 64), box.ruler.y + 6.5 + cy(0), 0, rgba(faint, k ? .95 : 1), {roomy: true, lead: 3, b});
         void numW;
@@ -859,7 +860,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
     }
     if (y >= box.ribbon.y && y < box.ribbon.y + box.ribbon.h) {
       const sec = sections.find(s => t >= s.start && t < s.end);
-      return sec ? `${sec.name} · ${sec.bars} bars\n${sec.keyLabel} · ${Math.round(sec.tempo)} bpm` : '';
+      return sec ? `${sec.name} · ${sec.bars} bars\n${sec.keyLabel} · ${sec.meter.join("/")} · ${Math.round(sec.tempo)} bpm` : '';
     }
     if (y < box.lanesTop || y > box.lanesBottom) return '';
     // Notes near the pointer, by binary search on onset.

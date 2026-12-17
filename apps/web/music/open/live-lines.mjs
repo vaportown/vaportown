@@ -35,18 +35,6 @@ export function clipBars(text, kit) {
   return {frame, bars};
 }
 
-// Swing displaces the midpoint of each pair. Undo it to read the printed grid under the transport.
-export function writtenBar(now, section, track) {
-  const beat = Math.max(0, (now - section.start) * section.tempo / 60);
-  const swing = track.swing.amount / 100;
-  const unit = track.swing.grid === 8 ? 1 : .5;
-  const pair = Math.floor(beat / unit), phase = beat / unit - pair;
-  const straight = swing === .5 || track.meter[1] === 8 ? beat
-    : (pair + (phase < swing ? .5 * phase / swing : .5 + .5 * (phase - swing) / (1 - swing))) * unit;
-  const bars = Math.min(section.bars - 1e-8, straight / section.beatsPerBar);
-  return {bar: Math.floor(bars), phase: bars % 1};
-}
-
 // A delayed chord tone can ring into the next syllable. Keep the pitches
 // associated with the latest written attack under that word in the score.
 export function sungChord(notes, part) {

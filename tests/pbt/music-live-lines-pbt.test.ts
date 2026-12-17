@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import fc from "fast-check";
 // @ts-expect-error The score package publishes this entry as plain JavaScript.
-import { readClip, check } from "vapor-music";
-import { clipBars, scoreEdits, writtenBar, transitionCues, sungChord, lyricLines, lyricWindow, placeLyrics, scoreLyrics } from "../../apps/web/music/open/live-lines.mjs";
+import { readClip, check, sceneTime, writtenBar } from "vapor-music";
+import { clipBars, scoreEdits, transitionCues, sungChord, lyricLines, lyricWindow, placeLyrics, scoreLyrics } from "../../apps/web/music/open/live-lines.mjs";
 
 const tokens = (kit: boolean) => kit
   ? fc.constantFrom("x", "X", ".", "-", "r", "t", "f", "o", "4", "6", "2")
@@ -45,6 +45,22 @@ test("the live grid follows swing and section tempo, including after a seek", ()
       const pos = writtenBar(section.start + at * 60 / tempo, section, track);
       assert.ok(Math.abs(pos.bar + pos.phase - beat / 4) < 1e-8);
     }));
+});
+
+test("the live clock agrees with the attacks and chord changes across two signatures", () => {
+  const {performance, warnings} = check("v19.Turn/meter=10.8/human=0/p:piano/A=chords:Dm;p:D4-----G4---/B=bars.meter:6.8;chords:Dm.A7;tempo.rubato:-8_5_12_-10_-6;p:D4E4F4A4G4E4/form=A.B.A");
+  assert.deepEqual(warnings, []);
+  const section = performance.sections[1];
+  assert.deepEqual(section.meter, [6, 8]);
+  assert.deepEqual(performance.sections[2].meter, [10, 8]);
+  for (const e of performance.events) {
+    const s = performance.sections[e.section];
+    const local = e.beat - s.startBeat;
+    const time = sceneTime(local, s, performance.track);
+    assert.ok(Math.abs(e.t - time) < 1e-7);
+    assert.ok(Math.abs(writtenBar(time, s, performance.track).phase - local / s.beatsPerBar) < 1e-7);
+  }
+  assert.ok(Math.abs(section.chords[1].start - sceneTime(1.5, section, performance.track)) < 1e-7);
 });
 
 test("the live word follows strummed pitches, rests, and inherited scenes with a new word list", () => {

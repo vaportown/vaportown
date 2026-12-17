@@ -22,11 +22,11 @@ export function nextCue(scene, changes) {
  * the fragment is read as the rest of the score.
  */
 export function scoreFromAddress(pathname, hash = '') {
-  let path;
-  try { path = decodeURI(pathname); } catch { path = pathname; }
-  const at = path.indexOf(root);
+  const at = pathname.indexOf(root);
   if (at < 0) return null;
-  const raw = path.slice(at + root.length) + hash;
+  const path = pathname.slice(at + root.length);
+  let raw = /^play\/?$/.test(path) && hash.startsWith('#/') ? hash.slice(2) : path + hash;
+  try { raw = decodeURI(raw); } catch { /* Let the score reader report malformed escapes. */ }
   let end = raw.length;
   while (end > 0 && raw.charCodeAt(end - 1) === 47) end--;
   const score = raw.slice(0, end);
@@ -47,5 +47,5 @@ export function asScore(lines) {
     if (/^\s/.test(raw) && out.length) out[out.length - 1] += (/[;=]$/.test(out.at(-1)) ? '' : ';') + line;
     else out.push(line);
   }
-  return out.join('/').replace(/^(?:https?:\/\/[^/]+)?\/music\//i, '').replace(/\?[^#]*/, '');
+  return out.join('/').replace(/^(?:https?:\/\/[^/]+)?\/music\//i, '').replace(/\?[^#]*/, '').replace(/^play\/?#\//, '');
 }

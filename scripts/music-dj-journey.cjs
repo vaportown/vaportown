@@ -39,7 +39,7 @@ async function run() {
     // An agent-written compatible, sustained arrangement makes silence during a handoff measurable.
     const next = 'v19.Last-Train/tempo=' + brief.tempo + '/key=' + brief.key + '/human=0/pad:warm/bass:sub/B=bars:16;chords:C;pad:x;bass:1';
     const link = new URL(command(['submit','-','--context',file,'--id','train-1'], next));
-    const target = base + link.pathname + link.search;
+    const target = base + link.pathname + link.search + link.hash;
     await owner.evaluate(() => {
       const analyser = window.musicAnalyser, samples = new Float32Array(analyser.fftSize);
       window.djPeaks = [];
@@ -74,12 +74,25 @@ async function run() {
     await image(owner,'03-mixed.png');
 
     const preview = await context.newPage();
-    await preview.goto(base + new URL(generated).pathname); await ready(preview);
+    const generatedURL = new URL(generated);
+    await preview.goto(base + generatedURL.pathname + generatedURL.hash); await ready(preview);
     assert.equal(await preview.locator('#field').getAttribute('data-playing'),'false');
     assert.equal((await preview.evaluate(() => vaporMusic.context())).sessionId,brief.sessionId);
     await preview.locator('#play').click();
     await owner.getByRole('button',{name:'Cancel mix'}).waitFor();
     assert.equal(await preview.evaluate(() => vaporMusic.playback.playing),false);
+    await owner.getByRole('button',{name:'Cancel mix'}).click();
+    await owner.locator('#dj-up-next').filter({hasText:'No track queued'}).waitFor();
+    // Move a long library score through the CLI, courier, and playing tab.
+    const {demoCatalog} = await import('../apps/web/music/demos.mjs');
+    const long = (await demoCatalog()).find(row => !row.archived && row.score.length > 16384);
+    const route = new URL(command(['submit','-','--context',file,'--id','album-2'], long.score));
+    assert.equal(route.pathname, '/music/play/');
+    assert.equal(route.hash, '#/' + long.score);
+    await courier.goto(base + route.pathname + route.search + route.hash);
+    await courier.locator('#dj-response[data-status=queued]').waitFor();
+    assert.equal(await courier.locator('#dj-preview').evaluate(a => a.hash), route.hash);
+    await owner.locator('#dj-up-next').filter({hasText:long.track.title}).waitFor();
     await owner.getByRole('button',{name:'Cancel mix'}).click();
     await owner.locator('#dj-up-next').filter({hasText:'No track queued'}).waitFor();
     await owner.locator('#dj-close').click(); await owner.locator('#play').click();

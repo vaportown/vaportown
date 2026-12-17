@@ -19,7 +19,8 @@ import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
 import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs";
 import { monthlyPlan, planReview } from "../../scripts/content-plans.mjs";
-import { musicReferences, verifyMissionInstall, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
+import { musicReferences } from "../../scripts/content-music.mjs";
+import { verifyMissionInstall, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
 
 it("runs both coverage checks against a full pull request base and preserves failure codes", () => {
   // Run only these fixed lines. The property job has Bash but no Cumulus install.

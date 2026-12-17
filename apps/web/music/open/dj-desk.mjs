@@ -18,7 +18,7 @@ function rejection(reason) {
   return reason || 'The playing tab declined this score.';
 }
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-const strategyWord = strategy => strategy === 'blend' ? 'blend' : strategy === 'echo' ? 'echo handoff' : 'quick cut';
+const strategyWord = strategy => ({blend: 'blend', pickup: 'drum pickup', echo: 'echo handoff', cut: 'quick cut'})[strategy];
 
 export function createDjDesk({playback, current, switchTo, generate, onCancel, onEvict, modeControl, announce}) {
   const dialog = $('dj-set');
@@ -57,7 +57,7 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
       result = check(score);
       if (!result.performance.events.length) return refusal('The submitted score has no playable notes.');
       const leadSeconds = mode === 'outro' ? 1.5 : .9;
-      plan = planTransition(current().performance, result.performance, {at: playback.time, leadSeconds, mode});
+      plan = planTransition(current().performance, result.performance, {at: playback.time, leadSeconds, mode, drums: true});
     } catch (error) { return refusal(error.message); }
     const next = {
       score, recipe, author, syncControls, origin, mode, result, plan,
