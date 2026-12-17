@@ -22,6 +22,8 @@ Run commands from the repository root with the Node version in `.node-version`. 
 
 ## Product pages
 
+For the homepage seascape, run `npx --no-install vlint map navigate-vapor-town`. [Serve a fresh build on loopback](docs/engineering/journeys.md#seascape-and-device-artwork) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk navigate-vapor-town`. Check the sky slider, Ocean view, Escape recovery and phone controls. The pinned headless browser uses synthetic data and needs no dedicated runner. With a GPU, use `OUT_DIR=/tmp/seascape-bench npm run bench:seascape -- --motion` to compare [twilight and Warp](docs/engineering/twilight.md) at the same time.
+
 For `/lab/sessions`, [serve a fresh build on loopback](docs/engineering/journeys.md) and run `npx --no-install vlint map explore-sessions`, then `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk explore-sessions`. Inspect Studio in both orders, the earlier chapter and its fork, a restored session and the empty search on a 320 px phone. The pinned headless browser uses a [frozen public sample](buildlog/EDITORIAL.md#replay-public-sessions) and simulated folders. It needs no sign-in, model or dedicated runner.
 
 For `/directory`, [serve a fresh build on loopback](docs/engineering/journeys.md) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk navigate-vapor-town`. Inspect the workflow summary and the empty phone search. The pinned headless Chromium uses synthetic sign-in data and needs no dedicated runner. Run `node --import tsx --test tests/resource-links.test.ts` to trace the published HTML links without JavaScript.

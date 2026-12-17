@@ -1907,8 +1907,8 @@
       "maxAgeDays": 180
     },
     "browser.install": {
-      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script. The standalone background service can run an older version while a tab, a request, or a visible window keeps it busy.",
-      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service. Compare check-updates with a current and an older service, and verify what resets the idle timer.",
+      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script. The standalone background service can run an older version while a tab, a request, or a visible window keeps it busy. Running the standalone setup replaces the background service. Opening another desktop copy leaves agent tabs on their service. The first line of check-updates describes the CLI and Running service identifies the version serving tabs. A pending version comes from the service. A health reply alone confirms the running version.",
+      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service. Compare check-updates with a current and an older service, and verify what resets the idle timer. Compare a standalone CLI with the bundled service. Check the LaunchAgent replacement and verify the service version before opening another tab. Compare a pending update, no pending update, and an incomplete report with a successful health check.",
       "sources": [
         {
           "repository": "browser",
@@ -1976,7 +1976,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowser/main.swift",
-          "line": "let bootstrapRes = runLaunchctl([\"bootstrap\", domain, plistURL.path])"
+          "contains": "_ = runLaunchctl([\"bootout\", serviceTarget])\n\n        let bootstrapRes = runLaunchctl([\"bootstrap\", domain, plistURL.path])"
         },
         {
           "repository": "browser",
@@ -1995,7 +1995,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.2\""
+          "line": "public static let current = \"0.12.7\""
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -2028,7 +2028,7 @@
           "path": "Sources/VaporBrowser/main.swift",
           "range": {
             "start": "case \"check-updates\":",
-            "end": "print(\"Running service: v\\(features.version)\\(skew)\")"
+            "end": "print(\"Running service: v\\(running) (update status unavailable)\")"
           }
         },
         {
@@ -2053,6 +2053,32 @@
           "range": {
             "start": "### Ask your agent",
             "end": "## Quickstart"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "line": "launchAgentInstalled: isInstalledServiceBinary()"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/DaemonPolicy.swift",
+          "line": "return launchAgentInstalled ? .kickstartService : .openDesktop"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "range": {
+            "start": "private func isInstalledServiceBinary() -> Bool {",
+            "end": "return URL(fileURLWithPath: binary).resolvingSymlinksInPath().standardizedFileURL.path == mine"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "range": {
+            "start": "private func installedServiceFeatures() -> DaemonFeatures? {",
+            "end": "return (try? JSONDecoder().decode([String: String].self, from: data))?[\"version\"]"
           }
         }
       ],
@@ -2112,7 +2138,11 @@
         "Set up Vapor Browser from",
         "Ask your agent to install Browser and keep your settings",
         "vapor-browser check-updates",
-        "Check the CPU, macOS version, and installed copies"
+        "If the standalone service is waiting for an update",
+        "The setup commands replace the background service",
+        "Switching from the bundled service?",
+        "Check the CPU, macOS version, and installed copies",
+        "Service update waiting to install"
       ],
       "terms": [
         "VaporBrowser.app",
@@ -2131,7 +2161,7 @@
         {
           "path": "apps/web/src/data/browser-archive.json",
           "pointer": "/unpackedBytes",
-          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.12.2/VaporBrowser-0.12.2-macos.zip"
+          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.12.7/VaporBrowser-0.12.7-macos.zip"
         },
         {
           "path": "apps/web/src/data/browser-archive.json",
@@ -2144,7 +2174,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.2\""
+          "line": "public static let current = \"0.12.7\""
         }
       ],
       "mentions": [
@@ -2162,8 +2192,8 @@
       ]
     },
     "browser.commands": {
-      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request. The helper bundled with Vapor for Mac accepts passkey requests only from the main page.",
-      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission. Test the same main page and embedded example with the signed helper in the Mac release manifest.",
+      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request. The Mac helper also supports embedded sign-in. The standalone app offers Use passkey for conditional requests and requires separate approval, even for one matching passkey.",
+      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission. Test the same main page and embedded example with the signed helper in the Mac release manifest. Compare the conditional capability in each release. Check the separate approval and return to agent while waiting. Check which installed service opens an agent tab.",
       "dependsOn": [
         "mac.browser"
       ],
@@ -2301,8 +2331,8 @@
           "repository": "browser",
           "path": "Sources/VaporBrowserUI/PasskeyBridge.swift",
           "range": {
-            "start": "guard let webView, let grant = await frames.verify(frame, in: webView, origin: origin),",
-            "end": "guard await frames.verify(frame, in: webView, origin: origin) == grant,"
+            "start": "guard let verified = await frames.verify(frame, in: webView, origin: origin), !suspendedForPhone else {",
+            "end": "guard await frames.verify(frame, in: webView, origin: origin) == grant else { return false }"
           }
         },
         {
@@ -2328,7 +2358,7 @@
           "path": "Sources/VaporBrowserCore/PasskeyScript.swift",
           "range": {
             "start": "const getCredential = function get(options) {",
-            "end": "return run('get', publicKey, options.signal);"
+            "end": "conditionalCreate: false, conditionalGet: answer?.conditional === true,"
           }
         },
         {
@@ -2359,6 +2389,40 @@
             "start": "let store: WKWebsiteDataStore",
             "end": "dataStore: store,"
           }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PasskeyBridge.swift",
+          "range": {
+            "start": "if let offerID {",
+            "end": "topOrigin: grant?.top, requireSelection: offerID != nil"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PasskeyBridge.swift",
+          "range": {
+            "start": "handoffFooter?.onPasskeyOffersEnded = { [weak self] in",
+            "end": "for request in running.values where request.offerID != nil { request.task.cancel() }"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+          "line": "let passkeyButton = BrowserActionButton(title: \"Use passkey\", variant: .accent)"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+          "range": {
+            "start": "func offerPasskey(id: UUID = UUID()) async throws {",
+            "end": "endPasskeyOffer(selected: true)"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+          "line": "onPasskeyOffersEnded?()"
         }
       ],
       "mentions": [
@@ -2412,9 +2476,10 @@
         "phone passkeys are on by default",
         "give it permission to request a passkey",
         "Only a request can open the prompt",
-        "accepts passkey requests only from the main page",
+        "supports embedded sign-in",
         "Agent tabs cannot use iCloud Keychain",
-        "Check both sites for an embedded sign-in"
+        "Check both sites for an embedded sign-in",
+        "Use passkey"
       ],
       "terms": [
         "vapor-browser click",
@@ -2454,7 +2519,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.60/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.63/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2479,7 +2544,7 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.40\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.46\""
         },
         {
           "repository": "mac",
@@ -2537,11 +2602,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.40\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.46\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.60\";"
+          "line": "export const MAC_VERSION = \"0.14.63\";"
         },
         {
           "repository": "mac",
@@ -2564,7 +2629,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "public static let pinnedRelease = \"v0.7.40\""
+          "line": "public static let pinnedRelease = \"v0.7.46\""
         },
         {
           "repository": "mac",
@@ -2626,7 +2691,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.60\""
+          "line": "public static let current = \"0.14.63\""
         },
         {
           "repository": "mac",
@@ -6975,11 +7040,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.60\";"
+          "line": "export const MAC_VERSION = \"0.14.63\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_BROWSER_VERSION = \"0.10.5\";"
+          "line": "export const MAC_BROWSER_VERSION = \"0.12.3\";"
         },
         {
           "repository": "mac",
@@ -7012,7 +7077,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.60\""
+          "line": "public static let current = \"0.14.63\""
         }
       ],
       "mentions": [
@@ -7029,7 +7094,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.60 includes Browser 0.10.5",
+        "0.14.63 includes Browser 0.12.3",
         "the Vapor Browser included with the Mac app",
         "The Mac app includes Vapor Browser"
       ],
@@ -7591,7 +7656,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.2\""
+          "line": "public static let current = \"0.12.7\""
         }
       ],
       "mentions": [
@@ -8683,12 +8748,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.60\";"
+          "line": "export const MAC_VERSION = \"0.14.63\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.60\""
+          "line": "public static let current = \"0.14.63\""
         },
         {
           "repository": "mac",
@@ -8755,7 +8820,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "line": ".sessionForumQuestion(task: task, client: current ? client : nil, onAnswer: onAnswer)"
         },
         {
@@ -11433,7 +11498,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "private struct Review: Identifiable {",
             "end": "private var availableProjects: [ProjectInfo] {"
@@ -11441,7 +11506,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "private var needsReview: Bool { phoneContext != nil || store.currentDraft.body.capture != nil }",
             "end": "private var voiceControls: some View {"
@@ -11449,7 +11514,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "contains": "Text(\"Share and send\")"
         },
         {
@@ -11476,7 +11541,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "IOSIconButton(glyph: showsAttachments ? .close : .add,",
             "end": ".disabled(sending || attachmentLoading || (!showsAttachments && phoneContext != nil && store.currentDraft.body.capture != nil))"
@@ -11500,7 +11565,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "@ViewBuilder private var attachmentOptions: some View {",
             "end": "Text(\"Choose a Mac to send this session.\").font(IOSType.caption)"
@@ -11508,7 +11573,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "IOSIconButton(glyph: .history, label: \"Session history\") { store.showReader(.history) }",
             "end": "IOSIconButton(glyph: .add, label: \"New session\", tint: VaporTheme.accent) { startNewSession() }"
@@ -11524,7 +11589,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "if !expanded {",
             "end": "recentPrompts"
@@ -11532,22 +11597,22 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "line": "Button(expanded ? \"Collapse\" : \"Expand\") { expanded.toggle() }"
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "line": "Text(\"Recent prompts\").font(IOSType.body)"
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "line": "guard hasOnlineDestination else { return destinationHelp }"
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "private var eligibleMission: MissionPromptReview? {",
             "end": "private func selectDestination(_ host: String?) {"
@@ -11586,7 +11651,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": ".alert(\"Send this prompt again?\", isPresented: Binding(",
             "end": ".alert(item: $pendingReview) { review in"
@@ -11960,7 +12025,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "contains": "VaporSectionHeader(section.title)"
         },
         {
@@ -11974,7 +12039,12 @@
         {
           "repository": "mac",
           "path": "ios/UITests/SessionRowActionTests.swift",
-          "line": "XCTAssertFalse(app.buttons[\"Allow once\"].exists)"
+          "contains": "XCTAssertEqual(rexInstructions.count, 1)\n        XCTAssertFalse(app.buttons[\"Allow once\"].exists)"
+        },
+        {
+          "repository": "mac",
+          "path": "ios/UITests/SessionRowActionTests.swift",
+          "contains": "XCTAssertTrue(app.staticTexts[\"ios.activity.guidance\"].label.contains(\"Rex\"))\n        XCTAssertFalse(app.buttons[\"Allow once\"].exists)"
         },
         {
           "repository": "mac",
@@ -13271,7 +13341,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "if #available(iOS 26, *), !store.isPreview, current, activity.needsYou,",
             "end": "IOSTabLauncher(store: store, host: host, task: task)"
@@ -13298,12 +13368,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.40\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.46\";"
         },
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.40\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.46\""
         },
         {
           "repository": "vapor",
@@ -18273,8 +18343,8 @@
           "repository": "mac",
           "path": "Sources/VaporApp/SettingsView.swift",
           "range": {
-            "start": "Toggle(isOn: $notificationsToggle) {",
-            "end": "Task { await updateNotifications(enabled) }"
+            "start": "Toggle(isOn: Binding(get: { store.notificationsEnabled }, set: { setNotifications($0) })) {",
+            "end": ".disabled(!NotificationManager.isBundledApp)"
           }
         },
         {
@@ -18328,6 +18398,14 @@
           "range": {
             "start": "func post(_ intent: NotificationIntent) {",
             "end": "UNUserNotificationCenter.current().add(request)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SettingsView.swift",
+          "range": {
+            "start": "private func setNotifications(_ enabled: Bool) {",
+            "end": "await NotificationLaunch.prepare(enabled: true, welcomeShown: false, center: NotificationManager.shared)"
           }
         }
       ],
@@ -19612,7 +19690,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.12.2\""
+          "line": "public static let current = \"0.12.7\""
         }
       ],
       "mentions": [
@@ -19988,7 +20066,7 @@
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/OlderSessions.swift",
           "range": {
-            "start": "VaporSectionHeader(source.name.map { \"Older sessions · \" + $0 } ?? \"Older sessions\") {",
+            "start": "VaporSectionHeader(source.name.map { \"Older sessions · \" + $0 } ?? \"Older sessions\")",
             "end": ".accessibilityIdentifier(\"vapor.grid.archive.older\")"
           }
         },
@@ -24460,7 +24538,7 @@
           "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
           "range": {
             "start": "if model.showsMissions {",
-            "end": "VaporMissionWorkspace(client: store.client, hosts: store.missionHosts, host: store.state.selectedHostId,"
+            "end": "VaporMissionWorkspace(client: store.client, hosts: store.missionHosts, host: store.accountPresentation.selectedHostId,"
           }
         },
         {

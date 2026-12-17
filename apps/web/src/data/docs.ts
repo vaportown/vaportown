@@ -1830,7 +1830,7 @@ vapor-browser skill`,
         heading: "Inspect the instructions and run a negative test",
         paragraphs: [
           "For an [OpenClaw skill](https://docs.openclaw.ai/tools/skills), use [ClawHub’s inspection command](https://docs.openclaw.ai/clawhub/cli) to review the publisher, version, files, and setup steps. Compare them with [Vapor Browser’s source](https://github.com/vaportown/vapor-browser/blob/main/skills/vapor-browser/SKILL.md). A matching package name alone does not establish that the contents match your installation.",
-          "Run `vapor-browser setup-agents --dry-run` to see where the installer would put rules and skills. If you edited a bundled skill, [setup preserves it](https://github.com/vaportown/vapor-browser/blob/v0.12.2/README.md). Check which copy the agent finds in its [skills directory](/docs/cli-skills-and-mcp-setup) before relying on a change.",
+          "Run `vapor-browser setup-agents --dry-run` to see where the installer would put rules and skills. If you edited a bundled skill, [setup preserves it](https://github.com/vaportown/vapor-browser/blob/v0.12.7/README.md). Check which copy the agent finds in its [skills directory](/docs/cli-skills-and-mcp-setup) before relying on a change.",
           "On a test site you control, open a workspace page in a signed-in staging profile, then open the same address as a visitor. The agent should find the expected workspace in one and a sign-in prompt in the other. If both can see private data, stop and investigate the page and session before asking the agent to make changes.",
         ],
         codeBlocks: [

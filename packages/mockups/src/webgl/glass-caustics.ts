@@ -4,13 +4,21 @@
 import * as THREE from "three";
 import type { SeascapeState } from "./seascape-sim.js";
 
+type GlassLighting = Pick<SeascapeState, "keyLightDir" | "keyLightColor" | "keyLightIntensity" | "gustStrength"> & {
+  readonly seaside?: {
+    readonly ambient: readonly [number, number, number];
+    readonly horizon: readonly [number, number, number];
+    readonly tableBackZ: number;
+  } | undefined;
+};
+
 export interface GlassWithCaustics {
   readonly group: THREE.Group;
   readonly update: (
     renderer: THREE.WebGLRenderer,
     elapsedSec: number,
     sunTransmission?: number,
-    seascape?: SeascapeState,
+    seascape?: GlassLighting,
     exposureLin?: number,
   ) => void;
   readonly causticTexture: THREE.Texture;
@@ -630,6 +638,8 @@ uniform float uSunI;
 uniform float uSinEl;
 uniform float uDappleFactor;
 uniform float uHdrGain;
+uniform vec4 uDome;
+uniform vec4 uHorizon;
 
 out vec4 fragColor;
 
@@ -718,9 +728,18 @@ vec3 wood(vec2 wp, out vec2 bump, out float spec) {
   return base;
 }
 
-// Warm sunlit studio + sunlit window + leafy sky reflection environment aligned with uL
-  vec3 envMap(vec3 d) {
+vec3 envMap(vec3 d) {
   float up = d.y;
+  if (uDome.w > 0.0) {
+    // A filtered sky probe keeps the same horizon colour through the
+    // tumbler even after direct light and the photon caustics disappear.
+    vec3 sky = mix(uHorizon.rgb, uDome.rgb, smoothstep(0.015, 0.35, abs(up)));
+    float glint = max(dot(vec3(d.x, abs(up), d.z), uL), 0.0);
+    sky += uSunCol * (8.0 * pow(glint, 620.0) + 0.63 * pow(glint, 46.0));
+    if (up >= 0.0) return sky;
+    return mix(uDome.rgb * vec3(0.06, 0.16, 0.3), sky, pow(max(0.0, 1.0 + up), 4.0));
+  }
+  // Warm studio for callers without a coastal environment.
   float lumScale = clamp(length(uSunCol) * 0.58, 0.08, 1.15);
   vec3 col = mix(vec3(0.18, 0.11, 0.07), vec3(0.88, 0.78, 0.68), smoothstep(-0.28, 0.28, up)) * lumScale;
   col = mix(col, uSunCol * 0.72, smoothstep(0.45, 0.95, up));
@@ -753,7 +772,7 @@ vec3 shadeTable(vec3 pl3, vec3 rd, bool full) {
 
   float ao = 1.0 - 0.28 * exp(-max(rho - uG.x, 0.0) / 0.5) - 0.14 * exp(-max(rho - uG.x, 0.0) / 3.0);
   if (rho < uG.x) ao = 0.82;
-  vec3 amb = vec3(0.28, 0.18, 0.11) * ao;
+  vec3 amb = (uDome.w > 0.0 ? 0.71 * uDome.rgb : vec3(0.28, 0.18, 0.11)) * ao;
   if (rho < uG.x) {
     Lt += vec3(0.58, 0.52, 0.42) * uSinEl * (1.0 - smoothstep(uG.x - 0.6, uG.x, rho));
   }
@@ -775,6 +794,7 @@ vec3 envOrTable(vec3 pl, vec3 d) {
   if (d.y < -0.01) {
     float t = -pl.y / d.y;
     vec3 p = pl + d * t;
+    if (uDome.w > 0.0 && p.z < uHorizon.w) return envMap(d);
     return shadeTable(p, d, false);
   }
   return envMap(d);
@@ -1133,6 +1153,8 @@ export function buildGlassWithCaustics(
   );
   glassBoundGeo.translate(0, boundH * 0.5, 0);
 
+  const dome = new THREE.Vector4(0, 0, 0, 0);
+  const horizon = new THREE.Vector4(0, 0, 0, 0);
   const glassRayMat = new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
     defines: {
@@ -1155,6 +1177,8 @@ export function buildGlassWithCaustics(
       uDom: { value: uDom },
       uSunCol: { value: sunCol },
       uSunI: { value: 2.25 },
+      uDome: { value: dome },
+      uHorizon: { value: horizon },
       uSinEl: { value: sinEl },
       uDappleFactor: { value: 1.0 },
       uHdrGain: { value: 1.0 },
@@ -1277,7 +1301,7 @@ export function buildGlassWithCaustics(
   const baseDomSizeCm = domSizeCm;
   const nextLightScratch = new THREE.Vector3();
 
-  const updateLightDirection = (seascape: SeascapeState): boolean => {
+  const updateLightDirection = (seascape: GlassLighting): boolean => {
     nextLightScratch.set(
       seascape.keyLightDir[0],
       Math.max(0.18, seascape.keyLightDir[1]),
@@ -1340,7 +1364,7 @@ export function buildGlassWithCaustics(
     renderer: THREE.WebGLRenderer,
     elapsedSec: number,
     sunTransmission = 1.0,
-    seascape?: SeascapeState,
+    seascape?: GlassLighting,
     exposureLin = 1.0,
   ): void => {
     ensureRenderTargetSupport(renderer);
@@ -1353,6 +1377,14 @@ export function buildGlassWithCaustics(
       if (gGainU) gGainU.value = hdrGain;
     }
 
+    const sea = seascape?.seaside;
+    if (sea) {
+      dome.set(...sea.ambient, 1);
+      const edgeCm = (sea.tableBackZ - group.position.z) * CM_PER_UNIT / group.scale.z;
+      horizon.set(...sea.horizon, edgeCm);
+    } else {
+      dome.w = 0;
+    }
     const lightMoved = seascape ? updateLightDirection(seascape) : false;
     const gustBoost = seascape ? 0.75 + 0.65 * seascape.gustStrength : 1.0;
 

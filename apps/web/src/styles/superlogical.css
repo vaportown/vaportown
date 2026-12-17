@@ -76,8 +76,10 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
 .home-showcase-preview {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: linear-gradient(180deg, #b88b76, #e6b88e 58%, #c79a74);
 }
+.home-showcase-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sl-footer-bar {
   position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;

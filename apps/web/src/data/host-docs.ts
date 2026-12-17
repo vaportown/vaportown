@@ -258,6 +258,8 @@ export const MAC_GUIDES: readonly DocPage[] = [
         paragraphs: [
           `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}. To open it, press ⌘⇧B in the panel or choose Open VaporBrowser in the View menu.`,
           "Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Use the commands below if you want a separate installation.",
+          // claim[browser.install]
+          "The setup commands replace the background service. Save your work, finish or cancel handoffs, and close Browser tabs and windows first.",
           "The standalone installer puts VaporBrowser.app in ~/Applications and links `vapor-browser` in ~/.local/bin by default.",
           "Open Vapor Browser from ~/Applications to see your browsing history. Choose a request under Needs you to finish a step in the agent’s tab.",
           BROWSER_INSTALL_NOTE,
@@ -316,21 +318,29 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         heading: "Use a passkey in an agent tab",
         paragraphs: [
           // claim[browser.commands]
-          "After you enter your password, a site may ask for a passkey. Keep the agent tab visible on your Mac. In [standalone Vapor Browser 0.12.2](https://github.com/vaportown/vapor-browser/releases/tag/v0.12.2), phone passkeys are on by default.",
+          "After you enter your password, a site may ask for a passkey. Keep the agent tab visible on your Mac. In [standalone Vapor Browser 0.12.7](https://github.com/vaportown/vapor-browser/releases/tag/v0.12.7), phone passkeys are on by default.",
           // claim[browser.commands]
-          "A shop can [embed a sign-in service](https://www.w3.org/TR/webauthn-3/#sctn-iframe-guidance) and give it permission to request a passkey. In the standalone app, check both site names on the prompt. Approve only if you recognize both. Embedded sign-in requires your approval every time.",
+          "**Use passkey** in the tab means the site sent a [conditional request](https://www.w3.org/TR/credential-management-1/#dom-credentialmediationrequirement-conditional). Choose it to review the sign-in. Even one saved passkey needs your approval here. Returning control cancels the request.",
           // claim[browser.commands]
-          `**Using Vapor for Mac ${MAC_VERSION}?** Its [bundled Browser ${MAC_BROWSER_VERSION}](https://github.com/vaportown/vapor-browser/blob/v${MAC_BROWSER_VERSION}/README.md#passkeys) accepts passkey requests only from the main page. An embedded sign-in can’t open a passkey prompt in that version.`,
+          "A shop can [embed a sign-in service](https://www.w3.org/TR/webauthn-3/#sctn-iframe-guidance) and give it permission to request a passkey. Check both site names on the prompt. Approve only if you recognize both. Embedded sign-in requires your approval every time.",
           // claim[browser.commands]
-          "**No QR code?** A site can check for passkey support without requesting a passkey. Only a request can open the prompt. Try **Back** if available and choose another sign-in method if the site offers one. If the same step repeats, choose **Cancel**.",
+          `**Using Vapor for Mac ${MAC_VERSION}?** Its [bundled Browser ${MAC_BROWSER_VERSION}](https://github.com/vaportown/vapor-browser/blob/v${MAC_BROWSER_VERSION}/README.md#passkeys) supports embedded sign-in. The **Use passkey** button needs the standalone service. Opening the desktop app leaves the agent tab on its original service.`,
           // claim[browser.commands]
           "For a passkey on your phone, choose **Use phone** when the prompt appears. Turn on Bluetooth, scan the QR code with your phone, and approve on the phone. Once the site confirms sign-in, choose **Return to agent**. If you turned off phone passkeys, choose **Enable phone passkeys** in desktop Settings.",
+          // claim[browser.commands]
+          "**No QR code?** A site can check for passkey support without requesting a passkey. Only a request can open the prompt. Try **Back** if available and choose another sign-in method if the site offers one. If the same step repeats, choose **Cancel**.",
           // claim[browser.phone]
           "The **iPhone** button starts [tab sharing](/docs/vapor-browser#iphone-tab) so you can tap and scroll. Stop sharing to use a passkey on your Mac.",
           // claim[browser.install]
-          "**Missing a prompt after an update?** If you installed the standalone background service, run `vapor-browser check-updates`. Compare **Running service** with the version on the first line. If the service is older, save your work, close Browser tabs and windows, and pause requests for at least a minute. Check again before you retry.",
+          "**Switching from the bundled service?** Save your work, finish or cancel handoffs, and close Browser tabs and windows before you run the [standalone setup](/docs/vapor-browser#install-browser). Waiting for an update won’t switch installations.",
+          // claim[browser.install]
+          "**Which version runs the tab?** Run `vapor-browser check-updates`. The first line shows the CLI version. For conditional sign-in, look for 0.12.5 or later beside **Running service** before asking your agent to open a new tab.",
+          // claim[browser.install]
+          "The 0.12.7 CLI lists a pending version beside **Service update waiting to install**. If you see **update status unavailable**, the health check confirmed only the running version.",
+          // claim[browser.install]
+          "If the standalone service is waiting for an update, save your work, close Browser tabs and windows, and pause requests for at least a minute. Check the running version again before you retry.",
           // claim[browser.commands]
-          "When you save a passkey to an agent profile, the main page can use it again without asking if it is the only matching passkey. The page must have the same origin that saved it. Keep sites that require your approval each time out of that profile.",
+          "When you save a passkey to an agent profile, the main page can reuse it for a regular sign-in without asking if it is the only matching passkey. The page must have the same origin that saved it. Keep sites that require your approval each time out of that profile.",
           // claim[browser.commands]
           "Agent tabs cannot use iCloud Keychain or a hardware security key directly. Signing in through **Open externally** leaves the agent profile signed out.",
         ],
@@ -344,7 +354,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           // watch[mcp.settings]
           "For Claude Code, the printed command adds the server for you alone in the current project. To share it with the project, merge the JSON snippet into [`.mcp.json`](https://code.claude.com/docs/en/mcp).",
           // claim[browser.install]
-          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.12.2](https://github.com/vaportown/vapor-browser/releases/tag/v0.12.2) prints both paths and leaves both files untouched.",
+          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.12.7](https://github.com/vaportown/vapor-browser/releases/tag/v0.12.7) prints both paths and leaves both files untouched.",
         ],
         table: {
           headers: ["Agent", "Configuration command"],
@@ -368,7 +378,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           "Open tabs, inspect pages, and replay workflows from the CLI or an MCP client. The table lists CLI commands. Replace the example URL with a test site you control.",
           "Run `vapor-browser snapshot <tabId>` with the tab ID returned by `open`. The result gives each control a reference like @e7 and reports the page version. Pass that version with `--epoch` when you click or type. To wait for content, supply a nonempty `--selector` or `--text` that appears on your test page. Use the latest snapshot for each action. Keep the tab open to teach the workflow below.",
           // claim[browser.output]
-          "In standalone Vapor Browser 0.12.2, if the JSON from `snapshot <tabId> --json` or `logs <tabId>` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages. With `snapshot <tabId> --json --out <file>`, the CLI writes to the file you choose and returns its path and size.",
+          "In standalone Vapor Browser 0.12.7, if the JSON from `snapshot <tabId> --json` or `logs <tabId>` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages. With `snapshot <tabId> --json --out <file>`, the CLI writes to the file you choose and returns its path and size.",
           // watch[browser.output]
           "If the CLI cannot save the file, the command exits with status 1 and returns `error` in place of `spillPath`. Save a copy of the logs before you run `logs <tabId> --clear`. The daemon clears its buffer before the CLI saves the result.",
         ],

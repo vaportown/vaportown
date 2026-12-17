@@ -23,6 +23,8 @@
  */
 
 import * as THREE from "three";
+import { TwilightGlBuffer, type TwilightFrame } from "./twilight.js";
+import { TWILIGHT_CLOUD_GLSL, TWILIGHT_SKY_GLSL } from "./twilight-shaders.js";
 import {
   CLOUD_FORMATION_PROFILES,
   evaluateSolarState,
@@ -457,6 +459,13 @@ float hgCloud(float cosT, float g) {
   return (1.0 - g2) / (12.56637 * pow(max(1.0 + g2 - 2.0 * g * cosT, 0.001), 1.5));
 }
 
+#ifdef SEASIDE_TWILIGHT
+${TWILIGHT_SKY_GLSL}
+vec4 noise3(vec3 v) { return textureLod(uShape3DTex, v, 0.0); }
+float forwardPhase(float mu, float g) { return 12.56637 * hgCloud(mu, g); }
+${TWILIGHT_CLOUD_GLSL}
+#endif
+
 // Dual-lobe Henyey-Greenstein phase (bright forward silver-lining + gentle back-scatter)
 float cloudPhase(float cosT, float eccScale) {
   float fwd = hgCloud(cosT, clamp(0.80 * eccScale, 0.05, 0.90));
@@ -648,6 +657,12 @@ vec4 traceVolumetricClouds(vec3 rd, float jitter) {
   vec3 ambBot = mix(skyHoriz * 0.58, skyZenith * 0.25, 0.42) + vec3(0.005, 0.010, 0.020) * uNightFactor;
 
   float cosTheta = dot(rd, lightDir);
+  #ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) {
+    ambTop = tw[6].rgb;
+    ambBot = tw[6].rgb * vec3(0.34, 0.40, 0.5);
+  }
+  #endif
   int steps = uMaxSteps;
   float totalSpan = tEnd - tStart;
 
@@ -692,6 +707,9 @@ vec4 traceVolumetricClouds(vec3 rd, float jitter) {
         emptyCount = 0;
         float sigma = dens * 1.72;
         float stepTrans = exp(-sigma * dt);
+        #ifdef SEASIDE_TWILIGHT
+        if (tw[0].w > 0.0) lightCol = mix(tw[2].rgb, tw[3].rgb, hFrac);
+        #endif
         vec3 lum = marchCloudLighting(p, lightDir, lightCol, ambTop, ambBot, cosTheta, hFrac, dens, precip, dt);
         vec3 stepScatter = lum * (1.0 - stepTrans);
         accumLight += trans * stepScatter;
@@ -710,6 +728,13 @@ vec4 traceVolumetricClouds(vec3 rd, float jitter) {
   }
 
   // Layer high-altitude cirrus wisps behind the cumulus deck
+  #ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) {
+    vec4 upper = upperLayers(rd, uTime, 0.005);
+    accumLight += trans * upper.rgb;
+    trans *= upper.a;
+  } else
+  #endif
   compositeCirrusLayer(ro, rd, lightDir, lightCol, ambTop, cosTheta, accumLight, trans);
 
   // Physical aerial perspective blending distant clouds into Hillaire horizon haze
@@ -717,6 +742,9 @@ vec4 traceVolumetricClouds(vec3 rd, float jitter) {
     float avgDistKm = weightedDist / weightSum;
     float aerial = 1.0 - exp(-avgDistKm * 0.012);
     vec3 inScatterHaze = sampleHillaireSky(uSkyViewTex, rd);
+    #ifdef SEASIDE_TWILIGHT
+    if (tw[0].w > 0.0) inScatterHaze = tw[4].rgb;
+    #endif
     accumLight = mix(accumLight, inScatterHaze * (1.0 - trans), aerial * 0.52);
   }
 
@@ -751,6 +779,9 @@ void main() {
   vec3 rd = normalize((uInvViewRot * vec4(normalize(viewPos.xyz), 0.0)).xyz);
 
   float jitter = ignTemporal(gl_FragCoord.xy, uFramePhase);
+  #ifdef SEASIDE_TWILIGHT
+  if (tw[0].w > 0.0) rd = foldedRay(rd, tw[0].xyz, tw[7], tw[9]);
+  #endif
   fragColor = traceVolumetricClouds(rd, jitter);
 }
 `;
@@ -886,10 +917,12 @@ export interface VolumetricCloudsOptions {
   readonly envWidth?: number | undefined;
   readonly envHeight?: number | undefined;
   readonly skipViewportTargets?: boolean | undefined;
+  readonly twilight?: boolean;
 }
 
 export interface VolumetricCloudsUpdateOptions {
   readonly skipViewportPass?: boolean | undefined;
+  readonly twilight?: TwilightFrame | undefined;
   readonly envRefreshInterval?: number | undefined;
   readonly envMaxSteps?: number | undefined;
 }
@@ -914,6 +947,11 @@ export class VolumetricCloudsGpuEngine {
   private historyWriteIdx: 0 | 1 = 0;
   private historyValid = false;
   private lastHistoryKey = "";
+  private readonly twilightBuffer?: TwilightGlBuffer;
+  readonly twilightUniforms?: {
+    tw: { value: Float32Array };
+    uTwilightTable: { value: THREE.DataTexture };
+  };
   private readonly prevViewProjRot = new THREE.Matrix4();
   private readonly tmpViewRot = new THREE.Matrix4();
   readonly skyEnvRT: THREE.WebGLRenderTarget;
@@ -1008,7 +1046,18 @@ export class VolumetricCloudsGpuEngine {
     this.quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quadGeo = new THREE.PlaneGeometry(2, 2);
 
+    const defines = opts?.twilight ? { SEASIDE_TWILIGHT: 1 } : {};
+    if (opts?.twilight) {
+      const buffer = new TwilightGlBuffer();
+      const texture = new THREE.DataTexture(
+        buffer.table, TwilightGlBuffer.width, 1, THREE.RGBAFormat, THREE.FloatType,
+      );
+      texture.needsUpdate = true;
+      this.twilightBuffer = buffer;
+      this.twilightUniforms = { tw: { value: buffer.header }, uTwilightTable: { value: texture } };
+    }
     const makeSharedUniforms = () => ({
+      ...this.twilightUniforms,
       uShape3DTex: { value: this.shape3DTex },
       uDetail3DTex: { value: this.detail3DTex },
       uWeatherTex: { value: this.weatherTex },
@@ -1040,6 +1089,7 @@ export class VolumetricCloudsGpuEngine {
     this.cloudViewMat = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: FULLSCREEN_VERT,
+      defines,
       fragmentShader: CLOUD_VIEWPORT_FRAG,
       uniforms: {
         ...makeSharedUniforms(),
@@ -1125,6 +1175,11 @@ export class VolumetricCloudsGpuEngine {
     const envRefreshInterval = Math.max(1, Math.floor(updateOpts?.envRefreshInterval ?? 2));
     const envMaxSteps = Math.max(8, Math.floor(updateOpts?.envMaxSteps ?? 20));
 
+    const twilight = updateOpts?.twilight;
+    // The ocean reads these bindings even when Cloud Lab renders the sky.
+    this.twilightBuffer?.update(twilight);
+    if (twilight && this.twilightUniforms) this.twilightUniforms.uTwilightTable.value.needsUpdate = true;
+    if (twilight && skipViewportPass) return; // Reflect the actual Cloud Lab sky instead.
     const solar = evaluateSolarState(params);
     const prof = CLOUD_FORMATION_PROFILES[params.cloudFormation];
     const [wx, wz] = this.getWindOffset(timeSec, params);
@@ -1133,7 +1188,7 @@ export class VolumetricCloudsGpuEngine {
 
     // Detect abrupt parameter jumps (preset/slider scrub) so temporal history resets cleanly with zero ghosting
     const histKey = `${params.cloudFormation}|${params.timeOfDayHours.toFixed(2)}|${params.cloudCoverage.toFixed(2)}|${params.cloudDensity.toFixed(2)}|${params.cloudHeightScale.toFixed(2)}|${params.rainAmount.toFixed(2)}`;
-    if (histKey !== this.lastHistoryKey) {
+    if (histKey !== this.lastHistoryKey || (twilight && forceEnvRefresh)) {
       this.lastHistoryKey = histKey;
       this.historyValid = false;
     }
@@ -1143,10 +1198,11 @@ export class VolumetricCloudsGpuEngine {
     const syncCommon = (mat: THREE.ShaderMaterial, steps: number) => {
       mat.uniforms.uSkyViewTex!.value = skyViewTex;
       mat.uniforms.uTransmittanceTex!.value = transmittanceTex;
-      mat.uniforms.uSunDir!.value.set(solar.sunDir[0], solar.sunDir[1], solar.sunDir[2]);
+      const sun = twilight?.sunDir ?? solar.sunDir;
+      mat.uniforms.uSunDir!.value.set(sun[0], sun[1], sun[2]);
       mat.uniforms.uMoonDir!.value.set(solar.moonDir[0], solar.moonDir[1], solar.moonDir[2]);
       mat.uniforms.uMoonIllum!.value = solar.moonIllumination;
-      mat.uniforms.uNightFactor!.value = solar.nightFactor;
+      mat.uniforms.uNightFactor!.value = twilight ? 0 : solar.nightFactor;
       mat.uniforms.uRainAmount!.value = params.rainAmount;
       mat.uniforms.uCloudBaseKm!.value = Math.max(0.55, prof.baseKm - params.rainAmount * 0.25);
       mat.uniforms.uCloudTopKm!.value = topKm;
@@ -1156,7 +1212,7 @@ export class VolumetricCloudsGpuEngine {
       mat.uniforms.uAnvilSpread!.value = prof.anvilSpread;
       mat.uniforms.uStratusFactor!.value = prof.stratusFactor;
       mat.uniforms.uCirrusWeight!.value = prof.cirrusWeight;
-      mat.uniforms.uCloudCoverage!.value = params.cloudCoverage;
+      mat.uniforms.uCloudCoverage!.value = params.cloudCoverage + (twilight ? (twilight.uniforms[11]! - 0.44) * 0.62 : 0);
       mat.uniforms.uCloudDensity!.value = params.cloudDensity * prof.densityBias;
       mat.uniforms.uCloudErosion!.value = params.cloudErosion;
       mat.uniforms.uSilverLining!.value = params.cloudSilverLining;
@@ -1166,8 +1222,10 @@ export class VolumetricCloudsGpuEngine {
       mat.uniforms.uTime!.value = timeSec;
     };
 
-    const shouldRefreshEnv =
-      forceEnvRefresh || this.envFrameCounter === 0 || this.envFrameCounter % envRefreshInterval === 0;
+    // Both twilight renderers reflect their resolved viewport. Do not trace
+    // a second cloud hemisphere, particularly on software WebGL.
+    const shouldRefreshEnv = !twilight &&
+      (forceEnvRefresh || this.envFrameCounter === 0 || this.envFrameCounter % envRefreshInterval === 0);
     this.envFrameCounter += 1;
 
     if (skipViewportPass && !shouldRefreshEnv) {
@@ -1229,6 +1287,7 @@ export class VolumetricCloudsGpuEngine {
   }
 
   dispose(): void {
+    this.twilightUniforms?.uTwilightTable.value.dispose();
     this.shape3DTex.dispose();
     this.detail3DTex.dispose();
     this.weatherTex.dispose();

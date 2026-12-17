@@ -261,6 +261,11 @@ void main() {
   }
 
   vec3 ldr = uToneMode == 1 ? tonemapPbrNeutral(lin) : tonemapAgX(lin);
+  if (uToneMode == 3) {
+    // Match the WebGPU scene's ACES fit.
+    vec3 aces = (lin * (2.51 * lin + 0.03)) / (lin * (2.43 * lin + 0.59) + 0.14);
+    ldr = linearToSrgb(clamp(aces, vec3(0.0), vec3(1.0)));
+  }
 
   // Subtle filmic saturation punch & gentle natural lens vignette
   float g = luma(ldr);
@@ -510,14 +515,16 @@ export class LeonidaPostPipeline {
     params: LeonidaOceanParams,
     timeSec = 0,
     cameraYawDeg = 0,
+    spectralSky = false,
   ): void {
     const prevAutoClear = this.renderer.autoClear;
     this.renderer.autoClear = false;
 
     const solar = evaluateSolarState(params);
-    const exposureLin = solar.autoExposureGain * Math.pow(2, params.exposureEv);
+    // The spectral table already includes adaptation to the twilight sky.
+    const exposureLin = spectralSky ? 1 : solar.autoExposureGain * Math.pow(2, params.exposureEv);
     const isInspect = params.displayMode.startsWith("inspect-");
-    const toneMode = isInspect ? 2 : params.displayMode === "pbr-neutral" ? 1 : 0;
+    const toneMode = isInspect ? 2 : spectralSky ? 3 : params.displayMode === "pbr-neutral" ? 1 : 0;
 
     // Project 3D wind vector onto screen right axis for authentic wind-slanted falling rain!
     const wRad = (params.windAngleDeg * Math.PI) / 180;
@@ -569,7 +576,7 @@ export class LeonidaPostPipeline {
     this.compositeMat.uniforms.uBloomTex!.value = this.bloomMipRTs[0]!.texture;
     this.compositeMat.uniforms.uToneMode!.value = toneMode;
     this.compositeMat.uniforms.uExposure!.value = exposureLin;
-    this.compositeMat.uniforms.uBloomIntensity!.value = params.bloomIntensity;
+    this.compositeMat.uniforms.uBloomIntensity!.value = spectralSky ? 0.045 : params.bloomIntensity;
     this.compositeMat.uniforms.uRainAmount!.value = params.rainAmount;
     this.compositeMat.uniforms.uRainTilt!.value = rainTilt;
     this.compositeMat.uniforms.uRainSpeed!.value = rainSpeed;
