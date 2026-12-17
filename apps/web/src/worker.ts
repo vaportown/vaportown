@@ -311,7 +311,7 @@ async function servePageNotFound(url: URL, method: string, assets?: AssetsBindin
   headers.set("content-type", "text/html; charset=utf-8");
   headers.set("cache-control", "no-cache, must-revalidate");
   headers.set("x-robots-tag", "noindex");
-  const fallback = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Page not found | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css"><main><h1>404 · Page not found</h1><a href="/">Vapor home</a></main></html>';
+  const fallback = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Page not found | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css?v=99e8340761a5"><main><h1>404 · Page not found</h1><a href="/">Vapor home</a></main></html>';
   return new Response(method === "HEAD" ? null : page?.ok ? page.body : fallback, { status: 404, headers });
 }
 
@@ -730,7 +730,7 @@ export default {
       if (!known) return servePageNotFound(url, method, env.ASSETS);
       if (revision !== null && revision !== item?.revision) {
         return new Response(method === "HEAD" ? null :
-          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow unavailable | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css"><main><h1>Workflow unavailable</h1><p>This workflow revision is unavailable.</p><a href="/workflows">Browse Workflows</a></main></html>`,
+          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow unavailable | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css?v=99e8340761a5"><main><h1>Workflow unavailable</h1><p>This workflow revision is unavailable.</p><a href="/workflows">Browse Workflows</a></main></html>`,
           { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
       }
       if (item && documentPath === workflowPath(item) && url.searchParams.get("view") === "embed") {

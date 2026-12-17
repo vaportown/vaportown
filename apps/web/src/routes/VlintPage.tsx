@@ -79,7 +79,7 @@ function ReceiptWidth() {
           <span>Apply <code>max-width: 100%</code></span>
         </label>
       </div>
-      <output htmlFor="receipt-width">The right edge is at 16 + {box} = {end}px. {finding}</output>
+      <output htmlFor="receipt-width" data-type="reading">The right edge is at 16 + {box} = {end}px. {finding}</output>
       <p>Try 356px. The box fits, but the right margin is gone. At 372px there’s room for both margins.</p>
       <a className="sl-link" href="/vlint/docs/quickstart">Run the receipt locally</a>
     </figure>
@@ -103,7 +103,7 @@ export function VlintLandingPage() {
               <h2 className="section-title">{VLINT_SECTIONS["first-look"]}</h2>
               <p className="section-lead">{vlint.result}</p>
               <MarkdownView markdown={VLINT_STATUS} />
-              <p className="guide-links">
+              <p className="guide-links" data-type="ui">
                 <a href="/examples/receipt/">Open receipt</a>
                 <a href="/examples/receipt/#fit">Open fitted receipt</a>
                 <a href="/blog/visual-linting-without-screenshots">How the checks work</a>
@@ -309,7 +309,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
 
   return (
     <section className="panel t-paper guide-page" data-no-waves="">
-      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/developer-tools.css?v=7d73f5a802ba" precedence="page" />
       <div className="panel-inner">
         <div className="docs-shell vlint-docs">
           <article className={doc.slug === "reference" ? "docs-article vlint-reference" : "docs-article"}>

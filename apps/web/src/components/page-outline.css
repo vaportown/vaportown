@@ -19,7 +19,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font: 700 12px/1.45 var(--font-mono);
+  font: 700 12px/1.45 var(--font-role);
   letter-spacing: .04em;
   color: var(--accent);
 }
@@ -28,7 +28,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 600 13px/1.5 var(--font-mono);
+  font: 600 13px/1.5 var(--font-role);
   color: var(--muted);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
@@ -66,7 +66,7 @@
   cursor: pointer;
   width: 100%;
   min-height: 44px;
-  font: 700 13px/1.45 var(--font-mono);
+  font: 700 13px/1.45 var(--font-role);
 }
 
 .page-outline button[aria-expanded="true"] .nf-glyph { transform: rotate(180deg); }
@@ -75,7 +75,7 @@
   margin: 0;
   padding: 0 0 12px;
   list-style: none;
-  font: 400 13px/1.5 var(--font-mono);
+  font: 400 13px/1.5 var(--font-role);
   scrollbar-width: thin;
 }
 

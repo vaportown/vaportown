@@ -25,6 +25,14 @@ async function browserExecutable() {
   return { executable, version: chromium.browserVersion };
 }
 
+// spec[verify ui.design.site-and-app]
+async function checkType(page, ui, reading) {
+  for (const [selector, family] of [[ui, "OpenMono Nerd"], [reading, "IBM Plex Sans"]]) {
+    const face = await page.locator(selector).first().evaluate(el => getComputedStyle(el).fontFamily);
+    assert.ok(face.includes(family), selector + " expected " + family + ", found " + face);
+  }
+}
+
 async function screenshot(page, name, focus) {
   if (focus) await focus.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
   await page.evaluate(() => document.fonts.ready);
@@ -95,6 +103,7 @@ async function explore(page, search) {
       rect.top >= viewport.top && rect.bottom <= viewport.bottom + 1;
   }), "The focused cell should stay visible after zoom and keyboard navigation");
   assert.ok(await grid.locator(".pa-words").first().isVisible());
+  await checkType(page, ".pa-label", ".pa-words");
   assert.ok(await grid.locator(".pa-slip").evaluateAll(slips => slips.every(s => s.scrollHeight <= s.clientHeight + 1)));
   const before = await view.evaluate(v => v.scrollLeft);
   const bounds = await view.boundingBox();
@@ -123,6 +132,7 @@ async function explore(page, search) {
     ["prompt-vp-05", "prompt-w8-metrics", "prompt-dec-04-2301"]);
   await search.fill("Dec 7");
   await page.locator(".pa-empty").waitFor();
+  await checkType(page, ".pa-empty button", ".pa-empty p");
   await page.locator(".pa-empty button").click();
   assert.equal(await search.inputValue(), "");
   assert.equal(await grid.locator("button").count(), archive.excerpts.length);
@@ -246,6 +256,7 @@ async function run() {
     assert.ok(await mobile.getByRole("button", { name: "Zoom in" }).isDisabled());
     assert.ok(await mobile.locator('.pa-cell[aria-pressed="true"] .pa-words').isVisible());
     await screenshot(mobile, "14-phone-zoom.png");
+    await checkType(mobile, ".pa-label", ".pa-words");
     await mobile.getByRole("button", { name: "Fit all prompts" }).tap();
     await mobile.locator(".pa-topic-toggle").tap();
     await mobile.getByRole("group", { name: "Topics", exact: true }).getByRole("button", { name: /^All topics / }).tap();
@@ -270,6 +281,8 @@ async function run() {
     await paper.locator('a[href="/prompts"]').first().click();
     await paper.waitForURL(base + "/prompts");
     await checkLog(paper);
+    await checkType(paper, ".pa-caption [role=status]", ".pa-toolbar > span");
+    await checkType(paper, ".pa-method dt", ".pa-method dd");
     assert.equal(await paper.locator('head link[rel="preload"][href="/fonts/IBMPlexSans-Regular-Latin1.woff2"]').count(), 1);
     assert.equal(await paper.locator("input,button").count(), 0);
     assert.equal(await paper.locator(".pa-grid a").count(), archive.excerpts.length);

@@ -135,7 +135,7 @@ export function PromptGrid({ interactive, active, topicId, visible, onPick, chil
               <span className="pa-slip" aria-hidden="true">
                 <span className="pa-label">{item.label}</span>
                 {sketch}
-                {(zoom > 1 || topicId) && <span className="pa-words">{item.quote}</span>}
+                {(zoom > 1 || topicId) && <span className="pa-words" data-type="reading">{item.quote}</span>}
               </span>
             );
             return interactive

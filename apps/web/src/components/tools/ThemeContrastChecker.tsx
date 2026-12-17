@@ -303,7 +303,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                     {audit.palettes.length === 1 ? "palette" : "palettes"} x 2 modes
                   </span>
                 </label>
-                <textarea
+                <textarea data-type="code"
                   id="tc-css-input"
                   className="vt-textarea"
                   spellCheck={false}
@@ -324,7 +324,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                     {audit.literalFindings.length === 1 ? "literal" : "literals"}
                   </span>
                 </label>
-                <textarea
+                <textarea data-type="code"
                   id="tc-snippet-input"
                   className="vt-textarea"
                   style={{ minHeight: 130 }}
@@ -426,7 +426,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 <ul className="vt-diag-list" aria-label="CSS parse errors">
                   {audit.parseErrors.map((err) => (
                     <li className="vt-diag-item" key={err}>
-                      <span className="vt-diag-badge">Parse error</span>
+                      <span className="vt-diag-badge" data-type="ui">Parse error</span>
                       {err}
                     </li>
                   ))}
@@ -440,7 +440,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                       className="vt-diag-item"
                       key={`${item.line}-${item.property}-${item.value}`}
                     >
-                      <span className="vt-diag-badge">Line {item.line}</span>
+                      <span className="vt-diag-badge" data-type="ui">Line {item.line}</span>
                       <strong>
                         <code>{item.property}</code> = <code>{item.value}</code>
                       </strong>
@@ -452,7 +452,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                   ))}
                 </ul>
               ) : (
-                <div className="vt-diag-item" style={{ marginBottom: 18 }}>
+                <div className="vt-diag-item" style={{ marginBottom: 18 }} data-type="reading">
                   The scanner found no matching color literals in the CSS or snippet.
                 </div>
               )}

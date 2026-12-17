@@ -464,6 +464,7 @@ function OceanWebGlCanvas({
     return (
       <div
         role="img"
+        data-type="reading"
         aria-label={label}
         style={{
           height: 280,
@@ -475,7 +476,6 @@ function OceanWebGlCanvas({
           alignItems: "center",
           justifyContent: "center",
           padding: 20,
-          fontFamily: "var(--font-mono)",
           fontSize: 13,
           textAlign: "center",
         }}
@@ -583,7 +583,6 @@ const HEADER_ROW_STYLE: React.CSSProperties = {
 };
 
 const PILL_BTN_BASE: React.CSSProperties = {
-  fontFamily: "var(--font-mono)",
   fontSize: 12,
   padding: "6px 11px",
   borderRadius: 6,
@@ -632,7 +631,7 @@ export function DiurnalOceanLab() {
           <strong style={{ fontSize: 14, display: "block" }}>
             Change the weather
           </strong>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>
+          <span data-type="reading" style={{ fontSize: 12, color: "var(--muted)" }}>
             Pause the waves. Change the light or wind to compare the same moment.
           </span>
         </div>
@@ -675,12 +674,12 @@ export function DiurnalOceanLab() {
       />
 
       <div
+        data-type="ui"
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))",
           gap: 14,
           marginTop: 14,
-          fontFamily: "var(--font-mono)",
           fontSize: 12,
           accentColor: "var(--accent)",
         }}
@@ -805,7 +804,7 @@ export function OceanPipelineLab() {
           <strong style={{ fontSize: 14, display: "block" }}>
             Inspect the same wave five ways
           </strong>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>
+          <span data-type="reading" style={{ fontSize: 12, color: "var(--muted)" }}>
             Pause, pick a crest, and switch views. The slider blends the two nearest views.
           </span>
         </div>
@@ -848,12 +847,12 @@ export function OceanPipelineLab() {
       />
 
       <div
+        data-type="ui"
         style={{
           marginTop: 14,
           display: "flex",
           flexDirection: "column",
           gap: 8,
-          fontFamily: "var(--font-mono)",
           fontSize: 12,
           accentColor: "var(--accent)",
         }}
@@ -870,8 +869,8 @@ export function OceanPipelineLab() {
             style={{ minWidth: 0, flex: "1 1 140px" }}
           />
         </label>
-        <p style={{ margin: 0, color: "var(--muted)", fontFamily: "inherit", fontSize: 13 }}>
-          <strong style={{ color: "inherit" }}>{activePass.label}:</strong> {activePass.summary}
+        <p style={{ margin: 0, color: "var(--muted)", fontSize: 13 }}>
+          <strong data-type="ui" style={{ color: "inherit" }}>{activePass.label}:</strong> {activePass.summary}
         </p>
       </div>
     </figure>
@@ -945,7 +944,7 @@ export function WaveOctavesLab() {
           <strong style={{ fontSize: 14, display: "block" }}>
             Separate the waves
           </strong>
-          <span style={{ fontSize: 12, color: "var(--muted)" }}>
+          <span data-type="reading" style={{ fontSize: 12, color: "var(--muted)" }}>
             This sketch adds sine waves in one dimension. It uses the shader’s distance controls and simpler waves.
           </span>
         </div>
@@ -988,7 +987,7 @@ export function WaveOctavesLab() {
         <path d={pathData.fill} fill="rgba(41, 148, 198, 0.22)" />
         <path d={pathData.line} fill="none" stroke="#53c2e8" strokeWidth="2.4" />
       </svg>
-      <figcaption className="vb-fig-cap" aria-live="polite">
+      <figcaption className="vb-fig-cap" data-type="ui" aria-live="polite">
         Sample spacing {adaptiveEps.toFixed(2)} m · Chop weight {enableChop && detailAtten > 0.02 ? detailAtten.toFixed(2) : "0.00"}
       </figcaption>
       <label
@@ -998,7 +997,6 @@ export function WaveOctavesLab() {
           alignItems: "center",
           gap: 12,
           marginTop: 12,
-          fontFamily: "var(--font-mono)",
           fontSize: 12,
           accentColor: "var(--accent)",
         }}
@@ -1044,7 +1042,7 @@ export function FresnelLab() {
         <circle cx={x(angle)} cy={y(angle, 0)} r="6" fill="currentColor" />
         <circle cx={x(angle)} cy={y(angle, sigma)} r="5" fill="var(--vb-rust-ink)" />
       </svg>
-      <figcaption className="vb-fig-cap" aria-live="polite" aria-atomic="true">
+      <figcaption className="vb-fig-cap" data-type="ui" aria-live="polite" aria-atomic="true">
         At {angle}° · Smooth (dashed) {percent(0)} · Rough (solid) {percent(sigma)}
       </figcaption>
       <div style={{ display: "grid", gap: 10, fontSize: 13, marginTop: 12, accentColor: "var(--accent)" }}>

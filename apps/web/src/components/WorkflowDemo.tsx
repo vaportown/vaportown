@@ -111,7 +111,7 @@ export default function WorkflowDemo() {
           </div>
         </div>
         <div className="wf-footer">
-          <div><b role="status">{hints[mode]}</b><small>work · atlas.example</small></div>
+          <div><b role="status" data-type="reading">{hints[mode]}</b><small>work · atlas.example</small></div>
           <div className="wf-actions">
             {mode === "recording" && <>
               <button onClick={() => { resetPage(); setSteps([]); setMode("cancelled"); }}>Cancel</button>

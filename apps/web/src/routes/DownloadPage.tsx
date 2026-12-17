@@ -23,7 +23,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
 
   return (
     <section className="panel t-paper dl-page">
-      <link rel="stylesheet" href="/styles/download.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/download.css?v=61c89dff5b54" precedence="page" />
       <div className="panel-inner">
         <header className="dl-heading">
           <h1>{DOWNLOAD.title}</h1>
@@ -49,7 +49,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
 
           <article id="cli" aria-labelledby="cli-title" tabIndex={-1}>
             <h2 id="cli-title">Vapor CLI</h2>
-            <p>{DOWNLOAD.cliHosts}</p>
+            <p data-type="ui">{DOWNLOAD.cliHosts}</p>
             <CliInstall interactive={interactive} title="Install and open">
               <div className="dl-guide">
                 <p>{DOWNLOAD.cli}</p>

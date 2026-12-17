@@ -15,7 +15,19 @@ export interface MarkdownViewProps {
   readonly markdown: string;
   readonly className?: string;
   readonly headingIds?: ReadonlyMap<string, string> | undefined;
+  // A generated table can name its reading columns even when every cell is short.
+  readonly readingColumns?: readonly string[] | undefined;
   readonly sections?: readonly { id: string; markdown: string; alias: string | undefined }[] | undefined;
+}
+
+// Classify the label that people see. A long destination or nested emphasis
+// must not change the typeface of a whole column.
+function tableText(tokens: readonly Token[]): string {
+  return tokens.map(token => {
+    if ("tokens" in token && token.tokens?.length) return tableText(token.tokens);
+    if (token.type === "br") return " ";
+    return "text" in token && typeof token.text === "string" ? token.text : token.raw;
+  }).join("");
 }
 
 function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): ReactNode {
@@ -80,8 +92,8 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
   });
 }
 
-function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: ReadonlyMap<string, string>,
-  sections?: MarkdownViewProps["sections"]): ReactNode {
+function renderBlocks(tokens: readonly Token[], keyPrefix: string,
+  { headingIds, sections, readingColumns }: Pick<MarkdownViewProps, "headingIds" | "sections" | "readingColumns"> = {}): ReactNode {
   let sectionIndex = 0;
   return tokens.map((token, idx) => {
     const key = `${keyPrefix}-${idx}`;
@@ -122,7 +134,11 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
             );
           }
         }
-        return <p key={key}>{renderInline(t.tokens, key)}</p>;
+        // A group of source links or a standalone action is interface text.
+        // Inline links in a sentence keep the surrounding reading face.
+        const linksOnly = t.tokens.some(part => part.type === "link") &&
+          t.tokens.every(part => part.type === "link" || (part.type === "text" && /^[\s·|•]*$/.test(part.raw)));
+        return <p key={key} data-type={linksOnly ? "ui" : undefined}>{renderInline(t.tokens, key)}</p>;
       }
 
       case "code": {
@@ -197,10 +213,10 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
       case "table": {
         const t = token as Tokens.Table;
         // Repeat the visible heading on narrow screens, without Markdown delimiters.
-        const labels = t.header.map(cell => cell.tokens.map(token =>
-          "text" in token && typeof token.text === "string" ? token.text : token.raw
-        ).join(""));
-        const prose = classifyProseColumns(t.rows.map((row) => row.map((cell) => cell.text)));
+        const labels = t.header.map(cell => tableText(cell.tokens));
+        const prose = readingColumns
+          ? labels.map(label => readingColumns.includes(label))
+          : classifyProseColumns(t.rows.map(row => row.map(cell => tableText(cell.tokens))), { headers: labels });
         const cellClass = (cIdx: number) => (prose[cIdx] ? "is-prose" : undefined);
         return (
           <div key={key} className="md-table-wrap">
@@ -249,14 +265,15 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
   });
 }
 
-export function MarkdownView({ markdown, className, headingIds, sections }: MarkdownViewProps) {
+export function MarkdownView(props: MarkdownViewProps) {
+  const { markdown, className, sections } = props;
   const tokens = marked.lexer(markdown, { gfm: true, breaks: false });
   if (sections && sections.length !== tokens.filter(t => t.type === "heading" && t.depth === 2).length) {
     throw new Error("Markdown headings do not match the section bookmarks");
   }
   return (
     <div className={className ? `md-prose ${className}` : "md-prose"}>
-      {renderBlocks(tokens, "md", headingIds, sections)}
+      {renderBlocks(tokens, "md", props)}
     </div>
   );
 }

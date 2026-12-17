@@ -262,7 +262,7 @@ export function PricingPage() {
 
   return (
     <section className="panel t-dark plans pricing">
-      <link rel="stylesheet" href="/styles/pricing.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/pricing.css?v=008fa1906d47" precedence="page" />
       <div className="panel-inner">
         <div className="pricing-heading">
           <h1>Plans and pricing</h1>
@@ -288,7 +288,7 @@ export function PricingPage() {
               <p>{PRICING.local}</p>
             </div>
             <div className="pricing-download">
-              <p className="plan-price">$0 · No Vapor sign-in</p>
+              <p className="plan-price" data-type="ui">$0 · No Vapor sign-in</p>
               <Link to="/download" className="btn"
                 onClick={() => void trackEvent("download_cta_clicked", { cta_location: "pricing_local", cta_target: "download" })}>
                 <span>Download Vapor</span>
@@ -305,7 +305,7 @@ export function PricingPage() {
             <div className="pricing-billing">
               {manageBilling ? (
                 <>
-                  <p className="plan-price">
+                  <p className="plan-price" data-type="ui">
                     {billing.status === "past_due" ? "Payment due" : "Vapor Pro is active"} · {session?.user?.email}
                   </p>
                   <Link to="/account" className="btn btn-primary">Manage billing and devices</Link>

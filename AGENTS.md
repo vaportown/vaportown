@@ -40,6 +40,7 @@ Read the linked procedure before editing that part of the site.
 | --- | --- |
 | Code, migrations, or protocols | [Verification](docs/engineering/verification.md) covers type checks, properties, seeded faults, integration tests, and when to use a model or proof. |
 | Layout, controls, or navigation | Follow the [design and browser checks](docs/engineering/journeys.md). Inspect the narrow and wide screenshots with the pinned browser. |
+| Text styles, Markdown, or mixed components | Choose [interface, reading, or code](docs/engineering/journeys.md#typography-across-vapor) for each text run. Check the initial HTML and the interactive page at phone and desktop widths. |
 | Pricing, Enterprise, sign-in, or device pairing | Replay [booking, billing, and recovery](docs/engineering/journeys.md#billing-and-device-pairing) with synthetic responses. |
 | Sync, deployment, storage, or plugin distribution | Read the [relay rules](docs/engineering/relay.md) for privacy, retry behavior, and release compatibility. |
 | Site copy, docs, or articles | Follow the [editorial guide](docs/editorial/guide.md) and [Cumulus review](docs/engineering/content-review.md). Verify the release, built pages, and downloadable formats. |

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
+import { isFoundationStylesheet } from "../support/stylesheet-request.mjs";
 import worker from "../../apps/web/src/worker.ts";
 
 const output = process.env.VLINT_WALK_DIR || ".vlint/walks/spaces";
@@ -62,7 +63,8 @@ try {
   await context.route("**/*", async route => {
     const request = route.request();
     const u = new URL(request.url());
-    if (request.method() !== "GET" || u.origin !== origin || u.search || u.hash ||
+    if (request.method() !== "GET" || u.origin !== origin || u.hash ||
+      (u.search && !isFoundationStylesheet(request, origin)) ||
       !/^\/(spaces\/|assets\/.*|fonts\/.*|styles\/.*)$/.test(u.pathname)) {
       errors.push("Unexpected request " + u.pathname);
       return route.abort();

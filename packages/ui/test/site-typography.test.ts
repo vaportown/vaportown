@@ -41,17 +41,26 @@ function checkFoundation(css: string, path: string): string[] {
       allowed = path === sharedSheet && value === VAPOR_FONT_FAMILY;
     } else if (prop === "--font-reading") {
       allowed = path === sharedSheet && value === '"IBM Plex Sans", system-ui, sans-serif';
+    } else if (prop === "--font-ui" || prop === "--font-code") {
+      allowed = path === sharedSheet && value === "var(--font-mono)";
+    } else if (prop === "--font-role") {
+      const symbol = face?.type === "rule" && face.selector === ".nf-glyph";
+      allowed = path === sharedSheet && (symbol
+        ? value === "var(--font-mono)"
+        : /^var\(--font-(reading|code|ui)\)$/.test(value));
     } else if (foundationTokens.has(prop)) {
       allowed = path === sharedSheet;
     } else if (prop === "font-family" && face?.type === "atrule" && face.name === "font-face") {
       allowed = path === sharedSheet && ['"OpenMono Nerd"', '"IBM Plex Sans"'].includes(value);
     } else if (prop === "font-family") {
-      allowed = value === "inherit" || value === "var(--font-mono)" || value === "var(--font-reading)" ||
-        (path === workbookSheet && face?.type === "rule" && face.selector === ".gs-sheet" && value === "Arial, sans-serif");
+      allowed = value === "var(--font-role)" ||
+        (path === workbookSheet && face?.type === "rule" && (
+          (face.selector === ".gs-sheet" && value === "Arial, sans-serif") ||
+          (face.selector === ".gs-sheet :is(button, td, th, small, strong)" && value === "inherit")
+        ));
     } else if (prop === "font") {
-      allowed = value === "inherit" ||
-        (postcss.list.comma(value).length === 1 &&
-          ["var(--font-mono)", "var(--font-reading)"].includes(postcss.list.space(value).at(-1) ?? ""));
+      allowed = postcss.list.comma(value).length === 1 &&
+        postcss.list.space(value).at(-1) === "var(--font-role)";
     }
     if (!allowed) violations.push(`${path}:${declaration.source?.start?.line} ${prop}: ${value}`);
   });
@@ -64,9 +73,20 @@ test("site styles share the foundation palette, spacing, and reading and UI type
   assert.ok(paths.includes(sharedSheet));
   const published = new Set<string>();
   sheet.walkRules(":root", rule => { rule.walkDecls(decl => { published.add(decl.prop); }); });
-  for (const token of foundationTokens) assert.ok(published.has(token), token);
+  for (const token of [...foundationTokens, "--font-ui", "--font-code", "--font-reading", "--font-role"]) {
+    assert.ok(published.has(token), token);
+  }
   assert.deepEqual(paths.flatMap(path => checkFoundation(read(path).toString(), path)), []);
-  assert.equal(checkFoundation("h1 { font: 700 20px Georgia, var(--font-mono) }", "drift.css").length, 1);
+  // A local font shorthand must keep the role of a nested heading, label or code span.
+  assert.equal(checkFoundation("h1 { font: 700 20px Georgia, var(--font-role) }", "drift.css").length, 1);
+  assert.equal(checkFoundation("p { font: 14px/1.6 var(--font-mono) }", "drift.css").length, 1);
+  assert.equal(checkFoundation("button { font-family: var(--font-reading) }", "drift.css").length, 1);
+  assert.equal(checkFoundation(".nf-glyph { --font-role: var(--font-ui) }", sharedSheet).length, 1);
+  assert.equal(checkFoundation("button { --font-role: var(--font-mono) }", sharedSheet).length, 1);
+  assert.equal(checkFoundation("button { --font-role: var(--font-reading) }", "drift.css").length, 1);
+  assert.equal(checkFoundation("textarea { font: inherit }", "drift.css").length, 1);
+  assert.equal(checkFoundation("button { font-family: inherit }", "drift.css").length, 1);
+  assert.equal(checkFoundation("em { font: italic 16px/1.6 var(--font-role) }", "card.css").length, 0);
   assert.equal(checkFoundation(":root { --font-mono: Arial }", "drift.css").length, 1);
   assert.equal(checkFoundation(":root { --font-reading: serif }", "drift.css").length, 1);
   assert.equal(checkFoundation('p { font-family: "IBM Plex Sans" }', "drift.css").length, 1);
@@ -78,11 +98,51 @@ test("site styles share the foundation palette, spacing, and reading and UI type
   assert.equal(checkFoundation("header { --radius-action: 999px }", "drift.css").length, 1);
 });
 
+// spec[verify ui.design.site-and-app]
+test("inline React styles leave the family to the semantic role", () => {
+  // Two glossary demonstrations deliberately switch fonts to show reflow and numeral widths.
+  // SVG presentation attributes and canvas contexts use their own drawing APIs.
+  const demonstrations = new Set([
+    "apps/web/src/components/vocab/LayoutExamples.tsx",
+    "apps/web/src/components/vocab/SurfaceExamples.tsx",
+  ]);
+  const paths = files("apps/web/src/**/*.tsx", "packages/*/src/**/*.tsx");
+  assert.ok(paths.includes("packages/mockups/src/stages/StageWebGL.tsx"));
+  assert.deepEqual(paths.filter(path => !demonstrations.has(path) &&
+    /\bfont(?:Family)?\s*:\s*["'\x60]/.test(read(path).toString())), []);
+});
+
+// spec[verify ui.design.site-and-app]
+test("public style URLs change with their bytes, including Worker fallbacks and static pages", () => {
+  const versions = new Map(files("apps/web/public/styles/*.css").map(path => [
+    path.slice("apps/web/public".length), createHash("sha256").update(read(path)).digest("hex").slice(0, 12),
+  ]));
+  const seen = new Set<string>();
+  const stale: string[] = [];
+  for (const file of files("apps/web/**/*.{html,ts,tsx,mjs}")) {
+    const source = read(file).toString();
+    for (const match of source.matchAll(/\bhref=["'](\/styles\/[\w-]+\.css)([^"']*)["']/g)) {
+      const path = match[1]!;
+      assert.ok(versions.has(path), path);
+      seen.add(path);
+      if (match[2] !== "?v=" + versions.get(path)) stale.push(file + " " + path);
+    }
+  }
+  assert.deepEqual(stale, [], "Run node scripts/version-styles.mjs to refresh public stylesheet links");
+  assert.deepEqual(seen, new Set(versions.keys()));
+});
+
+test("the Music score and its fallback textarea both use code type", () => {
+  for (const file of ["apps/web/music/docs.html", "apps/web/music/player.html"]) {
+    assert.match(read(file).toString(), /class="score-source" data-type="code">\s*<textarea data-type="code"/, file);
+  }
+});
+
 test("every HTML entry loads the shared foundation and all local faces resolve", () => {
   const documents = files("apps/web/**/*.html");
   assert.ok(documents.includes("apps/web/index.html"));
   for (const path of documents) {
-    assert.match(read(path).toString(), /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/styles\/vapor-foundation\.css")[^>]*>/, path);
+    assert.match(read(path).toString(), /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/styles\/vapor-foundation\.css\?v=[0-9a-f]{12}")[^>]*>/, path);
   }
   assert.equal(postcss.list.comma(VAPOR_FONT_FAMILY)[0], '"OpenMono Nerd"');
   const sources: string[] = [];
@@ -136,7 +196,7 @@ test("every HTML entry loads the shared foundation and all local faces resolve",
   assert.deepEqual(readingFaces.sort(), ["400:italic", "400:normal", "700:italic", "700:normal"]);
   assert.match(read(fontDirectory + "licenses/ibm-plex-sans.txt").toString(), /SIL OPEN FONT LICENSE Version 1.1/);
   assert.match(read(sharedSheet).toString(), /:root\s*{[^}]*--font-reading:\s*"IBM Plex Sans"/);
-  assert.match(read(sharedSheet).toString(), /:root\s*{[^}]*--font-mono:[^}]*font-family:\s*var\(--font-mono\)/);
+  assert.match(read(sharedSheet).toString(), /:root\s*{[^}]*--font-role:\s*var\(--font-ui\)[^}]*font-family:\s*var\(--font-role\)/);
 });
 
 test("the music GPU atlas and metrics use the site's bundled regular and bold fonts", () => {

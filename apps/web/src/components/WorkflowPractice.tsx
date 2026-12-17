@@ -42,7 +42,7 @@ function Improve() {
         <button type="submit" className="btn btn-primary">Check result</button>
       </form>
     )}
-    <ol aria-label="Attempt history">
+    <ol aria-label="Attempt history" data-type="ui">
       {rows.map((row, i) => (
         <li key={i}><span>{i + 1}. {row.ms} ms</span>
           <strong data-kept={row.verdict === "Kept"}>{row.verdict}</strong>

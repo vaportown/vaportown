@@ -26,7 +26,7 @@ export function MacInstall({ interactive, location, children }: {
 }) {
   return (
     <>
-      <p>Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
+      <p data-type="ui">Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
       <MacDownload location={location} />
       {children}
       <ProductSetup request={SETUP.mac} interactive={interactive} />

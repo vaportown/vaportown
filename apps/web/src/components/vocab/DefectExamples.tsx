@@ -58,7 +58,7 @@ function Branch({ broken }: ExampleProps) {
           catch { setCopied(false); }
         }}>Copy</button>
       </div>
-      <output>{copied ? "Copied " + branch.length + " characters" : "Select the text to copy it manually."}</output>
+      <output data-type={copied ? "ui" : "reading"}>{copied ? "Copied " + branch.length + " characters" : "Select the text to copy it manually."}</output>
     </>
   );
 }
@@ -70,7 +70,7 @@ function ErrorText({ broken }: ExampleProps) {
       <label><input type="checkbox" checked={long} onChange={() => setLong(!long)} /> Detailed validation message</label>
       <div style={{ width: "100%", maxWidth: 240 }}>
         <strong>Arrival</strong>
-        <div style={{ height: broken ? 22 : "auto", overflow: "hidden", border: "1px solid var(--ve-accent)",
+        <div data-type={long ? "reading" : "ui"} style={{ height: broken ? 22 : "auto", overflow: "hidden", border: "1px solid var(--ve-accent)",
           padding: "2px 6px", whiteSpace: broken ? "nowrap" : "normal", lineHeight: "20px" }}>
           {long ? "Enter a date after September 30, 2026." : "Date required"}
         </div>
@@ -111,7 +111,7 @@ function CoverShift({ broken }: ExampleProps) {
           onError={() => { setPending(false); setMessage("Image unavailable"); }} />}
       </div>
       <Row><button ref={target} onClick={() => setMessage("Sample button activated")}>Buy</button>{message}</Row>
-      <output>{distance === null ? "Watch the Buy button." : `Buy moved ${distance}px vertically.`}</output>
+      <output data-type={distance !== null ? "ui" : "reading"}>{distance === null ? "Watch the Buy button." : `Buy moved ${distance}px vertically.`}</output>
       <Note>This measures one button’s displacement. A CLS score also takes affected area, timing, and other movements into account.</Note>
     </>
   );
@@ -131,7 +131,7 @@ function Archive({ broken }: ExampleProps) {
           <button aria-expanded={show} style={{ minHeight: 44 }} onClick={() => setShow(!show)}>Actions</button>}
       </div>
       {show && <button onClick={() => setResult("Delete Atlas")}>Delete Atlas</button>}
-      <output>{result ? "Sample action · " + result : "Try tapping near the edge of each button."}</output>
+      <output data-type={result ? "ui" : "reading"}>{result ? "Sample action · " + result : "Try tapping near the edge of each button."}</output>
     </>
   );
 }
@@ -242,7 +242,7 @@ function Names({ broken }: ExampleProps) {
             <Arrow />
           </button>
         </Row>)}
-      <output>{report ? "Sample selection · " + report : "Inspect the name of each arrow button."}</output>
+      <output data-type={report ? "ui" : "reading"}>{report ? "Sample selection · " + report : "Inspect the name of each arrow button."}</output>
     </>
   );
 }

@@ -104,7 +104,7 @@ function Tree({ broken }: ExampleProps) {
   return (
     <>
       <div role="tree" aria-label="Files">{folders.map(item)}</div>
-      <output>{file || "Expand a folder and press Enter on a file."}</output>
+      <output data-type={file ? "ui" : "reading"}>{file || "Expand a folder and press Enter on a file."}</output>
       <button onClick={() => focus(active)}>Return to Files</button>
     </>
   );
@@ -375,7 +375,7 @@ function Avatars({ broken }: ExampleProps) {
         </a>
         {name}
       </Row>)}
-      <output id={id}>{person || "Both reviewers use the same picture and initials. Inspect their link names."}</output>
+      <output id={id} data-type={person ? "ui" : "reading"}>{person || "Both reviewers use the same picture and initials. Inspect their link names."}</output>
     </>
   );
 }

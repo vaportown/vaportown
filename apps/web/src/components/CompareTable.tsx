@@ -28,7 +28,7 @@ export function CompareTable({ columns, rows, title, mark }: ComparisonTable & {
                 </a>
               </th>
               {cells.map((cell, index) => (
-                <td key={columns[index]} data-label={columns[index]}>
+                <td key={columns[index]} data-label={columns[index]} data-type="reading">
                   {cell}
                 </td>
               ))}

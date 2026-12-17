@@ -19,7 +19,7 @@
   max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain;
   padding: 22px 24px 0; margin: auto; color: var(--ink-light); background: var(--panel);
   border: 1px solid var(--edge); border-radius: var(--radius);
-  font: 500 13px/1.4 var(--font-mono); box-shadow: 0 24px 120px #0009;
+  font: 500 13px/1.4 var(--font-role); box-shadow: 0 24px 120px #0009;
 }
 #hook-editor::backdrop { background: rgb(0 0 0 / .65); backdrop-filter: blur(6px); }
 #hook-editor :is(h2,h3,p) { margin: 0; }
@@ -29,7 +29,7 @@
 #hook-editor label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mute); }
 #hook-editor button, #hook-editor select {
   color: inherit; min-height: 32px; border: 1px solid var(--edge); border-radius: 6px;
-  font: 500 12px/1.2 var(--font-mono); padding: 0 10px; background: var(--dark); backdrop-filter: none;
+  font: 500 12px/1.2 var(--font-role); padding: 0 10px; background: var(--dark); backdrop-filter: none;
 }
 #hook-editor select { max-width: 20ch; color: var(--ink-light); text-overflow: ellipsis; }
 #hook-editor button:hover:not(:disabled) { border-color: var(--mute); }
@@ -80,7 +80,7 @@
 #hook-editor[data-playing=true] #hook-beat { display: block; }
 .hook-actions { margin: 10px 0 14px; gap: 7px; }
 #hook-editor #hook-preview { min-width: 13ch; border-color: var(--accent); }
-#hook-notes { margin: 0 auto 0 4px; color: var(--orange); font: 650 14px/1 var(--font-mono); letter-spacing: .07em; }
+#hook-notes { margin: 0 auto 0 4px; color: var(--orange); font: 650 14px/1 var(--font-role); letter-spacing: .07em; }
 .hook-body { display: grid; grid-template-columns: 1.18fr 1fr; gap: 26px; margin: 13px 0 20px; }
 .hook-body section { min-width: 0; container-type: inline-size; }
 #hook-editor #hook-remove { min-height: 28px; color: var(--mute); background: none; }

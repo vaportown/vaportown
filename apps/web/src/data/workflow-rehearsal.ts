@@ -25,7 +25,7 @@ const facts: [string, string][] = [
 ];
 
 function linesHtml(lines: typeof passage.lines) {
-  return `<ol class="rehearsal-lines" aria-label="Source lines">${lines.map(row => {
+  return `<ol class="rehearsal-lines" data-type="code" aria-label="Source lines">${lines.map(row => {
     const failed = row.kind === "failed_check";
     const style = failed ? "wf-failed" : diffStyle(row.text);
     return `<li${style ? ` class="${style}"` : ""} value="${row.line}">${failed ? "<strong>Failed check</strong> " : ""}<code>${esc(row.text)}</code></li>`;

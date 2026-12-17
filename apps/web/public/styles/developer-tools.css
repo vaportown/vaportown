@@ -1,11 +1,6 @@
 /* Copyright 2026 XTE Industries LLC
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
-.dev-result p {
-  font-family: var(--font-reading);
-  text-wrap: pretty;
-}
-
 .dev-row {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -43,7 +38,7 @@
 [data-prerendered-route="/developers"] .code-copy { display: none; }
 .dev-options .btn { padding: 9px 12px; }
 .dev-options .btn[aria-pressed="true"] { background: var(--ink-light); color: var(--black); }
-.dev-example samp { display: block; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }
+.dev-example samp { display: block; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-role); }
 .dev-example .code-copy { min-height: 44px; }
 .dev-result { border-top: 1px solid var(--rule); margin-top: 20px; padding-top: 18px; min-height: 12em; }
 .dev-result samp, .dev-result p { color: var(--muted); }
@@ -146,7 +141,7 @@
 .spec-trials summary span { float: right; padding-left: 8px; font-weight: 400; }
 .spec-trials summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .spec-outcome { padding: 16px 0 6px; }
-.spec-outcome samp { display: block; overflow-wrap: anywhere; font: inherit; }
+.spec-outcome samp { display: block; overflow-wrap: anywhere; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; }
 .spec-outcome p { color: var(--muted); }
 [data-prerendered-route="/vapor-spec"] .code-copy { display: none; }
 

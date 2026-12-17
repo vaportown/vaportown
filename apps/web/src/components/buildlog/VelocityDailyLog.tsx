@@ -60,7 +60,7 @@ function DayVelocityCard({
         <div>
           <span className="bv-day-kicker">Day {day.dayNumber}</span>
           <h3>{formatDayHeading(day.date)}</h3>
-          {excerpts && <a className="bv-excerpts" href={excerpts.href}>{excerpts.label} →</a>}
+          {excerpts && <a className="bv-excerpts" data-type="ui" href={excerpts.href}>{excerpts.label} →</a>}
         </div>
         <dl className="bv-day-kpis" aria-label={`Summary for ${day.date}`}>
           <div>
@@ -106,7 +106,7 @@ function DayVelocityCard({
       <div className="bv-hour-section">
         <div className="bv-hour-heading">
           <span>Activity by hour (00:00–23:00)</span>
-          <span>
+          <span data-type={repoFilter ? "ui" : "reading"}>
             {repoFilter
               ? `Commits in ${repoFilter} · Tokens and prompts across projects`
               : "Select an hour to see its counts"}

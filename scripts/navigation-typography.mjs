@@ -5,6 +5,96 @@ import assert from "node:assert/strict";
 import { inspectPage } from "@vaportown/vlint";
 import { assertVerticalAlignment } from "./navigation-assertions.mjs";
 
+// Pin both halves of mixed content independently of the markup and the CSS.
+// Changing a caption to a div or marking an entire card as UI must be observable.
+const runsByPath = new Map([
+  ["/compare/cline-windsurf-and-copilot-cli-vs-terminal-agents", [
+    ["tbody tr > :first-child a", "ui"], ['td[data-label="Working area"]', "reading"],
+  ]],
+  ["/docs/cli-skills-and-mcp-setup", [
+    ['td[data-label="What to add"] a', "ui"], ['td[data-label="Missing piece"]', "reading"],
+  ]],
+  ["/docs/clawhub-and-agent-skills-browser-automation", [
+    ['td[data-label="GitHub install command"]', "ui"], ['td[data-label="GitHub install command"] code', "code"],
+  ]],
+  ["/privacy", [
+    ['td[data-label="Event properties"]', "ui"], ['td[data-label="What it records"]', "reading"],
+  ]],
+  ["/blog/above-the-harness", [
+    ['td[data-label="Tool"] a', "ui"], ['td[data-label="How to compare the fixes"]', "reading"],
+  ]],
+  ["/blog/spec-driven-development-tools", [['td[data-label="Meaning"]', "reading"]]],
+  ["/harness", [
+    ['td[data-label="Forge"] strong', "ui"], ['td[data-label="Custom host or region"]', "reading"],
+    ['td[data-label="Custom host or region"] code', "code"], ['td[data-label="Sign-in on the host"] code', "code"],
+  ]],
+  ["/", [[".hero-sub", "reading"], [".home-install-mac p", "ui"]]],
+  ["/app", [[".hero-claim", "ui"], [".section-lead", "reading"], [".home-install-mac p", "ui"]]],
+  ["/directory", [[".directory-full", "ui"], [".directory-summary", "reading"], [".directory-summary a", "ui"]]],
+  ["/download", [["#mac > p", "ui"], ["#mac .dl-guide p", "reading"],
+    ["#cli > p", "ui"], ["#cli .dl-guide p", "reading"]]],
+  ["/pricing", [[".plan-price", "ui"], [".plan-features li", "reading"]]],
+  ["/models/deepseek-coding-models-api-pricing", [
+    ['td[data-label="Plan or model"]', "ui"], ['td[data-label="Notes"]', "reading"],
+    ['a[href="https://api-docs.deepseek.com/quick_start/pricing"]', "ui"],
+  ]],
+  ["/workflows/review-a-change", [[".wf-map-label h2", "ui"], [".wf-map-label span", "reading"]]],
+  ["/browser", [[".bh-instruction strong", "reading"], [".bh-instruction small", "ui"]]],
+  ["/prompts", [[".pa-detail h2", "ui"], [".pa-detail blockquote", "reading"],
+    [".pa-method dd", "reading"], [".pa-day p", "ui"], [".pa-log blockquote", "reading"],
+    ["#prompt-activity p", "reading"], ["#prompt-activity .pa-meta", "ui"]]],
+  ["/vapor-spec", [[".spec-trace figcaption", "ui"], [".spec-trace code", "code"], [".spec-trace li p", "reading"]]],
+  ["/vlint", [[".dev-example figcaption", "reading"], [".dev-example output", "reading"], [".guide-links a", "ui"]]],
+  ["/vocab/tooltip", [[".vv-term-summary", "reading"], [".vv-anatomy-chip", "reading"], [".vv-anatomy-chip strong", "ui"]]],
+  ["/music/docs", [["#pages td.is-prose", "reading"], ["#pages td:not(.is-prose)", "ui"], ["#pages code", "code"]]],
+]);
+
+async function showDirectorySummaries(page) {
+  await page.locator(".directory-short").first().waitFor({ state: "visible" });
+  await checkExamples(page, [[".directory-short", "ui"]]);
+  await page.locator("#directory-summaries").check();
+  await page.locator(".directory-full").first().waitFor({ state: "visible" });
+  await page.locator(".directory-summary").first().waitFor({ state: "visible" });
+}
+
+async function checkExamples(page, examples) {
+  for (const [selector, expected] of examples) {
+    const face = await page.locator(selector).first().evaluate(el => getComputedStyle(el).fontFamily);
+    assert.ok(face.includes(expected === "reading" ? "IBM Plex Sans" : "OpenMono Nerd"),
+      [page.url(), selector, face, expected].join(" "));
+  }
+}
+
+// Distinguish code and interface even though both ship with the same family.
+// This is the last check in the script-free context, after the unmodified page.
+async function checkRoleBoundaries(page) {
+  const families = await page.evaluate(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--font-ui", "monospace");
+    root.setProperty("--font-code", "serif");
+    root.setProperty("--font-reading", "sans-serif");
+    const sample = document.createElement("section");
+    sample.innerHTML = `
+      <h2>Heading <code>command</code></h2>
+      <p>Instructions <a href="#here"><em>link</em></a> <kbd>Esc</kbd> <span class="nf-glyph" aria-hidden="true">&#xf09b;</span></p>
+      <p data-type="ui">Version <span data-type="code">path</span></p>
+      <nav><ul data-type="reading"><li>First step <button>Next</button></li></ul></nav>
+      <table><tbody><tr><td class="is-prose" data-label="Note">Explanation</td></tr></tbody></table>`;
+    document.body.append(sample);
+    const name = (selector, pseudo) => getComputedStyle(sample.querySelector(selector), pseudo).fontFamily;
+    return {
+      heading: name("h2"), command: name("code"), link: name("em"), key: name("kbd"),
+      version: name("p[data-type]"), path: name('[data-type="code"]'), step: name("li"), button: name("button"),
+      symbol: name(".nf-glyph").split(",")[0], note: name("td"), label: name("td", "::before"),
+    };
+  });
+  assert.deepEqual(families, {
+    heading: "monospace", command: "serif", link: "sans-serif", key: "monospace",
+    version: "monospace", path: "serif", step: "sans-serif", button: "monospace",
+    symbol: '"OpenMono Nerd"', note: "sans-serif", label: "monospace",
+  });
+}
+
 // Crawl each document family and every guide linked by the real documentation index.
 // Canvas and WebGL lettering is checked at its source in site-typography.test.ts.
 export async function verifySiteTypography(page, origin) {
@@ -12,18 +102,53 @@ export async function verifySiteTypography(page, origin) {
     ["/docs", ".docs-nav-list"], ["/harness", ".hero-claim"],
     ["/app", ".hero-claim"], ["/forum", ".hero-claim"],
     ["/browser", ".browser-intro h1"], ["/download", "h1"], ["/compare", "h1"],
+    ["/compare/cline-windsurf-and-copilot-cli-vs-terminal-agents", ".doc-table.cmp-table"],
     ["/models", ".vt-model-picker .ui-select-trigger"],
+    ["/models/deepseek-coding-models-api-pricing", ".doc-table.cmp-table"],
     ["/buildlog", ".bv-day-card"], ["/prompts", ".pa-page blockquote"], ["/blog", ".vb-title"],
     ["/news", ".vn-story"], ["/directory", ".directory-short"], ["/workflows", ".wf-head"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
     ["/account", "h1"], ["/account?enterprise=1", "#account-email"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],
-    ["/music", "#listen"], ["/music/transfer", "#file"],
+    ["/developers", "h1"], ["/cumulus", ".dev-example"], ["/vapor-spec", ".spec-trace"],
+    ["/vlint", "h1"], ["/vlint/docs/findings", "h1"], ["/vocab/tooltip", "h1"],
+    ["/tools", "h1"], ["/tools/theme-contrast-checker", "h1"],
+    ["/workflows/review-a-change", "h1"], ["/templates", "h1"], ["/privacy", "h1"],
+    ["/music", "#listen"], ["/music/transfer", "#file"], ["/music/docs", "h1"],
+    ["/music/808-drum-machine", "h1"],
   ]);
   const webglRoutes = [
     ["/music/play", "#field"],
     ["/", ".hero-claim"],
   ];
   const readings = [];
+
+  // Check the shipped HTML on a phone before the router can replace it.
+  const browser = page.context().browser();
+  const reader = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 780 } });
+  try {
+    const mobile = await reader.newPage();
+    for (const path of [
+      "/", "/download", "/pricing", "/prompts", "/directory", "/vapor-spec",
+      "/models/deepseek-coding-models-api-pricing", "/blog/above-the-harness", "/harness",
+      "/compare/cline-windsurf-and-copilot-cli-vs-terminal-agents",
+      "/docs/cli-skills-and-mcp-setup", "/docs/clawhub-and-agent-skills-browser-automation", "/privacy",
+    ]) {
+      const response = await mobile.goto(origin + path);
+      assert.equal(response?.status(), 200, path);
+      if (path === "/directory") await showDirectorySummaries(mobile);
+      await checkExamples(mobile, runsByPath.get(path));
+      assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+    }
+    const column = mobile.locator("td.is-prose[data-label]").first();
+    const [label, body] = await column.evaluate(el => [
+      getComputedStyle(el, "::before").fontFamily, getComputedStyle(el).fontFamily,
+    ]);
+    assert.match(label, /OpenMono Nerd/);
+    assert.match(body, /IBM Plex Sans/);
+    await checkRoleBoundaries(mobile);
+  } finally {
+    await reader.close();
+  }
 
   async function checkRoute(path, marker, { navTimeout, status = 200 } = {}) {
     const response = await page.goto(origin + path, navTimeout ? { timeout: navTimeout } : undefined);
@@ -33,6 +158,12 @@ export async function verifySiteTypography(page, origin) {
     if (path === "/browser") {
       await page.locator(".browser-guides #agents > summary").click();
       await page.locator(".browser-guides .ps-note").first().waitFor({ state: "visible" });
+    }
+    if (path === "/directory") await showDirectorySummaries(page);
+    if (path === "/music/docs") await page.locator("html[data-docs=ready]").waitFor();
+    if (path === "/vocab/tooltip") {
+      await page.getByRole("button", { name: /^Parts \(/ }).click();
+      await page.locator(".vv-anatomy-chip").first().waitFor({ state: "visible" });
     }
     if (path === "/docs") {
       const guides = await page.locator(".docs-nav-list a").evaluateAll(links => links.map(a => a.pathname));
@@ -52,29 +183,23 @@ export async function verifySiteTypography(page, origin) {
     const result = await page.evaluate(async () => {
       const mono = "OpenMono Nerd";
       const reading = "IBM Plex Sans";
-      const roles = [
-        ".hero-sub", "p.section-lead", ".col-card p", ".vs-cta p", ".product-detail > p",
-        ".home-platforms", ".tour-caption", ".bh-note", ".dev-result p", ".browser-guides p",
-        ".md-prose :is(p, li, blockquote, td.is-prose)", ".docs-desc", ".doc-section > p", ".doc-bullets",
-        ".essay-summary p", ".vb-dek", ".vb-index-card-dek", ".vb-takeaway-list", ".vb-margin-note-body",
-        ".vb-prose :is(p, ul, ol, blockquote)", ".vb-note-body",
-        ".vn-story p", ".vn-method p", ".vn-headline p", ".vn-copy section p",
-        ".pricing p:not(.plan-price)", ".pricing .plan-features", ".pricing .plan-steps",
-        ".dl-intro", ".dl-guide p", ".dl-hosting p", ".dl-remote p", ".dl-page details > p",
-        ".directory-short", ".pa-opening > p", ".pa-page blockquote", ".pa-study-intro p:not(.pa-meta)",
-        ".pa-method p", ".pa-method dd", ".pa-caption > p", ".pa-empty p", ".pa-log > p", ".pa-footer > p",
-        ".compare-header p", ".compare-results p", ".compare section > p",
-        ".vt-intro", ".vt-directory article p", ".vt-faq-item p", ".vt-models-header p", ".vt-method",
-        ".vt-choice-lead p", ".vt-setup-panel p", ".vt-pricing-guides p",
-        ":is(.wf-head, .wf-description, .wf-loop, .wf-learn, .wf-instructions, .wf-brief) p",
-        ".be-cover-copy p", ".be-prose p", ".be-chapter-copy p", ".be-atlas-cover p", ".be-lede",
-        ".bv-wave-strategy", ".bv-wave-narrative p", ".be-method-grid p", ".be-trail > p:not([class])",
-        ".be-token-ledger > p:not(.be-caption)", ".be-analysis-intro",
-      ].join(",");
-      const ui = [
-        "nav, h1, h2, h3, h4, h5, h6, button, input, textarea, select, label, pre, code, kbd, samp",
-        ".btn, .nf-glyph, .vn-citations, .vb-prose figure, .vb-figure, .vb-takeaway-kicker, .vb-takeaway-title",
-      ].join(",");
+      // The nearest role wins, including a paragraph inside a navigation card
+      // or a monospace shortcut inside a link in that paragraph.
+      const prose = "p, blockquote, figcaption, ul, ol, td.is-prose, .status-banner";
+      const ui = "nav, nav ul, nav ol, h1, h2, h3, h4, h5, h6, th, dt, summary, label, legend, time, " +
+        "button, input, option, select, optgroup, textarea, [role=button], .btn, .nf-glyph, svg";
+      const owner = [prose, ui, "pre, code, kbd, samp, [data-type]"].join(", ");
+      function expectedFamily(element) {
+        if (element.closest('.bh-window .gs-sheet[data-sample-site="sheets"]')) return "Arial";
+        if (element.closest('.bh-window svg[data-sample-site="calendar"]')) return "-apple-system";
+        const run = element.closest(owner);
+        if (run?.hasAttribute("data-type")) {
+          const type = run.getAttribute("data-type");
+          if (!["ui", "code", "reading"].includes(type)) return "Unknown type " + type;
+          return type === "reading" ? reading : mono;
+        }
+        return run?.matches(prose) && !run.matches(ui) ? reading : mono;
+      }
       const faces = await document.fonts.load('16px "OpenMono Nerd"', "Vapor");
       await document.fonts.ready;
       const violations = [];
@@ -82,8 +207,7 @@ export async function verifySiteTypography(page, origin) {
       let paragraphs = 0;
       function check(element, pseudo) {
         const family = getComputedStyle(element, pseudo).fontFamily.split(",")[0].trim().replace(/["']/g, "");
-        const target = element.closest('.bh-window .gs-sheet[data-sample-site="sheets"]') ? "Arial"
-          : element.closest(ui) ? mono : element.closest(roles) ? reading : mono;
+        const target = expectedFamily(element);
         if (target === reading) paragraphs++;
         if (family !== target) violations.push({
           tag: element.localName, class: element.getAttribute("class"), parent: element.parentElement?.className,
@@ -104,6 +228,29 @@ export async function verifySiteTypography(page, origin) {
     assert.ok(result.loaded && result.elements > 0, `${path} must render text with its local OpenMono face.`);
     assert.deepEqual(result.violations, [], path);
     await assertVerticalAlignment(page);
+    const examples = runsByPath.get(path);
+    if (examples) await checkExamples(page, examples);
+    if (path === "/music/docs") {
+      // The editor enhances a sample below the introduction. It must leave the reader at the title.
+      await page.locator(".score-source .cm-editor").first().waitFor();
+      const offset = await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return scrollY;
+      });
+      assert.equal(offset, 0, "Loading the score editor scrolled past the introduction");
+      const codeFaces = await page.locator(".score-source").first().evaluate(editor => {
+        const root = document.documentElement.style;
+        const saved = root.getPropertyValue("--font-code");
+        root.setProperty("--font-code", "serif");
+        try {
+          return ["textarea", ".cm-scroller", ".cm-content"].map(selector =>
+            getComputedStyle(editor.querySelector(selector)).fontFamily);
+        } finally {
+          root.setProperty("--font-code", saved);
+        }
+      });
+      assert.deepEqual(codeFaces, ["serif", "serif", "serif"]);
+    }
     if (["/", "/app", "/docs", "/blog", "/news"].includes(path)) {
       assert.ok(result.paragraphs, `${path} must contain visible prose.`);
     }
@@ -159,6 +306,11 @@ export async function verifySiteTypography(page, origin) {
     await page.getByText("No devices paired.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Request iPhone beta access", exact: true }).waitFor();
     await assertVerticalAlignment(page);
+    await checkExamples(page, [
+      [".status-banner-icon .nf-glyph", "ui"],
+      [".status-banner-icon > span:has(code)", "reading"],
+      [".status-banner-icon code", "code"],
+    ]);
     const brokenStyle = await page.addStyleTag({
       content: ".status-banner-icon { display: block !important; } .nf-glyph { vertical-align: baseline !important; }",
     });

@@ -61,7 +61,10 @@
 .ve-example :where(button, input, select, textarea, fieldset, summary, a) {
   min-width: 0;
   max-width: 100%;
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   color: inherit;
 }
 

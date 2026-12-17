@@ -254,8 +254,7 @@ export async function assertSyntaxHighlighting(page, label = "page") {
     const rawPres = Array.from(document.querySelectorAll("pre")).filter(
       (pre) =>
         !pre.closest(".code-frame") &&
-        !pre.classList.contains("term-body") &&
-        !pre.classList.contains("sl-code-surface"),
+        !pre.classList.contains("term-body"),
     );
     for (const pre of rawPres) {
       const sample = (pre.textContent ?? "").trim().slice(0, 72).replace(/\n/g, "\\n");

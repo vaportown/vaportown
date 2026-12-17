@@ -1,17 +1,12 @@
 /* Copyright 2026 XTE Industries LLC
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
-.bh-note {
-  font-family: var(--font-reading);
-  text-wrap: pretty;
-}
-
 .bh-examples { container-type: inline-size; }
 .bh-examples .ui-tab-list { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 0; }
 .bh-examples .ui-tab { font-size: clamp(13px, 1.6cqi, 16px); }
 .bh-examples + .cta-row { margin-top: 20px; }
 .bh-demo { container-type: inline-size; font-size: 14px; line-height: 1.4; }
-.bh-demo button { font-family: inherit; cursor: pointer; }
+.bh-demo button { cursor: pointer; }
 .bh-stage.sl-desktop {
   display: grid;
   align-items: center;

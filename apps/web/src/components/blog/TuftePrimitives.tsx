@@ -34,7 +34,7 @@ export function TufteNote({ label, children }: TufteNoteProps) {
   return (
     <aside className="vb-note" aria-label={label}>
       <span className="vb-note-label">{label}</span>
-      <div className="vb-note-body">{children}</div>
+      <div className="vb-note-body" data-type="reading">{children}</div>
     </aside>
   );
 }
@@ -78,7 +78,7 @@ export function MarginNote({ id, term, number, children }: MarginNoteProps) {
         )}
         <span className="vb-margin-note-term">{term}</span>
       </div>
-      <div className="vb-margin-note-body">{children}</div>
+      <div className="vb-margin-note-body" data-type="reading">{children}</div>
     </aside>
   );
 }
@@ -117,8 +117,8 @@ export function TakeawayCard({
   return (
     <aside className="vb-takeaway" id={id} aria-label={kicker}>
       <div className="vb-takeaway-kicker">{kicker}</div>
-      <p className="vb-takeaway-title">{title}</p>
-      {children && <div className="vb-takeaway-body">{children}</div>}
+      <p className="vb-takeaway-title" data-type="ui">{title}</p>
+      {children && <div className="vb-takeaway-body" data-type="reading">{children}</div>}
       {items && items.length > 0 && (
         <ul className="vb-takeaway-list">
           {items.map((item, idx) => (

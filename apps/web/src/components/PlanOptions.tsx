@@ -9,7 +9,7 @@ import "../styles/plans.css";
 export function EnterpriseOffer() {
   return (
     <>
-      <p className="plan-price">{ENTERPRISE_PRICE}</p>
+      <p className="plan-price" data-type="ui">{ENTERPRISE_PRICE}</p>
       <p>
         Vapor creator <a className="sl-link" href={ENTERPRISE_BEN}>Ben Guo</a> {ENTERPRISE_SUPPORT}
       </p>
@@ -32,7 +32,7 @@ export function PlanOptions({ plans, selected, onSelect, disabled }: {
   onSelect: (id: BillingPlan["id"]) => void;
   disabled: boolean;
 }) {
-  if (plans.length === 1) return <p className="plan-price">{formatPlanPrice(selected)}</p>;
+  if (plans.length === 1) return <p className="plan-price" data-type="ui">{formatPlanPrice(selected)}</p>;
   return (
     <fieldset className="plan-options" disabled={disabled}>
       <legend>Billing period</legend>

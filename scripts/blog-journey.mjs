@@ -602,6 +602,8 @@ try {
   await lab.getByRole("button", { name: "Synthesize and play" }).click();
   const status = lab.getByRole("status");
   await status.getByText(/Rendered .* in this browser/).waitFor();
+  assert.match(await status.evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Sans/);
+  assert.match(await lab.locator('[data-type="code"]').evaluate(el => getComputedStyle(el).fontFamily), /OpenMono Nerd/);
   const hasPixels = () => lab.locator("canvas").evaluate((el) =>
     el.getContext("2d").getImageData(0, 0, el.width, el.height).data.some((v) => v !== 0));
   assert.ok(await hasPixels());

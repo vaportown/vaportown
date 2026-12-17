@@ -17,7 +17,6 @@
   font-weight: 600;
 }
 .browser-guides summary:hover { text-decoration: underline; text-underline-offset: 4px; }
-.browser-guides p { font-family: var(--font-reading); }
 .browser-guides details > p {
   margin: 0 0 12px;
   max-width: 76ch;

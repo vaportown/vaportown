@@ -17,7 +17,7 @@ function keyboard(pitches) {
       (pitches.has(note) ? `<circle cx="${x + width / 2}" cy="${height - 26}" r="4"/>` +
         `<text x="${x + width / 2}" y="${height - 7}" class="${kind}">${label}</text>` : '');
   };
-  return `<figure><figcaption>${names}</figcaption>` +
+  return `<figure><figcaption data-type="ui">${names}</figcaption>` +
     `<svg viewBox="0 0 280 86" role="img" aria-label="Piano keys marked for ${names}">` +
     white.map((n, i) => key(n, i * 40, 40, 86, 'natural')).join('') +
     white.map((n, i) => white.includes(n + 1) || n === 11 ? '' : key(n + 1, i * 40 + 28, 24, 51, 'accidental')).join('') +
@@ -59,7 +59,7 @@ export function lessonHtml(studio, {FIFTH_PAIRS, studioLinks}, escape) {
   }
   return [
     `<p>${escape(studio.summary)}</p>`,
-    `<p class="lesson-pattern">${escape(studio.pattern)}</p>`,
+    `<p class="lesson-pattern" data-type="code">${escape(studio.pattern)}</p>`,
     diagram(studio.slug, result.performance, FIFTH_PAIRS, escape),
     '<ol>' + studio.highlights.map(step => `<li>${stepText(step)}</li>`).join('') + '</ol>',
     ...studio.faqs.map(f => `<details><summary>${escape(f.question)}</summary><p>${escape(f.answer)}</p></details>`),

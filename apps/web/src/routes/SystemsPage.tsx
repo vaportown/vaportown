@@ -246,8 +246,8 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
   }, [path]);
   return (
     <>
-      <link rel="stylesheet" href="/styles/workflows.css" />
-      <link rel="stylesheet" href="/styles/workflow-code.css" />
+      <link rel="stylesheet" href="/styles/workflows.css?v=24cfe50006a4" />
+      <link rel="stylesheet" href="/styles/workflow-code.css?v=1d7a068a04ed" />
       {/* Result links inside the portals must bubble through the same handler as map links. */}
       <div ref={container} onClick={inspect} onKeyDown={move}>
         {content?.blocks.map(({ frame, text, lang, rendered }, i) => createPortal(

@@ -139,7 +139,7 @@ export function CodeFrame({
       data-code-resolved-lang={normalizeLang(lang)}
       data-highlight-state={highlightState}
     >
-      {title && <figcaption className="code-caption">{title}</figcaption>}
+      {title && <figcaption className="code-caption" data-type="ui">{title}</figcaption>}
       <div
         ref={bodyRef}
         className={lineNumbers ? "code-body has-line-numbers" : "code-body"}

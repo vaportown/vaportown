@@ -12,7 +12,7 @@ export function GutterExperiment() {
     <figure className="vb-figure" id="fig-gutters">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker">Layout experiment</p>
+          <p className="vb-fig-kicker" data-type="ui">Layout experiment</p>
           <h3 className="vb-fig-title">Remove one gap at a time</h3>
           <p className="vb-fig-sub">Toggle the two declarations. The article and footer are shorter here to fit the example.</p>
         </div>

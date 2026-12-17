@@ -52,7 +52,10 @@
 
   --font-mono: "OpenMono Nerd", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
   --font-reading: "IBM Plex Sans", system-ui, sans-serif;
-  font-family: var(--font-mono);
+  --font-ui: var(--font-mono);
+  --font-code: var(--font-mono);
+  --font-role: var(--font-ui);
+  font-family: var(--font-role);
 }
 
 :root[data-theme] {
@@ -172,7 +175,27 @@
   }
 }
 
-button, input, select, option, optgroup, textarea, input::file-selector-button,
-code, pre, kbd, samp, .btn, .nf-glyph {
-  font-family: var(--font-mono);
+/* spec[impl ui.design.site-and-app] See docs/engineering/journeys.md. */
+:where(p, blockquote, figcaption, ul, ol, td.is-prose, .status-banner), [data-type="reading"] {
+  --font-role: var(--font-reading);
+  font-family: var(--font-role);
+  text-wrap: pretty;
+}
+
+:where(h1, h2, h3, h4, h5, h6, nav, nav ul, nav ol, dt, th, summary, label,
+       legend, time, kbd, button, input, select, option, optgroup, textarea, svg:not([data-sample-site]),
+       [role="button"], .btn), [data-type="ui"],
+td[data-label]::before, input::file-selector-button {
+  --font-role: var(--font-ui);
+  font-family: var(--font-role);
+}
+
+:where(code, pre, samp), [data-type="code"] {
+  --font-role: var(--font-code);
+  font-family: var(--font-role);
+}
+
+.nf-glyph {
+  --font-role: var(--font-mono);
+  font-family: var(--font-role);
 }
