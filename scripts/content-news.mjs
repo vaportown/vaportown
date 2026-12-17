@@ -116,17 +116,33 @@ export function verifyNewsSitemap(dataset, sitemap) {
   assert.deepEqual(news.sort(), expected.sort(), "News sitemap requires canonical pages with their actual revision dates");
 }
 
-function verifyNewsDiscovery(dataset, read, build) {
+export function verifyNewsHead(root, base) {
+  const [head] = elements(root, "head");
+  const links = head.childNodes.filter(node => node.tagName === "link");
+  const targets = (rel, type) => links.filter(link => attr(link, "rel") === rel && (!type || attr(link, "type") === type))
+    .map(link => attr(link, "href"));
+  assert.deepEqual(targets("canonical"), ["https://vapor.town/" + base], base + " canonical");
+  assert.ok(targets("alternate", "application/rss+xml").includes("/news/rss.xml"), base + " RSS alternate");
+  assert.deepEqual(targets("alternate", "text/markdown"), ["/" + base + ".md"], base + " Markdown alternate");
+  for (const meta of head.childNodes.filter(node => node.tagName === "meta")) {
+    if (/^(robots|googlebot|bingbot)$/i.test(attr(meta, "name") ?? "")) {
+      assert.doesNotMatch(attr(meta, "content") ?? "", /\b(?:noindex|none)\b/i, base + " blocks indexing");
+    }
+  }
+}
+
+function verifyNewsDiscovery(dataset, read, bytes) {
   verifyNewsSitemap(dataset, read("sitemap.xml"));
   const origin = "https://vapor.town";
   for (const topic of [null, ...dataset.topics]) {
     const base = topic ? "news/" + topic.slug : "news";
     const root = parse(read(base + "/index.html"));
+    verifyNewsHead(root, base);
     const markdown = parse(marked.parse(read(base + ".md"), { async: false }));
     const links = (page, href, label) => [...elements(page, "a")].some(a =>
       [href, origin + href].includes(attr(a, "href")) && (!label || collapse(text(a)) === label));
     const image = "/og/" + (topic ? "news-" + topic.slug : "vapor-news") + ".png";
-    const card = readFileSync(join(build, image));
+    const card = bytes(image.slice(1));
     assert.equal(card.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", base + " expected a PNG");
     assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], base + " sharing image size");
     const meta = key => [...elements(root, "meta")]
@@ -152,15 +168,17 @@ function verifyNewsDiscovery(dataset, read, build) {
   }
 }
 
-export function verifyNews(root, build) {
+export function verifyNews(root, build, bytes = name => readFileSync(join(build, name))) {
   const load = name => readFileSync(join(root, name), "utf8");
   const { dataset, files } = newsFiles(JSON.parse(load("news/config.json")), JSON.parse(load("news/topics.json")));
   assert.ok(load("apps/web/src/data/news.generated.json") === files.get("news.json"),
     "The News page data is out of date. Run npm run news:build.");
-  const read = name => readFileSync(join(build, name), "utf8");
+  const read = name => bytes(name).toString("utf8");
   const assets = readdirSync(join(build, "assets")).filter(name => /^news\.generated-[\w-]+\.json$/.test(name));
   assert.equal(assets.length, 1, "Expected one News data file for the interactive page.");
-  assert.ok(read(join("assets", assets[0])) === files.get("news.json"), "Rebuild the interactive News page.");
+  const asset = "assets/" + assets[0];
+  assert.ok(read(asset) === files.get("news.json"), "Rebuild the interactive News page.");
   verifyNewsPublication(dataset, files, read);
-  verifyNewsDiscovery(dataset, read, build);
+  verifyNewsDiscovery(dataset, read, bytes);
+  return asset;
 }

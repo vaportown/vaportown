@@ -24446,6 +24446,17 @@
           "path": "scripts/content-news.mjs"
         },
         {
+          "path": "scripts/news-live.mjs"
+        },
+        {
+          "path": "scripts/news-live.mjs",
+          "line": "assert.deepEqual(built, news, \"The built News edition differs from the production receipt\");"
+        },
+        {
+          "path": "package.json",
+          "pointer": "/scripts/news:verify-live"
+        },
+        {
           "path": "scripts/content-review.mjs",
           "line": "verifyNews(root, build);"
         },

@@ -914,8 +914,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the five revised briefs with their primary documents and independent final wording review. Confirmed the Gemini billing minimum, Fly regional and compliance limits, Skydive credit use, OpenRouter paid-input denominator, and DeepSeek release. Verified initial production times against successful deployment receipts. All 20 articles, Markdown, JSON, both RSS feeds, bylines, dates, and 21 sharing images passed build checks. The publication verifier rejected altered citation, author, next link, image, sitemap date, and both damaged feeds. The 320 px and desktop journey passed byline recovery, bookmarks, and the no-script checks.",
-    "fingerprint": "af0ede06e5c6b72bce034f016bf8cd38779833eb8c593c8ded14a0d76564db9d"
+    "evidence": "Reviewed all five revised briefs against their original documents and the separate wording review. Confirmed the Fly restrictions, Gemini billing example, Skydive quota, OpenRouter denominator, and DeepSeek release. Compared the first production times with deployment records. The 320 px and desktop journey covered bylines, next steps, and bookmarks. Verified 20 articles and the hub against the production receipt for 4451648a. All 89 reads passed, including the HTML, two Markdown formats, bylines, citations, feeds, interactive data, dates, and 21 preview images. Replayed those responses with an incorrect article date, indexing block, stale sitemap and feed, damaged preview, missing Markdown canonical, and a change of revision. Each failed. The Cumulus edit cases check the command and the receipt comparison.",
+    "fingerprint": "1191bd210dc7e7b67dc0b0e42d20c65a4ef39a6ef5b67abfdcb0ef057c0b92d3"
   },
   "plans.auth": {
     "assessment": "supported",

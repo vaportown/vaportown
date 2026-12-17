@@ -150,6 +150,28 @@ npm run content:leads -- --route /news --all
 
 Follow AGENTS.md for the remaining checks, push, draft PR, independent review, protected merge and production verification.
 
+### Verify the deployed edition
+
+<!-- watch[news.provenance] -->
+For a published edition, set `run` to the numeric ID of the successful Production deploy run. Use a build of the deployed revision. Download the matching attempt’s receipt outside the checkout and compare it with the live pages.
+
+<!-- watch[news.provenance] -->
+```sh
+(
+  set -eu
+  attempt=$(gh run view "$run" --repo vaportown/vaportown --json attempt,workflowName,conclusion \
+    --jq 'select(.workflowName == "Production deploy" and .conclusion == "success") | .attempt')
+  test -n "$attempt"
+  evidence=$(mktemp -d)
+  gh run download "$run" --repo vaportown/vaportown --name "vaportown-deploy-$run-$attempt" --dir "$evidence"
+  npm run --silent news:verify-live -- "$evidence/deploy.json" > "$evidence/publication-check.json"
+  echo "$evidence/publication-check.json"
+)
+```
+
+<!-- watch[news.provenance] -->
+The verifier checks the live revision before and after reading the News pages, feeds, sitemap, interactive archive, previews, and both Markdown responses. It sends no submissions. Keep the successful result with the private reporting evidence. If two revisions overlap, let the rollout finish, confirm the deployed revision, and verify again. Record unresolved differences in the checkpoint. Never republish to retry verification.
+
 ### Close every pass
 
 Even after a partial failure or a quiet day, record the source counts, completed episodes and missing windows, held topics and reasons, any published URLs, PR and verification result. Omit private excerpts and profile details. Preserve outstanding goals.
