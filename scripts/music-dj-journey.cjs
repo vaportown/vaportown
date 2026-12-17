@@ -24,7 +24,11 @@ async function checkLateCue(page) {
     const {check} = await import(new URL('../check.mjs', entry));
     const incoming = score.replace('Night-Bus', 'Sunrise');
     const alternate = score.replace('Night-Bus', 'Midday');
+    const {createDjSession} = await import(new URL('dj-session.mjs', entry));
+    const other = createDjSession();
     const switched = [];
+    let didEvict, timer;
+    const evicted = new Promise(resolve => { didEvict = resolve; });
     let late = false, finish;
     const playback = {
       playing:true, time:0, transitionState:null, transitionProgress:null,
@@ -40,6 +44,7 @@ async function checkLateCue(page) {
     const desk = createDjDesk({
       playback, current:()=>({score, performance:check(score).performance}),
       switchTo:next=>switched.push(next.title), announce() {},
+      onEvict() { retire('complete'); didEvict(); },
     });
     function retire(phase) {
       const state = {...playback.transitionState, phase, replaced:phase === 'cancelled'};
@@ -68,15 +73,26 @@ async function checkLateCue(page) {
       queue(incoming);
       desk.changed({phase:'mixing', text:incoming});
       retire('cancelled');
+      // A seek or Apply can synchronously flush a previous handoff inside
+      // load(). Its own choice wins. Pausing on eviction follows the audio.
+      queue(incoming);
+      desk.beforeLoad();
+      retire('complete');
       await Promise.resolve();
+      queue(alternate);
+      const takeover = await other.claim({steal:true});
+      await Promise.race([evicted, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('The old deck kept the audio lock')), 5000);
+      })]);
       return {status, initial, replacement, refused, mixing, next:brief.context?.upNext?.title,
+        takeover:takeover.status,
         phase:brief.context?.upNext?.phase, during, disabled, switched, idle:desk.phase,
         pending:desk.pending, enabled:!document.getElementById('newscore').disabled};
-    } finally { desk.session.close(); }
+    } finally { clearTimeout(timer); other.close(); desk.session.close(); }
   }, first);
   assert.deepEqual(result, {status:'owner', initial:'queued', replacement:'queued', refused:'rejected',
     mixing:'mixing', next:'Sunrise', phase:'mixing', during:'rejected', disabled:true,
-    switched:['Sunrise'], idle:'idle', pending:false, enabled:true});
+    takeover:'owner', switched:['Sunrise','Midday'], idle:'idle', pending:false, enabled:true});
 }
 
 async function run() {

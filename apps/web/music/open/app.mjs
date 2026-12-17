@@ -239,6 +239,7 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
     // Reject unsafe path segments before changing the current piece.
     if (result.warnings.length) scoreURL(next);
   } catch (error) { say(error.message); return false; }
+  if (!mixed) dj.beforeLoad();
   // A clean score is kept in its plainest spelling. One with something wrong is kept as it was written, so nothing typed is lost.
   adopt(result, result.warnings.length ? next : formatTrack(result.track));
   // A plan-made score keeps its plan under the spelling it is kept in.
@@ -365,6 +366,7 @@ async function seek(seconds) {
   const at = Math.max(0, Math.min(performance_.seconds - .05, seconds));
   if (autoMode === 'extend') await growFrom(at);
   if (attempt !== seekAttempt || disposed) return;
+  dj.beforeLoad();
   playback.text = text; playback.load(text, at);
 }
 
@@ -526,14 +528,14 @@ async function growFromPlan(made, seam) {
  * Starting or jumping in Extend mode with too little written music left to extend in passing.
  */
 async function growFrom(at) {
-  if (growing || !$('autoplay').checked || autoMode !== 'extend' || text.length > budget) return false;
+  if (growing || dj.pending || !$('autoplay').checked || autoMode !== 'extend' || text.length > budget) return false;
   const seam = seamOf(performance_);
   if (at >= seam || seam - at >= 9) return false;
   const job = {}, from = text;
   growing = job;
   try {
     const step = await evolve(from, {seed: randomSeed()});
-    if (disposed || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend') return false;
+    if (disposed || dj.pending || growing !== job || text !== from || !$('autoplay').checked || autoMode !== 'extend') return false;
     take(step, seam, 'engine');
     return true;
   } catch (error) { console.warn(error); return false; } finally { if (growing === job) growing = null; }
@@ -619,7 +621,10 @@ async function playOwned(prepareFrom = null) {
       say('This tab could not reserve audio. Open the player in a browser with Web Locks enabled.');
       return;
     }
+    if (token !== playAttempt || disposed) return;
     if (prepareFrom !== null && autoMode === 'extend' && await growFrom(prepareFrom)) {
+      if (token !== playAttempt || disposed) return;
+      dj.beforeLoad();
       playback.text = text;
       playback.load(text, prepareFrom);
     }
@@ -1084,6 +1089,8 @@ function start() {
     onEvict: () => {
       hookEditor?.stop();
       playAttempt++;
+      seekAttempt++;
+      growing = null;
       void playback.pause();
       dj.refresh(true);
     },

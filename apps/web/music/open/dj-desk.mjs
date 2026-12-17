@@ -36,11 +36,8 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
   const session = createDjSession({
     styleNames,
     getContext,
-    onEvict: () => {
-      pending = null;
-      refresh(true);
-      onEvict?.();
-    },
+    // Pause settles the mixer first. It can still report a completed fade.
+    onEvict,
     accept: request => queue(request.score, request.mix, 'Submission', true, {origin: 'explicit', mode: 'soon', replaceAuto: true}),
   });
   function receipt(message, quiet = false) {
@@ -115,6 +112,15 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
     const wasAuto = pending.origin === 'auto';
     playback.cancelTransition();
     if (userInitiated) onCancel?.(wasAuto);
+  }
+
+  // A manual load chooses its own score. The mixer can report a previous
+  // handoff synchronously inside load() before a delayed marker arrives.
+  function beforeLoad() {
+    if (!pending) return;
+    pending = null;
+    receipt('');
+    refresh(true);
   }
 
   function changed(event) {
@@ -230,7 +236,7 @@ export function createDjDesk({playback, current, switchTo, generate, onCancel, o
   dialog.addEventListener('close', () => { $('dj-brief').hidden = true; $('dj-brief').value = ''; });
   dialog.addEventListener('keydown', event => event.stopPropagation());
   return {
-    queue, fadeNow, cancel, changed, refresh, send, submit, session,
+    queue, fadeNow, cancel, beforeLoad, changed, refresh, send, submit, session,
     get pending() { return pending !== null; },
     get pendingOrigin() { return pending?.origin ?? null; },
     get phase() { return phase(); },

@@ -94,11 +94,12 @@ li {
 li:has(.listen[aria-pressed=true]) strong { color: var(--accent); }
 button { text-align: left; padding: 0; background: none; border: none; font-size: inherit; line-height: inherit; color: inherit; cursor: pointer; }
 .listen { grid-area: play; gap: 14px; }
-.number { color: var(--ink-light-muted); font-size: .78rem; }
+.number { flex: none; white-space: nowrap; color: var(--ink-light-muted); font-size: .78rem; }
 .symbol { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ink-light-muted); }
 .symbol::before { content: ''; background: currentColor; width: 14px; height: 14px; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
 button:is(:hover, :focus-visible, [aria-pressed=true]) .symbol { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 button[aria-pressed=true] .symbol::before { clip-path: inset(0 0); background: linear-gradient(to right, currentColor 34%, transparent 34% 66%, currentColor 66%); }
+.track { min-width: 0; }
 .track strong { display: block; font-size: 1.06rem; }
 .track small, .stamp { font-size: .78rem; color: var(--ink-light-muted); }
 .track small { display: block; line-height: 1.4; margin-top: 2px; }

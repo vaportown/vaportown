@@ -36,10 +36,11 @@ test("a written score is its own address: the URL parser leaves it as it is and 
 
 test("the editor and player read shared links on both sides of the path limit", () => {
   fc.assert(fc.property(shaped, fc.integer({ min: 5890, max: 8200 }), fc.boolean(), (head, length, sharp) => {
-    const text = head + "/key=" + (sharp ? "F#m" : "Fm") + "/A=" + "p:1---,".repeat(Math.floor(length / 7));
+    const harmony = sharp ? "/key=F#m/A=chords:F#m,C#7;" : "/key=Fm/A=chords:Fm,C7;";
+    const text = head + harmony + "p:1---,".repeat(Math.floor(length / 7));
     const url = new URL(scoreURL(text));
     url.searchParams.set("mix", "ambient");
-    assert.equal(url.pathname === "/music/play/", new URL("https://vapor.town/music/" + text.replace("#", "%23")).pathname.length > 6144);
+    assert.equal(url.pathname === "/music/play/", ("/music/" + text.replaceAll("#", "%23")).length > 6144);
     assert.equal(musicDocument(url.pathname), "/music/play/");
     const decoded = (score: string | null) => score?.replace(/%23/g, "#");
     assert.equal(decoded(scoreFromAddress(url.pathname, url.hash)), text);

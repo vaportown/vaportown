@@ -95,10 +95,14 @@ export function createHookEditor({playback, session, apply}) {
   }
   const resize = new ResizeObserver(() => redraw(take, displayedBar));
 
+  function position(now) {
+    const elapsed = Math.max(0, now - started) % source.buffer.duration;
+    return writtenBar(elapsed, timing.scene, timing.track);
+  }
+
   function paint() {
     if (!source || !running) return;
-    const elapsed = Math.max(0, context.currentTime - started) % source.buffer.duration;
-    const {bar, phase} = writtenBar(elapsed, timing.scene, timing.track);
+    const {bar, phase} = position(context.currentTime);
     if (take && bar !== displayedBar) redraw(take, bar);
     const progress = phase * rows;
     $('beat').style.left = progress % 1 * 100 + '%';
@@ -132,10 +136,17 @@ export function createHookEditor({playback, session, apply}) {
     const buffer = context.createBuffer(2, take.left.length, take.rate);
     buffer.copyToChannel(take.left, 0);
     buffer.copyToChannel(take.right, 1);
-    // Keep the playhead at the same fraction of the bar across edits.
+    // A one-bar scene can replace a two-bar loop with different swing.
+    // Keep the playhead at the same written position within the bar.
     // A short crossfade avoids a discontinuity when a slider moves mid-note.
     const now = context.currentTime, fade = .008;
-    const phase = source ? Math.max(0, now - started) / source.buffer.duration % 1 : 0;
+    let offset = 0;
+    if (source) {
+      const {bar, phase} = position(now);
+      const {scene, track} = take.timing;
+      const pass = bar % Math.min(2, scene.bars);
+      offset = sceneTime((pass + phase) * scene.beatsPerBar, scene, track);
+    }
     stopSource(fade);
     source = context.createBufferSource();
     source.buffer = buffer; source.loop = true;
@@ -144,7 +155,6 @@ export function createHookEditor({playback, session, apply}) {
     volume.gain.setValueAtTime(0, now);
     volume.gain.linearRampToValueAtTime(1, now + fade);
     source.connect(volume).connect(context.destination);
-    const offset = phase * buffer.duration;
     started = now - offset;
     source.start(now, offset);
     dialog.dataset.playing = 'true';

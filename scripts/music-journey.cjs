@@ -252,7 +252,7 @@ async function verifyHooks(browser) {
           return start.apply(this, args);
         };
       });
-      const first = short + '/auto=off';
+      const first = short + '/C=A;chords:E;bars:1/auto=off';
       await page.goto(base + first);
       await ready(page);
       await tap(page, 'more-tools');
@@ -301,6 +301,21 @@ async function verifyHooks(browser) {
       await page.waitForFunction(n => window.loopCount > n, before.count);
       const drift = await page.evaluate(t => Math.abs(window.loopOffset - (window.loopStarted - t) % window.loopDuration), before.started);
       assert.ok(drift < .001, 'Editing preserves the position in the bar');
+      if (!touch) {
+        // B repeats. C lasts a single bar. Both have four beats at 120 BPM.
+        for (const [scene, seconds] of [['C', 2], ['B', 4]]) {
+          const last = await page.evaluate(() => ({count: window.loopCount, zero: window.loopStarted - window.loopOffset}));
+          await page.locator('#hook-scene').selectOption(scene);
+          await page.waitForFunction(n => window.loopCount > n, last.count);
+          const loop = await page.evaluate(zero => ({
+            duration: window.loopDuration,
+            offset: window.loopOffset,
+            expected: (window.loopStarted - zero) % 2,
+          }), last.zero);
+          assert.ok(Math.abs(loop.duration - seconds) < .001);
+          assert.ok(Math.abs(loop.offset - loop.expected) < .001, 'Switching to ' + scene + ' preserves the beat');
+        }
+      }
       const beatHeight = await page.locator('#hook-beat').evaluate(el => el.getBoundingClientRect().height);
       assert.ok(Math.abs(beatHeight - (await page.locator('#hook-steps button').first().boundingBox()).height) < 1);
       await image(page, 'synth-loop-' + width + '.png');
@@ -873,6 +888,12 @@ async function verifyPublished(page, catalog, watch) {
     await row.locator('.guide[open]').waitFor();
     assert.equal(await direct.locator('.listen[aria-pressed=true]').count(), 0);
     assert.equal(await direct.evaluate(() => document.documentElement.scrollWidth), 320);
+    const splitNumbers = await direct.locator('.listen .number').evaluateAll(numbers => numbers.filter(number => {
+      const digits = document.createRange();
+      digits.selectNodeContents(number);
+      return digits.getClientRects().length !== 1;
+    }).map(number => number.textContent));
+    assert.deepEqual(splitNumbers, [], 'Keep both digits of every track number together');
     await row.locator('.roll img[src]').evaluate(img => img.decode());
     await image(direct, 'music-last-320.png');
     await row.locator('[data-take="B"]').tap();
