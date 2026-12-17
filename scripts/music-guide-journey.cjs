@@ -56,7 +56,7 @@ async function verifyExampleDrafts(page, {pick, sounding, image, verifyScoreFile
   await page.evaluate(() => window.scrollTo(0,0));
 }
 
-async function verifyRooms(page, {sounding, image}) {
+async function verifyRooms(page, {sounding, image, pick}) {
   const room = page.locator('#room-test'), picker = page.locator('#room-voice');
   const booth = room.locator('[data-room=booth]'), chamber = room.locator('[data-room=chamber]');
   const link = room.locator('#room-open');
@@ -105,6 +105,9 @@ async function verifyRooms(page, {sounding, image}) {
   await page.locator('#try-save').click();
   assert.match(await page.locator('#try-status').textContent(), /Download started/);
   assert.ok(await page.locator('#room-status').isHidden());
+  await pick(page, 'try-example', 'highwire', 'High Wire');
+  assert.ok(await page.locator('#try-status').isHidden());
+  await pick(page, 'try-example', 'firstlight', 'First Light');
   await page.locator('#try-play').click();
   assert.equal(await booth.getAttribute('aria-pressed'),'false');
   await page.locator('#try-play').click();
@@ -166,7 +169,7 @@ async function verifyGuide({base, browser, watch, ready, image, sounding, pick, 
     await page.locator('#appearance select[name=mode]').selectOption('light');
     await page.keyboard.press('Escape');
     await verifyExampleDrafts(page, {pick, sounding, image, verifyScoreFile});
-    await verifyRooms(page, {sounding, image});
+    await verifyRooms(page, {sounding, image, pick});
     const score = await page.locator('vapor-score').getAttribute('score');
     const strudel = await page.locator('#strudel a[href^="https://strudel.cc/#"]').getAttribute('href');
     const repl = Buffer.from(decodeURIComponent(new URL(strudel).hash.slice(1)), 'base64').toString();

@@ -82,6 +82,7 @@ picker.onchange = () => {
   drafts.set(selected, box.value);
   selected = next;
   previewStatus('');
+  previewStatus('', $('try-status'));
   sourceEditor.setSource(drafts.get(next) ?? asLines(next.text), true);
   read();
 };

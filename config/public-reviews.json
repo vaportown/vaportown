@@ -776,8 +776,8 @@
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Against 2.13.2, content-music-pbt kept First Light at four bars with 146 notes at 118, 120, and 128 BPM. Deep changed the 88 drum hits to 108 without moving the counts of 16 bass and 42 keys events. Opened the example in the browser, kept an unapplied draft, saved first-light.v19, and replayed the 146-note file in Studio.",
-    "fingerprint": "0dce4911dd207b98bb89a9b83e0794e30a69f43aa0017917db8d2a2cab6aeae2"
+    "evidence": "Against 2.13.2, content-music-pbt kept First Light at four bars with 146 notes at 118, 120, and 128 BPM. Deep changed the 88 drum hits to 108 without moving the counts of 16 bass and 42 keys events. Opened the example in the browser, kept an unapplied draft, saved first-light.v19, and replayed the 146-note file in Studio. Replayed the original at 118 and a 90 BPM edit. Switched examples after saving the room edit. The previous confirmation cleared, and a draft survived the switch until reload.",
+    "fingerprint": "3fca29dc1a88e9e12299e3136f70e4b85172fb7a11d2cdf7a3d3fa59dfb73df2"
   },
   "music.form": {
     "assessment": "supported",
@@ -806,8 +806,8 @@
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Checked the lesson and directory labels, text input, URL reader, and absence of an import control. The 2.13.2 lesson starts with MIDI pitches 60, 64, 67, and 72. Replaced C5 with B4 in Chromium. The downloaded MIDI had 60, 64, 67, and 71 on beats 0 through 3 and Save WAV returned a RIFF file. The editor rejected the MIDI header as score text.",
-    "fingerprint": "7968d12f4e00fe2177b5953b9f05e964a767159244f292d2044f951462286139"
+    "evidence": "Checked the lesson and directory labels, text input, URL reader, and absence of an import control. The 2.13.2 lesson starts with MIDI pitches 60, 64, 67, and 72. Replaced C5 with B4 in Chromium. The downloaded MIDI had 60, 64, 67, and 71 on beats 0 through 3 and Save WAV returned a RIFF file. The editor rejected the MIDI header as score text. Replayed the revised URL reader in the lesson. The same edit produced four notes and a 1146644-byte WAV.",
+    "fingerprint": "251b93eb74c5ecb8345e83ff8d19fda2c988f9dd396bfffda866b80b18ebb04b"
   },
   "music.queue": {
     "assessment": "supported",
@@ -824,8 +824,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "With page JavaScript disabled at 320 px, followed both Markdown fallbacks into the versioned 2.13.2 directory. Language, reference, composing, stems, DJ, and media responses matched the six files at ba6a62c byte for byte.",
-    "fingerprint": "60913046b817a789ea9459a7dac810b50605d0594c72a1346fe973a14668868b"
+    "evidence": "With page JavaScript disabled at 320 px, followed both Markdown fallbacks into the versioned 2.13.2 directory. Language, reference, composing, stems, DJ, and media responses matched the six files at ba6a62c byte for byte. Repeated both fallback links and all six byte comparisons with the revised example picker.",
+    "fingerprint": "ae48f03a0f4894127b9b0655a79db98af6c9fd8c17d852079f40133fab02df8d"
   },
   "music.rooms": {
     "assessment": "supported",
@@ -848,8 +848,8 @@
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space. Saved the unplayed draft during a WAV stems export and canceled the render. Encoded slashes kept the original three notes on reload. Download rejected the escape without modifying the draft. A playable DJ submission with an invalid address was rejected before queuing. The next four-second blend completed.",
-    "fingerprint": "b2d9a675719b6efece5876aed48c5a12d5b9eebe9055e1a62ea297f1b50a39d5"
+    "evidence": "In Chromium with Music 2.13.2, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space. Saved the unplayed draft during a WAV stems export and canceled the render. Encoded slashes kept the original three notes on reload. Download rejected the escape without modifying the draft. A playable DJ submission with an invalid address was rejected before queuing. The next four-second blend completed. Round-tripped 1532 accepted escaped inputs through the path reader with the same note events. An encoded backslash stayed in its field. Renaming an escaped title to Fixed allowed Embed and Synth hook again.",
+    "fingerprint": "e80adcaadae1bcebcb0ccdd4793f8ebffa2b2303c92077112267729030f8f048"
   },
   "music.smart": {
     "assessment": "supported",

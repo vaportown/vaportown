@@ -776,8 +776,8 @@
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Against 2.13.2, content-music-pbt kept First Light at four bars with 146 notes at 118, 120, and 128 BPM. Deep changed the 88 drum hits to 108 without moving the counts of 16 bass and 42 keys events. Opened the example in the browser, kept an unapplied draft, saved first-light.v19, and replayed the 146-note file in Studio.",
-    "fingerprint": "fa2e9ce615e57544e2569d2df2a786c4487570d885a02b34ffb89e809de72664"
+    "evidence": "Against 2.13.2, content-music-pbt kept First Light at four bars with 146 notes at 118, 120, and 128 BPM. Deep changed the 88 drum hits to 108 without moving the counts of 16 bass and 42 keys events. Opened the example in the browser, kept an unapplied draft, saved first-light.v19, and replayed the 146-note file in Studio. Replayed the original at 118 and a 90 BPM edit. Switched examples after saving the room edit. The previous confirmation cleared, and a draft survived the switch until reload.",
+    "fingerprint": "fcd1eeb4cc6fbc5ee3175d5131831a579d5052bf5395bd70f356e595256e115e"
   },
   "music.form": {
     "assessment": "supported",
@@ -806,8 +806,8 @@
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Checked the lesson and directory labels, text input, URL reader, and absence of an import control. The 2.13.2 lesson starts with MIDI pitches 60, 64, 67, and 72. Replaced C5 with B4 in Chromium. The downloaded MIDI had 60, 64, 67, and 71 on beats 0 through 3 and Save WAV returned a RIFF file. The editor rejected the MIDI header as score text.",
-    "fingerprint": "11091583d7ff13593dae70814260582ca72bd728fd3304ac9ad044d9bf7c8cec"
+    "evidence": "Checked the lesson and directory labels, text input, URL reader, and absence of an import control. The 2.13.2 lesson starts with MIDI pitches 60, 64, 67, and 72. Replaced C5 with B4 in Chromium. The downloaded MIDI had 60, 64, 67, and 71 on beats 0 through 3 and Save WAV returned a RIFF file. The editor rejected the MIDI header as score text. Replayed the revised URL reader in the lesson. The same edit produced four notes and a 1146644-byte WAV.",
+    "fingerprint": "b0f8b758033204af7ef9bc09fd6e12f30f6cd0d7e45a4f9f808883149bbbbbf3"
   },
   "music.queue": {
     "assessment": "supported",
@@ -848,8 +848,8 @@
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space. Saved the unplayed draft during a WAV stems export and canceled the render. Encoded slashes kept the original three notes on reload. Download rejected the escape without modifying the draft. A playable DJ submission with an invalid address was rejected before queuing. The next four-second blend completed.",
-    "fingerprint": "21b510de4dded234748dc42b1a38553f8f829c7305c05dd3a86ec9523d66f24a"
+    "evidence": "In Chromium with Music 2.13.2, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space. Saved the unplayed draft during a WAV stems export and canceled the render. Encoded slashes kept the original three notes on reload. Download rejected the escape without modifying the draft. A playable DJ submission with an invalid address was rejected before queuing. The next four-second blend completed. Round-tripped 1532 accepted escaped inputs through the path reader with the same note events. An encoded backslash stayed in its field. Renaming an escaped title to Fixed allowed Embed and Synth hook again.",
+    "fingerprint": "1fa292d4c8a1c8655fb428aaa3b7bd836657a268543cf9bfd9bebd6438d47e72"
   },
   "music.smart": {
     "assessment": "supported",

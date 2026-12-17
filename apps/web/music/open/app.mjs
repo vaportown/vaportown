@@ -44,7 +44,7 @@ function say(message, onScore = false) {
 
 let sourceEditor, dj, playAttempt = 0, seekAttempt = 0;
 let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
-let roll, playback, hookEditor, text = '', firstWarning = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
+let roll, playback, hookEditor, text = '', scoreWarning = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
 let autoMode = 'fade', autoDismissedForPiece = false;
 // The words the listener asked for, and how they were read. Autoplay keeps following them.
@@ -90,9 +90,15 @@ function releaseLandingUrl(push = false) {
   if (text) { address(text, push); showTitle(); }
 }
 
+// Rename changes the title without replaying the score. Keep warnings
+// about the music and check escapes against the current spelling.
+function rewriteWarning() {
+  return scoreWarning || rewriteIssue(text);
+}
+
 /** Take a checked score as the current one and work out what a listener is told about it. */
 function adopt(result, score) {
-  firstWarning = result.warnings[0] ?? rewriteIssue(score);
+  scoreWarning = result.warnings[0] ?? '';
   text = score; track = result.track; performance_ = result.performance; sound = describeSound(performance_);
   const {sections, events, parts} = performance_;
   changes = sections.map((sec, i) => i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into').map(c => c.kind === 'harmony' ? 'new chords' : changeLabel(c)) : []);
@@ -452,9 +458,10 @@ function maintainContinuity(now) {
 // Both forms of Extend write a formatted track. Leave a flagged score
 // intact and pause extension for this song without changing preferences.
 function pauseUnsafeExtension() {
-  if (!firstWarning) return false;
+  const warning = rewriteWarning();
+  if (!warning) return false;
   setAuto(false, false);
-  say('Extend paused. ' + firstWarning);
+  say('Extend paused. ' + warning);
   return true;
 }
 /** While playing in Extend mode: write the next scene early enough that it follows without a gap. */
@@ -880,7 +887,7 @@ function showEmbed() {
   try {
     // A playing tune can use sharps typed in a URL. Spell them as compact
     // score tokens. Reject warnings or a song beyond the live player's limits.
-    if (firstWarning) throw new RangeError(firstWarning);
+    if (scoreWarning) throw new RangeError(scoreWarning);
     const compact = portableText(text);
     performanceFor(compact);
     field.value = embedCode(compact);
@@ -1120,7 +1127,8 @@ function start() {
     if (dj.phase === 'mixing') { say('Finish the crossfade before editing the score.'); return; }
     if (dj.pending && dj.pendingOrigin !== 'auto') { say('Cancel the queued track or let it play before editing.'); return; }
     if ($('text').value !== asLines(text)) { editor(true); say('Apply your score edits before adding a synth hook.'); return; }
-    if (firstWarning) { editor(true); say(firstWarning); return; }
+    const warning = rewriteWarning();
+    if (warning) { editor(true); say(warning); return; }
     if (silent || !hookEditor.show(text, shownSection)) { editor(true); say('Fix the score warnings before adding a synth hook.'); return; }
     cancelComposition();
     previewRecipe();

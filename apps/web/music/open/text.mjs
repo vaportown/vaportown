@@ -28,9 +28,10 @@ export function scoreFromAddress(pathname, hash = '') {
   let raw = /^play\/?$/.test(path) && hash.startsWith('#/') ? hash.slice(2) : path + hash;
   // The score reader decodes each segment once. Preserve nested escapes
   // and whitespace that the editor could mistake for indentation.
+  // A literal backslash would turn into a path separator on reload.
   try {
     const decoded = decodeURI(raw);
-    if (!raw.includes('%25') && !/\s/.test(decoded)) raw = decoded;
+    if (!raw.includes('%25') && !/[\s\\]/.test(decoded)) raw = decoded;
   } catch { /* Let the score reader report malformed escapes. */ }
   let end = raw.length;
   while (end > 0 && raw.charCodeAt(end - 1) === 47) end--;

@@ -268,6 +268,22 @@ async function verifyHooks(browser) {
         assert.ok(await page.locator('#editor').isVisible());
         assert.match(await page.locator('#status').textContent(), /Remove %/);
         assert.equal(await field(page, 'score'), escaped);
+        // Fixing the only escaped part of the score re-enables rewriting.
+        const body = '/tempo=120/p:piano/A=chords:C;p:C4E4;bars:8';
+        await page.goto(base + '/music/v19.Music%2Ftwo' + body + '?auto=off');
+        await ready(page);
+        await tap(page, 'rename');
+        await page.locator('#piece-name').fill('Fixed');
+        await tap(page, 'save-name');
+        assert.equal(await field(page, 'score'), 'v19.Fixed' + body);
+        await tap(page, 'edit');
+        await tap(page, 'embed-score');
+        assert.equal(await page.locator('#embed-status').textContent(), '');
+        assert.ok((await page.locator('#embed-snippet').inputValue()).includes('v19.Fixed'));
+        await page.keyboard.press('Escape');
+        await tap(page, 'close');
+        await page.keyboard.press('h');
+        assert.ok(await page.locator('#hook-editor').isVisible());
       }
       const first = short + '/C=A;chords:E;bars:1/auto=off';
       await page.goto(base + first);

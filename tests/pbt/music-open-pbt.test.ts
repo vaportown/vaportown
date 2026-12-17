@@ -66,6 +66,23 @@ test("an encoded path separator stays inside one score setting across reloads", 
   }));
 });
 
+test("an escaped backslash stays in its segment on player and fragment reload", () => {
+  for (const mark of ["%5C", "%5c"]) {
+    for (const score of [
+      "v19.Two" + mark + "parts%2Fone/p:piano/A=chords:C;p:C4E4",
+      "v19.Foo/p:piano.rev20" + mark + "bar/A=chords:C;p:C4E4",
+    ]) {
+      for (const path of ["/music/" + score, "/music/play/#/" + score]) {
+        const url = new URL(path, "https://vapor.town");
+        const read = scoreFromAddress(url.pathname, url.hash);
+        assert.equal(read, score);
+        assert.equal(asScore(asLines(read)), score);
+        assert.equal(scoreURL(read), scoreURL(score));
+      }
+    }
+  }
+});
+
 test("escaped whitespace cannot turn a new part into a continuation in the editor", () => {
   for (const mark of ["%09", "%20", "%0D", "%0a", "%E3%80%80"]) {
     const source = "v19.Pulse/auto=off/" + mark + "p:piano/A=chords:C;p:C4E4G4";
