@@ -306,7 +306,7 @@ export function stagePublicText(build, out, config, required, visitSource) {
   const names = readdirSync(build, { recursive: true, withFileTypes: true })
     .filter((item) => item.isFile())
     .map((item) => relative(build, join(item.parentPath, item.name)))
-    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name) || name === "news.json" || name === "news/feed.xml")
+    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name) || name === "news.json" || name === "news/feed.xml" || name === "news/rss.xml")
     .sort();
   assert.ok(names.includes("index.html") && names.includes("index.md"), "Run npm run build before reviewing the site.");
   for (const name of names) {

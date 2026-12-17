@@ -83,6 +83,19 @@ function dailyWake(spec, now = Date.now()) {
   return { kind: "interval", every_secs: 86400, next_at_secs: (next > now ? next : next + 86400000) / 1000 };
 }
 
+function editorialBrief(spec, targetCwd) {
+  return {
+    title: spec.title,
+    project: "vaportown",
+    cwd: targetCwd,
+    instructions: buildInstructions(spec, targetCwd),
+    work_class: spec.workClass,
+    daily_microfuel: spec.dailyFuel * 1_000_000,
+    capacity_microfuel: spec.capacityFuel * 1_000_000,
+    estimate_microfuel: spec.estimateFuel * 1_000_000,
+  };
+}
+
 function cmdStatus() {
   const specs = loadMissionSpecs();
   let doctor;
@@ -115,7 +128,12 @@ function cmdStatus() {
       if (spec.dailyUtc) {
         const issues = [];
         if (live.status !== "active") issues.push("inactive");
-        if (wake?.every_secs !== spec.everySeconds || next.slice(11, 16) !== spec.dailyUtc) issues.push("schedule differs");
+        const expected = editorialBrief(spec, live.brief?.cwd);
+        if (!live.brief?.cwd || Object.entries(expected).some(([k, value]) => live.brief[k] !== value)) {
+          issues.push("brief differs from this checkout (compare with origin/main)");
+        }
+        if (wake?.kind !== "interval" || wake.every_secs !== spec.everySeconds ||
+            next.slice(11, 19) !== spec.dailyUtc + ":00") issues.push("schedule differs");
         if (!live.active_run_id && Date.now() > due + 15 * 60_000) issues.push("wake overdue");
         if (live.active_run_id) {
           const runs = JSON.parse(runVapor(["mission", "passes", spec.missionId])).passes;
@@ -130,11 +148,13 @@ function cmdStatus() {
             // The top-level needs_you count covers the entire host.
             try {
               const { notifications } = JSON.parse(runVapor(["notification", "ls", "--session", pass.id]));
-              if (notifications.some(n => n.refs?.session === pass.id && n.state === "open" && n.need === "permission")) {
-                issues.push("permission request in " + pass.id + " (check the terminal before retrying)");
+              for (const need of ["permission", "question", "error"]) {
+                if (notifications.some(n => n.refs?.session === pass.id && n.state === "open" && n.need === need)) {
+                  issues.push(need + " in " + pass.id + " (check the terminal before retrying)");
+                }
               }
             } catch {
-              issues.push("could not check pending permissions for this pass");
+              issues.push("could not check pending notifications for this pass");
             }
           }
         }
@@ -184,7 +204,7 @@ function cmdSetup(args) {
   }
 
   for (const spec of specs) {
-    const instructions = buildInstructions(spec, targetCwd);
+    const fields = editorialBrief(spec, targetCwd);
     const existing = byId.get(spec.missionId);
     if (spec.dailyUtc) dailyWake(spec);
     const wakeArgs = spec.everySeconds
@@ -195,7 +215,7 @@ function cmdSetup(args) {
         "mission",
         "create",
         spec.missionId,
-        instructions,
+        fields.instructions,
         "--title",
         spec.title,
         "--project",
@@ -230,14 +250,7 @@ function cmdSetup(args) {
         : { kind: "event", key: spec.wakeEventKey };
       const nextBrief = {
         ...current.brief,
-        title: spec.title,
-        project: "vaportown",
-        cwd: targetCwd,
-        instructions,
-        work_class: spec.workClass,
-        daily_microfuel: spec.dailyFuel * 1_000_000,
-        capacity_microfuel: spec.capacityFuel * 1_000_000,
-        estimate_microfuel: spec.estimateFuel * 1_000_000,
+        ...fields,
         wake: wakeObj,
       };
       if (isDeepStrictEqual(current.brief, nextBrief)) {

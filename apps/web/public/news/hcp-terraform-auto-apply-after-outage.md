@@ -3,7 +3,8 @@
 > Standard and Premium customers can save older audit records before December 28.
 
 - Canonical URL: https://vapor.town/news/hcp-terraform-auto-apply-after-outage
-- Published: 2026-12-15
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-16T02:29:52.786Z
 - Discovery channels: Hacker News, X feed
 - Reading time: 1 min
 

@@ -7,6 +7,7 @@ import { isNewsDataset, renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP }
 import news from "../news.generated.json";
 import { promptDayLink } from "../prompt-day-links";
 import { newsBookmarks } from "../../lib/news-bookmarks";
+import { NewsByline } from "../../components/NewsByline";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
 import { SETUP } from "../guide-setup";
 import { MAC_SECTIONS, MAC_TITLE } from "../mac";
@@ -244,7 +245,8 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
         {page ? (
           <>
             <h1 id={path === "/vlint" ? "start" : undefined}>{harnessText(page.title)}</h1>
-            {page.date && <time dateTime={page.date}>{path.startsWith("/compare/") ? "Reviewed " : ""}{page.date}</time>}
+            {newsTopics.has(path) ? <p><NewsByline topic={newsTopics.get(path)!} /></p> :
+              page.date && <time dateTime={page.date}>{path.startsWith("/compare/") ? "Reviewed " : ""}{page.date}</time>}
             {page.description && <p>{harnessText(page.description)}</p>}
             {(path.startsWith("/tools/") || path === "/models" || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}
             <MarkdownView

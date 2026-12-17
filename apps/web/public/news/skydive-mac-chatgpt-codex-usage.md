@@ -3,7 +3,8 @@
 > OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.
 
 - Canonical URL: https://vapor.town/news/skydive-mac-chatgpt-codex-usage
-- Published: 2026-12-15
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-15T23:00:28.290Z (Updated 2026-12-17T12:48:01.480Z)
 - Discovery channels: TBPN, Hacker News
 - Reading time: 1 min
 
@@ -18,7 +19,7 @@ Steve Way tells Skydive where to cut a clip in Adobe Premiere, then asks it to m
 
 ## Who can use it
 
-OpenAI began rolling out Skydive on December 14 in the ChatGPT desktop app for macOS 26 and later. Business Premium seats have access wherever ChatGPT is available. Pro plans exclude the UK, Switzerland and the European Economic Area.
+OpenAI began rolling out Skydive on December 14 in the ChatGPT desktop app for macOS 26 and later. Business Premium seats have access wherever ChatGPT is available. Pro plans exclude the UK, Switzerland, and the European Economic Area.
 
 Skydive needs permission to see the screen and a separate permission to click and type. You can ask it to point out a control before you let it make a change.
 
@@ -38,11 +39,17 @@ Everyone with access gets Default speed. At launch, only Pro 500 includes Fastes
 
 Open Settings and select Usage for the remaining allowance and reset times. OpenAI says text chats on Instant remain unlimited even after you reach the shared limit.
 
+When the included allowance runs out, a task can continue spending available credits. Muting the microphone stops listening. Select Stop to end the task.
+
 [OpenAI Help Center](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) · [ChatGPT release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)
 
 ## Limits
 
 OpenAI ran the tests. A faster click says little about how often a task needs a correction, and Fastest spends the shared allowance more quickly.
+
+## Related on Vapor
+
+- [Compare coding agent usage limits](https://vapor.town/docs/coding-agent-pricing-and-quotas): Check whether a short usage window or a weekly cap interrupted your coding session before changing plans.
 
 ## Primary sources
 
@@ -57,4 +64,4 @@ OpenAI ran the tests. A faster click says little about how often a task needs a 
 
 ---
 
-Vapor News drafted this brief with Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-15.
+Vapor News drafted this brief with Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-17.

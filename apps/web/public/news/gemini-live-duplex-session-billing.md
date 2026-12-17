@@ -1,17 +1,18 @@
-# Gemini Live Duplex 1 bills open sessions even during silence
+# Paid Gemini Live Duplex 1 sessions bill for silence
 
-> Google also shipped Gemini Live 1 at token rates. Teams moving from Gemini 4 Live should check history seeding and inline media rules.
+> Ten minutes of audio cost $0.90 on the paid tier. Ending or detaching the session stops the clock.
 
 - Canonical URL: https://vapor.town/news/gemini-live-duplex-session-billing
-- Published: 2026-12-16
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-17T05:18:59.643Z (Updated 2026-12-17T12:48:01.480Z)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 
 ---
 
-Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16 on Free and Paid tiers. Duplex 1 streams simultaneous audio and video on v1beta, and paid sessions bill per second from connect to disconnect even during silence.
+Google charges for every second a paid Gemini Live Duplex 1 session stays connected, even when nobody speaks. At $0.09 a minute, 10 minutes of audio alone cost $0.90 before any reasoning charges. The free tier has no session fee.
 
-[Google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1) · [Gemini Live Duplex 1 documentation](https://aistudio.google.com/docs/models/gemini-live-duplex-1.md) · [Gemini Live 1 documentation](https://aistudio.google.com/docs/models/gemini-live-1.md)
+[Gemini Live Duplex 1 documentation](https://aistudio.google.com/docs/models/gemini-live-duplex-1.md)
 
 ## Gemini Live 1 and Gemini Live Duplex 1
 
@@ -20,30 +21,32 @@ Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16 on Free an
 | Release stage | Stable, rolling out in Gemini app | v1beta only |
 | API transport | Live Interactions and Bidi WebSocket | Live Interactions only |
 | Languages | 70+ languages | Optimized for English |
-| Paid billing | Per token, 95% cache discount | $0.09/min audio ($0.105 with video) plus thinking tokens |
+| Paid billing | Per token, 95% off cached input | $0.09/min audio ($0.105 with video) plus thinking tokens |
 | Session timeout | 1 hour disconnected | 60 seconds idle or detached |
 
 [Google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1) · [Gemini Live Duplex 1 documentation](https://aistudio.google.com/docs/models/gemini-live-duplex-1.md) · [Gemini Live 1 documentation](https://aistudio.google.com/docs/models/gemini-live-1.md)
 
-## Two meters and a WebSocket keepalive on Duplex 1
+## When the clock stops
 
-Gemini Live Duplex 1 (`gemini-live-duplex-1`) listens, watches 1 FPS video, and speaks on one timeline without turn pauses. Background reasoning and function calls bill separately at $1.50 per million input tokens, $7.50 output, and $0.075 implicitly cached input. Until Google ships its planned $0.02 per minute standby rate, open paid sessions bill at full session rates during silence.
+Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16. Duplex 1 can listen and speak at the same time. End the session with `interaction.complete` or detach with `interaction.disconnect` to stop session charges. Google lists a $0.02 per minute standby rate as a future option.
 
-WebRTC sessions ending with no conversation incur a 15-second minimum per interaction, while WebSocket sessions bill exact whole seconds. Over direct WebSockets, clients must stream zero-PCM silence chunks every 100 ms to 500 ms to avoid stalling or triggering the 60-second idle timeout.
+On WebRTC, Google charges for at least 15 seconds per `interaction.id` if the session ends without a conversation. WebSocket sessions use whole seconds with no minimum. To keep a direct WebSocket connection open, send silent audio every 100 to 500 milliseconds. The session clock keeps running.
+
+On the paid tier, Google bills background reasoning and tool calls separately. A million text input tokens cost $1.50, or $0.075 for implicitly cached input. A million output tokens cost $7.50.
 
 [Google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1) · [Gemini Live Duplex 1 documentation](https://aistudio.google.com/docs/models/gemini-live-duplex-1.md)
 
 ## Upgrading production voice agents to Gemini Live 1
 
-Gemini Live 1 (`gemini-live-1`) keeps Gemini 4 Live’s paid token rates across over 2,000 preset voices, including $3.00 per million audio input tokens and $12.00 audio output. Implicit caching adds a 95% discount on cached input tokens. Apps on `BidiGenerateContent` WebSockets and partner integrations can upgrade by changing the model name.
+Gemini Live 1 keeps Gemini 4 Live’s paid token rates, including $3 per million audio input tokens and $12 per million audio output tokens. Apps using `BidiGenerateContent` can change the model name if they already send media inline and need no model history.
 
-Two migration catches apply: media must be sent inline rather than by File API URI, and `BidiGenerateContent` omits `setup.history_config` and model-turn history seeding. Teams needing that seeding can use create-time silent input on the Live Interactions API or stay on `gemini-4-live`, which has no announced shutdown date.
+Gemini Live 1 rejects File API links. Its `BidiGenerateContent` interface omits `setup.history_config` and cannot seed prior model turns. To supply earlier context, pass silent input when creating a Live Interactions session or stay on `gemini-4-live`. Google has announced no shutdown date for that model.
 
 [Google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1) · [Gemini Live 1 documentation](https://aistudio.google.com/docs/models/gemini-live-1.md)
 
 ## Limits
 
-Live Interactions sessions require setting `store` to false on both models, disabling cross-session persistence. Google advises against using Duplex 1 in always-on apps because continuous capture can record bystanders, and says voice quality outside English may vary.
+Both models require `store` to be false on Live Interactions, so history doesn’t persist across sessions. Google advises against always-on Duplex apps because they can capture bystanders. Voice quality may vary outside English.
 
 ## Primary sources
 
@@ -57,4 +60,4 @@ Live Interactions sessions require setting `store` to false on both models, disa
 
 ---
 
-Vapor News drafted this brief with Gemini 4 Neon. AI review by an independent Antigravity agent. Primary sources checked on 2026-12-17.
+Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Antigravity agent. Primary sources checked on 2026-12-17.

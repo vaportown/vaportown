@@ -3,7 +3,8 @@
 > Windows Insider Preview builds go UEFI-only in January 2027. Generation 1 VMs and Legacy BIOS installs cannot upgrade, while supported releases keep updates.
 
 - Canonical URL: https://vapor.town/news/windows-legacy-bios-boot-removal
-- Published: 2026-12-16
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-17T05:18:59.643Z
 - Discovery channels: Hacker News
 - Reading time: 2 min
 

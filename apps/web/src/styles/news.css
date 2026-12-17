@@ -142,7 +142,7 @@
 .vn-list .vn-eyebrow { display: grid; margin-bottom: 0; }
 .vn-list p { margin-top: 0; }
 .vn-list article + article { border-top: var(--line); }
-.vn-method { border-block: var(--line); padding-block: 22px; }
+.vn-method { border-block: var(--line); padding-block: 22px; scroll-margin-top: var(--anchor-offset, 88px); }
 .vn-method h2 { font-size: 18px; }
 .vn-method p { max-width: 78ch; margin-block: 10px; color: var(--muted); font-size: 14px; }
 

@@ -24276,9 +24276,9 @@
       "maxAgeDays": 90
     },
     "news.provenance": {
-      "statement": "Vapor News publishes the same source titles, links, and review date in the HTML and Markdown of each dated brief. The JSON feed, both RSS addresses, and article metadata use the same archive.",
+      "statement": "Vapor News publishes the same source titles, links, and review date in the HTML and Markdown of each dated brief. The JSON feed, both RSS addresses, and article metadata use the same archive. Each byline links to the reporting method and corrections channel. The sharing image and last substantive change follow the article. Story review precedes the independent PR review.",
       "scope": "Publication of the editorial record. Assess the reporting and the underlying sources separately for each brief.",
-      "review": "Compare changed entries in news/topics.json with the cited artifacts. Run the News checks and build the site. Match each source title to its URL in the article and Markdown, check the reviewer and date, and compare the NewsArticle citations and both feeds. Change a link in a disposable build and confirm the published review fails.",
+      "review": "Compare changed entries in news/topics.json with the cited artifacts. Run the News checks and build the site. Match each source title to its URL in the article and Markdown, check the reviewer and date, and compare the NewsArticle citations and both feeds. Change a link in a disposable build and confirm the published review fails. Check the private story review against the final wording and originals. Test a changed draft, an unsupported exception, and a missing estimate. Follow the byline and a related link. Inspect the preview and the dates in the sitemap, HTML, and both feeds.",
       "sources": [
         {
           "path": "news/topics.json",
@@ -24390,8 +24390,8 @@
         {
           "path": "apps/web/blog/build.mjs",
           "range": {
-            "start": "for (const item of NEWS_NAV_ITEMS) {",
-            "end": "citation: item.citationUrls,"
+            "start": "await writeNewsCards(distClientDir, archive.topics);",
+            "end": "mainEntityOfPage: newsUrl,"
           }
         },
         {
@@ -24403,7 +24403,7 @@
         },
         {
           "path": "scripts/content-review.mjs",
-          "line": ".filter((name) => /\\.(html|md)$/.test(name) || expected.has(name) || name === \"news.json\" || name === \"news/feed.xml\")"
+          "line": ".filter((name) => /\\.(html|md)$/.test(name) || expected.has(name) || name === \"news.json\" || name === \"news/feed.xml\" || name === \"news/rss.xml\")"
         },
         {
           "path": "scripts/content-review.mjs",
@@ -24415,6 +24415,58 @@
         {
           "path": "scripts/content-review.mjs",
           "line": "const fields = document === \"news.json\" ? newsFields(lines) : releaseFields(lines);"
+        },
+        {
+          "path": "apps/web/blog/build.mjs",
+          "line": "...NEWS_SITEMAP.keys(),"
+        },
+        {
+          "path": "apps/web/blog/build.mjs",
+          "line": "(path) => NEWS_SITEMAP.get(path) ?? modelLastModified(path),"
+        },
+        {
+          "path": "apps/web/src/components/NewsByline.tsx"
+        },
+        {
+          "path": "apps/web/src/data/news-article-meta.ts"
+        },
+        {
+          "path": "apps/web/src/data/blog/ReadingPage.tsx",
+          "line": "{newsTopics.has(path) ? <p><NewsByline topic={newsTopics.get(path)!} /></p> :"
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "line": "<NewsByline topic={topic} />"
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "line": "<p>{NEWS_PUBLISHER_NOTE} <a href={NEWS_CORRECTIONS_URL}>Request a correction on GitHub</a>.</p>"
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "line": "if (topic) applyDocumentMeta(newsArticleMeta(topic));"
+        },
+        {
+          "path": "apps/web/src/data/route-meta.ts",
+          "line": "ogImage: \"/og/vapor-news.png\","
+        },
+        {
+          "path": "scripts/news-draft.mjs",
+          "range": {
+            "start": "function reviewFinding(finding, draft, documents) {",
+            "end": "export async function reviewDraft(draft, originals, model = invokeAgyStructured) {"
+          }
+        },
+        {
+          "path": "scripts/news-draft.mjs",
+          "range": {
+            "start": "const assessment = await assessDraft(article, item.originals, model);",
+            "end": "return { topic: { ...article, review: { ...review, reviewer: \"Gemini 4 Carbon\" } }, issues: [] };"
+          }
+        },
+        {
+          "path": "news/mission.json",
+          "pointer": "/stages/2/verification"
         }
       ],
       "targets": [
@@ -24431,14 +24483,14 @@
       "mentions": [
         "Primary sources checked on",
         "Reporting on AI tools, open source",
-        "We follow TBPN, Hacker News and X for leads",
+        "We follow TBPN, Hacker News, and X for leads",
         "\"sourceCheckedAt\":"
       ],
       "maxAgeDays": 180
     },
     "news.schedule": {
-      "statement": "The News Mission uses a daily interval anchored at 23:45 UTC. The editorial helper requests an earlier pass with a wake. Event signals require a Mission waiting for the matching key.",
-      "review": "Check the interval, UTC time, next wake and Mission ID. Follow setup for a new and a saved brief using a recording substitute for vapor. Inspect the next interval across midnight. Compare the wake and event branches in the pinned host. Do not start a live pass for this check.",
+      "statement": "The News Mission uses a daily interval anchored at 23:45 UTC. The editorial helper requests an earlier pass with a wake. Event signals require a Mission waiting for the matching key. Status compares the installed brief and checks for open permissions, questions, and errors on the running session.",
+      "review": "Check the interval, UTC time, next wake and Mission ID. Follow setup for a new and a saved brief using a recording substitute for vapor. Inspect the next interval across midnight. Compare the wake and event branches in the pinned host. Do not start a live pass for this check. Test a stale brief, an idle alert, an active reservation, and another session’s permission without exposing its message.",
       "sources": [
         {
           "path": "news/mission.json",
@@ -24536,6 +24588,25 @@
             "start": "MissionAction::Wake => mission.pending_wake = true,",
             "end": "return Err(\"Mission is not waiting for this event key\".into());"
           }
+        },
+        {
+          "path": "news/mission.json",
+          "pointer": "/stages/3/verification"
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "line": "const fields = editorialBrief(spec, targetCwd);"
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "const stageLines = spec.stages",
+            "end": ".join(\"\\n\\n\");"
+          }
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "line": "stageLines,"
         }
       ],
       "terms": [
@@ -25191,6 +25262,49 @@
       ],
       "review": "Run vapor tui inside a local Rex pane. Check focus and an older host. Fill the tab and compare a running program with an exited program. Lose a launch reply, close the editor, search, and reopen the draft. Compare Enter on the unchanged draft with an explicit retry. Compare direct dispatch and a configured route.",
       "maxAgeDays": 60
+    },
+    "news.research": {
+      "statement": "The News brief distinguishes exact keyword estimates from missing data. Web totals cover News pages and separate provisional dates. The private report checks indexing at 48 hours and seven days.",
+      "review": "Try a different keyword, a missing volume, a zero, and a wrong country. Compare day, page, and query rows from Search Console. Check an incomplete day, a quiet day, a failed URL inspection, and a repeat at both milestones. Keep the data private.",
+      "sources": [
+        {
+          "path": "scripts/news-search.mjs"
+        },
+        {
+          "path": "scripts/news-seo.mjs",
+          "range": {
+            "start": "function exactOverview(rows, seedKeyword, country) {",
+            "end": "function queryAhrefsCli(seeds, country, remaining, run, primary) {"
+          }
+        },
+        {
+          "path": "scripts/news-seo.mjs",
+          "range": {
+            "start": "export function lookupAhrefsKeywords(seeds, country = \"us\",",
+            "end": "export function loadVaporSiteInventory() {"
+          }
+        },
+        {
+          "path": "scripts/news-seo.mjs",
+          "range": {
+            "start": "export function deriveKeywordSeeds(title, primaryEntity, pillar, publicTitles = []) {",
+            "end": "export function buildPrivateSeoBrief(candidate, gscSnapshot = null, options = {}) {"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "line": "const gscSnapshot = pending.length ? querySearchConsoleSnapshot() : null;"
+        },
+        {
+          "path": "news/mission.json",
+          "pointer": "/stages/1/verification"
+        }
+      ],
+      "terms": [
+        "keyword-map.json",
+        "search-inspections.json"
+      ],
+      "maxAgeDays": 180
     }
   }
 }

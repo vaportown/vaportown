@@ -3,7 +3,8 @@
 > An open-model advocacy group wants Congress to reject H.R. 11301. The House proposal sets different rules for people who share models and those who download them.
 
 - Canonical URL: https://vapor.town/news/trace-act-id-ai-model-downloads
-- Published: 2026-12-15
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-15T23:00:28.290Z
 - Discovery channels: X feed
 - Reading time: 1 min
 

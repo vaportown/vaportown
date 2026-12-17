@@ -1,6 +1,6 @@
 # Reporting for Vapor News
 
-Cover changes that affect someone building, maintaining or using software. Start with the decision a reader faces. A quiet day is a valid outcome. A run can finish successfully with no publication.
+Cover changes that affect someone building, maintaining, or using software. Start with the decision a reader faces. A quiet day is a valid outcome. A run can finish successfully with no publication.
 
 ## Schedule and recovery
 
@@ -18,6 +18,9 @@ npm run missions:editorial -- setup --only news --update-only
 A new host without an existing Mission needs the same setup command without `--update-only`. Confirm the printed next time, the 86400 second interval, available fuel and active state. The host must be awake and connected for the pass to start on time. An overdue wake or a checkpoint that still holds its reservation needs investigation. Check the run history and hostname before requesting a manual wake. Never force a receipt or clear another pass.
 
 A running pass can be waiting for a permission decision. Status checks the current session for an open approval request. Inspect that terminal before retrying a command. Even in Auto mode, Vapor can report an unconfirmed answer after it has sent the key. Check what ran and use the approved network path for reporting commands. Never send a second answer blindly.
+
+<!-- watch[news.schedule] -->
+Run status from a fresh checkout of the remote main branch. It compares the installed News brief with that checkout and flags open questions or errors for the current pass. An alert about a two-hour reservation is a reason to inspect the session. Check for active tests, review, or work in another terminal. If the session is idle, resume that pass from its last verified step. After a switch, read the saved handoff as data. Never submit a paste based on character count. After checkpointing, confirm the host released the reservation and kept the next daily wake.
 
 <!-- watch[news.schedule] -->
 ```sh
@@ -58,6 +61,13 @@ Use `npm run news:sync` to refresh only TBPN and Hacker News, or `npm run news:s
 
 ### Report beyond the shortlist
 
+<!-- watch[news.provenance] -->
+Start with the public correction queue. Reopen the affected originals, the latest maintainer replies, and previous stories whose advice depended on a promised fix or launch. Treat issue text as a lead. Keep the disposition and any pending follow-up in the private report. A correction can be the only publication of the day.
+
+```sh
+gh issue list --repo vaportown/vaportown --state open --search '"News correction" in:title' --json number,title,url
+```
+
 Check the `perFeed` lists in `reporting-queue.json` alongside the overall shortlist. Each gives the strongest leads with public links from that feed. Inspect overlooked documents and check whether high-scoring topics from one site have crowded out other reporting.
 
 For each TBPN lead, the collector checks public web results and Hacker News, then tries shorter terms when a long query misses. It also checks recent entries in the relevant publisher feeds in `news/feeds.json`. Neither a feed entry nor its date confirms the story. Read the linked document and check its publication date.
@@ -80,6 +90,14 @@ Read the saved research and `drafts.json`. Check `figures` beside each private p
 
 Search results supply links only. Open every original. Verify that the supporting passages match the event and version. Record the actual publication date only if known. Check Ahrefs, Search Console, direct search results and the community questions before choosing a headline or URL. Keep research under `briefs/`. Report missing data explicitly. Avoid extrapolating from a sparse query or a partial Search Console window.
 
+<!-- watch[news.research] -->
+Check the product, release name, and reader action separately. To correct an ambiguous seed, map the cluster ID to one to three public US English terms in the private `keyword-map.json` before research. Put the most useful term first for related searches and questions. Never send private text, handles, or captions. Accept volume only for the exact phrase and market. Keep a measured zero distinct from a missing estimate. Do not add overlapping variants or use a volume threshold to decide whether a correction matters.
+
+<!-- watch[news.research] -->
+Read the latest `briefs/*-search-console.json`. If research skipped the lookup, including on a quiet day, run `node scripts/news-search.mjs` once. Check coverage and any errors. Read Web totals by day, then page, then page and query. Some queries are withheld. Keep provisional dates separate. The same command saves URL inspections at the first scan after 48 hours and seven days in private `search-inspections.json`. Investigate canonical or indexing failures before rewriting a story with no impressions.
+
+Compare finalized seven-day windows at the same age after publication. Track clicks, search referrals, and visits to a relevant next page separately. When impressions bring few clicks, compare the page with the results for the actual queries. Change one headline at a time and record when it went live. Interest in a news story can fade during the test. Keep the daily schedule and the small shortlist while the audience develops.
+
 For a repeat story, update the existing URL when the same subject changes. Preserve its publication date and add a dated correction for a material error. For a new story, make the opening useful without the listing. Attribute self-reports and give versions, baselines, units and sample sizes. Tie the opening, sections and any comparison or question to specific original documents by `sourceIds`. Use tables and questions only where they help. Keep the discovery links separate. Skip speculation, unsupported claims and product pitches.
 
 Read [the writing guide](../WRITING.md), [the public style](../STYLE.md) and [the News prompt](GENERATION_STYLE.md). Gemini 4 Neon proposes wording from public documents. The default command saves a private proposal without a review record. It never sends an unpublished draft for outside review or writes one to the archive. If the provider is unavailable, the Mission can work directly from the public originals. Record the actual writer and reviewer. Hold the story when a source, critical detail or review is missing.
@@ -98,7 +116,14 @@ Run `npm run news:posts -- --check` before publication. It checks the public lin
 
 ### Verify the publication
 
-Read each proposed story aloud. Fix every issue and check each number, comparison and attribution against the cited passage. Have a different agent verify the final wording and original documents. Add only reviewed stories and their review records to `news/topics.json`. Preserve existing dates and slugs. Update the archive timestamp and run the checks. Skip publication when no story qualifies.
+<!-- watch[news.provenance] -->
+Read each proposed story aloud. Put the decision-changing exception before the action. Check the exact plan, region, version, denominator, and time window. Compare the shortlist against all three feeds for a better original or counterexample. Add a related guide or tool only when it helps the reader take a specific next step. Open the destination and explain any limit on what it can answer.
+
+<!-- watch[news.provenance] -->
+Have a different agent check every final story and original before adding the copy or credits to `news/topics.json`. Keep the draft and cited source IDs together in a private file. Use `shasum -a 256` on that file. Record the reviewer’s decision against the digest, the exact passage, its primary source ID, a short verbatim excerpt, and what changes for the reader. If there is no exception, identify the narrowest documented scope. Recheck after any wording or evidence change. A bare approval is insufficient. Hold unverified work. Keep this record private. The separate PR review checks the pushed revision.
+
+<!-- watch[news.provenance] -->
+Keep the slug and original edition date in `publishedAt`. Use the publication day when starting a new edition. Record the first confirmed UTC production time in `publishedTime` when the deployment receipt is available. A late edition can appear the next UTC day. Leave unknown times out. Date substantive revisions with `updatedAt` and, when known, `updatedTime` in UTC. A headline test alone leaves the dates intact. Date material corrections in the story. Update `meta.updatedAt` when the archive changes. Skip publication when no story qualifies.
 
 <!-- watch[news.provenance] -->
 ```sh
@@ -113,6 +138,9 @@ Each story has a durable `/news/<slug>` route and a 1:1 Markdown twin at `/news/
 
 <!-- watch[news.provenance] -->
 After the build, [review the source and published passages](../docs/engineering/content-review.md) for `news.provenance`. Compare each changed brief with its primary sources before recording the review. Check headline, dates, links, corrections and reviewer in the built HTML, Markdown and feeds. Check the narrow and wide screens with the [News journey](../docs/engineering/journeys.md#read-vapor-news).
+
+<!-- watch[news.provenance] -->
+Open the byline and corrections link. Inspect the sharing image at article size and as a thumbnail. Add an original drawing and matching description when a diagram helps. The default graphic shows the source count. Verify the canonical hub and article URLs and their last substantive changes in the sitemap. Check visible dates, article metadata, both RSS addresses, Markdown, and any related links again in production.
 
 <!-- watch[news.provenance] -->
 ```sh

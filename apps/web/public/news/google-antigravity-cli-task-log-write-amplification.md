@@ -3,7 +3,8 @@
 > One user reported 287 GB of writes while a log grew to 25 MB. A Mac tester explains why the problem seemed to persist after the update.
 
 - Canonical URL: https://vapor.town/news/google-antigravity-cli-task-log-write-amplification
-- Published: 2026-12-14 (Updated 2026-12-15)
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-14T17:35:17.270Z (Updated 2026-12-15)
 - Discovery channels: Hacker News
 - Reading time: 1 min
 

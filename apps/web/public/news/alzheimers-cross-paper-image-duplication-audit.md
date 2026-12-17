@@ -3,7 +3,8 @@
 > Casey Handmer says he found matches across papers from 17 groups. Missing images prevented him from testing how often his method misses known cases.
 
 - Canonical URL: https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit
-- Published: 2026-12-14 (Updated 2026-12-15)
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-14T16:33:41.694Z (Updated 2026-12-15)
 - Discovery channels: Hacker News
 - Reading time: 1 min
 

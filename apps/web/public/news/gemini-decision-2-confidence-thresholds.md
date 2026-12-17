@@ -3,7 +3,8 @@
 > Google’s API can now return a probability below 1% for a yes or no question.
 
 - Canonical URL: https://vapor.town/news/gemini-decision-2-confidence-thresholds
-- Published: 2026-12-15
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-16T02:29:52.786Z
 - Discovery channels: Hacker News
 - Reading time: 1 min
 

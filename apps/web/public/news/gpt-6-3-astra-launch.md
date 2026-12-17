@@ -3,7 +3,8 @@
 > OpenAI’s release puts a price on each benchmark task and describes how one tester used the model to translate graphics code for Apple devices.
 
 - Canonical URL: https://vapor.town/news/gpt-6-3-astra-launch
-- Published: 2026-12-14 (Updated 2026-12-15)
+- By [Vapor News](https://vapor.town/news#reporting)
+- Published: 2026-12-14T16:33:41.694Z (Updated 2026-12-15)
 - Discovery channels: TBPN
 - Reading time: 1 min
 

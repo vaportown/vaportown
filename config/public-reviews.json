@@ -872,8 +872,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the Redis signing-key rotation, Gemini Live Duplex 1 and Windows Legacy BIOS briefs with eight primary documents and three separate discussions. Independent reviews confirmed both normalized Redis documentation links, the Gemini cached-input discount, and the Azure backup and disk prerequisites. Checked all 20 built briefs for matching HTML and Markdown headlines, source titles and URLs, reviewer and date, and NewsArticle primary citations. Verified the interactive archive, JSON, Markdown and both RSS addresses against the same source. Replaced an APT documentation href in a disposable copy and confirmed the verifier rejected it. Replayed all 13 News reading steps on the corrected build.",
-    "fingerprint": "23f3ae3f853524ace06ae5babb01344ff065581b8aef88f712b384bd4712323b"
+    "evidence": "Compared the five revised briefs with their primary documents and independent final wording review. Confirmed the Gemini billing minimum, Fly regional and compliance limits, Skydive credit use, OpenRouter paid-input denominator, and DeepSeek release. Verified initial production times against successful deployment receipts. All 20 articles, Markdown, JSON, both RSS feeds, bylines, dates, and 21 sharing images passed build checks. The publication verifier rejected altered citation, author, next link, image, sitemap date, and both damaged feeds. The 320 px and desktop journey passed byline recovery, bookmarks, and the no-script checks.",
+    "fingerprint": "af0ede06e5c6b72bce034f016bf8cd38779833eb8c593c8ded14a0d76564db9d"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -1105,9 +1105,9 @@
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Compared the build, sitemap, directory and both LLM exports with Worker GET and HEAD behavior. The prompt page and Markdown edition replace the essay. Old HTML, Markdown and JSON addresses redirect to their counterparts. The static buildlog retains its full text and a link to the archive.",
-    "fingerprint": "73b716264c8a44accc62560e94e24c0ced6ffa7f9d864f04c32e652a2c51ce4e"
+    "date": "2026-12-17",
+    "evidence": "Built the site from the reviewed archive. Compared both generated llms files byte for byte through the Worker asset binding at the canonical and mirror hosts with GET and HEAD, including preview origin rewriting. The integration suite exercised Markdown negotiation. Verified the privacy HTML and Markdown URLs, the News hub and 20 canonical article URLs and dates in sitemap.xml. News Markdown and both feeds remain accessible as alternate formats. The verifier rejected a stale lastmod.",
+    "fingerprint": "2b576c874ef61f8d485352fcbc177192c7b48ab654d93353dddcddbcc0276c8b"
   },
   "site.event-forwarding": {
     "assessment": "supported",

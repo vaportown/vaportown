@@ -90,6 +90,14 @@ async function checkSources(page, topic) {
   assert.deepEqual(await read("#sources a"), originals.map(s => s.url));
   assert.deepEqual(await read("#discussion a"), topic.sources.filter(s => s.channel !== "primary").map(s => s.url));
   assert.equal(await page.locator(".vn-back a:last-child").getAttribute("href"), "/news/" + topic.slug + ".md");
+  const image = "https://vapor.town/og/news-" + topic.slug + ".png";
+  await page.locator(`meta[property="og:image"][content="${image}"]`).waitFor({ state: "attached" });
+  assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute("content"), image);
+  assert.equal(await page.locator('meta[property="og:video"]').count(), 0);
+  const times = await page.locator(".vn-headline .vn-eyebrow time").evaluateAll(els => els.map(el => el.dateTime));
+  assert.equal(await page.locator('meta[property="article:published_time"]').getAttribute("content"), times[0]);
+  assert.equal(await page.locator('meta[property="article:modified_time"]').getAttribute("content"), times.at(-1));
+  assert.deepEqual(await read("#related a"), topic.relatedLinks.map(link => link.href));
   return Math.round((await page.locator(".vn-headline .vn-citations a").first().boundingBox()).y);
 }
 
@@ -191,7 +199,26 @@ try {
   }, section.id);
   await checkBookmark(plain, section);
   await checkpoint(plain, "11-static-bookmark");
+  await plain.locator('a[rel="author"]').click();
+  await plain.waitForURL(origin + "/news#reporting");
+  await plain.waitForFunction(() => document.querySelector(":target")?.getBoundingClientRect().top < innerHeight);
+  await checkBookmark(plain, { heading: "Reporting" });
   await plain.context().close();
+
+  // A byline can arrive before the feed loads. Check the destination after retry.
+  const reporting = await open(true, true, "/news#reporting");
+  await reporting.getByRole("button", { name: "Try again" }).tap();
+  await reporting.locator("#reporting h2").waitFor();
+  await checkBookmark(reporting, { heading: "How we report" });
+  const contact = reporting.getByRole("link", { name: "Request a correction on GitHub" });
+  assert.equal(await contact.getAttribute("href"), "https://github.com/vaportown/vaportown/issues/new?title=News%20correction");
+  await reporting.locator(".vn-lead h3 a").tap();
+  await reporting.locator('.vn-headline a[rel="author"]').tap();
+  await reporting.waitForURL(origin + "/news#reporting");
+  await reporting.locator("#reporting h2").waitFor();
+  await checkBookmark(reporting, { heading: "How we report" });
+  assert.equal(await reporting.locator('meta[property^="article:"]').count(), 0);
+  await reporting.context().close();
   assert.deepEqual(errors, []);
   console.log({ firstHeadlineY: { desktop, mobile }, firstSourceY: { desktop: sourceDesktop, mobile: sourcePhone } });
 } finally {
