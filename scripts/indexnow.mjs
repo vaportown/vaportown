@@ -7,11 +7,13 @@
 //   node scripts/indexnow.mjs                      submit every page in the live sitemap
 //   node scripts/indexnow.mjs --state FILE         submit pages whose readable text changed since FILE
 //   node scripts/indexnow.mjs --state FILE --all   submit every page and record fingerprints in FILE
+//   node scripts/indexnow.mjs --state FILE --deploy-receipt FILE   verify News against a production build
 //   node scripts/indexnow.mjs --dry-run ...        print payload without sending or writing FILE
 
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 export const HOST = 'vapor.town';
@@ -87,7 +89,35 @@ export function readableText(html) {
   return `${head.join(' ')}\n${unescapeXml(body).split(/\s+/).filter(Boolean).join(' ')}`;
 }
 
-export const fingerprint = (html) => createHash('sha256').update(readableText(html)).digest('hex');
+const digest = value => createHash('sha256').update(value).digest('hex');
+export const fingerprint = html => digest(readableText(html));
+
+// Production can serve two revisions at once. A successful health request
+// identifies only that response. Compare the files that will inform submission.
+export async function builtNews(client) {
+  const archive = await readFile(join(client, 'news.json'));
+  const pages = {};
+  for (const url of includeNews([], JSON.parse(archive.toString('utf8')))) {
+    const page = join(client, url.slice(SITE.length + 1), 'index.html');
+    pages[url] = fingerprint(await readFile(page, 'utf8'));
+  }
+  return { archiveSha256: digest(archive), pages };
+}
+
+export function deploymentNews(receipt) {
+  const { news, sourceSha, health } = receipt ?? {};
+  const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+  if (receipt?.kind !== 'vaportown-deploy-receipt' || receipt.status !== 'ok' || receipt.appOrigin !== SITE ||
+      typeof sourceSha !== 'string' || !/^[a-f0-9]{40}$/.test(sourceSha) || health?.commitSha !== sourceSha ||
+      health.url !== SITE + '/api/health' || health.status !== 200 || health.service !== 'vaportown' ||
+      health.authMode !== 'live' || health.emailBindingReady !== true ||
+      !hash(news?.archiveSha256) || !news.pages || !Object.hasOwn(news.pages, NEWS) ||
+      Object.keys(news.pages).length > MAX_URLS ||
+      !Object.entries(news.pages).every(([url, value]) => canonicalNews(url) && hash(value))) {
+    throw new Error('Expected a successful production receipt with canonical News fingerprints.');
+  }
+  return news;
+}
 
 export const changed = (urls, previous, current) =>
   previous ? urls.filter((url) => previous[url] !== current[url]) : [...urls];
@@ -107,35 +137,66 @@ export function parseArgs(args) {
     const arg = args[index];
     if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--all') options.all = true;
-    else if (arg === '--state') {
+    else if (arg === '--state' || arg === '--deploy-receipt') {
       const next = args[++index];
-      if (!next || next.startsWith('--')) throw new Error('--state needs a file');
-      options.state = next;
+      if (!next || next.startsWith('--')) throw new Error(arg + ' needs a file');
+      if (arg === '--state') options.state = next;
+      else options.receipt = next;
     } else throw new Error(`Unknown argument ${arg}`);
   }
   if (options.all && !options.state) {
     throw new Error('--all goes with --state; without it every page is submitted anyway.');
   }
+  if (options.receipt && !options.state) throw new Error('--deploy-receipt requires --state');
   return options;
 }
 
-export async function run(args, fetcher = fetch, log = console.log) {
+export async function run(args, fetcher = fetch, log = console.log, delay = pause) {
   const options = parseArgs(args);
-  const get = async (url) => {
+  const news = options.receipt ? deploymentNews(JSON.parse(await readFile(options.receipt, 'utf8'))) : null;
+  const get = async (url, timeoutMs = 30_000) => {
     const response = await fetcher(url, {
       headers: { 'user-agent': 'vaportown-indexnow' },
       redirect: 'error',
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);
     return response.text();
   };
 
+  // Share one retry budget across all News reads. Never retry submission.
+  const waits = [2500, 5000, 10000, 20000, 30000];
+  async function verified(url, expected, hash) {
+    for (;;) {
+      const text = await get(url, 10_000).catch(() => null);
+      if (text !== null && hash(text) === expected) return text;
+      const ms = waits.shift();
+      if (!ms) throw new Error(`News at ${url} does not match the deployment. Check the rollout and retry.`);
+      log(`indexnow: waiting ${ms} ms for ${url} to match the deployment`);
+      await delay(ms);
+    }
+  }
+
   let urls = urlsToSubmit(await get(`${SITE}/sitemap.xml`));
-  if (urls.includes(NEWS)) urls = includeNews(urls, JSON.parse(await get(NEWS + '.json')));
+  if (news || urls.includes(NEWS)) {
+    const archive = news ? await verified(NEWS + '.json', news.archiveSha256, digest) : await get(NEWS + '.json');
+    urls = includeNews(urls, JSON.parse(archive));
+    if (news) {
+      const stories = urls.filter(inNews);
+      if (stories.length !== Object.keys(news.pages).length || stories.some(url => !Object.hasOwn(news.pages, url))) {
+        throw new Error('The News archive and deployment receipt list different stories.');
+      }
+    }
+  }
   const current = {};
   if (options.state) {
-    for (const url of urls) current[url] = fingerprint(await get(url));
+    for (const url of urls) {
+      if (news && inNews(url)) {
+        await verified(url, news.pages[url], fingerprint);
+        current[url] = news.pages[url];
+      } else current[url] = fingerprint(await get(url));
+    }
+    if (news) log(`indexnow: verified ${Object.keys(news.pages).length} News pages against the production receipt`);
     let previous;
     if (!options.all) {
       try {
