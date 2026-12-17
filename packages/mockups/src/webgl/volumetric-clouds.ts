@@ -690,9 +690,9 @@ vec3 advect(vec3 p) {
 #ifdef SEASIDE_TWILIGHT
   if (tw[0].w > 0.0) {
     float growth = tw[2].w;
-    float thermal = sin(0.61 * p.x + 0.78 * p.z + 2.8 * tw[7].w + 1.9 * tw[7].z);
+    float thermal = sin(0.61 * p.x + 0.78 * p.z + 2.8 * tw[7].y + 1.9 * tw[7].x);
     q.y += (0.54 - growth + 0.20 * thermal) * (1.18 * (p.y - 1.0) + 0.62 * (w.g - 0.5));
-    q.x += 1.12 * tw[7].z + (h - 0.46) * tw[7].w * 2.9;
+    q.x += 1.12 * tw[7].x + (h - 0.46) * tw[7].y * 2.9;
   }
 #endif
   vec3 edge = abs(coord(p) - 0.5);
@@ -787,7 +787,7 @@ vec3 integrate(vec3 rd, float mu, float jitter, vec3 background, vec3 air, out f
               + 0.130 * forwardPhase(mu, -0.28);
 #ifdef SEASIDE_TWILIGHT
   if (tw[0].w > 0.0) phase = 0.48 * dropletPhase(mu, tw[8]);
-  float shower = tw[0].w > 0.0 && !blanket() ? showerStrength(tw[7].z) : 0.0;
+  float shower = tw[0].w > 0.0 && !blanket() ? showerStrength(tw[7].x) : 0.0;
   vec3 streakLight = 0.274 * tw[4].rgb + tw[2].rgb * (0.115 + 0.68 * pow(max(mu, 0.0), 24.0));
 #endif
   float T = 1.0;
@@ -888,12 +888,10 @@ void main() {
   vec4 viewPos = invProj * vec4(ndc, 1.0, 1.0);
   vec3 worldRd = normalize(camBasis * (viewPos.xyz / viewPos.w));
   bool spectral = false;
-  vec3 skyRay = worldRd;
 #ifdef SEASIDE_TWILIGHT
   spectral = tw[0].w > 0.0;
-  skyRay = foldedRay(worldRd, tw[0].xyz, tw[7], tw[9]);
 #endif
-  vec3 rd = worldToCloudDir(skyRay);
+  vec3 rd = worldToCloudDir(worldRd);
 
   float jitter = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + sequence);
   float mu = clamp(dot(rd, sun), -1.0, 1.0);
@@ -903,7 +901,7 @@ void main() {
 #ifdef SEASIDE_TWILIGHT
   if (spectral) {
     air = vec3(0.0); // coastalMist gets the in-scattered radiance from the table
-    vec4 upper = upperLayers(skyRay, seconds, 2.0 * invProj[1][1] / resolution.y);
+    vec4 upper = upperLayers(worldRd, seconds, 2.0 * invProj[1][1] / resolution.y);
     bg = twilightSky(worldRd, true, 2.0 * invProj[1][1] / resolution.y) * upper.a + upper.rgb;
     highTrans = upper.a;
   } else
@@ -1433,7 +1431,7 @@ export function createVolumetricClouds(
       ? 0.0
       : cameraMoved
         ? 0.0
-        : Math.min(0.84 - 0.5 * Math.abs(params.twilight?.warp ?? 0), sequence / (sequence + 1));
+        : Math.min(0.84, sequence / (sequence + 1));
 
     const ce = params.celToWorld.elements;
     for (let i = 0; i < 9; i++) celArr[i] = ce[i]!;

@@ -4327,7 +4327,7 @@ export class WebGpuMetalOceanEngine {
 
     // Rotation-only ViewProj for exact sky-ray temporal reprojection
     const curRotViewProj = buildViewProjMat4([0, 0, 0], [fx, fy, fz], camera.fovDeg, aspect, 0.2, 120);
-    const historyBlend = this.cloudHistoryValid ? 0.78 - 0.42 * Math.abs(opts?.twilight?.warp ?? 0) : 0.0;
+    const historyBlend = this.cloudHistoryValid ? 0.78 : 0.0;
     const cloudTempData = this.cloudTempDataBuf;
     cloudTempData.set(this.cloudHistoryValid ? this.prevRotViewProj : curRotViewProj, 0);
     cloudTempData.set([rx, ry, rz, tanHalfFov], 16);

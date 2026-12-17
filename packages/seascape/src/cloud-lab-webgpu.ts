@@ -363,9 +363,9 @@ fn advect(p: vec3<f32>) -> vec3<f32> {
   if (tu.tw[0].w > 0.0) {
     // Advect the same density and light fields through a sheared updraft.
     let growth = tu.tw[2].w;
-    let thermal = sin(0.61 * p.x + 0.78 * p.z + 2.8 * tu.tw[7].w + 1.9 * tu.tw[7].z);
+    let thermal = sin(0.61 * p.x + 0.78 * p.z + 2.8 * tu.tw[7].y + 1.9 * tu.tw[7].x);
     q.y += (0.54 - growth + 0.20 * thermal) * (1.18 * (p.y - 1.0) + 0.62 * (w.g - 0.5));
-    q.x += 1.12 * tu.tw[7].z + (h - 0.46) * tu.tw[7].w * 2.9;
+    q.x += 1.12 * tu.tw[7].x + (h - 0.46) * tu.tw[7].y * 2.9;
   }
   let edge = abs(uv0 - 0.5);
   let wall = select(max(max(edge.x, edge.y), edge.z), edge.y, isBlanket);
@@ -462,14 +462,13 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
 
   let uv01 = (vec2<f32>(f32(gid.x) + 0.5, f32(gid.y) + 0.5)) / vec2<f32>(f32(cw), f32(ch));
   let ndc = vec2<f32>(uv01.x * 2.0 - 1.0, 1.0 - uv01.y * 2.0);
-  let cameraRay = normalize(
+  let rdWorld = normalize(
     tu.camForward.xyz
     + tu.camRight.xyz * (ndc.x * tu.camRight.w * tu.camUp.w)
     + tu.camUp.xyz * (ndc.y * tu.camRight.w)
   );
 
   let twilight = tu.tw[0].w > 0.0;
-  let rdWorld = foldedRay(cameraRay, tu.tw[0].xyz, tu.tw[7], tu.tw[9]);
   if (rdWorld.y < -0.02) {
     textureStore(outCloudRaw, vec2<i32>(gid.xy), vec4<f32>(0.0, 0.0, 0.0, 1.0));
     return;
@@ -498,7 +497,7 @@ fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
   // Cloud Lab 4-lobe HG phase (crisp forward silver lining + back-scatter)
   var phase = 0.22 + 0.345 * forwardPhase(mu, 0.64) + 0.048 * forwardPhase(mu, 0.89) + 0.13 * forwardPhase(mu, -0.28);
   if (twilight) { phase = 0.48 * dropletPhase(mu, tu.tw[8]); }
-  let shower = select(0.0, showerStrength(tu.tw[7].z), twilight && !isBlanket);
+  let shower = select(0.0, showerStrength(tu.tw[7].x), twilight && !isBlanket);
   let streakLight = 0.274 * tu.tw[4].rgb + tu.tw[2].rgb * (0.115 + 0.68 * pow(max(mu, 0.0), 24.0));
   var T = 1.0;
   var sum = vec3<f32>(0.0);

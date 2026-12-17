@@ -977,7 +977,7 @@ async function twilightJourney(page, showcase, toggle, panel, graphicsWait) {
   const slider = panel.getByRole("slider", { name: "Twilight" });
   const initial = await page.evaluate(() => window.__VAPOR_SEASIDE_TELEMETRY__);
   assert.equal(initial.skySeconds, 0, "Reduced motion holds Golden Hour.");
-  assert.equal(initial.warp, 0);
+  assert.equal(await slider.getAttribute("max"), "299.9");
   assert.equal(await button("Warp").count(), 0);
   assert.equal(await button("Pause twilight").count(), 0);
   assert.equal(await button("Coastal").getAttribute("aria-pressed"), "true");
@@ -986,15 +986,16 @@ async function twilightJourney(page, showcase, toggle, panel, graphicsWait) {
   // still permits choosing any sky, without playing the intervening frames.
   await slider.click();
   const midpoint = Number(await slider.inputValue());
+  assert.ok(Math.abs(midpoint - 150) < 1, "The middle of the track is 2½ minutes into twilight.");
   await slider.press("ArrowRight");
   const time = Number(await slider.inputValue());
   assert.ok(Math.abs(time - midpoint - 0.1) < 1e-6);
   await page.waitForFunction(expected => {
     const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
     return sky?.skySeconds === expected && sky.moodLabel === "Blue Hour"
-      && sky.solarElevation < -5 && sky.warp === 0;
+      && sky.solarElevation < -5;
   }, time, graphicsWait);
-  assert.match(await slider.getAttribute("aria-valuetext"), /^Blue Hour/);
+  assert.match(await slider.getAttribute("aria-valuetext"), /^Blue Hour, .* of 300 seconds$/);
   const readout = panel.locator(".seaside-time small");
   assert.equal(await readout.textContent(), `${time.toFixed(1)} s`);
   await button("Volcanic").click();
@@ -1004,7 +1005,7 @@ async function twilightJourney(page, showcase, toggle, panel, graphicsWait) {
   await page.waitForFunction(expected => {
     const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
     return sky?.oceanOnly && sky.atmosphere === "Volcanic"
-      && Math.abs(sky.skySeconds - expected) < 1e-6 && sky.warp === 0;
+      && Math.abs(sky.skySeconds - expected) < 1e-6;
   }, time, graphicsWait);
   await focusIs(toggle, "Ocean view returns focus to the sky controls.");
   await showcase.getByLabel("Sky and its reflection on the ocean").waitFor(graphicsWait);
