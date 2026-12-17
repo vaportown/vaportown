@@ -24,6 +24,14 @@ const ANDROID_TABLET =
 const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 
 describe("site landing attribution", () => {
+  it("keeps the Lab session page without search terms, fragments or individual session paths", () => {
+    const path = "/lab/sessions";
+    const query = "?search=an-example&utm_source=example#chapter";
+    assert.equal(normalizeSitePath(path + query), path);
+    assert.equal(telemetryReferrer("https://vapor.town" + path + query), "https://vapor.town" + path);
+    assert.equal(normalizeSitePath(path + "/individual-session"), "/other");
+  });
+
   it("keeps only the origin of another site, never its path, query or fragment", () => {
     const a = landingAttribution("https://vapor.town/", "https://hraness.com/products/vapor?email=a@b.c#x");
     assert.equal(a.$referrer, "https://hraness.com");

@@ -279,6 +279,11 @@ export default defineConfig({
     },
     music: "/music",
     lab: { url: "/lab", ready: ".lab-index-grid .lab-exp-card" },
+    "lab-sessions": {
+      url: "/lab/sessions",
+      ready: ".ss-map [aria-pressed=true]",
+      expect: page => assertNoOverflow(page, "lab-sessions"),
+    },
     "lab-icons": "/lab/icons",
     "docs-getting-started": {
       url: "/docs/getting-started",

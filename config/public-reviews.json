@@ -1135,9 +1135,9 @@
   },
   "site.telemetry": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Ran the attribution, proxy, telemetry route and Worker tests. The archive replaces the retired route in the static path list. The same normalization strips query strings and fragments. Search stays in React state. The event allowlist, Music path grouping and campaign logic are unchanged.",
-    "fingerprint": "45ded24b72f08f8bc6a73f0f96e49773f0e8f906e26bc7b1bdf77de45585017d"
+    "date": "2026-12-17",
+    "evidence": "Checked the rendered privacy tables against the event allowlist and ran the attribution, proxy and telemetry route tests. The new static path keeps only /lab/sessions. In the browser, search and fork actions sent no request. The page view kept the campaign tag separately and omitted the query and fragment. Copying a Browser example sent its target and language through the proxy without the command. The failed copy and a copy without a target sent no copy event. The Music score, identity and error handling tests still pass.",
+    "fingerprint": "83af6c835ec63fd139ba03591e0be37e766948b0a0a836e005789b5494926e92"
   },
   "site.usage-fields": {
     "assessment": "supported",

@@ -59,13 +59,13 @@ def embeddings(texts):
     return normalize(x)
 
 
-def layout(x, groups):
+def layout(x, groups, columns=COLUMNS):
     # Give the editorial topic a modest weight. Related links below use the
     # unmodified cosine ranking, including matches across topic boundaries.
     features = np.column_stack([x, 0.4 * np.eye(max(groups) + 1)[groups]])
     points = TSNE(perplexity=7, learning_rate=30, max_iter=1500, init="pca",
                   method="exact", random_state=42).fit_transform(normalize(features))
-    grid = shufflesnap.Grid.rectangle(COLUMNS, (len(x) + COLUMNS - 1) // COLUMNS)
+    grid = shufflesnap.Grid.rectangle(columns, (len(x) + columns - 1) // columns)
     related = np.argsort(-(x @ x.T), kind="stable")
     nearest = np.array([[j for j in row if j != i][:3] for i, row in enumerate(related)])
 
@@ -75,7 +75,7 @@ def layout(x, groups):
         a = np.radians(angle)
         rotated = points @ [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]
         cells = shufflesnap.assign(rotated, grid, device="cpu", threads=1).cell
-        xy = np.column_stack([cells % COLUMNS, cells // COLUMNS])
+        xy = np.column_stack([cells % columns, cells // columns])
         adjacent = np.max(np.abs(xy[nearest] - xy[:, None]), axis=2) == 1
         return int(adjacent.sum()), cells
 
