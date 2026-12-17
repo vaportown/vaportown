@@ -1472,8 +1472,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor 0.7.44 at 05fb627e ships vapor-trail-0.6.10. Matched its Apple silicon SHA-256 with scripts/trail-release.sha256, read stage-trail.sh, and ran vapor trail --version from the verified archive. Trail 0.6.9 at 0813de00 and 0.6.10 at 4ecd3611 specify MIT. Reviewed the newer-cursor rejection in src/index.rs and the Mac host installer in bundle-app.sh and the setup action at d455c86f.",
-    "fingerprint": "af35ee26a321f8c526ae5f01d2b2d9211991843aff14419b2fbfe5e0c9a9cb22"
+    "evidence": "Vapor 0.7.44 at 05fb627e ships vapor-trail-0.6.10. Matched its Apple silicon SHA-256 with scripts/trail-release.sha256, read stage-trail.sh, and ran vapor trail --version from the verified archive. Trail 0.6.9 at 0813de00 and 0.6.10 at 4ecd3611 specify MIT. Reviewed the newer-cursor rejection in src/index.rs and the Mac host installer in bundle-app.sh and the setup action at d455c86f. Matched the shared model usage note in Markdown, HTML, and the loaded pricing page, including the space between the third client name and records.",
+    "fingerprint": "05200a3aea409bf976f4ed1c04c061b4455b2d39d436b9f56009db6d9bf056a3"
   },
   "trail.month": {
     "assessment": "supported",

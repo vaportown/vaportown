@@ -665,6 +665,9 @@ try {
     .waitFor();
   await page.locator('a[href="https://claude.com/pricing"]').first().waitFor();
   const pricingExample = await page.locator("main").innerText();
+  assert.ok(pricingExample.includes(
+    "The bundled Vapor Trail companion prices supported Claude Code, Codex, and Antigravity records for the current UTC month.",
+  ), "Keep word boundaries around the inline client names.");
   assert.ok(pricingExample.includes("$0.078 follow-up") && pricingExample.includes("$0.520 first"));
   await assertNoOverflow(page, "/models/:slug desktop");
   await checkpoint(page, "04c-model-rates.png");

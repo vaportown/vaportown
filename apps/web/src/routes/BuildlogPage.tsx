@@ -425,8 +425,10 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
             </div>
           )}
           <p className="be-caption">
-            {harnessText("Antigravity and Claude separate fresh input from cache reads (with Claude cache writes")}
-            {harnessText("included once in input). Codex includes cache reads in input and reasoning in output.")}
+            {harnessText(
+              "Antigravity and Claude separate fresh input from cache reads (with Claude cache writes included once in input). " +
+              "Codex includes cache reads in input and reasoning in output.",
+            )}
           </p>
         </details>
 

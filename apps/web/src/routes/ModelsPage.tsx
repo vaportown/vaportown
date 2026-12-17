@@ -19,7 +19,7 @@ import { ModelMark } from "../components/ModelCostChart";
 import { CHOICE_GUIDES } from "../data/model-guides";
 import { ModelChoiceGuide } from "./ModelChoiceGuide";
 import { MODEL_GUIDES, MODEL_NAV_ITEMS, guideForPricing } from "../data/model-nav";
-import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, getModelPageBySlug, type ModelPageSpec } from "../data/models";
+import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, MODEL_TRAIL_NOTE, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { readComparison } from "../lib/model-selection";
 import "../styles/tools.css";
@@ -426,11 +426,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             ))}
           </ul>
           <div style={{ maxWidth: "76ch" }}>
-            <p style={{ marginBottom: 12 }}>
-              {harnessText("The bundled Vapor Trail companion prices supported Claude Code, Codex, and Antigravity")}
-              records for the current UTC month. Check coverage before comparing totals. Other clients
-              may need their own usage reports.
-            </p>
+            <p style={{ marginBottom: 12 }}>{harnessText(MODEL_TRAIL_NOTE)}</p>
             <CodeBlock title="trail-audit.sh" lang="bash" code={page.trailSnippet} />
           </div>
         </div>
@@ -450,7 +446,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
               </article>
             ))}
           </div>
-          <div className="cta-row" style={{ marginTop: 24 }}>
+          <div className="cta-row vt-guide-nav" style={{ marginTop: 24 }}>
             {prev && (
               <Link to="/models/$slug" params={{ slug: prev.slug }} className="btn">
                 <span>← {harnessText(prev.navLabel)}</span>
