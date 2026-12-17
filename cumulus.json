@@ -1907,8 +1907,8 @@
       "maxAgeDays": 180
     },
     "browser.install": {
-      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script.",
-      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service.",
+      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script. The standalone background service can run an older version while a tab, a request, or a visible window keeps it busy.",
+      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service. Compare check-updates with a current and an older service, and verify what resets the idle timer.",
       "sources": [
         {
           "repository": "browser",
@@ -1995,7 +1995,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.10.3\""
+          "line": "public static let current = \"0.12.2\""
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -2021,6 +2021,30 @@
           "range": {
             "start": "export const BROWSER_SETUP = `${INSTALL.browser} &&",
             "end": "vapor-browser health`;"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "range": {
+            "start": "case \"check-updates\":",
+            "end": "print(\"Running service: v\\(features.version)\\(skew)\")"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "range": {
+            "start": "let restartWatcher = ServiceRestartWatcher(",
+            "end": "hasVisibleDesktopWindow: appDelegate?.hasVisibleDesktopWindow == true"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/UpdatePolicy.swift",
+          "range": {
+            "start": "public static func isIdle(openTabs: Int, inFlightRequests: Int, hasVisibleDesktopWindow: Bool) -> Bool {",
+            "end": "return idleForMs >= minimumIdleMs ? .restart(installedVersion: installedVersion) : .waitForIdle(installedVersion: installedVersion)"
           }
         },
         {
@@ -2086,7 +2110,9 @@
         "Install Vapor Browser on its own",
         "For a separate install, run this command",
         "Set up Vapor Browser from",
-        "Ask your agent to install Browser and keep your settings"
+        "Ask your agent to install Browser and keep your settings",
+        "vapor-browser check-updates",
+        "Check the CPU, macOS version, and installed copies"
       ],
       "terms": [
         "VaporBrowser.app",
@@ -2105,7 +2131,7 @@
         {
           "path": "apps/web/src/data/browser-archive.json",
           "pointer": "/unpackedBytes",
-          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.10.3/VaporBrowser-0.10.3-macos.zip"
+          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.12.2/VaporBrowser-0.12.2-macos.zip"
         },
         {
           "path": "apps/web/src/data/browser-archive.json",
@@ -2118,7 +2144,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.10.3\""
+          "line": "public static let current = \"0.12.2\""
         }
       ],
       "mentions": [
@@ -2136,8 +2162,8 @@
       ]
     },
     "browser.commands": {
-      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data.",
-      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and the distinction between local and phone passkeys.",
+      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request.",
+      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission.",
       "sources": [
         {
           "repository": "browser",
@@ -2180,7 +2206,12 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Protocol.swift",
-          "line": "let encodedTools = try JSONValue.fromEncodable(mcpToolDefinitions())"
+          "line": "private static let catalog: JSONValue = .array(mcpToolDefinitions().map {"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/Protocol.swift",
+          "line": "return .success(id: request.id, result: .object([\"tools\": Self.catalog]))"
         },
         {
           "repository": "browser",
@@ -2261,6 +2292,44 @@
         },
         {
           "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PasskeyFrames.swift"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PasskeyBridge.swift",
+          "range": {
+            "start": "guard let webView, let grant = await frames.verify(frame, in: webView, origin: origin),",
+            "end": "guard await frames.verify(frame, in: webView, origin: origin) == grant,"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/WindowPhonePasskeys.swift",
+          "line": "defaults.object(forKey: key) == nil ? true : defaults.bool(forKey: key)"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/WindowPhonePasskeys.swift",
+          "range": {
+            "start": "if !approved || request.frame != nil {",
+            "end": "await prompt.wait(in: window, title: title, detail: detail, accessory: view) {"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/CookieSettingsView.swift",
+          "line": "let title = phonePasskeys.enabled() ? \"Disable phone passkeys\" : \"Enable phone passkeys\""
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/PasskeyScript.swift",
+          "range": {
+            "start": "const getCredential = function get(options) {",
+            "end": "return run('get', publicKey, options.signal);"
+          }
+        },
+        {
+          "repository": "browser",
           "path": "Sources/VaporBrowserCore/PasskeyAuthenticator.swift",
           "range": {
             "start": "var candidates = try storedRecords(profile: profile, rpID: rpID)",
@@ -2335,7 +2404,13 @@
         "In Vapor Browser, open the URL with",
         "Hand sign-in to the person if needed",
         "Check that the member can see the label",
-        "Verify the visitor reached the intended page"
+        "Verify the visitor reached the intended page",
+        "Use a passkey in an agent tab",
+        "phone passkeys are on by default",
+        "give it permission to request a passkey",
+        "Only a request can open the prompt",
+        "Agent tabs cannot use iCloud Keychain",
+        "Check both sites for an embedded sign-in"
       ],
       "terms": [
         "vapor-browser click",
@@ -7512,7 +7587,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.10.3\""
+          "line": "public static let current = \"0.12.2\""
         }
       ],
       "mentions": [
@@ -13280,7 +13355,10 @@
         "Share a tab with your iPhone",
         "Taps and scrolls travel back to your Mac",
         "Tap the code in the preview",
-        "leaves the agent waiting for you"
+        "leaves the agent waiting for you",
+        "Stop sharing to use a passkey on your Mac",
+        "If your agent needs a meeting time",
+        "In a handoff window for an HTTPS page in a saved profile"
       ],
       "terms": [
         "Open shared tab",
@@ -19530,7 +19608,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.10.3\""
+          "line": "public static let current = \"0.12.2\""
         }
       ],
       "mentions": [

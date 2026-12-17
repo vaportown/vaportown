@@ -194,6 +194,7 @@
     "compare/vapor-browser-vs-playwright-mcp.md",
     "compare/vapor-browser-vs-playwright-mcp/index.html",
     "docs/authenticated-browser-workflows-and-human-handoff.md",
+    "docs/authenticated-browser-workflows-and-human-handoff/index.html",
     "docs/vapor-browser/index.html",
     "blog/agent-browsers-and-vapor-browser/index.html",
     "templates/playwright-and-vapor-browser-testing.md",
