@@ -90,6 +90,13 @@ it("rebuilds an interrupted card and rejects paths and duplicates before writing
   assert.notDeepEqual(await readFile(hub), empty);
   const path = join(root, "og/news-constructor.png");
   const complete = await readFile(path);
+  const late = { ...story, publishedAt: "2026-12-16", publishedTime: "2026-12-17T02:30:00Z" };
+  await writeNewsCards(root, [late]);
+  const edition = await readFile(path);
+  await writeNewsCards(root, [{ ...late, publishedTime: "2026-12-16T23:57:00Z" }]);
+  assert.deepEqual(await readFile(path), edition);
+  await writeNewsCards(root, [{ ...late, publishedAt: "2026-12-17" }]);
+  assert.notDeepEqual(await readFile(path), edition);
   await writeFile(path, complete.subarray(0, 6));
   await writeNewsCards(root, [story]);
   assert.deepEqual(await readFile(path), complete);

@@ -263,7 +263,7 @@ export async function writeNewsCards(outputDir, topics) {
       text(`${count} ${kind}`, 58, 580, 26, "left", regular),
     ]);
     const day = topic?.publishedAt ?? topics[0]?.publishedAt;
-    if (day) labels.push(await text(date.format(new Date(day)), 1142, 79, 26, "right", regular));
+    if (day) labels.push(await text(date.format(new Date(day)) + " edition", 1142, 79, 26, "right", regular));
     const file = topic ? `news-${topic.slug}.png` : "vapor-news.png";
     await sharp(svg(drawing)).composite([...masthead, ...labels]).removeAlpha().png().toFile(join(dir, file));
   }
