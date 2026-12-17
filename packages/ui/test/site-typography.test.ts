@@ -112,11 +112,37 @@ test("inline React styles leave the family to the semantic role", () => {
     /\bfont(?:Family)?\s*:\s*["'\x60]/.test(read(path).toString())), []);
 });
 
+// spec[verify ui.design.site-and-app]
+test("public style URLs change with their bytes, including Worker fallbacks and static pages", () => {
+  const versions = new Map(files("apps/web/public/styles/*.css").map(path => [
+    path.slice("apps/web/public".length), createHash("sha256").update(read(path)).digest("hex").slice(0, 12),
+  ]));
+  const seen = new Set<string>();
+  const stale: string[] = [];
+  for (const file of files("apps/web/**/*.{html,ts,tsx,mjs}")) {
+    const source = read(file).toString();
+    for (const match of source.matchAll(/\bhref=["'](\/styles\/[\w-]+\.css)([^"']*)["']/g)) {
+      const path = match[1]!;
+      assert.ok(versions.has(path), path);
+      seen.add(path);
+      if (match[2] !== "?v=" + versions.get(path)) stale.push(file + " " + path);
+    }
+  }
+  assert.deepEqual(stale, [], "Run node scripts/version-styles.mjs to refresh public stylesheet links");
+  assert.deepEqual(seen, new Set(versions.keys()));
+});
+
+test("the Music score and its fallback textarea both use code type", () => {
+  for (const file of ["apps/web/music/docs.html", "apps/web/music/player.html"]) {
+    assert.match(read(file).toString(), /class="score-source" data-type="code">\s*<textarea data-type="code"/, file);
+  }
+});
+
 test("every HTML entry loads the shared foundation and all local faces resolve", () => {
   const documents = files("apps/web/**/*.html");
   assert.ok(documents.includes("apps/web/index.html"));
   for (const path of documents) {
-    assert.match(read(path).toString(), /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/styles\/vapor-foundation\.css")[^>]*>/, path);
+    assert.match(read(path).toString(), /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/styles\/vapor-foundation\.css\?v=[0-9a-f]{12}")[^>]*>/, path);
   }
   assert.equal(postcss.list.comma(VAPOR_FONT_FAMILY)[0], '"OpenMono Nerd"');
   const sources: string[] = [];

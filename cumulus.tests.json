@@ -616,7 +616,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.59\";",
+      "before": "export const MAC_VERSION = \"0.14.60\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "browser.phone",
@@ -15390,7 +15390,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.59\"",
+      "before": "public static let current = \"0.14.60\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "browser.phone",
@@ -15408,7 +15408,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"102\"",
+      "before": "static let buildNumber = \"103\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -21890,6 +21890,14 @@
         "tools.local-inputs"
       ]
     },
+    "local-inputs.style-query": {
+      "path": "tests/support/stylesheet-request.mjs",
+      "before": "request.url() === origin + path + \"?v=\" + version",
+      "after": "request.url().startsWith(origin + path)",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
     "local-inputs.navigation": {
       "path": "scripts/navigation-journey.mjs",
       "before": "await verifyToolInputs(owned.browser);",
@@ -22785,8 +22793,8 @@
     },
     "music-midi.file-input": {
       "path": "apps/web/music/player.html",
-      "before": "<div class=\"score-source\"><textarea",
-      "after": "<div class=\"score-source\"><input type=\"file\" accept=\".mid\"><textarea",
+      "before": "<div class=\"score-source\" data-type=\"code\"><textarea",
+      "after": "<div class=\"score-source\" data-type=\"code\"><input type=\"file\" accept=\".mid\"><textarea",
       "expect": [
         "music.midi-editor"
       ],

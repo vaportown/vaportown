@@ -309,7 +309,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
 
   return (
     <section className="panel t-paper guide-page" data-no-waves="">
-      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/developer-tools.css?v=7d73f5a802ba" precedence="page" />
       <div className="panel-inner">
         <div className="docs-shell vlint-docs">
           <article className={doc.slug === "reference" ? "docs-article vlint-reference" : "docs-article"}>

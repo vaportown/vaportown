@@ -238,6 +238,18 @@ export async function verifySiteTypography(page, origin) {
         return scrollY;
       });
       assert.equal(offset, 0, "Loading the score editor scrolled past the introduction");
+      const codeFaces = await page.locator(".score-source").first().evaluate(editor => {
+        const root = document.documentElement.style;
+        const saved = root.getPropertyValue("--font-code");
+        root.setProperty("--font-code", "serif");
+        try {
+          return ["textarea", ".cm-scroller", ".cm-content"].map(selector =>
+            getComputedStyle(editor.querySelector(selector)).fontFamily);
+        } finally {
+          root.setProperty("--font-code", saved);
+        }
+      });
+      assert.deepEqual(codeFaces, ["serif", "serif", "serif"]);
     }
     if (["/", "/app", "/docs", "/blog", "/news"].includes(path)) {
       assert.ok(result.paragraphs, `${path} must contain visible prose.`);

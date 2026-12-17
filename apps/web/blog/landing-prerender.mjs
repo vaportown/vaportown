@@ -47,7 +47,7 @@ function renderLinksNav(ariaLabel, links) {
 
 function renderPricing(REPOS) {
   return [
-    `<link rel="stylesheet" href="/styles/pricing.css" data-precedence="page" />`,
+    `<link rel="stylesheet" href="/styles/pricing.css?v=008fa1906d47" data-precedence="page" />`,
     `<main data-prerendered-route="/pricing">`,
     `<section class="panel t-dark plans pricing"><div class="panel-inner">`,
     `<div class="pricing-heading"><h1>Plans and pricing</h1>`,

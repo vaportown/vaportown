@@ -63,7 +63,7 @@ npx --no-install vlint walk device-recovery
 
 ## Site design foundation
 
-Every vapor.town HTML entry links `/styles/vapor-foundation.css`. This sheet defines the paper and charcoal palette, ink, rules, accent, radius, gutter, and local fonts. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning.
+Each page loads `/styles/vapor-foundation.css` with a version derived from its contents. Run `node scripts/version-styles.mjs` after editing a stylesheet in `apps/web/public/styles/`. It updates the links in the HTML, React routes, and Worker fallbacks so returning browsers fetch the matching styles. The foundation defines the paper and charcoal palette, ink, rules, accent, radius, gutter, and local fonts. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning.
 
 ### Typography across Vapor
 

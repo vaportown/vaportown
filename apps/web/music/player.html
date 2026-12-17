@@ -9,7 +9,7 @@
       content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks."
     />
     <title>Vapor Music · Write, play, and share a score</title>
-    <link rel="stylesheet" href="/styles/vapor-foundation.css" />
+    <link rel="stylesheet" href="/styles/vapor-foundation.css?v=99e8340761a5" />
     <link rel="icon" type="image/svg+xml" href="/brand/vapor-music.svg" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
     <link rel="canonical" href="https://vapor.town/music" />
@@ -224,7 +224,7 @@
         </div>
         <p class="dj-agent">Give your coding agent the current score, key, tempo, and session so it can write the next track. <a id="dj-agent-guide" href="/music/docs#dj">Agent guide</a></p>
         <button id="dj-copy" type="button">Copy agent brief</button>
-        <textarea id="dj-brief" aria-label="DJ context for your agent" readonly hidden></textarea>
+        <textarea data-type="code" id="dj-brief" aria-label="DJ context for your agent" readonly hidden></textarea>
         <p id="dj-receipt" role="status"></p>
       </dialog>
 
@@ -234,7 +234,7 @@
           <p data-type="ui"><span class="editor-keys"><kbd>Ctrl</kbd><kbd>Space</kbd> suggests · <kbd>⌘</kbd><kbd>↵</kbd> plays </span><a href="/music/docs">Language guide</a></p>
           <button id="close" type="button" aria-label="Close">Close</button>
         </header>
-        <div class="score-source"><textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Score text, one line per part or scene"></textarea></div>
+        <div class="score-source" data-type="code"><textarea data-type="code" id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Score text, one line per part or scene"></textarea></div>
         <ul id="warnings" aria-live="polite"></ul>
         <footer>
           <button id="apply" title="Play the edited score (Ctrl or Command + Enter)" aria-keyshortcuts="Control+Enter Meta+Enter" type="button" class="primary">Play this</button>

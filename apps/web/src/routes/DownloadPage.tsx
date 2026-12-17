@@ -23,7 +23,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
 
   return (
     <section className="panel t-paper dl-page">
-      <link rel="stylesheet" href="/styles/download.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/download.css?v=61c89dff5b54" precedence="page" />
       <div className="panel-inner">
         <header className="dl-heading">
           <h1>{DOWNLOAD.title}</h1>

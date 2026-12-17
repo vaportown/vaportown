@@ -183,6 +183,12 @@ try {
   await bookmarked.context().close();
 
   const plain = await open(true, false, path, false);
+  // A script-free navigation can finish loading before the first fragment
+  // scroll. Observe that scroll without moving the viewport for the reader.
+  await plain.waitForFunction(id => {
+    const target = document.querySelector(":target");
+    return target?.id === id && target.getBoundingClientRect().top < innerHeight;
+  }, section.id);
   await checkBookmark(plain, section);
   await checkpoint(plain, "11-static-bookmark");
   await plain.context().close();

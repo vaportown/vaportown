@@ -14,7 +14,7 @@ import {
 export function VaporSpecPage() {
   return (
     <>
-      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/developer-tools.css?v=7d73f5a802ba" precedence="page" />
       <section className="panel t-dark">
         <div className="panel-inner hero-grid">
           <div className="hero-claim-col">

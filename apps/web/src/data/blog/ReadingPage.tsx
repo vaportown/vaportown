@@ -231,7 +231,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
   const page = index ? null : article(path, posts, download);
   return (
     <main className="panel t-paper" data-prerendered-route={path}>
-      {(path === "/vlint" || path.startsWith("/vlint/docs")) && <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />}
+      {(path === "/vlint" || path.startsWith("/vlint/docs")) && <link rel="stylesheet" href="/styles/developer-tools.css?v=7d73f5a802ba" precedence="page" />}
       <article className="panel-inner reading-page">
         <nav aria-label="Vapor">
           <a href="/">Vapor</a> · <a href="/blog">Blog</a> · <a href="/docs/getting-started">Docs</a> ·{" "}

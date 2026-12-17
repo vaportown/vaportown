@@ -11,9 +11,13 @@ export function InlineCode({ text }: { text: string }) {
   ))}</code>;
 }
 
+function inlineCodeParts(text: string): string[] {
+  return text.split(/`([^`]+)`/);
+}
+
 /** `backtick` spans become inline code, matching the Markdown twin. */
 export function withInlineCode(text: string): ReactNode {
-  const parts = text.split(/`([^`]+)`/);
+  const parts = inlineCodeParts(text);
   if (parts.length === 1) return text;
   return parts.map((part, idx) =>
     idx % 2 === 1 ? <InlineCode key={idx} text={part} /> : <Fragment key={idx}>{part}</Fragment>,
@@ -33,7 +37,11 @@ function guideParts(text: string) {
 }
 
 export function guideLabel(text: string): string {
-  return guideParts(text).map(part => part.kind === "strong" ? guideLabel(part.text) : part.text).join("");
+  return guideParts(text).map(part => {
+    if (part.kind === "strong") return guideLabel(part.text);
+    if (part.kind === "link") return inlineCodeParts(part.text).join("");
+    return part.text;
+  }).join("");
 }
 
 export function withGuideLinks(text: string): ReactNode {
@@ -48,7 +56,7 @@ export function withGuideLinks(text: string): ReactNode {
       case "strong":
         return <strong key={idx}>{withGuideLinks(part.text)}</strong>;
       case "link":
-        return <a key={idx} className="sl-link" href={part.href}>{part.text}</a>;
+        return <a key={idx} className="sl-link" href={part.href}>{withInlineCode(part.text)}</a>;
     }
   });
 }

@@ -109,7 +109,7 @@ export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
 
   return (
     <article className="panel t-paper pa-page" id="prompts">
-      <link rel="stylesheet" href="/styles/prompts.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/prompts.css?v=91e31c8467ad" precedence="page" />
       <div className="panel-inner">
         <header className="pa-cover">
           <div className="pa-mast">

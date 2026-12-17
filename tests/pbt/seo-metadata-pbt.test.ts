@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -1371,7 +1372,10 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
             : path.join(DIST_CLIENT_DIR, spec.route.slice(1), "index.html");
         const builtHtml = readFileSync(htmlPath, "utf8");
         if (["/developers", "/cumulus", "/vapor-spec", "/vlint", "/pricing"].includes(spec.route)) {
-          const style = spec.route === "/pricing" ? 'href="/styles/pricing.css"' : 'href="/styles/developer-tools.css"';
+          const name = spec.route === "/pricing" ? "pricing.css" : "developer-tools.css";
+          const css = readFileSync(path.join(DIST_CLIENT_DIR, "styles", name));
+          const version = createHash("sha256").update(css).digest("hex").slice(0, 12);
+          const style = 'href="/styles/' + name + '?v=' + version + '"';
           assert.equal(builtHtml.split(style).length, 2, "Load the page stylesheet once");
           assert.ok(builtHtml.split("</head>")[0]!.includes(style), "Keep the grid when React replaces the reading view");
         }

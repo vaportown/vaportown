@@ -39,7 +39,7 @@ export function DirectoryPage({ interactive = true }: { readonly interactive?: b
 
   return (
     <section className="panel t-paper directory">
-      <link rel="stylesheet" href="/styles/directory.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/directory.css?v=5015a7a05c24" precedence="page" />
       <div className="panel-inner">
         <header id="directory-top">
           <h1>Vapor site directory</h1>

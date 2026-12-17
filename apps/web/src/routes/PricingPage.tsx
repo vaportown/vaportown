@@ -262,7 +262,7 @@ export function PricingPage() {
 
   return (
     <section className="panel t-dark plans pricing">
-      <link rel="stylesheet" href="/styles/pricing.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/pricing.css?v=008fa1906d47" precedence="page" />
       <div className="panel-inner">
         <div className="pricing-heading">
           <h1>Plans and pricing</h1>

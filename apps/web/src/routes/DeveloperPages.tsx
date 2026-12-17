@@ -18,7 +18,7 @@ import {
 export function DeveloperPage() {
   return (
     <section className="panel t-paper">
-      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
+      <link rel="stylesheet" href="/styles/developer-tools.css?v=7d73f5a802ba" precedence="page" />
       <div className="panel-inner">
         <div className="eyebrow-quiet">Developer tools</div>
         <h1 className="hero-claim">{TOOLS_TITLE}</h1>

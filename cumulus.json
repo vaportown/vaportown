@@ -2375,7 +2375,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.59/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.60/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2462,7 +2462,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.59\";"
+          "line": "export const MAC_VERSION = \"0.14.60\";"
         },
         {
           "repository": "mac",
@@ -2547,7 +2547,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.59\""
+          "line": "public static let current = \"0.14.60\""
         },
         {
           "repository": "mac",
@@ -6896,7 +6896,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.59\";"
+          "line": "export const MAC_VERSION = \"0.14.60\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6933,7 +6933,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.59\""
+          "line": "public static let current = \"0.14.60\""
         }
       ],
       "mentions": [
@@ -6950,7 +6950,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.59 includes Browser 0.10.5",
+        "0.14.60 includes Browser 0.10.5",
         "the Vapor Browser included with the Mac app",
         "The Mac app includes Vapor Browser"
       ],
@@ -8604,12 +8604,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.59\";"
+          "line": "export const MAC_VERSION = \"0.14.60\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.59\""
+          "line": "public static let current = \"0.14.60\""
         },
         {
           "repository": "mac",
@@ -22130,6 +22130,9 @@
         },
         {
           "path": "scripts/tool-inputs.mjs"
+        },
+        {
+          "path": "tests/support/stylesheet-request.mjs"
         },
         {
           "path": "scripts/navigation-journey.mjs",
