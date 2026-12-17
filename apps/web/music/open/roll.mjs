@@ -15,7 +15,7 @@
 //   outlines after it    echo repeats              smoke above the line      reverb
 //   white rim            new or changed here       dashed outline            what just dropped out
 import * as T from '../runtime/three.mjs';
-import {describeSound, describeBuses, sceneChanges, lanes as laneNames} from '../index.mjs';
+import {describeSound, describeBuses, sceneTime, sceneChanges, lanes as laneNames} from '../index.mjs';
 import {partColours, cssColour as css, closed, opened} from './part-art.mjs';
 import {changeLabel} from './text.mjs';
 import {batch} from './stage.mjs';
@@ -445,10 +445,11 @@ export function createRoll(canvas, stage3d) {
     const ink = [.95, .95, .94], mid = (stage.left + stage.right) / 2, wide = stage.right - stage.left;
     sections.forEach((sec, i) => {
       const bar = (sec.end - sec.start) / Math.max(1, sec.bars);
-      const beats = track.meter[1] === 8 && track.meter[0] % 3 === 0 ? track.meter[0] / 3 : track.meter[0];
+      const [count, unit] = sec.meter;
+      const beats = unit === 8 && count % 3 === 0 ? count / 3 : count;
       for (let b = 0; b < sec.bars; b++) {
         F.push(mid, sec.start + b * bar, wide, .012, ...ink, b ? .07 : .5, 0, .002, 0, 0, 0, 0, 0, 0);
-        for (let q = 1; q < beats && bar / beats > .25; q++) F.push(mid, sec.start + (b + q / beats) * bar, wide, .006, ...ink, .028, 0, .002, 0, 0, 0, 0, 0, 0);
+        for (let q = 1; q < beats && bar / beats > .25; q++) F.push(mid, sceneTime((b + q / beats) * sec.beatsPerBar, sec, track), wide, .006, ...ink, .028, 0, .002, 0, 0, 0, 0, 0, 0);
       }
       const rail = stage.right + .45, written = sec.start >= bornFrom - .02;
       labels.push({kind: written ? 'scene written' : 'scene', text: sec.name, sub: sec.chords[0]?.name, t: sec.start, end: sec.end, x: rail, lift: .14, colour: css(ink), min: .55});

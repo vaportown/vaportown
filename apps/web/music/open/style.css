@@ -406,3 +406,15 @@ main[data-view=score] #keybox { background: #1b1b1b; box-shadow: 0 8px 24px #000
 .score-tip { position: absolute; left: 0; top: 0; z-index: 3; max-width: 260px; padding: 6px 9px; border: 1px solid var(--rule-on-dark); border-radius: 6px;
   background: #18181af2; color: var(--ink-light); font: 500 11px/1.45 var(--font-role); white-space: pre-line; pointer-events: none; box-shadow: 0 6px 18px #0008; }
 .score-tip::first-line { font-weight: 650; }
+
+#embed {
+  width: min(92vw, 34rem); max-height: 90dvh; padding: 18px; overflow: auto;
+  color: var(--ink-light); background: var(--dark); border: 1px solid var(--rule-on-dark);
+  border-radius: var(--radius); line-height: 1.5;
+}
+#embed::backdrop { background: rgb(0 0 0 / .65); }
+#embed :is(header,footer) { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+#embed h2 { margin: 0; font-size: 1rem; }
+#embed p, #embed a { font: 1rem/1.45 var(--font-role); }
+#embed-status:empty { display: none; }
+#embed-snippet { width: 100%; height: 8em; padding: 10px; margin-bottom: 12px; color: inherit; background: var(--black); font: 13px/1.4 var(--font-role); }

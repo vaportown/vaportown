@@ -27,6 +27,7 @@ jobs:
       github.repository == 'vaportown/vaportown' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
         github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -38,7 +39,33 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
+      - name: Read the production receipt for this deployment attempt
+        id: deployment
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          # Production can select a newer qualified commit or skip the rollout.
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DEPLOY_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "Deploy to vapor.town") | .conclusion')
+          if [[ "$result" == skipped ]]; then
+            echo "No production rollout in this attempt."
+            echo skip=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$result" != success ]]; then
+            echo "Could not confirm the production rollout." >&2
+            exit 1
+          fi
+          gh run download "$DEPLOY_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "vaportown-deploy-$DEPLOY_ID-$ATTEMPT" --dir "$RUNNER_TEMP/deployment"
+          test -s "$RUNNER_TEMP/deployment/deploy.json"
       - name: Fetch previous accepted fingerprints
+        id: previous
+        if: steps.deployment.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           STATE: ${{ runner.temp }}/indexnow
@@ -46,21 +73,42 @@ jobs:
           set -euo pipefail
           mkdir -p "$STATE"
           : > "$RUNNER_TEMP/before.json"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=indexnow-fingerprints&per_page=100" \
-            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
-          if [ -n "$id" ]; then
+          # Artifact names are shared by all workflows. A job from a branch
+          # cannot establish which fingerprints IndexNow accepted on main.
+          candidates=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=indexnow-fingerprints&per_page=100" | \
+            jq -r '[.artifacts[] | select(.expired == false and .name == "indexnow-fingerprints")] |
+              sort_by(.created_at, .id) | reverse[] | [.id, .workflow_run.id] | @tsv')
+          if [[ -z "$candidates" ]]; then exit 0; fi
+          while read -r id run; do
+            [[ "$run" =~ ^[0-9]+$ && "$id" =~ ^[0-9]+$ ]] || continue
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$RUNNER_TEMP/producer.json"
+            jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .path == ".github/workflows/indexnow.yml" and .head_repository.full_name == $repo and
+              .head_branch == "main" and .status == "completed" and .conclusion == "success" and
+              (.event == "workflow_run" or .event == "workflow_dispatch")
+            ' "$RUNNER_TEMP/producer.json" > /dev/null || continue
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/fingerprints.zip"
-            unzip -q -o "$RUNNER_TEMP/fingerprints.zip" -d "$STATE"
+            unzip -p "$RUNNER_TEMP/fingerprints.zip" state.json > "$STATE/state.json"
             cp "$STATE/state.json" "$RUNNER_TEMP/before.json"
-          fi
+            echo "Restored fingerprints from IndexNow run $run."
+            exit 0
+          done <<< "$candidates"
+          echo "Could not verify the previous IndexNow inventory." >&2
+          exit 1
       - name: Submit changed URLs
         id: submit
+        if: steps.deployment.outputs.skip != 'true'
         env:
           ALL: ${{ inputs.all && '--all' || '' }}
           STATE: ${{ runner.temp }}/indexnow/state.json
         run: |
           set -euo pipefail
-          node scripts/indexnow.mjs --state "$STATE" $ALL
+          args=(--state "$STATE")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            args+=(--deploy-receipt "$RUNNER_TEMP/deployment/deploy.json")
+          fi
+          if [[ "$ALL" == --all ]]; then args+=(--all); fi
+          node scripts/indexnow.mjs "${args[@]}"
           if cmp -s "$STATE" "$RUNNER_TEMP/before.json"; then echo save=false; else echo save=true; fi >> "$GITHUB_OUTPUT"
       - name: Save updated fingerprints
         if: steps.submit.outputs.save == 'true'

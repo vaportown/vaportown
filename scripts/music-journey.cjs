@@ -31,7 +31,9 @@ async function observe(context) {
     Worker.prototype.terminate = function () { count('closedWorkers'); return terminate.call(this); };
     const connect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (destination, ...args) {
-      if (destination === this.context.destination && !window.musicAnalyser) {
+      // The guide's previews and its live score use separate audio contexts.
+      // A suspended context can return its last block indefinitely.
+      if (destination === this.context.destination && window.musicAnalyser?.context !== this.context) {
         window.musicAnalyser = this.context.createAnalyser();
         connect.call(this, window.musicAnalyser);
       }
@@ -52,7 +54,9 @@ async function observe(context) {
 }
 
 const field = (page, name) => page.locator('#field').getAttribute('data-' + name);
-const score = page => page.evaluate(() => decodeURI(location.pathname).slice('/music/'.length));
+const scoreIn = url => decodeURI(url.pathname === '/music/play/' && url.hash.startsWith('#/') ? url.hash.slice(2) : url.pathname.slice('/music/'.length));
+const score = async page => scoreIn(new URL(page.url()));
+const sharedPath = score => ('/music/' + score).length > 6144 ? '/music/play/#/' + score : '/music/' + score;
 async function ready(page) {
   try { await page.waitForSelector('#field[data-graphics="ready"]', {timeout: 30000}); }
   catch (error) {
@@ -74,9 +78,10 @@ async function pick(page, id, query, label, touch = false) {
   if (id === 'style' || id === 'cross') await handPickers(page, touch);
   const trigger = page.locator('[data-select-for="' + id + '"]');
   if (touch) await trigger.tap(); else await trigger.click();
-  const input = page.getByRole('combobox');
+  const popup = page.locator('#' + await trigger.getAttribute('aria-controls'));
+  const input = popup.getByRole('combobox');
   await input.fill(query);
-  const option = page.getByRole('option', {name: label, exact: true});
+  const option = popup.getByRole('option', {name: label, exact: true});
   await option.waitFor();
   if (touch) await option.tap(); else await input.press('Enter');
   await input.waitFor({state: 'hidden'});
@@ -98,7 +103,7 @@ async function image(page, name) {
 /** The loudest sample at the master output right now, once there is one. */
 async function sounding(page) {
   const peak = await page.waitForFunction(() => {
-    if (!window.musicAnalyser) return false;
+    if (window.musicAnalyser?.context.state !== 'running') return false;
     const pcm = new Float32Array(window.musicAnalyser.fftSize);
     window.musicAnalyser.getFloatTimeDomainData(pcm);
     const peak = Math.max(...pcm.map(Math.abs));
@@ -247,7 +252,7 @@ async function verifyHooks(browser) {
           return start.apply(this, args);
         };
       });
-      const first = short + '/auto=off';
+      const first = short + '/C=A;chords:E;bars:1/auto=off';
       await page.goto(base + first);
       await ready(page);
       await tap(page, 'more-tools');
@@ -296,6 +301,21 @@ async function verifyHooks(browser) {
       await page.waitForFunction(n => window.loopCount > n, before.count);
       const drift = await page.evaluate(t => Math.abs(window.loopOffset - (window.loopStarted - t) % window.loopDuration), before.started);
       assert.ok(drift < .001, 'Editing preserves the position in the bar');
+      if (!touch) {
+        // B repeats. C lasts a single bar. Both have four beats at 120 BPM.
+        for (const [scene, seconds] of [['C', 2], ['B', 4]]) {
+          const last = await page.evaluate(() => ({count: window.loopCount, zero: window.loopStarted - window.loopOffset}));
+          await page.locator('#hook-scene').selectOption(scene);
+          await page.waitForFunction(n => window.loopCount > n, last.count);
+          const loop = await page.evaluate(zero => ({
+            duration: window.loopDuration,
+            offset: window.loopOffset,
+            expected: (window.loopStarted - zero) % 2,
+          }), last.zero);
+          assert.ok(Math.abs(loop.duration - seconds) < .001);
+          assert.ok(Math.abs(loop.offset - loop.expected) < .001, 'Switching to ' + scene + ' preserves the beat');
+        }
+      }
       const beatHeight = await page.locator('#hook-beat').evaluate(el => el.getBoundingClientRect().height);
       assert.ok(Math.abs(beatHeight - (await page.locator('#hook-steps button').first().boundingBox()).height) < 1);
       await image(page, 'synth-loop-' + width + '.png');
@@ -727,6 +747,206 @@ async function scrub(page, slider, fraction, cancel = false) {
 
 const progress = async slider => Number(await slider.getAttribute('aria-valuenow')) / Number(await slider.getAttribute('aria-valuemax'));
 
+async function verifyComparison(page, query, featured) {
+  await query.fill('kora');
+  const kora = page.locator('li[data-genre="mande"]');
+  assert.ok(await kora.isVisible());
+  await query.fill('balafon kora');
+  assert.ok(await kora.isVisible());
+  await query.fill('shoegaze');
+  const demo = featured.find(row => row.genre === 'shoegaze');
+  const row = page.locator('li[data-genre="shoegaze"]');
+  const compare = row.locator('.compare'), study = row.locator('.study');
+  const link = row.locator('.open-score'), picture = row.locator('.roll img');
+  const original = '/music/s/' + demo.sha256;
+  const start = demo.passage.start;
+  assert.notEqual(start, demo.start, 'Exercise an edit away from its listening cue');
+  await compare.click();
+  assert.equal(await compare.getAttribute('aria-expanded'), 'true');
+  assert.equal(await study.locator('.production').textContent(), demo.production);
+  assert.equal(await study.locator('.request').textContent(), demo.request);
+  assert.equal(Number(await study.getAttribute('data-start')), start);
+  assert.equal(await row.locator('.roll').getAttribute('aria-describedby'), await row.locator('.passage').getAttribute('id'));
+  const span = await row.locator('.roll').evaluate(el => {
+    const score = el.getBoundingClientRect(), region = el.querySelector('.edit-range').getBoundingClientRect();
+    return [(region.left - score.left) / score.width, (region.right - score.left) / score.width];
+  });
+  assert.ok(Math.abs(span[0] - start / demo.performance.seconds) < .001);
+  assert.ok(Math.abs(span[1] - demo.passage.end / demo.performance.seconds) < .001);
+  const alternate = '**/takes/' + await study.getAttribute('data-alternate') + '.txt';
+  await page.route(alternate, route => route.fulfill({body: 'v19.Broken'}), {times: 1});
+  await compare.press('2');
+  await page.locator('#status').filter({hasText: 'retry'}).waitFor();
+  assert.equal(await link.getAttribute('href'), original);
+  assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 0);
+  await compare.press('2');
+  await page.waitForFunction(at => {
+    const el = document.querySelector('li[data-genre="shoegaze"][data-take="B"] .roll');
+    return Number(el?.getAttribute('aria-valuenow')) > at + .1;
+  }, start);
+  await sounding(page);
+  assert.equal(await picture.getAttribute('src'), await picture.getAttribute('data-alternate'));
+  assert.equal(await link.getAttribute('href'), sharedPath(demo.alternate));
+  await row.locator('.stamp').click();
+  const saved = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(saved.includes(' · B · ') && saved.endsWith(sharedPath(demo.alternate)));
+  await page.locator('#status').filter({hasText: 'Copied'}).waitFor({state: 'hidden'});
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    await row.evaluate(el => el.scrollIntoView({block: 'start'}));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    const overlap = await row.evaluate(el => {
+      const box = selector => el.querySelector(selector).getBoundingClientRect();
+      return box('.compare').right > box('.stamp').left;
+    });
+    assert.ok(!overlap, 'The compare and time buttons need separate hit targets at ' + width);
+    await image(page, 'music-comparison-' + width + '.png');
+  }
+  await study.locator('.brief').click();
+  const brief = await page.evaluate(() => navigator.clipboard.readText());
+  for (const text of [original, demo.request, demo.production, 'vapor-music demo shoegaze b'])
+    assert.ok(brief.includes(text), text);
+  await study.locator('summary').click();
+  assert.deepEqual(await study.locator('.guide p').allTextContents(), [demo.study.writing, demo.study.sound, demo.study.tryIt]);
+  assert.deepEqual(await study.locator('.sources a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+    demo.study.sources.map(source => source.url));
+  await study.locator('.exercise').click();
+  const exercise = await page.evaluate(() => navigator.clipboard.readText());
+  for (const text of [original, demo.study.writing, demo.study.sound, demo.study.tryIt, new URL(demo.study.sources[0].url).href])
+    assert.ok(exercise.includes(text), text);
+  await study.locator('summary').evaluate(el => el.scrollIntoView({block: 'start'}));
+  await image(page, 'music-study.png');
+  await study.locator('summary').click();
+  await compare.press('1');
+  await row.locator('[data-take="A"][aria-pressed="true"]').waitFor();
+  assert.equal(await link.getAttribute('href'), original);
+  assert.equal(await picture.getAttribute('src'), await picture.getAttribute('data-src'));
+  // Switching back while B is in flight must not swap the URL or the thumbnail.
+  const held = Promise.withResolvers();
+  const requested = page.waitForRequest(alternate);
+  await page.route(alternate, async route => {
+    await held.promise;
+    await route.fulfill({body: demo.alternate});
+  }, {times: 1});
+  try {
+    await compare.press('2');
+    await requested;
+    await compare.press('1');
+  } finally { held.resolve(); }
+  await row.locator('.listen[aria-pressed=true]:not([aria-busy])').waitFor();
+  await sounding(page);
+  assert.equal(await link.getAttribute('href'), original);
+  assert.equal(await picture.getAttribute('src'), await picture.getAttribute('data-src'));
+  await page.locator('#pause').click();
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {configurable: true, value: null}));
+  await study.locator('.brief').click();
+  assert.equal(await page.locator('#copy-text').inputValue(), brief);
+  await page.keyboard.press('Escape');
+  await page.locator('#clipboard').waitFor({state: 'hidden'});
+  await page.evaluate(() => { delete navigator.clipboard; });
+  await compare.click();
+  assert.equal(await compare.getAttribute('aria-expanded'), 'false');
+  await query.fill('');
+}
+
+async function verifyPublished(page, catalog, watch) {
+  // Check the actual static files behind the Worker, including the oldest B
+  // links. A successful request to the player shell alone proves no redirect.
+  for (const {sha256, score} of catalog) {
+    const reply = await page.request.get(base + '/music/s/' + sha256, {maxRedirects: 0});
+    assert.equal(reply.status(), 308, sha256);
+    const destination = sharedPath(score).includes('#') ? '/music/play/?published=' + sha256 : sharedPath(score);
+    assert.equal(reply.headers().location, base + destination);
+    await reply.dispose();
+  }
+  const phone = await page.context().browser().newContext({viewport: {width: 320, height: 800}, hasTouch: true, isMobile: true});
+  try {
+    await watch(phone);
+    const direct = await phone.newPage();
+    const errors = [];
+    direct.on('pageerror', error => errors.push(error.message));
+    const longest = catalog.reduce((a, b) => a.score.length > b.score.length ? a : b);
+    const {formatTrack, parseTrack} = await import('vapor-music');
+    const formatted = formatTrack(parseTrack(longest.score));
+    assert.ok(formatted.length > 16384);
+    await direct.route('**/music-assets/scores/' + longest.sha256 + '.txt', route => route.fulfill({body: 'v19.Wrong'}), {times: 1});
+    await direct.goto(base + '/music/s/' + longest.sha256);
+    await direct.locator('#unavailable').waitFor();
+    assert.equal(await field(direct, 'score'), null);
+    await direct.reload();
+    await ready(direct);
+    assert.equal(await field(direct, 'score'), formatted);
+    assert.equal(direct.url(), base + sharedPath(formatted));
+    await direct.reload();
+    await ready(direct);
+    assert.equal(await score(direct), formatted);
+    await direct.locator('#play').tap();
+    await sounding(direct);
+    await direct.locator('#play').tap();
+    await direct.goto(base + '/music#style-footwork');
+    const row = direct.locator('#style-footwork');
+    await row.locator('.guide[open]').waitFor();
+    assert.equal(await direct.locator('.listen[aria-pressed=true]').count(), 0);
+    assert.equal(await direct.evaluate(() => document.documentElement.scrollWidth), 320);
+    const splitNumbers = await direct.locator('.listen .number').evaluateAll(numbers => numbers.filter(number => {
+      const digits = document.createRange();
+      digits.selectNodeContents(number);
+      return digits.getClientRects().length !== 1;
+    }).map(number => number.textContent));
+    assert.deepEqual(splitNumbers, [], 'Keep both digits of every track number together');
+    await row.locator('.roll img[src]').evaluate(img => img.decode());
+    await image(direct, 'music-last-320.png');
+    await row.locator('[data-take="B"]').tap();
+    await row.locator('[data-take="B"][aria-pressed=true]').waitFor();
+    await sounding(direct);
+    await direct.locator('#pause').tap();
+    await row.locator('.sources').scrollIntoViewIfNeeded();
+    await image(direct, 'music-sources-320.png');
+    // All five guides are available before the editor loads, even if its script fails.
+    await direct.route('**/open/docs.mjs', route => route.abort(), {times: 1});
+    await direct.goto(base + '/music/docs#%zz');
+    await direct.locator('#media').waitFor();
+    assert.equal(await direct.locator('.style-index dt').count(), 52);
+    assert.equal(await direct.locator('html').getAttribute('data-docs'), null);
+    assert.ok(await direct.locator('#content-button').isHidden());
+    for (const selector of ['.guide-index', '#contents'])
+      assert.equal(await direct.locator(selector).evaluate(el => getComputedStyle(el).position), 'static');
+    assert.match(await direct.locator('#reference').textContent(), /Vapor Music reference/);
+    await direct.reload();
+    await direct.locator('html[data-docs="ready"] #media').waitFor();
+    assert.match(await direct.locator('#media').textContent(), /MIDI/);
+    assert.equal(await direct.evaluate(() => document.documentElement.scrollWidth), 320);
+    await direct.locator('#media').evaluate(el => el.scrollIntoView({behavior: 'instant'}));
+    await image(direct, 'music-recording-320.png');
+    assert.deepEqual(errors, []);
+  } finally { await phone.close(); }
+}
+
+// The full journey plays every A from its opening. Also exercise every B
+// from the actual changed bar in the focused library run.
+async function verifyEveryEdit(page, featured) {
+  for (const demo of featured) {
+    const row = page.locator('#style-' + demo.genre);
+    await row.locator('.compare').click();
+    await row.locator('[data-take="B"]').click();
+    await page.waitForFunction(({id, start}) => {
+      const row = document.getElementById(id);
+      return row.dataset.take === 'B' && row.querySelector('.listen[aria-pressed=true]') &&
+        Number(row.querySelector('.roll').getAttribute('aria-valuenow')) > start + .2;
+    }, {id: 'style-' + demo.genre, start: demo.passage.start});
+    await sounding(page);
+    assert.equal(await row.locator('.open-score').getAttribute('href'), sharedPath(demo.alternate));
+    const score = await page.request.get(base + sharedPath(demo.alternate));
+    assert.equal(score.status(), 200, demo.genre);
+    assert.match(await score.text(), /id="field"/);
+    await score.dispose();
+    assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 1);
+    await row.locator('.compare').click();
+  }
+  await page.locator('#pause').click();
+  console.log(JSON.stringify({audibleAlternates: featured.length}));
+}
+
 async function run() {
   const browser = await launchMusicBrowser();
   const exceptions = [], foreign = [];
@@ -735,9 +955,18 @@ async function run() {
     await synthOnly(context, foreign);
   };
   try {
-    if (!process.argv.includes('--hooks')) await verifyLessons(browser, watch);
+    const libraryOnly = process.argv.includes('--library');
+    if (!libraryOnly && !process.argv.includes('--hooks')) {
+      if (!process.argv.includes('--lessons')) {
+        const {verifyGuide} = require('./music-guide-journey.cjs');
+        await verifyGuide({base, browser, watch, ready, image, sounding, pick});
+        assert.deepEqual(foreign, []);
+        if (process.argv.includes('--guide')) return;
+      }
+      await verifyLessons(browser, watch);
+    }
     if (process.argv.includes('--lessons')) return;
-    await verifyHooks(browser);
+    if (!libraryOnly) await verifyHooks(browser);
     if (process.argv.includes('--hooks')) return;
     const context = await browser.newContext({viewport: {width: 1280, height: 800}, acceptDownloads: true});
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(base).origin});
@@ -760,17 +989,19 @@ async function run() {
     const tile = page.locator('h1 img');
     assert.equal(await tile.getAttribute('src'), icon);
     await tile.evaluate(image => image.decode());
-    const featured = require('../apps/web/src/data/music-demos.json').filter(demo => !demo.archived);
-    assert.ok(featured.length);
+    const {demoCatalog} = await import('../apps/web/music/demos.mjs');
+    const catalog = await demoCatalog();
+    const featured = catalog.filter(demo => !demo.archived);
+    assert.equal(featured.length, 52);
     assert.deepEqual(await page.locator('li').evaluateAll(rows => rows.map(row => row.dataset.genre)),
       featured.map(demo => demo.genre));
     assert.equal(await page.locator('[data-score], .roll svg').count(), 0);
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => entry.name.endsWith('.txt'))), false);
     await page.locator('.roll img[src]').first().waitFor();
     assert.ok(await page.locator('.roll img[src]').count() < featured.length);
-    assert.deepEqual(await page.locator('li a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+    assert.deepEqual(await page.locator('li .open-score').evaluateAll(links => links.map(link => link.getAttribute('href'))),
       featured.map(demo => '/music/s/' + demo.sha256));
-    for (const width of [320, 390, 1440]) {
+    for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({width, height: 900});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       // Wait for Chromium to repaint the viewport after changing its width.
@@ -779,6 +1010,14 @@ async function run() {
     }
     assert.deepEqual(await page.locator('.cue').allTextContents(), featured.map(demo => demo.cue));
     const query = page.locator('#query');
+    await verifyComparison(page, query, featured);
+    await verifyPublished(page, catalog, watch);
+    if (libraryOnly) {
+      await verifyEveryEdit(page, featured);
+      assert.deepEqual(exceptions, []);
+      assert.deepEqual(foreign, []);
+      return;
+    }
     const styles = page.locator('[data-select-for="family"]');
     await styles.focus();
     await styles.press('ArrowDown');
@@ -849,7 +1088,7 @@ async function run() {
     assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 0);
     const demoTitle = await page.locator('li strong').first().textContent();
     const demoBars = JSON.parse(await preview.getAttribute('data-bars'));
-    await page.locator('li a').first().click();
+    await page.locator('li .open-score').first().click();
     await ready(page);
     assert.equal(await page.locator('#title').textContent(), demoTitle);
     assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 0);
@@ -882,11 +1121,11 @@ async function run() {
     assert.equal(await page.locator('#reroll').isVisible(), false);
     await page.goBack();
     await page.setViewportSize({width: 1280, height: 800});
-    await page.locator('a[href="/music/play"]').click();
+    await page.getByRole('link', {name: /Play in browser/}).click();
     await ready(page);
     assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), icon);
     assert.equal(await field(page, 'autoplay'), 'false', 'A new listener gets only the written piece');
-    await page.waitForURL(url => url.pathname.startsWith('/music/v19.'));
+    await page.waitForURL(url => scoreIn(url).startsWith('v19.'));
     await tap(page, 'history');
     assert.equal(await page.locator('#heard-tracks li').count(), 0, 'Simply opening a piece is not a listen');
     await tap(page, 'close-history');
@@ -964,7 +1203,7 @@ async function run() {
     await page.getByText('No matching options', {exact:true}).waitFor();
     await filter.press('Escape');
     assert.equal(await rhythm.evaluate(el => el === document.activeElement), true);
-    await pick(page, 'style', 'lfi', 'Lo-fi');
+    await pick(page, 'style', 'lfi', 'Lo-fi piano');
     await pick(page, 'cross', 'ctyp', 'City pop');
     assert.equal(await score(page), first, 'Choosing the next recipe leaves the current score in place');
     await tap(page, 'newscore');
@@ -972,17 +1211,17 @@ async function run() {
     await until(page, 1);
     const mix = await score(page);
     assert.equal(await page.locator('#by-hand').evaluate(el => el.open), false, 'Compose dismisses the style controls');
-    assert.match(await page.locator('.live-write summary').innerText(), /Engine wrote Lo-fi × City pop/);
+    assert.match(await page.locator('.live-write summary').innerText(), /Engine wrote Lo-fi piano × City pop/);
     assert.notEqual(mix, first);
-    assert.match(mix, /drums:klofi/);
+    assert.match(mix, /drums:brushes\.lag21/);
     assert.match(mix, /lead:(glide|sax|saw|filament)/);
-    assert.equal(await page.locator('#recipe').textContent(), 'Lo-fi × City pop');
+    assert.equal(await page.locator('#recipe').textContent(), 'Lo-fi piano × City pop');
     assert.equal(new URL(page.url()).searchParams.get('mix'), 'lofi.citypop');
     await tap(page, 'rename');
     await page.locator('#piece-name').fill('Midnight cassette');
     const clockBeforeRename = await time(page);
     await tap(page, 'save-name');
-    await page.waitForURL(url => url.pathname.startsWith('/music/v19.Midnight-cassette/'));
+    await page.waitForURL(url => scoreIn(url).startsWith('v19.Midnight-cassette/'));
     assert.ok(await time(page) >= clockBeforeRename, 'Naming a piece preserves the playhead');
     const named = page.url();
     assert.equal((await score(page)).split('/').slice(1).join('/'), mix.split('/').slice(1).join('/'));
@@ -994,31 +1233,31 @@ async function run() {
     assert.equal(await page.locator('#cross').inputValue(), 'citypop');
     await tap(page, 'history');
     assert.equal(await page.locator('#heard-tracks li').count(), 2);
-    assert.match(await page.locator('#heard-tracks li').first().innerText(), /Midnight cassette[\s\S]*Lo-fi × City pop/);
+    assert.match(await page.locator('#heard-tracks li').first().innerText(), /Midnight cassette[\s\S]*Lo-fi piano × City pop/);
     await image(page, '09-history.png');
     await page.locator('#heard-tracks li button').last().click();
-    await page.waitForURL(url => decodeURI(url.pathname).endsWith(first));
+    await page.waitForURL(url => scoreIn(url) === first);
     await page.waitForSelector('#field[data-playing="true"]');
     // Words guide the composition without travelling in either address.
     await page.locator('#prompt').fill('rainy night, rhodes and brushes');
     assert.equal(await page.locator('#newscore').textContent(), 'Compose & fade');
     await tap(page, 'newscore');
-    await page.waitForURL(url => !decodeURI(url.pathname).endsWith(first), {timeout: 25000});
-    await page.waitForFunction(() => /drums:brushes/.test(decodeURI(location.pathname)) && /epiano/.test(decodeURI(location.pathname)), null, {timeout: 25000});
+    await page.waitForURL(url => scoreIn(url) !== first, {timeout: 25000});
+    await page.waitForFunction(() => /drums:brushes/.test(location.pathname + location.hash) && /epiano/.test(location.pathname + location.hash), null, {timeout: 25000});
     assert.match(await page.locator('#ingredients').textContent(), /heard rainy → lofi/);
     await tap(page, 'share');
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Link copied');
     const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()));
     assert.ok(!shared.searchParams.has('prompt'));
     assert.ok(!new URL(page.url()).searchParams.has('prompt'));
-    assert.equal(shared.pathname, new URL(page.url()).pathname);
+    assert.equal(scoreIn(shared), await score(page));
     assert.equal(await page.locator('#newscore').textContent(), 'New take');
     assert.equal(await page.locator('#style').inputValue(), '', 'Words clear the hand-picked styles');
     // Random rhythm still honors an explicit harmony source.
     await pick(page, 'style', 'rnd', 'Random');
     await pick(page, 'cross', 'ctyp', 'City pop');
     await tap(page, 'newscore');
-    await page.waitForURL(url => url.searchParams.get('mix')?.endsWith('.citypop') && !decodeURI(url.pathname).endsWith(first));
+    await page.waitForURL(url => url.searchParams.get('mix')?.endsWith('.citypop') && scoreIn(url) !== first);
     assert.equal(await page.locator('#style').inputValue(), '');
 
     // 2. Opting into Autoplay ('fade') prepares the next track on deck. Use a sustained
@@ -1050,7 +1289,7 @@ async function run() {
         window.autoFadePeaks.push(peak);
       }, 45);
     });
-    await page.waitForURL(url => url.pathname.startsWith('/music/v19.') && !url.pathname.includes('Short-Walk'), {timeout: 25000});
+    await page.waitForURL(url => scoreIn(url).startsWith('v19.') && !scoreIn(url).includes('Short-Walk'), {timeout: 25000});
     await until(page, 0.8);
     const fadeMeter = await page.evaluate(() => {
       clearInterval(window.autoFadeMeter);
@@ -1242,7 +1481,11 @@ async function run() {
     const skill = await page.evaluate(() => navigator.clipboard.readText());
     assert.match(skill, /^---\nname: vapor-music\n/);
     assert.match(skill, /v19\./);
-    assert.match(skill, /Write instrumental scores for the browser/);
+    assert.match(skill, /vapor-music demo/);
+    assert.match(skill, /demo [a-z]+ notes/);
+    await page.locator('#media').waitFor();
+    assert.match(await page.locator('#export').innerText(), /media stems mix.wav --out layers/);
+    assert.match(await page.locator('#export').innerText(), /media notes line.wav --out take/);
     const pack = page.getByRole('link', {name: 'sample pack example', exact: true});
     assert.equal(await pack.getAttribute('href'), '/music/skill.md');
     const guide = await page.request.get(base + '/music/skill.md');
@@ -1323,7 +1566,7 @@ async function run() {
       return box.left >= 0 && box.right <= innerWidth;
     });
     assert.ok(deckFitsPhone, 'On-deck bar fits cleanly within a 390px phone viewport');
-    await mobile.waitForURL(url => url.pathname.startsWith('/music/v19.') && !url.pathname.includes('Lost-Song'), {timeout: 25000});
+    await mobile.waitForURL(url => scoreIn(url).startsWith('v19.') && !scoreIn(url).includes('Lost-Song'), {timeout: 25000});
     await mobile.waitForSelector('#field[data-playing="true"]');
     await until(mobile, 1.5);
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390, 'Nothing spills off a phone');
@@ -1398,7 +1641,10 @@ async function run() {
     assert.deepEqual(foreign, [], 'The player asks nothing of any other site');
     console.log(JSON.stringify({peak, grownPeak, docsPeak, colours, road, parts, written, midiBytes: midi.length, released, phone: '390x844'}));
     await phone.close(); await context.close();
-  } finally { await browser.close(); }
+  } finally {
+    try { await Promise.all(browser.contexts().map(context => context.close())); }
+    finally { await browser.close(); }
+  }
 }
 module.exports = {launchMusicBrowser, observe, ready, tap, sounding, image};
 if (require.main === module) run().catch(error => { console.error(error); process.exitCode = 1; });

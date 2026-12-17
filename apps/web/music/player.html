@@ -239,6 +239,7 @@
         <footer>
           <button id="apply" title="Play the edited score (Ctrl or Command + Enter)" aria-keyshortcuts="Control+Enter Meta+Enter" type="button" class="primary">Play this</button>
           <button id="copytext" type="button">Copy link</button>
+          <button id="embed-score" type="button" title="Embed the active score on another page">Embed</button>
           <button id="wav" type="button">Save WAV</button>
           <button id="midi" type="button">Save MIDI</button>
           <button id="stems" type="button" title="Download separate tracks, effects, the mix, score, and MIDI in one ZIP">Save stems</button>
@@ -257,6 +258,18 @@
         WebGL 2. <a href="">Try again</a>
       </p>
     </main>
+    <dialog id="embed" aria-labelledby="embed-title">
+      <form method="dialog">
+        <header><h2 id="embed-title">Embed the active score</h2><button type="submit">Close</button></header>
+        <p id="embed-message">Paste this HTML into your page. The player includes the last score you applied. Visitors can open a copy to edit.</p>
+        <textarea id="embed-snippet" readonly rows="6" aria-label="Player HTML" spellcheck="false"></textarea>
+        <footer>
+          <button type="button" id="embed-copy" class="primary">Copy HTML</button>
+          <a href="/music/docs#embed" target="_blank" rel="noopener">Embed guide ↗</a>
+        </footer>
+        <p id="embed-status" role="status"></p>
+      </form>
+    </dialog>
     <script type="module" src="/music-loader.mjs" data-player="__MUSIC_BASE__/open/app.mjs"></script>
   </body>
 </html>

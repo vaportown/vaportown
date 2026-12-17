@@ -1965,5 +1965,35 @@
     "index.html",
     "harness.md",
     "harness/index.html"
+  ],
+  "music.library": [
+    "music/index.html",
+    "music/docs/index.html"
+  ],
+  "music.rooms": [
+    "music/docs/index.html"
+  ],
+  "music.recordings": [
+    "music/index.html",
+    "music/docs/index.html"
+  ],
+  "music.coedit": [
+    "music/docs/index.html"
+  ],
+  "music.queue": [
+    "music/index.html",
+    "music/docs/index.html"
+  ],
+  "music.embed": [
+    "music/index.html",
+    "music/docs/index.html",
+    "compare/vapor-music-vs-strudel-and-sonic-pi/index.html",
+    "compare/vapor-music-vs-strudel-and-sonic-pi.md"
+  ],
+  "music.comparison": [
+    "music/index.html",
+    "music/docs/index.html",
+    "compare/vapor-music-vs-strudel-and-sonic-pi/index.html",
+    "compare/vapor-music-vs-strudel-and-sonic-pi.md"
   ]
 }

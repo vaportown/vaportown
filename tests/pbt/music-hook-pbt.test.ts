@@ -46,7 +46,36 @@ function read(text: string) {
 // The final transition can create a hidden part. Compare by instrument seat.
 const notes = ({performance}: Score) => performance.events.filter(e => !performance.parts[e.part]!.id.startsWith('hook3')).map(e => ({...e, part: performance.parts[e.part]!.id}));
 
-test('applying a hook changes only its scene and matches the one-bar preview in every occurrence', () => {
+test('the preview follows local meter, inherited rubato, and legato across the bar line', () => {
+  const source = read('v19.Three/tempo=120/p:piano/A=chords:C,C;bars.meter:3.4;tempo.rubato:-60_40,40_-60;p:C4/B=A/C=B;bars.meter:.;tempo.rubato:./form=A.B.C');
+  const steps = Array(16).fill(null);
+  // Reduced from seed -1023559312. The held tail only joins when another bar follows.
+  steps[0] = {tone: 'Saw', degree: 1, span: 1, glide: true};
+  steps[8] = {tone: 'Sine', degree: 3, span: 1, glide: false};
+  steps[11] = {tone: 'Saw', degree: 5, span: 5, glide: false};
+  const draft = {steps, register: 'low', port: 60, bend: 0, drive: 0, warp: 0, fold: 0, lift: 0, ring: 0, space: 0};
+  for (const name of ['A', 'B', 'C']) {
+    const preview = read(formatTrack(previewTrack(source, name, draft)));
+    const section = preview.performance.sections[0]!;
+    const actual = read(formatTrack(hookTrack(source, name, draft)));
+    const index = actual.performance.sections.findIndex(s => s.name === name);
+    const applied = actual.performance.events.filter(e => e.section === index && actual.performance.parts[e.part]!.id.startsWith('hook'));
+    const notes = preview.performance.events;
+    assert.equal(section.beatsPerBar, name === 'C' ? 4 : 3);
+    assert.equal(notes.length, 6);
+    assert.ok(Math.abs(notes[1]!.t - (name === 'C' ? 1 : .74)) < 1e-8);
+    assert.ok(Math.abs(notes[4]!.t - (name === 'C' ? 3 : 2.24)) < 1e-8);
+    assert.equal(notes[3]!.glideFrom, notes[2]!.pitch);
+    assert.ok(Math.abs(notes[2]!.t + notes[2]!.d - notes[3]!.t) < 1e-8);
+    assert.ok(notes[5]!.t + notes[5]!.d < 2 * notes[3]!.t);
+    for (const [i, note] of notes.entries()) {
+      assert.ok(Math.abs(applied[i]!.t - actual.performance.sections[index]!.start - note.t) < 1e-8);
+      assert.ok(Math.abs(applied[i]!.d - note.d) < 1e-8);
+    }
+  }
+});
+
+test('applying a hook changes only its scene and matches the preview in every bar of every occurrence', () => {
   fc.assert(fc.property(pattern, fc.constantFrom('A', 'B', 'C', 'D'), fc.constantFrom('4.4', '3.4', '6.8'),
     fc.integer({min: 50, max: 80}), (draft, name, meter, swing) => {
       const source = read('v19.Turn/tempo=130/key=F.dor/seed=371/human=72/space=hall/echo=8d.fb33/shuffle=' + swing +
@@ -67,7 +96,7 @@ test('applying a hook changes only its scene and matches the one-bar preview in 
       assert.deepEqual(preview.performance.parts.map(p => p.id).sort(), [...new Set(parts)].sort());
       assert.doesNotMatch(text, /emma|words=/);
       assert.equal(preview.performance.sections.length, 1);
-      assert.equal(preview.performance.sections[0]!.bars, 1);
+      assert.equal(preview.performance.sections[0]!.bars, source.performance.sections.find(s => s.name === name)!.bars);
       for (const setting of ['meter', 'swing', 'space', 'echo', 'master']) assert.deepEqual(previewSource[setting], source.track[setting]);
       const grid = draft.steps.flatMap((step, i) => step ? [i] : []);
       for (const id of new Set(parts)) {
@@ -87,10 +116,11 @@ test('applying a hook changes only its scene and matches the one-bar preview in 
         assert.deepEqual(preview.track.key, section.key);
         assert.equal(preview.track.tempo, section.tempo);
         assert.deepEqual(added.map(e => result.performance.parts[e.part]!.id), Array(section.bars).fill(parts).flat());
-        assert.deepEqual(preview.performance.events.map(e => preview.performance.parts[e.part]!.id), parts);
+        assert.deepEqual(preview.performance.events.map(e => preview.performance.parts[e.part]!.id), Array(section.bars).fill(parts).flat());
         for (const [i, note] of preview.performance.events.entries()) {
           const actual = added[i]!;
-          assert.equal(note.beat, grid[i]! / 16 * section.beatsPerBar);
+          const bar = Math.floor(i / grid.length);
+          assert.equal(note.beat, (bar + grid[i % grid.length]! / 16) * section.beatsPerBar);
           assert.equal(actual.pitch, note.pitch);
           assert.equal(actual.glideFrom, note.glideFrom);
           assert.equal(actual.vel, note.vel);

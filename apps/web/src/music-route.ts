@@ -28,6 +28,7 @@ export type MusicStudioMode = (typeof MUSIC_STUDIO_SLUGS)[number];
 export type MusicDocument =
   | "/music/"
   | "/music/play/"
+  | "/music/embed/"
   | "/music/legacy/"
   | "/music/docs/"
   | "/music/transfer/"
@@ -63,7 +64,7 @@ export const MUSIC_STUDIO_NAV_ITEMS: readonly MusicStudioNavItem[] = [
   navItem(
     "piano-roll",
     "Piano roll",
-    "Play four notes, then hear the same pitches as a chord. Follow the notes on a 3D piano roll and edit the timing in the score.",
+    "Watch C, E, G, and the next C climb the piano roll. Play them together in bar two, then shorten the chord in the score.",
   ),
   navItem(
     "midi-editor",
@@ -73,7 +74,7 @@ export const MUSIC_STUDIO_NAV_ITEMS: readonly MusicStudioNavItem[] = [
   navItem(
     "synth",
     "Synthesizer",
-    "Play the same A on a sine and a sawtooth synthesizer. Switch the second sound to a square wave and listen for the difference at one pitch.",
+    "Hear A4 on a sine wave and a sawtooth. Switch the second sound to a square wave to compare three tones at one pitch.",
   ),
   navItem(
     "chord-generator",
@@ -83,7 +84,7 @@ export const MUSIC_STUDIO_NAV_ITEMS: readonly MusicStudioNavItem[] = [
   navItem(
     "circle-of-fifths",
     "Circle of fifths",
-    "Select any of twelve starting keys to open two neighboring major scales. Listen for the new note and follow the order of fifths around the circle.",
+    "Start in any of 12 keys. Play two adjacent major scales and listen for the one note that changes as you move by fifths.",
   ),
   navItem(
     "tap-tempo",
@@ -93,77 +94,74 @@ export const MUSIC_STUDIO_NAV_ITEMS: readonly MusicStudioNavItem[] = [
   navItem(
     "808-drum-machine",
     "808 drum machine",
-    "Read an eight-step drum grid, then move one kick in the score. Hear how it changes the second bar and save your beat as WAV or MIDI.",
+    "Move one kick in bar two of an eight-step drum pattern. Compare the two bars, then save your beat as a WAV or MIDI file.",
   ),
   navItem(
     "minor-pentatonic-scale",
     "Minor pentatonic",
-    "Count five gaps on a piano to build the minor pentatonic scale. Play the pattern from C, then move each note up two semitones to D.",
+    "Hear C minor pentatonic on piano, then play it from D. Count the gaps to see why every note moves up two semitones.",
   ),
   navItem(
     "a-minor-pentatonic-scale",
     "A minor pentatonic",
-    "Play A, C, D, E, and G on the white keys. Follow a two-bar piano phrase, then fill its final rest with a different ending.",
+    "Use A, C, D, E, and G to play a two-bar piano phrase. Fill the last rest with a note of your own and try another ending.",
   ),
   navItem(
     "e-minor-pentatonic-scale",
     "E minor pentatonic",
-    "Play E, G, A, B, and D on piano. Compare the notes with A minor pentatonic and hear what changes when C replaces B.",
+    "Play E, G, A, B, and D on piano. Replace B with C to hear the shift from E minor pentatonic to A minor pentatonic.",
   ),
   navItem(
     "major-pentatonic-scale",
     "Major pentatonic",
-    "Learn the five notes of C major pentatonic and transpose them to G. Play both scales on white keys, then turn the second into a melody.",
+    "Play C major pentatonic, then move the five notes to G. Find both scales on the white keys and write a melody in G.",
   ),
   navItem(
     "dorian-scale",
     "Dorian mode",
-    "Play the same piano phrase in D natural minor and D Dorian. Listen for the sixth moving from B flat to B while the starting note stays on D.",
+    "Compare D natural minor and D Dorian on piano. Hear the same phrase twice and listen for B flat rising to B natural.",
   ),
   navItem(
     "piano-scales",
     "Piano scales",
-    "Play C major, C natural minor, and C harmonic minor. See which piano keys change, then listen to the last step before the octave.",
+    "Play C major, C natural minor, and C harmonic minor on piano. Compare the size of the last step up to the octave.",
   ),
   navItem(
     "common-chord-progressions",
     "Common progressions",
-    "Hear the same four chords in two orders. Play I, V, vi, IV in C major, move A minor to the front, and listen for a change of emphasis.",
+    "Play C, G, Am, and F, then start the loop on A minor. Hear how the order of the same four chords changes the emphasis.",
   ),
   navItem(
     "piano-chords",
     "Piano chords",
-    "Play C major and C minor. See which piano key moves when the chord changes, hear the same two outer notes, and try adding a seventh.",
+    "Keep C and G in place and lower E to E flat. Listen for the change from C major to C minor, then try adding a seventh.",
   ),
   navItem(
     "sad-chord-progressions",
     "Sad progressions",
-    "Compare two endings to Am, F, and C. Keep the tempo and piano sound fixed, change one note in the final chord, and listen for tension.",
+    "Play Am, F, and C on piano. Try ending on E minor and then E major. Listen for one note pulling the music back to A.",
   ),
   navItem(
     "jazz-chord-progressions",
     "Jazz progressions",
-    "Play Dm7, G7, and Cmaj7 on piano. Follow two notes through the chords and hear how each moves a half step while the other holds.",
+    "Follow two voices through Dm7, G7, and Cmaj7 on piano. Listen for one note holding while the other falls a half step.",
   ),
   navItem(
     "royal-road-chord-progression",
     "Royal Road progression",
-    "Play F, G, Em, and Am on piano. Hear where the Royal Road progression goes after G, then compare it with a version that lands on C.",
+    "Play F, G, Em, and Am on piano. Replace Em with C to hear how the third chord changes the Royal Road progression.",
   ),
 ];
 
 /** Backward-compatible alias for route-level callers and property tests. */
 export const MUSIC_STUDIO_ROUTES = MUSIC_STUDIO_NAV_ITEMS;
 
-const STUDIO_BY_SLUG = new Map<string, MusicStudioNavItem>(
-  MUSIC_STUDIO_NAV_ITEMS.map((item) => [item.slug, item]),
+const STUDIO_BY_PATH = new Map<string, MusicStudioNavItem>(
+  MUSIC_STUDIO_NAV_ITEMS.map((item) => [item.path, item]),
 );
 
 export function getMusicStudioRoute(pathname: string): MusicStudioNavItem | null {
-  const clean = pathname.replace(/\/$/, "");
-  if (!clean.startsWith("/music/")) return null;
-  const slug = clean.slice("/music/".length);
-  return STUDIO_BY_SLUG.get(slug) ?? null;
+  return STUDIO_BY_PATH.get(pathname.replace(/\/$/, "")) ?? null;
 }
 
 /**
@@ -182,21 +180,19 @@ export function musicDocument(pathname: string, query?: URLSearchParams): MusicD
     return play ? "/music/play/" : "/music/";
   }
   if (route === "/music/play") return "/music/play/";
+  if (route === "/music/embed") return "/music/embed/";
   if (route === "/music/transfer") return "/music/transfer/";
   if (route === "/music/docs") return "/music/docs/";
-  for (const studio of MUSIC_STUDIO_NAV_ITEMS) {
-    if (route === studio.path) return studio.document;
-  }
+  const lesson = STUDIO_BY_PATH.get(route);
+  if (lesson) return lesson.document;
   const edition = /^\/music\/v(\d{1,4})(?:[./]|$)/.exec(route);
   if (edition && Number(edition[1]) >= 19) return "/music/play/";
   return /^\/music\/[^/]+$/.test(route) ? "/music/legacy/" : null;
 }
 
 export function isIndexedMusicRoute(pathname: string, documentPath: MusicDocument): boolean {
-  if (documentPath === "/music/skill.md" || documentPath.endsWith(".md")) return true;
-  const route = pathname.replace(/\/$/, "");
-  if (documentPath === "/music/" || route === "/music/docs") return true;
-  return MUSIC_STUDIO_NAV_ITEMS.some((studio) => studio.path === route);
+  return documentPath.endsWith(".md") || documentPath === "/music/" ||
+    documentPath === "/music/docs/" || getMusicStudioRoute(pathname) !== null;
 }
 
 export function musicSitemapPaths(): readonly string[] {
@@ -215,7 +211,7 @@ export function musicLlmsSection(origin: string): string {
     "## Music",
     "",
     `- [Vapor Music skill](${site}/music/skill.md): Read the score language and instrument list. Write the requested piece as a ${site}/music/v19.… link that plays in the browser.`,
-    `- [Vapor Music guide](${site}/music/docs): Edit and play a score, or use the DJ set guide to submit the next track to an active browser session.`,
+    `- [Vapor Music guide](${site}/music/docs): Compare takes, cue a DJ set, transcribe audio, or embed a player.`,
     ...MUSIC_STUDIO_NAV_ITEMS.map(
       (studio) => `- [${studio.navLabel}](${site}${studio.mdPath}): ${studio.description}`,
     ),

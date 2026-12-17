@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { openBrowser } from "@vaportown/vlint";
 import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
 
@@ -27,18 +28,19 @@ async function checkpoint(page, name) {
   await page.screenshot({ path: join(output, name + ".png") });
 }
 
-async function open(phone, recover = false, path = "/news", javaScriptEnabled = true) {
+async function open(phone, recover = false, path = "/news", { javaScriptEnabled = true, readingFont } = {}) {
   const context = await owned.browser.newContext({
     viewport: phone ? { width: 320, height: 700 } : { width: 1440, height: 900 },
     javaScriptEnabled, hasTouch: phone, isMobile: phone, reducedMotion: "reduce", colorScheme: phone ? "dark" : "light",
   });
   let requests = 0;
-  await context.route("**/*", route => {
+  await context.route("**/*", async route => {
     const url = new URL(route.request().url());
     if (/(^|\.)(?:x\.com|twitter\.com|twimg\.com|t\.co)$/.test(url.hostname)) {
       errors.push("Requested a social widget while reading the story");
     }
     if (url.origin !== origin) return route.abort();
+    if (readingFont && url.pathname.startsWith("/fonts/IBMPlexSans-")) await readingFont;
     if (recover && /\/news\.generated-.*\.json$/.test(url.pathname)) {
       if (!requests++) return route.fulfill({ json: { ...data, topics: [{ ...lead, post: { url: "invalid" } }] } });
       return route.fulfill({ json: data });
@@ -49,15 +51,34 @@ async function open(phone, recover = false, path = "/news", javaScriptEnabled = 
   page.setDefaultTimeout(8000);
   page.on("pageerror", error => errors.push(error.message));
   if (javaScriptEnabled) await openInteractivePage(page, origin + path);
-  else await page.goto(origin + path);
+  else await page.goto(origin + path, { waitUntil: "domcontentloaded" });
   return page;
+}
+
+async function staticBookmark(page, id) {
+  // A document with scripts disabled cannot run a timer poll. Observe the
+  // browser's first fragment scroll from Node without scrolling the page.
+  const deadline = performance.now() + 8000;
+  do {
+    const position = await page.evaluate(id => {
+      const target = document.querySelector(":target");
+      if (target?.id !== id) return;
+      const { top } = target.getBoundingClientRect();
+      if (top < innerHeight) return {
+        top,
+        atEnd: scrollY + innerHeight >= document.documentElement.scrollHeight - 1,
+        fontReady: document.fonts.check('16px "IBM Plex Sans"'),
+      };
+    }, id);
+    if (position) return position;
+    await delay(16);
+  } while (performance.now() < deadline);
+  assert.fail("The browser did not reach #" + id);
 }
 
 async function checkBookmark(page, section) {
   // No clicks or scrollIntoView here. Check the position a reader gets
   // after pasting a URL, including when the archive arrived on retry.
-  // A page with scripts disabled cannot run a second timer poll if fonts
-  // are loading on arrival. Wait for the browser's layout promise instead.
   await page.evaluate(() => document.fonts.ready);
   const heading = page.getByRole("heading", { name: section.heading.replaceAll("`", ""), exact: true });
   await heading.waitFor();
@@ -190,18 +211,20 @@ try {
   await checkBookmark(bookmarked, { heading: "Primary sources" });
   await bookmarked.context().close();
 
-  const plain = await open(true, false, path, false);
-  // A script-free navigation can finish loading before the first fragment
-  // scroll. Observe that scroll without moving the viewport for the reader.
-  await plain.waitForFunction(id => {
-    const target = document.querySelector(":target");
-    return target?.id === id && target.getBoundingClientRect().top < innerHeight;
-  }, section.id);
+  const font = Promise.withResolvers();
+  const plain = await open(true, false, path, { javaScriptEnabled: false, readingFont: font.promise });
+  const before = await staticBookmark(plain, section.id).finally(font.resolve);
   await checkBookmark(plain, section);
+  const after = await staticBookmark(plain, section.id);
+  assert.ok(!before.fontReady && after.fontReady, "Load the reading font after the fragment scroll");
+  // Near the end of a short page the browser cannot always align the heading.
+  if (!before.atEnd && !after.atEnd) {
+    assert.ok(Math.abs(after.top - before.top) < 2, `Late font moved #${section.id} from ${before.top} to ${after.top}`);
+  }
   await checkpoint(plain, "11-static-bookmark");
   await plain.locator('a[rel="author"]').click();
   await plain.waitForURL(origin + "/news#reporting");
-  await plain.waitForFunction(() => document.querySelector(":target")?.getBoundingClientRect().top < innerHeight);
+  await staticBookmark(plain, "reporting");
   await checkBookmark(plain, { heading: "Reporting" });
   await plain.context().close();
 

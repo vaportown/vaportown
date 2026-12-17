@@ -6,6 +6,7 @@ import { it } from "node:test";
 import { startRelayFixture } from "../fixtures/relay-runtime.ts";
 import { hello, nextFrame, wakeRelay } from "../support/wake-relay.ts";
 import {
+  decisionFeature,
   notificationAudience,
   notificationFeature,
   notificationIssuer,
@@ -79,8 +80,9 @@ it("keeps every mailbox operation unavailable on a default relay", async () => {
   }
 });
 
-it("binds a mailbox claim to the signed-in phone and exact host, then withdraws the held response", async () => {
-  const { mf, db } = await startRelayFixture("apps/web/src/worker.ts", true);
+for (const decision of [false, true]) {
+it("binds the " + (decision ? "decision" : "answer") + " to one phone and host, then withdraws the held response", async () => {
+  const { mf, db } = await startRelayFixture("apps/web/src/worker.ts", true, false, decision);
   const root = "https://vapor.town/api/relay";
   const api = (verb: string, device: string, data: unknown, headers?: Record<string, string>) =>
     mf.dispatchFetch(root + "/v2/paired-notifications/" + verb, {
@@ -105,8 +107,7 @@ it("binds a mailbox claim to the signed-in phone and exact host, then withdraws 
       request_id,
       host_id: "mac1",
       seen_updated: locator.seen_updated,
-      action: "reply",
-      text: "synthetic",
+      ...(decision ? { action: "reject_once" } : { action: "reply", text: "synthetic" }),
     },
   };
   let host: WebSocket | undefined;
@@ -147,11 +148,19 @@ it("binds a mailbox claim to the signed-in phone and exact host, then withdraws 
         accounts: [],
         leases: [],
         projects: [],
-        sessionViewFeatures: [notificationFeature],
+        sessionViewFeatures: decision ? [notificationFeature, decisionFeature] : [notificationFeature],
       }),
     );
     host!.send(JSON.stringify({ type: "ping" }));
     await hello;
+    const probe = await mf.dispatchFetch(
+      root + "/v2/paired-notifications/recipient?host_id=mac1&device_id=phone-token&decisions=once",
+      { headers: { authorization: "Bearer host-token" } },
+    );
+    assert.equal(probe.status, decision ? 200 : 404);
+    const denied = { ...body, submission: { request_id, host_id: "mac1", seen_updated: locator.seen_updated,
+      action: decision ? "allow_always" : "allow_once" } };
+    assert.equal((await api("answer", "phone-token", denied)).status, 400);
     const incoming = next("paired_notification");
     const result = api("answer", "phone-token", body);
     const m = await incoming;
@@ -183,3 +192,4 @@ it("binds a mailbox claim to the signed-in phone and exact host, then withdraws 
     await mf.dispose();
   }
 });
+}

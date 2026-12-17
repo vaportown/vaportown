@@ -267,7 +267,47 @@
       "start": "Run npm run build, then serve the app on a loopback origin with npm --workspace @vaportown/web run preview. Set VAPOR_URL to that origin. The project's pinned Playwright Chromium with WebGL 2 is required; output is muted and the audio is measured at the master.",
       "steps": [
         {
-          "action": "Open Vapor Music from Getting started and press Play.",
+          "action": "Play the original highlife phrase, then switch to the agent’s edit.",
+          "expect": "Both takes produce sound. The highlighted guitar line follows playback. Copy agent brief includes the edited score command.",
+          "image": "music-audition.png"
+        },
+        {
+          "action": "Open the guide and find impressionist at 320 px.",
+          "expect": "Each style name and tempo fits on one line. All 52 listening links also work with JavaScript off.",
+          "image": "music-styles-320.png"
+        },
+        {
+          "action": "Raise the melody during playback, then paste the score into a page on another origin.",
+          "expect": "Bar three starts with E. A stale edit leaves the music running. The copied player plays the score and keeps an editing link.",
+          "image": "music-bar-edit.png"
+        },
+        {
+          "action": "Open Vapor Music from Getting started on a 320 px screen.",
+          "expect": "The style library shows 52 tracks. Search, Play, the highlight, A/B, the copy time button, and the score link fit without horizontal scrolling.",
+          "image": "music-start-320.png"
+        },
+        {
+          "action": "Find two instruments together. Search for Shoegaze, open A/B, and retry a broken download of B.",
+          "expect": "Both takes start on the same edited bar. The title, thumbnail, copied time, and score link agree on the selected take after a retry.",
+          "image": "music-comparison-320.png"
+        },
+        {
+          "action": "Read the listening guide, copy an exercise, and interrupt the switch to B.",
+          "expect": "The exercise includes the original score, writing and sound notes, and sources. A late reply leaves A in place. A blocked clipboard offers selectable text.",
+          "image": "music-study.png"
+        },
+        {
+          "action": "Check the historical score links, then open a study link to the final track at 320 px.",
+          "expect": "Every published address redirects to its original score. The shared study opens on that track with playback stopped.",
+          "image": "music-last-320.png"
+        },
+        {
+          "action": "Open the recording guide on a phone, interrupt the editor download, then reload.",
+          "expect": "The style list and recording guide remain readable during the interruption. Reload restores the editor without horizontal page scrolling.",
+          "image": "music-recording-320.png"
+        },
+        {
+          "action": "Open a score, return to the library, then choose Play in browser and press Play.",
           "expect": "A new piece is written on the spot and its text becomes the address. The roll draws every part in its own colour with scene, chord and drum-lane names; the legend names each part and the effects on it; the master produces audio. Selecting a part dims the others. Pause holds the clock.",
           "image": "01-playing.png"
         },
@@ -463,9 +503,26 @@
         "apps/web/music/open/roll.mjs",
         "apps/web/music/open/text.mjs",
         "apps/web/music/open/style.css",
+        "scripts/music-guide-journey.cjs",
         "apps/web/music/docs.html",
+        "apps/web/music/guide.mjs",
+        "apps/web/music/shell.mjs",
+        "apps/web/music/navigation.mjs",
+        "apps/web/music/open/site.css",
+        "apps/web/music/open/docs.css",
+        "apps/web/music/embed.html",
+        "apps/web/music/open/embed-code.mjs",
+        "apps/web/music/open/embed.css",
+        "apps/web/music/open/embed.mjs",
         "apps/web/music/open/docs.mjs",
         "apps/web/music/build.mjs",
+        "apps/web/music/demos.mjs",
+        "apps/web/music/landing.html",
+        "apps/web/music/open/landing.mjs",
+        "apps/web/music/open/landing.css",
+        "apps/web/music/open/catalog.mjs",
+        "apps/web/music/open/preview.mjs",
+        "apps/web/src/data/music-demos.json",
         "apps/web/music/lesson.mjs",
         "apps/web/music/open/tempo.mjs",
         "apps/web/src/music-studio-catalog.ts",
@@ -1824,8 +1881,8 @@
           "image": "10-retry-bookmark.png"
         },
         {
-          "action": "Follow the same section link with JavaScript disabled.",
-          "expect": "The static story opens at the same heading with the first paragraph in view.",
+          "action": "Follow the same section link with JavaScript disabled. Let the reading font load after the jump.",
+          "expect": "The heading stays in view when the text above it changes height.",
           "image": "11-static-bookmark.png"
         }
       ],
@@ -1839,6 +1896,7 @@
         "apps/web/src/components/MarkdownView.tsx",
         "apps/web/src/lib/news-bookmarks.ts",
         "apps/web/src/styles/news.css",
+        "apps/web/src/styles/news-bookmarks.css",
         "news/topics.json",
         "packages/domain/src/news.ts",
         "scripts/news-journey.mjs"
