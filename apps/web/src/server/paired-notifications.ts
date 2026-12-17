@@ -9,6 +9,8 @@ import {
   notificationIssuer,
   object,
   reply,
+  requiredFeature,
+  type Operation,
   type RequestData,
 } from "./paired-notification-wire";
 import type { WebSocketLike } from "./user-pool-do";
@@ -42,6 +44,7 @@ interface Channel<T extends Envelope> {
   operations: readonly string[];
   claims: readonly string[];
   explicitClaim?: boolean;
+  requiredFeature?(input: T, result?: unknown): string | undefined;
   admits(op: string, input: unknown): input is T;
   reply(op: string, value: unknown, input: T): boolean;
 }
@@ -50,6 +53,7 @@ interface Pending {
   readonly phone: string;
   readonly host: MailboxHost;
   readonly operation: string;
+  readonly extraFeature: string | undefined;
   readonly grant: string;
   readonly receipt: string | undefined;
   claimed: boolean;
@@ -82,12 +86,14 @@ export class PairedMailbox<T extends Envelope> {
     return await this.connections.refresh(host.hostId) && this.connections.host(host.hostId) === host;
   }
 
-  async recipient(account: string, caller: string, hostId: string, phone: string): Promise<Response> {
+  async recipient(account: string, caller: string, hostId: string, phone: string, extraFeature?: string): Promise<Response> {
     const host = this.connections.host(hostId);
     if (!deviceId(hostId) || !deviceId(phone) || !host || caller !== host.deviceId) return unavailable(403);
     if (!await this.ready(host)) return unavailable(503);
     if (!host.sessionViewFeatures?.includes(this.channel.feature)) return unavailable(404);
     const pair = await this.connections.pair(account, host, phone);
+    if (!host.sessionViewFeatures?.includes(this.channel.feature) ||
+        (extraFeature && !host.sessionViewFeatures.includes(extraFeature))) return unavailable(404);
     return pair && this.connections.host(hostId) === host ? respond(scope(pair, this.channel.audience)) : unavailable(403);
   }
 
@@ -107,6 +113,9 @@ export class PairedMailbox<T extends Envelope> {
     if (!host.sessionViewFeatures?.includes(this.channel.feature)) return unavailable(404);
     const pair = await this.connections.pair(account, host, caller);
     if (!pair || this.connections.host(host.hostId) !== host) return unavailable(403);
+    const extraFeature = this.channel.requiredFeature?.(input);
+    if (!host.sessionViewFeatures?.includes(this.channel.feature) ||
+        (extraFeature && !host.sessionViewFeatures.includes(extraFeature))) return unavailable(404);
     if (this.pending.size >= 32 || signal.aborted) return unavailable(503);
     const request = crypto.randomUUID();
     const result = await new Promise<unknown>((resolve) => {
@@ -123,6 +132,7 @@ export class PairedMailbox<T extends Envelope> {
         phone: caller,
         host,
         operation: op,
+        extraFeature,
         grant: loc.grant_id,
         receipt: input.submission?.request_id ?? input.request_id,
         claimed: false,
@@ -144,11 +154,13 @@ export class PairedMailbox<T extends Envelope> {
       }
     });
     if (!this.channel.reply(op, result, input)) return unavailable(404);
+    const responseFeature = this.channel.requiredFeature?.(input, result);
     // Nothing from the result is returned across a replaced, revoked or now-unentitled pair.
     if (
       !(await this.connections.pair(account, host, caller)) ||
       this.connections.host(host.hostId) !== host ||
       !host.sessionViewFeatures?.includes(this.channel.feature) ||
+      (responseFeature && !host.sessionViewFeatures.includes(responseFeature)) ||
       signal.aborted
     )
       return unavailable(403);
@@ -186,6 +198,7 @@ export class PairedMailbox<T extends Envelope> {
       !pair ||
       this.connections.host(pending.host.hostId) !== pending.host ||
       !pending.host.sessionViewFeatures?.includes(this.channel.feature) ||
+      (pending.extraFeature && !pending.host.sessionViewFeatures.includes(pending.extraFeature)) ||
       this.pending.get(id) !== pending ||
       pending.claimed
     )
@@ -229,10 +242,12 @@ export class PairedMailbox<T extends Envelope> {
 }
 
 export class PairedNotifications extends PairedMailbox<RequestData> {
-  constructor(connections: Connections) {
+  constructor(connections: Connections, decisions = () => false) {
     super(connections, {
       feature: notificationFeature, audience: notificationAudience, type: "paired_notification",
-      operations: ["show", "answer", "receipt"], claims: ["answer"], admits, reply,
+      operations: ["show", "answer", "receipt"], claims: ["answer"], requiredFeature,
+      admits: (op: Operation, input: unknown): input is RequestData => admits(op, input, decisions()),
+      reply: (op: Operation, value: unknown, input: RequestData) => reply(op, value, input, decisions()),
     });
   }
 }
