@@ -1165,8 +1165,8 @@ export function verifyMusicExamples(build, source) {
   const sample = skill.match(/^https:\/\/vapor\.town\/music\/v19\.\S+$/m)?.[0];
   assert.ok(sample && sample.length <= 16384, "Expected a sample score in the Music skill");
   const dir = mkdtempSync(join(tmpdir(), "music-site-"));
-  const cli = (args, input = "") => execFileSync(process.execPath, [join(pkg, tool), ...args], {
-    cwd: dir, input, encoding: "utf8", stdio: "pipe", timeout: 20_000,
+  const cli = (args, input = "", timeout = 20_000) => execFileSync(process.execPath, [join(pkg, tool), ...args], {
+    cwd: dir, input, encoding: "utf8", stdio: "pipe", timeout,
     env: { PATH: process.env.PATH, HOME: dir, TMPDIR: dir, LC_ALL: "C" },
   }).trim();
   try {
@@ -1211,7 +1211,9 @@ export function verifyMusicExamples(build, source) {
     writeFileSync(join(dir, "line.wav"), take);
     assert.throws(() => cli(recipe.check, recipe.score), { status: 1, stderr: /SHA-256 mismatch for line\.wav/ });
 
-    cli(["check", sample]);
+    // Checking Glass Hours synthesizes the entire arrangement and effect tail.
+    // Keep the shorter deadline for parser and submission commands.
+    cli(["check", sample], "", 120_000);
     const inspection = JSON.parse(cli(["inspect", "-"], sample));
     assert.ok(inspection.tokens.length);
     assert.deepEqual(inspection.diagnostics, []);
@@ -1221,7 +1223,7 @@ export function verifyMusicExamples(build, source) {
     for (const [style, seed] of [["club", "7"], ["lofi", "29"]]) {
       const id = "take-" + seed;
       const next = cli(["new", "--context", "brief.json", "--style", style, "--seed", seed]);
-      // Keep the full audio render on the short published example above.
+      // The published score exercised the full audio renderer above.
       // Inspect the complete generated score without rendering a second mix.
       const analysis = JSON.parse(cli(["inspect", "-"], next));
       assert.ok(analysis.tokens.length);
