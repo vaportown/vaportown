@@ -17,16 +17,19 @@ const sha = "a".repeat(40);
 const env = { accountId: "0".repeat(32), databaseId: "00000000-0000-0000-0000-000000000000", databaseName: "fixture-db", appOrigin: "https://example.test", emailFrom: "signin@example.test" };
 const base = JSON.parse(readFileSync("apps/web/wrangler.jsonc", "utf8"));
 
-it("enables reviewed questions and session input only for the exact production issuer", () => {
+it("enables reviewed questions, one-time decisions and session input only for the exact production issuer", () => {
   assert.notEqual(base.vars?.PAIRED_NOTIFICATION_ANSWERS_ENABLED, "true");
   assert.notEqual(base.vars?.PAIRED_SESSION_INPUT_ENABLED, "true");
+  assert.notEqual(base.vars?.PAIRED_SESSION_DECISIONS_ENABLED, "true");
   const live = buildDeployWranglerConfig(base, { ...env, appOrigin: "https://vapor.town" }, sha);
   assert.equal(live.vars.PAIRED_NOTIFICATION_ANSWERS_ENABLED, "true");
   assert.equal(live.vars.PAIRED_SESSION_INPUT_ENABLED, "true");
+  assert.equal(live.vars.PAIRED_SESSION_DECISIONS_ENABLED, "true");
   for (const appOrigin of [env.appOrigin, "https://vapor.town.example", "http://vapor.town", "https://preview.vapor.town"]) {
     const other = buildDeployWranglerConfig(live, { ...env, appOrigin }, sha);
     assert.equal(other.vars.PAIRED_NOTIFICATION_ANSWERS_ENABLED, "false");
     assert.equal(other.vars.PAIRED_SESSION_INPUT_ENABLED, "false");
+    assert.equal(other.vars.PAIRED_SESSION_DECISIONS_ENABLED, "false");
   }
 });
 

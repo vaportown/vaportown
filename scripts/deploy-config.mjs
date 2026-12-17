@@ -51,6 +51,7 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     AUTH_MODE: 'live',
     PAIRED_NOTIFICATION_ANSWERS_ENABLED: env.appOrigin === 'https://vapor.town' ? 'true' : 'false',
     PAIRED_SESSION_INPUT_ENABLED: env.appOrigin === 'https://vapor.town' ? 'true' : 'false',
+    PAIRED_SESSION_DECISIONS_ENABLED: env.appOrigin === 'https://vapor.town' ? 'true' : 'false',
     COMMIT_SHA: sourceSha,
     ...(env.posthogToken ? { POSTHOG_TOKEN: env.posthogToken } : {}),
     ...(env.stripePriceId ? { STRIPE_PRICE_ID: env.stripePriceId } : {}),
