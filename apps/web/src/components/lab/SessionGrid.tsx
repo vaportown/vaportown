@@ -94,7 +94,7 @@ export function SessionGrid({ rows, members, visible, selected, columns, zoom, r
         style={recent ? undefined : {
           gridTemplateColumns: "repeat(" + columns + ",minmax(0,1fr))",
           gridTemplateRows: "repeat(" + height + ",minmax(0,1fr))",
-          width: scale * 100 + "%", height: scale * Math.max(100, height * 10) + "%",
+          width: scale * 100 + "%", height: scale * 100 + "%", minHeight: scale * height * 20,
         }} onKeyDown={navigate}>
         {slots.map((s, i) => {
           if (!s || !ids[i]) return (
@@ -102,7 +102,8 @@ export function SessionGrid({ rows, members, visible, selected, columns, zoom, r
               {s && <SessionMark id={s.key} />}
             </span>
           );
-          const label = [s.label, s.title, states[s.state], clients[s.client], moment(s.latest)].join(", ");
+          const name = recent ? s.title : s.label + ", " + s.title;
+          const label = [name, states[s.state], clients[s.client], moment(s.latest)].join(", ");
           return (
             <button type="button" key={s.key} className="ss-cell" data-cell={s.key} data-ink={s.topic % 10}
               data-state={s.state} aria-pressed={s === selected} tabIndex={s === selected ? 0 : -1}
