@@ -7,6 +7,9 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createD1AuthStore } from "@vaportown/adapters";
+import { DEFAULT_AUTH_POLICY, ok } from "@vaportown/contracts";
+import { createAuthService } from "@vaportown/domain";
+import { expiryCases, issuedAt, linkExpiresAt, sessionExpiresAt, verifiedAt, windowRequests } from "../support/auth-window.ts";
 import type {
   D1DatabaseLike,
   D1PreparedStatementLike,
@@ -165,7 +168,91 @@ function createTestEnv() {
   return { sqlite, d1, store };
 }
 
+function createSignInEnv() {
+  const { sqlite, store } = createTestEnv();
+  const clock = { now: issuedAt };
+  let sent = 0;
+  const service = createAuthService({
+    store,
+    clock: { nowMs: () => clock.now },
+    rng: { randomId: prefix => prefix + "_" + clock.now, randomTokenHex: () => "token_" + clock.now },
+    crypto: { sha256Hex: async token => token },
+    email: { send: async () => ok({ messageId: String(++sent) }) },
+    config: { authMode: "dev", appOrigin: "https://example.test", emailFrom: "test@example.test" },
+  });
+  return { sqlite, store, clock, service, sentCount: () => sent };
+}
+
 describe("D1 auth store integration (node:sqlite shim)", () => {
+  it("counts the oldest sign-in link at ten minutes and admits the next millisecond", async () => {
+    const { sqlite, store, clock, service, sentCount } = createSignInEnv();
+    try {
+      for (const [time, expected] of windowRequests) {
+        clock.now = time;
+        const result = await service.requestMagicLink("alice@example.com");
+        assert.equal(result.ok ? "MagicLinkIssued" : result.error.code, expected, "time " + time);
+      }
+      assert.equal(sentCount(), 6);
+      assert.equal(await store.countRecentMagicLinks("alice@example.com", 0), 6);
+      assert.equal(await store.getUserByEmail("alice@example.com"), null);
+    } finally {
+      sqlite.close();
+    }
+  });
+
+  for (const { offset, link, rotation } of expiryCases) {
+    it(`verifies a sign-in link at expiry offset ${offset} ms`, async () => {
+      const { sqlite, store, clock, service } = createSignInEnv();
+      try {
+        const issued = await service.requestMagicLink("alice@example.com");
+        assert.ok(issued.ok && issued.value.devToken);
+        assert.equal(issued.value.expiresAtMs, linkExpiresAt);
+        clock.now = linkExpiresAt + offset;
+        const result = await service.verifyMagicLink(issued.value.devToken);
+        assert.equal(result.ok ? "MagicLinkVerified" : result.error.code, link);
+        const row = sqlite.prepare("SELECT consumed_at_ms FROM magic_links WHERE token_hash = ?")
+          .get(issued.value.devToken);
+        assert.equal(row?.consumed_at_ms, result.ok ? clock.now : null);
+        assert.deepEqual(await store.getUserByEmail("alice@example.com"), result.ok ? result.value.user : null);
+        assert.equal(sqlite.prepare("SELECT count(*) AS n FROM sessions").get()?.n, result.ok ? 1 : 0);
+      } finally {
+        sqlite.close();
+      }
+    });
+
+    // The service has its own expiry check. Call the adapter directly too so
+    // that check cannot hide a wider SQL predicate.
+    for (const path of ["service", "adapter"]) {
+      it(`rotates a session via the ${path} at expiry offset ${offset} ms`, async () => {
+        const { sqlite, store, clock, service } = createSignInEnv();
+        try {
+          const issued = await service.requestMagicLink("alice@example.com");
+          assert.ok(issued.ok && issued.value.devToken);
+          clock.now = verifiedAt;
+          const verified = await service.verifyMagicLink(issued.value.devToken);
+          assert.ok(verified.ok);
+          const { session } = verified.value;
+          assert.equal(session.expiresAtMs, sessionExpiresAt);
+          clock.now = sessionExpiresAt + offset;
+          const next = {
+            ...session, id: "sess_" + clock.now, version: 2, createdAtMs: clock.now,
+            expiresAtMs: clock.now + DEFAULT_AUTH_POLICY.sessionTtlMs,
+          };
+          const result = path === "service"
+            ? await service.rotateSession(session.id)
+            : await store.rotateSessionAtomic(session.id, next, clock.now);
+          assert.equal(result.ok ? "SessionRotated" : result.error.code, rotation);
+          assert.deepEqual(await store.getSession(session.id), {
+            ...session, revokedAtMs: result.ok ? clock.now : null,
+          });
+          assert.deepEqual(await store.getSession(next.id), result.ok ? next : null);
+        } finally {
+          sqlite.close();
+        }
+      });
+    }
+  }
+
   // spec[verify identity.delete.effects]
   it("adds the beta table to a populated database and cascades deletion by an older Worker", () => {
     const db = new DatabaseSync(":memory:");

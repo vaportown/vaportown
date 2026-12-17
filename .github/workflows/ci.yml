@@ -56,12 +56,18 @@ jobs:
           else
             echo "sealed=true" >> "$GITHUB_OUTPUT"
           fi
-          DIFF="$(git diff --name-only "$BASE" "$HEAD")"
-          if printf '%s\n' "$DIFF" | grep -Eq '^(specs/|apps/web/music/|packages/(contracts|domain)/|\.github/workflows/ci\.yml$)'; then
-            echo "formal=true" >> "$GITHUB_OUTPUT"
-          else
+          # Include removed and renamed inputs to the proofs, oracle, and trace checks.
+          if git diff --quiet --no-renames "$BASE" "$HEAD" -- \
+              .github/workflows/ci.yml .node-version package.json package-lock.json tsconfig.json tsconfig.base.json \
+              specs scripts/run-tla.mjs packages/contracts packages/domain packages/adapters packages/db \
+              apps/web/music apps/web/package.json tests/dst/music-dj-session.test.ts \
+              'tests/pbt/auth-*.test.ts' tests/pbt/d1-control-storage-pbt.test.ts 'tests/support/auth-*.ts' \
+              tests/integration/d1-auth.test.ts tests/integration/ci-gate.test.ts; then
             echo "formal=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "formal=true" >> "$GITHUB_OUTPUT"
           fi
+          DIFF="$(git diff --name-only "$BASE" "$HEAD")"
           if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|news-journey|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
@@ -427,18 +433,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Skip Lean 4 when formal scope unchanged
-        if: needs.changes.outputs.formal != 'true'
-        run: echo "No changes in specs/, packages/contracts/, or packages/domain/; skipping Lean 4 build."
+        if: needs.changes.outputs.formal == 'false'
+        run: echo "No formal inputs changed. Skipping Lean 4 build."
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         with:
           node-version-file: .node-version
+          cache: npm
+      - name: Install comparison dependencies
+        if: needs.changes.outputs.formal != 'false'
+        run: npm ci --ignore-scripts
       - name: Cache Lean build artifacts
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
@@ -448,21 +458,18 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-lean-v2-
       - name: Install elan
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         run: |
           if [ ! -x "$HOME/.elan/bin/lake" ]; then
             curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build Lean 4 proofs
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         run: npm run spec:lean
-      - name: Smoke-test vaportown-oracle
-        if: needs.changes.outputs.formal == 'true'
-        run: |
-          ORACLE="specs/lean/.lake/build/bin/vaportown-oracle"
-          test -x "$ORACLE"
-          "$ORACLE" < /dev/null
+      - name: Compare sign-in outcomes and states against the built Lean oracle
+        if: needs.changes.outputs.formal != 'false'
+        run: npm run test:auth-oracle
 
   tla:
     name: TLA+ model checking
@@ -477,24 +484,24 @@ jobs:
       TLA2TOOLS_SHA256: 05d7411488abe0abaa2a9f6c8cbb2a1cfa5003e25775b3b8e4c80999bb32f63e
     steps:
       - name: Skip TLA+ when formal scope unchanged
-        if: needs.changes.outputs.formal != 'true'
-        run: echo "No changes in specs/, packages/contracts/, or packages/domain/; skipping TLA+ TLC."
+        if: needs.changes.outputs.formal == 'false'
+        run: echo "No formal inputs changed. Skipping TLA+ TLC."
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         with:
           node-version-file: .node-version
       - name: Cache tla2tools.jar
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/tla2tools
           key: tla2tools-${{ env.TLA2TOOLS_SHA256 }}
       - name: Download and verify pinned tla2tools.jar
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         run: |
           mkdir -p "$HOME/.cache/tla2tools"
           TLA_JAR="$HOME/.cache/tla2tools/tla2tools.jar"
@@ -508,10 +515,10 @@ jobs:
           echo "${TLA2TOOLS_SHA256}  ${TLA_JAR}" | sha256sum -c -
           echo "TLA2TOOLS_JAR=${TLA_JAR}" >> "$GITHUB_ENV"
       - name: Run TLA+ model checker
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         run: npm run spec:tla
       - name: Check DjSessionOwnership TLA+ model and recorded DST traces
-        if: needs.changes.outputs.formal == 'true'
+        if: needs.changes.outputs.formal != 'false'
         env:
           VAPOR_DJ_TRACE_DIR: ${{ runner.temp }}/dj-traces
         run: |

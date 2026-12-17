@@ -3,9 +3,9 @@ namespace VaporTown.Auth
 /-!
 # VaporTown Authentication State Machine & Formal Proofs
 
-Pure Lean 4 specification mirroring `packages/contracts/src/auth.ts`
-(`AuthMachineState`, `AuthCommand`, `DEFAULT_AUTH_POLICY`) 1:1, with zero
-external dependencies.
+Pure model of the sign-in reducer. Differential tests use valid ASCII
+addresses, nonempty identifiers, natural counters and nondecreasing times.
+The model does not implement the full email validator or WebAuthn ceremonies.
 -/
 
 structure UserRecord where
@@ -129,21 +129,21 @@ inductive AuthCommand where
   deriving Repr, BEq, DecidableEq
 
 inductive AuthEvent where
-  | magicLinkIssued (tokenHash : String)
-  | magicLinkVerified (accountId sessionId : String)
-  | passkeyRegistered (credentialId : String)
-  | passkeyVerified (accountId sessionId : String) (counter : Nat)
-  | sessionRotated (oldSessionId newSessionId : String) (version : Nat)
-  | sessionRevoked (sessionId : String) (alreadyRevoked : Bool)
+  | magicLinkIssued (magicLink : MagicLinkRecord)
+  | magicLinkVerified (user : UserRecord) (session : SessionRecord) (createdUser : Bool)
+  | passkeyRegistered (passkey : PasskeyRecord)
+  | passkeyVerified (passkey : PasskeyRecord) (session : SessionRecord)
+  | sessionRotated (revokedSessionId : String) (session : SessionRecord)
+  | sessionRevoked (session : SessionRecord)
   deriving Repr, BEq, DecidableEq
 
 def AuthEvent.toWireTag : AuthEvent → String
   | .magicLinkIssued _ => "MAGIC_LINK_ISSUED"
-  | .magicLinkVerified _ _ => "MAGIC_LINK_VERIFIED"
+  | .magicLinkVerified _ _ _ => "MAGIC_LINK_VERIFIED"
   | .passkeyRegistered _ => "PASSKEY_REGISTERED"
-  | .passkeyVerified _ _ _ => "PASSKEY_VERIFIED"
-  | .sessionRotated _ _ _ => "SESSION_ROTATED"
-  | .sessionRevoked _ _ => "SESSION_REVOKED"
+  | .passkeyVerified _ _ => "PASSKEY_VERIFIED"
+  | .sessionRotated _ _ => "SESSION_ROTATED"
+  | .sessionRevoked _ => "SESSION_REVOKED"
 
 structure StepResult where
   state : AuthMachineState
@@ -160,7 +160,7 @@ def isValidEmail (email : String) : Bool :=
   | _ => false
 
 def filterRecentWindow (timestamps : List Nat) (windowMs nowMs : Nat) : List Nat :=
-  timestamps.filter (fun t => decide (t + windowMs > nowMs))
+  timestamps.filter (fun t => decide (t ≤ nowMs ∧ nowMs ≤ t + windowMs))
 
 def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : StepResult :=
   match cmd with
@@ -187,7 +187,7 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
               tokensByHash := upsert state.tokensByHash tokenHash record
               requestTimestampsByEmail :=
                 upsert state.requestTimestampsByEmail email (recent ++ [nowMs]) }
-          { state := nextState, outcome := .ok (.magicLinkIssued tokenHash) }
+          { state := nextState, outcome := .ok (.magicLinkIssued record) }
 
   | .verifyMagicLink tokenHash newAccountId newSessionId nowMs =>
       match lookup state.tokensByHash tokenHash with
@@ -204,8 +204,9 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
                 { state := state, outcome := .error .INVALID_TOKEN }
               else
                 let consumedTok : MagicLinkRecord := { tok with consumedAtMs := some nowMs }
+                let existing := lookup state.usersByEmail tok.email
                 let (accountId, nextUser) :=
-                  match lookup state.usersByEmail tok.email with
+                  match existing with
                   | none =>
                       (newAccountId,
                         { id := newAccountId
@@ -226,23 +227,25 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
                     usersByEmail := upsert state.usersByEmail tok.email nextUser
                     tokensByHash := upsert state.tokensByHash tokenHash consumedTok
                     sessionsById := upsert state.sessionsById newSessionId newSession }
-                { state := nextState, outcome := .ok (.magicLinkVerified accountId newSessionId) }
+                { state := nextState, outcome := .ok (.magicLinkVerified nextUser newSession existing.isNone) }
 
   | .registerPasskey accountId credentialId publicKeyBase64Url label nowMs =>
-      if credentialId.isEmpty || (lookup state.passkeysById credentialId).isSome then
+      if credentialId.isEmpty then
         { state := state, outcome := .error .INVALID_TOKEN }
+      else if (lookup state.passkeysById credentialId).isSome then
+        { state := state, outcome := .error .PASSKEY_COUNTER_REPLAY }
       else
         let pk : PasskeyRecord :=
           { credentialId := credentialId
             accountId := accountId
             publicKeyBase64Url := publicKeyBase64Url
             counter := 0
-            label := label
+            label := if label.trimAscii.isEmpty then "Passkey" else label.trimAscii.toString
             createdAtMs := nowMs
             lastUsedAtMs := none }
         let nextState : AuthMachineState :=
           { state with passkeysById := upsert state.passkeysById credentialId pk }
-        { state := nextState, outcome := .ok (.passkeyRegistered credentialId) }
+        { state := nextState, outcome := .ok (.passkeyRegistered pk) }
 
   | .verifyPasskey credentialId nextCounter newSessionId nowMs =>
       match lookup state.passkeysById credentialId with
@@ -252,7 +255,7 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
           if nextCounter <= pk.counter then
             { state := state, outcome := .error .PASSKEY_COUNTER_REPLAY }
           else if newSessionId.isEmpty || (lookup state.sessionsById newSessionId).isSome then
-            { state := state, outcome := .error .INVALID_TOKEN }
+            { state := state, outcome := .error .SESSION_REVOKED }
           else
             let updatedPk : PasskeyRecord :=
               { pk with counter := nextCounter, lastUsedAtMs := some nowMs }
@@ -268,7 +271,7 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
                 passkeysById := upsert state.passkeysById credentialId updatedPk
                 sessionsById := upsert state.sessionsById newSessionId newSession }
             { state := nextState
-              outcome := .ok (.passkeyVerified pk.accountId newSessionId nextCounter) }
+              outcome := .ok (.passkeyVerified updatedPk newSession) }
 
   | .rotateSession sessionId replacementSessionId nowMs =>
       match lookup state.sessionsById sessionId with
@@ -282,7 +285,7 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
               if nowMs >= sess.expiresAtMs then
                 { state := state, outcome := .error .SESSION_EXPIRED }
               else if replacementSessionId.isEmpty || replacementSessionId == sessionId || (lookup state.sessionsById replacementSessionId).isSome then
-                { state := state, outcome := .error .INVALID_TOKEN }
+                { state := state, outcome := .error .SESSION_REVOKED }
               else
                 let revokedOld : SessionRecord := { sess with revokedAtMs := some nowMs }
                 let replacement : SessionRecord :=
@@ -297,7 +300,7 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
                 let nextState : AuthMachineState :=
                   { state with sessionsById := sessions2 }
                 { state := nextState
-                  outcome := .ok (.sessionRotated sessionId replacementSessionId replacement.version) }
+                  outcome := .ok (.sessionRotated sessionId replacement) }
 
   | .revokeSession sessionId nowMs =>
       match lookup state.sessionsById sessionId with
@@ -311,9 +314,15 @@ def step (policy : AuthPolicy) (state : AuthMachineState) (cmd : AuthCommand) : 
               let revoked : SessionRecord := { sess with revokedAtMs := some nowMs }
               let nextState : AuthMachineState :=
                 { state with sessionsById := upsert state.sessionsById sessionId revoked }
-              { state := nextState, outcome := .ok (.sessionRevoked sessionId false) }
+              { state := nextState, outcome := .ok (.sessionRevoked revoked) }
 
 /-! ## Machine-Checked Safety Theorems -/
+
+/-- A request exactly one window old still counts. One tick later it drops out. -/
+theorem request_window_endpoint (t window : Nat) :
+    filterRecentWindow [t] window (t + window) = [t] ∧
+    filterRecentWindow [t] window (t + window + 1) = [] := by
+  simp [filterRecentWindow]
 
 /-- Verifying an already-consumed magic link token always returns `TOKEN_ALREADY_USED`
     and leaves the state unchanged. -/
@@ -375,7 +384,7 @@ theorem revoke_active_then_revoke_preserves_revoked
     (hActive : sess.revokedAtMs = none) :
     let r1 := step policy state (.revokeSession sessionId t1)
     let r2 := step policy r1.state (.revokeSession sessionId t2)
-    r1.outcome = .ok (.sessionRevoked sessionId false) ∧
+    r1.outcome = .ok (.sessionRevoked { sess with revokedAtMs := some t1 }) ∧
       r2.outcome = .error .SESSION_REVOKED ∧ r2.state = r1.state ∧
       ∃ s', lookup r2.state.sessionsById sessionId = some s' ∧
             s'.revokedAtMs = some t1 := by
@@ -384,7 +393,7 @@ theorem revoke_active_then_revoke_preserves_revoked
       step policy state (.revokeSession sessionId t1) =
         { state := { state with
             sessionsById := upsert state.sessionsById sessionId { sess with revokedAtMs := some t1 } }
-          outcome := .ok (.sessionRevoked sessionId false) } := by
+          outcome := .ok (.sessionRevoked { sess with revokedAtMs := some t1 }) } := by
     simp [step, hLookup, hActive]
   rw [h1]
   have hLookup1 :

@@ -1147,9 +1147,9 @@
   },
   "signin.email": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The Worker test exchanged the email link for a session and rejected reuse with 401. The Pricing journey verified email focus and preserved the chosen year and unsent address on Escape or Back. Following the sign-in link resumed checkout once.",
-    "fingerprint": "c107fed1355708a732e09f5a20e7d1c4afd8027e39a2fa4fd4012b98237eb446"
+    "date": "2026-12-17",
+    "evidence": "Checked the sign-in, pricing and pairing forms and the sign-in and verification page descriptions. Opening the emailed link posts its token for verification. With a temporary SQLite store the Worker set a session cookie, returned the same email address for that session and returned 401 on link reuse. A fresh link worked one millisecond before expiry. At expiry and one millisecond later it stayed unused and created no session.",
+    "fingerprint": "5e73016dd73ca5b0d82c935c69703b6b1f3557e53b322df767a3e541a6e7bc20"
   },
   "signin.passkey": {
     "assessment": "supported",

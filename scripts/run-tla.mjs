@@ -2,7 +2,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { existsSync } from "node:fs";
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "..");
 const specPath = resolve(repoRoot, "specs/tla/AuthProtocol.tla");
-const cfgPath = resolve(repoRoot, "specs/tla/AuthProtocol.cfg");
+const model = readFileSync(specPath, "utf8");
 
 function findTlaJar() {
   const candidates = [
@@ -46,42 +48,46 @@ if (javaCheck.error || javaCheck.status !== 0) {
   process.exit(2);
 }
 
-const args = [
-  "-XX:+UseParallelGC",
-  "-cp",
-  jarPath,
-  "tlc2.TLC",
-  "-workers",
-  "auto",
-  "-config",
-  cfgPath,
-  specPath,
-];
-
-console.log(`[tla] Running TLC on specs/tla/AuthProtocol.tla using ${jarPath}`);
-const result = spawnSync("java", args, {
-  cwd: repoRoot,
-  encoding: "utf8",
-});
-
-const combined = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
-if (result.stdout) process.stdout.write(result.stdout);
-if (result.stderr) process.stderr.write(result.stderr);
-
-const statesMatch = combined.match(/(\d+)\s+states generated,\s+(\d+)\s+distinct states found/);
-const finishedOk =
-  result.status === 0 && /Model checking completed\. No error has been found\./.test(combined);
-
-console.log("\n--- TLA+ TLC Summary ---");
-console.log(`Spec:   specs/tla/AuthProtocol.tla`);
-console.log(`Config: specs/tla/AuthProtocol.cfg`);
-if (statesMatch) {
-  console.log(`States: ${statesMatch[1]} generated, ${statesMatch[2]} distinct`);
+function check(config, source, label, violation) {
+  // Keep state files, error traces and deliberately faulty models out of the checkout.
+  const work = mkdtempSync(resolve(tmpdir(), "auth-tlc-"));
+  try {
+    writeFileSync(resolve(work, "AuthProtocol.tla"), source);
+    const args = [
+      "-XX:+UseParallelGC", "-cp", resolve(jarPath), "tlc2.TLC",
+      "-workers", config === "AuthProtocol.cfg" ? "auto" : "1",
+      "-config", resolve(repoRoot, "specs/tla", config), "AuthProtocol.tla",
+    ];
+    const result = spawnSync("java", args, { cwd: work, encoding: "utf8", timeout: 90_000 });
+    if (result.error) throw result.error;
+    const log = result.stdout + result.stderr;
+    if (violation) {
+      assert.equal(result.status, 12, log);
+      assert.ok(log.includes(`Invariant ${violation} is violated`), log);
+      console.log(`[tla] ${label} rejected by ${violation}`);
+    } else {
+      assert.equal(result.status, 0, log);
+      assert.match(log, /Model checking completed\. No error has been found\./);
+      const counts = log.match(/(\d+) states generated, (\d+) distinct states found, 0 states left/);
+      assert.ok(counts && Number(counts[2]) > 1, log);
+      console.log(`[tla] ${label} passed (${counts[1]} generated, ${counts[2]} distinct)`);
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 }
-if (finishedOk) {
-  console.log("Result: PASS (all invariants held)");
-  process.exit(0);
-} else {
-  console.error(`Result: FAIL (exit code ${result.status ?? 1})`);
-  process.exit(result.status && result.status !== 0 ? result.status : 1);
+
+const focused = "AuthProtocol.rate.cfg";
+check("AuthProtocol.cfg", model, "full protocol");
+check(focused, model, "two tokens, one request per window");
+
+// Each control must fail for its intended reason. A smaller token set or a
+// clock that never reaches equality would let at least one mistake survive.
+function mutate(before, after) {
+  assert.equal(model.split(before).length, 2, `Expected one occurrence of ${before}`);
+  return model.replace(before, after);
 }
+check(focused, mutate("Len(recent) < MaxRequestsPerWindow", "TRUE"),
+  "missing rate guard", "RateLimitBounded");
+check(focused, mutate("h + RateLimitWindowMs >= tNow", "h + RateLimitWindowMs > tNow"),
+  "exclusive cutoff", "RateLimitByIssuance");

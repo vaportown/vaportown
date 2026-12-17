@@ -1135,9 +1135,9 @@
   },
   "signin.email": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The sign-in, pricing, and pairing pages offer an email link. With passkeys unavailable the sign-in form sent only the entered email by POST to the fixture and displayed inbox confirmation. The email field was enabled at 390 and 1260 pixels. Compared the single-use descriptions with the verification request and conditional update. The Worker started a session on first use and returned 401 on replay.",
-    "fingerprint": "bcc353195bc4f855cc0cabc43fbb7e1c49bb3a03768b354340fd9a5ac1a79a5c"
+    "date": "2026-12-17",
+    "evidence": "Checked the sign-in, pricing and pairing forms and the sign-in and verification page descriptions. Opening the emailed link posts its token for verification. With a temporary SQLite store the Worker set a session cookie, returned the same email address for that session and returned 401 on link reuse. A fresh link worked one millisecond before expiry. At expiry and one millisecond later it stayed unused and created no session.",
+    "fingerprint": "57ed80fc821ff697c3ba85db49724a15a72ab67f7cb74966761ac4ca12c212e8"
   },
   "signin.passkey": {
     "assessment": "supported",
