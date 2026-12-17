@@ -8,54 +8,7 @@ import { ANGLE_OFFSET, CLOUD_OFFSET, PEARL_OFFSET, POLAR_OFFSET, SUN_OFFSET, SKY
 
 // Both renderers sample the same spectral table. The cloud trace needs
 // only the header when the full resolution sky is shaded separately.
-export const FOLDED_RAY_WGSL = /* wgsl */ `
-// A rotating elliptical front with a small third angular harmonic. The
-// metric remains homogeneous along a radius, so the caustic and the
-// deflected ray use the same radial derivative even as the axes change.
-fn lensRadius(p: vec2<f32>, axes: vec4<f32>) -> f32 {
-  let u = dot(p, axes.xy) * axes.z;
-  let v = p.y * axes.x - p.x * axes.y;
-  let r2 = u*u + v*v;
-  return sqrt(r2) + axes.w * v * (3.0*u*u - v*v) / max(r2, 1e-8);
-}
-
-// A travelling bend in angular space. Protect the horizon and the centre
-// of the solar image. The foreground never goes through this transform.
-fn foldedRay(v: vec3<f32>, star: vec3<f32>, wave: vec4<f32>, axes: vec4<f32>) -> vec3<f32> {
-  if (wave.x == 0.0 || v.y <= 0.0 || dot(v, star) <= 0.45) { return v; }
-  let side = normalize(vec3<f32>(-star.z, 0.0, star.x));
-  let p = vec2<f32>(dot(v, side), v.y - max(0.09, star.y));
-  let r = lensRadius(p, axes);
-  let q = (r - wave.y) * 14.0;
-  let front = exp(-q * q);
-  let core = exp(-10.0 * r * r);
-  let k = wave.x * smoothstep(0.45, 0.8, dot(v, star)) * smoothstep(0.0, 0.12, v.y) * smoothstep(0.01, 0.08, distance(v, star));
-  let angle = k * (0.57 * core - 0.225 * front);
-  let c = cos(angle);
-  let s = sin(angle);
-  let delta = vec2<f32>(c * p.x - s * p.y, s * p.x + c * p.y) * (1.0 + k * 0.49 * front) - p;
-  let lift = delta.y / (1.0 - min(0.0, delta.y) / max(v.y, 0.0001));
-  return normalize(v + side * delta.x + vec3<f32>(0.0, lift, 0.0));
-}
-`;
-
 export const TWILIGHT_SKY_WGSL = /* wgsl */ `
-${FOLDED_RAY_WGSL}
-// The one fictional optical element. Radial magnification reaches a fold
-// where d[r(1+k exp(-q²))]/dr approaches zero. Spread that caustic across
-// the three camera bands to give the travelling front a prismatic edge.
-fn foldCaustic(v: vec3<f32>, star: vec3<f32>, wave: vec4<f32>) -> vec3<f32> {
-  if (wave.x == 0.0 || v.y <= 0.0 || dot(v, star) <= 0.45) { return vec3<f32>(0.0); }
-  let side = normalize(vec3<f32>(-star.z, 0.0, star.x));
-  let p = vec2<f32>(dot(v, side), v.y - max(0.09, star.y));
-  let r = lensRadius(p, u.tw[9]);
-  let k = wave.x * smoothstep(0.45, 0.8, dot(v, star)) * smoothstep(0.0, 0.12, v.y) * smoothstep(0.01, 0.08, distance(v, star));
-  let q = vec3<f32>((r - wave.y) * 14.0) + vec3<f32>(-0.043, 0.0, 0.056);
-  let gradient = vec3<f32>(1.0) + 0.49 * k * exp(-q * q) * (vec3<f32>(1.0) - 28.0 * r * q);
-  let caustic = 0.67 / (vec3<f32>(1.0) + 82.0 * gradient * gradient) + 0.16 * exp(-gradient * gradient * 4.5);
-  return k * k * caustic;
-}
-
 fn rayBending(i: i32) -> vec2<f32> {
   let pair = u.tw[${ANGLE_OFFSET} + i / 2];
   if (i % 2 == 0) { return pair.xy; }
@@ -90,9 +43,8 @@ fn solarImage(d: vec3<f32>, star: vec3<f32>, pixel: f32) -> vec3<f32> {
 
 // Bilinear lookup in sqrt(sin elevation) and half-angle chord length.
 // A separate aerosol term keeps the solar aureole sharp at this resolution.
-fn twilightSky(ray: vec3<f32>, disc: bool, pixelAngle: f32) -> vec3<f32> {
+fn twilightSky(d: vec3<f32>, disc: bool, pixelAngle: f32) -> vec3<f32> {
   let star = u.tw[0].xyz;
-  let d = foldedRay(ray, star, u.tw[7], u.tw[9]);
   let y = clamp(d.y, 0.0, 1.0);
   let cosAz = dot(d.xz, star.xz) / max(length(d.xz) * length(star.xz), 0.0001);
   let uv = sqrt(clamp(vec2<f32>(0.5 - 0.5 * cosAz, y), vec2<f32>(0.0), vec2<f32>(1.0))) * vec2<f32>(${SKY_COLUMNS - 1}.0, ${SKY_ROWS - 1}.0);
@@ -116,8 +68,6 @@ fn twilightSky(ray: vec3<f32>, disc: bool, pixelAngle: f32) -> vec3<f32> {
   if (disc && radius < 0.012 && d.y >= 0.0) {
     sky += solarImage(d, star, max(pixelAngle, 0.0001));
   }
-  let prism = foldCaustic(ray, star, u.tw[7]);
-  sky += prism * (u.tw[4].rgb + u.tw[5].rgb + sky * 0.48);
   // Residual achromatic glare from the intensely bright centre of the disc.
   let glare = 0.064 * max(0.0, max(sky.r, sky.g) - 2.8);
   return sky + vec3<f32>(glare);
@@ -125,7 +75,6 @@ fn twilightSky(ray: vec3<f32>, disc: bool, pixelAngle: f32) -> vec3<f32> {
 `;
 
 export const TWILIGHT_CLOUD_WGSL = /* wgsl */ `
-${FOLDED_RAY_WGSL}
 // Jendersie & d'Eon's HG + Draine droplet fit, in units of 1/(4π).
 // Soften the subpixel forward spike for a finite sun.
 fn dropletPhase(mu: f32, fit: vec4<f32>) -> f32 {
@@ -139,7 +88,7 @@ fn dropletPhase(mu: f32, fit: vec4<f32>) -> f32 {
 // the volume or relighting millions of voxels on every frame. Decrease the
 // path optical depth along with the liquid fraction in the trace.
 fn dryAir(p: vec3<f32>) -> f32 {
-  let w = tu.tw[7].zw;
+  let w = tu.tw[7].xy;
   let street = sin(0.43 * p.x + 0.67 * p.z + 1.8 * w.x + 3.0 * w.y);
   let eddy = sin(0.85 * p.x + 0.41 * p.z + 2.4 * w.x) * 0.12
              + cos(0.28 * p.x - 0.93 * p.z + 0.5 * p.y + 3.2 * w.y) * 0.087;
@@ -153,12 +102,12 @@ fn dryAir(p: vec3<f32>) -> f32 {
 // updraft and wet core as the volume, with narrow streaks inside each core.
 fn showerStrength(wind: f32) -> f32 {
   let water = 0.42 * tu.tw[2].w + 0.58 * tu.tw[4].w;
-  return smoothstep(0.36, 0.49, water) * (0.54 + 0.46 * smoothstep(-0.25, 0.75, -tu.tw[7].w) - 0.28 * wind);
+  return smoothstep(0.36, 0.49, water) * (0.54 + 0.46 * smoothstep(-0.25, 0.75, -tu.tw[7].y) - 0.28 * wind);
 }
 
 fn fallSource(p: vec3<f32>) -> vec3<f32> {
   let fall = max(0.0, 0.91 - p.y);
-  let shear = 0.23 + 0.52 * tu.tw[7].z;
+  let shear = 0.23 + 0.52 * tu.tw[7].x;
   return vec3<f32>(p.x - (0.54 + shear * fall) * fall, 1.16, p.z + 0.2 * fall);
 }
 
@@ -297,28 +246,26 @@ fn upperLayers(d: vec3<f32>, seconds: f32, pixelAngle: f32) -> vec4<f32> {
   let solarI = mix(tu.tw[i], tu.tw[i+1], f);
   let solarM = mix(tu.tw[m], tu.tw[m+1], f);
 
-  // Cirrus fallstreaks. Curl the high-altitude wind before adding fine,
-  // wind-aligned strands. Let each altitude shear on its own clock.
+  // Cirrus fallstreaks. A little crosswind shear keeps the long
+  // filaments aligned as the ice falls from the generating cells.
   // The slant footprint grows like 1/sin²(elevation) until Earth's
   // curvature takes over. Average unresolved octaves before thresholding
   // to keep a moving front from pulling dotted lines out of the horizon.
-  let pixel = midKm * pixelAngle * (1.0 + abs(tu.tw[7].x)) / sqrt(y*y + 11.6 / 6371.0);
+  let pixel = midKm * pixelAngle / sqrt(y*y + 11.6 / 6371.0);
   let edge = 1.0 - smoothstep(0.054, 0.31, pixel);
   let medium = 1.0 - smoothstep(0.14, 0.79, pixel);
   let coarse = 1.0 - smoothstep(0.44, 2.31, pixel);
-  // Think of the common wind as the drift of the generating cells. Slower
-  // crystals cross more shear while settling and leave longer, curved tails.
-  let air = d.xz * iceKm + seconds * vec2<f32>(-0.18, 0.055) + tu.tw[7].zw * vec2<f32>(1.7, 0.92);
+  let air = d.xz * iceKm + seconds * vec2<f32>(-0.18, 0.055) + tu.tw[7].xy * vec2<f32>(1.7, 0.92);
   let wind = vec3<f32>(air.x * 0.017 + air.y * 0.006, air.y * 0.016 - air.x * 0.012, 0.23 + 0.007 * air.x - 0.009 * air.y);
   let front = noise3(wind * vec3<f32>(0.39, 0.36, 0.58) + 0.07 * d);
-  let jet = wind + 0.34 * (front.rgr - 0.5);
+  let jet = wind + 0.16 * (front.rgr - 0.5);
   let shear = noise3(jet);
-  let drift = 0.16 * sin(3.9 * jet.x + 2.2 * jet.y + 0.7 * tu.tw[7].z) + 0.36 * (shear.r - 0.5);
-  let streak = vec3<f32>(1.72 * jet.x, 3.14 * (jet.y + drift), 1.48 * jet.z + 0.18 * shear.g);
+  let drift = 0.065 * sin(3.9 * jet.x + 2.2 * jet.y + 0.7 * tu.tw[7].x) + 0.13 * (shear.r - 0.5);
+  let streak = vec3<f32>(1.72 * jet.x, 3.14 * (jet.y + drift), 1.48 * jet.z + 0.12 * shear.g);
   let plume = noise3(streak);
-  let lane = vec3<f32>(1.8, 3.72, 1.57) * streak + 0.14 * plume.rgr;
+  let lane = vec3<f32>(1.8, 3.72, 1.57) * streak + 0.10 * plume.rgr;
   let fibres = noise3(lane);
-  let tips = noise3(vec3<f32>(1.84, 2.37, 2.64) * lane + 0.13 * fibres.rgr);
+  let tips = noise3(vec3<f32>(1.84, 2.37, 2.64) * lane + 0.09 * fibres.rgr);
   let filament = 0.21 * front.r + 0.26 * shear.r + 0.24 * mix(0.5, plume.r, coarse)
     + 0.17 * mix(0.5, fibres.r, medium) + 0.12 * mix(0.5, tips.r, edge);
   let ice = smoothstep(0.57, 0.72, filament + 0.128 * tu.tw[5].w);
@@ -328,7 +275,7 @@ fn upperLayers(d: vec3<f32>, seconds: f32, pixelAngle: f32) -> vec4<f32> {
 
   // Altocumulus undulatus. Modulate the large ridges by broken, sunlit
   // cells, erode the underside, and probe up-sun for neighbouring shadows.
-  let field = d.xz * midKm + seconds * vec2<f32>(-0.069, -0.023) + tu.tw[7].wz * vec2<f32>(0.73, 0.39);
+  let field = d.xz * midKm + seconds * vec2<f32>(-0.069, -0.023) + tu.tw[7].yx * vec2<f32>(0.73, 0.39);
   let p = vec3<f32>(field.x * 0.078, field.y * 0.124, 0.7 + 0.042 * field.x - 0.033 * field.y + seconds * 0.0013);
   let mass = noise3(p * vec3<f32>(0.148, 0.21, 0.32));
   let warped = p + 0.47 * mass.bgr;
@@ -380,49 +327,6 @@ vec4 skyEntry(int i) {
   return texelFetch(uTwilightTable, ivec2(i - ${SKY_HEADER}, 0), 0);
 }
 
-// A rotating elliptical front with a small third angular harmonic. The
-// metric remains homogeneous along a radius, so the caustic and the
-// deflected ray use the same radial derivative even as the axes change.
-float lensRadius(vec2 p, vec4 axes) {
-  float u = dot(p, axes.xy) * axes.z;
-  float v = p.y * axes.x - p.x * axes.y;
-  float r2 = u*u + v*v;
-  return sqrt(r2) + axes.w * v * (3.0*u*u - v*v) / max(r2, 1e-8);
-}
-
-// A travelling bend in angular space. Protect the horizon and the centre
-// of the solar image. The foreground never goes through this transform.
-vec3 foldedRay(vec3 v, vec3 star, vec4 wave, vec4 axes) {
-  if (wave.x == 0.0 || v.y <= 0.0 || dot(v, star) <= 0.45) return v;
-  vec3 side = normalize(vec3(-star.z, 0.0, star.x));
-  vec2 p = vec2(dot(v, side), v.y - max(0.09, star.y));
-  float r = lensRadius(p, axes);
-  float q = (r - wave.y) * 14.0;
-  float front = exp(-q * q);
-  float core = exp(-10.0 * r * r);
-  float k = wave.x * smoothstep(0.45, 0.8, dot(v, star)) * smoothstep(0.0, 0.12, v.y) * smoothstep(0.01, 0.08, distance(v, star));
-  float angle = k * (0.57 * core - 0.225 * front);
-  float c = cos(angle), s = sin(angle);
-  vec2 delta = vec2(c * p.x - s * p.y, s * p.x + c * p.y) * (1.0 + k * 0.49 * front) - p;
-  float lift = delta.y / (1.0 - min(0.0, delta.y) / max(v.y, 0.0001));
-  return normalize(v + side * delta.x + vec3(0.0, lift, 0.0));
-}
-
-// The one fictional optical element. Radial magnification reaches a fold
-// where d[r(1+k exp(-q²))]/dr approaches zero. Spread that caustic across
-// the three camera bands to give the travelling front a prismatic edge.
-vec3 foldCaustic(vec3 v, vec3 star, vec4 wave) {
-  if (wave.x == 0.0 || v.y <= 0.0 || dot(v, star) <= 0.45) return vec3(0.0);
-  vec3 side = normalize(vec3(-star.z, 0.0, star.x));
-  vec2 p = vec2(dot(v, side), v.y - max(0.09, star.y));
-  float r = lensRadius(p, tw[9]);
-  float k = wave.x * smoothstep(0.45, 0.8, dot(v, star)) * smoothstep(0.0, 0.12, v.y) * smoothstep(0.01, 0.08, distance(v, star));
-  vec3 q = vec3((r - wave.y) * 14.0) + vec3(-0.043, 0.0, 0.056);
-  vec3 gradient = vec3(1.0) + 0.49 * k * exp(-q * q) * (vec3(1.0) - 28.0 * r * q);
-  vec3 caustic = 0.67 / (vec3(1.0) + 82.0 * gradient * gradient) + 0.16 * exp(-gradient * gradient * 4.5);
-  return k * k * caustic;
-}
-
 vec2 rayBending(int i) {
   vec4 pair = skyEntry(${ANGLE_OFFSET} + i / 2);
   if (i % 2 == 0) return pair.xy;
@@ -457,9 +361,8 @@ vec3 solarImage(vec3 d, vec3 star, float pixel) {
 
 // Bilinear lookup in sqrt(sin elevation) and half-angle chord length.
 // A separate aerosol term keeps the solar aureole sharp at this resolution.
-vec3 twilightSky(vec3 ray, bool disc, float pixelAngle) {
+vec3 twilightSky(vec3 d, bool disc, float pixelAngle) {
   vec3 star = tw[0].xyz;
-  vec3 d = foldedRay(ray, star, tw[7], tw[9]);
   float y = clamp(d.y, 0.0, 1.0);
   float cosAz = dot(d.xz, star.xz) / max(length(d.xz) * length(star.xz), 0.0001);
   vec2 uv = sqrt(clamp(vec2(0.5 - 0.5 * cosAz, y), vec2(0.0), vec2(1.0))) * vec2(${SKY_COLUMNS - 1}.0, ${SKY_ROWS - 1}.0);
@@ -483,8 +386,6 @@ vec3 twilightSky(vec3 ray, bool disc, float pixelAngle) {
   if (disc && radius < 0.012 && d.y >= 0.0) {
     sky += solarImage(d, star, max(pixelAngle, 0.0001));
   }
-  vec3 prism = foldCaustic(ray, star, tw[7]);
-  sky += prism * (tw[4].rgb + tw[5].rgb + sky * 0.48);
   // Residual achromatic glare from the intensely bright centre of the disc.
   float glare = 0.064 * max(0.0, max(sky.r, sky.g) - 2.8);
   return sky + vec3(glare);
@@ -505,7 +406,7 @@ float dropletPhase(float mu, vec4 fit) {
 // the volume or relighting millions of voxels on every frame. Decrease the
 // path optical depth along with the liquid fraction in the trace.
 float dryAir(vec3 p) {
-  vec2 w = tw[7].zw;
+  vec2 w = tw[7].xy;
   float street = sin(0.43 * p.x + 0.67 * p.z + 1.8 * w.x + 3.0 * w.y);
   float eddy = sin(0.85 * p.x + 0.41 * p.z + 2.4 * w.x) * 0.12
              + cos(0.28 * p.x - 0.93 * p.z + 0.5 * p.y + 3.2 * w.y) * 0.087;
@@ -519,12 +420,12 @@ float dryAir(vec3 p) {
 // updraft and wet core as the volume, with narrow streaks inside each core.
 float showerStrength(float wind) {
   float water = 0.42 * tw[2].w + 0.58 * tw[4].w;
-  return smoothstep(0.36, 0.49, water) * (0.54 + 0.46 * smoothstep(-0.25, 0.75, -tw[7].w) - 0.28 * wind);
+  return smoothstep(0.36, 0.49, water) * (0.54 + 0.46 * smoothstep(-0.25, 0.75, -tw[7].y) - 0.28 * wind);
 }
 
 vec3 fallSource(vec3 p) {
   float fall = max(0.0, 0.91 - p.y);
-  float shear = 0.23 + 0.52 * tw[7].z;
+  float shear = 0.23 + 0.52 * tw[7].x;
   return vec3(p.x - (0.54 + shear * fall) * fall, 1.16, p.z + 0.2 * fall);
 }
 
@@ -663,28 +564,26 @@ vec4 upperLayers(vec3 d, float seconds, float pixelAngle) {
   vec4 solarI = mix(tw[i], tw[i+1], f);
   vec4 solarM = mix(tw[m], tw[m+1], f);
 
-  // Cirrus fallstreaks. Curl the high-altitude wind before adding fine,
-  // wind-aligned strands. Let each altitude shear on its own clock.
+  // Cirrus fallstreaks. A little crosswind shear keeps the long
+  // filaments aligned as the ice falls from the generating cells.
   // The slant footprint grows like 1/sin²(elevation) until Earth's
   // curvature takes over. Average unresolved octaves before thresholding
   // to keep a moving front from pulling dotted lines out of the horizon.
-  float pixel = midKm * pixelAngle * (1.0 + abs(tw[7].x)) / sqrt(y*y + 11.6 / 6371.0);
+  float pixel = midKm * pixelAngle / sqrt(y*y + 11.6 / 6371.0);
   float edge = 1.0 - smoothstep(0.054, 0.31, pixel);
   float medium = 1.0 - smoothstep(0.14, 0.79, pixel);
   float coarse = 1.0 - smoothstep(0.44, 2.31, pixel);
-  // Think of the common wind as the drift of the generating cells. Slower
-  // crystals cross more shear while settling and leave longer, curved tails.
-  vec2 air = d.xz * iceKm + seconds * vec2(-0.18, 0.055) + tw[7].zw * vec2(1.7, 0.92);
+  vec2 air = d.xz * iceKm + seconds * vec2(-0.18, 0.055) + tw[7].xy * vec2(1.7, 0.92);
   vec3 wind = vec3(air.x * 0.017 + air.y * 0.006, air.y * 0.016 - air.x * 0.012, 0.23 + 0.007 * air.x - 0.009 * air.y);
   vec4 front = noise3(wind * vec3(0.39, 0.36, 0.58) + 0.07 * d);
-  vec3 jet = wind + 0.34 * (front.rgr - 0.5);
+  vec3 jet = wind + 0.16 * (front.rgr - 0.5);
   vec4 shear = noise3(jet);
-  float drift = 0.16 * sin(3.9 * jet.x + 2.2 * jet.y + 0.7 * tw[7].z) + 0.36 * (shear.r - 0.5);
-  vec3 streak = vec3(1.72 * jet.x, 3.14 * (jet.y + drift), 1.48 * jet.z + 0.18 * shear.g);
+  float drift = 0.065 * sin(3.9 * jet.x + 2.2 * jet.y + 0.7 * tw[7].x) + 0.13 * (shear.r - 0.5);
+  vec3 streak = vec3(1.72 * jet.x, 3.14 * (jet.y + drift), 1.48 * jet.z + 0.12 * shear.g);
   vec4 plume = noise3(streak);
-  vec3 lane = vec3(1.8, 3.72, 1.57) * streak + 0.14 * plume.rgr;
+  vec3 lane = vec3(1.8, 3.72, 1.57) * streak + 0.10 * plume.rgr;
   vec4 fibres = noise3(lane);
-  vec4 tips = noise3(vec3(1.84, 2.37, 2.64) * lane + 0.13 * fibres.rgr);
+  vec4 tips = noise3(vec3(1.84, 2.37, 2.64) * lane + 0.09 * fibres.rgr);
   float filament = 0.21 * front.r + 0.26 * shear.r + 0.24 * mix(0.5, plume.r, coarse)
     + 0.17 * mix(0.5, fibres.r, medium) + 0.12 * mix(0.5, tips.r, edge);
   float ice = smoothstep(0.57, 0.72, filament + 0.128 * tw[5].w);
@@ -694,7 +593,7 @@ vec4 upperLayers(vec3 d, float seconds, float pixelAngle) {
 
   // Altocumulus undulatus. Modulate the large ridges by broken, sunlit
   // cells, erode the underside, and probe up-sun for neighbouring shadows.
-  vec2 field = d.xz * midKm + seconds * vec2(-0.069, -0.023) + tw[7].wz * vec2(0.73, 0.39);
+  vec2 field = d.xz * midKm + seconds * vec2(-0.069, -0.023) + tw[7].yx * vec2(0.73, 0.39);
   vec3 p = vec3(field.x * 0.078, field.y * 0.124, 0.7 + 0.042 * field.x - 0.033 * field.y + seconds * 0.0013);
   vec4 mass = noise3(p * vec3(0.148, 0.21, 0.32));
   vec3 warped = p + 0.47 * mass.bgr;

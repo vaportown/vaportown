@@ -779,9 +779,6 @@ void main() {
   vec3 rd = normalize((uInvViewRot * vec4(normalize(viewPos.xyz), 0.0)).xyz);
 
   float jitter = ignTemporal(gl_FragCoord.xy, uFramePhase);
-  #ifdef SEASIDE_TWILIGHT
-  if (tw[0].w > 0.0) rd = foldedRay(rd, tw[0].xyz, tw[7], tw[9]);
-  #endif
   fragColor = traceVolumetricClouds(rd, jitter);
 }
 `;
