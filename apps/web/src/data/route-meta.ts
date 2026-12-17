@@ -324,6 +324,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor Lab WebGPU Metal Nanite sparse voxel brickmap workbench",
     noindex: true,
   },
+  "/lab/sessions": {
+    path: "/lab/sessions",
+    title: "Session map · Vapor Lab",
+    description:
+      "Explore a day of agent work by topic or time. Open the latest change in a session or try a fork from an earlier chapter.",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor Lab session map",
+    noindex: true,
+  },
   "/lab/town": {
     path: "/lab/town",
     title: "Vapor Town Lab · Procedural 3D coastal settlement",

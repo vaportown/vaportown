@@ -1,6 +1,92 @@
 {
   "version": 1,
   "journeys": {
+    "explore-sessions": {
+      "title": "Find a session, read its latest change and fork an earlier chapter",
+      "start": "Serve the site build on loopback and set VAPOR_URL. The session map replays public pull request reports from December 15, 2026. The pinned browser needs no sign-in or local model.",
+      "steps": [
+        {
+          "action": "Open Sessions from the Lab index.",
+          "expect": "The map shows 94 sessions. Studio shows the latest edit to music playback.",
+          "image": "01-map.png"
+        },
+        {
+          "action": "Filter to in-progress sessions. Move with the keyboard, zoom and drag the map.",
+          "expect": "Seven tiles remain selectable. The focused tile stays visible on zoom and dragging changes only the viewport.",
+          "image": "02-active.png"
+        },
+        {
+          "action": "Choose Music, search for vaportown#407, clear the filters and switch to Recent.",
+          "expect": "The same Studio avatar stays selected in recent-first order.",
+          "image": "03-recent.png"
+        },
+        {
+          "action": "Return to Map and press Enter on Studio.",
+          "expect": "The reader opens at the latest chapter. It links to vapor-music#41.",
+          "image": "04-latest.png"
+        },
+        {
+          "action": "Choose the first chapter.",
+          "expect": "The reader shows the earlier music demos and offers a fork.",
+          "image": "05-earlier.png"
+        },
+        {
+          "action": "Fork from this chapter, then return to the original.",
+          "expect": "The copy has only the first chapter. The original still has both.",
+          "image": "06-fork.png"
+        },
+        {
+          "action": "Undo the fork, set Studio aside, archive it from Later and restore it.",
+          "expect": "Archive shows one session. Switching to the map and back keeps it selected. Restore returns it to the same spot.",
+          "image": "07-archived.png"
+        },
+        {
+          "action": "Visit a related session, reset the replay and enter a search with no match.",
+          "expect": "The page offers a reset. Clearing the search restores all 94 sessions and returns focus to search.",
+          "image": "08-empty.png"
+        },
+        {
+          "action": "Open the map directly on a 320 px phone.",
+          "expect": "The selected title and Open control appear above the map.",
+          "image": "09-phone.png"
+        },
+        {
+          "action": "Choose Codex and Music, select Studio by touch and zoom in.",
+          "expect": "Studio stays in the viewport. Other subjects fade.",
+          "image": "10-phone-zoom.png"
+        },
+        {
+          "action": "Tap the selected title and view the first chapter.",
+          "expect": "The fork and latest chapter controls fit. Returning to the latest chapter shows the Studio edit.",
+          "image": "11-phone-reader.png"
+        },
+        {
+          "action": "Close the reader, switch to Recent, recover from an empty search and open How it works.",
+          "expect": "The method explains the public evidence and the limits of the replay. Escape closes the dialog.",
+          "image": "12-method.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/session-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/routes/LabSessionsPage.tsx",
+        "apps/web/src/routes/LabIndexPage.tsx",
+        "apps/web/src/components/lab/LabNav.tsx",
+        "apps/web/src/components/lab/SessionBoard.tsx",
+        "apps/web/src/components/lab/SessionGrid.tsx",
+        "apps/web/src/components/lab/SessionReader.tsx",
+        "apps/web/src/components/lab/SessionMark.tsx",
+        "apps/web/src/lib/grid-navigation.ts",
+        "apps/web/src/data/session-replay.ts",
+        "apps/web/src/data/session-map.generated.json",
+        "apps/web/src/styles/session-board.css",
+        "buildlog/session-map.json",
+        "scripts/session-map.py",
+        "scripts/session-journey.mjs"
+      ]
+    },
     "inspect-prompts": {
       "title": "Explore related prompts by topic and find the change a request inspired",
       "start": "Serve a fresh build on a loopback port. Set VAPOR_URL to that address and use the Chromium version pinned by Playwright.",
@@ -93,6 +179,7 @@
         "apps/web/src/components/prompts/PromptMap.tsx",
         "apps/web/src/components/buildlog/VelocityDailyLog.tsx",
         "apps/web/src/data/prompt-map.ts",
+        "apps/web/src/lib/grid-navigation.ts",
         "apps/web/src/data/prompt-map.generated.json",
         "apps/web/src/data/prompt-topics.json",
         "apps/web/src/data/prompt-days.generated.json",

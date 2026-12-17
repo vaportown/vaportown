@@ -1,0 +1,577 @@
+{
+  "cutoff": "2026-12-15T14:45:00-04:00",
+  "labels": {
+    "vaportown-409": {
+      "last": "vaportown#409",
+      "topic": "Browser",
+      "label": "News",
+      "title": "Reading news in the browser"
+    },
+    "vapor-music-40": {
+      "last": "vapor-music#41",
+      "topic": "Music",
+      "label": "Studio",
+      "title": "Editing music during playback"
+    },
+    "vapor-diagrams-29": {
+      "last": "vapor-diagrams#29",
+      "topic": "Website",
+      "label": "Sketch",
+      "title": "Whiteboard diagrams"
+    },
+    "vapor-mac-389": {
+      "last": "vaportown#411",
+      "topic": "Mac and iPhone",
+      "label": "Tour",
+      "title": "The Mac walkthrough"
+    },
+    "vaportown-380": {
+      "last": "vlint#67",
+      "topic": "Code and tests",
+      "label": "Receipts",
+      "title": "A test drive for vlint"
+    },
+    "vapor-spec-77": {
+      "last": "vaportown#404",
+      "topic": "Website",
+      "label": "Download",
+      "title": "Following a session across devices"
+    },
+    "vapor-517": {
+      "last": "vapor#527",
+      "topic": "Releases",
+      "label": "Setup",
+      "title": "Guided terminal setup"
+    },
+    "vapor-mac-390": {
+      "last": "vapor-mac#390",
+      "topic": "Mac and iPhone",
+      "label": "Quota",
+      "title": "Quota labels and the keychain"
+    },
+    "vapor-trail-64": {
+      "last": "vapor#486",
+      "topic": "Code and tests",
+      "label": "Legacy",
+      "title": "Retiring old integration code"
+    },
+    "vaportown-272": {
+      "last": "vaportown#399",
+      "topic": "Missions",
+      "label": "Answers",
+      "title": "Checking a Mission answer"
+    },
+    "vapor-351": {
+      "last": "vapor#457",
+      "topic": "Missions",
+      "label": "Approval",
+      "title": "Approval speed"
+    },
+    "vapor-494": {
+      "last": "vaportown#386",
+      "topic": "Sessions",
+      "label": "Sync",
+      "title": "Signed file transfers"
+    },
+    "vapor-ui-42": {
+      "last": "vapor#501",
+      "topic": "Code and tests",
+      "label": "Cleanup",
+      "title": "Removing unused code"
+    },
+    "vapor-463": {
+      "last": "vapor#487",
+      "topic": "Code and tests",
+      "label": "SQLite",
+      "title": "Contention in timed tests"
+    },
+    "vapor-forum-24": {
+      "last": "vapor-ui#41",
+      "topic": "Code and tests",
+      "label": "UI rules",
+      "title": "Checking UI rules against the spec"
+    },
+    "vlint-64": {
+      "last": "vlint#64",
+      "topic": "Website",
+      "label": "Rename",
+      "title": "Renaming ra to vlint"
+    },
+    "vlint-43": {
+      "last": "vaportown#366",
+      "topic": "Code and tests",
+      "label": "Spec",
+      "title": "Tracing requirements to guides"
+    },
+    "vapor-trail-60": {
+      "last": "vapor-trail#60",
+      "topic": "Buildlog",
+      "label": "Trail",
+      "title": "Hourly buildlog receipts"
+    },
+    "vapor-spec-63": {
+      "last": "vapor#455",
+      "topic": "Missions",
+      "label": "Fuel",
+      "title": "Mission scope and fuel settings"
+    },
+    "vapor-spec-58": {
+      "last": "vapor#442",
+      "topic": "Releases",
+      "label": "0.7.31",
+      "title": "Vapor 0.7.31"
+    },
+    "vaportown-285": {
+      "last": "vaportown#357",
+      "topic": "Website",
+      "label": "Sign-ins",
+      "title": "Reviewing imported sign-ins"
+    },
+    "vaportown-347": {
+      "last": "vaportown#356",
+      "topic": "Seascape",
+      "label": "Crests",
+      "title": "Light on wave crests"
+    },
+    "vaportown-335": {
+      "last": "vaportown#335",
+      "topic": "Seascape",
+      "label": "Sunset",
+      "title": "Golden hour on the homepage"
+    },
+    "vapor-music-34": {
+      "last": "vapor-music#35",
+      "topic": "Releases",
+      "label": "Mirror",
+      "title": "Verifying the npm mirror"
+    },
+    "vapor-407": {
+      "last": "vapor#409",
+      "topic": "Sessions",
+      "label": "GPG",
+      "title": "Handing off passphrase requests"
+    },
+    "vapor-mac-294": {
+      "last": "vapor-mac#294",
+      "topic": "Mac and iPhone",
+      "label": "Badges",
+      "title": "Readiness badges on Mac"
+    },
+    "vaportown-304": {
+      "last": "vaportown#304",
+      "topic": "Buildlog",
+      "label": "Dec 13",
+      "title": "The December 13 buildlog"
+    },
+    "vaportown-279": {
+      "last": "vaportown#286",
+      "topic": "Music",
+      "label": "Avatars",
+      "title": "Visualizing notes and effects"
+    },
+    "vapor-354": {
+      "last": "vapor#356",
+      "topic": "Sessions",
+      "label": "Choices",
+      "title": "Long approval lists in Codex"
+    },
+    "vapor-music-30": {
+      "last": "vaportown#273",
+      "topic": "Music",
+      "label": "Synth",
+      "title": "Three-part synth hooks"
+    },
+    "vapor-trail-47": {
+      "last": "vapor#346",
+      "topic": "Code and tests",
+      "label": "Models",
+      "title": "Parallel model checks"
+    },
+    "vapor-music-29": {
+      "last": "vaportown#270",
+      "topic": "Music",
+      "label": "Vocals",
+      "title": "Syllables on the vocal grid"
+    },
+    "vapor-ui-25": {
+      "last": "vapor-mac#256",
+      "topic": "Mac and iPhone",
+      "label": "Notes",
+      "title": "Mac release notes"
+    },
+    "vapor-326": {
+      "last": "vapor#303",
+      "topic": "Missions",
+      "label": "Field",
+      "title": "Saving Fuel chart selections"
+    },
+    "vapor-333": {
+      "last": "vapor#333",
+      "topic": "Code and tests",
+      "label": "Lean",
+      "title": "Auditing Lean axioms"
+    },
+    "vapor-ui-4": {
+      "last": "vapor#301",
+      "topic": "Mac and iPhone",
+      "label": "iPhone",
+      "title": "Sessions on paired phones"
+    },
+    "vapor-313": {
+      "last": "vapor#313",
+      "topic": "Missions",
+      "label": "Judges",
+      "title": "Routing approvals to standby judges"
+    },
+    "vaportown-222": {
+      "last": "vaportown#243",
+      "topic": "Seascape",
+      "label": "Ripples",
+      "title": "Calmer waves on scroll"
+    },
+    "vaportown-227": {
+      "last": "vaportown#239",
+      "topic": "Code and tests",
+      "label": "Terminal",
+      "title": "Checking syntax highlights"
+    },
+    "vaportown-223": {
+      "last": "vaportown#226",
+      "topic": "Buildlog",
+      "label": "Overlay",
+      "title": "Four signals on one chart"
+    },
+    "vapor-205": {
+      "last": "vapor#208",
+      "topic": "Sessions",
+      "label": "Swap",
+      "title": "Switching at a usage limit"
+    },
+    "vapor-219": {
+      "last": "vapor-mac#190",
+      "topic": "Mac and iPhone",
+      "label": "Search",
+      "title": "Prompt search during warmup"
+    },
+    "vapor-266": {
+      "last": "vapor#266",
+      "topic": "Sessions",
+      "label": "Codex",
+      "title": "Recovering Codex quota sync"
+    },
+    "vapor-browser-63": {
+      "last": "vapor#263",
+      "topic": "Browser",
+      "label": "Reads",
+      "title": "Browser reads in a Mission"
+    },
+    "vaportown-205": {
+      "last": "vaportown#214",
+      "topic": "Seascape",
+      "label": "Previews",
+      "title": "Seascape link previews"
+    },
+    "vapor-mac-79": {
+      "last": "vapor#178",
+      "topic": "Missions",
+      "label": "Journal",
+      "title": "Naming Mission transcripts"
+    },
+    "vapor-spec-19": {
+      "last": "vapor#199",
+      "topic": "Code and tests",
+      "label": "Signing",
+      "title": "New signing options"
+    },
+    "vapor-mac-111": {
+      "last": "vapor#172",
+      "topic": "Missions",
+      "label": "TLA+",
+      "title": "Modeling Mission decisions"
+    },
+    "vaportown-194": {
+      "last": "vaportown#202",
+      "topic": "Seascape",
+      "label": "Ocean",
+      "title": "The open ocean package"
+    },
+    "vaportown-191": {
+      "last": "vapor#198",
+      "topic": "Code and tests",
+      "label": "Order",
+      "title": "Consistent Rust declarations"
+    },
+    "vapor-mac-133": {
+      "last": "vapor-mac#134",
+      "topic": "Mac and iPhone",
+      "label": "Palettes",
+      "title": "Shared palettes across devices"
+    },
+    "vapor-spec-12": {
+      "last": "vapor#153",
+      "topic": "Sessions",
+      "label": "Primer",
+      "title": "A guide for every session"
+    },
+    "vaportown-188": {
+      "last": "vaportown#190",
+      "topic": "Website",
+      "label": "Touch",
+      "title": "Touch targets in the glossary"
+    },
+    "vlint-39": {
+      "last": "vaportown#186",
+      "topic": "Website",
+      "label": "Layout",
+      "title": "Visual checks for the website"
+    },
+    "vaportown-182": {
+      "last": "vaportown#180",
+      "topic": "Buildlog",
+      "label": "Updates",
+      "title": "Daily distribution counts"
+    },
+    "vapor-spec-7": {
+      "last": "vapor#152",
+      "topic": "Sessions",
+      "label": "Copy",
+      "title": "Moving a Claude conversation"
+    },
+    "vapor-99": {
+      "last": "vapor#109",
+      "topic": "Code and tests",
+      "label": "Speed",
+      "title": "Faster workspace tests"
+    },
+    "vapor-130": {
+      "last": "vapor#130",
+      "topic": "Sessions",
+      "label": "Resume",
+      "title": "Recovering Claude after a crash"
+    },
+    "vaportown-123": {
+      "last": "vlint#38",
+      "topic": "Website",
+      "label": "Citation",
+      "title": "Citation metadata"
+    },
+    "vaportown-134": {
+      "last": "vaportown#173",
+      "topic": "Website",
+      "label": "Routes",
+      "title": "Fixing redirects for ra"
+    },
+    "vapor-76": {
+      "last": "vapor-mac#71",
+      "topic": "Code and tests",
+      "label": "CodeQL",
+      "title": "Publishing analysis results"
+    },
+    "vaportown-154": {
+      "last": "vaportown#154",
+      "topic": "Buildlog",
+      "label": "Profiles",
+      "title": "Daily prompt profiles"
+    },
+    "vapor-91": {
+      "last": "vapor-mac#65",
+      "topic": "Mac and iPhone",
+      "label": "Closed",
+      "title": "Finding closed sessions"
+    },
+    "vapor-93": {
+      "last": "vapor#93",
+      "topic": "Sessions",
+      "label": "Limits",
+      "title": "Claude dispatch at quota limits"
+    },
+    "vapor-mac-64": {
+      "last": "vapor-mac#64",
+      "topic": "Releases",
+      "label": "Builds",
+      "title": "Restoring compiled dependencies"
+    },
+    "vapor-mac-52": {
+      "last": "vapor-mac#52",
+      "topic": "Mac and iPhone",
+      "label": "Menu bar",
+      "title": "Menu access after a hidden launch"
+    },
+    "vaportown-107": {
+      "last": "vaportown#126",
+      "topic": "Seascape",
+      "label": "Town",
+      "title": "Orbiting the coastal town"
+    },
+    "vapor-music-16": {
+      "last": "vaportown#124",
+      "topic": "Music",
+      "label": "Mix",
+      "title": "DJ crossfades on iPhone"
+    },
+    "vapor-mac-44": {
+      "last": "vapor#72",
+      "topic": "Code and tests",
+      "label": "Memory",
+      "title": "Measuring terminal allocations"
+    },
+    "vaportown-82": {
+      "last": "vaportown#88",
+      "topic": "Seascape",
+      "label": "Weather",
+      "title": "Weather redirects"
+    },
+    "vapor-music-5": {
+      "last": "vapor-browser#33",
+      "topic": "Browser",
+      "label": "Passkeys",
+      "title": "Sign-in handoffs"
+    },
+    "vaportown-93": {
+      "last": "vaportown#93",
+      "topic": "Buildlog",
+      "label": "Tokens",
+      "title": "Counting tokens across repositories"
+    },
+    "vapor-forum-3": {
+      "last": "vapor-forum#3",
+      "topic": "Sessions",
+      "label": "Plugins",
+      "title": "Sync across Vapor surfaces"
+    },
+    "vapor-48": {
+      "last": "vapor-mac#37",
+      "topic": "Releases",
+      "label": "Org",
+      "title": "Updating the GitHub organization"
+    },
+    "vapor-47": {
+      "last": "vaportown#91",
+      "topic": "Website",
+      "label": "Photos",
+      "title": "Mac product screenshots"
+    },
+    "vapor-mac-36": {
+      "last": "vaportown#90",
+      "topic": "Website",
+      "label": "Icons",
+      "title": "The brand icon library"
+    },
+    "vapor-browser-30": {
+      "last": "vapor-browser#30",
+      "topic": "Browser",
+      "label": "Daemon",
+      "title": "Browser navigation and cleanup"
+    },
+    "vapor-browser-28": {
+      "last": "vapor-mac#34",
+      "topic": "Mac and iPhone",
+      "label": "Hosts",
+      "title": "Sessions on different hosts"
+    },
+    "vaportown-81": {
+      "last": "vaportown#81",
+      "topic": "Seascape",
+      "label": "Habitat",
+      "title": "Weather and wildlife"
+    },
+    "vapor-mac-29": {
+      "last": "vapor-mac#29",
+      "topic": "Mac and iPhone",
+      "label": "Home",
+      "title": "A compact home screen"
+    },
+    "vapor-diagrams-11": {
+      "last": "vapor-diagrams#11",
+      "topic": "Website",
+      "label": "Labels",
+      "title": "Keeping diagram labels visible"
+    },
+    "vapor-browser-25": {
+      "last": "vapor-browser#25",
+      "topic": "Browser",
+      "label": "Handoff",
+      "title": "Preserving handoff pages"
+    },
+    "vlint-33": {
+      "last": "vlint#34",
+      "topic": "Website",
+      "label": "vlint",
+      "title": "Describing the visual linter"
+    },
+    "vaportown-78": {
+      "last": "vaportown#78",
+      "topic": "Seascape",
+      "label": "Tides",
+      "title": "Tides over a full day"
+    },
+    "vaportown-74": {
+      "last": "vaportown#74",
+      "topic": "Buildlog",
+      "label": "Checks",
+      "title": "Explaining five verification layers"
+    },
+    "vaportown-73": {
+      "last": "vaportown#73",
+      "topic": "Seascape",
+      "label": "Lock",
+      "title": "Showing controls after a drag"
+    },
+    "vapor-mac-21": {
+      "last": "vapor-mac#27",
+      "topic": "Mac and iPhone",
+      "label": "Provider",
+      "title": "Provider icons and color"
+    },
+    "vaportown-60": {
+      "last": "vaportown#72",
+      "topic": "Buildlog",
+      "label": "Hours",
+      "title": "Readable hourly activity"
+    },
+    "vaportown-68": {
+      "last": "vaportown#68",
+      "topic": "Website",
+      "label": "Menus",
+      "title": "Navigation and Orbit controls"
+    },
+    "vaportown-47": {
+      "last": "vaportown#53",
+      "topic": "Buildlog",
+      "label": "Charts",
+      "title": "Charting code and prompts"
+    },
+    "vaportown-3": {
+      "last": "vaportown#55",
+      "topic": "Seascape",
+      "label": "Orbit",
+      "title": "A full-width 3D scene"
+    },
+    "vapor-1": {
+      "last": "vapor-browser#19",
+      "topic": "Browser",
+      "label": "Footer",
+      "title": "The browser handoff footer"
+    },
+    "vaportown-2": {
+      "last": "vaportown#52",
+      "topic": "Website",
+      "label": "Contrast",
+      "title": "Reading code on small screens"
+    },
+    "vaportown-46": {
+      "last": "vaportown#51",
+      "topic": "Browser",
+      "label": "Guide",
+      "title": "The Vapor Browser page"
+    }
+  },
+  "edits": {
+    "vapor#486": "Remove two legacy compatibility paths for Codex and Diocles",
+    "vapor-mac#256": "Document changes to recording and sign-in in the Vapor 0.14.26 release notes",
+    "vaportown#147": "Remove the service identity from plain-text command output",
+    "vapor-mac#34": "Show work by host and improve cloud sign-in in 0.9.3",
+    "vapor-mac#4": "Organize dispatched sessions automatically and add a keyboard shortcut",
+    "vapor#9": "Describe Rex dispatch, standalone routing and the Mac app in the 0.2 guide"
+  }
+}

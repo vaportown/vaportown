@@ -257,6 +257,7 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/lab/icons",
   "/lab/ripple",
   "/lab/nanite",
+  "/lab/sessions",
   "/lab/town",
 ]);
 

@@ -83,6 +83,10 @@ const LabIndexPage = lazyWithRetry(
   () => import("./routes/LabIndexPage").then((m) => ({ default: m.LabIndexPage })),
   "LabIndexPage",
 );
+const LabSessionsPage = lazyWithRetry(
+  () => import("./routes/LabSessionsPage").then((m) => ({ default: m.LabSessionsPage })),
+  "LabSessionsPage",
+);
 const LabIconsPage = lazyWithRetry(
   () => import("./routes/LabIconsPage").then((m) => ({ default: m.LabIconsPage })),
   "LabIconsPage",
@@ -323,6 +327,12 @@ const labRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lab",
   component: LabIndexPage,
+});
+
+const labSessionsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lab/sessions",
+  component: LabSessionsPage,
 });
 
 const labIconsRoute = createRoute({
@@ -654,6 +664,7 @@ const routeTree = rootRoute.addChildren([
   dispatchRoute,
   townRoute,
   labRoute,
+  labSessionsRoute,
   labIconsRoute,
   labRippleRoute,
   labNaniteRoute,

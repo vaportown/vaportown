@@ -45,6 +45,16 @@ When you add an excerpt or change an ID, quote, commit label or topic assignment
 
 The script compares each commit label and excerpt together. The three related links rank cosine similarity. For the map, the script adds a small weight for shared topics before projecting the vectors with t-SNE. [ShuffleSnap](https://arxiv.org/abs/2612.06808) assigns one cell to each excerpt. The script tries twelve rotations and keeps the one with the most matches sharing an edge or corner. Only public IDs, model information, grid width and the input digest go into the layout. A gap after filtering preserves a prompt’s place on the map.
 
+## Replay public sessions
+
+The [session lab](https://vapor.town/lab/sessions) replays the public buildlog at 14:45 on December 15, 2026 (UTC−4). It covers 94 sessions that reported 735 merged pull requests by that moment. Keep local titles, transcripts and private identifiers out of this edition.
+
+The script matches a delivery to a human prompt in [the public feed](../apps/web/public/buildlog.json) and checks that the agent reported the pull request during that turn, after the merge and by the cutoff. The repository, merge commit and pull request number identify the buildlog chapter. Group prompts by client and session, then read each session’s changes in merge order. Start a new chapter each time the buildlog chapter changes. Use the latest prompt or report time to order sessions by recent activity.
+
+The status describes what the public record shows. A turn spanning the cutoff counts as in progress. An ended turn that started after the last merge counts as a follow-up. Other ended turns count as reported. A missing end time leaves the status unknown. Moving a session or forking an earlier chapter only changes the open page.
+
+Review the title, short label, topic and last pull request in [session-map.json](session-map.json) for each session. The key comes from the first merged pull request. To change the sample, run `uv run scripts/session-map.py` with the same local model as the prompt map. It compares each title and latest change together. Review the three closest sessions and the grid before committing the generated file. Use `python3 scripts/session-map.py --check` to compare the edition with the public feed without loading a model.
+
 ## Inspect an editorial Mission
 
 Run `npm run missions:editorial -- status` to inspect the selected host. The script checks the buildlog and News IDs. Check the host and the full list when a row says `unregistered`. Use `vapor mission show vaportown-buildlog --json` to inspect a matching brief.
