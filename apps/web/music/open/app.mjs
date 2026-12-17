@@ -18,7 +18,8 @@ import {performanceFor} from '../check.mjs';
 import {createLibrary} from './library.mjs';
 import {createHookEditor} from './hook-editor.mjs';
 import {createLiveScore} from './live.mjs';
-import {scoreFromAddress, asLines, asScore, changeLabel, nextCue} from './text.mjs';
+import {scoreFromAddress, asLines, asScore, portableText, changeLabel, nextCue} from './text.mjs';
+import {save, saveScore} from './score-file.mjs';
 import {measureTaps, withTempo} from './tempo.mjs';
 import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
 
@@ -233,15 +234,16 @@ function showTitle() {
 function open(next, {push = false, play = false, recipe = '', syncControls = true, editing = false, mixed = null, startAt = 0} = {}) {
   seekAttempt++;
   const keepDraft = mixed && $('text').value !== asLines(text);
-  let result;
+  let result, source;
   try {
     result = mixed ?? check(next);
-    // Reject unsafe path segments before changing the current piece.
-    if (result.warnings.length) scoreURL(next);
+    // A formatter can turn an escaped slash inside a value into a new
+    // instruction. Keep the source in that case and for flagged drafts.
+    source = result.warnings.length || /%(?!23)/.test(next) ? next : formatTrack(result.track);
+    scoreURL(source);
   } catch (error) { say(error.message); return false; }
   if (!mixed) dj.beforeLoad();
-  // A clean score is kept in its plainest spelling. One with something wrong is kept as it was written, so nothing typed is lost.
-  adopt(result, result.warnings.length ? next : formatTrack(result.track));
+  adopt(result, source);
   // A plan-made score keeps its plan under the spelling it is kept in.
   const made = plans.get(next);
   if (made && next !== text) { plans.delete(next); plans.set(text, {...made, score: text}); }
@@ -877,7 +879,7 @@ function showEmbed() {
     // A playing tune can use sharps typed in a URL. Spell them as compact
     // score tokens. Reject warnings or a song beyond the live player's limits.
     if (firstWarning) throw new RangeError(firstWarning);
-    const compact = /[%?#\s]/.test(text) ? formatTrack(track) : text;
+    const compact = portableText(text);
     performanceFor(compact);
     field.value = embedCode(compact);
     button.onclick = async () => {
@@ -899,11 +901,6 @@ function showEmbed() {
   }
   $('embed').showModal();
 }
-function save(name, bytes, type) {
-  const blob = bytes instanceof Blob ? bytes : new Blob([bytes], {type});
-  const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name});
-  link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-}
 // Keep one export in flight. Capture both the title and the score at the
 // click so a new edit or a DJ handoff cannot rename a download midway.
 let exporting;
@@ -918,9 +915,13 @@ function finishExport(message) {
 }
 function downloadScore(kind) {
   if (exporting?.kind === kind) { finishExport('Export cancelled.'); return; }
-  if (exporting && kind !== 'midi') return;
+  const instant = kind === 'midi' || kind === 'score';
+  if (exporting && !instant) return;
+  // Saving the draft must leave an in-progress audio render and its Cancel button alone.
+  const report = message => exporting ? say(message) : finishExport(message);
   try {
     const score = asScore($('text').value);
+    if (kind === 'score') return report('Download started for ' + saveScore(score));
     const result = check(score);
     if (!result.performance.sections.length) throw new Error('Add a scene before exporting.');
     const title = (result.track.title || 'vapor-music').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase();
@@ -942,7 +943,7 @@ function downloadScore(kind) {
     };
     worker.postMessage({text: score, kind, mobile: matchMedia('(max-width: 720px), (pointer: coarse)').matches});
   } catch (error) {
-    if (kind === 'midi') say(error.message);
+    if (instant) report(error.message);
     else finishExport(error.message);
   }
 }
@@ -1217,6 +1218,7 @@ function start() {
       if (!silent) say('Playing your score');
     }
   };
+  $('save-score').onclick = () => downloadScore('score');
   for (const kind of ['wav', 'midi', 'stems']) $(kind).onclick = () => downloadScore(kind);
   addEventListener('pagehide', () => finishExport(''));
   $('key').onclick = () => { const box = $('keybox'); box.hidden = !box.hidden; $('key').setAttribute('aria-expanded', String(!box.hidden)); };

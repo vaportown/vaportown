@@ -26,11 +26,25 @@ export function scoreFromAddress(pathname, hash = '') {
   if (at < 0) return null;
   const path = pathname.slice(at + root.length);
   let raw = /^play\/?$/.test(path) && hash.startsWith('#/') ? hash.slice(2) : path + hash;
-  try { raw = decodeURI(raw); } catch { /* Let the score reader report malformed escapes. */ }
+  // The score reader decodes each segment once. Preserve nested escapes
+  // and whitespace that the editor could mistake for indentation.
+  try {
+    const decoded = decodeURI(raw);
+    if (!raw.includes('%25') && !/\s/.test(decoded)) raw = decoded;
+  } catch { /* Let the score reader report malformed escapes. */ }
   let end = raw.length;
   while (end > 0 && raw.charCodeAt(end - 1) === 47) end--;
   const score = raw.slice(0, end);
   return /^v(?:19|[2-9]\d|\d{3,})(?:[./]|$)/.test(score) ? score : null;
+}
+
+// Studio and the embedded player expect compact text. Spell sharps the
+// same way as the score reader, without decoding escaped delimiters.
+export function portableText(score) {
+  if (/[\uD800-\uDFFF]/u.test(score)) throw new RangeError('Replace the incomplete character in the score.');
+  const text = score.replace(/%23|#/g, 's');
+  if (text.includes('%')) throw new RangeError('Remove % from the title or replace URL escapes in the score before saving or embedding.');
+  return text;
 }
 
 const scene = /^[A-Z][A-Za-z0-9]*=/;

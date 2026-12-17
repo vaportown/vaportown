@@ -4,6 +4,7 @@
 // The guide is built with the score engine. This script adds the interactive examples.
 import {defineVaporScore} from '../audio/element.mjs';
 import {scoreEditor} from './editor.mjs';
+import {saveScore} from './score-file.mjs';
 import {check} from '../check.mjs';
 import {scoreURL} from '../track/source.mjs';
 import {styleNames} from '../compose/styles.mjs';
@@ -37,6 +38,10 @@ function read() {
   catch { $('try-open').removeAttribute('href'); }
   return score.startsWith('v') ? score : null;
 }
+$('try-save').onclick = () => {
+  try { previewStatus('Download started for ' + saveScore(asScore(box.value))); }
+  catch (error) { previewStatus(error.message); }
+};
 const examples = [
   {name: 'First Light', text: 'v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs'},
   {
@@ -200,8 +205,10 @@ const live = document.querySelector('vapor-score');
 const original = live.score;
 const raised = original.replace('C5B4A4G4', 'E5D5C5B4');
 const change = $('change-bar');
+const saveBar = $('save-bar');
 const receipt = $('edit-result');
 function sync() {
+  saveBar.disabled = live.pending;
   change.disabled = live.state !== 'playing' || live.pending;
   change.textContent = live.score === original ? 'Raise bar 3' : 'Restore bar 3';
   if (!live.pending) {
@@ -213,8 +220,13 @@ function sync() {
 bindScore(live, message => { receipt.textContent = message; });
 for (const event of ['play', 'pause', 'stop', 'ended', 'change', 'error']) live.addEventListener(event, sync);
 addEventListener('pageshow', sync);
+saveBar.onclick = () => {
+  if (live.pending) return;
+  try { receipt.textContent = 'Download started for ' + saveScore(live.score); }
+  catch (error) { receipt.textContent = error.message; }
+};
 change.onclick = async () => {
-  change.disabled = true;
+  change.disabled = saveBar.disabled = true;
   receipt.textContent = 'Waiting for bar 3';
   try {
     const {score, revision} = live.snapshot();

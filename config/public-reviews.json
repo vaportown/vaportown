@@ -752,14 +752,14 @@
   "music.comparison": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.13.0 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples. Compared the shareable program link and the workshop shortcuts with the Strudel editor documentation.",
-    "fingerprint": "3f6d5b426bc2056764f68898dd48f16a23d087998191a73028b1238b04d8d19e"
+    "evidence": "Ran Courtyard in muted Chromium at 320 and 1280 px with vapor-music 2.13.0 and @strudel/web 1.4.0. Verified the bass, lead, and bar-three change at four seconds. Both paths produced 352,800 frames at 44.1 kHz. Compared the saved score and revision with the pattern code, checked Strudel’s embedding, arrange, queryArc, and MIDI guides and package licenses, and followed the other tools’ examples. Compared the shareable program link and the workshop shortcuts with the Strudel editor documentation. In the guide the .v19 action stayed disabled during the pending edit and downloaded the accepted third bar.",
+    "fingerprint": "5cac9dc1a3fc13d956c9b21f097caa2575c7edb8440a196ede45a734b96ff4fb"
   },
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Matched the Mac Apple silicon and Linux x64 links and agent setup anchor to desktop-v0.4.0 at 882a453. Verified the public assets against the release checksums and attestations, the Mac signature and notarization, and the update manifest for both platforms. Played a browser score from a fresh Chromium context.",
-    "fingerprint": "35b8198026851a685d894e630ea5d6c58c74675b52d4879571fbd3ab457aed5b"
+    "evidence": "Followed Install guide and Agent setup on narrow and wide screens with and without JavaScript. Verified the Install and Ask for a take anchors against desktop-v0.4.0 at 882a453. Rechecked both update targets, sizes, Mac disk image, Linux archive, and checksums against the attested public release. Played the browser score in an empty browser profile.",
+    "fingerprint": "7e894f0b1a06ab9fc3bc6cf31640bb8a1c2e4eb59c04c3e5d5483a846710b039"
   },
   "music.embed": {
     "assessment": "supported",
@@ -800,14 +800,14 @@
   "music.library": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Matched all 52 active score hashes, style IDs, listening bars, edit instructions, and studies to the 2.13.0 Studio catalog. Verified the published redirects including 67 earlier addresses. Played all 52 originals and all 52 alternatives in Chromium. A damaged long score failed before playback and the same address recovered on reload.",
-    "fingerprint": "49175ee0592a56c79656cb695514e09f87460ef130f40204e2222e40a9cb3cc5"
+    "evidence": "Matched all 52 active score hashes, style IDs, listening bars, edit instructions, and studies to the 2.13.0 Studio catalog. Verified the published redirects including 67 earlier addresses. Played all 52 originals and all 52 alternatives in Chromium. A damaged long score failed before playback and the same address recovered on reload. Saved each A and B separately and compared the downloaded .v19 text with the corresponding track and edit.",
+    "fingerprint": "04388cdda81af5f16ef49495342802eacdba40860f81f73bf46909f70cbd17bb"
   },
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-17",
     "evidence": "Checked the lesson and directory labels, text input, URL reader, and absence of an import control. The 2.13.0 lesson starts with MIDI pitches 60, 64, 67, and 72. Replaced C5 with B4 in Chromium. The downloaded MIDI had 60, 64, 67, and 71 on beats 0 through 3 and Save WAV returned a RIFF file. The editor rejected the MIDI header as score text.",
-    "fingerprint": "4e4a41b45f7167bdf76145593b8973c30d699f70312c45dcc4247a8bddf5a47b"
+    "fingerprint": "d42bd8eb867530795818f8f52ef580011ca57f88ca3bac51b7d1080499d31cf2"
   },
   "music.queue": {
     "assessment": "supported",
@@ -819,13 +819,13 @@
     "assessment": "supported",
     "date": "2026-12-17",
     "evidence": "Ran the 2.13.0 media commands on disposable WAVs. HPSS produced harmonic and percussive files of the input length, with reconstruction covered by the recording tests. YIN found A3 and wrote MIDI. Studio auditioned an imported phrase. Verified local model hashes and ran four- and six-source Demucs and Basic Pitch on short clips. No model is required for the two built-in commands. Verified the As played timing control and MIDI download in Studio at 882a453. Applying B closes the recording dialog and releases the take, so the guide saves MIDI first.",
-    "fingerprint": "23f97ad23db250472933170fba10e6b1dcc2caf540df5c7838b6ee2cc8fa50e3"
+    "fingerprint": "242521a456e0a8e61ce5838ff4b10c2b542b02b9f2185aac916d272864ffb818"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-17",
     "evidence": "With page JavaScript disabled at 320 px, followed both Markdown fallbacks into the versioned 2.13.0 directory. Language, reference, composing, stems, DJ, and media responses matched the six files at 882a453 byte for byte.",
-    "fingerprint": "77bae9fc72bf8bc1f94136062297dc9e64c4a7ca3a381143363cd63f0733f61b"
+    "fingerprint": "e5e4ec231a1d3ff83082b99890246439f1bd3ca312becf487223e188ddc3f509"
   },
   "music.rooms": {
     "assessment": "supported",
@@ -839,11 +839,17 @@
     "evidence": "The 2.13.0 sample exercise packed a left-only tone. Both the lead and its chopped reply had right-channel peaks below 1% of their left peaks. A one-byte WAV edit failed the digest check. With no local pack in the browser, the emma part produced audible guide audio in the exported stem.",
     "fingerprint": "4c0c7b1a502fe6705cd40f702a7d3fa2f50bab5679eb0efefa202d3c7275a4eb"
   },
+  "music.score-files": {
+    "assessment": "supported",
+    "date": "2026-12-17",
+    "evidence": "Downloaded A and B for all 52 tracks in Chromium. Both sets matched their sources byte for byte, including 180,890 note events. Saved a 90 BPM draft while the original played, the accepted bar 3 in Courtyard, and a part with sharps. Exercised the signed Studio 0.4.0 file reader and renderer with a test picker. The 107 files and one duplicate opened as A in separate projects. Reload and Undo preserved earlier work. Canceled, invalid, and oversized imports left storage unchanged.",
+    "fingerprint": "1fe8f0e07420a161a42c83aa9315aa2f915ba283167ea340e49064c266932fec"
+  },
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space.",
-    "fingerprint": "7a79fc7b0085ad398fdbbd071669a9bf73ebeb8151d81959b6f91e0baf595708"
+    "evidence": "In Chromium with Music 2.13.0, the unapplied title produced unplayed-take.mid with an MThd header. Copy link retained the playing Short Walk score. The browser journey checked the shared path after composing and reopening, including a prompt on the incoming link, without carrying the prompt into the shared score. Verified the copied player HTML uses the last applied score, and a skipped directive prevents embedding even when it contains an escaped space. Saved the unplayed draft during a WAV stems export and canceled the render. Encoded slashes kept the original three notes on reload. Download rejected the escape without modifying the draft.",
+    "fingerprint": "1c046f62875907f2a3e6b18e2bbd8e5c947745a84614f68d4474ee310e742644"
   },
   "music.smart": {
     "assessment": "supported",
@@ -854,8 +860,8 @@
   "music.stems": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Canceled the first export from the Chromium editor and exported the unapplied Draft score again. The ZIP held score.v19, an MThd MIDI file, mix.wav, the shared returns, and two part WAVs. The float WAVs matched the master frame count. Save WAV returned the same bytes as mix.wav.",
-    "fingerprint": "6c8cfdc99cee95fa60fa569859b9cbf72642fc09cdbd9505c8979d56d1be7ce9"
+    "evidence": "Canceled the first export from the Chromium editor and exported the unapplied Draft score again. The ZIP held score.v19, an MThd MIDI file, mix.wav, the shared returns, and two part WAVs. The float WAVs matched the master frame count. Save WAV returned the same bytes as mix.wav. Saving the .v19 score during the first render left its Cancel export action available.",
+    "fingerprint": "f2d4170c2fd69d3e34fb824ca678d3a052707f6aa4e96702f4086c0478a32fab"
   },
   "music.synth-lesson": {
     "assessment": "supported",

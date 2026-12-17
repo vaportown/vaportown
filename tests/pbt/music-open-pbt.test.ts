@@ -7,7 +7,7 @@ import fc from "fast-check";
 // @ts-expect-error The engine's text-score entry is plain JavaScript.
 import { check, generate, styleNames, evolve, scoreURL } from "vapor-music";
 import { embedCode, embeddedScore } from "../../apps/web/music/open/embed-code.mjs";
-import { asLines, asScore, scoreFromAddress } from "../../apps/web/music/open/text.mjs";
+import { asLines, asScore, portableText, scoreFromAddress } from "../../apps/web/music/open/text.mjs";
 import { MUSIC_STUDIO_ROUTES, musicDocument } from "../../apps/web/src/music-route.ts";
 
 const styles = styleNames as string[];
@@ -53,6 +53,38 @@ test("the editor and player read shared links on both sides of the path limit", 
     assert.equal(scoreFromAddress("/music/play/", hash), null);
   }
   assert.equal(scoreFromAddress("/music/docs/", "#/v19.Test"), null);
+});
+
+test("an encoded path separator stays inside one score setting across reloads", () => {
+  fc.assert(fc.property(fc.integer({min:0, max:8}), fc.constantFrom("form=A.A", "tempo=160"), (depth, setting) => {
+    const score = "v19.Pulse/auto=off%" + "25".repeat(depth) + "2F" + setting + "/p:piano/A=chords:C;p:C4E4G4";
+    assert.throws(() => portableText(score), /Remove %/);
+    const url = new URL(scoreURL(score));
+    const read = scoreFromAddress(url.pathname, url.hash);
+    assert.equal(read, score);
+    assert.equal(asScore(asLines(read)), score);
+  }));
+});
+
+test("escaped whitespace cannot turn a new part into a continuation in the editor", () => {
+  for (const mark of ["%09", "%20", "%0D", "%0a", "%E3%80%80"]) {
+    const source = "v19.Pulse/auto=off/" + mark + "p:piano/A=chords:C;p:C4E4G4";
+    const read = scoreFromAddress("/music/" + source);
+    assert.equal(asScore(asLines(read)), source);
+  }
+});
+
+test("the file and embed keep accidentals, and reject text that would change in UTF-8", () => {
+  const expected = "v19.Glass/tempo=99/key=Fsm/auto=off/p:piano/A=chords:Fsm;p:Fs4A4Cs5";
+  const sharp = fc.constantFrom("s", "#", "%23");
+  fc.assert(fc.property(sharp, sharp, sharp, sharp, (a, b, c, d) => {
+    const score = "v19.Glass/tempo=99/key=F" + a + "m/auto=off/p:piano/A=chords:F" + b + "m;p:F" + c + "4A4C" + d + "5";
+    assert.equal(portableText(score), expected);
+    assert.deepEqual(check(portableText(score)).performance.events, check(score).performance.events);
+  }));
+  for (const invalid of ["\ud800", "\udfff"]) {
+    assert.throws(() => portableText(expected.replace("Glass", "Glass" + invalid)), /character/);
+  }
 });
 
 test("editing lines and link text are the same score", () => {

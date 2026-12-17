@@ -436,6 +436,16 @@ async function verifyHookTakesOver(page) {
   }
 }
 
+async function verifyScoreFile(page, control, expected) {
+  const [download] = await Promise.all([page.waitForEvent('download', {timeout: 8000}), control.click()]);
+  try {
+    assert.match(download.suggestedFilename(), /^[a-z0-9-]+\.v19$/i);
+    assert.equal(await fs.readFile(await download.path(), 'utf8'), expected);
+  } finally {
+    await download.delete();
+  }
+}
+
 async function verifyExport(page) {
   // The export belongs to the draft at the moment the listener clicks.
   // Check a real browser download, including its embedded text and MIDI.
@@ -444,15 +454,34 @@ async function verifyExport(page) {
   const source = page.getByRole('textbox', {name: 'Score text, one line per part or scene'});
   // Old links with lyric labels must also export offline with their synthesized lead.
   const draft = 'v19.Draft/tempo=178/v:emma.words=go,night/d:kimpact/A=chords:Am;v:1-5-;d.k:x.xx';
+  const playing = await score(page);
+  const escaped = 'v19.Pulse/auto=off%2Fform=A.A/p:piano/A=chords:C;p:C4E4G4';
+  await source.fill(escaped);
+  const before = await page.locator('#text').inputValue();
+  assert.equal(before.trim(), escaped);
+  await tap(page, 'save-score');
+  assert.match(await page.locator('#export-status').textContent(), /Remove %/);
+  assert.equal(await page.locator('#text').inputValue(), before);
   await source.fill(draft);
+  await verifyScoreFile(page, page.locator('#save-score'), draft);
+  assert.equal(await score(page), playing);
+  const duringRender = page.waitForEvent('download', {timeout: 8000});
   const cancelled = await page.evaluate(() => {
     const button = document.querySelector('#stems');
     button.click();
-    const busy = document.querySelector('#wav').disabled;
+    document.querySelector('#save-score').click();
+    const busy = document.querySelector('#wav').disabled && button.textContent === 'Cancel export';
     button.click();
     return busy && !document.querySelector('#wav').disabled && document.querySelector('#export-status').textContent;
   });
   assert.match(cancelled, /cancelled/);
+  const saved = await duringRender;
+  try {
+    assert.equal(saved.suggestedFilename(), 'draft.v19');
+    assert.equal(await fs.readFile(await saved.path(), 'utf8'), draft);
+  } finally {
+    await saved.delete();
+  }
   const receive = async id => {
     const pending = page.waitForEvent('download', {timeout: 60000});
     await tap(page, id);
@@ -553,11 +582,19 @@ async function checkDesktopLinks(page) {
   const guide = repo + '/blob/' + tag + '/desktop/README.md';
   for (const [suffix, url] of [
     ['.dmg', download + 'darwin-arm64.dmg'], ['.tar.gz', download + 'linux-x64.tar.gz'],
-    ['README.md', guide], ['#ask-for-a-take', guide + '#ask-for-a-take'],
+    ['#desktop', '/music/docs#desktop'], ['#agents', '/music/docs#agents'],
   ]) {
     const link = page.locator('header a[href$="' + suffix + '"]');
     assert.equal(await link.getAttribute('href'), url);
     assert.ok(await link.isVisible());
+  }
+  const docs = await page.request.get(new URL('/music/docs', page.url()).href);
+  assert.ok(docs.ok());
+  const html = await docs.text();
+  assert.ok(!html.includes('__DESKTOP_'));
+  for (const [section, anchor] of [['desktop', 'install'], ['agents', 'ask-for-a-take']]) {
+    assert.ok(html.includes('id="' + section + '"'));
+    assert.ok(html.includes('href="' + guide + '#' + anchor + '"'));
   }
 }
 
@@ -773,6 +810,11 @@ async function verifyComparison(page, query, featured) {
   });
   assert.ok(Math.abs(span[0] - start / demo.performance.seconds) < .001);
   assert.ok(Math.abs(span[1] - demo.passage.end / demo.performance.seconds) < .001);
+  const files = study.locator('.score-files a[download]');
+  assert.deepEqual(await files.allTextContents(), ['Save A', 'Save B']);
+  await verifyScoreFile(page, files.first(), demo.score);
+  await verifyScoreFile(page, files.last(), demo.alternate);
+  assert.equal(await link.getAttribute('href'), original);
   const alternate = '**/takes/' + await study.getAttribute('data-alternate') + '.txt';
   await page.route(alternate, route => route.fulfill({body: 'v19.Broken'}), {times: 1});
   await compare.press('2');
@@ -959,7 +1001,7 @@ async function run() {
     if (!libraryOnly && !process.argv.includes('--hooks')) {
       if (!process.argv.includes('--lessons')) {
         const {verifyGuide} = require('./music-guide-journey.cjs');
-        await verifyGuide({base, browser, watch, ready, image, sounding, pick});
+        await verifyGuide({base, browser, watch, ready, image, sounding, pick, verifyScoreFile});
         assert.deepEqual(foreign, []);
         if (process.argv.includes('--guide')) return;
       }
@@ -1603,6 +1645,18 @@ async function run() {
     await editorAtTitle(mobile);
     assert.equal(await mobile.locator('#text').inputValue(), stretched);
     await image(mobile, '11-editor-narrow.png');
+    const portrait = mobile.viewportSize();
+    await mobile.setViewportSize({width: 568, height: 320});
+    await mobile.waitForFunction(() => window.innerHeight === 320);
+    assert.ok(await mobile.locator('#editor .score-source').evaluate(el => {
+      const line = parseFloat(getComputedStyle(el.querySelector('.cm-content')).lineHeight);
+      return el.clientHeight >= 3 * line;
+    }), 'Keep three lines editable above the export buttons in landscape');
+    for (const name of ['apply', 'save-score', 'stems', 'close']) {
+      const box = await mobile.locator('#' + name).boundingBox();
+      assert.ok(box.y >= 0 && box.y + box.height <= 320, name);
+    }
+    await mobile.setViewportSize(portrait);
     await tap(mobile, 'close');
     // An unavailable editing bundle still leaves an editable, playable score.
     if (await mobile.locator('#autoplay').isChecked()) await mobile.locator('.switch').first().click();

@@ -8274,6 +8274,37 @@
         "music.desktop"
       ]
     },
+    "music.score-files-edit": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "saveScore(live.score)",
+      "after": "saveScore(original)",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-draft": {
+      "path": "apps/web/music/open/score-file.mjs",
+      "before": "const score = portableText(source);",
+      "after": "const score = source;",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-project": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "It opens as A in a separate project",
+      "after": "It opens as B in the current project",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-control": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "const index = $('contents');",
+      "after": "const index = document.getElementById('contents');",
+      "expect": []
+    },
     "music.desktop-control": {
       "kind": "document",
       "path": "apps/web/music/landing.html",
@@ -8303,15 +8334,17 @@
       "before": "Share and Copy link leave out your prompt.",
       "after": "Share and Copy link include your prompt.",
       "expect": [
+        "music.score-files",
         "music.sharing"
       ]
     },
     "music.midi-draft": {
       "path": "apps/web/music/open/app.mjs",
-      "before": "const score = asScore($('text').value);\n    const result = check(score);",
-      "after": "const score = asScore(text);\n    const result = check(score);",
+      "before": "const score = asScore($('text').value);",
+      "after": "const score = asScore(text);",
       "expect": [
         "music.midi-editor",
+        "music.score-files",
         "music.sharing",
         "music.stems"
       ],
@@ -32466,7 +32499,8 @@
       "before": "compare one phrase in A/B",
       "after": "compare an entire arrangement in A/B",
       "expect": [
-        "music.library"
+        "music.library",
+        "music.score-files"
       ]
     },
     "music.library-control": {

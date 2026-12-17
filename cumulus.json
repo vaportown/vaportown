@@ -7725,8 +7725,8 @@
       "maxAgeDays": 30
     },
     "music.desktop": {
-      "statement": "The Music page links the Mac disk image, Linux archive, and in-app agent setup guide to the same desktop release.",
-      "review": "Match the platform labels and agent steps to the tagged guide. Compare both downloads with the release checksums. Open the browser player without downloading the app.",
+      "statement": "The Music page links the Mac disk image and Linux archive. The installation and agent guides link to instructions for that desktop release.",
+      "review": "Follow Install guide and Agent setup from the landing page. Match the platform labels and agent steps to the tagged guide. Compare both downloads with the release checksums. Open the browser player without downloading the app.",
       "sources": [
         {
           "path": "apps/web/music/desktop-release.json"
@@ -7751,7 +7751,10 @@
         "Loop eight bars in the desktop app",
         "macOS 13+",
         "x64 desktop",
-        "__DESKTOP_"
+        "__DESKTOP_",
+        "Agent setup",
+        "Install guide",
+        "installation notes for this release"
       ],
       "maxAgeDays": 180
     },
@@ -15872,6 +15875,98 @@
         "guide settings"
       ],
       "review": "Run the recovery section of the navigation test. Start with a saved style and an empty guide. Check the default radio after choosing each file. Confirm each option and compare the saved guide values, including one absent from the file. Under History only, verify that an earlier hearing updates history while guide values stay the same."
+    },
+    "music.score-files": {
+      "statement": "The library saves A and B separately. The player and practice editor save the current draft. The live example waits for the accepted bar. Studio opens a .v19 score as A in a separate project.",
+      "review": "Verify both downloads against the library scores. Save an unplayed edit and a committed live change. Open each in Studio, reopen a duplicate, and check that the previous project and Undo survive. Reject invalid scores without replacing the draft.",
+      "sources": [
+        {
+          "path": "apps/web/music/build.mjs",
+          "range": {
+            "start": "<div class=\"score-files\" data-type=\"ui\">",
+            "end": "<a href=\"/music/docs#desktop\">Desktop guide</a>"
+          }
+        },
+        {
+          "path": "apps/web/music/open/score-file.mjs"
+        },
+        {
+          "path": "apps/web/music/open/text.mjs",
+          "range": {
+            "start": "export function portableText(score) {",
+            "end": "const scene = /^[A-Z][A-Za-z0-9]*=/;"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "function downloadScore(kind) {",
+            "end": "const result = check(score);"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "$('save-score').onclick = () => downloadScore('score');"
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "range": {
+            "start": "$('try-save').onclick = () => {",
+            "end": "const examples = ["
+          }
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "range": {
+            "start": "const saveBar = $('save-bar');",
+            "end": "for (const button of document.querySelectorAll('[data-copy]')) {"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "studio/project-file.mjs"
+        },
+        {
+          "repository": "music",
+          "path": "studio/app.mjs",
+          "range": {
+            "start": "function open(raw) {",
+            "end": "const groups = new Map();"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "check.mjs",
+          "range": {
+            "start": "export function compactScore(score) {",
+            "end": "throw new RangeError('Use a score with music, up to four minutes, 128 scenes, and 20,000 notes');"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.desktop/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.desktop/assessment",
+          "equals": "supported"
+        }
+      ],
+      "mentions": [
+        "Save score",
+        "Save either take for the desktop app",
+        "Open a score on desktop",
+        "It opens as A in a separate project",
+        "The file holds one arrangement"
+      ],
+      "terms": [
+        ".v19 file",
+        "save either score",
+        "Studio import"
+      ],
+      "maxAgeDays": 120
     },
     "music.sharing": {
       "statement": "Share and Copy link share the active score without adding a composition prompt. Save MIDI exports the current editor text, including unapplied edits.",

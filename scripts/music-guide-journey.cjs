@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {createServer} = require('node:http');
 const {once} = require('node:events');
 
-async function verifyExampleDrafts(page, {pick, sounding, image}) {
+async function verifyExampleDrafts(page, {pick, sounding, image, verifyScoreFile}) {
   const picker = 'try-example';
   const box = page.locator('#try-text');
   const editor = page.locator('.try .cm-content');
@@ -29,6 +29,8 @@ async function verifyExampleDrafts(page, {pick, sounding, image}) {
   await sounding(page);
   assert.match(await link.getAttribute('href'), /tempo=90/);
   assert.equal(await box.inputValue(), slower);
+  await verifyScoreFile(page, page.locator('#try-save'), slower.replace(/;\s*\n\s+/g, ';').replaceAll('\n', '/'));
+  assert.equal(await original.textContent(), 'Stop original');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await image(page,'music-guide-draft.png');
   await pick(page,picker,'highwire','High Wire');
@@ -107,7 +109,7 @@ async function verifyRooms(page, {sounding, image}) {
 
 // The landing page, guide, score element, and hosted frame all use the
 // released worker. Measure the output while the browser is muted.
-async function verifyGuide({base, browser, watch, ready, image, sounding, pick}) {
+async function verifyGuide({base, browser, watch, ready, image, sounding, pick, verifyScoreFile}) {
   const context = await browser.newContext({viewport:{width:1280,height:850}});
   const errors = [];
   try {
@@ -159,7 +161,7 @@ async function verifyGuide({base, browser, watch, ready, image, sounding, pick})
     await page.locator('#appearance-button').click();
     await page.locator('#appearance select[name=mode]').selectOption('light');
     await page.keyboard.press('Escape');
-    await verifyExampleDrafts(page, {pick, sounding, image});
+    await verifyExampleDrafts(page, {pick, sounding, image, verifyScoreFile});
     await verifyRooms(page, {sounding, image});
     const score = await page.locator('vapor-score').getAttribute('score');
     const strudel = await page.locator('#strudel a[href^="https://strudel.cc/#"]').getAttribute('href');
@@ -279,10 +281,13 @@ async function verifyGuide({base, browser, watch, ready, image, sounding, pick})
     assert.ok(failed);
     await edit.click();
     await page.waitForFunction(() => document.querySelector('vapor-score').pending);
+    const saveBar = page.locator('#save-bar');
+    assert.ok(await saveBar.isDisabled());
     await page.waitForFunction(() => document.querySelector('vapor-score').revision === 2);
     assert.equal(await player.evaluate(el => el.bar),3);
     assert.equal(await player.getAttribute('score'), score.replace('C5B4A4G4','E5D5C5B4'));
     await sounding(page);
+    await verifyScoreFile(page, saveBar, score.replace('C5B4A4G4','E5D5C5B4'));
     await image(page,'music-bar-edit.png');
     await edit.click();
     await player.getByRole('button', {name:'Pause'}).click();
