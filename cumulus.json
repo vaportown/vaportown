@@ -1907,8 +1907,8 @@
       "maxAgeDays": 180
     },
     "browser.install": {
-      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script. The standalone background service can run an older version while a tab, a request, or a visible window keeps it busy.",
-      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service. Compare check-updates with a current and an older service, and verify what resets the idle timer.",
+      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script. The standalone background service can run an older version while a tab, a request, or a visible window keeps it busy. Running the standalone setup replaces the background service. Opening another desktop copy leaves agent tabs on their service. The first line of check-updates describes the CLI and Running service identifies the version serving tabs.",
+      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service. Compare check-updates with a current and an older service, and verify what resets the idle timer. Compare a standalone CLI with the bundled service. Check the LaunchAgent replacement and verify the service version before opening another tab.",
       "sources": [
         {
           "repository": "browser",
@@ -1976,7 +1976,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowser/main.swift",
-          "line": "let bootstrapRes = runLaunchctl([\"bootstrap\", domain, plistURL.path])"
+          "contains": "_ = runLaunchctl([\"bootout\", serviceTarget])\n\n        let bootstrapRes = runLaunchctl([\"bootstrap\", domain, plistURL.path])"
         },
         {
           "repository": "browser",
@@ -2054,6 +2054,24 @@
             "start": "### Ask your agent",
             "end": "## Quickstart"
           }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "line": "launchAgentInstalled: isInstalledServiceBinary()"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/DaemonPolicy.swift",
+          "line": "return launchAgentInstalled ? .kickstartService : .openDesktop"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "range": {
+            "start": "private func isInstalledServiceBinary() -> Bool {",
+            "end": "return URL(fileURLWithPath: binary).resolvingSymlinksInPath().standardizedFileURL.path == mine"
+          }
         }
       ],
       "targets": [
@@ -2112,6 +2130,9 @@
         "Set up Vapor Browser from",
         "Ask your agent to install Browser and keep your settings",
         "vapor-browser check-updates",
+        "If the standalone service is waiting for an update",
+        "The setup commands replace the background service",
+        "Switching from the bundled service?",
         "Check the CPU, macOS version, and installed copies"
       ],
       "terms": [
@@ -2163,7 +2184,7 @@
     },
     "browser.commands": {
       "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data. Phone passkeys default to on. Sign-in from a permitted direct frame requires the person to check both sites and approve each request. The Mac helper also supports embedded sign-in. The standalone app offers Use passkey for conditional requests and requires separate approval, even for one matching passkey.",
-      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission. Test the same main page and embedded example with the signed helper in the Mac release manifest. Compare the conditional capability in each release. Check the separate approval and return to agent while waiting.",
+      "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and compare local and phone passkeys. Compare a support check with an approved sign-in in a direct frame. Check both sites on the prompt, a refused request, and a revoked permission. Test the same main page and embedded example with the signed helper in the Mac release manifest. Compare the conditional capability in each release. Check the separate approval and return to agent while waiting. Check which installed service opens an agent tab.",
       "dependsOn": [
         "mac.browser"
       ],

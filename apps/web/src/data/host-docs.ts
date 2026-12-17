@@ -258,6 +258,8 @@ export const MAC_GUIDES: readonly DocPage[] = [
         paragraphs: [
           `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}. To open it, press ⌘⇧B in the panel or choose Open VaporBrowser in the View menu.`,
           "Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Use the commands below if you want a separate installation.",
+          // claim[browser.install]
+          "The setup commands replace the background service. Save your work, finish or cancel handoffs, and close Browser tabs and windows first.",
           "The standalone installer puts VaporBrowser.app in ~/Applications and links `vapor-browser` in ~/.local/bin by default.",
           "Open Vapor Browser from ~/Applications to see your browsing history. Choose a request under Needs you to finish a step in the agent’s tab.",
           BROWSER_INSTALL_NOTE,
@@ -322,7 +324,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           // claim[browser.commands]
           "A shop can [embed a sign-in service](https://www.w3.org/TR/webauthn-3/#sctn-iframe-guidance) and give it permission to request a passkey. Check both site names on the prompt. Approve only if you recognize both. Embedded sign-in requires your approval every time.",
           // claim[browser.commands]
-          `**Using Vapor for Mac ${MAC_VERSION}?** Its [bundled Browser ${MAC_BROWSER_VERSION}](https://github.com/vaportown/vapor-browser/blob/v${MAC_BROWSER_VERSION}/README.md#passkeys) supports embedded sign-in. For the **Use passkey** button on conditional requests, open the standalone version above.`,
+          `**Using Vapor for Mac ${MAC_VERSION}?** Its [bundled Browser ${MAC_BROWSER_VERSION}](https://github.com/vaportown/vapor-browser/blob/v${MAC_BROWSER_VERSION}/README.md#passkeys) supports embedded sign-in. The **Use passkey** button needs the standalone service. Opening the desktop app leaves the agent tab on its original service.`,
           // claim[browser.commands]
           "For a passkey on your phone, choose **Use phone** when the prompt appears. Turn on Bluetooth, scan the QR code with your phone, and approve on the phone. Once the site confirms sign-in, choose **Return to agent**. If you turned off phone passkeys, choose **Enable phone passkeys** in desktop Settings.",
           // claim[browser.commands]
@@ -330,7 +332,11 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           // claim[browser.phone]
           "The **iPhone** button starts [tab sharing](/docs/vapor-browser#iphone-tab) so you can tap and scroll. Stop sharing to use a passkey on your Mac.",
           // claim[browser.install]
-          "**Missing a prompt after an update?** If you installed the standalone background service, run `vapor-browser check-updates`. Compare **Running service** with the version on the first line. If the service is older, save your work, close Browser tabs and windows, and pause requests for at least a minute. Check again before you retry.",
+          "**Switching from the bundled service?** Save your work, finish or cancel handoffs, and close Browser tabs and windows before you run the [standalone setup](/docs/vapor-browser#install-browser). Waiting for an update won’t switch installations.",
+          // claim[browser.install]
+          "**Which version runs the tab?** Run `vapor-browser check-updates`. The first line shows the CLI version. For conditional sign-in, look for 0.12.5 or later beside **Running service** before asking your agent to open a new tab.",
+          // claim[browser.install]
+          "If the standalone service is waiting for an update, save your work, close Browser tabs and windows, and pause requests for at least a minute. Check the running version again before you retry.",
           // claim[browser.commands]
           "When you save a passkey to an agent profile, the main page can reuse it for a regular sign-in without asking if it is the only matching passkey. The page must have the same origin that saved it. Keep sites that require your approval each time out of that profile.",
           // claim[browser.commands]

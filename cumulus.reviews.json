@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed CLI listed 29 MCP tools. A stale reference and epoch failed on a changed local page. The fresh pair pressed the intended button. The signed app and the 0.12.3 helper bundled with Vapor for Mac 0.14.63 allowed phone passkeys on a main page and a permitted direct frame. Both refused undelegated and denied frames. Only 0.12.5 offered conditional sign-in. In a hidden tab the conditional request waited until abort, while the ordinary request failed without approval. Run 49982080661 covered the Use passkey control, separate approval for one match, both site names, revoked permission, handoff cancellation, a local signature, and a simulated phone. All sites and signers were fixtures.",
-    "fingerprint": "efa85791fa93f8a52e90fc938813cde51b77449f0d6216308b2b23b30b0ed31a"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed CLI listed 29 MCP tools. A stale reference and epoch failed on a changed local page. The fresh pair pressed the intended button. The signed app and the 0.12.3 helper bundled with Vapor for Mac 0.14.63 allowed phone passkeys on a main page and a permitted direct frame. Both refused undelegated and denied frames. Only 0.12.5 offered conditional sign-in. In a hidden tab the conditional request waited until abort, while the ordinary request failed without approval. Run 49982080661 covered the Use passkey control, separate approval for one match, both site names, revoked permission, handoff cancellation, a local signature, and a simulated phone. All sites and signers were fixtures. Opening another desktop copy leaves agent tabs on the service that opened them. Verified the registered binary check in main.swift and the service selection in Vapor for Mac at 9b55dc31.",
+    "fingerprint": "0d259087cff6802239c351953855dfcbc3ed9af79e4622ba0bdc96bf0b7a9e22"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -44,8 +44,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed arm64 app and phone helper passed notarization checks. The plist and Package.swift specify macOS 14. The installer links the CLI and accepts --no-agent-rules. Verified preview, upgrade from 0.12.4, linked and edited files, and removal in default and custom temporary homes. The setup suite stopped on transfer, installer, and service failures. check-updates distinguished a current and an older service and omitted the version on a malformed reply. Open tabs, visible windows, and active connections reset the minute of idle checks.",
-    "fingerprint": "b8ffc3d7752987e6f32497d7f01e43d79938c5e8dac03885faeb4cb706738602"
+    "evidence": "Vapor Browser 0.12.5 build 46 at 054e1627. The signed arm64 app and phone helper passed notarization checks. The plist and Package.swift specify macOS 14. The installer links the CLI and accepts --no-agent-rules. Verified preview, upgrade from 0.12.4, linked and edited files, and removal in default and custom temporary homes. The setup suite stopped on transfer, installer, and service failures. check-updates distinguished a current and an older service and omitted the version on a malformed reply. Open tabs, visible windows, and active connections reset the minute of idle checks. On isolated ports, the standalone 0.12.5 CLI reported a running service of 0.12.3 with the bundled helper and 0.12.5 with the standalone service. The CLI prediction of a restart across installations disagreed with the restart policy. Verified service replacement in main.swift and followed the setup link with and without JavaScript at 320 and 1,360 pixels.",
+    "fingerprint": "abf5ad4c5f4ca2475205227c7551b51d3d851b894e39d88413fae44073751403"
   },
   "browser.output": {
     "assessment": "supported",

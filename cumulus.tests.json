@@ -10123,6 +10123,48 @@
         "browser.install"
       ]
     },
+    "browser.service-version": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The first line shows the CLI version.",
+      "after": "The first line shows which service runs the tab.",
+      "expect": [
+        "browser.install"
+      ]
+    },
+    "browser.service-finish": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The setup commands replace the background service.",
+      "after": "Setup keeps every open tab.",
+      "expect": [
+        "browser.install"
+      ]
+    },
+    "browser.service-copy": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserCore/DaemonPolicy.swift",
+      "before": "return launchAgentInstalled ? .kickstartService : .openDesktop",
+      "after": "return .kickstartService",
+      "expect": [
+        "browser.install"
+      ],
+      "expectBroken": [
+        "browser.install"
+      ]
+    },
+    "browser.service-replace": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/main.swift",
+      "before": "_ = runLaunchctl([\"bootout\", serviceTarget])\n\n        let bootstrapRes = runLaunchctl([\"bootstrap\", domain, plistURL.path])",
+      "after": "_ = runLaunchctl([\"status\", serviceTarget])\n\n        let bootstrapRes = runLaunchctl([\"bootstrap\", domain, plistURL.path])",
+      "expect": [
+        "browser.install"
+      ],
+      "expectBroken": [
+        "browser.install"
+      ]
+    },
     "browser.phone-opt-in": {
       "repository": "browser",
       "path": "Sources/VaporBrowserUI/WindowPhonePasskeys.swift",
