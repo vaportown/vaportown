@@ -48,6 +48,23 @@ html {
   scroll-margin-top: var(--anchor-offset);
 }
 
+/* In News, anchor the viewport at the heading while the reading font
+   reflows earlier paragraphs. The static page has no script to realign
+   a smooth jump that started before the font arrived. */
+html:has([data-prerendered-route="/news"], [data-prerendered-route^="/news/"]) {
+  scroll-behavior: auto;
+}
+
+html:has([data-prerendered-route="/news"], [data-prerendered-route^="/news/"], .vn-page) {
+  scroll-padding-top: var(--anchor-offset);
+}
+
+@supports selector(:has(*)) {
+  :is([data-prerendered-route="/news"], [data-prerendered-route^="/news/"], .vn-page) [id] {
+    scroll-margin-top: 0;
+  }
+}
+
 .anchor-heading {
   display: inline-flex;
   align-items: baseline;
