@@ -28819,8 +28819,8 @@
     },
     "news.schedule-status": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "live.brief?.wake?.kind === \"interval\"",
-      "after": "live.brief?.wake?.kind === \"manual\"",
+      "before": "wake?.kind === \"interval\"",
+      "after": "wake?.kind === \"manual\"",
       "expect": [
         "news.schedule"
       ],
@@ -28837,8 +28837,8 @@
     },
     "news.schedule-create-use": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "...wakeArgs,",
-      "after": "\"--manual\",",
+      "before": "function cmdSetup(args) {",
+      "after": "function setup(args) {",
       "expect": [
         "news.schedule"
       ],
@@ -28848,8 +28848,8 @@
     },
     "news.schedule-update-use": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "wake: wakeObj,",
-      "after": "wake: current.brief.wake,",
+      "before": "const brief = { ...current?.brief, ...fields, wake };",
+      "after": "const brief = { ...current?.brief, ...fields };",
       "expect": [
         "news.schedule"
       ],
@@ -28857,9 +28857,20 @@
     },
     "news.schedule-update-send": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "JSON.stringify(nextBrief)",
-      "after": "JSON.stringify(current.brief)",
+      "before": "JSON.stringify(command)",
+      "after": "JSON.stringify(brief)",
       "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-host-command": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "let result = client.mission_command(&command).await?;",
+      "after": "let result = command;",
+      "expect": [
+        "cli.missions",
         "news.schedule"
       ],
       "expectBroken": [
@@ -28886,8 +28897,8 @@
     },
     "news.schedule-create": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "[\"--every\", String(spec.everySeconds)]",
-      "after": "[\"--every\", \"3600\"]",
+      "before": "const wake = spec.dailyUtc ? dailyWake(spec) : eventWake(spec);",
+      "after": "const wake = eventWake(spec);",
       "expect": [
         "news.schedule"
       ],
@@ -28895,11 +28906,45 @@
     },
     "news.schedule-update": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "every_secs: spec.everySeconds",
-      "after": "every_secs: 3600",
+      "before": "expected_revision: current?.revision ?? 0,",
+      "after": "expected_revision: 0,",
       "expect": [
         "news.schedule"
       ],
+      "expectBroken": []
+    },
+    "news.schedule-buffer": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "maxBuffer: 4 * 1024 * 1024,",
+      "after": "maxBuffer: 1024 * 1024,",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-cursor": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "cursor = page.next_cursor;",
+      "after": "cursor = undefined;",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-reply": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "if (!waiting) {",
+      "after": "if (true) {",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-cursor-control": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "Verify owner approval for the sources and reporting period",
+      "after": "Confirm permission to use each source in the reporting period",
+      "expect": [],
       "expectBroken": []
     },
     "news.schedule-wake": {
