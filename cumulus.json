@@ -24776,7 +24776,7 @@
         {
           "path": "scripts/missions-editorial.mjs",
           "range": {
-            "start": "function listExistingMissions() {",
+            "start": "function runVapor(args, stdinText) {",
             "end": "function buildlogRules(spec, targetCwd, stages) {"
           }
         },

@@ -33,12 +33,29 @@ function loadMissionSpecs() {
 }
 
 function runVapor(args, stdinText) {
-  return execFileSync("vapor", args, {
-    encoding: "utf8",
-    input: stdinText,
-    timeout: 20_000,
-    stdio: [stdinText !== undefined ? "pipe" : "ignore", "pipe", "pipe"],
-  }).trim();
+  const operation = args[0] === "doctor" ? "vapor doctor" : `vapor ${args[0]} ${args[1]}`;
+  let raw;
+  try {
+    raw = execFileSync("vapor", args, {
+      encoding: "utf8",
+      input: stdinText,
+      timeout: 20_000,
+      // The CLI indents a compact host page of up to 720 KiB.
+      maxBuffer: 4 * 1024 * 1024,
+      stdio: [stdinText !== undefined ? "pipe" : "ignore", "pipe", "pipe"],
+    });
+  } catch {
+    // A child_process error includes stdout and stderr, possibly containing
+    // other Missions' private briefs. Never print it or attach it as a cause.
+    const hint = args[1] === "command" ? " Check status for a revision conflict before retrying." : "";
+    throw new Error(`${operation} failed.${hint}`);
+  }
+  if (args[1] === "wake" || args[1] === "signal") return;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error(`${operation} returned invalid JSON.`);
+  }
 }
 
 function listExistingMissions() {
@@ -48,7 +65,7 @@ function listExistingMissions() {
   let cursor;
   do {
     const args = cursor ? ["--after", cursor] : [];
-    const page = JSON.parse(runVapor(["mission", "list", ...args, "--json"]));
+    const page = runVapor(["mission", "list", ...args, "--json"]);
     if (!page.host || (host && host !== page.host)) throw new Error("Mission host changed during listing.");
     host = page.host;
     for (const m of page.missions) {
@@ -132,7 +149,7 @@ function editorialBrief(spec, targetCwd) {
 }
 
 function inspectPass(live, issues) {
-  const runs = JSON.parse(runVapor(["mission", "passes", live.id])).passes;
+  const runs = runVapor(["mission", "passes", live.id]).passes;
   const pass = runs.find(p => p.id === live.active_run_id);
   const age = pass ? Math.floor((Date.now() / 1000 - pass.started_at_secs) / 60) : null;
   console.log(`    Current pass ${pass?.state ?? "unknown"} (${age ?? "?"} min)`);
@@ -143,7 +160,7 @@ function inspectPass(live, issues) {
     // A live reservation can outlast a failed automatic answer.
     // The top-level needs_you count covers the entire host.
     try {
-      const { notifications } = JSON.parse(runVapor(["notification", "ls", "--session", pass.id]));
+      const { notifications } = runVapor(["notification", "ls", "--session", pass.id]);
       for (const need of ["permission", "question", "error"]) {
         if (notifications.some(n => n.refs?.session === pass.id && n.state === "open" && n.need === need)) {
           issues.push(need + " in " + pass.id + " (check the terminal before retrying)");
@@ -158,7 +175,7 @@ function inspectPass(live, issues) {
 function cmdStatus(specs = loadMissionSpecs()) {
   let doctor;
   try {
-    doctor = JSON.parse(runVapor(["doctor", "--json"]));
+    doctor = runVapor(["doctor", "--json"]);
   } catch (err) {
     console.error(`vapor doctor unavailable: ${err.message}`);
     process.exit(1);
@@ -177,7 +194,7 @@ function cmdStatus(specs = loadMissionSpecs()) {
     const next = Number.isFinite(new Date(due).getTime()) ? new Date(due).toISOString() : "unscheduled";
     const balanceFuel = Number(live.balance_microfuel ?? 0) / 1_000_000;
     const wakeDesc = waiting
-      ? "awaiting reply"
+      ? (live.pending_wake ? "pending" : "awaiting reply")
       : wake?.kind === "event"
         ? `event:${wake.key}`
         : wake?.kind === "interval"
@@ -271,7 +288,7 @@ function cmdSetup(args) {
       expected_revision: current?.revision ?? 0,
       action: { kind: current ? "edit" : "create", brief },
     };
-    const updated = JSON.parse(runVapor(["mission", "command", "--json-stdin"], JSON.stringify(command)));
+    const updated = runVapor(["mission", "command", "--json-stdin"], JSON.stringify(command));
     console.log(`  [${current ? "updated" : "created"}] ${spec.missionId} (${spec.targetRoute}) -> rev=${updated.revision}`);
   }
   cmdStatus(specs);

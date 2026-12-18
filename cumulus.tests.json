@@ -28913,6 +28913,15 @@
       ],
       "expectBroken": []
     },
+    "news.schedule-buffer": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "maxBuffer: 4 * 1024 * 1024,",
+      "after": "maxBuffer: 1024 * 1024,",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
     "news.schedule-cursor": {
       "path": "scripts/missions-editorial.mjs",
       "before": "cursor = page.next_cursor;",

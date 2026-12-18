@@ -52,9 +52,15 @@ else if (group === "notification") {
 else if (group !== "mission") throw Error("unexpected group");
 else if (cmd === "list") {
   if (data.page && !args.includes("--after")) console.log(JSON.stringify(data.page));
+  else if (data.failure === "exit") {
+    console.log("unrelated private brief");
+    console.error("private diagnostic");
+    process.exitCode = 1;
+  } else if (data.failure === "parse") console.log("private-input");
+  else if (data.failure === "buffer") console.log("private-input".repeat(400000));
   else {
     if (data.page && args[args.indexOf("--after") + 1] !== data.page.next_cursor) throw Error("wrong cursor");
-    console.log(JSON.stringify(data));
+    console.log(JSON.stringify(data, null, 2));
   }
 }
 else if (cmd === "command") {
@@ -244,6 +250,31 @@ it("refuses stale setup, repeated cursors, and inventory pages from another host
   assert.equal(read().missions[0].brief.instructions, "another edit");
 });
 
+it("reads large inventory pages and keeps subprocess and parse failures private", t => {
+  const { read, write, run } = fixture(t, "buildlog");
+  const data = read();
+  data.page = { host: data.host, missions: [], next_cursor: "earlier" };
+  const goal = { title: "A".repeat(59), done: false };
+  data.missions = Array.from({ length: 64 }, (_, i) => ({
+    id: "unrelated-" + i, host: data.host, brief: { instructions: "unrelated private brief" },
+    goals: Array(128).fill(goal),
+  }));
+  assert.ok(JSON.stringify(data).length < 720 * 1024);
+  assert.ok(JSON.stringify(data, null, 2).length > 1024 * 1024);
+  write(data);
+  const list = run("status");
+  assert.equal(list.status, 0);
+  assert.doesNotMatch(list.stdout + list.stderr, /private brief/);
+  data.missions = [];
+  for (const failure of ["exit", "parse", "buffer"]) {
+    write({ ...data, failure });
+    const result = run("status");
+    assert.equal(result.status, 1, failure);
+    assert.match(result.stderr, /vapor mission list/);
+    assert.doesNotMatch(result.stdout + result.stderr, /private brief|private diagnostic|private-input/);
+  }
+});
+
 it("keeps a pending question or private reply through status and setup", t => {
   const { home, read, write, run } = fixture(t, "news");
   const setup = ["setup", "--only", "news", "--cwd", home];
@@ -251,10 +282,17 @@ it("keeps a pending question or private reply through status and setup", t => {
   const current = read();
   for (const wake of [{ kind: "question", question_id: "private-id" }, { kind: "event", key: "vapor.request.v1/private-id" }]) {
     current.missions[0].brief.wake = wake;
+    current.missions[0].pending_wake = false;
     write(current);
     const status = run("status");
     assert.equal(status.status, 0, status.stderr);
+    assert.match(status.stdout, /awaiting reply/);
     assert.doesNotMatch(status.stdout + status.stderr, /private-id/);
+    current.missions[0].pending_wake = true;
+    write(current);
+    const answered = run("status");
+    assert.match(answered.stdout, /wake=pending/);
+    assert.doesNotMatch(answered.stdout + answered.stderr, /private-id|awaiting reply/);
     const refused = run(...setup, "--update-only");
     assert.notEqual(refused.status, 0);
     assert.match(refused.stderr, /reply/);

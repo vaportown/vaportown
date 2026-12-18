@@ -944,8 +944,8 @@
   "news.schedule": {
     "assessment": "supported",
     "date": "2026-12-18",
-    "evidence": "Compared scripts/missions-editorial.mjs and news/mission.json with the Mission command, wake, and signal paths in Vapor 05fb627e. Five integration tests covered the next 23:45 UTC across a year boundary, a stale brief, a later inventory page, an active reservation, session-specific alerts, private reply waits, and a revision conflict. In a temporary home with a separate daemon, each create saved its wake in revision 1. Repeating setup made no edits. Fixing a paused Buildlog preserved the News brief and started zero passes.",
-    "fingerprint": "0c641debd8c89e80416af2e8de5a4890e5fc9ac8cf7e00c5a24357794f5ac84c"
+    "evidence": "Compared scripts/missions-editorial.mjs and news/mission.json with the Mission command, wake, and signal paths in Vapor 05fb627e. Six integration tests cover the next 23:45 UTC across a year boundary, a stale brief, a large second page, an active reservation, session-specific alerts, pending replies, and a revision conflict. Command and JSON errors withheld private output. On a temporary daemon, repeating setup made no edits. Fixing a paused Buildlog preserved News and started zero passes.",
+    "fingerprint": "eaed1f460b4c7cf7a36b7f7c7503d76c4370c7ef6500eaefec288885e9c825c1"
   },
   "plans.auth": {
     "assessment": "supported",
