@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-17T12:48:01.480Z"
+    "updatedAt": "2026-12-18T00:08:23.795Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -224,33 +224,479 @@
     }
   ],
   "stats": {
-    "totalTopics": 20,
+    "totalTopics": 24,
     "serendipityTopics": 2,
-    "multiSourceTopics": 16,
-    "totalPrimarySources": 48,
+    "multiSourceTopics": 20,
+    "totalPrimarySources": 62,
     "pillarCounts": {
       "agents-and-harnesses": 4,
       "generative-media-3d": 2,
-      "local-and-edge-models": 3,
+      "local-and-edge-models": 4,
       "frontier-evals": 1,
       "autonomous-business": 2,
-      "systems-and-verification": 7,
+      "systems-and-verification": 10,
       "serendipity": 1
     },
     "channelCounts": {
       "tbpn": 4,
-      "hacker-news": 17,
+      "hacker-news": 21,
       "x-feed": 3
     },
-    "latestPublishedAt": "2026-12-16"
+    "latestPublishedAt": "2026-12-17"
   },
   "topics": [
     {
+      "slug": "nodejs-26-15-1-json-parse-security-update",
+      "title": "Node.js 26.15.1 fixes a critical JSON.parse flaw",
+      "dek": "Catching a syntax error can leave a Node.js 26 process running with corrupted memory. Versions 22 and 24 are unaffected.",
+      "seoDescription": "Node.js 26.15.1 fixes CVE-2026-143945 in JSON.parse. Check which Node.js 26 and 27 alpha versions need an update and which processes to restart.",
+      "directAnswer": "Node.js 22 and 24 are unaffected. If you run Node.js 26 through 26.15.0, upgrade to 26.15.1 or later and restart every Node.js process, including those in containers.",
+      "sourceIds": [
+        "advisory",
+        "lts"
+      ],
+      "targetQuery": "node.js 26.15.1",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Node.js",
+      "entities": [
+        "Node.js",
+        "V8",
+        "JSON.parse",
+        "CVE-2026-143945"
+      ],
+      "sections": [
+        {
+          "id": "check-the-running-version",
+          "heading": "Check the version in each deployment",
+          "paragraphs": [
+            "Run `node --version` in the environment that runs your service. Check containers built from older base images, too.",
+            "Node.js 27 alphas through 27.0.0-alpha.0.3.0 are also affected. The fix is in 27.0.0-alpha.0.4.0."
+          ],
+          "sourceIds": [
+            "advisory",
+            "alpha"
+          ]
+        },
+        {
+          "id": "why-catching-the-error-fails",
+          "heading": "Why catching the error fails",
+          "paragraphs": [
+            "The V8 engine can corrupt memory while rejecting certain malformed JSON documents. `JSON.parse()` can still throw the expected `SyntaxError`. Catching the error in your app or framework cannot prevent the corruption.",
+            "The Node.js security team reproduced remote code execution on a minimal HTTP app running the official 26.15.0 binary."
+          ],
+          "sourceIds": [
+            "advisory"
+          ]
+        }
+      ],
+      "limits": "The team could not reproduce that attack with nginx in front of the app. A request can still crash the process behind nginx.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "advisory",
+          "title": "Node.js security advisory for CVE-2026-143945",
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+          "publisher": "Node.js",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-17"
+        },
+        {
+          "id": "lts",
+          "title": "Node.js 26.15.1 (LTS)",
+          "url": "https://nodejs.org/en/blog/release/v26.15.1",
+          "publisher": "Node.js",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-17"
+        },
+        {
+          "id": "alpha",
+          "title": "Node.js 27.0.0-alpha.0.4.0 (Alpha)",
+          "url": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.4.0",
+          "publisher": "Node.js",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-17"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50940790",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-17"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-18"
+      }
+    },
+    {
+      "slug": "php-december-2026-security-releases",
+      "title": "PHP patches five branches as 8.2 nears end of support",
+      "dek": "Find the December security release and support deadline for each PHP branch, plus a change that can break Windows scripts.",
+      "seoDescription": "PHP released security updates for 8.2 through 8.6. Find the patch for your branch, its security support deadline, and a Windows compatibility change.",
+      "directAnswer": "The PHP team ends security support for 8.2 on December 31, 2026. If you’re still on that branch, install 8.2.37 and plan a move to a newer branch. The team recommends upgrading on all five supported branches.",
+      "sourceIds": [
+        "release",
+        "support"
+      ],
+      "targetQuery": "php security update",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "PHP",
+      "entities": [
+        "PHP",
+        "PHP 8.2",
+        "Windows",
+        "CVE-2026-128988"
+      ],
+      "sections": [
+        {
+          "id": "check-windows-command-encoding",
+          "heading": "Check scripts that pass text to Windows commands",
+          "paragraphs": [
+            "All five releases fix a shell escaping flaw, CVE-2026-128988. The fix changes how `popen()` and `proc_open()` handle commands on Windows systems with a double-byte ANSI code page. In PHP’s default UTF-8 mode, both functions now reject command lines containing invalid UTF-8.",
+            "If a script passes text in a legacy encoding on those systems, PHP’s advisory says to set `default_charset` or `internal_encoding` to the matching code page."
+          ],
+          "sourceIds": [
+            "advisory",
+            "changes"
+          ]
+        }
+      ],
+      "evidenceTable": {
+        "caption": "December 17 security releases and PHP support deadlines",
+        "headers": [
+          "Branch",
+          "Release",
+          "Security support ends"
+        ],
+        "rows": [
+          [
+            "8.2",
+            "8.2.37",
+            "December 31, 2026"
+          ],
+          [
+            "8.3",
+            "8.3.38",
+            "December 31, 2027"
+          ],
+          [
+            "8.4",
+            "8.4.29",
+            "December 31, 2028"
+          ],
+          [
+            "8.5",
+            "8.5.14",
+            "December 31, 2029"
+          ],
+          [
+            "8.6",
+            "8.6.1",
+            "December 31, 2030"
+          ]
+        ],
+        "sourceIds": [
+          "release",
+          "support",
+          "changes"
+        ]
+      },
+      "limits": "PHP’s security team says the critical issues require a nondefault configuration or an uncommon setup. Each release includes other security fixes, too.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "PHP security releases for 8.2 through 8.6",
+          "url": "https://php.net/archive/2026.php",
+          "publisher": "PHP",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-17"
+        },
+        {
+          "id": "support",
+          "title": "Supported PHP versions",
+          "url": "https://php.net/supported-versions.php",
+          "publisher": "PHP",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "changes",
+          "title": "PHP 8 changelog",
+          "url": "https://php.net/ChangeLog-8.php",
+          "publisher": "PHP",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "advisory",
+          "title": "Shell escaping with legacy character sets",
+          "url": "https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp",
+          "publisher": "PHP",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-17"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50925121",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-16"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-18"
+      }
+    },
+    {
+      "slug": "go-1-28-string-int-conversion-go-fix",
+      "title": "Go 1.28 turns a string(int) warning into a build error",
+      "dek": "In the first release candidate, run go fix before raising the language version in go.mod. The tool needs a package that compiles.",
+      "seoDescription": "Go 1.28 rejects string(97) in files that use the new language version. Run go fix before updating go.mod and check whether you wanted decimal digits.",
+      "directAnswer": "In files targeting Go 1.28 or later, converting an `int` with `string(n)` becomes a build error. Run `go fix` with Go 1.28rc1 before raising the language version in `go.mod`.",
+      "sourceIds": [
+        "announcement",
+        "conversion"
+      ],
+      "targetQuery": "go 1.28",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Go",
+      "entities": [
+        "Go",
+        "go fix",
+        "go.mod",
+        "stringintconv"
+      ],
+      "sections": [
+        {
+          "id": "preview-the-fix",
+          "heading": "Preview the fix while the package still builds",
+          "paragraphs": [
+            "The compiler now enforces a rule that `go vet` used to flag. Changing the language version first can stop the package from compiling, leaving `go fix` unable to analyze it.",
+            "Preview the changes with `go fix -diff ./...`. Apply them with `go fix ./...`, review the diff, and run your tests."
+          ],
+          "sourceIds": [
+            "fix",
+            "conversion",
+            "announcement",
+            "language"
+          ]
+        },
+        {
+          "id": "check-the-output",
+          "heading": "Check whether you wanted digits",
+          "paragraphs": [
+            "The automatic fix preserves the old behavior. For example, `string(97)` produced the character “a”. If you wanted the digits “97”, format the number as a decimal instead.",
+            "Go 1.28 still accepts `string('a')` because the argument is an untyped rune constant. It also accepts values whose underlying type is `byte` or `rune`."
+          ],
+          "sourceIds": [
+            "language",
+            "conversion"
+          ]
+        }
+      ],
+      "limits": "Go 1.28rc1 is a release candidate. The Go team is asking developers to test it while the release notes are still in draft.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "announcement",
+          "title": "Go 1.28 Release Candidate 1 is released",
+          "url": "https://groups.google.com/g/golang-announce/c/wM86BAyfq3c",
+          "publisher": "Go team",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-17"
+        },
+        {
+          "id": "language",
+          "title": "Go 1.28 draft release notes",
+          "url": "https://go.dev/doc/go1.28",
+          "publisher": "Go team",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "conversion",
+          "title": "The stringintconv analyzer and its migration advice",
+          "url": "https://pkg.go.dev/golang.org/x/tools/go/analysis/passes/stringintconv",
+          "publisher": "Go team",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "fix",
+          "title": "Using go fix to modernize Go code",
+          "url": "https://go.dev/blog/gofix",
+          "publisher": "The Go Blog",
+          "channel": "primary",
+          "kind": "documentation",
+          "publishedAt": "2026-02-17"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50938897",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-17"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-18"
+      }
+    },
+    {
+      "slug": "mistral-5-nano-flash-license",
+      "title": "When Mistral 5 Nano and Flash need a commercial license",
+      "dek": "Offering either model as a service can require a separate license at any revenue. Temporary internal tests have an exception.",
+      "seoDescription": "Mistral 5 Nano and Flash preview licenses cover model hosting and affiliate revenue. Check the exceptions for internal tests and Mistral’s own products.",
+      "directAnswer": "Mistral’s official products let you use the Nano and Flash previews without a separate commercial license. You and your affiliates can also use the models or derivatives temporarily, solely to test, evaluate, or benchmark them internally. No third party may have access during those tests.",
+      "sourceIds": [
+        "preview",
+        "nano",
+        "flash"
+      ],
+      "targetQuery": "mistral 5 license",
+      "pillar": "local-and-edge-models",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Mistral 5",
+      "entities": [
+        "Mistral AI",
+        "Mistral 5 Nano",
+        "Mistral 5 Flash",
+        "NemoChonk"
+      ],
+      "sections": [
+        {
+          "id": "when-to-contact-mistral",
+          "heading": "When to contact Mistral",
+          "paragraphs": [
+            "Outside those exceptions, check whether you or any affiliate run a service that offers either preview model or its derivatives. If that business meets Mistral’s definition below, you need a commercial license before using the model or a derivative, regardless of revenue.",
+            "The same requirement applies if your combined revenue with affiliates exceeds US$1 billion in any consecutive 12 months. That includes revenue from other products."
+          ],
+          "sourceIds": [
+            "nano",
+            "flash"
+          ]
+        },
+        {
+          "id": "what-counts-as-hosting",
+          "heading": "What counts as a model service",
+          "paragraphs": [
+            "A service counts if it gives third parties access to the model or its derivatives for inference or post-training. Those users must have meaningful control over inputs, parameters, or training data.",
+            "Mistral excludes end-user products that embed the model solely in specific features or harnesses. It also excludes services that only relay requests to models hosted elsewhere. The revenue test still applies to both."
+          ],
+          "sourceIds": [
+            "nano",
+            "flash"
+          ]
+        }
+      ],
+      "limits": "The preview licenses also require the copyright and permission notices in every copy or substantial portion of the model.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "preview",
+          "title": "Mistral 5 Nano and Flash previews",
+          "url": "https://mistral.ai/news/mistral-5",
+          "publisher": "Mistral AI",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-17"
+        },
+        {
+          "id": "nano",
+          "title": "Mistral 5 Nano preview license",
+          "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md",
+          "publisher": "Mistral AI",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "flash",
+          "title": "Mistral 5 Flash preview license",
+          "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/LICENSE.md",
+          "publisher": "Mistral AI",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50940325",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-17"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-18"
+      }
+    },
+    {
       "slug": "redis-linux-package-signing-key-rotation",
-      "title": "Redis replaces its compromised Linux package signing key",
-      "dek": "APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.",
-      "seoDescription": "Redis revoked its compromised Linux package signing key after a December 14 GitHub Actions breach. Replace the APT or RPM key before updating.",
-      "directAnswer": "If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).",
+      "title": "Redis finds no tampering in releases after December breach",
+      "dek": "Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.",
+      "seoDescription": "Redis says its releases need no rollback, including Redis Cloud Terraform provider 2.21.0. Replace the signing key before using packages.redis.io.",
+      "directAnswer": "If you install Redis Open Source from `packages.redis.io`, replace the revoked signing key before your next install or update. Redis says the attacker changed no releases, so this incident requires no rollback, version pin, or reinstall.",
       "sourceIds": [
         "incident",
         "apt",
@@ -260,7 +706,7 @@
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-16",
+      "updatedAt": "2026-12-18",
       "readingMinutes": 2,
       "channels": [
         "hacker-news"
@@ -275,12 +721,23 @@
       ],
       "sections": [
         {
+          "id": "what-redis-verified",
+          "heading": "What Redis verified",
+          "paragraphs": [
+            "On December 17, Redis completed its review of software releases, including the official container images and client libraries. It also finished checking version 2.21.0 of the Redis Cloud Terraform provider, which it published during the incident.",
+            "Redis says it rebuilt all 13 provider binaries from the tagged source. Each matched the corresponding published file byte for byte."
+          ],
+          "sourceIds": [
+            "incident"
+          ]
+        },
+        {
           "id": "replace-the-revoked-key",
           "heading": "What to replace on APT and RPM hosts",
           "paragraphs": [
-            "Redis marked the key from `packages.redis.io/gpg` (Key ID `5F4349D6BF53AA0C`) compromised and revoked. It re-signed APT metadata and RPM packages in AWS KMS, keeping private keys outside GitHub Actions. Removing the old key does not stop Redis.",
-            "On Debian and Ubuntu, remove keyrings holding the old key, or run `sudo apt-key del 5F4349D6BF53AA0C` if it is in `/etc/apt/trusted.gpg`. Switch scripts and Dockerfiles to `packages.redis.io/keys/deb` and verify the fingerprint.",
-            "On Rocky Linux and AlmaLinux, remove `gpg-pubkey-bf53aa0c` and import `packages.redis.io/keys/rpm`. Update the repository `gpgkey` URL and verify the RPM fingerprint."
+            "Remove the compromised key with ID `5F4349D6BF53AA0C`. Removing it leaves installed packages running. Redis now uses separate APT and RPM keys in AWS Key Management Service (AWS KMS), keeping them outside GitHub Actions.",
+            "On Debian and Ubuntu, follow the APT instructions to install the new key and verify its fingerprint. In scripts and Dockerfiles, replace `packages.redis.io/gpg` with `packages.redis.io/keys/deb`.",
+            "On Rocky Linux and AlmaLinux, remove `gpg-pubkey-bf53aa0c`. Verify the fingerprint of the key from `packages.redis.io/keys/rpm` before importing it and update the repository’s `gpgkey` URL."
           ],
           "sourceIds": [
             "incident",
@@ -292,16 +749,15 @@
           "id": "what-the-intrusion-exposed",
           "heading": "What the intrusion exposed",
           "paragraphs": [
-            "Redis reported an attacker accessed a test-results service on December 13 and read stored credentials. On December 14, the attacker used compromised GitHub tokens to add malicious workflows to internal and nine public repositories, including Redis Search, RedisJSON, and Redis Time Series.",
-            "Redis revoked the tokens, replaced three GitHub App keys, and disabled GitHub Actions across 208 repositories. The attacker took 8.4 MB of backups from 26 entry-level Redis databases purchased via third-party services in Redis-managed storage. Redis contacted affected owners and said no other tier was affected.",
-            "Redis said official client libraries were unaffected, and Redis Software storage logs showed attacker reads without writes. Docker Hub logs for `redis` and `redislabs` through December 15 at 04:55 UTC showed no confirmed attacker activity."
+            "Redis said an attacker accessed a service that manages test results on December 13 and read stored credentials. On December 14, the attacker used stolen GitHub tokens to add malicious workflows. They exposed credentials in internal repositories. GitHub held the workflows in Redis Search, RedisJSON, and Redis Time Series for approval. None of those ran.",
+            "Redis also confirmed the theft of 8.4 MB of backups from 26 entry-level databases purchased through third-party services. Redis contacted the affected owners and said the exposure was confined to that tier."
           ],
           "sourceIds": [
             "incident"
           ]
         }
       ],
-      "limits": "Verification of Redis Cloud Terraform provider 2.21.0 against source and build records is pending, though no malicious workflow reached its repo. Reviews also cover temporary branches, cloud keys, AI credentials, and the `jsonpath_rs` crates.io token.",
+      "limits": "Redis paused new releases while it restores its build systems. It says releases will resume as each pipeline comes back online.",
       "faqs": [],
       "sources": [
         {
@@ -342,12 +798,13 @@
       "relatedLinks": [],
       "review": {
         "author": "Vapor News",
-        "draftedBy": "Gemini 4 Neon",
+        "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
-        "reviewer": "an independent Antigravity agent",
-        "sourceCheckedAt": "2026-12-17"
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-18"
       },
-      "publishedTime": "2026-12-17T05:18:59.643Z"
+      "publishedTime": "2026-12-17T05:18:59.643Z",
+      "updatedTime": "2026-12-18T00:06:18.083Z"
     },
     {
       "slug": "gemini-live-duplex-session-billing",

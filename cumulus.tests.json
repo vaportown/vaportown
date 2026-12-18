@@ -28336,6 +28336,22 @@
         "ios.context"
       ]
     },
+    "news.publication-date": {
+      "path": "news/topics.json",
+      "kind": "document",
+      "pointer": "/topics/0/publishedAt",
+      "value": "2001-02-03",
+      "expect": [
+        "news.provenance"
+      ]
+    },
+    "news.reading-time-control": {
+      "path": "news/topics.json",
+      "kind": "document",
+      "pointer": "/topics/0/readingMinutes",
+      "value": 28,
+      "expect": []
+    },
     "news.review-date": {
       "path": "news/topics.json",
       "pointer": "/topics/0/review/sourceCheckedAt",

@@ -1,42 +1,48 @@
-# Redis replaces its compromised Linux package signing key
+# Redis finds no tampering in releases after December breach
 
-> APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.
+> Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.
 
 - Canonical URL: https://vapor.town/news/redis-linux-package-signing-key-rotation
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-17T05:18:59.643Z
+- Published: 2026-12-17T05:18:59.643Z (Updated 2026-12-18T00:06:18.083Z)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 
 ---
 
-If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).
+If you install Redis Open Source from `packages.redis.io`, replace the revoked signing key before your next install or update. Redis says the attacker changed no releases, so this incident requires no rollback, version pin, or reinstall.
 
 [Redis report](https://redis.io/blog/security-incident-redis-development-systems-122026) · [Install Redis Open Source using APT](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt) · [Install Redis Open Source using RPM](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm)
 
+## What Redis verified
+
+On December 17, Redis completed its review of software releases, including the official container images and client libraries. It also finished checking version 2.21.0 of the Redis Cloud Terraform provider, which it published during the incident.
+
+Redis says it rebuilt all 13 provider binaries from the tagged source. Each matched the corresponding published file byte for byte.
+
+[Redis report](https://redis.io/blog/security-incident-redis-development-systems-122026)
+
 ## What to replace on APT and RPM hosts
 
-Redis marked the key from `packages.redis.io/gpg` (Key ID `5F4349D6BF53AA0C`) compromised and revoked. It re-signed APT metadata and RPM packages in AWS KMS, keeping private keys outside GitHub Actions. Removing the old key does not stop Redis.
+Remove the compromised key with ID `5F4349D6BF53AA0C`. Removing it leaves installed packages running. Redis now uses separate APT and RPM keys in AWS Key Management Service (AWS KMS), keeping them outside GitHub Actions.
 
-On Debian and Ubuntu, remove keyrings holding the old key, or run `sudo apt-key del 5F4349D6BF53AA0C` if it is in `/etc/apt/trusted.gpg`. Switch scripts and Dockerfiles to `packages.redis.io/keys/deb` and verify the fingerprint.
+On Debian and Ubuntu, follow the APT instructions to install the new key and verify its fingerprint. In scripts and Dockerfiles, replace `packages.redis.io/gpg` with `packages.redis.io/keys/deb`.
 
-On Rocky Linux and AlmaLinux, remove `gpg-pubkey-bf53aa0c` and import `packages.redis.io/keys/rpm`. Update the repository `gpgkey` URL and verify the RPM fingerprint.
+On Rocky Linux and AlmaLinux, remove `gpg-pubkey-bf53aa0c`. Verify the fingerprint of the key from `packages.redis.io/keys/rpm` before importing it and update the repository’s `gpgkey` URL.
 
 [Redis report](https://redis.io/blog/security-incident-redis-development-systems-122026) · [Install Redis Open Source using APT](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt) · [Install Redis Open Source using RPM](https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm)
 
 ## What the intrusion exposed
 
-Redis reported an attacker accessed a test-results service on December 13 and read stored credentials. On December 14, the attacker used compromised GitHub tokens to add malicious workflows to internal and nine public repositories, including Redis Search, RedisJSON, and Redis Time Series.
+Redis said an attacker accessed a service that manages test results on December 13 and read stored credentials. On December 14, the attacker used stolen GitHub tokens to add malicious workflows. They exposed credentials in internal repositories. GitHub held the workflows in Redis Search, RedisJSON, and Redis Time Series for approval. None of those ran.
 
-Redis revoked the tokens, replaced three GitHub App keys, and disabled GitHub Actions across 208 repositories. The attacker took 8.4 MB of backups from 26 entry-level Redis databases purchased via third-party services in Redis-managed storage. Redis contacted affected owners and said no other tier was affected.
-
-Redis said official client libraries were unaffected, and Redis Software storage logs showed attacker reads without writes. Docker Hub logs for `redis` and `redislabs` through December 15 at 04:55 UTC showed no confirmed attacker activity.
+Redis also confirmed the theft of 8.4 MB of backups from 26 entry-level databases purchased through third-party services. Redis contacted the affected owners and said the exposure was confined to that tier.
 
 [Redis report](https://redis.io/blog/security-incident-redis-development-systems-122026)
 
 ## Limits
 
-Verification of Redis Cloud Terraform provider 2.21.0 against source and build records is pending, though no malicious workflow reached its repo. Reviews also cover temporary branches, cloud keys, AI credentials, and the `jsonpath_rs` crates.io token.
+Redis paused new releases while it restores its build systems. It says releases will resume as each pipeline comes back online.
 
 ## Primary sources
 
@@ -50,4 +56,4 @@ Verification of Redis Cloud Terraform provider 2.21.0 against source and build r
 
 ---
 
-Vapor News drafted this brief with Gemini 4 Neon. AI review by an independent Antigravity agent. Primary sources checked on 2026-12-17.
+Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-18.
