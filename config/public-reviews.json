@@ -920,8 +920,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-18",
-    "evidence": "Checked the four December 17 briefs and the Redis update against 17 original documents and the independent reviews of the final wording. Confirmed the Node.js version boundaries, PHP support dates, Go migration order, Mistral license exceptions, and Redis rebuild results. Compared the sources, credits, dates, and citations in all 24 articles with the HTML, Markdown, interactive archive, feeds, and sitemap. The browser checks covered bylines, corrections, related links, and bookmarks with and without scripts. Inspected the five previews at full size and as thumbnails. The verifier rejected 15 changes to links, Markdown, and review credits. Changing a publication date reopened the passage review. Changing reading time alone did not.",
-    "fingerprint": "df3581cbf4ff5021a96f59bb58a36d66e63e8eaccb7dd68c2ff6fc5e501b67d7"
+    "evidence": "The first successful deployment receipt for the December 17 edition records 00:30:59 UTC on December 18. Verified 105 live reads against the build for 5e2f6500, including all 24 stories and the hub. Independent reviewers confirmed the Node.js, PHP, Go, and Mistral articles gained only that timestamp. Compared the bylines, HTML metadata, Markdown, JSON, RSS feeds, and sitemap with the receipt. All 24 browser checks passed across three widths with scripts on and off. Rechecked the byline links, the corrections link, and the unchanged previews. The verifier rejected 16 altered copies covering timestamps, links, Markdown, and credits.",
+    "fingerprint": "233ec248309d6f9327a7031020b713527131e4695c0c91b24c657703f92f56bb"
   },
   "plans.auth": {
     "assessment": "supported",

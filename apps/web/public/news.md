@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-18T00:08:23.795Z
+- Updated: 2026-12-18T00:30:59.020Z
 
 ---
 

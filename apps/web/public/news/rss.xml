@@ -6,12 +6,13 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 00:08:23 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 00:30:59 GMT</lastBuildDate>
     <item>
       <title>Node.js 26.15.1 fixes a critical JSON.parse flaw</title>
       <link>https://vapor.town/news/nodejs-26-15-1-json-parse-security-update</link>
       <guid isPermaLink="true">https://vapor.town/news/nodejs-26-15-1-json-parse-security-update</guid>
-      <dc:date>2026-12-17</dc:date>
+      <pubDate>Fri, 18 Dec 2026 00:30:59 GMT</pubDate>
+      <dc:date>2026-12-18T00:30:59.020Z</dc:date>
       <category>systems-and-verification</category>
       <description>Node.js 22 and 24 are unaffected. If you run Node.js 26 through 26.15.0, upgrade to 26.15.1 or later and restart every Node.js process, including those in containers.</description>
     </item>
@@ -19,7 +20,8 @@
       <title>PHP patches five branches as 8.2 nears end of support</title>
       <link>https://vapor.town/news/php-december-2026-security-releases</link>
       <guid isPermaLink="true">https://vapor.town/news/php-december-2026-security-releases</guid>
-      <dc:date>2026-12-17</dc:date>
+      <pubDate>Fri, 18 Dec 2026 00:30:59 GMT</pubDate>
+      <dc:date>2026-12-18T00:30:59.020Z</dc:date>
       <category>systems-and-verification</category>
       <description>The PHP team ends security support for 8.2 on December 31, 2026. If you’re still on that branch, install 8.2.37 and plan a move to a newer branch. The team recommends upgrading on all five supported branches.</description>
     </item>
@@ -27,7 +29,8 @@
       <title>Go 1.28 turns a string(int) warning into a build error</title>
       <link>https://vapor.town/news/go-1-28-string-int-conversion-go-fix</link>
       <guid isPermaLink="true">https://vapor.town/news/go-1-28-string-int-conversion-go-fix</guid>
-      <dc:date>2026-12-17</dc:date>
+      <pubDate>Fri, 18 Dec 2026 00:30:59 GMT</pubDate>
+      <dc:date>2026-12-18T00:30:59.020Z</dc:date>
       <category>systems-and-verification</category>
       <description>In files targeting Go 1.28 or later, converting an int with string(n) becomes a build error. Run go fix with Go 1.28rc1 before raising the language version in go.mod.</description>
     </item>
@@ -35,7 +38,8 @@
       <title>When Mistral 5 Nano and Flash need a commercial license</title>
       <link>https://vapor.town/news/mistral-5-nano-flash-license</link>
       <guid isPermaLink="true">https://vapor.town/news/mistral-5-nano-flash-license</guid>
-      <dc:date>2026-12-17</dc:date>
+      <pubDate>Fri, 18 Dec 2026 00:30:59 GMT</pubDate>
+      <dc:date>2026-12-18T00:30:59.020Z</dc:date>
       <category>local-and-edge-models</category>
       <description>Mistral’s official products let you use the Nano and Flash previews without a separate commercial license. You and your affiliates can also use the models or derivatives temporarily, solely to test, evaluate, or benchmark them internally. No third party may have access during those tests.</description>
     </item>
