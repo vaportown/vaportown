@@ -883,9 +883,9 @@
   },
   "music.transfer": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "The recovery journey imported a signed fixture on an empty client. Compared the revision and piece stores before confirmation, after import, on repeat, and with an earlier hearing and an invalid signature. Checked unrelated scores, network isolation, and the Worker policy on the transfer page.",
-    "fingerprint": "db7808ff4b51e12c84bed647941d79dc90c596aeb9ba725515e286bb8d1c2005"
+    "date": "2026-12-18",
+    "evidence": "Replayed verifyMusicTransfer in a fresh browser context against a new production build. The fixture waits for confirmation, preserves unrelated scores, handles repeated imports, and rejects a damaged signature without network access. The Worker route tests confirmed the transfer page keeps no-transform and its same-origin script and no-connection policy when the player receives its own response headers.",
+    "fingerprint": "00e5eda08a1e543e23f7275a13408eab3763ce5cd263db14815d7425e456d518"
   },
   "music.transfer.guides": {
     "assessment": "supported",

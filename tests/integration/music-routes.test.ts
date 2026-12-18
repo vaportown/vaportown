@@ -71,6 +71,15 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     } else if (asset === "/music/transfer/") {
       assert.equal(page.headers.get("cache-control"), "no-cache, no-transform");
       assert.equal(page.headers.get("content-security-policy"), "script-src 'self'; connect-src 'none'; form-action 'none'");
+    } else if (asset === "/music/play/" || asset === "/music/legacy/") {
+      // Short scores live in the path, long scores in the fragment, and prompts in the query.
+      assert.equal(page.headers.get("cache-control"), "no-cache, no-transform", route);
+      assert.equal(page.headers.get("referrer-policy"), "no-referrer", route);
+      const head = await worker.fetch(new Request(origin + route, { method: "HEAD" }), env);
+      assert.equal(head.status, 200, route);
+      assert.equal(head.body, null, route);
+      assert.equal(head.headers.get("cache-control"), page.headers.get("cache-control"), route);
+      assert.equal(head.headers.get("referrer-policy"), page.headers.get("referrer-policy"), route);
     } else {
       assert.equal(page.headers.get("cache-control"), "no-cache");
     }

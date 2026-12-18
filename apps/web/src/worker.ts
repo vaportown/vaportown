@@ -777,11 +777,14 @@ export default {
       const page = await env.ASSETS.fetch(new URL(documentPath, url.origin));
       const headers = new Headers(page.headers);
       const embedded = documentPath === "/music/embed/";
-      headers.set("cache-control", transfer || embedded ? "no-cache, no-transform" : "no-cache");
+      // A player URL may contain a score or a prompt. Prevent the edge from
+      // injecting analytics and keep the URL out of subsequent Referer headers.
+      const player = documentPath === "/music/play/" || documentPath === "/music/legacy/";
+      headers.set("cache-control", transfer || embedded || player ? "no-cache, no-transform" : "no-cache");
+      if (embedded || player) headers.set("referrer-policy", "no-referrer");
       if (embedded) {
         // A read-only player for third-party pages. The score arrives in the fragment.
         headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; worker-src 'self'; img-src 'self'; media-src data:; base-uri 'none'; form-action 'none'");
-        headers.set("referrer-policy", "no-referrer");
       }
       if (transfer) {
         // A history file is verified and saved on this device, even on a CDN that injects analytics.
