@@ -32834,8 +32834,8 @@
     "music.coedit-source": {
       "repository": "music",
       "path": "studio/live-revision.mjs",
-      "before": "export function barChoices(",
-      "after": "export function soundChoices(",
+      "before": "function selectVoices(",
+      "after": "function mergeVoices(",
       "expect": [
         "music.coedit"
       ]
@@ -32845,6 +32845,15 @@
       "path": "apps/web/music/docs.html",
       "before": "Move a bass note",
       "after": "Delete the bass part",
+      "expect": [
+        "music.coedit"
+      ]
+    },
+    "music.coedit-bars": {
+      "repository": "music",
+      "path": "studio/live-revision.mjs",
+      "before": "function linkedBars(",
+      "after": "function joinedBars(",
       "expect": [
         "music.coedit"
       ]
@@ -32872,6 +32881,15 @@
       "after": "--deck deck.json --count 0",
       "expect": [
         "music.cli",
+        "music.queue"
+      ]
+    },
+    "music.queue-mark": {
+      "repository": "music",
+      "path": "audio/dj-play.mjs",
+      "before": "// higher dry fader, even if both marker callbacks are waiting.",
+      "after": "// lower dry fader, even if both marker callbacks are waiting.",
+      "expect": [
         "music.queue"
       ]
     },

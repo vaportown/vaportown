@@ -25922,7 +25922,12 @@
         {
           "repository": "music",
           "path": "studio/live-revision.mjs",
-          "line": "export function barChoices(left, right, scope) {"
+          "line": "function linkedBars(a, b, scope) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/live-revision.mjs",
+          "line": "function selectVoices(project, option, proposed, voices, useB) {"
         },
         {
           "repository": "music",
@@ -25933,6 +25938,16 @@
           "repository": "music",
           "path": "studio/core.mjs",
           "line": "export function replaceClips(text, scopes, proposed) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/editor-review.mjs",
+          "line": "export function reviewOverlap(project, option, name, {commit, listen, cancel, grid, left, right}) {"
+        },
+        {
+          "repository": "music",
+          "path": "studio/app.mjs",
+          "line": "(pickable[audio.take] ??= barChoices(pair[0],pair[audio.take],active.scope).length > 1);"
         },
         {
           "repository": "music",
@@ -25973,6 +25988,8 @@
         "Edit more parts",
         "Move a bass note",
         "Keep selection",
+        "Pick bars",
+        "Restore previous selection",
         "Sound only",
         "Copy request",
         "paste the JSON reply"
@@ -26025,6 +26042,14 @@
         },
         {
           "repository": "music",
+          "path": "audio/dj-play.mjs",
+          "range": {
+            "start": "get transitionProgress() {",
+            "end": "state.incomingMarkTime = job.incoming.deck.timeAt(now);"
+          }
+        },
+        {
+          "repository": "music",
           "path": "cumulus.reviews.json",
           "pointer": "/dj.set/fingerprint"
         },
@@ -26041,6 +26066,7 @@
         "Plan a queue on desktop",
         "Pin next",
         "Mark a bar",
+        "higher fader",
         "deck.json",
         "set --from club",
         "Paste a set",
