@@ -27,16 +27,111 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "nodejs-26-15-1-json-parse-security-update",
+    "title": "Node.js 26.15.1 fixes a critical JSON.parse flaw",
+    "dek": "Catching a syntax error can leave a Node.js 26 process running with corrupted memory. Versions 22 and 24 are unaffected.",
+    "seoDescription": "Node.js 26.15.1 fixes CVE-2026-143945 in JSON.parse. Check which Node.js 26 and 27 alpha versions need an update and which processes to restart.",
+    "directAnswer": "Node.js 22 and 24 are unaffected. If you run Node.js 26 through 26.15.0, upgrade to 26.15.1 or later and restart every Node.js process, including those in containers.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-17",
+    "updatedAt": "2026-12-17",
+    "publishedTime": "2026-12-18T00:30:59.020Z",
+    "primaryEntity": "Node.js",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+      "https://nodejs.org/en/blog/release/v26.15.1",
+      "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.4.0"
+    ]
+  },
+  {
+    "slug": "php-december-2026-security-releases",
+    "title": "PHP patches five branches as 8.2 nears end of support",
+    "dek": "Find the December security release and support deadline for each PHP branch, plus a change that can break Windows scripts.",
+    "seoDescription": "PHP released security updates for 8.2 through 8.6. Find the patch for your branch, its security support deadline, and a Windows compatibility change.",
+    "directAnswer": "The PHP team ends security support for 8.2 on December 31, 2026. If you’re still on that branch, install 8.2.37 and plan a move to a newer branch. The team recommends upgrading on all five supported branches.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-17",
+    "updatedAt": "2026-12-17",
+    "publishedTime": "2026-12-18T00:30:59.020Z",
+    "primaryEntity": "PHP",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://php.net/archive/2026.php",
+      "https://php.net/supported-versions.php",
+      "https://php.net/ChangeLog-8.php",
+      "https://github.com/php/php-src/security/advisories/GHSA-8w5p-3fr7-83xp"
+    ]
+  },
+  {
+    "slug": "go-1-28-string-int-conversion-go-fix",
+    "title": "Go 1.28 turns a string(int) warning into a build error",
+    "dek": "In the first release candidate, run go fix before raising the language version in go.mod. The tool needs a package that compiles.",
+    "seoDescription": "Go 1.28 rejects string(97) in files that use the new language version. Run go fix before updating go.mod and check whether you wanted decimal digits.",
+    "directAnswer": "In files targeting Go 1.28 or later, converting an `int` with `string(n)` becomes a build error. Run `go fix` with Go 1.28rc1 before raising the language version in `go.mod`.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-17",
+    "updatedAt": "2026-12-17",
+    "publishedTime": "2026-12-18T00:30:59.020Z",
+    "primaryEntity": "Go",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://groups.google.com/g/golang-announce/c/wM86BAyfq3c",
+      "https://go.dev/doc/go1.28",
+      "https://pkg.go.dev/golang.org/x/tools/go/analysis/passes/stringintconv",
+      "https://go.dev/blog/gofix"
+    ]
+  },
+  {
+    "slug": "mistral-5-nano-flash-license",
+    "title": "When Mistral 5 Nano and Flash need a commercial license",
+    "dek": "Offering either model as a service can require a separate license at any revenue. Temporary internal tests have an exception.",
+    "seoDescription": "Mistral 5 Nano and Flash preview licenses cover model hosting and affiliate revenue. Check the exceptions for internal tests and Mistral’s own products.",
+    "directAnswer": "Mistral’s official products let you use the Nano and Flash previews without a separate commercial license. You and your affiliates can also use the models or derivatives temporarily, solely to test, evaluate, or benchmark them internally. No third party may have access during those tests.",
+    "pillar": "local-and-edge-models",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-17",
+    "updatedAt": "2026-12-17",
+    "publishedTime": "2026-12-18T00:30:59.020Z",
+    "primaryEntity": "Mistral 5",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://mistral.ai/news/mistral-5",
+      "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md",
+      "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/LICENSE.md"
+    ]
+  },
+  {
     "slug": "redis-linux-package-signing-key-rotation",
-    "title": "Redis replaces its compromised Linux package signing key",
-    "dek": "APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.",
-    "seoDescription": "Redis revoked its compromised Linux package signing key after a December 14 GitHub Actions breach. Replace the APT or RPM key before updating.",
-    "directAnswer": "If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).",
+    "title": "Redis finds no tampering in releases after December breach",
+    "dek": "Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.",
+    "seoDescription": "Redis says its releases need no rollback, including Redis Cloud Terraform provider 2.21.0. Replace the signing key before using packages.redis.io.",
+    "directAnswer": "If you install Redis Open Source from `packages.redis.io`, replace the revoked signing key before your next install or update. Redis says the attacker changed no releases, so this incident requires no rollback, version pin, or reinstall.",
     "pillar": "systems-and-verification",
     "isSerendipity": false,
     "publishedAt": "2026-12-16",
-    "updatedAt": "2026-12-16",
+    "updatedAt": "2026-12-18",
     "publishedTime": "2026-12-17T05:18:59.643Z",
+    "updatedTime": "2026-12-18T00:06:18.083Z",
     "primaryEntity": "Redis",
     "readingMinutes": 2,
     "channels": [
@@ -485,6 +580,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-17T12:48:01.480Z"],
+  ["/news", "2026-12-18T00:30:59.020Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

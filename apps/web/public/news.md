@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-17T12:48:01.480Z
+- Updated: 2026-12-18T00:30:59.020Z
 
 ---
 
@@ -21,11 +21,35 @@ XTE Industries LLC publishes Vapor News. Include the story URL and a link to the
 
 ## Latest stories
 
-### [Redis replaces its compromised Linux package signing key](https://vapor.town/news/redis-linux-package-signing-key-rotation)
+### [Node.js 26.15.1 fixes a critical JSON.parse flaw](https://vapor.town/news/nodejs-26-15-1-json-parse-security-update)
+
+2026-12-17 edition · Engineering · [Markdown](https://vapor.town/news/nodejs-26-15-1-json-parse-security-update.md)
+
+Catching a syntax error can leave a Node.js 26 process running with corrupted memory. Versions 22 and 24 are unaffected.
+
+### [PHP patches five branches as 8.2 nears end of support](https://vapor.town/news/php-december-2026-security-releases)
+
+2026-12-17 edition · Engineering · [Markdown](https://vapor.town/news/php-december-2026-security-releases.md)
+
+Find the December security release and support deadline for each PHP branch, plus a change that can break Windows scripts.
+
+### [Go 1.28 turns a string(int) warning into a build error](https://vapor.town/news/go-1-28-string-int-conversion-go-fix)
+
+2026-12-17 edition · Engineering · [Markdown](https://vapor.town/news/go-1-28-string-int-conversion-go-fix.md)
+
+In the first release candidate, run go fix before raising the language version in go.mod. The tool needs a package that compiles.
+
+### [When Mistral 5 Nano and Flash need a commercial license](https://vapor.town/news/mistral-5-nano-flash-license)
+
+2026-12-17 edition · Local AI · [Markdown](https://vapor.town/news/mistral-5-nano-flash-license.md)
+
+Offering either model as a service can require a separate license at any revenue. Temporary internal tests have an exception.
+
+### [Redis finds no tampering in releases after December breach](https://vapor.town/news/redis-linux-package-signing-key-rotation)
 
 2026-12-16 edition · Engineering · [Markdown](https://vapor.town/news/redis-linux-package-signing-key-rotation.md)
 
-APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.
+Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.
 
 ### [Paid Gemini Live Duplex 1 sessions bill for silence](https://vapor.town/news/gemini-live-duplex-session-billing)
 

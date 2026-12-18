@@ -207,5 +207,49 @@ export const scoreSeed = text => {
   return found ? Number(found[1]) : null;
 };
 
-/** The plan with the continuation's sections appended. Everything before the plan's old last section stays as it was. */
-export const continuePlan = (plan, continuation) => ({...plan, sections: [...plan.sections, ...continuation.sections].slice(0, 14)});
+/** A long plan is normally scaled as a whole. Spend the remaining
+ * space on the new material without shortening a bar already heard. */
+export function continuePlan(plan, continuation, normalize) {
+  const sections = plan.sections.slice();
+  for (const section of continuation.sections) {
+    const fits = bars => {
+      const trial = [...sections, {...section, bars}];
+      const scored = normalize({...plan, sections:trial}).sections;
+      return scored.length === trial.length && scored.every((s, i) => s.bars === trial[i].bars);
+    };
+    if (fits(section.bars)) { sections.push(section); continue; }
+    // At the limit keep the longest playable prefix of this section.
+    let lo = 1, hi = section.bars;
+    while (hi - lo > 1) {
+      const mid = Math.floor((hi + lo) / 2);
+      if (fits(mid)) lo = mid;
+      else hi = mid;
+    }
+    if (lo > 1) sections.push({...section, bars:lo});
+    break;
+  }
+  return {...plan, sections};
+}
+
+/** Stop at the old final section, where a continuation can change the ending.
+ * A pickup may start a little early, so compare by section, not clock time. */
+export function keepsOpening(before, after) {
+  const last = before.sections.length - 1;
+  if (last < 0 || after.sections.length <= before.sections.length) return false;
+  for (let i = 0; i < last; i++) {
+    const a = before.sections[i], b = after.sections[i];
+    if (a.name !== b.name || a.into !== b.into || Math.abs(a.start - b.start) > 1e-6 || Math.abs(a.end - b.end) > 1e-6) return false;
+  }
+  let j = 0;
+  for (const a of before.events) {
+    if (a.section >= last) continue;
+    while (after.events[j]?.section >= last) j++;
+    const b = after.events[j++];
+    if (!b || a.section !== b.section || a.t !== b.t || a.d !== b.d || a.pitch !== b.pitch ||
+        a.vel !== b.vel || a.lane !== b.lane || a.ring !== b.ring) return false;
+    const p = before.parts[a.part], q = after.parts[b.part];
+    if (p.id !== q.id || p.inst !== q.inst || (!p.hidden && a.part !== b.part)) return false;
+  }
+  for (; j < after.events.length; j++) if (after.events[j].section < last) return false;
+  return true;
+}

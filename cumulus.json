@@ -7725,8 +7725,8 @@
       "maxAgeDays": 30
     },
     "music.desktop": {
-      "statement": "The Music page links the Mac disk image, Linux archive, and in-app agent setup guide to the same desktop release.",
-      "review": "Match the platform labels and agent steps to the tagged guide. Compare both downloads with the release checksums. Open the browser player without downloading the app.",
+      "statement": "The Music page links the Mac disk image and Linux archive. The installation and agent guides link to instructions for that desktop release.",
+      "review": "Follow Install guide and Agent setup from the landing page. Match the platform labels and agent steps to the tagged guide. Compare both downloads with the release checksums. Open the browser player without downloading the app.",
       "sources": [
         {
           "path": "apps/web/music/desktop-release.json"
@@ -7751,7 +7751,10 @@
         "Loop eight bars in the desktop app",
         "macOS 13+",
         "x64 desktop",
-        "__DESKTOP_"
+        "__DESKTOP_",
+        "Agent setup",
+        "Install guide",
+        "installation notes for this release"
       ],
       "maxAgeDays": 180
     },
@@ -7781,7 +7784,7 @@
         {
           "path": "apps/web/package.json",
           "pointer": "/dependencies/vapor-music",
-          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.13.0/vapor-music-2.13.0.tgz"
+          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.15.0/vapor-music-2.15.0.tgz"
         },
         {
           "path": "apps/web/music/build.mjs",
@@ -7789,7 +7792,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "commit: \"882a453aaf0c0ef0e6d2988213b99f48cc4652aa\","
+          "line": "commit: \"47ef542efcba42f1c62d6703718ec5e1b3bfc983\","
         },
         {
           "path": "scripts/content-music.mjs",
@@ -15873,6 +15876,106 @@
       ],
       "review": "Run the recovery section of the navigation test. Start with a saved style and an empty guide. Check the default radio after choosing each file. Confirm each option and compare the saved guide values, including one absent from the file. Under History only, verify that an earlier hearing updates history while guide values stay the same."
     },
+    "music.score-files": {
+      "statement": "The library saves A and B separately. The player and practice editor save the current draft. The live example waits for the accepted bar. Studio opens a .v19 score as A in a separate project.",
+      "review": "Verify both downloads against the library scores. Save an unplayed edit and a committed live change. Open each in Studio, reopen a duplicate, and check that the previous project and Undo survive. Reject invalid scores without replacing the draft.",
+      "sources": [
+        {
+          "path": "apps/web/music/build.mjs",
+          "range": {
+            "start": "<div class=\"score-files\" data-type=\"ui\">",
+            "end": "<a href=\"/music/docs#desktop\">Desktop guide</a>"
+          }
+        },
+        {
+          "path": "apps/web/music/open/score-file.mjs"
+        },
+        {
+          "path": "apps/web/music/open/text.mjs",
+          "range": {
+            "start": "function titleWords(score) {",
+            "end": "const scene = /^[A-Z][A-Za-z0-9]*=/;"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "function downloadScore(kind) {",
+            "end": "const result = check(score);"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "$('save-score').onclick = () => downloadScore('score');"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "source = playerSource(next, result);"
+        },
+        {
+          "path": "apps/web/music/open/dj-desk.mjs",
+          "line": "playerSource(score, result);"
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "range": {
+            "start": "$('try-save').onclick = () => {",
+            "end": "const examples = ["
+          }
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "range": {
+            "start": "const saveBar = $('save-bar');",
+            "end": "for (const button of document.querySelectorAll('[data-copy]')) {"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "studio/project-file.mjs"
+        },
+        {
+          "repository": "music",
+          "path": "studio/app.mjs",
+          "range": {
+            "start": "function open(raw) {",
+            "end": "const groups = new Map();"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "check.mjs",
+          "range": {
+            "start": "export function compactScore(score) {",
+            "end": "throw new RangeError('Use a score with music, up to four minutes, 128 scenes, and 20,000 notes');"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.desktop/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/studio.desktop/assessment",
+          "equals": "supported"
+        }
+      ],
+      "mentions": [
+        "Save score",
+        "Save either take for the desktop app",
+        "Open a score on desktop",
+        "It opens as A in a separate project",
+        "The file holds one arrangement"
+      ],
+      "terms": [
+        ".v19 file",
+        "save either score",
+        "Studio import"
+      ],
+      "maxAgeDays": 120
+    },
     "music.sharing": {
       "statement": "Share and Copy link share the active score without adding a composition prompt. Save MIDI exports the current editor text, including unapplied edits.",
       "review": "Apply a short score. Edit its title without playing it. Compare the downloaded MIDI name and file signature with the copied address and reopen it. Compose from words and check that the copied path matches the score and omits the prompt. Reopen a link with a synthetic prompt and repeat.",
@@ -21335,7 +21438,7 @@
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
+          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.15.0/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
         },
         {
           "repository": "music",
@@ -21355,12 +21458,12 @@
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/vocals.md#build-a-local-bank)."
+          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.15.0/docs/vocals.md#build-a-local-bank)."
         },
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.13.0/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
+          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.15.0/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
         },
         {
           "repository": "music",
@@ -24543,7 +24646,89 @@
         "Primary sources checked on",
         "Reporting on AI tools, open source",
         "We follow TBPN, Hacker News, and X for leads",
+        "\"publishedAt\":",
         "\"sourceCheckedAt\":"
+      ],
+      "maxAgeDays": 180
+    },
+    "news.recovery": {
+      "statement": "The News Mission can finish missing transcript windows, original source checks, and private proposals when Gemini reports zero quota. Partial episodes keep their completed leads. Recovery answers cannot grant an independent review.",
+      "review": "Replay an empty allowance and a reset for both Gemini models. Interrupt research and check the resumed evidence. Try a damaged window, a quotation absent from the original, and an approval in place of a proposal. Verify that incomplete episodes stay pending and the archive stays unchanged.",
+      "sources": [
+        {
+          "path": "scripts/news-model.mjs",
+          "range": {
+            "start": "export function geminiQuota(usage, now) {",
+            "end": "export function invokeAgyStructured(model, schema, prompt) {"
+          }
+        },
+        {
+          "path": "scripts/news-recovery.mjs"
+        },
+        {
+          "path": "scripts/news-tbpn.mjs",
+          "range": {
+            "start": "function savedWindow(path, batch) {",
+            "end": "const remaining = Math.max(0, due.length - maxEpisodes);"
+          }
+        },
+        {
+          "path": "scripts/news-sources.mjs",
+          "range": {
+            "start": "export async function checkOriginals(lead, documents, model = quotaAwareModel()) {",
+            "end": "return [...accepted.values()];"
+          }
+        },
+        {
+          "path": "scripts/news-sources.mjs",
+          "range": {
+            "start": "async function gatherDocuments(candidate, { state, fetchEvidence, search = searchSources }, previous) {",
+            "end": "failed ? \"Search or source unavailable\" : \"No matching original document\" };"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "const report = await collectSources({ state: STATE_DIR, jobs, retry });",
+            "end": "await runRank(limit);"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "export async function runResearch(limit = 4, retry = false) {",
+            "end": "const pending = shortlist.filter(candidate => !done.has(candidate.clusterId));"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "const model = quotaAwareModel();",
+            "end": "if (research.held.some(h => h.failed)) process.exitCode = 2;"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "export async function runSynthesize(limit = 4, preview = false, externalReview = false) {",
+            "end": "if (preview || !results.topics.length) return results;"
+          }
+        },
+        {
+          "path": "scripts/news-draft.mjs",
+          "range": {
+            "start": "if (!externalReview && topic) {",
+            "end": "const assessment = await assessDraft(article, item.originals, model);"
+          }
+        },
+        {
+          "path": "tests/integration/news-quota.test.ts"
+        }
+      ],
+      "terms": [
+        "pendingWindows",
+        "missionWindows",
+        "agy usage --json"
       ],
       "maxAgeDays": 180
     },
@@ -25493,8 +25678,8 @@
       "maxAgeDays": 180
     },
     "music.recordings": {
-      "statement": "Studio and the command line can split WAV audio into time-aligned harmonic and percussive layers or turn a melody into editable notes and MIDI. Instrument separation and polyphonic inference use optional models.",
-      "review": "Run both guide commands on disposable WAV files. Recombine the layers and compare note times. Open the same file in Studio and audition a phrase as B. Check the model setup, output names, timing defaults, and local file rules against the recording guide.",
+      "statement": "Studio and the command line can split WAV audio into time-aligned harmonic and percussive layers or turn a melody into editable notes and MIDI. Studio can copy selected chords into a new score without changing the transcribed notes or their timing. Instrument separation and polyphonic inference use optional models.",
+      "review": "Run both guide commands on disposable WAV files. Recombine the layers and compare note times. Open the same file in Studio and audition a phrase as B. Copy a selection into a new project, correct a chord, and compare the notes and MIDI before and after adding the chord chart. Check the model setup, output names, timing defaults, and local file rules against the recording guide.",
       "sources": [
         {
           "path": "apps/web/package.json",
@@ -25536,8 +25721,13 @@
         },
         {
           "repository": "music",
+          "path": "audio/media-snare.mjs",
+          "line": "export function quietSnares({samples, frames, profile, anchors, known, rise, median, hop, size, rate}) {"
+        },
+        {
+          "repository": "music",
           "path": "audio/media-notes.mjs",
-          "line": "export function transcribe(events, {kind, patch = patches.get(kind), bpm, grid, beats, meter, minimum, duration, timing = 'grid'}) {"
+          "line": "export function transcribe(events, {kind, patch = patches.get(kind), bpm, grid, beats, meter, minimum, duration, timing = 'grid', harmony}) {"
         },
         {
           "repository": "music",
@@ -25574,6 +25764,27 @@
           "path": "cumulus.reviews.json",
           "pointer": "/audio.recordings/assessment",
           "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "studio/recording.mjs",
+          "line": "const {key, chords} = recordingHarmony(target.harmony());"
+        },
+        {
+          "repository": "music",
+          "path": "studio/recording.mjs",
+          "line": "if (open(withRecordingHarmony(take.score, harmony))) dialog.close();"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.recording-harmony/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.recording-harmony/assessment",
+          "equals": "supported"
         }
       ],
       "mentions": [
@@ -25588,13 +25799,16 @@
         "layers/harmonic.wav",
         "take/notes.mid",
         "Basic Pitch",
-        "Demucs"
+        "Demucs",
+        "Key and chords for a new project",
+        "Use selected bars"
       ],
       "terms": [
         "recording guide",
         "Split layers",
         "Save MIDI to keep",
-        "harmonic layer"
+        "harmonic layer",
+        "chords under a bass line"
       ],
       "maxAgeDays": 180
     },
@@ -25614,17 +25828,17 @@
         {
           "repository": "music",
           "path": "studio/live-revision.mjs",
-          "line": "export function reviewBars(project, option) {"
+          "line": "export function barChoices(left, right, scope) {"
         },
         {
           "repository": "music",
           "path": "studio/live-revision.mjs",
-          "line": "export function resolve(project, option, useB) {"
+          "line": "export function prepareReview(project, option, left, right) {"
         },
         {
           "repository": "music",
           "path": "studio/core.mjs",
-          "line": "export function replaceClips(text, scopes) {"
+          "line": "export function replaceClips(text, scopes, proposed) {"
         },
         {
           "repository": "music",

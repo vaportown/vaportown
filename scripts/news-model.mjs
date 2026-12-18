@@ -12,9 +12,76 @@ const run = promisify(execFile);
 export const WRITER = "gemini-4-neon-high";
 export const REVIEWER = "gemini-4-carbon-medium";
 
+// Neon and Carbon draw from the same Gemini allowance. A nonzero exit
+// alone says nothing about which limit, if any, the provider reached.
+export function geminiQuota(usage, now) {
+  const groups = (usage?.command?.data ?? usage?.data ?? usage)?.groups;
+  if (!Array.isArray(groups)) return null;
+  let latest = 0;
+  for (const group of groups) {
+    if (group?.name !== "Gemini Models" || !Array.isArray(group.buckets)) continue;
+    for (const bucket of group.buckets) {
+      if (bucket?.remaining_fraction !== 0) continue;
+      const time = bucket.reset_time;
+      const reset = typeof time === "string" ? Date.parse(time) : NaN;
+      if (!Number.isFinite(reset)) return { resetAt: null };
+      if (reset > now) latest = Math.max(reset, latest);
+    }
+  }
+  return latest ? { resetAt: new Date(latest).toISOString() } : null;
+}
+
+async function readUsage() {
+  const { stdout } = await run("agy", ["usage", "--json"], {
+    encoding: "utf8", timeout: 15_000, maxBuffer: 256 * 1024, killSignal: "SIGKILL",
+  });
+  return JSON.parse(stdout);
+}
+
+export class GeminiQuotaError extends Error {
+  constructor({ resetAt }) {
+    super("Gemini quota exhausted." + (resetAt ? " Next reset at " + resetAt + "." : ""));
+    this.code = "GEMINI_QUOTA";
+    this.resetAt = resetAt;
+  }
+}
+
+// One lazy probe per command, shared by concurrent windows and refreshed
+// after a failure or reset. A missing usage reading never blocks a request.
+export function quotaAwareModel({ invoke = runAgy, usage = readUsage, clock = Date.now } = {}) {
+  let current;
+  async function probe() {
+    try { return geminiQuota(await usage(), clock()); }
+    catch { return null; }
+  }
+  return async (model, schema, prompt) => {
+    let sample = current ??= probe();
+    let limit = await sample;
+    if (limit?.resetAt && Date.parse(limit.resetAt) <= clock()) {
+      if (current === sample) current = probe();
+      sample = current;
+      limit = await sample;
+    }
+    if (limit) throw new GeminiQuotaError(limit);
+    try {
+      return await invoke(model, schema, prompt);
+    } catch (error) {
+      if (current === sample) current = probe();
+      const exhausted = await current;
+      if (exhausted) throw new GeminiQuotaError(exhausted);
+      throw error;
+    }
+  };
+}
+
+// A standalone call has no other workers to share a usage reading with.
+export function invokeAgyStructured(model, schema, prompt) {
+  return quotaAwareModel()(model, schema, prompt);
+}
+
 // Never interpolate a feed or a web page into a shell command. One temporary
 // directory per call also keeps parallel drafts out of one another's workspace.
-export async function invokeAgyStructured(model, schema, prompt) {
+async function runAgy(model, schema, prompt) {
   const cwd = mkdtempSync(join(tmpdir(), "vapor-news-"));
   const notice = setInterval(() => console.log("[news]", model, "is still working"), 90_000);
   try {
@@ -41,7 +108,7 @@ export async function invokeAgyStructured(model, schema, prompt) {
 
 // Resume drafting after an interrupted review. An edit to the evidence,
 // style, reviewer instructions, date or schema invalidates the saved answer.
-export function resumableModel(state, date, invoke = invokeAgyStructured) {
+export function resumableModel(state, date, invoke = quotaAwareModel()) {
   return async (model, schema, prompt) => {
     const id = fingerprint([date, model, schema, prompt]);
     const file = join(state, "working", date, id + ".json");

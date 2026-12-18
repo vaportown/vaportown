@@ -157,7 +157,7 @@ function roomOptions() {
 
 export function compileGuide(files, demos, version, classifyProseColumns) {
   const contents = [
-    ['start', 'Play a score', 1], ['lessons', 'Listening exercises', 1], ['hooks', 'Synth hooks and breaks', 1],
+    ['start', 'Play a score', 1], ['desktop', 'Open on desktop', 1], ['lessons', 'Listening exercises', 1], ['hooks', 'Synth hooks and breaks', 1],
     ['rooms', 'Hear the room', 2], ['export', 'Audio, MIDI, and stems', 1], ['recording', 'Start with a recording', 2],
     ['agents', 'Write with an agent', 1], ['dj', 'Live DJ sets', 1],
     ['embed', 'Embed the engine', 1], ['change-bar-example', 'Edit during playback', 2],

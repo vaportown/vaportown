@@ -1,8 +1,7 @@
 ---------------------------- MODULE AuthProtocol ----------------------------
 (***************************************************************************)
 (* Formal TLA+ specification of the VaporTown authentication protocol.     *)
-(* Mirrors packages/contracts/src/auth.ts (AuthMachineState, AuthCommand,  *)
-(* and DEFAULT_AUTH_POLICY) 1:1.                                           *)
+(* Bounded model of successful transitions in the sign-in reducer.         *)
 (*                                                                         *)
 (* Models:                                                                 *)
 (*  - Magic Link issuance with sliding-window rate limiting and TTL        *)
@@ -85,13 +84,13 @@ IsPasskeyRecord(r) ==
   /\ r.createdAtMs \in TimeDomain
   /\ IsOptTime(r.lastUsedAtMs)
 
-\* Filter a timestamp sequence to entries strictly inside the active rate-limit window.
+\* Both ends of the sliding window count. Tick never moves backwards.
 RECURSIVE FilterWindow(_, _)
 FilterWindow(seq, tNow) ==
   IF seq = <<>> THEN <<>>
   ELSE LET h == Head(seq)
            rest == FilterWindow(Tail(seq), tNow)
-       IN IF h + RateLimitWindowMs > tNow THEN <<h>> \o rest ELSE rest
+       IN IF h + RateLimitWindowMs >= tNow THEN <<h>> \o rest ELSE rest
 
 Init ==
   /\ now = 0
@@ -277,5 +276,20 @@ PasskeyCounterMonotonic ==
 RateLimitBounded ==
   \A e \in Emails :
     Len(FilterWindow(requestLog[e], now)) <= MaxRequestsPerWindow
+
+\* Count actual issuances independently of FilterWindow and requestLog.
+\* Even a used or expired link counts until it leaves the window.
+IssuedInWindow(e) ==
+  {t \in Tokens : tokens[t] /= NONE /\ tokens[t].email = e /\
+                  now <= tokens[t].createdAtMs + RateLimitWindowMs}
+
+RateLimitByIssuance ==
+  \A e \in Emails : Cardinality(IssuedInWindow(e)) <= MaxRequestsPerWindow
+
+\* In the small instance a fresh token remains when the window fills.
+RateLimitReopens ==
+  \A e \in Emails, t \in Tokens :
+    (tokens[t] = NONE /\ Cardinality(IssuedInWindow(e)) < MaxRequestsPerWindow)
+      => ENABLED IssueMagicLink(e, t)
 
 =============================================================================

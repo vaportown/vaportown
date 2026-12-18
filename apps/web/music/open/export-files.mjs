@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import {asScore} from './text.mjs';
+import {asScore, portableText, rewriteIssue} from './text.mjs';
 
 const utf8 = new TextEncoder();
 const rate = 44100, tail = 4;
@@ -98,7 +98,8 @@ export function exportFile({text, kind, mobile = false}, music) {
   if (kind === 'wav') return new Blob([wav], {type: 'audio/wav'});
 
   const zip = archive();
-  zip.add('score.v19', [utf8.encode(score)]);
+  // A stem render can include flagged drafts. Keep those escapes verbatim.
+  zip.add('score.v19', [utf8.encode(rewriteIssue(score) ? score : portableText(score))]);
   zip.add('score.mid', [music.trackMidi(performance)]);
   zip.add('mix.wav', [wav]);
   const width = Math.max(2, String(mix.stems.size).length);

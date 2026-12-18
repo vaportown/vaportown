@@ -103,7 +103,7 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
            SET consumed_at_ms = ?
            WHERE token_hash = ?
              AND consumed_at_ms IS NULL
-             AND expires_at_ms >= ?
+             AND expires_at_ms > ?
            RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,
         )
         .bind(nowMs, tokenHash, nowMs)
@@ -131,7 +131,7 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
         });
       }
 
-      if (existing.expiresAtMs < nowMs) {
+      if (existing.expiresAtMs <= nowMs) {
         return err({
           code: "EXPIRED_TOKEN",
           message: "Magic link token has expired.",
@@ -182,7 +182,7 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
            WHERE id = ?
              AND account_id = ?
              AND revoked_at_ms IS NULL
-             AND expires_at_ms >= ?`,
+             AND expires_at_ms > ?`,
         )
         .bind(nowMs, oldSessionId, newSession.accountId, nowMs);
 
@@ -225,7 +225,7 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
         });
       }
 
-      if (existing.expiresAtMs < nowMs) {
+      if (existing.expiresAtMs <= nowMs) {
         return err({
           code: "SESSION_EXPIRED",
           message: "Session has expired.",

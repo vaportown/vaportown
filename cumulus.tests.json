@@ -481,7 +481,7 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.13.0/vapor-music-2.13.0.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.15.0/vapor-music-2.15.0.tgz\"",
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v0.0.0/vapor-music-0.0.0.tgz\"",
       "expect": [
         "music.audio",
@@ -8274,6 +8274,45 @@
         "music.desktop"
       ]
     },
+    "music.score-files-edit": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "saveScore(live.score)",
+      "after": "saveScore(original)",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-draft": {
+      "path": "apps/web/music/open/score-file.mjs",
+      "before": "const score = portableText(source);",
+      "after": "const score = source;",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-project": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "It opens as A in a separate project",
+      "after": "It opens as B in the current project",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-handoff": {
+      "path": "apps/web/music/open/dj-desk.mjs",
+      "before": "playerSource(score, result);",
+      "after": "if (result.warnings.length) playerSource(score, result);",
+      "expect": [
+        "music.score-files"
+      ]
+    },
+    "music.score-files-control": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "const index = $('contents');",
+      "after": "const index = document.getElementById('contents');",
+      "expect": []
+    },
     "music.desktop-control": {
       "kind": "document",
       "path": "apps/web/music/landing.html",
@@ -8303,15 +8342,17 @@
       "before": "Share and Copy link leave out your prompt.",
       "after": "Share and Copy link include your prompt.",
       "expect": [
+        "music.score-files",
         "music.sharing"
       ]
     },
     "music.midi-draft": {
       "path": "apps/web/music/open/app.mjs",
-      "before": "const score = asScore($('text').value);\n    const result = check(score);",
-      "after": "const score = asScore(text);\n    const result = check(score);",
+      "before": "const score = asScore($('text').value);",
+      "after": "const score = asScore(text);",
       "expect": [
         "music.midi-editor",
+        "music.score-files",
         "music.sharing",
         "music.stems"
       ],
@@ -17378,8 +17419,8 @@
     },
     "inventory.terminal": {
       "path": "platforms.json",
-      "before": "ten headless terminal session journeys",
-      "after": "ten interactive terminal session journeys",
+      "before": "headless session tests",
+      "after": "interactive session tests",
       "expect": [
         "spec.windows"
       ],
@@ -20083,7 +20124,7 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "\n    commit: \"882a453aaf0c0ef0e6d2988213b99f48cc4652aa\",",
+      "before": "\n    commit: \"47ef542efcba42f1c62d6703718ec5e1b3bfc983\",",
       "after": "\n    commit: \"0000000000000000000000000000000000000000\",",
       "expect": [
         "music.cli"
@@ -20623,8 +20664,8 @@
     },
     "music-export.pack": {
       "path": "apps/web/music/open/export-files.mjs",
-      "before": "zip.add('score.v19', [utf8.encode(score)]);",
-      "after": "zip.add('draft.v19', [utf8.encode(score)]);",
+      "before": "zip.add('score.v19',",
+      "after": "zip.add('draft.v19',",
       "expect": [
         "music.stems"
       ],
@@ -28295,6 +28336,22 @@
         "ios.context"
       ]
     },
+    "news.publication-date": {
+      "path": "news/topics.json",
+      "kind": "document",
+      "pointer": "/topics/0/publishedAt",
+      "value": "2001-02-03",
+      "expect": [
+        "news.provenance"
+      ]
+    },
+    "news.reading-time-control": {
+      "path": "news/topics.json",
+      "kind": "document",
+      "pointer": "/topics/0/readingMinutes",
+      "value": 28,
+      "expect": []
+    },
     "news.review-date": {
       "path": "news/topics.json",
       "pointer": "/topics/0/review/sourceCheckedAt",
@@ -28484,6 +28541,133 @@
       "expect": [
         "cli.worktrees"
       ]
+    },
+    "news.recovery-approval": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "A recovery file cannot grant approval.",
+      "after": "A recovery file grants approval.",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-nearby": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "Start by collecting all three feeds.",
+      "after": "Begin by collecting all three feeds.",
+      "expect": []
+    },
+    "news.recovery-quota": {
+      "path": "scripts/news-model.mjs",
+      "before": "bucket?.remaining_fraction !== 0",
+      "after": "bucket?.remaining_fraction !== 1",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-input": {
+      "path": "scripts/news-recovery.mjs",
+      "before": "if (previous !== id || fingerprint(original) !== id)",
+      "after": "if (previous !== id)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-cursor": {
+      "path": "scripts/news-tbpn.mjs",
+      "before": "if (!errors.length && !feedError && !ep.youtube)",
+      "after": "if (!ep.youtube)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-quotation": {
+      "path": "scripts/news-sources.mjs",
+      "before": "!normalize(doc.extract).includes(quote)",
+      "after": "!quote",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-new-evidence": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "check the new evidence separately",
+      "after": "reuse the last decision",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-chapters": {
+      "path": "scripts/news-tbpn.mjs",
+      "before": "if (!Array.isArray(capture.chapters))",
+      "after": "if (true)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-search": {
+      "path": "scripts/news-sources.mjs",
+      "before": "if (!results || results.failed?.length)",
+      "after": "if (!results)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-documents": {
+      "path": "scripts/news-sources.mjs",
+      "before": "originals.length !== work.output.sources.length",
+      "after": "originals.length > work.output.sources.length",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-coverage": {
+      "path": "scripts/news.mjs",
+      "before": "report.sources.tbpn?.errors ?? []",
+      "after": "[]",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-retry": {
+      "path": "scripts/news.mjs",
+      "before": "saved && fingerprint(saved) === held.reportId",
+      "after": "saved",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-review": {
+      "path": "scripts/news.mjs",
+      "before": "const work = externalReview ? { model } :",
+      "after": "const work = false ? { model } :",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-proposal": {
+      "path": "scripts/news-draft.mjs",
+      "before": "const { review, ...proposal } = topic;",
+      "after": "const proposal = topic;",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-archive": {
+      "path": "tests/integration/news-quota.test.ts",
+      "before": "assert.equal(drafts.topics.length, 0);",
+      "after": "assert.equal(drafts.topics.length, 1);",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-nearby-check": {
+      "path": "scripts/news.mjs",
+      "before": "console.log(\"Last collection:\",",
+      "after": "console.log(\"Latest collection:\",",
+      "expect": []
     },
     "news.schedule-passage": {
       "path": "news/EDITORIAL.md",
@@ -32487,7 +32671,8 @@
       "before": "compare one phrase in A/B",
       "after": "compare an entire arrangement in A/B",
       "expect": [
-        "music.library"
+        "music.library",
+        "music.score-files"
       ]
     },
     "music.library-control": {
@@ -32531,6 +32716,15 @@
         "music.recordings"
       ]
     },
+    "music.recordings-snare": {
+      "repository": "music",
+      "path": "audio/media-snare.mjs",
+      "before": "export function quietSnares(",
+      "after": "export function quietDrums(",
+      "expect": [
+        "music.recordings"
+      ]
+    },
     "music.recordings-copy": {
       "kind": "document",
       "path": "apps/web/music/docs.html",
@@ -32550,8 +32744,8 @@
     "music.coedit-source": {
       "repository": "music",
       "path": "studio/live-revision.mjs",
-      "before": "export function reviewBars(",
-      "after": "export function reviewSounds(",
+      "before": "export function barChoices(",
+      "after": "export function soundChoices(",
       "expect": [
         "music.coedit"
       ]
@@ -33044,6 +33238,64 @@
         "music.recordings",
         "music.sharing"
       ]
+    },
+    "music-proof.audio.recording-harmony.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recording-harmony/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.audio.recording-harmony.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recording-harmony/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": [
+        "music.recordings"
+      ]
+    },
+    "music-proof.audio.recording-harmony.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.recording-harmony/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.recording-chart-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "Copy the changes with <strong>Use selected bars</strong>",
+      "after": "The player infers the chords from the audio",
+      "expect": [
+        "music.recordings"
+      ]
+    },
+    "music.recording-chart-source": {
+      "repository": "music",
+      "path": "studio/recording.mjs",
+      "before": "if (open(withRecordingHarmony(take.score, harmony))) dialog.close();",
+      "after": "if (open(take.score)) dialog.close();",
+      "expect": [
+        "music.recordings"
+      ],
+      "expectBroken": [
+        "music.recordings"
+      ]
+    },
+    "music.recording-chart-control": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "For a separate melody recording",
+      "after": "For a melody you recorded on its own",
+      "expect": []
     }
   }
 }

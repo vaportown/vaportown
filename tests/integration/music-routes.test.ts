@@ -71,6 +71,15 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     } else if (asset === "/music/transfer/") {
       assert.equal(page.headers.get("cache-control"), "no-cache, no-transform");
       assert.equal(page.headers.get("content-security-policy"), "script-src 'self'; connect-src 'none'; form-action 'none'");
+    } else if (asset === "/music/play/" || asset === "/music/legacy/") {
+      // Short scores live in the path, long scores in the fragment, and prompts in the query.
+      assert.equal(page.headers.get("cache-control"), "no-cache, no-transform", route);
+      assert.equal(page.headers.get("referrer-policy"), "no-referrer", route);
+      const head = await worker.fetch(new Request(origin + route, { method: "HEAD" }), env);
+      assert.equal(head.status, 200, route);
+      assert.equal(head.body, null, route);
+      assert.equal(head.headers.get("cache-control"), page.headers.get("cache-control"), route);
+      assert.equal(head.headers.get("referrer-policy"), page.headers.get("referrer-policy"), route);
     } else {
       assert.equal(page.headers.get("cache-control"), "no-cache");
     }
@@ -147,9 +156,9 @@ it("serves each lesson as HTML and Markdown without treating a score or an embed
 it("resolves only published SHA-256 addresses to the corresponding playable score", async () => {
   const demos = await demoCatalog();
   const archived = demos.filter(row => row.archived).map(row => row.sha256);
-  assert.equal(archived.length, 67);
+  assert.equal(archived.length, 77);
   assert.deepEqual(archived.sort(), [...issued].sort());
-  assert.equal(demos.length, 119);
+  assert.equal(demos.length, 129);
   const origin = "https://vapor.town";
   const env: WorkerEnv = {
     ASSETS: { async fetch(input) {

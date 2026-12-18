@@ -59,14 +59,24 @@
             <p class="row" data-type="ui">
               <button id="try-play" type="button" class="primary">Play</button>
               <button id="try-original" type="button" hidden>Play original</button>
+              <button id="try-save" type="button" aria-label="Save score from this editor">Save score</button>
               <a id="try-open" href="/music/play">Open in the player</a>
               <select id="try-example" aria-label="Choose an example"></select>
             </p>
             <p id="try-status" role="status" hidden></p>
           </div>
-          <p>Select <strong>Open in the player</strong>. In the score editor, choose <strong>Play this</strong> to apply an edit. <strong>Copy link</strong> shares the active score. Share and Copy link leave out your prompt. Anyone with the link can read the score. <strong>Save MIDI</strong> uses the text in the editor, including edits you haven’t played.</p>
+          <p>Select <strong>Open in the player</strong>. In the score editor, choose <strong>Play this</strong> to apply an edit. <strong>Copy link</strong> shares the active score. Share and Copy link leave out your prompt. Anyone with the link can read the score. <strong>Save score</strong> and <strong>Save MIDI</strong> use the text in the editor, including edits you haven’t played.</p>
           <p>Follow the <a href="#lessons">listening exercises</a>, give an <a href="#agents">agent a phrase</a>, or use <a href="#embed">the same engine in your app</a>. See how <a href="#strudel">Strudel handles the same edit</a>.</p>
         </header>
+        <section id="desktop">
+          <h2>Open a score on desktop</h2>
+          <ol>
+            <li>Choose <strong>Save score</strong> in the <a href="#start">example above</a> or under <strong>Edit score</strong> in the browser player. To start from a published track, open <a href="/music#listen">the library</a>, choose <strong>A/B</strong>, then <strong>Save A</strong> or <strong>Save B</strong>.</li>
+            <li>Install <a href="/music">Vapor Music</a>. On a Mac with Apple silicon, drag the app from the disk image into Applications. On Linux x64, extract the archive and run <code>./install.sh</code> in the extracted folder. See the <a href="__DESKTOP_GUIDE__#install">installation notes for this release</a>.</li>
+            <li>In <strong>Project menu</strong>, choose <strong>Open…</strong> and select your <code>.v19</code> file. It opens as A in a separate project, even if you saved B in the browser. Use <strong>Choose project</strong> to return to your previous work.</li>
+          </ol>
+          <p>The file holds one arrangement, including instrument settings and mix changes. Recordings, alternate takes, and undo history stay outside the file. You can work on your own or <a href="#agents">invite an agent to edit a phrase</a>.</p>
+        </section>
         <section id="lessons">
           <h2>Listening exercises</h2>
           <p>Choose an exercise and press <strong>Play</strong>. Open <strong>Lesson</strong> for the notes and an edit to try. To start over, follow the exercise link again.</p>
@@ -124,11 +134,12 @@
           <h2>Move a score into your music software</h2>
           <p>Open <strong>Edit score</strong> and choose <strong>Save stems</strong>. The browser renders the text in the editor into a ZIP. You can keep writing while it works. Choose <strong>Cancel export</strong> to stop.</p>
           <p>Import the numbered WAV files together at time zero. Each part has its own inserts and level. <code>00-returns.wav</code> holds the shared effects. Use <code>mix.wav</code> as the mastered reference and mute it while mixing the parts. The ZIP includes <code>score.v19</code> and <code>score.mid</code>.</p>
-          <p>For a single file, use <strong>Save WAV</strong> or <strong>Save MIDI</strong>. For longer arrangements or a different sample rate, <a href="#stems">export from the command line</a>.</p>
+          <p>For an editable text file, choose <strong>Save score</strong>. For audio or notes, choose <strong>Save WAV</strong> or <strong>Save MIDI</strong>. For longer arrangements or a different sample rate, <a href="#stems">export from the command line</a>.</p>
           <p>For an <code>emma</code> part, the score link plays a guide voice. To share your own recording, follow the <a href="/music/skill.md">sample pack example</a> and send the rendered WAV or stems.</p>
           <h3 id="recording">Start with a recording</h3>
           <p>Select bars in the desktop app and choose <strong>Import recording</strong> from the folder menu. Open a WAV and drag over a phrase. For a full mix, try <strong>Split layers</strong>. Listen for the melody in the harmonic layer.</p>
           <p>Select <strong>As played</strong> and choose <strong>Find notes</strong>. To keep the timing of the recording, choose <strong>Save MIDI</strong> before leaving the dialog. <strong>Try as B</strong> closes the dialog so you can hear the phrase with the band. Listen for missed notes and extra attacks before you keep the take.</p>
+          <p>To give an agent the chords under a bass line, open <strong>Key and chords for a new project</strong>. Copy the changes with <strong>Use selected bars</strong> or enter your own. <strong>New project</strong> adds those chords to the score. The chart leaves the detected notes and their timing intact.</p>
           <p>In a terminal with Node.js 20 or later, choose a command for your recording. Each one writes to a new folder.</p>
           <p>For a full mix named <code>mix.wav</code>, split the sustained sounds from the attacks.</p>
           <div class="snippet-heading" data-type="ui"><span>Split layers · Shell</span><button type="button" data-copy="split-layers" hidden>Copy</button></div>
@@ -146,7 +157,8 @@
           <pre><code id="study-notes">npx -y __MUSIC_PACKAGE__ demo shoegaze notes</code></pre>
           <p>For the same notes in JSON, read <code>highlight.bar</code> for the listening cue and <code>passage.start</code> for the first bar of the edit. In this piece the edit starts before the highlight.</p>
           <h3>Compare takes while you play</h3>
-          <p>In the <a href="/music">desktop app</a>, loop a phrase and select the bass. In <strong>Agent</strong>, ask for a change you can hear, like “Let the kick play alone on beat one.” Choose <strong>Review</strong> and open <strong>Edit more parts</strong> to include the kick. Check the bars.</p>
+          <p>For a first session, follow the <a href="__DESKTOP_GUIDE__#ask-for-a-take">Blue Atlas walkthrough for this release</a>.</p>
+          <p>In the <a href="#desktop">desktop app</a>, loop a phrase and select the bass. In <strong>Agent</strong>, ask for a change you can hear, like “Let the kick play alone on beat one.” Choose <strong>Review</strong> and open <strong>Edit more parts</strong> to include the kick. Check the bars.</p>
           <p>For a session inside the editor, <a href="/docs/getting-started">install Vapor</a> and configure your subscription. To use another session, choose <strong>Copy request</strong> and paste the JSON reply into Studio.</p>
           <p>Move a bass note while the agent works. Choose <strong>Hear B</strong>, then <strong>Review B</strong>. Pick the bass from A and the kick from B. Choose <strong>Selection</strong> to hear them together and <strong>Keep selection</strong> to save the edit. Use <strong>New request</strong> to move to another phrase.</p>
           <p>For a different sound, select a whole scene and choose <strong>Sound only</strong> in the review. Try <a href="#composing-try-another-sound">moving a guitar farther into the room</a> without changing the notes.</p>
@@ -214,6 +226,7 @@ await vaporMusic.submit({version: 1, sessionId: context.sessionId,
           <div class="try live-example">
             <vapor-score loop score="__COURTYARD__"></vapor-score>
             <div class="row"><button type="button" class="primary" id="change-bar" disabled>Raise bar 3</button>
+              <button id="save-bar" type="button" aria-label="Save score for Courtyard" title="Download the accepted version of Courtyard">Save score</button>
               <output id="edit-result">Press Play to start the loop.</output></div>
           </div>
           <p>Call <code>snapshot()</code> when you ask an agent for a change. It reads the score, revision, bar, and time together. Pass that revision to <code>edit()</code> when the agent answers. If another edit has landed, the player rejects the late reply. Setting the <code>score</code> attribute directly stops playback.</p>

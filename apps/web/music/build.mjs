@@ -250,6 +250,7 @@ export async function musicAssets() {
   files.delete('audio/recording.mjs');
   files.delete('audio/media-dsp.mjs');
   files.delete('audio/media-notes.mjs');
+  files.delete('audio/media-snare.mjs');
   for (const name of ['index.mjs', 'check.mjs', 'skill/SKILL.md', 'docs/language.md', 'docs/composing.md', 'docs/reference.md', 'docs/dj.md', 'docs/stems.md', 'docs/media.md'])
     files.set(name, await readFile(path.join(root, name)));
   // Keep every hand-written melody in the guide, including scores originally
@@ -369,7 +370,7 @@ function featuredTake({track, performance, alternate, part, genre, passage, requ
 }
 
 // Both the thumbnail and the player use the events compiled from the linked score.
-async function demoRows(demos) {
+async function demoRows(demos, base) {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
   const {check, styleNames} = await import(pathToFileURL(path.join(root, 'index.mjs')));
   const rows = [];
@@ -412,6 +413,7 @@ async function demoRows(demos) {
     const references = sources.map(({title, url}) =>
       `<a href="${escapeXml(url)}" rel="noopener noreferrer" target="_blank">${escapeXml(title)} ↗</a>`);
     const title = escapeXml(track.title);
+    const file = track.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const number = String(rows.length + 1).padStart(2, '0');
     const bars = barStarts(sections).map(t => Math.round(t * 1000) / 1000);
     rows.push(`<li id="style-${escapeXml(genre)}" data-genre="${escapeXml(genre)}" data-family="${escapeXml(family)}" data-style="${escapeXml(style)}">
@@ -444,6 +446,11 @@ async function demoRows(demos) {
           <small class="shortcut" data-type="reading">Press 1 or 2 to start at bar ${first}.</small>
           <p class="request">${escapeXml(request)}</p>
           <button type="button" class="brief">Copy agent brief<svg width="14" height="14" aria-hidden="true"><use href="#copy"/></svg></button>
+          <div class="score-files" data-type="ui">
+            <a download="${file}-A.v19" href="/music-assets/scores/${sha256}.txt" aria-label="Save A score for ${title}">Save A</a>
+            <a download="${file}-B.v19" href="${base}/takes/${sha(alternate)}.txt" aria-label="Save B score for ${title}">Save B</a>
+            <a href="/music/docs#desktop">Desktop guide</a>
+          </div>
         </div>
         <div>
           <h3>Production notes</h3>
@@ -512,13 +519,6 @@ export async function prepareMusic() {
         'releases', 'download', 'v' + version, `vapor-music-${version}.tgz`]
         .map(part => `<span class="path-part">${part}</span>`).join('/<wbr>'));
 
-  for (const [from, to] of [['player.html', 'music/play'], ['embed.html', 'music/embed'], ['legacy.html', 'music/legacy'], ['docs.html', 'music/docs'], ['transfer/index.html', 'music/transfer']]) {
-    const template = await readFile(path.join(source, from), 'utf8');
-    const directory = path.join(publicRoot, to);
-    await mkdir(directory, {recursive: true});
-    await writeFile(path.join(directory, 'index.html'), replaceTokens(template));
-  }
-
   // The desktop builds and the browser package ship independently.
   const desktop = JSON.parse(await readFile(path.join(source, 'desktop-release.json'), 'utf8'));
   if (!/^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$/.test(desktop.version))
@@ -537,14 +537,21 @@ export async function prepareMusic() {
     releases: [{version: desktopVersion, updateTo}],
     linux: desktopAsset(desktop.linux, 'Vapor-Music-linux-x64.tar.gz'),
   }) + '\n');
+  const guideUrl = `${repo}/blob/${desktopTag}/desktop/README.md`;
+  for (const [from, to] of [['player.html', 'music/play'], ['embed.html', 'music/embed'], ['legacy.html', 'music/legacy'], ['docs.html', 'music/docs'], ['transfer/index.html', 'music/transfer']]) {
+    const template = await readFile(path.join(source, from), 'utf8');
+    const directory = path.join(publicRoot, to);
+    await mkdir(directory, {recursive: true});
+    await writeFile(path.join(directory, 'index.html'), replaceTokens(template).replaceAll('__DESKTOP_GUIDE__', guideUrl));
+  }
+
   const {check} = await import('vapor-music');
   const landing = replaceTokens(await readFile(path.join(source, 'landing.html'), 'utf8'))
     .replace('__FEATURE__', () => featuredTake(demos.find(d => d.genre === 'highlife'), check))
     .replaceAll('__MUSIC_STYLES__', String(demos.filter(d => !d.archived).length))
     .replaceAll('__DESKTOP_DOWNLOAD__', `${repo}/releases/download/${desktopTag}`)
-    .replaceAll('__DESKTOP_GUIDE__', `${repo}/blob/${desktopTag}/desktop/README.md`)
     .replaceAll('__DESKTOP_RELEASE__', `${repo}/releases/tag/${desktopTag}`);
-  const rows = await demoRows(demos);
+  const rows = await demoRows(demos, base);
   await writeFile(path.join(publicRoot, 'music', 'index.html'), landing.replace('__DEMOS__', () => rows));
 
   const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = catalog;

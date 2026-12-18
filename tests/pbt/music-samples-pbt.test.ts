@@ -47,6 +47,7 @@ it("requires visible vocal sections and the complete Music skill pipeline", () =
     }
   }
   assert.throws(() => musicSampleRecipe(version, altered("skill/SKILL.md", "#record-a-connected-line", "#build-a-local-bank")));
+  assert.throws(() => musicSampleRecipe(version, altered("skill/SKILL.md", "docs/media.md", "docs/samples.md")));
   assert.throws(() => musicSampleRecipe(version, altered("docs/samples.md", "v19.Flash/tempo=120", "v19.Flash/tempo=140")));
   for (const fragment of ["--chop bits=lead", " > pack.json", "check - --samples", "--stems mix"]) {
     assert.throws(() => musicSampleRecipe(version, altered("skill/SKILL.md", fragment, "")));

@@ -25,7 +25,8 @@ import { collectHn, collectSources, currentItems } from "./news-capture.mjs";
 import { fetchBoundedText, fetchBytes } from "./news-http.mjs";
 import { candidateUrl, githubIssueEvidence, publisherLinks, researchLead, searchEpisodeLeads } from "./news-sources.mjs";
 import { fingerprint, readState, STATE_DIR, writeState } from "./news-state.mjs";
-import { resumableModel } from "./news-model.mjs";
+import { quotaAwareModel, resumableModel } from "./news-model.mjs";
+import { missionStep, reportRecovery } from "./news-recovery.mjs";
 import { draftStory } from "./news-draft.mjs";
 import { publicPost, searchPosts } from "./news-posts.mjs";
 
@@ -179,6 +180,8 @@ async function collect(includeX, limit, retry = false) {
   };
   const report = await collectSources({ state: STATE_DIR, jobs, retry });
   console.log("[coverage]", JSON.stringify(report.sources));
+  reportRecovery((report.sources.tbpn?.errors ?? []).flatMap(e => e.pendingWindows ?? []),
+    "coverage.json", includeX ? "npm run news:collect -- --retry" : "npm run news:sync", includeX && limit);
   if (includeX) {
     await runRank(limit);
     const queue = readState(REPORTING_QUEUE_PATH);
@@ -480,25 +483,36 @@ export async function runResearch(limit = 4, retry = false) {
   if (resume) {
     research.items = previous.items.filter(item => shortlist.some(c => fingerprint(c) === fingerprint(item.candidate))
       && fingerprint(item.originals) === item.evidenceId);
-    research.held = previous.held.filter(item => !item.failed && shortlist.some(c => c.clusterId === item.id));
+    research.held = previous.held.filter(item => shortlist.some(c => c.clusterId === item.id));
   }
   writeState(RESEARCHED_PATH, research);
-  const done = new Set([...research.items.map(item => item.candidate.clusterId), ...research.held.map(h => h.id)]);
+  const done = new Set([...research.items.map(item => item.candidate.clusterId),
+    ...research.held.filter(h => !h.failed).map(h => h.id)]);
   const pending = shortlist.filter(candidate => !done.has(candidate.clusterId));
   const gscSnapshot = pending.length ? querySearchConsoleSnapshot() : null;
+  const model = quotaAwareModel();
   for (const candidate of pending) {
     console.log("[research]", candidate.clusterId);
+    // Keep every pending request on disk until its replacement is ready.
+    const held = research.held.find(h => h.id === candidate.clusterId);
+    research.held = research.held.filter(h => h !== held);
     try {
-      const report = await researchLead(candidate, { state: STATE_DIR, fetchEvidence: fetchPrimarySourceEvidence });
-      writeState(resolve(STATE_DIR, "research", fingerprint(candidate.clusterId) + ".json"), report);
+      const path = resolve(STATE_DIR, "research", fingerprint(candidate.clusterId) + ".json");
+      const saved = held?.reportId ? readState(path) : null;
+      const prepared = saved && fingerprint(saved) === held.reportId ? saved.prepared : undefined;
+      const report = await researchLead(candidate, { state: STATE_DIR, shortlistId: research.shortlistId,
+        model, prepared, fetchEvidence: fetchPrimarySourceEvidence });
+      writeState(path, report);
       if (!report.originals.length) {
-        research.held.push({ id: candidate.clusterId, reason: report.reason, failed: report.failed });
+        research.held.push({ id: candidate.clusterId, reason: report.reason, failed: report.failed,
+          request: report.request, resetAt: report.resetAt, reportId: report.prepared ? fingerprint(report) : undefined });
         continue;
       }
       const { brief } = buildPrivateSeoBrief({ ...candidate, title: report.query,
         publicTitles: report.originals.map(doc => doc.title),
         primaryEntity: extractPrimaryEntity(report.query) }, gscSnapshot);
-      research.items.push({ candidate, originals: report.originals, evidenceId: report.evidenceId, seoBrief: brief });
+      research.items.push({ candidate, originals: report.originals, evidenceId: report.evidenceId, seoBrief: brief,
+        request: report.request });
     } catch (error) {
       research.held.push({ id: candidate.clusterId, reason: error.message.split("\n")[0].slice(0, 150), failed: true });
     } finally {
@@ -508,6 +522,7 @@ export async function runResearch(limit = 4, retry = false) {
   research.researchedAt = new Date().toISOString();
   writeState(RESEARCHED_PATH, research);
   console.log("[research]", research.items.length, "eligible,", research.held.length, "held.");
+  reportRecovery(research.held.filter(h => h.reportId), "researched-shortlist.json", "npm run news:research -- --retry", limit);
   if (research.held.some(h => h.failed)) process.exitCode = 2;
   // An optional discussion search must not hold a verified article or
   // leak into its model inputs. A new search replaces the private report.
@@ -578,25 +593,28 @@ export async function runSynthesize(limit = 4, preview = false, externalReview =
   writeState(path, results);
   for (const item of research.items.slice(0, limit)) {
     const id = item.candidate.clusterId;
+    const work = externalReview ? { model } :
+      missionStep(STATE_DIR, "proposal", [research.shortlistId, id, item.evidenceId, date], model);
     console.log("[draft]", id);
     try {
       const { topic, proposal, issues, figures } = await draftStory(item, {
-        archive: { ...archive, topics: [...results.topics, ...archive.topics] }, config, date, externalReview, model,
+        archive: { ...archive, topics: [...results.topics, ...archive.topics] }, config, date, externalReview, model: work.model,
       });
       if (proposal) {
-        results.proposals.push({ id, proposal, issues, figures });
+        results.proposals.push({ id, proposal, issues, figures, request: work.request });
         console.log("[draft]", figures.length, "figures to check,", figures.filter(f => !f.passages.length).length,
           "without matching digits in the cited extracts. Review figures in drafts.json.");
       } else if (topic) results.topics.push(topic);
-      else results.held.push({ id, issues });
+      else results.held.push({ id, issues, request: work.request, failed: work.request ? true : undefined });
     } catch (error) {
-      results.held.push({ id, failed: true, issues: [error.message] });
+      results.held.push({ id, failed: true, issues: [error.message], request: work.request, resetAt: error.resetAt });
     }
     writeState(path, results);
   }
   if (!externalReview) console.log("[draft]", results.proposals.length,
     "private proposals in drafts.json. Review sources and get an independent review before publication.");
   console.log("[draft]", results.topics.length, "approved,", results.held.length, "held.");
+  reportRecovery(results.held, "drafts.json", "npm run news:synthesize -- --preview", limit);
   if (results.held.some(item => item.failed)) process.exitCode = 2;
   if (preview || !results.topics.length) return results;
   if (fingerprint(freshShortlist()) !== results.shortlistId) throw new Error("Shortlist changed during drafting.");
