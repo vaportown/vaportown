@@ -1,6 +1,6 @@
 # Continuing a session on a paired phone
 
-The relay requires `PAIRED_SESSION_INPUT_ENABLED=true`. Deployment leaves it off. Answering a question and reading a Sessions view do not turn it on. The host advertises `paired-session-input-v1` only when it can handle these requests.
+Deployment sets `PAIRED_SESSION_INPUT_ENABLED=true` only for the exact issuer `https://vapor.town`. Other deployments reset it to `false`, even when they reuse a production configuration. The switch makes the relay route available. The host must advertise `paired-session-input-v1` and approve input separately for this device and session. Reading summaries or answering a question grants no permission to send a prompt.
 
 A person at the host selects one connected phone, one live row and the actions to allow for five minutes. A QR code carries their public identifiers. The phone signs in separately. The host checks the grant against the current wrapper and the row the person shared. The host can withdraw input locally. Read access has its own lifetime and controls.
 
