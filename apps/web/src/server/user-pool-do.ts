@@ -50,6 +50,8 @@ import {
   wireFieldClocks,
   parseEnterpriseAction,
   parseTaskHistoryTarget,
+  confirmedFocus,
+  confirmedFocusResult,
   isModelDispatch,
   hostCapabilities,
   validTaskHistoryPage,
@@ -2661,6 +2663,22 @@ export class UserPoolDO {
     const relaySubPath = pathname.startsWith("/api/relay")
       ? pathname.slice("/api/relay".length)
       : pathname;
+    const confirmed = /^\/v1\/tasks\/([^/]+)\/focus-confirmed$/.exec(relaySubPath);
+    if (confirmed) {
+      if (method !== "POST") return jsonResponse({ error: "Opening a chat requires POST." }, 405);
+      const bytes = await readLimitedBody(request, 8192);
+      if (!bytes) return jsonResponse({ error: "Selection exceeds 8 KiB." }, 413);
+      const selection = confirmedFocus(url.searchParams, confirmed[1]!, bytes);
+      if (!this.accountId || !selection) return jsonResponse({ error: "Invalid chat selection." }, 400);
+      const host = this.hosts.get(selection.host);
+      if (!host || this.isDemoHost(host)) return jsonResponse({ error: "Select an online paired Mac." }, 503);
+      const response = await this.dispatchToAuthorizedHost(this.accountId, selection.host, method, selection.path, selection.input);
+      if (!response.ok) {
+        return jsonResponse({ error: "The selected Mac could not open this chat." }, response.status);
+      }
+      const result = response.status === 200 && confirmedFocusResult(await response.json().catch(() => null), selection.pane);
+      return result ? jsonResponse(result) : jsonResponse({ error: "The Mac did not confirm this pane." }, 502);
+    }
     const archive = /^\/v1\/tasks\/([^/]+)\/archive$/.exec(relaySubPath);
     if (archive) {
       if (method !== "POST") return jsonResponse({ error: "Archive requires POST." }, 405);

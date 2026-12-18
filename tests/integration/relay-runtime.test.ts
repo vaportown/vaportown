@@ -48,6 +48,39 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     const command = await rpc; assert.equal(command.path, "/v1/tasks/task/focus");
     agent.send(JSON.stringify({ type: "rpc_response", request_id: command.request_id, status: 200, body: { focused: true } }));
     assert.deepEqual(await (await focused).json(), { focused: true });
+    // spec[verify mission.reader.target]
+    const chatPath = "/api/relay/v1/tasks/chat/focus-confirmed";
+    const chat = {
+      host_id: "mac1", task_id: "chat", created_at_secs: 30, provider: "codex", pid: 10,
+      session_id: "original", account_id: "one", rex_session: "chat", rex_window: "view", rex_block: "left",
+      prompt_sha256: "ac9bcf8e90e0a21862790d14e61969168f6a9318080775a64e792d4850b24c28",
+      project_sha256: "a172cedcae47474b615c54d510a5d84a8dea3032e958587430b413538be3f333",
+      cwd_sha256: "f53b52ad6d21cceb72dfa78fb67614fe14f110c58e68412b01508d6a485501c3",
+    };
+    const openChat = (query = "?host_id=mac1", body = JSON.stringify(chat)) =>
+      request(chatPath + query, "phone-token", { method: "POST", body });
+    for (const query of ["", "?host_id=mac2", "?host_id=mac1&host_id=mac1", "?host_id=mac1&hostId=mac2"]) {
+      assert.equal((await openChat(query)).status, 400, query);
+    }
+    for (const body of [{ ...chat, prompt: "secret" }, { ...chat, task_id: "other" }, { ...chat, pid: undefined }]) {
+      assert.equal((await openChat(undefined, JSON.stringify(body))).status, 400);
+    }
+    assert.equal((await openChat(undefined, " ".repeat(8193))).status, 413);
+    assert.equal((await openChat("?host_id=offline", JSON.stringify({ ...chat, host_id: "offline" }))).status, 503);
+    const success = { focused_block: true, needs_app_activate: false, rex_session: "chat", rex_window: "view", rex_block: "left" };
+    for (const status of [403, 404, 409, 412, 502, 200]) {
+      const incoming = messageWhere(agent, event => event.type === "rpc_request");
+      const reply = openChat();
+      const rpc = await incoming;
+      assert.equal(rpc.path, "/v1/tasks/chat/focus-confirmed");
+      assert.deepEqual(rpc.body, chat);
+      const body = status === 502 ? { ...success, rex_block: "right" } : { ...success, rex_session_label: "private" };
+      agent.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: status === 502 ? 200 : status, body }));
+      const result = await reply;
+      assert.equal(result.status, status);
+      if (status === 200) assert.deepEqual(await result.json(), success);
+      else assert.ok(!(await result.text()).includes("private"));
+    }
     assert.equal((await request("/api/relay/v1/forum/snapshot?host_id=another")).status, 503);
     const archivePath = "/api/relay/v1/tasks/task/archive";
     const archiveSelection = { host_id: "mac1", action: "archive", created_at_secs: 1, updated_at_secs: 2,
