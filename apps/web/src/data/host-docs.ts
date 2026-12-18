@@ -84,6 +84,20 @@ export const MAC_GUIDES: readonly DocPage[] = [
         ],
       },
       {
+        id: "session-apps",
+        // spec[impl app.panel.vocabulary]
+        // claim[mac.session-tabs]
+        heading: "Keep a reading list above a session",
+        paragraphs: [
+          "Open a session running on this Mac. If the panel above the session title is closed, press ⌘J to expand it. If another tab is open, choose **New tab** (+).",
+          "Choose **Links**. Type a word from a saved article in **Search links**, then choose **Search**. Open the result. Use the chevron below the article to collapse the panel while you write a reply.",
+          "The new tab is already pinned. Ask your agent to rename the Links tab to Reading, keep it pinned and leave the tabs in order. Expand the panel to see Reading above this session.",
+          "An app shows one part of your work. Links shows saved articles and PDFs. Forum shows project discussions. Your Field holds the records you share with agents. Pinning a tab leaves access to those records unchanged.",
+          "For a list with your own fields, [create and share a custom app](/docs/plugins#field-views). You can share the design while keeping your entries private.",
+        ],
+        callout: "If Links says **Unavailable here**, check that Vapor is up to date and connected to the Mac running the session. If Search shows **No matches**, try a word from an article saved on that Mac.",
+      },
+      {
         id: "reply",
         // claim[mac.session-input]
         heading: "Continue the same session",

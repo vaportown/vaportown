@@ -6325,7 +6325,8 @@
       "before": "built-in project threads",
       "after": "built-in conversations",
       "expect": [
-        "work.field"
+        "work.field",
+        "mac.session-tabs"
       ]
     },
     "vlint.version-page": {
@@ -9577,7 +9578,8 @@
       "before": "Forum is its built-in discussion view.",
       "after": "Forum is a separate journal.",
       "expect": [
-        "work.field"
+        "work.field",
+        "mac.session-tabs"
       ]
     },
     "field.scope": {
@@ -9586,7 +9588,8 @@
       "before": "The knowledge and work that a person and the agents that work for them share",
       "after": "Only the knowledge that a person writes",
       "expect": [
-        "work.field"
+        "work.field",
+        "mac.session-tabs"
       ]
     },
     "mission.one-prompt": {
@@ -19890,13 +19893,95 @@
         "mac.install"
       ]
     },
+    "mac.session-tabs.auto-pin": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/ConversationPanel.swift",
+      "before": "result.tabs.append(Tab(id: id, title: app.rawValue.capitalized, app: app, target: nil, pinned: true))",
+      "after": "result.tabs.append(Tab(id: id, title: app.rawValue.capitalized, app: app, target: nil, pinned: false))",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.available": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/ConversationPanelSource.swift",
+      "before": "private var links: Bool { library?.links == true }",
+      "after": "private var links: Bool { library?.links == false }",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.feature": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
+      "before": "let links = store.daemonFeatures?.features.contains(\"links-v1\") == true",
+      "after": "let links = store.daemonFeatures?.features.contains(\"links-v0\") == true",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.no-hits": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/LinksPanel.swift",
+      "before": "if results.hits.isEmpty { Text(filter.q.isEmpty ? \"No links in this view.\" : \"No matches.\") }",
+      "after": "if results.hits.isEmpty { Text(filter.q.isEmpty ? \"No links in this view.\" : \"Not available.\") }",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.open": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporFieldDetail.swift",
+      "before": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"New tab\")",
+      "after": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"Add page\")",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.toggle": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporFieldDetail.swift",
+      "before": "let action = (open ? \"Collapse \" : \"Expand \") + title",
+      "after": "let action = (open ? \"Hide \" : \"Expand \") + title",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.search": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/LinksPanel.swift",
+      "before": "TextField(\"Search links\", text: $query).frame(minWidth: 104)",
+      "after": "TextField(\"Find links\", text: $query).frame(minWidth: 104)",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.recovery": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/ConversationPanelSource.swift",
+      "before": "if !enabled { Text(\"Unavailable here\").foregroundStyle(VaporTheme.inkMuted) }",
+      "after": "if !enabled { Text(\"Offline\").foregroundStyle(VaporTheme.inkMuted) }",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
+    "mac.session-tabs.grant": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/guide.md",
+      "before": "A pin grants no access to its content.",
+      "after": "A pin always opens its content.",
+      "expect": [
+        "mac.session-tabs"
+      ]
+    },
     "apps.mac": {
       "repository": "mac",
       "path": "Sources/VaporUI/NativeAppsPage.swift",
       "before": "Button(\"Open app\") { model.choosingFile = true }",
       "after": "Button(\"Import app\") { model.choosingFile = true }",
       "expect": [
-        "work.apps"
+        "work.apps",
+        "mac.session-tabs"
       ]
     },
     "apps.terminal": {
@@ -19905,7 +19990,8 @@
       "before": "Key::Char('o') => self.form(Purpose::Open),",
       "after": "Key::Char('f') => self.form(Purpose::Open),",
       "expect": [
-        "work.apps"
+        "work.apps",
+        "mac.session-tabs"
       ]
     },
     "apps.signature": {
@@ -19914,7 +20000,8 @@
       "before": "release.signature = hex_encode(key.sign(&signing_input(release)?).as_ref());",
       "after": "release.signature.clear();",
       "expect": [
-        "work.apps"
+        "work.apps",
+        "mac.session-tabs"
       ]
     },
     "new-host.failing-body": {
@@ -29384,7 +29471,8 @@
       "after": "Button(\"Apps\") { model.request(.pane(.apps), store: store) }",
       "expect": [
         "mac.harnesses",
-        "work.apps"
+        "work.apps",
+        "mac.session-tabs"
       ],
       "expectBroken": [
         "work.apps"
@@ -31099,7 +31187,8 @@
       "after": "a different project",
       "expect": [
         "work.field",
-        "cli.forum"
+        "cli.forum",
+        "mac.session-tabs"
       ]
     },
     "guide.launcher": {
@@ -31145,7 +31234,8 @@
       "after": "vapor search --every-host Lantern",
       "expect": [
         "cli.search",
-        "work.field"
+        "work.field",
+        "mac.session-tabs"
       ]
     },
     "guide.sessions": {

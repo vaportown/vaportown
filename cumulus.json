@@ -24979,6 +24979,100 @@
         "Find ended Missions under"
       ]
     },
+    "mac.session-tabs": {
+      "statement": "On a local Mac, the panel above a session offers a choice of apps. Choosing Links pins a tab. A Mac with Links support can search saved articles. An unavailable app and an empty search have different recovery steps. The panel can collapse while you reply. An agent can name and pin a tab in that session without changing access to its contents.",
+      "review": "Open New tab in a local session, find a saved article and collapse the panel. Check the action name and shortcut in the released client. Check the new tab’s pinned state, the Links availability condition and the message for an empty result. Compare the rename request with the host guide, including order, revision checks and access. Follow the custom app link to the sharing instructions.",
+      "dependsOn": [
+        "work.field",
+        "work.apps"
+      ],
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporFieldDetail.swift",
+          "line": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"New tab\")"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporFieldDetail.swift",
+          "line": "let action = (open ? \"Collapse \" : \"Expand \") + title"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporFieldDetail.swift",
+          "line": "LinksPanel(source: library, subject: reading.subject, target: tab.target)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/ConversationPanelSource.swift",
+          "line": "if !enabled { Text(\"Unavailable here\").foregroundStyle(VaporTheme.inkMuted) }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/ConversationPanelSource.swift",
+          "line": "VaporGlyphIcon(glyph: app.icon, size: 15)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/LinksPanel.swift",
+          "line": "TextField(\"Search links\", text: $query).frame(minWidth: 104)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/LinksPanel.swift",
+          "line": "Button(\"Search\") { search() }.disabled(!validQuery)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporFieldDetail.swift",
+          "range": {
+            "start": "private func collapse() {",
+            "end": "@ViewBuilder private func fieldToggle(open: Bool) -> some View {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/guide.md",
+          "contains": "A pin grants no access to its content."
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/guide.md",
+          "contains": "keeping its revision and editing the ordered `tabs` array"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/ConversationPanel.swift",
+          "line": "result.tabs.append(Tab(id: id, title: app.rawValue.capitalized, app: app, target: nil, pinned: true))"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/ConversationPanelSource.swift",
+          "line": "private var links: Bool { library?.links == true }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
+          "line": "let links = store.daemonFeatures?.features.contains(\"links-v1\") == true"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/LinksPanel.swift",
+          "line": "if results.hits.isEmpty { Text(filter.q.isEmpty ? \"No links in this view.\" : \"No matches.\") }"
+        }
+      ],
+      "mentions": [
+        "Keep a reading list above a session",
+        "If the panel above the session title is closed",
+        "Type a word from a saved article",
+        "The new tab is already pinned",
+        "An app shows one part of your work",
+        "For a list with your own fields",
+        "connected to the Mac running the session",
+        "an article saved on that Mac"
+      ],
+      "maxAgeDays": 60
+    },
     "mac.session-input": {
       "statement": "A supported session on the default local Mac connection needs a host running 0.7.35 or later to offer Reply or Queue. Cloud Relay and Mission passes exclude these controls. Logins shows when an installed update is waiting for sessions or jobs to finish. A queued message waits up to one hour for an empty prompt. Vapor can check delivery after a missing receipt. A person can check an unconfirmed reply and cancel a queued message. Vapor Approve changes the session policy and leaves the coding client’s settings intact.",
       "review": "Compare the running host with a pending update in Logins. Open a supported local session in the Mac window and the menu bar. Check that the menu first opens the editor. Compare an idle reply, a queued follow-up, cancellation, and a missing confirmation. Check an unsupported host, a changed prompt, a Mission pass, Cloud Relay, and a terminal permission. Compare the session reader with Requests in the menu and verify which approval settings change.",

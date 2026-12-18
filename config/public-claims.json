@@ -1707,6 +1707,10 @@
     "app.md",
     "app/index.html"
   ],
+  "mac.session-tabs": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md"
+  ],
   "mac.archive": [
     "docs/mac-app/index.html",
     "docs/mac-app.md"

@@ -668,6 +668,59 @@
         "scripts/build-music-type.py"
       ]
     },
+    "read-session-apps": {
+      "title": "Keep a reading list and find what a custom app shares",
+      "start": "Serve a fresh build on loopback and set VAPOR_URL. Open the Mac guide at its reading list section.",
+      "steps": [
+        {
+          "action": "Open the session apps bookmark at 320 pixels.",
+          "expect": "The Mac guide explains how to open Links, search and ask the agent to rename the pinned tab.",
+          "image": "apps-320-list.png"
+        },
+        {
+          "action": "Tap create and share a custom app.",
+          "expect": "Choose what to share explains that the recipient starts with an empty copy.",
+          "image": "apps-320-sharing.png"
+        },
+        {
+          "action": "Go back to the reading list.",
+          "expect": "The reading list heading is visible below the fixed navigation.",
+          "image": "apps-320-back.png"
+        },
+        {
+          "action": "Scroll to the advice for Unavailable here.",
+          "expect": "The whole note fits on screen. It explains how to check the connection and what to do when a search finds no matches.",
+          "image": "apps-320-note.png"
+        },
+        {
+          "action": "Open the session apps bookmark at 1280 pixels.",
+          "expect": "The Mac guide explains how to open Links, search and ask the agent to rename the pinned tab.",
+          "image": "apps-1280-list.png"
+        },
+        {
+          "action": "Tab from the heading link to create and share a custom app and press Enter.",
+          "expect": "Choose what to share explains that the recipient starts with an empty copy.",
+          "image": "apps-1280-sharing.png"
+        },
+        {
+          "action": "Go back to the reading list and find the advice for Unavailable here.",
+          "expect": "The same section is visible again. The guide distinguishes an unavailable app from a search with no matches.",
+          "image": "apps-1280-back.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/session-apps-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/data/host-docs.ts",
+        "apps/web/src/data/docs.ts",
+        "apps/web/src/routes/DocsPage.tsx",
+        "scripts/navigation-assertions.mjs",
+        "scripts/session-apps-journey.mjs",
+        "tests/pbt/content-handoff-pbt.test.ts"
+      ]
+    },
     "discover-vapor-routing": {
       "title": "Follow a checkout fix on Mac, in the terminal, on iPhone, and in Vapor Browser",
       "start": "Build with npm run build and serve the result on a loopback origin. Set VAPOR_URL to that origin. npm ci and npx --no-install playwright-core install chromium provision the pinned runner.",
