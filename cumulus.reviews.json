@@ -1243,9 +1243,9 @@
   },
   "spec.windows": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Windows x86-64 job 151311000402 passed at 0.7.29. The workflow covers power, local storage, signed exchange, host health, and a sample session read over HTTP. The dated result describes a headless run. It makes no claim of an interactive Windows session or a 0.7.34 download.",
-    "fingerprint": "cf4c92b6315baff1fb5ac4046a07f862ae3b846e575fa854d802726efef2f1ac"
+    "date": "2026-12-18",
+    "evidence": "Verified Windows 2025 jobs 149813223542, 151311000402 and 154066802663. The article describes 0.7.29. Job 151311000402 tested the identical tree 106a6772 before the release squash, including power, app storage, signed exchange, HTTP session and headless terminal steps. The current inventory also records the later 134 headless tests and a separate extracted ConPTY preview. That preview does not establish a signed installer.",
+    "fingerprint": "fc3b7da6dc76dba9eaa30959ccfde27d527a7b0c4595aa12d092c4f7c189d55a"
   },
   "templates.cargo": {
     "assessment": "supported",
@@ -1393,9 +1393,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Matched the surviving requirement references to the spec index at bafa013e and the guide at c843d8bf. Ran the locked spec check, web rollup and workflow verification tests. The original shared specification request links to the initial repository commit.",
-    "fingerprint": "3e68f734be5a9e622aba1a11646d87c9b992b378cd099eeb3d2c8dd07c2be093"
+    "date": "2026-12-18",
+    "evidence": "Replayed session.title.generated and trail.identity.one-per-session against the 0.7.44 product pin. The trail lookup matched the current web checkout. The pull request workflow checks names and citations with the pinned spec action before building. Cumulus 0.18.0 rejected an unknown identifier in a disposable checkout. After changing a statement and its digest, local validation passed and the trusted 4c529840 check rejected the mismatch. Verified the critical web rollup and the title and trail references in the built guides.",
+    "fingerprint": "99332db405a8f7d490482330e9011a56f65121342e166b178f780530e784d8b7"
   },
   "tools.spec.citation": {
     "assessment": "supported",
