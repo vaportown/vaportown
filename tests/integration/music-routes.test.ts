@@ -147,9 +147,9 @@ it("serves each lesson as HTML and Markdown without treating a score or an embed
 it("resolves only published SHA-256 addresses to the corresponding playable score", async () => {
   const demos = await demoCatalog();
   const archived = demos.filter(row => row.archived).map(row => row.sha256);
-  assert.equal(archived.length, 73);
+  assert.equal(archived.length, 77);
   assert.deepEqual(archived.sort(), [...issued].sort());
-  assert.equal(demos.length, 125);
+  assert.equal(demos.length, 129);
   const origin = "https://vapor.town";
   const env: WorkerEnv = {
     ASSETS: { async fetch(input) {

@@ -481,7 +481,7 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.14.0/vapor-music-2.14.0.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.15.0/vapor-music-2.15.0.tgz\"",
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v0.0.0/vapor-music-0.0.0.tgz\"",
       "expect": [
         "music.audio",
@@ -20124,7 +20124,7 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "\n    commit: \"af5edbdf20a85187777773b98217c0855873dc8f\",",
+      "before": "\n    commit: \"47ef542efcba42f1c62d6703718ec5e1b3bfc983\",",
       "after": "\n    commit: \"0000000000000000000000000000000000000000\",",
       "expect": [
         "music.cli"
@@ -32744,8 +32744,8 @@
     "music.coedit-source": {
       "repository": "music",
       "path": "studio/live-revision.mjs",
-      "before": "export function reviewBars(",
-      "after": "export function reviewSounds(",
+      "before": "export function barChoices(",
+      "after": "export function soundChoices(",
       "expect": [
         "music.coedit"
       ]
