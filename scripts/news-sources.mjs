@@ -273,14 +273,14 @@ export async function githubIssueEvidence(url, getText = fetchBoundedText) {
   }
 }
 
-async function gatherDocuments(candidate, { state, fetchEvidence, search = searchSources }) {
+async function gatherDocuments(candidate, { state, fetchEvidence, search = searchSources }, previous) {
   const options = sourceOptions(candidate, state);
   // A private timeline is a discovery channel. Only the linked public document
   // can supply words for an external search or writing prompt.
   const news = candidate.items.find(i => i.channel !== "x-feed");
   const documents = new Map();
-  const tried = new Set();
-  const unavailable = new Set();
+  const unavailable = new Set(previous?.unavailable);
+  const tried = new Set(previous?.tried.filter(url => !unavailable.has(url)));
   const open = async url => {
     if (tried.has(url) || !candidateUrl(url)) return;
     tried.add(url);
@@ -290,22 +290,24 @@ async function gatherDocuments(candidate, { state, fetchEvidence, search = searc
       const canonical = candidateUrl(doc?.url);
       if (!canonical || doc.extract?.trim().length < 350 || !doc.extract || !doc.title ||
           /^(?:just a moment|access denied|verify you are human|captcha|attention required|404\b)/i.test(doc.title)) return;
-      documents.set(canonical, { ...doc, url: canonical });
+      if (!previous?.docs.some(d => d.url === canonical)) documents.set(canonical, { ...doc, url: canonical });
       unavailable.delete(url);
     } catch { /* Keep the URL, never a response body or provider error. */ }
   };
   await mapLimit(options.slice(0, 3), 2, open);
   const first = documents.get(options[0]) ?? documents.values().next().value;
-  const query = news?.searchQuery ?? news?.title ?? first?.title;
+  const query = previous?.query ?? news?.searchQuery ?? news?.title ?? first?.title;
   if (!query) return { originals: [], tried: [...tried], unavailable: [...unavailable], failed: unavailable.size > 0,
     reason: unavailable.size ? "Linked public document unavailable" : "No public search terms" };
-  let results;
-  try {
-    results = await search(query);
-  } catch {
-    results = { query, links: [], failed: ["search unavailable"] };
+  let results = previous?.results;
+  if (!results || results.failed?.length) {
+    try {
+      results = await search(query);
+    } catch {
+      results = { query, links: [], failed: ["search unavailable"] };
+    }
   }
-  const additional = [...new Set([...options.slice(3), ...results.links.map(hit => hit.url)])]
+  const additional = [...new Set([...unavailable, ...options.slice(3), ...results.links.map(hit => hit.url)])]
     .filter(url => !tried.has(url)).slice(0, 5 - documents.size);
   await mapLimit(additional, 2, open);
   const docs = [...documents.values()].map(doc => ({ ...doc, extract: doc.extract.slice(0, 10_000) }));
@@ -316,8 +318,19 @@ export async function researchLead(candidate, { state, shortlistId, prepared, mo
   audit = checkOriginals, ...options }) {
   const input = prepared ?? await gatherDocuments(candidate, { state, ...options });
   if (!input.query) return input;
+  const scope = [shortlistId, candidate.clusterId];
+  const report = await auditDocuments(input, { state, scope, model, audit });
+  if (!prepared || !report.failed || report.prepared) return report;
+  // An answer rejecting the saved documents cannot reject a page that
+  // was offline. Retry missing reads and give any new material its own indices.
+  const fresh = await gatherDocuments(candidate, { state, ...options }, prepared);
+  const retry = await auditDocuments(fresh, { state, scope, model, audit });
+  return { ...retry, previousRequest: report.request };
+}
+
+async function auditDocuments(input, { state, scope, model, audit }) {
   const { docs, ...report } = input;
-  const work = missionStep(state, "sources", [shortlistId, candidate.clusterId], model);
+  const work = missionStep(state, "sources", scope, model);
   let originals;
   try {
     originals = await audit(input.query, docs, work.model);

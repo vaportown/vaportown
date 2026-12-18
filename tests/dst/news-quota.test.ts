@@ -123,6 +123,28 @@ it("lets the Mission finish the exact timed windows during a quota outage, inclu
   assert.deepEqual([calls, probes], [0, 1]);
 });
 
+it("keeps the same transcript request if optional chapter hints disappear during recovery", async t => {
+  const state = workspace(t);
+  const ep = { guid: "chapters", duration: 8700, link: "https://share.transistor.fm/s/news", chapters: "hints" };
+  let reads = 0;
+  const scan = () => scanEpisode(ep, { state, captions, getText: async () => {
+    if (++reads > 1) throw new Error("No chapters");
+    return { text: JSON.stringify({ chapters: [{ startTime: 0, endTime: 8700, title: "Compiler releases" }] }) };
+  }, model: quotaAwareModel({ clock: () => nowMs, usage: async () => usage(0),
+    invoke: async () => assert.fail("No model capacity") }) });
+  await assert.rejects(scan(), (error: { pendingWindows: { request: string }[] }) => {
+    for (const { request } of error.pendingWindows) {
+      const path = join(state, request);
+      const work = readState(path);
+      assert.ok(work.prompt.includes("Compiler releases"));
+      writeState(path, { ...work, output: { stories: [] } });
+    }
+    return true;
+  });
+  assert.equal((await scan()).report.missionWindows.length, 12);
+  assert.equal(reads, 1);
+});
+
 it("keeps the final window pending when the saved result is damaged and the provider fails", async t => {
   const state = workspace(t);
   const last = batches.at(-1)!;
@@ -196,6 +218,62 @@ it("uses only the saved public documents for source recovery and refuses a fabri
   const rejected = await retry();
   assert.equal(rejected.failed, false);
   assert.equal(rejected.originals.length, 0);
+});
+
+it("retries missing documents and search results separately from a saved source decision", async t => {
+  const state = workspace(t);
+  const original = "https://river.example/release";
+  const unrelated = "https://example.org/roundup";
+  const excerpt = "River can compile the Linux kernel with fewer steps.";
+  for (const outage of ["search", "document"]) {
+    const candidate = { clusterId: outage, primaryUrl: outage === "search" ? unrelated : original,
+      items: [{ channel: "hacker-news", title: "River compiler", url: unrelated }] };
+    let offline = true, searches = 0;
+    const reads: string[] = [];
+    const options = { state, shortlistId: "selected", search: async () => {
+      searches++;
+      if (outage === "search" && offline) throw new Error("Search offline");
+      return { links: [{ url: original }], failed: [] };
+    }, fetchEvidence: async (url: string) => {
+      reads.push(url);
+      if (offline && url === original) return null;
+      return { url, title: "River", extract: url === original ? excerpt.repeat(10) : "Unrelated news. ".repeat(40) };
+    } };
+    const model = quotaAwareModel({ clock: () => nowMs, usage: async () => usage(0),
+      invoke: async () => assert.fail("No model capacity") });
+    const held = await researchLead(candidate, { ...options, model });
+    const path = join(state, held.request);
+    const saved = readState(path);
+    assert.match(saved.prompt, /Unrelated news/);
+    assert.ok(!saved.prompt.includes(excerpt));
+    // Exercise both a completed local answer and a provider that returns
+    // before the Mission has answered the request.
+    if (outage === "search") writeState(path, { ...saved, output: { sources: [] } });
+    offline = false;
+    const retry = { ...options, prepared: held.prepared };
+    let checks = 0;
+    const found = await researchLead(candidate, { ...retry,
+      model: async (_name: string, _schema: object, prompt: string) => {
+        checks++;
+        if (prompt === saved.prompt) return { sources: [] };
+        assert.ok(prompt.includes(excerpt));
+        assert.doesNotMatch(prompt, /Unrelated news/);
+        return { sources: [{ index: 0, basis: "Release", excerpt }] };
+      } });
+    assert.equal(found.failed, false);
+    assert.equal(found.originals[0].url, original);
+    assert.equal(checks, outage === "search" ? 1 : 2);
+    assert.equal(searches, outage === "search" ? 2 : 1);
+    assert.equal(reads.filter(url => url === unrelated).length, 1);
+    assert.equal(reads.filter(url => url === original).length, outage === "document" ? 2 : 1);
+    // If quota remains empty, the new evidence needs its own answer.
+    writeState(path, { ...saved, output: { sources: [] } });
+    const again = await researchLead(candidate, { ...retry, model });
+    assert.equal(again.failed, true);
+    assert.notEqual(again.request, held.request);
+    assert.ok(readState(join(state, again.request)).prompt.includes(excerpt));
+    assert.deepEqual(readState(path).output, { sources: [] });
+  }
 });
 
 it("retains three completed windows when Gemini runs out mid-episode and retries only the other nine", async t => {

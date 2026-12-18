@@ -68,7 +68,7 @@ When `agy usage --json` reports an empty Gemini allowance, the running Mission c
 For transcripts, read `sources.tbpn.errors[].pendingWindows[]` in `coverage.json`. Read each window to the end. Copy an anchor from one line for each lead. Use `{"stories":[]}` only after checking a window with no leads. Run `npm run news:collect -- --retry`. Completed windows contribute leads even if the episode remains pending. Check `missionWindows` in the completed episode report.
 
 <!-- watch[news.recovery] -->
-For sources, read the failed entries in `held` in `researched-shortlist.json`. Open each public original. Match its index and an exact supporting passage in the saved extract. Use `{"sources":[]}` to reject all the documents. Run `npm run news:research -- --retry`.
+For sources, read the failed entries in `held` in `researched-shortlist.json`. Open each public original. Match its index and an exact supporting passage in the saved extract. Use `{"sources":[]}` to reject the documents you inspected. Run `npm run news:research -- --retry`. If a missing page returns, check the new evidence separately. Record any remaining hold in the checkpoint.
 
 <!-- watch[news.recovery] -->
 For proposals, read `held` in `drafts.json`. Write from verified originals and run `npm run news:synthesize -- --preview`. Record who wrote the proposal. A recovery file cannot grant approval. Keep the proposal private until a different agent verifies the evidence and approves the exact wording.

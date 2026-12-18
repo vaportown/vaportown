@@ -28590,6 +28590,31 @@
         "news.recovery"
       ]
     },
+    "news.recovery-new-evidence": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "check the new evidence separately",
+      "after": "reuse the last decision",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-chapters": {
+      "path": "scripts/news-tbpn.mjs",
+      "before": "if (!Array.isArray(capture.chapters))",
+      "after": "if (true)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-search": {
+      "path": "scripts/news-sources.mjs",
+      "before": "if (!results || results.failed?.length)",
+      "after": "if (!results)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
     "news.recovery-documents": {
       "path": "scripts/news-sources.mjs",
       "before": "originals.length !== work.output.sources.length",

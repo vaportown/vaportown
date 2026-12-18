@@ -336,17 +336,23 @@ export async function scanEpisode(ep, { state, getText, extract = findLeads, cap
   if (!capture) {
     const { cues, via } = await captions(ep, getText);
     capture = { cues: checkCoverage(cues, ep.duration), via, duration: ep.duration, link: ep.link };
+    if (!ep.chapters) capture.chapters = [];
     writeState(file, capture);
   }
-  const { cues } = capture;
-  let chapters = [];
-  if (ep.chapters) {
-    try {
-      const { text } = await getText(ep.chapters, { maxBytes: 300_000 });
-      const list = JSON.parse(text).chapters;
-      if (Array.isArray(list)) chapters = list;
-    } catch { /* Chapter hints are optional. */ }
+  // The hints are part of the prompt. Keep the same snapshot even if the
+  // chapter feed changes or goes offline between a request and its answer.
+  if (!Array.isArray(capture.chapters)) {
+    capture.chapters = [];
+    if (ep.chapters) {
+      try {
+        const { text } = await getText(ep.chapters, { maxBytes: 300_000 });
+        const list = JSON.parse(text).chapters;
+        if (Array.isArray(list)) capture.chapters = list.filter(c => typeof c?.title === "string");
+      } catch { /* Chapter hints are optional. */ }
+    }
+    writeState(file, capture);
   }
+  const { cues, chapters } = capture;
   const windows = transcriptWindows(cues);
   const outcomes = await mapLimit(windows, 2, async (batch, i) => {
     const cache = join(folder, "window-" + fingerprint([1, batch]) + ".json");

@@ -24682,7 +24682,7 @@
         {
           "path": "scripts/news-sources.mjs",
           "range": {
-            "start": "export async function researchLead(candidate, { state, shortlistId, prepared, model = quotaAwareModel(),",
+            "start": "async function gatherDocuments(candidate, { state, fetchEvidence, search = searchSources }, previous) {",
             "end": "failed ? \"Search or source unavailable\" : \"No matching original document\" };"
           }
         },
