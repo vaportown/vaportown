@@ -919,9 +919,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Reviewed all five revised briefs against their original documents and the separate wording review. Confirmed the Fly restrictions, Gemini billing example, Skydive quota, OpenRouter denominator, and DeepSeek release. Compared the first production times with deployment records. The 320 px and desktop journey covered bylines, next steps, and bookmarks. Verified 20 articles and the hub against the production receipt for 4451648a. All 89 reads passed, including the HTML, two Markdown formats, bylines, citations, feeds, interactive data, dates, and 21 preview images. A control matched the full build, allowing the edge analytics script. Fourteen damaged replays failed, including changes to link destinations, article dates, indexing directives, module scripts, sitemap XML, feeds, previews, the Markdown canonical, and the live revision. The Cumulus edit cases check the command and the receipt comparison.",
-    "fingerprint": "9e288b89e2c7ac235a45553df0390c91a80a9f5823847a1666bd6f86c532f787"
+    "date": "2026-12-18",
+    "evidence": "Checked the four December 17 briefs and the Redis update against 17 original documents and the independent reviews of the final wording. Confirmed the Node.js version boundaries, PHP support dates, Go migration order, Mistral license exceptions, and Redis rebuild results. Compared the sources, credits, dates, and citations in all 24 articles with the HTML, Markdown, interactive archive, feeds, and sitemap. The browser checks covered bylines, corrections, related links, and bookmarks with and without scripts. Inspected the five previews at full size and as thumbnails. The verifier rejected 15 changes to links, Markdown, and review credits. Changing a publication date reopened the passage review. Changing reading time alone did not.",
+    "fingerprint": "7ddd1f530f1e5c306724067a11b561859d76c440fee95ee8a62003dac54cd434"
   },
   "news.research": {
     "assessment": "supported",
