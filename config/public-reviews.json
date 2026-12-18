@@ -677,6 +677,12 @@
     "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. PoolStore reads the selected host before a permission decision. Checked the local host capability in DaemonFeatures, Reply and Queue in SessionInputControl, the menu and the pending update notice. The 30 SessionInput tests in run 49975285580 cover eligibility, the queue, missing receipts, cancellation, editing, and a changed connection.",
     "fingerprint": "3b4992ab4580583ec115aebf5e4d288c1e39f8e001bc90b736d737cd27980d8b"
   },
+  "mac.session-tabs": {
+    "assessment": "supported",
+    "date": "2026-12-18",
+    "evidence": "In Mac v0.14.71, VaporFieldDetail.swift binds Command-J and New tab. ConversationPanel.swift pins a new Links tab. MainWindowView.swift checks links-v1 and ConversationPanelSource.swift disables an unavailable choice. LinksPanel.swift shows No matches when a nonempty query returns no results. The CLI v0.7.44 guide requires preserving the ordered tabs and revision and grants no access for a pin. The Mac guide and Markdown describe those cases separately. The seven-step read-session-apps replay followed the design link and returned to the same section with touch at 320 px and keyboard at 1280 px. The full recovery note cleared the phone header.",
+    "fingerprint": "59dfb33c8185639bcbecede9af45eedfc020b8df003f5dc4d3aa8dd86c41fcd6"
+  },
   "mac.telemetry": {
     "assessment": "supported",
     "date": "2026-12-13",

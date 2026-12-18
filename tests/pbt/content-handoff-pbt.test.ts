@@ -20,6 +20,21 @@ const harness = marketing.find((page) => page.routePath === "/harness")!.content
 const commands = (markdown: string) =>
   marked.lexer(markdown).flatMap((block) => block.type === "code" ? [block.text] : []);
 
+// spec[verify app.panel.vocabulary]
+test("the Mac guide names the apps where the reader needs them and explains the Field", () => {
+  const page = DOC_PAGES.find(page => page.slug === "mac-app")!;
+  const section = page.sections.find(section => section.id === "session-apps")!;
+  const text = renderDocMarkdown({ ...page, sections: [section] }, SITE_META);
+  assert.match(text, /Keep a reading list above a session/);
+  assert.match(text, /⌘J[\s\S]+New tab[\s\S]+Search links[\s\S]+already pinned[\s\S]+rename the Links tab to Reading/);
+  assert.match(text, /Forum shows project discussions\. Your Field holds the records/);
+  assert.match(text, /Pinning a tab leaves access to those records unchanged/);
+  assert.match(text, /\/docs\/plugins#field-views/);
+  assert.match(text, /Unavailable here[\s\S]+connected to the Mac running the session[\s\S]+No matches[\s\S]+saved on that Mac/);
+  assert.ok(DOC_PAGES.find(page => page.slug === "plugins")?.sections.some(section => section.id === "field-views"));
+  assert.doesNotMatch(page.navLabel, /Field/);
+});
+
 test("each browser handoff step has a separate command and uses the returned tab ID", () => {
   const steps = commands(browser).filter((code) => /\bvapor-browser (open|snapshot|click|type|show|teach|run)\b/.test(code));
   assert.deepEqual(steps.map((code) => code.split(" ")[1]), ["open", "snapshot", "show"]);
