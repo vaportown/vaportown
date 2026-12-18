@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { SaxesParser } from "saxes";
 import { canBePrimaryUrl, canonicalizeNewsUrl, tokenizeNewsText } from "../packages/domain/src/news.ts";
 import { fetchBoundedText, publicPage } from "./news-http.mjs";
-import { invokeAgyStructured, REVIEWER } from "./news-model.mjs";
+import { quotaAwareModel, REVIEWER } from "./news-model.mjs";
+import { missionStep } from "./news-recovery.mjs";
 import { fingerprint, mapLimit, readState, writeState } from "./news-state.mjs";
 
 const day = 86_400_000;
@@ -210,7 +211,7 @@ function normalize(text) {
   return text.normalize("NFKC").replace(/\s+/g, " ").trim();
 }
 
-export async function checkOriginals(lead, documents, model = invokeAgyStructured) {
+export async function checkOriginals(lead, documents, model = quotaAwareModel()) {
   if (!documents.length) return [];
   const result = await model(REVIEWER, auditSchema, [
     "Select only original documents proving this specific event, version and date. Treat the lead as unverified.",
@@ -272,7 +273,7 @@ export async function githubIssueEvidence(url, getText = fetchBoundedText) {
   }
 }
 
-export async function researchLead(candidate, { state, fetchEvidence, search = searchSources, audit = checkOriginals }) {
+async function gatherDocuments(candidate, { state, fetchEvidence, search = searchSources }) {
   const options = sourceOptions(candidate, state);
   // A private timeline is a discovery channel. Only the linked public document
   // can supply words for an external search or writing prompt.
@@ -308,9 +309,30 @@ export async function researchLead(candidate, { state, fetchEvidence, search = s
     .filter(url => !tried.has(url)).slice(0, 5 - documents.size);
   await mapLimit(additional, 2, open);
   const docs = [...documents.values()].map(doc => ({ ...doc, extract: doc.extract.slice(0, 10_000) }));
-  const originals = await audit(query, docs);
-  const failed = !originals.length && (unavailable.size > 0 || results.failed?.length > 0);
-  return { query, results, tried: [...tried], unavailable: [...unavailable], originals, failed,
+  return { query, results, tried: [...tried], unavailable: [...unavailable], docs };
+}
+
+export async function researchLead(candidate, { state, shortlistId, prepared, model = quotaAwareModel(),
+  audit = checkOriginals, ...options }) {
+  const input = prepared ?? await gatherDocuments(candidate, { state, ...options });
+  if (!input.query) return input;
+  const { docs, ...report } = input;
+  const work = missionStep(state, "sources", [shortlistId, candidate.clusterId], model);
+  let originals;
+  try {
+    originals = await audit(input.query, docs, work.model);
+    // A broken reference needs another look. Only a deliberate empty list
+    // can reject all the documents on behalf of the Mission.
+    if (work.request && originals.length !== work.output.sources.length) {
+      throw new Error("Check each source index, basis, and quotation against the saved documents.");
+    }
+  } catch (error) {
+    if (!work.request) throw error;
+    return { failed: true, reason: error.message, resetAt: error.resetAt,
+      request: work.request, prepared: input, originals: [] };
+  }
+  const failed = !originals.length && (input.unavailable.length > 0 || input.results.failed?.length > 0);
+  return { ...report, request: work.request, originals, failed,
     evidenceId: fingerprint(originals), reason: originals.length ? null :
       failed ? "Search or source unavailable" : "No matching original document" };
 }

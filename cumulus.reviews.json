@@ -923,6 +923,12 @@
     "evidence": "The first successful deployment receipt for the December 17 edition records 00:30:59 UTC on December 18. Verified 105 live reads against the build for 5e2f6500, including all 24 stories and the hub. Independent reviewers confirmed the Node.js, PHP, Go, and Mistral articles gained only that timestamp. Compared the bylines, HTML metadata, Markdown, JSON, RSS feeds, and sitemap with the receipt. All 24 browser checks passed across three widths with scripts on and off. Rechecked the byline links, the corrections link, and the unchanged previews. The verifier rejected 16 altered copies covering timestamps, links, Markdown, and credits.",
     "fingerprint": "382d712ea6e06c2ef51b41e588e51871256f2f45353c345c7281f559395ddd59"
   },
+  "news.recovery": {
+    "assessment": "supported",
+    "date": "2026-12-18",
+    "evidence": "On Node 24.22.3 the offline News tests kept three of twelve windows after quota ran out, retried the other nine after reset, and held damaged results. The CLI replay finished all windows on private answers, retained source evidence across an interruption, rejected a fabricated approval, and kept the archive byte-identical. The source test rejected a quotation absent from the saved document.",
+    "fingerprint": "39ca39bae01332ef8fb853f4e1a4bc4aefb22c2ef4506b88b47f108382a9ed00"
+  },
   "news.research": {
     "assessment": "supported",
     "date": "2026-12-17",

@@ -8,7 +8,8 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { parseFragment } from "parse5";
 import { SaxesParser } from "saxes";
-import { invokeAgyStructured, WRITER } from "./news-model.mjs";
+import { quotaAwareModel, WRITER } from "./news-model.mjs";
+import { missionStep } from "./news-recovery.mjs";
 import { fingerprint, mapLimit, readState, writeState } from "./news-state.mjs";
 
 const run = promisify(execFile);
@@ -267,7 +268,26 @@ function normalize(value) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-export async function findLeads(batch, chapters, model = invokeAgyStructured) {
+function validLeadText(value) {
+  return typeof value === "string" && value.trim().length > 0 && value.length <= 180 &&
+    !/https?:\/\/|[\r\n]/i.test(value);
+}
+
+function savedWindow(path, batch) {
+  let prior;
+  try { prior = readState(path); }
+  catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+  if (prior?.from !== batch[0].start || prior.through !== batch.at(-1).end ||
+      !Array.isArray(prior.stories) || !prior.stories.every(story =>
+        validLeadText(story?.title) && validLeadText(story.query) &&
+        batch.some(c => c.start === story.start && c.end === story.end))) return null;
+  return prior;
+}
+
+export async function findLeads(batch, chapters, model = quotaAwareModel()) {
   const hints = chapters.filter(c => c.startTime <= batch.at(-1).end && c.endTime >= batch[0].start)
     .map(c => c.title).join(" / ").slice(0, 1400);
   const result = await model(WRITER, leadSchema, [
@@ -283,16 +303,27 @@ export async function findLeads(batch, chapters, model = invokeAgyStructured) {
   if (!Array.isArray(result.stories)) throw new Error("Missing story list");
   return result.stories.map(({ title, query, anchor }) => {
     const phrase = normalize(anchor);
-    const cue = batch.find(c => normalize(c.text).includes(phrase));
-    if (!cue || phrase.split(" ").length < 3 || !title?.trim() || !query?.trim() ||
-        title.length > 180 || query.length > 180 || /https?:\/\/|[\r\n]/i.test(title + query)) {
+    const cue = batch.find(c => (" " + normalize(c.text) + " ").includes(" " + phrase + " "));
+    if (!cue || phrase.split(" ").length < 3 || !validLeadText(title) || !validLeadText(query)) {
       throw new Error("Unmatched transcript lead");
     }
     return { title: title.trim(), query: query.trim(), start: cue.start, end: cue.end };
   });
 }
 
-export async function scanEpisode(ep, { state, getText, extract = findLeads, captions = episodeCaptions }) {
+// A failed window stops the podcast cursor. The editor can search the
+// other windows while the missing ones await another attempt.
+class IncompleteEpisode extends Error {
+  constructor(items, windows, pendingWindows) {
+    super("Unprocessed windows: " + pendingWindows.map(w => w.window).join(", "));
+    this.items = items;
+    this.windows = windows;
+    this.pendingWindows = pendingWindows;
+  }
+}
+
+export async function scanEpisode(ep, { state, getText, extract = findLeads, captions = episodeCaptions,
+  model = quotaAwareModel() }) {
   const folder = join(state, "episodes", fingerprint(ep.guid));
   const file = join(folder, "captions.json");
   let capture = readState(file);
@@ -319,24 +350,25 @@ export async function scanEpisode(ep, { state, getText, extract = findLeads, cap
   const windows = transcriptWindows(cues);
   const outcomes = await mapLimit(windows, 2, async (batch, i) => {
     const cache = join(folder, "window-" + fingerprint([1, batch]) + ".json");
-    const prior = readState(cache);
+    const prior = savedWindow(cache, batch);
     if (prior) return prior;
+    const work = missionStep(state, "transcript", [ep.guid, batch], model);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const stories = await extract(batch, chapters);
-        const output = { from: batch[0].start, through: batch.at(-1).end, stories };
+        const stories = await extract(batch, chapters, work.model);
+        const output = { from: batch[0].start, through: batch.at(-1).end, stories, request: work.request };
         writeState(cache, output);
         return output;
       } catch (error) {
-        if (attempt) return { error: error.message, window: i + 1 };
+        if (work.request || attempt) return { error: error.message, window: i + 1,
+          from: batch[0].start, through: batch.at(-1).end, request: work.request, resetAt: error.resetAt };
       }
     }
   });
-  const failures = outcomes.filter(o => o.error);
-  if (failures.length) throw new Error("Unprocessed windows: " + failures.map(o => o.window + " " + o.error).join(", "));
+  const failures = outcomes.filter(o => o.window !== undefined);
   const items = [];
   const seen = new Set();
-  for (const story of outcomes.flatMap(o => o.stories)) {
+  for (const story of outcomes.flatMap(o => o.stories ?? [])) {
     const key = normalize(story.query);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -351,12 +383,14 @@ export async function scanEpisode(ep, { state, getText, extract = findLeads, cap
       metrics: { tbpnDurationSec: Math.max(1, Math.floor(story.end - story.start)) },
     });
   }
+  if (failures.length) throw new IncompleteEpisode(items, windows.length, failures);
   return { items, report: { guid: ep.guid, title: ep.title, publishedAt: ep.publishedAt, link: ep.link,
+    missionWindows: outcomes.flatMap((o, i) => o.request ? [i + 1] : []),
     via: capture.via, duration: ep.duration, cues: cues.length, windows: outcomes.length,
     lastCue: cues.at(-1).end, leads: items.length } };
 }
 
-export async function collectTbpn({ state, config, getText, nowMs, maxEpisodes = 3,
+export async function collectTbpn({ state, config, getText, nowMs, maxEpisodes = 3, model = quotaAwareModel(),
   scan = scanEpisode, broadcast = latestBroadcast }) {
   const output = join(state, "candidates-tbpn.json");
   const previous = readState(output);
@@ -386,11 +420,19 @@ export async function collectTbpn({ state, config, getText, nowMs, maxEpisodes =
   let lastPublishedAt = Number.isFinite(cursor) && cursor <= nowMs ? previous.lastPublishedAt : null;
   for (const ep of due.slice(0, maxEpisodes)) {
     try {
-      const { items: found, report } = await scan(ep, { state, getText });
+      const { items: found, report } = await scan(ep, { state, getText, model });
       items.push(...found);
       reports.push(report);
       if (!errors.length && !feedError && !ep.youtube) lastPublishedAt = ep.publishedAt;
-    } catch (error) { errors.push({ guid: ep.guid, error: error.message }); }
+    } catch (error) {
+      const failure = { guid: ep.guid, error: error.message };
+      if (error instanceof IncompleteEpisode) {
+        items.push(...error.items);
+        failure.windows = error.windows;
+        failure.pendingWindows = error.pendingWindows;
+      }
+      errors.push(failure);
+    }
   }
   const remaining = Math.max(0, due.length - maxEpisodes);
   const processed = new Set(reports.map(report => report.guid));

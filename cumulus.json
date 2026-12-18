@@ -24651,6 +24651,87 @@
       ],
       "maxAgeDays": 180
     },
+    "news.recovery": {
+      "statement": "The News Mission can finish missing transcript windows, original source checks, and private proposals when Gemini reports zero quota. Partial episodes keep their completed leads. Recovery answers cannot grant an independent review.",
+      "review": "Replay an empty allowance and a reset for both Gemini models. Interrupt research and check the resumed evidence. Try a damaged window, a quotation absent from the original, and an approval in place of a proposal. Verify that incomplete episodes stay pending and the archive stays unchanged.",
+      "sources": [
+        {
+          "path": "scripts/news-model.mjs",
+          "range": {
+            "start": "export function geminiQuota(usage, now) {",
+            "end": "export function invokeAgyStructured(model, schema, prompt) {"
+          }
+        },
+        {
+          "path": "scripts/news-recovery.mjs"
+        },
+        {
+          "path": "scripts/news-tbpn.mjs",
+          "range": {
+            "start": "function savedWindow(path, batch) {",
+            "end": "const remaining = Math.max(0, due.length - maxEpisodes);"
+          }
+        },
+        {
+          "path": "scripts/news-sources.mjs",
+          "range": {
+            "start": "export async function checkOriginals(lead, documents, model = quotaAwareModel()) {",
+            "end": "return [...accepted.values()];"
+          }
+        },
+        {
+          "path": "scripts/news-sources.mjs",
+          "range": {
+            "start": "export async function researchLead(candidate, { state, shortlistId, prepared, model = quotaAwareModel(),",
+            "end": "failed ? \"Search or source unavailable\" : \"No matching original document\" };"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "const report = await collectSources({ state: STATE_DIR, jobs, retry });",
+            "end": "await runRank(limit);"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "export async function runResearch(limit = 4, retry = false) {",
+            "end": "const pending = shortlist.filter(candidate => !done.has(candidate.clusterId));"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "const model = quotaAwareModel();",
+            "end": "if (research.held.some(h => h.failed)) process.exitCode = 2;"
+          }
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "export async function runSynthesize(limit = 4, preview = false, externalReview = false) {",
+            "end": "if (preview || !results.topics.length) return results;"
+          }
+        },
+        {
+          "path": "scripts/news-draft.mjs",
+          "range": {
+            "start": "if (!externalReview && topic) {",
+            "end": "const assessment = await assessDraft(article, item.originals, model);"
+          }
+        },
+        {
+          "path": "tests/integration/news-quota.test.ts"
+        }
+      ],
+      "terms": [
+        "pendingWindows",
+        "missionWindows",
+        "agy usage --json"
+      ],
+      "maxAgeDays": 180
+    },
     "news.schedule": {
       "statement": "The News Mission uses a daily interval anchored at 23:45 UTC. The editorial helper requests an earlier pass with a wake. Event signals require a Mission waiting for the matching key. Status compares the installed brief and checks for open permissions, questions, and errors on the running session.",
       "review": "Check the interval, UTC time, next wake and Mission ID. Follow setup for a new and a saved brief using a recording substitute for vapor. Inspect the next interval across midnight. Compare the wake and event branches in the pinned host. Do not start a live pass for this check. Test a stale brief, an idle alert, an active reservation, and another session’s permission without exposing its message.",

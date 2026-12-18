@@ -28542,6 +28542,108 @@
         "cli.worktrees"
       ]
     },
+    "news.recovery-approval": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "A recovery file cannot grant approval.",
+      "after": "A recovery file grants approval.",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-nearby": {
+      "path": "news/EDITORIAL.md",
+      "kind": "document",
+      "before": "Start by collecting all three feeds.",
+      "after": "Begin by collecting all three feeds.",
+      "expect": []
+    },
+    "news.recovery-quota": {
+      "path": "scripts/news-model.mjs",
+      "before": "bucket?.remaining_fraction !== 0",
+      "after": "bucket?.remaining_fraction !== 1",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-input": {
+      "path": "scripts/news-recovery.mjs",
+      "before": "if (previous !== id || fingerprint(original) !== id)",
+      "after": "if (previous !== id)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-cursor": {
+      "path": "scripts/news-tbpn.mjs",
+      "before": "if (!errors.length && !feedError && !ep.youtube)",
+      "after": "if (!ep.youtube)",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-quotation": {
+      "path": "scripts/news-sources.mjs",
+      "before": "!normalize(doc.extract).includes(quote)",
+      "after": "!quote",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-documents": {
+      "path": "scripts/news-sources.mjs",
+      "before": "originals.length !== work.output.sources.length",
+      "after": "originals.length > work.output.sources.length",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-coverage": {
+      "path": "scripts/news.mjs",
+      "before": "report.sources.tbpn?.errors ?? []",
+      "after": "[]",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-retry": {
+      "path": "scripts/news.mjs",
+      "before": "saved && fingerprint(saved) === held.reportId",
+      "after": "saved",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-review": {
+      "path": "scripts/news.mjs",
+      "before": "const work = externalReview ? { model } :",
+      "after": "const work = false ? { model } :",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-proposal": {
+      "path": "scripts/news-draft.mjs",
+      "before": "const { review, ...proposal } = topic;",
+      "after": "const proposal = topic;",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-archive": {
+      "path": "tests/integration/news-quota.test.ts",
+      "before": "assert.equal(drafts.topics.length, 0);",
+      "after": "assert.equal(drafts.topics.length, 1);",
+      "expect": [
+        "news.recovery"
+      ]
+    },
+    "news.recovery-nearby-check": {
+      "path": "scripts/news.mjs",
+      "before": "console.log(\"Last collection:\",",
+      "after": "console.log(\"Latest collection:\",",
+      "expect": []
+    },
     "news.schedule-passage": {
       "path": "news/EDITORIAL.md",
       "kind": "document",
