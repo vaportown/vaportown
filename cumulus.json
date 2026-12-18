@@ -24763,28 +24763,28 @@
           "path": "scripts/missions-editorial.mjs",
           "range": {
             "start": "function dailyWake(spec, now = Date.now()) {",
-            "end": "function cmdStatus() {"
+            "end": "function inspectPass(live, issues) {"
           }
         },
         {
           "path": "scripts/missions-editorial.mjs",
           "range": {
-            "start": "function cmdStatus() {",
+            "start": "function inspectPass(live, issues) {",
             "end": "function resolveCanonicalCwd(args) {"
           }
         },
         {
           "path": "scripts/missions-editorial.mjs",
           "range": {
-            "start": "const wakeArgs = spec.everySeconds",
-            "end": "...wakeArgs,"
+            "start": "function listExistingMissions() {",
+            "end": "function buildlogRules(spec, targetCwd, stages) {"
           }
         },
         {
           "path": "scripts/missions-editorial.mjs",
           "range": {
-            "start": "const wakeObj = spec.dailyUtc",
-            "end": "runVapor([\"mission\", \"edit\", spec.missionId, \"--brief-stdin\"], `${JSON.stringify(nextBrief)}\\n`);"
+            "start": "function cmdSetup(args) {",
+            "end": "cmdStatus(specs);"
           }
         },
         {
@@ -24838,8 +24838,12 @@
           "pointer": "/stages/3/verification"
         },
         {
-          "path": "scripts/missions-editorial.mjs",
-          "line": "const fields = editorialBrief(spec, targetCwd);"
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "if cmd == \"command\" && tail == [\"--json-stdin\"] {",
+            "end": "let result = client.mission_command(&command).await?;"
+          }
         },
         {
           "path": "scripts/missions-editorial.mjs",

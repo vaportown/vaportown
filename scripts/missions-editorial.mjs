@@ -14,6 +14,7 @@
  */
 
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,29 +42,63 @@ function runVapor(args, stdinText) {
 }
 
 function listExistingMissions() {
-  const raw = runVapor(["mission", "list", "--json"]);
-  const parsed = JSON.parse(raw);
   const byId = new Map();
-  for (const m of parsed.missions ?? []) {
-    byId.set(m.id, m);
-  }
-  return { host: parsed.host, byId };
+  const seen = new Set();
+  let host;
+  let cursor;
+  do {
+    const args = cursor ? ["--after", cursor] : [];
+    const page = JSON.parse(runVapor(["mission", "list", ...args, "--json"]));
+    if (!page.host || (host && host !== page.host)) throw new Error("Mission host changed during listing.");
+    host = page.host;
+    for (const m of page.missions) {
+      if (m.host && m.host !== host) throw new Error("Mission host changed during listing.");
+      if (byId.has(m.id)) throw new Error("Duplicate Mission in listing.");
+      byId.set(m.id, m);
+    }
+    cursor = page.next_cursor;
+    if (cursor && seen.has(cursor)) throw new Error("Mission listing returned a repeated cursor.");
+    seen.add(cursor);
+  } while (cursor);
+  return { host, byId };
+}
+
+function waitingForReply(wake) {
+  return wake?.kind === "question" || (wake?.kind === "event" && wake.key?.startsWith("vapor.request.v1/"));
+}
+
+function eventWake(spec) {
+  if (!spec.wakeEventKey) throw new Error("The Mission needs an event key.");
+  return { kind: "event", key: spec.wakeEventKey };
+}
+
+function buildlogRules(spec, targetCwd, stages) {
+  return [
+    "Keep the main checkout at " + targetCwd + " untouched. Fetch origin main, create a fresh worktree based on origin/main, install pinned dependencies, and read AGENTS.md and buildlog/EDITORIAL.md there. " +
+      "Verify owner approval for the sources and reporting period before reading local records. Respect the fixed prompt archive. Keep private records out of the worktree. " +
+      "If there is nothing to publish, checkpoint without opening a pull request. For approved updates, open a pull request, follow the project's review and landing requirements, and remove the clean task worktree when done.",
+    spec.summary,
+    "Follow the editorial playbook in `buildlog/EDITORIAL.md`.",
+    stages,
+    spec.forumEscalation,
+    'For each checkpoint, first state the outcome and any blocker in one short sentence. Put supporting evidence below it. Use goals for source coverage, attribution, and publication. ' +
+      'Mark only verified steps done. Give the next open goal a specific action. Use work_class "routine" for a counts-only check, "complex" for reconciliation, and "taste" for chapter selection or writing. ' +
+      'Keep "taste" for the next full pass. When waiting on a Forum question, keep its ID in next_wake. Otherwise set next_wake to ' + JSON.stringify(eventWake(spec)) + ".",
+  ].join("\n\n");
 }
 
 function buildInstructions(spec, targetCwd) {
   const stageLines = spec.stages
     .map(({ step, verification, command }) => `${step}\n${verification}\n\`${command}\``)
     .join("\n\n");
-  const workspaceRule =
-    spec.missionId === "vaportown-news"
-      ? [
-          "Leave the main checkout at " + targetCwd + " untouched. Fetch origin main and use a fresh sibling worktree based on origin/main next to vapor-spec.",
-          "Install the pinned dependencies there. Read AGENTS.md and news/EDITORIAL.md before the reporting pass.",
-          "Use the approved network path. Keep all captures and search notes outside the worktree.",
-          "If there is nothing to publish, close out with the coverage report. Save the next wake before removing the clean task worktree.",
-          "", "",
-        ].join("\n")
-      : "";
+  if (spec.missionId === "vaportown-buildlog") return buildlogRules(spec, targetCwd, stageLines);
+  const workspaceRule = [
+    "Leave the main checkout at " + targetCwd + " untouched. Fetch origin main and use a fresh sibling worktree based on origin/main next to vapor-spec.",
+    "Install the pinned dependencies there. Read AGENTS.md and news/EDITORIAL.md before the reporting pass.",
+    "Use the approved network path. Keep all captures and search notes outside the worktree.",
+    "If there is nothing to publish, close out with the coverage report. Save the next wake before removing the clean task worktree.",
+    "", "",
+  ].join("\n");
   return [
     `${workspaceRule}${spec.summary}`,
     "",
@@ -96,8 +131,31 @@ function editorialBrief(spec, targetCwd) {
   };
 }
 
-function cmdStatus() {
-  const specs = loadMissionSpecs();
+function inspectPass(live, issues) {
+  const runs = JSON.parse(runVapor(["mission", "passes", live.id])).passes;
+  const pass = runs.find(p => p.id === live.active_run_id);
+  const age = pass ? Math.floor((Date.now() / 1000 - pass.started_at_secs) / 60) : null;
+  console.log(`    Current pass ${pass?.state ?? "unknown"} (${age ?? "?"} min)`);
+  if (!pass) issues.push("active pass not found");
+  else if (pass.state === "checkpointed" && age > 30) issues.push("checkpointed pass still holds reservation");
+  else if (age > 120) issues.push("pass still reserved after two hours");
+  if (pass?.state === "running") {
+    // A live reservation can outlast a failed automatic answer.
+    // The top-level needs_you count covers the entire host.
+    try {
+      const { notifications } = JSON.parse(runVapor(["notification", "ls", "--session", pass.id]));
+      for (const need of ["permission", "question", "error"]) {
+        if (notifications.some(n => n.refs?.session === pass.id && n.state === "open" && n.need === need)) {
+          issues.push(need + " in " + pass.id + " (check the terminal before retrying)");
+        }
+      }
+    } catch {
+      issues.push("could not check pending notifications for this pass");
+    }
+  }
+}
+
+function cmdStatus(specs = loadMissionSpecs()) {
   let doctor;
   try {
     doctor = JSON.parse(runVapor(["doctor", "--json"]));
@@ -111,58 +169,42 @@ function cmdStatus() {
     const live = byId.get(spec.missionId);
     if (!live) {
       console.log(`  [unregistered] ${spec.missionId} (${spec.targetRoute}) -> run: npm run missions:editorial -- setup`);
-    } else {
-      const wake = live.brief?.wake;
-      const due = (wake?.next_at_secs ?? wake?.at_secs) * 1000;
-      const next = Number.isFinite(due) ? new Date(due).toISOString() : "unscheduled";
-      const balanceFuel = Number(live.balance_microfuel ?? 0) / 1_000_000;
-      const wakeDesc =
-        live.brief?.wake?.kind === "event"
-          ? `event:${live.brief.wake.key}`
-          : live.brief?.wake?.kind === "interval"
-            ? `interval:${live.brief.wake.every_secs}s`
-            : live.brief?.wake?.kind ?? "manual";
-      console.log(
-        `  [${live.status}] ${spec.missionId} (${spec.targetRoute}) · rev=${live.revision} · class=${live.brief?.work_class} · balance=${balanceFuel} fuel · wake=${wakeDesc} · next=${next}`,
-      );
+      continue;
+    }
+    const wake = live.brief?.wake;
+    const waiting = waitingForReply(wake);
+    const due = (wake?.next_at_secs ?? wake?.at_secs) * 1000;
+    const next = Number.isFinite(new Date(due).getTime()) ? new Date(due).toISOString() : "unscheduled";
+    const balanceFuel = Number(live.balance_microfuel ?? 0) / 1_000_000;
+    const wakeDesc = waiting
+      ? "awaiting reply"
+      : wake?.kind === "event"
+        ? `event:${wake.key}`
+        : wake?.kind === "interval"
+          ? `interval:${wake.every_secs}s`
+          : wake?.kind ?? "manual";
+    console.log(
+      `  [${live.status}] ${spec.missionId} (${spec.targetRoute}) · rev=${live.revision} · class=${live.brief?.work_class} · balance=${balanceFuel} fuel · wake=${wakeDesc} · next=${next}`,
+    );
+    const issues = [];
+    if (live.status !== "active" && (spec.dailyUtc || live.status !== "paused")) issues.push("inactive");
+    const expected = editorialBrief(spec, live.brief?.cwd);
+    if (!live.brief?.cwd || Object.entries(expected).some(([k, value]) => live.brief[k] !== value)) {
+      issues.push("brief differs from this checkout (compare with origin/main)");
+    }
+    if (!waiting) {
       if (spec.dailyUtc) {
-        const issues = [];
-        if (live.status !== "active") issues.push("inactive");
-        const expected = editorialBrief(spec, live.brief?.cwd);
-        if (!live.brief?.cwd || Object.entries(expected).some(([k, value]) => live.brief[k] !== value)) {
-          issues.push("brief differs from this checkout (compare with origin/main)");
-        }
         if (wake?.kind !== "interval" || wake.every_secs !== spec.everySeconds ||
             next.slice(11, 19) !== spec.dailyUtc + ":00") issues.push("schedule differs");
         if (!live.active_run_id && Date.now() > due + 15 * 60_000) issues.push("wake overdue");
-        if (live.active_run_id) {
-          const runs = JSON.parse(runVapor(["mission", "passes", spec.missionId])).passes;
-          const pass = runs.find(p => p.id === live.active_run_id);
-          const age = pass ? Math.floor((Date.now() / 1000 - pass.started_at_secs) / 60) : null;
-          console.log(`    Current pass ${pass?.state ?? "unknown"} (${age ?? "?"} min)`);
-          if (!pass) issues.push("active pass not found");
-          else if (pass.state === "checkpointed" && age > 30) issues.push("checkpointed pass still holds reservation");
-          else if (age > 120) issues.push("pass still reserved after two hours");
-          if (pass?.state === "running") {
-            // A live reservation can outlast a failed automatic answer.
-            // The top-level needs_you count covers the entire host.
-            try {
-              const { notifications } = JSON.parse(runVapor(["notification", "ls", "--session", pass.id]));
-              for (const need of ["permission", "question", "error"]) {
-                if (notifications.some(n => n.refs?.session === pass.id && n.state === "open" && n.need === need)) {
-                  issues.push(need + " in " + pass.id + " (check the terminal before retrying)");
-                }
-              }
-            } catch {
-              issues.push("could not check pending notifications for this pass");
-            }
-          }
-        }
-        if (issues.length) {
-          console.warn(`    Needs attention: ${issues.join(", ")}`);
-          process.exitCode = 2;
-        }
+      } else if (!isDeepStrictEqual(wake, eventWake(spec))) {
+        issues.push("schedule differs");
       }
+    }
+    if (live.active_run_id) inspectPass(live, issues);
+    if (issues.length) {
+      console.warn(`    Needs attention: ${issues.join(", ")}`);
+      process.exitCode = 2;
     }
   }
 }
@@ -198,70 +240,41 @@ function cmdSetup(args) {
       s.missionId === `vaportown-${onlyTarget}`,
   );
   if (!specs.length) throw new Error("No matching editorial Mission.");
-  const { byId } = listExistingMissions();
-  if (args.includes("--update-only") && specs.some(s => !byId.has(s.missionId))) {
-    throw new Error("Missing Mission. Update-only setup cannot create one.");
-  }
-
+  const { host, byId } = listExistingMissions();
+  // Check every selected Mission before writing the first one.
   for (const spec of specs) {
-    const fields = editorialBrief(spec, targetCwd);
-    const existing = byId.get(spec.missionId);
-    if (spec.dailyUtc) dailyWake(spec);
-    const wakeArgs = spec.everySeconds
-      ? ["--every", String(spec.everySeconds)]
-      : ["--event", spec.wakeEventKey];
-    if (!existing) {
-      runVapor([
-        "mission",
-        "create",
-        spec.missionId,
-        fields.instructions,
-        "--title",
-        spec.title,
-        "--project",
-        "vaportown",
-        "--cwd",
-        targetCwd,
-        "--class",
-        spec.workClass,
-        "--daily-fuel",
-        String(spec.dailyFuel),
-        "--capacity",
-        String(spec.capacityFuel),
-        "--estimate",
-        String(spec.estimateFuel),
-        ...wakeArgs,
-      ]);
-      console.log(`  [created] ${spec.missionId} (${spec.targetRoute}) -> cwd=${targetCwd}`);
+    const current = byId.get(spec.missionId);
+    if (!current && args.includes("--update-only")) throw new Error("Missing Mission. Update-only setup cannot create one.");
+    if (current?.active_run_id) {
+      const name = spec.dailyUtc ? "News" : "Buildlog";
+      throw new Error(`Wait for the active ${name} pass to finish before setup.`);
     }
-    if (existing || spec.dailyUtc) {
-      const current = JSON.parse(runVapor(["mission", "show", spec.missionId, "--json"]));
-      if (spec.dailyUtc && current.active_run_id) throw new Error("Wait for the active News pass to finish before setup.");
-      const wakeObj = spec.dailyUtc
-        ? dailyWake(spec)
-        : spec.everySeconds
-        ? {
-            kind: "interval",
-            every_secs: spec.everySeconds,
-            ...(current.brief?.wake?.kind === "interval" && current.brief.wake.next_at_secs
-              ? { next_at_secs: current.brief.wake.next_at_secs }
-              : {}),
-          }
-        : { kind: "event", key: spec.wakeEventKey };
-      const nextBrief = {
-        ...current.brief,
-        ...fields,
-        wake: wakeObj,
-      };
-      if (isDeepStrictEqual(current.brief, nextBrief)) {
-        console.log(`  [unchanged] ${spec.missionId}`);
-        continue;
-      }
-      runVapor(["mission", "edit", spec.missionId, "--brief-stdin"], `${JSON.stringify(nextBrief)}\n`);
-      console.log(`  [updated] ${spec.missionId} (${spec.targetRoute}) -> rev=${current.revision + 1}`);
-    }
+    if (waitingForReply(current?.brief?.wake)) throw new Error(`Wait for a reply to ${spec.missionId} before setup.`);
+    if (current?.status === "ended") throw new Error(`${spec.missionId} has ended.`);
   }
-  cmdStatus();
+  for (const spec of specs) {
+    const current = byId.get(spec.missionId);
+    const fields = editorialBrief(spec, targetCwd);
+    const wake = spec.dailyUtc ? dailyWake(spec) : eventWake(spec);
+    const brief = { ...current?.brief, ...fields, wake };
+    if (isDeepStrictEqual(current?.brief, brief)) {
+      console.log(`  [unchanged] ${spec.missionId}`);
+      continue;
+    }
+    // Submit the wake with the brief and the revision we inspected. A pass
+    // starting or a person editing in the meantime must invalidate this write.
+    // spec[impl mission.revision.rises]
+    const command = {
+      request_id: randomUUID(),
+      host,
+      mission_id: spec.missionId,
+      expected_revision: current?.revision ?? 0,
+      action: { kind: current ? "edit" : "create", brief },
+    };
+    const updated = JSON.parse(runVapor(["mission", "command", "--json-stdin"], JSON.stringify(command)));
+    console.log(`  [${current ? "updated" : "created"}] ${spec.missionId} (${spec.targetRoute}) -> rev=${updated.revision}`);
+  }
+  cmdStatus(specs);
 }
 
 function cmdSignal(args) {

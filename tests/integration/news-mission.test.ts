@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { it } from "node:test";
+import { it, type TestContext } from "node:test";
 
 const script = "scripts/missions-editorial.mjs";
 
@@ -25,7 +25,7 @@ it("anchors each daily wake to the next 23:45 UTC, including late checkpoints an
   }
 });
 
-it("applies only the intended Mission, preserves unrelated fields and diagnoses an abandoned reservation", t => {
+function fixture(t: TestContext, target: "news" | "buildlog") {
   const home = mkdtempSync(join(tmpdir(), "news-mission-"));
   t.after(() => rmSync(home, { force: true, recursive: true }));
   // Restrict PATH to the recording substitute and Node itself. This test
@@ -37,7 +37,7 @@ it("applies only the intended Mission, preserves unrelated fields and diagnoses 
   const clock = "data:text/javascript,Date.now=()=>" + Date.parse(before);
   const read = () => JSON.parse(readFileSync(file, "utf8"));
   const write = (value: unknown) => writeFileSync(file, JSON.stringify(value));
-  write({ missions: [] });
+  write({ host: "studio", target: "vaportown-" + target, missions: [] });
   writeFileSync(bin, "#!" + process.execPath + "\n" + String.raw`
 const fs = require("node:fs");
 const args = process.argv.slice(2);
@@ -50,22 +50,45 @@ else if (group === "notification") {
   console.log(JSON.stringify({ needs_you: 12, notifications: data.notifications ?? [] }));
 }
 else if (group !== "mission") throw Error("unexpected group");
-else if (cmd === "list") console.log(JSON.stringify(data));
-else if (id !== "vaportown-news") throw Error("wrong target");
-else if (cmd === "create") {
-  data.missions.push({ id, revision: 1, status: "active", brief: { note: "preserve" } });
-} else if (cmd === "show") console.log(JSON.stringify(data.missions[0]));
-else if (cmd === "edit") {
-  if (args[3] !== "--brief-stdin") throw Error("expected brief");
-  data.missions[0].brief = JSON.parse(fs.readFileSync(0, "utf8"));
-  data.missions[0].revision++;
-} else if (cmd === "passes") console.log(JSON.stringify({ passes: data.passes }));
+else if (cmd === "list") {
+  if (data.page && !args.includes("--after")) console.log(JSON.stringify(data.page));
+  else {
+    if (data.page && args[args.indexOf("--after") + 1] !== data.page.next_cursor) throw Error("wrong cursor");
+    console.log(JSON.stringify(data));
+  }
+}
+else if (cmd === "command") {
+  if (id !== "--json-stdin") throw Error("expected command");
+  const c = JSON.parse(fs.readFileSync(0, "utf8"));
+  if (c.mission_id !== data.target || c.host !== data.host || !c.request_id) throw Error("wrong command target");
+  const current = data.missions[0];
+  if (data.race) {
+    current.revision++;
+    current.brief.instructions = "another edit";
+    fs.writeFileSync("snapshot.json", JSON.stringify(data));
+  }
+  if (c.expected_revision !== (current?.revision ?? 0)) throw Error("revision conflict");
+  if (c.action.kind === "create" && !current) {
+    data.missions.push({ id: c.mission_id, revision: 1, status: "active", brief: c.action.brief });
+  } else if (c.action.kind === "edit" && current) {
+    current.brief = c.action.brief;
+    current.revision++;
+  } else throw Error("unexpected action");
+  console.log(JSON.stringify(data.missions[0]));
+}
+else if (id !== data.target) throw Error("wrong target");
+else if (cmd === "passes") console.log(JSON.stringify({ passes: data.passes }));
 else if (cmd !== "wake") throw Error("unexpected subcommand");
 fs.writeFileSync("snapshot.json", JSON.stringify(data));
 `, { mode: 0o700 });
   const run = (...args: string[]) => spawnSync(process.execPath, ["--import", clock, join(process.cwd(), script), ...args], {
     cwd: home, encoding: "utf8", timeout: 8000, env: { HOME: home, PATH: home },
   });
+  return { home, before, calls, read, write, run };
+}
+
+it("applies only the intended Mission, preserves unrelated fields and diagnoses an abandoned reservation", t => {
+  const { home, before, calls, read, write, run } = fixture(t, "news");
   const originalMissions = read();
   for (const target of ["vision", "vaportown-vision", "prompts"]) {
     const rejected = run("setup", "--only", target, "--cwd", home);
@@ -86,7 +109,7 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   const expected = { kind: "interval", every_secs: 86400, next_at_secs: Date.parse("2026-12-15T23:45:00Z") / 1000 };
   const initial = read();
   assert.deepEqual(initial.missions[0].brief.wake, expected);
-  assert.equal(initial.missions[0].brief.note, "preserve");
+  assert.equal(initial.missions[0].revision, 1);
   assert.match(initial.missions[0].brief.instructions, /news:collect/);
   assert.match(initial.missions[0].brief.instructions, /Inspect posts\.json/);
   assert.match(initial.missions[0].brief.instructions, /news:posts -- --check/);
@@ -106,18 +129,19 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   assert.doesNotMatch(drift.stderr + drift.stdout, /private notes/);
   assert.deepEqual(read(), drifted);
   initial.missions[0].brief.wake = { kind: "interval", every_secs: 14400, next_at_secs: 111 };
+  initial.missions[0].brief.note = "preserve";
   write(initial);
   const updated = run(...setup, "--update-only");
   assert.equal(updated.status, 0, updated.stderr);
   assert.deepEqual(read().missions[0].brief.wake, expected);
-  assert.equal(read().missions[0].revision, 3);
+  assert.equal(read().missions[0].brief.note, "preserve");
+  assert.equal(read().missions[0].revision, 2);
   assert.match(run(...setup, "--update-only").stdout, /unchanged/);
-  assert.equal(read().missions[0].revision, 3);
+  assert.equal(read().missions[0].revision, 2);
   assert.equal(run("signal", "news").status, 0);
   const captured = readFileSync(calls, "utf8").trim().split("\n").map(line => JSON.parse(line));
   assert.deepEqual(captured.at(-1), ["mission", "wake", "vaportown-news"]);
-  assert.equal(captured.filter(call => call[1] === "create").length, 1);
-  assert.equal(captured.filter(call => call[1] === "edit").length, 2);
+  assert.equal(captured.filter(call => call[1] === "command").length, 2);
 
   const occupied = read();
   occupied.missions[0].active_run_id = "current";
@@ -153,4 +177,87 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   assert.notEqual(refuse.status, 0);
   assert.match(refuse.stderr, /active News pass/);
   assert.deepEqual(read(), occupied);
+});
+
+it("finds Buildlog after the first page and checks its brief, event, and current pass", t => {
+  const { home, before, calls, read, write, run } = fixture(t, "buildlog");
+  const data = read();
+  data.page = { host: data.host, missions: [], next_cursor: "earlier" };
+  data.missions.push({
+    id: data.target, status: "paused", revision: 4,
+    brief: { cwd: home, instructions: "private notes", note: "preserve", wake: { kind: "interval", every_secs: 43200 } },
+  });
+  write(data);
+  const drift = run("status");
+  assert.equal(drift.status, 2, drift.stdout);
+  assert.match(drift.stderr, /brief differs.*schedule differs/);
+  assert.doesNotMatch(drift.stdout + drift.stderr, /private notes/);
+  assert.deepEqual(read(), data);
+  const setup = ["setup", "--only", "buildlog", "--cwd", home, "--update-only"];
+  const repaired = run(...setup);
+  assert.equal(repaired.status, 0, repaired.stderr);
+  const updated = read();
+  const live = updated.missions[0];
+  assert.equal(live.revision, 5);
+  assert.equal(live.status, "paused");
+  assert.equal(live.brief.note, "preserve");
+  assert.deepEqual(live.brief.wake, { kind: "event", key: "buildlog.refresh" });
+  for (const phrase of ["fresh worktree", "owner approval", "fixed prompt archive", "buildlog:check", "next_wake", "buildlog.refresh"]) {
+    assert.ok(live.brief.instructions.includes(phrase), phrase);
+  }
+  live.status = "active";
+  write(updated);
+  assert.match(run(...setup).stdout, /unchanged/);
+  assert.equal(run("status").status, 0);
+  live.brief.wake.key = "old.refresh";
+  write(updated);
+  assert.match(run("status").stderr, /schedule differs/);
+  live.active_run_id = "reserved";
+  updated.passes = [{ id: "reserved", state: "checkpointed", started_at_secs: Date.parse(before) / 1000 - 5400 }];
+  write(updated);
+  assert.match(run("status").stderr, /holds reservation/);
+  assert.match(run(...setup).stderr, /active Buildlog pass/);
+  assert.deepEqual(read(), updated);
+  const captured = readFileSync(calls, "utf8").trim().split("\n").map(line => JSON.parse(line));
+  assert.ok(captured.every(call => !["resume", "signal", "wake", "grant", "create"].includes(call[1])));
+  assert.equal(captured.filter(call => call[1] === "command").length, 1);
+});
+
+it("refuses stale setup, repeated cursors, and inventory pages from another host", t => {
+  const { home, read, write, run } = fixture(t, "buildlog");
+  const data = read();
+  const setup = ["setup", "--only", "buildlog", "--cwd", home, "--update-only"];
+  data.missions.push({ id: data.target, revision: 6, status: "paused", brief: { cwd: home } });
+  data.page = { host: "other", missions: [], next_cursor: "earlier" };
+  write(data);
+  assert.match(run(...setup).stderr, /host changed/);
+  assert.deepEqual(read(), data);
+  data.page.host = data.host;
+  data.next_cursor = "earlier";
+  write(data);
+  assert.match(run(...setup).stderr, /repeated cursor/);
+  assert.deepEqual(read(), data);
+  delete data.next_cursor;
+  data.race = true;
+  write(data);
+  assert.match(run(...setup).stderr, /revision conflict/);
+  assert.equal(read().missions[0].brief.instructions, "another edit");
+});
+
+it("keeps a pending question or private reply through status and setup", t => {
+  const { home, read, write, run } = fixture(t, "news");
+  const setup = ["setup", "--only", "news", "--cwd", home];
+  assert.equal(run(...setup).status, 0);
+  const current = read();
+  for (const wake of [{ kind: "question", question_id: "private-id" }, { kind: "event", key: "vapor.request.v1/private-id" }]) {
+    current.missions[0].brief.wake = wake;
+    write(current);
+    const status = run("status");
+    assert.equal(status.status, 0, status.stderr);
+    assert.doesNotMatch(status.stdout + status.stderr, /private-id/);
+    const refused = run(...setup, "--update-only");
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stderr, /reply/);
+    assert.deepEqual(read(), current);
+  }
 });

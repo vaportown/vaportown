@@ -943,9 +943,9 @@
   },
   "news.schedule": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared the interval and wake handling with the pinned Mission CLI and store. tests/integration/news-mission.test.ts passed midnight and year rollover, update-only setup, stale instructions, repeated setup, preserved custom fields, and active-pass refusal. It checked open errors, questions and permissions on the correct session without returning the message body. The recording substitute confirmed only an explicit wake starts an early pass.",
-    "fingerprint": "a5967b7b7b4f67699348441b4dd806bef59112060100cd7edf1d64dc8b42fcab"
+    "date": "2026-12-18",
+    "evidence": "Compared scripts/missions-editorial.mjs and news/mission.json with the Mission command, wake, and signal paths in Vapor 05fb627e. Five integration tests covered the next 23:45 UTC across a year boundary, a stale brief, a later inventory page, an active reservation, session-specific alerts, private reply waits, and a revision conflict. In a temporary home with a separate daemon, each create saved its wake in revision 1. Repeating setup made no edits. Fixing a paused Buildlog preserved the News brief and started zero passes.",
+    "fingerprint": "0c641debd8c89e80416af2e8de5a4890e5fc9ac8cf7e00c5a24357794f5ac84c"
   },
   "plans.auth": {
     "assessment": "supported",
