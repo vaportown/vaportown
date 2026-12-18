@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-18T00:08:23.795Z"
+    "updatedAt": "2026-12-18T00:30:59.020Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -343,7 +343,8 @@
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-18"
-      }
+      },
+      "publishedTime": "2026-12-18T00:30:59.020Z"
     },
     {
       "slug": "php-december-2026-security-releases",
@@ -479,7 +480,8 @@
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-18"
-      }
+      },
+      "publishedTime": "2026-12-18T00:30:59.020Z"
     },
     {
       "slug": "go-1-28-string-int-conversion-go-fix",
@@ -589,7 +591,8 @@
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-18"
-      }
+      },
+      "publishedTime": "2026-12-18T00:30:59.020Z"
     },
     {
       "slug": "mistral-5-nano-flash-license",
@@ -689,7 +692,8 @@
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-18"
-      }
+      },
+      "publishedTime": "2026-12-18T00:30:59.020Z"
     },
     {
       "slug": "redis-linux-package-signing-key-rotation",

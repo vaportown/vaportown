@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/go-1-28-string-int-conversion-go-fix
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-17
+- Published: 2026-12-18T00:30:59.020Z
 - Discovery channels: Hacker News
 - Reading time: 1 min
 
