@@ -40,7 +40,7 @@ export const pins = {
   "mac-guide": { branch: "main", commit: "cebb0cb24f4b8086063873e981d0217c0b3979cd" },
   "browser-guide": { branch: "main", commit: "c2306552be4f70abc9dcb75570cd4da74e0ed681" },
   "trail-guide": { branch: "main", commit: "55339d6f57c5027e90c118d2ff12ad7e67a909df" },
-  "music-guide": { branch: "main", commit: "af5edbdf20a85187777773b98217c0855873dc8f" },
+  "music-guide": { branch: "main", commit: "47ef542efcba42f1c62d6703718ec5e1b3bfc983" },
   cumulus: { tag: "v" + CUMULUS_VERSION, commit: "082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
@@ -52,7 +52,7 @@ export const pins = {
   mac: { tag: "v" + MAC_VERSION, commit: "d67f4dbac5c5753a2c05adf265fbc36531db4cc8" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
-    commit: "af5edbdf20a85187777773b98217c0855873dc8f",
+    commit: "47ef542efcba42f1c62d6703718ec5e1b3bfc983",
   },
   // The host ships one companion. Its rate table can predate the standalone release.
   trail: { tag: "v0.6.10", commit: "4ecd36112f5e2aa63b45008e9ea2d11c537275c9" },
