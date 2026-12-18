@@ -36,6 +36,8 @@ Give readers a manual setup path and a copyable [Ask your agent](https://github.
 
 ## Choose the checks for your change
 
+For saved Music projects, serve a [fresh build on loopback](docs/engineering/journeys.md) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk play-saved-music`. Use macOS or Linux with the pinned Node and Playwright Chromium. The command uses a disposable session, removes it before playback, and keeps sound muted. Check the original and edit on both screens, the interrupted download and the long score.
+
 Read the linked procedure before editing that part of the site.
 
 | Change | Procedure |

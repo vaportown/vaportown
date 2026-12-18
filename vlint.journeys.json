@@ -262,6 +262,51 @@
         "scripts/fixtures/buildlog-essay-fixture.cjs"
       ]
     },
+    "play-saved-music": {
+      "title": "Play two saved takes after leaving a session",
+      "start": "Serve a fresh build on loopback and set VAPOR_URL. The packaged Music command saves two takes in a temporary session, retries an interrupted pin, and links the original while the edit has focus. The session is deleted before the browser opens.",
+      "steps": [
+        {
+          "action": "Open the original Spring link in a fresh browser and press Space.",
+          "expect": "The original keyboard part plays. The address contains only the score.",
+          "image": "take-original.png"
+        },
+        {
+          "action": "Open the edited take on a phone while the player download is interrupted.",
+          "expect": "Reload score is available and the address retains the edit.",
+          "image": "take-reload.png"
+        },
+        {
+          "action": "Tap Reload score and then Play.",
+          "expect": "The edited notes play without the original credit or any session files.",
+          "image": "take-edit.png"
+        },
+        {
+          "action": "Tap Play on the original link in another phone browser.",
+          "expect": "The first melody plays again. The controls fit at 320 pixels.",
+          "image": "take-original-phone.png"
+        },
+        {
+          "action": "Open the edit on desktop and press Space.",
+          "expect": "Only the revised keyboard part plays.",
+          "image": "take-edit-desktop.png"
+        },
+        {
+          "action": "Open a saved long arrangement on a phone and tap Play.",
+          "expect": "The full piece plays from the address fragment. The browser requests only the player path.",
+          "image": "take-long.png"
+        }
+      ],
+      "run": ["node", "scripts/music-saved-journey.cjs"],
+      "sources": [
+        "apps/web/music/player.html",
+        "apps/web/music/open/app.mjs",
+        "scripts/music-journey.cjs",
+        "scripts/fixtures/music-session.cjs",
+        "scripts/music-saved-journey.cjs",
+        "apps/web/package.json"
+      ]
+    },
     "listen-to-vapor-music": {
       "title": "Open a Vapor Music link, hear it grow, edit it and recover",
       "start": "Run npm run build, then serve the app on a loopback origin with npm --workspace @vaportown/web run preview. Set VAPOR_URL to that origin. The project's pinned Playwright Chromium with WebGL 2 is required; output is muted and the audio is measured at the master.",

@@ -1733,5 +1733,5 @@ async function run() {
     finally { await browser.close(); }
   }
 }
-module.exports = {launchMusicBrowser, observe, ready, tap, sounding, image};
+module.exports = {launchMusicBrowser, observe, ready, tap, sounding, image, synthOnly};
 if (require.main === module) run().catch(error => { console.error(error); process.exitCode = 1; });
