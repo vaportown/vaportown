@@ -1225,9 +1225,9 @@
   },
   "spec.windows": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Windows x86-64 job 151311000402 passed at 0.7.29. The workflow covers power, local storage, signed exchange, host health, and a sample session read over HTTP. The dated result describes a headless run. It makes no claim of an interactive Windows session or a 0.7.34 download.",
-    "fingerprint": "917ea6768eb74d044bcf70078c5671d822d215f59c653435c8526843a4210806"
+    "date": "2026-12-18",
+    "evidence": "Verified Windows 2025 jobs 149813223542, 151311000402 and 154066802663. The article describes 0.7.29. Job 151311000402 tested the identical tree 106a6772 before the release squash, including power, app storage, signed exchange, HTTP session and headless terminal steps. The current inventory also records the later 134 headless tests and a separate extracted ConPTY preview. That preview does not establish a signed installer.",
+    "fingerprint": "2b934e4f27c036b88abede6c712064ad0b5d1f6777a9923a03866f6e99512dcb"
   },
   "templates.cargo": {
     "assessment": "supported",
@@ -1375,9 +1375,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Looked up the title and trail rules in Vapor 0.7.44 and compared the linked examples. Cumulus 0.18.0 tests rejected an unknown citation and detected a different trusted commit even when the two local files agreed. Checked the pinned action on pull requests, its required job, and the web rollup. Of 53 critical web rules, 20 have verification and 33 lack it.",
-    "fingerprint": "4551b23dc27a5945730189021ac83f60a2e8794e348f03376b0b9de5ea3eef22"
+    "date": "2026-12-18",
+    "evidence": "Replayed session.title.generated and trail.identity.one-per-session against the 0.7.44 product pin. The trail lookup matched the current web checkout. The pull request workflow checks names and citations with the pinned spec action before building. Cumulus 0.18.0 rejected an unknown identifier in a disposable checkout. After changing a statement and its digest, local validation passed and the trusted 4c529840 check rejected the mismatch. Verified the critical web rollup and the title and trail references in the built guides.",
+    "fingerprint": "1a838167e5fbf55bce75b1b36055a3f9f18796c8780c2b58919340c326e877b3"
   },
   "tools.spec.citation": {
     "assessment": "supported",

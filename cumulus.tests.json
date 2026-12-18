@@ -17419,8 +17419,8 @@
     },
     "inventory.terminal": {
       "path": "platforms.json",
-      "before": "ten headless terminal session journeys",
-      "after": "ten interactive terminal session journeys",
+      "before": "headless session tests",
+      "after": "interactive session tests",
       "expect": [
         "spec.windows"
       ],
