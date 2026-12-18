@@ -1,11 +1,11 @@
 {
-  "version": "0.4.4",
+  "version": "0.4.5",
   "mac": {
-    "sha256": "a227f92bb6485fa3b5f0de5c4930bf8d4e9bbee01b0d83cd6aaad28df2b192a2",
-    "size": 122990230
+    "sha256": "99cef0333e52ee83a1835f746243dd9b23c1a3ab74f459588701f8517b2ea7ae",
+    "size": 122991454
   },
   "linux": {
-    "sha256": "8e781f8fee68bec1a73df6f10bb9fe747e277f9c2a7904c38f6493415daeaefe",
-    "size": 128156693
+    "sha256": "975053b437c264268de57fa13faae6fc560147ed077180e6fe01033839b177e9",
+    "size": 128155559
   }
 }

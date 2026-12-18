@@ -481,7 +481,7 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.15.0/vapor-music-2.15.0.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.15.1/vapor-music-2.15.1.tgz\"",
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v0.0.0/vapor-music-0.0.0.tgz\"",
       "expect": [
         "music.audio",
@@ -20211,7 +20211,7 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "\n    commit: \"47ef542efcba42f1c62d6703718ec5e1b3bfc983\",",
+      "before": "\n    commit: \"5391c9387e5f1f583f6720a7a51a38f320fd28cb\",",
       "after": "\n    commit: \"0000000000000000000000000000000000000000\",",
       "expect": [
         "music.cli"
