@@ -1,4 +1,30 @@
-import { MathUtils, Object3D, Quaternion, Vector3 } from "three";
+import { MathUtils, Object3D, Quaternion, SkinnedMesh, Vector3 } from "three";
+
+// The MPFB suit and neck have different weights at the collar. Give both
+// surfaces the same transition from torso to clavicle to sleeve in bind space.
+function bindShoulders(mesh: SkinnedMesh) {
+  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+  if (!position || !skinIndex || !skinWeight) return;
+  const index = (name: string) => mesh.skeleton.bones.findIndex(b => b.name === name);
+  const spine = index("Spine2");
+  const neck = index("Neck");
+  for (const side of ["Left", "Right"]) {
+    const shoulder = index(side + "Shoulder");
+    const arm = index(side + "Arm");
+    if (Math.min(spine, neck, shoulder, arm) < 0) continue;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i) * (side === "Left" ? 1 : -1);
+      const y = position.getY(i);
+      if (x < .04 || x > .29 || y < 1.26 || y > 1.515) continue;
+      const lift = MathUtils.smoothstep(x, .052, .19) * MathUtils.smoothstep(y, 1.26, 1.43);
+      const sleeve = MathUtils.smoothstep(x, .143, .262);
+      const collar = MathUtils.smoothstep(y, 1.425, 1.53);
+      const torso = (1 - sleeve) * (1 - lift);
+      skinIndex.setXYZW(i, spine, neck, shoulder, arm);
+      skinWeight.setXYZW(i, torso * (1 - collar), torso * collar, (1 - sleeve) * lift, sleeve);
+    }
+  }
+}
 
 export function makePose(root: Object3D) {
   root.updateMatrixWorld(true);
@@ -11,6 +37,7 @@ export function makePose(root: Object3D) {
   const rest = new Map<string, Quaternion>();
   const positions = new Map<string, Vector3>();
   root.traverse(node => {
+    if (node instanceof SkinnedMesh && /(\.body|casualsuit01)$/.test(node.material.name)) bindShoulders(node);
     rest.set(node.name, node.getWorldQuaternion(new Quaternion()));
     positions.set(node.name, node.getWorldPosition(new Vector3()));
   });
@@ -42,6 +69,12 @@ export function makePose(root: Object3D) {
       leg("UpLeg", "Leg", .61 * bend);
       leg("Leg", "Foot", -.39 * bend);
       orient(side + "Foot", new Quaternion());
+      // Share elevation with the clavicle. aim() below still targets the
+      // requested upper-arm angle in world space, not relative to this lift.
+      const elevation = .285 * MathUtils.smoothstep(raise, .35, 2.45);
+      const shoulder = joint(side + "Shoulder");
+      shoulder.quaternion.copy(rest.get("Spine2")!).invert().multiply(rest.get(shoulder.name)!)
+        .premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, sign), elevation));
       const upper = new Vector3(sign * Math.sin(raise), -Math.cos(raise), 0);
       aim(side + "Arm", side + "ForeArm", upper.clone());
       const forearm = upper.multiplyScalar(Math.cos(curl)).add(new Vector3(0, 0, Math.sin(curl)));

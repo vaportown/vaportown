@@ -44,7 +44,7 @@ async function start() {
   const chains = [joints];
   for (const side of ["Left", "Right"]) {
     chains.push(["Hips", ...["UpLeg", "Leg", "Foot", "ToeBase"].map(s => side + s)]);
-    chains.push(["Spine2", ...["Arm", "ForeArm", "Hand"].map(s => side + s)]);
+    chains.push(["Spine2", ...["Shoulder", "Arm", "ForeArm", "Hand"].map(s => side + s)]);
   }
   const endpoints = chains.flatMap(chain => chain.slice(1).flatMap((name, i) =>
     [model.getObjectByName(chain[i]!)!, model.getObjectByName(name)!]));
