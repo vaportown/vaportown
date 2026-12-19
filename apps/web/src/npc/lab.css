@@ -1,11 +1,11 @@
 * { box-sizing:border-box }
-body { margin:0;background:#f4f3ed;color:#142f2d;font:15px/1.45 "IBM Plex Sans",sans-serif }
+body { margin:0;background:#f4f3ed;color:#142f2d;font:15px/1.45 var(--font-role) }
 main { display:grid;grid-template-columns:1fr clamp(340px,31vw,465px);min-height:100svh }
 section { position:sticky;top:0;height:100svh;min-width:0;background:radial-gradient(ellipse at 52% 42%,#fcfcf2,#c4d4cb 76%,#acc2b9);overflow:hidden }
 header,.views,#message { position:absolute;display:flex;align-items:center;gap:14px }
 header { top:22px;left:24px;pointer-events:none }
 header a { pointer-events:auto;font-weight:bold;border-right:1px solid;padding-right:14px }
-header,button,h1,strong,label,select,.meter { font:14px/1.4 "OpenMono Nerd",monospace }
+header,button,h1,strong,label,select,.meter { font:14px/1.4 var(--font-role) }
 a { color:inherit;text-underline-offset:3px }
 #scene { width:100%;height:100%;display:block;touch-action:none;cursor:grab }
 #scene:active { cursor:grabbing }

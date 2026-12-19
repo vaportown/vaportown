@@ -23,6 +23,7 @@
     "content:plans": "node --import tsx scripts/content-plans.mjs",
     "content:verify": "node --import tsx scripts/verify-content.mjs && node --import tsx --test tests/content-upstream.test.ts tests/resource-links.test.ts",
     "typecheck": "tsc -b",
+    "test:npc": "node scripts/npc-browser.mjs",
     "test:unit": "node --import tsx --test packages/*/test/*.test.ts",
     "test:pbt": "node --import tsx --test tests/pbt/*.test.ts",
     "test:auth-oracle": "VAPOR_REQUIRE_AUTH_ORACLE=1 node --import tsx --test tests/pbt/auth-oracle.test.ts",
