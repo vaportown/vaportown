@@ -98,10 +98,25 @@ try {
         await canvas.screenshot({ path: `apps/web/dist/motion-${id}-${width}.png`, timeout: 5000 });
       }
       await page.click("#reset");
+      await page.route("**/npc/HSR*.glb", route => route.abort(), { times: 1 });
+      await page.click("#references");
+      await page.getByText(/Scan unavailable/).waitFor();
+      await page.locator("[data-scan]").first().click();
+      await page.click("#motions");
+      await page.click("#references");
+      for (const button of await page.locator("[data-scan]").all()) {
+        const id = await button.getAttribute("data-scan");
+        await button.click();
+        await page.waitForFunction(expected => document.querySelector("#scanStatus").textContent === expected, id);
+        await page.click("#face");
+        await canvas.screenshot({ path: `apps/web/dist/${id}-${width}.png`, timeout: 5000 });
+      }
+      await page.click("#reset");
       await page.evaluate(() => scrollTo(0, 0));
       if (width === 320) {
         await canvas.scrollIntoViewIfNeeded();
-        await page.touchscreen.tap(w / 2, h * .39);
+        const rect = await canvas.boundingBox();
+        await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height * .39);
         assert.notEqual(await page.textContent("#region"), "Choose a point");
       }
       assert.deepEqual(errors, []);

@@ -25,6 +25,19 @@
         <button id="motions" aria-controls="motion" aria-pressed="true">Motion</button>
         <button id="looks" aria-controls="appearance" aria-pressed="false">Avatar</button>
         <button id="contact" aria-controls="response" aria-pressed="false">Touch</button>
+        <button id="references" aria-controls="scans" aria-pressed="false">Scans</button>
+      </div>
+      <div id="scans" hidden>
+        <h2>Captured poses</h2>
+        <p>Rotate each scan or choose Face for a closer look. These are fixed poses without animation or touch simulation.</p>
+        <div id="subjects">
+          <button data-scan="HSR0081-Body-074">Hands on hips</button>
+          <button data-scan="HSR0102-Body-073">Standing stretch</button>
+          <button data-scan="HSR0042-Body-018">Hands together</button>
+        </div>
+        <p id="scanStatus" role="status"></p>
+        <p>Digital Reality Lab, <a href="https://huggingface.co/datasets/digitalrealitylab/HSRD-100">HSRD-100</a>.
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We reoriented the meshes, resized the textures and filled missing colors from neighboring surfaces.</p>
       </div>
       <div id="motion">
         <div class="row"><label for="move">Movement</label><button id="play">Play</button></div>
@@ -76,7 +89,7 @@
       <label for="load">Simulated load <output id="level">60%</output></label>
       <input id="load" type="range" min="1" max="100" value="60">
       </div>
-      <p>Hold a point on the body, then release to see it recover. Drag to turn the model. Pinch or scroll to zoom.</p>
+      <p><span id="pressHint">Hold a point on the body, then release to see it recover. </span>Drag to turn the model. Pinch or scroll to zoom.</p>
       <label for="find">Find a movement or avatar</label>
       <input type="search" id="find" placeholder="Try heels, walk or Mina" autocomplete="off">
       <div id="results" aria-live="polite"></div>
