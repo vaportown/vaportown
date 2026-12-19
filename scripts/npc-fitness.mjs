@@ -23,7 +23,10 @@ try {
         await page.waitForTimeout(310);
         await page.screenshot({path:`apps/web/dist/fitness-${name}-${width}.png`,fullPage:true});
       };
-      if(!live) await page.route("**/npc/contours.bin",route=>route.fulfill({body:"bad table"}),{times:1});
+      if(!live) {
+        await page.route("**/npc/contours.bin",route=>route.fulfill({body:"bad table"}),{times:1});
+        await page.route("**/npc/training.bin",route=>route.fulfill({body:"bad body"}),{times:1});
+      }
       await page.goto(url.href);
       if(!live) await page.getByRole("button",{name:"Retry"}).click();
       await page.waitForFunction(()=>document.querySelector("#status")?.textContent==="");
@@ -43,7 +46,8 @@ try {
       await page.click('#angles button:first-child');
       await page.selectOption("#expression","2");
       await page.selectOption("#style","1");
-      await page.selectOption("#kit","2");
+      await page.selectOption("#top","1");
+      await page.selectOption("#bottom","1");
       await page.selectOption("#definition","2");
       await page.selectOption("#footwear","1");
       await page.selectOption("#ratio","2");
@@ -76,6 +80,33 @@ try {
       await save("bend");
       await page.click("#layer");
       await page.click("#reset");
+      // Exposed training apparel on women and men.
+      await page.selectOption("#top","2");
+      await page.selectOption("#bottom","2");
+      await page.selectOption("#definition","2");
+      await save("bra");
+      await page.click('[value="3.14"]');
+      await save("bra-back");
+      await page.click('#angles button:first-child');
+      await page.click(width===320 ? '[value="three"]' : '[value="nine"]');
+      await page.selectOption("#people","2");
+      const men=["Eli","Kai","Omar","Theo","Ravi","Jon","Max","Sam","Leo"];
+      const shown=await page.$$eval("#cast button",list=>list.map(b=>b.firstChild.textContent));
+      assert.ok(shown.length && shown.every(name=>men.includes(name)),shown.join());
+      await page.click("#cast button:first-child");
+      await page.click('[value="one"]');
+      assert.equal(await page.locator('#top option[value="2"]').textContent(),"No top");
+      assert.ok(await page.locator("#length").isHidden());
+      assert.equal(await page.textContent("#athlete"),shown[0]);
+      await page.selectOption("#top","2");
+      await page.selectOption("#bottom","2");
+      await page.selectOption("#definition","2");
+      await save("bare");
+      await page.click('[value="1.57"]');
+      await save("bare-side");
+      await page.click('#angles button:first-child');
+      await page.click("#reset");
+      await page.selectOption("#people","0");
       await page.selectOption("#set","1");
       await page.click('[value="three"]');
       await page.click("#play");

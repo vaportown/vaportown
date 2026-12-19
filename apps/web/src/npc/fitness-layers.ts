@@ -126,9 +126,11 @@ export function contourShader(shader:T.WebGLProgramParametersWithUniforms,field:
     transformed+=segmentOffset*kneeShift;`);
 }
 
-export function outerLayer(suit:T.SkinnedMesh,field:ReturnType<typeof bindContours>,tint:T.Color) {
-  const material=new T.MeshStandardMaterial({roughness:.73,side:T.DoubleSide});
-  const style={value:0};
+// Style 1 is shorts over the tights, style 2 a zip jacket over the tee.
+export function outerLayer(suit:T.SkinnedMesh,field:ReturnType<typeof bindContours>,tint:T.Color,kind:1|2) {
+  const material=new T.MeshStandardMaterial({roughness:.73,side:T.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+  const style={value:kind};
   const geometry=suit.geometry.clone();
   // Offset in bind space before skinning, so the fitted layer shares the
   // underlying seam weights but retains its own hem, silhouette and material.
@@ -162,13 +164,12 @@ export function outerLayer(suit:T.SkinnedMesh,field:ReturnType<typeof bindContou
       diffuseColor.rgb=mix(fabric,vec3(.86,.83,.73),trim*.86);`);
   };
   const shell=new T.SkinnedMesh(geometry,material);
-  shell.name="Outerwear";
+  shell.name=kind===1 ? "Shorts" : "Jacket";
   shell.frustumCulled=false;
   shell.bind(suit.skeleton,suit.bindMatrix);
   suit.parent!.add(shell);
-  return (kit:number)=>{
-    style.value=kit;
-    shell.visible=kit!==0;
+  return (visible:boolean)=>{
+    shell.visible=visible;
     for(const name of ["position","normal","proximity"]) geometry.setAttribute(name,suit.geometry.getAttribute(name));
   };
 }

@@ -42,6 +42,7 @@
       <div class="bar">
         <div class="switch"><button id="prev" aria-label="Previous athlete">&larr;</button>
           <h2 id="athlete">Ari</h2><button id="next" aria-label="Next athlete">&rarr;</button></div>
+        <select id="people" aria-label="Cast"><option value="0">Mixed</option><option value="1">Women</option><option value="2">Men</option></select>
         <select id="set" aria-label="Preset group"><option value="0">Group A</option><option value="1">Group B</option><option value="2">Group C</option></select>
         <button id="reset">Reset</button>
       </div>
@@ -49,9 +50,10 @@
     </fieldset>
     <footer>
       <p>Each group starts with nine stature and build combinations. Choose a name to edit one athlete. Edits last until you reset or reload.</p>
-      <p>These adult women are variations of one <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md">CC0 MPFB rig</a>, not a population sample. The shorts and jacket fit over a shared training suit.</p>
+      <p>These adult women and men are variations of one <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md">CC0 MPFB rig</a>, not a population sample. Choose Mixed, Women, or Men to change the cast.</p>
+      <p>Tops and bottoms change independently. A sports bra, spandex shorts, or no top on men shows the torso and thigh beneath the training suit, rebuilt from the <a href="https://github.com/makehumancommunity/mpfb2/blob/232321450cb8f1090efb30dd70465c6749dc94d6/LICENSE.ASSETS.md">CC0 MPFB base mesh and shape targets</a> and bound to the same joints.</p>
       <p>Joint angles and a <a href="/npc/contours.bin" download>map of nearby reference muscles</a> shape the tights. The contours illustrate motion, not muscle force.</p>
-      <p>Trainers come off for floor poses, calf raises and the leg anatomy view.</p>
+      <p>Trainers come off for floor poses, calf raises, and the leg anatomy view.</p>
       <p>Floor poses use the standard thigh and shin lengths to keep the support points in place.</p>
       <p>Leg anatomy fits the <a href="/npc/atlas/">reference atlas</a> to the moving joints. It does not reconstruct individual anatomy or measure clinical motion.</p>
       <details><summary>Reference model credits</summary>
