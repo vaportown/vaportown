@@ -1,51 +1,49 @@
-# Skydive uses your Codex allowance even while it listens
+# Skydive’s free hour leaves your Codex allowance intact
 
-> OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.
+> OpenAI has added Windows support. Eligible Plus and Business Standard users can try Skydive for up to an hour a week until January 2.
 
 - Canonical URL: https://vapor.town/news/skydive-mac-chatgpt-codex-usage
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-15T23:00:28.290Z (Updated 2026-12-17T12:48:01.480Z)
+- Published: 2026-12-15T23:00:28.290Z (Updated 2026-12-19)
 - Discovery channels: TBPN, Hacker News
 - Reading time: 1 min
 
 ---
 
-Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.
+Eligible ChatGPT Plus and Business Standard users can try Skydive, OpenAI’s desktop assistant, for up to an hour a week without using their Codex allowance. On Pro and Business Premium, Skydive shares a limit with ChatGPT Work and Codex.
 
-[OpenAI](https://openai.com/index/meet-skydive) · [OpenAI Help Center](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac)
+[Skydive holiday promo](https://help.openai.com/en/articles/20001753-skydive-holiday-promo) · [Using Skydive on Mac and Windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)
 
 [OpenAI on X](https://x.com/OpenAI/status/2132580140375040288) · 2026-12-14\
 Steve Way tells Skydive where to cut a clip in Adobe Premiere, then asks it to move the clip into a new sequence.
 
-## Who can use it
+## Who gets the free hour
 
-OpenAI began rolling out Skydive on December 14 in the ChatGPT desktop app for macOS 26 and later. Business Premium seats have access wherever ChatGPT is available. Pro plans exclude the UK, Switzerland, and the European Economic Area.
+OpenAI is rolling out the offer gradually. Plus users qualify outside the European Economic Area, the UK, and Switzerland. Standard seats qualify wherever ChatGPT Business is available.
 
-Skydive needs permission to see the screen and a separate permission to click and type. You can ask it to point out a control before you let it make a change.
+OpenAI added Windows support on December 18. On Mac, you need macOS 26 or later. Open the ChatGPT desktop app and select Skydive in the eligible account or workspace.
 
-[OpenAI](https://openai.com/index/meet-skydive) · [OpenAI Help Center](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac)
+[Skydive holiday promo](https://help.openai.com/en/articles/20001753-skydive-holiday-promo) · [Using Skydive on Mac and Windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) · [OpenAI](https://openai.com/index/meet-skydive)
 
-## A faster click and a shorter task
+## When your hour resets
 
-OpenAI timed how quickly GPT-6.1 Terra could react to a change on screen and click. It compared Skydive with the same model on the Fast tier of ChatGPT’s existing computer use feature. OpenAI reports a 17× improvement at Default speed and 26× at Fastest.
+The offer covers Default speed. Your first use starts a seven-day clock. Start on December 24 and you get another hour on December 31.
 
-On full OSWorld 2.1 tasks, the gap was smaller. OpenAI reports about two minutes per task, down from eleven, with similar accuracy.
+The offer ends for everyone on January 2, 2027, at 10 a.m. Pacific time. Start less than a week before then and you won’t get a second hour. Unused minutes expire.
 
-Everyone with access gets Default speed. At launch, only Pro 500 includes Fastest.
+[Skydive holiday promo](https://help.openai.com/en/articles/20001753-skydive-holiday-promo)
 
-[OpenAI](https://openai.com/index/meet-skydive)
+## What counts on the regular plans
 
-## Where to check your balance
+Pro has the same regional exclusions as Plus. Business Premium seats include Skydive wherever ChatGPT is available. On both plans, even silence counts while Skydive listens.
 
-Open Settings and select Usage for the remaining allowance and reset times. OpenAI says text chats on Instant remain unlimited even after you reach the shared limit.
+Mute the microphone to stop listening. Typed requests and actions still count. Select Stop to end the task. On Mac, the X only minimizes Skydive.
 
-When the included allowance runs out, a task can continue spending available credits. Muting the microphone stops listening. Select Stop to end the task.
-
-[OpenAI Help Center](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) · [ChatGPT release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)
+[Using Skydive on Mac and Windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)
 
 ## Limits
 
-OpenAI ran the tests. A faster click says little about how often a task needs a correction, and Fastest spends the shared allowance more quickly.
+A task can keep running after you use up your included allowance. Skydive can spend purchased credits on Pro or, with permission, workspace credits on Business Premium.
 
 ## Related on Vapor
 
@@ -53,9 +51,9 @@ OpenAI ran the tests. A faster click says little about how often a task needs a 
 
 ## Primary sources
 
+- [Skydive holiday promo](https://help.openai.com/en/articles/20001753-skydive-holiday-promo) · OpenAI Help Center
+- [Using Skydive on Mac and Windows](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) · OpenAI Help Center
 - [Meet Skydive](https://openai.com/index/meet-skydive) · OpenAI · 2026-12-14
-- [Using Skydive on your Mac](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) · OpenAI Help Center
-- [Chat and Work are now in one place](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) · ChatGPT release notes · 2026-12-14
 
 ## Discussion and episodes
 
@@ -64,4 +62,4 @@ OpenAI ran the tests. A faster click says little about how often a task needs a 
 
 ---
 
-Vapor News drafted this brief with Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-17.
+Vapor News drafted this brief with Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-19.
