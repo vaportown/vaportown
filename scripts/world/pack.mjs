@@ -1,13 +1,18 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// Offline import of just the clothed CC0 MPFB sample. No GLTF loader or
-// texture atlases ship to players. See README.md for the pinned source.
+// Offline import of the CC0 MPFB assets. No GLTF loader or texture
+// atlases ship to players. See README.md for the pinned sources.
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { Matrix4, Vector3 } from "three";
 import sharp from "sharp";
+import meshopt from "meshoptimizer";
+import { fit, sleeve, bracelet, limbFields } from "./fit.mjs";
+import { bodyReference } from "./body.mjs";
+import { portrait } from "./portrait.mjs";
+let group = 0;
 
 const src = await readFile(process.argv[2]);
 if (
@@ -15,6 +20,7 @@ if (
 ) {
   throw Error("Expected mpfb.glb from the pinned TalkingHead revision.");
 }
+const base = bodyReference(process.argv[3]);
 const end = 20 + src.readUInt32LE(12);
 const glb = JSON.parse(src.subarray(20, end));
 const part = (i) => {
@@ -80,7 +86,7 @@ const vec = (a, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]];
 function vertex(p, n, c, mat, j0, j1 = j0, w = 1, blink = zero, smile = zero, mask = 255) {
   if (vtx.length >= 65535) throw Error("Vertex budget");
   if (!p.every(Number.isFinite) || !c.every(Number.isFinite)) throw Error("Invalid vertex");
-  return vtx.push({ p, n: unit(n), c, mat, j0, j1, w, blink, smile, mask }) - 1;
+  return vtx.push({ part: group, id: vtx.length, p, n: unit(n), c, mat, j0, j1, w, blink, smile, mask }) - 1;
 }
 const tri = (a, b, c) => indices.push(a, b, c);
 const quad = (a, b, c, d) => {
@@ -138,31 +144,11 @@ async function importPart(id) {
     if (id === 0) {
       const lip = ax < 0.031 && y > 1.569 && y < 1.599 && z > 0.141 ? gauss(y, 1.584, 0.007) * gauss(ax, 0, 0.025) : 0;
       const flush = gauss(ax, 0.046, 0.027) * gauss(y, 1.624, 0.016) * clamp((z - 0.095) * 36);
-      color = mix(mix([r * 1.02, g * 0.968, h * 0.94], [230, 116, 98], 0.36 * flush), [173, 61, 57], 0.56 * lip);
-      // Leather bracers and fingerless gloves.
-      if (ax > 0.395 && y < 1.18) {
-        const wrist = z + 0.56 * (1.09 - y);
-        if (wrist > 0.115 && wrist < 0.28) {
-          mat = 6;
-          color = wrist < 0.128 || (wrist > 0.19 && wrist < 0.205) ? [209, 142, 62] : [61, 59, 72];
-        }
-      }
-    } else if (id === 1) {
-      const top = y > 0.991 && uv[2 * i + 1] < 0.91;
-      const value = (r + g + h) / 3;
-      // Canvas jacket and indigo trousers retain the original seams.
-      mat = top ? 1 : 7;
-      color = scale(top ? [47, 119, 127] : [54, 62, 84], 0.68 + value / 256);
-      if (top) {
-        pos = add(pos, scale(n, 0.005 + gauss(y, 1.1, 0.08) * 0.008));
-        if ((y < 1.023 && ax < 0.2) || (ax > 0.213 && y < 1.305)) color = [33, 64, 84];
-      } else {
-        pos = add(pos, scale(n, 0.003 + 0.007 * gauss(y, 0.61, 0.22)));
-      }
+      color = mix(mix([r * 1.02, g * 0.968, h * 0.94], [213, 119, 97], 0.28 * flush), [151, 60, 58], 0.46 * lip);
     } else if (id === 2) {
-      color = [248, 231, 205];
+      color = [224, 214, 201];
     } else if (id === 5) {
-      color = scale([87, 43, 39], 0.46 + (r + g + h) / 250);
+      color = scale([73, 42, 36], 0.46 + (r + g + h) / 250);
       // Keep the opaque core of the swept hair even on the coarse grids.
       mask = alpha;
       if (y < 1.614 && z < -0.057) {
@@ -170,6 +156,8 @@ async function importPart(id) {
       }
     }
     const index = vertex(pos, n, color, mat, b, d, w / (w + l), blink(i), smile(i), mask);
+    if (id === 0) base.bind(vtx[index], uv[2 * i], uv[2 * i + 1]);
+    if (id === 0 && y < 0.2) vtx[index].part = 6;
     map.set(i, index);
     return index;
   }
@@ -177,13 +165,50 @@ async function importPart(id) {
     const a = faces[o],
       b = faces[o + 1],
       c = faces[o + 2];
-    if (id === 0 && positions[3 * a + 1] < 0.1 && positions[3 * b + 1] < 0.1 && positions[3 * c + 1] < 0.1) continue;
     const vs = [place(a), place(b), place(c)];
+    if (id === 0) base.seen(...vs.map((k) => vtx[k]));
     if (id === 5 && vs.every((j) => vtx[j].mask < 38)) continue;
+    if (
+      id === 0 &&
+      sleeve(
+        vs.map((k) => vtx[k]),
+        vertex,
+        indices,
+      )
+    )
+      continue;
     tri(...vs);
   }
 }
-for (const part of [0, 1, 2, 5]) await importPart(part);
+await importPart(0);
+// The bare feet are smaller than 40 cells at play distance. Reserve the
+// fine triangles for expression. Freeze ankle borders before restoring skin.
+await meshopt.MeshoptSimplifier.ready;
+const feet = [],
+  body = [];
+for (let i = 0; i < indices.length; i += 3) {
+  const tri = indices.slice(i, i + 3);
+  (vtx[tri[0]].part === 6 ? feet : body).push(...tri);
+}
+const [smallFeet] = meshopt.MeshoptSimplifier.simplify(
+  Uint32Array.from(feet),
+  Float32Array.from(vtx.flatMap((v) => v.p)),
+  3,
+  3 * 1800,
+  0.0008,
+  ["LockBorder"],
+);
+indices.length = 0;
+for (const i of body) indices.push(i);
+for (const i of smallFeet) indices.push(i);
+const boot = fit(vtx, indices, vertex, base);
+limbFields(vtx, joints);
+group = 7;
+bracelet(vtx, indices, vertex, joints);
+group = 0;
+await importPart(2);
+group = 1;
+await importPart(5);
 
 // A shaped cross section swept through successive levels in rest space.
 const tau = 2 * Math.PI;
@@ -220,25 +245,40 @@ function tube(points, color, radius, material, joint, sides = 7, flex) {
   );
 }
 const path = (n, f) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
-const rust = [216, 65, 32],
-  saffron = [252, 175, 63],
+const rust = [185, 62, 37],
+  saffron = [226, 162, 80],
   ink = [33, 43, 61],
   brass = [218, 152, 71];
 for (const side of [-1, 1]) {
+  group = 1;
   // Eyebrow ribbons and lash lines keep their silhouette after downsampling.
-  const profile = (t, lid) => {
-    const x = 0.015 + 0.038 * t,
-      y = (lid ? 1.65 : 1.667) + 0.006 * Math.sin(t * 3.1) - (lid ? 0 : 0.004 * t);
-    const v = vtx.filter(
-      (q) => q.mat === 0 && Math.abs(q.p[0] - side * x) < 0.005 && Math.abs(q.p[1] - y) < 0.005 && q.p[2] > 0.11,
-    );
-    const z = Math.max(0.128, ...v.map((q) => q.p[2]));
-    return [side * x, y, z + 0.001];
+  const profile = (t) => {
+    const x = 0.0137 + 0.043 * t,
+      y = 1.665 + 0.0041 * Math.sin(t * 3.21) - 0.0016 * t + side * 0.00058;
+    // Find the brow ridge by projection, including at the outer tip.
+    let z = -Infinity;
+    for (let i = 0; i < indices.length; i += 3) {
+      const q = vtx[indices[i]];
+      if (q.mat !== 0 || Math.abs(q.p[1] - y) > 0.04) continue;
+      const a = q.p,
+        b = vtx[indices[i + 1]].p,
+        c = vtx[indices[i + 2]].p;
+      const dx = b[0] - a[0],
+        dy = b[1] - a[1],
+        ex = c[0] - a[0],
+        ey = c[1] - a[1];
+      const area = dx * ey - dy * ex;
+      if (Math.abs(area) < 1e-11) continue;
+      const u = ((side * x - a[0]) * ey - (y - a[1]) * ex) / area,
+        v = ((y - a[1]) * dx - (side * x - a[0]) * dy) / area;
+      if (u >= 0 && v >= 0 && u + v <= 1) z = Math.max(z, a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]));
+    }
+    return [side * x, y, z + 0.00014];
   };
   tube(
-    path(16, (t) => profile(t, false)),
-    [78, 43, 38],
-    (i) => 0.00048 + 0.00194 * Math.sin(0.58 + i * 0.16),
+    path(16, profile),
+    (i, u) => scale([94, 58, 48], 0.94 + 0.15 * Math.sin(i * 1.94 + u * 6.28)),
+    (i) => 0.00021 + 0.0019 * Math.sin(0.78 + i * 0.151),
     3,
     5,
   );
@@ -250,7 +290,7 @@ for (const side of [-1, 1]) {
   tube(
     lid,
     [56, 29, 34],
-    (i) => 0.00032 + 0.00066 * Math.sin(i * 0.113),
+    (i) => 0.00029 + 0.00054 * Math.sin(i * 0.113),
     3,
     5,
     6,
@@ -261,20 +301,21 @@ for (const side of [-1, 1]) {
   // Copper locks drape over the temples. Tapered dark grooves survive
   // reduction to the portrait grid without a separate hair texture.
   for (let k = 0; k < 6; k++) {
-    const lock = path(23, (t) => {
-      const x = 0.064 + 0.013 * Math.sin(t * 2.25) + k * 0.0012;
-      const p = 1.73 - t * (0.102 + 0.014 * Math.sin(k * 1.4)) - 0.006 * Math.sin(5 * t);
-      return [x * side, p, 0.104 - 0.004 * k + 0.017 * Math.sin(4 * t) - 0.025 * t];
+    const lock = path(14, (t) => {
+      const x = 0.048 + 0.028 * Math.sin(t * 2.04) + k * 0.00115 - 0.014 * (1 - t) ** 5;
+      const p = 1.744 - t * (0.116 + 0.013 * Math.sin(k * 1.4)) - 0.008 * Math.sin(5 * t);
+      return [x * side, p, 0.089 - 0.0034 * k + 0.026 * Math.sin(3.67 * t) - 0.012 * t - 0.018 * (1 - t) ** 6];
     });
     tube(
       lock,
-      (i, u) => scale([83, 43, 38], 0.98 + 0.17 * Math.sin(k * 4.19) + 0.13 * Math.cos(7 * u)),
-      (i) => 0.0001 + 0.0075 * (1 - i / 23) ** 1.4,
+      (i, u) => scale([68, 36, 33], 0.98 + 0.17 * Math.sin(k * 4.19) + 0.13 * Math.cos(7 * u)),
+      (i) => 0.0001 + 0.0056 * (1 - i / 14) ** 1.52,
       5,
       5,
-      6,
+      5,
     );
   }
+  group = 7;
   // A brass hoop sits just below the earlobe.
   tube(
     path(24, (t) => [
@@ -289,6 +330,7 @@ for (const side of [-1, 1]) {
   );
   const x = side * 0.191,
     j = side > 0 ? 8 : 11;
+  group = 4;
   const shoe = [
     [0, 0.052, 0.136, 0.081, ink],
     [0.012, 0.054, 0.137, 0.081, ink],
@@ -317,11 +359,17 @@ for (const side of [-1, 1]) {
         [u, r === 0 ? -1 : r > 3 && r < 7 ? 0.67 : 0, v],
         c,
         6,
+        j - 1,
         j,
+        clamp((y - 0.082) / 0.134) ** 2 * (3 - 2 * clamp((y - 0.082) / 0.134)),
       );
     },
-    true,
+    false,
   );
+  const cuff = vtx.slice(-21, -1);
+  const center = vertex([x, 0, 0.08], [0, -1, 0], ink, 6, j);
+  for (let i = 0; i < 20; i++) tri(center, center - 21 * shoe.length + i, center - 21 * shoe.length + i + 1);
+  boot(cuff, side);
   for (let i = 0; i < 5; i++) {
     const y = 0.065 + i * 0.012,
       z = 0.18 - 0.024 * Math.min(i, 3) - 0.011;
@@ -338,21 +386,23 @@ for (const side of [-1, 1]) {
     );
   }
 }
+group = 1;
 // Swept fringe with an asymmetric part, and a clasp at the tie.
 for (let k = 0; k < 14; k++) {
-  const lane = path(27, (t) => {
+  const lane = path(19, (t) => {
     const a = 0.45 - (1.9 + 0.1 * Math.sin(k)) * t;
     const sweep = Math.sin(Math.PI * t);
     const u = k / 13;
-    const y = 1.76 - 0.087 * t - 0.027 * sweep + u * (0.01 + 0.041 * sweep) + 0.006 * Math.sin(4 * t + k * 0.97);
-    const x = (0.079 + 0.013 * sweep - 0.005 * u) * Math.sin(a) - 0.009 * sweep;
-    const z = 0.052 + (0.1 - 0.033 * u) * Math.cos(a) + 0.014 * sweep - 0.049 * (1 - t) ** 9;
+    const y = 1.76 - 0.087 * t - 0.027 * sweep + u * (0.01 + 0.041 * sweep) + 0.0036 * Math.sin(4 * t + k * 0.97);
+    const x = (0.079 + 0.01 * sweep - 0.005 * u) * Math.sin(a) - 0.008 * sweep + 0.015 * t ** 9;
+    const z = 0.052 + (0.095 - 0.028 * u) * Math.cos(a) + 0.014 * sweep - 0.062 * (1 - t) ** 7 - 0.019 * t ** 7;
     return [x, y, z];
   });
   tube(
     lane,
-    (i, t) => scale([94, 43, 35], 0.93 + 0.14 * Math.sin(k * 2.6) + 0.08 * Math.cos(13 * t) + 0.08 * Math.sin(i / 3)),
-    (i) => 0.00055 + 0.0062 * Math.sin((i / 26) * Math.PI) ** 1.1,
+    (i, t) => scale([80, 41, 33], 0.93 + 0.14 * Math.sin(k * 2.6) + 0.08 * Math.cos(13 * t) + 0.08 * Math.sin(i / 3)),
+    (i) => 0.00039 + (0.0031 + 0.00086 * Math.cos(4.13 * k)) * Math.sin((i / 18) * Math.PI) ** 0.92,
+    5,
     5,
     5,
   );
@@ -364,31 +414,29 @@ tube(
   8,
   18,
 );
-rings(5, 33, (r, t) => {
-  const a = tau * t;
-  return vertex(
-    [0.18 * Math.sin(a), 0.947 + (0.058 * r) / 4, 0.024 + 0.13 * Math.cos(a)],
-    [Math.sin(a), 0, Math.cos(a)],
-    r === 0 || r === 4 ? [59, 39, 41] : [98, 58, 44],
-    6,
-    0,
-  );
-});
+group = 2;
 // Ribbed cowl, a rolled hem and a double stripe at the free end.
-rings(13, 37, (r, t) => {
+rings(17, 37, (r, t) => {
   const a = t * tau,
-    h = r / 12,
+    h = Math.min(1, r / 12),
     s = Math.sin(a),
     c = Math.cos(a);
-  const width = 0.089 + 0.046 * (1 - h) + 0.005 * Math.cos(r * 1.55);
+  // Fold the rim inward to finish against the neck. The top lip needs
+  // thickness in overhead views, even where a coarse grid drops a row.
+  const tuck = Math.max(0, r - 12);
+  const width = tuck ? [0, 0.082, 0.066, 0.055, 0.049][tuck] : 0.089 + 0.046 * (1 - h) + 0.005 * Math.cos(r * 1.55);
   return vertex(
     [
       c * width,
-      1.438 + h * 0.099 - 0.038 * Math.max(0, s) * (1 - h) + 0.009 * Math.sin(a * 2 + h * 4),
+      1.438 +
+        h * 0.099 +
+        [0, 0.006, 0.005, -0.006, -0.034][tuck] -
+        0.038 * Math.max(0, s) * (1 - h) +
+        0.009 * Math.sin(a * 2 + h * 4),
       0.023 + s * (width + 0.019 - 0.015 * h),
     ],
-    [c, 0.34 + Math.sin(r * 1.55) * 0.58, s],
-    scale(r === 2 ? saffron : rust, 1 + 0.09 * Math.sin(1.5 * r)),
+    tuck ? [c * (1 - tuck * 0.62), 1, s * (1 - tuck * 0.62)] : [c, 0.34 + Math.sin(r * 1.55) * 0.58, s],
+    scale(r === 2 ? saffron : rust, tuck ? 1 - 0.113 * tuck : 1 + 0.09 * Math.sin(1.5 * r)),
     4,
     4,
     3,
@@ -411,6 +459,34 @@ rings(49, 11, (r, t) => {
     1 - (x - b),
   );
 });
+portrait(vtx, indices);
+// Drop unused samples and weld equivalent corners on generated strips.
+// The wardrobe id is part of the key, so either closure can be removed.
+const used = new Set(indices);
+const compact = [],
+  lookup = new Map(),
+  dest = new Uint16Array(vtx.length);
+for (const [i, v] of vtx.entries())
+  if (used.has(i)) {
+    const key = [
+      ...v.p.map((x) => Math.round(x * 1e7)),
+      v.part,
+      v.mat,
+      v.j0,
+      v.j1,
+      v.w,
+      ...v.n.map((x) => Math.round(127 * x)),
+      ...v.c.map(Math.round),
+      v.mask,
+      ...v.blink,
+      ...v.smile,
+    ].join();
+    if (!lookup.has(key)) lookup.set(key, compact.push(v) - 1);
+    dest[i] = lookup.get(key);
+  }
+vtx.length = 0;
+vtx.push(...compact);
+for (let i = 0; i < indices.length; i++) indices[i] = dest[indices[i]];
 // Encode positions in 1.8 m / 32768 units. A lattice center is exact at
 // every power-of-two pitch, even in the smallest face patch.
 const header = 16 + joints.length * 12,
@@ -420,38 +496,52 @@ for (const [i, n] of [joints.length, vtx.length, indices.length].entries()) byte
 joints.flat().forEach((v, i) => bytes.writeFloatLE(v, 16 + i * 4));
 for (const [i, v] of vtx.entries()) {
   const o = header + i * 24;
-  v.p.forEach((x, j) => bytes.writeInt16LE(Math.round((x * 32768) / 1.8), o + 2 * j));
+  // Preserve full position precision on the face. Below the neck the
+  // maximum rounding error per axis is 0.11 mm (one 32nd of a fine body cell).
+  const step = v.p[1] < 1.52 ? 4 : 1;
+  v.p.forEach((x, j) => bytes.writeInt16LE(step * Math.round((x * 32768) / (1.8 * step)), o + 2 * j));
   bytes[o + 6] = v.mat;
-  v.c.forEach((x, j) => (bytes[o + 8 + j] = Math.round(clamp(x, 255))));
+  bytes[o + 7] = v.part;
+  v.c.forEach((x, j) => (bytes[o + 8 + j] = Math.min(255, 2 * Math.round(clamp(x, 255) / 2))));
+  bytes[o + 8] -= bytes[o + 9];
+  bytes[o + 10] -= bytes[o + 9];
   bytes[o + 11] = Math.round(255 * v.w);
   for (const [k, s] of [
     [v.n, 127],
     [v.blink, 8192],
     [v.smile, 8192],
   ].entries()) {
-    s[0].forEach((x, j) => bytes.writeInt8(Math.max(-127, Math.min(127, Math.round(x * s[1]))), o + 12 + k * 4 + j));
+    const unit = k === 0 ? 2 : 1;
+    s[0].forEach((x, j) =>
+      bytes.writeInt8(Math.max(-127, Math.min(127, unit * Math.round((x * s[1]) / unit))), o + 12 + k * 4 + j),
+    );
   }
   bytes[o + 15] = v.j0;
   bytes[o + 19] = v.j1;
   bytes[o + 23] = v.mask;
 }
-indices.forEach((x, i) => bytes.writeUInt16LE(x, header + 24 * vtx.length + 2 * i));
-// Columns of byte deltas compress repeated joint weights, nearby positions
-// and ordered triangle strips. Restore the exact interleaved upload in the worker.
+// Store columns of byte differences for the interleaved vertices.
 const columns = Buffer.from(bytes);
-columns.write("VD01");
+columns.write("VF01");
 let cursor = header;
-for (const [first, n, stride] of [
-  [header, vtx.length, 24],
-  [header + 24 * vtx.length, indices.length, 2],
-]) {
-  for (let j = 0; j < stride; j++) {
-    let prev = 0;
-    for (let i = first + j; i < first + stride * n; i += stride) {
-      columns[cursor++] = bytes[i] - prev;
-      prev = bytes[i];
-    }
+const start = header + vtx.length * 24;
+for (let j = 0; j < 24; j++) {
+  let previous = 0;
+  for (let i = header + j; i < start; i += 24) {
+    columns[cursor++] = bytes[i] - previous;
+    previous = bytes[i];
   }
+}
+// Predict a triangle's first index from the previous triangle's first
+// index, then both neighbours from that corner. Zigzag signed differences
+// so the high bytes of short edges are zero.
+let anchor = 0;
+for (const [i, index] of indices.entries()) {
+  const d = ((index - anchor) << 16) >> 16;
+  const value = (d << 1) ^ (d >> 15);
+  columns[start + i] = value;
+  columns[start + i + indices.length] = value >> 8;
+  if (i % 3 === 0) anchor = index;
 }
 const packed = gzipSync(columns, { level: 9 });
 console.log({ vertices: vtx.length, triangles: indices.length / 3, raw: bytes.length, download: packed.length });

@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { trial } from "./timing";
+import { dress, outfit } from "./wardrobe";
 import { readCapture } from "./capture";
 import { unpack, bones, frameCount, record, stride, type Command, type Reply } from "./model";
 
@@ -36,6 +38,20 @@ async function asset(url: URL, limit: number, compressed = false) {
     n += value.length;
   }
 }
+let source: Uint8Array | undefined,
+  worn = outfit;
+function load(kernel: Kernel, model: Uint8Array) {
+  const base = kernel.reserve(model.length);
+  if (!base || kernel.stride() !== stride) throw Error("Wrong kernel");
+  new Uint8Array(kernel.memory.buffer, base, model.length).set(model);
+  if (!kernel.load_model()) throw Error("Invalid model");
+  const header = new DataView(model.buffer),
+    offset = 16 + bones * 12;
+  const count = header.getUint32(8, true);
+  const vertices = model.subarray(offset, offset + count * record);
+  const indices = new Uint16Array(model.buffer, offset + vertices.length, header.getUint32(12, true));
+  return { vertices, indices };
+}
 async function start(): Promise<Kernel> {
   const captured = self.name === "scan";
   const [program, compressed] = await Promise.all([
@@ -48,16 +64,9 @@ async function start(): Promise<Kernel> {
   ]);
   const { model, table } = captured ? readCapture(compressed) : { model: unpack(compressed), table: undefined };
   const kernel = (await WebAssembly.instantiate(program)).instance.exports as unknown as Kernel;
-  const base = kernel.reserve(model.length);
-  if (!base || kernel.stride() !== stride) throw Error("Wrong kernel");
-  new Uint8Array(kernel.memory.buffer, base, model.length).set(model);
-  if (!kernel.load_model()) throw Error("Invalid model");
-  const header = new DataView(model.buffer),
-    offset = 16 + bones * 12;
-  const count = header.getUint32(8, true);
-  const vertices = model.subarray(offset, offset + count * record);
-  const indices = new Uint16Array(model.buffer, offset + vertices.length, header.getUint32(12, true));
-  post({ kind: "model", vertices, indices, table }, table ? [model.buffer, table.buffer] : [model.buffer]);
+  if (!captured) source = model;
+  const geometry = load(kernel, captured ? model : dress(model, worn));
+  post({ kind: "model", ...geometry, table }, table ? [model.buffer, table.buffer] : [geometry.vertices.buffer]);
   return kernel;
 }
 
@@ -75,18 +84,33 @@ self.onmessage = async ({ data }: MessageEvent<Command>) => {
       software = k.inputs(stride + 24 + data.data.length);
       if (!software) throw Error("Terrain size");
       new Float32Array(k.memory.buffer, software + 4 * (stride + 24), data.data.length).set(data.data);
-    } else if (data.kind === "draw") {
+    } else if (data.kind === "draw" || data.kind === "probe") {
       if (!software || data.values.length !== stride + 24) throw Error("Bad frame");
       new Float32Array(k.memory.buffer, software, stride + 24).set(data.values);
+      if (data.kind === "probe") {
+        const times = trial(data.reverse, (split) => {
+          // Split follows the camera basis, target and scale.
+          new Float32Array(k.memory.buffer, software, stride + 24)[stride + 13] = split;
+          if (!k.draw(data.w, data.h)) throw Error("Canvas size");
+        });
+        post({ kind: "timing", run: data.run, ...times });
+        return;
+      }
       const offset = k.draw(data.w, data.h);
       if (!offset) throw Error("Canvas size");
       const bytes = new Uint8ClampedArray(k.memory.buffer, offset, data.w * data.h * 4).slice();
       post({ kind: "pixels", bytes, w: data.w, h: data.h }, [bytes.buffer]);
     } else if (data.kind === "grid") {
+      const wear = data.wear ?? outfit;
+      const geometry = source && worn !== wear ? load(k, dress(source, wear)) : undefined;
+      worn = wear;
       const n = k.raster(data.level);
       if (!n) throw Error("Voxel budget");
       const cells = software ? new Uint8Array(0) : new Uint8Array(k.memory.buffer, k.output(), n * record).slice();
-      post({ ...data, cells, count: n, ms: performance.now() - start }, [cells.buffer]);
+      post(
+        { ...data, ...(geometry ? { geometry } : {}), cells, count: n, ms: performance.now() - start },
+        geometry ? [cells.buffer, geometry.vertices.buffer] : [cells.buffer],
+      );
     } else {
       const offset = k.clip(data.mode, data.wind, Number(data.physics));
       if (!offset) throw Error("Motion budget");

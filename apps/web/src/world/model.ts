@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import type { Times } from "./timing";
+
 export const bones = 33,
   frameCount = 480,
   rate = 120;
@@ -11,15 +13,18 @@ export const stride = field + 2 * 9 * 8 * 4,
   record = 24;
 
 export type Clip = { kind: "clip"; mode: number; wind: number; physics: boolean };
-export type Grid = { kind: "grid"; level: number };
+export type Grid = { kind: "grid"; level: number; wear?: number };
+export type Geometry = { vertices: Uint8Array; indices: Uint16Array };
 export type Paint = { kind: "draw"; w: number; h: number; values: Float32Array };
-export type Command = Clip | Grid | Paint | { kind: "blocks"; data: Float32Array };
+export type Probe = Omit<Paint, "kind"> & { kind: "probe"; run: number; reverse: boolean };
+export type Command = Clip | Grid | Paint | Probe | { kind: "blocks"; data: Float32Array };
 export type Reply =
-  | { kind: "model"; vertices: Uint8Array; indices: Uint16Array; table: Float32Array | undefined }
+  | ({ kind: "model"; table: Float32Array | undefined } & Geometry)
   | { kind: "error" }
+  | ({ kind: "timing"; run: number } & Times)
   | { kind: "pixels"; w: number; h: number; bytes: Uint8ClampedArray<ArrayBuffer> }
   | (Clip & { frames: Float32Array; ms: number })
-  | (Grid & { cells: Uint8Array; count: number; ms: number });
+  | (Grid & { cells: Uint8Array; count: number; ms: number; geometry?: Geometry });
 
 export type Vec = [number, number, number];
 export const bound = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -38,14 +43,15 @@ export function sample(to: Float32Array, from: Float32Array, time: number) {
 
 // Validate lengths before allocation. Reconstruct the GPU layout once per
 // page, using the same bytes for triangle display and voxel generation.
-export function unpack(input: Uint8Array) {
+export function unpack(input: Uint8Array, source: "wardrobe" | "scan" = "wardrobe") {
   if (input.length < 16 || input.length > 1_000_000) throw Error("Bad character length");
   const h = new DataView(input.buffer, input.byteOffset, input.length);
   const n = h.getUint32(8, true),
     m = h.getUint32(12, true),
     first = 16 + 12 * bones;
   if (
-    h.getUint32(0) !== 0x56443031 ||
+    // VF01 includes part ids. VD01 is the scan's single surface.
+    h.getUint32(0) !== (source === "scan" ? 0x56443031 : 0x56463031) ||
     h.getUint32(4, true) !== bones ||
     n < 1 ||
     n > 65535 ||
@@ -65,6 +71,22 @@ export function unpack(input: Uint8Array) {
     }
   }
   section(first, n, record);
-  section(first + n * record, m, 2);
+  if (source === "scan") section(first + n * record, m, 2);
+  else {
+    // Mira stores short signed edges relative to each triangle's first
+    // corner. The corner itself is relative to the previous triangle.
+    const indices = new Uint16Array(out.buffer, cursor, m);
+    let anchor = 0;
+    for (let i = 0; i < m; i++) {
+      const value = input[cursor + i]! | (input[cursor + i + m]! << 8);
+      indices[i] = anchor + ((value >>> 1) ^ -(value & 1));
+      if (i % 3 === 0) anchor = indices[i]!;
+    }
+  }
+  // Both assets store red and blue as byte differences from green.
+  for (let i = first; i < first + n * record; i += record) {
+    out[i + 8] = out[i + 8]! + out[i + 9]!;
+    out[i + 10] = out[i + 10]! + out[i + 9]!;
+  }
   return out;
 }

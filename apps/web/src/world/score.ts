@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { bound, frameCount, rate } from "./model";
+import { outfit, validWear } from "./wardrobe";
 import type { View } from "./render";
 
-export type Settings = View & { mode: number; physics: boolean; rig: boolean; level: number };
+export type Settings = View & { mode: number; physics: boolean; rig: boolean; level: number; wear: number };
 export function initial(): Settings {
   return {
     yaw: 0.33,
@@ -20,6 +21,7 @@ export function initial(): Settings {
     physics: true,
     rig: false,
     level: 8,
+    wear: outfit,
   };
 }
 
@@ -31,8 +33,9 @@ export const angle = (r: number) => r - tau * Math.floor((r + Math.PI) / tau);
 export const frameAt = (time: number) => bound(Math.round(time * rate), 0, frameCount - 1);
 
 export function encode(v: Settings) {
+  const fitted = v.wear !== outfit || v.focus === 3;
   return (
-    "#m1." +
+    (fitted ? "#m2." : "#m1.") +
     [
       v.level,
       v.focus,
@@ -47,17 +50,21 @@ export function encode(v: Settings) {
       bound(Math.round(angle(v.yaw) * 1000), -3141, 3141),
       Math.round(1000 * v.tilt),
       frameAt(v.time),
+      ...(fitted ? [v.wear] : []),
     ].join(".")
   );
 }
-export function decode(hash: string): Settings | null {
-  if (hash.length > 84 || !hash.startsWith("#m1.")) return null;
+export function decode(hash: string, captured = false): Settings | null {
+  const fitted = !captured && hash.startsWith("#m2.");
+  if (hash.length > 84 || (!fitted && !hash.startsWith("#m1."))) return null;
   const values = hash.slice(4).split(".");
-  if (values.length !== 13 || !values.every((x) => /^(0|-?[1-9][0-9]{0,3})$/.test(x))) return null;
+  if (values.length !== (fitted ? 14 : 13) || !values.every((x) => /^(0|-?[1-9][0-9]{0,3})$/.test(x))) return null;
   const n = values.map(Number);
+  const wear = fitted ? n[13]! : outfit;
+  if (!validWear(wear) || (fitted && wear === outfit && n[1] !== 3)) return null;
   const bounds = [
     [6, 12],
-    [0, 2],
+    [0, fitted ? 3 : 2],
     [0, 2],
     [0, 2],
     [0, 1],
@@ -74,6 +81,7 @@ export function decode(hash: string): Settings | null {
   const cut = n[8]!;
   if (cut !== 0 && cut !== 100 && (cut < 5 || cut > 95)) return null;
   return {
+    wear,
     level: n[0]!,
     focus: n[1]!,
     mode: n[2]!,
@@ -95,4 +103,8 @@ export function focus(v: Settings, index: number) {
   v.tilt = index === 1 ? 0.027 : index === 2 ? 0.18 : 0.145;
   v.yaw = index === 1 ? -0.4 : index === 2 ? 0.6 : 0.33;
   v.zoom = 1;
+  if (index === 3) {
+    v.tilt = 0.055;
+    v.yaw = 0.19;
+  }
 }

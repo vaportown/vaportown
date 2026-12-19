@@ -5,7 +5,7 @@
 //! joint palette and calf field. Evaluate one lighting value per visible
 //! face, then walk integer spans through the three pairs of box planes.
 use crate::{
-    pose::{Transform, FIELD, POS, Q, STRIDE},
+    pose::{Transform, FIELD, PALETTE, POS, Q, STRIDE},
     voxel::{Grid, Model, Vertex},
     Vec3 as V,
 };
@@ -44,12 +44,14 @@ impl V {
 }
 struct View<'a> {
     params: &'a [f32],
+    moving: bool,
     eye: [V; 3],
     target: V,
     scale: f32,
     center: V,
     split: usize,
     sun: V,
+    half_vector: V,
     jacket: V,
     wrap: V,
 }
@@ -100,32 +102,47 @@ impl View<'_> {
         };
         mix(ring(h as usize), ring(h as usize + 1), h.fract())
     }
-    fn deform(&self, v: Vertex) -> (V, Q, V, V) {
-        let tr = self.blend(v);
+    fn deform(&self, v: Vertex, tr: Transform) -> (V, Q, V, V) {
         let [x, y, z] = v.p.map(|s| s as f32 * 1.8 / 32768.);
         let mut p = V(x, y, z);
         let m = v.material;
         let u = self.params;
         let lid = u[POS];
         let mut c = V::from(v.color.map(|s| s as f32 / 255.));
-        if y > 0.071 && y < 0.514 {
+        if self.moving && y > 0.071 && y < 0.514 {
             p = p + self.calf(p)
+        }
+        if y > 1.12 && y < 1.49 && x.abs() < 0.19 {
+            p.2 += u[POS + 2]
+                * 0.006
+                * smooth((y - 1.12) / 0.21)
+                * (1. - smooth((y - 1.36) / 0.13))
+                * (1. - smooth((x.abs() - 0.12) / 0.07));
         }
         if m == 1 {
             c = c.product(self.jacket);
-            p.2 += u[POS + 2] * 0.006 * smooth((y - 1.12) / 0.24);
             if z > 0.069 && x.abs() < 0.196 {
-                let badge = (x - 0.095).abs();
+                let edge = x.abs() - 0.106 - 0.089 * (y - 1.16);
+                c = c
+                    * (1. - 0.17 * smooth((edge + 0.003) / 0.006))
+                    * (1. + 0.21 * (1. - smooth(((edge + 0.008).abs() - 0.001) / 0.002)));
+                let badge = (x - 0.085).abs();
                 let g = y - 1.34 + 0.52 * badge;
-                if badge < 0.034 && (g.abs() < 0.006 || (g - 0.019).abs() < 0.006) {
-                    c = V(1., 0.81, 0.45)
+                if badge < 0.029 && (g.abs() < 0.005 || (g - 0.016).abs() < 0.005) {
+                    c = V(0.94, 0.76, 0.49)
                 }
-                if (x.abs() - 0.012).abs() < 0.004 {
-                    c = c * 0.68
-                }
-                if x.abs() < 0.003 {
-                    c = V(0.89, 0.66, 0.34)
-                }
+            }
+        }
+        if m == 7 && y > 0.77 && y < 0.965 {
+            let line = |s: f32| 1. - smooth((s.abs() - 0.001) / 0.002);
+            if z > 0.052 && x.abs() > 0.064 {
+                let g = y - 0.961 + x * x * 3.7;
+                c = c * (1. - 0.34 * (1. - smooth((g.abs() - 0.003) / 0.004)))
+                    + V(0.16, 0.115, 0.067) * line(g + 0.008);
+            } else if z < 0. && x.abs() > 0.026 && x.abs() < 0.133 {
+                let k = (x.abs() - 0.079).abs();
+                let e = (k - 0.046).max(y - 0.908).max(0.784 + 0.68 * k - y);
+                c = c * (if e <= 0. { 0.84 } else { 1. }) + V(0.132, 0.093, 0.062) * line(e);
             }
         }
         if m == 4 && c.1 < 0.51 {
@@ -135,27 +152,38 @@ impl View<'_> {
         let qy = y - 1.6515;
         if m == 2 {
             let r = (qx * qx + qy * qy).sqrt();
-            if r < 0.0063 {
-                c = if r < 0.00265 {
-                    V(0.06, 0.03, 0.05)
-                } else {
-                    mix(
-                        V(0.47, 0.255, 0.109),
-                        V(0.085, 0.07, 0.07),
-                        smooth((r - 0.0036) / 0.0028),
-                    )
-                }
+            if r < 0.00602 {
+                let iris = mix(
+                    V(0.425, 0.288, 0.169),
+                    V(0.108, 0.073, 0.067),
+                    smooth((r - 0.0039) / 0.00185),
+                );
+                let iris = iris
+                    + V(0.042, 0.063, 0.027) * (1. - smooth(((r - 0.004).abs() - 0.0003) / 0.0011));
+                let iris = mix(V(0.039, 0.033, 0.04), iris, smooth((r - 0.00223) / 0.00049));
+                c = mix(iris, c, smooth((r - 0.00552) / 0.00050));
             }
-            if (qx + 0.0019 * x.signum()).powi(2) + (qy - 0.0017).powi(2) < 0.00000125 {
-                c = V(1., 0.93, 0.8)
-            }
+            c = c
+                * (1. - 0.28 * smooth((qy + 0.002) / 0.0069))
+                * (1. - 0.25 * smooth((qx.abs() - 0.006) / 0.008));
+            let glint = ((qx + 0.00195 * x.signum()).powi(2) + (qy - 0.0018).powi(2)).sqrt();
+            c = c + V(0.99, 0.98, 0.93) * (1. - smooth((glint - 0.00057) / 0.00065));
             p.2 -= 0.003 * lid;
             c = mix(c, V(0.73, 0.43, 0.31), smooth((lid - 0.62) / 0.35));
         }
         let vector = |a: [i8; 3]| V::from(a.map(|k| k as f32));
-        p = p
-            + vector(v.blink) * (lid * (if m == 0 { 0.705 } else { 1. }) / 8192.)
-            + vector(v.smile) * (u[POS + 1] / 8192.);
+        let weight = if y > 1.1 && y < 1.5 {
+            u[PALETTE + 4 * (if x > 0. { 12 } else { 15 }) + 3]
+        } else if y > 0.52 && y < 0.925 {
+            u[PALETTE + 4 * (if x > 0. { 6 } else { 9 }) + 3]
+        } else {
+            lid * (if m == 0 || (m == 6 && y > 1.5) {
+                0.705
+            } else {
+                1.
+            }) / 8192.
+        };
+        p = p + vector(v.blink) * weight + vector(v.smile) * (u[POS + 1] / 8192.);
         let mut n = vector(v.normal) * (1. / 127.);
         if m == 0 && p.2 > 0.115 && qx.abs() < 0.029 && (p.1 - 1.6515).abs() < 0.023 {
             let qy = p.1 - 1.6515;
@@ -183,26 +211,33 @@ impl View<'_> {
     }
 
     fn lit(&self, n: V, m: u8, c: V) -> V {
-        let skin = m == 0;
-        let light = smooth((self.sun.dot(n) + if skin { 0.53 } else { 0.45 }) / 1.45);
+        let nl = self.sun.dot(n);
+        let light = smooth((nl + 0.45) / 1.45);
         if m == 2 {
-            return c * (0.72 + 0.27 * light);
+            return c * (0.79 + 0.19 * light);
         }
-        let mut a =
-            c.product(mix(V(0.54, 0.53, 0.66), V(1.19, 1.08, 0.97), light)) * (0.91 + 0.09 * n.1);
-        if skin {
-            a = a + V(0.082, 0.031, 0.019) * (1. - light)
-        }
+        let diffuse = if m == 0 {
+            let wrap = |s: f32| smooth(((nl + s) / (1. + s) + 0.36) / 1.36);
+            V(
+                0.62 + 0.56 * wrap(0.26),
+                0.607 + 0.455 * wrap(0.10),
+                0.685 + 0.349 * wrap(0.055),
+            )
+        } else {
+            mix(V(0.54, 0.53, 0.66), V(1.19, 1.08, 0.97), light)
+        };
+        let a = c.product(diffuse) * (0.91 + 0.09 * n.1);
         let r = (-0.8 * n.0 + 0.336 * n.1 - 0.5 * n.2).max(0.);
         let l = (0.85 * n.0 + 0.21 * n.1 - 0.48 * n.2).max(0.);
-        a = a + V(0.91, 0.46, 0.21) * (r * r) + V(0.16, 0.27, 0.34) * (l * l);
-        let k = n.dot((self.sun + V(0., 0., 1.)).unit()).max(0.);
+        let a = a + V(0.54, 0.31, 0.175) * (r * r) + V(0.158, 0.228, 0.265) * (l * l);
+        let k = n.dot(self.half_vector).max(0.);
         let s = match m {
-            5 => 0.115,
-            8 => 0.23,
-            _ => 0.043,
+            0 => 0.065,
+            5 => 0.094,
+            8 => 0.27,
+            _ => 0.032,
         };
-        a + V(1., 0.85, 0.68) * (s * k.powi(23))
+        a + V(1., 0.91, 0.81) * (s * k.powi(23))
     }
 }
 #[derive(Default, Clone, Copy)]
@@ -231,6 +266,10 @@ impl Screen {
             return;
         }
         let bottom = ((p.1 + hy + 0.5) as usize).min(self.h);
+        let top = (p.1 - hy + 0.5) as usize;
+        if top >= bottom {
+            return;
+        }
         let inv = d.inv();
         let a = r.product(inv.abs());
         let x = u.product(inv);
@@ -239,7 +278,7 @@ impl Screen {
         // Most cells are hidden. Evaluate light only after a depth win,
         // then reuse the color on every other pixel of that face.
         let mut colors = [0; 3];
-        for j in (p.1 - hy + 0.5) as usize..bottom {
+        for j in top..bottom {
             let row = j * self.w;
             let t = y * (j as f32 + 0.5 - p.1);
             let pixels = &mut self.pixels[row + lo..row + hi];
@@ -251,8 +290,9 @@ impl Screen {
                 let q = t - x * ((lo + i) as f32 + 0.5 - p.0);
                 let f = q + a;
                 let e = q - a;
-                let best = f.0.min(f.1).min(f.2);
-                if best < e.0.max(e.1).max(e.2) || p.2 + best <= *z {
+                let minf = if f.0 < f.1 { f.0 } else { f.1 };
+                let best = if minf < f.2 { minf } else { f.2 };
+                if (best < e.0) | (best < e.1) | (best < e.2) | (p.2 + best <= *z) {
                     continue;
                 }
                 *z = p.2 + best;
@@ -286,13 +326,17 @@ impl Screen {
         let top = a.p.1.min(b.p.1).min(c.p.1) as usize;
         let bottom = ((a.p.1.max(b.p.1).max(c.p.1) + 1.) as usize).min(self.h);
         let inv = den.recip();
+        let alpha = a.a < 0.25 || b.a < 0.25 || c.a < 0.25;
         for y in top..bottom {
             let dy = y as f32 + 0.5 - a.p.1;
             for x in min..max {
                 let dx = x as f32 + 0.5 - a.p.0;
                 let k = (dx * v.1 - dy * v.0) * inv;
                 let l = (u.0 * dy - u.1 * dx) * inv;
-                if k < 0. || l < 0. || k + l > 1. || a.a * (1. - k - l) + b.a * k + c.a * l < 0.205
+                if k < 0.
+                    || l < 0.
+                    || k + l > 1.
+                    || (alpha && a.a * (1. - k - l) + b.a * k + c.a * l < 0.205)
                 {
                     continue;
                 }
@@ -385,28 +429,48 @@ impl Screen {
         self.pixels.resize(w * h, 0);
         self.pixels.fill(0);
         let p = &u[STRIDE..];
+        let sun = if p[17] > 0. {
+            V(0.86, 0.74, 0.52)
+        } else {
+            V(-0.86, 0.74, 0.74)
+        }
+        .unit();
         let cam = View {
             params: u,
+            moving: u[FIELD..STRIDE].iter().any(|v| *v != 0.),
             eye: [vec(p, 0), vec(p, 3), vec(p, 6)],
             target: vec(p, 9),
             scale: p[12],
             center: V(w as f32 * 0.5, h as f32 * 0.5, 0.),
             split: (w as f32 * p[13] + 0.5) as usize,
-            sun: if p[17] > 0. {
-                V(0.86, 0.74, 0.52)
-            } else {
-                V(-0.86, 0.74, 0.74)
-            }
-            .unit(),
+            sun,
+            half_vector: (sun + V(0., 0., 1.)).unit(),
             jacket: vec(p, 18),
             wrap: vec(p, 21),
         };
         if p[14] != 1. {
             self.terrain(&cam)
         }
+        // Share a transform and three box directions for single-joint cells.
+        let rigid: [(Transform, [V; 3]); crate::JOINTS] = std::array::from_fn(|i| {
+            let tr = cam.blend(Vertex {
+                a: i as u8,
+                b: i as u8,
+                first: 255,
+                ..Default::default()
+            });
+            (tr, cam.eye.map(|a| tr.rot.local(a)))
+        });
+        let pose = |v: Vertex| {
+            if v.first == 255 {
+                rigid[v.a as usize].0
+            } else {
+                cam.blend(v)
+            }
+        };
         self.base.clear();
         for &cell in &mesh.vertices {
-            let (p, _, n, c) = cam.deform(cell);
+            let (p, _, n, c) = cam.deform(cell, pose(cell));
             self.base.push(Point {
                 p,
                 c: cam.lit(n, cell.material, c),
@@ -427,8 +491,19 @@ impl Screen {
         }
         if cam.split < w {
             for &v in &grid.cells {
-                let (p, q, n, tint) = cam.deform(v);
                 let mat = v.material;
+                let tr = pose(v);
+                let rigid_color = mat == 6
+                    && !cam.moving
+                    && u[POS + 2] == 0.
+                    && v.blink == [0; 3]
+                    && v.smile == [0; 3];
+                let (p, q, n, tint) = if rigid_color {
+                    let xyz = V::from(v.p.map(|s| s as f32 * 1.8 / 32768.));
+                    (cam.screen(tr.at(xyz)), tr.rot, V::default(), V::default())
+                } else {
+                    cam.deform(v, tr)
+                };
                 let reach = if matches!(mat, 1 | 4 | 7) {
                     1. + 0.5 * (1. - v.first as f32 / 255.)
                 } else if mat == 0 && v.p[2] > 2270 && v.p[1] > 29650 && v.p[1] < 30400 {
@@ -444,10 +519,32 @@ impl Screen {
                 {
                     continue;
                 }
-                let axes = cam.eye.map(|a| q.local(a));
+                let axes = if v.first == 255 {
+                    rigid[v.a as usize].1
+                } else {
+                    cam.eye.map(|a| q.local(a))
+                };
                 let side = axes[2];
+                let relief = if mat == 0 {
+                    0.085 + 0.23 * smooth((r / 0.55 - 1.) / 5.)
+                } else {
+                    0.45
+                };
                 let lit = |normal: V| {
-                    color(cam.lit((n + cam.project(q.apply(normal)) * 0.45).unit(), mat, tint))
+                    let (n, tint) = if rigid_color {
+                        let n = V::from(v.normal.map(|s| s as f32)) * (1. / 127.);
+                        (
+                            cam.project(q.apply(n)).unit(),
+                            V::from(v.color.map(|s| s as f32 / 255.)),
+                        )
+                    } else {
+                        (n, tint)
+                    };
+                    color(cam.lit(
+                        (n + cam.project(q.apply(normal)) * relief).unit(),
+                        mat,
+                        tint,
+                    ))
                 };
                 self.box_at(
                     p,

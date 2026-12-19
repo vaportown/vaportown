@@ -23,6 +23,82 @@ vec3 rotateBy(vec4 q,vec3 p) {
   return p+2.*cross(q.xyz, cross(q.xyz,p)+q.w*p);
 }
 `;
+const pigment = `
+uniform vec3 dye;
+uniform vec3 wrap;
+vec3 tint(vec3 p,vec3 color,int mat) {
+  float ax=abs(p.x);
+  if(mat==0 && p.z>.105 && ax<.084 && p.y>1.53) {
+    // Freckles are attached to the bind surface, even as the face turns.
+    vec2 f=p.xy*219.;
+    vec2 seed=floor(f);
+    vec2 jitter=fract(sin(vec2(dot(seed,vec2(73.5,12.3)),dot(seed,vec2(21.9,43.7))))*1531.24);
+    float spots=(1.-smoothstep(.04,.235,length(fract(f)-.23-.54*jitter)))*step(.82,jitter.y);
+    color*=1.-spots*vec3(.18,.28,.31)*(1.-smoothstep(.004,.018,abs(p.y-1.63+.006*cos(62.*p.x))));
+  }
+#ifndef CUBES
+  if(mat==0 && p.y>1.51) {
+    vec2 detail=p.xy*670.;
+    float grain=fract(52.982*fract(dot(floor(detail),vec2(.06711056,.00583715))))-.5;
+    color*=1.+grain*.055*(1.-smoothstep(.65,2.2,length(fwidth(detail))));
+  }
+#endif
+  if(mat==1) {
+    color*=dye;
+    if (p.z>.069 && ax<.196) {
+      // Inset side panels and the stitched chevrons on Mira's shirt.
+      float edge=ax-.106-.089*(p.y-1.16);
+      color*=1.-.17*smoothstep(-.003,.003,edge);
+      color*=1.+.21*(1.-smoothstep(.001,.003,abs(edge+.008)));
+      vec2 u=vec2(p.x-.085,p.y-1.34);
+      if(abs(u.x)<.029 && abs(u.y)<.034) {
+        float k=u.y+.52*abs(u.x);
+        if(abs(k)<.005 || abs(k-.016)<.005)color=vec3(.94,.76,.49);
+      }
+    }
+  }
+  if(mat==7 && p.y>.77 && p.y<.965) {
+    // Follow the curve of the hip. No floating decal or extra surface.
+    float y=.961-ax*ax*3.7;
+    if(p.z>.052 && ax>.064) {
+      color*=1.-.34*(1.-smoothstep(.003,.007,abs(p.y-y)));
+      color+=vec3(.16,.115,.067)*(1.-smoothstep(.001,.003,abs(p.y-y+.008)));
+    } else if(p.z<0. && ax>.026 && ax<.133) {
+      float k=abs(ax-.079);
+      float e=max(k-.046,max(p.y-.908,.784+.68*k-p.y));
+      color*=1.-.16*step(e,0.);
+      color+=vec3(.132,.093,.062)*(1.-smoothstep(.001,.003,abs(e)));
+    }
+  }
+  if(mat==4 && color.g<.51) color*=wrap;
+  if(mat==5) {
+    // Hair flow curves from the part back toward the tie.
+    float t=p.y-1.648;
+    float slope=(p.z+.119);
+    float stream=t/max(.24,.4+4.2*slope);
+    float a=mix(stream,p.y-.035*sin(17.*p.x),smoothstep(.088,.135,p.z));
+    float lane=a*715.+sin(p.z*65.+a*102.);
+    float lock=fract(52.982*fract(floor(lane)*.06711056));
+    color*=.95+.1*lock+.018*sin(lane*3.);
+  }
+  if(mat==2) {
+    vec2 q=vec2(ax-.0324,p.y-1.6515);
+    float r=length(q);
+    float fiber=sin(47.*atan(q.y,q.x+.000001)+1550.*r);
+    vec3 iris=mix(vec3(.425,.288,.169),vec3(.108,.073,.067),smoothstep(.0039,.00575,r));
+    iris*=1.+.15*fiber;
+    iris+=vec3(.042,.063,.027)*(1.-smoothstep(.0003,.0014,abs(r-.004)));
+    iris=mix(vec3(.039,.033,.04),iris,smoothstep(.00223,.00272,r));
+    color=mix(iris,color,smoothstep(.00552,.00602,r));
+    color*=1.-.28*smoothstep(-.002,.0049,q.y);
+    color*=1.-.25*smoothstep(.006,.014,abs(q.x));
+    float glint=length(vec2(q.x+.00195*sign(p.x),q.y-.0018));
+    color+=vec3(.99,.98,.93)*(1.-smoothstep(.00057,.00122,glint));
+  }
+  return color;
+}
+`;
+
 export const skin =
   `
 layout(location=0) in vec3 position;
@@ -36,10 +112,14 @@ layout(location=7) in vec3 smile;
 layout(location=8) in float alpha;
 uniform vec4 bones[66];
 uniform vec4 action;
+uniform vec4 flex;
 uniform sampler2D calves;
 uniform float maxSize;
 uniform float underlay;
 out vec3 albedo;
+#ifndef CUBES
+out vec3 bindPoint;
+#endif
 out vec3 N;
 out float opacity;
 flat out vec4 spin;
@@ -61,52 +141,29 @@ vec3 response(vec3 p) {
   int i=int(floor(a));
   return mix(ring(y,i,fract(a)),ring(y+1,i,fract(a)),fract(row));
 }
-uniform vec3 dye;
-uniform vec3 wrap;
-vec3 tint(vec3 p,vec3 color,int mat) {
-  if(mat==0 && p.z>.123 && abs(p.x)<.064) {
-    // Irregular freckle clusters on either cheek and the bridge of the nose.
-    vec2 f=p.xy*242.;
-    vec2 seed=floor(f);
-    float seedValue=fract(sin(dot(seed, vec2(127.1,311.7)))*4375.545);
-    float spots=(1.-smoothstep(.09,.22,length(fract(f)-.5)))*step(.79,seedValue);
-    color*=1.-spots*.27*(1.-smoothstep(.005,.018,abs(p.y-1.633+.006*cos(62.*p.x))));
-  }
-  if(mat==1) {
-    float seam=1.-smoothstep(.002,.005,abs(abs(p.x)-.012));
-    color*=dye;
-    if (p.z>.069 && abs(p.x)<.196) {
-      color*=1.-.32*seam;
-      if(abs(p.x)<.003)color=vec3(.89,.66,.34);
-      // Stitched chevrons on the left lapel.
-      vec2 u=vec2(p.x-.095,p.y-1.34);
-      if(abs(u.x)<.034 && abs(u.y)<.036) {
-        float k=u.y+.52*abs(u.x);
-        if(abs(k)<.006 || abs(k-.019)<.006)color=vec3(1.,.81,.45);
-      }
-    }
-  }
-  if(mat==4 && color.g<.51) color*=wrap;
-  if(mat==2) {
-    vec2 q=vec2(abs(p.x)-.0324,p.y-1.6515);
-    float r=length(q);
-    vec3 iris=mix(vec3(.47,.255,.109),vec3(.085,.07,.07),smoothstep(.0036,.0064,r));
-    iris=mix(vec3(.056,.032,.051),iris,smoothstep(.0022,.003,r));
-    color=mix(iris,color,smoothstep(.0059,.0065,r));
-    float glint=length(vec2(q.x+.0019*sign(p.x),q.y-.0017));
-    color+=vec3(.93,.85,.67)*(1.-smoothstep(.0007,.00145,glint));
-  }
-  return color;
-}
+#ifdef CUBES
+` +
+  pigment +
+  `
+#endif
 void main(){
   vec3 p=position*(1.8/32768.);
   kind=type.x;
   int mat=int(kind);
   opacity=alpha;
+#ifdef CUBES
   albedo=tint(p,shade.rgb,mat);
+#else
+  bindPoint=p;
+  albedo=shade.rgb;
+#endif
   if(p.y<.514 && p.y>.071) p+=response(p);
-  float lid = mat==0 ? .705 : 1.;
-  p+=(blink*action.x*lid+smile*action.y)/8192.;
+  float lid = mat==0 || (mat==6 && p.y>1.5) ? .705 : 1.;
+  // The scan uses the facial channels for contact below the knee.
+  float weight=action.x*lid/8192.;
+  if(p.y>1.1 && p.y<1.50) weight=p.x>0.?flex.x:flex.y;
+  if(p.y>.52 && p.y<.925) weight=p.x>0.?flex.z:flex.w;
+  p+=blink*weight+smile*(action.y/8192.);
   // Keep the sweeping upper lid on the cornea. The original blend target
   // can otherwise pass behind the eye during the final third of a blink.
   if(mat==0 && p.z>.122){
@@ -117,9 +174,13 @@ void main(){
   }
   if(mat==2){
     p.z-=.003*action.x;
+#ifdef CUBES
     albedo=mix(albedo,vec3(.73,.43,.31),smoothstep(.62,.97,action.x));
+#endif
   }
-  if(mat==1) p.z+=action.z*.006*smoothstep(1.12,1.36,p.y);
+  // Breathing is a field in body space, shared across garment seams.
+  if(p.y>1.12 && p.y<1.49 && abs(p.x)<.19)
+    p.z+=action.z*.006*smoothstep(1.12,1.33,p.y)*(1.-smoothstep(1.36,1.49,p.y))*(1.-smoothstep(.12,.19,abs(p.x)));
   int i=2*int(jointA),j=2*int(jointB);
   float w=shade.w;
   vec4 q0=bones[i],q1=bones[j];
@@ -173,6 +234,13 @@ void main(){
 export const surface =
   `
 in vec3 albedo;
+#ifndef CUBES
+in vec3 bindPoint;
+uniform vec4 action;
+` +
+  pigment +
+  `
+#endif
 in vec3 N;
 in float opacity;
 flat in vec4 spin;
@@ -186,6 +254,11 @@ out vec4 ink;
   `
 void main(){
   if(opacity<.205)discard;
+  vec3 paint=albedo;
+#ifndef CUBES
+  paint=tint(bindPoint,paint,int(kind));
+  if(kind==2.)paint=mix(paint,vec3(.73,.43,.31),smoothstep(.62,.97,action.x));
+#endif
   vec3 soft=N*inversesqrt(max(dot(N,N),.00001));
   vec3 n=soft;
   float bevel=1.;
@@ -205,26 +278,32 @@ void main(){
   if(entry < max(max(z.x,z.y),z.z))discard;
   vec3 axis=a.x<=a.y && a.x<=a.z ? vec3(1.,0.,0.) : (a.y<=a.z ? vec3(0.,1.,0.) : vec3(0.,0.,1.));
   vec3 face=rotateBy(spin,axis*signs)*eye;
-  n=normalize(soft+.45*face);
+  float detail=smoothstep(1.,6.,center.w);
+  float faceting=kind==0. ? mix(.085,.315,detail) : .45;
+  n=normalize(soft+faceting*face);
   gl_FragDepth=.5+center.z*.5-entry*width/12.;
   vec3 edge=abs(p+entry*look)*(1.-axis);
   float radius=clamp(1./center.w,.008,.09);
-  bevel+=.052*smoothstep(halfEdge-radius,halfEdge,max(edge.x,max(edge.y,edge.z)))*smoothstep(3.,12.,center.w);
+  bevel+=.037*smoothstep(halfEdge-radius,halfEdge,max(edge.x,max(edge.y,edge.z)))*smoothstep(3.,12.,center.w);
 #endif
   vec3 l=normalize(sun);
-  float sk=kind==0.?1.:0.;
-  float light=smoothstep(-.45,1.,dot(l,n)+.08*sk);
+  float nl=dot(l,n);
+  float light=smoothstep(-.45,1.,nl);
   vec3 diff=mix(vec3(.54,.53,.66),vec3(1.19,1.08,.97),light);
-  float ambient=.91+.09*n.y;
-  vec3 c=albedo*diff*ambient;
-  c+=vec3(.082,.031,.019)*sk*(1.-light);
-  vec3 rimL=normalize(vec3(-.83,.35,-.52));
-  vec3 rimR=normalize(vec3(.85,.21,-.48));
-  float rim=max(0.,dot(n,rimL));
-  c+=vec3(.91,.46,.21)*rim*rim+vec3(.16,.27,.34)*pow(max(0.,dot(n,rimR)),2.);
+  if(kind==0.) {
+    // NPC's warm diffuse wrap, evaluated on the blended cube normal.
+    vec3 spread=vec3(.26,.10,.055);
+    vec3 wrapped=smoothstep(vec3(-.36),vec3(1.),(nl+spread)/(1.+spread));
+    diff=vec3(.62,.607,.685)+vec3(.56,.455,.349)*wrapped;
+  }
+  vec3 c=paint*diff*(.91+.09*n.y);
+  float rim=max(0.,dot(n,normalize(vec3(-.83,.35,-.52))));
+  float cool=max(0.,dot(n,normalize(vec3(.85,.21,-.48))));
+  c+=vec3(.54,.31,.175)*rim*rim+vec3(.158,.228,.265)*cool*cool;
   vec3 halfWay=normalize(l+vec3(0.,0.,1.));
-  c+=vec3(1.,.85,.68)*pow(max(0.,dot(n,halfWay)),23.)*(kind==5.?.115:kind==8.?.23:.043);
-  if(kind==2.) c=albedo*(.72+.27*light);
+  float spec=pow(max(0.,dot(n,halfWay)),23.);
+  c+=vec3(1.,.91,.81)*spec*(kind==5.?.094:kind==8.?.27:kind==0.?.065:.032);
+  if(kind==2.) c=paint*(.79+.19*light);
   ink=vec4(c*bevel,1.);
 }
 `;

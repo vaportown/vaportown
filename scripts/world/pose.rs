@@ -76,7 +76,7 @@ impl Transform {
     }
 }
 
-const PALETTE: usize = 8 * JOINTS;
+pub const PALETTE: usize = 8 * JOINTS;
 pub const POS: usize = PALETTE + JOINTS * 4;
 pub const FIELD: usize = POS + 16;
 pub const STRIDE: usize = FIELD + 2 * NODES * 4;
@@ -265,11 +265,18 @@ fn pose(j: &Rest, t: f32, mode: u8) -> (Rig, [f32; 8]) {
     } else {
         0.12 * calm * (phase + 0.15).cos()
     };
-    r[0] = Transform::set(Q::axis(Y, yaw), j[0], j[0] + hip);
+    // Share the forward rotation with the pelvis during takeoff and
+    // landing. The legs solve from these rotated sockets to planted feet.
+    let pelvic_pitch = 0.205 * crouch + if run { 0.06 } else { 0. };
+    r[0] = Transform::set(
+        Q::axis(Y, yaw).mul(Q::axis(X, pelvic_pitch)),
+        j[0],
+        j[0] + hip,
+    );
     for i in 1..=4 {
         let w = i as f32 / 3.;
         let rot = Q::axis(Y, yaw + (twist - yaw) * w)
-            .mul(Q::axis(X, lean * w.min(1.)))
+            .mul(Q::axis(X, pelvic_pitch + (lean - pelvic_pitch) * w.min(1.)))
             .mul(Q::axis(Z, 0.48 * shift));
         r[i] = r[i - 1].child(j[i], rot)
     }
@@ -375,6 +382,24 @@ pub fn generate(out: &mut Vec<f32>, joints: &Rest, mode: u8, wind: f32, secondar
             frame[8 * i + 4..8 * i + 8].copy_from_slice(&d[1]);
             let p = PALETTE + 4 * i;
             frame[p..p + 3].copy_from_slice(&j.at(joints[i]).array());
+        }
+        // Same volume-preserving flexor as NPC. The spare w component
+        // of each shoulder marker carries metres per signed field unit.
+        for i in [12, 15] {
+            let upper = joints[i + 1] - joints[i];
+            let insertion = (joints[i + 2] - joints[i + 1]) * 0.17;
+            let rest = upper.len() + insertion.len();
+            let span = r[i].rot.apply(upper) + r[i + 1].rot.apply(insertion);
+            let length = span.len().max(0.68 * rest).max(1e-8);
+            frame[PALETTE + 4 * i + 3] = (0.032 / 127.) * ((rest / length).sqrt() - 1.);
+        }
+        // NPC's knee bend curve, evaluated once per leg and frame.
+        // The w components use metres per signed field unit.
+        for i in [6, 9] {
+            let thigh = r[i].rot.apply(joints[i + 1] - joints[i]).unit();
+            let shin = r[i + 1].rot.apply(joints[i + 2] - joints[i + 1]).unit();
+            let angle = thigh.dot(shin).clamp(-1., 1.).acos();
+            frame[PALETTE + 4 * i + 3] = (0.006 / 127.) * ease(angle, 0.04, 1.65);
         }
         frame[POS..POS + 8].copy_from_slice(&analog);
         for (i, c) in calves.iter_mut().enumerate() {

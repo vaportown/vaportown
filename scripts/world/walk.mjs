@@ -107,10 +107,66 @@ try {
   assert.ok(!downloads.get(page).some((p) => p.includes("/athlete-")));
   const stats = await readings(page);
   console.log(browser.version(), stats);
-  assert.equal(stats.Cubes, "62,681");
-  assert.equal(stats["Mesh triangles"], "42,521");
+  assert.equal(stats.Cubes, "59,187");
+  assert.equal(stats["Mesh triangles"], "40,369");
   assert.equal(stats["Smallest pitch"], "1.76 mm");
   await capture(page, "body");
+  await page.click("#readings");
+  await page.click("#compare");
+  await page.waitForFunction(() => !document.getElementById("compare").disabled);
+  assert.match(await page.textContent("#result"), /^Mesh .* ms · Voxels .* ms$/);
+  await capture(page, "draw-times");
+  await page.keyboard.press("Escape");
+  await settled(page);
+  const layers = async (selector, name) => {
+    await page.click(selector);
+    await settled(page);
+    assert.equal(await page.inputValue("#time"), "18");
+    if (name) await capture(page, name);
+  };
+  await layers('[data-focus="3"]', "waist");
+  await layers('[data-wear="0"]', "form");
+  assert.equal((await readings(page)).Cubes, "48,372");
+  assert.ok(await page.isDisabled('[data-part="4"]'));
+  assert.ok(await page.isDisabled('[data-dye="0"]'));
+  await layers('[data-wear="1"]', "shirt");
+  assert.equal((await readings(page)).Cubes, "52,872");
+  await layers('[data-part="4"]', "belt");
+  await page.click("#share");
+  const waist = await page.evaluate(() => window.poseLink);
+  assert.equal(new URL(waist).hash, "#m2.8.3.1.0.1.0.0.77.0.100.190.55.18.5");
+  await layers('[data-wear="31"]');
+  await page.evaluate(() => {
+    document.querySelector('[data-wear="0"]').click();
+    document.querySelector('[data-wear="31"]').click();
+  });
+  await settled(page);
+  assert.equal((await readings(page)).Cubes, "59,187");
+  assert.equal(downloads.get(page).filter((p) => p.includes("/mira-")).length, 1);
+  const copy = await fresh(wide);
+  await copy.goto(waist);
+  await settled(copy);
+  assert.equal(await copy.getAttribute('[data-part="4"]', "aria-pressed"), "true");
+  assert.equal(await copy.getAttribute('[data-part="2"]', "aria-pressed"), "false");
+  assert.equal(await copy.getAttribute('[data-focus="3"]', "aria-pressed"), "true");
+  await copy.click('[data-view="0"]');
+  await settled(copy);
+  assert.match(await copy.textContent("#count"), /triangles/);
+  await copy.click("#about");
+  await copy.click('[data-moment="3"]');
+  await settled(copy);
+  assert.equal(await copy.inputValue("#time"), "138");
+  assert.equal(await copy.getAttribute('[data-part="4"]', "aria-pressed"), "true");
+  await copy.click('[data-wear="0"]');
+  await settled(copy);
+  await capture(copy, "crouch-form");
+  await copy.click("#share");
+  assert.equal(new URL(await copy.evaluate(() => window.poseLink)).hash, "#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0");
+  await copy.click('[data-wear="31"]');
+  await settled(copy);
+  assert.equal(await copy.inputValue("#time"), "138");
+  await capture(copy, "crouch-outfit");
+  await copy.context().close();
   await page.click("#about");
   await page.click('[data-moment="1"]');
   await settled(page);
@@ -127,12 +183,12 @@ try {
   await range(page, "detail", 7, 10, 6, 9);
   await range(page, "wind", 5, 83, 59);
   await settled(page);
-  assert.equal((await readings(page)).Cubes, "209,433");
+  assert.equal((await readings(page)).Cubes, "194,596");
   await page.click('[data-focus="1"]');
   await page.click('[data-level="12"]');
   await range(page, "time", 22);
   await settled(page);
-  assert.equal((await readings(page)).Cubes, "574,755");
+  assert.equal((await readings(page)).Cubes, "534,711");
   await capture(page, "portrait");
   await page.click('[data-view="1"]');
   await page.focus("#handle");
@@ -167,7 +223,7 @@ try {
   assert.equal(await page.inputValue("#link"), link);
   await page.keyboard.press("Escape");
   await page.click('[data-view="0"]');
-  assert.match(await page.textContent("#count"), /42,521 triangles/);
+  assert.match(await page.textContent("#count"), /40,369 triangles/);
   await page.click('[data-view="2"]');
   await page.click('[data-focus="2"]');
   await page.click("#bones");
@@ -188,6 +244,15 @@ try {
   assert.equal(await page.isVisible("aside"), false);
   await page.keyboard.press("Escape");
   assert.ok(await page.isVisible("aside"));
+  await page.click("#readings");
+  await page.evaluate(() => {
+    document.getElementById("compare").click();
+    document.getElementById("notes").close();
+  });
+  await settled(page);
+  await page.click("#readings");
+  assert.equal(await page.textContent("#result"), "");
+  assert.ok(await page.isEnabled("#compare"));
   await page.context().close();
 
   const touch = await fresh(phone);
@@ -199,6 +264,24 @@ try {
   });
   await touch.waitForSelector("#message", { state: "hidden" });
   await capture(touch, "phone", true);
+  await touch.tap('[data-wear="0"]');
+  await settled(touch);
+  await touch.tap("#about");
+  await touch.tap('[data-moment="3"]');
+  await settled(touch);
+  assert.equal(await touch.inputValue("#time"), "138");
+  assert.ok(
+    await touch.evaluate(() => {
+      const group = document.querySelector(".wardrobe").getBoundingClientRect();
+      return (
+        group.top >= document.querySelector("#stage").getBoundingClientRect().bottom && group.bottom <= innerHeight
+      );
+    }),
+    "Wardrobe must be visible after Crouch",
+  );
+  await capture(touch, "phone-crouch");
+  await touch.tap('[data-wear="31"]');
+  await settled(touch);
   await touch.tap("#about");
   await touch.tap('[data-moment="1"]');
   await settled(touch);
@@ -255,6 +338,8 @@ try {
   const standing = await readings(scan);
   console.log("Scan", standing);
   assert.equal(standing["Hip drop"], "0.0 mm");
+  assert.ok(!(await scan.isVisible(".wardrobe")));
+  assert.ok(!(await scan.isVisible('[data-focus="3"]')));
   assert.equal(standing.Cubes, "45,656");
   assert.equal(standing["Mesh triangles"], "41,999");
   assert.equal(standing["Calf shift"], undefined);
@@ -282,6 +367,19 @@ try {
   assert.equal(await scan.textContent("#shift"), "7.3 mm");
   assert.ok(await scan.isVisible("#rig"));
   await capture(scan, "scan-calf");
+  // Hide the marker and verify a change to the rendered surface itself.
+  await scan.click("#bones");
+  await settled(scan);
+  const surface = () => scan.locator("#stage").screenshot();
+  const loaded = await surface();
+  await scan.click('[data-load="0"]');
+  await settled(scan);
+  assert.ok(!loaded.equals(await surface()), "Calf surface did not move");
+  await scan.click('[data-load="2"]');
+  await settled(scan);
+  assert.ok(loaded.equals(await surface()), "Loading the same pose changed it");
+  await scan.click("#bones");
+  await settled(scan);
   await scan.click("#share");
   const calf = new URL(await scan.evaluate(() => window.poseLink));
   assert.equal(calf.search, "?model=scan");

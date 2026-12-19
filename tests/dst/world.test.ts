@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Builds } from "../../apps/web/src/world/builds.ts";
+import { outfit } from "../../apps/web/src/world/wardrobe.ts";
 import { initial } from "../../apps/web/src/world/score.ts";
 import type { Clip, Grid } from "../../apps/web/src/world/model.ts";
 
@@ -13,7 +14,9 @@ test("world worker accepts only current settings after edits, delayed replies an
     let state = seed;
     const draw = (n: number) => ((state = (Math.imul(1664525, state) + 1013904223) >>> 0) >>> 8) % n;
     let ui = new Builds(),
-      resident = 0;
+      resident = 0,
+      wear = outfit,
+      uploaded = outfit;
     const v = initial(),
       queue: Array<Clip | Grid> = [];
     const tick = () => {
@@ -23,6 +26,8 @@ test("world worker accepts only current settings after edits, delayed replies an
       if (!ui.buildingGrid) {
         assert.equal(ui.grid?.level, v.level);
         assert.equal(resident, v.level);
+        assert.equal(wear, v.wear);
+        assert.equal(uploaded, v.wear);
       }
       if (!ui.buildingClip) {
         assert.equal(ui.clip?.mode, v.mode);
@@ -34,7 +39,15 @@ test("world worker accepts only current settings after edits, delayed replies an
       const msg = queue.shift()!;
       if (msg.kind === "grid") {
         resident = msg.level;
-        ui.receive({ ...msg, count: 1, cells: new Uint8Array(24), ms: 1 }, v);
+        const next = msg.wear ?? outfit;
+        const geometry =
+          next !== wear ? { vertices: Uint8Array.of(next), indices: Uint16Array.of(0, 0, 0) } : undefined;
+        wear = next;
+        const commit = ui.receive(
+          { ...msg, ...(geometry ? { geometry } : {}), count: 1, cells: new Uint8Array(24), ms: 1 },
+          v,
+        );
+        if (commit) uploaded = commit.vertices[0]!;
       } else ui.receive({ ...msg, frames: new Float32Array(1), ms: 1 }, v);
       tick();
     };
@@ -57,9 +70,10 @@ test("world worker accepts only current settings after edits, delayed replies an
         // Context loss terminates the worker and discards its queue.
         ui = new Builds();
         resident = 0;
+        wear = uploaded = outfit;
         queue.length = 0;
       } else
-        switch (draw(5)) {
+        switch (draw(7)) {
           case 0:
             v.mode = draw(3);
             break;
@@ -68,6 +82,9 @@ test("world worker accepts only current settings after edits, delayed replies an
             break;
           case 2:
             v.physics = !v.physics;
+            break;
+          case 3:
+            v.wear = draw(4) === 0 ? 0 : 2 * draw(16) + 1;
             break;
           default:
             v.level = 6 + draw(7);
@@ -89,6 +106,7 @@ test("the scan samples pace and load locally while a grid changes", () => {
     v.breeze = i / 100;
     v.mode = i % 3;
     v.costume = i % 3;
+    v.wear = i % 2;
     v.level = i % 2 ? 12 : 7;
     tick();
   }
