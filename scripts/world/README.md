@@ -68,13 +68,13 @@ The fallback poster is a WebP capture of the initial frame at 696 × 608 scene p
 
 ### How the outfit fits
 
-The source omits the skin under the suit. The [body importer](body.mjs) uses texture coordinates to match the exposed triangles to the MPFB base. It restores 2,688 missing quads and fits them to 122 shared vertices around the neck, upper arms and ankles. The [fitting step](fit.mjs) blends the joint influences across the shoulders and hips. The shape targets and proportions are choices for Mira. The original covered shape is unknown. The shirt and jeans share positions, joint weights and motion with the form. Their seams follow coordinates on the resting body, as in the [NPC lineup](../../apps/web/src/npc/fitness-look.ts).
+The source omits the skin under the suit. The [body importer](body.mjs) uses texture coordinates to match the exposed triangles to the MPFB base. It restores 2,688 missing quads and fits them to 122 shared vertices around the neck, upper arms and ankles. When the shape targets combine, the importer keeps neighboring rows on their original sides of the centerline. This prevents a small overlap at the back of the pelvis. The [fitting step](fit.mjs) blends the joint influences across the shoulders and hips. The shape targets and proportions are choices for Mira. The original covered shape is unknown. The shirt and jeans share positions, joint weights and motion with the form. Their seams follow coordinates on the resting body, as in the [NPC lineup](../../apps/web/src/npc/fitness-look.ts).
 
 A belt replaces a strip of denim. The belt shares the strip's boundary and follows the pelvis, with a raised middle and a separate buckle. Boots replace the feet at matching ankle boundaries. The bracelet follows cross sections of the forearm. The scarf still has its own chain. These rules avoid two moving surfaces competing for a waistband cell. They do not solve arbitrary garment collisions.
 
 The [portrait pass](portrait.mjs) shapes the eyes, lids and brows together and bakes local occlusion from 80 directions into the vertex colors. The [upper arm](../../apps/web/src/npc/arm.ts) uses a sampled flexor field. The arms reuse the eyelid channel in their own region of the mesh. Two values in the existing shoulder records control expansion. Two more values in the hip records drive the thigh contours with the [NPC knee bend curve](../../apps/web/src/npc/fitness-layers.ts). Each leg uses a smooth taper around its thigh bone, with up to 6 mm of displacement at the front. This artistic control does not measure muscle forces. The scan keeps its calf contact channels.
 
-The compressed Mira asset is 257,008 bytes. Its part selector occupies one byte in each 24-byte record. The [worker](../../apps/web/src/world/worker.ts) selects complete triangles [before baking](../../apps/web/src/world/wardrobe.ts) and clears the selector for the grid level. Pose links keep the original `#m1` format for the standard outfit and cameras. `#m2` adds the waist camera option and one integer for the layers. Zero shows the form. Bit 0 selects clothing, with bits 1 through 4 for scarf, belt, boots and jewelry. The scan only accepts `#m1`.
+The compressed Mira asset is 257,007 bytes. Its part selector occupies one byte in each 24-byte record. The [worker](../../apps/web/src/world/worker.ts) selects complete triangles [before baking](../../apps/web/src/world/wardrobe.ts) and clears the selector for the grid level. Pose links keep the original `#m1` format for the standard outfit and cameras. `#m2` adds the waist camera option and one integer for the layers. Zero shows the form. Bit 0 selects clothing, with bits 1 through 4 for scarf, belt, boots and jewelry. The scan only accepts `#m1`.
 
 ## Rebuild the scan
 
@@ -100,11 +100,11 @@ A grid step is 1.8 metres divided by the selected count. The numbers describe sa
 | ---: | ---: | ---: | --- | ---: | ---: |
 | 64 | 28.13 mm | 28.13 mm | Whole figure | 3,373 | 3,010 |
 | 128 | 14.06 mm | 3.52 mm | Eyes and mouth | 15,668 | 12,690 |
-| 256 | 7.03 mm | 1.76 mm | Eyes and mouth | 59,187 | 45,656 |
-| 512 | 3.52 mm | 1.76 mm | Eyes and mouth | 194,596 | 151,426 |
-| 1,024 | 3.52 mm | 1.76 mm | Head | 291,042 | 196,595 |
-| 2,048 | 3.52 mm | 0.88 mm | Face | 391,301 | 243,563 |
-| 4,096 | 3.52 mm | 0.44 mm | Eyes, nose and mouth | 534,711 | 308,692 |
+| 256 | 7.03 mm | 1.76 mm | Eyes and mouth | 59,189 | 45,656 |
+| 512 | 3.52 mm | 1.76 mm | Eyes and mouth | 194,604 | 151,426 |
+| 1,024 | 3.52 mm | 1.76 mm | Head | 291,050 | 196,595 |
+| 2,048 | 3.52 mm | 0.88 mm | Face | 391,309 | 243,563 |
+| 4,096 | 3.52 mm | 0.44 mm | Eyes, nose and mouth | 534,719 | 308,692 |
 
 [Grid generation](voxel.rs) visits columns along each triangle's dominant axis and chooses one sample per occupied cell. Aligned bands limit refinement to the head. The worker rebuilds the grid when detail or a clothing layer changes. Each record is 24 bytes. The displayed count excludes the cliff, triangle backing, temporary storage and framebuffers.
 

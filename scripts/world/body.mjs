@@ -51,6 +51,11 @@ export function bodyReference(folder) {
         }),
       );
   }
+  // Combining targets can move the two sides of the back seam through
+  // each other. Keep each off-center point on its original side, at least
+  // 1 mm from the midline or its original distance if already closer.
+  const lateralScale = 0.114;
+  const lateral = positions.map(([x]) => x * lateralScale);
   for (const [i, text] of targets.entries()) {
     for (const line of text.split("\n")) {
       if (!/^\d/.test(line)) continue;
@@ -60,7 +65,13 @@ export function bodyReference(folder) {
   }
   // MPFB's adult reference is in decimetres. Align its torso and leg
   // lengths to Mira's existing rig before matching the exposed rings.
-  const points = positions.map(([x, y, z]) => [0.114 * x, 0.925 + (y < 0 ? 0.1145 : 0.1085) * y, 0.1105 * z]);
+  const points = positions.map(([x, y, z], i) => {
+    const side = Math.sign(lateral[i]);
+    const limit = Math.min(Math.abs(lateral[i]), 0.001);
+    const offset = x * lateralScale;
+    const fitted = side && offset * side < limit ? side * limit : offset;
+    return [fitted, 0.925 + (y < 0 ? 0.1145 : 0.1085) * y, 0.1105 * z];
+  });
   const influences = points.map(() => new Map());
   for (const [name, weights] of Object.entries(JSON.parse(rig).weights)) {
     const bone = name.slice("mixamorig:".length);
