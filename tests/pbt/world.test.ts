@@ -262,7 +262,7 @@ describe("World standing scan", () => {
     assert.ok(bytes.length < 250_000);
     assert.equal(
       createHash("sha256").update(bytes).digest("hex"),
-      "0a850e37878194d3a6be72e88c70b720e00f160887bb069805db58ad684da39a",
+      "0ae0b3d5910905b3ef45d4e19c613e9b6c4821315b9ec2f15f737d86004cec72",
     );
     assert.match(raw.toString("utf8", 0, 512), /Digital Reality Lab.*HSR0081-Body-074.*CC BY 4.0/);
     assert.equal(table.byteLength, 10560);

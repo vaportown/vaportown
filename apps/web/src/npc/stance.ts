@@ -55,9 +55,10 @@ export function stance(depth: number, motion = "squat", range = 1, soles?: T.Vec
     const restAxis = hip.clone().sub(ankle).normalize();
     const pole = knee.clone().sub(ankle).projectOnPlane(restAxis).normalize()
       .applyQuaternion(new T.Quaternion().setFromUnitVectors(restAxis,axis));
-    const shortening = hip.distanceTo(ankle)-distance;
+    const shortening = Math.max(0,hip.distanceTo(ankle)-distance);
     const forward = v(i===0 ? -.16 : .075,0,1).projectOnPlane(axis).normalize();
-    pole.lerp(forward,T.MathUtils.smoothstep(shortening,0,.022)).normalize();
+    // Avoid a hard end to the transition: /world interpolates 33 sampled poses.
+    pole.lerp(forward,shortening/(shortening+.012)).normalize();
     const joint = foot.clone().addScaledVector(axis,along).addScaledVector(pole,Math.sqrt(Math.max(0,shin*shin-along*along)));
     const flexion = T.MathUtils.radToDeg(joint.clone().sub(target).angleTo(foot.clone().sub(joint)));
     return { hip:target, knee:joint, ankle:foot, flexion };
