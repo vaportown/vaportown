@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>NPC motion lab | Vapor</title>
+  <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1">
+  <link rel="stylesheet" href="/src/npc/lab.css">
+</head>
+<body>
+  <main>
+    <section aria-label="3D viewer">
+      <canvas id="scene" tabindex="0" aria-label="3D model. Arrow keys rotate the view. Press Space to apply a load at the center."></canvas>
+      <header><a href="/">Vapor</a><span>NPC motion lab</span></header>
+      <div id="message" role="status">Loading the model…</div>
+      <div class="views">
+        <button id="front">Front</button><button id="side">Side</button><button id="back">Back</button>
+        <button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button>
+      </div>
+    </section>
+    <aside>
+      <h1>Surface response</h1>
+      <p>Hold a point on the body, then release to see it recover. Drag to turn the model. Pinch or scroll to zoom.</p>
+      <div class="meter">
+        <strong id="region" role="status">Choose a point</strong>
+        <div id="depth">0.0 mm</div>
+        <canvas id="trace" width="600" height="138" aria-label="Simulated indentation over the last two seconds"></canvas>
+        <div class="row"><span>2 seconds ago</span><span>Now</span></div>
+      </div>
+      <label for="load">Simulated load <output id="level">60%</output></label>
+      <input id="load" type="range" min="1" max="100" value="60">
+      <div class="row"><label for="move">Movement</label><button id="play">Play</button></div>
+      <select id="move">
+        <option value="squat">Squat</option>
+        <option value="curl">Elbow bend</option>
+        <option value="raise">Arm raise</option>
+      </select>
+      <label for="bend"><span id="joint">Knee flexion</span><output id="degrees">0°</output></label>
+      <input id="bend" type="range" value="0" max="85">
+      <div class="row"><label><input type="checkbox" id="skeleton"> Show joints</label><button id="reset">Reset</button></div>
+      <footer>
+        <p>Experimental model. The angles and tissue response are simulations, not patient measurements. Don’t use them to diagnose an injury or set exercise limits.</p>
+        <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md">MPFB model (CC0)</a>
+      </footer>
+    </aside>
+  </main>
+  <noscript>Enable JavaScript to use the 3D viewer.</noscript>
+  <script type="module" src="/src/npc/lab.ts"></script>
+</body>
+</html>
