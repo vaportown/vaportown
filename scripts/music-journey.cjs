@@ -1067,7 +1067,7 @@ async function run() {
     const {demoCatalog} = await import('../apps/web/music/demos.mjs');
     const catalog = await demoCatalog();
     const featured = catalog.filter(demo => !demo.archived);
-    assert.equal(featured.length, 52);
+    assert.equal(featured.length, 53);
     assert.deepEqual(await page.locator('li').evaluateAll(rows => rows.map(row => row.dataset.genre)),
       featured.map(demo => demo.genre));
     assert.equal(await page.locator('[data-score], .roll svg').count(), 0);
