@@ -727,9 +727,9 @@
   },
   "music.audio": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Rendered the 120 BPM First Light score with the installed vapor-music 2.15.1. The performance lasted 8 seconds and each channel held 529,200 frames at 44,100 Hz, which is 12 seconds, with peaks of 0.230 and 0.224 between seconds 8 and 12. Drove createPlayback with a fake audio clock: a slice with 10 ms or more of lead started at 32.000 s, and leads of 9, 5, 0, and -20 ms moved the start to 30 ms after the clock reading and moved the next slice by the same amount. A timed start for a second deck kept 32.000 s down to 0 ms of lead and shifted only when the slice was late, at -1 and -20 ms.",
-    "fingerprint": "8e372e716eb63ae9673f500235fa6dd46f5b581f788d1cc5bfa62d5442f73b7e"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The package audio suite measured full mixes, slice equality, and streaming overlap. The browser Music journey measured audible output and replayed deck transitions.",
+    "fingerprint": "60d3398a45d27ab2c4094b042f53586ee4d8bb5a877a7fbc4938c08664bd0a62"
   },
   "music.buses": {
     "assessment": "supported",
@@ -739,27 +739,27 @@
   },
   "music.chord-lesson": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Ran check on the Four-chords starting score from the built /music/chord-generator page with vapor-music 2.15.1: four bars of C, G, Am, and F, 12 notes with attacks on beats 0, 4, 8, and 12, and pitch classes that matched each triad. Changing the names to C, Am, F, G reordered the bars, and keys:x-x- gave 24 notes with attacks every two beats. interpret('slow jazz trio') passed to generate with three drafts opened on I69 for seed 1, Imaj9 for seed 2, and IVmaj9 for seed 3, and each of the three seeds repeated its score. Read apps/web/music/open/app.mjs, where the composer sends the interpreted intent, a random seed, and three drafts to generate. The full browser journey (scripts/music-journey.cjs, muted Chromium) passed against the build; it opens /music/dorian-scale?prompt=slow%20jazz and requires the score to differ from the starting score.",
-    "fingerprint": "d9f1a744e7edb0cd5d3fd7ddcc75471e9f4734a08f86a0f38070af1f8c921e97"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site lesson properties and Music browser journey checked published defaults and chord edits, and opened the edited score in the player.",
+    "fingerprint": "fdfc9097edf5f7de268451b1d1d3437f15f49294023d64ebf39c30c3bc89f341"
   },
   "music.cli": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Downloaded the published vapor-music-2.15.1.tgz (sha256 beginning 2ec7e70f, sha512 equal to the package-lock integrity) and found all 289 files identical to the installed package. The built skill.md and the six served Markdown guides equaled the files at tag v2.15.1 (5391c93) byte for byte, and five GitHub links pinned to that tag (the vocals, samples, media, and DJ guides and the README) returned 200. The installed CLI checked First Light (8.1 s, 146 notes, 118 bpm) and inspected it from stdin with 50 tokens and no diagnostics. From a local brief file, new --style club --seed 7 and --style lofi --seed 29 each produced the same score twice, and submit printed one URL three times per ID with submit=1, the session, and the ID. No link was opened or submitted to a live session, and verifyMusicExamples in scripts/content-music.mjs passed against the build and the tag checkout.",
-    "fingerprint": "55ff060220a85a9fb5c6bc06e135d3fd9290a0daa02003eb895413ec1af769df"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples byte-compared the package and source and replayed the check, inspect, DJ brief, retry, and submission link commands in disposable files.",
+    "fingerprint": "0c7421565cc2abf7e355d6f1f856c3ed0bb12cc173e272edda39dd96952d6c34"
   },
   "music.coedit": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Extracted the Studio files from app.asar in the published, notarized Vapor Music 0.4.5 Mac app and drove them in muted headless Chromium through the archive's own agent.cjs bridge with a stub terminal; the app was not launched for this record. Looped bars 2 to 3 with the bass selected, requested bass and kick edits through Review and Edit more parts, moved the bass to A2,C2 before the reply, heard B, and in Review B kept the bass from A with the kick from B; Keep selection saved A2,C2 and x...,x... during playback, Undo restored the hand edit, and Copy request put the 1,648-character request on the clipboard. New request wrote request-2.json for piano bars 1 to 2, a late reply to the first request was rejected, a pasted reply with no session became B, and a sound reply merged pressure 40 from A with the room send from B. Pick bars stayed hidden for a take that changed one bar or two tied bars and appeared for a take that changed three places; R typed into the terminal when it had focus and opened the dialog from the page, with rows Bars 2 to 3, Bar 5, and Bar 7 for a tie and Bar 2 and Bars 4 to 5 for a glide. Score text swapped 6 note previews for 6 written clips, and after a rejected combination Restore previous selection returned the picks to B, B. With playback paused, Selection started at bar 7, 5, or 2 to match the earliest row picked from B; while the phrase was playing it continued from the playhead in 8 of 8 trials. For the bar linking that changed in 0.4.5, ran five more takes on the 0.4.5 files and on the 0.4.4 files. With bars 1 to 3 picked, a rest in bar 3, and a glide opening bar 4, 0.4.5 showed Bar 1 and Bars 2 to 3 where 0.4.4 showed Bar 1 and Bar 2, and the same take with no glide showed Bar 1 and Bar 2 in both. A tie that follows a rest in both takes showed Bar 1 and Bar 2 in 0.4.5 where 0.4.4 hid Pick bars, and a tie held from a sounding note showed Bars 1 to 2 and Bar 4 in both. The 20 tests in test/live-edit-revisions.test.mjs passed on an export of tag v2.15.1.",
-    "fingerprint": "b717323f84123b549b2cc6a7e67d1cc9754e2422b116ba2ba81584c88972d6bd"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The release Studio tests exercised part-sized draft replies and concurrent local edits, and checked that a kept proposal retains its source and Undo.",
+    "fingerprint": "4db31c52dc8bfeb800d6688c6c7b9716c2a0d1b36a1f8609b25c0eb44e454263"
   },
   "music.comparison": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Ran the published Courtyard pattern with @strudel/web 1.4.0 from the npm tarball (sha512 equal to the registry integrity) in muted Chromium at 1280 and 320 px, with a host-supplied AudioContext, and compared it with vapor-music 2.15.1. Both produced 20 events with identical pitches and onsets over 8 seconds, and after the edit bar three started at 4 s with E5, D5, C5, and B4 over A2 in both. Strudel rendered 352,800 stereo frames at 44.1 kHz for cycles 0 to 4; the Vapor player saved a WAV of 529,200 frames, which includes the four-second tail, and a MIDI file with 20 notes. Fetched Strudel's pages again and found the iframe and editor component sections and the AGPL license on the project start page, arrange on the factories page, queryArc on the internals page, and MIDI on the input and output page; the npm registry listed AGPL-3.0-or-later for @strudel/web and @strudel/repl 1.4.0; and the Sonic Pi, BeepBox, Tone.js, and Ableton links returned 200. The full browser journey passed; its guide steps match the REPL link to the printed pattern and save the accepted third bar.",
-    "fingerprint": "76275a4a82a4353e30f29eaee03fa261b4c444a8a84d25b55d72bed9a3cefad2"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site Music examples compared the Courtyard fixtures and the installed package. The browser Music journey played and edited a guide example and its embed.",
+    "fingerprint": "558e3a10971e066d0514dfacda39cc38fb08be3dc9fe34851b59d0fb2ba3ae09"
   },
   "music.desktop": {
     "assessment": "supported",
@@ -769,9 +769,9 @@
   },
   "music.embed": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Ran the full browser journey, which includes the guide journey, in muted Chromium against the 2.15.1 build, and it passed. Its guide steps play the vapor-score element in the guide, reject an invalid score and an edit with expectedRevision 0 while revision 1 keeps playing, wait for the bar 3 edit to report pending and then revision 2 at bar 3 with E5D5C5B4, reject by revision a late reply for the earlier song with the new score intact, and play Courtyard in the copied iframe from a second origin at 320 px. The package tests for the element (15) and the live player (32) passed on an export of tag v2.15.1. Read audio/live.mjs in the installed package for the 65,536-character limit and the destination node that receives the player's output.",
-    "fingerprint": "a5a52304d23c3d80ca5dba14c9d1c0f01c9149820c0cc7ae1d8c34e8211f9bc1"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey played the guide iframe and custom element, edited bar-level takes, and compared the revision after stale and accepted changes.",
+    "fingerprint": "4f6a51b4951a46c8283ce75fe0d46e4b9c500f2fd3afe00b1e0072a3f72e8d72"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -781,9 +781,9 @@
   },
   "music.first-light": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "With vapor-music 2.15.1, First Light had four bars and 146 events at 118, 120, and 128 BPM (88 drum, 16 bass, and 42 keys events), lasting 8.14, 8.00, and 7.50 seconds. Switching ~house to ~deep at 118 gave 108 drum hits and 166 events, with the bass and keys counts unchanged. All seven First Light links in the two articles and the comparison matched their Markdown twins, and the CLI printed 'First Light: 8.1 s, 146 notes, 118 bpm'. The full browser journey passed; its guide steps play a 90 BPM edit and the original, save the 90 BPM draft and compare the file with the editor text, and then switch to High Wire and empty its draft. new --style hyperpop --seed 9 printed the same score twice.",
-    "fingerprint": "6be93ca3a4a18d74dd7b05ad2b4fd9c29e8bbd3cbcd93567f382b2a0b48f5fbc"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The release First Light test compared the printed report with the score. The Music browser journey played the guide examples and their edits.",
+    "fingerprint": "a04b7c597584bd7a13d7f036e65400e7c13ca523302d0e913ef77b94b1fbe1a2"
   },
   "music.form": {
     "assessment": "supported",
@@ -799,57 +799,57 @@
   },
   "music.lessons": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "The catalog held 18 lessons with 18 distinct starting scores, and each score appeared in its built HTML page and its Markdown twin and parsed without warnings in vapor-music 2.15.1. The 12 circle-of-fifths pairs covered 12 roots, and each pair shared six pitch classes. In the piano roll, one or three periods after the block chord kept every pitch and start and cut the four chord durations to one half or one quarter, while the first four notes kept theirs. The full browser journey passed; its lesson steps require 18 unique lesson links in the guide, open the piano-roll lesson from the guide, and require ?prompt=slow%20jazz on the Dorian lesson to replace the starting score. The site's music property and simulation tests (tests/pbt/*music*.test.ts and tests/dst/music*.test.ts, 104 tests) passed, including the lesson score and lesson edit tests, and tests/integration/music-routes.test.ts (5 tests) passed, including the lesson route test.",
-    "fingerprint": "7c502ff4a79a91d75d0bcd20b517597d295e8ef1f947dd7b574b3d2bda2af564"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey opened the guide and lesson scores at narrow and wide sizes. The site route suite verified published lesson identities and their routes.",
+    "fingerprint": "3257d6bcccf126e0a9ab92ac9fa42ee886f0642a81b1b9b1ccc0e3e489c8d22f"
   },
   "music.library": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Matched the 52 style IDs on /music with the installed 2.15.1 catalog, the CLI demo list, and the DJ library in the Studio files from the signed 0.4.5 archive. Each A file hashed to its published address, all 52 Save A and 52 Save B files equaled the catalog scores, and every style carried a listening cue, a request, and a study. In muted Chromium all 52 originals and all 52 edits played audibly, one at a time. All 129 /music/s/ addresses, including the 77 earlier ones, answered with a redirect on the local preview: 93 to a score path whose text hashed to the address, and 36 to the player with the address in the query, where the served score file hashed to the address. One address from each earlier collection, four in all, opened and played.",
-    "fingerprint": "20b9417bf1f30bf62dc201e75d317635212019e36cf31c5b36431fcd0b66d96c"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The candidate build validated the 52 listed arrangements and preserved their published score addresses. The browser Music journey opened the library, played both featured takes, and verified the saved score.",
+    "fingerprint": "5f30903fc495c7500f9a9c9bdc717bf439bc1de8e164def86c1592b022011b7b"
   },
   "music.midi-editor": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Opened /music/midi-editor from the 2.15.1 build with no prompt: the score was End-on-C with keys:C4E4G4C5 at 96 BPM, and the page had no file input or import control. Replaced C5 with B4 in the editor without applying it; the downloaded end-on-c.mid started with MThd and held notes 60, 64, 67, and 71 on beats 0 to 3, and Save WAV returned a 1,146,644-byte RIFF file. Entering a MIDI header as score text was refused with 'A score begins with its version', and the playing score stayed in place. The lesson's built HTML and Markdown told readers who need to import a .mid file to use a sequencer with MIDI import.",
-    "fingerprint": "85e5b615d4cb608a9ae057d17753933c596ee4b95d88a070ab7edb802a0d5f4b"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. At 320 and 1280 pixels the browser journey opened lesson scores, changed notes, and verified the exported MIDI and WAV. The fixture and route tests checked starting scores.",
+    "fingerprint": "7125c1b689f2995cdadf16374a4cb27726feda42f4679ca80204945d2e5f4f69"
   },
   "music.queue": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Extracted the Studio files from app.asar in the published, notarized Vapor Music 0.4.5 Mac app and drove them in muted headless Chromium through the archive's own agent.cjs bridge with a stub terminal; the app was not launched for this record. Pasted the reply from set --from club --arc lift --count 4 (vapor-music 2.15.1) under Paste a set, where it was accepted as revision 1 and refused on replay, then pinned garage with Pin next, started a session from Review request, chose Play set, marked bar 1 with More like this, and cued the next track. During the handoff deck.json held revision 0, the pin, and the mark; set --deck deck.json --count 3 returned revision 1 with techno, club, and amapiano, Studio kept garage first and replaced the three unpinned tracks, the same reply written again changed nothing, and a different reply at revision 1 was rejected while playback continued. Seven transitions were then played with 66 marks, each compared with the two fader curves the player scheduled and the live gain values at the press. Mouse clicks made 38 of the marks, and 28 were pointer and click events dispatched in the page on the audio clock, the only presses that landed in the 45 ms before the faders cross in Echo and Cut. Blend (afro to synthwave over 4.57 seconds, and highlife to disco over 4.03 seconds, 19 marks): the 6 made while the outgoing fader was higher (0.58 to 0.98) recorded track 2, and the 6 made while the incoming fader was higher (0.59 to 0.97) recorded track 3 and its style. Echo (synthwave to garage over 1.13 seconds, two runs, 18 marks): the 2 made 16 and 36 ms in, with the outgoing fader at 0.87 and 0.47 against 0.08 and 0.31, recorded track 1, and the 9 made after the crossing recorded track 2. Cut (afro to synthwave with Cut selected, a 0.09 second fade, 8 marks): the 2 made 14 and 37 ms in, with the outgoing fader at 0.94 and 0.63, recorded track 2, and the 1 made at 75 ms, with the incoming fader at 0.95, recorded track 3. Drums, the two-bar drum pickup (garage to techno over 3.64 seconds, two runs, 21 marks): all 13 made during the pickup recorded track 2, including the 5 made while the incoming fader was higher (0.70 to 0.99), and the 5 made after it ended recorded track 3. In every run the marks made before the transition started recorded the outgoing track and those made after it ended recorded the incoming track, and no mark differed from that rule. The Echo run with mouse clicks ended on the script's own check that a click land on each side of the crossing, which a click cannot do in Echo; its 7 marks are counted above. Across the 66 marks the stub terminal received no input, and apart from polling for output and replies the only bridge call after launch was the deck.json write, which listed the marks.",
-    "fingerprint": "2df694382883e2b5940f8a2ebe395394ffc8cb41d70ab28686c6bfcfc3a91383"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples asked the installed CLI for a club queue and a deck replacement, verified the queue revision, and excluded reserved styles. The release DJ traces passed the model.",
+    "fingerprint": "8a8461a889f38e39fec1562bc0893663dc878a6aa529e3af1e6079e526852dc4"
   },
   "music.recordings": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Ran the guide commands from 2.15.1 on a disposable four-second render: media stems returned harmonic.wav and percussive.wav of 176,400 frames whose sum matched the input within 2.2e-8, and media notes found C2 E2 G2 E2 F2 A2 C3 A2 with YIN, each start within 3 ms of the half-second grid. Adding --key C.mix --chords 'I13,-,bVII13,-' left the notes and notes.mid identical, and a four-bar take of 16 notes held B-flat 13 through bars 3 and 4. In the Studio files from the signed 0.4.5 archive, the same WAV gave 8 notes, Save MIDI held the same 8 note events as the CLI, Try as B played over an unchanged A, Use selected bars copied key C and chords C,F, an invalid chord was refused at bar 3, and New project wrote the chart with the same clip and the same MIDI as a project without a chart. media doctor listed hpss, yin, and drums as built in with no model packages installed, and two placeholder weights files were refused with 'Unknown model SHA-256'. Demucs and Basic Pitch were not run.",
-    "fingerprint": "8f3412731af64342a113b071b64515e2555c53a5c5f1ca175adc1201bc4534fc"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site Music examples split a generated recording into same-length harmonic and percussive layers, found pitch 57 from the isolated take, and validated the MIDI header. The release Studio tests covered adding chords to transcribed arrangements.",
+    "fingerprint": "79176b28b4621536cc191c24cdf76a28f8bcaeb6392204dc0d77b362b6552b52"
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Loaded /music/docs with JavaScript off: the fallback links pointed to docs/language.md and docs/reference.md, and the protocol reference link to docs/dj.md, under /music-assets/2.15.1-430dd727f9d4d3f3/. Fetched language, reference, composing, stems, dj, and media from that directory on the local preview; all six returned 200 and equaled the files at tag v2.15.1 (5391c93) byte for byte. The installed package reported version 2.15.1 and equaled the published tarball file for file, 289 files.",
-    "fingerprint": "009266ecb0ad01bbeac88603fe609a9c6272ad903e4b5506ae736261a0fc13fc"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples compared all six versioned guides and the skill byte for byte with the installed package. The Music browser journey opened the guide and its downloads.",
+    "fingerprint": "cd292bf1b0c0bbcb423a4fd65f8b913cbeba858d76cc431125c93f90111763a5"
   },
   "music.rooms": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Rendered the guide's Air phrase in booth and chamber with flute, violin, and kora at rev66 in vapor-music 2.15.1; the two scores of each pair differed only in the space word. After 2 seconds the chamber held 79.47 dB more energy than the booth for flute and 79.81 dB for violin; for kora, whose string keeps ringing, the difference was 1.06 dB. Recomputed the 160 levels per trace from 882 stereo frames each (20 ms steps, 3.2 seconds), and all 960 matched the published plots; the last note started at 1.25 seconds. Violin and flute on the same part gave four notes with identical pitches, beats, and start times, written lengths that differed (0.469 against 0.455 seconds for the first note), and audio that differed in 245,643 of 286,650 frames. list instruments printed 145 entries, the count the guide and the language reference state. The full browser journey passed, including the guide steps for the room example, and a separate check played the kora booth and violin chamber scores in the player with peaks of 0.64 and 0.07.",
-    "fingerprint": "3d1ae1b41bb2cbeb4b341bee0b5197af1f422e0a9836868b4f47fb42f0e0aa88"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey compared the booth and chamber tails using the same phrase, switched instruments at 320 pixels, and followed the updated score link.",
+    "fingerprint": "bd1a5e4083a74ffa26c49d7220f54f59c21945143bda98eca24de47a95461856"
   },
   "music.samples": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Ran the documented pack, check, and render commands from 2.15.1 with a 220 Hz tone in the left channel only. The pack held the WAV's SHA-256 and the slice names and no audio, check reported lead=emma bits=emma d=k909, and the rendered lead and chopped reply had right-channel peaks at 0.04% and 0.06% of their left peaks. Without the pack the lead rendered the guide voice at 0.1485 in both channels, and changing one byte of the WAV failed with 'SHA-256 mismatch for line.wav'. In Chromium with no pack, the journey's stem export of a score with a voice part held a guide stem with signal, and the Flash score link opened as written and played. The score and the three-command recipe appeared in the installed samples guide and skill.",
-    "fingerprint": "c05908c58ca63a56ddfa27478f23ae1aa4bfccec148148f31c40ff335fb9c3e3"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples rendered a synthetic one-sided recording and two slices, verified the WAV and sample hashes, and rejected the modified sample without writing another take.",
+    "fingerprint": "23342c6b8cab8988950d0ba7d1b4e723ced07187556252ca088fb0c25cf1d22d"
   },
   "music.score-files": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "On the 2.15.1 build, all 104 static A and B files equaled the catalog. The full browser journey passed in muted Chromium; it downloads Save A and Save B for the shoegaze study and compares them with the catalog's two scores, saves an edited player draft as draft.v19, saves a 90 BPM First Light draft in the guide, and keeps the live example's save button disabled until the edit is accepted and then saves bar three as E5D5C5B4. Read those files through files.cjs from the signed 0.4.5 archive into its Studio files: the 104 library files, the draft, the live score, and a duplicate each opened as A in a project of its own, 107 in all, with the first filling the empty My project entry. An invalid tempo, a MIDI header, an oversized file, and a canceled picker left the project list unchanged, and the first project kept its edit and Undo through the imports and a reload.",
-    "fingerprint": "42882826eea85a79bd9a5162e529d2cdc49c7023f45bdfbefb34e80ee3598abd"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The browser Music journey exported score, MIDI, WAV, and stems and reopened the saved score. The installed package reopened both saved Studio takes and reproduced their previews.",
+    "fingerprint": "9757b4899a255095c2d8d21e6e51595e9907003638b12e643845ae12af17827c"
   },
   "music.sharing": {
     "assessment": "supported",
@@ -871,9 +871,9 @@
   },
   "music.synth-lesson": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Ran the synth lesson's starting score from the built page through vapor-music 2.15.1: round:sine played A4 (MIDI 69) at beat 0 and bright:saw played A4 at beat 4. With bright:square and bright:sine the second part's instrument read square and sine, and both notes stayed at 69 on beats 0 and 4. With bright:square the audio before the second note was identical in every sample and 564,480 of 564,482 samples from the second note on changed. With bright:sine every sample from the second note on changed, and the first note differed from the original render by at most 0.0004 against a peak of 0.324. Changing the second A4 to B4 moved only that note to 71. The lesson played audibly in muted Chromium.",
-    "fingerprint": "085be389c999df8760058c07cc73704de7b94f0b805785d99c155b700be26aa2"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey replayed the lesson at 320, 390, and 1280 pixels and verified the synth preview, editable notes, and WAV export.",
+    "fingerprint": "2b682b3b9a9ba02fd7802e75f83d75bdc060aa563654041c88b5a93b2cf7bd9b"
   },
   "music.tempo": {
     "assessment": "supported",
@@ -883,9 +883,9 @@
   },
   "music.tempo-beat": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "The Tap-tempo starting score had 16 hi-hat events over four bars in vapor-music 2.15.1. measureTaps on four taps 500 ms apart returned 120 BPM, withTempo wrote tempo=120, and the 16 hits then started 0.5 seconds apart from 0 to 7.5 seconds. drums.h:x... gave four hits at 0, 2, 4, and 6 seconds. The full browser journey passed; its tap steps require 120 from the button and from the T key for taps 500 ms apart, and the reading 'Measured 240.0 BPM · score 200 BPM' for taps 250 ms apart.",
-    "fingerprint": "5021da350cc41cb8020ffd6204a6ddea3bb298b9b0cf1a284b44fa9e2f27b7b8"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site Music journey exercised the tempo lesson and its score controls. The focused route tests cover its default score. The package Studio tests exercised tempo edits and the supported bounds.",
+    "fingerprint": "cdecb98b47a0ee9ed394d421adba4c0ebf0c65b827cf69b88f3c5f8bf0f2d9ec"
   },
   "music.transfer": {
     "assessment": "supported",
