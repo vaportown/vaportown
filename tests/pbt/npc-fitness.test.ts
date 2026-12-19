@@ -10,14 +10,15 @@ import { makePose } from "../../apps/web/src/npc/pose.ts";
 import { movements, names, profile, sample, traits, type Profile } from "../../apps/web/src/npc/roster.ts";
 
 it("covers every stature/build cell once per row and every pair of three-level traits three times",()=>{
-  const groups=[0,1,2].map(set=>names.map((_,i)=>profile(i,set)));
+  const groups=[0,1,2].map(set=>names[0]!.map((_,i)=>profile(i,set)));
   for(const row of groups) {
     assert.equal(new Set(row.map(p=>3*p.stature+p.build)).size,9);
     assert.equal(new Set(row.map(p=>p.motion)).size,9);
     assert.equal(new Set(row.map(p=>p.palette)).size,9);
   }
   const all=groups.flat();
-  const keys=(Object.keys(traits) as (keyof Profile)[]).filter(k=>traits[k].length===3);
+  // Bottom and body type vary outside the orthogonal design.
+  const keys=(Object.keys(traits) as (keyof Profile)[]).filter(k=>traits[k].length===3 && k!=="bottom");
   for(const a of keys) for(const b of keys) if(a<b) {
     const counts=Array<number>(9).fill(0);
     for(const p of all) {
@@ -27,6 +28,13 @@ it("covers every stature/build cell once per row and every pair of three-level t
     assert.deepEqual(counts,Array(9).fill(3),`${a}/${b}`);
   }
   assert.equal(new Set(all.map(p=>p.motion)).size,movements.length);
+  // Every top and bottom appears in each row of the mixed cast, on both sexes.
+  for(const row of groups) {
+    assert.equal(new Set(row.map(p=>p.top)).size,3);
+    assert.equal(new Set(row.map(p=>p.bottom)).size,3);
+    assert.equal(new Set(row.map(p=>p.sex)).size,2);
+  }
+  for(const cast of [1,2]) for(let i=0;i<9;i++) assert.equal(profile(i,0,cast).sex,cast-1);
 });
 
 it("registers atlas joint centers to the animated rig and normalizes all skin weights",async()=>{
