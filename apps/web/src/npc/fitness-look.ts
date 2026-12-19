@@ -1,5 +1,6 @@
 import * as T from "three";
 import { finish } from "./studio";
+import { bindContours, contourShader, hairPiece, kneeShift, outerLayer, segmentField, tailMask, trainers } from "./fitness-layers";
 import type { Profile } from "./roster";
 
 const kits=[
@@ -13,10 +14,13 @@ const irises=[0x643921,0x716038,0x486376];
 const smooth=T.MathUtils.smoothstep;
 const bell=(x:number,width:number)=>Math.exp(-((x/width)**2));
 
-export function bindLook(model:T.Object3D) {
+export function bindLook(model:T.Object3D,weights:Uint8Array) {
+  const field=bindContours(model);
+  const style={value:0},sway={value:0};
+  let suitMesh:T.SkinnedMesh|undefined;
   const uniforms={
     topColor:{value:new T.Color()},bottomColor:{value:new T.Color()},iris:{value:new T.Color()},
-    cut:{value:0},anatomy:{value:0},
+    cut:{value:0},anatomy:{value:0},shod:{value:0},
   };
   const edits:((p:Profile)=>void)[]=[];
   model.traverse(node=>{
@@ -25,11 +29,16 @@ export function bindLook(model:T.Object3D) {
     const name=node.material.name;
     const skin=name.endsWith(".body"), hair=name.includes("ponytail"), suit=name.includes("casualsuit");
     if(suit) {
+      suitMesh=node;
+      segmentField(node.geometry,node.skeleton);
+      if(weights.length!==node.geometry.getAttribute("position").count*3) throw Error("Unexpected contour table");
+      node.geometry.setAttribute("proximity",new T.BufferAttribute(weights,3,true));
       const m=new T.MeshStandardMaterial({normalMap:node.material.normalMap,normalScale:new T.Vector2(.21,-.21),
         side:T.DoubleSide,roughness:.76});
       node.material=m;
       m.onBeforeCompile=shader=>{
         Object.assign(shader.uniforms,uniforms);
+        contourShader(shader,field);
         shader.vertexShader="varying vec3 fitP;\n"+shader.vertexShader.replace("#include <begin_vertex>",
           "#include <begin_vertex>\nfitP=position;");
         shader.fragmentShader="varying vec3 fitP; uniform vec3 topColor,bottomColor; uniform float cut,anatomy;\n"+
@@ -61,6 +70,20 @@ export function bindLook(model:T.Object3D) {
       finish(node);
       const m=node.material as T.MeshStandardMaterial;
       if(skin) m.roughness=.62;
+      if(hair) {
+        node.geometry.setAttribute("tail",tailMask(node.geometry));
+        m.onBeforeCompile=shader=>{
+          shader.uniforms.style=style;
+          shader.uniforms.sway=sway;
+          shader.vertexShader="uniform float sway; attribute float tail; varying float strand;\n"+shader.vertexShader.replace(
+            "#include <begin_vertex>",`#include <begin_vertex>
+            strand=tail;
+            transformed.x+=sway*tail*pow(max(0.,1.68-position.y),2.);`);
+          shader.fragmentShader="uniform float style; varying float strand;\n"+shader.fragmentShader.replace(
+            "#include <color_fragment>",`#include <color_fragment>
+            if(style>.5 && strand>.5) discard;`);
+        };
+      }
       const original=m.onBeforeCompile.bind(m);
       if(skin || name.includes("high-poly")) {
         m.customProgramCacheKey=()=>skin ? "fitness-skin" : "fitness-iris";
@@ -70,8 +93,8 @@ export function bindLook(model:T.Object3D) {
           if (skin) {
             shader.vertexShader="varying float restHeight;\n"+shader.vertexShader.replace("#include <begin_vertex>",
               "#include <begin_vertex>\nrestHeight=position.y;");
-            shader.fragmentShader="varying float restHeight; uniform float anatomy;\n"+shader.fragmentShader.replace(
-              "#include <color_fragment>","#include <color_fragment>\nif(anatomy>.5 && restHeight<.85) discard;");
+            shader.fragmentShader="varying float restHeight; uniform float anatomy,shod;\n"+shader.fragmentShader.replace(
+              "#include <color_fragment>","#include <color_fragment>\nif((anatomy>.5 && restHeight<.85) || (shod>.5 && restHeight<.085)) discard;");
           } else {
             shader.fragmentShader="uniform vec3 iris;\n"+shader.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
             float r=min(distance(vMapUv,vec2(.708,.297)),distance(vMapUv,vec2(.29,.71)));
@@ -84,6 +107,10 @@ export function bindLook(model:T.Object3D) {
     const p=node.geometry.getAttribute("position");
     const rest=Float32Array.from({length:3*p.count},(_,i)=>p.getComponent(Math.floor(i/3),i%3));
     edits.push(profile=>{
+      for(const [name,index] of Object.entries(node.morphTargetDictionary??{})) {
+        if(name.startsWith("mouthSmile")) node.morphTargetInfluences![index]=.32*profile.expression;
+        if(name==="browInnerUp") node.morphTargetInfluences![index]=.055*profile.expression;
+      }
       if(skin) node.material.color.setHex(skins[profile.skin]!);
       if(hair) node.material.color.setHex(hairs[profile.hair]!);
       const build=profile.build-1, frame=profile.frame-1;
@@ -99,11 +126,6 @@ export function bindLook(model:T.Object3D) {
           X*=1+build*(.115*torso+.082*pelvis+.034*shoulder)+frame*(.058*shoulder-.096*pelvis);
           X+=Math.sign(x)*(ax-.131)*thigh*build*.21;
           Z+=(z-.025)*(build*(.094*torso+.13*thigh+.106*pelvis)-.068*frame*pelvis);
-          if(profile.kit===1 && y>.70 && y<1.01) {
-            const flare=.105*smooth(y,.70,.73)*(1-smooth(y,.75,.97));
-            X+=Math.sign(x)*(ax-.115)*flare;
-            Z+=(z-.03)*flare;
-          }
         }
         // The source upper arm runs beneath the short sleeve. Taper only
         // the hidden overlap into the cuff in the bind-pose arm frame.
@@ -132,22 +154,44 @@ export function bindLook(model:T.Object3D) {
           Y+=[-.006,-.002,.004][profile.face]!*chin;
           Z+=[.002,.01,-.005][profile.face]!*nose+[0,.006,-.003][profile.face]!*chin;
         }
-        if(hair) Y+=profile.length*.31*smooth(-z,.065,.11)*Math.max(0,1.68-y);
+        if(hair) Y+=profile.length*.31*node.geometry.getAttribute("tail").getX(i)*Math.max(0,1.68-y);
         p.setXYZ(i,X,Y,Z);
       }
       p.needsUpdate=true;
       if(suit || skin || hair) node.geometry.computeVertexNormals();
     });
   });
+  if(!suitMesh) throw Error("Missing training suit");
+  const coat=outerLayer(suitMesh,field,uniforms.topColor.value);
+  const piece=hairPiece(model);
+  const shoes=trainers(model,uniforms.topColor.value);
+  let footwear=0;
+  let ratio=1;
   return {
     anatomy:uniforms.anatomy,
+    move(phase:number,motion:string) {
+      field.update();
+      field.shift.value=kneeShift(ratio,motion);
+      const shod=footwear===1 && !uniforms.anatomy.value && !["hero","heels","cat","table","calf"].includes(motion);
+      uniforms.shod.value=Number(shod);
+      shoes(shod);
+      const amount=motion==="walk" ? .14 : ["raise","squat","pulse","calf"].includes(motion) ? .048 : 0;
+      sway.value=style.value===0 ? Math.sin(phase*2*Math.PI-.45)*amount*3 : 0;
+      piece.move(phase,amount);
+    },
     apply(profile:Profile){
       const kit=kits[profile.palette]!;
       uniforms.topColor.value.setHex(kit[0]!);
       uniforms.bottomColor.value.setHex(kit[1]!);
       uniforms.iris.value.setHex(irises[profile.eye]!);
       uniforms.cut.value=profile.kit;
+      field.definition.value=profile.definition-1;
+      ratio=profile.ratio;
+      style.value=profile.style;
+      footwear=profile.footwear;
+      piece.apply(profile.style,profile.length,hairs[profile.hair]!);
       edits.forEach(edit=>edit(profile));
+      coat(profile.kit);
     },
   };
 }

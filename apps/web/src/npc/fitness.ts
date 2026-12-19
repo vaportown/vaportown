@@ -2,6 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { bindLook } from "./fitness-look";
+import { kneeShift } from "./fitness-layers";
 import { loadLegs, registerLegs } from "./fitness-rig";
 import { makePose } from "./pose";
 import { movements, names, profile, sample, traits, type Profile } from "./roster";
@@ -17,7 +18,7 @@ const sync=el("sync") as HTMLInputElement;
 const compact=matchMedia("(max-width:900px)");
 const preset=(set:number)=>names.map((_,i)=>profile(i,set));
 
-function actor(template:T.Group) {
+function actor(template:T.Group,weights:Uint8Array) {
   const model=clone(template);
   let skin:T.SkinnedMesh|undefined;
   model.traverse(node=>{
@@ -28,7 +29,7 @@ function actor(template:T.Group) {
   });
   if(!skin) throw Error("Missing skin");
   const pose=makePose(model);
-  const look=bindLook(model);
+  const look=bindLook(model,weights);
   const slot=new T.Group();
   slot.add(model);
   const root=model.getObjectByName("Hips")!;
@@ -47,8 +48,14 @@ async function start() {
   key.position.set(-2,3,3);
   rim.position.set(1,2,-2);
   scene.add(key,rim,new T.HemisphereLight(0xfffaff,0xd2e0da,1.45));
-  const {scene:template}=await new GLTFLoader().loadAsync("/npc/athlete.glb");
-  const actors=names.map(()=>actor(template));
+  const [{scene:template},table]=await Promise.all([
+    new GLTFLoader().loadAsync("/npc/athlete.glb"),
+    fetch("/npc/contours.bin").then(async response=>{
+      if(!response.ok) throw Error("Missing contour table");
+      return new Uint8Array(await response.arrayBuffer());
+    }),
+  ]);
+  const actors=names.map(()=>actor(template,table));
   const shadowCanvas=document.createElement("canvas");
   shadowCanvas.width=shadowCanvas.height=128;
   const ctx=shadowCanvas.getContext("2d")!;
@@ -71,7 +78,7 @@ async function start() {
   let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
   let phase=.28,dirty=true,last=performance.now();
   let visible:number[]=[];
-  let anatomy:T.SkinnedMesh|undefined, showAnatomy=false;
+  let anatomy:ReturnType<typeof registerLegs>|undefined, showAnatomy=false;
   const motionFor=(i:number)=>roster()[sync.checked ? active : i]!.motion;
   const editors=new Map<keyof Profile,HTMLSelectElement>();
   const select=(index:number)=>{
@@ -104,6 +111,7 @@ async function start() {
       shadows[i]!.visible=a.slot.visible && !view.startsWith("face");
       a.look.anatomy.value=showAnatomy && i===active ? 1 : 0;
       if(showAnatomy && anatomy && i===active) {
+        anatomy.shift.value=kneeShift(roster()[i]!.ratio,movements[motionFor(i)]!);
         anatomy.bind(a.skin.skeleton,a.skin.bindMatrix);
         a.skin.parent!.add(anatomy);
       }
@@ -112,7 +120,7 @@ async function start() {
   }
   for(const key of Object.keys(traits) as (keyof Profile)[]) {
     const label=document.createElement("label");
-    label.textContent=({kit:"Athleisure",length:"Ponytail",frame:"Proportions",eye:"Eyes",skin:"Skin tone"} as
+    label.textContent=({kit:"Athleisure",length:"Hair length",style:"Hair style",definition:"Leg contours",ratio:"Leg segments",frame:"Proportions",eye:"Eyes",skin:"Skin tone"} as
       Partial<Record<keyof Profile,string>>)[key]??key[0]!.toUpperCase()+key.slice(1);
     const control=document.createElement("select");
     control.id=key;
@@ -219,12 +227,13 @@ async function start() {
       slot.updateMatrixWorld(true);
       const t=phase+(sync.checked ? 0 : (i%3)*.103);
       if(portrait) pose("squat",0);
-      else pose(motion,sample(motion,t),.86);
+      else pose(motion,sample(motion,t),.86,kneeShift(p.ratio,motion));
       const scale=[.905,1,1.069][p.stature]!;
       if(portrait) slot.scale.setScalar(1);
       else slot.scale.set(scale*(1+(p.build-1)*.048),scale,scale);
       slot.rotation.y=yaw;
       slot.updateMatrixWorld(true);
+      actors[i]!.look.move(t,portrait ? "" : motion);
       const x=((k+.5)/visible.length-.5)*across;
       if(portrait) {
         point.copy(eyes[0]!.getWorldPosition(new T.Vector3())).lerp(eyes[1]!.getWorldPosition(new T.Vector3()),.5);
