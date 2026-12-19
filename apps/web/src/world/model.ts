@@ -15,7 +15,7 @@ export type Grid = { kind: "grid"; level: number };
 export type Paint = { kind: "draw"; w: number; h: number; values: Float32Array };
 export type Command = Clip | Grid | Paint | { kind: "blocks"; data: Float32Array };
 export type Reply =
-  | { kind: "model"; vertices: Uint8Array; indices: Uint16Array }
+  | { kind: "model"; vertices: Uint8Array; indices: Uint16Array; table: Float32Array | undefined }
   | { kind: "error" }
   | { kind: "pixels"; w: number; h: number; bytes: Uint8ClampedArray<ArrayBuffer> }
   | (Clip & { frames: Float32Array; ms: number })

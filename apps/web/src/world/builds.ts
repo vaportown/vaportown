@@ -7,6 +7,10 @@ import type { Settings } from "./score";
 // Each worker processes ordered messages. Bound its queue to one build of
 // each kind. While a slider moves, keep only the newest requested settings.
 export class Builds {
+  // A scan comes with a small pose table. Changes to depth or pace
+  // sample it directly, so only its grid needs a worker request.
+  constructor(readonly captured = false) {}
+
   clip?: Extract<Reply, Clip>;
   grid: Omit<Extract<Reply, Grid>, "cells"> | undefined;
   buildingGrid = false;
@@ -18,7 +22,11 @@ export class Builds {
 
   request(v: Settings, send: (command: Grid | Clip) => void) {
     const clip = this.clip;
-    if (!this.buildingClip && (!clip || clip.mode !== v.mode || clip.wind !== v.breeze || clip.physics !== v.physics)) {
+    if (
+      !this.captured &&
+      !this.buildingClip &&
+      (!clip || clip.mode !== v.mode || clip.wind !== v.breeze || clip.physics !== v.physics)
+    ) {
       this.buildingClip = true;
       send({ kind: "clip", mode: v.mode, physics: v.physics, wind: v.breeze });
     }

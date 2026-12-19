@@ -1,11 +1,13 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { applyLoad, indentation, response } from "./load";
+import { keys, squat } from "./capture";
 import { Builds } from "./builds";
 import { coast } from "./coast";
 import { headland } from "./headland";
 import { camera, renderer, softwarePose, type Camera } from "./render";
-import { bound, frameCount, rate, record, sample, state, stride, type Reply } from "./model";
+import { bound, frameCount, positions, rate, record, sample, state, stride, type Reply } from "./model";
 import { angle, decode, encode, focus, frameAt, initial } from "./score";
 import { skeleton } from "./skeleton";
 
@@ -24,9 +26,59 @@ const play = button("play"),
 const poster = byId("poster"),
   stage = byId("stage"),
   notice = byId("notice");
+const captured = new URLSearchParams(location.search).get("model") === "scan";
+let table: Float32Array | undefined;
 const pose = new Float32Array(stride);
 const restored = decode(location.hash);
 const v = restored ?? initial();
+
+// Both models share the same bounded pose links. In a scan link, action
+// selects repetitions, outfit selects calf load and wind stores squat depth.
+function aim(index: number) {
+  focus(v, index);
+  if (!captured) return;
+  v.yaw = [-0.62, -0.35, -1.05][index]!;
+  v.tilt = [0.12, 0, 0.14][index]!;
+  v.zoom = [1.12, 1.29, 0.94][index]!;
+}
+document.body.classList.add(captured ? "captured" : "mira");
+if (captured) {
+  if (!restored) {
+    aim(0);
+    v.mode = 0;
+    v.time = 0;
+    v.breeze = 1;
+  }
+  document.title = "A 3D scan in motion · Vapor World";
+  byId("character").textContent = "3D scan";
+  byId("alternate").textContent = "Mira";
+  byId<HTMLAnchorElement>("other").href = "/world/";
+  byId("motion").textContent = "Squats in four seconds";
+  byId("amplitude").textContent = "Depth";
+  byId("title").textContent = "How the scan moves";
+  scene.setAttribute("aria-label", scene.getAttribute("aria-label")!.replace("Mira", "An athlete"));
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-action]")) {
+    const n = Number(b.dataset.action) + 1;
+    b.textContent = n === 1 ? "1 squat" : n + " squats";
+  }
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-moment]")) {
+    b.textContent = ["Portrait", "Squat", "Calf test"][Number(b.dataset.moment)]!;
+  }
+}
+let pulse: { pace: number; depth: number; data: Float32Array } | undefined;
+function updatePose() {
+  if (!table) return sample(pose, builds.clip!.frames, v.time);
+  squat(pose, table, v.time, v.mode, v.breeze);
+  if (v.focus !== 2 || !v.costume) return;
+  if (!pulse || pulse.pace !== v.mode || pulse.depth !== v.breeze) {
+    pulse = { pace: v.mode, depth: v.breeze, data: response(v.mode, v.breeze) };
+  }
+  applyLoad(pose, pulse.data, v.time, v.costume / 2);
+}
+function displacement() {
+  const mm = 1000 * indentation(pose);
+  return (Math.abs(mm) < 0.05 ? 0 : mm).toFixed(1) + " mm";
+}
 let playing = !restored && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 let orbit = false,
   slow = false,
@@ -40,7 +92,7 @@ let last = 0,
 let software: CanvasRenderingContext2D | null = null;
 let pending: Camera | null = null;
 let engine: ReturnType<typeof renderer> | undefined, worker: Worker | undefined;
-let builds = new Builds();
+let builds = new Builds(captured);
 let triangles = 0;
 
 let skyKey = "";
@@ -94,10 +146,9 @@ function invalidate() {
 }
 function render(now: number) {
   raf = 0;
-  const { clip } = builds;
   if (
     !ready ||
-    !clip ||
+    (!table && !builds.clip) ||
     !worker ||
     pending ||
     document.hidden ||
@@ -136,23 +187,26 @@ function render(now: number) {
       coast(sky, !!v.light, v.focus === 1);
       skyKey = id;
     }
-    sample(pose, clip.frames, v.time);
-    const cam = camera(w, h, v, pose, ch);
+    updatePose();
+    const cam = camera(w, h, v, pose, ch, captured);
+    // Depth must not change how the grass and petals move.
+    const view = captured ? { ...v, breeze: 0.77 } : v;
     dirty = false;
     if (software) {
       pending = cam;
-      const values = softwarePose(cam, v, pose);
+      const values = softwarePose(cam, view, pose);
       worker.postMessage({ kind: "draw", values, w, h }, [values.buffer]);
       return;
     }
-    engine!.draw(cam, v, pose);
+    engine!.draw(cam, view, pose);
     presented(cam);
   }
   if (playing || orbit) request();
 }
 function presented(cam: Camera) {
   rig.hidden = !v.rig;
-  if (v.rig) skeleton(rig, cam, pose, v.focus === 1);
+  if (v.rig) skeleton(rig, cam, pose, v.focus === 1, captured, captured && v.focus === 2 && v.costume > 0);
+  if (captured && v.focus === 2) byId("shift").textContent = displacement();
   time.value = String(frameAt(v.time));
   range(time);
   byId("seconds").textContent = v.time.toFixed(2) + " s";
@@ -220,6 +274,8 @@ function receive({ data, currentTarget }: MessageEvent<Reply>) {
     return;
   }
   if (data.kind === "model") {
+    if (Boolean(data.table) !== captured) throw Error("Wrong character");
+    table = data.table;
     triangles = data.indices.length / 3;
     engine?.mesh(data.vertices, data.indices);
   }
@@ -228,7 +284,7 @@ function receive({ data, currentTarget }: MessageEvent<Reply>) {
     if (data.kind === "grid" && data.level === v.level) engine?.grid(data.cells);
   }
   generate();
-  if (!triangles || builds.busy || !builds.clip || !builds.grid) return;
+  if (!triangles || builds.busy || (!table && !builds.clip) || !builds.grid) return;
   if (!ready) {
     enable(true);
     refresh();
@@ -241,7 +297,7 @@ function receive({ data, currentTarget }: MessageEvent<Reply>) {
 }
 function boot() {
   enable(false);
-  tell("Loading Mira…");
+  tell(captured ? "Loading the 3D scan…" : "Loading Mira…");
   try {
     const gl = scene.getContext("webgl2", { alpha: true, antialias: false });
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -262,7 +318,7 @@ function boot() {
       software = layer.getContext("2d", { alpha: true });
       if (!software) throw Error("Missing canvas");
     }
-    worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: captured ? "scan" : "mira" });
     if (software) worker.postMessage({ kind: "blocks", data: headland() });
     worker.onmessage = (event) => {
       try {
@@ -292,7 +348,8 @@ scene.addEventListener("webglcontextrestored", () => {
   pending = null;
   engine = undefined;
   button("retry").hidden = true;
-  builds = new Builds();
+  builds = new Builds(captured);
+  table = undefined;
   triangles = 0;
   refresh();
   boot();
@@ -320,7 +377,7 @@ function refresh() {
   range(wind);
   byId("percent").textContent = wind.value + "%";
   input("secondary").checked = v.physics;
-  wind.disabled = !ready || !v.physics;
+  wind.disabled = !ready || (!captured && !v.physics);
   input("bones").checked = v.rig;
   pressed("turn", orbit);
   pressed("light", !!v.light);
@@ -331,6 +388,8 @@ function refresh() {
   button("speed").textContent = slow ? "¼×" : "1×";
   mark("focus", v.focus);
   mark("dye", v.costume);
+  mark("load", v.costume);
+  byId("load").hidden = !captured || v.focus !== 2;
   mark("action", v.mode);
   const area = ["", "Body · ", "Body · ", "Body · ", "Head · ", "Face · ", "Eyes & lips · "][v.level - 6];
   byId("pitch").textContent = area + mm(v.level);
@@ -365,20 +424,41 @@ function group(name: string, onChange: (n: number) => void) {
     };
   }
 }
+let triedLoad = captured && v.focus === 2 && v.costume > 0;
 group("focus", (n) => {
-  focus(v, n);
+  if (captured && n !== 2) {
+    v.costume = 0;
+    triedLoad = false;
+  }
+  aim(n);
   orbit = false;
-  v.level = n === 1 ? Math.max(v.level, 10) : n === 2 ? 9 : 8;
+  v.level = n === 1 ? Math.max(v.level, captured ? 11 : 10) : n === 2 ? 9 : 8;
 });
 group("action", (n) => {
   v.mode = n;
-  v.time = n === 1 ? 0.15 : 0;
+  v.time = !captured && n === 1 ? 0.15 : 0;
   last = 0;
 });
 group("view", (n) => {
   v.split = [1, 0.5, 0][n]!;
 });
 group("dye", (n) => {
+  v.costume = n;
+});
+function loadTest() {
+  triedLoad = true;
+  paused();
+  orbit = false;
+  v.rig = true;
+  v.yaw = -1.19;
+  v.tilt = 0.08;
+  v.zoom = 1.52;
+  v.time = (240 / (v.mode + 1) + 10) / rate;
+}
+group("load", (n) => {
+  // After the first demonstration, compare strengths without moving
+  // the camera or the playhead, including when switching through Off.
+  if (!triedLoad && n) loadTest();
   v.costume = n;
 });
 function level(n: number) {
@@ -396,13 +476,19 @@ group("moment", (n) => {
   tell("");
   paused();
   orbit = false;
-  v.mode = 1;
+  v.mode = captured ? 0 : 1;
+  if (captured) {
+    v.breeze = 1;
+    v.costume = n === 2 ? 2 : 0;
+    triedLoad = false;
+  }
   v.physics = true;
   v.rig = n === 2;
   v.split = n === 0 ? 0.5 : 0;
   v.level = [12, 8, 9][n]!;
-  focus(v, [1, 0, 2][n]!);
-  v.time = [63, 196, 228][n]! / rate;
+  aim([1, 0, 2][n]!);
+  if (captured && n === 2) loadTest();
+  else v.time = (captured ? [0, 240] : [63, 196, 228])[n]! / rate;
 });
 wind.oninput = () => {
   v.breeze = +wind.value / 100;
@@ -442,7 +528,7 @@ button("light").onclick = () => {
 };
 function reset() {
   orbit = false;
-  focus(v, v.focus);
+  aim(v.focus);
   refresh();
 }
 button("reset").onclick = reset;
@@ -576,7 +662,7 @@ document.addEventListener("keydown", (e) => {
 
 function inspect() {
   const { clip, grid } = builds;
-  if (!grid || !clip || !triangles) return;
+  if (!grid || (!table && !clip) || !triangles) return;
   const stats = byId("stats");
   stats.replaceChildren();
   const row = (key: string, value: string) => {
@@ -586,7 +672,7 @@ function inspect() {
     dd.textContent = value;
     stats.append(dt, dd);
   };
-  sample(pose, clip.frames, v.time);
+  updatePose();
   row("Frame", frameAt(v.time) + " / 479");
   row("Mesh triangles", number(triangles));
   row("Renderer", software ? "Rust · CPU" : "WebGL 2");
@@ -595,9 +681,18 @@ function inspect() {
   row("Cube buffer", ((grid.count * record) / 1048576).toFixed(2) + " MiB");
   row("Smallest pitch", mm(v.level >= 7 && v.level <= 9 ? Math.min(10, v.level + 2) : v.level));
   row("Build cubes", grid.ms.toFixed(1) + " ms");
-  row("Compute 4 s of motion", clip.ms.toFixed(1) + " ms");
-  row("Calf shift", (1000 * Math.max(pose[state + 8]!, pose[state + 12]!)).toFixed(2) + " mm");
-  row("Calf volume change", (100 * Math.max(Math.abs(pose[state + 9]!), Math.abs(pose[state + 13]!))).toFixed(2) + "%");
+  if (table) {
+    row("Squat samples", String(keys));
+    row("Hip drop", Math.max(0, 1000 * (0.91 - pose[positions + 1]!)).toFixed(1) + " mm");
+    if (v.focus === 2) row("Calf indentation", displacement());
+  } else if (clip) {
+    row("Compute 4 s of motion", clip.ms.toFixed(1) + " ms");
+    row("Calf shift", (1000 * Math.max(pose[state + 8]!, pose[state + 12]!)).toFixed(2) + " mm");
+    row(
+      "Calf volume change",
+      (100 * Math.max(Math.abs(pose[state + 9]!), Math.abs(pose[state + 13]!))).toFixed(2) + "%",
+    );
+  }
   notes.showModal();
   notes.scrollTop = 0;
 }
@@ -611,7 +706,7 @@ button("share").onclick = async () => {
   Object.assign(v, decode(hash));
   refresh();
   const url = new URL(location.href);
-  url.search = "";
+  url.search = captured ? "?model=scan" : "";
   url.hash = hash;
   try {
     history.replaceState(null, "", url);
@@ -641,6 +736,7 @@ window.addEventListener("hashchange", () => {
     paused();
     orbit = false;
     Object.assign(v, score);
+    triedLoad = captured && v.focus === 2 && v.costume > 0;
     refresh();
     generate();
   } else if (ready) tell("Unrecognized pose. Kept the current view.", 2500);
