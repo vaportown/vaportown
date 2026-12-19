@@ -1,4 +1,4 @@
-import { MathUtils, Object3D, Quaternion, SkinnedMesh, Vector3 } from "three";
+import { MathUtils, Matrix4, Object3D, Quaternion, SkinnedMesh, Vector3 } from "three";
 
 // The MPFB suit and neck have different weights at the collar. Give both
 // surfaces the same transition from torso to clavicle to sleeve in bind space.
@@ -52,14 +52,32 @@ export function makePose(root: Object3D) {
   }
   const pitch = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), a);
   const ankle = point("LeftFoot");
-  return (movement: string, angle: number) => {
+  const toe = point("LeftToeBase").sub(ankle);
+  return (movement: string, angle: number, amplitude = 1) => {
     const a = MathUtils.degToRad(angle);
-    const bend = movement === "squat" ? a : 0;
+    const phase = angle * Math.PI / 50;
+    const cycle = (1 - Math.cos(phase)) / 2;
+    const walk = movement === "walk";
+    const hero = movement === "hero";
+    const seated = hero || movement === "heels";
+    const table = movement === "cat" || movement === "table";
+    const floor = seated || table;
+    const arch = movement === "cat" ? (cycle - .5) * amplitude : 0;
+    const height = table ? .412 : (hero ? .074 : .158) + .078 * amplitude * cycle;
+    const chair = movement === "chair";
+    const bend = movement === "squat" ? a : chair ? 1.18 :
+      movement === "pulse" ? 1.37 - .42 * amplitude * cycle : 0;
     const raise = movement === "raise" ? a : .16;
     const curl = movement === "curl" ? a : .12;
     root.position.setScalar(0);
-    orient("Spine", pitch(bend * .27));
-    orient("Neck", pitch(.05 * bend));
+    orient("Hips", pitch(table ? 1.21 : 0));
+    const lean = table ? 1.45 : seated ? .08 : bend * .34;
+    orient("Spine", pitch(lean - .34 * arch));
+    orient("Spine1", pitch(lean + .04 * arch));
+    orient("Spine2", pitch(lean + .38 * arch));
+    orient("Neck", pitch(table ? 1.25 + .72 * arch : .05 * bend));
+    const stride = Math.sin(phase) * .20 * amplitude;
+    const walkHeight = .853 - .026 * (stride / .2) ** 2;
     for (const [side, sign] of [["Left", 1], ["Right", -1]] as const) {
       const leg = (name: string, child: string, r: number) => {
         const d = positions.get(side + child)!.clone().sub(positions.get(side + name)!);
@@ -69,25 +87,70 @@ export function makePose(root: Object3D) {
       leg("UpLeg", "Leg", .61 * bend);
       leg("Leg", "Foot", -.39 * bend);
       orient(side + "Foot", new Quaternion());
+      if (movement === "calf") orient(side + "Foot", pitch(.46 * amplitude * cycle));
+      if (floor) {
+        const spread = hero ? .014 : .027;
+        const length = positions.get(side + "UpLeg")!.distanceTo(positions.get(side + "Leg")!);
+        const forward = Math.sqrt(Math.max(0, length ** 2 - height ** 2 - spread ** 2));
+        aim(side + "UpLeg", side + "Leg", new Vector3(sign * spread, -height, forward));
+        aim(side + "Leg", side + "Foot", new Vector3(sign * (hero ? .125 : -.038), .033, -.43));
+        orient(side + "Foot", pitch(2.43));
+      } else if (walk) {
+        // Solve the knee from the two segment lengths and a moving ankle target.
+        const swing = Math.max(0, sign * Math.cos(phase));
+        const h = walkHeight - .079 * swing ** 2 * amplitude;
+        const z = stride * sign;
+        const segment = (p: string, q: string) => {
+          const delta = positions.get(side + p)!.clone().sub(positions.get(side + q)!);
+          return Math.hypot(delta.y, delta.z);
+        };
+        const thigh = segment("UpLeg", "Leg");
+        const shin = segment("Leg", "Foot");
+        const reach = Math.hypot(h, z);
+        const alpha = Math.atan2(z, h);
+        const offset = (u: number, v: number) => Math.acos(MathUtils.clamp((reach ** 2 + u ** 2 - v ** 2) / (2 * u * reach), -1, 1));
+        leg("UpLeg", "Leg", alpha + offset(thigh, shin));
+        leg("Leg", "Foot", alpha - offset(shin, thigh));
+        orient(side + "Foot", pitch(.26 * swing));
+      }
       // Share elevation with the clavicle. aim() below still targets the
       // requested upper-arm angle in world space, not relative to this lift.
-      const elevation = .285 * MathUtils.smoothstep(raise, .35, 2.45);
+      const elevation = chair ? .24 : .285 * MathUtils.smoothstep(raise, .35, 2.45);
       const shoulder = joint(side + "Shoulder");
       shoulder.quaternion.copy(rest.get("Spine2")!).invert().multiply(rest.get(shoulder.name)!)
         .premultiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, sign), elevation));
       const upper = new Vector3(sign * Math.sin(raise), -Math.cos(raise), 0);
+      if (chair) upper.set(sign * .17, .65, .76);
+      if (movement === "pulse" || movement === "squat") upper.z = 1.2 * bend;
+      if (seated) upper.set(.05 * sign, -1, .085);
+      if (walk) upper.z = -sign * stride * 1.55;
+      if (table) upper.set(.04 * sign, -1, .06 + .061 * arch);
       aim(side + "Arm", side + "ForeArm", upper.clone());
-      const forearm = upper.multiplyScalar(Math.cos(curl)).add(new Vector3(0, 0, Math.sin(curl)));
+      const forearm = upper.normalize().multiplyScalar(Math.cos(curl)).add(new Vector3(0, 0, Math.sin(curl)));
+      if (movement === "pulse" || movement === "squat") forearm.y += .36 * bend;
+      if (seated) forearm.set(-sign * .066, -.158 - .08 * amplitude * cycle + (hero ? .032 : 0), .175);
+      if (table) forearm.set(-sign * .025, -1, .11);
       aim(side + "ForeArm", side + "Hand", forearm.clone());
-      aim(side + "Hand", side + "HandMiddle1", forearm);
+      aim(side + "Hand", side + "HandMiddle1", floor ? new Vector3(0, table ? -.14 : -.38, 1) : forearm);
+      if (table || seated) {
+        const wrist = side + "Hand";
+        const along = positions.get(wrist + "Middle3")!.clone().sub(positions.get(wrist)!).normalize();
+        const across = positions.get(wrist + "Pinky1")!.clone().sub(positions.get(wrist + "Index1")!)
+          .multiplyScalar(sign).projectOnPlane(along).normalize();
+        const palm = new Matrix4().makeBasis(across, along.clone().cross(across), along);
+        orient(wrist, pitch(table ? -.074 : .33).multiply(new Quaternion().setFromRotationMatrix(palm).invert()));
+      }
     }
-    root.position.copy(ankle.clone().sub(point("LeftFoot")));
+    if (floor) root.position.copy(new Vector3(0, .049, table ? -.04 : .27).sub(point("LeftLeg"))).setX(0);
+    else if (walk) root.position.copy(new Vector3(0, .071 + walkHeight, 0).sub(point("LeftUpLeg"))).setX(0);
+    else root.position.copy(ankle.clone().sub(point("LeftFoot")));
+    if (movement === "calf") root.position.add(toe).sub(toe.clone().applyQuaternion(pitch(.46 * amplitude * cycle)));
     root.updateMatrixWorld(true);
     const thigh = point("LeftUpLeg").sub(point("LeftLeg"));
     const shin = point("LeftLeg").sub(point("LeftFoot"));
     const arm = point("LeftArm").sub(point("LeftForeArm"));
     const wrist = point("LeftForeArm").sub(point("LeftHand"));
-    return MathUtils.radToDeg(movement === "squat" ? thigh.angleTo(shin) :
+    return MathUtils.radToDeg(movement === "squat" || chair || movement === "pulse" ? thigh.angleTo(shin) :
       movement === "curl" ? arm.angleTo(wrist) : arm.angleTo(new Vector3(0, 1, 0)));
   };
 }

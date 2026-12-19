@@ -1,6 +1,8 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { bindArms } from "./arm";
+import { gallery } from "./gallery";
 import { Contact, tissue } from "./contact";
 import { makePose } from "./pose";
 import { finish, lightStudio } from "./studio";
@@ -12,7 +14,7 @@ const trace = (element("trace") as HTMLCanvasElement).getContext("2d")!;
 const move = element("move") as HTMLSelectElement;
 const bend = input("bend");
 const load = input("load");
-const play = element("play");
+const play = element("play") as HTMLButtonElement;
 const status = element("message");
 
 async function start() {
@@ -62,6 +64,7 @@ async function start() {
   const normals = new Map<T.SkinnedMesh, T.BufferAttribute>();
   model.traverse(node => {
     if (!(node instanceof T.SkinnedMesh)) return;
+    node.frustumCulled = false;
     const material = node.material as T.MeshStandardMaterial;
     finish(node);
     for (const [name, index] of Object.entries(node.morphTargetDictionary ?? {})) {
@@ -79,6 +82,7 @@ async function start() {
     }
   });
   if (meshes.length !== 2) throw Error("Unexpected model layers");
+  const updateArms = bindArms(model, bases);
   const dot = new T.Mesh(new T.SphereGeometry(.012, 20, 12),
     new T.MeshBasicMaterial({ color: 0xff6a30 }));
   dot.renderOrder = 6;
@@ -92,14 +96,21 @@ async function start() {
   let spring = new Contact();
   let dirty = true, moving = false, impulse = 0;
   const patches: { mesh: T.SkinnedMesh; indices: number[]; weights: number[] }[] = [];
+  const cyclic = () => !["squat","curl","raise"].includes(move.value);
+  const amplitude = input("amplitude");
+  const speed = input("speed");
   let anchor: (() => T.Vector3) | undefined;
 
   function view(azimuth: number) {
     portrait = false;
-    const raising = move.value === "raise";
-    orbit.target.set(0, raising ? .89 : .84, 0);
-    const distance = Math.max(raising ? 4.4 : 3.88, (raising ? 3.36 : 2.05) / camera.aspect);
-    camera.position.set(distance * Math.sin(azimuth), 1.29, distance * Math.cos(azimuth));
+    const raising = ["raise","chair","calf"].includes(move.value);
+    const seated = ["heels","hero"].includes(move.value);
+    const table = ["table","cat"].includes(move.value);
+    const target = table ? .42 : seated ? .52 : raising ? .89 : .84;
+    orbit.target.set(0, target, seated ? -.14 : table ? -.03 : 0);
+    const distance = Math.max(table ? 2.6 : seated ? 2.52 : raising ? 4.4 : 3.88,
+      (table ? 3.2 : raising ? 3.36 : 2.05) / camera.aspect);
+    camera.position.set(distance * Math.sin(azimuth), target + .45, orbit.target.z + distance * Math.cos(azimuth));
     orbit.update();
     dirty = true;
   }
@@ -116,7 +127,10 @@ async function start() {
   view(.42);
   function setPose() {
     const before = head.getWorldPosition(new T.Vector3());
-    angle = pose(move.value, bend.valueAsNumber);
+    const sample = playing && cyclic() ? phase * 50 / Math.PI : bend.valueAsNumber;
+    angle = pose(move.value, sample, amplitude.valueAsNumber / 100);
+    updateArms();
+    if (patches.length) deform();
     if (portrait) {
       const delta = head.getWorldPosition(new T.Vector3()).sub(before);
       orbit.target.add(delta);
@@ -128,8 +142,7 @@ async function start() {
       points.setXYZ(i, p.x, p.y, p.z);
     });
     points.needsUpdate = true;
-    element("degrees").textContent = `${Math.round(angle)}°`;
-    for (const mesh of meshes) mesh.computeBoundingSphere();
+    element("degrees").textContent = bend.disabled ? "Hold" : cyclic() ? `${bend.value}%` : `${Math.round(angle)}°`;
     dirty = true;
   }
   function deform() {
@@ -170,6 +183,7 @@ async function start() {
   function press(x: number, y: number) {
     clear();
     camera.updateMatrixWorld();
+    for (const mesh of meshes) mesh.computeBoundingSphere();
     ray.setFromCamera(new T.Vector2(x, y), camera);
     const hit = ray.intersectObjects(meshes, false)[0];
     if (!hit?.face) return;
@@ -233,7 +247,7 @@ async function start() {
   play.onclick = () => toggle(!playing);
   bend.oninput = () => {
     toggle(false);
-    phase = Math.acos(1 - 2 * bend.valueAsNumber / Number(bend.max));
+    phase = cyclic() ? bend.valueAsNumber * Math.PI / 50 : Math.acos(1 - 2 * bend.valueAsNumber / Number(bend.max));
     setPose();
   };
   load.oninput = () => { element("level").textContent = `${load.value}%`; };
@@ -241,16 +255,37 @@ async function start() {
     toggle(false);
     phase = 0;
     bend.value = "0";
-    bend.max = move.value === "squat" ? "85" : move.value === "curl" ? "115" : "130";
-    element("joint").textContent = move.value === "squat" ? "Knee flexion" : move.value === "curl" ? "Elbow flexion" : "Arm elevation";
+    bend.max = cyclic() ? "100" : move.value === "squat" ? "85" : move.value === "curl" ? "115" : "130";
+    element("joint").textContent = cyclic() ? "Cycle" : move.value === "squat" ? "Knee flexion" : move.value === "curl" ? "Elbow flexion" : "Arm elevation";
+    const still = ["table","chair"].includes(move.value);
+    element("travel").hidden = !cyclic() || still;
+    play.disabled = bend.disabled = still;
+    element("tempo").hidden = still;
     setPose();
   }
-  move.onchange = () => { changeMovement(); view(orbit.getAzimuthalAngle()); };
+  move.onchange = () => { clear(); changeMovement(); view(cyclic() ? 1.22 : orbit.getAzimuthalAngle()); };
+  speed.oninput = () => {element("rate").textContent = `${speed.value}×`;};
+  amplitude.oninput = () => {element("amount").textContent = `${amplitude.value}%`; setPose();};
+  const quality = element("quality") as HTMLSelectElement;
+  function resolution() {
+    renderer.setPixelRatio(quality.value === "auto" ? Math.min(devicePixelRatio, 1.5) : Number(quality.value));
+    resize();
+  }
+  quality.onchange = resolution;
+  resolution();
+  const resetLook = gallery(model, bases, () => {clear();setPose();});
   input("skeleton").onchange = () => { dirty = true; };
   element("reset").onclick = () => {
     clear();
     input("skeleton").checked = false;
     move.value = "squat";
+    resetLook();
+    speed.value = "1";
+    amplitude.value = "70";
+    element("rate").textContent = "1×";
+    element("amount").textContent = "70%";
+    quality.value = "auto";
+    resolution();
     load.value = "60";
     element("level").textContent = "60%";
     changeMovement();
@@ -285,8 +320,9 @@ async function start() {
       dirty = true;
     }
     if (playing) {
-      phase += dt * 1.6;
-      bend.value = String(Number(bend.max) * (1 - Math.cos(phase)) / 2);
+      const tempo = move.value === "walk" ? 5.4 : ["heels","hero","pulse"].includes(move.value) ? 3.9 : 1.6;
+      phase = (phase + dt * tempo * speed.valueAsNumber) % (2 * Math.PI);
+      bend.value = String(cyclic() ? phase * 50 / Math.PI : Number(bend.max) * (1 - Math.cos(phase)) / 2);
       setPose();
     }
     if (held || impulse > 0) tail = 2.8;
