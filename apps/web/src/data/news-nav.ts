@@ -36,6 +36,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-18",
+    "publishedTime": "2026-12-19T00:35:15.403Z",
     "primaryEntity": "Immich",
     "readingMinutes": 1,
     "channels": [
@@ -62,6 +63,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-18",
+    "publishedTime": "2026-12-19T00:35:15.403Z",
     "primaryEntity": "Gemini Helium",
     "readingMinutes": 1,
     "channels": [
@@ -84,6 +86,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-18",
+    "publishedTime": "2026-12-19T00:35:15.403Z",
     "primaryEntity": "Vending-Bench 2",
     "readingMinutes": 1,
     "channels": [
@@ -107,6 +110,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-18",
+    "publishedTime": "2026-12-19T00:35:15.403Z",
     "primaryEntity": "GPT-Live-1.2",
     "readingMinutes": 1,
     "channels": [
@@ -368,6 +372,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-15",
     "updatedAt": "2026-12-19",
     "publishedTime": "2026-12-15T23:00:28.290Z",
+    "updatedTime": "2026-12-19T00:35:15.403Z",
     "primaryEntity": "Skydive",
     "readingMinutes": 1,
     "channels": [
@@ -675,6 +680,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-19T00:17:13.124Z"],
+  ["/news", "2026-12-19T00:35:15.403Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

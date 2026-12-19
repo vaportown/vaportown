@@ -926,8 +926,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Compared the December 18 edition and the Skydive update with 22 original documents and independent reviews of the final text. Checked Immich’s fixed images, Helium’s PDF defaults, Andon Labs’ simulated sale, the cost of a two-minute GPT-Live call and the Skydive offer’s plan and regional limits. Verified the public example, bylines, corrections and related links. Compared the 28 articles, citations, dates, Markdown, interactive archive, sitemap, both feeds and sharing images with the build. All 30 article checks passed at three widths with and without JavaScript. The verifier rejected 25 altered responses. Tests held changed drafts and unsupported claims and kept absent estimates separate from zero.",
-    "fingerprint": "ebf0ccec82faa692b52e0b76ac178ef6bcfa3fc9f90ed0bd8c323960545d4397"
+    "evidence": "The first successful receipt for 26a7c5d6 confirms publication at 00:35:15 UTC on December 19. All 121 production reads matched that build. Independent reviewers checked the four December 18 briefs and the Skydive revision against the receipt and the originals. Only the publication and update times changed. Skydive keeps its December 15 publication time. Compared all 28 Markdown articles, the HTML and structured dates, bylines, citations, interactive archive, sitemap and both feeds. All 29 previews stayed identical. Checked the example, corrections and related links. All 30 article checks passed at three widths with and without scripts. The verifier rejected 25 altered responses.",
+    "fingerprint": "01b2a188806534c4fda9656777a771eb5a217c1328ccd0af72fda499282dcaac"
   },
   "plans.auth": {
     "assessment": "supported",
