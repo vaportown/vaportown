@@ -50,7 +50,7 @@ export type Camera = {
   scale: number;
   sun: Vec;
 };
-export function camera(w: number, h: number, view: View, p: Float32Array): Camera {
+export function camera(w: number, h: number, view: View, p: Float32Array, cssHeight = h): Camera {
   const { yaw, tilt, light, zoom, focus } = view;
   const a = Math.sin(yaw),
     b = Math.cos(yaw),
@@ -60,12 +60,14 @@ export function camera(w: number, h: number, view: View, p: Float32Array): Camer
   const sun: Vec = [light === 0 ? -0.86 : 0.86, 0.74, light === 0 ? 0.74 : 0.52];
   const head = joint(p, 5),
     leg = joint(p, 7);
+  // On short stages follow part of the ascent to keep the head below the toolbar.
+  const follow = Math.max(0, Math.min(0.9, (550 - cssHeight) / 265));
   const target: Vec =
     focus === 1
       ? [head[0], head[1] + 0.074, head[2] + 0.046]
       : focus === 2
         ? [leg[0], leg[1] - 0.182, leg[2]]
-        : [0, 0.911, 0];
+        : [0, 0.911 + follow * p[state + 6]!, 0];
   const size = focus === 1 ? 0.425 : focus === 2 ? 0.927 : 2.56;
   const scale = (zoom * Math.min(h, w * (focus === 1 ? 1.22 : focus === 2 ? 1.32 : 1.94))) / size;
   return { screen: [w, h], target, eye, sun, scale };

@@ -137,7 +137,7 @@ function render(now: number) {
       skyKey = id;
     }
     sample(pose, clip.frames, v.time);
-    const cam = camera(w, h, v, pose);
+    const cam = camera(w, h, v, pose, ch);
     dirty = false;
     if (software) {
       pending = cam;

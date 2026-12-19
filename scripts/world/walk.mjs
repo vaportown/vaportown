@@ -201,7 +201,7 @@ try {
   await capture(touch, "phone-face", true);
   await touch.tap("#about");
   await capture(touch, "measurements");
-  await touch.locator("#notes button").tap();
+  await touch.locator("#notes").getByRole("button", { name: "Close" }).tap();
   await touch.setViewportSize({ width: 812, height: 375 });
   await touch.click('[data-focus="2"]');
   await touch.click("#bones");
