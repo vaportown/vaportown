@@ -1,12 +1,12 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { rigStance, stance } from "./stance";
+import { athlete, clasp, rigStance, scanMotions, stance, stretch } from "./stance";
 import { tissue } from "./contact";
 
 const poses: Record<string, [number,number,number,number]> = {
-  "HSR0081-Body-074": [0, 0, 1.63, -.045],
-  "HSR0102-Body-073": [0, .04, 1.58, .15],
-  "HSR0042-Body-018": [0, .01, 1.73, 0],
+  [athlete]: [0, 0, 1.63, -.045],
+  [stretch]: [0, .04, 1.58, .15],
+  [clasp]: [0, .01, 1.73, 0],
 };
 
 export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.Group) => void) {
@@ -29,7 +29,7 @@ export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.
   const range = document.getElementById("scanRange") as HTMLInputElement;
   const layer = document.getElementById("layer") as HTMLSelectElement;
   const hair = document.getElementById("hairLag") as HTMLInputElement;
-  const rest = stance(0).targets;
+  let rest = stance(0).targets;
   let legs = rest;
   const depth = document.getElementById("squatDepth") as HTMLInputElement;
   const rate = document.getElementById("squatTempo") as HTMLInputElement;
@@ -117,12 +117,17 @@ export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.
         if (material.map) material.map.anisotropy = 4;
       });
       face.set(x,y,z).applyQuaternion(group.quaternion);
-      if (id === "HSR0081-Body-074") {
-        rig = rigStance(group, face);
-        bind(group);
-        changed = true;
-        controls.hidden = false;
+      const available = scanMotions(id);
+      for (const option of Array.from(motion.options)) {
+        option.disabled = option.hidden = !available.includes(option.value);
       }
+      if (!available.includes(motion.value)) motion.value = "squat";
+      motion.dispatchEvent(new Event("change"));
+      hair.closest("label")!.hidden = id!==athlete;
+      rest = legs = stance(0,"squat",1,undefined,id).targets;
+      rig = rigStance(group, face,id);
+      bind(group);
+      controls.hidden = false;
       current = group;
       scene.add(group);
       status.textContent = id;
@@ -136,14 +141,18 @@ export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.
     face,
     response(center: T.Vector3) {
       // Classify front and back relative to each asymmetric limb, not the scene origin.
-      const distances = rest.map(leg => new T.Line3(leg.ankle,leg.knee)
-        .closestPointToPoint(center,true,new T.Vector3()).distanceTo(center));
+      const distance = (a:T.Vector3,b:T.Vector3) => new T.Line3(a,b)
+        .closestPointToPoint(center,true,new T.Vector3()).distanceTo(center);
+      const distances = rest.map(leg => Math.min(distance(leg.ankle,leg.knee),distance(leg.hip,leg.knee)));
       const i = distances[0]! < distances[1]! ? 0 : 1;
       const leg = rest[i]!;
-      const u = T.MathUtils.clamp((center.y-leg.ankle.y)/(leg.knee.y-leg.ankle.y),0,1);
-      const z = center.y<.51 ? center.z - T.MathUtils.lerp(leg.ankle.z,leg.knee.z,u) :
-        center.z + .055;
-      return tissue(center.x,center.y,z,"squat",legs[i]!.flexion);
+      if (center.y>.86 || distances[i]!>.17) return tissue(center.x,center.y,center.z,"squat",0);
+      const lower = distance(leg.ankle,leg.knee)<distance(leg.hip,leg.knee);
+      const axis = lower ? new T.Line3(leg.ankle,leg.knee) : new T.Line3(leg.knee,leg.hip);
+      const u = axis.closestPointToPointParameter(center,true);
+      const z = center.z-axis.at(u,new T.Vector3()).z;
+      const y = lower ? T.MathUtils.lerp(.107,.51,u) : T.MathUtils.lerp(.51,.91,u);
+      return tissue(center.x,y,z,"squat",legs[i]!.flexion);
     },
     tick(dt: number) {
       if (!rig || (!playing && !changed)) return false;

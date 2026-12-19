@@ -21,6 +21,7 @@
     </section>
     <aside>
       <div class="row"><h1>Motion studio</h1><button id="reset">Reset</button></div>
+      <a class="atlas" href="/npc/atlas/">Explore the muscle atlas <span>Hip to ankle &rarr;</span></a>
       <div class="tabs">
         <button id="motions" aria-controls="motion" aria-pressed="true">Motion</button>
         <button id="looks" aria-controls="appearance" aria-pressed="false">Avatar</button>
@@ -29,7 +30,7 @@
       </div>
       <div id="scans" hidden>
         <h2>Captured poses</h2>
-        <p>Choose Hands on hips to explore movements or press the surface. The other two scans show fixed poses.</p>
+        <p>Choose a scan to try a movement or press the surface. Standing stretch keeps one foot in the hand.</p>
         <div id="subjects">
           <button data-scan="HSR0081-Body-074">Hands on hips</button>
           <button data-scan="HSR0102-Body-073">Standing stretch</button>
@@ -67,7 +68,7 @@
           <p id="legend" hidden><span>Quadriceps</span> <span>Hamstrings</span> <span>Calves</span><br>Illustrative volumes and tendon paths.</p>
           </div>
           <div id="scanFabric" hidden>
-          <label for="support">Legging tension</label>
+          <label for="support">Fabric tension</label>
           <select id="support"><option value="0">Off</option><option value=".2">Light</option><option value="1">Firm</option></select>
           <p>Press the thigh or calf to compare a simulated fabric patch with the surface underneath.</p>
           </div>

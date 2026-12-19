@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Muscle atlas | NPC motion lab</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1">
+  <link rel="stylesheet" href="/src/npc/atlas.css">
+</head>
+<body>
+  <main>
+    <section aria-label="Anatomical study">
+      <canvas id="anatomy" aria-label="Drag to rotate, pinch to zoom or select a muscle"></canvas>
+      <header><a href="/npc/">&larr; Motion lab</a> <span>01 / Lower limb</span></header>
+      <div id="progress" role="status">Loading anatomical meshes&hellip;</div>
+      <nav aria-label="Camera">
+        <button id="front">Front</button><button id="side">Side</button><button id="back">Back</button>
+        <button id="zoom">Focus</button><button id="all">Full</button>
+      </nav>
+    </section>
+    <aside>
+      <h1>Muscle atlas</h1>
+      <p>Explore a reference model, not the anatomy of a scanned person.</p>
+      <fieldset disabled>
+        <label for="search">Find a structure</label>
+        <input id="search" type="search" placeholder="Try soleus or femur" autocomplete="off">
+        <select id="part" aria-label="Selected structure"></select>
+        <div class="strip" id="layers">
+          <button value="context" aria-pressed="true">Context</button>
+          <button value="isolate" aria-pressed="false">Isolate</button>
+          <button value="skeleton" aria-pressed="false">Bones</button>
+        </div>
+        <label><input type="checkbox" id="both"> Show both sides</label>
+        <label><input type="checkbox" id="pins" checked> Attachment areas</label>
+        <div id="attachment"></div>
+        <p id="missing" hidden>Zero means the atlas has no matching patch, not that the muscle lacks an attachment.</p>
+        <div class="row"><label for="flex">Knee flexion</label><output id="angle">0&deg;</output></div>
+        <input id="flex" type="range" min="0" max="65" value="0">
+        <div class="row"><label for="drive">Selected muscle contraction</label><output id="effort">0%</output></div>
+        <input id="drive" type="range" min="0" max="100" value="0">
+        <label><input type="checkbox" id="palpate"> Press a muscle to indent it</label>
+        <p id="hint" hidden>Hold a point, then release to see it recover. Turn off to rotate. The load and stiffness are illustrative.</p>
+        <div class="row"><button id="cycle">Play flexion</button><button id="reset">Reset</button></div>
+        <div class="readout">
+          <strong id="title"></strong>
+          <div class="row">Rest mesh volume <output id="volume"></output></div>
+          <div class="row">Volume change <output id="error"></output></div>
+          <div class="row">Probe travel <output id="travel">0.0 mm</output></div>
+        </div>
+      </fieldset>
+      <p>The knee uses a simplified hinge. Contraction redistributes the mesh between fixed ends. The controls do not measure muscle force or clinical range of motion.</p>
+      <details><summary>Model and license</summary>
+        <p><a href="https://www.anatomyfordrawing.com/attribution">Anatomy for Drawing</a> by Souquet Consulting, adapted from
+        <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> by Gauthier Kervyn and
+        <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D</a>, &copy; 2008 Database Center for Life Science
+        (<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>).</p>
+        <p>We repacked the lower-limb geometry, changed its shading and added procedural movement. The
+        <a href="/npc/legs.bin" download="legs.glb.gz">leg</a> and <a href="/npc/feet.bin" download="feet.glb.gz">foot</a> models and adaptations are licensed under
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      </details>
+    </aside>
+  </main>
+  <script type="module" src="/src/npc/atlas.ts"></script>
+</body>
+</html>

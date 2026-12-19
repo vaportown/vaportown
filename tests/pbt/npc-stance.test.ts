@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { stance, stepPath } from "../../apps/web/src/npc/stance.ts";
+import { clasp, scanMotions, stance, stepPath, stretch } from "../../apps/web/src/npc/stance.ts";
+
+it("keeps the stretch grip rigid and preserves each scan's own leg lengths", () => {
+  assert.throws(()=>stance(.5,"walk",1,undefined,stretch),/Unsupported/);
+  for (const id of [stretch,clasp]) {
+    const rest=stance(0,"squat",1,undefined,id);
+    for (const move of scanMotions(id)) for (let i=0;i<=64;i++) {
+      const {targets,pitch,pelvis,shift}=stance(i/64,move,1,undefined,id);
+      targets.forEach(({hip,knee,ankle},index)=>{
+        const start=rest.targets[index]!;
+        assert.ok(Math.abs(hip.distanceTo(knee)-start.hip.distanceTo(start.knee))<1e-6);
+        assert.ok(Math.abs(knee.distanceTo(ankle)-start.knee.distanceTo(start.ankle))<1e-6);
+        if (id===stretch && index===0) {
+          const hand=start.ankle.clone().sub(pelvis).applyQuaternion(pitch).add(pelvis).add(shift);
+          assert.ok(ankle.distanceTo(hand)<1e-6);
+        }
+      });
+    }
+  }
+});
 
 it("keeps the planted foot stationary relative to the belt and closes both swing paths", () => {
   for (const length of [.36,.25]) {
