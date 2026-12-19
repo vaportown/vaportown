@@ -66,6 +66,38 @@ try {
         }
       }
       await page.click("#reset");
+      await page.fill("#find", "zzzz");
+      assert.match(await page.textContent("#results"), /No matches/);
+      await page.fill("#find", "zr");
+      await page.press("#find", "Enter");
+      assert.equal(await page.textContent("#cast [aria-pressed=true]"), "Zuri");
+      await page.selectOption("#pattern", "2");
+      await page.click("#share");
+      const recipe = new URL(page.url()).hash;
+      assert.match(recipe, /^#look=5,4,1,5,108,102,1,2$/);
+      await page.reload();
+      await page.waitForFunction(() => document.querySelector("#message")?.textContent === "");
+      await page.click("#looks");
+      assert.equal(await page.inputValue("#pattern"), "2");
+      assert.equal(await page.inputValue("#build"), "108");
+      await page.evaluate(() => scrollTo(0,0));
+      await save("gallery");
+      await page.fill("#find", "ctcw");
+      await page.press("#find", "Enter");
+      assert.equal(await page.inputValue("#move"), "cat");
+      for (const id of ["cat", "heels", "hero", "walk", "pulse", "calf", "chair", "table"]) {
+        await page.selectOption("#move", id);
+        if (id === "chair" || id === "table") {
+          assert.ok(await page.isDisabled("#play"));
+        } else {
+          await page.click("#play");
+          await page.waitForFunction(() => Number(document.querySelector("#bend").value) > 5);
+          await page.click("#play");
+        }
+        await page.click("#side");
+        await canvas.screenshot({ path: `apps/web/dist/motion-${id}-${width}.png`, timeout: 5000 });
+      }
+      await page.click("#reset");
       await page.evaluate(() => scrollTo(0, 0));
       if (width === 320) {
         await canvas.scrollIntoViewIfNeeded();

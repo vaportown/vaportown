@@ -20,8 +20,53 @@
       </div>
     </section>
     <aside>
-      <h1>Surface response</h1>
-      <p>Hold a point on the body, then release to see it recover. Drag to turn the model. Pinch or scroll to zoom.</p>
+      <div class="row"><h1>Motion studio</h1><button id="reset">Reset</button></div>
+      <div class="tabs">
+        <button id="motions" aria-controls="motion" aria-pressed="true">Motion</button>
+        <button id="looks" aria-controls="appearance" aria-pressed="false">Avatar</button>
+        <button id="contact" aria-controls="response" aria-pressed="false">Touch</button>
+      </div>
+      <div id="motion">
+        <div class="row"><label for="move">Movement</label><button id="play">Play</button></div>
+        <select id="move">
+          <option value="squat">Squat</option>
+          <option value="walk">Walk in place</option>
+          <option value="calf">Calf raise</option>
+          <option value="chair">Chair pose</option>
+          <option value="pulse">Squat pulses</option>
+          <option value="heels">Sit on heels</option>
+          <option value="hero">Hero · between feet</option>
+          <option value="table">Tabletop</option>
+          <option value="cat">Cat–cow</option>
+          <option value="curl">Elbow bend</option>
+          <option value="raise">Arm raise</option>
+        </select>
+        <label for="bend"><span id="joint">Knee flexion</span><output id="degrees">0°</output></label>
+        <input id="bend" type="range" value="0" max="85">
+        <div id="travel" hidden><label for="amplitude">Range <output id="amount">70%</output></label>
+          <input id="amplitude" type="range" value="70"></div>
+        <div id="tempo"><label for="speed">Speed <output id="rate">1×</output></label>
+          <input id="speed" type="range" value="1" step=".25" min=".25" max="2"></div>
+        <div class="row"><label><input type="checkbox" id="skeleton"> Show joints</label>
+          <select id="quality" aria-label="Render quality"><option value="auto">Auto</option><option value="1">Fast</option><option value="2">Detail</option></select>
+        </div>
+      </div>
+      <div id="appearance" hidden>
+        <div id="cast"></div>
+        <div class="row"><label for="style">Hair length</label><select id="style">
+          <option value="0">Long ponytail</option><option value="1">Short ponytail</option>
+        </select></div>
+        <div class="row"><label for="pattern">Jersey</label><select id="pattern">
+          <option value="0">Solid</option><option value="1">Stripes</option><option value="2">Contrast</option>
+        </select></div>
+        <div id="swatches"></div>
+        <label for="build">Torso width <output id="size">100%</output></label>
+        <input id="build" type="range" min="92" max="108" value="100">
+        <label for="jaw">Jaw width <output id="shape">100%</output></label>
+        <input id="jaw" type="range" min="92" max="108" value="100">
+        <div class="row"><button id="shuffle">Shuffle</button><button id="share">Copy look link</button></div>
+      </div>
+      <div id="response" hidden>
       <div class="meter">
         <strong id="region" role="status">Choose a point</strong>
         <div id="depth">0.0 mm</div>
@@ -30,15 +75,11 @@
       </div>
       <label for="load">Simulated load <output id="level">60%</output></label>
       <input id="load" type="range" min="1" max="100" value="60">
-      <div class="row"><label for="move">Movement</label><button id="play">Play</button></div>
-      <select id="move">
-        <option value="squat">Squat</option>
-        <option value="curl">Elbow bend</option>
-        <option value="raise">Arm raise</option>
-      </select>
-      <label for="bend"><span id="joint">Knee flexion</span><output id="degrees">0°</output></label>
-      <input id="bend" type="range" value="0" max="85">
-      <div class="row"><label><input type="checkbox" id="skeleton"> Show joints</label><button id="reset">Reset</button></div>
+      </div>
+      <p>Hold a point on the body, then release to see it recover. Drag to turn the model. Pinch or scroll to zoom.</p>
+      <label for="find">Find a movement or avatar</label>
+      <input type="search" id="find" placeholder="Try heels, walk or Mina" autocomplete="off">
+      <div id="results" aria-live="polite"></div>
       <footer>
         <p>Experimental model. The angles and tissue response are simulations, not patient measurements. Don’t use them to diagnose an injury or set exercise limits.</p>
         <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md">MPFB model (CC0)</a>

@@ -1,5 +1,7 @@
 import * as T from "three";
 
+export const fabric = { topTint: { value: new T.Color() }, legTint: { value: new T.Color() }, jersey: { value: 0 } };
+
 export function lightStudio(renderer: T.WebGLRenderer, scene: T.Scene) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -93,12 +95,18 @@ export function finish(mesh: T.SkinnedMesh) {
   const knit = new T.MeshStandardMaterial({ normalMap: material.normalMap,
     normalScale: new T.Vector2(.47, -.47), roughness: .77, side: T.DoubleSide });
   knit.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, fabric);
     shader.vertexShader = "varying vec3 patternPoint;\n" + shader.vertexShader.replace(
       "#include <begin_vertex>", "#include <begin_vertex>\npatternPoint=position;");
-    shader.fragmentShader = "varying vec3 patternPoint;\n" + shader.fragmentShader.replace(
+    shader.fragmentShader = "uniform vec3 topTint, legTint;\nuniform float jersey;\nvarying vec3 patternPoint;\n" + shader.fragmentShader.replace(
       "#include <color_fragment>", `#include <color_fragment>
       float top = smoothstep(1.009,1.011,patternPoint.y);
-      vec3 yarn = mix(vec3(.023,.045,.054),vec3(.032,.17,.14),top);
+      vec3 yarn = mix(legTint,topTint,top);
+      if (jersey == 1. && top > .99) {
+        float line = abs(fract(patternPoint.y * 24.) - .5);
+        yarn = mix(yarn, vec3(.79,.78,.69), .7*(1.-smoothstep(.036,.055+fwidth(patternPoint.y)*12.,line)));
+      }
+      if (jersey == 2. && patternPoint.y + abs(patternPoint.x)*.5 > 1.44) yarn = legTint;
       float hem = abs(patternPoint.y-1.018);
       float stitches = 1.-smoothstep(.0004,.0016+fwidth(hem),abs(hem-.006));
       vec2 weave = vNormalMapUv*vec2(4200.,3600.);
