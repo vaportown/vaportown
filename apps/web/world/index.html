@@ -9,10 +9,10 @@
       content="Turn a 3D character into moving voxels. Compare the same jump at seven levels of detail, from a blocky figure to a close-up of a blink."
     />
     <meta name="referrer" content="no-referrer" />
-    <meta property="og:title" content="Mira in motion · Vapor World" />
+    <meta property="og:title" content="Characters in motion · Vapor World" />
     <meta
       property="og:description"
-      content="Turn the camera, change the size of the cubes, and freeze a jump to see how the character moves."
+      content="Compare a moving mesh and a layer of tiny cubes. Try a jump with Mira or a squat with a 3D scan."
     />
     <link rel="icon" href="/favicon.svg" />
     <meta name="robots" content="noindex" />
@@ -33,6 +33,7 @@
         <canvas id="rig" aria-hidden="true"></canvas>
         <img
           id="poster"
+          loading="lazy"
           alt="Mira in a teal jacket and red scarf on a flowering cliff above the sea."
           src="/src/world/poster.webp"
         />
@@ -98,9 +99,15 @@
           <div class="identity">
             <div>
               <span class="quiet">Character study</span>
-              <h1>Mira</h1>
+              <div class="subjects">
+                <h1 id="character">Mira</h1>
+                <a id="other" href="/world/?model=scan">
+                  <span id="alternate">3D scan</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                </a>
+              </div>
             </div>
-            <div class="swatches" role="group" aria-label="Outfit">
+            <div class="swatches mira-only" role="group" aria-label="Outfit">
               <button data-dye="0" title="Spruce and rust" aria-label="Spruce and rust" aria-pressed="true"></button>
               <button
                 data-dye="1"
@@ -116,6 +123,17 @@
             <button data-focus="1" aria-pressed="false">Face</button>
             <button data-focus="2" aria-pressed="false">Legs</button>
           </div>
+          <section class="controls" id="load" aria-label="Calf test" hidden>
+            <div class="pair">
+              <h2>Calf load</h2>
+              <span id="shift"></span>
+            </div>
+            <div class="row" role="group" aria-label="Simulated load">
+              <button data-load="0" aria-pressed="true">Off</button>
+              <button data-load="1" aria-pressed="false">Half</button>
+              <button data-load="2" aria-pressed="false">Full</button>
+            </div>
+          </section>
           <section class="controls" aria-label="Geometry">
             <div class="pair"><label for="detail">Voxel detail</label><span id="pitch"></span></div>
             <div class="scale">
@@ -138,22 +156,27 @@
             <div id="extent" class="quiet">Eye and mouth spacing is 1.76 mm.</div>
           </section>
           <section class="controls" aria-label="Animation">
-            <h2>Motion</h2>
+            <h2 id="motion">Motion</h2>
             <div role="group" class="row" aria-label="Action">
               <button data-action="0" aria-pressed="false">Idle</button>
               <button data-action="1" aria-pressed="true">Jump</button>
               <button data-action="2" aria-pressed="false">Run</button>
             </div>
             <div class="line wind">
-              <label for="wind">Wind</label><input type="range" id="wind" min="0" max="100" value="77" /><span
-                id="percent"
-                >77%</span
-              >
+              <label for="wind" id="amplitude">Wind</label
+              ><input type="range" id="wind" min="0" max="100" value="77" /><span id="percent">77%</span>
             </div>
-            <label class="line switch" for="secondary"
+            <label class="line switch mira-only" for="secondary"
               >Secondary motion<input type="checkbox" role="switch" id="secondary" checked
             /></label>
             <label class="line switch" for="bones">Show rig<input type="checkbox" role="switch" id="bones" /></label>
+            <div class="scan-only quiet">
+              The scan is a standing pose. The squat uses estimated joints.
+              <div class="byline">
+                <a href="https://huggingface.co/datasets/digitalrealitylab/HSRD-100">Digital Reality Lab</a> ·
+                <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+              </div>
+            </div>
           </section>
           <div class="bottom">
             <button id="readings" aria-haspopup="dialog" aria-label="Inspect measurements">
@@ -186,9 +209,13 @@
         </button>
       </form>
       <h2 id="title">How Mira moves</h2>
-      <p>
+      <p class="mira-only">
         Pause on a jump and choose <b>Split</b>. Drag the divider to compare a triangle mesh and a layer of moving cubes
         on the same skeleton.
+      </p>
+      <p class="scan-only">
+        Choose <b>Portrait</b>. Drag the divider across an eye to compare the reduced mesh and the cubes. Choose
+        <b>Calf test</b> and switch between <b>Off</b> and <b>Full</b> to see the surface move.
       </p>
       <div role="group" class="row moments" aria-label="Jump to a paused view">
         <button data-moment="0">Blink</button>
@@ -205,16 +232,43 @@
         bending joints. The buffer size counts cube records alone. Timings cover one run on your device and exclude
         drawing.
       </p>
-      <h3>Inspect the landing</h3>
-      <p>
-        Choose <b>Legs</b> and <b>Show rig</b>. Pause near 1.9 seconds. The lines follow the calf model at its actual
-        size. Turn off <b>Secondary motion</b> to compare the same frame with rigid hair, scarf, and calves.
-      </p>
-      <p>
-        The jump follows gravity in flight. The arms follow a set path. Each calf has 192 tetrahedra. The simulation
-        tries to preserve their volumes at 120 steps per second. The table shows the largest shift of any point and the
-        larger percentage change in total volume across the two calves.
-      </p>
+      <section class="mira-only">
+        <h3>Inspect the landing</h3>
+        <p>
+          Choose <b>Legs</b> and <b>Show rig</b>. Pause near 1.9 seconds. The lines follow the calf model at its actual
+          size. Turn off <b>Secondary motion</b> to compare the same frame with rigid hair, scarf, and calves.
+        </p>
+        <p>
+          The jump follows gravity in flight. The arms follow a set path. Each calf has 192 tetrahedra. The simulation
+          tries to preserve their volumes at 120 steps per second. The table shows the largest shift of any point and
+          the larger percentage change in total volume across the two calves.
+        </p>
+      </section>
+      <section class="scan-only">
+        <h3>Try the calf test</h3>
+        <p>
+          In <b>Legs</b>, select a load to pause just after the bottom of the squat. The ring marks the unloaded
+          surface. The green dot follows the same point under load. Reduce <b>Depth</b> to zero to try the same load
+          while standing. Press Play at quarter speed to watch the rebound.
+        </p>
+        <p>
+          The model applies a load for a tenth of a second at the top and bottom of each squat. Two linked springs
+          simulate the surface and the layer beneath. We chose how much they stiffen as the knee bends. The reading
+          shows simulated indentation. A negative value means the surface has sprung back past its starting point.
+        </p>
+        <h3>What the scan captured</h3>
+        <p>
+          The scan records one standing pose. The squat comes from the
+          <a href="/npc/">NPC motion lab</a>. We estimated the joint positions and solved for each knee as the hips move
+          down and back. The hands, hair and clothing follow the body. The scan has no facial animation.
+        </p>
+        <p>
+          Digital Reality Lab, <a href="https://huggingface.co/datasets/digitalrealitylab/HSRD-100">HSRD-100</a>,
+          HSR0081-Body-074 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). We reoriented the
+          mesh, resized the texture and filled missing colors from nearby surfaces. We then simplified the body, added
+          detail around the eyes and mouth, and fitted a rig.
+        </p>
+      </section>
       <h3>Share a frame</h3>
       <p>
         <b>Copy pose link</b> saves the camera, frame, and character settings in the link. Opening it pauses on that
@@ -224,7 +278,7 @@
         Drag to turn. Scroll or pinch to zoom. With the scene selected, use the arrow keys to rotate, plus and minus to
         zoom, and Home to reset. Press Space to play or pause.
       </p>
-      <p class="credit">
+      <p class="credit mira-only">
         See the same base character in the <a href="/npc/">NPC motion lab</a>. Mira is adapted from the
         <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md"
           >MPFB example in TalkingHead</a

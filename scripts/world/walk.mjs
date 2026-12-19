@@ -18,6 +18,7 @@ const browser = kit
   ? await webkit.launch({ executablePath: process.env.WK })
   : await chromium.launch({ executablePath: process.env.CHROME, args: ["--enable-unsafe-swiftshader"] });
 const errors = [];
+const downloads = new WeakMap();
 const phone = { width: 320, height: 568 };
 const wide = { width: 1280, height: 800 };
 async function fresh(viewport, options = {}) {
@@ -37,11 +38,23 @@ async function fresh(viewport, options = {}) {
       },
     });
   });
+  // Production can inject the Cloudflare Web Analytics script after the build.
+  // Keep the walkthrough independent of it and reject every POST, including RUM.
+  const beacon = (u) =>
+    live &&
+    u.origin === "https://static.cloudflareinsights.com" &&
+    /^\/beacon\.min\.js(?:\/v[0-9a-f]+)?$/.test(u.pathname) &&
+    !u.search;
+  if (live) await ctx.route(beacon, (route) => route.abort("blockedbyclient"));
   const page = await ctx.newPage();
+  const files = [];
+  downloads.set(page, files);
   page.setDefaultTimeout(45000);
   page.on("pageerror", (e) => errors.push(e.message));
   ctx.on("request", (req) => {
     const u = new URL(req.url());
+    if (u.pathname.endsWith(".bin") || u.pathname.includes("/poster-")) files.push(u.pathname);
+    if (beacon(u) && req.method() === "GET" && req.resourceType() === "script") return;
     if (
       !["blob:", "data:"].includes(u.protocol) &&
       (u.origin !== base.origin ||
@@ -99,6 +112,8 @@ try {
   assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
   await settled(page);
   assert.equal(await page.getAttribute("#play", "aria-label"), "Play");
+  assert.ok(downloads.get(page).some((p) => p.includes("/mira-")));
+  assert.ok(!downloads.get(page).some((p) => p.includes("/athlete-")));
   const stats = await readings(page);
   console.log(browser.version(), stats);
   assert.equal(stats.Cubes, "62,681");
@@ -236,6 +251,100 @@ try {
   }
   await touch.context().close();
 
+  const scan = await fresh(wide);
+  await scan.goto(new URL("/world/?model=scan&source=test", base).href);
+  await settled(scan);
+  assert.equal(await scan.textContent("h1"), "3D scan");
+  assert.equal(await scan.isVisible("#secondary"), false);
+  assert.equal(await scan.isVisible("#load"), false);
+  assert.deepEqual(
+    downloads.get(scan).map((p) => p.split("/").pop().split("-")[0]),
+    ["athlete"],
+  );
+  const standing = await readings(scan);
+  console.log("Scan", standing);
+  assert.equal(standing["Hip drop"], "0.0 mm");
+  assert.equal(standing.Cubes, "45,656");
+  assert.equal(standing["Mesh triangles"], "41,999");
+  assert.equal(standing["Calf shift"], undefined);
+  await capture(scan, "scan-body");
+  await scan.click("#about");
+  assert.ok(
+    await scan
+      .locator("#notes")
+      .getByText(/HSR0081-Body-074/)
+      .isVisible(),
+  );
+  await capture(scan, "scan-notes");
+  await scan.click('[data-moment="0"]');
+  await settled(scan);
+  assert.equal((await readings(scan)).Cubes, "308,692");
+  assert.ok(await scan.isVisible("#divider"));
+  await capture(scan, "scan-portrait");
+  await scan.click("#about");
+  await scan.click('[data-moment="1"]');
+  await settled(scan);
+  assert.equal((await readings(scan))["Hip drop"], "123.0 mm");
+  await scan.click("#about");
+  await scan.click('[data-moment="2"]');
+  await settled(scan);
+  assert.equal(await scan.textContent("#shift"), "7.3 mm");
+  assert.ok(await scan.isVisible("#rig"));
+  await capture(scan, "scan-calf");
+  await scan.click("#share");
+  const calf = new URL(await scan.evaluate(() => window.poseLink));
+  assert.equal(calf.search, "?model=scan");
+  assert.equal(calf.hash, "#m1.9.2.0.2.1.1.0.100.0.152.-1190.80.250");
+  await scan.reload();
+  await settled(scan);
+  assert.equal(await scan.textContent("#shift"), "7.3 mm");
+  await range(scan, "wind", 15, 100, 0);
+  await settled(scan);
+  assert.equal(await scan.textContent("#shift"), "12.8 mm");
+  await scan.click('[data-load="1"]');
+  await settled(scan);
+  assert.equal(await scan.textContent("#shift"), "6.4 mm");
+  await scan.click("#next");
+  await scan.click('[data-load="0"]');
+  await settled(scan);
+  assert.equal(await scan.textContent("#shift"), "0.0 mm");
+  await scan.click('[data-load="2"]');
+  await settled(scan);
+  assert.equal(await scan.inputValue("#time"), "251");
+  await range(scan, "wind", 100);
+  await scan.click('[data-action="2"]');
+  await range(scan, "time", 80);
+  await settled(scan);
+  assert.equal((await readings(scan))["Hip drop"], "123.0 mm");
+  await scan.click("#play");
+  await scan.waitForFunction(() => Number(document.getElementById("time").value) > 90);
+  await scan.click("#play");
+  await Promise.all([scan.waitForURL(new URL("/world/", base).href), scan.click("#other")]);
+  await settled(scan);
+  assert.equal(await scan.textContent("h1"), "Mira");
+  assert.equal(new URL(scan.url()).search, "");
+  await scan.context().close();
+
+  const narrow = await fresh(phone);
+  await narrow.goto(target);
+  await settled(narrow);
+  await Promise.all([narrow.waitForURL(new URL("/world/?model=scan", base).href), narrow.tap("#other")]);
+  await settled(narrow);
+  assert.equal(await narrow.textContent("h1"), "3D scan");
+  await capture(narrow, "scan-phone", true);
+  await narrow.tap('[data-focus="1"]');
+  await settled(narrow);
+  assert.equal(await narrow.inputValue("#detail"), "11");
+  await capture(narrow, "scan-phone-face", true);
+  await narrow.tap('[data-focus="2"]');
+  await narrow.tap('[data-load="2"]');
+  await settled(narrow);
+  assert.equal(await narrow.textContent("#shift"), "7.3 mm");
+  await capture(narrow, "scan-phone-load", true);
+  await narrow.setViewportSize({ width: 560, height: 320 });
+  await capture(narrow, "scan-landscape");
+  await narrow.context().close();
+
   if (!live) {
     const still = await fresh(phone, { javaScriptEnabled: false });
     await still.goto(target);
@@ -255,6 +364,21 @@ try {
     await retry.click("#retry");
     await settled(retry);
     await retry.context().close();
+
+    // A damaged scan must stay recoverable without substituting Mira.
+    const damaged = await fresh(phone);
+    await damaged
+      .context()
+      .route("**/assets/athlete-*.bin", (r) => r.fulfill({ status: 200, body: "missing model" }), { times: 1 });
+    await damaged.goto(calf.href);
+    await damaged.waitForSelector("#retry");
+    assert.equal(await damaged.isVisible("#poster"), false);
+    assert.ok(await damaged.isDisabled("#share"));
+    await capture(damaged, "scan-retry");
+    await damaged.click("#retry");
+    await settled(damaged);
+    assert.equal(await damaged.textContent("#shift"), "7.3 mm");
+    await damaged.context().close();
 
     const fallback = await fresh(phone);
     await fallback.addInitScript(() => {

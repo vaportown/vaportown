@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { marker } from "./load";
 import { field, joint, type Vec } from "./model";
 import type { Camera } from "./render";
 
@@ -14,7 +15,21 @@ const chains = [
   [4, 24, 25, 26, 27, 28, 29, 30, 31, 32],
 ];
 
-export function skeleton(canvas: HTMLCanvasElement, cam: Camera, p: Float32Array, portrait: boolean) {
+const stance = [
+  [0, 5],
+  [6, 9],
+  [6, 7, 8],
+  [9, 10, 11],
+];
+
+export function skeleton(
+  canvas: HTMLCanvasElement,
+  cam: Camera,
+  p: Float32Array,
+  portrait: boolean,
+  captured = false,
+  load = false,
+) {
   const g = canvas.getContext("2d")!;
   const [w, h] = cam.screen;
   const css = canvas.width / canvas.clientWidth;
@@ -29,7 +44,7 @@ export function skeleton(canvas: HTMLCanvasElement, cam: Camera, p: Float32Array
   const bone = (i: number) => project(joint(p, i));
   g.lineCap = "round";
   g.lineJoin = "round";
-  for (const chain of chains) {
+  for (const chain of captured ? stance : chains) {
     g.beginPath();
     for (const i of chain) g.lineTo(...bone(i));
     g.strokeStyle = "#121022ae";
@@ -48,6 +63,24 @@ export function skeleton(canvas: HTMLCanvasElement, cam: Camera, p: Float32Array
       g.stroke();
     }
   }
+  if (load) {
+    const at = project(marker(p, true)),
+      rest = project(marker(p, false));
+    g.beginPath();
+    g.moveTo(...rest);
+    g.lineTo(...at);
+    g.lineWidth = css * 2;
+    g.strokeStyle = "#ff9861";
+    g.stroke();
+    g.beginPath();
+    g.arc(...rest, css * 6, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.arc(...at, css * 3, 0, Math.PI * 2);
+    g.fillStyle = "#a6ffe4";
+    g.fill();
+  }
+  if (captured) return;
   if (portrait) {
     // Eye joints have independent gaze rotations. Draw their forward axes.
     for (const i of [22, 23]) {

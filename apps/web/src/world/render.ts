@@ -50,7 +50,7 @@ export type Camera = {
   scale: number;
   sun: Vec;
 };
-export function camera(w: number, h: number, view: View, p: Float32Array, cssHeight = h): Camera {
+export function camera(w: number, h: number, view: View, p: Float32Array, cssHeight = h, captured = false): Camera {
   const { yaw, tilt, light, zoom, focus } = view;
   const a = Math.sin(yaw),
     b = Math.cos(yaw),
@@ -64,7 +64,9 @@ export function camera(w: number, h: number, view: View, p: Float32Array, cssHei
   const follow = Math.max(0, Math.min(0.9, (550 - cssHeight) / 265));
   const target: Vec =
     focus === 1
-      ? [head[0], head[1] + 0.074, head[2] + 0.046]
+      ? captured
+        ? head
+        : [head[0], head[1] + 0.074, head[2] + 0.046]
       : focus === 2
         ? [leg[0], leg[1] - 0.182, leg[2]]
         : [0, 0.911 + follow * p[state + 6]!, 0];
