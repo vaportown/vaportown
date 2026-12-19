@@ -16,17 +16,28 @@ export function parseTraining(bytes:ArrayBuffer):Training {
   const view=new DataView(bytes);
   if(bytes.byteLength<8 || String.fromCharCode(...new Uint8Array(bytes,0,4))!=="NPCB") throw Error("Unexpected body file");
   const length=view.getUint32(4,true);
+  if(8+length>bytes.byteLength) throw Error("Truncated body file");
   const header=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,8,length)));
   if(header.format!=="npc-training-1") throw Error("Unexpected body format");
+  const count=(n:unknown)=>Number.isSafeInteger(n) && (n as number)>=0;
+  if(!count(header.vertices) || !count(header.skin) || !(Number.isFinite(header.unit) && header.unit>0) ||
+    !Array.isArray(header.blocks)) throw Error("Unexpected body header");
   const start=8+length+(4-length%4)%4;
   const blocks=new Map<string,ArrayBufferView & ArrayLike<number>>();
-  for(const {name,type,length:count,offset} of header.blocks) {
+  for(const {name,type,length:size,offset} of header.blocks) {
+    if(typeof name!=="string" || typeof type!=="string" || !Object.hasOwn(types,type) || blocks.has(name))
+      throw Error("Unexpected block");
     const Kind=types[type as keyof typeof types];
-    if(!Kind) throw Error("Unexpected block type");
+    if(!count(size) || !count(offset) || offset%Kind.BYTES_PER_ELEMENT) throw Error("Unexpected block range");
     const at=start+offset;
-    if(at+count*Kind.BYTES_PER_ELEMENT>bytes.byteLength) throw Error("Truncated body file");
-    blocks.set(name,new Kind(bytes,at,count));
+    if(at+size*Kind.BYTES_PER_ELEMENT>bytes.byteLength) throw Error("Truncated body file");
+    blocks.set(name,new Kind(bytes,at,size));
   }
+  // Per-vertex blocks must match the vertex counts they describe.
+  const sizes:Record<string,number>={position:3,uv:2,skinIndex:4,skinWeight:4,proximity:3,bodyMorph:9};
+  for(const [name,k] of Object.entries(sizes))
+    if(blocks.get(name)?.length!==header.vertices*k) throw Error("Unexpected "+name+" size");
+  if(blocks.get("skinMorph")?.length!==header.skin*9) throw Error("Unexpected skinMorph size");
   return {vertices:header.vertices,skin:header.skin,unit:header.unit,blocks};
 }
 

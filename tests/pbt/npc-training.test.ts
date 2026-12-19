@@ -7,7 +7,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { parseTraining } from "../../apps/web/src/npc/fitness-body.ts";
 import { bindLook, coverage } from "../../apps/web/src/npc/fitness-look.ts";
 import { makePose } from "../../apps/web/src/npc/pose.ts";
-import { profile, sample, traits, type Profile } from "../../apps/web/src/npc/roster.ts";
+import { movements, profile, sample, traits, type Profile } from "../../apps/web/src/npc/roster.ts";
 
 const file=(name:string)=>readFileSync(new URL(`../../apps/web/public/npc/${name}`,import.meta.url));
 const bytes=()=>{
@@ -15,17 +15,47 @@ const bytes=()=>{
   return raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
 };
 
+// Rewrite the JSON header and keep the block bytes, which start 4-byte aligned.
+const repack=(edit:(header:any)=>void)=>{
+  const good=new Uint8Array(bytes());
+  const length=new DataView(good.buffer).getUint32(4,true);
+  const header=JSON.parse(new TextDecoder().decode(good.subarray(8,8+length)));
+  const data=good.subarray(8+length+(4-length%4)%4);
+  edit(header);
+  const json=new TextEncoder().encode(JSON.stringify(header));
+  const pad=(4-json.length%4)%4, out=new Uint8Array(8+json.length+pad+data.length);
+  out.set(good.subarray(0,4));
+  new DataView(out.buffer).setUint32(4,json.length,true);
+  out.set(json,8);
+  out.set(data,8+json.length+pad);
+  return out.buffer;
+};
+
 it("rejects malformed restored-body files",()=>{
   const good=bytes();
   assert.equal(parseTraining(good).vertices,2865);
+  assert.equal(parseTraining(repack(()=>{})).vertices,2865);
   const wrong=new Uint8Array(good.slice(0));
   wrong[0]=0;
   assert.throws(()=>parseTraining(wrong.buffer),/Unexpected body file/);
   assert.throws(()=>parseTraining(good.slice(0,4000)),/Truncated|Unexpected/);
   assert.throws(()=>parseTraining(new ArrayBuffer(3)),/Unexpected body file/);
+  const first=(h:any)=>h.blocks[0];
+  for(const [edit,error] of [
+    [(h:any)=>{delete first(h).offset;},/range/],
+    [(h:any)=>{delete first(h).length;},/range/],
+    [(h:any)=>{first(h).offset+=1;},/range/],
+    [(h:any)=>{first(h).type="constructor";},/block/],
+    [(h:any)=>{h.blocks.push({...first(h)});},/block/],
+    [(h:any)=>{h.unit=0;},/header/],
+    [(h:any)=>{h.vertices=2864;},/size/],
+    [(h:any)=>{h.skin+=1;},/size/],
+    [(h:any)=>{h.blocks.find((b:any)=>b.name==="uv").length-=2;},/size/],
+    [(h:any)=>{first(h).length=1e9;},/Truncated/],
+  ] as const) assert.throws(()=>parseTraining(repack(edit)),error,String(edit));
 });
 
-it("shows each half of the torso and legs on exactly one surface",()=>{
+it("coverage() hides each suit half only for the garment painted on the restored body",()=>{
   for(let top=0;top<3;top++) for(let bottom=0;bottom<3;bottom++) {
     const c=coverage({top,bottom});
     // The restored body draws where the suit does not.
@@ -38,7 +68,7 @@ it("shows each half of the torso and legs on exactly one surface",()=>{
   assert.equal(traits.bottom.length,3);
 });
 
-it("keeps the restored body closed against the skin and inside the suit's floor contact in every pose",async()=>{
+it("keeps the restored body closed against the skin and inside the suit's floor contact in every motion",async()=>{
   Object.assign(globalThis,{self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
   const {scene}=await new GLTFLoader().parseAsync(Uint8Array.from(file("athlete.glb")).buffer,"");
   // Same order as the lineup: the pose rig adjusts shoulder weights first.
@@ -59,7 +89,7 @@ it("keeps the restored body closed against the skin and inside the suit's floor 
     for(let i=0;i<sp.count;i++) skinAt.set(key(sp,i),i);
     const rings=[...Array(bp.count).keys()].flatMap(i=>skinAt.has(key(bp,i)) ? [[i,skinAt.get(key(bp,i))!]] : []);
     assert.ok(rings.length>100,`rings ${rings.length}`);
-    for(const motion of ["walk","raise","squat","calf","heels","hero","cat","table"]) for(const cycle of [0,.3,.7]) {
+    for(const motion of movements) for(const cycle of [0,.3,.7]) {
       pose(motion,sample(motion,cycle),.86);
       scene.updateMatrixWorld(true);
       let gap=0,low=Infinity,lowSuit=Infinity;

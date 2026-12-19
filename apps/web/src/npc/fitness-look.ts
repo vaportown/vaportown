@@ -130,9 +130,11 @@ export function bindLook(model:T.Object3D,weights:Uint8Array,training:Training) 
           ringFade=fade; groove=cavity; fitP=position;
           float waist=waistLine(position);
           float worn=waist>0. ? (topStyle==2. ? braCover(position,.004) : 0.) : shortsCover(position,.004);
-          // Tuck the body under a suit hem that covers the other half.
-          float hemmed=(waist>0. ? suitBottom : suitTop)*(1.-smoothstep(.0,.03,abs(waist)));
-          transformed+=objectNormal*(.0018*worn-.01*hemmed);
+          // Tuck the body under a suit hem that covers the other half, blending
+          // across the waist line so no step opens there. Offsets use the bind
+          // normal: objectNormal is already posed at this point.
+          float hemmed=mix(suitTop,suitBottom,smoothstep(-.006,.006,waist))*(1.-smoothstep(.0,.03,abs(waist)));
+          transformed+=normal*(.0018*worn-.01*hemmed);
           #include <skinning_vertex>`);
         shader.fragmentShader=`varying float ringFade,groove; varying vec3 fitP; uniform vec3 topColor,bottomColor;
           uniform float anatomy,topStyle,suitTop,suitBottom;

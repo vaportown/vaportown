@@ -33,6 +33,8 @@ it("covers every stature/build cell once per row and every pair of three-level t
     assert.equal(new Set(row.map(p=>p.top)).size,3);
     assert.equal(new Set(row.map(p=>p.bottom)).size,3);
     assert.equal(new Set(row.map(p=>p.sex)).size,2);
+    for(const key of ["top","bottom"] as const) for(let v=0;v<3;v++)
+      assert.equal(new Set(row.filter(p=>p[key]===v).map(p=>p.sex)).size,2,`${key} ${v}`);
   }
   for(const cast of [1,2]) for(let i=0;i<9;i++) assert.equal(profile(i,0,cast).sex,cast-1);
 });
