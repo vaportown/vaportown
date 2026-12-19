@@ -10,25 +10,8 @@ import {createScrubber, formatTime} from './scrubber.mjs';
 const get = id => document.getElementById(id);
 const feature = document.querySelector('.audition');
 const rows = new Map(), status = get('status'), pause = get('pause');
-const compositionStatus = get('composition-status');
-const compositionButtons = new Map(Array.from(document.querySelectorAll('.composition-play'), button => [
-  button, button.closest('.composition').querySelector('h3').textContent,
-]));
-let playbackStatus = status;
 let active, messageTimer;
 function showTitle(button) {
-  if (compositionButtons.has(button)) {
-    const title = compositionButtons.get(button);
-    const verb = button === active ? 'Pause' : 'Play';
-    button.children[1].textContent = verb + ' preview';
-    button.setAttribute('aria-label', verb + ' ' + title + ' preview');
-    if (button === active) {
-      pause.firstElementChild.textContent = 'Pause preview';
-      pause.lastElementChild.textContent = title;
-      pause.setAttribute('aria-label', 'Pause ' + title + ' preview');
-    }
-    return;
-  }
   if (button.dataset.phrase) {
     const name = button.querySelector('.phrase-name').textContent;
     button.setAttribute('aria-label', (button === active ? 'Pause ' : 'Play ') + name);
@@ -43,23 +26,17 @@ function showTitle(button) {
   pause.lastElementChild.textContent = label;
 }
 const preview = createPreview({
-  previewStatus(message) {
-    clearTimeout(messageTimer);
-    status.textContent = '';
-    compositionStatus.textContent = '';
-    playbackStatus.textContent = message;
-  },
+  previewStatus(message) { clearTimeout(messageTimer); status.textContent = message; },
   onActive(button) {
     const previous = active;
     active = button;
-    if (button) playbackStatus = compositionButtons.has(button) ? compositionStatus : status;
     if (previous?.dataset.phrase) {
       previous.removeAttribute('aria-busy');
       previous.setAttribute('aria-pressed', 'false');
       showTitle(previous);
       feature.style.removeProperty('--position');
     } else if (previous) {
-      rows.get(previous)?.slider.cancel();
+      rows.get(previous).slider.cancel();
       previous.removeAttribute('aria-busy');
       previous.setAttribute('aria-pressed', 'false');
       showTitle(previous);
@@ -77,10 +54,6 @@ const preview = createPreview({
     }
   },
   onTick(seconds) {
-    if (active && compositionButtons.has(active)) {
-      if (seconds >= Number(active.dataset.end)) preview.stop();
-      return;
-    }
     if (!active?.dataset.phrase) return rows.get(active)?.slider.update(seconds);
     const position = (seconds - spotlight.start) / (Number(feature.dataset.end) - spotlight.start);
     if (position >= 1) preview.stop();
@@ -88,15 +61,6 @@ const preview = createPreview({
   },
 });
 pause.onclick = preview.stop;
-for (const button of compositionButtons.keys()) {
-  button.disabled = false;
-  button.onclick = () => preview.toggle(button, async signal => {
-    button.setAttribute('aria-busy', 'true');
-    const score = await loadScore(button.dataset.score, signal);
-    if (!signal.aborted) button.removeAttribute('aria-busy');
-    return score;
-  });
-}
 
 async function copy(text, message) {
   clearTimeout(messageTimer);
@@ -184,7 +148,9 @@ for (const row of list.children) {
   study.querySelector('.brief').onclick = () => copy([
     'Read https://vapor.town/music/skill.md and open ' + published,
     title + ' · ' + track.style + ' · ' + study.querySelector('.passage').textContent,
-    'Compare both takes with vapor-music demo ' + track.genre + ' a and vapor-music demo ' + track.genre + ' b.',
+    track.genre === 'chamber-ambient'
+      ? 'Compare the two scores linked from https://vapor.town/music#' + row.id + '.'
+      : 'Compare both takes with vapor-music demo ' + track.genre + ' a and vapor-music demo ' + track.genre + ' b.',
     production,
     'Write a third take of this part in these bars. ' + study.querySelector('.request').textContent,
     'Keep everything else in A unchanged. Return a playable link.',

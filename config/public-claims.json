@@ -1976,9 +1976,6 @@
     "harness.md",
     "harness/index.html"
   ],
-  "music.featured-compositions": [
-    "music/index.html"
-  ],
   "music.library": [
     "music/index.html",
     "music/docs/index.html"

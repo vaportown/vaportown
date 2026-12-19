@@ -24,8 +24,15 @@ test("the website and Studio play each published highlight from the same bar", a
   const { studies } = await import(pathToFileURL(join(root, "examples/studies.mjs")).href);
   const { replaceClip } = await import(pathToFileURL(join(root, "studio/core.mjs")).href);
   const active = new Map(demos.filter(d => !d.archived).map(d => [d.sha256, d]));
-  assert.equal(active.size, listeningSet.length);
-  assert.equal(active.size, 52);
+  assert.equal(active.size, listeningSet.length + 1);
+  const rooms = demos.find(row => row.genre === 'chamber-ambient')!;
+  assert.equal(rooms.track.title, 'Open Rooms');
+  assert.equal(rooms.bar, 17);
+  assert.equal(rooms.performance.sections[3].start, rooms.start);
+  assert.equal(rooms.passage.name, 'Bloom');
+  assert.equal(findTracks(tracks, 'chamber ambient')[0]?.title, 'Open Rooms');
+  assert.deepEqual(check(rooms.alternate).warnings, []);
+  assert.notEqual(rooms.score, rooms.alternate);
   for (const song of listeningSet) {
     const row = active.get(song.published);
     assert.ok(row, song.title);

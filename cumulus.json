@@ -25648,42 +25648,6 @@
       ],
       "maxAgeDays": 180
     },
-    "music.featured-compositions": {
-      "statement": "The Music page previews three featured compositions and links to each full score.",
-      "review": "Play and switch the three previews in the Music guide journey. Interrupt one load, reject a mismatched score, and reopen the published score in the player. Confirm that the style library keeps its addresses.",
-      "sources": [
-        {
-          "path": "apps/web/music/featured.mjs"
-        },
-        {
-          "path": "apps/web/music/featured/velvet-weather.v19"
-        },
-        {
-          "path": "apps/web/music/featured/open-window.v19"
-        },
-        {
-          "path": "apps/web/music/featured/open-rooms.v19"
-        },
-        {
-          "path": "apps/web/music/build.mjs",
-          "contains": "href=\"/music/s/${sha256}\" aria-label=\"Open score for ${escapeXml(title)}\""
-        },
-        {
-          "path": "apps/web/music/open/landing.mjs",
-          "contains": "const score = await loadScore(button.dataset.score, signal);"
-        }
-      ],
-      "mentions": [
-        "Featured compositions",
-        "The glass arpeggio and drums set the pulse.",
-        "The piano climbs over a glass arpeggio.",
-        "A sustained chord opens over wind."
-      ],
-      "terms": [
-        "Featured compositions"
-      ],
-      "maxAgeDays": 180
-    },
     "music.library": {
       "statement": "Each style has a published arrangement, a listening cue, an edit to one part, and a study. The player opens old score addresses and lists the current takes.",
       "review": "Match the style IDs with the public demos and the desktop library. Hash each A, open its link, compare the listening bar and edited part with demo notes, and play both takes. Replay an address from each earlier collection.",
@@ -25694,6 +25658,9 @@
         },
         {
           "path": "apps/web/music/demos.mjs"
+        },
+        {
+          "path": "apps/web/music/open-rooms.v19"
         },
         {
           "repository": "music",

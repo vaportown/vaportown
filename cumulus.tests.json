@@ -32792,26 +32792,6 @@
         "news.research"
       ]
     },
-    "music.featured-playback": {
-      "path": "apps/web/music/open/landing.mjs",
-      "before": "const score = await loadScore(button.dataset.score, signal);",
-      "after": "const score = await loadScore(button.dataset.other, signal);",
-      "expect": [
-        "music.featured-compositions"
-      ],
-      "expectBroken": [
-        "music.featured-compositions"
-      ]
-    },
-    "music.featured-heading": {
-      "kind": "document",
-      "path": "apps/web/music/landing.html",
-      "before": ">Featured compositions</h2>",
-      "after": ">Featured compositions and comparisons</h2>",
-      "expect": [
-        "music.featured-compositions"
-      ]
-    },
     "music.library-source": {
       "path": "apps/web/music/demos.mjs",
       "before": "checkLink(replaceClip(score, song))",

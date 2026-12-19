@@ -779,12 +779,6 @@
     "evidence": "Reran tests/pbt/music-scenes-pbt.test.ts on vapor-music 2.15.1, and the evolve test passed. Ran the installed CLI by hand with evolve and --steps 3 on the Glass Hours link from the skill: the form grew from ten entries to fourteen, with Turn1, Groove2, Groove2, and Turn3 inserted before Out. The first nine entries kept their order, Out kept into:fade, the score parsed without warnings, and the length rose from 80.67 to 106.89 seconds. A second run printed the same link, and --steps 0 exited with status 1 and the message that steps must be a whole number from 1 to 200.",
     "fingerprint": "97a553be54aadb7112801148431f88b9a9433e9d0f6b18185c9b524277d855df"
   },
-  "music.featured-compositions": {
-    "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 compiled all three scores without warnings and formatted them byte for byte. The three full renders reached at most -1.6 dBTP. Music route tests matched all three published SHA-256 identities to their score text. The Music browser journey played the previews at 1280 and 320 pixels, exercised a failed digest and an interrupted request, and opened a full score in the player.",
-    "fingerprint": "d521ba81b45b68e7108d8941d5538b63ad0f5f0ebfd61f01fcfa1cb590c6fcfc"
-  },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-19",
@@ -812,8 +806,8 @@
   "music.library": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The candidate build validated the 52 listed arrangements and preserved their published score addresses. The browser Music journey opened the library, played both featured takes, and verified the saved score.",
-    "fingerprint": "5f30903fc495c7500f9a9c9bdc717bf439bc1de8e164def86c1592b022011b7b"
+    "evidence": "Vapor Music 2.16.0. The catalog tests compared all 52 package scores and edits, verified the chamber ambient highlight at bar 17, and exercised search and style selection. The route suite checked all 133 addresses. Chromium played both Open Rooms takes and opened the full score at 320 and 1280 pixels.",
+    "fingerprint": "985b455907ee2241f0fc6b27ca0b343f1b3552f9d4f0bb0700cb7eca61162ebe"
   },
   "music.midi-editor": {
     "assessment": "supported",
