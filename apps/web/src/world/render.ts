@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { trial } from "./timing";
 import { field, joint, positions, record, state, type Vec } from "./model";
 import { headland, terrainVertex, terrainPixel } from "./headland";
 import { skin, surface } from "./shaders";
@@ -62,16 +63,19 @@ export function camera(w: number, h: number, view: View, p: Float32Array, cssHei
     leg = joint(p, 7);
   // On short stages follow part of the ascent to keep the head below the toolbar.
   const follow = Math.max(0, Math.min(0.9, (550 - cssHeight) / 265));
+  const root = joint(p, 0);
   const target: Vec =
-    focus === 1
-      ? captured
-        ? head
-        : [head[0], head[1] + 0.074, head[2] + 0.046]
-      : focus === 2
-        ? [leg[0], leg[1] - 0.182, leg[2]]
-        : [0, 0.911 + follow * p[state + 6]!, 0];
-  const size = focus === 1 ? 0.425 : focus === 2 ? 0.927 : 2.56;
-  const scale = (zoom * Math.min(h, w * (focus === 1 ? 1.22 : focus === 2 ? 1.32 : 1.94))) / size;
+    focus === 3
+      ? [root[0], root[1] + 0.032, root[2]]
+      : focus === 1
+        ? captured
+          ? head
+          : [head[0], head[1] + 0.074, head[2] + 0.046]
+        : focus === 2
+          ? [leg[0], leg[1] - 0.182, leg[2]]
+          : [0, 0.911 + follow * p[state + 6]!, 0];
+  const size = focus === 1 ? 0.425 : focus === 2 ? 0.927 : focus === 3 ? 0.635 : 2.56;
+  const scale = (zoom * Math.min(h, w * (focus === 1 ? 1.22 : focus === 2 ? 1.32 : focus === 3 ? 1.15 : 1.94))) / size;
   return { screen: [w, h], target, eye, sun, scale };
 }
 
@@ -204,6 +208,13 @@ export function renderer(gl: GL) {
       const loc = s.loc;
       gl.uniform4fv(loc("bones[0]"), pose, 0, positions);
       gl.uniform4fv(loc("action"), pose, state, 4);
+      gl.uniform4f(
+        loc("flex"),
+        pose[positions + 4 * 12 + 3]!,
+        pose[positions + 4 * 15 + 3]!,
+        pose[positions + 4 * 6 + 3]!,
+        pose[positions + 4 * 9 + 3]!,
+      );
       gl.uniform1f(loc("maxSize"), maxSize);
       gl.uniform3fv(loc("dye"), palette[view.costume]!);
       gl.uniform3fv(loc("wrap"), accents[view.costume]!);
@@ -229,5 +240,20 @@ export function renderer(gl: GL) {
     }
     gl.disable(gl.SCISSOR_TEST);
   }
-  return { mesh: mesh.upload, grid: voxels.upload, draw };
+  function measure(cam: Camera, view: View, pose: Float32Array, reverse: boolean) {
+    const pixel = new Uint8Array(4);
+    const [w, h] = cam.screen;
+    const complete = (split: number) => {
+      draw(cam, { ...view, split }, pose);
+      // A completed one-pixel read includes the GPU wait. Without it the
+      // timer can measure submission alone on an asynchronous driver.
+      gl.readPixels(w >> 1, h >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    };
+    const times = trial(reverse, complete);
+    // Wait for any restore outside the timer. Otherwise the following
+    // sample can include the cost of drawing the user's original view.
+    if (view.split !== Number(reverse)) complete(view.split);
+    return times;
+  }
+  return { mesh: mesh.upload, grid: voxels.upload, draw, measure };
 }

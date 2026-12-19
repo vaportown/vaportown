@@ -12,6 +12,7 @@ import {
   field,
   frameCount,
   joint,
+  positions,
   rate,
   record,
   sample,
@@ -19,6 +20,7 @@ import {
   stride,
   unpack,
 } from "../../apps/web/src/world/model.ts";
+import { dress, outfit, validWear } from "../../apps/web/src/world/wardrobe.ts";
 import { stance } from "../../apps/web/src/npc/stance.ts";
 import { readCapture, squat } from "../../apps/web/src/world/capture.ts";
 import { applyLoad, bind, indentation, marker, normal, point, response, shift } from "../../apps/web/src/world/load.ts";
@@ -28,7 +30,8 @@ import { decode, encode, initial } from "../../apps/web/src/world/score.ts";
 const file = (name: string) => readFileSync(new URL("../../apps/web/src/world/" + name, import.meta.url));
 const program = new WebAssembly.Module(file("character.wasm"));
 const columns = gunzipSync(file("mira.bin"));
-const model = unpack(columns);
+const source = unpack(columns);
+const model = dress(source, outfit);
 
 function instance() {
   const wasm = new WebAssembly.Instance(program);
@@ -67,7 +70,11 @@ describe("World character and pose links", () => {
           physics: fc.boolean(),
           rig: fc.boolean(),
           level: int(6, 12),
-          focus: int(0, 2),
+          focus: int(0, 3),
+          wear: fc.oneof(
+            fc.constant(0),
+            int(0, 15).map((n) => 1 + 2 * n),
+          ),
           mode: int(0, 2),
           costume: int(0, 2),
           light: int(0, 1),
@@ -87,6 +94,7 @@ describe("World character and pose links", () => {
           const url = encode(view);
           assert.ok(url.length <= 64);
           assert.deepEqual(decode(url), view);
+          assert.deepEqual(decode(url, true), view.wear === outfit && view.focus !== 3 ? view : null);
           assert.equal(decode(url + "."), null);
           assert.equal(decode(url.slice(0, 4) + "0" + url.slice(4)), null);
         },
@@ -125,6 +133,10 @@ describe("World character and pose links", () => {
     }
     assert.equal(decode(link + "x".repeat(5000)), null);
     assert.equal(decode(link.replace("m1", "m2")), null);
+    const fitted = link.replace("m1", "m2");
+    for (const suffix of [".-1", ".2", ".32", ".31", ".01", ".13.1", ".1."]) {
+      assert.equal(decode(fitted + suffix), null);
+    }
   });
   it("restores the pinned vertex bytes, bounds inputs and rejects a broken triangle", () => {
     assert.deepEqual(WebAssembly.Module.imports(program), []);
@@ -132,7 +144,7 @@ describe("World character and pose links", () => {
     assert.ok(file("character.wasm").length < 120_000);
     assert.equal(
       createHash("sha256").update(model).digest("hex"),
-      "40534720e483be24b56ff66263401878bfe9bb6677478b6b62faeb39da3c6ed7",
+      "4269575304c80cb909d598fcddf7430e4a9e0dc69e8f3fdd8c21c2d183020279",
     );
     fc.assert(
       fc.property(fc.integer({ min: 0, max: columns.length - 1 }), (n) => {
@@ -156,9 +168,159 @@ describe("World character and pose links", () => {
     assert.equal(load(model), 1);
   });
 
+  it("bounds every layer combination and never feeds part ids to the kernel", () => {
+    const { k, load } = instance();
+    assert.equal(load(source), 0);
+    const original = source.slice();
+    const bad = source.slice();
+    bad[16 + 12 * bones + 7] = 99;
+    assert.throws(() => dress(bad, outfit));
+    assert.throws(() => unpack(columns, "scan"));
+    for (const n of [-1, 2, 4, 16, 32, 33, 1.25, NaN, Infinity]) assert.throws(() => dress(source, n));
+    let total = 0;
+    for (let wear = 0; wear <= outfit; wear++) {
+      if (!validWear(wear)) continue;
+      const b = dress(source, wear);
+      const h = new DataView(b.buffer);
+      const n = h.getUint32(8, true),
+        offset = 16 + bones * 12;
+      assert.equal(load(b), 1);
+      assert.ok(k.raster(8) > 40_000);
+      const colors = new Set<number>();
+      for (let i = offset; i < offset + n * record; i += record) {
+        assert.equal(b[i + 7], 0);
+        colors.add(b[i + 6]!);
+      }
+      if (!wear) assert.deepEqual(colors, new Set([16, 17, 18, 23]));
+      assert.equal(colors.has(4), !!(wear & 2));
+      total++;
+    }
+    assert.equal(total, 17);
+    assert.deepEqual(source, original);
+    assert.ok(k.memory.buffer.byteLength <= 32 * 1024 * 1024);
+  });
+
+  it("closes the form and paints the same moving surface", () => {
+    const form = dress(source, 0),
+      clothes = dress(source, 1);
+    const start = 16 + 12 * bones;
+    // Match bind positions and motion channels. The imported eye backs
+    // are open inside the head, outside the five reconstructed seams.
+    const point = (b: Uint8Array, i: number) =>
+      [...b.subarray(i, i + 6), b[i + 11], ...b.subarray(i + 15, i + 23)].join();
+    const key = (data: Uint8Array) => {
+      const h = new DataView(data.buffer);
+      const count = h.getUint32(8, true),
+        ids = new Map<string, number>();
+      const id = Array.from({ length: count }, (_, j) => {
+        const p = point(data, start + j * record);
+        if (!ids.has(p)) ids.set(p, ids.size);
+        return ids.get(p)!;
+      });
+      const open = new Set<number>();
+      const f = new Uint16Array(data.buffer, start + count * record, h.getUint32(12, true));
+      for (let i = 0; i < f.length; i += 3)
+        for (let j = 0; j < 3; j++) {
+          const a = f[i + j]!,
+            b = f[i + ((j + 1) % 3)]!;
+          if (h.getInt16(start + record * a + 2, true) > 27_000 || h.getInt16(start + record * b + 2, true) > 27_000)
+            continue;
+          const x = id[a]!,
+            y = id[b]!;
+          if (x === y) continue;
+          const k = Math.min(x, y) * 65536 + Math.max(x, y);
+          if (!open.delete(k)) open.add(k);
+        }
+      return { ids, open };
+    };
+    const a = key(form);
+    assert.equal(a.open.size, 0);
+    const b = key(clothes);
+    for (const p of a.ids.keys()) assert.ok(b.ids.has(p));
+  });
+
+  it("hides just the eye color during a blink in mesh and voxel views of the form", () => {
+    const { k, load, clip } = instance();
+    const form = dress(source, 0);
+    const tinted = form.slice();
+    const n = new DataView(form.buffer).getUint32(8, true);
+    const start = 16 + 12 * bones;
+    let eyes = 0;
+    for (let o = start; o < start + record * n; o += record) {
+      const role = tinted[o + 6]!;
+      assert.ok(role & 16);
+      if ((role & 15) === 2) {
+        tinted.set([247, 52, 90], o + 8);
+        eyes++;
+      }
+    }
+    assert.ok(eyes > 0);
+    const frames = clip(1);
+    const p = new Float32Array(stride);
+    const render = (bytes: Uint8Array) => {
+      assert.equal(load(bytes), 1);
+      assert.ok(k.raster(8));
+      const addr = k.inputs(stride + 24);
+      const image = (frame: number, split: number) => {
+        const settings = { ...initial(), focus: 1, wear: 0, split, yaw: -0.4, tilt: 0.027 };
+        sample(p, frames, frame / rate);
+        const u = softwarePose(camera(256, 256, settings, p, 256), settings, p);
+        new Float32Array(k.memory.buffer, addr, u.length).set(u);
+        const offset = k.draw(256, 256);
+        assert.ok(offset);
+        return createHash("sha256")
+          .update(new Uint8Array(k.memory.buffer, offset, 256 * 256 * 4))
+          .digest("hex");
+      };
+      return [0, 1].map((split) => ({ open: image(24, split), closed: image(63, split) }));
+    };
+    const a = render(form),
+      b = render(tinted);
+    for (const i of [0, 1]) {
+      assert.notEqual(a[i]!.open, b[i]!.open);
+      assert.equal(a[i]!.closed, b[i]!.closed);
+    }
+  });
+
+  it("keeps denim and the shirt out of the belt across body resolutions", () => {
+    const { k } = instance();
+    for (let band = 6; band <= 9; band++) {
+      const n = k.raster(band);
+      const cells = new DataView(k.memory.buffer, k.output(), record * n);
+      // Center slice in millimetres, excluding the hands. Project the
+      // actual 1.1-cell box footprints from outside the waist.
+      const boxes = [];
+      for (let i = 0; i < cells.byteLength; i += record) {
+        const mm = (j: number) => (cells.getInt16(i + j, true) * 1800) / 32768;
+        const x = mm(0),
+          z = mm(4) - 22,
+          r = (0.55 * 1800) / 2 ** cells.getUint8(i + 7);
+        if (Math.hypot(x, z) > 210 || Math.abs(mm(2) - 991) > r + 12) continue;
+        boxes.push({ x, y: mm(2), z, r, mat: cells.getUint8(i + 6) });
+      }
+      for (const h of [979, 991, 1003]) {
+        const row = boxes.filter((b) => Math.abs(b.y - h) <= b.r);
+        for (let i = 0; i < 360; i++) {
+          const a = ((i + 0.5) * Math.PI) / 180,
+            u = 1 / Math.cos(a),
+            v = 1 / Math.sin(a);
+          let mat = 0,
+            hit = 0;
+          for (const b of row) {
+            const near = Math.min(b.x * u + b.r * Math.abs(u), b.z * v + b.r * Math.abs(v));
+            if (near <= hit || near < Math.max(b.x * u - b.r * Math.abs(u), b.z * v - b.r * Math.abs(v))) continue;
+            hit = near;
+            mat = b.mat;
+          }
+          assert.ok(mat === 6 || mat === 8, "Belt interrupted at " + [2 ** band, h, i].join("/"));
+        }
+      }
+    }
+  });
+
   it("only emits occupied grid centers, with a bounded working set across changes", () => {
     const { k } = instance();
-    const counts = [3437, 16295, 62681, 209433, 305653, 427771, 574755];
+    const counts = [3373, 15668, 59187, 194596, 291042, 391301, 534711];
     const finest = [6, 9, 10, 10, 10, 11, 12];
     for (const level of [8, 6, 7, 9, 10, 11, 12, 8]) {
       const n = k.raster(level);
@@ -201,6 +363,27 @@ describe("World character and pose links", () => {
         for (const n of [6, 7, 9, 10, 18, 19, 20, 24, 25, 26, 27, 28, 29, 30, 31]) {
           const length = (v: Float32Array) => delta(joint(v, n), joint(v, n + 1));
           assert.ok(Math.abs(length(p) - length(data)) < 0.00001);
+        }
+        for (const hip of [6, 9]) {
+          const a = joint(p, hip),
+            b = joint(p, hip + 1),
+            c = joint(p, hip + 2);
+          const dot = b.reduce((s, x, i) => s + (x - a[i]!) * (c[i]! - x), 0);
+          const bend = Math.acos(Math.min(1, Math.max(-1, dot / (delta(a, b) * delta(b, c)))));
+          const f = Math.max(0, Math.min(1, (bend - 0.04) / (1.65 - 0.04)));
+          assert.ok(Math.abs(p[positions + hip * 4 + 3]! * 127 - 0.006 * f * f * (3 - 2 * f)) < 1e-6);
+        }
+        for (const arm of [12, 15]) {
+          const a = joint(p, arm),
+            b = joint(p, arm + 1),
+            c = joint(p, arm + 2);
+          const rest = delta(a, b) + 0.17 * delta(b, c);
+          const span = delta(
+            a,
+            b.map((v, k) => v + 0.17 * (c[k]! - v)),
+          );
+          const displacement = 0.032 * (Math.sqrt(rest / Math.max(span, 0.68 * rest)) - 1);
+          assert.ok(Math.abs(p[positions + arm * 4 + 3]! * 127 - displacement) < 1e-6);
         }
         for (const t of [state + 8, state + 12]) {
           assert.ok(p[t] > 0 && p[t] < 0.015);
@@ -360,5 +543,25 @@ describe("World standing scan", () => {
     assert.equal(value(250, 0), 0);
     assert.equal(value(250), low);
     assert.equal(value(250 + frameCount), low);
+    // Isolate the first morph channel so an arm deformation cannot
+    // accidentally consume the scan's contact samples.
+    const { k, load } = instance();
+    assert.equal(load(scan), 1);
+    assert.ok(k.raster(8));
+    const addr = k.inputs(stride + 24);
+    const calfView = { ...initial(), focus: 2, yaw: -1.19, tilt: 0.08, zoom: 1.52 };
+    const render = (on: boolean) => {
+      squat(p, table, 250 / rate, 0, 1);
+      if (on) applyLoad(p, data, 250 / rate, 1);
+      p[state + 1] = 0;
+      const u = softwarePose(camera(256, 256, calfView, p, 256, true), calfView, p);
+      new Float32Array(k.memory.buffer, addr, u.length).set(u);
+      const offset = k.draw(256, 256);
+      assert.ok(offset);
+      return new Uint32Array(k.memory.buffer, offset, 256 * 256).slice();
+    };
+    const off = render(false);
+    assert.notDeepEqual(render(true), off);
+    assert.deepEqual(render(false), off);
   });
 });

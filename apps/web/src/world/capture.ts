@@ -35,13 +35,10 @@ export function readCapture(bytes: Uint8Array) {
         throw Error("Bad capture transform");
     }
   }
-  const model = unpack(bytes.subarray(header));
+  const model = unpack(bytes.subarray(header), "scan");
   const n = new DataView(model.buffer).getUint32(8, true);
   for (let i = 16 + 12 * bones; i < 16 + 12 * bones + n * record; i += record) {
     if (model[i + 6] !== 6 || model[i + 15]! >= 7 || model[i + 19]! >= 7) throw Error("Bad capture joint");
-    // The scan stores red and blue as signed differences from green.
-    model[i + 8] = model[i + 8]! + model[i + 9]!;
-    model[i + 10] = model[i + 10]! + model[i + 9]!;
   }
   return { model, table };
 }

@@ -66,7 +66,9 @@ impl Model {
             }
         }
         for b in bytes[off..off + n * 24].chunks_exact(24) {
-            if b[15] as usize >= JOINTS || b[19] as usize >= JOINTS || b[6] > 8 || b[7] != 0 {
+            // The fitting form sets bit 4 on skin, shirt, eyes and denim.
+            let valid = matches!(b[6], 0..=8 | 16 | 17 | 18 | 23);
+            if b[15] as usize >= JOINTS || b[19] as usize >= JOINTS || !valid || b[7] != 0 {
                 return None;
             }
             let triple = |i: usize| [b[i] as i8, b[i + 1] as i8, b[i + 2] as i8];
@@ -229,7 +231,7 @@ impl Grid {
         let dx = q[0] - x as f32 - 0.5;
         let dy = q[1] - y as f32 - 0.5;
         let dz = q[2] - z as f32 - 0.5;
-        let priority = match m {
+        let priority = match m & 15 {
             3 => 1.0,
             5 => 0.24,
             2 => 0.04,

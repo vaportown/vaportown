@@ -34,7 +34,7 @@
         <img
           id="poster"
           loading="lazy"
-          alt="Mira in a teal jacket and red scarf on a flowering cliff above the sea."
+          alt="Mira in a teal shirt and rust scarf on a flowering cliff above the sea."
           src="/src/world/poster.webp"
         />
         <header>
@@ -107,7 +107,7 @@
                 </a>
               </div>
             </div>
-            <div class="swatches mira-only" role="group" aria-label="Outfit">
+            <div class="swatches mira-only" role="group" aria-label="Outfit colors">
               <button data-dye="0" title="Spruce and rust" aria-label="Spruce and rust" aria-pressed="true"></button>
               <button
                 data-dye="1"
@@ -121,8 +121,22 @@
           <div role="group" class="row" aria-label="Camera">
             <button data-focus="0" aria-pressed="true">Body</button>
             <button data-focus="1" aria-pressed="false">Face</button>
+            <button class="mira-only" data-focus="3" aria-pressed="false">Waist</button>
             <button data-focus="2" aria-pressed="false">Legs</button>
           </div>
+          <section class="wardrobe mira-only" aria-label="Wardrobe">
+            <div role="group" class="row" aria-label="Clothing">
+              <button data-wear="0" aria-pressed="false" title="Untextured fitting form">Form</button>
+              <button data-wear="1" aria-pressed="false" title="Painted shirt and jeans">Clothes</button>
+              <button data-wear="31" aria-pressed="true" title="Clothes with all accessories">Outfit</button>
+            </div>
+            <div role="group" class="parts" aria-label="Accessories">
+              <button data-part="2" aria-pressed="true">Scarf</button>
+              <button data-part="4" aria-pressed="true">Belt</button>
+              <button data-part="8" aria-pressed="true">Boots</button>
+              <button data-part="16" aria-pressed="true" title="Earrings and bracelet">Jewelry</button>
+            </div>
+          </section>
           <section class="controls" id="load" aria-label="Calf test" hidden>
             <div class="pair">
               <h2>Calf load</h2>
@@ -219,20 +233,40 @@
       </p>
       <div role="group" class="row moments" aria-label="Jump to a paused view">
         <button data-moment="0">Blink</button>
+        <button data-moment="3" class="mira-only">Crouch</button>
         <button data-moment="1">Apex</button>
         <button data-moment="2">Landing</button>
       </div>
       <dl id="stats"></dl>
+      <button id="compare">Compare draw times</button>
+      <output id="result" aria-live="polite"></output>
+      <p class="quiet">
+        Average of 12 draws per view at this pose, after warmup. <span id="method"></span> These timings exclude grid
+        building and display refresh.
+      </p>
       <p>
         The detail slider counts grid steps across 1.8 m. At 128 to 512, the eyes and mouth get a finer grid. Above 512
         the body stays at 3.52 mm per step. Each step up refines a smaller part of the head.
       </p>
       <p>
-        The browser builds the cubes when you change detail. They overlap slightly. A mesh underneath fills gaps at
-        bending joints. The buffer size counts cube records alone. Timings cover one run on your device and exclude
-        drawing.
+        Changing the detail or an outfit layer rebuilds the cubes. The cubes overlap slightly. A mesh underneath fills
+        gaps at bending joints. The buffer size counts cube records alone. The build times above exclude drawing.
       </p>
       <section class="mira-only">
+        <h3>Check the fit</h3>
+        <p>
+          Pause and choose <b>Waist</b>. Switch from the blue fitting <b>Form</b> to <b>Clothes</b>. The shirt and jeans
+          are colors on the same surface. Toggle <b>Belt</b> to see the raised band replace the waistband.
+          <b>Outfit</b> restores every accessory.
+        </p>
+        <p>
+          Choose <b>Crouch</b> to inspect the shoulders and thighs from the side at 256. Turn the model and switch
+          layers without losing the pose.
+        </p>
+        <p>
+          The source omits the skin under the suit. We used the matching body model to rebuild it and adjusted the
+          proportions for Mira. The leg contours respond to the bend of each knee.
+        </p>
         <h3>Inspect the landing</h3>
         <p>
           Choose <b>Legs</b> and <b>Show rig</b>. Pause near 1.9 seconds. The lines follow the calf model at its actual

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { timeLabel, type Times } from "./timing";
 import { applyLoad, indentation, response } from "./load";
 import { keys, squat } from "./capture";
 import { Builds } from "./builds";
@@ -29,7 +30,7 @@ const poster = byId("poster"),
 const captured = new URLSearchParams(location.search).get("model") === "scan";
 let table: Float32Array | undefined;
 const pose = new Float32Array(stride);
-const restored = decode(location.hash);
+const restored = decode(location.hash, captured);
 const v = restored ?? initial();
 
 // Both models share the same bounded pose links. In a scan link, action
@@ -62,7 +63,8 @@ if (captured) {
     b.textContent = n === 1 ? "1 squat" : n + " squats";
   }
   for (const b of document.querySelectorAll<HTMLButtonElement>("[data-moment]")) {
-    b.textContent = ["Portrait", "Squat", "Calf test"][Number(b.dataset.moment)]!;
+    if (b.dataset.moment === "3") b.remove();
+    else b.textContent = ["Portrait", "Squat", "Calf test"][Number(b.dataset.moment)]!;
   }
 }
 let pulse: { pace: number; depth: number; data: Float32Array } | undefined;
@@ -256,6 +258,7 @@ function count() {
 }
 function receive({ data, currentTarget }: MessageEvent<Reply>) {
   if (failed || currentTarget !== worker) return;
+  if (data.kind === "timing") return timed(data.run, data);
   if (data.kind === "pixels") {
     if (!pending || !software) return;
     const c = software.canvas;
@@ -280,8 +283,14 @@ function receive({ data, currentTarget }: MessageEvent<Reply>) {
     engine?.mesh(data.vertices, data.indices);
   }
   if (data.kind === "clip" || data.kind === "grid") {
-    builds.receive(data, v);
-    if (data.kind === "grid" && data.level === v.level) engine?.grid(data.cells);
+    const geometry = builds.receive(data, v);
+    if (data.kind === "grid" && builds.grid) {
+      if (geometry) {
+        triangles = geometry.indices.length / 3;
+        engine?.mesh(geometry.vertices, geometry.indices);
+      }
+      engine?.grid(data.cells);
+    }
   }
   generate();
   if (!triangles || builds.busy || (!table && !builds.clip) || !builds.grid) return;
@@ -388,6 +397,11 @@ function refresh() {
   button("speed").textContent = slow ? "¼×" : "1×";
   mark("focus", v.focus);
   mark("dye", v.costume);
+  mark("wear", v.wear);
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-part], [data-dye]")) {
+    b.disabled = !ready || v.wear === 0;
+    if (b.dataset.part) b.setAttribute("aria-pressed", String(!!(Number(b.dataset.part) & v.wear)));
+  }
   mark("load", v.costume);
   byId("load").hidden = !captured || v.focus !== 2;
   mark("action", v.mode);
@@ -404,7 +418,11 @@ function refresh() {
     "The finest cubes cover the eyes, nose, and mouth.",
   ];
   byId("extent").textContent =
-    v.focus === 2 && v.level > 9 ? "This refines the head. Legs stay at 3.52 mm." : tips[v.level - 6]!;
+    v.focus === 2 && v.level > 9
+      ? "This refines the head. Legs stay at 3.52 mm."
+      : v.focus === 3 && v.level > 9
+        ? "The waist stays at 3.52 mm. Only the head gets finer."
+        : tips[v.level - 6]!;
   mark("level", v.level);
   document.body.classList.toggle("expanded", expanded);
   document.body.classList.toggle("playing", playing);
@@ -441,6 +459,12 @@ group("action", (n) => {
 });
 group("view", (n) => {
   v.split = [1, 0.5, 0][n]!;
+});
+group("wear", (n) => {
+  v.wear = n;
+});
+group("part", (bit) => {
+  v.wear ^= bit;
 });
 group("dye", (n) => {
   v.costume = n;
@@ -485,6 +509,21 @@ group("moment", (n) => {
   v.physics = true;
   v.rig = n === 2;
   v.split = n === 0 ? 0.5 : 0;
+  if (n === 3) {
+    // Keep the chosen layers while reproducing the deepest crouch.
+    v.level = 8;
+    v.focus = 0;
+    v.yaw = 1.41;
+    v.tilt = 0.22;
+    v.zoom = 1.08;
+    v.time = 138 / rate;
+    // On a phone the measurements button sits below the wardrobe.
+    // Return focus to the fitting controls above the fold.
+    document.querySelector<HTMLButtonElement>('[data-wear="0"]')!.focus({ preventScroll: true });
+    document.querySelector("aside")!.scrollTop = 0;
+    window.scrollTo(0, 0);
+    return;
+  }
   v.level = [12, 8, 9][n]!;
   aim([1, 0, 2][n]!);
   if (captured && n === 2) loadTest();
@@ -660,6 +699,73 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+const compare = button("compare");
+const result = byId("result");
+let run = 0,
+  step = 0,
+  totals = { mesh: 0, voxels: 0 };
+const pairs = 12;
+let comparison: { cam: Camera; view: typeof v; frame: Float32Array } | undefined;
+function stopTiming() {
+  run++;
+  comparison = undefined;
+  compare.disabled = false;
+  result.textContent = "";
+}
+
+function nextPair(id: number) {
+  requestAnimationFrame(() => {
+    if (id !== run || !notes.open || !comparison) return;
+    if (!ready || !worker || document.hidden || builds.busy) return stopTiming();
+    const { cam, view, frame } = comparison;
+    const [w, h] = cam.screen;
+    const reverse = step % 2 === 0;
+    if (engine) {
+      try {
+        timed(id, engine.measure(cam, view, frame, reverse));
+      } catch {
+        stopTiming();
+        result.textContent = "The browser could not time this frame.";
+      }
+    } else {
+      const values = softwarePose(cam, view, frame);
+      worker.postMessage({ kind: "probe", run: id, reverse, values, w, h }, [values.buffer]);
+    }
+  });
+}
+
+function timed(id: number, times: Times) {
+  if (id !== run || !notes.open || !comparison) return;
+  if (step >= 0) {
+    totals.mesh += times.mesh;
+    totals.voxels += times.voxels;
+  }
+  if (++step < pairs) return nextPair(id);
+  comparison = undefined;
+  compare.disabled = false;
+  result.textContent =
+    totals.mesh + totals.voxels === 0
+      ? "The browser timer is too coarse for this view."
+      : "Mesh " + timeLabel(totals.mesh / pairs) + " · Voxels " + timeLabel(totals.voxels / pairs);
+}
+
+compare.onclick = () => {
+  if (!ready || !notes.open || builds.busy) return;
+  // A resize during a trial can change the camera's CSS height. Keep a
+  // single snapshot for every pair, including the worker fallback.
+  comparison = {
+    cam: camera(scene.width, scene.height, v, pose, scene.clientHeight, captured),
+    view: { ...v, breeze: captured ? 0.77 : v.breeze },
+    frame: pose.slice(),
+  };
+  compare.disabled = true;
+  result.textContent = "Measuring this pose…";
+  totals = { mesh: 0, voxels: 0 };
+  step = -2; // Warm up both orders before collecting samples.
+  nextPair(++run);
+};
+notes.addEventListener("close", stopTiming);
+
 function inspect() {
   const { clip, grid } = builds;
   if (!grid || (!table && !clip) || !triangles) return;
@@ -693,6 +799,10 @@ function inspect() {
       (100 * Math.max(Math.abs(pose[state + 9]!), Math.abs(pose[state + 13]!))).toFixed(2) + "%",
     );
   }
+  byId("method").textContent = software
+    ? "The timer runs inside the worker and excludes pixel transfer."
+    : "The timer includes a one-pixel read to wait for the GPU.";
+  stopTiming();
   notes.showModal();
   notes.scrollTop = 0;
 }
@@ -703,7 +813,7 @@ button("share").onclick = async () => {
   orbit = false;
   pressed("turn", false);
   const hash = encode(v);
-  Object.assign(v, decode(hash));
+  Object.assign(v, decode(hash, captured));
   refresh();
   const url = new URL(location.href);
   url.search = captured ? "?model=scan" : "";
@@ -731,8 +841,9 @@ for (const d of document.querySelectorAll("dialog")) {
   };
 }
 window.addEventListener("hashchange", () => {
-  const score = decode(location.hash);
+  const score = decode(location.hash, captured);
   if (score) {
+    notes.close();
     paused();
     orbit = false;
     Object.assign(v, score);
@@ -743,6 +854,7 @@ window.addEventListener("hashchange", () => {
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    stopTiming();
     cancelAnimationFrame(raf);
     raf = 0;
   } else {
