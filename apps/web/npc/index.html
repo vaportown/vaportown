@@ -29,13 +29,22 @@
       </div>
       <div id="scans" hidden>
         <h2>Captured poses</h2>
-        <p>Rotate each scan or choose Face for a closer look. These are fixed poses without animation or touch simulation.</p>
+        <p>Choose Hands on hips to try a squat or press the surface. The other two scans show fixed poses.</p>
         <div id="subjects">
           <button data-scan="HSR0081-Body-074">Hands on hips</button>
           <button data-scan="HSR0102-Body-073">Standing stretch</button>
           <button data-scan="HSR0042-Body-018">Hands together</button>
         </div>
         <p id="scanStatus" role="status"></p>
+        <div id="stance" hidden>
+          <div class="row"><label for="squatDepth">Squat depth</label><button id="squatPlay">Play squat</button></div>
+          <input id="squatDepth" type="range" min="0" max="100" value="0">
+          <label for="squatTempo">Pulses per minute <output id="bpm">32</output></label>
+          <input id="squatTempo" type="range" min="15" max="90" value="32">
+          <div class="row"><span>Simulated contact</span><output id="scanDepth">0.0 mm</output></div>
+          <label for="scanLoad">Load</label><input id="scanLoad" type="range" min="1" max="100" value="60">
+          <p>The standing pose is the original scan. The movement uses estimated joint centers, not a recording of the person.</p>
+        </div>
         <p>Digital Reality Lab, <a href="https://huggingface.co/datasets/digitalrealitylab/HSRD-100">HSRD-100</a>.
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We reoriented the meshes, resized the textures and filled missing colors from neighboring surfaces.</p>
       </div>

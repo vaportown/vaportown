@@ -108,6 +108,20 @@ try {
         const id = await button.getAttribute("data-scan");
         await button.click();
         await page.waitForFunction(expected => document.querySelector("#scanStatus").textContent === expected, id);
+        if (id === "HSR0081-Body-074") {
+          await page.click("#squatPlay");
+          await page.waitForFunction(() => Number(document.querySelector("#squatDepth").value) > 18);
+          await page.click("#squatPlay");
+          await page.click("#front");
+          await canvas.focus();
+          await page.keyboard.down("Space");
+          await page.waitForFunction(() => parseFloat(document.querySelector("#scanDepth").textContent) > .5);
+          await page.keyboard.up("Space");
+          await page.waitForFunction(() => document.querySelector("#scanDepth").textContent === "0.0 mm");
+          await page.locator("#squatDepth").press("End");
+          await page.click("#side");
+          await canvas.screenshot({path:`apps/web/dist/scan-squat-${width}.png`,timeout:5000});
+        } else assert.ok(await page.isHidden("#stance"));
         await page.click("#face");
         await canvas.screenshot({ path: `apps/web/dist/${id}-${width}.png`, timeout: 5000 });
       }
