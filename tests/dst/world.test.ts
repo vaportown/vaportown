@@ -1,0 +1,80 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Builds } from "../../apps/web/src/world/builds.ts";
+import { initial } from "../../apps/web/src/world/score.ts";
+import type { Clip, Grid } from "../../apps/web/src/world/model.ts";
+
+test("world worker accepts only current settings after edits, delayed replies and restarts", () => {
+  const seeds = process.env.DST_SEED ? [Number(process.env.DST_SEED)] : [41, 59, 1729, 0x35100];
+  for (const seed of seeds) {
+    let state = seed;
+    const draw = (n: number) => ((state = (Math.imul(1664525, state) + 1013904223) >>> 0) >>> 8) % n;
+    let ui = new Builds(),
+      resident = 0;
+    const v = initial(),
+      queue: Array<Clip | Grid> = [];
+    const tick = () => {
+      ui.request(v, (q) => queue.push(q));
+      assert.equal(queue.length, new Set(queue.map((m) => m.kind)).size);
+      assert.equal(ui.busy, queue.length > 0);
+      if (!ui.buildingGrid) {
+        assert.equal(ui.grid?.level, v.level);
+        assert.equal(resident, v.level);
+      }
+      if (!ui.buildingClip) {
+        assert.equal(ui.clip?.mode, v.mode);
+        assert.equal(ui.clip?.wind, v.breeze);
+        assert.equal(ui.clip?.physics, v.physics);
+      }
+    };
+    const deliver = () => {
+      const msg = queue.shift()!;
+      if (msg.kind === "grid") {
+        resident = msg.level;
+        ui.receive({ ...msg, count: 1, cells: new Uint8Array(24), ms: 1 }, v);
+      } else ui.receive({ ...msg, frames: new Float32Array(1), ms: 1 }, v);
+      tick();
+    };
+    tick();
+    while (queue.length) deliver();
+    v.level = 6;
+    tick();
+    v.level = 8;
+    tick();
+    deliver();
+    assert.equal(resident, 6);
+    assert.ok(ui.buildingGrid);
+    deliver();
+    for (let i = 0; i < 1200; i++) {
+      if (queue.length && draw(3) === 0) {
+        deliver();
+        continue;
+      }
+      if (draw(60) === 0) {
+        // Context loss terminates the worker and discards its queue.
+        ui = new Builds();
+        resident = 0;
+        queue.length = 0;
+      } else
+        switch (draw(5)) {
+          case 0:
+            v.mode = draw(3);
+            break;
+          case 1:
+            v.breeze = draw(101) / 100;
+            break;
+          case 2:
+            v.physics = !v.physics;
+            break;
+          default:
+            v.level = 6 + draw(7);
+        }
+      tick();
+    }
+    for (let i = 0; i < 4 && queue.length; i++) deliver();
+    assert.equal(ui.busy, false, "Seed " + seed + " did not settle");
+  }
+});
