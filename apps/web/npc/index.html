@@ -29,7 +29,7 @@
       </div>
       <div id="scans" hidden>
         <h2>Captured poses</h2>
-        <p>Choose Hands on hips to try a squat or press the surface. The other two scans show fixed poses.</p>
+        <p>Choose Hands on hips to explore movements or press the surface. The other two scans show fixed poses.</p>
         <div id="subjects">
           <button data-scan="HSR0081-Body-074">Hands on hips</button>
           <button data-scan="HSR0102-Body-073">Standing stretch</button>
@@ -37,11 +37,47 @@
         </div>
         <p id="scanStatus" role="status"></p>
         <div id="stance" hidden>
-          <div class="row"><label for="squatDepth">Squat depth</label><button id="squatPlay">Play squat</button></div>
+          <div class="tools">
+            <button aria-controls="scanPlayback" aria-pressed="true">Playback</button>
+            <button aria-controls="scanAnatomy" aria-pressed="false">Anatomy</button>
+            <button aria-controls="scanFabric" aria-pressed="false">Fabric</button>
+          </div>
+          <div id="scanPlayback">
+          <div class="row"><label for="scanMotion">Movement</label><button id="squatPlay">Play</button></div>
+          <select id="scanMotion">
+            <option value="squat">Squat</option>
+            <option value="pulse">Squat pulses</option>
+            <option value="walk">Walk in place</option>
+            <option value="march">March</option>
+            <option value="calf">Calf raise</option>
+            <option value="hinge">Hip hinge</option>
+            <option value="chair">Chair hold</option>
+          </select>
+          <label for="squatDepth" id="scanPhase">Squat depth</label>
           <input id="squatDepth" type="range" min="0" max="100" value="0">
-          <label for="squatTempo">Pulses per minute <output id="bpm">32</output></label>
+          <label for="scanRange">Range <output id="extent">100%</output></label>
+          <input id="scanRange" type="range" min="0" max="100" value="100">
+          <label for="squatTempo">Cycles per minute <output id="bpm">32</output></label>
           <input id="squatTempo" type="range" min="15" max="90" value="32">
+          <label><input type="checkbox" id="hairLag" checked> Hair follow-through</label>
+          </div>
+          <div id="scanAnatomy" hidden>
+          <label for="layer">Leg diagram</label>
+          <select id="layer"><option value="off">Off</option><option value="bones">Joint centers</option><option value="muscle">Muscles and tendons</option></select>
+          <p id="legend" hidden><span>Quadriceps</span> <span>Hamstrings</span> <span>Calves</span><br>Illustrative volumes and tendon paths.</p>
+          </div>
+          <div id="scanFabric" hidden>
+          <label for="support">Legging tension</label>
+          <select id="support"><option value="0">Off</option><option value=".2">Light</option><option value="1">Firm</option></select>
+          <p>Press the thigh or calf to compare a simulated fabric patch with the surface underneath.</p>
+          </div>
+          <div class="meter">
+            <div class="row">Estimated knee bend <output id="knees"></output></div>
+            <div class="row">Contact region <output id="scanRegion">None</output></div>
           <div class="row"><span>Simulated contact</span><output id="scanDepth">0.0 mm</output></div>
+            <div class="row">Deep layer <output id="deepDepth">0.0 mm</output></div>
+            <div class="row">Fabric <output id="fabricDepth">Off</output></div>
+          </div>
           <label for="scanLoad">Load</label><input id="scanLoad" type="range" min="1" max="100" value="60">
           <p>The standing pose is the original scan. The movement uses estimated joint centers, not a recording of the person.</p>
         </div>
@@ -102,6 +138,12 @@
       <label for="find">Find a movement or avatar</label>
       <input type="search" id="find" placeholder="Try heels, walk or Mina" autocomplete="off">
       <div id="results" aria-live="polite"></div>
+      <details id="performance">
+        <summary>Device performance</summary>
+        <p>Start playback, then measure frame intervals on this device. Keep the tab visible.</p>
+        <button id="measure">Measure frames</button>
+        <output id="timing" aria-live="polite"></output>
+      </details>
       <footer>
         <p>Experimental model. The angles and tissue response are simulations, not patient measurements. Don’t use them to diagnose an injury or set exercise limits.</p>
         <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md">MPFB model (CC0)</a>

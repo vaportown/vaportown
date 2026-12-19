@@ -37,6 +37,8 @@ button[aria-pressed=true] { color:#fff;background:#163f38 }
 #find { width:100%;padding:12px;background:transparent;border:1px solid #819691;border-radius:5px;color:inherit;margin:6px 0;font-size:16px }
 #results { display:grid;gap:4px }
 #results button { text-align:left }
+summary { cursor:pointer;padding:10px 0 }
+#timing { display:block;margin-top:10px }
 #cast { display:grid;grid-template-columns:repeat(3,1fr) }
 #cast button { background:#e4e9df;color:inherit;overflow:hidden }
 #cast button[aria-pressed=true] { outline:2px solid #195e50 }
@@ -52,6 +54,20 @@ button[aria-pressed=true] { color:#fff;background:#163f38 }
 #subjects { display:grid;gap:8px }
 #subjects button { text-align:left;padding:14px }
 #scanStatus { font-size:13px }
+#legend span { display:inline-block;color:white;padding:3px 6px;background:#a43c25;border-radius:3px }
+#legend span:nth-child(2) { background:#00685f }
+#legend span:nth-child(3) { background:#314e9b }
+#stance .meter { margin-top:12px }
+#stance .meter .row { font-size:13px;flex-wrap:wrap }
+#stance label:has(#hairLag) { justify-content:flex-start }
+.tools { display:flex;padding:3px;border-radius:7px;background:#dfe7df;gap:2px;margin:12px 0 }
+.tools button { flex:1;padding:5px 2px;border:0 }
+#subjects { grid-template-columns:repeat(3,minmax(0,1fr));gap:4px }
+#subjects button { text-align:center;font-size:13px;padding:7px 2px }
+#scanStatus { margin:6px 0 }
+#stance input[type=range],#stance select { margin:4px 0 10px }
+#stance .meter { margin-bottom:10px }
+#squatPlay { min-width:78px }
 aside { min-width:0 }
 @media(max-width:740px) {
   main { display:block }

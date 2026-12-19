@@ -4,7 +4,22 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
-import { Contact, tissue } from "../../apps/web/src/npc/contact.ts";
+import { Contact, FabricPatch, tissue } from "../../apps/web/src/npc/contact.ts";
+
+it("couples directional fabric tension to the underlying layer and recovers", () => {
+  function trial(tension:number) {
+    const patch=new FabricPatch(), state=new Contact(), m=tissue(.12,.7,0,"squat",42);
+    for(let i=0;i<480;i++) patch.step(state,m,.6,tension);
+    const depth=state.depth;
+    assert.ok(depth>0 && depth<patch.depth);
+    assert.equal(patch.sample(1,0),0);
+    if(tension) assert.ok(patch.sample(0,.5)>patch.sample(.5,0));
+    for(let i=0;i<1440;i++) patch.step(state,m,0,tension);
+    assert.ok(Math.abs(state.depth)+Math.abs(patch.depth)<.00001);
+    return depth;
+  }
+  assert.ok(trial(1)<trial(.2));
+});
 
 it("keeps the two layers bounded through a changing pose and settles after release", () => {
   fc.assert(fc.property(

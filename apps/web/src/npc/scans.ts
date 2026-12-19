@@ -1,6 +1,7 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { rigStance } from "./stance";
+import { rigStance, stance } from "./stance";
+import { tissue } from "./contact";
 
 const poses: Record<string, [number,number,number,number]> = {
   "HSR0081-Body-074": [0, 0, 1.63, -.045],
@@ -16,23 +17,56 @@ export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.
   let selected = buttons[0]!;
   const face = new T.Vector3();
   const controls = document.getElementById("stance")!;
-  const play = document.getElementById("squatPlay")!;
+  const tools = Array.from(controls.querySelectorAll<HTMLButtonElement>(".tools button"));
+  for (const tool of tools) tool.onclick = () => {
+    for (const item of tools) {
+      item.setAttribute("aria-pressed",String(item===tool));
+      document.getElementById(item.getAttribute("aria-controls")!)!.hidden = item!==tool;
+    }
+  };
+  const play = document.getElementById("squatPlay") as HTMLButtonElement;
+  const motion = document.getElementById("scanMotion") as HTMLSelectElement;
+  const range = document.getElementById("scanRange") as HTMLInputElement;
+  const layer = document.getElementById("layer") as HTMLSelectElement;
+  const hair = document.getElementById("hairLag") as HTMLInputElement;
+  const rest = stance(0).targets;
+  let legs = rest;
   const depth = document.getElementById("squatDepth") as HTMLInputElement;
   const rate = document.getElementById("squatTempo") as HTMLInputElement;
   let rig: ReturnType<typeof rigStance> | undefined;
   let playing = false, phase = 0, changed = false;
   function toggle(on: boolean) {
     playing = on;
-    play.textContent = on ? "Pause" : "Play squat";
+    play.textContent = on ? "Pause" : "Play";
   }
   play.onclick = () => toggle(!playing);
   rate.oninput = () => {document.getElementById("bpm")!.textContent = rate.value;};
+  const stepping = () => motion.value==="walk" || motion.value==="march";
+  motion.onchange = () => {
+    toggle(false);
+    phase = 0;
+    depth.value = "0";
+    play.disabled = rate.disabled = depth.disabled = motion.value==="chair";
+    document.getElementById("scanPhase")!.textContent = stepping() ? "Stride" :
+      motion.value==="squat" ? "Squat depth" : depth.disabled ? "Hold" : "Excursion";
+    changed = true;
+  };
+  range.oninput = () => {
+    document.getElementById("extent")!.textContent = `${range.value}%`;
+    changed = true;
+  };
+  layer.onchange = () => {
+    document.getElementById("legend")!.hidden = layer.value!=="muscle";
+    changed = true;
+  };
+  hair.onchange = () => {changed=true;};
   depth.oninput = () => {
     toggle(false);
-    phase = Math.acos(1 - depth.valueAsNumber/50);
+    phase = stepping() ? depth.valueAsNumber*Math.PI/50 : Math.acos(1 - depth.valueAsNumber/50);
     changed = true;
   };
   function resetRig() {
+    tools[0]!.click();
     bind();
     rig?.dispose();
     rig = undefined;
@@ -86,6 +120,7 @@ export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.
       if (id === "HSR0081-Body-074") {
         rig = rigStance(group, face);
         bind(group);
+        changed = true;
         controls.hidden = false;
       }
       current = group;
@@ -99,12 +134,25 @@ export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.
   for (const button of buttons) button.onclick = () => show(button);
   return {
     face,
-    get squatFraction() { return (1 - Math.cos(phase))/2; },
+    response(center: T.Vector3) {
+      // Classify front and back relative to each asymmetric limb, not the scene origin.
+      const distances = rest.map(leg => new T.Line3(leg.ankle,leg.knee)
+        .closestPointToPoint(center,true,new T.Vector3()).distanceTo(center));
+      const i = distances[0]! < distances[1]! ? 0 : 1;
+      const leg = rest[i]!;
+      const u = T.MathUtils.clamp((center.y-leg.ankle.y)/(leg.knee.y-leg.ankle.y),0,1);
+      const z = center.y<.51 ? center.z - T.MathUtils.lerp(leg.ankle.z,leg.knee.z,u) :
+        center.z + .055;
+      return tissue(center.x,center.y,z,"squat",legs[i]!.flexion);
+    },
     tick(dt: number) {
       if (!rig || (!playing && !changed)) return false;
       if (playing) phase = (phase + dt * rate.valueAsNumber * Math.PI/30) % (2*Math.PI);
-      const fraction = (1-Math.cos(phase))/2;
-      rig.update(fraction);
+      const fraction = stepping() ? phase/(2*Math.PI) : (1-Math.cos(phase))/2;
+      legs = rig.update(fraction,motion.value,range.valueAsNumber/100,layer.value,
+        playing && hair.checked && !changed ? dt : 0);
+      document.getElementById("knees")!.textContent =
+        `L ${Math.round(legs[1]!.flexion)}° / R ${Math.round(legs[0]!.flexion)}°`;
       depth.value = String(100*fraction);
       changed = false;
       return true;
@@ -114,6 +162,13 @@ export function scanViewer(scene: T.Scene, redraw: () => void, bind: (group?: T.
       pending?.abort();
       resetRig();
       rate.value = "32";
+      motion.value = "squat";
+      motion.dispatchEvent(new Event("change"));
+      range.value = "100";
+      range.dispatchEvent(new Event("input"));
+      layer.value = "off";
+      layer.dispatchEvent(new Event("change"));
+      hair.checked = true;
       document.getElementById("bpm")!.textContent = rate.value;
       dispose(current);
       current = undefined;
