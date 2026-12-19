@@ -157,6 +157,12 @@ async function characters() {
   await page.reload();
   await settled(page);
   assert.equal(await page.textContent("h1"), "Theo");
+  await Promise.all([page.waitForURL(new URL("/world/?model=scan", base).href), page.click("#other")]);
+  await settled(page);
+  assert.equal(await page.textContent("#alternate"), "Theo");
+  await Promise.all([page.waitForURL(new URL("/world/", base).href), page.click("#other")]);
+  await settled(page);
+  assert.equal(await page.textContent("h1"), "Theo");
   await page.click("#edit");
   assert.ok(await page.isChecked("#remember"));
   await page.uncheck("#remember");
@@ -219,6 +225,11 @@ async function characters() {
     await broken.click('[data-body="1"]');
     await settled(broken);
     assert.equal(await broken.textContent("#editing"), "Edit Theo");
+    // Retry must restore the exact linked face, hair, body and colors.
+    await broken.click("#done");
+    await settled(broken);
+    await broken.click("#share");
+    assert.equal(await broken.evaluate(() => window.poseLink), link);
     await broken.context().close();
 
     const blocked = await fresh(wide);

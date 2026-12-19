@@ -9,6 +9,7 @@ import { gunzipSync } from "node:zlib";
 import fc from "fast-check";
 import {
   bones,
+  canvasSize,
   field,
   frameCount,
   joint,
@@ -21,6 +22,7 @@ import {
   drawSize,
   unpack,
 } from "../../apps/web/src/world/model.ts";
+import { headland } from "../../apps/web/src/world/headland.ts";
 import { dress, outfit, validWear } from "../../apps/web/src/world/wardrobe.ts";
 import { frameOf, personalize } from "../../apps/web/src/world/sculpt.ts";
 import {
@@ -251,6 +253,42 @@ describe("World character and pose links", () => {
       assert.deepEqual(personalize(source, 0, build(1, style, 0), frame), form);
     assert.deepEqual(source, saved);
     assert.deepEqual(personalize(source, outfit, 0, frame), model);
+  });
+
+  it("keeps the rounded canvas within the renderer's pixel budget", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 16384 }),
+        fc.integer({ min: 1, max: 16384 }),
+        fc.integer({ min: 25, max: 500 }),
+        fc.boolean(),
+        (cw, ch, pct, cpu) => {
+          const [w, h] = canvasSize(cw, ch, pct / 100, cpu);
+          assert.ok(w >= 1 && h >= 1 && w <= 4096 && h <= 4096);
+          assert.ok(w * h <= (cpu ? 420000 : 1800000));
+        },
+      ),
+    );
+    // The common desktop viewport used to round both dimensions up.
+    const [w, h] = canvasSize(947, 800, 1, true);
+    assert.deepEqual([w, h], [705, 595]);
+    const { k, load, clip } = instance();
+    const blocks = headland();
+    const addr = k.inputs(drawSize + blocks.length);
+    assert.ok(addr);
+    new Float32Array(k.memory.buffer, addr + drawSize * 4, blocks.length).set(blocks);
+    const pose = clip(1).subarray(0, stride);
+    const v = initial();
+    const values = softwarePose(camera(w, h, v, pose), v, pose);
+    new Float32Array(k.memory.buffer, addr, drawSize).set(values);
+    for (const level of [8, 9, 10, 11, 12, 8]) {
+      if (level === 9) assert.equal(load(personalize(source, outfit, build(1, 8, 1), frame)), 1);
+      assert.ok(k.raster(level) > 0);
+      const bytes = k.memory.buffer.byteLength;
+      assert.ok(k.draw(w, h));
+      assert.equal(k.memory.buffer.byteLength, bytes);
+      assert.ok(bytes <= 32 * 1024 * 1024);
+    }
   });
 
   it("fits both bodies and every cut into the worker without reallocating an oversized grid", () => {

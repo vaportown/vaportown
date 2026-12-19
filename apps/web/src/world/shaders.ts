@@ -227,7 +227,13 @@ void main(){
     // rim. Smooth the closed patch while leaving the lash geometry intact.
     float closing=(1.-smoothstep(.016,.026,length(q*vec2(.91,1.26))))*action.x;
     N=mix(N,rotateBy(qFace,normalize(vec3(q.x*24.+sign(p.x)*.16,q.y*23.,1.)))*eye,closing);
-    if(!plain)albedo=mix(albedo,vec3(.824,.536,.437)*skinTone,closing);
+    // Mesh fragments tint the interpolated patch. Cubes already carry
+    // their final pigment from the vertex stage.
+    vec3 patchTone=vec3(.824,.536,.437);
+#ifdef CUBES
+    patchTone*=skinTone;
+#endif
+    if(!plain)albedo=mix(albedo,patchTone,closing);
   }
   if(mat==4 && N.z<0.) N=-N;
   spin=q;

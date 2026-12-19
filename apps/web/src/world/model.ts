@@ -13,6 +13,16 @@ export const stride = field + 2 * 9 * 8 * 4,
   record = 24;
 export const drawSize = stride + 34;
 
+// Rounding both dimensions up can exceed the reserved CPU buffers by a few
+// pixels and make both Vecs grow. Keep a hard limit on the actual area.
+export function canvasSize(cw: number, ch: number, dpr: number, software: boolean) {
+  const pixels = software ? 420_000 : 1_800_000;
+  const ratio = Math.min(dpr, 2, 4096 / cw, 4096 / ch, Math.sqrt(pixels / (cw * ch)));
+  const w = Math.max(1, Math.round(cw * ratio));
+  const h = Math.min(Math.max(1, Math.round(ch * ratio)), Math.floor(pixels / w));
+  return [w, h] as const;
+}
+
 export type Clip = { kind: "clip"; mode: number; wind: number; physics: boolean };
 export type Grid = { kind: "grid"; level: number; wear?: number; shape?: number };
 export type Geometry = { vertices: Uint8Array; indices: Uint16Array };

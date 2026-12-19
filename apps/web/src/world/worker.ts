@@ -82,7 +82,6 @@ let software = 0;
 self.onmessage = async ({ data }: MessageEvent<Command>) => {
   const k = await ready;
   if (!k) return;
-  const start = performance.now();
   try {
     if (data.kind === "blocks") {
       software = k.inputs(drawSize + data.data.length);
@@ -107,22 +106,18 @@ self.onmessage = async ({ data }: MessageEvent<Command>) => {
     } else if (data.kind === "grid") {
       const wear = data.wear ?? outfit,
         shape = data.shape ?? 0;
+      if (source && shapeOf(shape).body && !frame) {
+        try {
+          const bytes = await asset(new URL("./theo.bin", import.meta.url), 400_000, true, AbortSignal.timeout(12_000));
+          frame = frameOf(bytes, source);
+        } catch {
+          post({ kind: "missing-frame" });
+          return;
+        }
+      }
+      const start = performance.now();
       let geometry;
       if (source && (worn !== wear || shaped !== shape)) {
-        if (shapeOf(shape).body && !frame) {
-          try {
-            const bytes = await asset(
-              new URL("./theo.bin", import.meta.url),
-              400_000,
-              true,
-              AbortSignal.timeout(12_000),
-            );
-            frame = frameOf(bytes, source);
-          } catch {
-            post({ kind: "missing-frame" });
-            return;
-          }
-        }
         geometry = load(k, personalize(source, wear, shape, frame));
         worn = wear;
         shaped = shape;
@@ -135,6 +130,7 @@ self.onmessage = async ({ data }: MessageEvent<Command>) => {
         geometry ? [cells.buffer, geometry.vertices.buffer] : [cells.buffer],
       );
     } else {
+      const start = performance.now();
       const offset = k.clip(data.mode, data.wind, Number(data.physics));
       if (!offset) throw Error("Motion budget");
       const frames = new Float32Array(k.memory.buffer, offset, frameCount * stride).slice();

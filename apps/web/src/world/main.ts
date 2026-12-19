@@ -10,7 +10,7 @@ import { Builds } from "./builds";
 import { coast } from "./coast";
 import { headland } from "./headland";
 import { camera, renderer, softwarePose, type Camera } from "./render";
-import { bound, frameCount, positions, rate, record, sample, state, stride, type Reply } from "./model";
+import { bound, canvasSize, frameCount, positions, rate, record, sample, state, stride, type Reply } from "./model";
 import { angle, decode, encode, focus, frameAt, initial } from "./score";
 import { skeleton } from "./skeleton";
 
@@ -58,7 +58,7 @@ if (captured) {
   }
   document.title = "A 3D scan in motion · Vapor World";
   byId("character").textContent = "3D scan";
-  byId("alternate").textContent = "Mira";
+  byId("alternate").textContent = names[shapeOf(saved()?.shape ?? 0).body]!;
   byId<HTMLAnchorElement>("other").href = "/world/";
   byId("motion").textContent = "Squats in four seconds";
   byId("amplitude").textContent = "Depth";
@@ -187,15 +187,7 @@ function render(now: number) {
     if (!cw || !ch) return;
     // Bound fill cost on retina displays. Magnification changes camera
     // scale independently of lattice pitch and the canvas pixel budget.
-    const ratio = Math.min(
-      devicePixelRatio,
-      2,
-      4096 / cw,
-      4096 / ch,
-      Math.sqrt((software ? 420_000 : 1_800_000) / (cw * ch)),
-    );
-    const w = Math.max(1, Math.round(cw * ratio)),
-      h = Math.max(1, Math.round(ch * ratio));
+    const [w, h] = canvasSize(cw, ch, devicePixelRatio, !!software);
     if (w !== scene.width || h !== scene.height) {
       scene.width = rig.width = w;
       scene.height = rig.height = h;

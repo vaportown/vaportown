@@ -242,7 +242,9 @@ export function editor(v: Settings, update: () => void, tell: (text: string, ms:
     change();
   };
   function fallback() {
-    // An interrupted frame download must not discard an edited Mira.
+    // A saved or linked Theo can fail before the editor first opens.
+    // Keep that look for the retry and switch back to the last Mira.
+    choices[1] = look(v);
     Object.assign(v, choices[0]);
     sync();
   }
