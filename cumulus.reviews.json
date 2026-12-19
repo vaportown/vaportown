@@ -728,8 +728,8 @@
   "music.audio": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The package audio suite measured full mixes, slice equality, and streaming overlap. The browser Music journey measured audible output and replayed deck transitions.",
-    "fingerprint": "60d3398a45d27ab2c4094b042f53586ee4d8bb5a877a7fbc4938c08664bd0a62"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site content properties counted 529,200 stereo frames including signal after the eight-second phrase. The three simulated start times shifted later buffers with the first buffer. The two-deck test covered the timed start.",
+    "fingerprint": "922515ecc30f3ac26420b92350912a463e24b2ad71257ec44c500d55315e06a9"
   },
   "music.buses": {
     "assessment": "supported",
@@ -740,38 +740,38 @@
   "music.chord-lesson": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site lesson properties and Music browser journey checked published defaults and chord edits, and opened the edited score in the player.",
-    "fingerprint": "fdfc9097edf5f7de268451b1d1d3437f15f49294023d64ebf39c30c3bc89f341"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. Chromium opened C, G, Am, and F at 112 BPM with a chord every four beats. Substituting Em for G produced audio and the MIDI download matched the new score. The release composer tests exercised seeded prompts.",
+    "fingerprint": "fdfb4372492f7a1c9719f26b87426a5b32fb6ee96aa639e3f7d79c801b825052"
   },
   "music.cli": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples byte-compared the package and source and replayed the check, inspect, DJ brief, retry, and submission link commands in disposable files.",
-    "fingerprint": "0c7421565cc2abf7e355d6f1f856c3ed0bb12cc173e272edda39dd96952d6c34"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples compared the source with the installed files, reproduced both skill downloads, and replayed check, inspect, club, lofi, and submission retries. The browser DJ journey copied Night Bus at 120 BPM with the active session ID.",
+    "fingerprint": "52aea5f0cb27544b2d4f52ade870ef72d487b80a83a380db625101a04a350ee0"
   },
   "music.coedit": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The release Studio tests exercised part-sized draft replies and concurrent local edits, and checked that a kept proposal retains its source and Undo.",
-    "fingerprint": "4db31c52dc8bfeb800d6688c6c7b9716c2a0d1b36a1f8609b25c0eb44e454263"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The release project and live revision tests covered a new bass edit during a pending request, a drum selection, a sound change, stale replies, and undo. The desktop jobs passed on Mac, Linux, and Windows.",
+    "fingerprint": "9b2bc645e721cc51dd4cf9e0581da877b0e2365ce8123be3e961b0c750797c56"
   },
   "music.comparison": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site Music examples compared the Courtyard fixtures and the installed package. The browser Music journey played and edited a guide example and its embed.",
-    "fingerprint": "558e3a10971e066d0514dfacda39cc38fb08be3dc9fe34851b59d0fb2ba3ae09"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site Music examples matched the Courtyard tempo, melody, bass, and edit to the linked pattern. The guide journey replayed the Vapor Music edit in Chromium. The comparison examples and the upstream player and mixer match the previous release. The change updates the package address.",
+    "fingerprint": "31f8144444a91c39f01586af94979db463ca1f8bc74313148d355e99d1e6b1b9"
   },
   "music.desktop": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Loaded /music with JavaScript off at 320 and 1360 px: the header linked Vapor-Music-darwin-arm64.dmg and Vapor-Music-linux-x64.tar.gz under desktop-v0.4.5, labeled Apple silicon macOS 13+ and x64 desktop. Install guide and Agent setup pointed to /music/docs#desktop and #agents, both present in the guide, whose links pointed at desktop/README.md#install and #ask-for-a-take at tag desktop-v0.4.5 (5391c93), where both headings exist and the install notes name Apple silicon and Linux x64. Downloaded the release: the zip hashed to 99cef033 at 122,991,454 bytes and the Linux archive to 975053b4 at 128,155,559 bytes, matching desktop-release.json and /music-updates.json, the disk image hashed to a88a3be5 as listed in SHA256SUMS, and gh release verify-asset passed for all three. The app unpacked from that zip reported version 0.4.5, minimum macOS 13.0, and a notarized Developer ID signature under codesign, spctl, and stapler; it was not launched for this record. The full browser journey passed, including its checkDesktopLinks step, which compares the header release link with /music-updates.json.",
-    "fingerprint": "3d1e912217067245c701d3e4747f708fd8eccc4963cbde302fe6dae6f4182ec3"
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing page links to the desktop 0.4.5 guide, agent setup, Apple silicon disk image, and Linux x64 archive. Both linked release asset digests matched the published SHA256SUMS. The browser journey verified the update feed and played the highlife passage without installing the app.",
+    "fingerprint": "08826e223b57a0f64ad833814844e1d42583ccd748e5ed7c21218f29d4589993"
   },
   "music.embed": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey played the guide iframe and custom element, edited bar-level takes, and compared the revision after stale and accepted changes.",
-    "fingerprint": "4f6a51b4951a46c8283ce75fe0d46e4b9c500f2fd3afe00b1e0072a3f72e8d72"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The Music browser journey played the guide iframe and custom element, edited bar-level takes, and compared the revision after stale and accepted changes.",
+    "fingerprint": "115f8bb095ebbfc5c13c1a6229e717d8b9de4f63346d2d99b82d78d22bb11e8f"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -782,8 +782,8 @@
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The release First Light test compared the printed report with the score. The Music browser journey played the guide examples and their edits.",
-    "fingerprint": "a04b7c597584bd7a13d7f036e65400e7c13ca523302d0e913ef77b94b1fbe1a2"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The content properties counted 88 drum, 16 bass, and 42 piano events at 118, 120, and 128 BPM. Deep added 20 drum hits with the other counts unchanged. The guide journey played and restored the two drafts.",
+    "fingerprint": "0e6121e94f57372337fcb66475a71af80da95b21471f1147f00cba8e48fabf3a"
   },
   "music.form": {
     "assessment": "supported",
@@ -800,56 +800,56 @@
   "music.lessons": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey opened the guide and lesson scores at narrow and wide sizes. The site route suite verified published lesson identities and their routes.",
-    "fingerprint": "3257d6bcccf126e0a9ab92ac9fa42ee886f0642a81b1b9b1ccc0e3e489c8d22f"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The Music browser journey opened the guide and lesson scores at narrow and wide sizes. The site route suite verified published lesson identities and their routes.",
+    "fingerprint": "7e9c40bd20a56acc8b9fcf3eadb73c82967863044adc5ec77a42e17214d3ab9d"
   },
   "music.library": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0. The catalog tests compared all 52 package scores and edits, verified the chamber ambient highlight at bar 17, and exercised search and style selection. The route suite checked all 133 addresses. Chromium played both Open Rooms takes and opened the full score at 320 and 1280 pixels.",
-    "fingerprint": "985b455907ee2241f0fc6b27ca0b343f1b3552f9d4f0bb0700cb7eca61162ebe"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. All 53 highlights produced signal in Chromium. The 52 shared scores and Open Rooms each have one score link and a matching download. The eight-bar preview preserved all 496 events in Pass. The library journey tested interruption, incorrect bytes, retry, 320 to 1440 px layouts, and all 186 redirects.",
+    "fingerprint": "e40c0419ef05e956c1d23c2377b2a8aee2082f22f89914b6bfe12c35443a11bd"
   },
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. At 320 and 1280 pixels the browser journey opened lesson scores, changed notes, and verified the exported MIDI and WAV. The fixture and route tests checked starting scores.",
-    "fingerprint": "7125c1b689f2995cdadf16374a4cb27726feda42f4679ca80204945d2e5f4f69"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The lesson test found pitches 60, 64, 67, and 72. At 320 px in Chromium the editor opened on load, changing C5 to B4 ended on 71, and the downloaded MIDI matched the edited performance. With scripts disabled the instructions remained readable.",
+    "fingerprint": "faa28877e9297814fe02bedc7b9312980e0524be80038e446c4c3df8a4fd1648"
   },
   "music.queue": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples asked the installed CLI for a club queue and a deck replacement, verified the queue revision, and excluded reserved styles. The release DJ traces passed the model.",
-    "fingerprint": "8a8461a889f38e39fec1562bc0893663dc878a6aa529e3af1e6079e526852dc4"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples asked the installed CLI for a club queue and a deck replacement, verified the queue revision, and excluded reserved styles. The release DJ traces passed the model.",
+    "fingerprint": "a3dc3888b91ffc6c2423c5252541a238d01b7678769f32d56887b0dfbaee6f47"
   },
   "music.recordings": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site Music examples split a generated recording into same-length harmonic and percussive layers, found pitch 57 from the isolated take, and validated the MIDI header. The release Studio tests covered adding chords to transcribed arrangements.",
-    "fingerprint": "79176b28b4621536cc191c24cdf76a28f8bcaeb6392204dc0d77b362b6552b52"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples split a generated recording into aligned parts, found pitch 57, and verified MIDI. The installed CLI guide retained the same MIDI bytes with and without the C,F chart. The desktop release tests covered import and phrase editing.",
+    "fingerprint": "3ae2ff87f398590f6e61f19f2dbf94f6a9e9a1c4cc22c2b4244628a100d12a10"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples compared all six versioned guides and the skill byte for byte with the installed package. The Music browser journey opened the guide and its downloads.",
-    "fingerprint": "cd292bf1b0c0bbcb423a4fd65f8b913cbeba858d76cc431125c93f90111763a5"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples compared the six served Markdown guides and both skill downloads with the release. The phone test loaded the fallback reference with the guide script blocked.",
+    "fingerprint": "ded20e5aacb89ecd322df9834ae41de4c083950844f1107b57f1a60fb273dd8d"
   },
   "music.rooms": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey compared the booth and chamber tails using the same phrase, switched instruments at 320 pixels, and followed the updated score link.",
-    "fingerprint": "bd1a5e4083a74ffa26c49d7220f54f59c21945143bda98eca24de47a95461856"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The guide replay compared the same phrase in a booth and a chamber, measured the longer tail, and switched to violin and kora at phone and desktop widths. The selected score URL changed with the instrument.",
+    "fingerprint": "04005a6f9034b71e8e05e1ef0fb00d536e5f36eaaeabf5ce92fa1bc056e7d143"
   },
   "music.samples": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples rendered a synthetic one-sided recording and two slices, verified the WAV and sample hashes, and rejected the modified sample without writing another take.",
-    "fingerprint": "23342c6b8cab8988950d0ba7d1b4e723ced07187556252ca088fb0c25cf1d22d"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples rendered a synthetic one-sided recording and two slices, verified the WAV and sample hashes, and rejected the modified sample without writing another take.",
+    "fingerprint": "39c571300bb73070c7d2b3603faeb323985a1f872b6a7327a394f1f8916eb115"
   },
   "music.score-files": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The browser Music journey exported score, MIDI, WAV, and stems and reopened the saved score. The installed package reopened both saved Studio takes and reproduced their previews.",
-    "fingerprint": "9757b4899a255095c2d8d21e6e51595e9907003638b12e643845ae12af17827c"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The Chromium library test compared each download with the published bytes. The guide saved an unplayed draft and an accepted bar. The desktop package tests covered import, duplicate projects, failed edits, and undo.",
+    "fingerprint": "68a59f6416c72e20345c071a811ec874fa02836e42191b0ffaac89460c8fe3b1"
   },
   "music.sharing": {
     "assessment": "supported",
@@ -872,8 +872,8 @@
   "music.synth-lesson": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The Music browser journey replayed the lesson at 320, 390, and 1280 pixels and verified the synth preview, editable notes, and WAV export.",
-    "fingerprint": "2b682b3b9a9ba02fd7802e75f83d75bdc060aa563654041c88b5a93b2cf7bd9b"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The lesson tests preserved both A4 notes on changing the oscillator. In Chromium at 390 px the sine and sawtooth notes start four beats apart. Changing the sawtooth to a square left the pitch and timing intact and produced a playable phrase and a WAV file.",
+    "fingerprint": "aaee107935cbdb8f14dd78df40e243ff0952e83c9ed16c8c27abf60fa505e94c"
   },
   "music.tempo": {
     "assessment": "supported",
@@ -884,8 +884,8 @@
   "music.tempo-beat": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site Music journey exercised the tempo lesson and its score controls. The focused route tests cover its default score. The package Studio tests exercised tempo edits and the supported bounds.",
-    "fingerprint": "cdecb98b47a0ee9ed394d421adba4c0ebf0c65b827cf69b88f3c5f8bf0f2d9ec"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The lesson tests measured 112.5 BPM and rounded the score to 113. The Chromium replay exercised the tap button and keyboard at 100, 120, and 113 BPM and displayed 240 BPM with the score capped at 200.",
+    "fingerprint": "943a11971e080b4f14a8ec4dc47c52693d8b940be73032c639ac1e0b6be6acfe"
   },
   "music.transfer": {
     "assessment": "supported",

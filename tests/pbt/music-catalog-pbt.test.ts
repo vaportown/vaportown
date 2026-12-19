@@ -22,17 +22,20 @@ test("the website and Studio play each published highlight from the same bar", a
   const root = dirname(installed.resolve("vapor-music/package.json"));
   const { listeningSet, highlightFor } = await import(pathToFileURL(join(root, "examples/listening.mjs")).href);
   const { studies } = await import(pathToFileURL(join(root, "examples/studies.mjs")).href);
-  const { replaceClip } = await import(pathToFileURL(join(root, "studio/core.mjs")).href);
   const active = new Map(demos.filter(d => !d.archived).map(d => [d.sha256, d]));
   assert.equal(active.size, listeningSet.length + 1);
   const rooms = demos.find(row => row.genre === 'chamber-ambient')!;
   assert.equal(rooms.track.title, 'Open Rooms');
   assert.equal(rooms.bar, 17);
   assert.equal(rooms.performance.sections[3].start, rooms.start);
-  assert.equal(rooms.passage.name, 'Bloom');
+  assert.equal(rooms.passage.name, 'Light');
   assert.equal(findTracks(tracks, 'chamber ambient')[0]?.title, 'Open Rooms');
-  assert.deepEqual(check(rooms.alternate).warnings, []);
-  assert.notEqual(rooms.score, rooms.alternate);
+  assert.equal(new Set(tracks.map(row => row.title)).size, tracks.length);
+  for (const demo of active.values()) {
+    assert.ok(!("alternate" in demo) && !("request" in demo));
+    const {writing, sound, tryIt} = demo.study;
+    assert.doesNotMatch([writing, sound, tryIt].join(" "), /\btake [AB]\b|switch to B\b|first take|second take|A\/B/i);
+  }
   for (const song of listeningSet) {
     const row = active.get(song.published);
     assert.ok(row, song.title);
@@ -40,17 +43,25 @@ test("the website and Studio play each published highlight from the same bar", a
     assert.equal(row.cue, song.cue);
     assert.deepEqual(row.study, studies[row.genre]);
     assert.equal(row.production, song.production);
-    assert.equal(row.request, song.request);
     assert.equal(row.score, song.a);
-    assert.equal(row.alternate, replaceClip(song.a, song));
     const { performance } = check(row.score);
     const { bar, seconds } = highlightFor(song, performance);
     assert.equal(row.bar, bar);
     assert.ok(Math.abs(row.start! - seconds) < 1e-6, song.title);
-    assert.equal(row.passage.start, performance.sections[song.section].start);
-    assert.equal(row.passage.startBar, performance.sections[song.section].startBar);
-    assert.equal(row.passage.bars, performance.sections[song.section].bars);
+    assert.ok(row.passage.start <= seconds && seconds < row.passage.end);
+    assert.ok(row.passage.startBar < bar && bar <= row.passage.startBar + row.passage.bars);
   }
+});
+
+test("Open Rooms makes room for the bell before the harp returns and fades", () => {
+  const { performance: music } = check(demos.find(row => row.genre === "chamber-ambient")!.score);
+  const entries = (id: string, bar: number) => music.events.filter(event =>
+    music.parts[event.part]!.id === id && event.beat >= (bar - 1) * 4 && event.beat < bar * 4);
+  assert.equal(entries("bowl", 9)[0]!.beat, 32);
+  assert.equal(entries("pluck", 9)[0]!.beat, 33);
+  for (const bar of [18, 20, 21, 22, 23, 24, 28]) assert.equal(entries("pluck", bar).length, 0);
+  assert.deepEqual(entries("pluck", 25).map(event => event.pitch), entries("pluck", 5).map(event => event.pitch));
+  assert.deepEqual([25, 26, 27, 28].map(bar => entries("pluck", bar).length), [6, 3, 1, 0]);
 });
 
 test("a listening guide needs an exercise and titled HTTPS references", () => {

@@ -398,7 +398,8 @@ async function verifyHooks(browser) {
       await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, written);
       await page.goBack();
       await page.waitForFunction(text => document.querySelector('#field').dataset.score === text, original);
-      await tap(page, 'hook-open');
+      // Back can move the tools as the restored score repopulates the parts.
+      await activate(page.locator('#hook-open'));
       await editor.waitFor();
       await page.keyboard.press('Escape');
       await editor.waitFor({state: 'hidden'});
@@ -817,7 +818,7 @@ async function scrub(page, slider, fraction, cancel = false) {
 
 const progress = async slider => Number(await slider.getAttribute('aria-valuenow')) / Number(await slider.getAttribute('aria-valuemax'));
 
-async function verifyComparison(page, query, featured) {
+async function verifyTrackNotes(page, query, featured) {
   await query.fill('kora');
   const kora = page.locator('li[data-genre="mande"]');
   assert.ok(await kora.isVisible());
@@ -826,101 +827,93 @@ async function verifyComparison(page, query, featured) {
   await query.fill('shoegaze');
   const demo = featured.find(row => row.genre === 'shoegaze');
   const row = page.locator('li[data-genre="shoegaze"]');
-  const compare = row.locator('.compare'), study = row.locator('.study');
+  const notes = row.locator('.notes'), study = row.locator('.study');
   const link = row.locator('.open-score'), picture = row.locator('.roll img');
-  const original = '/music/s/' + demo.sha256;
-  const start = demo.passage.start;
-  assert.notEqual(start, demo.start, 'Exercise an edit away from its listening cue');
-  await compare.click();
-  assert.equal(await compare.getAttribute('aria-expanded'), 'true');
+  const original = '/music/s/' + demo.sha256, asset = '**/music-assets/scores/' + demo.sha256 + '.txt';
+  await notes.click();
+  assert.equal(await notes.getAttribute('aria-expanded'), 'true');
+  assert.equal(await study.locator('.passage').textContent(), 'Highlight · ' + demo.passage.name + ' · Bar ' + demo.bar);
   assert.equal(await study.locator('.production').textContent(), demo.production);
-  assert.equal(await study.locator('.request').textContent(), demo.request);
-  assert.equal(Number(await study.getAttribute('data-start')), start);
-  assert.equal(await row.locator('.roll').getAttribute('aria-describedby'), await row.locator('.passage').getAttribute('id'));
-  const span = await row.locator('.roll').evaluate(el => {
-    const score = el.getBoundingClientRect(), region = el.querySelector('.edit-range').getBoundingClientRect();
-    return [(region.left - score.left) / score.width, (region.right - score.left) / score.width];
-  });
-  assert.ok(Math.abs(span[0] - start / demo.performance.seconds) < .001);
-  assert.ok(Math.abs(span[1] - demo.passage.end / demo.performance.seconds) < .001);
   const files = study.locator('.score-files a[download]');
-  assert.deepEqual(await files.allTextContents(), ['Save A', 'Save B']);
-  await verifyScoreFile(page, files.first(), demo.score);
-  await verifyScoreFile(page, files.last(), demo.alternate);
+  assert.deepEqual(await files.allTextContents(), ['Save score']);
+  assert.equal(await files.getAttribute('download'), 'gold-window.v19');
+  await verifyScoreFile(page, files, demo.score);
   assert.equal(await link.getAttribute('href'), original);
-  const alternate = '**/takes/' + await study.getAttribute('data-alternate') + '.txt';
-  await page.route(alternate, route => route.fulfill({body: 'v19.Broken'}), {times: 1});
-  await compare.press('2');
+  await page.route(asset, route => route.fulfill({body: 'v19.Broken'}), {times: 1});
+  await row.locator('.highlight').click();
   await page.locator('#status').filter({hasText: 'retry'}).waitFor();
   assert.equal(await link.getAttribute('href'), original);
-  assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 0);
-  await compare.press('2');
+  assert.equal(await page.locator('.listen[aria-pressed=true], .listen[aria-busy]').count(), 0);
+  await row.locator('.highlight').click();
   await page.waitForFunction(at => {
-    const el = document.querySelector('li[data-genre="shoegaze"][data-take="B"] .roll');
+    const el = document.querySelector('li[data-genre="shoegaze"] .roll');
     return Number(el?.getAttribute('aria-valuenow')) > at + .1;
-  }, start);
+  }, demo.start);
   await sounding(page);
-  assert.equal(await picture.getAttribute('src'), await picture.getAttribute('data-alternate'));
-  assert.equal(await link.getAttribute('href'), sharedPath(demo.alternate));
+  await notes.click();
+  await notes.press('2');
+  await notes.click();
+  assert.equal(await row.locator('.listen').getAttribute('aria-pressed'), 'true');
+  assert.equal(await picture.getAttribute('src'), await picture.getAttribute('data-src'));
   await row.locator('.stamp').click();
   const saved = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(saved.includes(' · B · ') && saved.endsWith(sharedPath(demo.alternate)));
+  assert.match(saved, /^#05 Gold Window · \d+:\d\d · Bar \d+ https:\/\/vapor\.town\/music\/s\//);
+  assert.ok(saved.endsWith(original));
   await page.locator('#status').filter({hasText: 'Copied'}).waitFor({state: 'hidden'});
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({width, height: 900});
     await row.evaluate(el => el.scrollIntoView({block: 'start'}));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    const overlap = await row.evaluate(el => {
+    const {gap, top} = await row.evaluate(el => {
       const box = selector => el.querySelector(selector).getBoundingClientRect();
-      return box('.compare').right > box('.stamp').left;
+      return {
+        gap: box('.stamp').left - box('.notes').right,
+        top: el.getBoundingClientRect().top - document.querySelector('.filters').getBoundingClientRect().bottom,
+      };
     });
-    assert.ok(!overlap, 'The compare and time buttons need separate hit targets at ' + width);
-    await image(page, 'music-comparison-' + width + '.png');
+    assert.ok(Math.abs(top) <= 1, 'Align the linked track below the filters at ' + width);
+    assert.ok(gap >= 12, 'Leave space between the notes and time buttons at ' + width);
+    await image(page, 'music-notes-' + width + '.png');
   }
-  await study.locator('.brief').click();
-  const brief = await page.evaluate(() => navigator.clipboard.readText());
-  for (const text of [original, demo.request, demo.production, 'vapor-music demo shoegaze b'])
-    assert.ok(brief.includes(text), text);
-  await study.locator('summary').click();
-  assert.deepEqual(await study.locator('.guide p').allTextContents(), [demo.study.writing, demo.study.sound, demo.study.tryIt]);
+  assert.deepEqual(await study.locator('.guide p').allTextContents(),
+    [demo.study.writing, demo.study.sound, demo.production, demo.study.tryIt]);
   assert.deepEqual(await study.locator('.sources a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
     demo.study.sources.map(source => source.url));
   await study.locator('.exercise').click();
   const exercise = await page.evaluate(() => navigator.clipboard.readText());
   for (const text of [original, demo.study.writing, demo.study.sound, demo.study.tryIt, new URL(demo.study.sources[0].url).href])
     assert.ok(exercise.includes(text), text);
-  await study.locator('summary').evaluate(el => el.scrollIntoView({block: 'start'}));
+  await study.evaluate(el => el.scrollIntoView({block: 'start'}));
   await image(page, 'music-study.png');
-  await study.locator('summary').click();
-  await compare.press('1');
-  await row.locator('[data-take="A"][aria-pressed="true"]').waitFor();
-  assert.equal(await link.getAttribute('href'), original);
-  assert.equal(await picture.getAttribute('src'), await picture.getAttribute('data-src'));
-  // Switching back while B is in flight must not swap the URL or the thumbnail.
-  const held = Promise.withResolvers();
-  const requested = page.waitForRequest(alternate);
-  await page.route(alternate, async route => {
+  await page.locator('#pause').click();
+  // A late response from an interrupted play must leave the new song active.
+  const held = Promise.withResolvers(), requested = page.waitForRequest(asset);
+  await page.route(asset, async route => {
     await held.promise;
-    await route.fulfill({body: demo.alternate});
+    await route.fulfill({body: demo.score});
   }, {times: 1});
   try {
-    await compare.press('2');
+    await row.locator('.listen').click();
     await requested;
-    await compare.press('1');
+    await query.fill('kora');
+    await kora.locator('.highlight').click();
   } finally { held.resolve(); }
-  await row.locator('.listen[aria-pressed=true]:not([aria-busy])').waitFor();
+  await kora.locator('.listen[aria-pressed=true]:not([aria-busy])').waitFor();
   await sounding(page);
+  assert.equal(await row.locator('.listen').getAttribute('aria-pressed'), 'false');
+  assert.equal(await row.locator('.listen').getAttribute('aria-busy'), null);
   assert.equal(await link.getAttribute('href'), original);
   assert.equal(await picture.getAttribute('src'), await picture.getAttribute('data-src'));
   await page.locator('#pause').click();
+  await query.fill('shoegaze');
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {configurable: true, value: null}));
-  await study.locator('.brief').click();
-  assert.equal(await page.locator('#copy-text').inputValue(), brief);
+  await study.locator('.exercise').click();
+  assert.equal(await page.locator('#copy-text').inputValue(), exercise);
   await page.keyboard.press('Escape');
   await page.locator('#clipboard').waitFor({state: 'hidden'});
   await page.evaluate(() => { delete navigator.clipboard; });
-  await compare.click();
-  assert.equal(await compare.getAttribute('aria-expanded'), 'false');
+  await notes.click();
+  assert.equal(await notes.getAttribute('aria-expanded'), 'false');
   await query.fill('');
 }
 
@@ -958,9 +951,9 @@ async function verifyPublished(page, catalog, watch) {
     await direct.locator('#play').tap();
     await sounding(direct);
     await direct.locator('#play').tap();
-    await direct.goto(base + '/music#style-footwork');
-    const row = direct.locator('#style-footwork');
-    await row.locator('.guide[open]').waitFor();
+    await direct.goto(base + '/music#style-chamber-ambient');
+    const row = direct.locator('#style-chamber-ambient');
+    await row.locator('.study .guide').waitFor();
     assert.equal(await direct.locator('.listen[aria-pressed=true]').count(), 0);
     assert.equal(await direct.evaluate(() => document.documentElement.scrollWidth), 320);
     const splitNumbers = await direct.locator('.listen .number').evaluateAll(numbers => numbers.filter(number => {
@@ -971,8 +964,8 @@ async function verifyPublished(page, catalog, watch) {
     assert.deepEqual(splitNumbers, [], 'Keep both digits of every track number together');
     await row.locator('.roll img[src]').evaluate(img => img.decode());
     await image(direct, 'music-last-320.png');
-    await row.locator('[data-take="B"]').tap();
-    await row.locator('[data-take="B"][aria-pressed=true]').waitFor();
+    await row.locator('.highlight').tap();
+    await row.locator('.listen[aria-pressed=true]').waitFor();
     await sounding(direct);
     await direct.locator('#pause').tap();
     await row.locator('.sources').scrollIntoViewIfNeeded();
@@ -997,29 +990,28 @@ async function verifyPublished(page, catalog, watch) {
   } finally { await phone.close(); }
 }
 
-// The full journey plays every A from its opening. Also exercise every B
-// from the actual changed bar in the focused library run.
-async function verifyEveryEdit(page, featured) {
+// Exercise every cue and check that playback, downloads, and shared links agree.
+async function verifyEveryHighlight(page, featured) {
   for (const demo of featured) {
     const row = page.locator('#style-' + demo.genre);
-    await row.locator('.compare').click();
-    await row.locator('[data-take="B"]').click();
+    await row.locator('.highlight').click();
     await page.waitForFunction(({id, start}) => {
       const row = document.getElementById(id);
-      return row.dataset.take === 'B' && row.querySelector('.listen[aria-pressed=true]') &&
+      return row.querySelector('.listen[aria-pressed=true]') &&
         Number(row.querySelector('.roll').getAttribute('aria-valuenow')) > start + .2;
-    }, {id: 'style-' + demo.genre, start: demo.passage.start});
+    }, {id: 'style-' + demo.genre, start: demo.start});
     await sounding(page);
-    assert.equal(await row.locator('.open-score').getAttribute('href'), sharedPath(demo.alternate));
-    const score = await page.request.get(base + sharedPath(demo.alternate));
+    assert.equal(await row.locator('.open-score').getAttribute('href'), '/music/s/' + demo.sha256);
+    const path = '/music-assets/scores/' + demo.sha256 + '.txt';
+    assert.equal(await row.locator('a[download]').getAttribute('href'), path);
+    const score = await page.request.get(base + path);
     assert.equal(score.status(), 200, demo.genre);
-    assert.match(await score.text(), /id="field"/);
+    assert.equal(await score.text(), demo.score);
     await score.dispose();
     assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 1);
-    await row.locator('.compare').click();
   }
   await page.locator('#pause').click();
-  console.log(JSON.stringify({audibleAlternates: featured.length}));
+  console.log(JSON.stringify({audibleHighlights: featured.length}));
 }
 
 async function run() {
@@ -1068,6 +1060,9 @@ async function run() {
     const catalog = await demoCatalog();
     const featured = catalog.filter(demo => !demo.archived);
     assert.equal(featured.length, 53);
+    assert.equal(await page.locator('[data-take], [data-alternate], [href*="/takes/"], .compare').count(), 0);
+    assert.equal(await page.locator('li .notes').count(), featured.length);
+    assert.equal(await page.locator('li a[download]').count(), featured.length);
     assert.deepEqual(await page.locator('li').evaluateAll(rows => rows.map(row => row.dataset.genre)),
       featured.map(demo => demo.genre));
     assert.equal(await page.locator('[data-score], .roll svg').count(), 0);
@@ -1085,10 +1080,10 @@ async function run() {
     }
     assert.deepEqual(await page.locator('.cue').allTextContents(), featured.map(demo => demo.cue));
     const query = page.locator('#query');
-    await verifyComparison(page, query, featured);
+    await verifyTrackNotes(page, query, featured);
     await verifyPublished(page, catalog, watch);
     if (libraryOnly) {
-      await verifyEveryEdit(page, featured);
+      await verifyEveryHighlight(page, featured);
       assert.deepEqual(exceptions, []);
       assert.deepEqual(foreign, []);
       return;

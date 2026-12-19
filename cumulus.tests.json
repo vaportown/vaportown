@@ -481,7 +481,7 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.16.0/vapor-music-2.16.0.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.17.0/vapor-music-2.17.0.tgz\"",
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v0.0.0/vapor-music-0.0.0.tgz\"",
       "expect": [
         "music.audio",
@@ -8294,8 +8294,8 @@
     "music.score-files-project": {
       "kind": "document",
       "path": "apps/web/music/docs.html",
-      "before": "It opens as A in a separate project",
-      "after": "It opens as B in the current project",
+      "before": "It opens in a separate project",
+      "after": "It replaces the current project",
       "expect": [
         "music.score-files"
       ]
@@ -20209,9 +20209,27 @@
       "expect": [],
       "expectBroken": []
     },
+    "music.brief-active": {
+      "path": "apps/web/music/open/dj-desk.mjs",
+      "before": "JSON.stringify(active.context, null, 2)",
+      "after": "JSON.stringify({}, null, 2)",
+      "expect": [
+        "music.cli"
+      ]
+    },
+    "music.brief-copy": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "choose <strong>Copy agent brief</strong>",
+      "after": "choose <strong>Copy exercise</strong>",
+      "expect": [
+        "music.cli",
+        "music.library"
+      ]
+    },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "\n    commit: \"8d4b066243377d024bee9ffb1c7bfc62e375ff78\",",
+      "before": "\n    commit: \"957ff9e9be34434205fb8baaf1c52b8fc4cee52a\",",
       "after": "\n    commit: \"0000000000000000000000000000000000000000\",",
       "expect": [
         "music.cli"
@@ -32794,8 +32812,8 @@
     },
     "music.library-source": {
       "path": "apps/web/music/demos.mjs",
-      "before": "checkLink(replaceClip(score, song))",
-      "after": "checkLink(score)",
+      "before": "entry(song, song.a, false)",
+      "after": "entry(song, song.a, true)",
       "expect": [
         "music.library"
       ]
@@ -32803,11 +32821,44 @@
     "music.library-copy": {
       "kind": "document",
       "path": "apps/web/music/landing.html",
-      "before": "compare one phrase in A/B",
-      "after": "compare an entire arrangement in A/B",
+      "before": "jump to a highlight",
+      "after": "jump to the ending",
       "expect": [
         "music.library",
         "music.score-files"
+      ]
+    },
+    "music.library-integrity": {
+      "path": "apps/web/music/open/catalog.mjs",
+      "before": "hex !== hash || !score.startsWith('v19.')",
+      "after": "!score.startsWith('v19.')",
+      "expect": [
+        "music.library"
+      ]
+    },
+    "music.library-feature": {
+      "path": "apps/web/music/build.mjs",
+      "before": "bars !== 8",
+      "after": "bars !== 4",
+      "expect": [
+        "music.library"
+      ]
+    },
+    "music.library-highlight": {
+      "path": "apps/web/music/open/landing.mjs",
+      "before": "slider.update(start);",
+      "after": "slider.update(0);",
+      "expect": [
+        "music.library"
+      ]
+    },
+    "music.library-violin": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "To edit the violin",
+      "after": "To edit the bass",
+      "expect": [
+        "music.library"
       ]
     },
     "music.library-control": {
