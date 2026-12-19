@@ -38,14 +38,6 @@ async function fresh(viewport, options = {}) {
       },
     });
   });
-  // Production can inject the Cloudflare Web Analytics script after the build.
-  // Keep the walkthrough independent of it and reject every POST, including RUM.
-  const beacon = (u) =>
-    live &&
-    u.origin === "https://static.cloudflareinsights.com" &&
-    /^\/beacon\.min\.js(?:\/v[0-9a-f]+)?$/.test(u.pathname) &&
-    !u.search;
-  if (live) await ctx.route(beacon, (route) => route.abort("blockedbyclient"));
   const page = await ctx.newPage();
   const files = [];
   downloads.set(page, files);
@@ -54,7 +46,6 @@ async function fresh(viewport, options = {}) {
   ctx.on("request", (req) => {
     const u = new URL(req.url());
     if (u.pathname.endsWith(".bin") || u.pathname.includes("/poster-")) files.push(u.pathname);
-    if (beacon(u) && req.method() === "GET" && req.resourceType() === "script") return;
     if (
       !["blob:", "data:"].includes(u.protocol) &&
       (u.origin !== base.origin ||
@@ -319,6 +310,14 @@ try {
   await scan.click("#play");
   await scan.waitForFunction(() => Number(document.getElementById("time").value) > 90);
   await scan.click("#play");
+  await scan.click("#about");
+  await scan.click('[data-moment="0"]');
+  await settled(scan);
+  await scan.click('[data-focus="2"]');
+  await scan.click('[data-load="2"]');
+  await settled(scan);
+  assert.equal(await scan.inputValue("#time"), "250");
+  assert.ok(await scan.isVisible("#rig"));
   await Promise.all([scan.waitForURL(new URL("/world/", base).href), scan.click("#other")]);
   await settled(scan);
   assert.equal(await scan.textContent("h1"), "Mira");

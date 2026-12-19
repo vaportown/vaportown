@@ -424,7 +424,12 @@ function group(name: string, onChange: (n: number) => void) {
     };
   }
 }
+let triedLoad = captured && v.focus === 2 && v.costume > 0;
 group("focus", (n) => {
+  if (captured && n !== 2) {
+    v.costume = 0;
+    triedLoad = false;
+  }
   aim(n);
   orbit = false;
   v.level = n === 1 ? Math.max(v.level, captured ? 11 : 10) : n === 2 ? 9 : 8;
@@ -440,7 +445,6 @@ group("view", (n) => {
 group("dye", (n) => {
   v.costume = n;
 });
-let triedLoad = captured && restored?.focus === 2 && restored.costume > 0;
 function loadTest() {
   triedLoad = true;
   paused();
@@ -476,6 +480,7 @@ group("moment", (n) => {
   if (captured) {
     v.breeze = 1;
     v.costume = n === 2 ? 2 : 0;
+    triedLoad = false;
   }
   v.physics = true;
   v.rig = n === 2;
@@ -731,7 +736,7 @@ window.addEventListener("hashchange", () => {
     paused();
     orbit = false;
     Object.assign(v, score);
-    if (captured && v.focus === 2 && v.costume) triedLoad = true;
+    triedLoad = captured && v.focus === 2 && v.costume > 0;
     refresh();
     generate();
   } else if (ready) tell("Unrecognized pose. Kept the current view.", 2500);
