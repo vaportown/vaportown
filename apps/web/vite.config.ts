@@ -54,6 +54,7 @@ export default defineConfig(async () => {
               spaces: fileURLToPath(new URL("./spaces/index.html", import.meta.url)),
               npc: fileURLToPath(new URL("./npc/index.html", import.meta.url)),
               atlas: fileURLToPath(new URL("./npc/atlas/index.html", import.meta.url)),
+              fitness: fileURLToPath(new URL("./npc/fitness/index.html", import.meta.url)),
               world: fileURLToPath(new URL("./world/index.html", import.meta.url)),
               "not-found": fileURLToPath(new URL("./404/index.html", import.meta.url)),
             },
