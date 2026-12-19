@@ -74,6 +74,9 @@ async function start() {
     }
     if (!material.name.includes("casualsuit") && !material.name.endsWith(".body")) return;
     meshes.push(node);
+    snapshot(node);
+  });
+  function snapshot(node: T.SkinnedMesh) {
     // The GLB interleaves positions, normals and UVs. Read by stride before
     // taking independent snapshots for reversible local deformation.
     for (const [key, store] of [["position", bases], ["normal", normals]] as const) {
@@ -82,9 +85,10 @@ async function start() {
       for (let i = 0; i < source.count; i++) copy.setXYZ(i, source.getX(i), source.getY(i), source.getZ(i));
       store.set(node, copy);
     }
-  });
+  }
   if (meshes.length !== 2) throw Error("Unexpected model layers");
   const updateArms = bindArms(model, bases);
+  const scanMeshes: T.SkinnedMesh[] = [];
   const dot = new T.Mesh(new T.SphereGeometry(.012, 20, 12),
     new T.MeshBasicMaterial({ color: 0xff6a30 }));
   dot.renderOrder = 6;
@@ -102,6 +106,12 @@ async function start() {
   const amplitude = input("amplitude");
   const speed = input("speed");
   let anchor: (() => T.Vector3) | undefined;
+
+  function response() {
+    return scanning
+      ? tissue(center.x,center.y,center.z,"squat",scans.squatFraction * 60)
+      : tissue(center.x,center.y,center.z,move.value,angle);
+  }
 
   function view(azimuth: number) {
     portrait = false;
@@ -153,7 +163,7 @@ async function start() {
       const original = normals.get(mesh)!;
       const { position, normal } = mesh.geometry.attributes;
       const point = new T.Vector3(), n = new T.Vector3(), tangent = new T.Vector3();
-      const radius = tissue(center.x, center.y, center.z, move.value, angle).radius;
+      const radius = response().radius;
       indices.forEach((id, i) => {
         const w = weights[i]!;
         const displacement = spring.depth * w + spring.inner * (Math.sqrt(w) - w);
@@ -183,12 +193,13 @@ async function start() {
     dirty = true;
   }
   function press(x: number, y: number) {
-    if (scanning) return;
+    const layers = scanning ? scanMeshes : meshes;
+    if (!layers.length) return;
     clear();
     camera.updateMatrixWorld();
-    for (const mesh of meshes) mesh.computeBoundingSphere();
+    for (const mesh of layers) mesh.computeBoundingSphere();
     ray.setFromCamera(new T.Vector2(x, y), camera);
-    const hit = ray.intersectObjects(meshes, false)[0];
+    const hit = ray.intersectObjects(layers, false)[0];
     if (!hit?.face) return;
     const mesh = hit.object as T.SkinnedMesh;
     const { a, b, c } = hit.face;
@@ -199,10 +210,11 @@ async function start() {
     const base = bases.get(mesh)!;
     const local = (i: number) => new T.Vector3().fromBufferAttribute(base, i);
     center.copy(local(a)).multiplyScalar(bary.x).addScaledVector(local(b), bary.y).addScaledVector(local(c), bary.z);
-    const m = tissue(center.x, center.y, center.z, move.value, angle);
+    const m = response();
     element("region").textContent = m.region;
     // Bind the footprint in rest space so it moves with the limb, not the camera.
-    for (const [layer, positions] of bases) {
+    for (const layer of layers) {
+      const positions = bases.get(layer)!;
       const indices: number[] = [], weights: number[] = [];
       const p = new T.Vector3();
       for (let i = 0; i < positions.count; i++) {
@@ -276,7 +288,19 @@ async function start() {
   }
   quality.onchange = resolution;
   resolution();
-  const scans = scanViewer(scene, () => view(.25));
+  const scans = scanViewer(scene, () => view(.25), group => {
+    clear();
+    for (const mesh of scanMeshes) {
+      bases.delete(mesh);
+      normals.delete(mesh);
+    }
+    scanMeshes.length = 0;
+    group?.traverse(node => {
+      if (!(node instanceof T.SkinnedMesh)) return;
+      snapshot(node);
+      scanMeshes.push(node);
+    });
+  });
   const resetLook = gallery(model, bases, () => {clear();setPose();}, active => {
     if (active === scanning) return;
     scanning = active;
@@ -300,6 +324,7 @@ async function start() {
     quality.value = "auto";
     resolution();
     load.value = "60";
+    input("scanLoad").value = "60";
     element("level").textContent = "60%";
     changeMovement();
     view(.42);
@@ -324,6 +349,14 @@ async function start() {
   function frame(now: number) {
     const dt = Math.min(.08, (now - last) / 1000);
     last = now;
+    if (scanning && scans.tick(dt)) {
+      if (portrait) {
+        camera.position.add(scans.face.clone().sub(orbit.target));
+        orbit.target.copy(scans.face);
+        orbit.update();
+      }
+      dirty = true;
+    }
     const t = now % 11300;
     const elapsed = t - (t >= 10100 ? 10100 : t >= 6580 ? 6580 : 2400);
     const amount = reduced.matches || elapsed > 215 ? 0 :
@@ -341,10 +374,11 @@ async function start() {
     }
     if (held || impulse > 0) tail = 2.8;
     if (moving) {
-      const m = tissue(center.x, center.y, center.z, move.value, angle);
+      const m = response();
+      const pressure = (scanning ? input("scanLoad") : load).valueAsNumber / 100;
       remainder += dt;
       while (remainder >= 1 / 240) {
-        spring.step(m, held || impulse > 0 ? load.valueAsNumber / 100 : 0);
+        spring.step(m, held || impulse > 0 ? pressure : 0);
         if (impulse > 0) impulse--;
         history[cursor] = spring.depth;
         cursor = (cursor + 1) % history.length;
@@ -359,6 +393,7 @@ async function start() {
       bones.visible = !scanning && input("skeleton").checked;
       if (anchor) dot.position.copy(anchor());
       element("depth").textContent = `${(Math.abs(spring.depth) < .00005 ? 0 : spring.depth * 1000).toFixed(1)} mm`;
+      if (scanning) element("scanDepth").textContent = element("depth").textContent;
       trace.clearRect(0, 0, 600, 138);
       trace.strokeStyle = "#729987";
       trace.fillStyle = "#729987";
