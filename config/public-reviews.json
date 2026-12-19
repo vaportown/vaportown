@@ -779,6 +779,12 @@
     "evidence": "Vapor Music 2.16.0 at 8d4b066. The installed CLI evolved Glass Hours by three scenes, Turn1, Groove2, and Turn3, and retained Out and its ending. The package evolve tests exercised empty and invalid choices.",
     "fingerprint": "fb68966ff05451ab88f7661d6cd2bcfc1fcf55f8642e0ec80c6d3a41bdd712eb"
   },
+  "music.featured-compositions": {
+    "assessment": "supported",
+    "date": "2026-12-19",
+    "evidence": "Vapor Music 2.16.0 compiled all three scores without warnings and formatted them byte for byte. The three full renders reached at most -1.6 dBTP. Music route tests matched all three published SHA-256 identities to their score text. The Music browser journey played the previews at 1280 and 320 pixels, exercised a failed digest and an interrupted request, and opened a full score in the player.",
+    "fingerprint": "34695d87d4efcb1325c0fafb092eb475fdf2a61880610dff219b5168962f474a"
+  },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-19",
@@ -830,8 +836,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Vapor Music 2.16.0 at 8d4b066. The site examples compared all six versioned guides and the skill byte for byte with the installed package. The Music browser journey opened the guide and its downloads.",
-    "fingerprint": "64900693b3ffda737c498be0a313a2bad723bbb83b49b98e9369cf07244a1189"
+    "evidence": "The site guide check parsed both fallback links with scripting disabled, matched the 2.16.0 asset folder, and compared the six served Markdown guides byte for byte with the pinned release.",
+    "fingerprint": "1b33e204fc93bed38596329a4befe0f654d9638c30c1c4f811d902a34519360a"
   },
   "music.rooms": {
     "assessment": "supported",
