@@ -12,7 +12,6 @@
   --dim: var(--ink-light-muted);
   --line: var(--rule-on-dark);
   --flame: #ff9861;
-  --raised: color-mix(in srgb, var(--accent) 6%, var(--dark));
   --control: 42px;
   --space: clamp(16px, 2.85vh, 34px);
 }
@@ -42,7 +41,9 @@ input:focus-visible {
 }
 button {
   color: inherit;
-  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
   height: var(--control);
   min-width: var(--control);
   border: 0;
@@ -198,7 +199,7 @@ header a {
   line-height: 1.35;
   padding: 10px 16px;
   text-align: center;
-  font: 14px/1.4 var(--font-reading);
+  font: 14px/1.4 var(--font-role);
 }
 #notice:empty {
   display: none;
@@ -207,7 +208,7 @@ header a {
   margin-left: 10px;
   padding: 0 12px;
   height: 36px;
-  font: 14px var(--font-ui);
+  font-size: 14px;
   color: var(--accent-ink);
   background: var(--flame);
 }
@@ -599,7 +600,7 @@ dd {
 #link {
   width: 100%;
   padding: 10px;
-  font: 13px var(--font-code);
+  font-size: 13px;
   margin-top: 10px;
 }
 @media (hover: hover) {
@@ -645,7 +646,7 @@ dd {
     min-height: 26px;
   }
 }
-@media (max-width: 740px) and (orientation: portrait), (max-width: 590px) {
+@media (max-width: 740px) {
   :root {
     --space: 17px;
     --control: 40px;
@@ -657,7 +658,7 @@ dd {
   #stage {
     position: sticky;
     inset: 0;
-    height: clamp(280px, 56dvh, 700px);
+    height: min(66dvh, clamp(230px, 56dvh, 700px));
     z-index: 2;
   }
   header,
@@ -763,8 +764,13 @@ dd {
     margin: auto;
   }
 }
-@media (max-height: 540px) and (orientation: landscape) {
+@media (min-width: 560px) and (max-height: 540px) and (orientation: landscape) {
+  #stage {
+    height: 100dvh;
+  }
   main {
+    display: grid;
+    height: 100dvh;
     grid-template-columns: minmax(0, 1fr) 270px;
   }
   header {

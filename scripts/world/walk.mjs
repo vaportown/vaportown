@@ -142,8 +142,10 @@ try {
   await page.click("#next");
   await settled(page);
   assert.equal(await page.inputValue("#time"), "63");
+  await page.evaluate(() => history.replaceState(null, "", "?source=test"));
   await page.click("#share");
   const link = await page.evaluate(() => window.poseLink);
+  assert.equal(new URL(link).search, "");
   assert.equal(new URL(link).hash, "#m1.12.1.1.2.1.0.1.59.49.110.-280.27.63");
   await page.reload();
   await settled(page);
@@ -208,6 +210,29 @@ try {
   await range(touch, "time", 228);
   await settled(touch);
   await capture(touch, "landscape");
+  for (const [width, height] of [
+    [600, 580],
+    [640, 590],
+    [568, 320],
+    [560, 320],
+    [480, 307],
+    [741, 570],
+  ]) {
+    await touch.setViewportSize({ width, height });
+    await touch.evaluate(() => window.scrollTo(0, 0));
+    await settled(touch);
+    const bounds = await touch.evaluate(() => {
+      const stage = document.getElementById("stage").getBoundingClientRect();
+      const fits = [...document.querySelectorAll(".transport > *, header > *")].every((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= stage.left && r.right <= stage.right && r.top >= stage.top && r.bottom <= stage.bottom;
+      });
+      const panel = document.querySelector("aside").getBoundingClientRect();
+      return { fits, accessible: innerHeight - panel.top >= 88 };
+    });
+    await capture(touch, "layout-" + width);
+    assert.deepEqual(bounds, { fits: true, accessible: true }, width + "px");
+  }
   await touch.context().close();
 
   if (!live) {

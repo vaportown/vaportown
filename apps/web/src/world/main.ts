@@ -336,10 +336,10 @@ function refresh() {
   byId("pitch").textContent = area + mm(v.level);
   detail.setAttribute("aria-valuetext", 2 ** v.level + " steps. " + area + mm(v.level));
   const tips = [
-    "All cubes have the same edge length.",
-    "Eyes and mouth use 3.52 mm cubes.",
-    "Eyes and mouth use 1.76 mm cubes.",
-    "Eyes and mouth use 1.76 mm cubes.",
+    "The whole figure uses one grid spacing.",
+    "Eye and mouth spacing is 3.52 mm.",
+    "Eye and mouth spacing is 1.76 mm.",
+    "Eye and mouth spacing is 1.76 mm.",
     "The body stays at 3.52 mm. The head uses finer cubes.",
     "The face uses finer cubes than the hair and body.",
     "The finest cubes cover the eyes, nose, and mouth.",
@@ -611,6 +611,7 @@ button("share").onclick = async () => {
   Object.assign(v, decode(hash));
   refresh();
   const url = new URL(location.href);
+  url.search = "";
   url.hash = hash;
   try {
     history.replaceState(null, "", url);

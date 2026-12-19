@@ -72,7 +72,7 @@
           </button>
           <span>Voxels</span>
         </div>
-        <div id="message" role="status">
+        <div id="message" role="status" data-type="reading">
           <noscript>Enable JavaScript to turn the character and play the animation.</noscript>
           <span id="notice"></span>
           <button id="retry" hidden>Try again</button>
@@ -135,7 +135,7 @@
               <button data-view="1" aria-pressed="false">Split</button>
               <button data-view="2" aria-pressed="true">Voxels</button>
             </div>
-            <div id="extent" class="quiet">Eyes and mouth use 1.76 mm cubes.</div>
+            <div id="extent" class="quiet">Eye and mouth spacing is 1.76 mm.</div>
           </section>
           <section class="controls" aria-label="Animation">
             <h2>Motion</h2>
@@ -239,7 +239,7 @@
         </button>
       </form>
       <label for="link">Copy this pose link</label>
-      <input id="link" type="text" readonly />
+      <input id="link" type="text" data-type="code" readonly />
     </dialog>
     <script type="module" src="/src/world/main.ts"></script>
   </body>
