@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { editor, saved } from "./editor";
+import { names, shapeOf } from "./look";
 import { timeLabel, type Times } from "./timing";
 import { applyLoad, indentation, response } from "./load";
 import { keys, squat } from "./capture";
@@ -8,7 +10,7 @@ import { Builds } from "./builds";
 import { coast } from "./coast";
 import { headland } from "./headland";
 import { camera, renderer, softwarePose, type Camera } from "./render";
-import { bound, frameCount, positions, rate, record, sample, state, stride, type Reply } from "./model";
+import { bound, canvasSize, frameCount, positions, rate, record, sample, state, stride, type Reply } from "./model";
 import { angle, decode, encode, focus, frameAt, initial } from "./score";
 import { skeleton } from "./skeleton";
 
@@ -32,6 +34,10 @@ let table: Float32Array | undefined;
 const pose = new Float32Array(stride);
 const restored = decode(location.hash, captured);
 const v = restored ?? initial();
+if (!captured && !location.hash) Object.assign(v, saved());
+const subject = () => names[shapeOf(v.shape).body]!;
+const sceneLabel = scene.getAttribute("aria-label")!;
+let missedFrame = false;
 
 // Both models share the same bounded pose links. In a scan link, action
 // selects repetitions, outfit selects calf load and wind stores squat depth.
@@ -52,7 +58,7 @@ if (captured) {
   }
   document.title = "A 3D scan in motion · Vapor World";
   byId("character").textContent = "3D scan";
-  byId("alternate").textContent = "Mira";
+  byId("alternate").textContent = names[shapeOf(saved()?.shape ?? 0).body]!;
   byId<HTMLAnchorElement>("other").href = "/world/";
   byId("motion").textContent = "Squats in four seconds";
   byId("amplitude").textContent = "Depth";
@@ -98,6 +104,16 @@ let builds = new Builds(captured);
 let triangles = 0;
 
 let skyKey = "";
+const custom = captured
+  ? undefined
+  : editor(
+      v,
+      () => {
+        refresh();
+        generate();
+      },
+      tell,
+    );
 const controls = document.querySelectorAll<HTMLInputElement | HTMLButtonElement>("main input, main button:not(#retry)");
 function enable(on: boolean) {
   for (const control of controls) control.disabled = !on;
@@ -171,15 +187,7 @@ function render(now: number) {
     if (!cw || !ch) return;
     // Bound fill cost on retina displays. Magnification changes camera
     // scale independently of lattice pitch and the canvas pixel budget.
-    const ratio = Math.min(
-      devicePixelRatio,
-      2,
-      4096 / cw,
-      4096 / ch,
-      Math.sqrt((software ? 420_000 : 1_800_000) / (cw * ch)),
-    );
-    const w = Math.max(1, Math.round(cw * ratio)),
-      h = Math.max(1, Math.round(ch * ratio));
+    const [w, h] = canvasSize(cw, ch, devicePixelRatio, !!software);
     if (w !== scene.width || h !== scene.height) {
       scene.width = rig.width = w;
       scene.height = rig.height = h;
@@ -191,6 +199,12 @@ function render(now: number) {
     }
     updatePose();
     const cam = camera(w, h, v, pose, ch, captured);
+    // Keep the crown and chin clear of the two toolbars on short screens.
+    // Apply this only to the editor preview, including after rotation.
+    if (!byId("editor").hidden && !expanded) {
+      const portrait = v.focus === 1;
+      cam.scale *= bound((1 - 111 / ch) * (portrait ? 1.16 : 1.41), 0.55, 1);
+    }
     // Depth must not change how the grass and petals move.
     const view = captured ? { ...v, breeze: 0.77 } : v;
     dirty = false;
@@ -272,6 +286,14 @@ function receive({ data, currentTarget }: MessageEvent<Reply>) {
     if (playing || orbit || dirty) request();
     return;
   }
+  if (data.kind === "missing-frame") {
+    builds.buildingGrid = false;
+    if (shapeOf(v.shape).body) {
+      custom!.fallback();
+      missedFrame = true;
+      refresh();
+    }
+  }
   if (data.kind === "error") {
     error("The character could not load. Check your connection and try again.");
     return;
@@ -300,13 +322,17 @@ function receive({ data, currentTarget }: MessageEvent<Reply>) {
     if (location.hash && !restored) tell("Unrecognized pose. Showing the starting view.", 3000);
     else tell("");
   }
+  if (missedFrame) {
+    tell("Theo couldn’t load. Showing Mira. Choose Theo to try again.", 4500);
+    missedFrame = false;
+  }
   button("share").disabled = button("readings").disabled = button("about").disabled = false;
   count();
   invalidate();
 }
 function boot() {
   enable(false);
-  tell(captured ? "Loading the 3D scan…" : "Loading Mira…");
+  tell(captured ? "Loading the 3D scan…" : "Loading " + subject() + "…");
   try {
     const gl = scene.getContext("webgl2", { alpha: true, antialias: false });
     const info = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -380,6 +406,13 @@ function divide() {
   mark("view", v.split === 1 ? 0 : v.split === 0 ? 2 : 1);
 }
 function refresh() {
+  if (!captured && byId("character").textContent !== subject()) {
+    const name = subject();
+    document.title = name + " in motion · Vapor World";
+    byId("character").textContent = name;
+    byId("title").textContent = "How " + name + " moves";
+    scene.setAttribute("aria-label", sceneLabel.replace("Mira", name));
+  }
   detail.value = String(v.level);
   range(detail);
   wind.value = String(Math.round(v.breeze * 100));
@@ -692,7 +725,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && expanded) {
     expanded = false;
     refresh();
-  }
+  } else if (e.key === "Escape") custom?.leave(true);
   if (e.code === "Space" && (e.target === document.body || e.target === scene)) {
     e.preventDefault();
     if (!e.repeat) toggle();
@@ -846,6 +879,7 @@ window.addEventListener("hashchange", () => {
     notes.close();
     paused();
     orbit = false;
+    custom?.leave(false);
     Object.assign(v, score);
     triedLoad = captured && v.focus === 2 && v.costume > 0;
     refresh();

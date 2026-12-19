@@ -6,9 +6,15 @@
 
 [Inspect the crouch from the side](https://vapor.town/world/#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0). Turn Mira slightly to see both thighs. Switch between **Form**, **Clothes** and **Outfit** on frame 138. To return to this angle, click the cube count and choose **Crouch**. It keeps the selected layers.
 
-[Open the standing scan](https://vapor.town/world/?model=scan). Choose **Face** and **Split** to inspect the mesh and cubes together. For a repeatable contact, open the cube count and choose **Calf test**. Compare **Full**, **Half** and **Off** on the same frame. Then reduce **Depth** to zero to compare the response while standing. The subject link beside the name switches between Mira and the scan.
+[Open the standing scan](https://vapor.town/world/?model=scan). Choose **Face** and **Split** to inspect the mesh and cubes together. For a repeatable contact, open the cube count and choose **Calf test**. Compare **Full**, **Half** and **Off** on the same frame. Then reduce **Depth** to zero to compare the response while standing. The subject link switches between the editable character and the scan.
 
-The page has its own [HTML entry](../../apps/web/world/index.html) and [client](../../apps/web/src/world/). It uses the site's static assets. It needs no account, API, room, database, or third-party asset request. Copy pose link encodes the frame, camera and appearance as bounded integers in the URL fragment. The link opens paused. It carries no model bytes. The optional query parameter `model=scan` selects the scan. Other model values open Mira. Only the selected character binary loads.
+The page has its own [HTML entry](../../apps/web/world/index.html) and [client](../../apps/web/src/world/). It uses the site's static assets. It needs no account, API, room, database, or third-party asset request. Copy pose link encodes the frame, camera and appearance as bounded integers in the URL fragment. The link opens paused. It carries no model bytes. The optional query parameter `model=scan` selects the scan. Editable characters share the Mira kit. The worker fetches the small Theo offset file on first use.
+
+## Edit your character
+
+Click **Edit** beside the name. **Build** switches between Mira and [Theo](https://vapor.town/world/#m3.8.0.1.0.1.0.0.77.0.100.330.145.18.31.jj4i000ih). Try the shoulders, chest, waist, hips, thighs and upper arms. **Form preview** shows an untextured mannequin with the same proportions. **Face** and **Hair** bring the camera closer. Try [Mira with twin buns](https://vapor.town/world/#m3.10.1.1.0.1.0.0.77.0.100.-400.27.18.31.e5rkae3xg) or [Theo with curls](https://vapor.town/world/#m3.10.1.1.0.1.0.0.77.0.100.-400.27.18.31.mgldi0qc1). Drag to turn the character.
+
+**Shuffle** varies the selected character. Switch between the starting bodies to compare your two drafts. **Reset** restores the selected one. **Done** returns to the original camera, detail and clothing layers. **Remember on this device** saves only the chosen shape and colors when you choose **Done**. To remove the saved character, open it, clear the setting and choose **Done**. An explicit pose link always takes precedence. The scan has its own controls.
 
 ## Run a local copy
 
@@ -31,11 +37,11 @@ node scripts/world/walk.mjs --webkit
 
 The tests check the shipped Wasm, field dimensions, grid centers, motion, memory, malformed input and delivery schedules. The browser checks cover the actual page, including rapid edits, a shared frame, narrow and wide layouts, a failed worker download, retry, and rendering with WebGL unavailable.
 
-## Rebuild Mira and the shared renderer
+## Rebuild both characters and the shared renderer
 
 Mira uses the clothed MPFB sample from [TalkingHead at e3facf9](https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The same source character appears in the [NPC motion lab](https://vapor.town/npc/). The artwork here includes a new outfit, scarf, boots, hair details, eye controls, rig and scene. The site implementation follows the [repository license](../../LICENSE).
 
-Mira also uses the [MPFB base mesh, rig weights and five shape targets](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data) under the [CC0 asset license](https://github.com/makehumancommunity/mpfb2/blob/232321450cb8f1090efb30dd70465c6749dc94d6/LICENSE.md). The importer reads the data directly. Building the character requires no Blender installation.
+Both characters use the [MPFB base mesh, rig weights and eight shape targets](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data) under the [CC0 asset license](https://github.com/makehumancommunity/mpfb2/blob/232321450cb8f1090efb30dd70465c6749dc94d6/LICENSE.md). The importer reads the data directly. Building the character requires no Blender installation.
 
 Run these commands from the site root. Use a temporary directory for the source assets. The importer verifies SHA-256 `63c645a2a863b9972e9a9c2ed576a1de4c390b8475508e1473e69c87a3ee299c` before reading the fixed layout. The body importer verifies the hash of every reference file before use.
 
@@ -51,6 +57,9 @@ for file in \
   targets/macrodetails/african-female-young.target.gz \
   targets/macrodetails/asian-female-young.target.gz \
   targets/macrodetails/caucasian-female-young.target.gz \
+  targets/macrodetails/african-male-young.target.gz \
+  targets/macrodetails/asian-male-young.target.gz \
+  targets/macrodetails/caucasian-male-young.target.gz \
   targets/breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness.target.gz \
   targets/buttocks/buttocks-volume-incr.target.gz
 do
@@ -68,13 +77,19 @@ The fallback poster is a WebP capture of the initial frame at 696 × 608 scene p
 
 ### How the outfit fits
 
-The source omits the skin under the suit. The [body importer](body.mjs) uses texture coordinates to match the exposed triangles to the MPFB base. It restores 2,688 missing quads and fits them to 122 shared vertices around the neck, upper arms and ankles. When the shape targets combine, the importer keeps neighboring rows on their original sides of the centerline. This prevents a small overlap at the back of the pelvis. The [fitting step](fit.mjs) blends the joint influences across the shoulders and hips. The shape targets and proportions are choices for Mira. The original covered shape is unknown. The shirt and jeans share positions, joint weights and motion with the form. Their seams follow coordinates on the resting body, as in the [NPC lineup](../../apps/web/src/npc/fitness-look.ts).
+The source omits the skin under the suit. The [body importer](body.mjs) uses texture coordinates to match the exposed triangles to the MPFB base. It restores 2,688 missing quads and fits them to 122 shared vertices around the neck, upper arms and ankles. When the shape targets combine, the importer keeps neighboring rows on their original sides of the centerline. This prevents a small overlap at the back of the pelvis. The [fitting step](fit.mjs) blends the joint influences across the shoulders and hips. Both sets of proportions are artistic choices. The original covered shape is unknown. The shirt and jeans share positions, joint weights and motion with the form. Their seams follow coordinates on the resting body, as in the [NPC lineup](../../apps/web/src/npc/fitness-look.ts).
 
 A belt replaces a strip of denim. The belt shares the strip's boundary and follows the pelvis, with a raised middle and a separate buckle. Boots replace the feet at matching ankle boundaries. The bracelet follows cross sections of the forearm. The scarf still has its own chain. These rules avoid two moving surfaces competing for a waistband cell. They do not solve arbitrary garment collisions.
 
 The [portrait pass](portrait.mjs) shapes the eyes, lids and brows together and bakes local occlusion from 80 directions into the vertex colors. The [upper arm](../../apps/web/src/npc/arm.ts) uses a sampled flexor field. The arms reuse the eyelid channel in their own region of the mesh. Two values in the existing shoulder records control expansion. Two more values in the hip records drive the thigh contours with the [NPC knee bend curve](../../apps/web/src/npc/fitness-layers.ts). Each leg uses a smooth taper around its thigh bone, with up to 6 mm of displacement at the front. This artistic control does not measure muscle forces. The scan keeps its calf contact channels.
 
-The compressed Mira asset is 257,007 bytes. Its part selector occupies one byte in each 24-byte record. The [worker](../../apps/web/src/world/worker.ts) selects complete triangles [before baking](../../apps/web/src/world/wardrobe.ts) and clears the selector for the grid level. Pose links keep the original `#m1` format for the standard outfit and cameras. `#m2` adds the waist camera option and one integer for the layers. Zero shows the form. Bit 0 selects clothing, with bits 1 through 4 for scarf, belt, boots and jewelry. The scan only accepts `#m1`.
+The compressed Mira asset is 257,023 bytes. Its part selector occupies one byte in each 24-byte record. The [worker](../../apps/web/src/world/worker.ts) selects complete triangles [before baking](../../apps/web/src/world/wardrobe.ts) and clears the selector for the grid level. Pose links keep the original `#m1` format for the standard outfit and cameras. `#m2` adds the waist camera option and one integer for the layers. Zero shows the form. Bit 0 selects clothing, with bits 1 through 4 for scarf, belt, boots and jewelry. The scan only accepts `#m1`.
+
+### How a look travels
+
+[The appearance controls](../../apps/web/src/world/look.ts) store two keys. Shape covers the body, hairstyle, face and ten sliders. Color covers skin, hair, eyes and facial hair. Multiply shape by 1,280 and add color for the final base-36 field of `#m3`. This version uses fewer than 47 bits, or six bytes in binary. The link includes the camera and other fields separately. Keep the ordering, bounds and palette sizes fixed for this version. Changing the radix would silently reinterpret saved characters.
+
+[The worker](../../apps/web/src/world/worker.ts) selects the wardrobe and applies the chosen frame before sampling. Theo adds a 5,298-byte compressed file with signed offsets and normals for 611 chest vertices. Both bodies use one skeleton and animation. [The sculpt](../../apps/web/src/world/sculpt.ts) changes the shape at rest and transforms the normals with it. [The cuts](../../apps/web/src/world/hair.ts) use radial samples of the scalp. Only the original ponytail has its own motion chain. Other styles follow the head. Facial hair uses a pigment mask. Skin, eye and hair colors update in the renderer without changing the grid.
 
 ## Rebuild the scan
 
@@ -106,7 +121,7 @@ A grid step is 1.8 metres divided by the selected count. The numbers describe sa
 | 2,048 | 3.52 mm | 0.88 mm | Face | 391,309 | 243,563 |
 | 4,096 | 3.52 mm | 0.44 mm | Eyes, nose and mouth | 534,719 | 308,692 |
 
-[Grid generation](voxel.rs) visits columns along each triangle's dominant axis and chooses one sample per occupied cell. Aligned bands limit refinement to the head. The worker rebuilds the grid when detail or a clothing layer changes. Each record is 24 bytes. The displayed count excludes the cliff, triangle backing, temporary storage and framebuffers.
+[Grid generation](voxel.rs) visits columns along each triangle's dominant axis and chooses one sample per occupied cell. Aligned bands limit refinement to the head. The worker rebuilds the grid when detail, shape, hairstyle or clothing layers change. Each record is 24 bytes. The displayed count excludes the cliff, triangle backing, temporary storage and framebuffers.
 
 [The vertex shader](../../apps/web/src/world/shaders.ts) blends two dual quaternions to move each cube. A point encloses the projected box. The fragment shader intersects a ray with the box and writes the hit depth. Slight overlaps and a recessed copy of the moving mesh cover cracks at flexing joints. [The CPU renderer](paint.rs) uses the same pose and grid and a smaller drawing budget. It approximates lighting once per visible face. Pixels can differ between the two paths.
 
@@ -120,4 +135,4 @@ WebGL includes a one-pixel read to wait for completion. Rust measures drawing in
 
 [The pose generator](pose.rs) solves two linked leg segments against ankle targets. A half-second flight follows gravity, with authored takeoff, landing and arm movement. The run stays in place. Distance constraints drive the scarf and ponytail. [Each calf](calf.rs) uses a ring of eight moving samples at each of nine heights around a fixed central spine. The two end rings stay attached. Four projection passes per tick try to preserve the signed volumes of 192 tetrahedra per leg. The skin reads a displacement field from the rings.
 
-The worker computes 480 samples at 120 Hz when motion settings change. A fixed lead-in settles the ribbons. Seeking, frame stepping and quarter speed all sample this history. The measurements describe a stylized simulation. They do not establish physical accuracy. Build timings cover one worker run, including the copied result when applicable. They exclude delivery, GPU upload, drawing and presentation.
+The worker computes 480 samples at 120 Hz when motion settings change. A fixed lead-in settles the ribbons. Seeking, frame stepping and quarter speed all sample this history. The measurements describe a stylized simulation. They do not establish physical accuracy. Build timings cover one worker run, including a changed model and the copied result when applicable. They exclude delivery, GPU upload, drawing and presentation.

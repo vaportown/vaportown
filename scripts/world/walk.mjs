@@ -96,7 +96,165 @@ async function readings(page) {
   return stats;
 }
 
+async function characters() {
+  const page = await fresh(wide);
+  await page.goto(target);
+  await settled(page);
+  const choose = async (field, n) => {
+    await page.click("[data-" + field + '="' + n + '"]');
+    await settled(page);
+  };
+  const extra = () => downloads.get(page).filter((p) => p.includes("/theo-")).length;
+  assert.equal(extra(), 0);
+  await page.getByRole("button", { name: "Edit character", exact: true }).click();
+  await settled(page);
+  await capture(page, "edit-build");
+  await choose("body", 1);
+  assert.equal(extra(), 1);
+  await range(page, "shoulders", -4, 4, 0, 3);
+  await range(page, "waist", 4, -4, 1, -1);
+  await range(page, "chest", 2);
+  await settled(page);
+  await capture(page, "theo");
+  await page.check("#preview");
+  await settled(page);
+  await capture(page, "edit-form");
+  await choose("tab", 1);
+  await choose("face", 2);
+  await range(page, "jaw", -2);
+  await range(page, "mouth", 2);
+  await range(page, "nose", 1);
+  await range(page, "brows", -1);
+  await choose("tone", 5);
+  await choose("eyes", 2);
+  await capture(page, "edit-face");
+  await choose("tab", 2);
+  await choose("style", 2);
+  await choose("hair", 2);
+  await choose("beard", 2);
+  await capture(page, "edit-hair");
+  await choose("tab", 0);
+  await page.uncheck("#preview");
+  await choose("body", 0);
+  await page.click("#shuffle");
+  await settled(page);
+  await page.click("#restore");
+  await settled(page);
+  await choose("body", 1);
+  assert.equal(extra(), 1);
+  assert.equal(await page.inputValue("#shoulders"), "3");
+  await page.check("#remember");
+  await page.click("#done");
+  await settled(page);
+  assert.equal(await page.textContent("h1"), "Theo");
+  await page.click("#share");
+  const link = await page.evaluate(() => window.poseLink);
+  const { hash } = new URL(link);
+  assert.match(hash, /^#m3\./);
+  console.log("Edited pose", hash);
+  // Remove the link before reloading to prove this came from the device.
+  await page.evaluate(() => history.replaceState(null, "", location.pathname));
+  await page.reload();
+  await settled(page);
+  assert.equal(await page.textContent("h1"), "Theo");
+  await Promise.all([page.waitForURL(new URL("/world/?model=scan", base).href), page.click("#other")]);
+  await settled(page);
+  assert.equal(await page.textContent("#alternate"), "Theo");
+  await Promise.all([page.waitForURL(new URL("/world/", base).href), page.click("#other")]);
+  await settled(page);
+  assert.equal(await page.textContent("h1"), "Theo");
+  await page.click("#edit");
+  assert.ok(await page.isChecked("#remember"));
+  await page.uncheck("#remember");
+  await page.keyboard.press("Escape");
+  await settled(page);
+  await page.goto(target);
+  await page.reload();
+  await settled(page);
+  assert.equal(await page.textContent("h1"), "Mira");
+  await page.context().close();
+
+  const touch = await fresh(phone);
+  await touch.goto(link);
+  await settled(touch);
+  await capture(touch, "phone-theo");
+  assert.equal(await touch.textContent("h1"), "Theo");
+  await touch.tap("#edit");
+  await settled(touch);
+  assert.equal(await touch.inputValue("#shoulders"), "3");
+  await capture(touch, "phone-build");
+  await touch.tap('[data-tab="1"]');
+  await settled(touch);
+  assert.equal(await touch.inputValue("#jaw"), "-2");
+  assert.equal(await touch.inputValue("#mouth"), "2");
+  await capture(touch, "phone-edit-face");
+  await touch.tap('[data-tab="2"]');
+  await settled(touch);
+  for (const [field, n] of [
+    ["face", 2],
+    ["eyes", 2],
+    ["tone", 5],
+    ["beard", 2],
+    ["hair", 2],
+    ["style", 2],
+  ]) {
+    assert.equal(await touch.getAttribute("[data-" + field + '="' + n + '"]', "aria-pressed"), "true");
+  }
+  await capture(touch, "phone-edit-hair");
+  await touch.tap('[data-style="4"]');
+  await touch.tap('[data-hair="4"]');
+  await settled(touch);
+  await capture(touch, "phone-edit-color");
+  await touch.setViewportSize({ width: 560, height: 320 });
+  await settled(touch);
+  await capture(touch, "edit-landscape");
+  await touch.click("#done");
+  await settled(touch);
+  await touch.evaluate(() => (location.hash = "#m1.8.0.1.0.1.0.0.77.0.100.330.145.18"));
+  await touch.waitForFunction(() => document.getElementById("character").textContent === "Mira");
+  await settled(touch);
+  await touch.context().close();
+
+  if (!live) {
+    const broken = await fresh(phone);
+    await broken.context().route("**/assets/theo-*.bin", (r) => r.abort(), { times: 1 });
+    await broken.goto(link);
+    await settled(broken);
+    assert.equal(await broken.textContent("h1"), "Mira");
+    await broken.click("#edit");
+    await broken.click('[data-body="1"]');
+    await settled(broken);
+    assert.equal(await broken.textContent("#editing"), "Edit Theo");
+    // Retry must restore the exact linked face, hair, body and colors.
+    await broken.click("#done");
+    await settled(broken);
+    await broken.click("#share");
+    assert.equal(await broken.evaluate(() => window.poseLink), link);
+    await broken.context().close();
+
+    const blocked = await fresh(wide);
+    await blocked.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw Error("Storage blocked");
+        },
+      });
+    });
+    await blocked.goto(target);
+    await settled(blocked);
+    await blocked.click("#edit");
+    await blocked.check("#remember");
+    await blocked.click("#done");
+    await settled(blocked);
+    assert.match(await blocked.textContent("#notice"), /storage is unavailable/);
+    await blocked.click("#share");
+    await blocked.waitForFunction(() => window.poseLink?.includes("#m1."));
+    await blocked.context().close();
+  }
+}
+
 try {
+  await characters();
   const page = await fresh(wide);
   const res = await page.goto(target);
   assert.equal(res.status(), 200);
@@ -338,6 +496,7 @@ try {
   await scan.goto(new URL("/world/?model=scan&source=test", base).href);
   await settled(scan);
   assert.equal(await scan.textContent("h1"), "3D scan");
+  assert.equal(await scan.isVisible("#edit"), false);
   assert.equal(await scan.isVisible("#secondary"), false);
   assert.equal(await scan.isVisible("#load"), false);
   assert.deepEqual(

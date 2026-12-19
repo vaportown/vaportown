@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { trial } from "./timing";
-import { dress, outfit } from "./wardrobe";
+import { personalize, frameOf } from "./sculpt";
+import { shapeOf } from "./look";
+import { dress, outfit, type Frame } from "./wardrobe";
 import { readCapture } from "./capture";
-import { unpack, bones, frameCount, record, stride, type Command, type Reply } from "./model";
+import { unpack, bones, frameCount, record, stride, drawSize, type Command, type Reply } from "./model";
 
 type Kernel = {
   memory: WebAssembly.Memory;
@@ -20,8 +22,8 @@ type Kernel = {
 
 const post = (data: Reply, transfer: Transferable[] = []) => self.postMessage(data, { transfer });
 
-async function asset(url: URL, limit: number, compressed = false) {
-  const res = await fetch(url);
+async function asset(url: URL, limit: number, compressed = false, signal?: AbortSignal) {
+  const res = await fetch(url, signal ? { signal } : undefined);
   if (!res.ok || !res.body) throw Error("Missing asset");
   const stream = compressed ? res.body.pipeThrough(new DecompressionStream("gzip")) : res.body;
   const dst = new Uint8Array(limit),
@@ -39,7 +41,9 @@ async function asset(url: URL, limit: number, compressed = false) {
   }
 }
 let source: Uint8Array | undefined,
-  worn = outfit;
+  worn = outfit,
+  shaped = 0,
+  frame: Frame | undefined;
 function load(kernel: Kernel, model: Uint8Array) {
   const base = kernel.reserve(model.length);
   if (!base || kernel.stride() !== stride) throw Error("Wrong kernel");
@@ -78,19 +82,18 @@ let software = 0;
 self.onmessage = async ({ data }: MessageEvent<Command>) => {
   const k = await ready;
   if (!k) return;
-  const start = performance.now();
   try {
     if (data.kind === "blocks") {
-      software = k.inputs(stride + 24 + data.data.length);
+      software = k.inputs(drawSize + data.data.length);
       if (!software) throw Error("Terrain size");
-      new Float32Array(k.memory.buffer, software + 4 * (stride + 24), data.data.length).set(data.data);
+      new Float32Array(k.memory.buffer, software + 4 * drawSize, data.data.length).set(data.data);
     } else if (data.kind === "draw" || data.kind === "probe") {
-      if (!software || data.values.length !== stride + 24) throw Error("Bad frame");
-      new Float32Array(k.memory.buffer, software, stride + 24).set(data.values);
+      if (!software || data.values.length !== drawSize) throw Error("Bad frame");
+      new Float32Array(k.memory.buffer, software, drawSize).set(data.values);
       if (data.kind === "probe") {
         const times = trial(data.reverse, (split) => {
           // Split follows the camera basis, target and scale.
-          new Float32Array(k.memory.buffer, software, stride + 24)[stride + 13] = split;
+          new Float32Array(k.memory.buffer, software, drawSize)[stride + 13] = split;
           if (!k.draw(data.w, data.h)) throw Error("Canvas size");
         });
         post({ kind: "timing", run: data.run, ...times });
@@ -101,9 +104,24 @@ self.onmessage = async ({ data }: MessageEvent<Command>) => {
       const bytes = new Uint8ClampedArray(k.memory.buffer, offset, data.w * data.h * 4).slice();
       post({ kind: "pixels", bytes, w: data.w, h: data.h }, [bytes.buffer]);
     } else if (data.kind === "grid") {
-      const wear = data.wear ?? outfit;
-      const geometry = source && worn !== wear ? load(k, dress(source, wear)) : undefined;
-      worn = wear;
+      const wear = data.wear ?? outfit,
+        shape = data.shape ?? 0;
+      if (source && shapeOf(shape).body && !frame) {
+        try {
+          const bytes = await asset(new URL("./theo.bin", import.meta.url), 400_000, true, AbortSignal.timeout(12_000));
+          frame = frameOf(bytes, source);
+        } catch {
+          post({ kind: "missing-frame" });
+          return;
+        }
+      }
+      const start = performance.now();
+      let geometry;
+      if (source && (worn !== wear || shaped !== shape)) {
+        geometry = load(k, personalize(source, wear, shape, frame));
+        worn = wear;
+        shaped = shape;
+      }
       const n = k.raster(data.level);
       if (!n) throw Error("Voxel budget");
       const cells = software ? new Uint8Array(0) : new Uint8Array(k.memory.buffer, k.output(), n * record).slice();
@@ -112,6 +130,7 @@ self.onmessage = async ({ data }: MessageEvent<Command>) => {
         geometry ? [cells.buffer, geometry.vertices.buffer] : [cells.buffer],
       );
     } else {
+      const start = performance.now();
       const offset = k.clip(data.mode, data.wind, Number(data.physics));
       if (!offset) throw Error("Motion budget");
       const frames = new Float32Array(k.memory.buffer, offset, frameCount * stride).slice();

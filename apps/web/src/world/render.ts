@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { trial } from "./timing";
-import { field, joint, positions, record, state, type Vec } from "./model";
+import { pigment } from "./look";
+import { drawSize, field, joint, positions, record, state, type Vec } from "./model";
 import { headland, terrainVertex, terrainPixel } from "./headland";
 import { skin, surface } from "./shaders";
 
@@ -43,6 +44,7 @@ export type View = {
   breeze: number;
   costume: number;
   split: number;
+  colors?: number;
 };
 export type Camera = {
   screen: [number, number];
@@ -139,7 +141,8 @@ const accents = [
   [1.14, 2.65, 1.82],
 ];
 export function softwarePose(cam: Camera, v: View, p: Float32Array) {
-  const values = new Float32Array(p.length + 24);
+  const values = new Float32Array(drawSize);
+  const c = pigment(v.colors ?? 0);
   values.set(p);
   values.set(
     [
@@ -153,6 +156,10 @@ export function softwarePose(cam: Camera, v: View, p: Float32Array) {
       v.light,
       ...palette[v.costume]!,
       ...accents[v.costume]!,
+      ...c.skin,
+      ...c.hair,
+      ...c.eyes,
+      c.beard,
     ],
     p.length,
   );
@@ -203,6 +210,7 @@ export function renderer(gl: GL) {
       gl.uniform1i(land.loc("blocks"), 1);
       gl.drawArrays(gl.TRIANGLES, 0, 18 * count);
     }
+    const c = pigment(view.colors ?? 0);
     const set = (s: Shader) => {
       uniforms(gl, s, cam, view);
       const loc = s.loc;
@@ -218,6 +226,10 @@ export function renderer(gl: GL) {
       gl.uniform1f(loc("maxSize"), maxSize);
       gl.uniform3fv(loc("dye"), palette[view.costume]!);
       gl.uniform3fv(loc("wrap"), accents[view.costume]!);
+      gl.uniform3fv(loc("skinTone"), c.skin);
+      gl.uniform3fv(loc("hairTint"), c.hair);
+      gl.uniform3fv(loc("irisColor"), c.eyes);
+      gl.uniform1f(loc("beard"), c.beard);
       gl.uniform1i(loc("calves"), 0);
     };
     const stop = Math.round(w * view.split);

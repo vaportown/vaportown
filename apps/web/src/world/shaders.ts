@@ -26,6 +26,9 @@ vec3 rotateBy(vec4 q,vec3 p) {
 const pigment = `
 uniform vec3 dye;
 uniform vec3 wrap;
+uniform vec3 hairTint;
+uniform vec3 irisColor;
+uniform float beard;
 vec3 tint(vec3 p,vec3 color,int mat) {
   float ax=abs(p.x);
   if(mat==0 && p.z>.105 && ax<.084 && p.y>1.53) {
@@ -43,6 +46,27 @@ vec3 tint(vec3 p,vec3 color,int mat) {
     color*=1.+grain*.055*(1.-smoothstep(.65,2.2,length(fwidth(detail))));
   }
 #endif
+  if(mat==0) {
+    // The ponytail has a painted underlayer along the hairline.
+    float roots=(1.-smoothstep(.46,.73,color.r))*max(smoothstep(1.66,1.685,p.y),
+      smoothstep(1.552,1.599,p.y)*(1.-smoothstep(.08,.123,p.z)));
+    color*=mix(skinTone,hairTint,roots);
+    // The lip gap follows the smile. Place pigment in bind space so
+    // whiskers keep their shape as the mouth and neck move.
+    if(beard>0. && p.y>1.512 && p.y<1.64 && p.z>.06) {
+      float h=p.y-1.584;
+      float lip=abs(h)-.009+.003*smoothstep(.014,.029,ax);
+      float upper=(1.-smoothstep(.003,.008,abs(h-.014+.12*ax)))*(1.-smoothstep(.022,.031,ax));
+      float jaw=smoothstep(.05,.081,p.z)*smoothstep(1.514,1.542,p.y)*
+        (1.-smoothstep(-.008,.008,h+.018-.59*ax-.026*smoothstep(.044,.071,ax)));
+      float mask=max(upper,beard<2.5?jaw:0.)*
+        max(smoothstep(.001,.006,lip),smoothstep(.023,.032,ax));
+      float grain=fract(52.982*fract(dot(floor(p.xy*741.),vec2(.06711056,.00583715))));
+      color=mix(color,vec3(.26,.145,.118)*hairTint*(.77+.46*grain),mask*(beard<1.5?.30:.938));
+    }
+  }
+  if(mat==3)color*=min(hairTint,mix(vec3(1.),hairTint,p.y>1.66?.66:.1));
+  if(mat==5)color*=hairTint;
   if(mat==1) {
     color*=dye;
     if (p.z>.069 && ax<.196) {
@@ -85,7 +109,7 @@ vec3 tint(vec3 p,vec3 color,int mat) {
     vec2 q=vec2(ax-.0324,p.y-1.6515);
     float r=length(q);
     float fiber=sin(47.*atan(q.y,q.x+.000001)+1550.*r);
-    vec3 iris=mix(vec3(.425,.288,.169),vec3(.108,.073,.067),smoothstep(.0039,.00575,r));
+    vec3 iris=mix(irisColor,vec3(.108,.073,.067),smoothstep(.0039,.00575,r));
     iris*=1.+.15*fiber;
     iris+=vec3(.042,.063,.027)*(1.-smoothstep(.0003,.0014,abs(r-.004)));
     iris=mix(vec3(.039,.033,.04),iris,smoothstep(.00223,.00272,r));
@@ -101,6 +125,7 @@ vec3 tint(vec3 p,vec3 color,int mat) {
 
 export const skin =
   `
+uniform vec3 skinTone;
 layout(location=0) in vec3 position;
 layout(location=1) in vec2 type;
 layout(location=2) in vec4 shade;
@@ -179,7 +204,7 @@ void main(){
     float closed=smoothstep(.62,.97,action.x);
     if(plain)albedo=mix(albedo,vec3(109.,176.,191.)/255.,closed);
 #ifdef CUBES
-    else albedo=mix(albedo,vec3(.73,.43,.31),closed);
+    else albedo=mix(albedo,vec3(.73,.43,.31)*skinTone,closed);
 #endif
   }
   // Breathing is a field in body space, shared across garment seams.
@@ -202,7 +227,13 @@ void main(){
     // rim. Smooth the closed patch while leaving the lash geometry intact.
     float closing=(1.-smoothstep(.016,.026,length(q*vec2(.91,1.26))))*action.x;
     N=mix(N,rotateBy(qFace,normalize(vec3(q.x*24.+sign(p.x)*.16,q.y*23.,1.)))*eye,closing);
-    if(!plain)albedo=mix(albedo,vec3(.824,.536,.437),closing);
+    // Mesh fragments tint the interpolated patch. Cubes already carry
+    // their final pigment from the vertex stage.
+    vec3 patchTone=vec3(.824,.536,.437);
+#ifdef CUBES
+    patchTone*=skinTone;
+#endif
+    if(!plain)albedo=mix(albedo,patchTone,closing);
   }
   if(mat==4 && N.z<0.) N=-N;
   spin=q;
@@ -240,6 +271,7 @@ export const surface =
 in vec3 albedo;
 #ifndef CUBES
 in vec3 bindPoint;
+uniform vec3 skinTone;
 uniform vec4 action;
 ` +
   pigment +
@@ -261,7 +293,7 @@ void main(){
   vec3 paint=albedo;
 #ifndef CUBES
   if(kind<16.)paint=tint(bindPoint,paint,int(kind));
-  if(kind==2.)paint=mix(paint,vec3(.73,.43,.31),smoothstep(.62,.97,action.x));
+  if(kind==2.)paint=mix(paint,vec3(.73,.43,.31)*skinTone,smoothstep(.62,.97,action.x));
 #endif
   vec3 soft=N*inversesqrt(max(dot(N,N),.00001));
   vec3 n=soft;
