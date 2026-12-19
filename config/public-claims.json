@@ -574,6 +574,7 @@
   ],
   "music.cli": [
     "music/docs/index.html",
+    "music/play/index.html",
     "music/skill.md",
     "llms-full.txt"
   ],

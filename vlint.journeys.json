@@ -312,8 +312,8 @@
       "start": "Run npm run build, then serve the app on a loopback origin with npm --workspace @vaportown/web run preview. Set VAPOR_URL to that origin. The project's pinned Playwright Chromium with WebGL 2 is required; output is muted and the audio is measured at the master.",
       "steps": [
         {
-          "action": "Play the original highlife phrase, then switch to the agent’s edit.",
-          "expect": "Both takes produce sound. The highlighted guitar line follows playback. Copy agent brief includes the edited score command.",
+          "action": "Retry the highlife highlight after an interrupted download. Pause and resume the phrase.",
+          "expect": "One button plays eight bars. The cursor follows both guitar lines and resumes at the paused position.",
           "image": "music-audition.png"
         },
         {
@@ -328,17 +328,17 @@
         },
         {
           "action": "Open Vapor Music from Getting started on a 320 px screen.",
-          "expect": "The style library shows 52 tracks. Search, Play, the highlight, A/B, the copy time button, and the score link fit without horizontal scrolling.",
+          "expect": "The library shows 53 tracks. Search, Play, Highlight, Notes, the copy time button, and the score link fit without horizontal scrolling.",
           "image": "music-start-320.png"
         },
         {
-          "action": "Find two instruments together. Search for Shoegaze, open A/B, and retry a broken download of B.",
-          "expect": "Both takes start on the same edited bar. The title, thumbnail, copied time, and score link agree on the selected take after a retry.",
-          "image": "music-comparison-320.png"
+          "action": "Find two instruments together. Search for Shoegaze, open Notes, and retry a broken score download.",
+          "expect": "The highlight starts at the marked bar. The title, thumbnail, copied time, and download match the score link.",
+          "image": "music-notes-320.png"
         },
         {
-          "action": "Read the listening guide, copy an exercise, and interrupt the switch to B.",
-          "expect": "The exercise includes the original score, writing and sound notes, and sources. A late reply leaves A in place. A blocked clipboard offers selectable text.",
+          "action": "Copy an exercise, then start a different track while the first score loads.",
+          "expect": "The exercise includes the score link, notes, and sources. The second track keeps playing. A blocked clipboard offers selectable text.",
           "image": "music-study.png"
         },
         {

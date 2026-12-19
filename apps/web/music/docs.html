@@ -71,9 +71,9 @@
         <section id="desktop">
           <h2>Open a score on desktop</h2>
           <ol>
-            <li>Choose <strong>Save score</strong> in the <a href="#start">example above</a> or under <strong>Edit score</strong> in the browser player. To start from a published track, open <a href="/music#listen">the library</a>, choose <strong>A/B</strong>, then <strong>Save A</strong> or <strong>Save B</strong>.</li>
+            <li>Choose <strong>Save score</strong> in the <a href="#start">example above</a> or under <strong>Edit score</strong> in the browser player. To start from a published track, open <a href="/music#listen">the library</a>, choose <strong>Notes</strong>, then <strong>Save score</strong>.</li>
             <li>Install <a href="/music">Vapor Music</a>. On a Mac with Apple silicon, drag the app from the disk image into Applications. On Linux x64, extract the archive and run <code>./install.sh</code> in the extracted folder. See the <a href="__DESKTOP_GUIDE__#install">installation notes for this release</a>.</li>
-            <li>In <strong>Project menu</strong>, choose <strong>Open…</strong> and select your <code>.v19</code> file. It opens as A in a separate project, even if you saved B in the browser. Use <strong>Choose project</strong> to return to your previous work.</li>
+            <li>In <strong>Project menu</strong>, choose <strong>Open…</strong> and select your <code>.v19</code> file. It opens in a separate project. Use <strong>Choose project</strong> to return to your previous work.</li>
           </ol>
           <p>The file holds one arrangement, including instrument settings and mix changes. Recordings, alternate takes, and undo history stay outside the file. You can work on your own or <a href="#agents">invite an agent to edit a phrase</a>.</p>
         </section>
@@ -152,10 +152,10 @@
         </section>
         <section id="agents">
           <h2>Write music with a coding agent</h2>
-          <p>Open <a href="/music#style-shoegaze">Gold Window</a> and compare A and B from the same bar. Choose <strong>Copy agent brief</strong> to ask for another version of that phrase. Click the elapsed time to copy a link with the bar number for feedback.</p>
-          <div class="snippet-heading" data-type="ui"><span>Study the edit · Shell</span><button type="button" data-copy="study-notes" hidden>Copy</button></div>
+          <p>Open <a href="/music#style-shoegaze">Gold Window</a> and play the highlight. Open <strong>Notes</strong> and choose <strong>Copy exercise</strong> to give your agent the listening guide and a writing task. Click the elapsed time to copy a link with the bar number for feedback.</p>
+          <div class="snippet-heading" data-type="ui"><span>Read the notes · Shell</span><button type="button" data-copy="study-notes" hidden>Copy</button></div>
           <pre><code id="study-notes">npx -y __MUSIC_PACKAGE__ demo shoegaze notes</code></pre>
-          <p>For the same notes in JSON, read <code>highlight.bar</code> for the listening cue and <code>passage.start</code> for the first bar of the edit. In this piece the edit starts before the highlight.</p>
+          <p>In the JSON output, <code>highlight.bar</code> gives the listening cue. To edit the violin, start at <code>passage.start</code>. In this piece the passage starts before the highlight.</p>
           <h3>Compare takes while you play</h3>
           <p>For a first session, follow the <a href="__DESKTOP_GUIDE__#ask-for-a-take">Blue Atlas walkthrough for this release</a>.</p>
           <p>In the <a href="#desktop">desktop app</a>, loop a phrase and select the bass. In <strong>Agent</strong>, ask for a change you can hear, like “Let the kick play alone on beat one.” Choose <strong>Review</strong> and open <strong>Edit more parts</strong> to include the kick. Check the bars.</p>

@@ -6,7 +6,9 @@ import {createRequire} from 'node:module';
 import {mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
 import {build} from 'esbuild';
+import {check} from 'vapor-music';
 import {instruments} from 'vapor-music/track';
 import {comparisonExamples, compileGuide} from './guide.mjs';
 import {footer, navigation} from './shell.mjs';
@@ -338,41 +340,52 @@ export async function musicAssets() {
   return files;
 }
 
-// Show exactly the eight bars the two buttons play. Keep both parts on
-// one pitch scale so a change in register doesn't disappear on redraw.
-function featuredTake({track, performance, alternate, part, genre, passage, request}, check) {
-  const {start, end, bars} = passage;
-  const phrases = [performance, check(alternate).performance].map(({parts, events}) =>
-    events.filter(e => parts[e.part].id === part && e.t >= start && e.t < end));
-  if (bars !== 8 || phrases.some(notes => !notes.length)) throw Error('Expected two eight-bar guitar phrases');
-  const pitches = phrases.flat().map(e => e.pitch);
-  const low = Math.min(...pitches), range = Math.max(...pitches) - low || 1;
+// Plot the two guitar lines on the same clock as the featured passage.
+function featuredPhrase({score, track, performance, genre, passage, cue, start, bar}) {
+  const {end, bars, startBar} = passage;
+  if (start !== passage.start || bars !== 8 || bar !== startBar + 1) throw Error('Expected an eight-bar highlight');
+  // The next guitar stroke anticipates the bar line. End the score here so it
+  // cannot sound, even when the tab's timer is late. Keep the preceding bars
+  // for the seeded timing, inherited parts, and room sound at the first beat.
+  const next = performance.sections[passage.index + 1];
+  const cut = next ? score.indexOf('/' + next.name + '=') : score.length;
+  const preview = check(score.slice(0, cut));
+  if (cut < 1 || preview.warnings.length || preview.performance.seconds !== end ||
+      !isDeepStrictEqual(preview.performance.events, performance.events.filter(e => e.section <= passage.index)))
+    throw Error('The featured phrase must preserve every note through its last bar');
   const x = time => Math.round(800 * time / (end - start));
-  const takes = phrases.map((notes, i) => {
-    const take = i ? 'B' : 'A';
+  const lines = ['lead', 'reply'].map(id => {
+    const notes = performance.events.filter(e => performance.parts[e.part].id === id && e.section === passage.index);
+    if (!notes.length) throw Error('Missing guitar part ' + id);
+    const pitches = notes.map(e => e.pitch);
+    const low = Math.min(...pitches), range = Math.max(...pitches) - low || 1;
     const path = notes.map(({t, d, pitch}) =>
-      `M${x(t - start)} ${Math.round(53 - 46 * (pitch - low) / range)}h${Math.max(5, x(d) - 1)}`).join('');
-    return `<button type="button" class="phrase" disabled data-phrase="${take}" aria-pressed="false">
-        <span class="symbol" aria-hidden="true"></span>
-        <span class="phrase-name">${take} · ${i ? 'Edit' : 'Original'}</span>
-        <span class="line"><svg viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true">
-          <path stroke="currentColor" stroke-width="5" stroke-linecap="round" d="${path}"/>
-        </svg></span>
-      </button>`;
+      `M${x(t - start)} ${Math.round(49 - 40 * (pitch - low) / range)}h${Math.max(5, x(d) - 1)}`).join('');
+    return `<svg viewBox="0 0 800 58" preserveAspectRatio="none" aria-hidden="true">
+          <path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="${path}"/>
+        </svg>`;
   });
-  return `<figure class="audition" data-piece="${escapeXml(genre)}" data-end="${end}">
+  return `<figure class="audition" data-piece="${escapeXml(genre)}" data-cut="${cut}" data-end="${end}">
       <figcaption data-type="ui">${escapeXml(track.title)} <span>Highlife · ${track.tempo} BPM</span></figcaption>
-      <p><strong>Request for B</strong> <q>${escapeXml(request)}</q></p>
-      ${takes.join('\n')}
-      <div class="follow"><a href="#style-${escapeXml(genre)}">Study the arrangement →</a>
-        <button id="copy-brief" type="button" disabled>Copy agent brief</button></div>
+      <p>${escapeXml(cue)}</p>
+      <button type="button" class="phrase" disabled aria-pressed="false">
+        <span class="symbol" aria-hidden="true"></span>
+        <span class="phrase-name">Play 8 bars</span>
+        <span class="phrase-time">${formatTime(end - start)}</span>
+        <span class="line">${lines.join('\n')}</span>
+      </button>
+      <span id="phrase-status" role="status"></span>
+      <div class="follow">
+        <a href="#style-${escapeXml(genre)}">Full track and notes →</a>
+        <span>Bars ${bar}–${startBar + bars}</span>
+      </div>
     </figure>`;
 }
 
 // Both the thumbnail and the player use the events compiled from the linked score.
-async function demoRows(demos, base) {
+async function demoRows(demos) {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
-  const {check, styleNames} = await import(pathToFileURL(path.join(root, 'index.mjs')));
+  const {styleNames} = await import(pathToFileURL(path.join(root, 'index.mjs')));
   const rows = [];
   const missing = new Set([...styleNames, 'chamber-ambient']), published = new Set();
   const scores = path.join(publicRoot, 'music-assets/scores');
@@ -396,7 +409,7 @@ async function demoRows(demos, base) {
     return '/music-assets/scores/' + thumbnail;
   }
   for (const demo of demos) {
-    const {score, sha256, archived, style, cue, genre, family, start, passage, part, request, production, track, performance, alternate} = demo;
+    const {score, sha256, archived, style, cue, genre, family, start, bar, passage, production, track, performance} = demo;
     published.add(sha256 + '.txt');
     await writeFile(path.join(scores, sha256 + '.txt'), score);
     if (archived) continue;
@@ -406,8 +419,7 @@ async function demoRows(demos, base) {
     if (!Number.isFinite(start) || start < 0 || start >= seconds) throw Error('Invalid highlight for ' + sha256);
     if (track.by) throw Error('A named composer conflicts with the generator credit for ' + sha256);
     const players = parts.filter(p => !p.hidden);
-    const first = passage.startBar + 1, last = passage.startBar + passage.bars;
-    const label = escapeXml(passage.name + ' · Bars ' + first + '–' + last + ' · ' + part);
+    const label = escapeXml(passage.name + ' · Bar ' + bar);
     const settings = [passage.keyLabel, passage.meter.join('/'), track.space[0]?.name].filter(Boolean);
     const {writing, sound, tryIt, sources} = demo.study;
     const references = sources.map(({title, url}) =>
@@ -419,16 +431,15 @@ async function demoRows(demos, base) {
     rows.push(`<li id="style-${escapeXml(genre)}" data-genre="${escapeXml(genre)}" data-family="${escapeXml(family)}" data-style="${escapeXml(style)}">
       <button class="listen" type="button" disabled aria-pressed="false" aria-label="Play ${title}" data-seconds="${seconds}">
         <span class="number">${number}</span><span class="symbol" aria-hidden="true"></span>
-        <span class="track"><strong>${title}</strong><small>${escapeXml(style)} · ${track.tempo}&nbsp;BPM</small></span>
+        <span class="track"><strong>${title}</strong><small>${escapeXml(style)} <span>${track.tempo}&nbsp;BPM</span></small></span>
       </button>
       <div class="roll" role="slider" aria-label="Seek in ${title}" data-bars="[${bars.join(',')}]">
-        <img alt="" data-src="${await thumbnailFor(performance)}" data-alternate="${await thumbnailFor(check(alternate).performance)}" decoding="async" />
-        <span class="edit-range" style="left: ${100 * passage.start / seconds}%; width: ${100 * (passage.end - passage.start) / seconds}%" aria-hidden="true"></span>
+        <img alt="" data-src="${await thumbnailFor(performance)}" decoding="async" />
         <span class="marker" style="left: ${100 * start / seconds}%" aria-hidden="true"></span>
       </div>
       <div class="tools">
-        <button type="button" class="highlight" disabled data-start="${start}" aria-label="Play highlight of ${title} at ${formatTime(start)}">Highlight ${formatTime(start)}</button>
-        <button type="button" class="compare" disabled aria-controls="study-${number}" aria-expanded="false" aria-label="A/B and notes for ${title}">A/B<span> &amp; notes</span></button>
+        <button type="button" class="highlight" disabled data-start="${start}" aria-label="Play highlight of ${title} at ${formatTime(start)}">Highlight<span>${formatTime(start)}</span></button>
+        <button type="button" class="notes" disabled aria-controls="study-${number}" aria-expanded="false" aria-label="Notes for ${title}">Notes</button>
       </div>
       <span class="cue" data-type="reading">${escapeXml(cue)}</span>
       <button type="button" class="stamp" disabled aria-label="Copy track and time for ${title}" title="Copy track and time">
@@ -436,38 +447,22 @@ async function demoRows(demos, base) {
         <svg width="14" height="14" aria-hidden="true"><use href="#copy"/></svg>
       </button>
       <a class="open-score" href="/music/s/${sha256}" aria-label="Open score for ${title}">Open<span> score</span> →</a>
-      <div class="study" hidden id="study-${number}" data-alternate="${sha(alternate)}" data-start="${passage.start}">
-        <div>
-          <h3 id="passage-${number}" class="passage">${label}</h3>
-          <div class="takes" role="group" aria-label="Play ${title} from bar ${first}">
-            <button type="button" data-take="A" aria-pressed="true" aria-keyshortcuts="1">A · Original</button>
-            <button type="button" data-take="B" aria-pressed="false" aria-keyshortcuts="2">B · Edit</button>
-          </div>
-          <small class="shortcut" data-type="reading">Press 1 or 2 to start at bar ${first}.</small>
-          <p class="request">${escapeXml(request)}</p>
-          <button type="button" class="brief">Copy agent brief<svg width="14" height="14" aria-hidden="true"><use href="#copy"/></svg></button>
-          <div class="score-files" data-type="ui">
-            <a download="${file}-A.v19" href="/music-assets/scores/${sha256}.txt" aria-label="Save A score for ${title}">Save A</a>
-            <a download="${file}-B.v19" href="${base}/takes/${sha(alternate)}.txt" aria-label="Save B score for ${title}">Save B</a>
-            <a href="/music/docs#desktop">Desktop guide</a>
-          </div>
+      <div class="study" hidden id="study-${number}">
+        <div class="score-files" data-type="ui">
+          <h3 class="passage">Highlight · ${label}</h3>
+          <a download="${file}.v19" href="/music-assets/scores/${sha256}.txt" aria-label="Save score for ${title}">Save score</a>
+          <a href="/music/docs#desktop">Desktop guide</a>
         </div>
-        <div>
-          <h3>Production notes</h3>
-          <p class="production">${escapeXml(production)}</p>
-          <p class="patches" data-type="ui" data-ids="${escapeXml(players.map(p => p.inst).join(' '))}">${escapeXml([...settings, ...new Set(players.map(p => p.name))].join(' · '))}</p>
+        <div class="guide">
+          <section><h3>Writing</h3><p>${escapeXml(writing)}</p></section>
+          <section><h3>Sound</h3><p>${escapeXml(sound)}</p></section>
+          <section><h3>Production notes</h3><p class="production">${escapeXml(production)}</p></section>
+          <section><h3>Try it</h3><p>${escapeXml(tryIt)}</p>
+            <button type="button" class="exercise">Copy exercise<svg width="14" height="14" aria-hidden="true"><use href="#copy"/></svg></button>
+          </section>
         </div>
-        <details class="guide">
-          <summary>Listening guide and exercise</summary>
-          <div>
-            <section><h3>Writing</h3><p>${escapeXml(writing)}</p></section>
-            <section><h3>Sound</h3><p>${escapeXml(sound)}</p></section>
-            <section><h3>Try it</h3><p>${escapeXml(tryIt)}</p>
-              <button type="button" class="exercise">Copy exercise<svg width="14" height="14" aria-hidden="true"><use href="#copy"/></svg></button>
-            </section>
-          </div>
-          <div class="sources" data-type="ui"><h3>Sources</h3>${references.join('')}</div>
-        </details>
+        <p class="patches" data-type="ui" data-ids="${escapeXml(players.map(p => p.inst).join(' '))}">${escapeXml([...settings, ...new Set(players.map(p => p.name))].join(' · '))}</p>
+        <div class="sources" data-type="ui"><h3>Sources</h3>${references.join('')}</div>
       </div>
     </li>`);
   }
@@ -483,9 +478,6 @@ export async function prepareMusic() {
   const {version} = require('vapor-music/package.json');
   const files = await musicAssets();
   const demos = await demoCatalog();
-  // Alternate takes belong to this release. Only the published mixes get
-  // permanent /music/s/ links. Both downloads are verified before playback.
-  for (const {alternate} of demos) if (alternate) files.set('takes/' + sha(alternate) + '.txt', Buffer.from(alternate));
   // The complete module graph, including both worker entry points, shares one immutable URL.
   const fingerprint = createHash('sha256');
   for (const name of [...files.keys()].sort()) fingerprint.update(name + '\0' + sha(files.get(name)) + '\n');
@@ -545,13 +537,12 @@ export async function prepareMusic() {
     await writeFile(path.join(directory, 'index.html'), replaceTokens(template).replaceAll('__DESKTOP_GUIDE__', guideUrl));
   }
 
-  const {check} = await import('vapor-music');
   const landing = replaceTokens(await readFile(path.join(source, 'landing.html'), 'utf8'))
-    .replace('__FEATURE__', () => featuredTake(demos.find(d => d.genre === 'highlife'), check))
+    .replace('__FEATURE__', () => featuredPhrase(demos.find(d => d.genre === 'highlife')))
     .replaceAll('__MUSIC_STYLES__', String(demos.filter(d => !d.archived).length))
     .replaceAll('__DESKTOP_DOWNLOAD__', `${repo}/releases/download/${desktopTag}`)
     .replaceAll('__DESKTOP_RELEASE__', `${repo}/releases/tag/${desktopTag}`);
-  const rows = await demoRows(demos, base);
+  const rows = await demoRows(demos);
   await writeFile(path.join(publicRoot, 'music', 'index.html'), landing.replace('__DEMOS__', () => rows));
 
   const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = catalog;

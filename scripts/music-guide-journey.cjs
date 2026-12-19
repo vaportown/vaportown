@@ -131,30 +131,46 @@ async function verifyGuide({base, browser, watch, ready, image, sounding, pick, 
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
 
     const audition = page.locator('.audition');
-    await audition.getByRole('button', {name:'A · Original'}).click();
-    await sounding(page);
-    await audition.getByRole('button', {name:'B · Edit'}).click();
-    await page.waitForFunction(() => {
+    const phrase = audition.locator('button');
+    assert.equal(await phrase.count(), 1);
+    assert.equal(await phrase.getAttribute('aria-label'), 'Play 8 bars of Save Me a Seat');
+    assert.equal(await audition.locator('.line svg').count(), 2);
+    await page.route('**/music-assets/scores/*.txt', route => route.abort(), {times: 1});
+    await phrase.click();
+    await audition.locator('[role=status]').filter({hasText: 'retry'}).waitFor();
+    assert.equal(await phrase.getAttribute('aria-pressed'), 'false');
+    assert.equal(await phrase.getAttribute('aria-busy'), null);
+    await phrase.click();
+    const progressing = after => page.waitForFunction(at => {
       const card = document.querySelector('.audition');
-      return card.querySelector('[data-phrase=B][aria-pressed=true]:not([aria-busy])') &&
-        parseFloat(card.style.getPropertyValue('--position')) > .5;
-    });
+      return card.querySelector('.phrase[aria-pressed=true]:not([aria-busy])') &&
+        parseFloat(card.style.getPropertyValue('--position')) > at;
+    }, after);
+    await progressing(3);
     await sounding(page);
-    await image(page, 'music-audition.png');
-    await audition.getByRole('button', {name:'B · Edit'}).click();
+    await phrase.click();
     assert.equal(await page.locator('#pause').isVisible(), false);
-    await page.locator('#copy-brief').click();
-    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /demo highlife b/);
+    const stopped = await audition.evaluate(el => parseFloat(el.style.getPropertyValue('--position')));
+    assert.ok(stopped > 0 && stopped < 100);
+    // Capturing a frame can take longer than the excerpt on a busy runner.
+    await image(page, 'music-audition.png');
+    await phrase.click();
+    await progressing(stopped + .25);
+    await sounding(page);
+    await progressing(95);
+    await audition.locator('.phrase[aria-pressed=false]').waitFor({timeout: 10000});
+    assert.equal(await audition.evaluate(el => el.style.getPropertyValue('--position')), '');
+    assert.ok(await page.locator('#pause').isHidden());
     // A second tap on the same study keeps the hash. It must undo a
     // filter that hid the study in the meantime.
     const follow = audition.locator('a[href^="#style-"]');
     const study = page.locator(await follow.getAttribute('href'));
     await follow.click();
-    await study.locator('.compare[aria-expanded=true]').waitFor();
+    await study.locator('.notes[aria-expanded=true]').waitFor();
     await page.locator('#query').fill('absent-from-this-set');
     assert.ok(await study.isHidden());
     await follow.click();
-    await study.locator('.compare[aria-expanded=true]').waitFor();
+    await study.locator('.notes[aria-expanded=true]').waitFor();
     assert.equal(await page.locator('#query').inputValue(),'');
     await page.locator('#destinations a[href="/music/docs"]').click();
     await page.locator('html[data-docs=ready] .cm-content').waitFor();

@@ -6,23 +6,22 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { loadScore } from "../../apps/web/music/open/catalog.mjs";
 
-test("interrupted or damaged takes cannot replace a verified score while comparing bars", async t => {
+test("interrupted or damaged tracks cannot replace the selected library score", async t => {
   const a = "v19.Phrase/keys:piano/A=chords:C;keys:C4";
-  const b = a.replace("C4", "E4");
+  const b = "v19.Answer/keys:piano/A=chords:C;keys:E4";
   const hash = (score: string) => createHash("sha256").update(score).digest("hex");
   let received = Promise.withResolvers<Response>();
   // Let the transport finish even after a switch, as can happen while
   // Web Crypto is verifying a complete response from the local cache.
-  t.mock.method(globalThis, "fetch", (url: URL | string) => {
-    const path = String(url);
-    if (path.startsWith("/")) assert.equal(path, "/music-assets/scores/" + hash(a) + ".txt");
-    else assert.ok(path.endsWith("/takes/" + hash(b) + ".txt"));
-    return received.promise;
-  });
+  const fetch = t.mock.method(globalThis, "fetch", () => received.promise);
+  await assert.rejects(loadScore("missing"), /Invalid score address/);
+  await assert.rejects(loadScore(hash(a), AbortSignal.abort()), { name: "AbortError" });
+  assert.equal(fetch.mock.callCount(), 0);
   function request(score: string) {
     const controller = new AbortController();
     const reply = received = Promise.withResolvers<Response>();
-    const result = loadScore(hash(score), controller.signal, score === b);
+    const result = loadScore(hash(score), controller.signal);
+    assert.equal(fetch.mock.calls.at(-1)?.arguments[0], "/music-assets/scores/" + hash(score) + ".txt");
     return { controller, reply, result };
   }
   for (const first of [a, b]) {

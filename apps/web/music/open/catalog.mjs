@@ -35,10 +35,10 @@ export function findTracks(tracks, query, filter = '') {
   return exact.concat(related, notes);
 }
 
-export async function loadScore(hash, signal, alternate = false) {
+export async function loadScore(hash, signal) {
   if (!/^[a-f0-9]{64}$/.test(hash)) throw Error('Invalid score address');
   signal?.throwIfAborted();
-  const path = alternate ? new URL('../takes/' + hash + '.txt', import.meta.url) : '/music-assets/scores/' + hash + '.txt';
+  const path = '/music-assets/scores/' + hash + '.txt';
   const response = await fetch(path, {signal});
   if (!response.ok) throw Error('Missing score');
   const bytes = await response.arrayBuffer();
