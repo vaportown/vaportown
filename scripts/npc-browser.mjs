@@ -121,6 +121,46 @@ try {
           await page.locator("#squatDepth").press("End");
           await page.click("#side");
           await canvas.screenshot({path:`apps/web/dist/scan-squat-${width}.png`,timeout:5000});
+          for (const move of ["walk","march","pulse","calf","hinge","chair"]) {
+            await page.selectOption("#scanMotion",move);
+            if (move==="chair") assert.ok(await page.isDisabled("#squatPlay"));
+            else {
+              await page.click("#squatPlay");
+              await page.waitForFunction(()=>Number(document.querySelector("#squatDepth").value)>10);
+              await page.click("#squatPlay");
+              await page.locator("#squatDepth").press("End");
+            }
+            await canvas.screenshot({path:`apps/web/dist/scan-${move}-${width}.png`,timeout:5000});
+          }
+          await page.click('[aria-controls="scanAnatomy"]');
+          await page.selectOption("#layer","muscle");
+          await page.click("#front");
+          await page.waitForFunction(()=>document.querySelector("#knees").textContent.includes("°"));
+          await page.evaluate(()=>scrollTo(0,0));
+          await save("muscle");
+          await page.selectOption("#layer","off");
+          await page.click('[aria-controls="scanPlayback"]');
+          await page.locator("#scanRange").press("Home");
+          assert.equal(await page.textContent("#extent"),"0%");
+          await page.selectOption("#scanMotion","walk");
+          await page.locator("#scanRange").press("End");
+          await page.click("#squatPlay");
+          await page.click("#performance summary");
+          await page.click("#measure");
+          await page.waitForFunction(()=>document.querySelector("#timing").textContent.includes("p95"));
+          console.log(width,await page.textContent("#timing"));
+          await page.click("#squatPlay");
+          await page.selectOption("#scanMotion","squat");
+          await page.click('[aria-controls="scanFabric"]');
+          await page.selectOption("#support","1");
+          await page.click("#front");
+          await canvas.scrollIntoViewIfNeeded();
+          const bounds=await canvas.boundingBox();
+          await page.mouse.move(bounds.x+bounds.width*.535,bounds.y+bounds.height*.58);
+          await page.mouse.down();
+          await page.waitForFunction(()=>parseFloat(document.querySelector("#fabricDepth").textContent)>1);
+          await page.mouse.up();
+          await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector("#fabricDepth").textContent))<.1);
         } else assert.ok(await page.isHidden("#stance"));
         await page.click("#face");
         await canvas.screenshot({ path: `apps/web/dist/${id}-${width}.png`, timeout: 5000 });

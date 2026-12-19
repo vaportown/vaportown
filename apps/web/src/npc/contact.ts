@@ -39,3 +39,39 @@ export class Contact {
     this.inner += this.innerSpeed / 240;
   }
 }
+
+// A local tensioned fabric patch over a compliant foundation. Displacements
+// are normal to the rest surface; the pinned boundary is outside the press.
+export class FabricPatch {
+  private static readonly width = 13;
+  private readonly displacement = new Float64Array(169);
+  private readonly velocity = new Float64Array(169);
+  private readonly profile = Float64Array.from({length:169},(_,i) =>
+    Math.max(0,1-((i%13-6)**2+(Math.floor(i/13)-6)**2)/36)**3);
+  get depth() {return this.displacement[84]!;}
+
+  step(contact: Contact, material: Material, load: number, tension: number) {
+    const p=this.displacement, v=this.velocity, n=FabricPatch.width;
+    const k=Number.isFinite(tension) ? Math.min(1,Math.max(0,tension)) : 0;
+    const pressure=Number.isFinite(load) ? Math.min(1,Math.max(0,load)) : 0;
+    let reaction=0;
+    for (let y=1;y<n-1;y++) for (let x=1;x<n-1;x++) {
+      const i=y*n+x;
+      const w=this.profile[i]!;
+      const stretch = (p[i-1]!+p[i+1]!-2*p[i]!)*.6 + (p[i-n]!+p[i+n]!-2*p[i]!);
+      const compression=Math.max(0,p[i]!-contact.depth*w);
+      const force=material.compliance*pressure*w - 6*compression + 3*k*stretch;
+      v[i] = v[i]! + (force*1600-62*v[i]!)/240;
+      if (i===84) reaction=6*compression/material.compliance;
+    }
+    for (let i=0;i<p.length;i++) p[i] = p[i]! + v[i]!/240;
+    contact.step(material,reaction);
+  }
+
+  sample(u:number,v:number) {
+    const x=6+6*Math.max(-1,Math.min(1,u)), y=6+6*Math.max(-1,Math.min(1,v));
+    const a=Math.min(11,Math.floor(x)), b=Math.min(11,Math.floor(y));
+    const row=(i:number)=>this.displacement[i]!*(1-x+a)+this.displacement[i+1]!*(x-a);
+    return row(b*13+a)*(1-y+b)+row((b+1)*13+a)*(y-b);
+  }
+}

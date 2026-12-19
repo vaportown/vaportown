@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { bindArms } from "./arm";
 import { gallery } from "./gallery";
-import { Contact, tissue } from "./contact";
+import { Contact, FabricPatch, tissue } from "./contact";
 import { makePose } from "./pose";
 import { scanViewer } from "./scans";
 import { finish, lightStudio } from "./studio";
@@ -100,6 +100,10 @@ async function start() {
   let cursor = 0, playing = false, phase = 0, angle = 0;
   let pointer: number | null = null, held = false, originX = 0, originY = 0;
   let spring = new Contact();
+  let fabric: FabricPatch | undefined;
+  const support = element("support") as HTMLSelectElement;
+  support.onchange = () => clear();
+  const across = new T.Vector3(), along = new T.Vector3();
   let dirty = true, moving = false, impulse = 0;
   const patches: { mesh: T.SkinnedMesh; indices: number[]; weights: number[] }[] = [];
   const cyclic = () => !["squat","curl","raise"].includes(move.value);
@@ -109,7 +113,7 @@ async function start() {
 
   function response() {
     return scanning
-      ? tissue(center.x,center.y,center.z,"squat",scans.squatFraction * 60)
+      ? scans.response(center)
       : tissue(center.x,center.y,center.z,move.value,angle);
   }
 
@@ -166,10 +170,14 @@ async function start() {
       const radius = response().radius;
       indices.forEach((id, i) => {
         const w = weights[i]!;
-        const displacement = spring.depth * w + spring.inner * (Math.sqrt(w) - w);
+        let displacement = spring.depth * w + spring.inner * (Math.sqrt(w) - w);
         n.fromBufferAttribute(original, id);
         point.fromBufferAttribute(base, id);
         tangent.subVectors(point, center).projectOnPlane(n);
+        if (fabric) {
+          const u = tangent.dot(across)/radius, v = tangent.dot(along)/radius;
+          displacement = fabric.sample(u,v)*T.MathUtils.smoothstep(w,0,.01);
+        }
         point.addScaledVector(n, -displacement);
         const slope = (6 * (spring.depth - spring.inner) * w ** (2 / 3) + 3 * spring.inner * w ** (1 / 6)) / radius ** 2;
         n.addScaledVector(tangent, -slope).normalize();
@@ -184,6 +192,7 @@ async function start() {
     held = moving = false;
     impulse = 0;
     spring = new Contact();
+    fabric = undefined;
     deform();
     patches.length = 0;
     anchor = undefined;
@@ -211,6 +220,12 @@ async function start() {
     const local = (i: number) => new T.Vector3().fromBufferAttribute(base, i);
     center.copy(local(a)).multiplyScalar(bary.x).addScaledVector(local(b), bary.y).addScaledVector(local(c), bary.z);
     const m = response();
+    if (scanning && Number(support.value)>0 && center.y>.19 && center.y<.86) {
+      fabric = new FabricPatch();
+      const normal = new T.Triangle(local(a),local(b),local(c)).getNormal(new T.Vector3());
+      across.crossVectors(Math.abs(normal.y)>.95 ? new T.Vector3(1,0,0) : new T.Vector3(0,1,0),normal).normalize();
+      along.crossVectors(normal,across);
+    }
     element("region").textContent = m.region;
     // Bind the footprint in rest space so it moves with the limb, not the camera.
     for (const layer of layers) {
@@ -325,6 +340,7 @@ async function start() {
     resolution();
     load.value = "60";
     input("scanLoad").value = "60";
+    support.value = "0";
     element("level").textContent = "60%";
     changeMovement();
     view(.42);
@@ -346,6 +362,25 @@ async function start() {
   let last = performance.now(), remainder = 0, tail = 0;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let previousBlink = 0;
+  const benchmark = element("measure") as HTMLButtonElement;
+  const result = element("timing");
+  let intervals: number[] | undefined, previousRender = 0;
+  function finishBenchmark() {
+    intervals = undefined;
+    benchmark.disabled = false;
+  }
+  benchmark.onclick = () => {
+    intervals = [];
+    previousRender = 0;
+    benchmark.disabled = true;
+    result.textContent = "Measuring 120 frames...";
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && intervals) {
+      finishBenchmark();
+      result.textContent = "Interrupted. Run again in the foreground.";
+    }
+  });
   function frame(now: number) {
     const dt = Math.min(.08, (now - last) / 1000);
     last = now;
@@ -378,7 +413,9 @@ async function start() {
       const pressure = (scanning ? input("scanLoad") : load).valueAsNumber / 100;
       remainder += dt;
       while (remainder >= 1 / 240) {
-        spring.step(m, held || impulse > 0 ? pressure : 0);
+        const load = held || impulse > 0 ? pressure : 0;
+        if (fabric) fabric.step(spring,m,load,Number(support.value));
+        else spring.step(m,load);
         if (impulse > 0) impulse--;
         history[cursor] = spring.depth;
         cursor = (cursor + 1) % history.length;
@@ -389,11 +426,17 @@ async function start() {
       moving = held || tail > 0;
       dirty = true;
     }
-    if (dirty) {
+    if (dirty || intervals) {
       bones.visible = !scanning && input("skeleton").checked;
       if (anchor) dot.position.copy(anchor());
       element("depth").textContent = `${(Math.abs(spring.depth) < .00005 ? 0 : spring.depth * 1000).toFixed(1)} mm`;
-      if (scanning) element("scanDepth").textContent = element("depth").textContent;
+      if (scanning) {
+        element("scanDepth").textContent = element("depth").textContent;
+        element("deepDepth").textContent = `${(Math.abs(spring.inner)<.00005 ? 0 : spring.inner*1000).toFixed(1)} mm`;
+        element("scanRegion").textContent = anchor ? response().region : "None";
+        element("fabricDepth").textContent = fabric ? `${(fabric.depth*1000).toFixed(1)} mm` :
+          support.value==="0" ? "Off" : "Ready";
+      }
       trace.clearRect(0, 0, 600, 138);
       trace.strokeStyle = "#729987";
       trace.fillStyle = "#729987";
@@ -404,6 +447,17 @@ async function start() {
       trace.lineWidth = 3;
       trace.stroke();
       renderer.render(scene, camera);
+      if (intervals) {
+        if (previousRender) intervals.push(now-previousRender);
+        previousRender = now;
+        if (intervals.length === 150) {
+          const times = intervals.slice(30).sort((a,b)=>a-b);
+          const fps = 120000/times.reduce((a,b)=>a+b,0);
+          result.textContent = `${sceneCanvas.width} × ${sceneCanvas.height} · ${fps.toFixed(1)} fps · ` +
+            `median ${times[59]!.toFixed(1)} ms · p95 ${times[113]!.toFixed(1)} ms`;
+          finishBenchmark();
+        }
+      }
       dirty = false;
     }
     requestAnimationFrame(frame);

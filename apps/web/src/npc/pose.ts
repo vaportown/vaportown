@@ -1,4 +1,5 @@
 import { MathUtils, Matrix4, Object3D, Quaternion, SkinnedMesh, Vector3 } from "three";
+import { stepPath } from "./stance";
 
 // The MPFB suit and neck have different weights at the collar. Give both
 // surfaces the same transition from torso to clavicle to sleeve in bind space.
@@ -53,6 +54,12 @@ export function makePose(root: Object3D) {
   const pitch = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), a);
   const ankle = point("LeftFoot");
   const toe = point("LeftToeBase").sub(ankle);
+  const sole: Vector3[] = [];
+  root.traverse(node => {
+    if (!(node instanceof SkinnedMesh) || !node.material.name.endsWith(".body")) return;
+    const p = node.geometry.getAttribute("position");
+    for (let i=0;i<p.count;i++) if (p.getY(i)<.03) sole.push(new Vector3().fromBufferAttribute(p,i).sub(ankle));
+  });
   return (movement: string, angle: number, amplitude = 1) => {
     const a = MathUtils.degToRad(angle);
     const phase = angle * Math.PI / 50;
@@ -76,7 +83,7 @@ export function makePose(root: Object3D) {
     orient("Spine1", pitch(lean + .04 * arch));
     orient("Spine2", pitch(lean + .38 * arch));
     orient("Neck", pitch(table ? 1.25 + .72 * arch : .05 * bend));
-    const stride = Math.sin(phase) * .20 * amplitude;
+    const stride = stepPath(angle/100,.36*amplitude,0).z;
     const walkHeight = .853 - .026 * (stride / .2) ** 2;
     for (const [side, sign] of [["Left", 1], ["Right", -1]] as const) {
       const leg = (name: string, child: string, r: number) => {
@@ -97,9 +104,8 @@ export function makePose(root: Object3D) {
         orient(side + "Foot", pitch(2.43));
       } else if (walk) {
         // Solve the knee from the two segment lengths and a moving ankle target.
-        const swing = Math.max(0, sign * Math.cos(phase));
-        const h = walkHeight - .079 * swing ** 2 * amplitude;
-        const z = stride * sign;
+        const {y: lift,z} = stepPath(angle/100 + (sign < 0 ? .5 : 0),.36*amplitude,.079*amplitude);
+        const h = walkHeight - lift;
         const segment = (p: string, q: string) => {
           const delta = positions.get(side + p)!.clone().sub(positions.get(side + q)!);
           return Math.hypot(delta.y, delta.z);
@@ -111,7 +117,7 @@ export function makePose(root: Object3D) {
         const offset = (u: number, v: number) => Math.acos(MathUtils.clamp((reach ** 2 + u ** 2 - v ** 2) / (2 * u * reach), -1, 1));
         leg("UpLeg", "Leg", alpha + offset(thigh, shin));
         leg("Leg", "Foot", alpha - offset(shin, thigh));
-        orient(side + "Foot", pitch(.26 * swing));
+        orient(side + "Foot", pitch(2.7 * lift));
       }
       // Share elevation with the clavicle. aim() below still targets the
       // requested upper-arm angle in world space, not relative to this lift.
@@ -142,9 +148,17 @@ export function makePose(root: Object3D) {
       }
     }
     if (floor) root.position.copy(new Vector3(0, .049, table ? -.04 : .27).sub(point("LeftLeg"))).setX(0);
-    else if (walk) root.position.copy(new Vector3(0, .071 + walkHeight, 0).sub(point("LeftUpLeg"))).setX(0);
+    else if (walk) root.position.copy(new Vector3(0, .073 + walkHeight, 0).sub(point("LeftUpLeg"))).setX(0);
     else root.position.copy(ankle.clone().sub(point("LeftFoot")));
-    if (movement === "calf") root.position.add(toe).sub(toe.clone().applyQuaternion(pitch(.46 * amplitude * cycle)));
+    if (movement === "calf") {
+      const r = .46 * amplitude * cycle;
+      root.position.add(toe).sub(toe.clone().applyQuaternion(pitch(r)));
+      // ToeBase is above the sole. Support the lowest point of the rotating forefoot.
+      const c = Math.cos(r), s = Math.sin(r);
+      let low=Infinity;
+      for (const p of sole) low=Math.min(low,p.y*c-p.z*s);
+      if (sole.length) root.position.y = -low - positions.get("LeftFoot")!.y;
+    }
     root.updateMatrixWorld(true);
     const thigh = point("LeftUpLeg").sub(point("LeftLeg"));
     const shin = point("LeftLeg").sub(point("LeftFoot"));
