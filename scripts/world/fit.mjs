@@ -48,7 +48,7 @@ const denim = [49, 60, 84],
 // Use a decaying harmonic extension of the measured error at the five
 // exposed loops. This moves the nearest rows of the reference into line
 // with the sample without pulling the torso toward the suit's silhouette.
-function surface(base, quads) {
+function surface(base, quads, reference) {
   const ids = [...new Set(quads.flat())],
     neighbors = new Map(ids.map((id) => [id, new Set()]));
   for (const q of quads)
@@ -78,7 +78,7 @@ function surface(base, quads) {
       ids.map((i) => {
         const p = points.get(i),
           [x, y, z] = p;
-        const chest = smooth(y, 1.22, 1.25) * (1 - smooth(y, 1.29, 1.33)) * smooth(z, 0.134, 0.18);
+        const chest = reference ? 0 : smooth(y, 1.22, 1.25) * (1 - smooth(y, 1.29, 1.33)) * smooth(z, 0.134, 0.18);
         const pelvis = smooth(y, 0.74, 0.79) * (1 - smooth(y, 0.85, 0.9)) * (1 - smooth(Math.abs(x), 0.032, 0.06));
         return [i, lerp(p, mean(i, points), Math.max(chest, pelvis) * 0.62)];
       }),
@@ -89,8 +89,16 @@ function surface(base, quads) {
     const [x, y, z] = p;
     const d = Math.hypot(Math.abs(x) - 0.096, y - 1.269);
     const w = smooth(z, 0.126, 0.174) * (1 - smooth(d, 0.037, 0.082));
-    p[2] += (0.197 - 6.9 * d * d - z) * w;
+    if (!reference) p[2] += (0.197 - 6.9 * d * d - z) * w;
   }
+  // Fit Theo's chest between the common waist, armpits and neckline.
+  // Bake normals after the transition, so the edges shade continuously.
+  if (reference)
+    for (const [i, other] of points) {
+      const p = reference.get(i).p;
+      const f = smooth(p[1], 1.068, 1.17) * (1 - smooth(p[1], 1.356, 1.452)) * smooth(p[2], 0.057, 0.119);
+      points.set(i, lerp(p, other, f));
+    }
   const normals = new Map(ids.map((i) => [i, [0, 0, 0]]));
   for (const q of quads) {
     const [a, b, c, d] = q.map((i) => points.get(i));
@@ -139,7 +147,8 @@ function weights([x, y, z], rig) {
 
 export function fit(vertices, indices, vertex, base) {
   const quads = base.missing(),
-    field = surface(base, quads);
+    field = surface(base, quads),
+    alternate = surface({ ...base, points: base.male }, quads, field);
   const cuts = new Map(),
     assigned = new Map(),
     rim = new Set();
@@ -203,7 +212,13 @@ export function fit(vertices, indices, vertex, base) {
           color = mul(denim, 1 - 0.17 * seam - 0.08 * (1 - smooth(y, 0.16, 0.23)));
         }
         if (mat === 1 && v.h <= 1.025) color = welt;
-        assigned.set(key, make(p, n, mat, color, v.joint, part).id);
+        const point = make(p, n, mat, color, v.joint, part);
+        if (mat === 1 && v.id >= 0) {
+          const other = alternate.get(v.id);
+          const delta = sub(other.p, p);
+          if (Math.hypot(...delta) > 0.00002) point.frame = { delta, normal: other.n };
+        }
+        assigned.set(key, point.id);
       }
       return assigned.get(key);
     });
@@ -407,5 +422,24 @@ export function limbFields(vertices, joints) {
     const r = sub(p, mul(axis, t));
     const f = smooth(r[2], -0.018, 0.04) * (1 - smooth(Math.hypot(...r), 0.066, 0.089)) * Math.sin(Math.PI * t) ** 2;
     v.blink = mul(v.n, (f * 127) / 8192);
+  }
+  // Keep the small collar triangles from following the arm past the
+  // neck. At the front of the elbow, blend along the bent arm axis.
+  // Abrupt changes of influence in either patch can fold a moving face.
+  for (const v of vertices) {
+    const [px, y, z] = v.p,
+      x = Math.abs(px);
+    const arm = px > 0 ? 12 : 15;
+    const first = v.j0 === arm;
+    if (!first && v.j1 !== arm) continue;
+    const other = first ? v.j1 : v.j0;
+    let w = first ? v.w : 1 - v.w;
+    if (other === 3 && x < 0.132 && y > 1.365) w *= 1 - smooth(y, 1.365, 1.423) * (1 - smooth(x, 0.075, 0.132));
+    if (other === arm + 1 && x > 0.26 && x < 0.44) {
+      const d = (x - 0.352) * 0.579 - (y - 1.208) * 0.62 + (z - 0.019) * 0.516;
+      const f = (1 - smooth(Math.abs(d), 0.014, 0.062)) * smooth(z, 0.016, 0.051);
+      w += f * (1 - smooth(d, -0.065, 0.065) - w);
+    }
+    v.w = first ? w : 1 - w;
   }
 }

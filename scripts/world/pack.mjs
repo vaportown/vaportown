@@ -546,3 +546,21 @@ for (const [i, index] of indices.entries()) {
 const packed = gzipSync(columns, { level: 9 });
 console.log({ vertices: vtx.length, triangles: indices.length / 3, raw: bytes.length, download: packed.length });
 await writeFile(new URL("../../apps/web/src/world/mira.bin", import.meta.url), packed);
+
+// Signed offsets in the same rest coordinates as the packed kit.
+// Compression coalesces the empty rows outside the torso.
+const frame = Buffer.alloc(8 + vtx.length * 9);
+frame.write("WF01");
+frame.writeUInt32LE(vtx.length, 4);
+let changed = 0;
+for (const [i, v] of vtx.entries())
+  if (v.frame) {
+    for (let axis = 0; axis < 3; axis++) {
+      frame.writeInt16LE(Math.round((v.frame.delta[axis] * 32768) / 1.8), 8 + 6 * i + 2 * axis);
+      frame.writeInt8(Math.round(v.frame.normal[axis] * 127), 8 + 6 * vtx.length + 3 * i + axis);
+    }
+    changed++;
+  }
+const second = gzipSync(frame, { level: 9 });
+console.log({ changed, shapeBytes: second.length });
+await writeFile(new URL("../../apps/web/src/world/theo.bin", import.meta.url), second);

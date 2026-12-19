@@ -11,9 +11,10 @@ export const positions = 8 * bones,
   field = state + 16;
 export const stride = field + 2 * 9 * 8 * 4,
   record = 24;
+export const drawSize = stride + 34;
 
 export type Clip = { kind: "clip"; mode: number; wind: number; physics: boolean };
-export type Grid = { kind: "grid"; level: number; wear?: number };
+export type Grid = { kind: "grid"; level: number; wear?: number; shape?: number };
 export type Geometry = { vertices: Uint8Array; indices: Uint16Array };
 export type Paint = { kind: "draw"; w: number; h: number; values: Float32Array };
 export type Probe = Omit<Paint, "kind"> & { kind: "probe"; run: number; reverse: boolean };
@@ -21,6 +22,7 @@ export type Command = Clip | Grid | Paint | Probe | { kind: "blocks"; data: Floa
 export type Reply =
   | ({ kind: "model"; table: Float32Array | undefined } & Geometry)
   | { kind: "error" }
+  | { kind: "missing-frame" }
   | ({ kind: "timing"; run: number } & Times)
   | { kind: "pixels"; w: number; h: number; bytes: Uint8ClampedArray<ArrayBuffer> }
   | (Clip & { frames: Float32Array; ms: number })

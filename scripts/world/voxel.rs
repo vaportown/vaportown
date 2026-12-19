@@ -37,7 +37,7 @@ pub struct Model {
     pub joint: [V; JOINTS],
 }
 impl Model {
-    pub fn read(bytes: &[u8]) -> Option<Self> {
+    pub fn read(bytes: &[u8], prev: Option<Self>) -> Option<Self> {
         if bytes.len() < 16 || &bytes[..4] != b"VW01" || word(bytes, 4) != JOINTS {
             return None;
         }
@@ -53,11 +53,13 @@ impl Model {
         {
             return None;
         }
-        let mut m = Self {
-            vertices: Vec::with_capacity(n),
-            faces: Vec::with_capacity(count / 3),
+        let mut m = prev.unwrap_or_else(|| Self {
+            vertices: Vec::with_capacity(n.max(25_000)),
+            faces: Vec::with_capacity((count / 3).max(43_500)),
             joint: [V::default(); JOINTS],
-        };
+        });
+        m.vertices.clear();
+        m.faces.clear();
         for (dst, b) in m.joint.iter_mut().zip(bytes[16..off].chunks_exact(12)) {
             let f = |i: usize| f32::from_le_bytes(b[i..i + 4].try_into().unwrap());
             *dst = V(f(0), f(4), f(8));
@@ -233,6 +235,10 @@ impl Grid {
         let dz = q[2] - z as f32 - 0.5;
         let priority = match m & 15 {
             3 => 1.0,
+            // At 64 the buckle, leather and denim can occupy the same
+            // cell. Preserve their outside-in order along the two belt rows.
+            8 if level == 6 && (34..=35).contains(&y) => 1.54,
+            6 if level == 6 && (34..=35).contains(&y) => 0.88,
             5 => 0.24,
             2 => 0.04,
             _ => 0.,
@@ -347,16 +353,27 @@ impl Grid {
         }
         true
     }
-    pub fn bake(&mut self, model: &Model, max: u8) -> bool {
+    pub fn bake(&mut self, model: &Model, max: u8, software: bool) -> bool {
         self.cells.clear();
         self.scores.clear();
         self.work = 0;
         if !(6..=12).contains(&max) || model.faces.is_empty() {
             return false;
         }
-        // With this versioned asset, one reservation per selected size
-        // avoids retaining old near-doubling allocations in Wasm memory.
-        let cap = [4000, 17000, 64000, 211000, 309000, 430000, 578000][max as usize - 6];
+        // Cover the fitted shape and hair extremes at each tier. Growing a
+        // full vector by even one cell would otherwise double it, and
+        // a browser cannot return those extra Wasm pages to the OS.
+        // Reserve the last two portrait tiers together. In the CPU path,
+        // which also keeps a depth and color buffer, group all three.
+        // This avoids stranding another large allocation between them.
+        let cap = match max {
+            6 => 4200,
+            7 => 18500,
+            8 => 68500,
+            9 => 221000,
+            10 if !software => 331000,
+            _ => 629000,
+        };
         let slots = 1
             << match max {
                 6 => 13,
@@ -374,7 +391,7 @@ impl Grid {
             self.slots.reserve_exact(slots);
             // Scores describe one tier at a time. Reuse that scratch
             // space across the head, face and eyelid passes.
-            self.scores.reserve_exact(cap.min(211000));
+            self.scores.reserve_exact(cap.min(221000));
         }
         let finest = if (7..=9).contains(&max) {
             (max + 2).min(10)

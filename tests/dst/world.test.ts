@@ -16,7 +16,9 @@ test("world worker accepts only current settings after edits, delayed replies an
     let ui = new Builds(),
       resident = 0,
       wear = outfit,
-      uploaded = outfit;
+      uploaded = outfit,
+      shape = 0,
+      uploadedShape = 0;
     const v = initial(),
       queue: Array<Clip | Grid> = [];
     const tick = () => {
@@ -28,6 +30,8 @@ test("world worker accepts only current settings after edits, delayed replies an
         assert.equal(resident, v.level);
         assert.equal(wear, v.wear);
         assert.equal(uploaded, v.wear);
+        assert.equal(shape, v.shape);
+        assert.equal(uploadedShape, v.shape);
       }
       if (!ui.buildingClip) {
         assert.equal(ui.clip?.mode, v.mode);
@@ -39,20 +43,30 @@ test("world worker accepts only current settings after edits, delayed replies an
       const msg = queue.shift()!;
       if (msg.kind === "grid") {
         resident = msg.level;
-        const next = msg.wear ?? outfit;
+        const next = msg.wear ?? outfit,
+          profile = msg.shape ?? 0;
         const geometry =
-          next !== wear ? { vertices: Uint8Array.of(next), indices: Uint16Array.of(0, 0, 0) } : undefined;
+          next !== wear || profile !== shape
+            ? { vertices: Uint8Array.of(next, profile), indices: Uint16Array.of(0, 0, 0) }
+            : undefined;
         wear = next;
+        shape = profile;
         const commit = ui.receive(
           { ...msg, ...(geometry ? { geometry } : {}), count: 1, cells: new Uint8Array(24), ms: 1 },
           v,
         );
-        if (commit) uploaded = commit.vertices[0]!;
+        if (commit) {
+          uploaded = commit.vertices[0]!;
+          uploadedShape = commit.vertices[1]!;
+        }
       } else ui.receive({ ...msg, frames: new Float32Array(1), ms: 1 }, v);
       tick();
     };
     tick();
     while (queue.length) deliver();
+    v.colors = 1;
+    tick();
+    assert.equal(queue.length, 0);
     v.level = 6;
     tick();
     v.level = 8;
@@ -71,9 +85,10 @@ test("world worker accepts only current settings after edits, delayed replies an
         ui = new Builds();
         resident = 0;
         wear = uploaded = outfit;
+        shape = uploadedShape = 0;
         queue.length = 0;
       } else
-        switch (draw(7)) {
+        switch (draw(9)) {
           case 0:
             v.mode = draw(3);
             break;
@@ -85,6 +100,12 @@ test("world worker accepts only current settings after edits, delayed replies an
             break;
           case 3:
             v.wear = draw(4) === 0 ? 0 : 2 * draw(16) + 1;
+            break;
+          case 4:
+            v.shape = draw(64);
+            break;
+          case 5:
+            v.colors = draw(1280);
             break;
           default:
             v.level = 6 + draw(7);
@@ -107,6 +128,8 @@ test("the scan samples pace and load locally while a grid changes", () => {
     v.mode = i % 3;
     v.costume = i % 3;
     v.wear = i % 2;
+    v.shape = i;
+    v.colors = i;
     v.level = i % 2 ? 12 : 7;
     tick();
   }

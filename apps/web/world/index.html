@@ -12,7 +12,7 @@
     <meta property="og:title" content="Characters in motion · Vapor World" />
     <meta
       property="og:description"
-      content="Compare a moving mesh and a layer of tiny cubes. Try a jump with Mira or a squat with a 3D scan."
+      content="Compare a moving mesh and a layer of tiny cubes. Edit Mira or Theo, try a jump or study a 3D scan in motion."
     />
     <link rel="icon" href="/favicon.svg" />
     <meta name="robots" content="noindex" />
@@ -95,12 +95,21 @@
         </div>
       </section>
       <aside aria-label="Character controls" inert>
-        <div class="panel">
+        <div class="panel" id="viewer">
           <div class="identity">
             <div>
               <span class="quiet">Character study</span>
               <div class="subjects">
                 <h1 id="character">Mira</h1>
+                <button
+                  id="edit"
+                  class="mira-only"
+                  aria-label="Edit character"
+                  aria-controls="editor"
+                  aria-expanded="false"
+                >
+                  Edit
+                </button>
                 <a id="other" href="/world/?model=scan">
                   <span id="alternate">3D scan</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
@@ -214,6 +223,59 @@
             </button>
           </div>
         </div>
+        <section class="panel" id="editor" aria-label="Edit character" hidden>
+          <div class="editor-head">
+            <div class="pair">
+              <h2 id="editing">Edit Mira</h2>
+              <button id="done">Done</button>
+            </div>
+            <div class="row" role="group" aria-label="Character settings">
+              <button data-tab="0" aria-pressed="true">Build</button>
+              <button data-tab="1" aria-pressed="false">Face</button>
+              <button data-tab="2" aria-pressed="false">Hair</button>
+            </div>
+          </div>
+          <div id="body-tab" class="options">
+            <div class="frames" role="group" aria-label="Starting body">
+              <button data-body="0"><strong>Mira</strong>Female</button>
+              <button data-body="1"><strong>Theo</strong>Male</button>
+            </div>
+            <div class="pair">
+              <h3>Proportions</h3>
+              <label class="switch line">Form preview<input type="checkbox" id="preview" /></label>
+            </div>
+            <div id="body-fields"></div>
+          </div>
+          <div id="face-tab" class="options" hidden>
+            <div id="tone"></div>
+            <div id="eyes"></div>
+            <div id="face"></div>
+            <div id="face-fields"></div>
+          </div>
+          <div id="hair-tab" class="options" hidden>
+            <div id="style"></div>
+            <div id="hair"></div>
+            <div id="beard"></div>
+          </div>
+          <div class="editor-foot">
+            <div class="pair">
+              <button id="shuffle">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3 6h3c4 0 8 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.4 0 2.7-1.5 4-3m4-6c1.4-1.8 2.7-3 4-3h3m-3-3 3 3-3 3"
+                  /></svg
+                >Shuffle
+              </button>
+              <button id="restore">Reset Mira</button>
+            </div>
+            <label class="switch line"
+              >Remember on this device<input type="checkbox" id="remember" aria-describedby="save-note"
+            /></label>
+            <span class="quiet" id="save-note"
+              >Choose Done to apply changes. A copied pose link includes your character.</span
+            >
+          </div>
+        </section>
       </aside>
     </main>
     <dialog id="notes" aria-labelledby="title">
@@ -249,10 +311,17 @@
         the body stays at 3.52 mm per step. Each step up refines a smaller part of the head.
       </p>
       <p>
-        Changing the detail or an outfit layer rebuilds the cubes. The cubes overlap slightly. A mesh underneath fills
-        gaps at bending joints. The buffer size counts cube records alone. The build times above exclude drawing.
+        Changing shape, hairstyle, detail or an outfit layer rebuilds the cubes. Colors change in place. The cubes
+        overlap slightly. A mesh underneath fills gaps at bending joints. The buffer size counts cube records alone. The
+        build times above exclude drawing.
       </p>
       <section class="mira-only">
+        <h3>Edit a character</h3>
+        <p>
+          Choose <b>Edit</b> beside the name. Start with Mira or Theo, then choose <b>Face</b> or <b>Hair</b> for a
+          closer view. Drag to turn. <b>Done</b> returns to your camera. To use this character next time, turn on
+          <b>Remember on this device</b> before choosing <b>Done</b>.
+        </p>
         <h3>Check the fit</h3>
         <p>
           Pause and choose <b>Waist</b>. Switch from the blue fitting <b>Form</b> to <b>Clothes</b>. The shirt and jeans
@@ -264,8 +333,8 @@
           layers without losing the pose.
         </p>
         <p>
-          The source omits the skin under the suit. We used the matching body model to rebuild it and adjusted the
-          proportions for Mira. The leg contours respond to the bend of each knee.
+          The source omits the skin under the suit. We used the matching body model to rebuild it and fit both
+          characters. The leg contours respond to the bend of each knee.
         </p>
         <h3>Inspect the landing</h3>
         <p>
@@ -314,7 +383,8 @@
         zoom, and Home to reset. Press Space to play or pause.
       </p>
       <p class="credit mira-only">
-        See the same base character in the <a href="/npc/">NPC motion lab</a>. Mira is adapted from the
+        See the same base character in the <a href="/npc/">NPC motion lab</a>. Mira and Theo share a rig adapted from
+        the
         <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md"
           >MPFB example in TalkingHead</a
         >

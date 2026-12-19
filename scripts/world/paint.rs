@@ -9,6 +9,7 @@ use crate::{
     voxel::{Grid, Model, Vertex},
     Vec3 as V,
 };
+pub const DRAW_SIZE: usize = STRIDE + 34;
 fn vec(a: &[f32], i: usize) -> V {
     V(a[i], a[i + 1], a[i + 2])
 }
@@ -54,6 +55,10 @@ struct View<'a> {
     half_vector: V,
     jacket: V,
     wrap: V,
+    skin: V,
+    hair: V,
+    iris: V,
+    beard: f32,
 }
 impl View<'_> {
     fn project(&self, p: V) -> V {
@@ -121,6 +126,48 @@ impl View<'_> {
                 * (1. - smooth((y - 1.36) / 0.13))
                 * (1. - smooth((x.abs() - 0.12) / 0.07));
         }
+        if m == 0 {
+            let roots = (1. - smooth((c.0 - 0.46) / 0.27))
+                * smooth((y - 1.66) / 0.025)
+                    .max(smooth((y - 1.552) / 0.047) * (1. - smooth((z - 0.08) / 0.043)));
+            c = c.product(mix(self.skin, self.hair, roots));
+            if self.beard > 0. && y > 1.512 && y < 1.64 && z > 0.06 {
+                let ax = x.abs();
+                let h = y - 1.584;
+                let lip = h.abs() - 0.009 + 0.003 * smooth((ax - 0.014) / 0.015);
+                let upper = (1. - smooth(((h - 0.014 + 0.12 * ax).abs() - 0.003) / 0.005))
+                    * (1. - smooth((ax - 0.022) / 0.009));
+                let jaw = if self.beard < 2.5 {
+                    smooth((z - 0.05) / 0.031)
+                        * smooth((y - 1.514) / 0.028)
+                        * (1.
+                            - smooth(
+                                (h + 0.026 - 0.59 * ax - 0.026 * smooth((ax - 0.044) / 0.027))
+                                    / 0.016,
+                            ))
+                } else {
+                    0.
+                };
+                let mask = upper.max(jaw)
+                    * smooth((lip - 0.001) / 0.005).max(smooth((ax - 0.023) / 0.009));
+                let grain = (52.982
+                    * ((x * 741.).floor() * 0.06711056 + (y * 741.).floor() * 0.00583715)
+                        .rem_euclid(1.))
+                .fract();
+                c = mix(
+                    c,
+                    V(0.26, 0.145, 0.118).product(self.hair) * (0.77 + 0.46 * grain),
+                    mask * if self.beard < 1.5 { 0.30 } else { 0.938 },
+                );
+            }
+        }
+        if m == 3 {
+            let f = if y > 1.66 { 0.66 } else { 0.1 };
+            c = c.product(V::from(self.hair.array().map(|q| q.min(1. + (q - 1.) * f))));
+        }
+        if m == 5 {
+            c = c.product(self.hair);
+        }
         if m == 1 {
             c = c.product(self.jacket);
             if z > 0.069 && x.abs() < 0.196 {
@@ -156,7 +203,7 @@ impl View<'_> {
             let r = (qx * qx + qy * qy).sqrt();
             if r < 0.00602 {
                 let iris = mix(
-                    V(0.425, 0.288, 0.169),
+                    self.iris,
                     V(0.108, 0.073, 0.067),
                     smooth((r - 0.0039) / 0.00185),
                 );
@@ -174,7 +221,7 @@ impl View<'_> {
         if role == 2 {
             p.2 -= 0.003 * lid;
             let skin = if m == 2 {
-                V(0.73, 0.43, 0.31)
+                V(0.73, 0.43, 0.31).product(self.skin)
             } else {
                 V(109., 176., 191.) * (1. / 255.)
             };
@@ -207,7 +254,7 @@ impl View<'_> {
                 soft,
             );
             if m == 0 {
-                c = mix(c, V(0.824, 0.536, 0.437), soft);
+                c = mix(c, V(0.824, 0.536, 0.437).product(self.skin), soft);
             }
         }
         let mut n = self.project(tr.rot.apply(n)).unit();
@@ -263,6 +310,15 @@ pub struct Screen {
 }
 
 impl Screen {
+    // The site caps CPU rendering at 420k pixels. Reserve once before
+    // the grid to keep a rotation or resize from fragmenting Wasm memory.
+    pub fn prepare(&mut self) {
+        if self.depth.capacity() == 0 {
+            self.depth.reserve_exact(420_000);
+            self.pixels.reserve_exact(420_000);
+            self.base.reserve_exact(25_000);
+        }
+    }
     fn box_at(&mut self, p: V, r: V, axis: [V; 3], shade: impl Fn(usize) -> u32, start: usize) {
         let [u, v, d] = axis;
         let hx = u.abs().dot(r);
@@ -364,7 +420,7 @@ impl Screen {
         let t = u[STRIDE + 15] * std::f32::consts::FRAC_PI_2;
         let light = c.eye[0] * c.sun.0 + c.eye[1] * c.sun.1 + c.eye[2] * c.sun.2;
         let d = c.eye[2];
-        for block in u[STRIDE + 24..].chunks_exact(12) {
+        for block in u[DRAW_SIZE..].chunks_exact(12) {
             let mut p = vec(block, 0);
             if u[STRIDE + 14] == 2. && p.0 * d.0 + p.2 * d.2 > 0.38 && p.1 > 0. {
                 continue;
@@ -454,6 +510,10 @@ impl Screen {
             half_vector: (sun + V(0., 0., 1.)).unit(),
             jacket: vec(p, 18),
             wrap: vec(p, 21),
+            skin: vec(p, 24),
+            hair: vec(p, 27),
+            iris: vec(p, 30),
+            beard: p[33],
         };
         if p[14] != 1. {
             self.terrain(&cam)

@@ -91,7 +91,7 @@ pub extern "C" fn reserve(n: u32) -> *mut u8 {
 #[no_mangle]
 pub extern "C" fn load_model() -> bool {
     STATE.with_borrow_mut(|s| {
-        s.model = Model::read(&std::mem::take(&mut s.bytes));
+        s.model = Model::read(&std::mem::take(&mut s.bytes), s.model.take());
         s.model.is_some()
     })
 }
@@ -99,7 +99,7 @@ pub extern "C" fn load_model() -> bool {
 pub extern "C" fn raster(level: u8) -> usize {
     STATE.with_borrow_mut(|s| {
         if let Some(m) = &s.model {
-            if s.grid.bake(m, level) {
+            if s.grid.bake(m, level, !s.params.is_empty()) {
                 return s.grid.cells.len();
             }
         }
@@ -132,9 +132,10 @@ pub extern "C" fn stride() -> usize {
 #[no_mangle]
 pub extern "C" fn inputs(n: usize) -> *mut f32 {
     STATE.with_borrow_mut(|s| {
-        if !(pose::STRIDE + 24..=pose::STRIDE + 24 + 12 * 8192).contains(&n) {
+        if !(paint::DRAW_SIZE..=paint::DRAW_SIZE + 12 * 8192).contains(&n) {
             return std::ptr::null_mut();
         }
+        s.painter.prepare();
         s.params.resize(n, 0.);
         s.params.as_mut_ptr()
     })
@@ -149,7 +150,7 @@ pub extern "C" fn draw(w: usize, h: usize) -> *const u32 {
                 || w > 4096
                 || h > 4096
                 || w * h > 2_000_000
-                || s.params.len() < pose::STRIDE + 24
+                || s.params.len() < paint::DRAW_SIZE
             {
                 return std::ptr::null();
             }

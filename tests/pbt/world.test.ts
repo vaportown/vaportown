@@ -18,9 +18,23 @@ import {
   sample,
   state,
   stride,
+  drawSize,
   unpack,
 } from "../../apps/web/src/world/model.ts";
 import { dress, outfit, validWear } from "../../apps/web/src/world/wardrobe.ts";
+import { frameOf, personalize } from "../../apps/web/src/world/sculpt.ts";
+import {
+  shapeOf,
+  shapeKey,
+  colorsOf,
+  colorKey,
+  limitFor,
+  shapeLimit,
+  colorLimit,
+  preset,
+  styles,
+  scales,
+} from "../../apps/web/src/world/look.ts";
 import { stance } from "../../apps/web/src/npc/stance.ts";
 import { readCapture, squat } from "../../apps/web/src/world/capture.ts";
 import { applyLoad, bind, indentation, marker, normal, point, response, shift } from "../../apps/web/src/world/load.ts";
@@ -32,6 +46,13 @@ const program = new WebAssembly.Module(file("character.wasm"));
 const columns = gunzipSync(file("mira.bin"));
 const source = unpack(columns);
 const model = dress(source, outfit);
+const offsets = Uint8Array.from(gunzipSync(file("theo.bin")));
+const frame = frameOf(offsets, source);
+function build(body: number, style: number, sign: number) {
+  const v = { ...shapeOf(0), body, style };
+  for (const k of scales) v[k] = sign * limitFor(k);
+  return shapeKey(v);
+}
 
 function instance() {
   const wasm = new WebAssembly.Instance(program);
@@ -68,6 +89,8 @@ describe("World character and pose links", () => {
       fc.property(
         fc.record({
           physics: fc.boolean(),
+          shape: fc.oneof(fc.constant(0), int(0, shapeLimit - 1)),
+          colors: fc.oneof(fc.constant(0), int(0, colorLimit - 1)),
           rig: fc.boolean(),
           level: int(6, 12),
           focus: int(0, 3),
@@ -94,7 +117,10 @@ describe("World character and pose links", () => {
           const url = encode(view);
           assert.ok(url.length <= 64);
           assert.deepEqual(decode(url), view);
-          assert.deepEqual(decode(url, true), view.wear === outfit && view.focus !== 3 ? view : null);
+          assert.deepEqual(
+            decode(url, true),
+            view.wear === outfit && view.focus !== 3 && !view.shape && !view.colors ? view : null,
+          );
           assert.equal(decode(url + "."), null);
           assert.equal(decode(url.slice(0, 4) + "0" + url.slice(4)), null);
         },
@@ -105,6 +131,47 @@ describe("World character and pose links", () => {
       const view = decode(saved)!;
       assert.equal(encode(view), saved);
       assert.equal(view.time, 479 / 120);
+    }
+  });
+  it("packs every field reversibly, preserving unedited links and rejecting noncanonical profiles", () => {
+    assert.ok(shapeLimit * colorLimit < 2 ** 48);
+    assert.deepEqual(preset(0), { shape: 0, colors: 0 });
+    const original = encode(initial());
+    assert.ok(original.startsWith("#m1."));
+    assert.ok(encode({ ...initial(), wear: 1 }).startsWith("#m2."));
+    const prefix = original.replace("m1", "m3") + ".31.";
+    for (const invalid of [
+      "",
+      "0",
+      "+1",
+      "01",
+      "-1",
+      "1.1",
+      "ABC",
+      " 1",
+      "1 ",
+      "!",
+      (shapeLimit * colorLimit).toString(36),
+      "zzzzzzzzzzzzzz",
+    ]) {
+      assert.equal(decode(prefix + invalid), null);
+    }
+    for (let i = 0; i < colorLimit; i++) assert.equal(colorKey(colorsOf(i)), i);
+    fc.assert(fc.property(fc.integer({ min: 0, max: shapeLimit - 1 }), (k) => assert.equal(shapeKey(shapeOf(k)), k)));
+    const end = { ...initial(), shape: shapeLimit - 1, colors: colorLimit - 1 };
+    assert.deepEqual(decode(encode(end)), end);
+    for (const k of scales) {
+      const a = shapeOf(0);
+      for (let i = -limitFor(k); i <= limitFor(k); i++) {
+        a[k] = i;
+        assert.deepEqual(shapeOf(shapeKey(a)), a);
+      }
+      a[k] = limitFor(k) + 1;
+      assert.throws(() => shapeKey(a));
+    }
+    for (const i of [-1, 1.01, NaN, Infinity]) {
+      assert.throws(() => shapeOf(i));
+      assert.throws(() => colorsOf(i));
     }
   });
   it("rejects malformed data as a whole", () => {
@@ -144,7 +211,7 @@ describe("World character and pose links", () => {
     assert.ok(file("character.wasm").length < 120_000);
     assert.equal(
       createHash("sha256").update(model).digest("hex"),
-      "7a733a0a4c1ed381fe5e8f8178835e2d0cd5b472724cf4576eed8b3f018fc8b3",
+      "0d89018ab9e4c8f1427c2a7b844341367aff0d0df4a00eed6776dfeac6d70ab1",
     );
     fc.assert(
       fc.property(fc.integer({ min: 0, max: columns.length - 1 }), (n) => {
@@ -166,6 +233,55 @@ describe("World character and pose links", () => {
     assert.equal(load(model.slice().fill(255, -2)), 0);
     assert.equal(load(model.slice().fill(255, 16, 20)), 0);
     assert.equal(load(model), 1);
+  });
+
+  it("checks the optional frame before binding and never changes the shared kit", () => {
+    assert.ok(file("theo.bin").length < 6000);
+    assert.throws(() => frameOf(offsets.subarray(0, -1), source));
+    assert.throws(() => frameOf(offsets.slice().fill(0, 0, 4), source));
+    assert.throws(() => frameOf(offsets.slice().fill(0, 4, 8), source));
+    const bad = Uint8Array.from(offsets);
+    new DataView(bad.buffer).setInt16(8, 32767, true);
+    assert.throws(() => frameOf(bad, source));
+    assert.throws(() => personalize(source, outfit, preset(1).shape));
+    const saved = source.slice();
+    const form = personalize(source, 0, build(1, 1, 0), frame);
+    assert.notDeepEqual(form, dress(source, 0));
+    for (let style = 0; style < styles.length; style++)
+      assert.deepEqual(personalize(source, 0, build(1, style, 0), frame), form);
+    assert.deepEqual(source, saved);
+    assert.deepEqual(personalize(source, outfit, 0, frame), model);
+  });
+
+  it("fits both bodies and every cut into the worker without reallocating an oversized grid", () => {
+    const { k, load } = instance();
+    const seen = new Set<number>();
+    for (let body = 0; body <= 1; body++)
+      for (let style = 0; style < styles.length; style++) {
+        const b = personalize(source, outfit, build(body, style, body ? 1 : -1), frame);
+        const view = new DataView(b.buffer);
+        const n = view.getUint32(8, true);
+        assert.ok(n < 25000 && view.getUint32(12, true) < 130000);
+        let hair = 0;
+        for (let i = 0; i < n; i++) {
+          const o = 16 + 12 * bones + record * i;
+          if (b[o + 6] === 5) hair++;
+          assert.equal(b[o + 7], 0);
+          assert.ok(view.getInt16(o + 2, true) > -1024);
+        }
+        assert.equal(hair === 0, style === 6);
+        assert.equal(load(b), 1);
+        const count = k.raster(8);
+        assert.ok(count > 44000 && count < 68500);
+        seen.add(count);
+      }
+    assert.ok(seen.size >= styles.length);
+    // High-volume twists used to trigger an allocator doubling on the
+    // very last tier. Exercise all sizes in one persistent instance.
+    for (const level of [6, 7, 8, 9, 10, 11, 12, 8]) {
+      assert.ok(k.raster(level) > 0);
+      assert.ok(k.memory.buffer.byteLength <= 32 * 1024 * 1024);
+    }
   });
 
   it("bounds every layer combination and never feeds part ids to the kernel", () => {
@@ -271,6 +387,39 @@ describe("World character and pose links", () => {
     }
   });
 
+  it("changes pigment without changing geometry and leaves the fitting form unpainted", () => {
+    const { k, load, clip } = instance();
+    const frames = clip(1),
+      pose = new Float32Array(stride);
+    const addr = k.inputs(drawSize);
+    const view = { ...initial(), ...preset(1), focus: 1, tilt: 0.028, yaw: 0.22 };
+    const image = (colors: number, at = 24) => {
+      const v = { ...view, colors };
+      sample(pose, frames, at / rate);
+      const values = softwarePose(camera(320, 320, v, pose), v, pose);
+      new Float32Array(k.memory.buffer, addr, values.length).set(values);
+      const out = k.draw(320, 320);
+      assert.ok(out);
+      return createHash("sha256")
+        .update(new Uint8Array(k.memory.buffer, out, 320 * 320 * 4))
+        .digest("hex");
+    };
+    const base = colorsOf(view.colors);
+    for (const wear of [outfit, 0]) {
+      assert.equal(load(personalize(source, wear, view.shape, frame)), 1);
+      assert.ok(k.raster(9) > 0);
+      for (const split of [0, 1]) {
+        view.split = split;
+        const original = image(view.colors);
+        for (const field of ["tone", "hair", "eyes", "beard"] as const) {
+          const changed = colorKey({ ...base, [field]: field === "tone" ? 7 : field === "hair" ? 4 : 2 });
+          assert.equal(image(changed) === original, wear === 0, field);
+          if (field === "eyes") assert.equal(image(changed, 63), image(view.colors, 63));
+        }
+      }
+    }
+  });
+
   it("hides just the eye color during a blink in mesh and voxel views of the form", () => {
     const { k, load, clip } = instance();
     const form = dress(source, 0);
@@ -292,7 +441,7 @@ describe("World character and pose links", () => {
     const render = (bytes: Uint8Array) => {
       assert.equal(load(bytes), 1);
       assert.ok(k.raster(8));
-      const addr = k.inputs(stride + 24);
+      const addr = k.inputs(drawSize);
       const image = (frame: number, split: number) => {
         const settings = { ...initial(), focus: 1, wear: 0, split, yaw: -0.4, tilt: 0.027 };
         sample(p, frames, frame / rate);
@@ -314,38 +463,50 @@ describe("World character and pose links", () => {
     }
   });
 
-  it("keeps denim and the shirt out of the belt across body resolutions", () => {
-    const { k } = instance();
-    for (let band = 6; band <= 9; band++) {
-      const n = k.raster(band);
-      const cells = new DataView(k.memory.buffer, k.output(), record * n);
-      // Center slice in millimetres, excluding the hands. Project the
-      // actual 1.1-cell box footprints from outside the waist.
-      const boxes = [];
-      for (let i = 0; i < cells.byteLength; i += record) {
-        const mm = (j: number) => (cells.getInt16(i + j, true) * 1800) / 32768;
-        const x = mm(0),
-          z = mm(4) - 22,
-          r = (0.55 * 1800) / 2 ** cells.getUint8(i + 7);
-        if (Math.hypot(x, z) > 210 || Math.abs(mm(2) - 991) > r + 12) continue;
-        boxes.push({ x, y: mm(2), z, r, mat: cells.getUint8(i + 6) });
-      }
-      for (const h of [979, 991, 1003]) {
-        const row = boxes.filter((b) => Math.abs(b.y - h) <= b.r);
-        for (let i = 0; i < 360; i++) {
-          const a = ((i + 0.5) * Math.PI) / 180,
-            u = 1 / Math.cos(a),
-            v = 1 / Math.sin(a);
-          let mat = 0,
-            hit = 0;
-          for (const b of row) {
-            const near = Math.min(b.x * u + b.r * Math.abs(u), b.z * v + b.r * Math.abs(v));
-            if (near <= hit || near < Math.max(b.x * u - b.r * Math.abs(u), b.z * v - b.r * Math.abs(v))) continue;
-            hit = near;
-            mat = b.mat;
-          }
-          assert.ok(mat === 6 || mat === 8, "Belt interrupted at " + [2 ** band, h, i].join("/"));
+  it("keeps the raised belt and brass visible across proportions and body resolutions", () => {
+    const { k, load } = instance();
+    for (const [body, waist, hips] of [
+      [0, 0, 0],
+      [0, -4, 0],
+      [1, 0, 4],
+      [1, 4, -4],
+    ] as const) {
+      const key = shapeKey({ ...shapeOf(0), body, waist, hips });
+      assert.equal(load(personalize(source, outfit, key, frame)), 1);
+      for (let band = 6; band <= 9; band++) {
+        let brass = false;
+        const n = k.raster(band);
+        const cells = new DataView(k.memory.buffer, k.output(), record * n);
+        // Center slice in millimetres, excluding the hands. Project the
+        // actual 1.1-cell box footprints from outside the waist.
+        const boxes = [];
+        for (let i = 0; i < cells.byteLength; i += record) {
+          const mm = (j: number) => (cells.getInt16(i + j, true) * 1800) / 32768;
+          const x = mm(0),
+            z = mm(4) - 22,
+            r = (0.55 * 1800) / 2 ** cells.getUint8(i + 7);
+          if (Math.hypot(x, z) > 268 || Math.abs(mm(2) - 991) > r + 12) continue;
+          boxes.push({ x, y: mm(2), z, r, mat: cells.getUint8(i + 6) });
         }
+        for (const h of [979, 991, 1003]) {
+          const row = boxes.filter((b) => Math.abs(b.y - h) <= b.r);
+          for (let i = 0; i < 360; i++) {
+            const a = ((i + 0.5) * Math.PI) / 180,
+              u = 1 / Math.cos(a),
+              v = 1 / Math.sin(a);
+            let mat = 0,
+              hit = 0;
+            for (const b of row) {
+              const near = Math.min(b.x * u + b.r * Math.abs(u), b.z * v + b.r * Math.abs(v));
+              if (near <= hit || near < Math.max(b.x * u - b.r * Math.abs(u), b.z * v - b.r * Math.abs(v))) continue;
+              hit = near;
+              mat = b.mat;
+            }
+            if (mat === 8) brass = true;
+            assert.ok(mat === 6 || mat === 8, "Belt interrupted at " + [2 ** band, h, i].join("/"));
+          }
+        }
+        assert.ok(brass, "Buckle disappeared at " + [body, waist, hips, band].join("/"));
       }
     }
   });
@@ -445,7 +606,7 @@ describe("World character and pose links", () => {
     const frames = clip(1),
       pose = new Float32Array(stride);
     const view = initial();
-    const addr = k.inputs(stride + 24);
+    const addr = k.inputs(drawSize);
     const frame = (time: number) => {
       view.time = time;
       sample(pose, frames, time);
@@ -580,7 +741,7 @@ describe("World standing scan", () => {
     const { k, load } = instance();
     assert.equal(load(scan), 1);
     assert.ok(k.raster(8));
-    const addr = k.inputs(stride + 24);
+    const addr = k.inputs(drawSize);
     const calfView = { ...initial(), focus: 2, yaw: -1.19, tilt: 0.08, zoom: 1.52 };
     const render = (on: boolean) => {
       squat(p, table, 250 / rate, 0, 1);
