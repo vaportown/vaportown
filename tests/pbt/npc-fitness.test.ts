@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { Mesh, SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { registerLegs, registration } from "../../apps/web/src/npc/fitness-rig.ts";
+import { kneeShift,tailMask } from "../../apps/web/src/npc/fitness-layers.ts";
 import { makePose } from "../../apps/web/src/npc/pose.ts";
 import { movements, names, profile, sample, traits, type Profile } from "../../apps/web/src/npc/roster.ts";
 
@@ -38,7 +39,18 @@ it("registers atlas joint centers to the animated rig and normalizes all skin we
   };
   const model=await read("athlete.glb");
   const pose=makePose(model);
-  const skin=model.getObjectsByProperty("isSkinnedMesh",true)[0] as SkinnedMesh;
+  const meshes=model.getObjectsByProperty("isSkinnedMesh",true) as SkinnedMesh[];
+  const skin=meshes[0]!;
+  const hair=meshes.find(m=>m.material.name.includes("ponytail"))!.geometry;
+  const tail=tailMask(hair);
+  assert.ok(tail.array.some(Boolean) && tail.array.some(x=>x===0));
+  for(let i=0;i<hair.index!.count;i++) {
+    assert.equal(tail.getX(hair.index!.getX(i)),tail.getX(hair.index!.getX(i-i%3)));
+  }
+  const suit=meshes.find(m=>m.material.name.includes("casualsuit"))!.geometry;
+  const map=readFileSync(new URL("../../apps/web/public/npc/contours.bin",import.meta.url));
+  assert.equal(map.length,suit.getAttribute("position").count*3);
+  for(let channel=0;channel<3;channel++) assert.ok(map.some((v,i)=>i%3===channel && v>200));
   const nodes=new Map<string,Mesh>();
   for(const file of ["legs.bin","feet.bin"]) {
     for(const part of (await read(file)).children) {
@@ -58,6 +70,29 @@ it("registers atlas joint centers to the animated rig and normalizes all skin we
     const leg=registration(skin.skeleton,side);
     return leg.landmarks.map((point,i)=>({rest:leg.map(point.clone()),id:leg.ids[i+1]!}));
   });
+  const point=(name:string)=>model.getObjectByName("Left"+name)!.getWorldPosition(new Vector3());
+  const anchor=point("Foot");
+  const original=point("UpLeg").distanceTo(point("Leg"));
+  for(const ratio of [0,2,1]) {
+    for(const motion of movements) for(const cycle of [0,.25,.5,.75]) {
+      const shift=kneeShift(ratio,motion);
+      pose(motion,sample(motion,cycle),.86,shift);
+      const thigh=point("UpLeg").distanceTo(point("Leg"));
+      assert.ok(Math.abs(thigh-original-shift)<.0001);
+      if(["squat","pulse","chair","raise","curl"].includes(motion)) {
+        assert.ok(anchor.distanceTo(point("Foot"))<.00001);
+      }
+      if(["calf","cat","table","heels","hero"].includes(motion)) {
+        let low=Infinity;
+        const vertex=new Vector3();
+        for(const mesh of meshes.slice(0,2)) for(let i=0;i<mesh.geometry.getAttribute("position").count;i++) {
+          mesh.getVertexPosition(i,vertex).applyMatrix4(mesh.matrixWorld);
+          low=Math.min(low,vertex.y);
+        }
+        assert.ok(low>=-.003 && low<.004,`${motion} at ${cycle}: ${low}`);
+      }
+    }
+  }
   for(const movement of movements) for(const cycle of [0,.25,.5,.75,1]) {
     pose(movement,sample(movement,cycle),.86);
     for(const {rest,id} of probes) {

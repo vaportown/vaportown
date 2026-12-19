@@ -27,6 +27,12 @@ function bindShoulders(mesh: SkinnedMesh) {
   }
 }
 
+// GLTFLoader can come from a different Three.js installation in workspace
+// tests. Its meshes carry the same public type flag but not the constructor.
+function skinned(node:Object3D):node is SkinnedMesh {
+  return "isSkinnedMesh" in node && node.isSkinnedMesh===true;
+}
+
 export function makePose(root: Object3D) {
   root.updateMatrixWorld(true);
   const joint = (name: string) => {
@@ -38,7 +44,7 @@ export function makePose(root: Object3D) {
   const rest = new Map<string, Quaternion>();
   const positions = new Map<string, Vector3>();
   root.traverse(node => {
-    if (node instanceof SkinnedMesh && /(\.body|casualsuit01)$/.test(node.material.name)) bindShoulders(node);
+    if (skinned(node) && !Array.isArray(node.material) && /(\.body|casualsuit01)$/.test(node.material.name)) bindShoulders(node);
     rest.set(node.name, node.getWorldQuaternion(new Quaternion()));
     positions.set(node.name, node.getWorldPosition(new Vector3()));
   });
@@ -54,13 +60,34 @@ export function makePose(root: Object3D) {
   const pitch = (a: number) => new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), a);
   const ankle = point("LeftFoot");
   const toe = point("LeftToeBase").sub(ankle);
-  const sole: Vector3[] = [];
+  const sole: {mesh:SkinnedMesh;index:number}[] = [];
+  const contact=new Vector3();
   root.traverse(node => {
-    if (!(node instanceof SkinnedMesh) || !node.material.name.endsWith(".body")) return;
+    if (!skinned(node) || Array.isArray(node.material) || !node.material.name.endsWith(".body")) return;
     const p = node.geometry.getAttribute("position");
-    for (let i=0;i<p.count;i++) if (p.getY(i)<.03) sole.push(new Vector3().fromBufferAttribute(p,i).sub(ankle));
+    for (let i=0;i<p.count;i++) if (p.getY(i)<.035) sole.push({mesh:node,index:i});
   });
-  return (movement: string, angle: number, amplitude = 1) => {
+  const segments=["Left","Right"].map(side=>{
+    const knee=joint(side+"Leg"),foot=joint(side+"Foot");
+    const bindKnee=knee.position.clone(),bindFoot=foot.position.clone();
+    const restKnee=positions.get(knee.name)!.clone();
+    const thigh=restKnee.clone().sub(positions.get(side+"UpLeg")!);
+    const shin=positions.get(foot.name)!.clone().sub(restKnee);
+    return (shift:number)=>{
+      // Move the bind knee along the hip-to-ankle axis. Rotate each local
+      // offset back into its parent frame so the ankle target stays fixed.
+      const delta=thigh.clone().add(shin).normalize().multiplyScalar(shift);
+      positions.get(knee.name)!.copy(restKnee).add(delta);
+      knee.position.copy(bindKnee).add(delta.clone().applyQuaternion(rest.get(side+"UpLeg")!.clone().invert()));
+      foot.position.copy(bindFoot).sub(delta.applyQuaternion(rest.get(knee.name)!.clone().invert()));
+    };
+  });
+  let lastShift=0;
+  return (movement: string, angle: number, amplitude = 1, kneeShift = 0) => {
+    if(kneeShift!==lastShift) {
+      for(const adjust of segments) adjust(kneeShift);
+      lastShift=kneeShift;
+    }
     const a = MathUtils.degToRad(angle);
     const phase = angle * Math.PI / 50;
     const cycle = (1 - Math.cos(phase)) / 2;
@@ -153,11 +180,14 @@ export function makePose(root: Object3D) {
     if (movement === "calf") {
       const r = .46 * amplitude * cycle;
       root.position.add(toe).sub(toe.clone().applyQuaternion(pitch(r)));
-      // ToeBase is above the sole. Support the lowest point of the rotating forefoot.
-      const c = Math.cos(r), s = Math.sin(r);
+      // Measure the posed toes: their skin blends several joint transforms.
+      root.updateMatrixWorld(true);
       let low=Infinity;
-      for (const p of sole) low=Math.min(low,p.y*c-p.z*s);
-      if (sole.length) root.position.y = -low - positions.get("LeftFoot")!.y;
+      for (const {mesh,index} of sole) {
+        mesh.getVertexPosition(index,contact).applyMatrix4(mesh.matrixWorld);
+        low=Math.min(low,contact.y);
+      }
+      if (sole.length) root.position.y-=low;
     }
     root.updateMatrixWorld(true);
     const thigh = point("LeftUpLeg").sub(point("LeftLeg"));

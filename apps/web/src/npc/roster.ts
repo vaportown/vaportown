@@ -7,7 +7,12 @@ export const traits = {
   eye:["Brown","Hazel","Blue"],
   hair:["Espresso","Copper","Honey"],
   length:["Long","Mid","Short"],
-  kit:["Training set","Shorts over tights","Panel jersey"],
+  style:["Ponytail","Plait","Coil bun"],
+  definition:["Soft","Defined","Strong"],
+  expression:["Neutral","Half smile","Smile"],
+  ratio:["Longer shin","Standard","Longer thigh"],
+  footwear:["Barefoot","Trainers"],
+  kit:["Training set","Shorts over tights","Zip jacket"],
   palette:["Forest","Clay","Marine","Berry","Saffron","Graphite","Lagoon","Coral","Plum"],
   motion:["Walk","Squat","Arm raise","Calf raise","Squat pulse","Elbow bend","Chair","Sit on heels","Hero","Cat-cow","Tabletop"],
 };
@@ -23,6 +28,9 @@ export function profile(index:number,row:number):Profile {
     stature:a,build:b,frame:(a+2*b)%3,face:(a+b)%3,
     skin:(a+b+c)%3,eye:(b+2*c)%3,hair:(a+2*c)%3,
     length:(a+c)%3,kit:(b+c)%3,
+    style:(a+b+2*c)%3,definition:(a+2*b+c)%3,expression:(a+2*b+2*c)%3,
+    ratio:(c+1)%3,
+    footwear:(index+c)%2,
     palette:(index+row*4)%9,motion:(index+row*4)%movements.length,
   };
 }

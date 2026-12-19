@@ -1,5 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { segmentField } from "./fitness-layers";
 
 // Piecewise registration between the atlas centerline and MPFB's bind joints.
 // Atlas coordinates are reference landmarks, not estimates of a person's anatomy.
@@ -99,15 +100,18 @@ export function registerLegs(parts:T.Mesh[],skeleton:T.Skeleton) {
   geometry.setAttribute("skinIndex",joints);
   geometry.setAttribute("skinWeight",weights);
   geometry.setIndex(new T.BufferAttribute(indices,1));
+  segmentField(geometry,skeleton);
   geometry.computeVertexNormals();
   const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.55});
+  const shift={value:0};
   material.onBeforeCompile=shader=>{
-    shader.vertexShader="varying float restY;\n"+shader.vertexShader.replace("#include <begin_vertex>",
-      "#include <begin_vertex>\nrestY=position.y;");
+    shader.uniforms.kneeShift=shift;
+    shader.vertexShader="varying float restY; attribute vec3 segmentOffset; uniform float kneeShift;\n"+shader.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\nrestY=position.y;transformed+=segmentOffset*kneeShift;");
     shader.fragmentShader="varying float restY;\n"+shader.fragmentShader.replace("#include <color_fragment>",
       "#include <color_fragment>\nif(restY>.801) discard;");
   };
   const mesh=new T.SkinnedMesh(geometry,material);
   mesh.frustumCulled=false;
-  return mesh;
+  return Object.assign(mesh,{shift});
 }
