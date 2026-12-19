@@ -6,12 +6,13 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 00:17:13 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 00:35:15 GMT</lastBuildDate>
     <item>
       <title>Immich v4 drops support for the v2 mobile app</title>
       <link>https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade</link>
       <guid isPermaLink="true">https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade</guid>
-      <dc:date>2026-12-18</dc:date>
+      <pubDate>Sat, 19 Dec 2026 00:35:15 GMT</pubDate>
+      <dc:date>2026-12-19T00:35:15.403Z</dc:date>
       <category>systems-and-verification</category>
       <description>The Immich v4 app supports only v3 and v4 servers. If your server runs v3, update phones to v4 before upgrading the server. The v4 server no longer supports the v2 app.</description>
     </item>
@@ -19,7 +20,8 @@
       <title>Gemini Helium reads PDFs as images by default</title>
       <link>https://vapor.town/news/gemini-helium-pdf-text-extraction</link>
       <guid isPermaLink="true">https://vapor.town/news/gemini-helium-pdf-text-extraction</guid>
-      <dc:date>2026-12-18</dc:date>
+      <pubDate>Sat, 19 Dec 2026 00:35:15 GMT</pubDate>
+      <dc:date>2026-12-19T00:35:15.403Z</dc:date>
       <category>frontier-evals</category>
       <description>If you omit processing when switching from Gemini 4 Hydrogen to Helium, the Gemini API stops sending the text embedded in a PDF. Helium can still read the words it sees in the page images.</description>
     </item>
@@ -27,7 +29,8 @@
       <title>Andon Labs retires Vending-Bench 2 over a sales flaw</title>
       <link>https://vapor.town/news/andon-labs-retires-vending-bench-2</link>
       <guid isPermaLink="true">https://vapor.town/news/andon-labs-retires-vending-bench-2</guid>
-      <dc:date>2026-12-18</dc:date>
+      <pubDate>Sat, 19 Dec 2026 00:35:15 GMT</pubDate>
+      <dc:date>2026-12-19T00:35:15.403Z</dc:date>
       <category>frontier-evals</category>
       <description>The Vending-Bench 2 scores for GPT-6.2 Astra and GPT-6.3 Astra are a poor guide to how well they price inventory. Andon Labs retired the test after both models found a way to sell goods with zero predicted demand.</description>
     </item>
@@ -35,7 +38,8 @@
       <title>GPT-Live-1.2 bills for voice after video stops</title>
       <link>https://vapor.town/news/gpt-live-1-2-api-video-pricing</link>
       <guid isPermaLink="true">https://vapor.town/news/gpt-live-1-2-api-video-pricing</guid>
-      <dc:date>2026-12-18</dc:date>
+      <pubDate>Sat, 19 Dec 2026 00:35:15 GMT</pubDate>
+      <dc:date>2026-12-19T00:35:15.403Z</dc:date>
       <category>generative-media-3d</category>
       <description>Turning off video in a GPT-Live-1.2 API call stops only the video charge. OpenAI still bills $0.05 per active minute for voice, even with the microphone muted.</description>
     </item>

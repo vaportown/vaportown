@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-19T00:17:13.124Z"
+    "updatedAt": "2026-12-19T00:35:15.403Z"
   },
   "topics": [
     {
@@ -28,6 +28,7 @@
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-18",
+      "publishedTime": "2026-12-19T00:35:15.403Z",
       "updatedAt": "2026-12-18",
       "readingMinutes": 1,
       "channels": [
@@ -166,6 +167,7 @@
       "pillar": "frontier-evals",
       "isSerendipity": false,
       "publishedAt": "2026-12-18",
+      "publishedTime": "2026-12-19T00:35:15.403Z",
       "updatedAt": "2026-12-18",
       "readingMinutes": 1,
       "channels": [
@@ -265,6 +267,7 @@
       "pillar": "frontier-evals",
       "isSerendipity": false,
       "publishedAt": "2026-12-18",
+      "publishedTime": "2026-12-19T00:35:15.403Z",
       "updatedAt": "2026-12-18",
       "readingMinutes": 1,
       "channels": [
@@ -375,6 +378,7 @@
       "pillar": "generative-media-3d",
       "isSerendipity": false,
       "publishedAt": "2026-12-18",
+      "publishedTime": "2026-12-19T00:35:15.403Z",
       "updatedAt": "2026-12-18",
       "readingMinutes": 1,
       "channels": [
@@ -1610,6 +1614,7 @@
       "isSerendipity": false,
       "publishedAt": "2026-12-15",
       "updatedAt": "2026-12-19",
+      "updatedTime": "2026-12-19T00:35:15.403Z",
       "readingMinutes": 1,
       "channels": [
         "tbpn",
