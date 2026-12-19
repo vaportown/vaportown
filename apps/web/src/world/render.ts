@@ -243,14 +243,16 @@ export function renderer(gl: GL) {
   function measure(cam: Camera, view: View, pose: Float32Array, reverse: boolean) {
     const pixel = new Uint8Array(4);
     const [w, h] = cam.screen;
-    const times = trial(reverse, (split) => {
+    const complete = (split: number) => {
       draw(cam, { ...view, split }, pose);
       // A completed one-pixel read includes the GPU wait. Without it the
       // timer can measure submission alone on an asynchronous driver.
       gl.readPixels(w >> 1, h >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-    });
-    // Leave the original view visible when this animation frame ends.
-    if (view.split !== Number(reverse)) draw(cam, view, pose);
+    };
+    const times = trial(reverse, complete);
+    // Wait for any restore outside the timer. Otherwise the following
+    // sample can include the cost of drawing the user's original view.
+    if (view.split !== Number(reverse)) complete(view.split);
     return times;
   }
   return { mesh: mesh.upload, grid: voxels.upload, draw, measure };

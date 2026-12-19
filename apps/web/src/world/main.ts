@@ -705,41 +705,43 @@ let run = 0,
   step = 0,
   totals = { mesh: 0, voxels: 0 };
 const pairs = 12;
+let comparison: { cam: Camera; view: typeof v; frame: Float32Array } | undefined;
 function stopTiming() {
   run++;
+  comparison = undefined;
   compare.disabled = false;
   result.textContent = "";
 }
 
 function nextPair(id: number) {
   requestAnimationFrame(() => {
-    if (id !== run || !notes.open || !ready || !worker || document.hidden || builds.busy) return;
-    const w = scene.width,
-      h = scene.height;
-    const cam = camera(w, h, v, pose, scene.clientHeight, captured);
-    const view = captured ? { ...v, breeze: 0.77 } : v;
+    if (id !== run || !notes.open || !comparison) return;
+    if (!ready || !worker || document.hidden || builds.busy) return stopTiming();
+    const { cam, view, frame } = comparison;
+    const [w, h] = cam.screen;
     const reverse = step % 2 === 0;
     if (engine) {
       try {
-        timed(id, engine.measure(cam, view, pose, reverse));
+        timed(id, engine.measure(cam, view, frame, reverse));
       } catch {
         stopTiming();
         result.textContent = "The browser could not time this frame.";
       }
     } else {
-      const values = softwarePose(cam, view, pose);
+      const values = softwarePose(cam, view, frame);
       worker.postMessage({ kind: "probe", run: id, reverse, values, w, h }, [values.buffer]);
     }
   });
 }
 
 function timed(id: number, times: Times) {
-  if (id !== run || !notes.open) return;
+  if (id !== run || !notes.open || !comparison) return;
   if (step >= 0) {
     totals.mesh += times.mesh;
     totals.voxels += times.voxels;
   }
   if (++step < pairs) return nextPair(id);
+  comparison = undefined;
   compare.disabled = false;
   result.textContent =
     totals.mesh + totals.voxels === 0
@@ -749,6 +751,13 @@ function timed(id: number, times: Times) {
 
 compare.onclick = () => {
   if (!ready || !notes.open || builds.busy) return;
+  // A resize during a trial can change the camera's CSS height. Keep a
+  // single snapshot for every pair, including the worker fallback.
+  comparison = {
+    cam: camera(scene.width, scene.height, v, pose, scene.clientHeight, captured),
+    view: { ...v, breeze: captured ? 0.77 : v.breeze },
+    frame: pose.slice(),
+  };
   compare.disabled = true;
   result.textContent = "Measuring this pose…";
   totals = { mesh: 0, voxels: 0 };

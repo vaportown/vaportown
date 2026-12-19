@@ -106,6 +106,8 @@ impl View<'_> {
         let [x, y, z] = v.p.map(|s| s as f32 * 1.8 / 32768.);
         let mut p = V(x, y, z);
         let m = v.material;
+        // Pigment depends on the finish. Motion depends on the low nibble.
+        let role = m & 15;
         let u = self.params;
         let lid = u[POS];
         let mut c = V::from(v.color.map(|s| s as f32 / 255.));
@@ -168,8 +170,15 @@ impl View<'_> {
                 * (1. - 0.25 * smooth((qx.abs() - 0.006) / 0.008));
             let glint = ((qx + 0.00195 * x.signum()).powi(2) + (qy - 0.0018).powi(2)).sqrt();
             c = c + V(0.99, 0.98, 0.93) * (1. - smooth((glint - 0.00057) / 0.00065));
+        }
+        if role == 2 {
             p.2 -= 0.003 * lid;
-            c = mix(c, V(0.73, 0.43, 0.31), smooth((lid - 0.62) / 0.35));
+            let skin = if m == 2 {
+                V(0.73, 0.43, 0.31)
+            } else {
+                V(109., 176., 191.) * (1. / 255.)
+            };
+            c = mix(c, skin, smooth((lid - 0.62) / 0.35));
         }
         let vector = |a: [i8; 3]| V::from(a.map(|k| k as f32));
         let weight = if y > 1.1 && y < 1.5 {
@@ -177,15 +186,11 @@ impl View<'_> {
         } else if y > 0.52 && y < 0.925 {
             u[PALETTE + 4 * (if x > 0. { 6 } else { 9 }) + 3]
         } else {
-            lid * (if m == 0 || (m == 6 && y > 1.5) {
-                0.705
-            } else {
-                1.
-            }) / 8192.
+            lid * (if role == 0 { 0.705 } else { 1. }) / 8192.
         };
         p = p + vector(v.blink) * weight + vector(v.smile) * (u[POS + 1] / 8192.);
         let mut n = vector(v.normal) * (1. / 127.);
-        if m == 0 && p.2 > 0.115 && qx.abs() < 0.029 && (p.1 - 1.6515).abs() < 0.023 {
+        if role == 0 && p.2 > 0.115 && qx.abs() < 0.029 && (p.1 - 1.6515).abs() < 0.023 {
             let qy = p.1 - 1.6515;
             let r = qx * qx + qy * qy;
             let sphere = 0.1278 + (0.00043 - r).max(0.).sqrt();
@@ -201,7 +206,9 @@ impl View<'_> {
                 V((qx * 24. + 0.16) * x.signum(), qy * 23., 1.).unit(),
                 soft,
             );
-            c = mix(c, V(0.824, 0.536, 0.437), soft);
+            if m == 0 {
+                c = mix(c, V(0.824, 0.536, 0.437), soft);
+            }
         }
         let mut n = self.project(tr.rot.apply(n)).unit();
         if m == 4 && n.2 < 0. {
@@ -504,9 +511,10 @@ impl Screen {
                 } else {
                     cam.deform(v, tr)
                 };
-                let reach = if matches!(mat, 1 | 4 | 7) {
+                let role = mat & 15;
+                let reach = if matches!(role, 1 | 4 | 7) {
                     1. + 0.5 * (1. - v.first as f32 / 255.)
-                } else if mat == 0 && v.p[2] > 2270 && v.p[1] > 29650 && v.p[1] < 30400 {
+                } else if role == 0 && v.p[2] > 2270 && v.p[1] > 29650 && v.p[1] < 30400 {
                     1. + u[POS] * 0.36
                 } else {
                     1.

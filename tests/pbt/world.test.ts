@@ -191,7 +191,7 @@ describe("World character and pose links", () => {
         assert.equal(b[i + 7], 0);
         colors.add(b[i + 6]!);
       }
-      if (!wear) assert.deepEqual([...colors], [6]);
+      if (!wear) assert.deepEqual(colors, new Set([16, 17, 18, 23]));
       assert.equal(colors.has(4), !!(wear & 2));
       total++;
     }
@@ -237,6 +237,49 @@ describe("World character and pose links", () => {
     assert.equal(a.open.size, 0);
     const b = key(clothes);
     for (const p of a.ids.keys()) assert.ok(b.ids.has(p));
+  });
+
+  it("hides just the eye color during a blink in mesh and voxel views of the form", () => {
+    const { k, load, clip } = instance();
+    const form = dress(source, 0);
+    const tinted = form.slice();
+    const n = new DataView(form.buffer).getUint32(8, true);
+    const start = 16 + 12 * bones;
+    let eyes = 0;
+    for (let o = start; o < start + record * n; o += record) {
+      const role = tinted[o + 6]!;
+      assert.ok(role & 16);
+      if ((role & 15) === 2) {
+        tinted.set([247, 52, 90], o + 8);
+        eyes++;
+      }
+    }
+    assert.ok(eyes > 0);
+    const frames = clip(1);
+    const p = new Float32Array(stride);
+    const render = (bytes: Uint8Array) => {
+      assert.equal(load(bytes), 1);
+      assert.ok(k.raster(8));
+      const addr = k.inputs(stride + 24);
+      const image = (frame: number, split: number) => {
+        const settings = { ...initial(), focus: 1, wear: 0, split, yaw: -0.4, tilt: 0.027 };
+        sample(p, frames, frame / rate);
+        const u = softwarePose(camera(256, 256, settings, p, 256), settings, p);
+        new Float32Array(k.memory.buffer, addr, u.length).set(u);
+        const offset = k.draw(256, 256);
+        assert.ok(offset);
+        return createHash("sha256")
+          .update(new Uint8Array(k.memory.buffer, offset, 256 * 256 * 4))
+          .digest("hex");
+      };
+      return [0, 1].map((split) => ({ open: image(24, split), closed: image(63, split) }));
+    };
+    const a = render(form),
+      b = render(tinted);
+    for (const i of [0, 1]) {
+      assert.notEqual(a[i]!.open, b[i]!.open);
+      assert.equal(a[i]!.closed, b[i]!.closed);
+    }
   });
 
   it("keeps denim and the shirt out of the belt across body resolutions", () => {

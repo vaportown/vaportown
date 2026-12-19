@@ -165,7 +165,16 @@ try {
   await copy.click('[data-wear="31"]');
   await settled(copy);
   assert.equal(await copy.inputValue("#time"), "138");
+  await copy.waitForSelector("#message", { state: "hidden" });
   await capture(copy, "crouch-outfit");
+  await copy.click('[data-wear="0"]');
+  await settled(copy);
+  await copy.click("#about");
+  await copy.click('[data-moment="0"]');
+  await settled(copy);
+  assert.equal(await copy.inputValue("#time"), "63");
+  assert.equal(await copy.getAttribute('[data-wear="0"]', "aria-pressed"), "true");
+  await capture(copy, "form-blink");
   await copy.context().close();
   await page.click("#about");
   await page.click('[data-moment="1"]');

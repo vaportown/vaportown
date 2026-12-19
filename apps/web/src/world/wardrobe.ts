@@ -29,7 +29,7 @@ export function dress(source: Uint8Array, wear: number) {
   for (let i = 0; i < count; i++) {
     const from = start + record * i,
       part = source[from + 7]!;
-    if (part >= kept.length) throw Error("Unknown part");
+    if (part >= kept.length || source[from + 6]! > 8) throw Error("Unknown part or material");
     if (!kept[part]) {
       map[i] = 65535;
       continue;
@@ -39,9 +39,11 @@ export function dress(source: Uint8Array, wear: number) {
     const to = start + record * n++;
     out[to + 7] = 0;
     if (!wear) {
-      // Untextured blue clay, including the head, hands and feet.
-      const eye = out[to + 6] === 2;
-      out[to + 6] = 6;
+      // Bit 4 disables pigment. Preserve the low nibble for deformation,
+      // including the separate eyelid and eyeball motions.
+      const role = out[to + 6]!;
+      const eye = role === 2;
+      out[to + 6] = 16 | role;
       out[to + 8] = eye ? 45 : 109;
       out[to + 9] = eye ? 78 : 176;
       out[to + 10] = eye ? 96 : 191;

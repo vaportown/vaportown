@@ -149,16 +149,18 @@ vec3 response(vec3 p) {
 void main(){
   vec3 p=position*(1.8/32768.);
   kind=type.x;
-  int mat=int(kind);
+  // The fitting form keeps the same mechanical role under a flat finish.
+  bool plain=kind>=16.;
+  int mat=int(kind)&15;
   opacity=alpha;
 #ifdef CUBES
-  albedo=tint(p,shade.rgb,mat);
+  albedo=plain ? shade.rgb : tint(p,shade.rgb,mat);
 #else
   bindPoint=p;
   albedo=shade.rgb;
 #endif
   if(p.y<.514 && p.y>.071) p+=response(p);
-  float lid = mat==0 || (mat==6 && p.y>1.5) ? .705 : 1.;
+  float lid = mat==0 ? .705 : 1.;
   // The scan uses the facial channels for contact below the knee.
   float weight=action.x*lid/8192.;
   if(p.y>1.1 && p.y<1.50) weight=p.x>0.?flex.x:flex.y;
@@ -174,8 +176,10 @@ void main(){
   }
   if(mat==2){
     p.z-=.003*action.x;
+    float closed=smoothstep(.62,.97,action.x);
+    if(plain)albedo=mix(albedo,vec3(109.,176.,191.)/255.,closed);
 #ifdef CUBES
-    albedo=mix(albedo,vec3(.73,.43,.31),smoothstep(.62,.97,action.x));
+    else albedo=mix(albedo,vec3(.73,.43,.31),closed);
 #endif
   }
   // Breathing is a field in body space, shared across garment seams.
@@ -198,7 +202,7 @@ void main(){
     // rim. Smooth the closed patch while leaving the lash geometry intact.
     float closing=(1.-smoothstep(.016,.026,length(q*vec2(.91,1.26))))*action.x;
     N=mix(N,rotateBy(qFace,normalize(vec3(q.x*24.+sign(p.x)*.16,q.y*23.,1.)))*eye,closing);
-    albedo=mix(albedo,vec3(.824,.536,.437),closing);
+    if(!plain)albedo=mix(albedo,vec3(.824,.536,.437),closing);
   }
   if(mat==4 && N.z<0.) N=-N;
   spin=q;
@@ -256,7 +260,7 @@ void main(){
   if(opacity<.205)discard;
   vec3 paint=albedo;
 #ifndef CUBES
-  paint=tint(bindPoint,paint,int(kind));
+  if(kind<16.)paint=tint(bindPoint,paint,int(kind));
   if(kind==2.)paint=mix(paint,vec3(.73,.43,.31),smoothstep(.62,.97,action.x));
 #endif
   vec3 soft=N*inversesqrt(max(dot(N,N),.00001));
