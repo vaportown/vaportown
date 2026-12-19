@@ -1,0 +1,469 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+//! Optional CPU path for browsers without hardware WebGL. Same bind grid,
+//! joint palette and calf field. Evaluate one lighting value per visible
+//! face, then walk integer spans through the three pairs of box planes.
+use crate::{
+    pose::{Transform, FIELD, POS, Q, STRIDE},
+    voxel::{Grid, Model, Vertex},
+    Vec3 as V,
+};
+fn vec(a: &[f32], i: usize) -> V {
+    V(a[i], a[i + 1], a[i + 2])
+}
+fn mix(a: V, b: V, t: f32) -> V {
+    a + (b - a) * t
+}
+fn clamp(x: f32) -> f32 {
+    x.clamp(0., 1.)
+}
+fn smooth(k: f32) -> f32 {
+    let x = clamp(k);
+    x * x * (3. - 2. * x)
+}
+fn color(c: V) -> u32 {
+    u32::from_le_bytes([
+        (c.0 * 255.) as u8,
+        (c.1 * 255.) as u8,
+        (c.2 * 255.) as u8,
+        255,
+    ])
+}
+impl V {
+    fn product(self, b: V) -> V {
+        V(self.0 * b.0, self.1 * b.1, self.2 * b.2)
+    }
+    fn abs(self) -> V {
+        V(self.0.abs(), self.1.abs(), self.2.abs())
+    }
+    fn inv(self) -> V {
+        let f = |x: f32| 1. / x.abs().max(0.000001).copysign(x);
+        V(f(self.0), f(self.1), f(self.2))
+    }
+}
+struct View<'a> {
+    params: &'a [f32],
+    eye: [V; 3],
+    target: V,
+    scale: f32,
+    center: V,
+    split: usize,
+    sun: V,
+    jacket: V,
+    wrap: V,
+}
+impl View<'_> {
+    fn project(&self, p: V) -> V {
+        let [x, y, z] = self.eye;
+        V(p.dot(x), p.dot(y), p.dot(z))
+    }
+    fn screen(&self, p: V) -> V {
+        let a = self.project(p - self.target) * self.scale;
+        self.center + V(a.0, -a.1, a.2)
+    }
+    fn blend(&self, v: Vertex) -> Transform {
+        let a = v.a as usize * 8;
+        let b = v.b as usize * 8;
+        let u = self.params;
+        let f = v.first as f32 / 255.;
+        // Use the shorter quaternion arc, as in the WebGL vertex shader.
+        let g = if vec(u, a).dot(vec(u, b)) + u[a + 3] * u[b + 3] < 0. {
+            f - 1.
+        } else {
+            1. - f
+        };
+        let real = vec(u, a) * f + vec(u, b) * g;
+        let w = u[a + 3] * f + u[b + 3] * g;
+        let i = 1. / (real.dot(real) + w * w).max(0.00001).sqrt();
+        let q = Q(real * i, w * i);
+        let d = (vec(u, a + 4) * f + vec(u, b + 4) * g) * i;
+        let dw = (u[a + 7] * f + u[b + 7] * g) * i;
+        Transform {
+            rot: q,
+            offset: (d * q.1 - q.0 * dw + q.0.cross(d)) * 2.,
+        }
+    }
+    fn calf(&self, p: V) -> V {
+        let h = ((p.1 - 0.07148) * 18.10).clamp(0., 7.999);
+        let x = p.0 - p.0.signum() * (0.1914 - 0.0407 * h * 0.125);
+        let z = p.2 - 0.019 - 0.0288 * h * 0.125;
+        let a = x.atan2(z) * std::f32::consts::FRAC_2_PI * 2. + 8.;
+        let k = a as usize;
+        let ring = |i: usize| {
+            let f = FIELD + (i + if p.0 < 0. { 9 } else { 0 }) * 32;
+            mix(
+                vec(self.params, f + 4 * (k % 8)),
+                vec(self.params, f + 4 * ((k + 1) % 8)),
+                a - k as f32,
+            )
+        };
+        mix(ring(h as usize), ring(h as usize + 1), h.fract())
+    }
+    fn deform(&self, v: Vertex) -> (V, Q, V, V) {
+        let tr = self.blend(v);
+        let [x, y, z] = v.p.map(|s| s as f32 * 1.8 / 32768.);
+        let mut p = V(x, y, z);
+        let m = v.material;
+        let u = self.params;
+        let lid = u[POS];
+        let mut c = V::from(v.color.map(|s| s as f32 / 255.));
+        if y > 0.071 && y < 0.514 {
+            p = p + self.calf(p)
+        }
+        if m == 1 {
+            c = c.product(self.jacket);
+            p.2 += u[POS + 2] * 0.006 * smooth((y - 1.12) / 0.24);
+            if z > 0.069 && x.abs() < 0.196 {
+                let badge = (x - 0.095).abs();
+                let g = y - 1.34 + 0.52 * badge;
+                if badge < 0.034 && (g.abs() < 0.006 || (g - 0.019).abs() < 0.006) {
+                    c = V(1., 0.81, 0.45)
+                }
+                if (x.abs() - 0.012).abs() < 0.004 {
+                    c = c * 0.68
+                }
+                if x.abs() < 0.003 {
+                    c = V(0.89, 0.66, 0.34)
+                }
+            }
+        }
+        if m == 4 && c.1 < 0.51 {
+            c = c.product(self.wrap)
+        }
+        let qx = x.abs() - 0.0324;
+        let qy = y - 1.6515;
+        if m == 2 {
+            let r = (qx * qx + qy * qy).sqrt();
+            if r < 0.0063 {
+                c = if r < 0.00265 {
+                    V(0.06, 0.03, 0.05)
+                } else {
+                    mix(
+                        V(0.47, 0.255, 0.109),
+                        V(0.085, 0.07, 0.07),
+                        smooth((r - 0.0036) / 0.0028),
+                    )
+                }
+            }
+            if (qx + 0.0019 * x.signum()).powi(2) + (qy - 0.0017).powi(2) < 0.00000125 {
+                c = V(1., 0.93, 0.8)
+            }
+            p.2 -= 0.003 * lid;
+            c = mix(c, V(0.73, 0.43, 0.31), smooth((lid - 0.62) / 0.35));
+        }
+        let vector = |a: [i8; 3]| V::from(a.map(|k| k as f32));
+        p = p
+            + vector(v.blink) * (lid * (if m == 0 { 0.705 } else { 1. }) / 8192.)
+            + vector(v.smile) * (u[POS + 1] / 8192.);
+        let mut n = vector(v.normal) * (1. / 127.);
+        if m == 0 && p.2 > 0.115 && qx.abs() < 0.029 && (p.1 - 1.6515).abs() < 0.023 {
+            let qy = p.1 - 1.6515;
+            let r = qx * qx + qy * qy;
+            let sphere = 0.1278 + (0.00043 - r).max(0.).sqrt();
+            if p.2 > 0.122 {
+                p.2 += (sphere - p.2).max(0.)
+                    * (1. - smooth((r.sqrt() - 0.017) / 0.005))
+                    * smooth(lid / 0.45)
+            }
+            let d = ((qx * 0.91).powi(2) + (qy * 1.26).powi(2)).sqrt();
+            let soft = (1. - smooth((d - 0.016) / 0.01)) * lid;
+            n = mix(
+                n,
+                V((qx * 24. + 0.16) * x.signum(), qy * 23., 1.).unit(),
+                soft,
+            );
+            c = mix(c, V(0.824, 0.536, 0.437), soft);
+        }
+        let mut n = self.project(tr.rot.apply(n)).unit();
+        if m == 4 && n.2 < 0. {
+            n = -n
+        }
+        (self.screen(tr.at(p)), tr.rot, n, c)
+    }
+
+    fn lit(&self, n: V, m: u8, c: V) -> V {
+        let skin = m == 0;
+        let light = smooth((self.sun.dot(n) + if skin { 0.53 } else { 0.45 }) / 1.45);
+        if m == 2 {
+            return c * (0.72 + 0.27 * light);
+        }
+        let mut a =
+            c.product(mix(V(0.54, 0.53, 0.66), V(1.19, 1.08, 0.97), light)) * (0.91 + 0.09 * n.1);
+        if skin {
+            a = a + V(0.082, 0.031, 0.019) * (1. - light)
+        }
+        let r = (-0.8 * n.0 + 0.336 * n.1 - 0.5 * n.2).max(0.);
+        let l = (0.85 * n.0 + 0.21 * n.1 - 0.48 * n.2).max(0.);
+        a = a + V(0.91, 0.46, 0.21) * (r * r) + V(0.16, 0.27, 0.34) * (l * l);
+        let k = n.dot((self.sun + V(0., 0., 1.)).unit()).max(0.);
+        let s = match m {
+            5 => 0.115,
+            8 => 0.23,
+            _ => 0.043,
+        };
+        a + V(1., 0.85, 0.68) * (s * k.powi(23))
+    }
+}
+#[derive(Default, Clone, Copy)]
+struct Point {
+    p: V,
+    c: V,
+    a: f32,
+}
+#[derive(Default)]
+pub struct Screen {
+    w: usize,
+    h: usize,
+    depth: Vec<f32>,
+    pixels: Vec<u32>,
+    base: Vec<Point>,
+}
+
+impl Screen {
+    fn box_at(&mut self, p: V, r: V, axis: [V; 3], shade: impl Fn(usize) -> u32, start: usize) {
+        let [u, v, d] = axis;
+        let hx = u.abs().dot(r);
+        let hy = v.abs().dot(r);
+        let lo = ((p.0 - hx + 0.5) as usize).max(start);
+        let hi = ((p.0 + hx + 0.5) as usize).min(self.w);
+        if lo >= hi {
+            return;
+        }
+        let bottom = ((p.1 + hy + 0.5) as usize).min(self.h);
+        let inv = d.inv();
+        let a = r.product(inv.abs());
+        let x = u.product(inv);
+        let y = v.product(inv);
+        let near = p.2 + r.dot(d.abs());
+        // Most cells are hidden. Evaluate light only after a depth win,
+        // then reuse the color on every other pixel of that face.
+        let mut colors = [0; 3];
+        for j in (p.1 - hy + 0.5) as usize..bottom {
+            let row = j * self.w;
+            let t = y * (j as f32 + 0.5 - p.1);
+            let pixels = &mut self.pixels[row + lo..row + hi];
+            let depths = &mut self.depth[row + lo..row + hi];
+            for (i, (px, z)) in pixels.iter_mut().zip(depths).enumerate() {
+                if *z >= near {
+                    continue;
+                }
+                let q = t - x * ((lo + i) as f32 + 0.5 - p.0);
+                let f = q + a;
+                let e = q - a;
+                let best = f.0.min(f.1).min(f.2);
+                if best < e.0.max(e.1).max(e.2) || p.2 + best <= *z {
+                    continue;
+                }
+                *z = p.2 + best;
+                let i = if f.0 == best {
+                    0
+                } else if f.1 == best {
+                    1
+                } else {
+                    2
+                };
+                if colors[i] == 0 {
+                    colors[i] = shade(i)
+                }
+                *px = colors[i];
+            }
+        }
+    }
+
+    fn triangle(&mut self, [a, b, c]: [Point; 3], split: usize, bias: f32) {
+        let u = b.p - a.p;
+        let v = c.p - a.p;
+        let den = u.0 * v.1 - v.0 * u.1;
+        if den.abs() < 0.0001 {
+            return;
+        }
+        let min = a.p.0.min(b.p.0).min(c.p.0) as usize;
+        let max = ((a.p.0.max(b.p.0).max(c.p.0) + 1.) as usize).min(self.w);
+        if min >= max {
+            return;
+        }
+        let top = a.p.1.min(b.p.1).min(c.p.1) as usize;
+        let bottom = ((a.p.1.max(b.p.1).max(c.p.1) + 1.) as usize).min(self.h);
+        let inv = den.recip();
+        for y in top..bottom {
+            let dy = y as f32 + 0.5 - a.p.1;
+            for x in min..max {
+                let dx = x as f32 + 0.5 - a.p.0;
+                let k = (dx * v.1 - dy * v.0) * inv;
+                let l = (u.0 * dy - u.1 * dx) * inv;
+                if k < 0. || l < 0. || k + l > 1. || a.a * (1. - k - l) + b.a * k + c.a * l < 0.205
+                {
+                    continue;
+                }
+                let z = a.p.2 + k * u.2 + l * v.2 - if x < split { 0. } else { bias };
+                let idx = y * self.w + x;
+                if self.depth[idx] >= z {
+                    continue;
+                }
+                self.depth[idx] = z;
+                self.pixels[idx] = color(a.c * (1. - k - l) + b.c * k + c.c * l);
+            }
+        }
+    }
+
+    fn terrain(&mut self, c: &View) {
+        let u = c.params;
+        let breeze = u[STRIDE + 16];
+        let t = u[STRIDE + 15] * std::f32::consts::FRAC_PI_2;
+        let light = c.eye[0] * c.sun.0 + c.eye[1] * c.sun.1 + c.eye[2] * c.sun.2;
+        let d = c.eye[2];
+        for block in u[STRIDE + 24..].chunks_exact(12) {
+            let mut p = vec(block, 0);
+            if u[STRIDE + 14] == 2. && p.0 * d.0 + p.2 * d.2 > 0.38 && p.1 > 0. {
+                continue;
+            }
+            let mut size = vec(block, 4);
+            let a = block[3];
+            if a > 0. {
+                let gust = (t * 2. + p.0 * 2.1 + p.2 * 4.).sin()
+                    + 0.37 * (p.2 * 7. + p.0 * 3. + t * 3.).cos();
+                let bend = a * (0.44 + 0.27 * gust) * breeze;
+                p.0 += bend;
+                p.2 -= bend * 0.24
+            } else if a < 0. {
+                let q = t + a;
+                p.0 += breeze * 0.27 * q.sin() + 0.122 * (2. * q).cos();
+                p.2 += 0.15 * (2. * q).cos();
+                p.1 += 0.139 * (2. * q).sin();
+                size = size * (0.66 + 0.35 * (3. * q).cos());
+            }
+            let rgb = vec(block, 8);
+            let point = c.screen(p);
+            let shadows = if p.1 < 0.18 && a >= 0. {
+                let mut k = 0f32;
+                for j in [8, 11] {
+                    let foot = vec(u, crate::JOINTS * 8 + j * 4);
+                    let r = V((p.0 - foot.0) * 1.35, 0., (p.2 - foot.2 - 0.043) * 0.7).len();
+                    k = k.max(
+                        (1. - smooth((r - 0.05) / 0.13))
+                            * 0.85
+                            * (1. - smooth((foot.1 - 0.06) / 0.17)),
+                    );
+                }
+                let off = V(light.0, 0., light.2).unit();
+                let pt = V(p.0, 0., p.2);
+                let len = (pt - off * pt.dot(off).clamp(-0.72, 0.)).len();
+                k.max(0.57 * (1. - smooth((len - 0.04) / 0.31)) * (1. - 1.72 * u[POS + 6]))
+            } else {
+                0.
+            };
+            let shade = |l: f32, high: f32| {
+                if a < 0. {
+                    return color(rgb);
+                }
+                let k = l.max(0.);
+                let mut col = rgb.product(mix(V(0.83, 0.83, 1.12), V(1.15, 1., 0.82), k))
+                    * (0.51 + 0.28 * high + 0.47 * k);
+                if a > 0. {
+                    col = mix(col, rgb.product(V(1.14, 0.98, 0.77)), 0.39)
+                }
+                if c.sun.0 > 0. {
+                    col = mix(col.product(V(0.61, 0.81, 1.04)), V(0.134, 0.19, 0.30), 0.18)
+                }
+                color(mix(col, col.product(V(0.26, 0.29, 0.44)), shadows))
+            };
+            let tones = [
+                shade(light.0 * d.0.signum(), 0.),
+                shade(light.1 * d.1.signum(), 1.),
+                shade(light.2 * d.2.signum(), 0.),
+            ];
+            self.box_at(point, size * (c.scale * 0.5), c.eye, |i| tones[i], 0);
+        }
+    }
+
+    pub fn draw(&mut self, w: usize, h: usize, u: &[f32], mesh: &Model, grid: &Grid) -> *const u32 {
+        self.w = w;
+        self.h = h;
+        self.depth.resize(w * h, 0.);
+        self.depth.fill(-1e9);
+        self.pixels.resize(w * h, 0);
+        self.pixels.fill(0);
+        let p = &u[STRIDE..];
+        let cam = View {
+            params: u,
+            eye: [vec(p, 0), vec(p, 3), vec(p, 6)],
+            target: vec(p, 9),
+            scale: p[12],
+            center: V(w as f32 * 0.5, h as f32 * 0.5, 0.),
+            split: (w as f32 * p[13] + 0.5) as usize,
+            sun: if p[17] > 0. {
+                V(0.86, 0.74, 0.52)
+            } else {
+                V(-0.86, 0.74, 0.74)
+            }
+            .unit(),
+            jacket: vec(p, 18),
+            wrap: vec(p, 21),
+        };
+        if p[14] != 1. {
+            self.terrain(&cam)
+        }
+        self.base.clear();
+        for &cell in &mesh.vertices {
+            let (p, _, n, c) = cam.deform(cell);
+            self.base.push(Point {
+                p,
+                c: cam.lit(n, cell.material, c),
+                a: cell.alpha as f32 / 255.,
+            });
+        }
+        for f in &mesh.faces {
+            let bias = if mesh.vertices[f[0] as usize].p[1] > 27648 {
+                0.00126
+            } else {
+                0.024
+            };
+            self.triangle(
+                f.map(|i| self.base[i as usize]),
+                cam.split,
+                bias * cam.scale,
+            );
+        }
+        if cam.split < w {
+            for &v in &grid.cells {
+                let (p, q, n, tint) = cam.deform(v);
+                let mat = v.material;
+                let reach = if matches!(mat, 1 | 4 | 7) {
+                    1. + 0.5 * (1. - v.first as f32 / 255.)
+                } else if mat == 0 && v.p[2] > 2270 && v.p[1] > 29650 && v.p[1] < 30400 {
+                    1. + u[POS] * 0.36
+                } else {
+                    1.
+                };
+                let r = cam.scale * 1.8 * 0.55 * reach / (1 << v.level) as f32;
+                if p.0 < cam.split as f32 - 2. * r
+                    || p.0 > w as f32 + 2. * r
+                    || p.1 < -2. * r
+                    || p.1 > h as f32 + 2. * r
+                {
+                    continue;
+                }
+                let axes = cam.eye.map(|a| q.local(a));
+                let side = axes[2];
+                let lit = |normal: V| {
+                    color(cam.lit((n + cam.project(q.apply(normal)) * 0.45).unit(), mat, tint))
+                };
+                self.box_at(
+                    p,
+                    V(r, r, r),
+                    axes,
+                    |i| {
+                        lit(match i {
+                            0 => V(side.0.signum(), 0., 0.),
+                            1 => V(0., side.1.signum(), 0.),
+                            _ => V(0., 0., side.2.signum()),
+                        })
+                    },
+                    cam.split,
+                );
+            }
+        }
+        self.pixels.as_ptr()
+    }
+}
