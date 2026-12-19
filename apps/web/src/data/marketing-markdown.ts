@@ -9,6 +9,7 @@ import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
 import { comparisonMarkdown } from "./product-comparisons";
 import { HARNESS_META } from "./harnesses";
 import { TOUR } from "./tour";
+import { BROWSER_SITES, BROWSER_SITES_TRADEMARKS, BROWSER_SITES_VERSION, BROWSER_SITE_TOTALS, siteCountLabel } from "./browser-sites";
 import { WORK } from "./work";
 import { SYSTEM_PATHS } from "./system-nav";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS, ENTERPRISE_SUPPORT } from "./enterprise";
@@ -26,7 +27,7 @@ import { BROWSER_EXAMPLES, CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "./terminal
 import {
   BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI, CLI_QUICK_HOSTS,
   CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, FORUM_CLAIM_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL,
-  MAC_VERSION, REPOS, ROTATION_CHECK,
+  MAC_BROWSER_VERSION, MAC_VERSION, REPOS, ROTATION_CHECK,
 } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
@@ -256,6 +257,14 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "Agents using one profile share its sign-ins. Give separate profiles to agents that use different logins.",
           "",
           "If the site emails you a sign-in link, choose **Open link** in the agent’s window. Check the site and account before you choose **Return to agent**.",
+          "",
+          "## Read and act on sites you sign in to",
+          "",
+          "Your agent reads feeds, inboxes, and analytics as JSON. It posts, replies, or sends a message after you approve the change in the Browser window.",
+          "",
+          ...BROWSER_SITES.map(site => `- ${site.name}: ${siteCountLabel(site.id)}`),
+          "",
+          `${BROWSER_SITE_TOTALS.reads + BROWSER_SITE_TOTALS.writes} site actions in standalone Vapor Browser ${BROWSER_SITES_VERSION}. The Browser ${MAC_BROWSER_VERSION} bundled with Vapor for Mac has fewer. [See every action](${base}/docs/vapor-browser#site-actions). ${BROWSER_SITES_TRADEMARKS}`,
           "",
           "## Show your agent where to look",
           "",

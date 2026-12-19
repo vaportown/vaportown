@@ -1642,6 +1642,13 @@
     "docs/vapor-browser.md",
     "docs/vapor-browser/index.html"
   ],
+  "browser.sites": [
+    "browser.md",
+    "browser/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html",
+    "llms-full.txt"
+  ],
   "tools.cumulus.probe": [
     "cumulus.md",
     "cumulus/index.html"

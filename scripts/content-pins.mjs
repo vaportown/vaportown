@@ -38,7 +38,7 @@ export const pins = {
   "spec-guide": { branch: "main", commit: "c843d8bf559e13d4ad5714f2a373e717fd7346fc" },
   "vapor-guide": { branch: "main", commit: "dca77253e3c4318d1f61caa1333471a367416939" },
   "mac-guide": { branch: "main", commit: "cebb0cb24f4b8086063873e981d0217c0b3979cd" },
-  "browser-guide": { branch: "main", commit: "c2306552be4f70abc9dcb75570cd4da74e0ed681" },
+  "browser-guide": { branch: "main", commit: "c829f27c69d5eda927b3b7e6ac4f358271ff7863" },
   "trail-guide": { branch: "main", commit: "55339d6f57c5027e90c118d2ff12ad7e67a909df" },
   "music-guide": { branch: "main", commit: "957ff9e9be34434205fb8baaf1c52b8fc4cee52a" },
   cumulus: { tag: "v" + CUMULUS_VERSION, commit: "082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c" },
