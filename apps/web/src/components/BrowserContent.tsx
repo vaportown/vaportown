@@ -11,6 +11,7 @@ import { ProductSetup } from "./AgentSetup";
 import { ProductComparisons } from "./ProductComparisons";
 import { TOUR } from "../data/tour";
 import { MacDownload } from "./HomeInstall";
+import { BrowserSites } from "./BrowserSites";
 
 export function BrowserContent({ hash, handoff, workflow }: {
   readonly hash?: string;
@@ -40,7 +41,9 @@ export function BrowserContent({ hash, handoff, workflow }: {
         </div>
       </section>
 
-      <section className="panel t-light" id="teach">
+      <BrowserSites />
+
+      <section className="panel t-dark" id="teach">
         <div className="panel-inner">
           <div className="section-head">
             <h2 className="section-title">Show your agent where to look</h2>
@@ -73,7 +76,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
         </div>
       </section>
 
-      <section className="panel t-dark" id="install">
+      <section className="panel t-light" id="install">
         <div className="panel-inner">
           <div className="section-head">
             <h2 className="section-title">Install Vapor Browser on its own</h2>

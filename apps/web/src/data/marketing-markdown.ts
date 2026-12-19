@@ -9,6 +9,7 @@ import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
 import { comparisonMarkdown } from "./product-comparisons";
 import { HARNESS_META } from "./harnesses";
 import { TOUR } from "./tour";
+import { BROWSER_SITES, BROWSER_SITES_TRADEMARKS, BROWSER_SITES_VERSION, BROWSER_SITE_TOTALS, siteCountLabel } from "./browser-sites";
 import { WORK } from "./work";
 import { SYSTEM_PATHS } from "./system-nav";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS, ENTERPRISE_SUPPORT } from "./enterprise";
@@ -256,6 +257,14 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "Agents using one profile share its sign-ins. Give separate profiles to agents that use different logins.",
           "",
           "If the site emails you a sign-in link, choose **Open link** in the agent’s window. Check the site and account before you choose **Return to agent**.",
+          "",
+          "## Read and act on the sites you sign in to",
+          "",
+          "Your agent reads feeds, inboxes, and analytics as JSON. It posts, replies, or sends a message after you approve the change in the Browser window.",
+          "",
+          ...BROWSER_SITES.map(site => `- ${site.name}: ${siteCountLabel(site.id)}`),
+          "",
+          `${BROWSER_SITE_TOTALS.reads + BROWSER_SITE_TOTALS.writes} site actions in Vapor Browser ${BROWSER_SITES_VERSION}. [See every action](${base}/docs/vapor-browser#site-actions). ${BROWSER_SITES_TRADEMARKS}`,
           "",
           "## Show your agent where to look",
           "",

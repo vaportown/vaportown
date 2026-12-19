@@ -5,6 +5,7 @@ import type { DocPage } from "@vaportown/contracts";
 import { IPHONE_BETA_PATH } from "../lib/auth-return";
 import { SETUP } from "./guide-setup";
 import { checkBrowserHandoff } from "./browser-handoff";
+import { BROWSER_SITES, BROWSER_SITES_CATALOG, BROWSER_SITES_TRADEMARKS, BROWSER_SITES_VERSION, BROWSER_SITE_TOTALS } from "./browser-sites";
 import { MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP } from "./product";
 
 export const BROWSER_DOC: DocPage = {
@@ -188,6 +189,37 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           title: "Inspect the tab if open returned tab_1",
           lang: "bash",
           code: "vapor-browser snapshot tab_1",
+        },
+      ],
+    },
+    {
+      id: "site-actions",
+      heading: "Read and change sites with site actions",
+      paragraphs: [
+        // claim[browser.sites]
+        `Standalone [Vapor Browser ${BROWSER_SITES_VERSION}](https://github.com/vaportown/vapor-browser/releases/tag/v${BROWSER_SITES_VERSION}) bundles ${BROWSER_SITE_TOTALS.reads + BROWSER_SITE_TOTALS.writes} site actions on ${BROWSER_SITES.length} sites: ${BROWSER_SITE_TOTALS.reads} reads and ${BROWSER_SITE_TOTALS.writes} writes. Each action is a versioned package that runs in a named profile with that profile’s sign-in, so it needs no API key or OAuth app.`,
+        "A read opens the page and returns JSON from the site’s own responses or the rendered page. It never posts, likes, follows, or sends. Sign in once with `vapor-browser login <profile> <url>`, then run the read with `op run`.",
+        // claim[browser.sites]
+        "A write takes two commands. `op prepare` checks who is signed in, finds the target, and returns a plan that names the signed-in user, the target, and the text. `op confirm <planId>` shows that plan in the Browser window. After you approve it, Browser checks the signed-in user and the site again before it writes, then reads the site back.",
+        "The result is `applied`, `absent`, or `unknown`, and Browser never retries a write on its own. For `unknown`, check the site, then run `op confirm <planId> --reconcile applied` or `--reconcile absent`. The plan expires after 15 minutes.",
+        // claim[browser.sites]
+        "Actions use the site’s own pages, so the site sees the same activity as a person browsing. Opening an Instagram thread marks it seen, a Telegram or WhatsApp send marks the chat read, and TikTok counts videos a feed read plays as views. Reading notifications can clear the badge. Browser runs one action at a time per site and profile. A read that reaches a sign-in page returns `needs_sign_in`, and you take over the tab to sign in. Each site’s terms of service apply to automated use of your sign-in.",
+        `The [site action catalog](${BROWSER_SITES_CATALOG}) lists every action with what it reads or changes and the trace it leaves. ${BROWSER_SITES_TRADEMARKS}`,
+      ],
+      table: {
+        headers: ["Site", "Read", "Write after you approve"],
+        rows: BROWSER_SITES.map(site => [site.name, site.reads.join(", "), site.writes.join(", ") || "None"]),
+      },
+      codeBlocks: [
+        {
+          title: "Read the Hacker News front page",
+          lang: "bash",
+          code: "vapor-browser op run hn.feed.read@1 --profile hn --params '{\"tab\":\"news\",\"maxItems\":30}'",
+        },
+        {
+          title: "Prepare a reply, then show it for approval",
+          lang: "bash",
+          code: "vapor-browser op prepare hn.comment.create@1 --profile hn --params '{\"id\":\"8863\",\"text\":\"Thanks for the write-up.\"}'\nvapor-browser op confirm <planId>",
         },
       ],
     },
