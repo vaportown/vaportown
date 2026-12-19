@@ -11,6 +11,7 @@ import {instruments} from 'vapor-music/track';
 import {comparisonExamples, compileGuide} from './guide.mjs';
 import {footer, navigation} from './shell.mjs';
 import {demoCatalog} from './demos.mjs';
+import {featuredCompositions} from './featured.mjs';
 import {barStarts, formatTime} from './open/scrubber.mjs';
 import {lessonHtml} from './lesson.mjs';
 import {cssColour, partColours} from './open/part-art.mjs';
@@ -370,13 +371,31 @@ function featuredTake({track, performance, alternate, part, genre, passage, requ
 }
 
 // Both the thumbnail and the player use the events compiled from the linked score.
-async function demoRows(demos, base) {
+function compositionCards(pieces) {
+  return pieces.map(({id, title, style, key, tempo, cue, sha256, end}) => `<article class="composition" id="${escapeXml(id)}">
+    <h3>${escapeXml(title)}</h3>
+    <p class="composition-details">${escapeXml(style)} · ${escapeXml(key)} · ${tempo} BPM</p>
+    <p class="composition-cue">${escapeXml(cue)}</p>
+    <div class="composition-actions">
+      <button class="composition-play" type="button" disabled aria-pressed="false" aria-label="Play ${escapeXml(title)} preview" data-score="${sha256}" data-end="${end}">
+        <span class="symbol" aria-hidden="true"></span><span>Play preview</span><span aria-hidden="true">${formatTime(end)}</span>
+      </button>
+      <a href="/music/s/${sha256}" aria-label="Open score for ${escapeXml(title)}">Open score →</a>
+    </div>
+  </article>`).join('\n');
+}
+
+async function demoRows(demos, base, compositions) {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
   const {check, styleNames} = await import(pathToFileURL(path.join(root, 'index.mjs')));
   const rows = [];
   const missing = new Set(styleNames), published = new Set();
   const scores = path.join(publicRoot, 'music-assets/scores');
   await mkdir(scores, {recursive: true});
+  for (const {sha256, score} of compositions) {
+    published.add(sha256 + '.txt');
+    await writeFile(path.join(scores, sha256 + '.txt'), score);
+  }
   async function thumbnailFor({parts, events, seconds}) {
     const lanes = partColours(parts).map((colour, i) => {
       const notes = events.filter(e => e.part === i);
@@ -397,6 +416,7 @@ async function demoRows(demos, base) {
   }
   for (const demo of demos) {
     const {score, sha256, archived, style, cue, genre, family, start, passage, part, request, production, track, performance, alternate} = demo;
+    if (published.has(sha256 + '.txt')) throw Error('Duplicate published score ' + sha256);
     published.add(sha256 + '.txt');
     await writeFile(path.join(scores, sha256 + '.txt'), score);
     if (archived) continue;
@@ -483,6 +503,7 @@ export async function prepareMusic() {
   const {version} = require('vapor-music/package.json');
   const files = await musicAssets();
   const demos = await demoCatalog();
+  const compositions = await featuredCompositions();
   // Alternate takes belong to this release. Only the published mixes get
   // permanent /music/s/ links. Both downloads are verified before playback.
   for (const {alternate} of demos) if (alternate) files.set('takes/' + sha(alternate) + '.txt', Buffer.from(alternate));
@@ -551,8 +572,10 @@ export async function prepareMusic() {
     .replaceAll('__MUSIC_STYLES__', String(demos.filter(d => !d.archived).length))
     .replaceAll('__DESKTOP_DOWNLOAD__', `${repo}/releases/download/${desktopTag}`)
     .replaceAll('__DESKTOP_RELEASE__', `${repo}/releases/tag/${desktopTag}`);
-  const rows = await demoRows(demos, base);
-  await writeFile(path.join(publicRoot, 'music', 'index.html'), landing.replace('__DEMOS__', () => rows));
+  const rows = await demoRows(demos, base, compositions);
+  await writeFile(path.join(publicRoot, 'music', 'index.html'), landing
+    .replace('__COMPOSITIONS__', () => compositionCards(compositions))
+    .replace('__DEMOS__', () => rows));
 
   const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = catalog;
   const playerTemplate = replaceTokens(await readFile(path.join(source, 'player.html'), 'utf8'));

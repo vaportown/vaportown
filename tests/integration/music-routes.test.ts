@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { it } from "node:test";
 import { demoCatalog } from "../../apps/web/music/demos.mjs";
+import { featuredCompositions } from "../../apps/web/music/featured.mjs";
 import issued from "../../apps/web/src/data/music-demos.json";
 import { MUSIC_STUDIO_SLUGS } from "../../apps/web/src/music-route.ts";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
@@ -153,17 +154,21 @@ it("serves each lesson as HTML and Markdown without treating a score or an embed
   }
 });
 
+// spec[verify app.music.project]
 it("resolves only published SHA-256 addresses to the corresponding playable score", async () => {
   const demos = await demoCatalog();
   const archived = demos.filter(row => row.archived).map(row => row.sha256);
   assert.equal(archived.length, 77);
   assert.deepEqual(archived.sort(), [...issued].sort());
   assert.equal(demos.length, 129);
+  const compositions = await featuredCompositions();
+  assert.equal(compositions.length, 3);
+  const published = [...demos, ...compositions];
   const origin = "https://vapor.town";
   const env: WorkerEnv = {
     ASSETS: { async fetch(input) {
       const path = new URL(String(input)).pathname;
-      const demo = demos.find(d => path === "/music-assets/scores/" + d.sha256 + ".txt");
+      const demo = published.find(d => path === "/music-assets/scores/" + d.sha256 + ".txt");
       if (path.startsWith("/music-assets/scores/") && !demo) return new Response(null, { status: 404 });
       return new Response(demo?.score ?? String(input));
     } },
@@ -177,8 +182,8 @@ it("resolves only published SHA-256 addresses to the corresponding playable scor
   const hash = (score: string) => createHash("sha256").update(score, "utf8").digest("hex");
   assert.ok(demos.some(demo => demo.archived));
   assert.ok(demos.some(demo => !demo.archived));
-  assert.equal(new Set(demos.map(demo => demo.sha256)).size, demos.length);
-  for (const { sha256, score } of demos) {
+  assert.equal(new Set(published.map(demo => demo.sha256)).size, published.length);
+  for (const { sha256, score } of published) {
     assert.equal(hash(score), sha256);
     const path = origin + "/music/s/" + sha256;
     const destination = origin + (score.length + "/music/".length > 6144 ? "/music/play/?published=" + sha256 : "/music/" + score);

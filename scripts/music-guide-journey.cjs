@@ -143,6 +143,54 @@ async function verifyGuide({base, browser, watch, ready, image, sounding, pick, 
     await image(page, 'music-audition.png');
     await audition.getByRole('button', {name:'B · Edit'}).click();
     assert.equal(await page.locator('#pause').isVisible(), false);
+
+    const compositions = page.locator('.composition');
+    assert.equal(await compositions.count(), 3);
+    const opening = page.getByRole('button', {name:'Play Velvet Weather preview'});
+    const piano = page.getByRole('button', {name:'Play Open Window preview'});
+    const pad = page.getByRole('button', {name:'Play Open Rooms preview'});
+    const openingPath = '/music-assets/scores/' + await opening.getAttribute('data-score') + '.txt';
+    const intercept = '**' + openingPath;
+    await page.route(intercept, route => route.fulfill({status: 200, body: 'v19.Wrong-Score'}), {times: 1});
+    await opening.click();
+    await page.locator('#composition-status').filter({hasText:'Audio did not start'}).waitFor();
+    assert.equal(await opening.getAttribute('aria-pressed'), 'false');
+    await opening.click();
+    await sounding(page);
+    await piano.click();
+    assert.equal(await opening.getAttribute('aria-pressed'), 'false');
+    await sounding(page);
+    await image(page, 'music-featured-1280.png');
+    await page.setViewportSize({width:320,height:850});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    const padHash = await pad.getAttribute('data-score');
+    const padPath = '/music-assets/scores/' + padHash + '.txt';
+    let releasePad;
+    const waiting = new Promise(resolve => { releasePad = resolve; });
+    await page.route('**' + padPath, async route => {
+      await waiting;
+      await route.fulfill({status: 200, body:'v19.Canceled'}).catch(() => {});
+    }, {times:1});
+    const request = page.waitForRequest(req => req.url().endsWith(padPath));
+    await pad.click();
+    await request;
+    await piano.click();
+    releasePad();
+    assert.equal(await pad.getAttribute('aria-pressed'), 'false');
+    assert.equal(await pad.getAttribute('aria-busy'), null);
+    await pad.click();
+    await sounding(page);
+    await image(page, 'music-featured-320.png');
+    await page.getByRole('button', {name:'Pause Open Rooms preview'}).first().click();
+    const compositionLink = await page.getByRole('link', {name:'Open score for Open Rooms'}).getAttribute('href');
+    assert.equal(compositionLink, '/music/s/' + padHash);
+    const scorePage = await context.newPage();
+    await scorePage.goto(base + compositionLink);
+    await ready(scorePage);
+    assert.match(await scorePage.evaluate(() => globalThis.vaporMusic.text), /^v19\.Open-Rooms\//);
+    await scorePage.close();
+    await page.setViewportSize({width:1280,height:850});
+
     await page.locator('#copy-brief').click();
     assert.match(await page.evaluate(() => navigator.clipboard.readText()), /demo highlife b/);
     // A second tap on the same study keeps the hash. It must undo a
