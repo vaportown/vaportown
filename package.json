@@ -76,7 +76,7 @@
     "seo:lift": "node scripts/search-lift.mjs"
   },
   "devDependencies": {
-    "@types/node": "24.10.1",
+    "@types/node": "26.6.11",
     "@vaportown/vlint": "https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz",
     "fast-check": "4.5.3",
     "fflate": "0.8.3",
