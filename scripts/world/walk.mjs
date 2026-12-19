@@ -96,6 +96,7 @@ try {
   const page = await fresh(wide);
   const res = await page.goto(target);
   assert.equal(res.status(), 200);
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
   await settled(page);
   assert.equal(await page.getAttribute("#play", "aria-label"), "Play");
   const stats = await readings(page);
