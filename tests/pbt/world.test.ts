@@ -144,7 +144,7 @@ describe("World character and pose links", () => {
     assert.ok(file("character.wasm").length < 120_000);
     assert.equal(
       createHash("sha256").update(model).digest("hex"),
-      "4269575304c80cb909d598fcddf7430e4a9e0dc69e8f3fdd8c21c2d183020279",
+      "7a733a0a4c1ed381fe5e8f8178835e2d0cd5b472724cf4576eed8b3f018fc8b3",
     );
     fc.assert(
       fc.property(fc.integer({ min: 0, max: columns.length - 1 }), (n) => {
@@ -239,6 +239,38 @@ describe("World character and pose links", () => {
     for (const p of a.ids.keys()) assert.ok(b.ids.has(p));
   });
 
+  it("keeps the two sides of the rear seam apart in the packed surface", () => {
+    // The back of the pelvis has a row of shared vertices at x = 0.
+    // Adjacent triangles may meet there. A triangle straddling that
+    // row means a shape target has pulled its edge through the other side.
+    for (const wear of [0, 1, outfit]) {
+      const b = dress(source, wear);
+      const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+      const start = 16 + 12 * bones;
+      const first = start + record * view.getUint32(8, true);
+      const faces = new Uint16Array(b.buffer, b.byteOffset + first, view.getUint32(12, true));
+      let checked = 0;
+      const seam = new Set<number>();
+      triangle: for (let i = 0; i < faces.length; i += 3) {
+        let left = false,
+          right = false;
+        for (let j = 0; j < 3; j++) {
+          const at = start + record * faces[i + j]!;
+          const y = (view.getInt16(at + 2, true) * 1800) / 32768;
+          const z = (view.getInt16(at + 4, true) * 1800) / 32768;
+          if (y < 830 || y > 960 || z > -20) continue triangle;
+          const x = view.getInt16(at, true);
+          if (x === 0) seam.add(y);
+          if (x < 0) left = true;
+          if (x > 0) right = true;
+        }
+        assert.ok(!(left && right), "Rear seam crossed by triangle " + i / 3);
+        checked++;
+      }
+      assert.ok(checked > 100 && seam.size >= 7);
+    }
+  });
+
   it("hides just the eye color during a blink in mesh and voxel views of the form", () => {
     const { k, load, clip } = instance();
     const form = dress(source, 0);
@@ -320,7 +352,7 @@ describe("World character and pose links", () => {
 
   it("only emits occupied grid centers, with a bounded working set across changes", () => {
     const { k } = instance();
-    const counts = [3373, 15668, 59187, 194596, 291042, 391301, 534711];
+    const counts = [3373, 15668, 59189, 194604, 291050, 391309, 534719];
     const finest = [6, 9, 10, 10, 10, 11, 12];
     for (const level of [8, 6, 7, 9, 10, 11, 12, 8]) {
       const n = k.raster(level);

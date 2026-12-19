@@ -107,7 +107,7 @@ try {
   assert.ok(!downloads.get(page).some((p) => p.includes("/athlete-")));
   const stats = await readings(page);
   console.log(browser.version(), stats);
-  assert.equal(stats.Cubes, "59,187");
+  assert.equal(stats.Cubes, "59,189");
   assert.equal(stats["Mesh triangles"], "40,369");
   assert.equal(stats["Smallest pitch"], "1.76 mm");
   await capture(page, "body");
@@ -126,11 +126,11 @@ try {
   };
   await layers('[data-focus="3"]', "waist");
   await layers('[data-wear="0"]', "form");
-  assert.equal((await readings(page)).Cubes, "48,372");
+  assert.equal((await readings(page)).Cubes, "48,374");
   assert.ok(await page.isDisabled('[data-part="4"]'));
   assert.ok(await page.isDisabled('[data-dye="0"]'));
   await layers('[data-wear="1"]', "shirt");
-  assert.equal((await readings(page)).Cubes, "52,872");
+  assert.equal((await readings(page)).Cubes, "52,874");
   await layers('[data-part="4"]', "belt");
   await page.click("#share");
   const waist = await page.evaluate(() => window.poseLink);
@@ -141,7 +141,7 @@ try {
     document.querySelector('[data-wear="31"]').click();
   });
   await settled(page);
-  assert.equal((await readings(page)).Cubes, "59,187");
+  assert.equal((await readings(page)).Cubes, "59,189");
   assert.equal(downloads.get(page).filter((p) => p.includes("/mira-")).length, 1);
   const copy = await fresh(wide);
   await copy.goto(waist);
@@ -192,12 +192,12 @@ try {
   await range(page, "detail", 7, 10, 6, 9);
   await range(page, "wind", 5, 83, 59);
   await settled(page);
-  assert.equal((await readings(page)).Cubes, "194,596");
+  assert.equal((await readings(page)).Cubes, "194,604");
   await page.click('[data-focus="1"]');
   await page.click('[data-level="12"]');
   await range(page, "time", 22);
   await settled(page);
-  assert.equal((await readings(page)).Cubes, "534,711");
+  assert.equal((await readings(page)).Cubes, "534,719");
   await capture(page, "portrait");
   await page.click('[data-view="1"]');
   await page.focus("#handle");
