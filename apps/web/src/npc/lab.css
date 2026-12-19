@@ -1,0 +1,44 @@
+* { box-sizing:border-box }
+body { margin:0;background:#f4f3ed;color:#142f2d;font:15px/1.45 "IBM Plex Sans",sans-serif }
+main { display:grid;grid-template-columns:1fr clamp(340px,31vw,465px);min-height:100svh }
+section { position:sticky;top:0;height:100svh;min-width:0;background:radial-gradient(ellipse at 52% 42%,#fcfcf2,#c4d4cb 76%,#acc2b9);overflow:hidden }
+header,.views,#message { position:absolute;display:flex;align-items:center;gap:14px }
+header { top:22px;left:24px;pointer-events:none }
+header a { pointer-events:auto;font-weight:bold;border-right:1px solid;padding-right:14px }
+header,button,h1,strong,label,select,.meter { font:14px/1.4 "OpenMono Nerd",monospace }
+a { color:inherit;text-underline-offset:3px }
+#scene { width:100%;height:100%;display:block;touch-action:none;cursor:grab }
+#scene:active { cursor:grabbing }
+#message,.views { left:50%;transform:translateX(-50%);background:#fcfcf4ef;padding:4px;border-radius:8px;gap:2px }
+#message { top:44%;padding:13px;width:max-content;max-width:90% }
+#message:empty { display:none }
+.views { bottom:16px;box-shadow:0 5px 25px #173b3920 }
+button,select { color:inherit;border:1px solid #819691;background:transparent;padding:8px 12px;cursor:pointer;border-radius:5px;min-height:40px }
+.views button { border:0;min-width:40px }
+button:hover,button:active,#play { background:#163f38;color:#fff }
+aside { align-self:center;padding:clamp(20px,3vw,54px) }
+h1 { margin:0;font-size:clamp(22px,2vw,34px);letter-spacing:-.05em }
+p { margin:9px 0 18px }
+.meter { background:#123831;color:#e3f6e7;padding:18px;border-radius:8px;margin-bottom:22px }
+#depth { font-size:32px;color:#bcedac }
+#trace,select,input[type=range] { display:block;width:100% }
+.meter .row { font-size:11px }
+.row,label { display:flex;justify-content:space-between;align-items:center;gap:6px }
+input { accent-color:#195e50 }
+input[type=range] { height:29px;margin:5px 0 15px }
+select { margin:8px 0 20px }
+footer { border-top:1px solid #acbbb4;margin-top:20px;font-size:13px }
+footer p { margin-bottom:6px }
+:focus-visible { outline:3px solid #c04516;outline-offset:-3px }
+@media(max-width:740px) {
+  main { display:block }
+  section { height:54svh;min-height:290px;z-index:1 }
+  #scene { height:calc(100% - 52px) }
+  header { top:9px;left:13px;font-size:12px }
+  .views { bottom:6px }
+  button { padding:7px 9px }
+  .meter { display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:13px }
+  .meter .row,#trace { grid-column:1/-1 }
+  #depth { font-size:22px;text-align:right }
+  #trace { height:43px }
+}

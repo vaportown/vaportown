@@ -1,0 +1,307 @@
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Contact, tissue } from "./contact";
+import { makePose } from "./pose";
+
+const element = (id: string) => document.getElementById(id)!;
+const input = (id: string) => element(id) as HTMLInputElement;
+const sceneCanvas = element("scene") as HTMLCanvasElement;
+const trace = (element("trace") as HTMLCanvasElement).getContext("2d")!;
+const move = element("move") as HTMLSelectElement;
+const bend = input("bend");
+const load = input("load");
+const play = element("play");
+const status = element("message");
+
+async function start() {
+  const renderer = new T.WebGLRenderer({ canvas: sceneCanvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = T.AgXToneMapping;
+  renderer.toneMappingExposure = 1.32;
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(32, 1, .03, 25);
+  const orbit = new OrbitControls(camera, sceneCanvas);
+  orbit.minDistance = .75;
+  orbit.maxDistance = 6;
+  orbit.maxPolarAngle = Math.PI * .58;
+  orbit.zoomToCursor = true;
+  const light = new T.DirectionalLight(0xfff0df, 3);
+  light.position.set(-3, 4, 4);
+  const rim = new T.DirectionalLight(0xfff3dc, 3);
+  rim.position.set(2, 3, -4);
+  scene.add(light, rim, new T.HemisphereLight(0xfffffa, 0xb8d8cc, 1.65));
+  for (const r of [.54, .58, .77]) {
+    const ring = new T.Mesh(new T.RingGeometry(r, r + .003, 120),
+      new T.MeshBasicMaterial({ color: 0x688d7f, side: T.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    scene.add(ring);
+  }
+  const { scene: model } = await new GLTFLoader().loadAsync("/npc/athlete.glb");
+  scene.add(model);
+  const pose = makePose(model);
+  const joints = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"];
+  const chains = [joints];
+  for (const side of ["Left", "Right"]) {
+    chains.push(["Hips", ...["UpLeg", "Leg", "Foot", "ToeBase"].map(s => side + s)]);
+    chains.push(["Spine2", ...["Arm", "ForeArm", "Hand"].map(s => side + s)]);
+  }
+  const endpoints = chains.flatMap(chain => chain.slice(1).flatMap((name, i) =>
+    [model.getObjectByName(chain[i]!)!, model.getObjectByName(name)!]));
+  const lines = new T.BufferGeometry();
+  const points = new T.BufferAttribute(new Float32Array(endpoints.length * 3), 3);
+  lines.setAttribute("position", points);
+  const bones = new T.LineSegments(lines, new T.LineBasicMaterial({ color: 0xffce60, depthTest: false }));
+  const markers = new T.Points(lines, new T.PointsMaterial({ color: 0xffea9b, sizeAttenuation: false, size: 6, depthTest: false }));
+  bones.frustumCulled = markers.frustumCulled = false;
+  bones.add(markers);
+  bones.renderOrder = 5;
+  scene.add(bones);
+  const meshes: T.SkinnedMesh[] = [];
+  const bases = new Map<T.SkinnedMesh, T.BufferAttribute>();
+  const normals = new Map<T.SkinnedMesh, T.BufferAttribute>();
+  model.traverse(node => {
+    if (!(node instanceof T.SkinnedMesh)) return;
+    const material = node.material as T.MeshStandardMaterial;
+    if (material.name.includes("casualsuit")) {
+      node.material = new T.MeshStandardMaterial({ color: 0x286759, roughness: .78, side: T.DoubleSide });
+    } else if (!material.name.endsWith(".body")) return;
+    meshes.push(node);
+    // The GLB interleaves positions, normals and UVs. Read by stride before
+    // taking independent snapshots for reversible local deformation.
+    for (const [key, store] of [["position", bases], ["normal", normals]] as const) {
+      const source = node.geometry.getAttribute(key);
+      const copy = new T.BufferAttribute(new Float32Array(source.count * 3), 3);
+      for (let i = 0; i < source.count; i++) copy.setXYZ(i, source.getX(i), source.getY(i), source.getZ(i));
+      store.set(node, copy);
+    }
+  });
+  if (meshes.length !== 2) throw Error("Unexpected model layers");
+  const dot = new T.Mesh(new T.SphereGeometry(.012, 20, 12),
+    new T.MeshBasicMaterial({ color: 0xff6a30 }));
+  dot.renderOrder = 6;
+  dot.visible = false;
+  scene.add(dot);
+  const ray = new T.Raycaster();
+  const center = new T.Vector3();
+  const history = new Float32Array(480);
+  let cursor = 0, playing = false, phase = 0, angle = 0;
+  let pointer: number | null = null, held = false, originX = 0, originY = 0;
+  let spring = new Contact();
+  let dirty = true, moving = false, impulse = 0;
+  const patches: { mesh: T.SkinnedMesh; indices: number[]; weights: number[] }[] = [];
+  let anchor: (() => T.Vector3) | undefined;
+
+  function view(azimuth: number) {
+    const raising = move.value === "raise";
+    orbit.target.set(0, raising ? .89 : .84, 0);
+    const distance = Math.max(raising ? 4.4 : 3.88, (raising ? 3.36 : 2.05) / camera.aspect);
+    camera.position.set(distance * Math.sin(azimuth), 1.29, distance * Math.cos(azimuth));
+    orbit.update();
+    dirty = true;
+  }
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = sceneCanvas;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    dirty = true;
+  }
+  resize();
+  new ResizeObserver(resize).observe(sceneCanvas);
+  orbit.addEventListener("change", () => { dirty = true; });
+  view(.42);
+  function setPose() {
+    angle = pose(move.value, bend.valueAsNumber);
+    endpoints.forEach((node, i) => {
+      const p = node.getWorldPosition(new T.Vector3());
+      points.setXYZ(i, p.x, p.y, p.z);
+    });
+    points.needsUpdate = true;
+    element("degrees").textContent = `${Math.round(angle)}°`;
+    for (const mesh of meshes) mesh.computeBoundingSphere();
+    dirty = true;
+  }
+  function deform() {
+    for (const { mesh, indices, weights } of patches) {
+      const base = bases.get(mesh)!;
+      const original = normals.get(mesh)!;
+      const { position, normal } = mesh.geometry.attributes;
+      const point = new T.Vector3(), n = new T.Vector3(), tangent = new T.Vector3();
+      const radius = tissue(center.x, center.y, center.z, move.value, angle).radius;
+      indices.forEach((id, i) => {
+        const w = weights[i]!;
+        const displacement = spring.depth * w + spring.inner * (Math.sqrt(w) - w);
+        n.fromBufferAttribute(original, id);
+        point.fromBufferAttribute(base, id);
+        tangent.subVectors(point, center).projectOnPlane(n);
+        point.addScaledVector(n, -displacement);
+        const slope = (6 * (spring.depth - spring.inner) * w ** (2 / 3) + 3 * spring.inner * w ** (1 / 6)) / radius ** 2;
+        n.addScaledVector(tangent, -slope).normalize();
+        normal!.setXYZ(id, n.x, n.y, n.z);
+        position!.setXYZ(id, point.x, point.y, point.z);
+      });
+      position!.needsUpdate = true;
+      normal!.needsUpdate = true;
+    }
+  }
+  function clear() {
+    held = moving = false;
+    impulse = 0;
+    spring = new Contact();
+    deform();
+    patches.length = 0;
+    anchor = undefined;
+    dot.visible = false;
+    history.fill(0);
+    element("region").textContent = "Choose a point";
+    dirty = true;
+  }
+  function press(x: number, y: number) {
+    clear();
+    camera.updateMatrixWorld();
+    ray.setFromCamera(new T.Vector2(x, y), camera);
+    const hit = ray.intersectObjects(meshes, false)[0];
+    if (!hit?.face) return;
+    const mesh = hit.object as T.SkinnedMesh;
+    const { a, b, c } = hit.face;
+    const vertex = (i: number) => mesh.getVertexPosition(i, new T.Vector3()).applyMatrix4(mesh.matrixWorld);
+    const bary = new T.Triangle(vertex(a), vertex(b), vertex(c)).getBarycoord(hit.point, new T.Vector3());
+    if (!bary) return;
+    anchor = () => vertex(a).multiplyScalar(bary.x).addScaledVector(vertex(b), bary.y).addScaledVector(vertex(c), bary.z);
+    const base = bases.get(mesh)!;
+    const local = (i: number) => new T.Vector3().fromBufferAttribute(base, i);
+    center.copy(local(a)).multiplyScalar(bary.x).addScaledVector(local(b), bary.y).addScaledVector(local(c), bary.z);
+    const m = tissue(center.x, center.y, center.z, move.value, angle);
+    element("region").textContent = m.region;
+    // Bind the footprint in rest space so it moves with the limb, not the camera.
+    for (const [layer, positions] of bases) {
+      const indices: number[] = [], weights: number[] = [];
+      const p = new T.Vector3();
+      for (let i = 0; i < positions.count; i++) {
+        const d = p.fromBufferAttribute(positions, i).distanceToSquared(center) / m.radius ** 2;
+        if (d >= 1) continue;
+        indices.push(i);
+        weights.push((1 - d) ** 3);
+      }
+      patches.push({ mesh: layer, indices, weights });
+    }
+    dot.visible = held = moving = true;
+    impulse = 10;
+  }
+  function release() { pointer = null; held = false; }
+  sceneCanvas.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0) { release(); return; }
+    pointer = e.pointerId;
+    originX = e.clientX;
+    originY = e.clientY;
+    const r = sceneCanvas.getBoundingClientRect();
+    press(2 * (originX - r.left) / r.width - 1, 1 - 2 * (originY - r.top) / r.height);
+  });
+  sceneCanvas.addEventListener("pointermove", e => {
+    if (pointer === e.pointerId && Math.hypot(e.clientX - originX, e.clientY - originY) > 6) {
+      release();
+      clear();
+    }
+  });
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) sceneCanvas.addEventListener(event, release);
+  window.addEventListener("blur", release);
+  sceneCanvas.addEventListener("keydown", e => {
+    if (e.code === "Space") { e.preventDefault(); if (!e.repeat) press(0, 0); }
+    if (e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      const offset = camera.position.clone().sub(orbit.target);
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") offset.applyAxisAngle(new T.Vector3(0, 1, 0), e.key === "ArrowLeft" ? -.16 : .16);
+      else offset.y += e.key === "ArrowUp" ? .2 : -.2;
+      camera.position.copy(orbit.target).add(offset);
+      orbit.update();
+    }
+  });
+  sceneCanvas.addEventListener("keyup", e => { if (e.code === "Space") release(); });
+  sceneCanvas.addEventListener("blur", release);
+  function toggle(on: boolean) { playing = on; play.textContent = on ? "Pause" : "Play"; }
+  play.onclick = () => toggle(!playing);
+  bend.oninput = () => {
+    toggle(false);
+    phase = Math.acos(1 - 2 * bend.valueAsNumber / Number(bend.max));
+    setPose();
+  };
+  load.oninput = () => { element("level").textContent = `${load.value}%`; };
+  function changeMovement() {
+    toggle(false);
+    phase = 0;
+    bend.value = "0";
+    bend.max = move.value === "squat" ? "85" : move.value === "curl" ? "115" : "130";
+    element("joint").textContent = move.value === "squat" ? "Knee flexion" : move.value === "curl" ? "Elbow flexion" : "Arm elevation";
+    setPose();
+  }
+  move.onchange = () => { changeMovement(); view(orbit.getAzimuthalAngle()); };
+  input("skeleton").onchange = () => { dirty = true; };
+  element("reset").onclick = () => {
+    clear();
+    input("skeleton").checked = false;
+    move.value = "squat";
+    load.value = "60";
+    element("level").textContent = "60%";
+    changeMovement();
+    view(.42);
+  };
+  for (const [name, a] of [["front", 0], ["side", Math.PI / 2], ["back", Math.PI]] as const) element(name).onclick = () => view(a);
+  for (const id of ["in", "out"]) element(id).onclick = () => {
+    camera.position.lerp(orbit.target, id === "in" ? .2 : -.25);
+    orbit.update();
+  };
+  setPose();
+  status.textContent = "";
+  let last = performance.now(), remainder = 0, tail = 0;
+  function frame(now: number) {
+    const dt = Math.min(.08, (now - last) / 1000);
+    last = now;
+    if (playing) {
+      phase += dt * 1.6;
+      bend.value = String(Number(bend.max) * (1 - Math.cos(phase)) / 2);
+      setPose();
+    }
+    if (held || impulse > 0) tail = 2.8;
+    if (moving) {
+      const m = tissue(center.x, center.y, center.z, move.value, angle);
+      remainder += dt;
+      while (remainder >= 1 / 240) {
+        spring.step(m, held || impulse > 0 ? load.valueAsNumber / 100 : 0);
+        if (impulse > 0) impulse--;
+        history[cursor] = spring.depth;
+        cursor = (cursor + 1) % history.length;
+        remainder -= 1 / 240;
+      }
+      deform();
+      tail -= dt;
+      moving = held || tail > 0;
+      dirty = true;
+    }
+    if (dirty) {
+      bones.visible = input("skeleton").checked;
+      if (anchor) dot.position.copy(anchor());
+      element("depth").textContent = `${(Math.abs(spring.depth) < .00005 ? 0 : spring.depth * 1000).toFixed(1)} mm`;
+      trace.clearRect(0, 0, 600, 138);
+      trace.strokeStyle = "#729987";
+      trace.fillStyle = "#729987";
+      trace.fillRect(0, 106, 600, 1);
+      trace.beginPath();
+      for (let i = 0; i < 480; i++) trace.lineTo(i * 1.25, 106 - 5500 * history[(i + cursor) % 480]!);
+      trace.strokeStyle = "#c8f5a6";
+      trace.lineWidth = 3;
+      trace.stroke();
+      renderer.render(scene, camera);
+      dirty = false;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+start().catch(() => {
+  status.textContent = "The model couldn’t load. Check your connection and WebGL 2 support.";
+  const retry = document.createElement("button");
+  retry.textContent = "Retry";
+  retry.onclick = () => location.reload();
+  status.append(retry);
+});
