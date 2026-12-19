@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { MAC_BROWSER_VERSION } from "../data/product";
 import {
   BROWSER_SITES,
   BROWSER_SITES_TRADEMARKS,
@@ -20,12 +21,12 @@ export function BrowserSites() {
     <section className="panel t-light" id="sites">
       <div className="panel-inner">
         <div className="section-head">
-          <h2 className="section-title">Read and act on the sites you sign in to</h2>
+          <h2 className="section-title">Read and act on sites you sign in to</h2>
           <p className="section-lead">
             Your agent reads feeds, inboxes, and analytics as JSON. It posts, replies, or sends a message after you approve the change in the Browser window.
           </p>
         </div>
-        <ul className="site-grid" aria-label={`${BROWSER_SITES.length} sites with site actions`}>
+        <ul className="site-grid" role="list" aria-label={`${BROWSER_SITES.length} sites with site actions`}>
           {BROWSER_SITES.map(site => (
             <li key={site.id} className="site-tile">
               <SiteMark mark={site.mark} name={site.name} />
@@ -36,6 +37,7 @@ export function BrowserSites() {
         </ul>
         <div className="cols-3">
           <article className="col-card">
+            {/* claim[browser.sites] */}
             <h3>Uses your sign-in</h3>
             <p>Each action runs in the Vapor Browser profile you signed in to. You need no API key, OAuth app, or third-party server.</p>
           </article>
@@ -49,8 +51,9 @@ export function BrowserSites() {
           </article>
         </div>
         <p className="ps-note site-footnote">
-          {total} site actions in Vapor Browser {BROWSER_SITES_VERSION}: {BROWSER_SITE_TOTALS.reads} reads and {BROWSER_SITE_TOTALS.writes} writes.
-          {" "}<a href="/docs/vapor-browser#site-actions" className="sl-link">See every action</a>
+          {total} site actions in standalone Vapor Browser {BROWSER_SITES_VERSION}: {BROWSER_SITE_TOTALS.reads} reads and {BROWSER_SITE_TOTALS.writes} writes.
+          {" "}The Browser {MAC_BROWSER_VERSION} bundled with Vapor for Mac has fewer.
+          {" "}<a href="/docs/vapor-browser#site-actions" className="sl-link">See every action →</a>
         </p>
         <p className="ps-note site-footnote">{BROWSER_SITES_TRADEMARKS}</p>
       </div>

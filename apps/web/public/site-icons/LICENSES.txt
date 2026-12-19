@@ -1,4 +1,4 @@
-These marks identify the sites that Vapor Browser site actions work with on vapor.town. Their owners keep all rights to their trademarks. Use does not imply affiliation or endorsement. Each file is one black shape; the page colours it with a CSS mask.
+These marks identify the sites that Vapor Browser site actions work with on vapor.town. Their owners keep all rights to their trademarks. Use does not imply affiliation or endorsement. Each file is one black shape; the page colors it with a CSS mask. The CC0 text at the end covers only the Simple Icons files.
 
 Simple Icons 16.41.0 (CC0-1.0 collection)
 https://github.com/simple-icons/simple-icons/blob/16.41.0/DISCLAIMER.md
@@ -16,7 +16,7 @@ whatsapp.svg from icons/whatsapp.svg
 google-search-console.svg from icons/googlesearchconsole.svg
 
 Ahrefs
-ahrefs.svg from the path in https://ahrefs.com/favicon.svg, retrieved 2026-12-19, recoloured to one fill.
+ahrefs.svg from the path in https://ahrefs.com/favicon.svg, retrieved 2026-12-19, recolored to one fill. Ahrefs grants no licence for it. It is used only to name the site.
 
 LinkedIn has no mark here: Simple Icons removed it at LinkedIn's request, so the page shows the name in text.
 

@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Compared the signed Browser 0.12.7 archive at bf6d355e with the signed 0.12.12 helper from Mac 0.14.71. Both returned 29 matching HTTP and stdio tools, rejected a stale click without acting and accepted a fresh one. Main pages and permitted direct frames supported conditional sign-in. A hidden request stayed pending until aborted and revocation removed support. Verified the separate approval path in the native tests. A CLI reason and an MCP reason survived restart. The ephemeral visit did not. The history replay exercised Command-Y, Agents and older results. The tracked passages on /browser keep their wording. This change only adds a site actions section before them and swaps the Teach and Install section themes. The one new mention, a sign-in with vapor-browser login <profile> <url> before op run, matches the login command in the pinned 0.12.7 CLI and in 0.13.29.",
-    "fingerprint": "70eb6bf9cb9e0f98776a67fc41c97014dad98242e67ea390a28a7f68ed8784e0"
+    "evidence": "Compared the signed Browser 0.12.7 archive at bf6d355e with the signed 0.12.12 helper from Mac 0.14.71. Both returned 29 matching HTTP and stdio tools, rejected a stale click without acting and accepted a fresh one. Main pages and permitted direct frames supported conditional sign-in. A hidden request stayed pending until aborted and revocation removed support. Verified the separate approval path in the native tests. A CLI reason and an MCP reason survived restart. The ephemeral visit did not. The history replay exercised Command-Y, Agents and older results. The tracked passages on /browser keep their wording. This change adds a site actions section before them and swaps the Teach and Install section themes. The new mentions, vapor-browser login <profile> <url> before op run and op list and op inspect, match the 0.13.29 CLI; login also exists in the pinned 0.12.7 CLI.",
+    "fingerprint": "cfb5614d58b3219148b4d9bda30b46878f6a6932701582f352c5a1e484c2073c"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "browser.sites": {
     "assessment": "supported",
     "date": "2026-12-19",
-    "evidence": "Checked at Browser guide c829f27 and tag v0.13.29, whose BuiltInCapabilities trees are identical. catalog.json lists 136 packages: 90 with safety read and 46 write_confirmed. Per-site counts and labels match browser-sites.ts and the generated docs/site-actions.md, which verify-repo checks with site-actions-doc.py --check. In SiteCapabilityStore, op confirm prompts in the tab window unless --no-prompt, probes the signed-in subject again after approval before dispatch, keeps plans for writePlanTTLMs (15 minutes), uses one transport, and returns applied, absent, or unknown without retrying. The trace sentences match the Instagram thread read, Telegram and WhatsApp send, and TikTok feed read manifest summaries. Built /browser, /browser.md, /docs/vapor-browser, and its Markdown show the same counts and wording.",
-    "fingerprint": "68c2f8bc07a8e29b638b242292e01d2f8766ec9a8eb4b70d75a3ff04f4d9f1d0"
+    "evidence": "Checked at Browser guide c829f27 and tag v0.13.29, whose BuiltInCapabilities trees are identical. catalog.json lists 136 packages: 90 with safety read and 46 write_confirmed. Per-site counts and labels match browser-sites.ts and the README site actions table, which the Browser repository generates from catalog.json and checks in verify-repo. In SiteCapabilityStore, op confirm prompts in the tab window unless --no-prompt, probes the signed-in subject again after approval before dispatch, keeps plans for writePlanTTLMs (15 minutes), uses one transport, and returns applied, absent, or unknown without retrying. op list and op inspect exist in the 0.13.29 CLI. The trace sentences match the Instagram thread read, Telegram and WhatsApp send, and TikTok feed read manifest summaries. The catalog at v0.12.12, the Browser bundled with Vapor for Mac per MAC_BROWSER_VERSION, has 85 actions, so the page and guide say standalone and note fewer in the bundled copy. Built /browser, /browser.md, /docs/vapor-browser, and its Markdown show the same counts and wording.",
+    "fingerprint": "2eb197b7399675211ee3aa3cd1fc72615691317c42f71be230becc51a7539687"
   },
   "browser.telemetry": {
     "assessment": "supported",

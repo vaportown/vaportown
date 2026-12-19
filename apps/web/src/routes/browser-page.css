@@ -51,6 +51,7 @@
   background: currentColor;
   -webkit-mask: var(--site-mark) center / contain no-repeat;
   mask: var(--site-mark) center / contain no-repeat;
+  forced-color-adjust: none;
 }
 .site-mark-text {
   display: grid;

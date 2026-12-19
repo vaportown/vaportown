@@ -27,7 +27,7 @@ import { BROWSER_EXAMPLES, CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "./terminal
 import {
   BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI, CLI_QUICK_HOSTS,
   CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, FORUM_CLAIM_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL,
-  MAC_VERSION, REPOS, ROTATION_CHECK,
+  MAC_BROWSER_VERSION, MAC_VERSION, REPOS, ROTATION_CHECK,
 } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
@@ -258,13 +258,13 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "If the site emails you a sign-in link, choose **Open link** in the agent’s window. Check the site and account before you choose **Return to agent**.",
           "",
-          "## Read and act on the sites you sign in to",
+          "## Read and act on sites you sign in to",
           "",
           "Your agent reads feeds, inboxes, and analytics as JSON. It posts, replies, or sends a message after you approve the change in the Browser window.",
           "",
           ...BROWSER_SITES.map(site => `- ${site.name}: ${siteCountLabel(site.id)}`),
           "",
-          `${BROWSER_SITE_TOTALS.reads + BROWSER_SITE_TOTALS.writes} site actions in Vapor Browser ${BROWSER_SITES_VERSION}. [See every action](${base}/docs/vapor-browser#site-actions). ${BROWSER_SITES_TRADEMARKS}`,
+          `${BROWSER_SITE_TOTALS.reads + BROWSER_SITE_TOTALS.writes} site actions in standalone Vapor Browser ${BROWSER_SITES_VERSION}. The Browser ${MAC_BROWSER_VERSION} bundled with Vapor for Mac has fewer. [See every action](${base}/docs/vapor-browser#site-actions). ${BROWSER_SITES_TRADEMARKS}`,
           "",
           "## Show your agent where to look",
           "",

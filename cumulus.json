@@ -19893,18 +19893,10 @@
       ]
     },
     "browser.sites": {
-      "statement": "Standalone Vapor Browser 0.13.29 bundles 136 site actions on 13 sites: 90 reads and 46 writes, with the per-site reads and writes the page lists. Each action runs in a named profile with its sign-in and needs no API key. A read never posts, likes, follows, or sends. A write needs op prepare and then op confirm, which shows the plan naming the signed-in user, target, and text in the Browser window, checks the signed-in user again before writing, reads the site back as applied, absent, or unknown, and never retries on its own. A plan expires after 15 minutes. Opening an Instagram thread marks it seen, a Telegram or WhatsApp send marks the chat read, a TikTok feed read counts as views, and reading notifications can clear the badge.",
-      "review": "Compare the counts and labels in browser-sites.ts with the generated catalog and catalog.json at the pinned Browser guide commit. Check that the release tag in the page contains every listed package. Trace op confirm through SiteCapabilityStore for the window review, the post-approval subject check, the 15-minute plan lifetime, and the single-transport readback. Check the trace sentences against the Instagram, Telegram, WhatsApp, and TikTok manifest summaries.",
+      "statement": "Standalone Vapor Browser 0.13.29 bundles 136 site actions on 13 sites: 90 reads and 46 writes, with the per-site reads and writes the page lists. Each action runs in a named profile with its sign-in and needs no API key. A read never posts, likes, follows, or sends. A write needs op prepare and then op confirm, which shows the plan naming the signed-in user, target, and text in the Browser window unless --no-prompt is passed after approval in chat, checks the signed-in user again before writing, reads the site back as applied, absent, or unknown, and never retries on its own. A plan expires after 15 minutes. Opening an Instagram thread marks it seen, a Telegram or WhatsApp send marks the chat read, a TikTok feed read counts as views, and reading notifications can clear the badge. The Browser bundled with Vapor for Mac at MAC_BROWSER_VERSION has fewer actions.",
+      "review": "Compare the counts and labels in browser-sites.ts with the README site actions table at the pinned Browser guide commit, which that repository generates from catalog.json and checks in CI. Check that the release tag in the page contains every listed package. Trace op confirm through SiteCapabilityStore for the window review, the post-approval subject check, the 15-minute plan lifetime, and the single-transport readback. Check the trace sentences against the Instagram, Telegram, WhatsApp, and TikTok manifest summaries.",
       "maxAgeDays": 90,
       "sources": [
-        {
-          "repository": "browser-guide",
-          "path": "docs/site-actions.md"
-        },
-        {
-          "repository": "browser-guide",
-          "path": "Sources/VaporBrowserCore/BuiltInCapabilities/catalog.json"
-        },
         {
           "repository": "browser-guide",
           "path": "README.md",
@@ -19915,6 +19907,10 @@
         },
         {
           "path": "apps/web/src/data/browser-sites.ts"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_BROWSER_VERSION = \"0.12.12\";"
         }
       ],
       "targets": [
@@ -19932,13 +19928,23 @@
           "path": "apps/web/src/data/browser-docs.ts",
           "quote": "The plan expires after 15 minutes.",
           "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserSites.tsx",
+          "quote": "You need no API key, OAuth app, or third-party server.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserSites.tsx",
+          "quote": "The plan names the signed-in user, the target, and the text.",
+          "context": "line"
         }
       ],
       "mentions": [
         "site actions",
         "op prepare",
         "op confirm",
-        "Read and act on the sites you sign in to"
+        "Read and act on sites you sign in to"
       ],
       "terms": [
         "site actions"
