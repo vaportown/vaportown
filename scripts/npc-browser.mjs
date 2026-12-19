@@ -54,6 +54,16 @@ try {
         await page.click("#play");
         await page.locator("#bend").press("End");
         await save(movement);
+        if (movement === "raise") {
+          await page.uncheck("#skeleton");
+          await page.click("#front");
+          assert.equal(await page.textContent("#degrees"), "130°");
+          for (const view of ["front", "back"]) {
+            await page.click(`#${view}`);
+            for (let i = 0; i < 3; i++) await page.click("#in");
+            await canvas.screenshot({ path: `apps/web/dist/shoulder-${view}-${width}.png`, timeout: 5000 });
+          }
+        }
       }
       await page.click("#reset");
       await page.evaluate(() => scrollTo(0, 0));
