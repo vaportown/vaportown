@@ -36,7 +36,7 @@ footer p { margin-bottom:6px }
   #scene { height:calc(100% - 52px) }
   header { top:9px;left:13px;font-size:12px }
   .views { bottom:6px }
-  button { padding:7px 9px }
+  button { padding:7px 6px }
   .meter { display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:13px }
   .meter .row,#trace { grid-column:1/-1 }
   #depth { font-size:22px;text-align:right }

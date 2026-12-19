@@ -15,6 +15,9 @@ try {
       page.setDefaultTimeout(12000);
       const errors = [];
       page.on("pageerror", error => errors.push(error));
+      page.on("console", message => {
+        if (/Shader Error|VALIDATE_STATUS|GL_INVALID/.test(message.text())) errors.push(message.text());
+      });
       await page.route("**/npc/athlete.glb", route => route.abort(), { times: 1 });
       await page.goto(url.href);
       await page.getByText("Retry").click();
@@ -24,6 +27,8 @@ try {
       const { x, y, width: w, height: h } = await canvas.boundingBox();
       const save = name => page.screenshot({ path: `apps/web/dist/${name}-${width}.png`, fullPage: true });
       await save("npc");
+      await page.click("#face");
+      await save("detail");
       await page.click("#front");
       await page.mouse.move(x + w / 2, y + h * .39);
       await page.mouse.down();

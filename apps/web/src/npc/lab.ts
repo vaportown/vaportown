@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Contact, tissue } from "./contact";
 import { makePose } from "./pose";
+import { finish, lightStudio } from "./studio";
 
 const element = (id: string) => document.getElementById(id)!;
 const input = (id: string) => element(id) as HTMLInputElement;
@@ -26,11 +27,7 @@ async function start() {
   orbit.maxDistance = 6;
   orbit.maxPolarAngle = Math.PI * .58;
   orbit.zoomToCursor = true;
-  const light = new T.DirectionalLight(0xfff0df, 3);
-  light.position.set(-3, 4, 4);
-  const rim = new T.DirectionalLight(0xfff3dc, 3);
-  rim.position.set(2, 3, -4);
-  scene.add(light, rim, new T.HemisphereLight(0xfffffa, 0xb8d8cc, 1.65));
+  lightStudio(renderer, scene);
   for (const r of [.54, .58, .77]) {
     const ring = new T.Mesh(new T.RingGeometry(r, r + .003, 120),
       new T.MeshBasicMaterial({ color: 0x688d7f, side: T.DoubleSide }));
@@ -40,6 +37,9 @@ async function start() {
   const { scene: model } = await new GLTFLoader().loadAsync("/npc/athlete.glb");
   scene.add(model);
   const pose = makePose(model);
+  const head = model.getObjectByName("Head")!;
+  const blink: Array<(amount: number) => void> = [];
+  let portrait = false;
   const joints = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"];
   const chains = [joints];
   for (const side of ["Left", "Right"]) {
@@ -63,9 +63,11 @@ async function start() {
   model.traverse(node => {
     if (!(node instanceof T.SkinnedMesh)) return;
     const material = node.material as T.MeshStandardMaterial;
-    if (material.name.includes("casualsuit")) {
-      node.material = new T.MeshStandardMaterial({ color: 0x286759, roughness: .78, side: T.DoubleSide });
-    } else if (!material.name.endsWith(".body")) return;
+    finish(node);
+    for (const [name, index] of Object.entries(node.morphTargetDictionary ?? {})) {
+      if (name.startsWith("eyeBlink")) blink.push(amount => { node.morphTargetInfluences![index] = amount; });
+    }
+    if (!material.name.includes("casualsuit") && !material.name.endsWith(".body")) return;
     meshes.push(node);
     // The GLB interleaves positions, normals and UVs. Read by stride before
     // taking independent snapshots for reversible local deformation.
@@ -93,6 +95,7 @@ async function start() {
   let anchor: (() => T.Vector3) | undefined;
 
   function view(azimuth: number) {
+    portrait = false;
     const raising = move.value === "raise";
     orbit.target.set(0, raising ? .89 : .84, 0);
     const distance = Math.max(raising ? 4.4 : 3.88, (raising ? 3.36 : 2.05) / camera.aspect);
@@ -112,7 +115,14 @@ async function start() {
   orbit.addEventListener("change", () => { dirty = true; });
   view(.42);
   function setPose() {
+    const before = head.getWorldPosition(new T.Vector3());
     angle = pose(move.value, bend.valueAsNumber);
+    if (portrait) {
+      const delta = head.getWorldPosition(new T.Vector3()).sub(before);
+      orbit.target.add(delta);
+      camera.position.add(delta);
+      orbit.update();
+    }
     endpoints.forEach((node, i) => {
       const p = node.getWorldPosition(new T.Vector3());
       points.setXYZ(i, p.x, p.y, p.z);
@@ -247,6 +257,12 @@ async function start() {
     view(.42);
   };
   for (const [name, a] of [["front", 0], ["side", Math.PI / 2], ["back", Math.PI]] as const) element(name).onclick = () => view(a);
+  element("face").onclick = () => {
+    portrait = true;
+    orbit.target.copy(head.getWorldPosition(new T.Vector3())).y += .042;
+    camera.position.copy(orbit.target).add(new T.Vector3(.21, .032, .76));
+    orbit.update();
+  };
   for (const id of ["in", "out"]) element(id).onclick = () => {
     camera.position.lerp(orbit.target, id === "in" ? .2 : -.25);
     orbit.update();
@@ -254,9 +270,20 @@ async function start() {
   setPose();
   status.textContent = "";
   let last = performance.now(), remainder = 0, tail = 0;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let previousBlink = 0;
   function frame(now: number) {
     const dt = Math.min(.08, (now - last) / 1000);
     last = now;
+    const t = now % 11300;
+    const elapsed = t - (t >= 10100 ? 10100 : t >= 6580 ? 6580 : 2400);
+    const amount = reduced.matches || elapsed > 215 ? 0 :
+      T.MathUtils.smoothstep(elapsed, 0, 72) * (1 - T.MathUtils.smoothstep(elapsed, 94, 215));
+    if (amount !== previousBlink) {
+      blink.forEach(update => update(amount));
+      previousBlink = amount;
+      dirty = true;
+    }
     if (playing) {
       phase += dt * 1.6;
       bend.value = String(Number(bend.max) * (1 - Math.cos(phase)) / 2);
