@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { SkinnedMesh, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { rigStance } from "../src/npc/stance.ts";
+import { rigStance, athlete, clasp, stretch, scanMotions } from "../src/npc/stance.ts";
 import { makePose } from "../src/npc/pose.ts";
 
 // Decode geometry without allocating the 4K texture on the test host.
 Object.assign(globalThis,{self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
-for (const id of ["HSR0081-Body-074","athlete"]) {
+for (const id of [athlete,clasp,stretch,"athlete"]) {
   const data = await readFile(new URL(`../public/npc/${id}.glb`,import.meta.url));
   const {scene} = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer,"");
   const scan = id!=="athlete";
-  const rig = scan ? rigStance(scene,new Vector3()) : undefined;
+  const rig = scan ? rigStance(scene,new Vector3(),id) : undefined;
   const pose = scan ? undefined : makePose(scene);
   const layers = scene.getObjectsByProperty("isSkinnedMesh",true) as SkinnedMesh[];
   const vertices = layers.map(mesh => {
@@ -26,7 +26,7 @@ for (const id of ["HSR0081-Body-074","athlete"]) {
     }
     return {mesh,samples};
   });
-  for (const motion of scan ? ["squat","walk","march","calf","pulse","hinge","chair"] :
+  for (const motion of scan ? scanMotions(id) :
     ["walk","squat","heels","hero","table","cat","calf","pulse","chair","raise","curl"]) {
     let floor=Infinity, seam=0, gap=0;
     const p=new Vector3(), q=new Vector3();

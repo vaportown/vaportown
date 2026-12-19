@@ -161,7 +161,17 @@ try {
           await page.waitForFunction(()=>parseFloat(document.querySelector("#fabricDepth").textContent)>1);
           await page.mouse.up();
           await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector("#fabricDepth").textContent))<.1);
-        } else assert.ok(await page.isHidden("#stance"));
+        } else {
+          assert.ok(await page.isVisible("#stance"));
+          const single = id==="HSR0102-Body-073";
+          assert.equal(await page.locator('#scanMotion option[value="walk"]').isDisabled(),single);
+          await page.selectOption("#scanMotion",single ? "pulse" : "walk");
+          await page.click("#squatPlay");
+          await page.waitForFunction(()=>Number(document.querySelector("#squatDepth").value)>15);
+          await page.click("#squatPlay");
+          await page.click("#side");
+          await canvas.screenshot({path:`apps/web/dist/side-${id}-${width}.png`,timeout:5000});
+        }
         await page.click("#face");
         await canvas.screenshot({ path: `apps/web/dist/${id}-${width}.png`, timeout: 5000 });
       }
@@ -173,6 +183,36 @@ try {
         await page.touchscreen.tap(rect.x + rect.width / 2, rect.y + rect.height * .39);
         assert.notEqual(await page.textContent("#region"), "Choose a point");
       }
+      await page.route("**/npc/legs.bin",route=>route.abort(),{times:1});
+      await page.click(".atlas");
+      await page.getByText("Retry").click();
+      await page.waitForFunction(()=>!document.querySelector("#progress")?.textContent && document.querySelector("#part")?.value);
+      assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+      await save("atlas");
+      await page.fill("#search","vstmdl");
+      assert.equal(await page.inputValue("#part"),"Vastus medialis");
+      await page.click('[value="isolate"]');
+      await page.click("#zoom");
+      await page.locator("#drive").press("End");
+      await page.locator("#flex").press("End");
+      assert.ok(Math.abs(parseFloat(await page.textContent("#error")))<.1);
+      await page.evaluate(()=>scrollTo(0,0));
+      await save("isolated");
+      await page.check("#palpate");
+      const atlas=page.locator("#anatomy");
+      await atlas.scrollIntoViewIfNeeded();
+      const box=await atlas.boundingBox();
+      await page.mouse.move(box.x+box.width*.5,box.y+box.height*.54);
+      await page.mouse.down();
+      await page.waitForFunction(()=>parseFloat(document.querySelector("#travel").textContent)>1);
+      await page.mouse.up();
+      await page.waitForFunction(()=>document.querySelector("#travel").textContent==="0.0 mm");
+      await page.fill("#search","zzzx");
+      assert.ok(await page.isDisabled("#part"));
+      await page.click("#reset");
+      await page.click("#cycle");
+      await page.waitForFunction(()=>Number(document.querySelector("#flex").value)>10);
+      await page.click("#cycle");
       assert.deepEqual(errors, []);
     } finally { await context.close(); }
   }
