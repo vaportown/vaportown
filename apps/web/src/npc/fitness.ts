@@ -1,11 +1,12 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { loadTraining, type Training } from "./fitness-body";
 import { bindLook } from "./fitness-look";
 import { kneeShift } from "./fitness-layers";
 import { loadLegs, registerLegs } from "./fitness-rig";
 import { makePose } from "./pose";
-import { movements, names, profile, sample, traits, type Profile } from "./roster";
+import { label, movements, nameOf, names, profile, sample, traits, type Profile } from "./roster";
 
 const el=(id:string)=>document.getElementById(id)!;
 const canvas=document.querySelector("canvas")!;
@@ -13,12 +14,14 @@ const status=el("status");
 const time=el("time") as HTMLInputElement;
 const speed=el("speed") as HTMLSelectElement;
 const group=el("set") as HTMLSelectElement;
+const people=el("people") as HTMLSelectElement;
 const layer=el("layer") as HTMLButtonElement;
 const sync=el("sync") as HTMLInputElement;
 const compact=matchMedia("(max-width:900px)");
-const preset=(set:number)=>names.map((_,i)=>profile(i,set));
+const preset=(set:number,cast:number)=>names[0]!.map((_,i)=>profile(i,set,cast));
+const count=names[0]!.length;
 
-function actor(template:T.Group,weights:Uint8Array) {
+function actor(template:T.Group,weights:Uint8Array,training:Training) {
   const model=clone(template);
   let skin:T.SkinnedMesh|undefined;
   model.traverse(node=>{
@@ -29,7 +32,7 @@ function actor(template:T.Group,weights:Uint8Array) {
   });
   if(!skin) throw Error("Missing skin");
   const pose=makePose(model);
-  const look=bindLook(model,weights);
+  const look=bindLook(model,weights,training);
   const slot=new T.Group();
   slot.add(model);
   const root=model.getObjectByName("Hips")!;
@@ -48,14 +51,15 @@ async function start() {
   key.position.set(-2,3,3);
   rim.position.set(1,2,-2);
   scene.add(key,rim,new T.HemisphereLight(0xfffaff,0xd2e0da,1.45));
-  const [{scene:template},table]=await Promise.all([
+  const [{scene:template},table,training]=await Promise.all([
     new GLTFLoader().loadAsync("/npc/athlete.glb"),
     fetch("/npc/contours.bin").then(async response=>{
       if(!response.ok) throw Error("Missing contour table");
       return new Uint8Array(await response.arrayBuffer());
     }),
+    loadTraining(),
   ]);
-  const actors=names.map(()=>actor(template,table));
+  const actors=names[0]!.map(()=>actor(template,table,training));
   const shadowCanvas=document.createElement("canvas");
   shadowCanvas.width=shadowCanvas.height=128;
   const ctx=shadowCanvas.getContext("2d")!;
@@ -72,8 +76,12 @@ async function start() {
     scene.add(a.slot,ground);
     return ground;
   });
-  const groups=[preset(0),preset(1),preset(2)];
-  const roster=()=>groups[Number(group.value)]!;
+  const groups=new Map<string,Profile[]>();
+  const roster=()=>{
+    const key=group.value+"-"+people.value;
+    if(!groups.has(key)) groups.set(key,preset(Number(group.value),Number(people.value)));
+    return groups.get(key)!;
+  };
   let active=0, view=compact.matches ? "three" : "nine", yaw=.22;
   let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
   let phase=.28,dirty=true,last=performance.now();
@@ -82,7 +90,7 @@ async function start() {
   const motionFor=(i:number)=>roster()[sync.checked ? active : i]!.motion;
   const editors=new Map<keyof Profile,HTMLSelectElement>();
   const select=(index:number)=>{
-    active=(index+names.length)%names.length;
+    active=(index+count)%count;
     refresh();
   };
   function refresh() {
@@ -91,7 +99,7 @@ async function start() {
     visible=Array.from({length:count},(_,i)=>Math.floor(active/count)*count+i);
     el("cast").replaceChildren(...visible.map(i=>{
       const button=document.createElement("button");
-      button.textContent=names[i]!;
+      button.textContent=nameOf(i,roster()[i]!);
       const movement=document.createElement("small");
       movement.textContent=view.startsWith("face") ? traits.eye[roster()[i]!.eye]! : traits.motion[motionFor(i)]!;
       button.append(movement);
@@ -101,8 +109,14 @@ async function start() {
     }));
     for(const b of document.querySelectorAll<HTMLButtonElement>("#views button"))
       b.setAttribute("aria-pressed",String(b.value===view));
-    el("athlete").textContent=names[active]!;
-    for(const [key,control] of editors) control.value=String(roster()[active]![key]);
+    const current=roster()[active]!;
+    el("athlete").textContent=nameOf(active,current);
+    for(const [key,control] of editors) {
+      label(key,current).forEach((text,i)=>{control.options[i]!.text=text;});
+      control.value=String(current[key]);
+      // Long hair cards are hidden for men, so their length has no effect.
+      control.parentElement!.hidden=key==="length" && current.sex===1;
+    }
     if(view.startsWith("face")) showAnatomy=false;
     layer.setAttribute("aria-pressed",String(showAnatomy));
     anatomy?.removeFromParent();
@@ -120,7 +134,7 @@ async function start() {
   }
   for(const key of Object.keys(traits) as (keyof Profile)[]) {
     const label=document.createElement("label");
-    label.textContent=({kit:"Athleisure",length:"Hair length",style:"Hair style",definition:"Leg contours",ratio:"Leg segments",frame:"Proportions",eye:"Eyes",skin:"Skin tone"} as
+    label.textContent=({sex:"Body",top:"Top",bottom:"Bottom",length:"Hair length",style:"Hair style",definition:"Muscle definition",ratio:"Leg segments",frame:"Proportions",eye:"Eyes",skin:"Skin tone"} as
       Partial<Record<keyof Profile,string>>)[key]??key[0]!.toUpperCase()+key.slice(1);
     const control=document.createElement("select");
     control.id=key;
@@ -140,12 +154,12 @@ async function start() {
     refresh();
   };
   group.onchange=apply;
+  people.onchange=apply;
   sync.onchange=refresh;
   el("prev").onclick=()=>select(active-1);
   el("next").onclick=()=>select(active+1);
   el("reset").onclick=()=>{
-    const i=Number(group.value);
-    groups[i]=preset(i);
+    groups.delete(group.value+"-"+people.value);
     phase=.28;
     yaw=.22;
     sync.checked=false;
@@ -228,7 +242,8 @@ async function start() {
       const t=phase+(sync.checked ? 0 : (i%3)*.103);
       if(portrait) pose("squat",0);
       else pose(motion,sample(motion,t),.86,kneeShift(p.ratio,motion));
-      const scale=[.905,1,1.069][p.stature]!;
+      // Men stand 6% taller at each stature setting.
+      const scale=[.905,1,1.069][p.stature]!*(p.sex ? 1.06 : 1);
       if(portrait) slot.scale.setScalar(1);
       else slot.scale.set(scale*(1+(p.build-1)*.048),scale,scale);
       slot.rotation.y=yaw;
@@ -272,7 +287,8 @@ async function start() {
   status.textContent="";
   requestAnimationFrame(frame);
 }
-start().catch(()=>{
+start().catch(error=>{
+  console.error(error);
   status.textContent="Lineup unavailable. ";
   const retry=document.createElement("button");
   retry.textContent="Retry";

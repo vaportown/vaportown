@@ -3,7 +3,7 @@ import { stepPath } from "./stance";
 
 // The MPFB suit and neck have different weights at the collar. Give both
 // surfaces the same transition from torso to clavicle to sleeve in bind space.
-function bindShoulders(mesh: SkinnedMesh) {
+export function bindShoulders(mesh: SkinnedMesh) {
   const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
   if (!position || !skinIndex || !skinWeight) return;
   const index = (name: string) => mesh.skeleton.bones.findIndex(b => b.name === name);
