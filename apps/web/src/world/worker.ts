@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { readCapture } from "./capture";
 import { unpack, bones, frameCount, record, stride, type Command, type Reply } from "./model";
 
 type Kernel = {
@@ -36,11 +37,16 @@ async function asset(url: URL, limit: number, compressed = false) {
   }
 }
 async function start(): Promise<Kernel> {
+  const captured = self.name === "scan";
   const [program, compressed] = await Promise.all([
     asset(new URL("./character.wasm", import.meta.url), 192_000),
-    asset(new URL("./mira.bin", import.meta.url), 1_000_000, true),
+    asset(
+      captured ? new URL("./athlete.bin", import.meta.url) : new URL("./mira.bin", import.meta.url),
+      1_000_000,
+      true,
+    ),
   ]);
-  const model = unpack(compressed);
+  const { model, table } = captured ? readCapture(compressed) : { model: unpack(compressed), table: undefined };
   const kernel = (await WebAssembly.instantiate(program)).instance.exports as unknown as Kernel;
   const base = kernel.reserve(model.length);
   if (!base || kernel.stride() !== stride) throw Error("Wrong kernel");
@@ -51,7 +57,7 @@ async function start(): Promise<Kernel> {
   const count = header.getUint32(8, true);
   const vertices = model.subarray(offset, offset + count * record);
   const indices = new Uint16Array(model.buffer, offset + vertices.length, header.getUint32(12, true));
-  post({ kind: "model", vertices, indices }, [model.buffer]);
+  post({ kind: "model", vertices, indices, table }, table ? [model.buffer, table.buffer] : [model.buffer]);
   return kernel;
 }
 

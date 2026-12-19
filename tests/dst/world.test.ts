@@ -78,3 +78,27 @@ test("world worker accepts only current settings after edits, delayed replies an
     assert.equal(ui.busy, false, "Seed " + seed + " did not settle");
   }
 });
+
+test("the scan samples pace and load locally while a grid changes", () => {
+  const ui = new Builds(true),
+    v = initial(),
+    commands: Array<Clip | Grid> = [];
+  const tick = () => ui.request(v, (msg) => commands.push(msg));
+  tick();
+  for (let i = 0; i < 100; i++) {
+    v.breeze = i / 100;
+    v.mode = i % 3;
+    v.costume = i % 3;
+    v.level = i % 2 ? 12 : 7;
+    tick();
+  }
+  assert.deepEqual(commands, [{ kind: "grid", level: 8 }]);
+  ui.receive({ kind: "grid", level: 8, count: 1, cells: new Uint8Array(24), ms: 1 }, v);
+  tick();
+  assert.equal(ui.grid, undefined);
+  assert.deepEqual(commands.slice(1), [{ kind: "grid", level: 12 }]);
+  ui.receive({ kind: "grid", level: 12, count: 1, cells: new Uint8Array(24), ms: 1 }, v);
+  tick();
+  assert.equal(ui.busy, false);
+  assert.equal(commands.length, 2);
+});

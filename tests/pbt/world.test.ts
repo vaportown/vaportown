@@ -19,6 +19,9 @@ import {
   stride,
   unpack,
 } from "../../apps/web/src/world/model.ts";
+import { stance } from "../../apps/web/src/npc/stance.ts";
+import { readCapture, squat } from "../../apps/web/src/world/capture.ts";
+import { applyLoad, bind, indentation, marker, normal, point, response, shift } from "../../apps/web/src/world/load.ts";
 import { camera, softwarePose } from "../../apps/web/src/world/render.ts";
 import { decode, encode, initial } from "../../apps/web/src/world/score.ts";
 
@@ -246,5 +249,116 @@ describe("World character and pose links", () => {
     assert.notDeepEqual(frame(1.125), start);
     assert.ok(k.raster(7));
     assert.deepEqual(frame(1.625), start);
+  });
+});
+
+describe("World standing scan", () => {
+  const bytes = file("athlete.bin");
+  const raw = gunzipSync(bytes);
+  const { model: scan, table } = readCapture(raw);
+  const delta = (a: number[], b: number[]) => Math.hypot(...a.map((x, i) => x - b[i]!));
+
+  it("pins the source credit, transfer budget and all seven occupied grids", () => {
+    assert.ok(bytes.length < 250_000);
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      "0a850e37878194d3a6be72e88c70b720e00f160887bb069805db58ad684da39a",
+    );
+    assert.match(raw.toString("utf8", 0, 512), /Digital Reality Lab.*HSR0081-Body-074.*CC BY 4.0/);
+    assert.equal(table.byteLength, 10560);
+    const { k, load } = instance();
+    assert.equal(load(scan), 1);
+    const counts = [3010, 12690, 45656, 151426, 196595, 243563, 308692];
+    for (let level = 6; level <= 12; level++) {
+      assert.equal(k.raster(level), counts[level - 6]);
+      assert.ok(k.memory.buffer.byteLength <= 32 * 1024 * 1024);
+    }
+  });
+  it("rejects truncated, mixed and non-rigid captures", () => {
+    assert.throws(() => readCapture(columns));
+    assert.throws(() => readCapture(new Uint8Array(1_000_001)));
+    assert.throws(() => readCapture(raw.subarray(0, 50)));
+    assert.throws(() => readCapture(raw.subarray(0, -1)));
+    const broken = Buffer.from(raw);
+    broken.writeFloatLE(NaN, 512);
+    assert.throws(() => readCapture(broken), /samples/);
+    broken.writeFloatLE(0.6, 512);
+    assert.throws(() => readCapture(broken), /transform/);
+    const corrupt = Buffer.from(raw);
+    const n = new DataView(scan.buffer).getUint32(8, true);
+    corrupt[512 + table.byteLength + 16 + 12 * bones + 15 * n] = 8;
+    assert.throws(() => readCapture(corrupt), /joint/);
+    for (const [t, mode, depth] of [
+      [Infinity, 1, 1],
+      [0, 3, 1],
+      [1, 1, -0.1],
+      [1, 1, NaN],
+    ]) {
+      assert.throws(() => squat(new Float32Array(stride), table, t!, mode!, depth!));
+    }
+  });
+  it("keeps both shoes fixed and the knees within 0.15 mm of the NPC solver", () => {
+    const p = new Float32Array(stride);
+    const atRest = new Float32Array(stride);
+    squat(atRest, table, 0, 0, 1);
+    const view = new DataView(scan.buffer);
+    const feet = [0, 0];
+    for (let i = 16 + 12 * bones, j = 0; j < view.getUint32(8, true); j++, i += record) {
+      const y = (view.getInt16(i + 2, true) * 1.8) / 32768 - shift[1];
+      if (y > 0.1249) continue;
+      feet[Number(view.getInt16(i, true) > 0)]++;
+      assert.equal(scan[i + 19], 6);
+      assert.equal(scan[i + 11], 0);
+      assert.deepEqual([...scan.subarray(i + 16, i + 19), ...scan.subarray(i + 20, i + 23)], [0, 0, 0, 0, 0, 0]);
+    }
+    assert.ok(feet.every((n) => n > 100));
+    for (const pace of [0, 1, 2])
+      for (const depth of [0, 0.02, 0.5, 1]) {
+        for (let j = 0; j <= frameCount; j++) {
+          squat(p, table, j / rate, pace, depth);
+          const t = depth * (0.5 - 0.5 * Math.cos((2 * Math.PI * j * (1 + pace)) / frameCount));
+          const { targets } = stance(t);
+          assert.ok(Math.abs(t - p[state + 8]!) < 1e-6);
+          assert.deepEqual(p.subarray(48, 56), atRest.subarray(48, 56));
+          for (const [i, { hip, knee, ankle }] of targets.entries()) {
+            const id = 6 + 3 * i;
+            assert.ok(delta(joint(p, id), hip.toArray()) < 1e-6);
+            assert.ok(delta(joint(p, id + 1), knee.toArray()) < 0.00015);
+            assert.ok(delta(joint(p, id + 2), ankle.toArray()) < 1e-6);
+          }
+        }
+      }
+  });
+  it("tracks the same surface under load, after release and across a seek", () => {
+    const p = new Float32Array(stride);
+    const v = new DataView(scan.buffer);
+    let hits = 0;
+    for (let i = 16 + 12 * bones, j = 0; j < v.getUint32(8, true); i += record, j++) {
+      if (!point.every((coord, k) => v.getInt16(i + k * 2, true) === coord)) continue;
+      assert.equal(scan[i + 19], 4);
+      assert.equal(scan[i + 11], 0);
+      assert.ok(normal.every((n, k) => v.getInt8(i + 16 + k) === -n && v.getInt8(i + 20 + k) === 0));
+      hits++;
+    }
+    assert.equal(hits, 1);
+    squat(p, table, 0, 0, 1);
+    assert.ok(delta(marker(p, false), bind) < 1e-6);
+    const data = response(0, 1);
+    assert.equal(data.byteLength, 7680);
+    const value = (frame: number, strength = 1) => {
+      squat(p, table, frame / rate, 0, 1);
+      applyLoad(p, data, frame / rate, strength);
+      const d = indentation(p);
+      assert.ok(Math.abs(delta(marker(p, false), marker(p, true)) - Math.abs(d)) < 0.00002);
+      return d;
+    };
+    const low = value(250);
+    assert.ok(low > 0.0072 && low < 0.0074);
+    assert.equal(value(250, 0.5), low / 2);
+    assert.ok(value(10) > 0.0127);
+    assert.ok(value(262) < 0);
+    assert.equal(value(250, 0), 0);
+    assert.equal(value(250), low);
+    assert.equal(value(250 + frameCount), low);
   });
 });
