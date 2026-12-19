@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Fitness lineup | NPC motion lab</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1">
+  <link rel="stylesheet" href="/src/npc/fitness.css">
+</head>
+<body>
+  <header><a href="/npc/">&larr; Motion lab</a><h1>Fitness lineup</h1><a href="/npc/atlas/">Muscle atlas &rarr;</a></header>
+  <main>
+    <section aria-label="Athlete comparison">
+      <div class="bar">
+        <div id="views" class="segment">
+          <button value="nine">Nine</button><button value="three">Trio</button>
+          <button value="one">Solo</button><button value="face">Face</button><button value="faces">Faces</button>
+        </div>
+        <button id="layer" aria-pressed="false">Leg anatomy</button>
+      </div>
+      <div id="stage">
+        <canvas aria-label="Drag to turn the athletes. Select a name to edit a profile."></canvas>
+        <div id="status" role="status">Loading athletes&hellip;</div>
+      </div>
+      <div id="cast"></div>
+    </section>
+    <div class="transport">
+      <button id="play">Play</button>
+      <input type="range" min="0" max="1000" value="280" id="time" aria-label="Cycle position">
+      <select id="speed" aria-label="Playback speed">
+        <option value=".25">0.25&times;</option><option value=".5">0.5&times;</option>
+        <option value="1" selected>1&times;</option><option value="1.5">1.5&times;</option>
+      </select>
+      <div class="segment" id="angles">
+        <button value="0">Front</button><button value="1.57">Side</button><button value="3.14">Back</button>
+      </div>
+      <label id="match"><input type="checkbox" id="sync"> Match motion</label>
+    </div>
+    <fieldset disabled>
+      <div class="bar">
+        <div class="switch"><button id="prev" aria-label="Previous athlete">&larr;</button>
+          <h2 id="athlete">Ari</h2><button id="next" aria-label="Next athlete">&rarr;</button></div>
+        <select id="set" aria-label="Preset group"><option value="0">Group A</option><option value="1">Group B</option><option value="2">Group C</option></select>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="editor"></div>
+    </fieldset>
+    <footer>
+      <p>Each group starts with nine stature and build combinations. Choose a name to edit one athlete. Edits last until you reset or reload.</p>
+      <p>These adult women are variations of one <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md">CC0 MPFB rig</a>, not a population sample. The kit designs share one garment mesh.</p>
+      <p>Leg anatomy fits the <a href="/npc/atlas/">reference atlas</a> to the moving joints. It does not reconstruct individual anatomy or measure clinical motion.</p>
+      <details><summary>Reference model credits</summary>
+        <p><a href="https://www.anatomyfordrawing.com/attribution">Anatomy for Drawing</a> by Souquet Consulting, from
+        <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> by Gauthier Kervyn and
+        BodyParts3D, &copy; 2008 Database Center for Life Science (<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>).
+        Repacked, colored and bound to the rig. The reference models and adaptations are
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+      </details>
+    </footer>
+  </main>
+  <script type="module" src="/src/npc/fitness.ts"></script>
+</body>
+</html>

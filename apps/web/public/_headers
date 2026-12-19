@@ -1,3 +1,9 @@
+/npc/fitness/
+  Cache-Control: no-cache, must-revalidate
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'
 /npc/atlas/
   Cache-Control: no-cache, must-revalidate
   X-Content-Type-Options: nosniff
