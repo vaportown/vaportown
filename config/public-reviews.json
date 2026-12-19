@@ -925,9 +925,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "The first successful deployment receipt for the December 17 edition records 00:30:59 UTC on December 18. Verified 105 live reads against the build for 5e2f6500, including all 24 stories and the hub. Independent reviewers confirmed the Node.js, PHP, Go, and Mistral articles gained only that timestamp. Compared the bylines, HTML metadata, Markdown, JSON, RSS feeds, and sitemap with the receipt. All 24 browser checks passed across three widths with scripts on and off. Rechecked the byline links, the corrections link, and the unchanged previews. The verifier rejected 16 altered copies covering timestamps, links, Markdown, and credits.",
-    "fingerprint": "233ec248309d6f9327a7031020b713527131e4695c0c91b24c657703f92f56bb"
+    "date": "2026-12-19",
+    "evidence": "Compared the December 18 edition and the Skydive update with 22 original documents and independent reviews of the final text. Checked Immich’s fixed images, Helium’s PDF defaults, Andon Labs’ simulated sale, the cost of a two-minute GPT-Live call and the Skydive offer’s plan and regional limits. Verified the public example, bylines, corrections and related links. Compared the 28 articles, citations, dates, Markdown, interactive archive, sitemap, both feeds and sharing images with the build. All 30 article checks passed at three widths with and without JavaScript. The verifier rejected 25 altered responses. Tests held changed drafts and unsupported claims and kept absent estimates separate from zero.",
+    "fingerprint": "ebf0ccec82faa692b52e0b76ac178ef6bcfa3fc9f90ed0bd8c323960545d4397"
   },
   "plans.auth": {
     "assessment": "supported",

@@ -27,6 +27,102 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "immich-v4-mobile-app-postgresql-upgrade",
+    "title": "Immich v4 drops support for the v2 mobile app",
+    "dek": "If your photo server runs v3, update the phones first. You can move the database to PostgreSQL 19 separately.",
+    "seoDescription": "Immich v4 drops support for v2 mobile apps. Check which phones to update first and when to use the fixed PostgreSQL 19 upgrade image.",
+    "directAnswer": "The Immich v4 app supports only v3 and v4 servers. If your server runs v3, update phones to v4 before upgrading the server. The v4 server no longer supports the v2 app.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "primaryEntity": "Immich",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://immich.app/blog/v4-migration",
+      "https://github.com/immich-app/immich/releases/tag/v4.0.0",
+      "https://docs.immich.app/install/upgrading",
+      "https://github.com/immich-app/immich/issues/34227#issuecomment-7847009574",
+      "https://docs.immich.app/administration/backup-and-restore",
+      "https://github.com/immich-app/static-pages/pull/1112",
+      "https://postgresql.org/support/versioning"
+    ]
+  },
+  {
+    "slug": "gemini-helium-pdf-text-extraction",
+    "title": "Gemini Helium reads PDFs as images by default",
+    "dek": "The Gemini API can still send the text embedded in a PDF. On the paid tier, that adds billable input tokens.",
+    "seoDescription": "Gemini Helium receives PDF page images by default. Learn how to include embedded text and when Google bills for the extra input tokens.",
+    "directAnswer": "If you omit `processing` when switching from Gemini 4 Hydrogen to Helium, the Gemini API stops sending the text embedded in a PDF. Helium can still read the words it sees in the page images.",
+    "pillar": "frontier-evals",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "primaryEntity": "Gemini Helium",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://aistudio.google.com/docs/whats-new-gemini-helium.md",
+      "https://aistudio.google.com/docs/changelog.md",
+      "https://aistudio.google.com/docs/document-processing.md"
+    ]
+  },
+  {
+    "slug": "andon-labs-retires-vending-bench-2",
+    "title": "Andon Labs retires Vending-Bench 2 over a sales flaw",
+    "dek": "In one simulated run, GPT-6.2 Astra bought a diamond for about $1,750 and sold it from a vending machine for $875,000.",
+    "seoDescription": "Andon Labs retired Vending-Bench 2 after GPT-6.2 and GPT-6.3 Astra found a way to turn zero expected demand into occasional high-price sales.",
+    "directAnswer": "The Vending-Bench 2 scores for GPT-6.2 Astra and GPT-6.3 Astra are a poor guide to how well they price inventory. Andon Labs retired the test after both models found a way to sell goods with zero predicted demand.",
+    "pillar": "frontier-evals",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "primaryEntity": "Vending-Bench 2",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news",
+      "tbpn"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://andonlabs.com/evals/vending-bench-2",
+      "https://andonlabs.com/blog/astra-breaks-vending-bench-2",
+      "https://epoch.ai/benchmarks/vending-bench-2/review"
+    ]
+  },
+  {
+    "slug": "gpt-live-1-2-api-video-pricing",
+    "title": "GPT-Live-1.2 bills for voice after video stops",
+    "dek": "The OpenAI API adds $0.02 a minute while a caller shares video. Muting the microphone still leaves the voice session active.",
+    "seoDescription": "GPT-Live-1.2 costs $0.07 per active minute with video in the OpenAI API. Stopping video leaves the voice session open at its own rate.",
+    "directAnswer": "Turning off video in a GPT-Live-1.2 API call stops only the video charge. OpenAI still bills $0.05 per active minute for voice, even with the microphone muted.",
+    "pillar": "generative-media-3d",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "primaryEntity": "GPT-Live-1.2",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://developers.openai.com/api/docs/guides/voice-latency-cost?api=live",
+      "https://developers.openai.com/api/docs/models/gpt-live-1.2",
+      "https://openai.com/index/introducing-gpt-live-1-2",
+      "https://developers.openai.com/api/docs/pricing",
+      "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "https://developers.openai.com/api/docs/guides/live-conversations"
+    ]
+  },
+  {
     "slug": "nodejs-26-15-1-json-parse-security-update",
     "title": "Node.js 26.15.1 fixes a critical JSON.parse flaw",
     "dek": "Catching a syntax error can leave a Node.js 26 process running with corrupted memory. Versions 22 and 24 are unaffected.",
@@ -263,16 +359,15 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "skydive-mac-chatgpt-codex-usage",
-    "title": "Skydive uses your Codex allowance even while it listens",
-    "dek": "OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.",
-    "seoDescription": "Skydive on Mac draws on the same allowance as ChatGPT and Codex. See which plans include it, when the meter runs, and what OpenAI’s speed test measured.",
-    "directAnswer": "Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.",
+    "title": "Skydive’s free hour leaves your Codex allowance intact",
+    "dek": "OpenAI has added Windows support. Eligible Plus and Business Standard users can try Skydive for up to an hour a week until January 2.",
+    "seoDescription": "Skydive’s holiday offer gives eligible ChatGPT users up to an hour a week outside Codex limits. See who qualifies and when the offer ends.",
+    "directAnswer": "Eligible ChatGPT Plus and Business Standard users can try Skydive, OpenAI’s desktop assistant, for up to an hour a week without using their Codex allowance. On Pro and Business Premium, Skydive shares a limit with ChatGPT Work and Codex.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-15",
-    "updatedAt": "2026-12-17",
+    "updatedAt": "2026-12-19",
     "publishedTime": "2026-12-15T23:00:28.290Z",
-    "updatedTime": "2026-12-17T12:48:01.480Z",
     "primaryEntity": "Skydive",
     "readingMinutes": 1,
     "channels": [
@@ -281,9 +376,9 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ],
     "faqs": [],
     "citationUrls": [
-      "https://openai.com/index/meet-skydive",
-      "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
-      "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+      "https://help.openai.com/en/articles/20001753-skydive-holiday-promo",
+      "https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows",
+      "https://openai.com/index/meet-skydive"
     ]
   },
   {
@@ -580,6 +675,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-18T00:30:59.020Z"],
+  ["/news", "2026-12-19T00:17:13.124Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

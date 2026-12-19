@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-18T00:30:59.020Z
+- Updated: 2026-12-19T00:17:13.124Z
 
 ---
 
@@ -20,6 +20,30 @@ XTE Industries LLC publishes Vapor News. Include the story URL and a link to the
 [Request a correction on GitHub](https://github.com/vaportown/vaportown/issues/new?title=News%20correction)
 
 ## Latest stories
+
+### [Immich v4 drops support for the v2 mobile app](https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade)
+
+2026-12-18 edition · Engineering · [Markdown](https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade.md)
+
+If your photo server runs v3, update the phones first. You can move the database to PostgreSQL 19 separately.
+
+### [Gemini Helium reads PDFs as images by default](https://vapor.town/news/gemini-helium-pdf-text-extraction)
+
+2026-12-18 edition · Benchmarks · [Markdown](https://vapor.town/news/gemini-helium-pdf-text-extraction.md)
+
+The Gemini API can still send the text embedded in a PDF. On the paid tier, that adds billable input tokens.
+
+### [Andon Labs retires Vending-Bench 2 over a sales flaw](https://vapor.town/news/andon-labs-retires-vending-bench-2)
+
+2026-12-18 edition · Benchmarks · [Markdown](https://vapor.town/news/andon-labs-retires-vending-bench-2.md)
+
+In one simulated run, GPT-6.2 Astra bought a diamond for about $1,750 and sold it from a vending machine for $875,000.
+
+### [GPT-Live-1.2 bills for voice after video stops](https://vapor.town/news/gpt-live-1-2-api-video-pricing)
+
+2026-12-18 edition · Media & 3D · [Markdown](https://vapor.town/news/gpt-live-1-2-api-video-pricing.md)
+
+The OpenAI API adds $0.02 a minute while a caller shares video. Muting the microphone still leaves the voice session active.
 
 ### [Node.js 26.15.1 fixes a critical JSON.parse flaw](https://vapor.town/news/nodejs-26-15-1-json-parse-security-update)
 
@@ -81,11 +105,11 @@ Version 2 runs only in Virginia. Check which workloads can move and how to keep 
 
 Google’s API can now return a probability below 1% for a yes or no question.
 
-### [Skydive uses your Codex allowance even while it listens](https://vapor.town/news/skydive-mac-chatgpt-codex-usage)
+### [Skydive’s free hour leaves your Codex allowance intact](https://vapor.town/news/skydive-mac-chatgpt-codex-usage)
 
 2026-12-15 edition · AI agents · [Markdown](https://vapor.town/news/skydive-mac-chatgpt-codex-usage.md)
 
-OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.
+OpenAI has added Windows support. Eligible Plus and Business Standard users can try Skydive for up to an hour a week until January 2.
 
 ### [What OpenAI’s 8.1× gap between companies measures](https://vapor.town/news/openai-enterprise-signals-output-per-user)
 

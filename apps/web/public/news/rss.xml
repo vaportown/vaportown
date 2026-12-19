@@ -6,7 +6,39 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 00:30:59 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 00:17:13 GMT</lastBuildDate>
+    <item>
+      <title>Immich v4 drops support for the v2 mobile app</title>
+      <link>https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade</link>
+      <guid isPermaLink="true">https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade</guid>
+      <dc:date>2026-12-18</dc:date>
+      <category>systems-and-verification</category>
+      <description>The Immich v4 app supports only v3 and v4 servers. If your server runs v3, update phones to v4 before upgrading the server. The v4 server no longer supports the v2 app.</description>
+    </item>
+    <item>
+      <title>Gemini Helium reads PDFs as images by default</title>
+      <link>https://vapor.town/news/gemini-helium-pdf-text-extraction</link>
+      <guid isPermaLink="true">https://vapor.town/news/gemini-helium-pdf-text-extraction</guid>
+      <dc:date>2026-12-18</dc:date>
+      <category>frontier-evals</category>
+      <description>If you omit processing when switching from Gemini 4 Hydrogen to Helium, the Gemini API stops sending the text embedded in a PDF. Helium can still read the words it sees in the page images.</description>
+    </item>
+    <item>
+      <title>Andon Labs retires Vending-Bench 2 over a sales flaw</title>
+      <link>https://vapor.town/news/andon-labs-retires-vending-bench-2</link>
+      <guid isPermaLink="true">https://vapor.town/news/andon-labs-retires-vending-bench-2</guid>
+      <dc:date>2026-12-18</dc:date>
+      <category>frontier-evals</category>
+      <description>The Vending-Bench 2 scores for GPT-6.2 Astra and GPT-6.3 Astra are a poor guide to how well they price inventory. Andon Labs retired the test after both models found a way to sell goods with zero predicted demand.</description>
+    </item>
+    <item>
+      <title>GPT-Live-1.2 bills for voice after video stops</title>
+      <link>https://vapor.town/news/gpt-live-1-2-api-video-pricing</link>
+      <guid isPermaLink="true">https://vapor.town/news/gpt-live-1-2-api-video-pricing</guid>
+      <dc:date>2026-12-18</dc:date>
+      <category>generative-media-3d</category>
+      <description>Turning off video in a GPT-Live-1.2 API call stops only the video charge. OpenAI still bills $0.05 per active minute for voice, even with the microphone muted.</description>
+    </item>
     <item>
       <title>Node.js 26.15.1 fixes a critical JSON.parse flaw</title>
       <link>https://vapor.town/news/nodejs-26-15-1-json-parse-security-update</link>
@@ -98,13 +130,13 @@
       <description>If your app flags uncertain ratings for human review, retest the cutoff. Gemini Decision 2 now considers how close the likely ratings are when it reports confidence.</description>
     </item>
     <item>
-      <title>Skydive uses your Codex allowance even while it listens</title>
+      <title>Skydive’s free hour leaves your Codex allowance intact</title>
       <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>
       <guid isPermaLink="true">https://vapor.town/news/skydive-mac-chatgpt-codex-usage</guid>
       <pubDate>Tue, 15 Dec 2026 23:00:28 GMT</pubDate>
       <dc:date>2026-12-15T23:00:28.290Z</dc:date>
       <category>agents-and-harnesses</category>
-      <description>Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.</description>
+      <description>Eligible ChatGPT Plus and Business Standard users can try Skydive, OpenAI’s desktop assistant, for up to an hour a week without using their Codex allowance. On Pro and Business Premium, Skydive shares a limit with ChatGPT Work and Codex.</description>
     </item>
     <item>
       <title>What OpenAI’s 8.1× gap between companies measures</title>
