@@ -49,6 +49,9 @@ button[aria-pressed=true] { color:#fff;background:#163f38 }
 #motion,#appearance,#response { margin:18px 0 }
 #motion .row { flex-wrap:wrap }
 #play { min-width:80px }
+#subjects { display:grid;gap:8px }
+#subjects button { text-align:left;padding:14px }
+#scanStatus { font-size:13px }
 aside { min-width:0 }
 @media(max-width:740px) {
   main { display:block }

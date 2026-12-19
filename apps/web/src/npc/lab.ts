@@ -5,6 +5,7 @@ import { bindArms } from "./arm";
 import { gallery } from "./gallery";
 import { Contact, tissue } from "./contact";
 import { makePose } from "./pose";
+import { scanViewer } from "./scans";
 import { finish, lightStudio } from "./studio";
 
 const element = (id: string) => document.getElementById(id)!;
@@ -42,6 +43,7 @@ async function start() {
   const head = model.getObjectByName("Head")!;
   const blink: Array<(amount: number) => void> = [];
   let portrait = false;
+  let scanning = false;
   const joints = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"];
   const chains = [joints];
   for (const side of ["Left", "Right"]) {
@@ -103,9 +105,9 @@ async function start() {
 
   function view(azimuth: number) {
     portrait = false;
-    const raising = ["raise","chair","calf"].includes(move.value);
-    const seated = ["heels","hero"].includes(move.value);
-    const table = ["table","cat"].includes(move.value);
+    const raising = scanning || ["raise","chair","calf"].includes(move.value);
+    const seated = !scanning && ["heels","hero"].includes(move.value);
+    const table = !scanning && ["table","cat"].includes(move.value);
     const target = table ? .42 : seated ? .52 : raising ? .89 : .84;
     orbit.target.set(0, target, seated ? -.14 : table ? -.03 : 0);
     const distance = Math.max(table ? 2.6 : seated ? 2.52 : raising ? 4.4 : 3.88,
@@ -181,6 +183,7 @@ async function start() {
     dirty = true;
   }
   function press(x: number, y: number) {
+    if (scanning) return;
     clear();
     camera.updateMatrixWorld();
     for (const mesh of meshes) mesh.computeBoundingSphere();
@@ -273,7 +276,17 @@ async function start() {
   }
   quality.onchange = resolution;
   resolution();
-  const resetLook = gallery(model, bases, () => {clear();setPose();});
+  const scans = scanViewer(scene, () => view(.25));
+  const resetLook = gallery(model, bases, () => {clear();setPose();}, active => {
+    if (active === scanning) return;
+    scanning = active;
+    toggle(false);
+    clear();
+    model.visible = !active;
+    element("pressHint").hidden = active;
+    if (active) void scans.enter();
+    else { scans.exit(); view(.42); }
+  });
   input("skeleton").onchange = () => { dirty = true; };
   element("reset").onclick = () => {
     clear();
@@ -295,6 +308,7 @@ async function start() {
   element("face").onclick = () => {
     portrait = true;
     orbit.target.copy(head.getWorldPosition(new T.Vector3())).y += .042;
+    if (scanning) orbit.target.copy(scans.face);
     camera.position.copy(orbit.target).add(new T.Vector3(.21, .032, .76));
     orbit.update();
   };
@@ -342,7 +356,7 @@ async function start() {
       dirty = true;
     }
     if (dirty) {
-      bones.visible = input("skeleton").checked;
+      bones.visible = !scanning && input("skeleton").checked;
       if (anchor) dot.position.copy(anchor());
       element("depth").textContent = `${(Math.abs(spring.depth) < .00005 ? 0 : spring.depth * 1000).toFixed(1)} mm`;
       trace.clearRect(0, 0, 600, 138);

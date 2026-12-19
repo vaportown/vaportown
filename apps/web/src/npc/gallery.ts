@@ -15,10 +15,12 @@ const el = (id: string) => document.getElementById(id)!;
 const field = (id: string) => el(id) as HTMLInputElement;
 const keys = Object.keys(palettes) as (keyof typeof palettes)[];
 
-export function gallery(model: T.Object3D, bases: Map<T.SkinnedMesh,T.BufferAttribute>, refresh: () => void) {
+export function gallery(model: T.Object3D, bases: Map<T.SkinnedMesh,T.BufferAttribute>, refresh: () => void,
+  reference: (active: boolean) => void) {
   const move = el("move") as HTMLSelectElement;
-  const panels = ["motions","looks","contact"];
+  const panels = ["motions","looks","contact","references"];
   function tab(id: string) {
+    reference(id === "references");
     for (const name of panels) {
       const button = el(name);
       el(button.getAttribute("aria-controls")!).hidden = name !== id;
