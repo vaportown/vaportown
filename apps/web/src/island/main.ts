@@ -6,6 +6,7 @@ import { Soundscape } from "./sound";
 import { Ground, overlook } from "./ground";
 import { Orbit } from "./orbit";
 import { Fleet, type Ride } from "./rides";
+import { thumbstick } from "./thumbstick";
 import { chart, cityView, districtAt, districtCenter, familySeed, islands, skylines, workHeight } from "./atlas";
 import { readJourney, saveKey, undo, type Journey } from "./journal";
 import { Renderer, type Camera } from "./render";
@@ -247,18 +248,22 @@ function run() {
   fast.onclick = () => pace(rate === 3 ? 1 : 3);
   document.addEventListener("visibilitychange", () => pace(rate));
   const notes = byId<HTMLDialogElement>("notes");
-  byId("about").onclick = () => notes.showModal();
+  byId("about").onclick = () => { release(); notes.showModal(); };
   notes.onclick = (e) => {
     if (e.target === notes) notes.close();
   };
 
   const atlas = byId<HTMLDialogElement>("chart"), facts = byId<HTMLDetailsElement>("numbers");
   const rideNames = { truck: "Pickup", skiff: "Skiff", glider: "Glider" };
+  const steer = thumbstick(byId("steer"), "steer");
+  const throttle = thumbstick(byId("throttle"), "throttle");
+  const releaseSticks = () => { steer.reset(); throttle.reset(); };
+  addEventListener("resize", releaseSticks);
   const displayRide = () => {
     const mounted = fleet?.mounted;
-    look = 0;
+    release();
+    steer.flight(mounted === "glider");
     free.reset();
-    held.clear();
     choose(-1);
     facts.open = false;
     byId("drive").hidden = !mounted;
@@ -283,6 +288,7 @@ function run() {
     canvas.focus();
   };
   const recover = () => {
+    release();
     if (!fleet?.recover()) toast("The launch site is blocked. Try Orbit to clear it.");
     else pic.cut();
   };
@@ -290,15 +296,6 @@ function run() {
   byId("exit").onclick = () => exit(false);
   byId("orbit").onclick = () => exit(true);
   byId("recover").onclick = recover;
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-key]")) {
-    const key = button.dataset.key!;
-    button.onpointerdown = e => {
-      e.preventDefault();
-      button.setPointerCapture(e.pointerId);
-      held.add(key);
-    };
-    button.onpointerup = button.onpointercancel = button.onlostpointercapture = () => held.delete(key);
-  }
 
   const id = byId<HTMLInputElement>("seed");
   const palette = byId("palette");
@@ -438,6 +435,7 @@ function run() {
   resume.onclick = () => visit(id.valueAsNumber, "resume", selectedCity);
   byId("atlas").onclick = () => {
     if (!state.view) return;
+    release();
     destination();
     byId("closure").textContent = guidance[state.view.survey[34]!]!;
     chart(map, field, cam, state.view.survey, false);
@@ -536,6 +534,7 @@ function run() {
   let nextStamp = 0, pinch = false, active = -1;
   const release = () => {
     painting = null;
+    releaseSticks();
     pointer = null;
     touch.clear();
     held.clear();
@@ -755,11 +754,13 @@ function run() {
     const axis = (plus: string, minus: string) => Number(held.has(plus)) - Number(held.has(minus));
     const v = state.view;
     if (fleet && v && settled && !document.hidden) {
+      const power = throttle.active ? throttle.y : axis("w", "s") || throttle.y;
       if (audible && rate && document.hasFocus() && state.frames % 3 === 0) {
-        sound.update(fleet.mounted, fleet.speed, axis("w", "s"), Math.hypot(v.stat[Stat.windX]!, v.stat[Stat.windZ]!), v.stat[Stat.storm]!, field.surface(cam.x, cam.z).water, v.stat[Stat.fire]!);
+        sound.update(fleet.mounted, fleet.speed, power, Math.hypot(v.stat[Stat.windX]!, v.stat[Stat.windZ]!), v.stat[Stat.storm]!, field.surface(cam.x, cam.z).water, v.stat[Stat.fire]!);
       }
       if (rate && !atlas.open && !notes.open) fleet.update(step, {
-        throttle: axis("w", "s"), steer: axis("d", "a"), brake: held.has(" "), lift: axis("r", "f"),
+        throttle: power, steer: axis("d", "a") || steer.x,
+        brake: held.has(" ") || (throttle.active && power === 0), lift: axis("r", "f") || steer.y,
       }, v.stat[Stat.windX]!, v.stat[Stat.windZ]!);
       if (fleet.mounted) {
         if (!touch.size) look *= Math.exp(-step * 5);

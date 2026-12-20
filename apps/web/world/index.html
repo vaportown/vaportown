@@ -106,8 +106,23 @@
           <button id="recover">Recover</button>
         </div>
         <div id="pedals">
-          <div><button data-key="a" aria-label="Left">←</button><button data-key="d" aria-label="Right">→</button></div>
-          <div><button data-key="s" aria-label="Reverse or slow down">↓</button><button data-key="w" aria-label="Forward">↑</button></div>
+          <div id="steer" class="stick" role="slider" tabindex="0" aria-label="Steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-describedby="ride-help">
+            <span class="grip" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <circle cx="16" cy="16" r="13"/>
+                <circle cx="16" cy="16" r="3"/>
+                <path d="M4 12q12-3 24 0M4 15q10 1 10 13m14-13q-10 1-10 13"/>
+              </svg>
+            </span>
+          </div>
+          <div id="throttle" class="stick" role="slider" tabindex="0" aria-label="Throttle and brake" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-describedby="ride-help">
+            <span class="grip" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <rect x="9" y="4" width="14" height="24" rx="4" transform="rotate(15 16 16)"/>
+                <path d="M16 9l-4 14M20 10l-4 14"/>
+              </svg>
+            </span>
+          </div>
         </div>
       </section>
       <section class="pane" id="brush" hidden aria-label="Brush size">
@@ -223,8 +238,11 @@
           Change brush size with the bracket keys. Tap to place one slab, beam, or pane. Attach another to any face.
           With a tool selected, right-click to remove a piece. Hold Shift and drag to pan. Press Escape to put the tool away.
         </p>
-        <p>
-          Pick a vehicle from the dock. Steer with A and D, drive with W, and slow with S or Space.
+        <p id="ride-help">
+          Drag the left circle sideways to steer. In the glider, drag it up or down to change altitude.
+          Push the right circle up to accelerate or launch. Pull down to slow, then reverse the pickup or skiff.
+          Hold the center of the right circle to brake. Release to coast.
+          On a keyboard, steer with A and D, drive with W, and slow with S or Space.
           In the glider, hold W to launch, then use R and F to climb and descend. Exit at rest on dry land.
           Orbit leaves the vehicle anywhere. Recover returns it to a launch site.
         </p>

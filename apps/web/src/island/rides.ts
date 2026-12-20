@@ -229,11 +229,15 @@ export class Fleet {
         if (!b.x) continue;
         b.steer = approach(b.steer, drive.steer, dt * (drive.steer === 0 ? 5 : 3.7));
         b.power = approach(b.power, drive.brake ? 0 : drive.throttle, dt * 4);
-        b.brake = Number(drive.brake || drive.throttle * b.speed < -1);
+        // Opposing the motion brakes until the transmission can reverse.
+        // Keep the saved lamp switch binary even with a light pedal.
+        const opposing = Math.abs(b.speed) > 1 && drive.throttle * b.speed < 0;
+        const brake = drive.brake ? 1 : opposing ? Math.abs(drive.throttle) : 0;
+        b.brake = Number(brake > 0);
         b.impact = Math.max(0, b.impact - dt);
         let turn = 0;
-        if (kind === "truck") turn = this.truck(b);
-        if (kind === "skiff") turn = this.skiff(b, active);
+        if (kind === "truck") turn = this.truck(b, brake);
+        if (kind === "skiff") turn = this.skiff(b, active, brake);
         if (kind === "glider") turn = this.wing(b, active ? input : coast, windX, windZ);
         this.advance(kind, b, turn);
       }
@@ -247,7 +251,7 @@ export class Fleet {
 
   /** Independent wheel struts. Positive normal load buys a shared friction budget
    * for braking, propulsion and cornering. Both limits fall when a wheel lifts. */
-  private truck(b: Body) {
+  private truck(b: Body, brake: number) {
     const c = Math.cos(b.yaw), s = Math.sin(b.yaw), p = Math.sin(b.pitch), q = Math.sin(b.bank);
     let load = 0, torque = 0, twist = 0, grip = 0, drag = 0, water = 0, low = -Infinity;
     for (let i = 0; i < 4; i++) {
@@ -277,17 +281,20 @@ export class Fleet {
     b.clearance = Math.max(0, b.y - low - rideHeight);
     const v = Math.abs(b.speed);
     const turn = Math.tan(b.steer * (.63 / (1 + .00135*v*v))) * b.speed / (axle*2);
-    const steering = clamp(turn, -1.22, 1.22) * Math.min(1, grip / Math.max(.1, v*Math.abs(turn)));
+    // Lateral acceleration is speed times yaw rate. Limit the requested
+    // turn once so more steering cannot widen a grip-limited turn.
+    const maxYaw = Math.min(1.22, grip / Math.max(.1, v));
+    const steering = clamp(turn, -maxYaw, maxYaw);
     const slope = -gravity * p, camber = gravity * q;
     const throttle = b.power * (b.power > 0 ? 19 : 11);
-    const slowing = !!b.brake || !b.power && v < .7;
+    const holding = !b.power && v < .7;
     const stop = clamp(-b.speed / dt - slope, -32, 32);
-    const drive = slowing ? stop : throttle;
-    const side = steering*b.speed - b.slip * (b.brake ? 5 : 16) - camber;
+    const drive = holding ? stop : brake ? stop*brake : throttle;
+    const side = steering*b.speed - b.slip * (16 - 11*brake) - camber;
     const fraction = Math.min(1, grip / Math.max(.01, Math.hypot(drive, side)));
     const ax = drive*fraction + (load > 0 ? slope : 0);
     b.speed += dt*(ax + steering*b.slip - b.speed*(.019*v + water*1.3));
-    if (!slowing) b.speed = approach(b.speed, 0, dt*drag);
+    if (!holding) b.speed = approach(b.speed, 0, dt*drag*(1-brake));
     b.slip += dt*(side*fraction + (load > 0 ? camber : 0) - steering*b.speed);
     if (water > 1.25) b.impact = .25;
     b.pitchRate += dt*(torque / 6.8 + .062*ax - b.pitchRate*1.5);
@@ -300,7 +307,7 @@ export class Fleet {
 
   /** Six hull stations displace water. The engine pushes against the water
    * at the stern and the keel can run aground even with the bow afloat. */
-  private skiff(b: Body, active: boolean) {
+  private skiff(b: Body, active: boolean, brake: number) {
     const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
     let lift = 0, torque = 0, twist = 0, x = 0, z = 0, afloat = 0, keel = -Infinity, prop = 0;
     for (const a of [-3.2, 0, 3.2]) for (const d of [-1.12, 1.12]) {
@@ -333,7 +340,7 @@ export class Fleet {
     if (!active) { b.speed = 0; b.slip = 0; return 0; }
     b.speed += dt*(prop*b.power*(b.power > 0 ? 12 : 7) - forward*(.42 + Math.abs(forward)*.012) + turn*b.slip);
     b.slip += dt*(-side*2.45 - turn*b.speed*.72);
-    b.speed = approach(b.speed, 0, dt*((1 - afloat)*26 + 16*b.brake));
+    b.speed = approach(b.speed, 0, dt*((1 - afloat)*26 + 16*brake));
     if (afloat < .72) b.impact = .25;
     b.spin = angle(b.spin + (b.speed + b.power)*dt);
     return turn;
@@ -352,7 +359,8 @@ export class Fleet {
       b.rise = 0;
       b.slip = 0;
       b.bank = approach(b.bank, 0, 3*dt);
-      if (control.throttle <= 0 || control.brake || b.impact > 0) {
+      // Wait for enough throttle to climb in level trim before launching.
+      if (control.throttle < .35 || control.brake || b.impact > 0) {
         b.pitch = approach(b.pitch, 0, dt);
         b.speed = approach(b.speed, 0, dt*(9+brake*20));
         return b.steer * b.speed * .06;
