@@ -53,7 +53,7 @@ it("preserves selectable text and escaping when a name touches punctuation or ma
     assert.deepEqual(images.map(icon => icon.src), runs.flatMap(run => run.src ? [run.src] : []));
     for (const image of images) {
       assert.equal(image.alt, "");
-      assert.match(image.src, /^\/compare-icons\/[a-z0-9-]+\.svg$/);
+      assert.match(image.src, /^\/marks\/[a-z0-9-]+\.svg$/);
     }
   }));
 });

@@ -4,8 +4,7 @@
     "exclude": ["STYLE.md", "WRITING.md"]
   },
   "exceptions": [
-    {"name": "account", "path": "apps/web/public/compare-icons/LICENSES.txt", "reason": "The unmodified CC0 1.0 public license for the Simple Icons collection uses the phrase taking into account in section 3."},
-    {"name": "account", "path": "apps/web/public/site-icons/LICENSES.txt", "reason": "The unmodified CC0 1.0 public license for the Simple Icons collection uses the phrase taking into account in section 3."},
+    {"name": "account", "path": "apps/web/public/marks/LICENSES.txt", "reason": "The unmodified CC0 1.0 public licenses for the Simple Icons and gilbarbara/logos collections use the phrase taking into account in section 3."},
     {"name": "account", "path": "apps/web/public/examples/approval-wait.json", "reason": "Trail requires the field account_id in every record-approvals input. Both records name the fictional payer sample."},
     {"name": "task", "path": "apps/web/src/lib/vapor-diagrams/catalog.ts", "reason": "The diagram names the released name_task action. The content review test checks every other label."},
     {"name": "task", "path": "cumulus.tests.json", "reason": "These edits quote the plugin action name_task and edit src/tasks.rs in Trail. The content review test restricts literal upstream names to upstream cases."},

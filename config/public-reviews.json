@@ -67,9 +67,9 @@
   },
   "browser.sites": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Checked at Browser guide c829f27 and tag v0.13.29, whose BuiltInCapabilities trees are identical. catalog.json lists 136 packages: 90 with safety read and 46 write_confirmed. Per-site counts and labels match browser-sites.ts and the README site actions table, which the Browser repository generates from catalog.json and checks in verify-repo. In SiteCapabilityStore, op confirm prompts in the tab window unless --no-prompt, probes the signed-in subject again after approval before dispatch, keeps plans for writePlanTTLMs (15 minutes), uses one transport, and returns applied, absent, or unknown without retrying. op list and op inspect exist in the 0.13.29 CLI. The trace sentences match the Instagram thread read, Telegram and WhatsApp send, and TikTok feed read manifest summaries. The catalog at v0.12.12, the Browser bundled with Vapor for Mac per MAC_BROWSER_VERSION, has 85 actions, so the page and guide say standalone and note fewer in the bundled copy. Built /browser, /browser.md, /docs/vapor-browser, and its Markdown show the same counts and wording.",
-    "fingerprint": "2eb197b7399675211ee3aa3cd1fc72615691317c42f71be230becc51a7539687"
+    "date": "2026-12-20",
+    "evidence": "Branch marks/shared-brand-marks on 6d6e115c: BrowserSites.tsx changed only the logo markup to colour marks from Vapor UI 0.1.14 (/marks). Counts, sites, versions, and copy are unchanged; browser-sites.ts still lists 13 sites with 90 reads and 46 writes, and the fresh build shows the same 13 tiles and counts at 1280 px light and dark and 320 px.",
+    "fingerprint": "28f0511aede4fdae19dc0c2afda4acbcb1cd153798fe2a20b783d33bf5e72774"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -1357,9 +1357,9 @@
   },
   "tools.local-inputs": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Ran tool-inputs.mjs with intercepted requests and replayed use-vapor-tools. Edited the instruction draft, pasted crawler rules, and took plan coverage from 80% to 100% and back. The input marker and turn count stayed local. Four fixed local icon paths are available to image requests. A URL with a query, a write, and a sample that sent input all tripped the controls. Verified that typing a model name and changing the selection by keyboard retain the option value.",
-    "fingerprint": "042a7969780ab2e7f42da048b4d0e47112e54c88353ea3fc0629882c58fe224e"
+    "date": "2026-12-20",
+    "evidence": "Branch marks/shared-brand-marks on 6d6e115c: scripts/tool-inputs.mjs changed only its allowed image path from /compare-icons/ to /marks/ for the four harness marks. node scripts/tool-inputs.mjs exits 0 on a fresh build with Chrome for Testing 159.0.8154.6, so no unexpected request, write, or draft text in a page view.",
+    "fingerprint": "6ddc89e96e07a6ddd05306ce544071d619920480a306c8cccf606ef4b0ce1608"
   },
   "tools.permissions": {
     "assessment": "supported",
