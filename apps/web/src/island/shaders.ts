@@ -711,7 +711,11 @@ void main(){
     if(ground(p.xz)>p.y+.3)discard;
     // The scene holds the depth of the surface, so fish lie just in front of where the ray
     // meets it. Land before the water hides them, and their own parts keep their order.
-    float top=t-down/max(-d.y,.02);deep=max(top-.3,.6)+min(t-top,40.)*.005;
+    // The gap grows with distance, where stored depths are coarser. A ray that climbs never
+    // crossed the surface, so it keeps the true depth.
+    if(d.y<0.){float top=t-down/max(-d.y,.02),gap=max(.3,t*.006),sunk=max(t-top,0.);deep=max(top-gap+gap*.9*sunk/(sunk+8.),.6);}
+    // Sunlight fades on its way down, as it does on the sea bed.
+    c*=exp(-vec3(.30,.07,.05)*down)*.22;
     c=mix(vec3(.012,.07,.075)*(sunc*max(S.y,0.)*.4+ambient(vec3(0,1,0),1.)),c,exp(-vec3(.24,.062,.048)*path*1.6));
     c=mix(c,sky(reflect(d,vec3(0,1,0)),3.),.02+.9*pow(1.-max(-d.y,0.),5.));
   }
