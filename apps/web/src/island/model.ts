@@ -70,6 +70,7 @@ export const Act = {
 export interface Kernel {
   readonly memory: WebAssembly.Memory;
   start(seed: number, shift: number): void;
+  drainage(start: number): void;
   step(): void;
   survey(x: number, z: number): number;
   refresh(): void;

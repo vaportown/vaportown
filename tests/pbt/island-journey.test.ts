@@ -18,7 +18,7 @@ test("choosing a coast always produces a shareable seed in that family", () => {
 
 test("undo cancels every stamp of one stroke without modifying the saved trip", () => {
   fc.assert(fc.property(fc.array(fc.integer({ min: 0, max: 1023 }), { minLength: 1 }), xs => {
-    const j: Journey = { version: 1, seed: 7, shift: 10, tick: dawn + xs.length, vehicles: null,
+    const j: Journey = { version: 1, seed: 7, shift: 10, tick: dawn + xs.length, drainage: 0, vehicles: null,
       edits: xs.map((x, i) => [dawn + i, 2, x, 64, 33, 6, Math.floor(i / 4)]) };
     const raw = JSON.stringify(j);
     assert.deepEqual(readJourney(raw, 7, 10), j);
@@ -32,5 +32,21 @@ test("undo cancels every stamp of one stroke without modifying the saved trip", 
       [dawn, 8, 0, 256, 0, 1, 1], [j.tick + 1, 1, 1, 0, 0, 3, 1], [dawn, 24, 0, 0, 33, 0, 1],
     ]) assert.equal(readJourney(JSON.stringify({ ...j, edits: [...j.edits, bad] }), 7, 10), null);
     assert.equal(readJourney(raw.slice(0, -2), 7, 10), null);
+  }));
+});
+
+test("older saves retain the first drainage boundary through undo and later saves", () => {
+  fc.assert(fc.property(fc.integer({ min: dawn, max: 2 ** 31 - 101 }), tick => {
+    const raw = { version: 1, seed: 1, shift: 10, tick, vehicles: null, edits: [[tick, 2, 3, 64, 5, 2, 1]] };
+    const load = (value: unknown) => readJourney(JSON.stringify(value), 1, 10);
+    const resumed = load(raw);
+    assert.ok(resumed);
+    assert.equal(resumed.drainage, tick);
+    const later = { ...resumed, tick: tick + 100 };
+    assert.deepEqual(load(later), later);
+    assert.equal(load(undo(later))?.drainage, tick);
+    for (const drainage of [null, false, "0", -1, 1, dawn - 1, tick + .5, tick + 1]) {
+      assert.equal(load({ ...raw, drainage }), null);
+    }
   }));
 });

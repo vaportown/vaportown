@@ -217,10 +217,11 @@ vec3 ambient(vec3 n,float open){
 const surface = /* glsl */ `
 vec3 grain(vec2 p){return textureLod(NT,p,0.).rgb;}
 struct Skin{vec3 c;float rough;vec3 n;float wet;float through;};
+int roadCover(vec2 p){return int(texelFetch(M,cl(ivec2(floor(p))),0).g*255.+.5);}
 // Ground: rock, soil and sand blend by how much of each a column holds.
 Skin soil(vec3 p,vec3 n,float px){
   vec4 m=textureLod(M,(p.xz+.5)/N,0.),e=textureLod(E,(p.xz+.5)/N,0.);
-  int packedRoad=int(texelFetch(M,cl(ivec2(floor(p.xz))),0).g*255.+.5);
+  int packedRoad=roadCover(p.xz);
   int road=packedRoad>>4;
   m.g=float(packedRoad&15)/15.;
   float lod=log2(max(px*256./24.,1e-3));
@@ -260,6 +261,12 @@ Skin soil(vec3 p,vec3 n,float px){
   // Ground just above the tide stays dark and shines a little.
   float tide=1.-smoothstep(SEA+.25,SEA+1.5+mid.r*1.0,p.y);
   float wet=clamp(max(tide*step(SEA-1.,p.y),wetness*.8)*(1.-snow),0.,1.);
+  // A rain film darkens only the paving that holds it. Sample the actual
+  // depths, including dry corners, before the film is deep enough to trace.
+  if(road>0){
+    vec4 g0,w0;corners(p.xz,g0,w0);
+    wet=.42*smoothstep(0.,.16,bil(w0,fract(p.xz)))*(1.-snow);
+  }
   c*=mix(1.,.52,wet*(1.-bare*.4));
   Skin s;s.c=c;s.rough=mix(mix(.95,.6,snow),.35,wet);s.wet=wet;s.through=cov*(1.-bare)*(1.-snow)*.35;
   // Fine relief from the same texture that colors the ground.
@@ -272,7 +279,7 @@ Skin soil(vec3 p,vec3 n,float px){
   float rip=cos(dot(p.xz,normalize(vec2(.8,.35)))*5.2+far.r*30.+mid.r*7.)*smoothstep(.6,.95,m.r)*(1.-tide)*(1.-cov)*clamp(1.-px*3.,0.,1.);
   vec2 dr=normalize(vec2(.8,.35))*rip*.16;
   s.n=normalize(n-vec3(b.x*1.9+b2.x*3.4,0,b.y*1.9+b2.y*3.4)*bump+vec3(dr.x,0,dr.y));
-  if(road>0)s.n=normalize(n+vec3(b.x,0.,b.y)*.24);
+  if(road>0){s.n=normalize(n+vec3(b.x,0.,b.y)*.24);s.wet=0.;}
   // Lava glows through its crust.
   if(e.b>.01){float hot=smoothstep(.02,.2,e.b)*(1.-smoothstep(.28,.62,textureLod(NT,p.xz/23.+time*.004,0.).b+.18*sin(time*.7+far.r*20.)));s.c=mix(s.c,vec3(.035,.028,.026),smoothstep(0.,.06,e.b));s.through=-1.-hot;}
   else if(e.a>.02)s.through=-1.-.55*step(.35,h2(floor(p.xz*3.)+floor(time*13.)));
@@ -470,21 +477,33 @@ void main(){
     vec3 p=o+d*t;float px=px0*t;
     vec4 g,w;corners(p.xz,g,w);vec2 fr=fract(p.xz);
     float bed=off?20.:bil(g,fr),deep=max(0.,p.y-bed);
+    // A shallow sheet over paving still shows the street. Ease into open
+    // water as it floods, without extending mirror reflections onto dry
+    // corners where the shoreline calculation extrapolated a pool level.
+    float flood=1.;
     float shore=off?1.:1.-smoothstep(10.,90.,min(min(p.x,p.z),min(N-p.x,N-p.z)));
+    if(!off&&deep>0.&&deep<2.&&roadCover(p.xz)>=16){
+      // The fade into deep ocean at the edge of the map would otherwise
+      // hide even a thinly covered street in a port near the boundary.
+      float ocean=smoothstep(.45,2.,deep);
+      flood=max(ocean,smoothstep(.16,.45,min(deep,bil(w,fr))));
+      shore*=ocean;
+    }
     ivec4 cell=off?ivec4(0):texelFetch(G,cl(ivec2(floor(p.xz))),0);
     vec2 flow=clamp(vec2(cell.ba)/900.,-2.5,2.5);
     vec3 n=ripple(p.xz,flow,px,deep);
     // Waves and rapids from the simulation tilt the surface.
     if(!off){vec4 lv=levels(g,w);vec2 sl=vec2(mix(lv.y-lv.x,lv.w-lv.z,fr.y),mix(lv.z-lv.x,lv.w-lv.y,fr.x));n=normalize(n-vec3(sl.x,0,sl.y)*.85);}
-    n=normalize(mix(vec3(0,1,0),n,1./(1.+px*.5)));
+    n=normalize(mix(vec3(0,1,0),n,flood/(1.+px*.5)));
     vec3 v=-d;float fres=.02+.98*pow(1.-max(dot(n,v),0.),5.);fres=mix(fres,.55*fres+.12*step(.4,fres),clamp(px*.08,0.,.5));
+    fres*=flood*flood;
     vec3 r=reflect(d,normalize(n*vec3(.34,1,.34)));if(r.y<.004)r.y=.004-r.y*.2;r=normalize(r);
     vec3 up=sky(r,1.5+min(px,2.));
     if(!off&&fres>.03){Hit q=march(p+vec3(0,.06,0),r,.1,700.,56,false,0.,false);if(q.k!=AIR){vec3 k=p+r*q.t;Skin s;if(q.k==VOX)s=voxel(q.m,k,q.n,2.);else s=soil(k,slope(k.xz),px0*(t+q.t));up=haze(lit(s,k,s.n,r,.75,openness(k+s.n),1.),r,q.t,k.y);}}
     float cl=cover(p),sh=off?1.:shade(p+vec3(0,.1,0),n,700.,60);
     // Look down through the water. It takes red light first.
     vec3 under=vec3(0);float path=40.;
-    vec3 rf=refract(d,n,.752);
+    vec3 rf=mix(d,refract(d,n,.752),flood);
     vec3 scatter=mix(vec3(.010,.060,.072),vec3(.016,.105,.098),exp(-mix(deep,40.,shore)*.10))*(sunc*cl*(.25+.75*sh)*max(S.y,0.)*.34+sky(vec3(0,1,0),5.)*.55+moonc*.04);
     if(!off&&deep<46.){
       // The ground under water is smooth, so two guesses land close to it.
@@ -492,19 +511,21 @@ void main(){
       for(int i=0;i<2;i++)path=mix(path,max(.02,p.y-ground(p.xz+rf.xz*path))/fall,.7);
       if(path<50.){
         vec3 k=p+rf*path;vec3 bn=slope(k.xz);Skin s=soil(k,bn,px);s.wet=0.;
-        float down=max(0.,p.y-k.y);
+        float down=max(0.,p.y-k.y)*flood;
         // Ripples focus sunlight into moving lines on the bed.
         float a=textureLod(NT,k.xz/17.+time*.013,0.).b,b=textureLod(NT,k.xz/13.-time*.017+.4,0.).b;
-        float caus=1.+2.2*pow(1.-abs(a-b),14.)*exp(-down*.16)*smoothstep(.1,1.,down)*clamp(1.3-px,0.,1.)-.25;
-        under=s.c*(sunc*cl*sh*max(dot(s.n,S),0.)*caus*exp(-vec3(.30,.07,.05)*down)+ambient(s.n,openness(p))*.9+glow(k,bn))*.9;
+        float caus=1.+flood*(2.2*pow(1.-abs(a-b),14.)*exp(-down*.16)*smoothstep(.1,1.,down)*clamp(1.3-px,0.,1.)-.25);
+        float dim=1.-.1*flood;
+        under=s.c*(sunc*cl*sh*max(dot(s.n,S),0.)*caus*exp(-vec3(.30,.07,.05)*down)+ambient(s.n,openness(p))*dim+glow(k,bn))*dim;
+        path*=flood;
       }
     }
     path=mix(path,60.,shore);vec3 ab=exp(-vec3(.24,.062,.048)*path);
     c=mix(scatter,under,ab*exp(-path*.018));
     c=mix(c,up,fres);
     // The sun on the ripples.
-    vec3 hv=normalize(S+v);float ro=mix(.055,.22,clamp(px*.22,0.,1.)),a2=ro*ro*ro*ro,nh=max(dot(n,hv),0.),q=nh*nh*(a2-1.)+1.;
-    c+=sunc*sh*cl*min(a2/(3.1416*q*q)*.25*(.02+.98*pow(1.-max(dot(hv,v),0.),5.))/max(.12,dot(n,v)),14.)*step(0.,S.y);
+    vec3 hv=normalize(S+v);float ro=mix(.45,mix(.055,.22,clamp(px*.22,0.,1.)),flood),a2=ro*ro*ro*ro,nh=max(dot(n,hv),0.),q=nh*nh*(a2-1.)+1.;
+    c+=sunc*sh*cl*min(a2/(3.1416*q*q)*.25*(.02+.98*pow(1.-max(dot(hv,v),0.),5.))/max(.12,dot(n,v)),14.)*step(0.,S.y)*flood;
     // Foam rides the current, and the sea leaves a line of it along the shore.
     if(!off){
       float fo=textureLod(E,(p.xz+.5)/N,0.).g;
@@ -512,10 +533,10 @@ void main(){
       float surge=.5+.5*sin(time*.9+textureLod(NT,p.xz/180.,0.).r*14.-deep*1.6);
       float edge=p.y<SEA+2.5?(1.-smoothstep(.05,1.5+surge*1.1,deep))*(.35+.65*surge):(1.-smoothstep(.02,.35,deep))*.25;
       float foam=smoothstep(.42,.80,max(fo*1.25,edge)+(lace-.5)*.55+(thin-.5)*.3)*clamp(max(fo*2.2,edge*1.3),0.,1.);
-      c=mix(c,vec3(.86,.90,.91)*(sunc*cl*(.3+.7*sh)*max(S.y,.05)*.85+ambient(vec3(0,1,0),1.)),foam*.88);
+      c=mix(c,vec3(.86,.90,.91)*(sunc*cl*(.3+.7*sh)*max(S.y,.05)*.85+ambient(vec3(0,1,0),1.)),foam*.88*flood);
       c+=glow(p,vec3(0))*.06;
       // Drops make rings.
-      if(wetness>.05&&px<.5){vec2 z=p.xz*1.2,i=floor(z);float u=fract(time*1.6+h2(i)*7.),rr=length(fract(z)-.5);c+=((1.-smoothstep(0.,.08,abs(rr-u*.45)))*(1.-u))*wetness*.12*sky(vec3(0,1,0),4.);}
+      if(wetness>.05&&px<.5){vec2 z=p.xz*1.2,i=floor(z);float u=fract(time*1.6+h2(i)*7.),rr=length(fract(z)-.5);c+=((1.-smoothstep(0.,.08,abs(rr-u*.45)))*(1.-u))*wetness*.12*sky(vec3(0,1,0),4.)*flood;}
     }
     c=haze(c,d,t,p.y);
   }else{

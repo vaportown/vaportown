@@ -128,7 +128,7 @@ function run() {
       label.textContent = `Returning to ${islands[seed % 8]![0]} · ${data.percent}% `;
     } else if (data.t === "journal") {
       writing = false;
-      const j: Journey = { version: 1, seed, shift, tick: data.tick, edits: data.edits, vehicles: fleet?.snapshot() };
+      const j: Journey = { version: 1, seed, shift, tick: data.tick, drainage: journey?.drainage ?? 0, edits: data.edits, vehicles: fleet?.snapshot() };
       if (rewind && !j.edits.length) return toast("There are no edits to undo.");
       try {
         const raw = JSON.stringify(rewind ? undo(j) : j);

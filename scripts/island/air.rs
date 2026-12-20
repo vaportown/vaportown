@@ -251,6 +251,10 @@ impl W {
             return;
         }
         let gale = self.wind[0].abs() + self.wind[1].abs();
+        // A thin film on paving warms in sunlight and dries faster in
+        // wind. Limit evaporation to the room in the local air cell.
+        let exposure = 2 + sun / 64 + gale.min(32) / 8;
+        let film = (dry * exposure + 9) / 10;
         let mut breath = 0i32;
         let mut dirty = 0u8;
         let turn = (self.tick / 128) as usize;
@@ -276,7 +280,8 @@ impl W {
             if w > 0 {
                 let d = (cap - self.damp[k] as i32).clamp(0, w.min(24));
                 self.damp[k] += d as i16; self.wat[k] -= d as i16; inflow += d;
-                let e = (1 + dry).min(self.wat[k] as i32);
+                let paved = self.tick > self.town.drain_after && self.road(k) != 0;
+                let e = (if paved { film } else { 1 + dry }).min(self.wat[k] as i32);
                 self.wat[k] -= e as i16; breath += e; dirty |= 1;
             }
             if self.snow[k] > 0 && g < line + (land::hash(x as i32 >> 2, z as i32 >> 2, 4) % 900) as i32 - 450 {
@@ -347,5 +352,38 @@ impl W {
         let mut s = [0i64; 4];
         for z in 0..B { let k = b % self.bn * B + (b / self.bn * B + z) * self.n; for k in k..k + B { s[0] += self.wat[k] as i64; s[1] += self.damp[k] as i64; s[2] += self.snow[k] as i64; s[3] += self.grass[k] as i64 } }
         for i in 0..4 { self.part[i] += s[i] }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_paved_film_returns_to_local_air_as_it_dries() {
+        let evaporated = |tick, wind, humid| {
+            let mut w = W::blank(1, 8);
+            w.tick = tick;
+            w.wind = [wind, 0];
+            w.rock.fill((SEA as i16 + 3) * U as i16);
+            let k = w.k(8, 8);
+            let c = w.cell(8, SEA + 3, 8);
+            w.pave(k, 1);
+            w.wat[k] = 12;
+            w.temp[c] = 100;
+            let room = sat(w.temp[c], SEA / CY as i32, false);
+            let vap = if humid { room } else { 0 };
+            w.vap[c] = vap;
+            let before = w.total();
+            w.season(0);
+            let loss = 12 - w.wat[k] as i32;
+            assert_eq!(w.total(), before);
+            assert_eq!(w.vap[c] - vap, loss * AF);
+            loss
+        };
+        assert_eq!(evaporated(2500, 32, true), 0);
+        let still = evaporated(2500, 0, false);
+        assert!(still > evaporated(6000, 0, false));
+        assert!(evaporated(2500, 32, false) > still);
     }
 }
