@@ -294,8 +294,7 @@ function run() {
   byId("place").textContent = islands[seed % 8]![0];
   const locate = (x: number, z: number, reset = false) => {
     exit(true);
-    const h = field.surface(x, z);
-    Object.assign(want, reset ? home : { x, z, y: h.ground + h.water + 3, far: 135, pitch: .62 });
+    Object.assign(want, reset ? home : { x, z, y: field.orbitLevel(x, z) + 3, far: 135, pitch: .62 });
     Object.assign(cam, want);
     free.reset();
     pic.cut();
@@ -677,8 +676,7 @@ function run() {
       }
       // Pan, zoom and terrain height must describe the same frame, even
       // when the simulation is paused or sending a large batch of edits.
-      const h = field.surface(want.x, want.z);
-      want.y = h.ground + h.water + Math.min(10, 2 + want.far / 18);
+      want.y = field.orbitLevel(want.x, want.z) + Math.min(10, 2 + want.far / 18);
       free.update(cam, want, field, step);
     }
     if (painting && now >= nextStamp && (active < Act.slab || active === Act.pave || (painting.pointerType === "touch" && !stamped))) {

@@ -136,6 +136,49 @@ try {
     assert.ok(r.drift < 0.005 && r.step < 0.005 && r.angle < 0.0002, r.name + " camera must settle");
     assert.ok(r.changed < 0.01 && r.peak < 0.025, r.name + " paused pixels must settle");
   }
+
+  // Keep the final trunk view at minimum distance. A shallow pulse crosses
+  // the focus without changing the ground beneath it. The camera used to
+  // rise with that film of water and drop again as the patch drained.
+  const trunk = results.at(-1);
+  assert.equal(trunk.name, "trunk");
+  const samples = [];
+  for (const [tick, wet] of [[1500, false], [1661, true], [1721, false]]) {
+    if (samples.length) {
+      const n = tick - samples.at(-1).tick;
+      await page.evaluate(n => globalThis.island.send({ t: "ticks", n }), n);
+      // Worker updates may arrive in several batches at the same tick.
+      await page.waitForFunction(({ tick, wet, x, z }) => {
+        const { state, fleet } = globalThis.island;
+        const depth = fleet.terrain.surface(x, z).water;
+        return state.view.stat[0] === tick && (wet ? depth > 0 : depth === 0);
+      }, { tick, wet, x: trunk.x, z: trunk.z }, { timeout: 120_000 });
+    }
+    const sample = await page.evaluate(async () => {
+      const { pic, fleet, state } = globalThis.island;
+      for (let i = 0; i < 100; i++) await new Promise(requestAnimationFrame);
+      const { x, z, y, far } = pic.cam;
+      const { ground, water } = fleet.terrain.surface(x, z);
+      return { tick: state.view.stat[0], x, z, y, far, ground, water, eye: [...pic.O] };
+    });
+    assert.equal(sample.tick, tick);
+    assert.equal(sample.x, trunk.x);
+    assert.equal(sample.z, trunk.z);
+    assert.ok(Math.abs(sample.far - 14) < 0.01);
+    samples.push(sample);
+  }
+  const [dry, wet, drained] = samples;
+  console.log(JSON.stringify({ name: "shallow water", samples }));
+  if (out) await writeFile(join(out, "shallow-water.json"), JSON.stringify(samples, null, 2));
+  assert.deepEqual(errors, []);
+  assert.equal(dry.water, 0);
+  assert.ok(wet.water > 0.2 && wet.water < 0.5, "shallow water reaches the trunk");
+  assert.equal(drained.water, 0);
+  for (const s of [wet, drained]) {
+    assert.equal(s.ground, dry.ground);
+    assert.ok(Math.abs(s.y - dry.y) < 0.005, "shallow water must not lift the camera target");
+    assert.ok(Math.abs(s.eye[1] - dry.eye[1]) < 0.005, "eye height must stay steady as the water passes");
+  }
 } finally {
   await browser.close();
 }
