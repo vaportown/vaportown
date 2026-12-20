@@ -271,12 +271,23 @@ it("binds the Music release tag to the installed tarball", () => {
   }));
 });
 
+it("tracks supervised OpenCode against its released CLI independently of older examples", async () => {
+  const alias = "vapor-opencode";
+  assert.deepEqual(reviewAliases("vapor"), ["vapor", alias, "vapor-guide"]);
+  assert.deepEqual(reviewAliases(alias), [alias]);
+  assert.equal(sourceRepos[alias], sourceRepos.vapor);
+  const release = pins[alias];
+  const result = await inspect(alias, () => release, () => assert.fail("Unchanged release"));
+  assert.equal(result.status, "unchanged");
+  assert.ok(registry.claims["cli.opencode"].sources.some(source =>
+    "repository" in source && source.repository === alias && source.path.endsWith("/opencode.rs")));
+});
+
 it("checks standalone Trail releases without changing the host's rate table", async () => {
   const companion = pins.trail;
   const standalone = "trail-standalone";
   assert.deepEqual(reviewAliases("trail"), ["trail", standalone, "trail-guide"]);
   assert.deepEqual(reviewAliases(standalone), [standalone]);
-  assert.deepEqual(reviewAliases("vapor"), ["vapor", "vapor-guide"]);
   assert.deepEqual(reviewAliases(), Object.keys(pins));
   assert.equal(sourceRepos[standalone], sourceRepos.trail);
   assert.equal((await inspect("trail", () => assert.fail("The host selects its companion"))).status, "bundled");

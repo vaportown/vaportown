@@ -3,8 +3,11 @@
 
 import { SubscriptionMeter } from "../../components/blog/SubscriptionMeter";
 import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYER_TOTAL } from "../product";
+import { parseHarnessWindowsDataset, type HarnessWindowsDataset } from "@vaportown/domain";
 import { AGENT_RATE_MODELS } from "../tools/rates";
 import { essay } from "./essay";
+import { benchmarkComparison, estimatesSection, harnessOpening, latestSection, weeksSection } from "./harness-report";
+import harnessWindows from "./harness-windows.json";
 import { SUBSCRIPTION_YIELDS_ARTICLE } from "./manifest";
 import { usageStudy } from "./subscription-study";
 import type { BlogFaqItem, BlogPostDocument } from "./types";
@@ -29,9 +32,12 @@ const [low, high] = codex.windows[1].apiUsd;
 const multiple = (api: number, fee: number) => (api / fee).toFixed(1) + "×";
 const range = (values: readonly number[], format: (v: number) => string) => values.map(v => format(v)).join(" to ");
 
-const opening = `Claude Code showed **100% used** on two of our $200 Claude Ultra subscriptions. At API rates, the tokens we recorded would have cost **${usd(claude.fable.apiUsd)}** for one subscription and **${usd(claude.mixed.apiUsd)}** for the other.
+const benchmarkLabel = (model: string) => AGENT_RATE_MODELS.find(rate => rate.id === model)?.label ?? model;
 
-On the first subscription, we’d used up our allowance for Fable 5.2. The weekly meter for all models read **51% used**. We could switch to Opus and keep working. On the second, we’d used a mix of Opus and Fable, and the overall meter had reached **100%**.
+// The December 7 to 13 field study, kept as a dated record below the live tables.
+const december = `From December 7 to 10, Claude Code showed **100% used** on two of our $200 Claude Ultra subscriptions. At API rates, the tokens we recorded would have cost **${usd(claude.fable.apiUsd)}** for one subscription and **${usd(claude.mixed.apiUsd)}** for the other.
+
+On the first subscription, we’d used up our allowance for Fable 5.2. The weekly meter for all models read **51% used**. We could switch to Opus and keep working. On the second, we’d used a mix of Opus and Fable, and the overall meter had reached **100%**. We got different answers on two subscriptions to the same plan.
 
 If you’re deciding whether to pay for a larger plan, start with the warning that interrupted your work. **Which limit did you reach?** We paired usage readings with local token counts from Claude Code, Codex, and Antigravity to see what each allowance covered.`;
 
@@ -52,18 +58,106 @@ const faqs: readonly BlogFaqItem[] = [
       "There is no fixed token count in these results. The model, other work on the same subscription, and the kinds of tokens in a request all matter. Two calls with the same total token count can have different API prices.",
   },
   {
+    question: "How often do the per-harness tables change?",
+    answer:
+      "Each buildlog run reads the local logs again and replaces any window that changed, including one that had not reset at the previous run. Windows older than the run’s look-back period keep their published values.",
+  },
+  {
     question: "Why leave Antigravity out of a ranking?",
     answer:
       "Our two observations on the primary weekly meter cover 14.97 and 4.20 percentage points. Neither covers the whole meter. A change of model or a different quota group could change the cost of the next point.",
   },
 ];
 
-export const POST_SUBSCRIPTION_YIELDS: BlogPostDocument = {
-  ...essay(SUBSCRIPTION_YIELDS_ARTICLE, usageStudy.asOf, opening, [
+const methodBody = (dataset: HarnessWindowsDataset) => `[Vapor Trail](https://github.com/vaportown/vapor-trail) reads the session logs on the machine that ran them. Vapor records each harness’s usage meter readings in Trail as it runs sessions. A **window** is the series of readings of one meter that share a reset time.
+
+For each window, the \`quota-windows\` command adds up the API price of the calls tied to the harness between the first and last reading. The command comes from a Trail source build ([vapor-trail#84](https://github.com/vaportown/vapor-trail/pull/84)); the Trail in the Vapor download doesn’t include it yet. Trail prices fresh input, cache reads, cache writes, and output at the standard text rates named in each row of the download. A call to a model without a list price counts as unpriced.
+
+Trail ties a call to a harness through the meter readings of its session, and a worker session through its parent. It also reports the spans between two readings in which every call to that provider has a known harness. Only those spans feed a full-window estimate, because the meter movement and the dollars in them belong to the same harness.
+
+Each harness has a letter assigned in the order Trail first saw it. The table that maps Trail’s harness key to the letter stays on the machine that runs the buildlog. The published file holds letters, plans, dates, meter readings, call counts, and dollar totals. ${dataset.asOf ? `[Download the per-harness windows (JSON)](/examples/harness-windows.json) to repeat the arithmetic.` : ""}`;
+
+const limitsBody = `- **Calls without a known harness.** Many calls in the same weeks belong to sessions Trail can’t tie to a harness yet. The **At least** figures leave them out, so they understate the work on each meter. The **Measured** share rises as Trail attributes more calls.
+- **Unpriced models.** Calls labeled \`codex-auto-review\` and calls without a model name have no list price. They count toward calls and not toward dollars.
+- **Other machines.** Work on a second machine moves the same meter without appearing in these logs. Inside a measured span, that lowers the estimate.
+- **Usage past 100%.** Trail counts every priced call between the first and last reading. If a plan allows paid usage after the meter fills, those calls count too.
+- **Five-hour meters** stay out of the published file. Weekly meters give one row per harness and week.
+- **Rates.** A row keeps the rate date it was priced with. Compare two rows with different dates with care.`;
+
+// The December subscriptions by harness letter. A partial match on 2026-12-20 of
+// Claude profile folders to a copy of our Trail index: Claude C's sessions ran
+// under its own login only, while Claude A's shared a folder with Claude D. The
+// December study named the mixed subscription as the Ultra without cross-harness
+// handoff overlap, which makes it Claude C.
+const DECEMBER_LETTERS = { fable: "Claude B", mixed: "Claude C", secondUltra: "Claude A", max5x: "Claude D" } as const;
+
+// A one-off query of a copy of our Trail index on 2026-12-20. Share of GPT Astra
+// API dollars carried by subagent sessions, by calendar week, and the parent-only
+// total of one window. Pinned to that window so a later run can't pair the
+// parent total with a new window total.
+const SUBAGENT_SHARE = [["Nov 9", 58], ["Nov 16", 51], ["Nov 23", 49], ["Nov 30", 60], ["Dec 7", 39]] as const;
+const CODEX_D_WINDOW = { harness: "Codex D", end: "December 19 at 21:57 UTC", totalUsd: 5252.42, parentsUsd: 2405 } as const;
+const AFTER_FULL = { harness: "Codex C", calls: 266, of: 55748 } as const;
+
+function reconciliationBody(dataset: HarnessWindowsDataset) {
+  const week = dataset.weeks.find(w => w.week === "2026-12-07" && w.provider === "Claude");
+  const coverage = week ? ` In the week of December 7, the ${week.harnesses} Claude meters moved ${week.movementPp} points, and fully attributed spans cover ${week.cleanMovementPp} of them.` : "";
+  const group = [DECEMBER_LETTERS.mixed, DECEMBER_LETTERS.secondUltra, DECEMBER_LETTERS.max5x];
+  const groupRows = dataset.windows.filter(w => group.includes(w.harness as never) && w.meter === "weekly" && !w.superseded && w.start >= "2026-12-07" && w.end <= "2026-12-13");
+  const groupUsd = groupRows.reduce((sum, w) => sum + (w.floorUsd ?? 0), 0);
+  const [lateLow, lateHigh] = codex.windows[1].apiUsd;
+  const above = Math.round((CODEX_D_WINDOW.parentsUsd / lateHigh - 1) * 100);
+  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. ${DECEMBER_LETTERS.fable} is the Fable-only subscription, ${DECEMBER_LETTERS.mixed} the mixed one, ${DECEMBER_LETTERS.secondUltra} the second Ultra, and ${DECEMBER_LETTERS.max5x} the Max 5x. We matched the December subscriptions to Claude profile folders in a copy of our Trail index on December 20. ${DECEMBER_LETTERS.mixed}’s sessions ran under its own login only; ${DECEMBER_LETTERS.secondUltra}’s shared a folder with ${DECEMBER_LETTERS.max5x}. The December study identified the mixed subscription as the Ultra without cross-harness handoff overlap, which makes it ${DECEMBER_LETTERS.mixed}. This partial match recovers about a quarter of each subscription’s December dollars, and in that part ${DECEMBER_LETTERS.mixed}’s calls were about half Fable by API dollars, not the 15% the December study reported.
+
+**Claude totals are lower in the live tables.** The December study priced the calls in each subscription’s session logs for those days. The live tables count only the calls Trail ties to a harness through its meter readings.${coverage} That is why ${DECEMBER_LETTERS.mixed} shows far less than the ${usd(claude.mixed.apiUsd)} measured in December.${groupRows.length ? ` The December group of the mixed subscription, the second Ultra, and the Max 5x came to ${usd(claude.pool.apiUsd)}; ${group.slice(0, -1).join(", ")}, and ${group[group.length - 1]} show ${usd(groupUsd)} that week.` : ""} The full-meter estimate for ${DECEMBER_LETTERS.fable}’s Fable meter extrapolates the fully attributed part of that week; the December study measured the whole meter at ${usd(claude.fable.apiUsd)}.
+
+**Codex totals are higher in the live tables.** The December Codex figures came from \`trail fuel\` per provider login, which counts a call only when its own session has a billing window. Subagent (worker) sessions have none, so those totals left them out. The live tables charge a subagent’s calls to its parent session’s harness. Subagents carried ${SUBAGENT_SHARE.map(([w, pct]) => `${pct}% (week of ${w})`).join(", ").replace(/, ([^,]*)$/, ", and $1")} of GPT Astra API dollars. These shares come from a one-off query of a copy of our Trail index on December 20, over all Codex calls in the index at approximate Astra list prices. The calendar weeks from November 9 to December 13 don’t line up with the December windows, and the published file can’t reproduce them.
+
+In ${CODEX_D_WINDOW.harness}’s window as of its ${CODEX_D_WINDOW.end} reading, parent sessions alone come to ${usd(CODEX_D_WINDOW.parentsUsd)}, and subagents bring it to ${usd(CODEX_D_WINDOW.totalUsd)}. The parent-only figure is about ${above}% above the top of the ${usd(lateLow)} to ${usd(lateHigh)} range the December study measured for Pro 200 after November 26, when its totals fell. So the December Codex figures likely understate a full meter of our work by roughly the subagent share.
+
+What we checked: no call is counted under both a parent and a subagent, parent token totals exclude subagent tokens, and forked subagent transcripts replay no parent history. GPT-6.3 Astra and GPT-6.2 Astra have the same rates. The window with the most calls after its meter reached 100% was ${AFTER_FULL.harness}’s, with ${AFTER_FULL.calls} of ${AFTER_FULL.of.toLocaleString("en-US")}. This compares two measurements of our own workload; it doesn’t test the SemiAnalysis method.`;
+}
+
+export function subscriptionYieldsPost(dataset: HarnessWindowsDataset): BlogPostDocument {
+  const checkedAt = dataset.asOf && dataset.asOf > usageStudy.asOf ? dataset.asOf : usageStudy.asOf;
+  return {
+  ...essay(SUBSCRIPTION_YIELDS_ARTICLE, checkedAt, harnessOpening(dataset), [
+    {
+      id: "harness-latest",
+      label: "Latest weekly window for each harness",
+      body: latestSection(dataset),
+    },
+    {
+      id: "harness-weeks",
+      label: "Weekly totals by provider",
+      body: weeksSection(dataset),
+    },
+    {
+      id: "full-window-estimates",
+      label: "Full-window estimates",
+      body: estimatesSection(dataset),
+    },
+    {
+      id: "harness-method",
+      label: "How each window is measured",
+      body: methodBody(dataset),
+    },
+    {
+      id: "harness-limits",
+      label: "Limits of the per-harness data",
+      body: limitsBody,
+    },
+    {
+      id: "december-reconciliation",
+      label: "How the live tables compare with the December study",
+      body: reconciliationBody(dataset),
+    },
     {
       id: "benchmark-vs-production",
-      label: "What we could measure",
-      body: `From November 5 to December 13, 2026, [Vapor Trail](https://github.com/vaportown/vapor-trail) indexed about 1.90 million model calls across nine repositories where we build Vapor. Only some of those calls fall inside the windows below. A complete window means we saw the same weekly meter move from 0% to 100%. That can take less than seven days.
+      label: "The December 2026 study",
+      body: `${december}
+
+From November 5 to December 13, 2026, [Vapor Trail](https://github.com/vaportown/vapor-trail) indexed about 1.90 million model calls across nine repositories where we build Vapor. Only some of those calls fall inside the windows below. A complete window means we saw the same weekly meter move from 0% to 100%. That can take less than seven days.
 
 | Client | What we matched | What we can report |
 | --- | --- | --- |
@@ -184,7 +278,9 @@ The mixed Claude subscription projects to ${usd(mixed.monthUsd)}. Comparing it w
 
 **Why is the GPT-6.2 Astra projection more than twice the study’s estimate?** At full use, the Pro 200 windows after November 26 project to ${usd(thirtyDays(low))} to ${usd(thirtyDays(high))} over 30 days. That’s ${(thirtyDays(low) / astra).toFixed(1)} to ${(thirtyDays(high) / astra).toFixed(1)} times the ${usd(astra)} estimate. We can’t explain the gap from a cache percentage alone. We’d need to compare the two workloads request by request and see how each affected the meter.
 
-The study has no corresponding row for the $100 Codex tier. We have no separate result for GPT-6.2 Sol or either Gemini model on its own.`,
+The study has no corresponding row for the $100 Codex tier. We have no separate result for GPT-6.2 Sol or either Gemini model on its own.
+
+${benchmarkComparison(dataset, benchmark.rows, benchmarkLabel)}`,
     },
     {
       id: "measure-your-own",
@@ -254,4 +350,7 @@ The [December 13 build](https://github.com/vaportown/vapor-trail/blob/ab87c8680d
     },
   ]),
   faqs,
-};
+  };
+}
+
+export const POST_SUBSCRIPTION_YIELDS = subscriptionYieldsPost(parseHarnessWindowsDataset(harnessWindows));

@@ -1,0 +1,108 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { openBrowser } from "@vaportown/vlint";
+import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
+
+const { origin, hostname } = new URL(process.env.VAPOR_URL);
+assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(hostname));
+const guide = "/docs/opencode-and-oh-my-opencode-setup-with-vapor";
+const folder = process.env.VLINT_WALK_DIR;
+if (folder) await mkdir(folder, { recursive: true });
+
+async function checkpoint(page, name, target) {
+  await page.evaluate(() => document.fonts.ready);
+  await assertNoOverflow(page, name);
+  assert.ok(await target.evaluate(node => {
+    const { x, y, width, height } = node.getBoundingClientRect();
+    return node.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  }), name + " should be visible below the navigation");
+  if (folder) await page.screenshot({ path: join(folder, name + ".png"), animations: "disabled" });
+}
+
+async function follow(browser, phone) {
+  const context = await browser.newContext({
+    viewport: phone ? { width: 320, height: 760 } : { width: 1280, height: 900 },
+    hasTouch: phone, reducedMotion: "reduce", serviceWorkers: "block",
+  });
+  try {
+    await context.route("**/*", route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin || route.request().method() !== "GET") return route.abort();
+      if (url.pathname.startsWith("/api/")) return route.fulfill({ json: { authenticated: false } });
+      return route.continue();
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const response = await openInteractivePage(page, origin + (phone ? "/harness#opencode" : "/"));
+    assert.ok((await response.text()).includes('href="' + guide + '"'));
+    const link = page.locator(phone ? "#opencode a" : 'nav[aria-label="App guides"] a').filter({ hasText: "OpenCode" });
+    assert.equal(await link.getAttribute("href"), guide);
+    if (phone) {
+      assert.match(await page.locator("#opencode").innerText(), /outside the subscription pool[\s\S]*vapor opencode status --json/);
+      await checkpoint(page, "cli-phone", page.locator("#opencode h3"));
+      await link.tap();
+    } else {
+      await link.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await link.focus();
+      await checkpoint(page, "home-guide", link);
+      await page.keyboard.press("Enter");
+    }
+    await page.waitForURL(origin + guide);
+    const choice = page.locator("section#choose-a-source");
+    assert.match(await choice.innerText(), /No OpenRouter charges[\s\S]*OpenRouter charges you per request/);
+    // Never touch a real clipboard or start a client during the walk.
+    await page.evaluate(deny => {
+      Object.defineProperty(navigator, "clipboard", { value: { async writeText(value) {
+        if (deny) {
+          deny = false;
+          throw new DOMException("Denied", "NotAllowedError");
+        }
+        window.copied = value;
+      } } });
+    }, phone);
+    if (phone) {
+      const setup = page.locator("#check-setup .setup-request");
+      await setup.getByRole("button", { name: "Copy prompt" }).tap();
+      const retry = setup.getByRole("button", { name: "Retry copy" });
+      await retry.waitFor();
+      await setup.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await checkpoint(page, "retry-phone", retry);
+      const prompt = await setup.locator("pre").innerText();
+      assert.match(prompt, /vapor opencode status --json[\s\S]*Leave sign-in, payment and starting a session to me/);
+      await retry.tap();
+      assert.equal(await page.evaluate(() => window.copied), prompt.trimEnd());
+      await choice.locator('a[href$="#openrouter"]').tap();
+      await page.waitForURL(origin + guide + "#openrouter");
+      const cloud = page.locator("#openrouter");
+      await checkpoint(page, "router-phone", cloud.locator("h2"));
+      await cloud.getByRole("row").filter({ hasText: "Check credits" }).getByRole("button").tap();
+      assert.equal(await page.evaluate(() => window.copied), "vapor opencode usage");
+    } else {
+      await checkpoint(page, "choose", choice.locator("h2"));
+      await choice.locator('a[href$="#ollama"]').press("Enter");
+      await page.waitForURL(origin + guide + "#ollama");
+      const local = page.locator("#ollama");
+      await checkpoint(page, "ollama", local.locator("h2"));
+      await local.getByRole("button", { name: "Copy", exact: true }).press("Enter");
+      assert.equal(await page.evaluate(() => window.copied), "vapor opencode --local");
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+}
+
+const owned = await openBrowser();
+try {
+  console.log(JSON.stringify(owned.receipt));
+  await follow(owned.browser, false);
+  await follow(owned.browser, true);
+} finally {
+  await owned.close();
+}

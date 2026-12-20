@@ -25,3 +25,4 @@ export * from "./vocab-render.js";
 export * from "./portable-app.js";
 export * from "./spaces.js";
 export * from "./news.js";
+export * from "./harness-windows.js";

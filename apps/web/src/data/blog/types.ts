@@ -33,6 +33,7 @@ export interface BlogPostMeta {
   readonly readingMinutes: number;
   readonly indexable: boolean;
   readonly publishedAt: string;
+  readonly pinned?: boolean;
 }
 
 export interface BlogPostDocument extends BlogPostMeta {

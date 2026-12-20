@@ -3,6 +3,7 @@
 
 import { renderSetupPrompt } from "@vaportown/domain";
 import { SETUP } from "./guide-setup";
+import { OPENCODE_GUIDE } from "./doc-nav";
 import { IPHONE_BETA_PATH } from "../lib/auth-return";
 import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
 import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
@@ -27,7 +28,7 @@ import { BROWSER_EXAMPLES, CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "./terminal
 import {
   BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI, CLI_QUICK_HOSTS,
   CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, FORUM_CLAIM_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL,
-  MAC_BROWSER_VERSION, MAC_VERSION, REPOS, ROTATION_CHECK,
+  MAC_BROWSER_VERSION, MAC_VERSION, OPENCODE, REPOS, ROTATION_CHECK,
 } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
@@ -101,6 +102,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
   const cli = [`### CLI only · ${CLI_QUICK_HOSTS}`, "", "```sh", CLI_QUICK_SETUP, "```", "", ...renderSetupPrompt(SETUP.vapor)];
   const start = `[Getting started](${base}/docs/getting-started.md)`;
   const browser = `[Vapor Browser](${base}/browser)`;
+  const opencode = `[${OPENCODE.title}](${base}${OPENCODE_GUIDE.mdPath})`;
   const plans = `[Plans and pricing](${base}/pricing)`;
   const relayPricing = `[Cloud Relay pricing](${base}/pricing#cloud-relay)`;
 
@@ -130,6 +132,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- [Mac app and menu bar](${base}/app) · ${TOUR.dispatch} ${TOUR.sessions}`,
           `- [Terminal](${base}/harness) · ${TOUR.terminal} ${TOUR.rotation} ${TOUR.retry}`,
           `- [iPhone](${base}/app#ios) · ${TOUR.phone} ${TOUR.answer}`,
+          `- ${opencode} · ${OPENCODE.summary}`,
           "",
           `## ${BROWSER.title}`,
           "",
@@ -173,6 +176,12 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "To answer Claude Code’s permission prompts yourself, run the following command.",
           "",
           "```sh", CLI_FIRST_SESSION, "```",
+          "",
+          `### ${opencode}`,
+          "",
+          OPENCODE.summary,
+          "",
+          "```sh", OPENCODE.status, "```",
           "",
           "## When the work pauses",
           "",

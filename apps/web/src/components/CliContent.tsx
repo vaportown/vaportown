@@ -3,7 +3,8 @@
 
 import { harnessText } from "./HarnessText";
 import type { ReactNode } from "react";
-import { CLI, ROTATION_CHECK, HANDOFF_SUMMARY } from "../data/product";
+import { OPENCODE_GUIDE } from "../data/doc-nav";
+import { CLI, OPENCODE, ROTATION_CHECK, HANDOFF_SUMMARY } from "../data/product";
 import { HARNESS_META } from "../data/harnesses";
 import { TOUR } from "../data/tour";
 import { CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "../data/terminal-examples";
@@ -59,6 +60,12 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
             <summary>{harnessText("Answer Claude Code’s permission prompts yourself")}</summary>
             <TerminalFrame title="Start Claude Code with manual approvals" commands={[CLI_FIRST_SESSION]} interactive={interactive} />
           </details>
+          <article className="product-detail" id="opencode">
+            <h3>{OPENCODE.title}</h3>
+            <p>{OPENCODE.summary}</p>
+            <TerminalFrame title="Check OpenCode setup" commands={[OPENCODE.status]} interactive={interactive} />
+            <a className="sl-link" href={OPENCODE_GUIDE.path}>Set up OpenCode →</a>
+          </article>
         </div>
       </section>
 

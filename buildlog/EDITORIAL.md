@@ -59,7 +59,7 @@ Review the title, short label, topic and last pull request in [session-map.json]
 
 Run `npm run missions:editorial -- status` to inspect the selected host. The script checks the buildlog and News IDs. Check the host and the full list when a row says `unregistered`. Use `vapor mission show vaportown-buildlog --json` to inspect a matching brief.
 
-With owner authorization, `npm run missions:editorial -- setup --only buildlog --cwd "$PWD"` creates or updates the [buildlog brief](mission.json). Add `--update-only` to require an existing Mission. Omitting `--only` also changes [News](../news/EDITORIAL.md). Signaling `buildlog.refresh` can start a pass that reads local records and uses fuel.
+With owner authorization, `npm run missions:editorial -- setup --only buildlog --cwd "$PWD"` creates or updates the [buildlog brief](mission.json). Add `--update-only` to require an existing Mission. Omitting `--only` also changes [News](../news/EDITORIAL.md). The Mission wakes once a day at 11:30 UTC. Each pass reads local records and uses fuel. `npm run missions:editorial -- signal buildlog` starts a pass before then.
 
 ## Update the record
 
@@ -90,6 +90,20 @@ Fuel uses Trail’s versioned standard API reference prices. One fuel equals USD
 - New commits are idempotently merged into `buildlog/commits.cache.json` without touching existing entries.
 - If your local checkouts live outside the sibling parent directory, pass `--src-root <path>` or set `VAPOR_SRC_ROOT=<path>`.
 - Run `npm run buildlog:status` to list commits that need a chapter.
+
+#### Refresh the per-harness windows
+
+The [usage limits article](https://vapor.town/blog/subscription-yield-measured-locally) reads its tables from `apps/web/src/data/blog/harness-windows.json`. Refresh the file on each pass and commit it with the buildlog pull request. A changed file alone is an update to publish.
+
+```sh
+npm run buildlog:sync-windows
+```
+
+The step runs `trail quota-windows` and merges the result into the published file. A window outside the look-back range of the run keeps its published values. A window with the same harness, meter, and reset replaces the earlier row. When the installed Trail has no `quota-windows` command, the step prints a notice and leaves the file unchanged.
+
+Trail identifies each harness by a SHA-256 of its provider login, which someone could guess from the login. The step maps each one to a letter per provider, such as Claude A or Codex B, in the order Trail first saw it. The mapping lives in `~/.local/state/vaportown/buildlog/harness-labels.json` (mode 0600; set `VAPORTOWN_HARNESS_LABELS` or `XDG_STATE_HOME` to move it). Keep it out of the worktree and back it up with the machine. If the mapping is missing or lacks a published harness, the step stops rather than assign new letters to published harnesses. The public file holds letters, plans, dates, meter readings, call counts, and dollar totals, and a test rejects any 64-character hex string in it.
+
+A window gets a full-window estimate only when at least 20 percentage points of its meter movement fall in spans where every call has a known harness. Until then, the article shows the priced total of the calls tied to each harness. To try a Trail build or a copy of the index, pass `--trail-bin <path>` and set `TRAIL_DB`, or replay saved output with `--input <file>`. With `TRAIL_DB` or `--input` and no `--labels`, the step runs a trial: it writes a fresh mapping and dataset to a new temporary folder, prints its path, and leaves the shared mapping and the published dataset unchanged. Pass `--labels <path>` to refresh the published dataset from that source. When a run sees only the end of a published window, the published row stays.
 
 ### 2. Group changes by decision
 

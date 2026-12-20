@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The 13 /browser/<site> pages use vapor-browser login <profile> <url> as the sign-in step, with the person signing in themselves in the Browser window. That matches the pinned Browser README. The docs Direct mode section adds one paragraph linking the 13 site pages; no command described by this claim changed.",
-    "fingerprint": "22af2d98e8dfb10bbc28ac1bfb6e0b909cd93540bb983375ee18571c0ba1cd1d"
+    "evidence": "The 13 /browser/<site> pages use vapor-browser login <profile> <url> as the sign-in step, with the person signing in themselves in the Browser window. That matches the pinned Browser README. The docs Direct mode section adds one paragraph linking the 13 site pages; no command described by this claim changed. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "4c058ec6070c16d3191ede71e4da7e8af628903e78a8d0c2065c6cc0f7a8cdbc"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -44,7 +44,7 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The 13 new /browser/<site> pages repeat the standalone install line curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh and say Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Both match the pinned Browser README Install section. The pages say the installer adds a skill for the agents it finds, which matches the README note about agent rules.",
+    "evidence": "The 13 new /browser/<site> pages repeat the standalone install line curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh and say Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Both match the pinned Browser README Install section. The pages say the installer adds a skill for the agents it finds, which matches the README note about agent rules. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
     "fingerprint": "8357f81ca6c3fb840b21e9cabf6eb578e34a6d5fe6f9c39d6202785837fafb09"
   },
   "browser.output": {
@@ -68,13 +68,13 @@
   "browser.site-pages": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "After an independent review, the copy matches the Browser source at 39cc87f. Confirming a write is CLI-only (op confirm; the MCP tools are browser_op_list, browser_op_run, browser_op_prepare), and the FAQ says op confirm shows the plan in the Browser window by default and that approving in chat uses --no-prompt, which relies on the agent. Browser runs one action at a time per site and profile. The Instagram trace says only that opening a thread marks it seen. Read-only sites say reads never post, like, follow, or send, as docs/site-actions.md does. The Instagram description says profiles, not your feed, matching instagram.feed.read@1. The Ahrefs page states a plan that includes the reports is needed, with no cost-saving claim. The reviewer regenerated the vendored JSON byte-identical from 39cc87f; a test checks every example parameter; official API links (X MCP, Instagram Platform, Ahrefs MCP Lite and up, HN API, Telegram, Reddit Responsible Builder Policy) were checked on 2026-12-20. The 13 built pages list all 136 actions.",
+    "evidence": "After an independent review, the copy matches the Browser source at 39cc87f. Confirming a write is CLI-only (op confirm; the MCP tools are browser_op_list, browser_op_run, browser_op_prepare), and the FAQ says op confirm shows the plan in the Browser window by default and that approving in chat uses --no-prompt, which relies on the agent. Browser runs one action at a time per site and profile. The Instagram trace says only that opening a thread marks it seen. Read-only sites say reads never post, like, follow, or send, as docs/site-actions.md does. The Instagram description says profiles, not your feed, matching instagram.feed.read@1. The Ahrefs page states a plan that includes the reports is needed, with no cost-saving claim. The reviewer regenerated the vendored JSON byte-identical from 39cc87f; a test checks every example parameter; official API links (X MCP, Instagram Platform, Ahrefs MCP Lite and up, HN API, Telegram, Reddit Responsible Builder Policy) were checked on 2026-12-20. The 13 built pages list all 136 actions. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
     "fingerprint": "85152d5823e22491fe54f96c4de62c6653429f88070a94f3c602333d0534b478"
   },
   "browser.sites": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The /browser site tiles link to the 13 /browser/<site> pages with names, counts, and copy unchanged; tiles keep five equal 224 px columns at 1280 px in Chrome for Testing 159. The docs Direct mode section adds a paragraph linking each site page. Counts come from browser-sites.ts and match the vendored 0.13.30 actions (90 reads, 46 writes) under test.",
+    "evidence": "The /browser site tiles link to the 13 /browser/<site> pages with names, counts, and copy unchanged; tiles keep five equal 224 px columns at 1280 px in Chrome for Testing 159. The docs Direct mode section adds a paragraph linking each site page. Counts come from browser-sites.ts and match the vendored 0.13.30 actions (90 reads, 46 writes) under test. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
     "fingerprint": "fc5c41aa1dfe34e1ac503ad6ae10ac7a84fdb269113800f52e02ca2076d7adcc"
   },
   "browser.telemetry": {
@@ -85,9 +85,9 @@
   },
   "browser.utilities": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "The page move preserved the utility examples. Compared all 22 excerpts in Browser 0.12.7 and 0.12.14, including idle and protected tabs. Ran the signed 0.12.7 binary with a disposable home. The loopback service, versioned health response, profile listing, embedded skill and cleanup passed without changing installed profiles.",
-    "fingerprint": "3551dfbac95c7344946ab9e91c31dcf580e2714ea0bc1fea22d1b03e9de3e1e7"
+    "date": "2026-12-20",
+    "evidence": "The extracted OpenCode guide retains the original vapor-browser health command before printing the MCP entry. Verified the Browser 0.12.7 help and health endpoint in the pinned sources. The profiles, skill, serve and limits examples are unchanged.",
+    "fingerprint": "0cddf55504cbb8f284ce825499e00ee5b7ff8bc1a7a3a99a50fcfba46eb02f5b"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -133,9 +133,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Verified the Apple silicon archive against its release digest and SHA256SUMS. The binary reported 0.7.44, listed claude, codex, agy, tui, and doctor in help, and returned parseable JSON from doctor --json in a disposable home. Matched all three commands in the HTML and Markdown with command.rs. Copied the manual approval example to a test clipboard.",
-    "fingerprint": "b1602e00390ec1d714f06fd2c2854a4b68a1b838e46cddc8b360319a2d3b1c2f"
+    "date": "2026-12-20",
+    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request.",
+    "fingerprint": "18022db016d585f63595f5fb492be9b7e58586dc438f5003ea432d18ab75f0ae"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -205,9 +205,9 @@
   },
   "cli.harness": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The alias resolver maps pool to harness. The add parser requires provider, ID, and label. The first-run panel separates sign-in discovery from retry, and the guide covers held or limited subscriptions. Vapor 0.7.37 passed parses_pool_and_rex_commands. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "bb2e64f2e0c0631851c4a6c865999f1fd7a6dc34dcecc77eed64ad1c16a3fbaa"
+    "date": "2026-12-20",
+    "evidence": "The OpenCode guide still checks the direct client with command -v and runs vapor harness status separately. The 0.7.44 and 0.7.79 CLI parsers dispatch status to PoolStatus. The move leaves every add, hold, remove and reset example unchanged.",
+    "fingerprint": "43f834bc909211a32420acaae845d8e98b7bde97bf9623ffe66f588ba385481a"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -241,9 +241,15 @@
   },
   "cli.missions": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared the Mission detail view with f5622580. A Markdown row displays the same title, and only the reader changed among the three selected Mac sources. Vapor 0.7.44 at 05fb627e adds the conversation path in mission.rs. The other fourteen source selections agree with 687bd542. Ran the mission store tests for fuel, a saved answer before funding, recovery, and a single wake after a committed answer. Replayed the compact Mission journey and setup failure cases. This typography change leaves the relay protocol and installer flags intact. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "04314e4dc51ae3548fdfe11313fd0259488294b1f6fcdb5bb29cee41aff447d1"
+    "date": "2026-12-20",
+    "evidence": "PR 544 changes the buildlog Mission from the buildlog.refresh event to a daily interval at 11:30 UTC (buildlog/mission.json everySeconds 86400, dailyUtc 11:30, brief --every 86400) and updates workflow-editorial.ts and buildlog/EDITORIAL.md to say so. Checked against vapor mission create --every and the live Mission (rev 16, interval 86400 s, next run 11:30 UTC). Fuel allowance, estimate, and Forum wake text unchanged.",
+    "fingerprint": "60572807226275631f998e86d11f95543babc26c494228cc83c5d88e1ccd8607"
+  },
+  "cli.opencode": {
+    "assessment": "supported",
+    "date": "2026-12-20",
+    "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent.",
+    "fingerprint": "3e2e36d59c19331ebaf31d956876112aaa0911a4e92d2e717a82c61e77721bc5"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -295,8 +301,8 @@
   },
   "cli.rotation": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Ten signed CLI replays used a private daemon and mock clients. A wrapped Gemini notice triggered one advertised Opus turn. A full Claude window, no Opus, and a second refusal led to Codex. Quotes, a log alone, new work, and draft edits prevented submission. Starting with both groups spent opened no client. Compared agy_opus.rs, the model guide, planner, and comparisons. The 0.7.27 examples name their release.",
+    "date": "2026-12-20",
+    "evidence": "PR 546 pins the subscription article at the top of /blog and changes its description, which moves the blog index, blog.md, and feed entries around the rotation passages. The rotation passages in above-the-harness and the other posts are unchanged, and the source review of cli.rotation stays current (source check exit 0).",
     "fingerprint": "ca3fc40a584a5706b1e9a4405ec5bfab9796eac5260b97cdeacf52cd3bc93356"
   },
   "cli.routing": {
@@ -716,8 +722,8 @@
   "mcp.settings": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The 13 new /browser/<site> pages run vapor-browser mcp-config --agent claude and list codex, antigravity, cursor, opencode, windsurf, zed, and goose as the other values, the eight named clients in the pinned Browser README Connect an agent table. The generic HTTP option is left to the README.",
-    "fingerprint": "24a9bd23658860e6ee348556871a2ea7984db0bd4546f1808d56aef9af6d6d5a"
+    "evidence": "The 13 new /browser/<site> pages run vapor-browser mcp-config --agent claude and list codex, antigravity, cursor, opencode, windsurf, zed, and goose as the other values, the eight named clients in the pinned Browser README Connect an agent table. The generic HTTP option is left to the README. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "2f9ede76896072ad371b53afae2a0e6a53ea8eac154c8b494e079067d878fafd"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -955,15 +961,15 @@
   },
   "news.schedule": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Compared scripts/missions-editorial.mjs and news/mission.json with the Mission command, wake, and signal paths in Vapor 05fb627e. Six integration tests cover the next 23:45 UTC across a year boundary, a stale brief, a large second page, an active reservation, session-specific alerts, pending replies, and a revision conflict. Command and JSON errors withheld private output. On a temporary daemon, repeating setup made no edits. Fixing a paused Buildlog preserved News and started zero passes.",
-    "fingerprint": "eaed1f460b4c7cf7a36b7f7c7503d76c4370c7ef6500eaefec288885e9c825c1"
+    "date": "2026-12-20",
+    "evidence": "PR 544 adds next buildlog to scripts/missions-editorial.mjs and names the active-pass error by Mission ID. next news still reads news/mission.json and prints the 23:45 UTC daily interval; the News wake, signal, and status paths are unchanged (tests/integration/news-mission.test.ts passes).",
+    "fingerprint": "0bcbd232a25915eef0bf1e23ceaf42e5de9783150995fe5767cdab87b4299f53"
   },
   "plans.auth": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "OpenAI documents eligible ChatGPT subscriptions and separate API organization billing. OpenCode documents ChatGPT sign-in, API providers, and a local Claude Agent connection. The revised guides and export tie charges to the credentials selected for the session.",
-    "fingerprint": "a0fd49697ed2b896a95872252daf3fb34ae981315756c757cd93160bf5c3e404"
+    "date": "2026-12-20",
+    "evidence": "The OpenAI authentication guide distinguishes ChatGPT sign-in from API organization billing. The OpenCode provider guide distinguishes ChatGPT, APIs and Claude Agent. The standalone section retains the provider check. The setup table separates local Ollama from OpenRouter and direct charges for linked keys.",
+    "fingerprint": "13ebe371ff1c2b4a080c01dfaae78b5e34ed73d123052fdc294a6e5cbd76e2ac"
   },
   "platform.plans": {
     "assessment": "supported",
@@ -1075,9 +1081,9 @@
   },
   "pricing.weekly-limits": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Read Anthropic’s Fable plan terms on December 13 and compared the half-allowance rule with the 51% overall reading. OpenAI lists Pro 100, 200, and 500 and describes a gradual transition to shared usage. The $100 observations keep their historical Pro Lite label. November 26 separates two samples, with no claim about a change on that date. Google’s /usage reports quota remaining by model group. The table and calculator use the percentage consumed on the weekly meter.",
-    "fingerprint": "b8355b7ac34cb971b1bc64258e07ad203488bee347c18b25252d2b5e7f00ffb6"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The Fable weekly-share, shared ChatGPT and Codex allowance, and Antigravity group sentences are unchanged and keep their provider links; the paragraph now shares a passage with the December summary. Provider terms were not rechecked in this commit. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
+    "fingerprint": "9d7269f28845616adefde07bd739bdde880ff68b14d56a82fffb5c75f227e747"
   },
   "pro.call-retention": {
     "assessment": "supported",
@@ -1190,7 +1196,7 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass.",
+    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
     "fingerprint": "2eade10f0ce426f92ad18240d53a7fba44ae1eb8e887946a858d3f6a1cd63596"
   },
   "site.event-forwarding": {
@@ -1531,21 +1537,21 @@
   },
   "trail.commands": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "In an empty home Vapor 0.7.35 ran the bundled 0.6.7 sync, status, baseline, usage, and forecast examples. Two logs three minutes either side of the seven-day cutoff produced four default calls and eight with --since at UTC midnight. A verified call-only alias priced four calls and had no meter. An unbound session contributed zero calls tied to a payer. A meter-only alias had zero matching calls, two observations with first_seen and last_seen, and no usage percentage in the payer listing. Forecast reported 62 percent remaining from a separate 38 percent reading, zero validation spans, and unknown fit. The 2026-12-03 baseline matched. verifyTrailExamples checked the separate payer lookup, alias instruction, and report across seven HTML and Markdown pages. The 0.7.37 Apple silicon archive includes the identical 0.6.7 Trail executable (SHA-256 214133a30b7d42833ed439c4b67481396984decfb25ee1f0c4a494d53e161414).",
-    "fingerprint": "c36b27c05c47dbecd37a77487cc1a6cb9a46f9b8a3fef97ed4ed757120ee3f6b"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL in product.ts; no command spelling changed. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
+    "fingerprint": "4677d6fabebe0c6098917eaefd5acd146c50f4bcb265887dfae8d1c83dde4b90"
   },
   "trail.forecast": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and bundled Trail 0.6.10. Ran the published six-interval example with disposable data. A missing payer produced unknown. At minute six the range was 60.11 to 62.72 fuel. Requests for 60, 61, and 64 gave yes, unknown, and no. The unexplained jump changed the range to 26.13 to 54.88 and all three answers to no.",
-    "fingerprint": "48d5352560d763f04ff23138df1f94f91a85591cbe08db02ea3cb6d649fdd38a"
+    "date": "2026-12-20",
+    "evidence": "Upstream trail.sample reopened only by PR 546's move of the December study section; the synthetic quota example and its 60.11 to 62.72 fuel range are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
+    "fingerprint": "7da889f705aadaa5ddc985a7bf743ea110e1f6e5e82ca8501a6e5d7b30cf1036"
   },
   "trail.fuel": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and Trail 0.6.10. Checked pricing.rs and rates.json against the four token classes and conversion to cents and microfuel. Replaying the published example gave 3.92 fuel, 10.76 at half the cache hits, and 17.60 without hits. The missing rate produced an unpriced result. The API estimate and subscription fee remain separate.",
-    "fingerprint": "63e925f717c9df5376b8778f940ae089034cc11e96cf5a3654a48bfab6f92ef9"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls stay unbound under the per-payer total and are bound by trail quota-windows through the parent session). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
+    "fingerprint": "b37a2b623215c05d38d1ad00bacd683b72ab850c8be2ff6279856f61cf967fce"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1555,9 +1561,9 @@
   },
   "trail.month": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and Trail 0.6.10. Split two payers across UTC midnight at the November boundary with the host set to Honolulu. Each priced slice contributed 1.96 fuel. Two calls without rates had no priced value. The sample’s $0.0392 over $200 rounded to 0.000. Missing payer or month and a fee combined with one exchange failed.",
-    "fingerprint": "41a7c58b3b8b5b9f828ddf68b8db77c441e43524964d01275a4a4b356472eb1d"
+    "date": "2026-12-20",
+    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the monthly fee comparison text and its commands are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
+    "fingerprint": "7f25e9a7ca14b959850e366358a84a3d4a62e6a0276291ca765f291f9baeb3e1"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1567,9 +1573,9 @@
   },
   "trail.sample": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and Trail 0.6.10. Replayed both exchanges in a temporary home. Four priced calls and one reported tool failure gave 3.92 fuel. The retry cost 1.96 fuel. Compared the fresh, cached, and output counts with the example and both rendered totals.",
-    "fingerprint": "6e6b35ced4c83438d9293cca1bb4bf9f9fa4a7cc4eda40278e9ecd3ed241d26f"
+    "date": "2026-12-20",
+    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the search-retry sample, its four priced calls, 3.92 fuel, and 1.96-fuel retry are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
+    "fingerprint": "cd005a2787656ce92ce0efbe9a3fdd9b8e84e92c7d6ed80171dfc2bfafa0de65"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1579,9 +1585,9 @@
   },
   "trail.weekly-study": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared SubscriptionMeter and the post with 25610787. Only the label presentation changes. Checked the December 13 meter readings and the separate December 3 rate estimates in the HTML and Markdown against the study data. The subscription meter properties distinguish the partial Google sample from the full Claude and Codex readings. Replayed read-vapor-blog, including the $514 input and an interrupted edit. Both receipt examples retain the rate date.",
-    "fingerprint": "3033f8300079d1788958665ee7d4abe1fa2271ae1b59bb3b059e326ae4886c7c"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The December 13 report, its completed Claude and Codex meters, partial Google readings, December 3 model estimates, and both receipt rate snapshots are unchanged. The new section maps only verified letters (Claude B Fable-only, Claude D Max 5x) and leaves A and C unmapped. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
+    "fingerprint": "6e5405d3361044fb70370a29155dd13c0973ef15c103f8d8a5c518a1dffc2793"
   },
   "vocab.methods": {
     "assessment": "supported",

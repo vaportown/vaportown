@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { CLI_SOURCE, MAC_HOST_SETUP, MAC_VERSION, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, VLINT_RELEASE } from "./product";
+import { OPENCODE_GUIDE } from "./doc-nav";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
 import type { ComparisonPageSpec } from "./compare-page";
 import { MUSIC_COMPARISON } from "./music-comparison";
@@ -250,7 +251,8 @@ git -C web status --short`,
         ["OpenCode with Claude Agent", "https://opencode.ai/docs/providers/", "Connect Claude Agent after signing in to Claude Code", "A local Claude Code process", "The compatible Claude Code version and the identity signed in there"],
         ["Claude Code", "https://code.claude.com/docs/en/overview", "Choose a Claude Code sign-in and model", "The configured Claude service or supported provider", "Your organization’s required settings and permission policy"],
         ["OpenRouter", "https://openrouter.ai/docs/features/provider-routing", "Choose a model and provider policy for an API request", "A provider selected by the gateway", "Which providers may process the request and how fallback works"],
-        ["Vapor", "/docs/in-place-rotation", "Launch a supported vendor CLI on the host", "A session using an eligible subscription", "What context the next session receives if a limit interrupts work"],
+        ["OpenCode through Vapor", OPENCODE_GUIDE.path, "Run vapor opencode in a separate terminal", "A local Ollama model or a model host through OpenRouter", "The model, tool permissions and any OpenRouter charges"],
+        ["Vapor subscription pool", "/docs/in-place-rotation", "Launch a supported vendor CLI on the host", "A session using an eligible subscription", "What context the next session receives if a limit interrupts work"],
       ],
     },
     sections: [
@@ -271,10 +273,11 @@ git -C web status --short`,
         heading: "What if you reach a limit halfway through?",
         paragraphs: [
           "Changing a model inside a client, choosing another endpoint for an API call, and starting a new session on a different subscription have different consequences. Ask which process keeps the conversation and which subscription pays for the next call.",
-          "Vapor can start a fresh Claude Code or Codex session in the same terminal pane and pass along recent context when a suitable replacement is available. It doesn’t launch OpenCode. Keep OpenCode if its integrated model selection solves your problem.",
+          "Vapor can start a fresh Claude Code or Codex session in the same terminal pane and pass along recent context when a suitable replacement is available. OpenCode runs outside the subscription pool. Vapor can launch it with Ollama or OpenRouter, and you review tool requests in OpenCode.",
         ],
         references: [
           ["Follow an in-place handoff", "/blog/rex-and-the-layer-above-the-harness"],
+          [OPENCODE_GUIDE.title, OPENCODE_GUIDE.path],
         ],
       },
     ],

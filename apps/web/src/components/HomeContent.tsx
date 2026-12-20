@@ -4,7 +4,8 @@
 import { harnessText } from "./HarnessText";
 import type { ReactNode } from "react";
 import { NerdGlyph } from "@vaportown/ui";
-import { BROWSER, HOME, REPOS } from "../data/product";
+import { OPENCODE_GUIDE } from "../data/doc-nav";
+import { BROWSER, HOME, OPENCODE, REPOS } from "../data/product";
 import { TOUR } from "../data/tour";
 import { HomeInstall } from "./HomeInstall";
 
@@ -62,6 +63,7 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
             <a className="sl-link" href="/app">Vapor for Mac →</a>
             <a className="sl-link" href="/harness">Vapor CLI →</a>
             <a className="sl-link" href="/app#ios">Vapor for iPhone →</a>
+            <a className="sl-link" href={OPENCODE_GUIDE.path}>{OPENCODE.title} →</a>
           </nav>
         </div>
       </section>

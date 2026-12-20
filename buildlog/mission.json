@@ -3,12 +3,13 @@
   "targetRoute": "/buildlog",
   "title": "Trace a change through the buildlog",
   "workClass": "taste",
-  "wakeEventKey": "buildlog.refresh",
+  "everySeconds": 86400,
+  "dailyUtc": "11:30",
   "dailyFuel": 120,
   "capacityFuel": 240,
   "estimateFuel": 40,
   "summary": "Group related commits across repositories. Link a merged pull request to a prompt only when the records support the link. Include every indexed commit before publication.",
-  "briefCommand": "vapor mission create vaportown-buildlog 'Group related commits, review pull requests and Trail usage, and check coverage before publication. Ask the owner about uncertain matches.' --title 'Trace a change through the buildlog' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 40 --event buildlog.refresh",
+  "briefCommand": "vapor mission create vaportown-buildlog 'Group related commits, review pull requests and Trail usage, and check coverage before publication. Ask the owner about uncertain matches.' --title 'Trace a change through the buildlog' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 40 --every 86400",
   "stages": [
     {
       "step": "1. Find new work",
@@ -19,8 +20,8 @@
     {
       "step": "2. Reconcile token and fuel counts",
       "actor": "agent",
-      "command": "npm run buildlog:sync-tokens && npm run buildlog:sync-trail",
-      "verification": "Compare the selected turns with their Trail records. Treat an unpriced call as missing cost data."
+      "command": "npm run buildlog:sync-tokens && npm run buildlog:sync-trail && npm run buildlog:sync-windows",
+      "verification": "Compare the selected turns with their Trail records. Treat an unpriced call as missing cost data. Commit the refreshed per-harness windows with the buildlog pull request. If Trail has no quota-windows command, the step leaves them unchanged. Keep the private harness labels outside the worktree."
     },
     {
       "step": "3. Check the chapters",
