@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-19T00:35:15.403Z
+- Updated: 2026-12-20T00:20:33.785Z
 
 ---
 
@@ -20,6 +20,30 @@ XTE Industries LLC publishes Vapor News. Include the story URL and a link to the
 [Request a correction on GitHub](https://github.com/vaportown/vaportown/issues/new?title=News%20correction)
 
 ## Latest stories
+
+### [Google’s SpannerCG tutorial can upload untracked source files](https://vapor.town/news/spannercg-store-source-untracked-files)
+
+2026-12-19 edition · AI agents · [Markdown](https://vapor.town/news/spannercg-store-source-untracked-files.md)
+
+The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.
+
+### [The next Claude Opus will block LLM pretraining research](https://vapor.town/news/claude-opus-pretraining-api-fallback)
+
+2026-12-19 edition · Benchmarks · [Markdown](https://vapor.town/news/claude-opus-pretraining-api-fallback.md)
+
+The restriction applies even to small models. Claude apps will switch to an earlier model automatically, while API fallback requires opting in.
+
+### [Meta enables Interests for new Muse users with linked profiles](https://vapor.town/news/meta-muse-interests-connector)
+
+2026-12-19 edition · AI agents · [Markdown](https://vapor.town/news/meta-muse-interests-connector.md)
+
+Facebook and Instagram can receive a summary of your interests. You can review it in Muse, remove an entry or stop sharing.
+
+### [mote.gs drops its shader-f16 check and uses fewer WebGPU buffers](https://vapor.town/news/mote-gs-webgpu-storage-buffers)
+
+2026-12-19 edition · Media & 3D · [Markdown](https://vapor.town/news/mote-gs-webgpu-storage-buffers.md)
+
+The planet demo now fits WebGPU’s default eight storage buffers per shader stage. A reported GTX 1080 Ti test covered an earlier version of the fix.
 
 ### [Immich v4 drops support for the v2 mobile app](https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade)
 
