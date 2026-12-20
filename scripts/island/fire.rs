@@ -161,7 +161,7 @@ impl W {
         self.damp[k] = 0;
         self.steam(k, d);
         self.rock[k] = (self.ground(k) + n).min((Y as i32 - 10) * U) as i16;
-        self.soil[k] = 0; self.sand[k] = 0; self.ash[k] = 255;
+        let old = self.soil[k] as i32; self.soil[k] = 0; self.stripped(k, old); self.ash[k] = 255;
         self.dirty_ground(k);
         self.moved(k);
     }
@@ -199,9 +199,9 @@ impl W {
         match p.m {
             P_WATER => self.pour(k, p.d),
             P_FIRE => { self.kindle(k); }
-            P_LAVA => { if self.wat[k] as i32 > U { self.steam(k, 1.min(self.wat[k] as i32)); self.wat[k] -= 1; self.wet(k); self.rock[k] += p.d.min(U) as i16; self.moved(k) } else { self.melt(k, p.d) } }
+            P_LAVA => { if self.wat[k] as i32 > U { self.steam(k, 1.min(self.wat[k] as i32)); self.wat[k] -= 1; self.wet(k); self.rock[k] += p.d.min(U).min((TOP - self.ground(k)).max(0)) as i16; self.moved(k) } else { self.melt(k, p.d) } }
             P_SOIL | P_SAND => { let n = p.d.min((Y as i32 - 12) * U - self.ground(k)); if n > 0 { self.mix(k, n, if p.m == P_SAND { 255 } else { 0 }); self.moved(k) } }
-            P_ROCK => { self.smother(k); let n = p.d.min((Y as i32 - 12) * U - self.ground(k)).max(0); self.soil[k] += n as i16; self.ash[k] = self.ash[k].saturating_add(90); self.dirty_ground(k); self.moved(k) }
+            P_ROCK => { self.smother(k); let n = p.d.min((Y as i32 - 12) * U - self.ground(k)).max(0); self.bury(k, n, 0); self.ash[k] = self.ash[k].saturating_add(90); self.dirty_ground(k); self.moved(k) }
             _ => {}
         }
         if self.wat[k] as i32 > U { let b = self.block_of(k); self.foam[k] = 255; self.dirty[b] |= 4; let j = k & !(0); let kick = p.vy.abs().min(900) * 2; if j + 1 < self.qx.len() { self.qx[j] = (self.qx[j] as i32 + kick).min(3000) as i16 } self.wet(k) }

@@ -55,6 +55,11 @@ export const Act = {
   fire: 5,
   lava: 6,
   seeds: 7,
+  slab: 8,
+  timber: 9,
+  glass: 10,
+  pave: 11,
+  remove: 12,
   lightning: 20,
   earthquake: 21,
   storm: 22,
@@ -66,6 +71,9 @@ export interface Kernel {
   readonly memory: WebAssembly.Memory;
   start(seed: number, shift: number): void;
   step(): void;
+  survey(x: number, z: number): number;
+  refresh(): void;
+  pending(): number;
   look(): void;
   command(kind: number, x: number, y: number, z: number, r: number): void;
   digest(): number;
@@ -89,10 +97,12 @@ export interface Kernel {
 export type V3 = readonly [number, number, number];
 export type Ray = readonly [number, number, number, number, number, number];
 export type Command =
-  | { t: "start"; seed: number; shift: number }
+  | { t: "start"; seed: number; shift: number; journey?: import("./journal").Journey }
+  | { t: "refresh" }
+  | { t: "save" }
   | { t: "run"; rate: number }
-  | { t: "act"; kind: number; x?: number; z?: number }
-  | { t: "paint"; kind: number; r: number; ray: Ray }
+  | { t: "act"; kind: number; x?: number; z?: number; stroke?: number }
+  | { t: "paint"; kind: number; r: number; ray: Ray; stroke?: number }
   /** The point the camera circles, the camera itself, and what the pointer is over. */
   | { t: "gaze"; at: V3; eye: V3; ray: Ray | null }
   | { t: "ticks"; n: number }
@@ -109,6 +119,8 @@ export interface View {
   roof: number;
   stat: Int32Array;
   event: Int32Array;
+  survey: Int32Array;
+  edits: number;
   aim: V3 | null;
   /** The height of the ground or water under the point the camera circles. */
   level: number;
@@ -118,7 +130,10 @@ export interface View {
   /** Milliseconds for the last tick. */
   cost: number;
 }
-export type Reply = View | { t: "failed"; message: string } | { t: "checked"; drift: number; digest: number };
+export type Reply = View
+  | { t: "journal"; edits: import("./journal").Edit[]; tick: number }
+  | { t: "progress"; percent: number }
+  | { t: "failed"; message: string } | { t: "checked"; drift: number; digest: number };
 
 /** Bytes of the pyramid of highest points: one for each 4 by 4 columns, then each level above. */
 export function roofBytes(side: number): number {

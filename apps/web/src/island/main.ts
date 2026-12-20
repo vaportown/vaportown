@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { Act, characterLink, clock, seedOf, shiftOf, Stat, ticksPerSecond, type Command, type Reply, type View } from "./model";
+import { Soundscape } from "./sound";
+import { Ground, overlook } from "./ground";
+import { Fleet, type Ride } from "./rides";
+import { chart, familySeed, islands } from "./atlas";
+import { readJourney, saveKey, undo, type Journey } from "./journal";
 import { Renderer } from "./render";
 import { firstStep, sharpness, steps } from "./sharpness";
 
@@ -22,10 +27,47 @@ function run() {
     notice.textContent = message;
     document.body.classList.remove("ready");
   };
+  const sound = new Soundscape();
+  const toggleSound = byId<HTMLButtonElement>("sound");
+  let audible = false;
+  toggleSound.onclick = async () => {
+    toggleSound.disabled = true;
+    try {
+      audible = await sound.toggle();
+      toggleSound.setAttribute("aria-pressed", String(audible));
+      toggleSound.textContent = audible ? "Mute sound" : "Enable sound";
+    } catch { toggleSound.textContent = "Retry sound"; }
+    finally { toggleSound.disabled = false; }
+  };
   let pic: Renderer;
   const small = matchMedia("(pointer: coarse)").matches, shift = shiftOf(location.search, small), side = 2 ** shift;
+  const field = new Ground(side), seed = seedOf(location.search), key = saveKey(seed, shift);
+  const params = new URLSearchParams(location.search);
+  const saved = () => {
+    try { return readJourney(localStorage.getItem(key), seed, shift); } catch { return null; }
+  };
+  let journey = params.has("resume") ? saved() : null;
+  if (params.has("undo")) {
+    try {
+      journey = readJourney(sessionStorage.getItem(key), seed, shift);
+      sessionStorage.removeItem(key);
+    } catch { journey = null; }
+    params.delete("undo");
+    history.replaceState(null, "", location.pathname + "?" + params);
+  }
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let fleet: Fleet | undefined, look = 0, lastChart = 0;
+  let stroke = journey?.edits.at(-1)?.[6] ?? 0;
+  let timeout = 0;
+  const toast = (message: string) => {
+    const node = byId("toast");
+    node.textContent = message;
+    node.hidden = false;
+    clearTimeout(timeout);
+    timeout = window.setTimeout(() => { node.hidden = true; }, 3000);
+  };
   try {
-    pic = new Renderer(canvas, side, matchMedia("(prefers-reduced-motion: reduce)").matches);
+    pic = new Renderer(canvas, side, reduced);
   } catch (e) {
     fail(e instanceof Error ? e.message : String(e));
     return;
@@ -35,41 +77,136 @@ function run() {
   const state: { view: View | null; frames: number; gaps: number[]; costs: number[]; gpu: number[]; checked: Reply | null } = { view: null, frames: 0, gaps: [], costs: [], gpu: [], checked: null };
   let pending: View | null = null, arrived = 0, rate = 1, broken = false;
 
+  const visit = (id: number, mode = "") => {
+    const url = new URL(location.href);
+    url.searchParams.set("seed", String(id));
+    url.searchParams.set("size", String(side));
+    url.searchParams.delete("resume");
+    url.searchParams.delete("undo");
+    if (mode) url.searchParams.set(mode, "1");
+    location.assign(url);
+  };
+  let writing = false, rewind = false;
+  const save = (back: boolean) => {
+    if (writing || !settled) return;
+    writing = true;
+    rewind = back;
+    send({ t: "save" });
+  };
+  byId("save").onclick = () => save(false);
+  byId("undo").onclick = () => save(true);
   worker.onerror = () => fail("The island stopped. Reload to grow it again.");
   worker.onmessage = ({ data }: MessageEvent<Reply>) => {
     if (data.t === "failed") fail(data.message);
     else if (data.t === "view") pending = data;
-    else state.checked = data;
+    else if (data.t === "progress") {
+      let label = notice.querySelector("span");
+      if (!label) {
+        label = document.createElement("span");
+        const cancel = document.createElement("button");
+        cancel.textContent = "Start fresh";
+        cancel.onclick = () => visit(seed);
+        notice.replaceChildren(label, cancel);
+      }
+      label.textContent = `Returning to ${islands[seed % 8]![0]} · ${data.percent}% `;
+    } else if (data.t === "journal") {
+      writing = false;
+      const j: Journey = { version: 1, seed, shift, tick: data.tick, edits: data.edits, vehicles: fleet?.snapshot() };
+      if (rewind && !j.edits.length) return toast("There are no edits to undo.");
+      try {
+        const raw = JSON.stringify(rewind ? undo(j) : j);
+        if (!readJourney(raw, seed, shift)) throw Error();
+        if (rewind) {
+          sessionStorage.setItem(key, raw);
+          visit(seed, "undo");
+        } else {
+          localStorage.setItem(key, raw);
+          toast(`Saved ${islands[seed % 8]![0]} · ${data.edits.length} edits`);
+        }
+      } catch { toast("The browser could not store this island. Keep the tab open."); }
+    } else state.checked = data;
   };
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     broken = true;
-    worker.terminate();
-    fail("The graphics driver restarted. Reload to see the island.");
+    sound.quiet();
+    release();
+    send({ t: "run", rate: 0 });
+    fail("Restoring the view. Your island is open in this tab.");
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    try {
+      const detail = pic.detail;
+      pic = new Renderer(canvas, side, reduced);
+      pic.detail = detail;
+      pic.fleet = fleet;
+      cam = pic.cam;
+      Object.assign(cam, want);
+      send({ t: "refresh" });
+      if (pending) { send({ t: "drawn", buffer: pending.buffer }, [pending.buffer]); pending = null; }
+      settled = broken = false;
+      last = performance.now();
+    } catch { fail("The graphics card could not restore the view. Reload to try again."); }
   });
 
   // The camera eases toward where it was asked to go.
-  const cam = pic.cam, home = { yaw: 0.42, pitch: 0.2, far: side * 0.3, x: side * 0.5, y: 0, z: side * 0.5 }, want = { ...home };
+  let cam = pic.cam;
+  const home = { yaw: 0.42, pitch: 0.2, far: side * 0.3, x: side * 0.5, y: 0, z: side * 0.5 }, want = { ...home };
   let settled = false;
 
   // ---- tools ----
   const radius: Record<number, number> = { [Act.rock]: 7, [Act.fire]: 6, [Act.lava]: 5, [Act.seeds]: 20 };
   let tool = -1;
+  Object.assign(radius, { [Act.slab]: 1, [Act.timber]: 1, [Act.glass]: 1, [Act.remove]: 1, [Act.pave]: 4 });
+  const adjust = (delta: number) => {
+    if (tool < 0) return;
+    const limit = tool === Act.remove ? 1 : tool === Act.pave ? 12 : tool >= Act.slab ? 5 : 24;
+    radius[tool] = Math.max(1, Math.min(limit, reach() + delta));
+    byId("size").textContent = String(reach());
+  };
   const reach = () => radius[tool] ?? 10;
-  const tools = [...document.querySelectorAll<HTMLButtonElement>("#tools button")];
+  const tools = [...document.querySelectorAll<HTMLButtonElement>("#tools button, #turn")];
+  const menus = [...document.querySelectorAll<HTMLButtonElement>("[data-menu]")];
+  let menu = "";
+  const openMenu = (name: string) => {
+    menu = name;
+    byId("palette").hidden = !name;
+    byId("events").hidden = name !== "weather";
+    byId("tools").hidden = name === "weather";
+    for (const b of menus) b.setAttribute("aria-expanded", String(name === b.dataset.menu));
+    for (const b of tools) b.hidden = Number(b.value) >= 0 && (Number(b.value) >= Act.slab) !== (name === "build");
+  };
   const choose = (next: number) => {
+    openMenu(next < 0 ? "" : next >= Act.slab ? "build" : "shape");
     tool = next;
+    painting = null;
+    byId("brush").hidden = tool < 0;
+    byId("brush-name").textContent = tools.find(b => Number(b.value) === tool)?.textContent ?? "";
+    adjust(0);
     pic.aim = [0, 0, 0, 0];
     canvas.classList.toggle("tool", tool >= 0);
     for (const b of tools) b.setAttribute("aria-pressed", String(Number(b.value) === tool));
   };
-  for (const b of tools) b.onclick = () => choose(Number(b.value));
+  for (const b of menus) b.onclick = () => {
+    const to = menu === b.dataset.menu ? "" : b.dataset.menu!;
+    choose(-1);
+    openMenu(to);
+    facts.open = false;
+  };
+  const colors = ["#afa7a5", "#edc788", "#66bce0", "#bf7d55", "#cac5bf", "#fc733c", "#e34f32", "#849e5a", "#c1b5a6", "#d4966b", "#8ecfd1", "#f9bc60", "#c78776"];
+  for (const b of tools) {
+    b.style.setProperty("--ink", colors[Number(b.value)] ?? "transparent");
+    b.onclick = () => choose(Number(b.value));
+  }
+  byId("smaller").onclick = () => adjust(-1);
+  byId("larger").onclick = () => adjust(1);
   // Sudden things happen where a person is looking.
-  const spot = (middle: number) => Math.round(Math.max(60, Math.min(side - 60, middle + (Math.random() - 0.5) * Math.min(400, want.far * 0.6))));
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#events button")) b.onclick = () => send({ t: "act", kind: Number(b.value), x: spot(cam.x), z: spot(cam.z) });
+  const spot = (middle: number) => Math.round(Math.max(1, Math.min(side - 2, middle)));
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#events button")) b.onclick = () => send({ t: "act", kind: Number(b.value), x: spot(cam.x), z: spot(cam.z), stroke: ++stroke });
   const pause = byId<HTMLButtonElement>("pause"), fast = byId<HTMLButtonElement>("fast");
   const pace = (next: number) => {
     rate = next;
+    if (!next || document.hidden) sound.quiet();
     pause.textContent = rate ? "Pause" : "Play";
     fast.setAttribute("aria-pressed", String(rate === 3));
     send({ t: "run", rate: document.hidden ? 0 : rate });
@@ -82,6 +219,173 @@ function run() {
   notes.onclick = (e) => {
     if (e.target === notes) notes.close();
   };
+
+  const atlas = byId<HTMLDialogElement>("chart"), facts = byId<HTMLDetailsElement>("numbers");
+  const rideNames = { truck: "Pickup", skiff: "Skiff", glider: "Glider" };
+  const displayRide = () => {
+    const mounted = fleet?.mounted;
+    look = 0;
+    held.clear();
+    choose(-1);
+    facts.open = false;
+    byId("drive").hidden = !mounted;
+    document.body.classList.toggle("riding", !!mounted);
+    byId("instructions").textContent = mounted === "glider" ? "W launch · A/D turn · R/F altitude · S brake" : "W/S drive · A/D steer · Space brake";
+    pic.cut();
+    if (mounted) canvas.focus({ preventScroll: true });
+  };
+  const ride = (kind: Ride) => {
+    if (!fleet?.mount(kind)) return;
+    displayRide();
+    if (!rate) pace(1);
+  };
+  const exit = (orbit: boolean) => {
+    if (!fleet?.mounted) return;
+    const p = orbit ? fleet.position(fleet.mounted) : fleet.exit();
+    if (!p) return toast("Stop beside dry ground to exit, or choose Orbit.");
+    fleet.leave();
+    Object.assign(want, { x: p[0], y: p[1] + 3, z: p[2], far: orbit ? 90 : 22, yaw: cam.yaw, pitch: .38 });
+    displayRide();
+    canvas.focus();
+  };
+  const recover = () => {
+    if (!fleet?.recover()) toast("The launch site is blocked. Try Orbit to clear it.");
+    else pic.cut();
+  };
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-ride]")) button.onclick = () => ride(button.dataset.ride as Ride);
+  byId("exit").onclick = () => exit(false);
+  byId("orbit").onclick = () => exit(true);
+  byId("recover").onclick = recover;
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-key]")) {
+    const key = button.dataset.key!;
+    button.onpointerdown = e => {
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      held.add(key);
+    };
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = () => held.delete(key);
+  }
+
+  const id = byId<HTMLInputElement>("seed");
+  const palette = byId("palette");
+  new ResizeObserver(() => {
+    document.body.style.setProperty("--shelf", `${palette.offsetHeight}px`);
+  }).observe(palette);
+  id.value = String(seed);
+  byId("place").textContent = islands[seed % 8]![0];
+  const locate = (x: number, z: number, reset = false) => {
+    exit(true);
+    const h = field.surface(x, z);
+    Object.assign(want, reset ? home : { x, z, y: h.ground + h.water + 3, far: 135, pitch: .62 });
+    Object.assign(cam, want);
+    pic.cut();
+    atlas.close();
+    canvas.focus();
+  };
+  const status = ["No road", "Open", "Flooded", "Road missing", "Obstructed", "Water receding"];
+  const guidance = [
+    "The island has no through road.",
+    "The green diamond marks a low crossing. Pour water onto the road to interrupt deliveries.",
+    "The orange diamond marks a flood. Dig a channel to drain the crossing.",
+    "The road surface is missing. Level the ground and use Build to pave the gap.",
+    "Clear solid blocks or wait for lava to cool at the orange diamond.",
+    "The road will reopen after three inspections find it passable.",
+  ];
+  byId("crossing").onclick = () => {
+    if (!state.view) return;
+    const s = state.view.survey;
+    if (!s[34]) return;
+    locate(s[32]! + .5, s[33]! + .5);
+    Object.assign(want, { yaw: -Math.PI / 2 - s[35]! / 1000 + .56, pitch: .88, far: 62 });
+    Object.assign(cam, want);
+    toast(status[s[34]!]! + " · " + guidance[s[34]!]!);
+  };
+  const map = byId<HTMLCanvasElement>("map");
+  map.onclick = e => {
+    const rect = map.getBoundingClientRect();
+    locate((e.clientX - rect.left) * side / rect.width, (e.clientY - rect.top) * side / rect.height);
+  };
+  const resume = byId<HTMLButtonElement>("resume");
+  function destination() {
+    const n = id.valueAsNumber;
+    let j = null;
+    try { j = readJourney(localStorage.getItem(saveKey(n, shift)), n, shift); } catch { /* Storage may be disabled. */ }
+    byId("saved").textContent = j ? `Saved at tick ${j.tick} · ${j.edits.length} edits` : "No save for this seed and size.";
+    resume.disabled = !j;
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-family]")) button.setAttribute("aria-pressed", String(n % 8 === Number(button.dataset.family)));
+  }
+  islands.forEach(([name, description], i) => {
+    const button = document.createElement("button"), note = document.createElement("small");
+    button.dataset.family = String(i);
+    button.textContent = name;
+    note.textContent = description;
+    button.append(note);
+    button.onclick = () => {
+      id.value = String(familySeed(id.validity.valid ? id.valueAsNumber : seed, i));
+      destination();
+    };
+    byId("destinations").append(button);
+  });
+  id.oninput = destination;
+  byId("shuffle").onclick = () => {
+    id.value = String(familySeed(1 + Math.floor(Math.random() * (2 ** 31 - 2)), (id.validity.valid ? id.valueAsNumber : seed) % 8));
+    destination();
+  };
+  byId("sail").onsubmit = e => { e.preventDefault(); visit(id.valueAsNumber); };
+  resume.onclick = () => visit(id.valueAsNumber, "resume");
+  byId("atlas").onclick = () => {
+    if (!state.view) return;
+    destination();
+    byId("closure").textContent = guidance[state.view.survey[34]!]!;
+    chart(map, field, cam, state.view.survey, false);
+    atlas.showModal();
+  };
+  byId("home").onclick = () => locate(home.x, home.z, true);
+  byId("center").onclick = () => { const s = state.view!.survey; locate(s[6]!, s[7]!); };
+  byId("survey").onclick = () => {
+    if (!facts.open) choose(-1);
+    facts.open = !facts.open;
+    if (facts.open) {
+      if (state.view) report(state.view);
+      requestAnimationFrame(() => { byId("facts").scrollTop = byId("sample").offsetTop - 86; });
+    }
+  };
+
+  let previous: Int32Array | undefined;
+  const table = (name: string, rows: Record<string, string | number>) => {
+    const parent = byId(name);
+    let i = 0;
+    for (const [label, value] of Object.entries(rows)) {
+      if (!parent.children[i]) parent.append(document.createElement("dt"), document.createElement("dd"));
+      parent.children[i++]!.textContent = label;
+      parent.children[i++]!.textContent = String(value);
+    }
+  };
+  function report(v: View) {
+    const s = v.survey;
+    const change = (message: string) => {
+      const events = byId("changes"), row = document.createElement("li");
+      row.textContent = clock(v.stat[Stat.time]!) + " · " + message;
+      events.prepend(row);
+      if (events.children.length > 6) events.lastChild?.remove();
+    };
+    if (previous) {
+      if (previous[10]! > s[10]!) {
+        change(`${status[s[34]!]} at ${s[32]}, ${s[33]}. See the atlas.`);
+        toast("Delivery route blocked · Open the atlas to find it.");
+      }
+      if (previous[10]! < s[10]!) change("Route reopened.");
+      if (previous[14]! < s[14]!) change("A building lost support.");
+      if (previous[8]! < s[8]!) change("A new building opened.");
+      if (previous[17]! < s[17]!) change("A new generation of birds hatched.");
+    }
+    previous = s;
+    if (facts.open) {
+      table("trade", { Crossing: status[s[34]!]!, Towns: s[15]!, Buildings: `${s[8]} / ${s[9]}`, "Open routes": `${s[10]} / ${s[11]}`, "Queued cargo": s[12]!, Delivered: s[13]!, Collapses: s[14]! });
+      table("life", { Saplings: s[21]!, "Birds feeding": s[18]!, "Mean foot width": s[16] + "%", Generation: s[17]!, "Births / deaths": `${s[19]} / ${s[20]}` });
+      table("sample", { Position: `${s[24]}, ${s[25]}`, Surface: ["Ground", "Asphalt", "Center line", "Edge line", "Deck", "Cobbles", "Crosswalk", "Sidewalk", "Plaza", "Wharf"][s[31]!]!, "Water depth": (s[26]! / 96).toFixed(2), Sand: Math.round(s[27]! / 2.55) + "%", Saturation: s[28] + "%", "Pore pressure": s[29]!, "Slip angle": Math.round(Math.atan(s[30]! / 96) * 180 / Math.PI) + "°" });
+    }
+  }
 
   // ---- camera and painting ----
   const touch = new Map<number, PointerEvent>(), held = new Set<string>();
@@ -104,74 +408,122 @@ function run() {
     const k = (want.far * 2 * pic.tan[1]) / innerHeight;
     walk(-x * k, (y * k) / Math.max(0.35, Math.sin(want.pitch)));
   };
-  const paint = (x: number, y: number) => send({ t: "paint", kind: tool, r: reach(), ray: pic.ray(x, y) });
+  const paint = (e: PointerEvent, kind = tool) => {
+    if (audible) sound.tap(kind);
+    send({ t: "paint", kind, r: kind === Act.remove ? 1 : reach(), ray: pic.ray(e.clientX, e.clientY), stroke });
+  };
+  let nextStamp = 0, pinch = false, active = -1;
+  const release = () => {
+    painting = null;
+    pointer = null;
+    touch.clear();
+    held.clear();
+    pinch = stamped = false;
+    look = 0;
+  };
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     touch.set(e.pointerId, e);
-    painting = touch.size === 1 && tool >= 0 && e.button === 0 ? e : null;
-    if (painting) paint(e.clientX, e.clientY);
+    if (touch.size > 1) {
+      pinch = true;
+      painting = null;
+      return;
+    }
+    stamped = false;
+    if (menu === "weather") openMenu("");
+    if (fleet?.mounted || e.shiftKey || tool < 0 || e.button === 1) return;
+    active = e.button === 2 ? Act.remove : tool;
+    stroke++;
+    painting = e;
+    nextStamp = performance.now() + (e.pointerType === "touch" ? 190 : 100);
+    if (e.pointerType !== "touch") paint(e, active);
   };
+  let stamped = false;
   canvas.onpointermove = (e) => {
     if (e.pointerType !== "touch") pointer = e;
     const was = touch.get(e.pointerId);
     if (!was) return;
     const x = e.clientX - was.clientX, y = e.clientY - was.clientY;
-    if (painting) painting = e;
+    if (fleet?.mounted) look -= x * .007;
+    else if (painting) painting = e;
     else if (touch.size === 2) {
-      const other = [...touch.values()].find((p) => p.pointerId !== e.pointerId)!;
+      const other = [...touch.values()].find(p => p.pointerId !== e.pointerId)!;
       const gap = (p: PointerEvent) => Math.max(1, Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY));
       zoom(gap(e) / gap(was));
       pan(x / 2, y / 2);
-    } else if (e.shiftKey || e.buttons > 1) pan(x, y);
-    else orbit(x, y);
+    } else if (!pinch) {
+      if (e.shiftKey || e.buttons > 1) pan(x, y);
+      else orbit(x, y);
+    }
     touch.set(e.pointerId, e);
   };
-  canvas.onpointerup = canvas.onpointercancel = (e) => {
-    touch.delete(e.pointerId);
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    if (!touch.delete(e.pointerId)) return;
+    if (e.type === "pointerup" && painting && !pinch && !stamped && e.pointerType === "touch") paint(e, active);
     painting = null;
+    stamped = false;
+    if (!touch.size) pinch = false;
   };
-  canvas.onpointerleave = () => {
-    pointer = null;
-  };
-  canvas.oncontextmenu = (e) => e.preventDefault();
-  canvas.addEventListener("wheel", (e) => {
+  canvas.onpointerleave = () => { pointer = null; };
+  canvas.oncontextmenu = e => e.preventDefault();
+  canvas.addEventListener("wheel", e => {
     e.preventDefault();
-    zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.04 : e.ctrlKey ? 0.01 : 0.0015)));
+    if (!fleet?.mounted) zoom(Math.exp(-e.deltaY * (e.deltaMode ? .04 : e.ctrlKey ? .01 : .0015)));
   }, { passive: false });
-  canvas.onkeydown = (e) => {
+  canvas.onkeydown = e => {
+    if (fleet?.mounted) return;
     const turn = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
     if (turn) orbit(turn[0]!, turn[1]!);
-    else if (e.key === "Enter" && tool >= 0) paint(innerWidth / 2, innerHeight / 2);
+    else if (e.key === "Enter" && tool >= 0) send({ t: "paint", kind: tool, r: reach(), ray: pic.ray(innerWidth / 2, innerHeight / 2), stroke: ++stroke });
     else if (e.key === " ") pace(rate ? 0 : 1);
     else return;
     e.preventDefault();
   };
-  addEventListener("keydown", (e) => {
-    // macOS reports no key release while Command is down, so a held key would stick.
-    if (e.metaKey) held.clear();
-    if (e.metaKey || e.ctrlKey || e.altKey || notes.open) return;
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) held.clear();
+    if (e.metaKey || e.ctrlKey || e.altKey || notes.open || atlas.open || !settled) return;
     const n = Number(e.key), key = e.key.toLowerCase();
-    if ("wasdqe".includes(key) && key.length === 1) held.add(key);
+    if (e.repeat && (key === "e" || key === "home")) return;
+    if (fleet?.mounted) {
+      if (key === "escape") exit(true);
+      else if (key === "e") exit(false);
+      else if (key === "home") recover();
+      else if ("wasdrf ".includes(key) && key.length === 1) { held.add(key); e.preventDefault(); }
+      return;
+    }
+    if (key === "escape") { choose(-1); facts.open = false; }
+    else if (key === "m") byId("atlas").click();
+    else if (key === "e" && fleet) {
+      const dist = (r: Ride) => { const p = fleet!.position(r); return Math.hypot(p[0] - cam.x, p[2] - cam.z); };
+      const rides: Ride[] = ["truck", "skiff", "glider"];
+      const nearest = rides.sort((a,b) => dist(a) - dist(b))[0]!;
+      if (dist(nearest) < 22) ride(nearest); else held.add(key);
+    }
+    else if ("wasdq".includes(key) && key.length === 1) held.add(key);
     else if (n >= 1 && n <= tools.length) choose(Number(tools[n - 1]!.value));
-    else if (e.key === "+" || e.key === "=") zoom(1.2);
-    else if (e.key === "-") zoom(1 / 1.2);
-    else if (e.key === "Home") Object.assign(want, { ...home, y: want.y });
+    else if (key === "[") adjust(-1);
+    else if (key === "]") adjust(1);
+    else if (key === "+" || key === "=") zoom(1.2);
+    else if (key === "-") zoom(1 / 1.2);
+    else if (key === "home") Object.assign(want, { ...home, y: want.y });
   });
-  addEventListener("keyup", (e) => held.delete(e.key.toLowerCase()));
-  addEventListener("blur", () => held.clear());
+  addEventListener("keyup", e => held.delete(e.key.toLowerCase()));
+  addEventListener("blur", () => { release(); sound.quiet(); });
+  document.addEventListener("visibilitychange", release);
 
   // ---- wind ----
   const pen = dial.getContext("2d")!;
   const gust = (x: number, y: number, power: number) => {
     const l = Math.hypot(x, y) || 1, up = Math.hypot(pic.U[0], pic.U[2]) || 1;
     const along = (i: 0 | 2) => Math.round(((pic.R[i] * x) / l - ((pic.U[i] / up) * y) / l) * power);
-    send({ t: "act", kind: Act.wind, x: along(0), z: along(2) });
+    send({ t: "act", kind: Act.wind, x: along(0), z: along(2), stroke });
   };
   const aimDial = (e: PointerEvent) => {
     const b = dial.getBoundingClientRect(), x = ((e.clientX - b.x) / b.width) * 2 - 1, y = ((e.clientY - b.y) / b.height) * 2 - 1;
     gust(x, y, Math.min(30, 8 + Math.hypot(x, y) * 24));
   };
   dial.onpointerdown = (e) => {
+    stroke++;
     dial.setPointerCapture(e.pointerId);
     aimDial(e);
   };
@@ -184,6 +536,7 @@ function run() {
     if (!step) return;
     e.preventDefault();
     const a = ((bearing + step) * Math.PI) / 180;
+    stroke++;
     gust(Math.sin(a), -Math.cos(a), 24);
   };
   const force = (n: number) => (n < 6 ? "Light wind" : n < 15 ? "Breeze" : n < 26 ? "Strong wind" : "Gale");
@@ -227,53 +580,114 @@ function run() {
     if (a.length > 300) a.shift();
   };
   function frame(now: number) {
-    if (broken) return;
+    if (broken) { requestAnimationFrame(frame); return; }
     const gap = now - last;
     last = now;
     if (gap < 500) keep(state.gaps, gap);
     if (pending) {
       const v = pending;
       pending = null;
-      pic.take(v);
+      field.take(v);
+      try {
+        if (!pic.take(v)) {
+          settled = false;
+          fail("Making room for more structures");
+          send({ t: "refresh" });
+          send({ t: "drawn", buffer: v.buffer }, [v.buffer]);
+          requestAnimationFrame(frame);
+          return;
+        }
+      } catch (e) { fail(String(e)); return; }
       arrived = now;
       keep(state.costs, v.cost);
       if (!state.view) {
         Object.assign(cam, want, { y: v.level + 3 });
       }
       if (!v.left && !settled) {
+        if (!fleet) {
+          fleet = pic.fleet = new Fleet(field, v.survey);
+          const [x,,z] = fleet.position("truck");
+          Object.assign(home, overlook(field, x, z, innerWidth < 600));
+          Object.assign(cam, home);
+          Object.assign(want, home);
+          if (journey?.vehicles) fleet.restore(journey.vehicles);
+          displayRide();
+          if (params.has("resume") && !journey) toast("The save is unavailable. This is a fresh island.");
+        }
         settled = true;
+        pace(rate);
         notice.hidden = true;
         document.body.classList.add("ready");
       }
       state.view = v;
       pic.aim = v.aim && tool >= 0 ? [...v.aim, reach()] : [0, 0, 0, 0];
       send({ t: "drawn", buffer: v.buffer }, [v.buffer]);
-      want.y = v.level + 3;
+      if (settled && !fleet?.mounted) {
+        const h = field.surface(want.x, want.z);
+        want.y = h.ground + h.water + Math.min(10, 2 + want.far / 18);
+      }
     }
     const step = Math.min(gap, 60) / 1000, go = want.far * step * 0.9;
-    if (held.size) {
-      walk((Number(held.has("d")) - Number(held.has("a"))) * go, (Number(held.has("w")) - Number(held.has("s"))) * go);
-      want.yaw += (Number(held.has("q")) - Number(held.has("e"))) * step * 1.4;
+    const axis = (plus: string, minus: string) => Number(held.has(plus)) - Number(held.has(minus));
+    const v = state.view;
+    if (fleet && v && settled && !document.hidden) {
+      if (audible && rate && document.hasFocus() && state.frames % 3 === 0) {
+        sound.update(fleet.mounted, fleet.speed, axis("w", "s"), Math.hypot(v.stat[Stat.windX]!, v.stat[Stat.windZ]!), v.stat[Stat.storm]!, field.surface(cam.x, cam.z).water, v.stat[Stat.fire]!);
+      }
+      if (rate && !atlas.open && !notes.open) fleet.update(step, {
+        throttle: axis("w", "s"), steer: axis("d", "a"), brake: held.has(" "), lift: axis("r", "f"),
+      }, v.stat[Stat.windX]!, v.stat[Stat.windZ]!);
+      if (fleet.mounted) {
+        if (!touch.size) look *= Math.exp(-step * 5);
+        Object.assign(cam, fleet.camera(innerWidth / innerHeight, look));
+        if (now - lastChart > 240) {
+          lastChart = now;
+          chart(byId<HTMLCanvasElement>("radar"), field, cam, v.survey, true);
+          const speed = Math.round(fleet.speed);
+          byId("speed").textContent = `${rideNames[fleet.mounted]} · ${speed} v/s`;
+          const distance = Math.round(Math.hypot(v.survey[6]! - cam.x, v.survey[7]! - cam.z));
+          byId("route").textContent = fleet.blocked ? "Path blocked" : fleet.mounted === "glider" ? `Height ${Math.round(fleet.altitude)}` : `Town · ${distance} voxels`;
+        }
+      }
     }
-    const ease = 1 - Math.exp(-step * 11);
-    for (const k of ["yaw", "pitch", "x", "z"] as const) cam[k] += (want[k] - cam[k]) * ease;
-    cam.far *= Math.exp(Math.log(want.far / cam.far) * ease);
-    cam.y += (want.y - cam.y) * (1 - Math.exp(-step * 4));
-    // Keep the camera above whatever is beneath it.
-    if (state.view) cam.pitch = Math.max(cam.pitch, Math.asin(clamp((state.view.under + 4 - cam.y) / cam.far, -1, 0.98)));
+    if (!fleet?.mounted) {
+      if (held.size) {
+        walk(axis("d", "a") * go, axis("w", "s") * go);
+        want.yaw += axis("q", "e") * step * 1.4;
+      }
+      const ease = 1 - Math.exp(-step * 11);
+      for (const k of ["yaw", "pitch", "x", "z"] as const) cam[k] += (want[k] - cam[k]) * ease;
+      cam.far *= Math.exp(Math.log(want.far / cam.far) * ease);
+      cam.y += (want.y - cam.y) * (1 - Math.exp(-step * 4));
+      if (settled) for (let i = 0; i < 4; i++) {
+        const span = Math.cos(cam.pitch) * cam.far;
+        const high = field.clearance(cam.x + Math.sin(cam.yaw) * span, cam.y + Math.sin(cam.pitch) * cam.far, cam.z + Math.cos(cam.yaw) * span);
+        if (cam.y + Math.sin(cam.pitch) * cam.far >= high) break;
+        cam.pitch = Math.max(cam.pitch, Math.asin(clamp((high - cam.y) / cam.far, -1, .999)));
+        cam.y = Math.max(cam.y, high - Math.sin(cam.pitch) * cam.far);
+      }
+    }
+    if (painting && now >= nextStamp && (active < Act.slab || active === Act.pave || (painting.pointerType === "touch" && !stamped))) {
+      paint(painting, active);
+      stamped = true;
+      nextStamp = now + 100;
+    }
     if (state.frames % 3 === 0) {
-      if (painting) paint(painting.clientX, painting.clientY);
-      send({ t: "gaze", at: [cam.x, cam.y, cam.z], eye: pic.O, ray: pointer && tool >= 0 ? pic.ray(pointer.clientX, pointer.clientY) : null });
+      send({ t: "gaze", at: [cam.x, cam.y, cam.z], eye: pic.O, ray: pointer && (tool >= 0 || facts.open) ? pic.ray(pointer.clientX, pointer.clientY) : null });
     }
+
     pic.draw(now, rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0);
     if (pic.cost) keep(state.gpu, pic.cost);
-    if (state.view && state.frames++ % 6 === 0) panel(state.view.stat);
+    if (state.view && state.frames++ % 6 === 0) {
+      panel(state.view.stat);
+      if (settled) report(state.view);
+    }
     if (!fixed && settled && gap < 500) pic.detail = steps[sharpen(gap, pic.cost)]!;
     requestAnimationFrame(frame);
   }
   choose(-1);
   pace(new URLSearchParams(location.search).has("hold") ? 0 : 1);
-  send({ t: "start", seed: seedOf(location.search), shift });
+  send({ t: "start", seed, shift, ...(journey ? { journey } : {}) });
   requestAnimationFrame(frame);
-  Object.assign(window, { island: { state, pic, send, want } });
+  Object.assign(window, { island: { state, get pic() { return pic; }, get fleet() { return fleet; }, send, want } });
 }

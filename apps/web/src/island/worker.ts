@@ -3,7 +3,8 @@
 
 // The island lives here, away from the page. When a device is too slow, its clock
 // slows down and the page stays responsive. No tick is ever skipped.
-import { beastInts, brush, layout, partBytes, roofBytes, Stat, ticksPerSecond, unit, type Command, type Kernel, type Ray, type Reply, type V3, type View } from "./model";
+import { dawn, playback, type Journey, type Edit } from "./journal";
+import { Act, beastInts, brush, layout, partBytes, roofBytes, Stat, ticksPerSecond, unit, type Command, type Kernel, type Ray, type Reply, type V3, type View } from "./model";
 
 const post = (data: Reply, transfer: Transferable[] = []) => self.postMessage(data, { transfer });
 let core: Kernel | undefined,
@@ -12,15 +13,17 @@ let core: Kernel | undefined,
   owed = 0,
   waiting = false,
   fresh = false,
-  views = 0,
+  loading = true,
+  tickNumber = dawn,
   side = 0,
   cost = 0,
   at: V3 = [0, 0, 0],
   eye: V3 = [0, 0, 0],
   ray: Ray | null = null;
+let edits: Edit[] = [];
 const spare: ArrayBuffer[] = [];
 
-const pick = (w: Kernel, ray: Ray) => (w.pick(...ray) ? new Int32Array(w.memory.buffer, w.hit(), 4).slice() : null);
+const pick = (w: Kernel, ray: Ray) => (w.pick(...ray) ? new Int32Array(w.memory.buffer, w.hit(), 7).slice() : null);
 /** Reuse a returned buffer when it is large enough. */
 const room = (bytes: number) => {
   const i = spare.findIndex((b) => b.byteLength >= bytes);
@@ -42,7 +45,7 @@ function show(w: Kernel) {
   const stat = new Int32Array(w.memory.buffer, w.stat(), 32).slice();
   side = stat[Stat.side]!;
   // The first views carry the whole world in large pieces. Later ones carry changes.
-  const blocks = w.pack(views < 8 ? 640 : 128, views < 16 ? 9000 : 900, (at[0] + eye[0]) / 2 | 0, (at[2] + eye[2]) / 2 | 0);
+  const blocks = w.pack(loading ? 640 : 128, loading ? 9000 : 900, (at[0] + eye[0]) / 2 | 0, (at[2] + eye[2]) / 2 | 0);
   const tiles = new Int32Array(w.memory.buffer, w.hit(), 8)[7]!;
   const size = { blocks, tiles, parts: stat[Stat.parts]!, beasts: stat[Stat.beasts]!, roof: roofBytes(side), side };
   const l = layout(size), buffer = room(l.size), out = new Uint8Array(buffer);
@@ -55,7 +58,10 @@ function show(w: Kernel) {
   copy(l.roof, w.roof(), size.roof);
   copy(l.tops, w.tops(), l.size - l.tops);
   const hit = ray && pick(w, ray);
+  const sample = w.survey(hit ? hit[0]! >> 8 : at[0] | 0, hit ? hit[2]! >> 8 : at[2] | 0);
   const view: View = {
+    survey: new Int32Array(w.memory.buffer, sample, 36).slice(),
+    edits: edits.length,
     t: "view",
     buffer,
     ...size,
@@ -64,11 +70,11 @@ function show(w: Kernel) {
     aim: hit ? [hit[0]! / 256, hit[1]! / 256, hit[2]! / 256] : null,
     level: w.ground(at[0] | 0, at[2] | 0) / unit,
     under: under(w),
-    left: views < 8 && blocks === 640,
+    left: loading && (blocks === 640 || w.pending() > 0),
     cost,
   };
-  views++;
-  fresh = view.left;
+  loading = view.left;
+  fresh = loading || w.pending() > 0;
   waiting = true;
   post(view, [buffer]);
 }
@@ -76,6 +82,7 @@ function show(w: Kernel) {
 function tick(w: Kernel) {
   const t = performance.now();
   w.step();
+  tickNumber++;
   cost = performance.now() - t;
   fresh = true;
 }
@@ -85,22 +92,39 @@ function loop() {
   if (!w) return;
   const now = performance.now();
   // The whole world arrives before its clock starts.
-  owed = rate && views > 8 ? Math.min(owed + ((now - last) / 1000) * ticksPerSecond * rate, rate * 2) : 0;
+  owed = rate && !loading ? Math.min(owed + ((now - last) / 1000) * ticksPerSecond * rate, rate * 2) : 0;
   last = now;
   const stop = now + 28;
   while (owed >= 1 && performance.now() < stop) {
     tick(w);
     owed--;
   }
-  if ((fresh || views <= 8) && !waiting) show(w);
+  if ((fresh || loading) && !waiting) show(w);
   setTimeout(loop, rate ? 4 : 16);
 }
 
-async function start(seed: number, shift: number) {
+async function start(seed: number, shift: number, journey?: Journey) {
   const file = await fetch(new URL("./island.wasm", import.meta.url)).then((res) => (res.ok ? res.arrayBuffer() : null)).catch(() => null);
   if (!file) throw Error("The island did not download. Reload to try again.");
   const w = (await WebAssembly.instantiate(file)).instance.exports as unknown as Kernel;
   w.start(seed, shift);
+  if (journey) {
+    const advance = playback(w, journey);
+    let count = 0;
+    for (;;) {
+      const stop = performance.now() + 80;
+      let done = false;
+      do {
+        done = advance();
+        if (!done) count++;
+      } while (!done && performance.now() < stop);
+      if (done) break;
+      post({ t: "progress", percent: Math.floor(count * 100 / Math.max(1, journey.tick - dawn)) });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    edits = journey.edits;
+    tickNumber = journey.tick;
+  }
   core = w;
   last = performance.now();
   loop();
@@ -108,7 +132,7 @@ async function start(seed: number, shift: number) {
 
 self.onmessage = ({ data }: MessageEvent<Command>) => {
   if (data.t === "start") {
-    start(data.seed, data.shift).catch((e: unknown) => {
+    start(data.seed, data.shift, data.journey).catch((e: unknown) => {
       // A device short of memory stops the program with a bare code, which helps no one.
       const known = e instanceof Error && e.message.startsWith("The island");
       post({ t: "failed", message: known ? e.message : `The island could not start. Close other tabs and reload${data.shift > 10 ? ", or add ?size=1024 to the address for a smaller one" : ""}.` });
@@ -126,11 +150,32 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   }
   if (!core) return;
   if (data.t === "check") post({ t: "checked", drift: core.drift(), digest: core.digest() >>> 0 });
-  if (data.t === "act") core.command(data.kind, data.x ?? 0, 0, data.z ?? 0, 0);
+  if (data.t === "refresh") {
+    core.refresh();
+    loading = true;
+    fresh = true;
+  }
+  if (data.t === "save") post({ t: "journal", tick: tickNumber, edits });
+  const commit = (kind: number, x: number, y: number, z: number, r: number, stroke?: number) => {
+    if (!core || (kind !== Act.wind && (x < 0 || z < 0 || x >= side || z >= side)) || y < 0 || y > 255) return;
+    core.command(kind, x, y, z, r);
+    edits.push([tickNumber, kind, x, y, z, r, stroke ?? edits.length + 1]);
+  };
+  if (data.t === "act") commit(data.kind, data.x ?? 0, 0, data.z ?? 0, 0, data.stroke);
   if (data.t === "ticks") for (let i = 0; i < data.n; i++) tick(core);
   if (data.t === "paint") {
     const hit = pick(core, data.ray);
-    if (hit) core.command(data.kind, ...brush(hit), data.r);
+    if (hit) {
+      let [x, y, z] = brush(hit);
+      if (data.kind >= Act.slab && data.kind <= Act.glass) {
+        if (hit[3] === 2) {
+          x += hit[4]!;
+          y += hit[5]!;
+          z += hit[6]!;
+        } else y = Math.round(hit[1]! / 256);
+      }
+      commit(data.kind, x, y, z, data.r, data.stroke);
+    }
   }
   if (data.t === "act" || data.t === "paint") fresh = true;
 };
