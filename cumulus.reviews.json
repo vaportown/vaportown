@@ -235,9 +235,9 @@
   },
   "cli.missions": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Compared the Mission detail view with f5622580. A Markdown row displays the same title, and only the reader changed among the three selected Mac sources. Vapor 0.7.44 at 05fb627e adds the conversation path in mission.rs. The other fourteen source selections agree with 687bd542. Ran the mission store tests for fuel, a saved answer before funding, recovery, and a single wake after a committed answer. Replayed the compact Mission journey and setup failure cases. This typography change leaves the relay protocol and installer flags intact. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "04314e4dc51ae3548fdfe11313fd0259488294b1f6fcdb5bb29cee41aff447d1"
+    "date": "2026-12-20",
+    "evidence": "PR 544 changes the buildlog Mission from the buildlog.refresh event to a daily interval at 11:30 UTC (buildlog/mission.json everySeconds 86400, dailyUtc 11:30, brief --every 86400) and updates workflow-editorial.ts and buildlog/EDITORIAL.md to say so. Checked against vapor mission create --every and the live Mission (rev 16, interval 86400 s, next run 11:30 UTC). Fuel allowance, estimate, and Forum wake text unchanged.",
+    "fingerprint": "60572807226275631f998e86d11f95543babc26c494228cc83c5d88e1ccd8607"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -949,9 +949,9 @@
   },
   "news.schedule": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Compared scripts/missions-editorial.mjs and news/mission.json with the Mission command, wake, and signal paths in Vapor 05fb627e. Six integration tests cover the next 23:45 UTC across a year boundary, a stale brief, a large second page, an active reservation, session-specific alerts, pending replies, and a revision conflict. Command and JSON errors withheld private output. On a temporary daemon, repeating setup made no edits. Fixing a paused Buildlog preserved News and started zero passes.",
-    "fingerprint": "eaed1f460b4c7cf7a36b7f7c7503d76c4370c7ef6500eaefec288885e9c825c1"
+    "date": "2026-12-20",
+    "evidence": "PR 544 adds next buildlog to scripts/missions-editorial.mjs and names the active-pass error by Mission ID. next news still reads news/mission.json and prints the 23:45 UTC daily interval; the News wake, signal, and status paths are unchanged (tests/integration/news-mission.test.ts passes).",
+    "fingerprint": "0bcbd232a25915eef0bf1e23ceaf42e5de9783150995fe5767cdab87b4299f53"
   },
   "plans.auth": {
     "assessment": "supported",
