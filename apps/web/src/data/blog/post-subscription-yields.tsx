@@ -84,11 +84,11 @@ const limitsBody = `- **Calls without a known harness.** Many calls in the same 
 - **Five-hour meters** stay out of the published file. Weekly meters give one row per harness and week.
 - **Rates.** A row keeps the rate date it was priced with. Compare two rows with different dates with care.`;
 
-// The December subscriptions whose harness letters the data verifies. The two
-// mixed Ultra subscriptions are Claude A and Claude C; the published data
-// doesn't show which one is the $2,076 observation.
-const DECEMBER_LETTERS = { fable: "Claude B", max5x: "Claude D" } as const;
-const DECEMBER_MIXED = ["Claude A", "Claude C"] as const;
+// The December subscriptions by harness letter. Matched on 2026-12-20 from each
+// Claude profile's session logs for December 7 to 10, priced in a copy of our
+// Trail index: only Claude C's profile held one login and mostly Opus calls,
+// and Claude A's own profile was 95% Fable by API dollars.
+const DECEMBER_LETTERS = { fable: "Claude B", mixed: "Claude C", secondUltra: "Claude A", max5x: "Claude D" } as const;
 
 // A one-off query of a copy of our Trail index on 2026-12-20. Share of GPT Astra
 // API dollars carried by subagent sessions, by calendar week, and the parent-only
@@ -101,14 +101,14 @@ const AFTER_FULL = { harness: "Codex C", calls: 266, of: 55748 } as const;
 function reconciliationBody(dataset: HarnessWindowsDataset) {
   const week = dataset.weeks.find(w => w.week === "2026-12-07" && w.provider === "Claude");
   const coverage = week ? ` In the week of December 7, the ${week.harnesses} Claude meters moved ${week.movementPp} points, and fully attributed spans cover ${week.cleanMovementPp} of them.` : "";
-  const group = [...DECEMBER_MIXED, DECEMBER_LETTERS.max5x];
+  const group = [DECEMBER_LETTERS.mixed, DECEMBER_LETTERS.secondUltra, DECEMBER_LETTERS.max5x];
   const groupRows = dataset.windows.filter(w => group.includes(w.harness as never) && w.meter === "weekly" && !w.superseded && w.start >= "2026-12-07" && w.end <= "2026-12-13");
   const groupUsd = groupRows.reduce((sum, w) => sum + (w.floorUsd ?? 0), 0);
   const [lateLow, lateHigh] = codex.windows[1].apiUsd;
   const above = Math.round((CODEX_D_WINDOW.parentsUsd / lateHigh - 1) * 100);
-  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. ${DECEMBER_LETTERS.fable} is the Fable-only subscription and ${DECEMBER_LETTERS.max5x} the Max 5x. ${DECEMBER_MIXED.join(" and ")} are the two mixed Ultra subscriptions; the published data doesn’t show which one is the ${usd(claude.mixed.apiUsd)} observation.
+  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. ${DECEMBER_LETTERS.fable} is the Fable-only subscription, ${DECEMBER_LETTERS.mixed} the mixed one, ${DECEMBER_LETTERS.secondUltra} the second Ultra, and ${DECEMBER_LETTERS.max5x} the Max 5x. We matched each subscription to its Claude profile’s session logs for December 7 to 10 in a copy of our Trail index on December 20. Only ${DECEMBER_LETTERS.mixed}’s profile held a single login with mostly Opus calls, and ${DECEMBER_LETTERS.secondUltra}’s own profile was 95% Fable by API dollars, so it can’t be the mixed subscription, which was about 15% Fable.
 
-**Claude totals are lower in the live tables.** The December study priced the calls in each subscription’s session logs for those days. The live tables count only the calls Trail ties to a harness through its meter readings.${coverage} That is why ${DECEMBER_MIXED.join(" and ")} both show far less than the ${usd(claude.mixed.apiUsd)} measured in December.${groupRows.length ? ` The December group of the mixed subscription, the second Ultra, and the Max 5x came to ${usd(claude.pool.apiUsd)}; ${group.slice(0, -1).join(", ")}, and ${group[group.length - 1]} show ${usd(groupUsd)} that week.` : ""} The full-meter estimate for ${DECEMBER_LETTERS.fable}’s Fable meter extrapolates the fully attributed part of that week; the December study measured the whole meter at ${usd(claude.fable.apiUsd)}.
+**Claude totals are lower in the live tables.** The December study priced the calls in each subscription’s session logs for those days. The live tables count only the calls Trail ties to a harness through its meter readings.${coverage} That is why ${DECEMBER_LETTERS.mixed} shows far less than the ${usd(claude.mixed.apiUsd)} measured in December.${groupRows.length ? ` The December group of the mixed subscription, the second Ultra, and the Max 5x came to ${usd(claude.pool.apiUsd)}; ${group.slice(0, -1).join(", ")}, and ${group[group.length - 1]} show ${usd(groupUsd)} that week.` : ""} The full-meter estimate for ${DECEMBER_LETTERS.fable}’s Fable meter extrapolates the fully attributed part of that week; the December study measured the whole meter at ${usd(claude.fable.apiUsd)}.
 
 **Codex totals are higher in the live tables.** The December Codex figures came from \`trail fuel\` per provider login, which counts a call only when its own session has a billing window. Subagent (worker) sessions have none, so those totals left them out. The live tables charge a subagent’s calls to its parent session’s harness. Subagents carried ${SUBAGENT_SHARE.map(([w, pct]) => `${pct}% (week of ${w})`).join(", ").replace(/, ([^,]*)$/, ", and $1")} of GPT Astra API dollars. These shares come from a one-off query of a copy of our Trail index on December 20, over all Codex calls in the index at approximate Astra list prices. The calendar weeks from November 9 to December 13 don’t line up with the December windows, and the published file can’t reproduce them.
 
