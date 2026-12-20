@@ -1178,8 +1178,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
-    "fingerprint": "45628a26f385d359093898dc4d12e2c7d5686736af02177aa0461fdbfc3ffa5a"
+    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass. The Worker routes /browser/<site>.md and lists the pages in its fallback sitemap from a dependency-free slug list that a test keeps equal to the page index; the built llms.txt lists each page with its description, and the Worker's fallback llms.txt leaves them out to keep the Worker bundle under its 451 kB budget (446.57 kB).",
+    "fingerprint": "8f92fd8e320f3550635dec38bfea00665db2dfbd729a0778178f41a3b313cde8"
   },
   "site.event-forwarding": {
     "assessment": "supported",

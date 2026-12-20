@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import { check } from "../../scripts/browser-site-actions.mjs";
 import { BROWSER_SITES, BROWSER_SITE_COUNTS } from "../../apps/web/src/data/browser-sites.ts";
 import { BROWSER_SITE_NAV, browserSitesSitemapPaths } from "../../apps/web/src/data/browser-site-nav.ts";
+import { BROWSER_SITE_SLUGS } from "../../apps/web/src/data/browser-site-slugs.ts";
 import {
   BROWSER_SITE_ACTIONS,
   BROWSER_SITE_PAGES,
@@ -85,5 +86,8 @@ describe("Direct mode site pages", () => {
         assert.ok(md.includes(`### ${question}\n\n${answer}`), `${page.slug} question ${question}`);
       }
     }
+  });
+  it("keeps the Worker's slug list equal to the page index", () => {
+    assert.deepEqual([...BROWSER_SITE_SLUGS], BROWSER_SITE_NAV.map((item) => item.slug));
   });
 });

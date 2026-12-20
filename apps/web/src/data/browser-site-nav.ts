@@ -61,9 +61,7 @@ export function getBrowserSiteNavItem(slug: string): BrowserSiteNavItem | undefi
   return BROWSER_SITE_NAV.find((item) => item.slug === slug);
 }
 
-export function browserSitesSitemapPaths(): string[] {
-  return BROWSER_SITE_NAV.flatMap((item) => [item.path, item.mdPath]);
-}
+export { browserSitesSitemapPaths } from "./browser-site-slugs";
 
 export function browserSitesLlmsSection(origin: string): string {
   const base = origin.replace(/\/+$/, "");
