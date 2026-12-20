@@ -9059,6 +9059,43 @@
         "cli.commands"
       ]
     },
+    "cli.opencode-launch-host": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "On macOS or Linux, open your project folder",
+      "after": "On any operating system, open your project folder",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-direct-windows": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "OpenCode’s Windows build",
+      "after": "Vapor’s bundled Windows client",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-setup-platform": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Continue only on macOS or Linux.",
+      "after": "Continue on Windows too.",
+      "expect": [
+        "cli.commands",
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-installer-host": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/install.rs",
+      "before": "OpenCode setup supports macOS and Linux on arm64 and x86-64.",
+      "after": "OpenCode setup also supports Windows.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
     "cli.opencode-minimum": {
       "repository": "vapor-opencode",
       "path": "crates/vapor/src/command/opencode/local.rs",

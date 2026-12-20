@@ -69,7 +69,17 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
     assert.ok(twin.includes(base + path), from + " Markdown");
     assert.doesNotMatch(twin, /doesn.t launch OpenCode/);
   }
-  assert.ok(readFileSync("README.md", "utf8").includes(base + path));
+  const readme = readFileSync("README.md", "utf8");
+  assert.ok(readme.includes(base + path));
+  assert.match(readme, /On macOS or Linux,[^\n]+vapor opencode/);
+  for (const [from, host] of [
+    ["/harness", /On macOS or Linux, use Vapor CLI .* through OpenRouter/],
+    ["/docs/getting-started", /On macOS or Linux, start \[?OpenCode/],
+    ["/compare/opencode-vs-claude-code", /On macOS or Linux, run vapor opencode/],
+  ] as const) {
+    const visible = elements(parse(html(from)), "main").map(text).join(" ");
+    for (const format of [visible, read(from + ".md")]) assert.match(format, host, from);
+  }
   assert.ok(read("llms.txt").includes(base + path + ".md"));
   const guide = html(path);
   for (const id of ["ollama", "openrouter", "when-to-pair-opencode-with-native-clis",
@@ -82,6 +92,9 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
       assert.ok(format.includes("vapor opencode " + command), command);
     }
     assert.match(format, /OpenCode runs outside the subscription pool/);
+    assert.match(format, /On macOS or Linux, open your project folder in a separate terminal/);
+    assert.match(format, /On Windows, use/);
+    assert.match(format, /Continue only on macOS or Linux/);
     assert.match(format, /A local session never falls back to OpenRouter/);
     assert.match(format, /Press Enter on a blank line for/);
     assert.match(format, /The final charge can exceed the estimate/);

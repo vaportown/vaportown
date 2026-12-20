@@ -103,7 +103,7 @@ export const OPENCODE_CLI_VERSION = "0.7.79";
 // claim[cli.opencode]
 export const OPENCODE = {
   title: "OpenCode with Ollama or OpenRouter",
-  summary: `With Vapor CLI ${OPENCODE_CLI_VERSION}, run a model on this computer with Ollama or pay per request through OpenRouter. OpenCode runs outside the subscription pool, so Vapor won’t switch subscriptions at a limit.`,
+  summary: `On macOS or Linux, use Vapor CLI ${OPENCODE_CLI_VERSION} to run a model on this computer with Ollama or pay per request through OpenRouter. OpenCode runs outside the subscription pool, so Vapor won’t switch subscriptions at a limit.`,
   status: "vapor opencode status --json",
 } as const;
 // watch[tools.spec.title]

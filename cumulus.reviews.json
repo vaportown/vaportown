@@ -134,8 +134,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request.",
-    "fingerprint": "18022db016d585f63595f5fb492be9b7e58586dc438f5003ea432d18ab75f0ae"
+    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request. The copied OpenCode request checks for macOS or Linux before running the version or setup commands. Verified the text in the built guide and after denied clipboard access and retry on a 320 px phone.",
+    "fingerprint": "b083d7851d1c41ba4d3bed31951045d55b0f86a0ae03acd79f1ec42e04d2efd5"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent.",
-    "fingerprint": "3e2e36d59c19331ebaf31d956876112aaa0911a4e92d2e717a82c61e77721bc5"
+    "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent. Vapor 0.7.79 selects managed archives for ARM64 or x86-64 on macOS and Linux. Its installer checks for supported Linux loaders and x86 instructions. The Windows link goes to OpenCode’s own installation page. Verified the host guidance in the web README, comparison, HTML and Markdown, and replayed the desktop and 320 px phone guide with Chromium 159.",
+    "fingerprint": "da8380aaae6c779c81e1ad24e4094a6ea436cbb3d0118074e93d5d13de5a2140"
   },
   "cli.platforms": {
     "assessment": "supported",
