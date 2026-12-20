@@ -27,6 +27,102 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "spannercg-store-source-untracked-files",
+    "title": "Google’s SpannerCG tutorial can upload untracked source files",
+    "dek": "The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.",
+    "seoDescription": "Google’s SpannerCG tutorial enables source uploads, including untracked files. See which flag keeps file contents out of the code graph.",
+    "directAnswer": "Google’s SpannerCG tutorial uses `--store-source`, which can upload even untracked source files to Spanner. If you want to share only the code graph, use `--no-store-source` on both `index` and `sync`.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "primaryEntity": "SpannerCG",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner",
+      "https://codelabs.developers.google.com/spannercg-code-graphs-ai-agents",
+      "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/bin/codegraph.ts",
+      "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/spanner-config.ts",
+      "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/spanner-push.ts",
+      "https://docs.cloud.google.com/spanner-omni/editions-overview"
+    ]
+  },
+  {
+    "slug": "claude-opus-pretraining-api-fallback",
+    "title": "The next Claude Opus will block LLM pretraining research",
+    "dek": "The restriction applies even to small models. Claude apps will switch to an earlier model automatically, while API fallback requires opting in.",
+    "seoDescription": "Anthropic plans to block LLM pretraining research in the next Claude Opus. API developers must opt in to switch to an earlier model.",
+    "directAnswer": "Anthropic plans to block research on pretraining large language models in the next Claude Opus. Claude apps will automatically switch blocked requests to an earlier model. API developers must opt in to that fallback.",
+    "pillar": "frontier-evals",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "primaryEntity": "Claude Opus",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://anthropic.com/news/expanding-safeguards-ai-research",
+      "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+    ]
+  },
+  {
+    "slug": "meta-muse-interests-connector",
+    "title": "Meta enables Interests for new Muse users with linked profiles",
+    "dek": "Facebook and Instagram can receive a summary of your interests. You can review it in Muse, remove an entry or stop sharing.",
+    "seoDescription": "Meta enables Interests by default for new Muse users with linked profiles. See what the connector shares and how to edit the summary or stop sharing.",
+    "directAnswer": "As Meta rolls out Interests, the connector is on by default for new Muse users with other profiles in the same Meta Account. To stop sharing, open Interests in Muse Settings and disconnect it.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "primaryEntity": "Meta Muse",
+    "readingMinutes": 1,
+    "channels": [
+      "tbpn"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://muse.ai/blog/muse-interests-connector",
+      "https://muse.ai/security-and-privacy",
+      "https://muse.ai/privacy?locale=en_US",
+      "https://muse.ai/privacy-eu?locale=en_US"
+    ]
+  },
+  {
+    "slug": "mote-gs-webgpu-storage-buffers",
+    "title": "mote.gs drops its shader-f16 check and uses fewer WebGPU buffers",
+    "dek": "The planet demo now fits WebGPU’s default eight storage buffers per shader stage. A reported GTX 1080 Ti test covered an earlier version of the fix.",
+    "seoDescription": "The mote.gs demo drops its WebGPU shader-f16 check and cuts storage buffer use from 13 to eight per shader stage. See what the GTX 1080 Ti test covers.",
+    "directAnswer": "The mote.gs planet demo no longer requires `shader-f16`. It also cut its storage buffer requirement from 13 to eight per shader stage. If either WebGPU check stopped you, try the demo again.",
+    "pillar": "generative-media-3d",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "primaryEntity": "mote.gs",
+    "readingMinutes": 1,
+    "channels": [
+      "x-feed"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/README.md",
+      "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/gpu/device.ts",
+      "https://mote.gs/",
+      "https://github.com/3merillon/mote/pull/1",
+      "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/docs/log.md",
+      "https://github.com/3merillon/mote/commit/c0f0807ae263a54abff1e5b329e09b172d4ab2b6",
+      "https://mote.gs/?room=1",
+      "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/main.ts"
+    ]
+  },
+  {
     "slug": "immich-v4-mobile-app-postgresql-upgrade",
     "title": "Immich v4 drops support for the v2 mobile app",
     "dek": "If your photo server runs v3, update the phones first. You can move the database to PostgreSQL 19 separately.",
@@ -680,6 +776,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-19T00:35:15.403Z"],
+  ["/news", "2026-12-20T00:20:33.785Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

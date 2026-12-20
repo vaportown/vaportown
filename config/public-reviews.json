@@ -931,9 +931,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "The first successful receipt for 26a7c5d6 confirms publication at 00:35:15 UTC on December 19. All 121 production reads matched that build. Independent reviewers checked the four December 18 briefs and the Skydive revision against the receipt and the originals. Only the publication and update times changed. Skydive keeps its December 15 publication time. Compared all 28 Markdown articles, the HTML and structured dates, bylines, citations, interactive archive, sitemap and both feeds. All 29 previews stayed identical. Checked the example, corrections and related links. All 30 article checks passed at three widths with and without scripts. The verifier rejected 25 altered responses.",
-    "fingerprint": "01b2a188806534c4fda9656777a771eb5a217c1328ccd0af72fda499282dcaac"
+    "date": "2026-12-20",
+    "evidence": "Independent reviewers checked the four December 19 briefs against 20 primary sources, including the updated mote.gs renderer and the limits of the GTX 1080 Ti test. Compared the approved copy, public recording, bylines, review dates and citations in HTML, Markdown and NewsArticle data. Checked both feeds, the archive, sitemap dates, sharing previews, corrections and a related guide. The News journey recovered from a failed load. Changed citations, unsupported exceptions, missing estimates treated as zero and edits after approval all failed their checks.",
+    "fingerprint": "e68283d47b2fbc5de97972f108deb130602e1c22c85c09b899cf0da16c6a1936"
   },
   "plans.auth": {
     "assessment": "supported",

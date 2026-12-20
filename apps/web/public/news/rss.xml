@@ -6,7 +6,39 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 00:35:15 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 00:20:33 GMT</lastBuildDate>
+    <item>
+      <title>Google’s SpannerCG tutorial can upload untracked source files</title>
+      <link>https://vapor.town/news/spannercg-store-source-untracked-files</link>
+      <guid isPermaLink="true">https://vapor.town/news/spannercg-store-source-untracked-files</guid>
+      <dc:date>2026-12-19</dc:date>
+      <category>agents-and-harnesses</category>
+      <description>Google’s SpannerCG tutorial uses --store-source, which can upload even untracked source files to Spanner. If you want to share only the code graph, use --no-store-source on both index and sync.</description>
+    </item>
+    <item>
+      <title>The next Claude Opus will block LLM pretraining research</title>
+      <link>https://vapor.town/news/claude-opus-pretraining-api-fallback</link>
+      <guid isPermaLink="true">https://vapor.town/news/claude-opus-pretraining-api-fallback</guid>
+      <dc:date>2026-12-19</dc:date>
+      <category>frontier-evals</category>
+      <description>Anthropic plans to block research on pretraining large language models in the next Claude Opus. Claude apps will automatically switch blocked requests to an earlier model. API developers must opt in to that fallback.</description>
+    </item>
+    <item>
+      <title>Meta enables Interests for new Muse users with linked profiles</title>
+      <link>https://vapor.town/news/meta-muse-interests-connector</link>
+      <guid isPermaLink="true">https://vapor.town/news/meta-muse-interests-connector</guid>
+      <dc:date>2026-12-19</dc:date>
+      <category>agents-and-harnesses</category>
+      <description>As Meta rolls out Interests, the connector is on by default for new Muse users with other profiles in the same Meta Account. To stop sharing, open Interests in Muse Settings and disconnect it.</description>
+    </item>
+    <item>
+      <title>mote.gs drops its shader-f16 check and uses fewer WebGPU buffers</title>
+      <link>https://vapor.town/news/mote-gs-webgpu-storage-buffers</link>
+      <guid isPermaLink="true">https://vapor.town/news/mote-gs-webgpu-storage-buffers</guid>
+      <dc:date>2026-12-19</dc:date>
+      <category>generative-media-3d</category>
+      <description>The mote.gs planet demo no longer requires shader-f16. It also cut its storage buffer requirement from 13 to eight per shader stage. If either WebGPU check stopped you, try the demo again.</description>
+    </item>
     <item>
       <title>Immich v4 drops support for the v2 mobile app</title>
       <link>https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade</link>

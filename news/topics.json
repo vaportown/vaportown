@@ -4,9 +4,481 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-19T00:35:15.403Z"
+    "updatedAt": "2026-12-20T00:20:33.785Z"
   },
   "topics": [
+    {
+      "slug": "spannercg-store-source-untracked-files",
+      "title": "Google’s SpannerCG tutorial can upload untracked source files",
+      "dek": "The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.",
+      "seoDescription": "Google’s SpannerCG tutorial enables source uploads, including untracked files. See which flag keeps file contents out of the code graph.",
+      "directAnswer": "Google’s SpannerCG tutorial uses `--store-source`, which can upload even untracked source files to Spanner. If you want to share only the code graph, use `--no-store-source` on both `index` and `sync`.",
+      "primaryEntity": "SpannerCG",
+      "entities": [
+        "SpannerCG",
+        "Google Cloud",
+        "Spanner Omni"
+      ],
+      "targetQuery": "spannercg",
+      "sourceIds": [
+        "tutorial",
+        "cli"
+      ],
+      "limits": "The flag controls new uploads. Don’t rely on it to erase files you’ve already sent to Spanner.",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "storage",
+          "heading": "What a coding agent can read",
+          "paragraphs": [
+            "SpannerCG parses your repository locally. With source storage off, remote agents can still see symbol signatures, file names, line numbers and which functions call each other.",
+            "With storage on, agents can read snippets without cloning the repository. Even an untracked YAML file can go to Spanner if it’s part of the index and Git doesn’t ignore it."
+          ],
+          "sourceIds": [
+            "announcement",
+            "tutorial",
+            "cli",
+            "upload"
+          ]
+        },
+        {
+          "id": "settings",
+          "heading": "Check what the indexer saved",
+          "paragraphs": [
+            "SpannerCG v0.1.19 leaves source storage off by default. If `index` asks whether to store source code, answering yes saves `storeSource: true` in `spannercg.json`.",
+            "The `SPANNERCG_STORE_SOURCE` environment variable overrides that file. An explicit command-line flag takes precedence over both."
+          ],
+          "sourceIds": [
+            "cli",
+            "options"
+          ]
+        },
+        {
+          "id": "local",
+          "heading": "How long the local setup lasts",
+          "paragraphs": [
+            "Google’s announcement mentions 90 days. For personal, noncommercial testing, the tutorial’s single Spanner Omni Developer server with four or fewer virtual CPUs never expires.",
+            "Without a license key, deployments above either limit lose write access 90 days after creation, even if you started small. You can still query the data."
+          ],
+          "sourceIds": [
+            "announcement",
+            "tutorial",
+            "editions"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "announcement",
+          "title": "Google introduces SpannerCG for coding agents",
+          "url": "https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner",
+          "publisher": "Google Cloud",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-19"
+        },
+        {
+          "id": "tutorial",
+          "title": "Indexing and syncing code with SpannerCG",
+          "url": "https://codelabs.developers.google.com/spannercg-code-graphs-ai-agents",
+          "publisher": "Google Codelabs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "cli",
+          "title": "SpannerCG v0.1.19 prompts and command-line flags",
+          "url": "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/bin/codegraph.ts",
+          "publisher": "SpannerCG on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "options",
+          "title": "Source storage settings in v0.1.19",
+          "url": "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/spanner-config.ts",
+          "publisher": "SpannerCG on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "upload",
+          "title": "How v0.1.19 writes file contents",
+          "url": "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/spanner-push.ts",
+          "publisher": "SpannerCG on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "editions",
+          "title": "Spanner Omni editions and expiration rules",
+          "url": "https://docs.cloud.google.com/spanner-omni/editions-overview",
+          "publisher": "Google Cloud",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50967147",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-19"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-20"
+      }
+    },
+    {
+      "slug": "claude-opus-pretraining-api-fallback",
+      "title": "The next Claude Opus will block LLM pretraining research",
+      "dek": "The restriction applies even to small models. Claude apps will switch to an earlier model automatically, while API fallback requires opting in.",
+      "seoDescription": "Anthropic plans to block LLM pretraining research in the next Claude Opus. API developers must opt in to switch to an earlier model.",
+      "directAnswer": "Anthropic plans to block research on pretraining large language models in the next Claude Opus. Claude apps will automatically switch blocked requests to an earlier model. API developers must opt in to that fallback.",
+      "primaryEntity": "Claude Opus",
+      "entities": [
+        "Claude Opus",
+        "Anthropic",
+        "Claude API"
+      ],
+      "targetQuery": "claude opus",
+      "sourceIds": [
+        "policy"
+      ],
+      "limits": "Anthropic says the blocks may also catch unrelated work. Its current Message Batches API doesn’t support the `fallbacks` parameter.",
+      "pillar": "frontier-evals",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "scope",
+          "heading": "Which requests the policy covers",
+          "paragraphs": [
+            "The policy covers pretraining data, tokenizers, model architectures, optimizers and scaling at every model size. Anthropic says users will see when a block applies.",
+            "Anthropic says most reinforcement learning and kernel work will fall outside the initial blocks. The policy also leaves out work on other types of models, such as fraud detectors."
+          ],
+          "sourceIds": [
+            "policy"
+          ]
+        },
+        {
+          "id": "responses",
+          "heading": "How to tell which model answered",
+          "paragraphs": [
+            "In the current Claude API, a refusal can arrive with HTTP 200. Check `stop_reason` for `refusal` before counting the request as answered.",
+            "In the server-side fallback beta, check the top-level `model` field to see which model answered a non-streaming request. The `usage.iterations` field records each attempt.",
+            "If the model switches midstream, `message_start` still names the original model. Read `to.model` in the `fallback` block to see which model continued."
+          ],
+          "sourceIds": [
+            "api"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "policy",
+          "title": "Expanding our safeguards on AI research",
+          "url": "https://anthropic.com/news/expanding-safeguards-ai-research",
+          "publisher": "Anthropic",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-18"
+        },
+        {
+          "id": "api",
+          "title": "Refusals and fallback",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50960304",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-19"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-20"
+      }
+    },
+    {
+      "slug": "meta-muse-interests-connector",
+      "title": "Meta enables Interests for new Muse users with linked profiles",
+      "dek": "Facebook and Instagram can receive a summary of your interests. You can review it in Muse, remove an entry or stop sharing.",
+      "seoDescription": "Meta enables Interests by default for new Muse users with linked profiles. See what the connector shares and how to edit the summary or stop sharing.",
+      "directAnswer": "As Meta rolls out Interests, the connector is on by default for new Muse users with other profiles in the same Meta Account. To stop sharing, open Interests in Muse Settings and disconnect it.",
+      "primaryEntity": "Meta Muse",
+      "entities": [
+        "Meta Muse",
+        "Muse",
+        "Meta",
+        "Instagram",
+        "Facebook"
+      ],
+      "targetQuery": "muse interests connector",
+      "sourceIds": [
+        "interests",
+        "settings"
+      ],
+      "limits": "Meta plans to offer Interests in most regions. It says it won’t use the summary to personalize ads before March 31.",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19",
+      "readingMinutes": 1,
+      "channels": [
+        "tbpn"
+      ],
+      "sections": [
+        {
+          "id": "shared-interests",
+          "heading": "What Facebook and Instagram can see",
+          "paragraphs": [
+            "Muse uses your conversations to summarize interests and shopping preferences. The connector shares only that summary. Meta says asking Muse about hiking could lead to more trail videos in your Reels.",
+            "Open Connectors in Muse Settings and select Interests to see the summary. You can ask Muse to remove an entry. You can also set rules for what the connector may share."
+          ],
+          "sourceIds": [
+            "interests",
+            "settings"
+          ]
+        },
+        {
+          "id": "history",
+          "heading": "What happens when you disconnect",
+          "paragraphs": [
+            "Disconnecting stops future exchanges through the connector. Meta’s privacy policies say data that Muse used for previous tasks may remain in its memory and your conversation history."
+          ],
+          "sourceIds": [
+            "privacy",
+            "europe"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "interests",
+          "title": "Introducing the Muse Interests connector",
+          "url": "https://muse.ai/blog/muse-interests-connector",
+          "publisher": "Meta",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-18"
+        },
+        {
+          "id": "settings",
+          "title": "Muse security and privacy controls",
+          "url": "https://muse.ai/security-and-privacy",
+          "publisher": "Meta",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "privacy",
+          "title": "Muse privacy policy outside the European Region",
+          "url": "https://muse.ai/privacy?locale=en_US",
+          "publisher": "Meta",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "europe",
+          "title": "Muse privacy policy for the European Region",
+          "url": "https://muse.ai/privacy-eu?locale=en_US",
+          "publisher": "Meta",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "tbpn",
+          "title": "TBPN at 25:54",
+          "url": "https://share.transistor.fm/s/ddbb9869#t=25m54s",
+          "publisher": "TBPN",
+          "channel": "tbpn",
+          "kind": "transcript",
+          "publishedAt": "2026-12-18"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-20"
+      }
+    },
+    {
+      "slug": "mote-gs-webgpu-storage-buffers",
+      "title": "mote.gs drops its shader-f16 check and uses fewer WebGPU buffers",
+      "dek": "The planet demo now fits WebGPU’s default eight storage buffers per shader stage. A reported GTX 1080 Ti test covered an earlier version of the fix.",
+      "seoDescription": "The mote.gs demo drops its WebGPU shader-f16 check and cuts storage buffer use from 13 to eight per shader stage. See what the GTX 1080 Ti test covers.",
+      "directAnswer": "The mote.gs planet demo no longer requires `shader-f16`. It also cut its storage buffer requirement from 13 to eight per shader stage. If either WebGPU check stopped you, try the demo again.",
+      "primaryEntity": "mote.gs",
+      "entities": [
+        "mote.gs",
+        "WebGPU",
+        "Gaussian splatting"
+      ],
+      "targetQuery": "mote.gs",
+      "sourceIds": [
+        "project",
+        "log",
+        "demo"
+      ],
+      "limits": "The project requires desktop Chrome or Edge 157 or newer and a compatible graphics card. Firefox, Safari and phones can’t run the demo yet.",
+      "pillar": "generative-media-3d",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-19",
+      "updatedAt": "2026-12-19",
+      "readingMinutes": 1,
+      "channels": [
+        "x-feed"
+      ],
+      "post": {
+        "author": "3merillon",
+        "url": "https://x.com/3merillon/status/2134029486584901721",
+        "publishedAt": "2026-12-18",
+        "summary": "In this earlier recording, the camera climbs from rocky ground until the planet’s curve comes into view, then descends toward a snowy ridge."
+      },
+      "sections": [
+        {
+          "id": "hardware",
+          "heading": "What the GTX 1080 Ti test shows",
+          "paragraphs": [
+            "A contributor ran the demo on a GTX 1080 Ti with Chrome 159 on Linux. That patch used 32-bit terrain samples on cards without `shader-f16`.",
+            "The maintainer then changed the code to pack two 16-bit terrain values into each 32-bit word on every card. The December 20 test log reports results on an RTX 3080. The maintainer hadn’t tried that version on a card without `shader-f16`."
+          ],
+          "sourceIds": [
+            "patch",
+            "log",
+            "packed"
+          ]
+        },
+        {
+          "id": "requirements",
+          "heading": "What your graphics card still needs",
+          "paragraphs": [
+            "The demo draws terrain with Gaussian splats generated on the GPU. It still requires four WebGPU features, including 64-bit atomics, and 25,600 bytes of shared memory per compute workgroup.",
+            "If you’re short on graphics memory, try the demo with `?room=1`. It requests less memory for terrain, though the demo already caps that allocation to fit your GPU’s buffer limits. The setting can’t add missing features."
+          ],
+          "sourceIds": [
+            "project",
+            "gpu",
+            "lighter",
+            "startup"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "project",
+          "title": "How mote.gs renders terrain and which GPUs it supports",
+          "url": "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/README.md",
+          "publisher": "3merillon on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "gpu",
+          "title": "WebGPU features and limits at startup",
+          "url": "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/gpu/device.ts",
+          "publisher": "3merillon on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "demo",
+          "title": "Interactive planet demo",
+          "url": "https://mote.gs/",
+          "publisher": "mote.gs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "patch",
+          "title": "Contributor’s GTX 1080 Ti test and original patch",
+          "url": "https://github.com/3merillon/mote/pull/1",
+          "publisher": "mote.gs on GitHub",
+          "channel": "primary",
+          "kind": "repository",
+          "publishedAt": "2026-12-19"
+        },
+        {
+          "id": "log",
+          "title": "WebGPU buffer counts and hardware test log",
+          "url": "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/docs/log.md",
+          "publisher": "3merillon on GitHub",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "packed",
+          "title": "Packing two terrain values into one word",
+          "url": "https://github.com/3merillon/mote/commit/c0f0807ae263a54abff1e5b329e09b172d4ab2b6",
+          "publisher": "3merillon on GitHub",
+          "channel": "primary",
+          "kind": "repository",
+          "publishedAt": "2026-12-20"
+        },
+        {
+          "id": "lighter",
+          "title": "Try the demo with less memory for terrain",
+          "url": "https://mote.gs/?room=1",
+          "publisher": "mote.gs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "startup",
+          "title": "How the demo sizes terrain storage",
+          "url": "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/main.ts",
+          "publisher": "3merillon on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-20"
+      }
+    },
     {
       "slug": "immich-v4-mobile-app-postgresql-upgrade",
       "title": "Immich v4 drops support for the v2 mobile app",
