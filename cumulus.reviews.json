@@ -296,8 +296,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 pins the subscription article at the top of /blog and changes its description, which moves the blog index, blog.md, and feed entries around the rotation passages. The rotation passages in above-the-harness and the other posts are unchanged, and the source review of cli.rotation stays current (source check exit 0).",
-    "fingerprint": "ca3fc40a584a5706b1e9a4405ec5bfab9796eac5260b97cdeacf52cd3bc93356"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The new matches on the three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) and the /models hub are the provider list in the measure step and a link title; they make no rotation statement. The rotation passages in the article, the hub, and the other pages are unchanged, and the source review stays current. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "a3b084f7899ffcc088ce5b0afeec7eea5955868c8e0920c35c18fc7854cdc6f4"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -938,8 +938,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Production run 50559803274 confirmed the first publication time for all four December 19 briefs at 00:33:19 UTC on December 20. All 137 live reads matched the release. Independent reviewers checked the four briefs, their 20 primary sources, the public example and the receipt. Only publication times and the archive timestamp changed. Verified structured dates, citations, bylines, all 32 Markdown articles, both feeds and the sitemap. The News journey recovered from an interrupted load. All five sharing previews stayed unchanged. The verifier rejected a stale receipt and altered links.",
-    "fingerprint": "5926b1d8b98cb118402b466a3ee36da46522024bfb9d99f7ee288620e44ad913"
+    "evidence": "Since the December 20 review of production run 50559803274, only the sitemap date callback changed: it checks NEWS_SITEMAP before the blog, measured-limit, and model dates. Source build on seo/subscription-pages, 2026-12-20: all 33 NEWS_SITEMAP entries keep their dates in the built sitemap. tests/pbt/seo-metadata-pbt.test.ts passed 15 of 15, including the News sitemap and outage checks. Cumulus case news.sitemap-modified breaks the claim when the News lookup is removed. News HTML, Markdown, feeds, and bylines were not changed.",
+    "fingerprint": "1e977b2af2452782e6e4f9a3d12b8d425cdebb1c766285d3469ee14c2a477c6b"
   },
   "news.recovery": {
     "assessment": "supported",
@@ -1057,15 +1057,15 @@
   },
   "pricing.personal-tiers": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "On December 14, US web pricing listed Claude Max and Ultra at $100 and $200 and ChatGPT Pro tiers at $100, $200, and $500. Google listed AI Ultra 5x and 20x at $99.99 and $199.99. Checked Claude Code billing, shared ChatGPT and Codex use, and Antigravity age, sign-in, and product restrictions against the provider guides. The examples keep provider limits separate from API use.",
-    "fingerprint": "e4791c1cf026156d631c54a87e2856e9588a8e9e15baa46ca913330e7430402c"
+    "date": "2026-12-20",
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The Antigravity quota page repeats the Google AI Ultra 5x and 20x variants relative to AI Pro with the Google One help link reviewed on December 14, and says our readings use a $200 fee without naming the variant. The comparison page gained three related links; its plan table and prices are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "e534f93e955fdc27605f3d7183b158c750a16b03f32a864c919e5f668f2cb71f"
   },
   "pricing.planner": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared all seven plan defaults and the calculator with 25610787. The three-plan starting fee rounds $599.99 to $600. The example supplies 120 of 150 turns and reaches full coverage with 30 more. With three panes, eight hours, ten turns per hour, and 22 days, 5,280 turns at 1.96 cents give $103.49. Tested fees with cents and zero. A changed fee changes the ratio and leaves the turn count and API cost intact.",
-    "fingerprint": "7d29ac90259c9b56f4af51f700f1f9bfdd2b76dbefac8241db7e18a909f20f5d"
+    "date": "2026-12-20",
+    "evidence": "Reopened only through pricing.personal-tiers. The planner, its defaults, and the 5,280 turns at 1.96 cents ($103.49) are unchanged on seo/subscription-pages, 2026-12-20; no new page repeats planner text.",
+    "fingerprint": "772a0bcfa3cab4da083c0c19a8e6a44cd65c266995beb7009e696fdc0a1d4392"
   },
   "pricing.reference": {
     "assessment": "supported",
@@ -1076,8 +1076,8 @@
   "pricing.weekly-limits": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The Fable weekly-share, shared ChatGPT and Codex allowance, and Antigravity group sentences are unchanged and keep their provider links; the paragraph now shares a passage with the December summary. Provider terms were not rechecked in this commit. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "9d7269f28845616adefde07bd739bdde880ff68b14d56a82fffb5c75f227e747"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The Antigravity quota page repeats the group sentence: /usage shows the quota left per model group, and models in a group share a five-hour and a weekly limit, with links to the Antigravity /usage and plans docs. The page states that its figures use the percentage consumed (100 minus quota left). The Fable and shared ChatGPT and Codex sentences are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "749e84d31334f4bfcb5345224b971271b661f35e31ed52c0aa049b65c461a2ae"
   },
   "pro.call-retention": {
     "assessment": "supported",
@@ -1189,9 +1189,9 @@
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Built the site with the canonical News links. Compared the generated sitemap and both llms files with Worker GET and HEAD on production, mirror, and preview origins. Verified the alternate and HTML routes for Privacy, 252 direct and negotiated News Markdown responses, and dates on the 21 News pages. The fallback exposes the hub without an invented change date. Replaying an older sitemap dropped alternate News formats and found no duplicate submissions.",
-    "fingerprint": "cdeb3d7a025548914d38bbc99c41ea19854ef1c386cd8c499ed527cf5d90cb0a"
+    "date": "2026-12-20",
+    "evidence": "Since the December 17 review, the sitemap gained per-article and measured-limit dates and llms.txt gained three /models pages and two JSON downloads. Source build on seo/subscription-pages, 2026-12-20: tests/integration/worker-http.test.ts passed 7 of 7 (llms.txt, sitemap.xml, Markdown). seo-metadata-pbt passed Markdown negotiation and canonical Link headers for every /models path on vapor.town and vaportown.co. The asset-outage sitemap omits dates for the News hub and the measured-limit pages. Production origins were not checked.",
+    "fingerprint": "fc865c0a9cb86aa1dba1e7602c11faf9e68ddfdda3363d86118e188a5a852e5b"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1532,8 +1532,8 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL in product.ts; no command spelling changed. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "4677d6fabebe0c6098917eaefd5acd146c50f4bcb265887dfae8d1c83dde4b90"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat one measure step: record the meter and reset time, run vapor trail sync, then total priced calls between two readings with the article method. The command spelling matches the CLI and the article. The comparison and pricing page commands are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "1b1697e35a364be60c204fa60bfeb324377e7775a8de2c9857faf7efb6d2b97f"
   },
   "trail.forecast": {
     "assessment": "supported",
@@ -1549,15 +1549,15 @@
   },
   "trail.install": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor 0.7.44 at 05fb627e ships vapor-trail-0.6.10. Matched its Apple silicon SHA-256 with scripts/trail-release.sha256, read stage-trail.sh, and ran vapor trail --version from the verified archive. Trail 0.6.9 at 0813de00 and 0.6.10 at 4ecd3611 specify MIT. Reviewed the newer-cursor rejection in src/index.rs and the Mac host installer in bundle-app.sh and the setup action at d455c86f. Matched the shared model usage note in Markdown, HTML, and the loaded pricing page, including the space between the third client name and records.",
-    "fingerprint": "05200a3aea409bf976f4ed1c04c061b4455b2d39d436b9f56009db6d9bf056a3"
+    "date": "2026-12-20",
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) link the Vapor CLI download before vapor trail sync, which matches the packaged CLI shipping the Trail companion. No version, license, or installer statement changed. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "59f28b95cb53921b9ddb6f648f49d919d83770b006c5c2b6fbabf1c888d570ff"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the monthly fee comparison text and its commands are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "7f25e9a7ca14b959850e366358a84a3d4a62e6a0276291ca765f291f9baeb3e1"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat the measure step, which divides priced dollars by meter points for a weekly window. It does not restate the UTC monthly fee multiple. The monthly fee comparison text and commands are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "71f319c2b14bc4c18cf1b689f2e050ff128d3a14f33e21819a84f57d85ba64e8"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1580,8 +1580,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The December 13 report, its completed Claude and Codex meters, partial Google readings, December 3 model estimates, and both receipt rate snapshots are unchanged. The new section maps only verified letters (Claude B Fable-only, Claude D Max 5x) and leaves A and C unmapped. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "6e5405d3361044fb70370a29155dd13c0973ef15c103f8d8a5c518a1dffc2793"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat the December 3 SemiAnalysis rows from the article: Opus 5.5 $11,726 (58.6x), Fable 5.2 $2,460 (12.3x), GPT-6.2 Sol $4,484 (22.4x), Astra $3,538 (17.7x), Gemini 4 Neon $10,436 (52.2x), and Carbon $3,477 (17.4x). Each figure matches the built article Markdown. The Pro 200 range of $7,466 to $8,884 is 2.11 to 2.51 times $3,538. All figures come from the unchanged subscription-study.ts. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6. The article FAQ gained one sentence linking the three pages; its figures are unchanged.",
+    "fingerprint": "47f89fe0c69b8ffc30db8948506f7ffb37fa2f3605ea44b7b388290b9efa9ce2"
   },
   "vocab.methods": {
     "assessment": "supported",
