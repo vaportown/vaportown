@@ -193,10 +193,12 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
       ],
     },
     {
-      id: "site-actions",
-      heading: "Read and change sites with site actions",
+      id: "direct-mode",
+      heading: "Read and change 13 sites in Direct mode",
       paragraphs: [
         // claim[browser.sites]
+        // claim[browser.sites]
+        `Vapor Browser works on any site: your agent reads the page and clicks and types the way you would. On ${BROWSER_SITES.length} sites, Direct mode also reads feeds, inboxes, and analytics as JSON in one step, and makes approved changes through site actions. There is nothing to switch on. The Vapor Browser skill tells your agent to look up a site’s actions with \`op list\` and run them.`,
         `Standalone [Vapor Browser ${BROWSER_SITES_VERSION}](https://github.com/vaportown/vapor-browser/releases/tag/v${BROWSER_SITES_VERSION}) bundles ${BROWSER_SITE_TOTALS.reads + BROWSER_SITE_TOTALS.writes} site actions on ${BROWSER_SITES.length} sites: ${BROWSER_SITE_TOTALS.reads} reads and ${BROWSER_SITE_TOTALS.writes} writes. Each action is a versioned package that runs in a named profile with that profile’s sign-in, so it needs no API key or OAuth app. The Browser ${MAC_BROWSER_VERSION} bundled with Vapor for Mac has fewer actions. Install the standalone app for the full set.`,
         // claim[browser.sites]
         "A read opens the page and returns JSON from the site’s own responses or the rendered page. It never posts, likes, follows, or sends. Sign in once with `vapor-browser login <profile> <url>`, then run the read with `op run`. Run `op list --domain <site>` for the installed actions and `op inspect <id>` for an action’s parameters.",
