@@ -9087,6 +9087,31 @@
         "cli.opencode"
       ]
     },
+    "cli.opencode-earlier-key": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "signing out or upgrading won’t revoke it",
+      "after": "signing out always revokes it",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-logout": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/account.rs",
+      "before": "state.connection = None;",
+      "after": "state.connection = previous;",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-nearby-budget": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/account.rs",
+      "before": "pub(super) fn set_budget(&self, limit: Option<Usd>)",
+      "after": "pub(super) fn set_budget(&self, limit: Option<Cents>)",
+      "expect": []
+    },
     "cli.opencode-installer-host": {
       "repository": "vapor-opencode",
       "path": "crates/vapor/src/command/opencode/install.rs",

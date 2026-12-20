@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent. Vapor 0.7.79 selects managed archives for ARM64 or x86-64 on macOS and Linux. Its installer checks for supported Linux loaders and x86 instructions. The Windows link goes to OpenCode’s own installation page. Verified the host guidance in the web README, comparison, HTML and Markdown, and replayed the desktop and 320 px phone guide with Chromium 159.",
-    "fingerprint": "202116774a52d5850738da493d53573044a77b687fd0242bf9736dcf117618af"
+    "evidence": "Vapor 0.7.76 at 55ae87f9 asked for a separate OpenRouter key. In 0.7.79 at adf2d761, logout clears the local connection and calls Login::forget. It directs the person to the OpenRouter key settings for revocation. Checked the provider’s key procedure, the settings destination and the note in HTML, Markdown and llms-full.txt. The seven desktop and 320 px steps passed, including clipboard recovery. Verified the macOS and Linux checks, separate Windows instructions, Ollama requirements, tool limits, OpenRouter billing and both interrupted-charge paths. The empty-home install of OpenCode 2.6.4 changed installed from false to true while OpenRouter stayed disconnected. No paid model ran.",
+    "fingerprint": "f0a4d992884b19fa4373f09aa1164c59de7efcd9bdd65f62fc339ec91168ab63"
   },
   "cli.platforms": {
     "assessment": "supported",

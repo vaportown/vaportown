@@ -1087,7 +1087,7 @@
     },
     "cli.opencode": {
       "statement": "On macOS and Linux, Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates.",
-      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs.",
+      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Compare local sign-out with the separate OpenRouter key in Vapor 0.7.76. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs.",
       "sources": [
         {
           "repository": "vapor-opencode",
@@ -1139,6 +1139,14 @@
           "range": {
             "start": "if !offline(details) || !supports(\"completion\") || !supports(\"tools\") {",
             "end": "let review = if parameters.is_some_and(|n| n >= 32_000_000_000) {"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/account.rs",
+          "range": {
+            "start": "pub(super) fn logout(&self) -> Result<(), String> {",
+            "end": "\"Disconnected on this computer. Revoke the Vapor connection at https://openrouter.ai/settings/keys.\""
           }
         },
         {

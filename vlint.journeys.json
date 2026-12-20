@@ -701,6 +701,11 @@
           "action": "Follow OpenRouter and copy the command for checking credits.",
           "expect": "The guide separates sign-in, usage and starting a session. The copied command only checks usage.",
           "image": "router-phone.png"
+        },
+        {
+          "action": "Find out how to retire the API key you entered with Vapor 0.7.76.",
+          "expect": "The note separates local sign-out from revocation and links to OpenRouter’s API key settings.",
+          "image": "key-phone.png"
         }
       ],
       "run": [
