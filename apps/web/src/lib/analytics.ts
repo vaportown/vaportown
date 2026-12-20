@@ -22,6 +22,7 @@
  *   The user agent string is never sent; the proxy filters bots by the request header.
  */
 
+import type { BenchmarkAction, Landing, SNAPSHOT } from "../data/aicharts";
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
 import { maskMusicPaths, normalizeSitePath } from "../data/site-attribution";
 
@@ -367,6 +368,36 @@ export async function trackEvent(
     timestamp: new Date().toISOString(),
   });
   await send(batch);
+}
+
+// Use neither the ordinary tab identity nor its page context for this handoff.
+// The receiving site only needs aggregate counts for each public selection.
+export async function trackBenchmarkAction(
+  action: BenchmarkAction,
+  landing: Landing,
+  snapshot: typeof SNAPSHOT,
+): Promise<void> {
+  if (suspended || typeof window === "undefined") return;
+  const epoch = identityEpoch;
+  const cfg = await loadAnalyticsConfig();
+  if (!cfg.enabled || epoch !== identityEpoch || suspended || isDoNotTrackEnabled()) return;
+  const properties = {
+    app: "vaportown-web", $lib: "vaportown-web", site_id: "vaportown", $process_person_profile: false,
+    action, placement: landing.placement, model: landing.model, other_model: landing.other,
+    layout: window.innerWidth <= 700 ? "narrow" : "wide", snapshot,
+  };
+  const event = {
+    event: "aicharts_action", distinct_id: randomAnonId(), uuid: newUuid(), properties,
+    timestamp: new Date().toISOString(),
+  };
+  try {
+    await fetch(TELEMETRY_ENDPOINT, {
+      method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true,
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ batch: [event] }),
+    });
+  } catch {
+    // A refused telemetry request must leave the calculation and copy action intact.
+  }
 }
 
 export function trackPageView(pathname: string): void {

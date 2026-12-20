@@ -12,6 +12,7 @@
  * it to that client's `events`. Pure data: no I/O, safe in the browser bundle.
  */
 
+import { BENCHMARK_ACTIONS, CALCULATOR_MODELS, COMPARISON_MODELS, PLACEMENTS, SNAPSHOT } from "./aicharts";
 import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer } from "./site-attribution";
 
 export { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer };
@@ -253,6 +254,17 @@ const WEB_CLIENT: TelemetryClient = {
         nav_type: enumOf("navigate", "reload", "back_forward", "prerender"),
       },
     },
+    aicharts_action: {
+      summary: "A link from aicharts opened matching models, a reader changed a workload, or a launch command copied successfully. Each event uses a fresh anonymous ID and omits entered values and copied text.",
+      props: {
+        action: enumOf(...BENCHMARK_ACTIONS),
+        placement: enumOf(...PLACEMENTS),
+        model: enumOf(...new Set([...CALCULATOR_MODELS, ...COMPARISON_MODELS])),
+        other_model: enumOf(...COMPARISON_MODELS),
+        layout: enumOf("narrow", "wide"),
+        snapshot: enumOf(SNAPSHOT),
+      },
+    },
     install_command_copied: {
       summary: "Some Copy buttons report the command’s target and language after a successful copy. They omit the copied text.",
       props: {
@@ -296,5 +308,8 @@ export function telemetryClientForApp(app: unknown): TelemetryClient | undefined
 export function allowedProps(client: TelemetryClient, event: string): ReadonlySet<string> | undefined {
   if (!Object.hasOwn(client.events, event)) return undefined;
   const spec = client.events[event]!;
+  if (event === "aicharts_action") {
+    return new Set(["app", "site_id", "$lib", "$process_person_profile", ...Object.keys(spec.props)]);
+  }
   return new Set([...Object.keys(client.common), ...Object.keys(spec.props)]);
 }

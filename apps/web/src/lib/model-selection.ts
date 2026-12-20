@@ -4,6 +4,7 @@
 import {
   filterAndSortModels,
   formatShortUsd,
+  hasTrialPrices, priceCoverage,
   formatWarmTurnUsd,
   HARNESS_META,
   metricCostUsd,
@@ -51,6 +52,9 @@ export function comparisonNote({ pair: [first, second], metric }: ModelCompariso
   if (first.terminalBenchVersion !== second.terminalBenchVersion) {
     return "These runs use different versions of Terminal-Bench. The scores cover different test conditions.";
   }
+  if (first.terminalBenchTrials !== second.terminalBenchTrials || first.terminalBenchTrials !== 330) {
+    return "These runs lack a shared set of 330 attempts. Check the individual results.";
+  }
   // Use the precision shown in the columns so a reader can reproduce the difference.
   const tenths = (m: CodingModelRecord) => Math.round(m.terminalBenchPct * 10 + 1e-9);
   const points = (tenths(first) - tenths(second)) / 10;
@@ -61,6 +65,10 @@ export function comparisonNote({ pair: [first, second], metric }: ModelCompariso
     `scored ${Math.abs(points).toFixed(1)} ${Math.abs(points) === 1 ? "point" : "points"} ${points > 0 ? "higher" : "lower"}`;
   const amount = metric === "benchmark" ? formatShortUsd(Math.abs(cost)) : formatWarmTurnUsd(Math.abs(cost));
   const difference = !cost ? "the same" : `${amount} ${cost > 0 ? "more" : "less"}`;
-  const spend = metric === "benchmark" ? `cost ${difference} per problem` : `would cost ${difference} per warm turn`;
+  if (metric === "benchmark" && ![first, second].every(hasTrialPrices)) {
+    const missing = [first, second].filter(m => !hasTrialPrices(m)).map(m => `${m.shortLabel} ${priceCoverage(m)}`);
+    return `${first.name} ${score}. The board reports means with partial trial prices (${missing.join(", ")}). Compare a warm turn for a fixed workload.`;
+  }
+  const spend = metric === "benchmark" ? `cost ${difference} per attempt` : `would cost ${difference} per warm turn`;
   return `${first.name} ${score} and ${spend}.`;
 }

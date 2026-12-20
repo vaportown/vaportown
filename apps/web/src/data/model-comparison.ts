@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { REVIEWED_RUNS, REVIEW_URL } from "./model-snapshot";
 import { TRAIL_CHECK, TRAIL_MONTH } from "./product";
 import type { CodingHarnessId } from "./harnesses";
 export { HARNESS_META, type CodingHarnessId } from "./harnesses";
@@ -19,14 +20,18 @@ export interface CodingModelRecord {
   readonly terminalBenchPct: number;
   readonly terminalBenchCi95: number;
   readonly terminalBenchVersion: "4.0" | "4.1";
+  readonly originalVersion: "4.0" | "4.1";
+  readonly originalSuccesses: number;
+  readonly gradeUrl: string;
+  readonly pricedTrials: number;
   readonly terminalBenchEffort: "high" | "xhigh" | "max";
   readonly terminalBenchTrials: number;
   readonly successes: number;
   readonly totalCostUsd: number;
   readonly solvedInFive: number;
   readonly agentVersion: string;
-  readonly costPerProblemUsd: number;
-  readonly outputTokensPerProblem: number;
+  readonly costPerAttemptUsd: number;
+  readonly outputTokensPerAttempt: number;
   readonly mirrorCodePct: number | null;
   readonly inputUsdPerM: number;
   readonly cacheReadUsdPerM: number;
@@ -56,7 +61,6 @@ export interface HarnessSetupGuide {
 export { COMPARISON_SNAPSHOT_DATE } from "./model-nav";
 
 export const BENCHMARK_PROBLEMS = 66;
-const SUBMISSIONS = "https://github.com/harbor-framework/terminal-bench/blob/8d13a232511b6eb7ce4e2b68ec0decd53df72cc5/leaderboard/submissions";
 
 export const MODELS_INDEX_TITLE = "Coding models for Claude Code, Codex, and Antigravity";
 
@@ -68,7 +72,7 @@ export const COMPARISON_SOURCES: readonly (readonly [label: string, href: string
   [
     "Terminal-Bench leaderboard (Apache-2.0)",
     "https://github.com/harbor-framework/terminal-bench/tree/main/leaderboard",
-    "66 terminal problems, at least five trials per problem (330 trials), submitted in each provider's coding CLI.",
+    "Each setup attempted 66 problems five times in a provider CLI. Each row links to its submission and 4.1 grade.",
   ],
   [
     "Epoch AI Capabilities & benchmarking (CC BY 4.0)",
@@ -81,372 +85,150 @@ export const COMPARISON_SOURCES: readonly (readonly [label: string, href: string
     "Standard API list rates per million input, cached input, and output tokens.",
   ],
   [
-    "aicharts release dataset",
-    "https://aicharts.io/api/releases",
-    "Aggregates the three sources into one JSON catalog refreshed five times daily.",
+    "aicharts release data",
+    REVIEW_URL,
+    "The dated catalog connects each submission to its grade, token prices, and MirrorCode results.",
+  ],
+  [
+    "Terminal-Bench 4.1 grades",
+    "https://www.tbench.ai/news/terminal-bench-4-1",
+    "The publisher rescored earlier attempts. The original submission keeps its agent version and effort.",
   ],
 ];
 
-// Compute rates from counts and totals so we round once, at display precision.
-const runs: readonly Omit<CodingModelRecord, "terminalBenchPct" | "costPerProblemUsd">[] = [
+// Keep launch commands and plans local. scripts/model-snapshot.mjs validates the
+// source of every benchmark result and rate against a single pinned review.
+const runs: readonly Omit<CodingModelRecord, "terminalBenchPct" | "costPerAttemptUsd">[] = [
   {
-    slug: "gpt-6-3-astra",
-    name: "GPT-6.3 Astra",
+    ...REVIEWED_RUNS["gpt-6-3-astra"],
     shortLabel: "GPT-6.3 Astra",
     vendor: "OpenAI",
     harnessId: "codex",
-    harnessLabel: "Codex",
-    releaseDate: "2026-12-11",
-    terminalBenchCi95: 2.1,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 225,
-    totalCostUsd: 1653.02,
-    solvedInFive: 49,
-    agentVersion: "0.177.1",
-    outputTokensPerProblem: 49_516,
-    mirrorCodePct: null,
-    inputUsdPerM: 8,
-    cacheReadUsdPerM: 0.4,
-    outputUsdPerM: 40,
-    maxInputTokens: 922_000,
     planNote: "ChatGPT Plus or Pro (limits vary by tier)",
     cliCommand: "codex -m gpt-6.3-astra",
     vaporCommand: "vapor codex -m gpt-6.3-astra",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
-    aichartsUrl: "https://aicharts.io/models/gpt-6-3-astra",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-12-12-4-1-0-openai-gpt-6-3-astra-max-codex.json",
     labelOffset: [10, -10],
   },
   {
-    slug: "claude-fable-5-2",
-    name: "Claude Fable 5.2",
+    ...REVIEWED_RUNS["claude-fable-5-2"],
     shortLabel: "Fable 5.2",
     vendor: "Anthropic",
     harnessId: "claude-code",
-    harnessLabel: "Claude Code",
-    releaseDate: "2026-11-09",
-    terminalBenchCi95: 2.85,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 217,
-    totalCostUsd: 16492.76,
-    solvedInFive: 52,
-    agentVersion: "2.1.321",
-    outputTokensPerProblem: 491_352,
-    mirrorCodePct: 98.9,
-    inputUsdPerM: 8,
-    cacheReadUsdPerM: 0.2,
-    outputUsdPerM: 40,
-    maxInputTokens: 1_000_000,
     planNote: "Eligible Claude plans (weekly share)",
     cliCommand: "claude --model fable",
     vaporCommand: "vapor claude --model fable",
     pricingGuideSlug: "claude-code-pricing-and-token-rates",
-    aichartsUrl: "https://aicharts.io/models/claude-fable-5-2",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-10-anthropic-claude-fable-5-2-max-claude-code.json",
     labelOffset: [-10, -12],
   },
   {
-    slug: "claude-opus-5-5",
-    name: "Claude Opus 5.5",
+    ...REVIEWED_RUNS["claude-opus-5-5"],
     shortLabel: "Opus 5.5",
     vendor: "Anthropic",
     harnessId: "claude-code",
-    harnessLabel: "Claude Code",
-    releaseDate: "2026-09-22",
-    terminalBenchCi95: 3.11,
-    terminalBenchVersion: "4.0",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 214,
-    totalCostUsd: 4718.65,
-    solvedInFive: 52,
-    agentVersion: "2.1.284",
-    outputTokensPerProblem: 269_135,
-    mirrorCodePct: 95.6,
-    inputUsdPerM: 4,
-    cacheReadUsdPerM: 0.2,
-    outputUsdPerM: 20,
-    maxInputTokens: 1_000_000,
     planNote: "Claude Pro, Max, or Ultra",
     cliCommand: "claude --model opus",
     vaporCommand: "vapor claude --model opus",
     pricingGuideSlug: "claude-opus-and-sonnet-api-pricing",
-    aichartsUrl: "https://aicharts.io/models/claude-opus-5-5",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-09-30-anthropic-claude-opus-5-5-max-claude-code.json",
     labelOffset: [10, -8],
   },
   {
-    slug: "gemini-4-carbon",
-    name: "Gemini 4 Carbon",
+    ...REVIEWED_RUNS["gemini-4-carbon"],
     shortLabel: "Gemini 4 Carbon",
     vendor: "Google",
     harnessId: "antigravity",
-    harnessLabel: "Antigravity",
-    releaseDate: "2026-10-28",
-    terminalBenchCi95: 3.23,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "high",
-    terminalBenchTrials: 330,
-    successes: 213,
-    totalCostUsd: 1358.25,
-    solvedInFive: 52,
-    agentVersion: "1.5.7",
-    outputTokensPerProblem: 166_082,
-    mirrorCodePct: null,
-    inputUsdPerM: 4,
-    cacheReadUsdPerM: 0.2,
-    outputUsdPerM: 20,
-    maxInputTokens: 1_048_576,
     planNote: "Google AI Pro or Ultra (grouped limits)",
     cliCommand: "agy --model gemini-4-carbon-high",
     vaporCommand: "vapor agy --model gemini-4-carbon-high",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
-    aichartsUrl: "https://aicharts.io/models/gemini-4-carbon",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-14-4-1-0-gemini-gemini-4-carbon-high-antigravity-cli.json",
     labelOffset: [-10, 16],
   },
   {
-    slug: "claude-sonnet-5-5",
-    name: "Claude Sonnet 5.5",
+    ...REVIEWED_RUNS["claude-sonnet-5-5"],
     shortLabel: "Sonnet 5.5",
     vendor: "Anthropic",
     harnessId: "claude-code",
-    harnessLabel: "Claude Code",
-    releaseDate: "2026-09-28",
-    terminalBenchCi95: 2.94,
-    terminalBenchVersion: "4.0",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 204,
-    totalCostUsd: 7333.64,
-    solvedInFive: 51,
-    agentVersion: "2.1.284",
-    outputTokensPerProblem: 565_388,
-    mirrorCodePct: 97.8,
-    inputUsdPerM: 2,
-    cacheReadUsdPerM: 0.1,
-    outputUsdPerM: 10,
-    maxInputTokens: 1_000_000,
     planNote: "Claude Pro, Max, or Ultra",
     cliCommand: "claude --model sonnet",
     vaporCommand: "vapor claude --model sonnet",
     pricingGuideSlug: "claude-opus-and-sonnet-api-pricing",
-    aichartsUrl: "https://aicharts.io/models/claude-sonnet-5-5",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-09-30-anthropic-claude-sonnet-5-5-max-claude-code.json",
     labelOffset: [-10, 16],
   },
   {
-    slug: "gpt-6-2-sol",
-    name: "GPT-6.2 Sol",
+    ...REVIEWED_RUNS["gpt-6-2-sol"],
     shortLabel: "GPT-6.2 Sol",
     vendor: "OpenAI",
     harnessId: "codex",
-    harnessLabel: "Codex",
-    releaseDate: "2026-11-17",
-    terminalBenchCi95: 2.75,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 203,
-    totalCostUsd: 349.16,
-    solvedInFive: 48,
-    agentVersion: "0.169.0",
-    outputTokensPerProblem: 48_561,
-    mirrorCodePct: 70.0,
-    inputUsdPerM: 2,
-    cacheReadUsdPerM: 0.1,
-    outputUsdPerM: 10,
-    maxInputTokens: 922_000,
     planNote: "ChatGPT Plus or Pro (shared allowance)",
     cliCommand: "codex -m gpt-6.2-sol",
     vaporCommand: "vapor codex -m gpt-6.2-sol",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
-    aichartsUrl: "https://aicharts.io/models/gpt-6-2-sol",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-17-4-1-0-gpt-6-2-sol-max-codex.json",
     labelOffset: [-10, -10],
   },
   {
-    slug: "gemini-4-neon",
-    name: "Gemini 4 Neon",
+    ...REVIEWED_RUNS["gemini-4-neon"],
     shortLabel: "Gemini 4 Neon",
     vendor: "Google",
     harnessId: "antigravity",
-    harnessLabel: "Antigravity",
-    releaseDate: "2026-11-18",
-    terminalBenchCi95: 2.85,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "xhigh",
-    terminalBenchTrials: 330,
-    successes: 202,
-    totalCostUsd: 1922.24,
-    solvedInFive: 50,
-    agentVersion: "1.5.12",
-    outputTokensPerProblem: 173_583,
-    mirrorCodePct: 61.1,
-    inputUsdPerM: 3,
-    cacheReadUsdPerM: 0.15,
-    outputUsdPerM: 15,
-    maxInputTokens: 1_048_576,
     planNote: "Google AI Pro or Ultra (grouped limits)",
     cliCommand: "agy --model gemini-4-neon-xhigh",
     vaporCommand: "vapor agy --model gemini-4-neon-xhigh",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
-    aichartsUrl: "https://aicharts.io/models/gemini-4-neon",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-20-4-1-0-gemini-gemini-4-neon-xhigh-antigravity-cli.json",
     labelOffset: [10, 14],
   },
   {
-    slug: "gemini-4-hydrogen",
-    name: "Gemini 4 Hydrogen",
+    ...REVIEWED_RUNS["gemini-4-hydrogen"],
     shortLabel: "Hydrogen",
     vendor: "Google",
     harnessId: "antigravity",
-    harnessLabel: "Antigravity",
-    releaseDate: "2026-11-12",
-    terminalBenchCi95: 2.97,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "high",
-    terminalBenchTrials: 330,
-    successes: 186,
-    totalCostUsd: 784.24,
-    solvedInFive: 46,
-    agentVersion: "1.5.7",
-    outputTokensPerProblem: 119_482,
-    mirrorCodePct: null,
-    inputUsdPerM: 1.5,
-    cacheReadUsdPerM: 0.075,
-    outputUsdPerM: 7.5,
-    maxInputTokens: 1_048_576,
     planNote: "Google AI Pro or Ultra (grouped limits)",
     cliCommand: "agy --model gemini-4-hydrogen-high",
     vaporCommand: "vapor agy --model gemini-4-hydrogen-high",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
-    aichartsUrl: "https://aicharts.io/models/gemini-4-hydrogen",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-13-4-1-0-gemini-gemini-4-hydrogen-high-antigravity-cli.json",
     labelOffset: [-10, -8],
   },
   {
-    slug: "gemini-4-argon",
-    name: "Gemini 4 Argon",
+    ...REVIEWED_RUNS["gemini-4-argon"],
     shortLabel: "Argon",
     vendor: "Google",
     harnessId: "antigravity",
-    harnessLabel: "Antigravity",
-    releaseDate: "2026-09-30",
-    terminalBenchCi95: 2.85,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "high",
-    terminalBenchTrials: 330,
-    successes: 183,
-    totalCostUsd: 1108.98,
-    solvedInFive: 43,
-    agentVersion: "1.5.2",
-    outputTokensPerProblem: 162_988,
-    mirrorCodePct: 58.9,
-    inputUsdPerM: 4,
-    cacheReadUsdPerM: 0.2,
-    outputUsdPerM: 20,
-    maxInputTokens: 1_048_576,
     planNote: "Google AI Pro or Ultra (check agy models)",
     cliCommand: null,
     vaporCommand: null,
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
-    aichartsUrl: "https://aicharts.io/models/gemini-4-argon",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-13-4-1-0-gemini-4-argon-high-antigravity-cli-regrade.json",
     labelOffset: [10, 14],
   },
   {
-    slug: "gpt-6-1-terra",
-    name: "GPT-6.1 Terra",
+    ...REVIEWED_RUNS["gpt-6-1-terra"],
     shortLabel: "GPT-6.1 Terra",
     vendor: "OpenAI",
     harnessId: "codex",
-    harnessLabel: "Codex",
-    releaseDate: "2026-10-26",
-    terminalBenchCi95: 3.09,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 176,
-    totalCostUsd: 874.44,
-    solvedInFive: 44,
-    agentVersion: "0.164.0",
-    outputTokensPerProblem: 100_138,
-    mirrorCodePct: 76.7,
-    inputUsdPerM: 1,
-    cacheReadUsdPerM: 0.05,
-    outputUsdPerM: 5,
-    maxInputTokens: 922_000,
     planNote: "ChatGPT Plus or Pro (shared allowance)",
     cliCommand: "codex -m gpt-6.1-terra",
     vaporCommand: "vapor codex -m gpt-6.1-terra",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
-    aichartsUrl: "https://aicharts.io/models/gpt-6-1-terra",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-12-4-1-0-gpt-6-1-terra-max-codex-regrade.json",
     labelOffset: [10, 14],
   },
   {
-    slug: "claude-haiku-5-5",
-    name: "Claude Haiku 5.5",
+    ...REVIEWED_RUNS["claude-haiku-5-5"],
     shortLabel: "Haiku 5.5",
     vendor: "Anthropic",
     harnessId: "claude-code",
-    harnessLabel: "Claude Code",
-    releaseDate: "2026-10-07",
-    terminalBenchCi95: 3.61,
-    terminalBenchVersion: "4.1",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 132,
-    totalCostUsd: 952.47,
-    solvedInFive: 40,
-    agentVersion: "2.1.311",
-    outputTokensPerProblem: 386_483,
-    mirrorCodePct: 78.9,
-    inputUsdPerM: 0.1,
-    cacheReadUsdPerM: 0.01,
-    outputUsdPerM: 0.5,
-    maxInputTokens: 1_000_000,
     planNote: "Claude Pro, Max, or Ultra",
     cliCommand: "claude --model claude-haiku-5-5",
     vaporCommand: "vapor claude --model claude-haiku-5-5",
     pricingGuideSlug: "claude-code-pricing-and-token-rates",
-    aichartsUrl: "https://aicharts.io/models/claude-haiku-5-5",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-12-4-1-0-haiku-5-5-max-claude-code-regrade.json",
     labelOffset: [10, 4],
   },
   {
-    slug: "gpt-6-luna",
-    name: "GPT-6 Luna",
+    ...REVIEWED_RUNS["gpt-6-luna"],
     shortLabel: "GPT-6 Luna",
     vendor: "OpenAI",
     harnessId: "codex",
-    harnessLabel: "Codex",
-    releaseDate: "2026-09-22",
-    terminalBenchCi95: 2.72,
-    terminalBenchVersion: "4.0",
-    terminalBenchEffort: "max",
-    terminalBenchTrials: 330,
-    successes: 54,
-    totalCostUsd: 72.14,
-    solvedInFive: 20,
-    agentVersion: "0.159.0",
-    outputTokensPerProblem: 137_851,
-    mirrorCodePct: 26.7,
-    inputUsdPerM: 0.1,
-    cacheReadUsdPerM: 0.01,
-    outputUsdPerM: 0.5,
-    maxInputTokens: 922_000,
     planNote: "ChatGPT Plus or Pro (shared allowance)",
     cliCommand: "codex -m gpt-6-luna",
     vaporCommand: "vapor codex -m gpt-6-luna",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
-    aichartsUrl: "https://aicharts.io/models/gpt-6-luna",
-    terminalBenchSourceUrl: SUBMISSIONS + "/2026-09-30-openai-gpt-6-luna-max-codex.json",
     labelOffset: [10, -8],
   },
 ];
@@ -454,15 +236,29 @@ const runs: readonly Omit<CodingModelRecord, "terminalBenchPct" | "costPerProble
 export const CODING_MODELS: readonly CodingModelRecord[] = runs.map(run => ({
   ...run,
   terminalBenchPct: 100 * run.successes / run.terminalBenchTrials,
-  costPerProblemUsd: Math.round(run.totalCostUsd * 100 / run.terminalBenchTrials) / 100,
+  costPerAttemptUsd: run.totalCostUsd / run.terminalBenchTrials,
 }));
+
+export function hasTrialPrices(model: CodingModelRecord): boolean {
+  return model.pricedTrials === model.terminalBenchTrials;
+}
+
+export function priceCoverage(model: CodingModelRecord): string {
+  return `${model.pricedTrials}/${model.terminalBenchTrials}`;
+}
+
+export function gradeHistory(model: CodingModelRecord): string {
+  return model.originalVersion === model.terminalBenchVersion
+    ? `${model.successes} passes on ${model.terminalBenchVersion}`
+    : `${model.originalSuccesses} on ${model.originalVersion} → ${model.successes} on ${model.terminalBenchVersion}`;
+}
 
 export function costPerPass(model: CodingModelRecord): number {
   return model.totalCostUsd / model.successes;
 }
 
 export const MODELS_INDEX_LEAD =
-  `Compare Terminal-Bench pass rates and API costs for ${CODING_MODELS.length} models. Pick two to check token prices and copy a launch command.`;
+  `Compare ${CODING_MODELS.length} selected setups by Terminal-Bench 4.1 pass rate and API rates. Pick two to check token prices and copy a launch command.`;
 
 export interface DecisionPattern {
   readonly heading: string;
@@ -471,18 +267,19 @@ export interface DecisionPattern {
   readonly linkHref: string;
 }
 
+const scoreFor = (slug: string) => formatPct(CODING_MODELS.find(model => model.slug === slug)!.terminalBenchPct);
 export const MODEL_DECISION_PATTERNS: readonly DecisionPattern[] = [
   {
-    heading: "Highest benchmark score",
+    heading: "Highest pass rate in this group",
     summary:
-      "GPT-6.3 Astra leads Terminal-Bench at 68.2% ($5.01 per problem in Codex). Claude Fable 5.2 hits 65.8% ($49.98 per problem) and 98.9% on MirrorCode.",
+      `GPT-6.3 Astra passed ${scoreFor("gpt-6-3-astra")} of attempts in Codex. Claude Fable 5.2 and Opus 5.5 tied at ${scoreFor("claude-fable-5-2")} in Claude Code. Check which problems each setup passed.`,
     linkLabel: "Compare Astra and Fable on aicharts",
     linkHref: "https://aicharts.io/compare/gpt-6-3-astra-vs-claude-fable-5-2",
   },
   {
-    heading: "Lowest spend near the top",
+    heading: "When few trial prices are visible",
     summary:
-      "GPT-6.2 Sol passes 61.5% of Terminal-Bench for $1.06 per problem (48.6k output tokens). Gemini 4 Carbon reaches 64.5% at $4.12 in Antigravity.",
+      `Sol passed ${scoreFor("gpt-6-2-sol")} of attempts and Carbon passed ${scoreFor("gemini-4-carbon")}. Only ${priceCoverage(CODING_MODELS.find(model => model.slug === "gpt-6-2-sol")!)} Sol trials show prices. Use your token counts to compare costs.`,
     linkLabel: "Compare Sol and Carbon on aicharts",
     linkHref: "https://aicharts.io/compare/gpt-6-2-sol-vs-gemini-4-carbon",
   },
@@ -586,7 +383,7 @@ export function metricCostUsd(
   model: CodingModelRecord,
   metric: ComparisonCostMetric,
 ): number {
-  return metric === "benchmark" ? model.costPerProblemUsd : computeWarmTurnUsd(model);
+  return metric === "benchmark" ? model.costPerAttemptUsd : computeWarmTurnUsd(model);
 }
 
 /**
@@ -597,7 +394,9 @@ export function computeCostFrontier(
   models: readonly CodingModelRecord[],
   metric: ComparisonCostMetric,
 ): CodingModelRecord[] {
-  const sorted = [...models].sort(
+  // A board mean with missing trial prices can be plotted, but it must
+  // neither set the cost frontier nor disqualify a complete result.
+  const sorted = models.filter(m => metric !== "benchmark" || hasTrialPrices(m)).sort(
     (a, b) =>
       metricCostUsd(a, metric) - metricCostUsd(b, metric) ||
       b.terminalBenchPct - a.terminalBenchPct,
@@ -623,12 +422,12 @@ export function filterAndSortModels(
       : CODING_MODELS.filter((m) => m.harnessId === harness);
   return filtered.sort((a, b) => {
     if (sortBy === "benchmarkCost") {
-      return a.costPerProblemUsd - b.costPerProblemUsd || b.terminalBenchPct - a.terminalBenchPct;
+      return a.costPerAttemptUsd - b.costPerAttemptUsd || b.terminalBenchPct - a.terminalBenchPct;
     }
     if (sortBy === "warmTurnCost") {
       return computeWarmTurnUsd(a) - computeWarmTurnUsd(b) || b.terminalBenchPct - a.terminalBenchPct;
     }
-    return b.terminalBenchPct - a.terminalBenchPct || a.costPerProblemUsd - b.costPerProblemUsd;
+    return b.terminalBenchPct - a.terminalBenchPct;
   });
 }
 

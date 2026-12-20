@@ -652,9 +652,9 @@ try {
   assert.equal(await page.locator("#rankings tbody tr").count(), 4);
   assert.match(await page.locator(".vt-x-axis").innerText(), /warm turn/);
   await agents.getByRole("button", { name: /^All/ }).click();
-  await page.getByRole("radio", { name: "Per problem" }).click();
+  await page.getByRole("radio", { name: "Per attempt" }).click();
   assert.equal(await page.locator("#rankings tbody tr").count(), 12);
-  assert.match(await page.locator(".vt-x-axis").innerText(), /per problem/);
+  assert.match(await page.locator(".vt-x-axis").innerText(), /per attempt/);
   await assertNoOverflow(page, "/models desktop");
   await openInteractivePage(page, `${origin}/models/claude-code-pricing-and-token-rates`);
   await page

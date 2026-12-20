@@ -14586,9 +14586,37 @@
       "maxAgeDays": 30
     },
     "site.telemetry": {
-      "statement": "Site analytics group unlisted Music addresses, keep some paths by shape, and attach attribution fields when available. The proxy can preserve an asset name and its stack location in a website error. Page URLs omit the query string. Campaign tags can travel separately. Selected Copy buttons report the target and language after a successful copy and omit the copied text.",
-      "review": "Compare a page view, identify event, and script failure. Try an absent campaign, a direct visit, a nonexistent docs slug, an unknown route, and a score with parentheses. Check the request and the forwarded batch for the score. Compare the generated tables and additional fields with the allowlist. Compare the command text, target, and language passed to the Copy button from the terminal and code block. Copy a Browser example, try a failed copy and a button without a target, and compare the browser payload with the proxy output. Use a URL with a campaign tag, another query field, and a fragment.",
+      "statement": "Site analytics group unlisted Music addresses, keep some paths by shape, and attach attribution fields when available. The proxy can preserve an asset name and its stack location in a website error. Page URLs omit the query string. Campaign tags can travel separately. Selected Copy buttons report the target and language after a successful copy and omit the copied text. Matched links from aicharts report a public selection and action with a fresh anonymous ID and omit workload inputs.",
+      "review": "Compare a page view, identify event, and script failure. Try an absent campaign, a direct visit, a nonexistent docs slug, an unknown route, and a score with parentheses. Check the request and the forwarded batch for the score. Compare the generated tables and additional fields with the allowlist. Compare the command text, target, and language passed to the Copy button from the terminal and code block. Copy a Browser example, try a failed copy and a button without a target, and compare the browser payload with the proxy output. Use a URL with a campaign tag, another query field, and a fragment. Try matching and duplicate model links, a failed copy, changes to turns and cache reads, and both privacy signals. Inspect the fields sent and retained.",
       "sources": [
+        {
+          "path": "apps/web/src/lib/analytics.ts",
+          "range": {
+            "start": "export async function trackBenchmarkAction(",
+            "end": "// A refused telemetry request must leave the calculation and copy action intact."
+          }
+        },
+        {
+          "path": "apps/web/src/lib/use-benchmark-actions.ts",
+          "range": {
+            "start": "const seen = new Set<string>();",
+            "end": "if (landing) record(landing, landing.other ? \"command_copied\" : \"workload_edited\");"
+          }
+        },
+        {
+          "path": "apps/web/src/data/aicharts.ts",
+          "range": {
+            "start": "export const COMPARISON_MODELS = [",
+            "end": "export const SNAPSHOT = \"2026-12-20\";"
+          }
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "range": {
+            "start": "if (event === \"aicharts_action\") {",
+            "end": "return new Set([\"app\", \"site_id\", \"$lib\", \"$process_person_profile\", ...Object.keys(spec.props)]);"
+          }
+        },
         {
           "path": "apps/web/src/data/site-attribution.ts"
         },
@@ -14690,7 +14718,7 @@
         },
         {
           "path": "apps/web/src/components/CodeBlock.tsx",
-          "line": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}"
+          "line": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} onCopied={onCopied} copyEventTarget={copyEventTarget} />}"
         },
         {
           "path": "apps/web/src/components/CodeCopyButton.tsx",
@@ -14717,7 +14745,8 @@
         "The site accepts these events",
         "local machine names",
         "The page URL omits",
-        "Some Copy buttons report"
+        "Some Copy buttons report",
+        "A link from aicharts opened matching models"
       ],
       "terms": [
         "site counts",

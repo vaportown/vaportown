@@ -2088,7 +2088,7 @@
         },
         {
           "action": "Press Enter on the first model.",
-          "expect": "The picker groups models by agent and shows each pass rate and cost per problem.",
+          "expect": "The picker groups models by agent and shows each pass rate and cost per attempt.",
           "image": "02-choices.png"
         },
         {
@@ -2103,7 +2103,7 @@
         },
         {
           "action": "Exchange the columns, switch to warm turns and open the overlapping Sol and Sonnet points.",
-          "expect": "The chart offers both models by name. Escape returns focus and selecting Sonnet flags the different benchmark versions.",
+          "expect": "The chart offers both models by name. Escape returns focus and selecting Sonnet compares the two 4.1 scores and warm-turn rates.",
           "image": "05-nearby.png"
         },
         {
@@ -2112,8 +2112,8 @@
           "image": "06-manual-copy.png"
         },
         {
-          "action": "Reopen the saved comparison, show all agents and sort twice by cost per problem.",
-          "expect": "The pair and metric survive the reload. Fable moves to the top when the sort reverses and its frontier label still names the warm turn.",
+          "action": "Reopen the saved comparison, show all agents and sort twice by cost per attempt.",
+          "expect": "The pair and metric survive the reload. Fable moves to the top when the sort reverses. Opus holds the warm-turn frontier at the same score.",
           "image": "07-rankings.png"
         },
         {
@@ -2145,6 +2145,16 @@
           "action": "Copy the first command and follow Compare these models.",
           "expect": "The command launches Sol. The selector opens Sol and Astra with the Codex filter active.",
           "image": "13-guide-pair.png"
+        },
+        {
+          "action": "Open the Astra and Carbon rate link from aicharts.",
+          "expect": "The exact pair opens at warm turn and links to its dated counts. Only a successful copy registers.",
+          "image": "14-from-aicharts.png"
+        },
+        {
+          "action": "Open the Sol calculator, change cache reads and turns, and try a duplicate model.",
+          "expect": "Sol opens with editable example values. A duplicate explains the fallback. Entered values stay in the browser.",
+          "image": "15-calculator.png"
         }
       ],
       "run": [
@@ -2159,6 +2169,9 @@
         "apps/web/src/components/ModelCostChart.tsx",
         "apps/web/src/components/CodeCopyButton.tsx",
         "apps/web/src/data/model-comparison.ts",
+        "apps/web/src/data/model-snapshot.ts",
+        "apps/web/src/data/aicharts.ts",
+        "apps/web/src/lib/use-benchmark-actions.ts",
         "apps/web/src/lib/model-selection.ts",
         "apps/web/src/lib/model-chart.ts",
         "apps/web/src/styles/models.css",

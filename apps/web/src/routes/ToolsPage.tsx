@@ -8,7 +8,9 @@ import { TOOL_GROUPS, filterTools, type ToolGroup } from "../data/tools/director
 import { isSiteOrigin } from "../lib/tool-origin";
 import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../data/product";
 import { TRAIL_BENCHMARKS, rateTierLabel, ratesFor } from "../data/tools/rates";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { calculatorModel, calculatorSelection } from "../data/aicharts";
+import { useBenchmarkActions } from "../lib/use-benchmark-actions";
 import { harnessOption } from "../lib/harness-names";
 import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import { CodeBlock } from "../components/CodeBlock";
@@ -138,9 +140,17 @@ function TokenCountField({
 }
 
 function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
+  const search = useRouterState({ select: state => state.location.searchStr });
+  const requested = calculatorSelection(search);
+  const linked = requested.model && AGENT_RATE_MODELS.find(m => calculatorModel(m.id) === requested.model);
+  const recordEdit = useBenchmarkActions(linked ? requested.landing : undefined);
   const defaultPreset = COST_PRESETS[1]!;
   const [presetId, setPresetId] = useState<string>(defaultPreset.id);
-  const [modelId, setModelId] = useState<string>("claude-opus-5-5");
+  const [modelId, setModelId] = useState<string>(linked?.id ?? "claude-opus-5-5");
+  function workloadEdit() {
+    if (modelId === linked?.id) recordEdit();
+    setPresetId("custom");
+  }
   const [activeDays, setActiveDays] = useState<number>(defaultPreset.activeDaysPerMonth);
   const [turnsPerDay, setTurnsPerDay] = useState<number>(defaultPreset.turnsPerDay);
   const [contextTokens, setContextTokens] = useState<number>(
@@ -169,6 +179,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
   function applyPreset(id: string) {
     const found = COST_PRESETS.find((p) => p.id === id);
     if (!found) return;
+    if (found.id !== presetId && modelId === linked?.id) recordEdit();
     setPresetId(found.id);
     setActiveDays(found.activeDaysPerMonth);
     setTurnsPerDay(found.turnsPerDay);
@@ -186,6 +197,18 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
             <ToolReadout label="Monthly API cost">{formatUsd(estimate.monthlyApiCachedUsd, 2)}</ToolReadout>
             <div className="vt-card" id="tool-inputs" tabIndex={-1}>
               <h2 className="vt-step">1 · Workload &amp; model inputs</h2>
+              {(requested.invalid || requested.model && !linked) && (
+                <p className="vt-stat-sub" role="status">
+                  This link has no single supported model. The calculator shows an example. Choose a model below.
+                </p>
+              )}
+              {requested.landing && linked && modelId === linked.id && (
+                <p className="vt-stat-sub" data-benchmark-link>
+                  <a className="sl-link" href={`https://aicharts.io/models/${requested.model}`} referrerPolicy="no-referrer">
+                    {harnessText(linked.label)} on aicharts
+                  </a>. Set your own turns per day and cache hit rate. One benchmark attempt can take many turns.
+                </p>
+              )}
               <div className="vt-preset-row vt-workloads" role="group" aria-label="Workload presets">
                 {COST_PRESETS.map((preset) => (
                   <button
@@ -225,7 +248,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   step={10}
                   value={turnsPerDay}
                   onChange={(e) => {
-                    setPresetId("custom");
+                    workloadEdit();
                     setTurnsPerDay(Number(e.target.value));
                   }}
                 />
@@ -245,7 +268,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   step={1}
                   value={activeDays}
                   onChange={(e) => {
-                    setPresetId("custom");
+                    workloadEdit();
                     setActiveDays(Number(e.target.value));
                   }}
                 />
@@ -258,7 +281,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 min={1_000}
                 max={1_000_000}
                 setCount={(value) => {
-                  setPresetId("custom");
+                  workloadEdit();
                   setContextTokens(value);
                 }}
               />
@@ -269,7 +292,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 min={100}
                 max={128_000}
                 setCount={(value) => {
-                  setPresetId("custom");
+                  workloadEdit();
                   setOutputTokens(value);
                 }}
               />
@@ -288,7 +311,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   step={1}
                   value={cacheHitPct}
                   onChange={(e) => {
-                    setPresetId("custom");
+                    workloadEdit();
                     setCacheHitPct(Number(e.target.value));
                   }}
                 />
@@ -302,7 +325,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <input id="calc-writes" type="range" className="vt-range"
                     min={0} max={100 - cacheHitPct} step={1}
                     value={Math.min(writePct, 100 - cacheHitPct)}
-                    onChange={(e) => { setPresetId("custom"); setWritePct(Number(e.target.value)); }}
+                    onChange={(e) => { workloadEdit(); setWritePct(Number(e.target.value)); }}
                   />
                 </div>
               )}
@@ -1278,6 +1301,8 @@ export function ToolsIndexPage() {
 export function ToolDetailPage({ slug }: { readonly slug: string }) {
   const tool = getToolBySlug(slug);
   const [revision, setRevision] = useState(0);
+  const model = useRouterState({ select: state => slug === "agent-cost-calculator"
+    ? calculatorSelection(state.location.searchStr).model : undefined });
   if (!tool) {
     return (
       <section className="panel t-paper">
@@ -1297,7 +1322,7 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
   return (
     <div className="vt-tool-page">
       <ToolHeader key={slug} tool={tool} onReset={() => setRevision(n => n + 1)} />
-      <ToolBody key={slug + revision} tool={tool} />
+      <ToolBody key={slug + revision + (model ?? "")} tool={tool} />
     </div>
   );
 }
