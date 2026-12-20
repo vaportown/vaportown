@@ -26,7 +26,7 @@
         id="view"
         tabindex="0"
         role="img"
-        aria-label="A voxel island with weather and animals. Drag or use the arrow keys to turn it. Use plus and minus to zoom and Home to reset. With a tool chosen, press Enter to use it at the center."
+        aria-label="A voxel island with weather and animals. Drag or use the arrow keys to turn. Use W, A, S, and D to travel, plus and minus to zoom, and Home to return to the start. With a tool chosen, press Enter to use it at the center."
       ></canvas>
       <section class="pane" id="facts" aria-label="Island">
         <header>
@@ -47,11 +47,11 @@
             <dd data-stat="vapor">0</dd>
             <dt>Cloud</dt>
             <dd data-stat="cloud">0</dd>
-            <dt>Falling rain</dt>
-            <dd data-stat="rain">0</dd>
+            <dt>Snow</dt>
+            <dd data-stat="snow">0</dd>
             <dt class="next">Trees</dt>
             <dd data-stat="trees">0</dd>
-            <dt>Burning voxels</dt>
+            <dt>Burning places</dt>
             <dd data-stat="fire">0</dd>
             <dt>Deer</dt>
             <dd data-stat="deer">0</dd>
@@ -114,8 +114,9 @@
           follow it. Amounts are in voxels.
         </p>
         <p>
-          Choose a tool and drag on the island to paint. Choose <strong>Turn</strong> to move the camera. Scroll or pinch to
-          zoom, and hold Shift to pan. The weather and waves are simplified. The island starts over when you reload.
+          Choose a tool and drag on the island to paint. Choose <strong>Turn</strong> to move the camera. Press W, A, S, and D
+          to travel, or drag with two fingers. Scroll or pinch to zoom, and go close enough to see the voxels in the grass.
+          The weather and waves are simplified. The island starts over when you reload.
         </p>
         <form method="dialog"><button>Close</button></form>
       </dialog>

@@ -1,9 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Act, characterLink, clock, seedOf, Stat, ticksPerSecond, X, Y, Z, type Command, type Reply, type View } from "./model";
+import { Act, characterLink, clock, seedOf, shiftOf, Stat, ticksPerSecond, type Command, type Reply, type View } from "./model";
 import { Renderer } from "./render";
-import { sharpness } from "./sharpness";
+import { firstStep, sharpness, steps } from "./sharpness";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const moved = characterLink(location.search, location.hash);
@@ -23,21 +23,23 @@ function run() {
     document.body.classList.remove("ready");
   };
   let pic: Renderer;
+  const small = matchMedia("(pointer: coarse)").matches, shift = shiftOf(location.search, small), side = 2 ** shift;
   try {
-    pic = new Renderer(canvas, matchMedia("(prefers-reduced-motion: reduce)").matches);
+    pic = new Renderer(canvas, side, matchMedia("(prefers-reduced-motion: reduce)").matches);
   } catch (e) {
     fail(e instanceof Error ? e.message : String(e));
     return;
   }
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "island" });
   const send = (data: Command, transfer: Transferable[] = []) => worker.postMessage(data, transfer);
-  const state: { view: View | null; frames: number; gaps: number[]; costs: number[] } = { view: null, frames: 0, gaps: [], costs: [] };
+  const state: { view: View | null; frames: number; gaps: number[]; costs: number[]; gpu: number[]; checked: Reply | null } = { view: null, frames: 0, gaps: [], costs: [], gpu: [], checked: null };
   let pending: View | null = null, arrived = 0, rate = 1, broken = false;
 
   worker.onerror = () => fail("The island stopped. Reload to grow it again.");
   worker.onmessage = ({ data }: MessageEvent<Reply>) => {
     if (data.t === "failed") fail(data.message);
-    else pending = data;
+    else if (data.t === "view") pending = data;
+    else state.checked = data;
   };
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
@@ -46,21 +48,25 @@ function run() {
     fail("The graphics driver restarted. Reload to see the island.");
   });
 
+  // The camera eases toward where it was asked to go.
+  const cam = pic.cam, home = { yaw: 0.42, pitch: 0.2, far: side * 0.3, x: side * 0.5, y: 0, z: side * 0.5 }, want = { ...home };
+  let settled = false;
+
   // ---- tools ----
-  const radius: Record<number, number> = { [Act.rock]: 4, [Act.fire]: 4, [Act.lava]: 3, [Act.seeds]: 10 };
+  const radius: Record<number, number> = { [Act.rock]: 7, [Act.fire]: 6, [Act.lava]: 5, [Act.seeds]: 20 };
   let tool = -1;
-  const reach = () => radius[tool] ?? 6;
+  const reach = () => radius[tool] ?? 10;
   const tools = [...document.querySelectorAll<HTMLButtonElement>("#tools button")];
   const choose = (next: number) => {
     tool = next;
     pic.aim = [0, 0, 0, 0];
-    if (tool < 0) send({ t: "aim", ray: null });
     canvas.classList.toggle("tool", tool >= 0);
     for (const b of tools) b.setAttribute("aria-pressed", String(Number(b.value) === tool));
   };
   for (const b of tools) b.onclick = () => choose(Number(b.value));
-  const spot = () => 60 + Math.floor(Math.random() * 264);
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#events button")) b.onclick = () => send({ t: "act", kind: Number(b.value), x: spot(), z: spot() });
+  // Sudden things happen where a person is looking.
+  const spot = (middle: number) => Math.round(Math.max(60, Math.min(side - 60, middle + (Math.random() - 0.5) * Math.min(400, want.far * 0.6))));
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#events button")) b.onclick = () => send({ t: "act", kind: Number(b.value), x: spot(cam.x), z: spot(cam.z) });
   const pause = byId<HTMLButtonElement>("pause"), fast = byId<HTMLButtonElement>("fast");
   const pace = (next: number) => {
     rate = next;
@@ -78,18 +84,25 @@ function run() {
   };
 
   // ---- camera and painting ----
-  const cam = pic.cam, touch = new Map<number, PointerEvent>();
+  const touch = new Map<number, PointerEvent>(), held = new Set<string>();
   let painting: PointerEvent | null = null, pointer: PointerEvent | null = null;
+  const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
   const zoom = (k: number) => {
-    cam.zoom = Math.max(0.7, Math.min(9, cam.zoom * k));
+    want.far = clamp(want.far / k, 14, side * 1.5);
   };
   const orbit = (x: number, y: number) => {
-    cam.yaw -= x * 0.006;
-    cam.pitch = Math.max(0.12, Math.min(1.5, cam.pitch + y * 0.005));
+    want.yaw -= x * 0.005;
+    want.pitch = clamp(want.pitch + y * 0.004, -0.12, 1.5);
+  };
+  /** Move the point the camera circles, over the ground. */
+  const walk = (right: number, ahead: number) => {
+    const c = Math.cos(want.yaw), n = Math.sin(want.yaw);
+    want.x = clamp(want.x + right * c - ahead * n, 20, side - 20);
+    want.z = clamp(want.z - right * n - ahead * c, 20, side - 20);
   };
   const pan = (x: number, y: number) => {
-    const k = (pic.scale / pic.px) * (devicePixelRatio || 1), most = { x: X, y: Y, z: Z };
-    for (const [i, a] of (["x", "y", "z"] as const).entries()) cam[a] = Math.max(0, Math.min(most[a], cam[a] - pic.R[i]! * x * k + pic.U[i]! * y * k));
+    const k = (want.far * 2 * pic.tan[1]) / innerHeight;
+    walk(-x * k, (y * k) / Math.max(0.35, Math.sin(want.pitch)));
   };
   const paint = (x: number, y: number) => send({ t: "paint", kind: tool, r: reach(), ray: pic.ray(x, y) });
   canvas.onpointerdown = (e) => {
@@ -109,7 +122,7 @@ function run() {
       const gap = (p: PointerEvent) => Math.max(1, Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY));
       zoom(gap(e) / gap(was));
       pan(x / 2, y / 2);
-    } else if (e.shiftKey || e.buttons === 4) pan(x, y);
+    } else if (e.shiftKey || e.buttons > 1) pan(x, y);
     else orbit(x, y);
     touch.set(e.pointerId, e);
   };
@@ -119,29 +132,33 @@ function run() {
   };
   canvas.onpointerleave = () => {
     pointer = null;
-    if (tool >= 0) send({ t: "aim", ray: null });
   };
   canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    zoom(Math.exp(-e.deltaY * 0.0015));
+    zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.04 : e.ctrlKey ? 0.01 : 0.0015)));
   }, { passive: false });
   canvas.onkeydown = (e) => {
     const turn = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
     if (turn) orbit(turn[0]!, turn[1]!);
     else if (e.key === "Enter" && tool >= 0) paint(innerWidth / 2, innerHeight / 2);
-    else if (e.key === "Home") Object.assign(cam, { yaw: 0.72, pitch: 0.56, zoom: 1, x: X / 2, y: 44, z: Z / 2 });
     else if (e.key === " ") pace(rate ? 0 : 1);
     else return;
     e.preventDefault();
   };
   addEventListener("keydown", (e) => {
+    // macOS reports no key release while Command is down, so a held key would stick.
+    if (e.metaKey) held.clear();
     if (e.metaKey || e.ctrlKey || e.altKey || notes.open) return;
-    const n = Number(e.key);
-    if (n >= 1 && n <= tools.length) choose(Number(tools[n - 1]!.value));
+    const n = Number(e.key), key = e.key.toLowerCase();
+    if ("wasdqe".includes(key) && key.length === 1) held.add(key);
+    else if (n >= 1 && n <= tools.length) choose(Number(tools[n - 1]!.value));
     else if (e.key === "+" || e.key === "=") zoom(1.2);
     else if (e.key === "-") zoom(1 / 1.2);
+    else if (e.key === "Home") Object.assign(want, { ...home, y: want.y });
   });
+  addEventListener("keyup", (e) => held.delete(e.key.toLowerCase()));
+  addEventListener("blur", () => held.clear());
 
   // ---- wind ----
   const pen = dial.getContext("2d")!;
@@ -201,10 +218,10 @@ function run() {
   }
 
   // ---- frames ----
-  const sharpen = sharpness();
+  const fixed = Number(new URLSearchParams(location.search).get("detail"));
+  const ratio = Math.min(devicePixelRatio || 1, 2.5), start = firstStep(innerWidth * innerHeight * ratio * ratio, small), sharpen = sharpness(start);
+  pic.detail = fixed > 0 && fixed <= 1 ? fixed : steps[start]!;
   let last = performance.now();
-  const fixed = Number(new URLSearchParams(location.search).get("px"));
-  if (fixed >= 1 && fixed <= 8) pic.px = Math.round(fixed);
   const keep = (a: number[], n: number) => {
     a.push(n);
     if (a.length > 300) a.shift();
@@ -218,29 +235,45 @@ function run() {
       const v = pending;
       pending = null;
       pic.take(v);
-      v.all = null;
       arrived = now;
       keep(state.costs, v.cost);
       if (!state.view) {
+        Object.assign(cam, want, { y: v.level + 3 });
+      }
+      if (!v.left && !settled) {
+        settled = true;
         notice.hidden = true;
         document.body.classList.add("ready");
       }
       state.view = v;
-      pic.aim = v.aim && tool >= 0 ? [v.aim[0] + 0.5, v.aim[1] + 0.5, v.aim[2] + 0.5, reach()] : [0, 0, 0, 0];
-      send({ t: "drawn", sheet: v.sheet, skin: v.skin }, [v.sheet, v.skin]);
+      pic.aim = v.aim && tool >= 0 ? [...v.aim, reach()] : [0, 0, 0, 0];
+      send({ t: "drawn", buffer: v.buffer }, [v.buffer]);
+      want.y = v.level + 3;
     }
-    if (state.frames % 4 === 0) {
+    const step = Math.min(gap, 60) / 1000, go = want.far * step * 0.9;
+    if (held.size) {
+      walk((Number(held.has("d")) - Number(held.has("a"))) * go, (Number(held.has("w")) - Number(held.has("s"))) * go);
+      want.yaw += (Number(held.has("q")) - Number(held.has("e"))) * step * 1.4;
+    }
+    const ease = 1 - Math.exp(-step * 11);
+    for (const k of ["yaw", "pitch", "x", "z"] as const) cam[k] += (want[k] - cam[k]) * ease;
+    cam.far *= Math.exp(Math.log(want.far / cam.far) * ease);
+    cam.y += (want.y - cam.y) * (1 - Math.exp(-step * 4));
+    // Keep the camera above whatever is beneath it.
+    if (state.view) cam.pitch = Math.max(cam.pitch, Math.asin(clamp((state.view.under + 4 - cam.y) / cam.far, -1, 0.98)));
+    if (state.frames % 3 === 0) {
       if (painting) paint(painting.clientX, painting.clientY);
-      if (pointer && tool >= 0) send({ t: "aim", ray: pic.ray(pointer.clientX, pointer.clientY) });
+      send({ t: "gaze", at: [cam.x, cam.y, cam.z], eye: pic.O, ray: pointer && tool >= 0 ? pic.ray(pointer.clientX, pointer.clientY) : null });
     }
     pic.draw(now, rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0);
+    if (pic.cost) keep(state.gpu, pic.cost);
     if (state.view && state.frames++ % 6 === 0) panel(state.view.stat);
-    if (!fixed && state.view && gap < 500) pic.px = sharpen(gap, pic.px);
+    if (!fixed && settled && gap < 500) pic.detail = steps[sharpen(gap, pic.cost)]!;
     requestAnimationFrame(frame);
   }
   choose(-1);
   pace(new URLSearchParams(location.search).has("hold") ? 0 : 1);
-  send({ t: "start", seed: seedOf(location.search) });
+  send({ t: "start", seed: seedOf(location.search), shift });
   requestAnimationFrame(frame);
-  Object.assign(window, { island: { state, pic, send } });
+  Object.assign(window, { island: { state, pic, send, want } });
 }
