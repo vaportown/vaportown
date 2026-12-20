@@ -25,9 +25,9 @@
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Compared the signed Browser 0.12.7 archive at bf6d355e with the signed 0.12.12 helper from Mac 0.14.71. Both returned 29 matching HTTP and stdio tools, rejected a stale click without acting and accepted a fresh one. Main pages and permitted direct frames supported conditional sign-in. A hidden request stayed pending until aborted and revocation removed support. Verified the separate approval path in the native tests. A CLI reason and an MCP reason survived restart. The ephemeral visit did not. The history replay exercised Command-Y, Agents and older results. The tracked passages on /browser keep their wording. This change adds a site actions section before them and swaps the Teach and Install section themes. The new mentions, vapor-browser login <profile> <url> before op run and op list and op inspect, match the 0.13.29 CLI; login also exists in the pinned 0.12.7 CLI.",
-    "fingerprint": "cfb5614d58b3219148b4d9bda30b46878f6a6932701582f352c5a1e484c2073c"
+    "date": "2026-12-20",
+    "evidence": "The 13 /browser/<site> pages use vapor-browser login <profile> <url> as the sign-in step, with the person signing in themselves in the Browser window. That matches the pinned Browser README. The docs Direct mode section adds one paragraph linking the 13 site pages; no command described by this claim changed. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "8c439d69356456bb6db61f4d8678609c6d0d9ef37dfd5895a3a8147e01ec64b2"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -43,9 +43,9 @@
   },
   "browser.install": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Verified the notarized arm64 release, macOS 14 minimum, CLI link, and installer with --no-agent-rules. The installer and service selection match 0.12.5. Reviewed launchd replacement and idle gates. Preview, upgrade, linked and edited files, and removal passed in two temporary homes. The signed CLI identified a bundled 0.12.3 and standalone 0.12.5 on private ports. Replayed 27 version combinations and six malformed, disconnected, and health replies. The service supplied the pending version. A health reply alone confirmed only the running version. Verified the setup link in HTML and Markdown.",
-    "fingerprint": "0ed417e1c93afac53009537594f5556bff9da68b52369d1d78bdf168fea32022"
+    "date": "2026-12-20",
+    "evidence": "The 13 new /browser/<site> pages repeat the standalone install line curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh and say Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Both match the pinned Browser README Install section. The pages say the installer adds a skill for the agents it finds, which matches the README note about agent rules. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "7936e8fa4e8e4ce217beac5c0e3c9add3997938e4c60c757186b0406b5b365e6"
   },
   "browser.output": {
     "assessment": "supported",
@@ -65,11 +65,17 @@
     "evidence": "At d67f4dba, 39 tests in SessionBrowser, SessionBrowserContext, SessionBrowserStore and SessionBrowserPanel covered tab association, provider changes, selection, removal and drafting. Checked that the phone refers the user to the Mac for pointing. The CLI tutorial and the bundled host retain the same session checks. The picker, session and footer sources agree in Browser 0.12.7 and 0.12.12.",
     "fingerprint": "35b2bfbcd462b6b7e5f40227f3655fd18a5963644b06f73fe63b3ccd20cbe03f"
   },
+  "browser.site-pages": {
+    "assessment": "supported",
+    "date": "2026-12-20",
+    "evidence": "After an independent review, the copy matches the Browser source at 39cc87f. Confirming a write is CLI-only (op confirm; the MCP tools are browser_op_list, browser_op_run, browser_op_prepare), and the FAQ says op confirm shows the plan in the Browser window by default and that approving in chat uses --no-prompt, which relies on the agent. Browser runs one action at a time per site and profile. The Instagram trace says only that opening a thread marks it seen. Read-only sites say reads never post, like, follow, or send, as docs/site-actions.md does. The Instagram description says profiles, not your feed, matching instagram.feed.read@1. The Ahrefs page states a plan that includes the reports is needed, with no cost-saving claim. The reviewer regenerated the vendored JSON byte-identical from 39cc87f; a test checks every example parameter; official API links (X MCP, Instagram Platform, Ahrefs MCP Lite and up, HN API, Telegram, Reddit Responsible Builder Policy) were checked on 2026-12-20. The 13 built pages list all 136 actions. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "3873dbed4ee5e01f2158051ba2a8829021b5470b66828f11858a109dda904327"
+  },
   "browser.sites": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Browser guide pinned at 39cc87f (vapor-browser #180, release 0.13.30). The README Direct mode section says Browser works on any site through the page and that the 13 listed sites also have Direct mode, a set of built-in site actions, with nothing to switch on. skills/vapor-browser/SKILL.md at that commit tells the agent to find site actions with op list, calls them Direct mode, and names all 13 sites. browser-sites.ts lists the same 13 sites with 90 reads and 46 writes from 0.13.29, matching the generated README table (catalog unchanged in 0.13.30). The fresh build of BrowserSites.tsx, browser-docs.ts, and browser.md gives the heading \"Any site works. These 13 also get Direct mode.\", the same counts, write review, recheck, readback, 15-minute plan, and traces. Checked at 1280 px light and dark and at 320 px.",
-    "fingerprint": "72b8dc76d60604577ecfeee0482d4f6dc64cdce6c041e754a42cc19fb0c9c7f0"
+    "evidence": "The /browser site tiles link to the 13 /browser/<site> pages with names, counts, and copy unchanged; tiles keep five equal 224 px columns at 1280 px in Chrome for Testing 159. The docs Direct mode section adds a paragraph linking each site page. Counts come from browser-sites.ts and match the vendored 0.13.30 actions (90 reads, 46 writes) under test. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "4d7db60bafdf49d2564aa4795a7c5a634eabf813677b4558beb528a97c8be4d1"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -715,9 +721,9 @@
   },
   "mcp.settings": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. Verified the project and user locations against all three client references. Ran mcp-config for nine clients including the generic format in temporary homes. Compared the emitted paths and snippets. An unsupported client failed. No client settings were written.",
-    "fingerprint": "f938c438c852373caf7cc1eb39394e0446bf958941e2bddd85330bd59d77c8d8"
+    "date": "2026-12-20",
+    "evidence": "The 13 new /browser/<site> pages run vapor-browser mcp-config --agent claude and list codex, antigravity, cursor, opencode, windsurf, zed, and goose as the other values, the eight named clients in the pinned Browser README Connect an agent table. The generic HTTP option is left to the README. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "74dc4ea9789bac2ee12c6b8d3de01659378c97e956f3ecac63837f6a5a336fac"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1172,8 +1178,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Since the December 17 review, the sitemap gained per-article and measured-limit dates and llms.txt gained three /models pages and two JSON downloads. Source build on seo/subscription-pages, 2026-12-20: tests/integration/worker-http.test.ts passed 7 of 7 (llms.txt, sitemap.xml, Markdown). seo-metadata-pbt passed Markdown negotiation and canonical Link headers for every /models path on vapor.town and vaportown.co. The asset-outage sitemap omits dates for the News hub and the measured-limit pages. Production origins were not checked.",
-    "fingerprint": "6517651df4bcaa04ec544a899a3ee4605b4c0b7e5f9467d12bec78575694e1ae"
+    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass. The Worker routes /browser/<site>.md and lists the pages in its fallback sitemap from a dependency-free slug list that a test keeps equal to the page index; the built llms.txt lists each page with its description, and the Worker's fallback llms.txt leaves them out to keep the Worker bundle under its 451 kB budget (446.57 kB). Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "32a179be7ce3ac68162fd8c8a30a2d94c0c5ac3fe063b3ea0bc6027a65d5b795"
   },
   "site.event-forwarding": {
     "assessment": "supported",

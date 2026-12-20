@@ -47,6 +47,10 @@ const DocsPage = lazyWithRetry(
   () => import("./routes/DocsPage").then((m) => ({ default: m.DocsPage })),
   "DocsPage",
 );
+const BrowserSitePage = lazyWithRetry(
+  () => import("./routes/BrowserSitePage").then((m) => ({ default: m.BrowserSitePage })),
+  "BrowserSitePage",
+);
 const BrowserPage = lazyWithRetry(
   () => import("./routes/BrowserPage").then((m) => ({ default: m.BrowserPage })),
   "BrowserPage",
@@ -298,6 +302,15 @@ const browserRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/browser",
   component: BrowserPage,
+});
+
+const browserSiteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/browser/$site",
+  component: function BrowserSiteView() {
+    const { site } = browserSiteRoute.useParams();
+    return <BrowserSitePage slug={site} />;
+  },
 });
 
 const vaporBrowserRoute = createRoute({
@@ -695,6 +708,7 @@ const routeTree = rootRoute.addChildren([
   downloadRoute,
   pricingRoute,
   privacyRoute,
+  browserSiteRoute,
   compareRoute,
   compareSlugRoute,
   toolsIndexRoute,

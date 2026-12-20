@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { BROWSER_SITE_NAV } from "./browser-site-nav";
 import type { DocPage } from "@vaportown/contracts";
 import { IPHONE_BETA_PATH } from "../lib/auth-return";
 import { SETUP } from "./guide-setup";
@@ -208,6 +209,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         // claim[browser.sites]
         "Actions use the site’s own pages, so the site sees the same activity as a person browsing. Opening an Instagram thread marks it seen, a Telegram or WhatsApp send marks the chat read, and TikTok counts videos a feed read plays as views. Reading notifications can clear the badge. Browser runs one action at a time per site and profile. A read that reaches a sign-in page returns `needs_sign_in`, and you take over the tab to sign in. Each site’s terms of service apply to automated use of your sign-in.",
         `The [site action catalog](${BROWSER_SITES_CATALOG}) lists every action with what it reads or changes and the trace it leaves. ${BROWSER_SITES_TRADEMARKS}`,
+        `Each site also has a page with its actions, setup, and a comparison with the site’s own API: ${BROWSER_SITE_NAV.map(item => `[${item.name}](${item.path})`).join(", ")}.`,
       ],
       table: {
         headers: ["Site", "Read", "Write after you approve"],

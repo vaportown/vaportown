@@ -51,6 +51,7 @@ import {
   compareLlmsSection,
   compareSitemapPaths,
 } from "./data/compare-nav";
+import { BROWSER_SITE_SLUGS, browserSitesSitemapPaths } from "./data/browser-site-slugs";
 import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
 import { MAC_DMG_URL } from "./data/product";
 import {
@@ -362,6 +363,10 @@ function resolveMarkdownTwin(pathname: string): string | null {
   if (clean.startsWith("/blog/")) {
     const slug = clean.slice("/blog/".length);
     return BLOG_NAV_ITEMS.some((p) => p.slug === slug) ? `/blog/${slug}.md` : null;
+  }
+  if (clean.startsWith("/browser/")) {
+    const slug = clean.slice("/browser/".length);
+    return BROWSER_SITE_SLUGS.includes(slug) ? `/browser/${slug}.md` : null;
   }
   if (clean.startsWith("/compare/")) {
     const slug = clean.slice("/compare/".length);
@@ -1012,6 +1017,7 @@ export default {
             ...musicSitemapPaths(),
             "/browser",
             "/browser.md",
+            ...browserSitesSitemapPaths(),
             "/developers", "/developers.md", "/cumulus", "/cumulus.md", "/vapor-spec", "/vapor-spec.md",
             ...vlintSitemapPaths(),
             "/vocab",
@@ -1165,6 +1171,9 @@ export default {
       } else if (!validMd && pathname.startsWith("/docs/")) {
         const slug = pathname.slice("/docs/".length, -".md".length);
         validMd = DOC_NAV_ITEMS.some((item) => item.slug === slug);
+      } else if (!validMd && pathname.startsWith("/browser/")) {
+        const slug = pathname.slice("/browser/".length, -".md".length);
+        validMd = BROWSER_SITE_SLUGS.includes(slug);
       } else if (!validMd && pathname.startsWith("/compare/")) {
         const slug = pathname.slice("/compare/".length, -".md".length);
         validMd = COMPARE_NAV_ITEMS.some((item) => item.slug === slug);

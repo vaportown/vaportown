@@ -46,6 +46,7 @@ apps/web/public/index.md
 apps/web/public/harness.md
 apps/web/public/app.md
 apps/web/public/browser.md
+apps/web/public/browser/
 apps/web/public/ra.md
 apps/web/public/vlint.md
 apps/web/public/cumulus.md

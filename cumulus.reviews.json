@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Compared the moved browser example with the previous guide. It still prints the OpenCode configuration for review. Browser 0.12.7 lists OpenCode in mcp-config help and AgentConfig emits the local MCP command. The Browser tool list and snapshot instructions are unchanged.",
-    "fingerprint": "fe0524b8e59e8fe186fba27abd056520cd3530b929ae14d597f4b5bb1d412021"
+    "evidence": "The 13 /browser/<site> pages use vapor-browser login <profile> <url> as the sign-in step, with the person signing in themselves in the Browser window. That matches the pinned Browser README. The docs Direct mode section adds one paragraph linking the 13 site pages; no command described by this claim changed. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "4c058ec6070c16d3191ede71e4da7e8af628903e78a8d0c2065c6cc0f7a8cdbc"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -43,9 +43,9 @@
   },
   "browser.install": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Rechecked the signed 0.12.7 archive at bf6d355e and its macOS 14.0 arm64 executable. The standalone setup and service references moved with the guide, with identical page data. The existing checks for preview, edited and linked skills, the opt-out flag and a pending update still refer to the same installer. Replayed failed setup and identity boundaries. Compared the installed 0.12.14 service with the 0.12.12 helper from Mac 0.14.71. The two binaries report their own versions.",
-    "fingerprint": "08239869648e5eaaf84aa0c7d5e8b706de065455efb1704d807930a641851c9f"
+    "date": "2026-12-20",
+    "evidence": "The 13 new /browser/<site> pages repeat the standalone install line curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh and say Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Both match the pinned Browser README Install section. The pages say the installer adds a skill for the agents it finds, which matches the README note about agent rules. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "8357f81ca6c3fb840b21e9cabf6eb578e34a6d5fe6f9c39d6202785837fafb09"
   },
   "browser.output": {
     "assessment": "supported",
@@ -65,11 +65,17 @@
     "evidence": "At d67f4dba, 39 tests in SessionBrowser, SessionBrowserContext, SessionBrowserStore and SessionBrowserPanel covered tab association, provider changes, selection, removal and drafting. Checked that the phone refers the user to the Mac for pointing. The CLI tutorial and the bundled host retain the same session checks. The picker, session and footer sources agree in Browser 0.12.7 and 0.12.12.",
     "fingerprint": "c7a12cad3786b50f66b150ce7287d21db6b6ff385b266aa679dfa93cc533d051"
   },
+  "browser.site-pages": {
+    "assessment": "supported",
+    "date": "2026-12-20",
+    "evidence": "After an independent review, the copy matches the Browser source at 39cc87f. Confirming a write is CLI-only (op confirm; the MCP tools are browser_op_list, browser_op_run, browser_op_prepare), and the FAQ says op confirm shows the plan in the Browser window by default and that approving in chat uses --no-prompt, which relies on the agent. Browser runs one action at a time per site and profile. The Instagram trace says only that opening a thread marks it seen. Read-only sites say reads never post, like, follow, or send, as docs/site-actions.md does. The Instagram description says profiles, not your feed, matching instagram.feed.read@1. The Ahrefs page states a plan that includes the reports is needed, with no cost-saving claim. The reviewer regenerated the vendored JSON byte-identical from 39cc87f; a test checks every example parameter; official API links (X MCP, Instagram Platform, Ahrefs MCP Lite and up, HN API, Telegram, Reddit Responsible Builder Policy) were checked on 2026-12-20. The 13 built pages list all 136 actions. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "85152d5823e22491fe54f96c4de62c6653429f88070a94f3c602333d0534b478"
+  },
   "browser.sites": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Browser guide pinned at 39cc87f (vapor-browser #180, release 0.13.30). The README Direct mode section says Browser works on any site through the page and that the 13 listed sites also have Direct mode, a set of built-in site actions, with nothing to switch on. skills/vapor-browser/SKILL.md at that commit tells the agent to find site actions with op list, calls them Direct mode, and names all 13 sites. browser-sites.ts lists the same 13 sites with 90 reads and 46 writes from 0.13.29, matching the generated README table (catalog unchanged in 0.13.30). The fresh build of BrowserSites.tsx, browser-docs.ts, and browser.md gives the heading \"Any site works. These 13 also get Direct mode.\", the same counts, write review, recheck, readback, 15-minute plan, and traces. Checked at 1280 px light and dark and at 320 px.",
-    "fingerprint": "e6294b9cfff5524a6d5ebe2088db4a95b2410678b54b90102ed23361241c85d2"
+    "evidence": "The /browser site tiles link to the 13 /browser/<site> pages with names, counts, and copy unchanged; tiles keep five equal 224 px columns at 1280 px in Chrome for Testing 159. The docs Direct mode section adds a paragraph linking each site page. Counts come from browser-sites.ts and match the vendored 0.13.30 actions (90 reads, 46 writes) under test. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "fc5c41aa1dfe34e1ac503ad6ae10ac7a84fdb269113800f52e02ca2076d7adcc"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -716,8 +722,8 @@
   "mcp.settings": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The standalone OpenCode section preserves the two commands and the instruction to review the generated snippet. Browser 0.12.7 AgentConfig emits a local mcp entry with command and enabled fields for opencode.json. Confirmed this structure against the OpenCode MCP guide. The other client examples are unchanged.",
-    "fingerprint": "0d48d90cc08646e575ece75d30d998db696b50ee7448c8f4a876afbde402c5cb"
+    "evidence": "The 13 new /browser/<site> pages run vapor-browser mcp-config --agent claude and list codex, antigravity, cursor, opencode, windsurf, zed, and goose as the other values, the eight named clients in the pinned Browser README Connect an agent table. The generic HTTP option is left to the README. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "2f9ede76896072ad371b53afae2a0e6a53ea8eac154c8b494e079067d878fafd"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1190,8 +1196,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Since the December 17 review, the sitemap gained per-article and measured-limit dates and llms.txt gained three /models pages and two JSON downloads. Source build on seo/subscription-pages, 2026-12-20: tests/integration/worker-http.test.ts passed 7 of 7 (llms.txt, sitemap.xml, Markdown). seo-metadata-pbt passed Markdown negotiation and canonical Link headers for every /models path on vapor.town and vaportown.co. The asset-outage sitemap omits dates for the News hub and the measured-limit pages. Production origins were not checked.",
-    "fingerprint": "fc865c0a9cb86aa1dba1e7602c11faf9e68ddfdda3363d86118e188a5a852e5b"
+    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass. The Worker routes /browser/<site>.md and lists the pages in its fallback sitemap from a dependency-free slug list that a test keeps equal to the page index; the built llms.txt lists each page with its description, and the Worker's fallback llms.txt leaves them out to keep the Worker bundle under its 451 kB budget (446.57 kB). Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
+    "fingerprint": "ef8059e1d989bf04f4a9b56aa2447087b6673e208732955d9138a18bf992e4df"
   },
   "site.event-forwarding": {
     "assessment": "supported",

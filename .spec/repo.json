@@ -4,6 +4,11 @@
     "exclude": ["STYLE.md", "WRITING.md"]
   },
   "exceptions": [
+    {
+      "name": "account",
+      "path": "apps/web/src/data/browser-site-actions.json",
+      "reason": "scripts/browser-site-actions.mjs copies each Vapor Browser site action summary verbatim from its released manifest. Instagram's follow, comment, and engage summaries say account. Authored page copy stays in browser-site-pages.ts, which uses none."
+    },
     {"name": "account", "path": "apps/web/public/marks/LICENSES.txt", "reason": "The unmodified CC0 1.0 public licenses for the Simple Icons and gilbarbara/logos collections use the phrase taking into account in section 3."},
     {"name": "account", "path": "apps/web/public/examples/approval-wait.json", "reason": "Trail requires the field account_id in every record-approvals input. Both records name the fictional payer sample."},
     {"name": "task", "path": "apps/web/src/lib/vapor-diagrams/catalog.ts", "reason": "The diagram names the released name_task action. The content review test checks every other label."},

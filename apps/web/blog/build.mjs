@@ -726,6 +726,40 @@ function buildComparisonJsonLd(cmp, imageUrl) {
   };
 }
 
+function buildBrowserSiteJsonLd(page, questions, imageUrl) {
+  const fullUrl = `${CANONICAL_ORIGIN}${page.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrgPublisher(),
+      buildBreadcrumbs([
+        { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+        { name: "Vapor Browser", url: `${CANONICAL_ORIGIN}/browser` },
+        { name: page.name, url: fullUrl },
+      ]),
+      {
+        "@type": "TechArticle",
+        headline: page.title,
+        description: page.description,
+        url: fullUrl,
+        image: imageUrl,
+        author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        about: { "@type": "SoftwareApplication", name: "Vapor Browser", operatingSystem: "macOS 14 or later", applicationCategory: "DeveloperApplication", url: `${CANONICAL_ORIGIN}/browser` },
+        mainEntityOfPage: { "@type": "WebPage", "@id": fullUrl, url: fullUrl },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: questions.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      },
+    ],
+  };
+}
+
 function buildForumThreadJsonLd(thread, imageUrl) {
   const fullUrl = `${CANONICAL_ORIGIN}${thread.path}`;
   return {
@@ -1009,6 +1043,10 @@ export async function prepareBlog() {
     renderSetupPrompt,
     compareLlmsSection,
     compareSitemapPaths,
+    BROWSER_SITE_PAGES,
+    browserSitesLlmsSection,
+    browserSitesSitemapPaths,
+    renderBrowserSiteMarkdown,
     formatModelPageMarkdown,
     CHOICE_GUIDES, formatChoiceMarkdown,
     SUBSCRIPTION_PAGES, formatSubscriptionMarkdown, subscriptionLastModified,
@@ -1149,6 +1187,16 @@ export async function prepareBlog() {
     await writeFile(path.join(publicCompareDir, `${cmp.slug}.md`), md, "utf8");
   }
 
+  const publicBrowserDir = path.join(publicDir, "browser");
+  await rm(publicBrowserDir, { recursive: true, force: true });
+  await mkdir(publicBrowserDir, { recursive: true });
+  const browserSiteMarkdownList = [];
+  for (const page of BROWSER_SITE_PAGES) {
+    const md = download(page.path, renderBrowserSiteMarkdown(page, SITE_META.url));
+    browserSiteMarkdownList.push(md);
+    await writeFile(path.join(publicBrowserDir, `${page.slug}.md`), md, "utf8");
+  }
+
   await rm(publicForumDir, { recursive: true, force: true });
   await mkdir(publicForumDir, { recursive: true });
   const forumMarkdownList = [];
@@ -1264,6 +1312,7 @@ export async function prepareBlog() {
       ...musicSitemapPaths(),
       "/browser",
       "/browser.md",
+      ...browserSitesSitemapPaths(),
       "/developers", "/developers.md", "/cumulus", "/cumulus.md", "/vapor-spec", "/vapor-spec.md",
       ...vlintSitemapPaths(),
       ...vocabSitemapPaths(),
@@ -1308,6 +1357,8 @@ export async function prepareBlog() {
     renderLlmsTxt(DOC_NAV_ITEMS, SITE_META).trimEnd(),
     "",
     suiteLlmsSection(SITE_META.url).trimEnd(),
+    "",
+    browserSitesLlmsSection(SITE_META.url).trimEnd(),
     "",
     vlintLlmsSection(SITE_META.url).trimEnd(),
     "",
@@ -1365,6 +1416,7 @@ export async function prepareBlog() {
     ...modelMarkdownList.map((m) => m.md.trim()),
     ...templateMarkdownList.map((t) => t.md.trim()),
     ...compareMarkdownList.map((c) => c.md.trim()),
+    ...browserSiteMarkdownList.map((md) => md.trim()),
     ...forumMarkdownList.map((f) => f.md.trim()),
     ...docMarkdownList.map((d) => withoutPrompts(d.md)),
     ...postMarkdownList
@@ -1395,6 +1447,8 @@ export function emitStaticBlogHtmlPlugin() {
       const bundle = cachedBundle ?? (await loadBlogBundle());
       const {
         BLOG_POSTS,
+        BROWSER_SITE_PAGES,
+        browserSiteQuestions,
         COMPARE_PAGES,
         DOC_PAGES,
         FORUM_THREADS,
@@ -1647,6 +1701,23 @@ export function emitStaticBlogHtmlPlugin() {
           imageAlt: `${cmp.title} comparison card on Vapor`,
           noindex: false,
           jsonLd: buildComparisonJsonLd(cmp, cmpImg),
+        });
+      }
+
+      // 5b. Direct mode sites (/browser/<site>)
+      for (const page of BROWSER_SITE_PAGES) {
+        const siteImg = `${CANONICAL_ORIGIN}/og/vapor-browser.png`;
+        await writeRouteHtml(page.path, {
+          title: `${page.title} · Vapor Browser`,
+          description: page.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${page.path}`,
+          markdownHref: page.mdPath,
+          ogType: "article",
+          imageUrl: siteImg,
+          videoUrl: `${CANONICAL_ORIGIN}/og/vapor-browser.mp4`,
+          imageAlt: `Vapor Browser with ${page.name} in Direct mode`,
+          noindex: false,
+          jsonLd: buildBrowserSiteJsonLd(page, browserSiteQuestions(page), siteImg),
         });
       }
 
