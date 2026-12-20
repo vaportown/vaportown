@@ -215,7 +215,14 @@ button { border-radius: 7px; }
 #brush { bottom: calc(var(--base) + var(--bar) + var(--shelf) + 6px); }
 #brush-name { padding-inline: 8px; }
 #size { min-width: 26px; text-align: center; }
-#toast { top: 20%; left: 50%; transform: translateX(-50%); padding: 12px 16px; max-width: min(420px, 88vw); z-index: 4; pointer-events: none; }
+#toast { top: 20%; left: 50%; transform: translateX(-50%); padding: 12px 16px; width: max-content; max-width: min(420px, 88vw); z-index: 4; pointer-events: none; }
+/* Leave room below the atlas and water summary when the message cannot fit beside them. */
+@media (max-width: 960px) {
+  #toast { top: max(20%, calc(max(var(--gap), env(safe-area-inset-top)) + 144px)); }
+}
+@media (max-width: 960px) and (max-height: 520px) {
+  #toast { top: calc(max(var(--gap), env(safe-area-inset-top)) + 100px); }
+}
 #chart { width: min(880px, 96vw); max-width: 96vw; }
 #chart header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 #chart h2 { margin: 0; }

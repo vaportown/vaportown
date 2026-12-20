@@ -520,7 +520,10 @@ function run() {
     else if (key === "]") adjust(1);
     else if (key === "+" || key === "=") zoom(1.2);
     else if (key === "-") zoom(1 / 1.2);
-    else if (key === "home") Object.assign(want, { ...home, y: want.y });
+    else if (key === "home") {
+      e.preventDefault();
+      locate(home.x, home.z, true);
+    }
   });
   addEventListener("keyup", e => held.delete(e.key.toLowerCase()));
   addEventListener("blur", () => { release(); sound.quiet(); });

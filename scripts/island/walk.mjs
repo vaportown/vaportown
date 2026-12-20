@@ -217,7 +217,20 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["small"
   }
   await button(p, "Orbit").click();
   await p.keyboard.press("Home");
+  const reset = await p.evaluate(() => {
+    const { pic, want } = window.island;
+    return Math.abs(pic.cam.far - want.far);
+  });
+  assert.ok(reset < 0.01, name + " resets the rendered camera on Home");
   await shot(p, name);
+  const fits = await p.evaluate(() => {
+    const note = document.querySelector("#toast");
+    note.textContent = "Delivery route blocked · Open the atlas to find it.";
+    note.hidden = false;
+    const rect = note.getBoundingClientRect(), facts = document.querySelector("#facts").getBoundingClientRect();
+    return (rect.top >= facts.bottom || rect.left >= facts.right) && rect.bottom <= document.querySelector("#bar").getBoundingClientRect().top;
+  });
+  assert.ok(fits, name + " keeps the route notice clear of the island controls");
   await p.context().close();
 }
 
