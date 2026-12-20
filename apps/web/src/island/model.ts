@@ -15,6 +15,20 @@ export const beastInts = 12;
 export const ticksPerSecond = 30;
 export const day = 7200;
 export const daylight = 5040;
+export const cities = [
+  ["Shanghai", "shanghai"], ["New York", "new-york"],
+  ["San Francisco", "san-francisco"], ["San Juan", "san-juan"],
+] as const;
+
+export function cityId(search: string): number {
+  const slug = new URLSearchParams(search).get("city");
+  return cities.findIndex(([, name]) => name === slug) + 1;
+}
+
+// Construction counters and camera targets, then x, y, z and progress for each robot.
+export const robotLimit = 36;
+export const districtOffset = 20 + robotLimit * 4;
+export const urbanInts = districtOffset + 9 * 2 + 3;
 
 /** Positions in the counters that `look` fills. */
 export const Stat = {
@@ -69,7 +83,8 @@ export const Act = {
 
 export interface Kernel {
   readonly memory: WebAssembly.Memory;
-  start(seed: number, shift: number): void;
+  start(seed: number, shift: number, city?: number): void;
+  urban?(): number;
   drainage(start: number): void;
   step(): void;
   survey(x: number, z: number): number;
@@ -98,7 +113,7 @@ export interface Kernel {
 export type V3 = readonly [number, number, number];
 export type Ray = readonly [number, number, number, number, number, number];
 export type Command =
-  | { t: "start"; seed: number; shift: number; journey?: import("./journal").Journey }
+  | { t: "start"; seed: number; shift: number; city?: number; journey?: import("./journal").Journey }
   | { t: "refresh"; generation: number }
   | { t: "save" }
   | { t: "run"; rate: number }
@@ -122,6 +137,7 @@ export interface View {
   stat: Int32Array;
   event: Int32Array;
   survey: Int32Array;
+  urban?: Int32Array;
   edits: number;
   aim: V3 | null;
   /** The height of the ground or water under the point the camera circles. */

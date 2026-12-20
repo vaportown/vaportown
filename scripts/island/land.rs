@@ -169,7 +169,7 @@ impl W {
         } }
     }
 
-    fn weather(&mut self) {
+    pub(super) fn weather(&mut self) {
         let (bn, n) = (self.bn, self.n);
         for bz in 0..bn { for bx in 0..bn {
             self.level_floor(bx + bz * bn);

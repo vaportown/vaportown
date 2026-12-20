@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { Ground } from "./ground";
+import { structureTop, type Ground } from "./ground";
+import { districtOffset } from "./model";
 import type { Camera } from "./render";
 
 export const islands = [
@@ -17,6 +18,115 @@ export const islands = [
 
 export function familySeed(seed: number, family: number) {
   return Math.max(0, seed - (seed % 8)) + family || 8;
+}
+
+// On the 1024 map, +x is east and +z is south. Larger maps keep the
+// shorelines in proportion but have the same vertical build limit.
+export const skylines = [
+  {
+    yaw: -1.22, landmarks: ["Oriental Pearl Tower", "Shanghai Tower", "Shanghai World Financial Center"],
+    districts: ["Lujiazui", "The Bund", "Jing’an", "Hongkou", "Yangpu", "Century Park", "Expo", "Xuhui", "Zhangjiang"],
+  },
+  {
+    yaw: -1.65, landmarks: ["Empire State Building", "Chrysler Building", "One World Trade Center"],
+    districts: ["Midtown", "Lower Manhattan", "Upper Manhattan", "Long Island City", "DUMBO", "Brooklyn Heights", "Jersey City", "Hoboken", "Astoria"],
+  },
+  {
+    yaw: 1.94, landmarks: ["Transamerica Pyramid", "Salesforce Tower", "Coit Tower"],
+    districts: ["Financial District", "Oakland", "Telegraph Hill", "Richmond", "Mission", "Sunset", "Marin", "Alameda", "Bayview"],
+  },
+  {
+    yaw: -.79, landmarks: ["El Morro", "Catedral de San Juan Bautista", "El Capitolio"],
+    districts: ["Old San Juan", "Condado", "Puerta de Tierra", "Santurce", "Isla Verde", "Hato Rey", "Cataño", "Miramar", "Río Piedras"],
+  },
+] as const;
+
+export function districtCenter(urban: Int32Array, index: number) {
+  const start = districtOffset + index * 2;
+  return { x: urban[start]!, z: urban[start + 1]! };
+}
+
+/** Jobs reorder at each delivery. Stay at the chosen address even after
+ * the last lift, when a different crew takes first place in the list. */
+export function workHeight(urban: Int32Array, focus: Pick<Camera, "x" | "y" | "z">) {
+  for (let i = 0; i < urban[1]!; i++) {
+    const start = 20 + 4 * i;
+    if (urban[start]! + .5 === focus.x && urban[start + 2]! + .5 === focus.z) {
+      return urban[start + 1]! + 6;
+    }
+  }
+  return focus.y;
+}
+
+/** Leave the name blank on long crossings between districts. */
+export function districtAt(city: number, side: number, urban: Int32Array, x: number, z: number) {
+  const districts = skylines[city - 1]!.districts;
+  let best = (side / 8) ** 2, name = "";
+  for (let i = 0; i < districts.length; i++) {
+    const c = districtCenter(urban, i), d = (x - c.x) ** 2 + (z - c.z) ** 2;
+    if (d < best) { name = districts[i]!; best = d; }
+  }
+  return name;
+}
+
+/** Frame the waterfront, an open worksite, or one of the three landmarks.
+ * The height comes from the simulation so the camera can return to a site
+ * after the robots add floors or the player takes them down. */
+export function cityView(field: Pick<Ground, "side" | "orbitLevel" | "voxel">, city: number, urban: Int32Array, aspect: number, stop: "home" | "site" | number): Camera {
+  const skyline = skylines[city - 1]!, scale = field.side / 1024;
+  const wide = aspect >= 1, tan = Math.tan((wide ? 23 : 30) * Math.PI / 180);
+  if (stop === "home") {
+    const { x, z } = districtCenter(urban, 0), ground = field.orbitLevel(x, z);
+    const height = Math.max(36, Math.max(urban[16]!, urban[17]!) - ground);
+    // The larger Lujiazui blocks separate the Pearl and the financial
+    // center along the river. Look upstream to split all three silhouettes.
+    let yaw: number = skyline.yaw;
+    if (city === 1 && scale > 1) yaw = -2.06;
+    if (city === 4 && !wide) yaw = .15;
+    const far = Math.max(244 * scale, height * (wide ? .88 : 1.15) / tan, 86 * scale / (tan * aspect));
+    return { x, z, y: ground + height * (wide ? .41 : .55), far, yaw, pitch: .27 };
+  }
+  const index = stop === "site" ? 8 : 10 + stop * 2;
+  const x = urban[index]! + .5, z = urban[index + 1]! + .5;
+  const ground = field.orbitLevel(x, z);
+  const top = stop === "site" ? urban[19]! : structureTop(field, x - .5, z - .5, Math.floor(ground), urban[16 + stop]!, 14);
+  // A portrait screen has a status panel above the building and the
+  // controls below it. Aim higher so both ends fit in the open area.
+  const building = stop !== "site", height = Math.max(8, top - ground);
+  const y = ground + height * (building ? (wide ? .48 : .55) : .93);
+  const far = building
+    ? Math.max(wide ? 85 : 114, height * (wide ? .76 : 1.1) / tan, 31 / (tan * aspect))
+    : Math.max(56, Math.min(110, height * .7), 17 / (tan * aspect));
+  // Prefer the side facing the water. In dense blocks, look for an angle
+  // where the neighboring roofs leave a view of the tower or work deck.
+  const heading = city === 3 && stop === 2 ? 2.7 : skyline.yaw;
+  let yaw: number = heading, pitch = .32, best = Infinity;
+  const tilts = building ? [.32, .5, .72, .96] : [.54, .72, .96, 1.18];
+  const levels = building ? [.25, .55, .85] : [.85];
+  for (const angle of [0, -.6, .6, -1.2, 1.2, -1.8, 1.8, -2.4, 2.4, Math.PI]) {
+    const turn = heading + angle, a = Math.sin(turn), b = Math.cos(turn);
+    for (const tilt of tilts) {
+      const span = Math.cos(tilt) * far, rise = Math.sin(tilt) * far;
+      let cost = tilt + Math.abs(angle) * .12;
+      for (const level of levels) for (const side of [-6, 0, 6]) {
+        // Cast toward each face from the eye. Stop before entering the
+        // landmark's own 48-voxel square or the robot's 16-voxel pad.
+        const stopAt = (building ? 20 : 9) / Math.max(Math.abs(a), Math.abs(b));
+        for (let d = span; d >= stopAt; d -= 3) {
+          const i = d / span, offset = side * (1 - i);
+          const u = x + a * d + b * offset, v = z + b * d - a * offset;
+          const h = (y + rise) * i + (ground + level * height) * (1 - i);
+          const m = field.voxel(u, h, v);
+          if (m > 1 && m < 32 || field.orbitLevel(u, v) > h) {
+            cost += i + level;
+            break;
+          }
+        }
+      }
+      if (cost < best) { best = cost; yaw = turn; pitch = tilt; }
+    }
+  }
+  return { x, y, z, far, yaw, pitch };
 }
 
 /** The chart is sampled from the same elevation field as the vehicles. Draw

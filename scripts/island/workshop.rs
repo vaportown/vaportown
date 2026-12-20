@@ -108,7 +108,7 @@ impl W {
                     } else if (b < 0 && (pool(m) > 0 || self.solid(p, q, r)))
                         || woody(m)
                         || m == STONE
-                        || (16..24).contains(&m)
+                        || matches!(m, 16..=23 | 27..=31)
                     {
                         rests = true;
                     }

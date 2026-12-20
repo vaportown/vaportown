@@ -34,9 +34,18 @@
           <h1>Vapor World</h1>
           <span id="clock">10:00</span>
         </header>
-        <button id="atlas" type="button">Atlas <span id="place"></span></button>
+        <button id="atlas" type="button">Atlas <span><span id="place"></span><small id="district"></small></span></button>
+        <button id="worksite" type="button" hidden>
+          <span id="skyline"></span>
+          <span id="site-action">Visit construction</span>
+        </button>
         <details id="numbers">
           <summary>Where the water is</summary>
+          <div id="construction" hidden>
+            <h2>Construction</h2>
+            <dl id="builders"></dl>
+            <h2>Water</h2>
+          </div>
           <dl>
             <dt>Sea and rivers</dt>
             <dd data-stat="sea">0</dd>
@@ -61,7 +70,7 @@
             <dt>Fish</dt>
             <dd data-stat="fish">0</dd>
           </dl>
-          <h2>Settlements</h2>
+          <h2 id="trade-title">Settlements</h2>
           <dl id="trade"></dl>
           <h2>Forest and shorebirds</h2>
           <dl id="life"></dl>
@@ -155,26 +164,38 @@
       </nav>
       <output id="toast" class="pane" hidden></output>
       <dialog id="chart" aria-labelledby="chart-title">
-        <header><h2 id="chart-title">Island atlas</h2><form method="dialog"><button>Close</button></form></header>
+        <header><h2 id="chart-title">World atlas</h2><form method="dialog"><button>Close</button></form></header>
+        <section id="city-guide" hidden>
+          <nav id="landmarks" aria-label="Landmarks"></nav>
+          <p id="city-report"></p>
+        </section>
         <div class="columns">
+          <div id="picker">
+            <h3>Future cities</h3>
+            <p>Explore scaled city maps with procedurally generated blocks. Robots add floors as power and materials arrive.</p>
+            <div id="cities" role="group" aria-label="Cities"></div>
+            <h3>Islands</h3>
+            <div id="destinations" role="group" aria-label="Islands"></div>
+            <div id="departure">
+              <form id="sail">
+                <label>Seed <input type="number" id="seed" min="1" max="2147483647" required /></label>
+                <button type="submit">Visit</button>
+                <button type="button" id="shuffle">New seed</button>
+              </form>
+              <p id="saved" role="status"></p>
+              <button id="resume">Return to save</button>
+              <p>Save before leaving. This browser keeps a separate save for each map, seed, and size. Returning replays each tick, which can take time.</p>
+            </div>
+          </div>
           <div>
+            <h3 id="map-title"></h3>
             <canvas id="map" width="512" height="512" aria-label="Island map. Select a point to visit."></canvas>
-            <p>Tap the map to travel. The gold arrow marks your view. The white ring marks the next town.</p>
+            <p>Tap the map to travel. The gold arrow marks your view. The white ring marks <span id="ring">the next town</span>.</p>
             <button id="center">Next town</button>
             <button id="crossing">Road crossing</button>
             <button id="home">Home</button>
             <p id="closure"></p>
-          </div>
-          <div>
-            <div id="destinations"></div>
-            <form id="sail">
-              <label>Seed <input type="number" id="seed" min="1" max="2147483647" required /></label>
-              <button>Visit</button>
-              <button type="button" id="shuffle">New seed</button>
-            </form>
-            <p id="saved"></p>
-            <button id="resume">Return to save</button>
-            <p>Save before leaving. This browser keeps one save per island and size. Returning replays each tick, which can take time.</p>
+            <nav id="districts" aria-label="Districts" hidden></nav>
           </div>
         </div>
       </dialog>
@@ -183,13 +204,17 @@
       <dialog id="notes" aria-labelledby="notes-title">
         <h2 id="notes-title">Island controls</h2>
         <button id="sound" aria-pressed="false">Enable sound</button>
+        <p id="city-help" hidden>
+          Choose <strong>Visit construction</strong> to watch robots add floors. They need open roads, building materials, and power from wind and sunlight.
+          Each day, demand for homes and jobs changes which blocks grow. Robots can also dismantle floors and reuse the materials.
+        </p>
         <p>
           The sun warms the land and dries the sea. Wind carries the vapor until it cools into cloud and falls as rain.
           Rain feeds grass and trees, and deer eat the grass. Fire follows the wind. An earthquake can send the sea up a
           beach.
         </p>
         <p>
-          The total amount of water stays the same unless you add or remove some. Open <strong>Where the water is</strong> to
+          The total amount of water stays the same unless you add or remove some. Open <strong id="report-name">Where the water is</strong> to
           follow it. Amounts are in voxels.
         </p>
         <p>
@@ -207,7 +232,7 @@
           Open the atlas and visit the road crossing. Flood it with water, then inspect the delivery queue. Damp sand holds a bank together.
           When water fills the gaps between grains, watch the bank slip. Look for young trees on the new ground.
         </p>
-        <p>Open the atlas to visit another island or return to a local save. Save before reloading.</p>
+        <p>Open the atlas to visit a city, explore an island, or return to a save. Save before reloading.</p>
         <form method="dialog"><button>Close</button></form>
       </dialog>
     </main>

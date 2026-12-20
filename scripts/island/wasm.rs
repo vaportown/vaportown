@@ -7,8 +7,12 @@ use super::*;
 static mut WORLD: Option<Box<W>> = None;
 #[allow(static_mut_refs)]
 fn w() -> &'static mut W { unsafe { WORLD.as_mut().expect("call start first") } }
-#[allow(static_mut_refs)]
+#[cfg(not(cities))]
 #[no_mangle] pub extern "C" fn start(seed: u32, shift: u32) { unsafe { WORLD = None; WORLD = Some(Box::new(W::new(seed, shift))) } }
+#[cfg(cities)]
+#[no_mangle] pub extern "C" fn start(seed: u32, shift: u32, city: u32) { unsafe { WORLD = None; WORLD = Some(Box::new(W::city(seed, shift, city))) } }
+#[cfg(cities)]
+#[no_mangle] pub extern "C" fn urban() -> *const i32 { w().urban_report().as_ptr() }
 #[no_mangle] pub extern "C" fn drainage(after: u32) { w().town.drain_after = after }
 #[no_mangle] pub extern "C" fn step() { w().step() }
 #[no_mangle] pub extern "C" fn look() { w().look() }

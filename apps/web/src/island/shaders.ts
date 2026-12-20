@@ -297,21 +297,30 @@ Skin voxel(uint m,vec3 p,vec3 n,float px){
   Skin s;s.rough=.9;s.wet=wetness*.5;s.through=0.;s.n=n;
   ivec3 c=ivec3(floor(p-n*.02));
   float fine=h3(floor((p-n*.01)*8.));
-  if(m>=16u&&m<=26u){
+  if(m>=16u&&m<=31u){
     vec3 base=vec3(.705,.565,.395);
     if(m==17u)base=vec3(.063,.081,.105);
     if(m==18u)base=vec3(.45,.116,.054);
     if(m==19u||m==25u)base=vec3(.185,.084,.036);
     if(m==22u||m==24u)base=vec3(.56,.535,.455);
     if(m==23u)base=vec3(.049,.196,.165);
+    if(m==28u){base=vec3(.37,.43,.48);s.rough=.34;}
+    if(m==29u)base=vec3(.80,.38,.255);
+    if(m==30u)base=vec3(.56,.043,.022);
+    if(m==31u)base=vec3(.67,.585,.483);
     vec2 face=abs(n.y)>.5?p.xz:vec2(abs(n.x)>.5?p.z:p.x,p.y);
     vec2 edge=abs(fract(face)-.5);
     float close=1.-smoothstep(.05,.4,px);
-    if(m==20u||m==21u||m==26u){
-      base=mix(vec3(.031,.066,.098),vec3(.19,.355,.44),fract(face.y));
+    if(m==20u||m==21u||m==26u||m==27u){
+      base=mix(vec3(.031,.066,.098),vec3(.19,.355,.44),mix(.5,fract(face.y),close));
       float frameLine=smoothstep(.405,.48,max(edge.x,edge.y))*close;
       base=mix(base,vec3(.036,.029,.021),frameLine);
       s.rough=.16;s.wet=.85;
+      if(m==27u){
+        base=mix(vec3(.03,.085,.13),vec3(.106,.255,.31),smoothstep(67.,200.,p.y));
+        base=mix(base,vec3(.17,.217,.248),frameLine);
+        s.rough=.12;
+      }
       if(m==21u||m==26u)s.through=-.9*(1.-day)*(1.-frameLine);
     }else{
       float grain=h2(floor(face*vec2(1.,5.)));
@@ -352,6 +361,11 @@ vec3 lit(Skin s,vec3 p,vec3 n,vec3 d,float sh,float open,float cl){
   vec3 h=normalize(S-d);float a=s.rough*s.rough,nh=max(dot(s.n,h),0.),q=nh*nh*(a*a-1.)+1.;
   c+=sunc*sh*cl*max(nl,0.)*min(a*a/(3.1416*q*q)*.04,3.)*(1.-s.rough*.6);
   if(s.wet>.05&&s.n.y>.3){vec3 r=reflect(d,s.n);r.y=abs(r.y);c+=sky(r,3.)*s.wet*open*(.02+.5*pow(1.-max(0.,dot(-d,s.n)),5.));}
+  if(s.rough<.14&&abs(s.n.y)<.3){
+    vec3 r=reflect(d,s.n);
+    float fresnel=.09+.5*pow(1.-clamp(dot(-d,s.n),0.,1.),5.);
+    c+=sky(vec3(r.x,abs(r.y),r.z),3.)*open*fresnel*smoothstep(-.46,.23,r.y);
+  }
   return c;
 }
 vec3 haze(vec3 c,vec3 d,float t,float y){
