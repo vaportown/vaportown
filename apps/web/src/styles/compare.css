@@ -118,6 +118,7 @@
   background: var(--surface-overlay);
   color-scheme: light;
   border: 1px solid var(--rule-on-light);
+  forced-color-adjust: none;
 }
 .compare-mark img { display: block; object-fit: contain; }
 .compare-heading .compare-mark { width: 48px; height: 48px; }

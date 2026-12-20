@@ -12,7 +12,7 @@
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,10 +25,10 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export const marksDir = join(root, "apps/web/public/marks");
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
-export function checkVendored(dir = marksDir) {
+export function checkVendored(dir = marksDir, { pinnedIndex = true } = {}) {
   const problems = [];
   const indexBytes = readFileSync(join(dir, "index.json"));
-  if (sha256(indexBytes) !== INDEX_SHA256) problems.push(`index.json differs from Vapor UI ${VERSION}: run node scripts/vapor-marks.mjs`);
+  if (pinnedIndex && sha256(indexBytes) !== INDEX_SHA256) problems.push(`index.json differs from Vapor UI ${VERSION}: run node scripts/vapor-marks.mjs`);
   const index = JSON.parse(indexBytes.toString("utf8"));
   if (sha256(readFileSync(join(dir, "LICENSES.txt"))) !== index.licenses) problems.push("LICENSES.txt differs from the index");
   const expected = new Set(["index.json", "LICENSES.txt"]);
@@ -56,10 +56,15 @@ async function vendor() {
     writeFileSync(join(scratch, name), archive);
     execFileSync("tar", ["-xzf", join(scratch, name), "-C", scratch, `vapor-ui-v${VERSION}/marks`]);
     const source = join(scratch, `vapor-ui-v${VERSION}`, "marks");
+    // Assemble and verify the new folder first, so a failure leaves the vendored marks untouched.
+    const staged = join(scratch, "staged");
+    mkdirSync(staged);
+    for (const file of ["index.json", "LICENSES.txt"]) copyFileSync(join(source, file), join(staged, file));
+    for (const file of readdirSync(join(source, "files"))) copyFileSync(join(source, "files", file), join(staged, file));
+    const problems = checkVendored(staged, { pinnedIndex: false });
+    if (problems.length) throw new Error(problems.join("\n"));
     rmSync(marksDir, { recursive: true, force: true });
-    mkdirSync(marksDir, { recursive: true });
-    for (const file of ["index.json", "LICENSES.txt"]) copyFileSync(join(source, file), join(marksDir, file));
-    for (const file of readdirSync(join(source, "files"))) copyFileSync(join(source, "files", file), join(marksDir, file));
+    cpSync(staged, marksDir, { recursive: true });
     console.log(`archive ${digest}\nindex   ${sha256(readFileSync(join(marksDir, "index.json")))}`);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
