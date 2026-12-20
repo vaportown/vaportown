@@ -13,7 +13,7 @@ export const OPENCODE_DOC: DocPage = {
       id: "choose-a-source",
       heading: "Where should the model run?",
       paragraphs: [
-        `In a separate terminal, open your project folder and run \`vapor opencode\`. Press lowercase L for [Ollama](${OPENCODE_GUIDE.path}#ollama), Enter for [OpenRouter](${OPENCODE_GUIDE.path}#openrouter) or Q to cancel.`,
+        `In a separate terminal, open your project folder and run \`vapor opencode\`. Type \`l\` and press Enter for [Ollama](${OPENCODE_GUIDE.path}#ollama). Press Enter on a blank line for [OpenRouter](${OPENCODE_GUIDE.path}#openrouter). Type \`q\` and press Enter to cancel.`,
         "OpenCode runs outside the subscription pool. You approve tools in OpenCode. Vapor won’t switch subscriptions or send automatic follow-up prompts.",
         `Already use OpenCode with your own provider or plugins? [Start it directly](${OPENCODE_GUIDE.path}#when-to-pair-opencode-with-native-clis) to keep that setup.`,
       ],
@@ -29,7 +29,7 @@ export const OPENCODE_DOC: DocPage = {
       id: "check-setup",
       heading: "Check your installation",
       paragraphs: [
-        `These commands use [Vapor CLI ${OPENCODE_CLI_VERSION}](${REPOS.vapor}/releases/tag/v${OPENCODE_CLI_VERSION}). If \`vapor --version\` shows an older release or the command is missing, use the [CLI installer](/harness#install).`,
+        `These commands use [Vapor CLI ${OPENCODE_CLI_VERSION}](${REPOS.vapor}/releases/tag/v${OPENCODE_CLI_VERSION}) on macOS or Linux. If \`vapor --version\` shows an older release or the command is missing, use the [CLI installer](/harness#install).`,
         "Check `installed` in the status output. If it says `false`, run `vapor opencode install` to install the client Vapor verifies. Check again for `true`.",
         "The `openrouter` field can stay `disconnected` for local work. A value of `saved` means this computer has a sign-in on file. It can expire.",
       ],
@@ -75,7 +75,12 @@ export const OPENCODE_DOC: DocPage = {
       paragraphs: [
         "Run `vapor opencode budget 5` to set a $5 weekly allowance on this computer. It resets Monday at 00:00 UTC. Use `vapor opencode budget off` to remove it.",
         "Vapor reserves an estimate before each request. The final charge can exceed the estimate. Tool replies can trigger more paid requests. Vapor counts costs OpenRouter reports, including charges to linked provider keys.",
-        "If a session stops mid-request, run `vapor opencode usage` to refresh pending receipts. Compare any unresolved request with your [OpenRouter activity](https://openrouter.ai/activity). Run `vapor opencode resolve` to review it. If the receipt is missing, resolving counts the full reservation toward the week the request began.",
+        "After an interruption or an unexpected charge, run `vapor opencode usage` to refresh pending receipts. Check the request and price in your [OpenRouter activity](https://openrouter.ai/activity).",
+        "If Vapor still asks for a review, run `vapor opencode resolve`. It makes no payment. Adding credits won’t clear either of these two warnings.",
+      ],
+      bullets: [
+        "If the receipt is missing, resolving counts the full reservation toward the week the request began. Confirm only after checking the request.",
+        "If the charge exceeded the estimate, Vapor asks whether to resume. Review the actual charge before you confirm.",
       ],
     },
     {

@@ -83,7 +83,11 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
     }
     assert.match(format, /OpenCode runs outside the subscription pool/);
     assert.match(format, /A local session never falls back to OpenRouter/);
+    assert.match(format, /Press Enter on a blank line for/);
     assert.match(format, /The final charge can exceed the estimate/);
+    assert.match(format, /It makes no payment/);
+    assert.match(format, /If the receipt is missing, resolving counts the full reservation/);
+    assert.match(format, /If the charge exceeded the estimate, Vapor asks whether to resume/);
     assert.match(format, /Leave sign-in, payment and starting a session to me/);
     assert.doesNotMatch(format, /doesn.t launch OpenCode/);
   }

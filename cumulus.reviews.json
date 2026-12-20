@@ -129,7 +129,7 @@
     "assessment": "supported",
     "date": "2026-12-20",
     "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request.",
-    "fingerprint": "275465ffc474ecda2230604a30f68cdeffe640c6b78e807a91911d60d9c4da79"
+    "fingerprint": "18022db016d585f63595f5fb492be9b7e58586dc438f5003ea432d18ab75f0ae"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -243,7 +243,7 @@
     "assessment": "supported",
     "date": "2026-12-20",
     "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent.",
-    "fingerprint": "3d416ae39e670b6d73346ccd05737244cd965ed1bd5cc36a58514bcd3c92b10a"
+    "fingerprint": "3e2e36d59c19331ebaf31d956876112aaa0911a4e92d2e717a82c61e77721bc5"
   },
   "cli.platforms": {
     "assessment": "supported",

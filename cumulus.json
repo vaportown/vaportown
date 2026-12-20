@@ -1138,7 +1138,7 @@
           "path": "crates/vapor/src/command/opencode/account.rs",
           "range": {
             "start": "pub(super) fn resolve(&self) -> Result<(), String> {",
-            "end": ".update(|ledger| ledger.settle(h.number, h.maximum, true))?;"
+            "end": "&& confirm(\"Resume after reviewing the charge above the estimate? [y/N]\")?"
           }
         },
         {
@@ -1164,7 +1164,11 @@
         "OpenRouter and the selected model hosts",
         "16,384 context tokens",
         "An approved command runs with your permissions",
-        "The final charge can exceed the estimate"
+        "The final charge can exceed the estimate",
+        "If the receipt is missing",
+        "If the charge exceeded the estimate",
+        "Adding credits won’t clear either",
+        "Press Enter on a blank line for"
       ],
       "terms": [
         "OpenRouter",

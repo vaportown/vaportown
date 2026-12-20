@@ -8978,7 +8978,7 @@
       "kind": "document",
       "path": "apps/web/src/data/opencode-doc.ts",
       "before": "A local session never falls back to OpenRouter.",
-      "after": "Vapor can switch a local session to a paid account.",
+      "after": "Vapor can route a local prompt through OpenRouter.",
       "expect": [
         "cli.opencode"
       ]
@@ -9024,6 +9024,33 @@
       "after": "Vapor switches automatically.",
       "expect": [
         "cli.opencode"
+      ]
+    },
+    "cli.opencode-overage": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "If the charge exceeded the estimate, Vapor asks whether to resume.",
+      "after": "An excessive charge automatically resumes.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-chooser": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Press Enter on a blank line for [OpenRouter]",
+      "after": "Type a model ID to open [OpenRouter]",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-platforms": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "These commands use [Vapor CLI",
+      "after": "These commands work on Windows with [Vapor CLI",
+      "expect": [
+        "cli.commands"
       ]
     },
     "cli.opencode-minimum": {
