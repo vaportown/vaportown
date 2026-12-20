@@ -97,6 +97,15 @@ export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. 
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.44";
+// OpenCode shipped after the general CLI examples. Check it against its own release.
+export const OPENCODE_CLI_VERSION = "0.7.79";
+
+// claim[cli.opencode]
+export const OPENCODE = {
+  title: "OpenCode with Ollama or OpenRouter",
+  summary: `With Vapor CLI ${OPENCODE_CLI_VERSION}, run a model on this computer with Ollama or pay per request through OpenRouter. OpenCode runs outside the subscription pool, so Vapor won’t switch subscriptions at a limit.`,
+  status: "vapor opencode status --json",
+} as const;
 // watch[tools.spec.title]
 export const CLI_SPEC_COMMIT = "dc685c7f4b174b7ec11b23c8fcc3be060a9b96a2";
 export const MAC_LOGINS_SECTION = "accounts";

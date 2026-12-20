@@ -9,7 +9,8 @@ import { MAC_GUIDES, REX_DOC, REMOTE_GUIDES, HOST_DOC } from "./host-docs";
 import { BROWSER_HANDOFF_DOC } from "./browser-handoff-doc";
 import { REPOS, CLI_SOURCE, CLI_VERSION, INSTALL, PINNED_CLI_INSTALL, MAC_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, CLI_QUICK_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYERS, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
-import { REX_GUIDE } from "./doc-nav";
+import { OPENCODE_DOC } from "./opencode-doc";
+import { OPENCODE_GUIDE, REX_GUIDE } from "./doc-nav";
 import { SHARE_APP, WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { PORTAL_PATH } from "./enterprise";
@@ -37,6 +38,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         bullets: [
           "[Vapor for Mac](/app) shows all your sessions in one window. Check on a question from the menu bar.",
           "[Vapor CLI](/harness) lets you work in your terminal on macOS or Linux. You can also install it from the Mac app.",
+          `[OpenCode](${OPENCODE_GUIDE.path}) runs separately in the terminal. Choose a local Ollama model or pay for requests through OpenRouter.`,
           "[Vapor Browser](/browser) gives agents a separate browser on your Mac. Step in to sign in and hand the page back.",
           "[Vapor for iPhone](/app#ios) lets you answer project questions away from your desk. It requires the iOS test build, Vapor Pro, and a connected computer.",
         ],
@@ -2133,69 +2135,7 @@ vapor harness status`,
       },
     ],
   },
-  {
-    slug: "opencode-and-oh-my-opencode-setup-with-vapor",
-    path: "/docs/opencode-and-oh-my-opencode-setup-with-vapor",
-    mdPath: "/docs/opencode-and-oh-my-opencode-setup-with-vapor.md",
-    navLabel: "OpenCode and Oh My OpenAgent",
-    group: "Operations",
-    eyebrow: "OpenCode",
-    title: "Using OpenCode and Oh My OpenAgent alongside Vapor",
-    description: "Choose which client runs a task, compare sign-in options, share AGENTS.md, and connect OpenCode to Vapor Browser without adding a second router.",
-    sections: [
-      {
-        id: "when-to-pair-opencode-with-native-clis",
-        heading: "Choose who owns the conversation",
-        paragraphs: [
-          "Check the provider you connected in OpenCode. [OpenCode](https://opencode.ai/docs/providers/) can connect to a ChatGPT plan, an API provider, or a local Claude Code installation through Claude Agent. Check the billing method for that session. For an API key, confirm the rate for the selected model.",
-          "[Oh My OpenAgent](https://github.com/code-yeongyu/oh-my-openagent), also known as oh-my-opencode, adds orchestration to OpenCode. Review its model assignments and [plugin configuration](https://opencode.ai/docs/plugins/) before installing it. A subtask may use a different model from the conversation you see.",
-          "Vapor launches Claude Code, Codex, or Antigravity directly. It cannot take over an OpenCode conversation at a usage limit. To use Vapor’s [handoff](/docs/in-place-rotation), start the supported client through Vapor. [Above the harness](/blog/above-the-harness) compares the two approaches with other ways to run agents.",
-        ],
-        codeBlocks: [
-          {
-            title: "Check both installations",
-            lang: "bash",
-            code: `command -v opencode
-vapor harness status`,
-          },
-        ],
-      },
-      {
-        id: "shared-agents-md-and-skills",
-        heading: "Share instructions and hand over work",
-        paragraphs: [
-          "Put the test command in [the project’s AGENTS.md](/docs/portable-agents-md-and-claude-md) and check the directory each client opened. OpenCode can discover [skills](https://opencode.ai/docs/skills/) from multiple locations. Check for duplicate names before copying a skill.",
-          "Suppose OpenCode wrote a failing test and you want Codex to finish it. Stop the first editor. Inspect staged, unstaged, and untracked files. Tell the next session which test fails and what it should do. Files on disk carry over. The other client’s transcript and approvals stay with that client.",
-        ],
-        codeBlocks: [
-          {
-            title: "Inspect the handoff and start Codex in the same checkout",
-            lang: "bash",
-            code: `git status --short
-git diff --stat
-git diff --cached --stat
-vapor codex`,
-          },
-        ],
-      },
-      {
-        id: "shared-webkit-profiles",
-        heading: "Give OpenCode a browser on macOS",
-        paragraphs: [
-          "If your goal is to check a signed-in page, you can use [Vapor Browser](/docs/vapor-browser) from a terminal or connect it through MCP independently of the session router. Start with the CLI. Choose a separate profile for the task and use a test account.",
-          "The second command prints a configuration snippet. Review the process it starts and merge only the server entry you want into the configuration for the project. Confirm the selected profile and tab before authorizing a change.",
-        ],
-        codeBlocks: [
-          {
-            title: "Inspect the service and print OpenCode configuration",
-            lang: "bash",
-            code: `vapor-browser health
-vapor-browser mcp-config --agent opencode`,
-          },
-        ],
-      },
-    ],
-  },
+  OPENCODE_DOC,
   {
     slug: "telemetry",
     path: "/docs/telemetry",

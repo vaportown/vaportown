@@ -8933,10 +8933,112 @@
         "plans.auth"
       ]
     },
+    "cli.opencode-payment": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Check the provider you connected in OpenCode.",
+      "after": "OpenCode always uses a subscription.",
+      "expect": [
+        "plans.auth"
+      ]
+    },
+    "cli.opencode-transfer": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Inspect the handoff and start Codex in the same checkout",
+      "after": "Check the files before starting Codex in this checkout",
+      "expect": []
+    },
+    "cli.opencode-provider": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Use /connect and /models",
+      "after": "Use /connect alone",
+      "expect": [
+        "clients.opencode"
+      ]
+    },
+    "cli.opencode-sample": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Run a short prompt with synthetic data.",
+      "after": "Use sample data for the test.",
+      "expect": []
+    },
+    "cli.opencode-launch": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Vapor can launch it with Ollama or OpenRouter, and you review tool requests in OpenCode.",
+      "after": "It doesn’t launch OpenCode.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-local": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "A local session never falls back to OpenRouter.",
+      "after": "Vapor can switch a local session to a paid account.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-budget": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "The final charge can exceed the estimate.",
+      "after": "A weekly allowance guarantees that spending cannot exceed the limit.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "vapor opencode status --json",
+      "after": "vapor opencode login",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-recovery": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "If the receipt is missing, resolving counts the full reservation toward the week the request began.",
+      "after": "Vapor always drops the reservation.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-example": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Try asking “Which test covers checkout?",
+      "after": "Try asking “Which test covers payment?",
+      "expect": []
+    },
+    "cli.opencode-limits": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Vapor won’t switch subscriptions at a limit.",
+      "after": "Vapor switches automatically.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-minimum": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/local.rs",
+      "before": ".filter(|n| *n >= 16_384)",
+      "after": ".filter(|n| *n >= 8_192)",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
     "plans.opencode-provider-guide": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "slug: \"opencode-and-oh-my-opencode-setup-with-vapor\",",
-      "after": "slug: \"opencode-provider-billing\",",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "...OPENCODE_GUIDE,",
+      "after": "...ANOTHER_GUIDE,",
       "expect": [
         "plans.auth"
       ],
@@ -15671,7 +15773,7 @@
     },
     "mcp.opencode-copy": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/opencode-doc.ts",
       "before": "The second command prints a configuration snippet",
       "after": "The second command prints a configuration snippet and installs it",
       "expect": [

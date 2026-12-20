@@ -7,12 +7,12 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { CLI_SPEC_COMMIT, CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
+import { CLI_SPEC_COMMIT, CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, OPENCODE_CLI_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
 import { verifyPinnedBinary } from "./content-binary.mjs";
 import { archiveRelease } from "./content-browser.mjs";
 
 const products = {
-  cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", "cli-spec": "vapor-spec", vlint: "vlint",
+  cumulus: "cumulus", vapor: "vapor", "vapor-opencode": "vapor", spec: "vapor-spec", "cli-spec": "vapor-spec", vlint: "vlint",
   reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac",
   trail: "vapor-trail", "trail-standalone": "vapor-trail", music: "vapor-music",
 };
@@ -59,6 +59,7 @@ export const pins = {
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
   vapor: { tag: "v" + CLI_VERSION, commit: "05fb627e9205c6ab5ae740d18a87c9f583998531" },
+  "vapor-opencode": { tag: "v" + OPENCODE_CLI_VERSION, commit: "adf2d761aa875574ff9a5020bb022017d42eaca5" },
 };
 
 // A guide always lives in the same repository as its product.

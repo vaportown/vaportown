@@ -1085,6 +1085,94 @@
       ],
       "maxAgeDays": 180
     },
+    "cli.opencode": {
+      "statement": "Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates.",
+      "review": "Compare the release guide, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs.",
+      "sources": [
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/guide-supervision.md",
+          "contains": "This launch runs outside the Vapor pool, without rotation or automatic follow-ups."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/guide-supervision.md",
+          "contains": "A local session never falls back to OpenRouter."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/guide-supervision.md",
+          "contains": "If they linked provider keys to OpenRouter, those providers can also bill them directly."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/guide-supervision.md",
+          "contains": "The final charge can exceed it."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode.rs",
+          "range": {
+            "start": "pub(super) fn parse(args: Vec<String>) -> Result<Action, String> {",
+            "end": "[cmd, flag] if cmd == \"status\" && flag == \"--json\" => Action::Status { json: true },"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/assist.rs",
+          "range": {
+            "start": "let installed = install::release()?.managed(root).is_some();",
+            "end": "\"review_required\":self.review,"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/local.rs",
+          "range": {
+            "start": "if !offline(details) || !supports(\"completion\") || !supports(\"tools\") {",
+            "end": "let review = if parameters.is_some_and(|n| n >= 32_000_000_000) {"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/account.rs",
+          "range": {
+            "start": "pub(super) fn resolve(&self) -> Result<(), String> {",
+            "end": ".update(|ledger| ledger.settle(h.number, h.maximum, true))?;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const OPENCODE_CLI_VERSION = \"0.7.79\";"
+        }
+      ],
+      "mentions": [
+        "vapor opencode",
+        "OpenCode with Ollama or OpenRouter",
+        "local Ollama model",
+        "OpenCode runs outside the subscription pool",
+        "Vapor can launch it with Ollama or OpenRouter",
+        "You approve tools in OpenCode",
+        "A local session never falls back to OpenRouter",
+        "charges to linked provider keys",
+        "up to two model steps per prompt",
+        "OpenRouter charges you per request",
+        "No OpenRouter charges",
+        "Connect OpenCode to OpenRouter",
+        "can stay `disconnected` for local work",
+        "can stay disconnected for local work",
+        "OpenRouter and the selected model hosts",
+        "16,384 context tokens",
+        "An approved command runs with your permissions",
+        "The final charge can exceed the estimate"
+      ],
+      "terms": [
+        "OpenRouter",
+        "local Ollama model",
+        "OpenCode through Vapor"
+      ],
+      "maxAgeDays": 60
+    },
     "cli.platforms": {
       "statement": "The CLI installer offers Linux x86_64 and ARM64 builds and Apple silicon macOS builds. The install script selects the latest release unless VAPOR_VERSION is set.",
       "review": "Check the targets in release-build.yml, the call and archive glob in release.yml, the installer choices, and the signed archives. Run scripts/test-install-target.py and scripts/test-install-release-choice.py at the release. Compare a Linux host without SQLite, an older glibc, and an explicit target. Treat app requirements and tutorials pinned to older releases separately.",
@@ -9761,8 +9849,8 @@
           "url": "https://learn.chatgpt.com/docs/auth"
         },
         {
-          "path": "apps/web/src/data/docs.ts",
-          "line": "slug: \"opencode-and-oh-my-opencode-setup-with-vapor\",",
+          "path": "apps/web/src/data/opencode-doc.ts",
+          "line": "...OPENCODE_GUIDE,",
           "url": "https://opencode.ai/docs/providers/"
         }
       ],

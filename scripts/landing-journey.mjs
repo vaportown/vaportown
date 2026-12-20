@@ -1014,7 +1014,8 @@ try {
   await page.getByRole("link", { name: /Start your first session/ }).press("Enter");
   await page.waitForURL("**/harness#commands");
   const commands = page.locator("#commands");
-  assert.deepEqual(await commands.locator("article code").allTextContents(), ["vapor claude", "vapor codex", "vapor agy"]);
+  assert.deepEqual(await commands.locator(".cols-3 article code").allTextContents(), ["vapor claude", "vapor codex", "vapor agy"]);
+  assert.equal(await copyTerminal(page, commands.locator("#opencode figure")), "vapor opencode status --json");
   await commands.getByText("Answer Claude Code’s permission prompts yourself", { exact: true }).press("Enter");
   await commands.getByText("vapor claude --no-auto-approve --approvals off --permission-mode default", { exact: true }).waitFor();
   await page.getByText("How Vapor switches subscriptions", { exact: true }).press("Enter");
@@ -1045,7 +1046,7 @@ try {
   assert.equal(await denied.count(), 0, "A successful retry must remove the failure without manual dismissal.");
   await denyCopy();
   await denyCopy();
-  assert.equal(await copyTerminal(page, commands.locator("figure")),
+  assert.equal(await copyTerminal(page, commands.locator("details figure")),
     "vapor claude --no-auto-approve --approvals off --permission-mode default");
   assert.ok(await retry.isVisible(), "Copying a different command leaves this retry available.");
   assert.equal(await denied.count(), 0, "Repeated failures stay with their command.");

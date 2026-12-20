@@ -58,7 +58,7 @@ export async function latestSource(alias, get = request) {
   return { commit };
 }
 
-const product = { vapor: "Vapor(?: CLI)?", mac: "Vapor for Mac", browser: "Vapor Browser",
+const product = { vapor: "Vapor(?: CLI)?", "vapor-opencode": "Vapor(?: CLI)?", mac: "Vapor for Mac", browser: "Vapor Browser",
   music: "Vapor Music", trail: "Vapor Trail", "trail-standalone": "Vapor Trail",
   vlint: "vlint", cumulus: "Cumulus" };
 const location = ({ document, extractedLine }) => ({ document, extractedLine });
@@ -191,7 +191,9 @@ export async function compare(alias, pin, candidate, {
 // A product query includes the companion release or README tracked separately.
 export function reviewAliases(alias) {
   if (alias === undefined) return Object.keys(pins);
-  const sources = alias === "trail" ? [alias, "trail-standalone"] : [alias];
+  const sources = [alias];
+  if (alias === "trail") sources.push("trail-standalone");
+  if (alias === "vapor") sources.push("vapor-opencode");
   const guide = alias + "-guide";
   if (Object.hasOwn(pins, guide)) sources.push(guide);
   return sources;

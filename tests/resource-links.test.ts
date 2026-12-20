@@ -60,6 +60,35 @@ it("reaches each canonical HTML page in the sitemap from a real link before Java
   }
 });
 
+it("keeps OpenCode launch choices, approvals and costs discoverable before JavaScript", () => {
+  const path = "/docs/opencode-and-oh-my-opencode-setup-with-vapor";
+  for (const from of ["/", "/harness", "/docs/getting-started", "/compare/opencode-vs-claude-code"]) {
+    const links = elements(parse(html(from)), "a").map(node => attributes(node).href);
+    assert.ok(links.some(href => href && new URL(href, base + from).pathname === path), from);
+    const twin = read((from === "/" ? "index" : from) + ".md");
+    assert.ok(twin.includes(base + path), from + " Markdown");
+    assert.doesNotMatch(twin, /doesn.t launch OpenCode/);
+  }
+  assert.ok(readFileSync("README.md", "utf8").includes(base + path));
+  assert.ok(read("llms.txt").includes(base + path + ".md"));
+  const guide = html(path);
+  for (const id of ["ollama", "openrouter", "when-to-pair-opencode-with-native-clis",
+    "shared-agents-md-and-skills", "shared-webkit-profiles"]) {
+    assert.ok(guide.includes('id="' + id + '"'), id);
+  }
+  const visible = elements(parse(guide), "main").map(text).join(" ");
+  for (const format of [visible, read(path + ".md"), read("llms-full.txt")]) {
+    for (const command of ["status --json", "install", "--local", "setup", "login", "usage", "--auto", "budget 5", "resolve"]) {
+      assert.ok(format.includes("vapor opencode " + command), command);
+    }
+    assert.match(format, /OpenCode runs outside the subscription pool/);
+    assert.match(format, /A local session never falls back to OpenRouter/);
+    assert.match(format, /The final charge can exceed the estimate/);
+    assert.match(format, /Leave sign-in, payment and starting a session to me/);
+    assert.doesNotMatch(format, /doesn.t launch OpenCode/);
+  }
+});
+
 it("links every directory entry and its text edition, including all workflows", () => {
   const page = html("/directory");
   const markdown = read("/directory.md");
