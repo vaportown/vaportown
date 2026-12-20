@@ -73,7 +73,7 @@ const COPY: Readonly<Record<string, SiteCopy>> = {
       text: "Meta's Instagram API works only with business and creator profiles, through an app you register. It does not serve a personal profile. Vapor Browser works with whichever profile you sign in to, and asks you before it sends or comments.",
       links: [["Instagram Platform documentation", "https://developers.facebook.com/docs/instagram-platform"]],
     },
-    traces: "Opening an Instagram conversation marks it seen for everyone in it. Opening notifications can clear the badge. Instagram and Threads can share one profile and one rate limit.",
+    traces: "Opening an Instagram conversation marks it seen. Opening notifications can clear the badge. Instagram and Threads can share one profile and one rate limit.",
   },
   threads: {
     profile: "instagram",
@@ -174,7 +174,7 @@ const COPY: Readonly<Record<string, SiteCopy>> = {
     read: { id: "ahrefs.keywords.overview@1", params: { keyword: "linkedin mcp", country: "us" } },
     api: {
       heading: "Vapor Browser or the Ahrefs MCP server?",
-      text: "Ahrefs runs an official MCP server on paid plans from Lite. Its calls use the API units in your plan, which it shares with the Ahrefs API. Vapor Browser reads the same reports from the web app you sign in to, so it does not spend API units. Direct mode has no Ahrefs writes.",
+      text: "Ahrefs runs an official MCP server on paid plans from Lite. Its calls use the API units in your plan, which it shares with the Ahrefs API. Vapor Browser reads the reports your Ahrefs plan already shows in the web app you sign in to, so you need a plan that includes them. Direct mode has no Ahrefs writes.",
       links: [["Ahrefs MCP documentation", "https://docs.ahrefs.com/mcp/docs/introduction"]],
     },
   },
@@ -245,21 +245,21 @@ export function browserSiteQuestions(page: BrowserSitePage): BrowserSiteQuestion
   const { name, writes } = page;
   return [
     {
-      question: `Do I need a ${name} API key or developer app?`,
+      question: `Do I need an API key or developer app for ${name}?`,
       answer: `No. Each site action runs in the Vapor Browser profile you signed in to, with that profile's cookies. It needs no API key, OAuth app, or third-party server.`,
     },
     writes.length
       ? {
         question: `Will my agent post or send on ${name} without asking?`,
-        answer: `No. A write takes two steps. op prepare returns a plan that names the signed-in user, the target, and the text. Nothing changes until you approve that plan in the Browser window or in your chat.`,
+        answer: `A write takes two steps. op prepare returns a plan that names the signed-in user, the target, and the text. By default, op confirm shows that plan in the Browser window and writes only after you approve. If you approve in chat instead, your agent confirms with --no-prompt, so that path relies on your agent asking you first.`,
       }
       : {
         question: `Can my agent change anything on ${name}?`,
-        answer: `Not through Direct mode, which has only ${name} reads. Your agent can still click and type in a ${name} tab, the way it works on any site.`,
+        answer: `Not through Direct mode, which has only ${name} reads. Your agent can click and type on ${name} pages, the way it works on any site.`,
       },
     {
       question: `What if I'm signed out of ${name}?`,
-      answer: `A read that reaches a sign-in page returns needs_sign_in. Your agent hands you the tab with vapor-browser login, you sign in yourself, and the agent continues. It never types your password.`,
+      answer: `A read that reaches a sign-in page returns needs_sign_in. Your agent hands you the tab with vapor-browser login, you sign in yourself in the Browser window, and the agent continues.`,
     },
     {
       question: "Which computers does it run on?",
@@ -273,7 +273,8 @@ export function renderBrowserSiteMarkdown(page: BrowserSitePage, origin: string)
   const base = origin.replace(/\/+$/, "");
   const { name, copy, reads, writes, id } = page;
   const source = BROWSER_SITE_ACTIONS_SOURCE;
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+  const plural = (n: number, word: string) => `${WORDS[n] ?? n} ${word}${n === 1 ? "" : "s"}`;
   const counts = writes.length
     ? `${plural(reads.length, "read")} and ${plural(writes.length, "write")}`
     : plural(reads.length, "read");
@@ -291,8 +292,8 @@ export function renderBrowserSiteMarkdown(page: BrowserSitePage, origin: string)
     `[Vapor Browser](/browser) is a separate browser for coding agents on your Mac. It works on any site: your agent reads the page, then clicks and types the way you would. ${name} also has Direct mode, with ${counts} built in as site actions.`,
     "",
     writes.length
-      ? `A read returns ${name} data as JSON in one step. A write waits until you approve the exact change. Your agent uses them from the command line or over MCP, in Claude Code, Codex, Cursor, or any other MCP client.`
-      : `A read returns ${name} data as JSON in one step, and none of them change anything. Your agent uses them from the command line or over MCP, in Claude Code, Codex, Cursor, or any other MCP client.`,
+      ? `A read returns ${name} data as JSON in one step. A write waits until you approve the exact change. Your agent runs reads and prepares writes from the command line or over MCP, in Claude Code, Codex, Cursor, or any other MCP client. Confirming a write uses the command line.`
+      : `A read returns ${name} data as JSON in one step, and none of them post, like, follow, or send. Your agent uses them from the command line or over MCP, in Claude Code, Codex, Cursor, or any other MCP client.`,
     "",
     `## What your agent can read on ${name}`,
     "",
@@ -312,19 +313,19 @@ export function renderBrowserSiteMarkdown(page: BrowserSitePage, origin: string)
   lines.push(
     "## Set it up",
     "",
-    "1. Install Vapor Browser. The installer adds a skill for the coding agents it finds, which tells them how to find and run site actions.",
+    "1. Install Vapor Browser on an Apple silicon Mac with macOS 14 or later. The installer adds a skill for the coding agents it finds, which tells them how to find and run site actions.",
     "",
     "   ```bash",
     "   curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh",
     "   ```",
     "",
-    `2. Sign in to ${name} yourself in a named profile. The window opens for you, and your agent never sees the password.`,
+    `2. Sign in to ${name} yourself in a named profile. The Browser window opens for you, and you type the password there.`,
     "",
     "   ```bash",
     `   vapor-browser login ${copy.profile} ${copy.signIn}`,
     "   ```",
     "",
-    "3. To use MCP instead of the command line, print the setup for your client and follow it. The tools are `browser_op_list`, `browser_op_run`, and `browser_op_prepare`.",
+    "3. To use MCP instead of the command line, print the setup for your client and follow it. The tools are `browser_op_list`, `browser_op_run`, and `browser_op_prepare`. Writes finish with `vapor-browser op confirm <planId>` on the command line.",
     "",
     "   ```bash",
     "   vapor-browser mcp-config --agent claude",
@@ -369,7 +370,7 @@ export function renderBrowserSiteMarkdown(page: BrowserSitePage, origin: string)
   lines.push(
     `## What ${name} sees`,
     "",
-    `Site actions use ${name}'s own pages, so ${name} sees the same activity as you browsing.${copy.traces ? " " + copy.traces : ""} Browser runs one action at a time per site, waits at least two seconds between actions, and backs off after errors or a rate limit. ${name}'s terms of service apply to automated use of your sign-in.`,
+    `Site actions use ${name}'s own pages, so ${name} sees the same activity as you browsing.${copy.traces ? " " + copy.traces : ""} Browser runs one action at a time per site and profile, waits at least two seconds between actions, and backs off after errors or a rate limit. ${name}'s terms of service apply to automated use of your sign-in.`,
     "",
     "## Questions",
     "",

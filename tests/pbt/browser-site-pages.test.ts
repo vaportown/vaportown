@@ -44,7 +44,7 @@ describe("Direct mode site pages", () => {
       assert.match(item.slug, /^[a-z0-9-]+$/);
       assert.ok(!slugs.has(item.slug), `duplicate slug ${item.slug}`);
       slugs.add(item.slug);
-      assert.ok(item.title.length <= 68, `${item.slug} title is ${item.title.length} characters`);
+      assert.ok(`${item.title} · Vapor Browser`.length <= 68, `${item.slug} title is too long`);
       assert.ok(item.description.length >= 110 && item.description.length <= 160,
         `${item.slug} description is ${item.description.length} characters`);
       assert.ok(!descriptions.has(item.description), `duplicate description on ${item.slug}`);
