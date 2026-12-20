@@ -9,6 +9,7 @@ static mut WORLD: Option<Box<W>> = None;
 fn w() -> &'static mut W { unsafe { WORLD.as_mut().expect("call start first") } }
 #[allow(static_mut_refs)]
 #[no_mangle] pub extern "C" fn start(seed: u32, shift: u32) { unsafe { WORLD = None; WORLD = Some(Box::new(W::new(seed, shift))) } }
+#[no_mangle] pub extern "C" fn drainage(after: u32) { w().town.drain_after = after }
 #[no_mangle] pub extern "C" fn step() { w().step() }
 #[no_mangle] pub extern "C" fn look() { w().look() }
 #[no_mangle] pub extern "C" fn command(k: i32, x: i32, y: i32, z: i32, r: i32) { w().command(k, x, y, z, r) }

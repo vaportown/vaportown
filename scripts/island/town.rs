@@ -17,6 +17,8 @@ pub struct Town {
     sites: Vec<Site>,
     routes: Vec<Route>,
     pipes: Vec<(usize, usize)>,
+    drains: Vec<(usize, usize)>,
+    pub(super) drain_after: u32,
     lots: Vec<district::Lot>,
     lights: Vec<(i32, i32, i32)>,
     gardens: Vec<(i32, i32)>,
@@ -154,6 +156,7 @@ impl W {
         self.town = town;
         self.district();
         self.quay(port, x, z, heading);
+        self.plan_drains();
         self.town.closures.resize(self.town.routes.len(), [0; 4]);
         // A low causeway away from a junction is a good place to try a flood.
         // Keep the same point after reopening so the player can find it again.
@@ -338,11 +341,85 @@ impl W {
         }
     }
 
+    // Each eight-by-eight paved catchment has one storm sewer. Survey
+    // downhill for an outfall on open ground, preferring a short pipe
+    // when two banks have similar elevations. Leave closed basins alone.
+    fn plan_drains(&mut self) {
+        for z in (0..self.n).step_by(T) {
+            for x in (0..self.n).step_by(T) {
+                let k = x + z * self.n;
+                let Some(start) = (0..T * T).map(|i| k + i % T + i / T * self.n).find(|&i| self.road(i) != 0) else {
+                    continue;
+                };
+                let (mut best, mut out) = (self.ground(start), None);
+                // A trunk can span the largest port (206 columns). Pay
+                // one unit of fall per column of pipe. Spread mouths along
+                // the bank so neighboring blocks don't share a single jet.
+                let offset = hash(x as i32, z as i32, self.seed);
+                let cx = (x + offset as usize % T) as i32;
+                let cz = (z + (offset >> 8) as usize % T) as i32;
+                for r in (16..=240).step_by(16) {
+                    for (a, b) in [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)] {
+                        let (p, q) = (cx + a * r, cz + b * r);
+                        if !self.flat(p, q) {
+                            continue;
+                        }
+                        let j = self.k(p, q);
+                        let cost = self.level(j) + if a * b == 0 { r } else { r * 7 / 5 };
+                        if self.road(j) == 0 && cost < best {
+                            best = cost;
+                            out = Some(j);
+                        }
+                    }
+                }
+                if let Some(out) = out {
+                    self.town.drains.push((k, out));
+                }
+            }
+        }
+    }
+
+    // Spread the work over eight ticks. A rough surface retains small
+    // puddles. The inlet capacity and the receiving water level limit
+    // discharge, so a cloudburst or a submerged outlet can flood a road.
+    fn runoff(&mut self) {
+        for i in 0..self.town.drains.len() {
+            let (base, out) = self.town.drains[i];
+            let row = (self.tick as usize + i) % T;
+            let k = base + row * self.n;
+            if self.road(out) != 0 {
+                continue;
+            }
+            for from in k..k + T {
+                let road = self.road(from);
+                if road == 0 {
+                    continue;
+                }
+                let retained = if road == 5 { 5 } else { 2 };
+                let excess = self.wat[from] as i32 - retained;
+                if excess <= 0 {
+                    continue;
+                }
+                let head = self.level(from) - self.level(out);
+                let flow = excess.min(6).min(head / 2).min(TOP - self.level(out));
+                if flow > 0 {
+                    self.wat[from] -= flow as i16;
+                    self.wat[out] += flow as i16;
+                    self.wet(from);
+                    self.wet(out);
+                }
+            }
+        }
+    }
+
     pub fn town_step(&mut self) {
         if self.town.sites.is_empty() {
             return;
         }
         self.inspect_buildings();
+        if self.tick > self.town.drain_after {
+            self.runoff();
+        }
         if self.tick % 90 == 0 {
             self.dispatch()
         }
@@ -367,6 +444,69 @@ impl W {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paved_blocks_shed_runoff_but_hold_a_film_and_can_flood() {
+        let mut w = W::new(1, 9);
+        let [x, z, ..] = w.travel();
+        let k = w.k(x, z);
+        let total = w.total();
+        let mut area = vec![];
+        for p in -12..=12 {
+            for q in -5..=5 {
+                let i = w.k(x + p, z + q);
+                assert!((1..=6).contains(&w.road(i)));
+                w.pour(i, U / 2);
+                area.push(i);
+            }
+        }
+        let wet = total + area.len() as i64 * (U / 2 * AF) as i64;
+        assert_eq!(w.route_blockage(k), Some(2));
+        // The outlet needs to empty into the harbor. Leave out the
+        // weather so rain and evaporation cannot affect this measurement.
+        for _ in 0..8 {
+            w.tick += 1;
+            w.tide();
+            w.town_step();
+        }
+        assert_eq!(w.route_blockage(k), Some(2), "a flood cannot drain in one pass");
+        for _ in 0..152 {
+            w.tick += 1;
+            w.tide();
+            w.town_step();
+        }
+        assert_eq!(w.total(), wet);
+        assert!(area.iter().all(|&i| w.wat[i] <= 8), "only a film remains on the street");
+        assert_eq!(w.route_blockage(k), None);
+    }
+
+    #[test]
+    fn high_tailwater_or_a_removed_street_stops_its_drain() {
+        let mut w = W::blank(1, 8);
+        let (k, out) = (w.k(64, 80), w.k(48, 80));
+        w.town.drains.push((k, out));
+        w.pave(k, 5);
+        w.rock[k] = 10 * U as i16;
+        w.wat[k] = 10;
+        w.wat[out] = 11 * U as i16;
+        w.tick = 1600;
+        w.runoff();
+        assert_eq!(w.wat[k], 10);
+        w.wat[out] = 0;
+        w.dirty.fill(0);
+        let before = w.total();
+        w.runoff();
+        assert_eq!((w.wat[k], w.wat[out]), (5, 5));
+        assert_eq!(w.total(), before);
+        for j in [k, out] {
+            assert_ne!(w.dirty[w.block_of(j)] & 1, 0);
+            assert!(w.awake[w.block_of(j)] > 0);
+        }
+        w.pave(k, 0);
+        w.wat[k] = 20;
+        w.runoff();
+        assert_eq!(w.wat[k], 20);
+    }
 
     #[test]
     fn landings_and_road_grades() {

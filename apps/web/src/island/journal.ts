@@ -11,6 +11,8 @@ export interface Journey {
   seed: number;
   shift: number;
   tick: number;
+  /** Street drainage is active on steps strictly after this tick. */
+  drainage: number;
   edits: Edit[];
   vehicles: unknown;
 }
@@ -24,6 +26,10 @@ export function readJourney(raw: string | null, seed: number, shift: number): Jo
   try {
     const j = JSON.parse(raw) as Journey;
     if (j.version !== 1 || j.shift !== shift || j.seed !== seed || !Number.isSafeInteger(j.tick) || j.tick < dawn || j.tick > 2 ** 31 - 1) return null;
+    // Replay older saves under their original rules through the saved tick.
+    // Preserve that boundary even after the player advances and saves again.
+    if (!Object.hasOwn(j, "drainage")) j.drainage = j.tick;
+    if (!Number.isSafeInteger(j.drainage) || (j.drainage !== 0 && (j.drainage < dawn || j.drainage > j.tick))) return null;
     if (!Array.isArray(j.edits) || j.edits.length > 80_000) return null;
     let last = dawn;
     for (const row of j.edits) {
@@ -40,6 +46,7 @@ export function readJourney(raw: string | null, seed: number, shift: number): Jo
 /** Retain the tick of each edit and the intervals between storms. Advance in
  * batches so the page can show progress or interrupt a long return trip. */
 export function playback(w: Kernel, j: Journey) {
+  w.drainage(j.drainage);
   let tick = dawn, index = 0;
   return () => {
     while (index < j.edits.length && j.edits[index]![0] === tick) {

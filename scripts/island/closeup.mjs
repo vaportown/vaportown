@@ -143,7 +143,7 @@ try {
   const trunk = results.at(-1);
   assert.equal(trunk.name, "trunk");
   const samples = [];
-  for (const [tick, wet] of [[1500, false], [1661, true], [1721, false]]) {
+  for (const [tick, wet] of [[1500, false], [1545, true], [1721, false]]) {
     if (samples.length) {
       const n = tick - samples.at(-1).tick;
       await page.evaluate(n => globalThis.island.send({ t: "ticks", n }), n);
