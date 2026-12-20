@@ -44,7 +44,7 @@ async function follow(browser, phone) {
     const link = page.locator(phone ? "#opencode a" : 'nav[aria-label="App guides"] a').filter({ hasText: "OpenCode" });
     assert.equal(await link.getAttribute("href"), guide);
     if (phone) {
-      assert.match(await page.locator("#opencode").innerText(), /outside the subscription pool[\s\S]*vapor opencode status --json/);
+      assert.match(await page.locator("#opencode").innerText(), /macOS or Linux[\s\S]*outside the subscription pool[\s\S]*vapor opencode status --json/);
       await checkpoint(page, "cli-phone", page.locator("#opencode h3"));
       await link.tap();
     } else {
@@ -55,6 +55,7 @@ async function follow(browser, phone) {
     }
     await page.waitForURL(origin + guide);
     const choice = page.locator("section#choose-a-source");
+    assert.match(await choice.innerText(), /On macOS or Linux,[\s\S]*vapor opencode[\s\S]*On Windows, use/);
     assert.match(await choice.innerText(), /No OpenRouter charges[\s\S]*OpenRouter charges you per request/);
     // Never touch a real clipboard or start a client during the walk.
     await page.evaluate(deny => {
@@ -74,7 +75,7 @@ async function follow(browser, phone) {
       await setup.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
       await checkpoint(page, "retry-phone", retry);
       const prompt = await setup.locator("pre").innerText();
-      assert.match(prompt, /vapor opencode status --json[\s\S]*Leave sign-in, payment and starting a session to me/);
+      assert.match(prompt, /Continue only on macOS or Linux[\s\S]*vapor opencode status --json[\s\S]*Leave sign-in, payment and starting a session to me/);
       await retry.tap();
       assert.equal(await page.evaluate(() => window.copied), prompt.trimEnd());
       await choice.locator('a[href$="#openrouter"]').tap();

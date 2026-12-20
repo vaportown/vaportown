@@ -679,7 +679,7 @@
         },
         {
           "action": "Press Enter and compare the two sources.",
-          "expect": "The table identifies where prompts go, who pays and how this differs from subscription routing.",
+          "expect": "The launch command names macOS and Linux. Windows has a separate link. The table explains where prompts go and who pays.",
           "image": "choose.png"
         },
         {
@@ -689,7 +689,7 @@
         },
         {
           "action": "Open the CLI page at OpenCode on a 320 px phone.",
-          "expect": "The setup link and status check sit outside the subscription choices.",
+          "expect": "The macOS and Linux guidance, setup link and status check sit outside the subscription choices.",
           "image": "cli-phone.png"
         },
         {

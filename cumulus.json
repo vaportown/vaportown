@@ -1086,8 +1086,8 @@
       "maxAgeDays": 180
     },
     "cli.opencode": {
-      "statement": "Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates.",
-      "review": "Compare the release guide, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs.",
+      "statement": "On macOS and Linux, Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates.",
+      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs.",
       "sources": [
         {
           "repository": "vapor-opencode",
@@ -1127,6 +1127,14 @@
         },
         {
           "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/install.rs",
+          "range": {
+            "start": "fn select(platform: Platform, cpu: Cpu, libc: Option<LinuxLibc>) -> Result<Release, String> {",
+            "end": "Ok(Release {"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
           "path": "crates/vapor/src/command/opencode/local.rs",
           "range": {
             "start": "if !offline(details) || !supports(\"completion\") || !supports(\"tools\") {",
@@ -1154,6 +1162,7 @@
         "Vapor can launch it with Ollama or OpenRouter",
         "You approve tools in OpenCode",
         "A local session never falls back to OpenRouter",
+        "OpenCode’s Windows build",
         "charges to linked provider keys",
         "up to two model steps per prompt",
         "OpenRouter charges you per request",

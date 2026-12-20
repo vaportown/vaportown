@@ -38,7 +38,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         bullets: [
           "[Vapor for Mac](/app) shows all your sessions in one window. Check on a question from the menu bar.",
           "[Vapor CLI](/harness) lets you work in your terminal on macOS or Linux. You can also install it from the Mac app.",
-          `[OpenCode](${OPENCODE_GUIDE.path}) runs separately in the terminal. Choose a local Ollama model or pay for requests through OpenRouter.`,
+          `On macOS or Linux, start [OpenCode](${OPENCODE_GUIDE.path}) in a separate terminal. Choose a local Ollama model or pay for requests through OpenRouter.`,
           "[Vapor Browser](/browser) gives agents a separate browser on your Mac. Step in to sign in and hand the page back.",
           "[Vapor for iPhone](/app#ios) lets you answer project questions away from your desk. It requires the iOS test build, Vapor Pro, and a connected computer.",
         ],

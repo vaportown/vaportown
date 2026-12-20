@@ -13,9 +13,9 @@ export const OPENCODE_DOC: DocPage = {
       id: "choose-a-source",
       heading: "Where should the model run?",
       paragraphs: [
-        `In a separate terminal, open your project folder and run \`vapor opencode\`. Type \`l\` and press Enter for [Ollama](${OPENCODE_GUIDE.path}#ollama). Press Enter on a blank line for [OpenRouter](${OPENCODE_GUIDE.path}#openrouter). Type \`q\` and press Enter to cancel.`,
+        `On macOS or Linux, open your project folder in a separate terminal and run \`vapor opencode\`. Type \`l\` and press Enter for [Ollama](${OPENCODE_GUIDE.path}#ollama). Press Enter on a blank line for [OpenRouter](${OPENCODE_GUIDE.path}#openrouter). Type \`q\` and press Enter to cancel.`,
         "OpenCode runs outside the subscription pool. You approve tools in OpenCode. Vapor won’t switch subscriptions or send automatic follow-up prompts.",
-        `Already use OpenCode with your own provider or plugins? [Start it directly](${OPENCODE_GUIDE.path}#when-to-pair-opencode-with-native-clis) to keep that setup.`,
+        `On Windows, use [OpenCode’s Windows build](https://opencode.ai/docs/). You can also [start OpenCode directly](${OPENCODE_GUIDE.path}#when-to-pair-opencode-with-native-clis) to keep your own provider or plugins.`,
       ],
       table: {
         headers: ["Choose", "Where prompts go", "Who pays"],
@@ -29,14 +29,14 @@ export const OPENCODE_DOC: DocPage = {
       id: "check-setup",
       heading: "Check your installation",
       paragraphs: [
-        `These commands use [Vapor CLI ${OPENCODE_CLI_VERSION}](${REPOS.vapor}/releases/tag/v${OPENCODE_CLI_VERSION}) on macOS or Linux. If \`vapor --version\` shows an older release or the command is missing, use the [CLI installer](/harness#install).`,
+        `These commands use [Vapor CLI ${OPENCODE_CLI_VERSION}](${REPOS.vapor}/releases/tag/v${OPENCODE_CLI_VERSION}) on macOS or Linux with an ARM64 or x86-64 processor. If \`vapor --version\` shows an older release or the command is missing, use the [CLI installer](/harness#install).`,
         "Check `installed` in the status output. If it says `false`, run `vapor opencode install` to install the client Vapor verifies. Check again for `true`.",
         "The `openrouter` field can stay `disconnected` for local work. A value of `saved` means this computer has a sign-in on file. It can expire.",
       ],
       codeBlocks: [{ title: "Check setup without opening a session", lang: "bash", code: OPENCODE.status }],
       setup: [{
         title: "Ask your agent to check OpenCode",
-        prompt: `Run \`vapor --version\` and \`${OPENCODE.status}\`. Tell me whether Vapor has its verified OpenCode client. If it’s missing, ask before running \`vapor opencode install\`, then check again. Leave sign-in, payment and starting a session to me.`,
+        prompt: `Check the operating system. Continue only on macOS or Linux. Run \`vapor --version\` and \`${OPENCODE.status}\`. Tell me whether Vapor has its verified OpenCode client. If it’s missing, ask before running \`vapor opencode install\`, then check again. Leave sign-in, payment and starting a session to me.`,
       }],
     },
     {
