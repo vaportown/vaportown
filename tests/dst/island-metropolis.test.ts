@@ -89,6 +89,9 @@ test("Rush publishes liftoff on the physical step crossing the departure, before
   assert.equal(view.civic?.launchTick, 1800);
   assert.equal(view.launchAge, 0);
   assert.equal(view.elapsed, 1808);
+  sim.apply({ tick: dawn + 113, edits: 0, change: { ...firstPolicy, tempo: 1 } });
+  sim.step();
+  assert.equal(sim.clock, 1809);
 });
 
 test("reject cross-city, malformed, oversized, and misordered decisions and preserve legacy saves", () => {

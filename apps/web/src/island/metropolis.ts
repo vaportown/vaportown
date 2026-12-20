@@ -16,6 +16,8 @@ export class Metropolis {
   private years = 0;
   private liftoff = -1;
 
+  get clock() { return this.elapsed; }
+
   constructor(private w: Kernel, seed: number) {
     this.people = new Civic(seed);
     this.sync();

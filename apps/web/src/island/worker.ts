@@ -5,7 +5,7 @@
 // slows down and the page stays responsive. No tick is ever skipped.
 import { dawn, playback, type Journey, type Edit } from "./journal";
 import { Metropolis } from "./metropolis";
-import { Act, beastInts, brush, layout, partBytes, roofBytes, Stat, ticksPerSecond, unit, urbanInts, type Command, type Kernel, type Ray, type Reply, type V3, type View } from "./model";
+import { Act, beastInts, brush, day, layout, partBytes, roofBytes, Stat, ticksPerSecond, unit, urbanInts, type Command, type Kernel, type Ray, type Reply, type V3, type View } from "./model";
 
 const post = (data: Reply, transfer: Transferable[] = []) => self.postMessage(data, { transfer });
 let core: Kernel | undefined,
@@ -93,7 +93,7 @@ function tick(w: Kernel) {
   tickNumber++;
   if (seek && metro) {
     const launched = metro.people.report().launches > seek.launches;
-    if (launched || tickNumber >= seek.until) {
+    if (launched || metro.clock >= seek.until) {
       rate = 0;
       seek = undefined;
       post({ t: "stopped", launched });
@@ -178,7 +178,7 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   // Run the same physical steps as Rush, yielding between batches. A
   // manual pause cancels the search, even when the city cannot launch.
   if (data.t === "seek" && metro && rate) {
-    seek = { launches: metro.people.report().launches, until: tickNumber + 1350 };
+    seek = { launches: metro.people.report().launches, until: metro.clock + 3 * day };
   }
   if (data.t === "check") post({ t: "checked", drift: core.drift(), digest: (core.digest() ^ (metro?.digest() ?? 0)) >>> 0 });
   if (data.t === "refresh") {
