@@ -1226,8 +1226,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "At f73320a1 with the aicharts changes, /privacy lists the fields from telemetry-events.ts. In Chromium 159 the tagged model and calculator links sent the selected slugs, placement, layout, snapshot, and action. A failed copy, duplicate pair, Do Not Track, and Global Privacy Control produced no matching action. Changing turns and cache reads sent no values. A Browser example retried from a failed copy sent browser_agent and bash without the command. An untagged launch copy produced no install event. The proxy kept a missing /docs slug, grouped an unknown path under /other and a score with parentheses under /music/score, and discarded the query and fragment. Attribution, identity, and error tests covered direct visits, campaigns, sign-out, and script locations.",
-    "fingerprint": "6afeeeaaae2671c55a7f9fa387cbc2e9eb08d32a4e24d3d08276a15ef39d75b1"
+    "evidence": "After 5fe0f803 the routes pass the snapshot date to the anonymous sender. The built entry bundle omits the model list and study link parser. /privacy lists the fields from telemetry-events.ts. In Chromium 159 the tagged model and calculator links sent the selected slugs, placement, layout, snapshot, and action. A failed copy, duplicate pair, Do Not Track, and Global Privacy Control produced no matching action. Changing turns and cache reads sent no values. A Browser example retried from a failed copy sent browser_agent and bash without the command. An untagged launch copy produced no install event. The proxy kept a missing /docs slug, grouped an unknown path under /other and a score with parentheses under /music/score, and discarded the query and fragment. Attribution, identity, and error tests covered direct visits, campaigns, sign-out, and script locations.",
+    "fingerprint": "2f8383201105a3c0e85d04da41d085516f3c036d9bceccc9899348e81ceb709e"
   },
   "site.usage-fields": {
     "assessment": "supported",

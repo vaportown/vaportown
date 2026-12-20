@@ -22,7 +22,7 @@
  *   The user agent string is never sent; the proxy filters bots by the request header.
  */
 
-import { SNAPSHOT, type BenchmarkAction, type Landing } from "../data/aicharts";
+import type { BenchmarkAction, Landing, SNAPSHOT } from "../data/aicharts";
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
 import { maskMusicPaths, normalizeSitePath } from "../data/site-attribution";
 
@@ -372,7 +372,11 @@ export async function trackEvent(
 
 // Use neither the ordinary tab identity nor its page context for this handoff.
 // The receiving site only needs aggregate counts for each public selection.
-export async function trackBenchmarkAction(action: BenchmarkAction, landing: Landing): Promise<void> {
+export async function trackBenchmarkAction(
+  action: BenchmarkAction,
+  landing: Landing,
+  snapshot: typeof SNAPSHOT,
+): Promise<void> {
   if (suspended || typeof window === "undefined") return;
   const epoch = identityEpoch;
   const cfg = await loadAnalyticsConfig();
@@ -380,7 +384,7 @@ export async function trackBenchmarkAction(action: BenchmarkAction, landing: Lan
   const properties = {
     app: "vaportown-web", $lib: "vaportown-web", site_id: "vaportown", $process_person_profile: false,
     action, placement: landing.placement, model: landing.model, other_model: landing.other,
-    layout: window.innerWidth <= 700 ? "narrow" : "wide", snapshot: SNAPSHOT,
+    layout: window.innerWidth <= 700 ? "narrow" : "wide", snapshot,
   };
   const event = {
     event: "aicharts_action", distinct_id: randomAnonId(), uuid: newUuid(), properties,

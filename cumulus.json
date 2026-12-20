@@ -14592,7 +14592,7 @@
         {
           "path": "apps/web/src/lib/analytics.ts",
           "range": {
-            "start": "export async function trackBenchmarkAction(action: BenchmarkAction, landing: Landing): Promise<void> {",
+            "start": "export async function trackBenchmarkAction(",
             "end": "// A refused telemetry request must leave the calculation and copy action intact."
           }
         },
