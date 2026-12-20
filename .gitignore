@@ -25,6 +25,7 @@ apps/web/public/blog/
 apps/web/public/examples/documentation-drift.zip
 apps/web/public/examples/vendor-notice.zip
 apps/web/public/examples/subscription-usage.json
+apps/web/public/examples/harness-windows.json
 apps/web/public/docs/
 apps/web/public/tools/
 apps/web/public/models/

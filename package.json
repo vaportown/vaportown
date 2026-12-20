@@ -44,6 +44,7 @@
     "buildlog:sync-prompts": "node --import tsx scripts/buildlog.mjs sync-prompts",
     "buildlog:admit-trail": "node --import tsx scripts/buildlog.mjs admit-trail",
     "buildlog:sync-trail": "node --import tsx scripts/buildlog.mjs sync-trail",
+    "buildlog:sync-windows": "node --import tsx scripts/buildlog.mjs sync-windows",
     "buildlog:sync-tokens": "node --import tsx scripts/buildlog.mjs sync-tokens",
     "buildlog:sync-pulls": "node --import tsx scripts/buildlog.mjs sync-pulls",
     "buildlog:status": "node --import tsx scripts/buildlog.mjs status",

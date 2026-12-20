@@ -1631,7 +1631,6 @@
   ],
   "trail.weekly-study": [
     "blog/atom.xml",
-    "blog/index.html",
     "blog/rss.xml",
     "blog/subscription-yield-measured-locally.md",
     "blog/subscription-yield-measured-locally/index.html",

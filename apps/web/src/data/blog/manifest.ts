@@ -9,16 +9,19 @@ export interface BlogNavItem {
   readonly slug: string;
   readonly publishedAt: string;
   readonly title: string;
+  /** Listed first on /blog regardless of date. */
+  readonly pinned?: boolean;
 }
 
 export const SUBSCRIPTION_YIELDS_ARTICLE: BlogNavItem = {
   slug: "subscription-yield-measured-locally",
   title: "Measuring Claude Code, Codex, and Antigravity usage limits",
-  dek: "When Claude Code hits a limit, can you switch models and keep working? We got different answers on two subscriptions to the same plan.",
+  dek: "How much API-priced work each of our Claude Code, Codex, and Antigravity harnesses did before its usage meter reset, refreshed with each buildlog run.",
   category: "Token economics",
   publishedAt: "2026-12-13",
-  readingMinutes: 10,
+  readingMinutes: 13,
   indexable: true,
+  pinned: true,
 };
 
 export const ABOVE_ARTICLE: BlogNavItem = {
