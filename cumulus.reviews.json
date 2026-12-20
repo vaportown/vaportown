@@ -1526,7 +1526,7 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL (vapor trail fuel --account) in product.ts; no command spelling changed.",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL in product.ts; no command spelling changed.",
     "fingerprint": "4677d6fabebe0c6098917eaefd5acd146c50f4bcb265887dfae8d1c83dde4b90"
   },
   "trail.forecast": {
@@ -1538,7 +1538,7 @@
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls unbound under trail fuel --account, bound by trail quota-windows via the parent). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged.",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls stay unbound under the per-payer total and are bound by trail quota-windows through the parent session). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged.",
     "fingerprint": "b37a2b623215c05d38d1ad00bacd683b72ab850c8be2ff6279856f61cf967fce"
   },
   "trail.install": {
