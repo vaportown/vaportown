@@ -17,7 +17,7 @@ const browser = kit
   : await chromium.launch({ executablePath: process.env.CHROME, args: ["--enable-unsafe-swiftshader", ...(process.env.GPU ? [`--use-angle=${process.env.GPU}`, "--enable-gpu"] : [])] });
 const errors = [];
 const at = (path) => new URL(path, base).href;
-const Stat = { tick: 0, windX: 3, windZ: 4, quake: 17, storm: 18, drift: 21, sand: 22 };
+const Stat = { tick: 0, windX: 3, windZ: 4, quake: 17, storm: 18 };
 
 async function open(path, viewport, prepare) {
   const ctx = await browser.newContext({ viewport, hasTouch: viewport.width < 600, reducedMotion: "reduce" });
@@ -37,6 +37,15 @@ const run = async (page, n) => {
   await page.evaluate((n) => globalThis.island.send({ t: "ticks", n }), n);
   await reach(page, Stat.tick, "v >= arg", t + n);
 };
+// Ask the simulation for its state and for any water it made or lost.
+const check = (page) =>
+  page.evaluate(async () => {
+    const { state, send } = globalThis.island;
+    state.checked = null;
+    send({ t: "check" });
+    while (!state.checked) await new Promise((r) => requestAnimationFrame(r));
+    return state.checked;
+  });
 const shot = async (page, name) => out && page.screenshot({ path: join(out, `${kit ? "webkit" : "chromium"}-${name}.png`) });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
@@ -51,19 +60,22 @@ await page.waitForTimeout(500);
 assert.equal(await stat(page, Stat.tick), held, "pause holds the island");
 await shot(page, "wide");
 
-// Painting adds sand to the place under the pointer and keeps the water total exact.
-const before = await stat(page, Stat.sand);
+// Painting changes the place under the pointer and keeps the water total exact.
+const before = await check(page);
+assert.equal(before.drift, 0);
 await button(page, "Sand").click();
 await page.mouse.move(600, 430);
+await page.waitForFunction(() => globalThis.island.pic.aim[3] > 0);
 await page.mouse.down();
 await page.mouse.move(650, 450, { steps: 6 });
-await reach(page, Stat.sand, "v > arg + 100", before);
 await page.mouse.up();
-assert.equal(await stat(page, Stat.drift), 0);
+const after = await check(page);
+assert.notEqual(after.digest, before.digest, "sand changes the island");
+assert.equal(after.drift, 0);
 
 // Turn, zoom and reset from the keyboard and the pointer.
 await button(page, "Turn").click();
-const camera = () => page.evaluate(() => ({ ...globalThis.island.pic.cam }));
+const camera = () => page.evaluate(() => { const { yaw, pitch, far, x, z } = globalThis.island.want; return { yaw, pitch, far, x, z }; });
 const home = await camera();
 await page.mouse.move(700, 300);
 await page.mouse.down();
@@ -71,7 +83,10 @@ await page.mouse.move(800, 320, { steps: 4 });
 await page.mouse.up();
 assert.notEqual((await camera()).yaw, home.yaw, "drag turns the island");
 await page.mouse.wheel(0, -400);
-await page.waitForFunction((z) => globalThis.island.pic.cam.zoom > z, home.zoom);
+await page.waitForFunction((far) => globalThis.island.want.far < far, home.far);
+await page.keyboard.down("w");
+await page.waitForFunction((z) => globalThis.island.want.z !== z, home.z);
+await page.keyboard.up("w");
 await page.locator("#view").focus();
 await page.keyboard.press("ArrowLeft");
 await page.keyboard.press("Home");
@@ -85,10 +100,16 @@ await button(page, "Earthquake").click();
 await run(page, 60);
 assert.ok((await stat(page, Stat.quake)) > 0 && (await stat(page, Stat.storm)) > 0);
 assert.ok(Math.abs(await stat(page, Stat.windX)) + Math.abs(await stat(page, Stat.windZ)) > 12, "wind follows the dial");
-assert.equal(await stat(page, Stat.drift), 0);
+assert.equal((await check(page)).drift, 0);
 await page.getByText("Where the water is", { exact: true }).first().click();
 assert.notEqual(await page.locator('[data-stat="sea"]').textContent(), "0");
 await shot(page, "storm");
+// All the way in, and all the way out.
+for (const [name, far] of [["near", 14], ["far", 3072]]) {
+  await page.evaluate((far) => (globalThis.island.want.far = far), far);
+  await page.waitForFunction((far) => Math.abs(Math.log(globalThis.island.pic.cam.far / far)) < 0.02, far);
+  await shot(page, name);
+}
 await button(page, "About").click();
 assert.ok(await page.getByRole("dialog").isVisible());
 await button(page, "Close").click();

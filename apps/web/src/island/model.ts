@@ -1,18 +1,20 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-export const X = 384;
-export const Y = 128;
-export const Z = 384;
-export const TX = X / 8;
-export const TY = Y / 8;
-export const TZ = Z / 8;
-export const tiles = TX * TY * TZ;
-/** A changed tile: its index, then 512 voxels of material and state. */
-export const tileBytes = 4 + 1024;
+/** Voxels of height, and units in one voxel of height or of water. */
+export const Y = 256;
+export const unit = 96;
+export const sea = 64;
+export const blockSide = 32;
+/** A changed block: its number, what changed, then 16 bytes for each column. */
+export const blockBytes = 8 + blockSide * blockSide * 16;
+/** A changed tile: its number, its brick, then 512 voxels. */
+export const tileBytes = 8 + 512;
 export const partBytes = 32;
 export const beastInts = 12;
 export const ticksPerSecond = 30;
+export const day = 7200;
+export const daylight = 5040;
 
 /** Positions in the counters that `look` fills. */
 export const Stat = {
@@ -26,16 +28,22 @@ export const Stat = {
   plants: 7,
   vapor: 8,
   cloud: 9,
-  rain: 10,
+  snow: 10,
   trees: 11,
+  rain: 12,
   fire: 13,
+  lava: 14,
   parts: 15,
+  busy: 16,
   quake: 17,
-  drift: 21,
+  storm: 18,
+  eruption: 19,
+  bricks: 20,
   deer: 26,
   birds: 27,
   fish: 28,
   beasts: 29,
+  side: 30,
 } as const;
 
 export const Act = {
@@ -56,63 +64,85 @@ export const Act = {
 
 export interface Kernel {
   readonly memory: WebAssembly.Memory;
-  start(seed: number): void;
+  start(seed: number, shift: number): void;
   step(): void;
   look(): void;
   command(kind: number, x: number, y: number, z: number, r: number): void;
   digest(): number;
-  cells(): number;
-  skin(): number;
-  sheet(): number;
+  drift(): number;
+  roof(): number;
+  /** For every 4 by 4 columns, the highest voxel and the highest ground. */
+  tops(): number;
+  glow(): number;
+  sky(): number;
   parts(): number;
   beasts(): number;
   stat(): number;
   event(): number;
-  pack(): number;
+  pack(blocks: number, tiles: number, x: number, z: number): number;
   packed(): number;
+  ground(x: number, z: number): number;
   pick(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number;
   hit(): number;
 }
 
+export type V3 = readonly [number, number, number];
 export type Ray = readonly [number, number, number, number, number, number];
 export type Command =
-  | { t: "start"; seed: number }
+  | { t: "start"; seed: number; shift: number }
   | { t: "run"; rate: number }
   | { t: "act"; kind: number; x?: number; z?: number }
   | { t: "paint"; kind: number; r: number; ray: Ray }
-  | { t: "aim"; ray: Ray | null }
+  /** The point the camera circles, the camera itself, and what the pointer is over. */
+  | { t: "gaze"; at: V3; eye: V3; ray: Ray | null }
   | { t: "ticks"; n: number }
-  | { t: "drawn"; sheet: ArrayBuffer; skin: ArrayBuffer };
+  | { t: "check" }
+  | { t: "drawn"; buffer: ArrayBuffer };
 export interface View {
   t: "view";
-  /** Every voxel, sent once at the start. */
-  all: ArrayBuffer | null;
-  packed: ArrayBuffer;
-  changed: number;
-  sheet: ArrayBuffer;
-  skin: ArrayBuffer;
-  parts: ArrayBuffer;
-  beasts: ArrayBuffer;
+  /** Every array below, in one buffer that is handed back after drawing. */
+  buffer: ArrayBuffer;
+  blocks: number;
+  tiles: number;
+  parts: number;
+  beasts: number;
+  roof: number;
   stat: Int32Array;
   event: Int32Array;
-  aim: readonly [number, number, number] | null;
+  aim: V3 | null;
+  /** The height of the ground or water under the point the camera circles. */
+  level: number;
+  /** The highest ground near the camera, in voxels. */
+  under: number;
+  left: boolean;
   /** Milliseconds for the last tick. */
   cost: number;
 }
-export type Reply = View | { t: "failed"; message: string };
+export type Reply = View | { t: "failed"; message: string } | { t: "checked"; drift: number; digest: number };
 
-/** Painting water and sand starts above the surface so it has room to fall. */
-export function brush(kind: number, r: number, hit: ArrayLike<number>): [number, number, number] {
-  const inside = kind === Act.dig || kind === Act.fire || kind === Act.seeds;
-  const at = inside ? 0 : 3;
-  const lift = kind === Act.sand || kind === Act.water ? r + 6 : 0;
-  return [hit[at]!, Math.min(Y - r - 2, hit[at + 1]! + lift), hit[at + 2]!];
+/** Bytes of the pyramid of highest points: one for each 4 by 4 columns, then each level above. */
+export function roofBytes(side: number): number {
+  let n = 0;
+  for (let s = side / 4; s >= 8; s /= 2) n += s * s;
+  return n;
+}
+/** Where each part of a view starts in its buffer. Parts with integers stay aligned. */
+export function layout(v: { blocks: number; tiles: number; parts: number; beasts: number; roof: number; side: number }) {
+  const tiles = v.blocks * blockBytes, sky = tiles + v.tiles * tileBytes;
+  const glow = sky + (v.side / 32) ** 2 * 16 * 4, parts = glow + (v.side / 8) ** 2;
+  const beasts = parts + v.parts * partBytes, roof = beasts + v.beasts * beastInts * 4;
+  return { blocks: 0, tiles, sky, glow, parts, beasts, roof, tops: roof + v.roof, size: roof + v.roof + v.side ** 2 / 8 };
 }
 
-/** The time of day on the island. The sun is up for the first 2,160 of 3,600 ticks. */
+/** Sand, soil and water land on the surface. Everything else acts where it was aimed. */
+export function brush(hit: ArrayLike<number>): [number, number, number] {
+  return [hit[0]! >> 8, Math.min(Y - 4, hit[1]! >> 8), hit[2]! >> 8];
+}
+
+/** The time of day on the island. The sun is up for the first 5,040 of 7,200 ticks. */
 export function clock(time: number): string {
-  const hour = time < 2160 ? 6 + (time / 2160) * 12 : 18 + ((time - 2160) / 1440) * 12;
-  const minutes = Math.floor(hour * 6) * 10;
+  const hour = time < daylight ? 6 + (time / daylight) * 12 : 18 + ((time - daylight) / (day - daylight)) * 12;
+  const minutes = Math.floor(hour * 6 + 1e-9) * 10;
   return `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
@@ -126,4 +156,10 @@ export function characterLink(search: string, hash: string): string | null {
 export function seedOf(search: string): number {
   const n = Number(new URLSearchParams(search).get("seed"));
   return Number.isInteger(n) && n > 0 && n < 2 ** 31 ? n : 1;
+}
+
+/** Columns along one edge, as a power of two. Phones get a quarter of the land. */
+export function shiftOf(search: string, small: boolean): number {
+  const n = Math.log2(Number(new URLSearchParams(search).get("size")));
+  return Number.isInteger(n) && n >= 8 && n <= 11 ? n : small ? 10 : 11;
 }

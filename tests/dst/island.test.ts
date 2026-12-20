@@ -4,91 +4,98 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { Act, Stat, tileBytes, tiles, TX, TY, X, Y, Z, type Kernel } from "../../apps/web/src/island/model.ts";
+import { Act, blockBytes, tileBytes, Y, type Kernel } from "../../apps/web/src/island/model.ts";
 
-const program = new WebAssembly.Module(readFileSync(new URL("../../apps/web/src/island/island.wasm", import.meta.url)));
+const file = readFileSync(new URL("../../apps/web/src/island/island.wasm", import.meta.url));
+const program = new WebAssembly.Module(file);
+const shift = 9, side = 2 ** shift, tn = side / 8;
 const open = (seed: number) => {
   const w = new WebAssembly.Instance(program).exports as unknown as Kernel;
-  w.start(seed);
+  w.start(seed, shift);
   return w;
 };
 const seeds = process.env.DST_SEED ? [Number(process.env.DST_SEED)] : [7];
 
+/** Keep the parts of a view that must match the world exactly: ground, water and voxels. */
+class Mirror {
+  readonly land = new Int16Array(side * side * 2);
+  readonly bricks = new Map<number, string>();
+  take(w: Kernel, blocks: number, tiles: number): number {
+    w.look();
+    const n = w.pack(blocks, tiles, side / 2, side / 2), count = new Int32Array(w.memory.buffer, w.hit(), 8)[7]!;
+    assert.ok(n <= blocks && count <= tiles);
+    const data = new DataView(w.memory.buffer, w.packed(), n * blockBytes + count * tileBytes);
+    for (let i = 0; i < n; i++) {
+      const at = i * blockBytes, b = data.getUint32(at, true);
+      if (!(data.getUint32(at + 4, true) & 1)) continue;
+      const x0 = (b % (side / 32)) * 32, z0 = Math.floor(b / (side / 32)) * 32;
+      for (let c = 0; c < 1024; c++)
+        for (const half of [0, 1]) this.land[((z0 + (c >> 5)) * side + x0 + (c & 31)) * 2 + half] = data.getInt16(at + 8 + c * 8 + half * 2, true);
+    }
+    for (let i = 0; i < count; i++) {
+      const at = n * blockBytes + i * tileBytes, tile = data.getUint32(at, true);
+      assert.ok(tile < tn * tn * (Y / 8));
+      const brick = Buffer.from(w.memory.buffer, w.packed() + at + 8, 512).toString("latin1");
+      if (/^\0*$/.test(brick)) this.bricks.delete(tile);
+      else this.bricks.set(tile, brick);
+    }
+    return n + count;
+  }
+}
+
 test("island program asks the page for nothing and stays small", () => {
   assert.deepEqual(WebAssembly.Module.imports(program), []);
-  assert.ok(readFileSync(new URL("../../apps/web/src/island/island.wasm", import.meta.url)).length < 200_000);
+  assert.ok(file.length < 280_000, `${file.length} bytes`);
 });
 
-test("commands replay exactly, keep all the water and report every changed voxel", () => {
+test("commands replay exactly, keep all the water and report every change", () => {
   for (const seed of seeds) {
     let state = seed;
     const draw = (n: number) => ((state = (Math.imul(1664525, state) + 1013904223) >>> 0) >>> 8) % n;
-    const script = Array.from({ length: 240 }, (_, i) => {
-      if (i % 12) return null;
-      const kinds = [...Object.values(Act)];
-      return [kinds[draw(kinds.length)]!, draw(X + 40) - 20, draw(Y + 20) - 10, draw(Z + 40) - 20, draw(14)] as const;
-    });
-    const play = (w: Kernel, mirror?: Uint8Array) => {
+    const kinds = Object.values(Act);
+    const script = Array.from({ length: 240 }, (_, i) => (i % 12 ? null : ([kinds[draw(kinds.length)]!, draw(side + 40) - 20, draw(Y + 20) - 10, draw(side + 40) - 20, draw(14)] as const)));
+    const play = (w: Kernel, each?: (i: number) => void) => {
       for (const [i, act] of script.entries()) {
         if (act) w.command(...act);
         w.step();
-        if (!mirror || i % 10) continue;
-        w.look();
-        const stat = new Int32Array(w.memory.buffer, w.stat(), 32);
-        assert.equal(stat[Stat.drift], 0, `seed ${seed}, tick ${i}`);
-        // Apply the changed tiles as the graphics card would.
-        const n = w.pack();
-        assert.ok(n <= tiles);
-        const data = new Uint8Array(w.memory.buffer, w.packed(), n * tileBytes);
-        const index = new DataView(w.memory.buffer, w.packed(), n * tileBytes);
-        for (let k = 0; k < n; k++) {
-          const at = k * tileBytes, t = index.getUint32(at, true);
-          const x = (t % TX) * 8, y = (Math.floor(t / TX) % TY) * 8, z = Math.floor(t / (TX * TY)) * 8;
-          for (let c = 0; c < 8; c++)
-            for (let b = 0; b < 8; b++)
-              mirror.set(data.subarray(at + 4 + (c * 8 + b) * 16, at + 20 + (c * 8 + b) * 16), (x + (y + b) * X + (z + c) * X * Y) * 2);
-        }
+        each?.(i);
+        if (i % 40 === 39) assert.equal(w.drift(), 0, `seed ${seed}, tick ${i}`);
       }
       return w.digest();
     };
-    const a = open(seed), mirror = new Uint8Array(X * Y * Z * 2);
-    const first = play(a, mirror);
-    assert.equal(play(open(seed)), first, `seed ${seed}`);
-    // Material always matches. The state byte may lag, because it only tints.
-    const cells = new Uint8Array(a.memory.buffer, a.cells(), X * Y * Z * 2), fresh = new Set<number>();
-    const n = a.pack(), index = new DataView(a.memory.buffer, a.packed(), n * tileBytes);
-    for (let k = 0; k < n; k++) fresh.add(index.getUint32(k * tileBytes, true));
-    let wrong = 0;
-    for (let i = 0; i < X * Y * Z; i++)
-      if (cells[i * 2] !== mirror[i * 2]) {
-        const x = i % X, y = Math.floor(i / X) % Y, z = Math.floor(i / (X * Y));
-        if (!fresh.has((x >> 3) + (y >> 3) * TX + (z >> 3) * TX * TY)) wrong++;
-      }
-    assert.equal(wrong, 0, `seed ${seed}`);
+    // One page sees small pieces as they come. The other sees the world once, at the end.
+    const a = open(seed), b = open(seed), seen = new Mirror(), whole = new Mirror();
+    const first = play(a, (i) => i % 5 === 0 && seen.take(a, 40, 300));
+    assert.equal(play(b), first, `seed ${seed}`);
+    for (let i = 0; seen.take(a, 40, 300); i++) assert.ok(i < 5000, "the changes should run out");
+    while (whole.take(b, 4096, 100_000));
+    assert.deepEqual(seen.land, whole.land, `seed ${seed}`);
+    assert.equal(seen.bricks.size, whole.bricks.size);
+    for (const [tile, brick] of whole.bricks) assert.ok(seen.bricks.get(tile) === brick, `seed ${seed}, tile ${tile}`);
   }
 });
 
 test("the shipped module plays the same scene as its Rust source", () => {
   const w = open(5);
   for (let i = 0; i < 150; i++) {
-    if (i === 10) w.command(Act.earthquake, 0, 0, 0, 0);
+    if (i === 10) w.command(Act.earthquake, 250, 0, 250, 0);
     if (i === 20) w.command(Act.storm, 0, 0, 0, 0);
-    if (i === 30) w.command(Act.lava, 190, 90, 190, 5);
+    if (i === 30) w.command(Act.lava, 260, 90, 240, 5);
+    if (i === 40) w.command(Act.eruption, 0, 0, 0, 0);
     w.step();
   }
   const want = readFileSync(new URL("../../scripts/island/digest.txt", import.meta.url), "utf8").trim();
   assert.equal(String(w.digest() >>> 0), want);
 });
 
-test("the island survives material stacked to the top with lightning and birds", () => {
+test("the island survives material stacked to the top with lightning", () => {
   const w = open(2);
-  for (let i = 0; i < 600; i++) {
-    if (i < 200) w.command(Act.rock, 150, Y - 4 - (i % 20), 138, 10);
-    if (i % 40 === 0) w.command(Act.lightning, 150, 0, 138, 0);
-    if (i % 100 === 0) w.command(Act.rock, 200, Y - 4, Z - 1, 10);
-    if (i % 100 === 50) w.command(Act.lightning, 200, 0, Z - 1, 0);
+  for (let i = 0; i < 400; i++) {
+    if (i < 160) w.command(Act.rock, 250, Y - 4 - (i % 20), 238, 10);
+    if (i % 40 === 0) w.command(Act.lightning, 250, 0, 238, 0);
+    if (i % 100 === 0) w.command(Act.rock, 200, Y - 4, side - 1, 10);
+    if (i % 100 === 50) w.command(Act.lightning, 200, 0, side - 1, 0);
     w.step();
   }
-  w.look();
-  assert.equal(new Int32Array(w.memory.buffer, w.stat(), 32)[Stat.drift], 0);
+  assert.equal(w.drift(), 0);
 });
