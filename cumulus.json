@@ -19894,7 +19894,7 @@
     },
     "browser.sites": {
       "statement": "Vapor Browser works on any site through the page, and Direct mode needs nothing switched on: the installed skill tells the agent to find site actions with op list. Standalone Vapor Browser 0.13.29 bundles 136 site actions on 13 sites: 90 reads and 46 writes, with the per-site reads and writes the page lists. Each action runs in a named profile with its sign-in and needs no API key. A read never posts, likes, follows, or sends. A write needs op prepare and then op confirm, which shows the plan naming the signed-in user, target, and text in the Browser window unless --no-prompt is passed after approval in chat, checks the signed-in user again before writing, reads the site back as applied, absent, or unknown, and never retries on its own. A plan expires after 15 minutes. Opening an Instagram thread marks it seen, a Telegram or WhatsApp send marks the chat read, a TikTok feed read counts as views, and reading notifications can clear the badge. The Browser bundled with Vapor for Mac at MAC_BROWSER_VERSION has fewer actions.",
-      "review": "Compare the counts and labels in browser-sites.ts with the README site actions table at the pinned Browser guide commit, which that repository generates from catalog.json and checks in CI. Check that the release tag in the page contains every listed package. Trace op confirm through SiteCapabilityStore for the window review, the post-approval subject check, the 15-minute plan lifetime, and the single-transport readback. Check the trace sentences against the Instagram, Telegram, WhatsApp, and TikTok manifest summaries.",
+      "review": "Compare the counts and labels in browser-sites.ts with the README site actions table at the pinned Browser guide commit, which that repository generates from catalog.json and checks in CI. Check that the release tag in the page contains every listed package. Trace op confirm through SiteCapabilityStore for the window review, the post-approval subject check, the 15-minute plan lifetime, and the single-transport readback. Check the trace sentences against the Instagram, Telegram, WhatsApp, and TikTok manifest summaries. Check that skills/vapor-browser/SKILL.md at the same Browser commit tells the agent to find site actions with op list and names every listed site.",
       "maxAgeDays": 90,
       "sources": [
         {
@@ -19950,7 +19950,7 @@
         "op prepare",
         "op confirm",
         "Direct mode",
-        "Works on any site, with Direct mode on 13"
+        "also get Direct mode"
       ],
       "terms": [
         "site actions"

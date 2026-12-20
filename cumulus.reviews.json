@@ -68,8 +68,8 @@
   "browser.sites": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Branch marks/shared-brand-marks on 6d6e115c. browser-sites.ts lists 13 sites with 90 reads and 46 writes from Vapor Browser 0.13.29, matching the browser-guide README table at c829f27 and the 85-action bundled Browser noted beside MAC_BROWSER_VERSION. BrowserSites.tsx and browser-docs.ts quote those counts and site names. The fresh build shows the same 13 tiles with color logos from Vapor UI 0.1.14 at 1280 px light and dark and at 320 px, with no broken images.",
-    "fingerprint": "cb6a8701336be2202bd74cf5c09dc40298879a70d0259cbb5560868a51052b7e"
+    "evidence": "Browser guide pinned at 39cc87f (vapor-browser #180, release 0.13.30). The README Direct mode section says Browser works on any site through the page and that the 13 listed sites also have Direct mode, a set of built-in site actions, with nothing to switch on. skills/vapor-browser/SKILL.md at that commit tells the agent to find site actions with op list, calls them Direct mode, and names all 13 sites. browser-sites.ts lists the same 13 sites with 90 reads and 46 writes from 0.13.29, matching the generated README table (catalog unchanged in 0.13.30). BrowserSites.tsx, browser-docs.ts, and browser.md give the same counts, write review, recheck, readback, 15-minute plan, and traces. Fresh build checked at 1280 px light and dark and at 320 px.",
+    "fingerprint": "e6294b9cfff5524a6d5ebe2088db4a95b2410678b54b90102ed23361241c85d2"
   },
   "browser.telemetry": {
     "assessment": "supported",

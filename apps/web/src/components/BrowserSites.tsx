@@ -25,9 +25,9 @@ export function BrowserSites() {
     <section className="panel t-light" id="sites">
       <div className="panel-inner">
         <div className="section-head">
-          <h2 className="section-title">Works on any site, with Direct mode on 13</h2>
+          <h2 className="section-title">Any site works. These {BROWSER_SITES.length} also get Direct mode.</h2>
           <p className="section-lead">
-            Your agent uses any site through the page, the way you would. On these 13, Direct mode reads feeds, inboxes, and analytics in one step. Posts and messages wait for your approval in the Browser window.
+            Your agent can use any site through the page, the way you would. These {BROWSER_SITES.length} also have Direct mode: built-in actions that read feeds, inboxes, and analytics in one step. Posts and messages wait for your approval in the Browser window.
           </p>
         </div>
         <ul className="site-grid" role="list" aria-label={`${BROWSER_SITES.length} sites with Direct mode`}>
@@ -43,7 +43,7 @@ export function BrowserSites() {
           <article className="col-card">
             {/* claim[browser.sites] */}
             <h3>Nothing to switch on</h3>
-            <p>The Vapor Browser skill points your agent to these actions. Each runs in the profile you signed in to. You need no API key, OAuth app, or third-party server.</p>
+            <p>Your agent finds these actions on its own through the Vapor Browser skill. Each runs in the profile you signed in to. You need no API key, OAuth app, or third-party server.</p>
           </article>
           <article className="col-card">
             <h3>You approve each write</h3>
