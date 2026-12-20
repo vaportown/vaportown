@@ -17,7 +17,8 @@ it("checks README wording independently of the release or locked spec", async ()
   const never = () => assert.fail("Unchanged sources do not need a build");
   for (const product of ["spec", "cumulus", "vlint", "vapor", "mac", "browser", "trail", "music"] as const) {
     const alias = `${product}-guide` as const;
-    const related = product === "trail" ? ["trail", "trail-standalone"] : [product];
+    const related = product === "trail" ? ["trail", "trail-standalone"]
+      : product === "vapor" ? ["vapor", "vapor-opencode"] : [product];
     assert.deepEqual(reviewAliases(product), [...related, alias]);
     assert.deepEqual(reviewAliases(alias), [alias]);
     assert.equal(sourceRepos[alias], sourceRepos[product]);

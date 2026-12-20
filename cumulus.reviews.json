@@ -25,9 +25,9 @@
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Compared the signed Browser 0.12.7 archive at bf6d355e with the signed 0.12.12 helper from Mac 0.14.71. Both returned 29 matching HTTP and stdio tools, rejected a stale click without acting and accepted a fresh one. Main pages and permitted direct frames supported conditional sign-in. A hidden request stayed pending until aborted and revocation removed support. Verified the separate approval path in the native tests. A CLI reason and an MCP reason survived restart. The ephemeral visit did not. The history replay exercised Command-Y, Agents and older results. The tracked passages on /browser keep their wording. This change adds a site actions section before them and swaps the Teach and Install section themes. The new mentions, vapor-browser login <profile> <url> before op run and op list and op inspect, match the 0.13.29 CLI; login also exists in the pinned 0.12.7 CLI.",
-    "fingerprint": "ac5e898d9aecaa00d1333a6b9fd974a62593f50509e16b03df94c2e046709940"
+    "date": "2026-12-20",
+    "evidence": "Compared the moved browser example with the previous guide. It still prints the OpenCode configuration for review. Browser 0.12.7 lists OpenCode in mcp-config help and AgentConfig emits the local MCP command. The Browser tool list and snapshot instructions are unchanged.",
+    "fingerprint": "fe0524b8e59e8fe186fba27abd056520cd3530b929ae14d597f4b5bb1d412021"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -79,9 +79,9 @@
   },
   "browser.utilities": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "The page move preserved the utility examples. Compared all 22 excerpts in Browser 0.12.7 and 0.12.14, including idle and protected tabs. Ran the signed 0.12.7 binary with a disposable home. The loopback service, versioned health response, profile listing, embedded skill and cleanup passed without changing installed profiles.",
-    "fingerprint": "3551dfbac95c7344946ab9e91c31dcf580e2714ea0bc1fea22d1b03e9de3e1e7"
+    "date": "2026-12-20",
+    "evidence": "The extracted OpenCode guide retains the original vapor-browser health command before printing the MCP entry. Verified the Browser 0.12.7 help and health endpoint in the pinned sources. The profiles, skill, serve and limits examples are unchanged.",
+    "fingerprint": "0cddf55504cbb8f284ce825499e00ee5b7ff8bc1a7a3a99a50fcfba46eb02f5b"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -127,9 +127,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Verified the Apple silicon archive against its release digest and SHA256SUMS. The binary reported 0.7.44, listed claude, codex, agy, tui, and doctor in help, and returned parseable JSON from doctor --json in a disposable home. Matched all three commands in the HTML and Markdown with command.rs. Copied the manual approval example to a test clipboard.",
-    "fingerprint": "b1602e00390ec1d714f06fd2c2854a4b68a1b838e46cddc8b360319a2d3b1c2f"
+    "date": "2026-12-20",
+    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request.",
+    "fingerprint": "18022db016d585f63595f5fb492be9b7e58586dc438f5003ea432d18ab75f0ae"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -199,9 +199,9 @@
   },
   "cli.harness": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The alias resolver maps pool to harness. The add parser requires provider, ID, and label. The first-run panel separates sign-in discovery from retry, and the guide covers held or limited subscriptions. Vapor 0.7.37 passed parses_pool_and_rex_commands. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "bb2e64f2e0c0631851c4a6c865999f1fd7a6dc34dcecc77eed64ad1c16a3fbaa"
+    "date": "2026-12-20",
+    "evidence": "The OpenCode guide still checks the direct client with command -v and runs vapor harness status separately. The 0.7.44 and 0.7.79 CLI parsers dispatch status to PoolStatus. The move leaves every add, hold, remove and reset example unchanged.",
+    "fingerprint": "43f834bc909211a32420acaae845d8e98b7bde97bf9623ffe66f588ba385481a"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -238,6 +238,12 @@
     "date": "2026-12-20",
     "evidence": "PR 544 changes the buildlog Mission from the buildlog.refresh event to a daily interval at 11:30 UTC (buildlog/mission.json everySeconds 86400, dailyUtc 11:30, brief --every 86400) and updates workflow-editorial.ts and buildlog/EDITORIAL.md to say so. Checked against vapor mission create --every and the live Mission (rev 16, interval 86400 s, next run 11:30 UTC). Fuel allowance, estimate, and Forum wake text unchanged.",
     "fingerprint": "60572807226275631f998e86d11f95543babc26c494228cc83c5d88e1ccd8607"
+  },
+  "cli.opencode": {
+    "assessment": "supported",
+    "date": "2026-12-20",
+    "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent.",
+    "fingerprint": "3e2e36d59c19331ebaf31d956876112aaa0911a4e92d2e717a82c61e77721bc5"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -709,9 +715,9 @@
   },
   "mcp.settings": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Moving the guide preserved the configuration table. Checked the pinned client references and the generated forms for Claude, Codex, Antigravity, OpenCode, Cursor, Windsurf, Zed, Goose and a generic client in a temporary home. The signed Browser 0.12.7 CLI returned the expected nine paths and the decoded generic HTTP URL ended at /mcp. No installed client configuration changed.",
-    "fingerprint": "cc88b788107a55c63766f035be9a80b13e2a2ef579dd408849a855386dea2382"
+    "date": "2026-12-20",
+    "evidence": "The standalone OpenCode section preserves the two commands and the instruction to review the generated snippet. Browser 0.12.7 AgentConfig emits a local mcp entry with command and enabled fields for opencode.json. Confirmed this structure against the OpenCode MCP guide. The other client examples are unchanged.",
+    "fingerprint": "0d48d90cc08646e575ece75d30d998db696b50ee7448c8f4a876afbde402c5cb"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -955,9 +961,9 @@
   },
   "plans.auth": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "OpenAI documents eligible ChatGPT subscriptions and separate API organization billing. OpenCode documents ChatGPT sign-in, API providers, and a local Claude Agent connection. The revised guides and export tie charges to the credentials selected for the session.",
-    "fingerprint": "a0fd49697ed2b896a95872252daf3fb34ae981315756c757cd93160bf5c3e404"
+    "date": "2026-12-20",
+    "evidence": "The OpenAI authentication guide distinguishes ChatGPT sign-in from API organization billing. The OpenCode provider guide distinguishes ChatGPT, APIs and Claude Agent. The standalone section retains the provider check. The setup table separates local Ollama from OpenRouter and direct charges for linked keys.",
+    "fingerprint": "13ebe371ff1c2b4a080c01dfaae78b5e34ed73d123052fdc294a6e5cbd76e2ac"
   },
   "platform.plans": {
     "assessment": "supported",

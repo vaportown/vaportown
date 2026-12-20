@@ -73,6 +73,20 @@
     "llms-full.txt",
     "directory.md"
   ],
+  "cli.opencode": [
+    "compare/opencode-vs-claude-code.md",
+    "compare/opencode-vs-claude-code/index.html",
+    "docs/getting-started.md",
+    "docs/getting-started/index.html",
+    "docs/opencode-and-oh-my-opencode-setup-with-vapor.md",
+    "docs/opencode-and-oh-my-opencode-setup-with-vapor/index.html",
+    "harness.md",
+    "harness/index.html",
+    "index.html",
+    "index.md",
+    "llms.txt",
+    "llms-full.txt"
+  ],
   "cli.platforms": [
     "blog/cross-platform-rust.md",
     "blog/cross-platform-rust/index.html",

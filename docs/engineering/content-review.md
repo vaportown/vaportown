@@ -14,6 +14,8 @@ For a different release or README commit, use the [verified native Cumulus CLI](
 
 Choose `vapor`, `browser`, `mac`, `trail`, `music`, `vlint`, `reset`, `spec`, or `cumulus` to inspect one product. The vapor-spec query reports the locked spec and checks its README separately.
 
+Use `--in vapor` to check the general CLI examples, the newer OpenCode commands and the shared README. Use `--in vapor-opencode` for just the CLI release behind the OpenCode guide. When the general examples catch up, move those selectors to `vapor` and remove the extra pin.
+
 Use `--in trail` to see the Trail version shipped with the reviewed CLI (`trail`, marked `bundled`), the independent release (`trail-standalone`), and the README (`trail-guide`). Use `--in vapor` to check for a change to the bundled version. Keep calculator examples tied to the rate table in the CLI release.
 
 Cumulus compares the registered files at both commits in a temporary directory. It uses `affected --changes-only` to isolate changes and reports reviews due at the pinned release separately. This preview never replaces the verified index. A missing route or failed selection at the pinned release stops the comparison. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line.

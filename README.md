@@ -33,6 +33,8 @@ A harness is one subscription configured on that host. Look for another ready ha
 
 At a supported Claude Code, Codex, or Antigravity limit, Vapor can start a fresh session on an eligible subscription in the same terminal pane and working directory. The [handoff](https://vapor.town/docs/in-place-rotation) can include recent messages and terminal output. When Gemini runs out, Vapor can try one turn on [Claude Opus in the same Antigravity conversation](https://vapor.town/docs/quota-errors-and-limit-troubleshooting#one-turn-on-opus) first.
 
+To run [OpenCode with Ollama or OpenRouter](https://vapor.town/docs/opencode-and-oh-my-opencode-setup-with-vapor), start `vapor opencode` in a separate terminal. Choose a local Ollama model or pay per request through OpenRouter. OpenCode runs outside the subscription pool. You review tool requests in OpenCode.
+
 <p align="center">
   <a href="https://vapor.town"><img alt="Vapor’s Mac menu beside a terminal running coding agents in split panes" src="docs/images/home.png" width="100%" /></a>
 </p>

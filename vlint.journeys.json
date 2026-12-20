@@ -668,6 +668,58 @@
         "scripts/build-music-type.py"
       ]
     },
+    "choose-opencode": {
+      "title": "Choose a local or paid model for OpenCode",
+      "start": "Serve a fresh build on loopback and set VAPOR_URL. Use the synthetic clipboard without running commands.",
+      "steps": [
+        {
+          "action": "Find OpenCode from the homepage with the keyboard.",
+          "expect": "The app guides include Ollama and OpenRouter.",
+          "image": "home-guide.png"
+        },
+        {
+          "action": "Press Enter and compare the two sources.",
+          "expect": "The table identifies where prompts go, who pays and how this differs from subscription routing.",
+          "image": "choose.png"
+        },
+        {
+          "action": "Follow Ollama and copy the command.",
+          "expect": "The guide names the model requirements and copies only the local command.",
+          "image": "ollama.png"
+        },
+        {
+          "action": "Open the CLI page at OpenCode on a 320 px phone.",
+          "expect": "The setup link and status check sit outside the subscription choices.",
+          "image": "cli-phone.png"
+        },
+        {
+          "action": "Tap Set up OpenCode and try to copy the agent request with clipboard access denied.",
+          "expect": "A readable request and Retry control appear. Retrying copies only that request.",
+          "image": "retry-phone.png"
+        },
+        {
+          "action": "Follow OpenRouter and copy the command for checking credits.",
+          "expect": "The guide separates sign-in, usage and starting a session. The copied command only checks usage.",
+          "image": "router-phone.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/opencode-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/components/HomeContent.tsx",
+        "apps/web/src/components/CliContent.tsx",
+        "apps/web/src/data/doc-nav.ts",
+        "apps/web/src/data/opencode-doc.ts",
+        "apps/web/src/data/product.ts",
+        "apps/web/src/routes/DocsPage.tsx",
+        "apps/web/src/components/AgentSetup.tsx",
+        "apps/web/src/components/CodeCopyButton.tsx",
+        "scripts/navigation-assertions.mjs",
+        "scripts/opencode-journey.mjs"
+      ]
+    },
     "read-session-apps": {
       "title": "Keep a reading list and find what a custom app shares",
       "start": "Serve a fresh build on loopback and set VAPOR_URL. Open the Mac guide at its reading list section.",

@@ -50,6 +50,14 @@ function item(
   };
 }
 
+export const OPENCODE_GUIDE = item(
+  "opencode-and-oh-my-opencode-setup-with-vapor",
+  "OpenCode",
+  "Operations",
+  "Run OpenCode with Ollama or OpenRouter",
+  "Use a local Ollama model or connect OpenRouter in Vapor. Check tool permissions, set a weekly budget and see who pays for each request.",
+);
+
 export const REX_GUIDE = item(
   "rex-task-dispatch",
   "Send a prompt",
@@ -257,13 +265,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Installing Codex CLI and adding a second sign-in to Vapor",
     "Check which Codex CLI runs, verify project settings in config.toml, and add a second authorized sign-in to Vapor without replacing the first.",
   ),
-  item(
-    "opencode-and-oh-my-opencode-setup-with-vapor",
-    "OpenCode and Oh My OpenAgent",
-    "Operations",
-    "Using OpenCode and Oh My OpenAgent alongside Vapor",
-    "Choose which client runs a task, compare sign-in options, share AGENTS.md, and connect OpenCode to Vapor Browser without adding a second router.",
-  ),
+  OPENCODE_GUIDE,
   item(
     "telemetry",
     "Telemetry",
