@@ -704,15 +704,19 @@ void main(){
   float sh=shade(p+n*.3+S*.2,n,500.,50),nl=max(dot(n,S),0.);
   float fur=.82+.36*h3(floor(l*V));
   vec3 c=tint.rgb*fur*(sunc*nl*sh*cover(p)+ambient(n,openness(p+n))+glow(p,n)+flash*.4);
+  float deep=t;
   if(tint.a>.5){
     // Fish are seen through the water above them.
     vec4 g,w;corners(p.xz,g,w);vec4 lv=levels(g,w);float down=max(0.,bil(lv,fract(p.xz))-p.y),path=down/max(.2,-d.y);
     if(ground(p.xz)>p.y+.3)discard;
+    // The scene holds the depth of the surface, so fish lie just in front of where the ray
+    // meets it. Land before the water hides them, and their own parts keep their order.
+    float top=t-down/max(-d.y,.02);deep=max(top-.3,.6)+min(t-top,40.)*.005;
     c=mix(vec3(.012,.07,.075)*(sunc*max(S.y,0.)*.4+ambient(vec3(0,1,0),1.)),c,exp(-vec3(.24,.062,.048)*path*1.6));
     c=mix(c,sky(reflect(d,vec3(0,1,0)),3.),.02+.9*pow(1.-max(-d.y,0.),5.));
   }
   float k=1.-exp(-t/6800.);c=mix(c,sky(normalize(vec3(d.x,max(d.y,.03),d.z)),2.5),k);
   color=vec4(c,1);dist=t;
   // Parts overlap, so each pixel needs the depth of its own surface.
-  float z=clamp(t*dot(d,CD),.6,11999.);gl_FragDepth=(12000./(11999.5))*(1.-.5/z);
+  float z=clamp(deep*dot(d,CD),.6,11999.);gl_FragDepth=(12000./(11999.5))*(1.-.5/z);
 }`;

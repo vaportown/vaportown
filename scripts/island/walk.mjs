@@ -28,7 +28,19 @@ async function open(path, viewport, prepare) {
   await page.goto(at(path));
   return page;
 }
-const ready = (page) => page.waitForFunction(() => document.body.classList.contains("ready"), null, { timeout: 120_000 });
+const ready = async (page) => {
+  try {
+    await page.waitForFunction(() => document.body.classList.contains("ready"), null, { timeout: 60_000 });
+  } catch (cause) {
+    // Say how far the island came, because a stalled start is rare and hard to repeat.
+    const state = page.evaluate(() => {
+      const { state, pic } = globalThis.island ?? {}, view = state?.view;
+      return { notice: document.getElementById("notice")?.textContent, frames: state?.frames, lost: pic?.gl.isContextLost(), left: view?.left, tick: view?.stat[0], seen: document.visibilityState };
+    });
+    const late = new Promise((r) => setTimeout(r, 5000, "the page does not answer"));
+    throw Error(`the island did not start: ${JSON.stringify(await Promise.race([state, late]))} ${errors}`, { cause });
+  }
+};
 const stat = (page, i) => page.evaluate((i) => globalThis.island.state.view.stat[i], i);
 const reach = (page, i, test, arg) =>
   page.waitForFunction(([i, test, arg]) => Function("v", "arg", `return ${test}`)(globalThis.island.state.view.stat[i], arg), [i, test, arg], { timeout: 120_000 });
@@ -91,6 +103,47 @@ await page.locator("#view").focus();
 await page.keyboard.press("ArrowLeft");
 await page.keyboard.press("Home");
 assert.deepEqual(await camera(), home, "Home resets the camera");
+// Each kind of animal reaches the screen, fish through the water above them.
+const drawn = await page.evaluate(async () => {
+  const { pic, want } = globalThis.island, { gl } = pic, all = pic.beasts, ints = 12, seen = [0, 0, 0];
+  const frames = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); };
+  let one = all.slice(0, ints), query = null;
+  // Show one animal at a time and ask the graphics card whether any of it was visible.
+  Object.defineProperty(pic, "beasts", { configurable: true, get: () => one, set() {} });
+  const draw = gl.drawArraysInstanced.bind(gl);
+  gl.drawArraysInstanced = (mode, first, vertices, count) => {
+    if (vertices !== 36 || !query) return draw(mode, first, vertices, count);
+    gl.beginQuery(gl.ANY_SAMPLES_PASSED, query);
+    draw(mode, first, vertices, count);
+    gl.endQuery(gl.ANY_SAMPLES_PASSED);
+  };
+  for (const kind of [0, 1, 2]) {
+    const herd = [];
+    for (let i = 0; i < all.length; i += ints) if (all[i + 6] === kind) herd.push(i);
+    for (let i = 0; i < 8; i++) {
+      one = all.slice(herd[Math.floor((i * herd.length) / 8)]).slice(0, ints);
+      const at = { x: one[0] / 256, y: one[1] / 256, z: one[2] / 256, far: 30, pitch: 1.2 };
+      for (let f = 0; f < 3; f++) {
+        Object.assign(want, at);
+        Object.assign(pic.cam, at);
+        await frames(1);
+      }
+      query = gl.createQuery();
+      await frames(1);
+      const asked = query;
+      query = null;
+      while (!gl.getQueryParameter(asked, gl.QUERY_RESULT_AVAILABLE)) await frames(1);
+      seen[kind] += Number(gl.getQueryParameter(asked, gl.QUERY_RESULT) > 0);
+    }
+  }
+  delete gl.drawArraysInstanced;
+  delete pic.beasts;
+  pic.beasts = all;
+  return seen;
+});
+// Trees and rocks may hide a few of the eight.
+assert.ok(drawn.every((n) => n >= 4), `deer, birds and fish seen: ${drawn}`);
+await page.keyboard.press("Home");
 // Home works from anywhere on the page, and Command lets go of a held key.
 await page.mouse.wheel(0, -400);
 await page.waitForFunction((far) => globalThis.island.want.far < far, home.far);
