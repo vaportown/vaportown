@@ -49,7 +49,7 @@ import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection, workflowPath } from "../sy
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";
 import { musicSitemapPaths } from "../../music-route";
-import { blogSitemapPaths } from "./manifest";
+import { blogLastModified, blogSitemapPaths } from "./manifest";
 import { musicLlmsSection } from "../../music-route";
 import { COMPARE_NAV_ITEMS, compareLlmsSection } from "../compare-nav";
 import { browserSitesLlmsSection, browserSitesSitemapPaths } from "../browser-site-nav";
@@ -95,6 +95,8 @@ export { RELEASE_EXAMPLE } from "./post-cumulus";
 export { NOTICE_FILES } from "../developer-tools";
 export { usageStudy } from "./subscription-study";
 export { default as harnessWindows } from "./harness-windows.json";
+export { SUBSCRIPTION_PAGES, formatSubscriptionMarkdown, subscriptionDatasetJsonLd, subscriptionLastModified } from "../subscription-limits";
+export { SUBSCRIPTION_YIELDS_ARTICLE } from "./manifest";
 import { POST_DARK_MODE_CONTRAST } from "./post-dark-mode-contrast";
 import { POST_ELECTRONIC_MUSIC_SYNTHESIS } from "./post-electronic-music-synthesis";
 import { POST_MULTI_FORGE_PR_SHEPHERD } from "./post-multi-forge-pr-shepherd";
@@ -162,6 +164,7 @@ export {
   VOCAB_COMPARISONS,
   VOCAB_TERMS,
   VOCAB_TERM_MAP,
+  blogLastModified,
   blogLlmsSection,
   blogSitemapPaths,
   SETUP,

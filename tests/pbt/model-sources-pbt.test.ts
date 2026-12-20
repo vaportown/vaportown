@@ -9,6 +9,7 @@ import { BENCHMARK_PROBLEMS, CODING_MODELS, formatPct, formatShortUsd } from "..
 import { modelDatasetFile } from "../../apps/web/src/data/model-dataset";
 import { CHOICE_GUIDES, formatChoiceMarkdown } from "../../apps/web/src/data/model-guides";
 import { MODEL_DOWNLOADS, MODEL_LINKS, modelLastModified, modelsSitemapPaths } from "../../apps/web/src/data/model-nav";
+import { subscriptionLastModified } from "../../apps/web/src/data/subscription-limits";
 import { readComparison } from "../../apps/web/src/lib/model-selection";
 
 it("publishes the same counts and prices in CSV, JSON and model guides", () => {
@@ -85,7 +86,8 @@ it("keeps one dated, canonical sitemap entry per guide", () => {
   if (!existsSync(xml)) return;
   const sitemap = readFileSync(xml, "utf8");
   for (const path of paths) {
-    assert.equal(sitemap.split(`<loc>https://vapor.town${path}</loc>\n    <lastmod>${modelLastModified(path)}</lastmod>`).length, 2);
+    const date = subscriptionLastModified(path) ?? modelLastModified(path);
+    assert.equal(sitemap.split(`<loc>https://vapor.town${path}</loc>\n    <lastmod>${date}</lastmod>`).length, 2);
     assert.ok(!sitemap.includes(path + ".md</loc>"));
   }
 });

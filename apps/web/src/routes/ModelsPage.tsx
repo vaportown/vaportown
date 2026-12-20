@@ -17,8 +17,10 @@ import {
 } from "../data/model-comparison";
 import { ModelMark } from "../components/ModelCostChart";
 import { CHOICE_GUIDES } from "../data/model-guides";
+import { getSubscriptionGuide } from "../data/subscription-limits";
+import { SubscriptionGuidePage } from "./SubscriptionGuidePage";
 import { ModelChoiceGuide } from "./ModelChoiceGuide";
-import { MODEL_GUIDES, MODEL_NAV_ITEMS, guideForPricing } from "../data/model-nav";
+import { MODEL_GUIDES, MODEL_NAV_ITEMS, SUBSCRIPTION_GUIDES, guideForPricing, subscriptionGuideForPricing } from "../data/model-nav";
 import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, MODEL_TRAIL_NOTE, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { readComparison } from "../lib/model-selection";
@@ -222,6 +224,15 @@ export function ModelsIndexPage() {
               </Link>
             ))}
           </nav>
+          <h3>What a weekly limit covered, by provider</h3>
+          <nav className="vt-choice-links" aria-label="Measured subscription limits">
+            {SUBSCRIPTION_GUIDES.map(guide => (
+              <Link key={guide.slug} to="/models/$slug" params={{ slug: guide.slug }}>
+                <span>{harnessText(guide.title)}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </nav>
           <div className="vt-decisions">
             {MODEL_DECISION_PATTERNS.map((pattern) => (
               <article key={pattern.heading}>
@@ -286,7 +297,8 @@ export function ModelsIndexPage() {
 }
 
 export function ModelDetailPage({ slug }: { readonly slug: string }) {
-  const page = CHOICE_GUIDES.find(guide => guide.slug === slug) ?? getModelPageBySlug(slug);
+  const subscription = getSubscriptionGuide(slug);
+  const page = CHOICE_GUIDES.find(guide => guide.slug === slug) ?? getModelPageBySlug(slug) ?? subscription;
   useEffect(() => {
     if (!page) {
       document.title = "Model guide not found · Vapor";
@@ -297,7 +309,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
       description: page.description,
       canonicalPath: page.path,
       ogImage: `/og/model-${page.slug}.png`,
-      ogAlt: "agent" in page ? page.title : `${page.title} token pricing card on Vapor`,
+      ogAlt: "agent" in page ? page.title : "provider" in page ? `${page.title} card on Vapor` : `${page.title} token pricing card on Vapor`,
       ogType: "article",
       markdownHref: page.mdPath,
     });
@@ -319,7 +331,9 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
   }
 
   if ("agent" in page) return <ModelChoiceGuide guide={page} />;
+  if ("provider" in page) return <SubscriptionGuidePage guide={page} />;
   const choice = guideForPricing(slug);
+  const measured = subscriptionGuideForPricing(slug);
   const idx = MODEL_PAGES.findIndex((m) => m.slug === page.slug);
   const prev = idx > 0 ? MODEL_PAGES[idx - 1] : undefined;
   const next = idx >= 0 && idx < MODEL_PAGES.length - 1 ? MODEL_PAGES[idx + 1] : undefined;
@@ -344,6 +358,9 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
           </div>
           {choice && (
             <Link to="/models/$slug" params={{ slug: choice.slug }} className="sl-link">{harnessText(choice.title)}</Link>
+          )}
+          {measured && (
+            <p><Link to="/models/$slug" params={{ slug: measured.slug }} className="sl-link">{harnessText(measured.title)}</Link></p>
           )}
           <div className="cta-row">
             <Link to="/models" className="btn">

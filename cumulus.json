@@ -12601,7 +12601,7 @@
           "path": "apps/web/src/worker.ts",
           "range": {
             "start": "if (isRead && pathname === \"/sitemap.xml\") {",
-            "end": "path => path === \"/news\" ? \"\" : modelLastModified(path),"
+            "end": "path => path === \"/news\" || SUBSCRIPTION_GUIDES.some(guide => guide.path === path) ? \"\" : modelLastModified(path),"
           }
         },
         {
@@ -24748,7 +24748,7 @@
         },
         {
           "path": "apps/web/blog/build.mjs",
-          "line": "(path) => NEWS_SITEMAP.get(path) ?? modelLastModified(path),"
+          "line": "(path) => NEWS_SITEMAP.get(path) ?? postModified(path) ?? subscriptionLastModified(path) ?? modelLastModified(path),"
         },
         {
           "path": "apps/web/src/components/NewsByline.tsx"

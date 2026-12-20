@@ -22,18 +22,18 @@ const dateLabel = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeri
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 export const longDate = (date: string) => dateLabel.format(new Date(date + "T00:00:00Z"));
 const short = (date: string) => shortDate.format(new Date(date + "T00:00:00Z"));
-const span = (w: HarnessWindow) => w.start === w.end ? short(w.start)
+export const span = (w: HarnessWindow) => w.start === w.end ? short(w.start)
   : w.start.slice(0, 7) === w.end.slice(0, 7) ? `${short(w.start)} to ${Number(w.end.slice(8))}` : `${short(w.start)} to ${short(w.end)}`;
-const pct = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(1)}%`;
-const share = (value: number | null) => (value === null ? "none" : `${Math.round(value * 100)}%`);
+export const pct = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(1)}%`;
+export const share = (value: number | null) => (value === null ? "none" : `${Math.round(value * 100)}%`);
 const groupName = (meter: string) => meter[0]!.toUpperCase() + meter.slice(1, -" weekly".length);
-const meterCell = (meter: string) => (meter === "weekly" ? "Weekly, all models" : `Weekly, ${groupName(meter)}`);
+export const meterCell = (meter: string) => (meter === "weekly" ? "Weekly, all models" : `Weekly, ${groupName(meter)}`);
 const meterPhrase = (meter: string) => (meter === "weekly" ? "weekly meter" : `weekly ${groupName(meter)} meter`);
 const count = (n: number, one: string, many = one + "s") => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const list = (items: readonly string[]) =>
   items.length <= 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
 
-function latestWeekly(dataset: HarnessWindowsDataset): HarnessWindow[] {
+export function latestWeekly(dataset: HarnessWindowsDataset): HarnessWindow[] {
   const latest = new Map<string, HarnessWindow>();
   for (const w of dataset.windows) {
     if (w.meter !== "weekly" || w.superseded) continue;

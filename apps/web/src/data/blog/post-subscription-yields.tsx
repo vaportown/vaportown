@@ -346,7 +346,8 @@ The [December 13 build](https://github.com/vaportown/vapor-trail/blob/ab87c8680d
     {
       id: "faq",
       label: "Questions about coding subscription limits",
-      body: faqs.map(({ question, answer }) => `**${question}**\n\n${answer}`).join("\n\n"),
+      body: "For one provider at a time, read [Claude Code usage limits](/models/claude-code-usage-limits-max-and-ultra), [Codex usage limits](/models/codex-usage-limits-chatgpt-pro), or [Antigravity quota](/models/antigravity-quota-google-ai-ultra).\n\n" +
+        faqs.map(({ question, answer }) => `**${question}**\n\n${answer}`).join("\n\n"),
     },
   ]),
   faqs,

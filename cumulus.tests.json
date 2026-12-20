@@ -32785,7 +32785,7 @@
     },
     "news.sitemap-outage": {
       "path": "apps/web/src/worker.ts",
-      "before": "path => path === \"/news\" ? \"\" : modelLastModified(path),",
+      "before": "path => path === \"/news\" || SUBSCRIPTION_GUIDES.some(guide => guide.path === path) ? \"\" : modelLastModified(path),",
       "after": "modelLastModified,",
       "expect": ["site.discovery"],
       "expectBroken": ["site.discovery"]
@@ -32798,8 +32798,8 @@
     },
     "news.sitemap-modified": {
       "path": "apps/web/blog/build.mjs",
-      "before": "NEWS_SITEMAP.get(path) ?? modelLastModified(path)",
-      "after": "modelLastModified(path)",
+      "before": "NEWS_SITEMAP.get(path) ?? postModified(path)",
+      "after": "postModified(path)",
       "expect": [
         "news.provenance",
         "site.discovery"
