@@ -11,8 +11,8 @@ export const BROWSER_SITES_CATALOG = "https://github.com/vaportown/vapor-browser
 export interface BrowserSite {
   readonly id: string;
   readonly name: string;
-  /** File in /site-icons, or null to show a text monogram. */
-  readonly mark: string | null;
+  /** Brand mark ID in /marks (from vapor-ui marks/index.json). */
+  readonly mark: string;
   readonly reads: readonly string[];
   readonly writes: readonly string[];
 }
@@ -25,7 +25,7 @@ export const BROWSER_SITES: readonly BrowserSite[] = [
     writes: ["post", "reply", "quote", "like", "repost", "bookmark", "delete a post", "direct message", "follow people", "mute and block", "thread", "message requests"],
   },
   {
-    id: "linkedin", name: "LinkedIn", mark: null,
+    id: "linkedin", name: "LinkedIn", mark: "linkedin",
     reads: ["feeds", "posts and comments", "profiles", "search", "notifications", "message inbox", "conversations", "company pages", "page followers", "invitable connections", "connections", "invitations", "analytics", "page posts", "saved items"],
     writes: ["post", "comment", "repost with comment", "like", "repost", "save", "delete a post", "direct message", "invite page followers", "page post", "connect", "answer invitations"],
   },

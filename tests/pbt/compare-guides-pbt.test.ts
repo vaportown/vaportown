@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import fc from "fast-check";
 import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups";
 import { guideMarks, markSource, productMark } from "../../apps/web/src/data/compare-marks";
+import { checkVendored } from "../../scripts/vapor-marks.mjs";
+import { BROWSER_SITES } from "../../apps/web/src/data/browser-sites";
 import { HARNESS_META } from "../../apps/web/src/data/harnesses";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav";
 import { COMPARE_PAGES } from "../../apps/web/src/data/comparisons";
@@ -96,9 +98,8 @@ it("gives every guide local marks and keeps the asset inventory and credits comp
   assert.equal(productMark("Claude Code Usage Monitor"), undefined);
   assert.equal(productMark("Human reviewer"), undefined);
   const root = new URL("../../apps/web/public/", import.meta.url);
-  const licenses = readFileSync(new URL("compare-icons/LICENSES.txt", root), "utf8");
   for (const src of assets) {
-    assert.match(src, /^\/(compare|studio)-icons\/[a-z0-9-]+\.(svg|png)$/);
+    assert.match(src, /^\/(?:marks|studio-icons)\/[a-z0-9-]+\.(svg|png)$/);
     const bytes = readFileSync(new URL(src.slice(1), root));
     if (src.endsWith(".svg")) {
       const svg = bytes.toString();
@@ -108,9 +109,11 @@ it("gives every guide local marks and keeps the asset inventory and credits comp
       assert.equal(bytes.readUInt32BE(), 0x89504e47);
     }
   }
-  for (const file of readdirSync(new URL("compare-icons/", root))) {
-    if (file === "LICENSES.txt") continue;
-    assert.ok(assets.has("/compare-icons/" + file), file);
-    assert.ok(licenses.includes("\n" + file + " ") || licenses.includes("\n" + file + "\n"), file);
+  // Every mark has its file, hash, and license entry from the pinned Vapor UI release.
+  assert.deepEqual(checkVendored(), []);
+  const index = JSON.parse(readFileSync(new URL("marks/index.json", root), "utf8"));
+  for (const site of BROWSER_SITES) {
+    assert.ok(index.marks[site.mark], site.id);
+    assert.equal(markSource(site.mark), "/" + index.marks[site.mark].file.replace(/^files\//, "marks/"), site.id);
   }
 });

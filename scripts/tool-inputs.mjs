@@ -55,7 +55,7 @@ export async function verifyToolInputs(browser) {
       if (pathname === "/api/auth/session") return route.fulfill({ json: { authenticated: false } });
       const tool = routes.includes(pathname) && req.resourceType() === "document";
       const asset = pathname === "/favicon.svg" ||
-        (req.resourceType() === "image" && /^\/compare-icons\/(?:claude|claudecode|codex|antigravity)\.svg$/.test(pathname)) ||
+        (req.resourceType() === "image" && /^\/marks\/(?:claude|claudecode|codex|antigravity)\.svg$/.test(pathname)) ||
         (["script", "font", "image", "stylesheet"].includes(req.resourceType()) &&
           /^\/(?:theme\.js|(?:fonts|styles|brand|assets)\/[\w./-]+)$/.test(pathname));
       if (!tool && !asset) return block("unexpected resource");

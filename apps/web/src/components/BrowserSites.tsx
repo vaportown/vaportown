@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { markSource } from "../data/mark-source";
 import { MAC_BROWSER_VERSION } from "../data/product";
 import {
   BROWSER_SITES,
@@ -10,9 +11,12 @@ import {
   siteCountLabel,
 } from "../data/browser-sites";
 
-export function SiteMark({ mark, name }: { readonly mark: string | null; readonly name: string }) {
-  if (!mark) return <span className="site-mark site-mark-text" aria-hidden="true">{name.slice(0, 2)}</span>;
-  return <span className="site-mark" aria-hidden="true" style={{ ["--site-mark" as string]: `url(/site-icons/${mark}.svg)` }} />;
+export function SiteMark({ mark }: { readonly mark: string }) {
+  return (
+    <span className="site-mark" aria-hidden="true">
+      <img src={markSource(mark)} alt="" width={24} height={24} loading="lazy" />
+    </span>
+  );
 }
 
 export function BrowserSites() {
@@ -29,7 +33,7 @@ export function BrowserSites() {
         <ul className="site-grid" role="list" aria-label={`${BROWSER_SITES.length} sites with site actions`}>
           {BROWSER_SITES.map(site => (
             <li key={site.id} className="site-tile">
-              <SiteMark mark={site.mark} name={site.name} />
+              <SiteMark mark={site.mark} />
               <span className="site-name">{site.name}</span>
               <span className="site-count" data-type="ui">{siteCountLabel(site.id)}</span>
             </li>
