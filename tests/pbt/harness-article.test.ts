@@ -52,9 +52,9 @@ describe("per-harness article", () => {
     assert.match(html, /Full-window estimates/);
   });
 
-  it("renders partial coverage as lower bounds only", () => {
+  it("renders partial coverage as priced totals only", () => {
     const { md, post } = render(dataset([window({}), window({ provider: "openai", account: "b".repeat(64), plan: "promax", models: [], priced_fuel: 0, calls: 0, priced_calls: 0 })]));
-    assert.match(md, /\*\*Data as of December 10, 2026\.\*\*/);
+    assert.match(md, /\*\*Data as of December 10, 2026 \(UTC\)\.\*\*/);
     assert.equal(post.updatedAt, undefined, "older data leaves the publication date alone");
     assert.match(md, /\| Claude A \| Claude Ultra \| Dec 7 to 10 \(open\) \| 0% to 100% \| \$400 \| 5% \|/);
     assert.match(md, /\| Codex A \| ChatGPT Pro 200 \|/);
@@ -71,10 +71,11 @@ describe("per-harness article", () => {
       window({ complete_movement_pp: 25, complete_priced_fuel: 25_000, last_at: later, reset: later + DAY }),
     ]));
     assert.equal(post.updatedAt, "2026-12-21");
-    assert.match(md, /One window|2 windows/);
+    assert.match(md, /One window had at least 20/);
     assert.match(md, /\| Claude A \| Weekly, Fable \| Dec 7 to 21 \| 50 points \| \$250\.00 \| \$500 \| \$2,143 \(10\.7× the \$200 fee\) \|/);
-    assert.match(md, /Claude A’s all-models estimate prices a week of Fable alone/);
-    assert.match(md, /Claude A’s weekly Fable meter \(Dec 7 to 21\) used Claude Fable 5\.2 for 100% of its priced dollars\. A full meter projects to \$2,143 over 30 days, 0\.87 times the \$2,460 SemiAnalysis estimate\./);
+    assert.match(md, /Claude A’s all-models meter \(Dec 7 to 21\) has no estimate/);
+    assert.doesNotMatch(md, /\| Claude A \| Weekly, all models \|/);
+    assert.match(md, /Claude A’s weekly Fable meter \(Dec 7 to 21, Claude Ultra\) used Claude Fable 5\.2 for 100% of its priced dollars\. A full meter projects to \$2,143 over 30 days, 0\.87 times the \$2,460 SemiAnalysis estimate for the \$200 Claude Ultra plan\./);
     // The December 3 benchmark table must stay the last table on the page.
     const tables = md.split("\n").filter(line => line.startsWith("| ") && line.includes("---"));
     assert.ok(md.lastIndexOf("| Plan | Model | Monthly API estimate | Times the fee |") > md.lastIndexOf("| Harness |"));

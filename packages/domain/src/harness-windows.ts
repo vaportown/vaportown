@@ -41,9 +41,17 @@ const PLANS: Readonly<Record<string, readonly [string, number]>> = {
   prolite: ["ChatGPT Pro 100", 100],
 };
 
+/**
+ * Model names published as is. Anything else becomes "other": a provider can
+ * report an inference profile ARN, which can carry a cloud billing number.
+ * Version groups are one or two digits, so a long digit run never matches.
+ */
+const PUBLIC_MODEL = /^(?:claude-(?:opus|sonnet|haiku|fable)(?:-\d{1,2}){1,3}|gpt-\d{1,2}(?:\.\d{1,2})?(?:-[a-z]{2,12}){0,2}|gemini-\d{1,2}(?:\.\d{1,2})?(?:-[a-z]{2,12}){0,3}|codex-auto-review)$/;
+export const publicModelName = (model: unknown): string => (typeof model === "string" && PUBLIC_MODEL.test(model) ? model : "other");
+
 export interface TrailQuotaModel {
   readonly provider: string;
-  readonly model: string;
+  readonly model: string | null;
   readonly calls: number;
   readonly priced_calls: number;
   readonly fuel: number;
@@ -53,7 +61,7 @@ export interface TrailQuotaWindow {
   readonly provider: string;
   readonly account: string;
   readonly bucket: string;
-  readonly plan: string;
+  readonly plan: string | null;
   readonly reset: number;
   readonly first_at: number;
   readonly first_used: number;
@@ -87,7 +95,15 @@ export interface HarnessLabels {
   readonly harnesses: readonly HarnessLabel[];
 }
 
-export type HarnessEstimateStatus = "qualifies" | "short" | "mixed-models";
+/**
+ * qualifies: estimateUsd holds the full-window estimate.
+ * short: fewer than QUALIFYING_MOVEMENT_PP fully attributed points.
+ * mixed-models: a model group meter whose window priced other models too.
+ * group-capped: an overall weekly meter spent almost entirely on a model that
+ *   has its own group meter. That model fills its group meter first, so a full
+ *   overall meter of it can't be reached; no estimate is published.
+ */
+export type HarnessEstimateStatus = "qualifies" | "short" | "mixed-models" | "group-capped";
 
 export interface HarnessWindowModel {
   readonly model: string;
@@ -106,22 +122,31 @@ export interface HarnessWindow {
   /** UTC dates of the first and last meter reading. */
   readonly start: string;
   readonly end: string;
+  /** First and last meter reading, UTC, to the minute. */
+  readonly firstAt: string;
+  readonly lastAt: string;
   /** Reset time, rounded to the UTC hour. */
   readonly resetsAt: string;
-  /** True while the window had not reset at the latest reading in the run. */
+  /** True while the window had not reset at the latest reading in the run and no later window of the same meter began. */
   readonly open: boolean;
+  /** A later window of the same harness and meter began before this one's last reading; left out of totals. */
+  readonly superseded: boolean;
   readonly usedStart: number;
   readonly usedEnd: number;
   readonly movementPp: number;
-  /** Priced usage tied to this harness. A lower bound while other calls lack a harness. */
-  readonly floorUsd: number;
+  /**
+   * Priced total of the calls tied to this harness between the first and last
+   * reading. Null for a model group meter, whose calls include other models.
+   */
+  readonly floorUsd: number | null;
   readonly calls: number;
   readonly pricedCalls: number;
   /** Calls to the same provider during the window that Trail could not tie to any harness. */
   readonly unattributedCalls: number;
   /** Meter movement and priced dollars in spans where every call has a known harness. */
   readonly cleanMovementPp: number;
-  readonly cleanUsd: number;
+  /** Null for a model group meter that priced other models. */
+  readonly cleanUsd: number | null;
   /** cleanMovementPp / movementPp, 0 to 1, or null with no movement. */
   readonly cleanShare: number | null;
   /** API dollars for a full window (0 to 100%), or null unless the estimate qualifies. */
@@ -165,27 +190,35 @@ const natural = (value: unknown): value is number => typeof value === "number" &
 const percent = (value: unknown): value is number => finite(value) && value >= 0 && value <= 100;
 const text = (value: unknown, pattern: RegExp): value is string => typeof value === "string" && pattern.test(value);
 
-/** Validate Trail's output at the boundary; refuse rather than publish a misread field. */
+/**
+ * Validate Trail's output at the boundary. Windows this page never publishes
+ * (other buckets or providers) are dropped before the strict checks, so a new
+ * Trail bucket can't stop the buildlog. A published window with a misread
+ * field stops the run rather than publish it.
+ */
 export function parseTrailQuotaWindows(raw: unknown): TrailQuotaWindows {
   const doc = raw as Record<string, unknown> | null;
   if (!doc || typeof doc !== "object" || !text(doc.basis, /^models\.dev\/\d{4}-\d{2}-\d{2}\/[a-z0-9.-]+$/) ||
       !natural(doc.reset_drift_secs) || !Array.isArray(doc.windows)) {
     throw new Error("trail quota-windows returned an unexpected document.");
   }
-  doc.windows.forEach((value: unknown, index: number) => {
-    const w = value as Record<string, unknown>;
-    const ok = w && typeof w === "object" &&
-      text(w.provider, /^[a-z]+$/) && text(w.account, /^[a-f0-9]{64}$/) && text(w.bucket, /^[a-z0-9.-]+$/) &&
-      text(w.plan, /^[a-z0-9_]{0,32}$/) && [w.reset, w.first_at, w.last_at].every(natural) &&
+  const windows = (doc.windows as unknown[]).filter((value): value is Record<string, unknown> => {
+    const w = value as Record<string, unknown> | null;
+    return !!w && typeof w === "object" && typeof w.provider === "string" && Object.hasOwn(PROVIDERS, w.provider) &&
+      typeof w.bucket === "string" && WEEKLY_BUCKET.test(w.bucket);
+  });
+  windows.forEach((w, index) => {
+    const ok = text(w.account, /^[a-f0-9]{64}$/) && (w.plan === null || w.plan === undefined || typeof w.plan === "string") &&
+      [w.reset, w.first_at, w.last_at].every(natural) &&
       percent(w.first_used) && percent(w.last_used) && [w.readings, w.calls, w.priced_calls, w.unbound_calls, w.complete_spans].every(natural) &&
       finite(w.priced_fuel) && (w.priced_fuel as number) >= 0 && finite(w.complete_priced_fuel) && (w.complete_priced_fuel as number) >= 0 &&
       finite(w.complete_movement_pp) && (w.complete_movement_pp as number) >= 0 &&
       (w.priced_calls as number) <= (w.calls as number) && (w.first_at as number) <= (w.last_at as number) &&
       Array.isArray(w.models) && w.models.every((m: Record<string, unknown>) => m && typeof m === "object" &&
-        text(m.model, /^[A-Za-z0-9._:/-]{1,80}$/) && natural(m.calls) && natural(m.priced_calls) && finite(m.fuel) && (m.fuel as number) >= 0);
-    if (!ok) throw new Error(`trail quota-windows returned an unexpected window at index ${index}.`);
+        natural(m.calls) && natural(m.priced_calls) && finite(m.fuel) && (m.fuel as number) >= 0);
+    if (!ok) throw new Error(`trail quota-windows returned an unexpected published window (number ${index + 1}).`);
   });
-  return doc as unknown as TrailQuotaWindows;
+  return { basis: doc.basis as string, reset_drift_secs: doc.reset_drift_secs as number, windows: windows as unknown as TrailQuotaWindow[] };
 }
 
 export function parseHarnessLabels(raw: unknown): HarnessLabels {
@@ -237,12 +270,23 @@ export function assignHarnessLabels(labels: HarnessLabels, input: TrailQuotaWind
 const cents = (fuel: number) => Math.round(fuel) / 100;
 const ratio = (value: number) => Math.round(value * 1000) / 1000;
 const day = (secs: number) => new Date(secs * 1000).toISOString().slice(0, 10);
+const minute = (secs: number) => new Date(Math.floor(secs / 60) * 60_000).toISOString().slice(0, 16) + "Z";
 const hour = (secs: number) => new Date(Math.round(secs / 3600) * 3600 * 1000).toISOString().slice(0, 13) + ":00Z";
 
 function meterName(bucket: string): { meter: string; group: string | null } | null {
   const match = WEEKLY_BUCKET.exec(bucket);
   if (!match) return null;
   return match[1] ? { meter: `${match[1]} weekly`, group: match[1] } : { meter: "weekly", group: null };
+}
+
+function publicModels(models: readonly TrailQuotaModel[]) {
+  const merged = new Map<string, { model: string; calls: number; fuel: number }>();
+  for (const m of models) {
+    const name = publicModelName(m.model);
+    const row = merged.get(name) ?? { model: name, calls: 0, fuel: 0 };
+    merged.set(name, { model: name, calls: row.calls + m.calls, fuel: row.fuel + m.fuel });
+  }
+  return [...merged.values()];
 }
 
 function projectWindow(w: TrailQuotaWindow, label: string, rates: string, latest: number): HarnessWindow | null {
@@ -253,37 +297,74 @@ function projectWindow(w: TrailQuotaWindow, label: string, rates: string, latest
   const cleanMovementPp = Math.min(movementPp, Math.round(w.complete_movement_pp * 100) / 100);
   // A model group meter moves only for that group's models. complete_priced_fuel
   // covers every model, so the ratio fits only when no other model was priced.
-  const otherModels = meter.group !== null && w.models.some(m => m.fuel > 0 && !m.model.includes(meter.group!));
+  const otherModels = meter.group !== null && w.models.some(m => m.fuel > 0 && !(typeof m.model === "string" && m.model.includes(meter.group!)));
   const estimate: HarnessEstimateStatus = cleanMovementPp < QUALIFYING_MOVEMENT_PP ? "short" : otherModels ? "mixed-models" : "qualifies";
-  const plan = PLANS[w.plan];
-  const pricedTotal = w.models.reduce((sum, m) => sum + m.fuel, 0);
+  const plan = w.plan ? PLANS[w.plan] : undefined;
+  const models = publicModels(w.models);
+  const pricedTotal = models.reduce((sum, m) => sum + m.fuel, 0);
   return {
     harness: label,
     provider: PROVIDERS[w.provider]!,
     meter: meter.meter,
-    plan: plan ? plan[0] : w.plan || "unknown",
+    plan: plan ? plan[0] : "unknown",
     feeUsd: plan ? plan[1] : null,
     start: day(w.first_at),
     end: day(w.last_at),
+    firstAt: minute(w.first_at),
+    lastAt: minute(w.last_at),
     resetsAt: hour(w.reset),
     open: w.reset > latest,
+    superseded: false,
     usedStart: w.first_used,
     usedEnd: w.last_used,
     movementPp,
-    floorUsd: cents(w.priced_fuel),
+    floorUsd: meter.group === null ? cents(w.priced_fuel) : null,
     calls: w.calls,
     pricedCalls: w.priced_calls,
     unattributedCalls: w.unbound_calls,
     cleanMovementPp,
-    cleanUsd: cents(w.complete_priced_fuel),
+    cleanUsd: otherModels ? null : cents(w.complete_priced_fuel),
     cleanShare: movementPp > 0 ? ratio(cleanMovementPp / movementPp) : null,
     estimateUsd: estimate === "qualifies" ? cents(w.complete_priced_fuel / cleanMovementPp * 100) : null,
     estimate,
     rates,
-    models: [...w.models]
+    models: models
       .sort((a, b) => b.fuel - a.fuel || b.calls - a.calls || (a.model < b.model ? -1 : 1))
       .map(m => ({ model: m.model, calls: m.calls, share: pricedTotal > 0 ? ratio(m.fuel / pricedTotal) : 0 })),
   };
+}
+
+/** Share of priced dollars at or above which one model names the window's work. */
+export const DOMINANT_MODEL_SHARE = 0.9;
+
+/** Overall weekly estimates spent on a model whose group meter shares the reset: see "group-capped". */
+function capGroupModels(rows: HarnessWindow[], tolerance: number): HarnessWindow[] {
+  return rows.map(w => {
+    const top = w.models[0];
+    if (w.meter !== "weekly" || w.estimate !== "qualifies" || !top || top.share < DOMINANT_MODEL_SHARE) return w;
+    const capped = rows.some(g => g.harness === w.harness && g.meter !== "weekly" &&
+      top.model.includes(g.meter.slice(0, -" weekly".length)) && Math.abs(at(g.resetsAt) - at(w.resetsAt)) <= tolerance);
+    return capped ? { ...w, estimate: "group-capped" as const, estimateUsd: null } : w;
+  });
+}
+
+const at = (iso: string) => Date.parse(iso.length === 17 ? iso.replace("Z", ":00Z") : iso);
+
+/** Close windows a later one of the same harness and meter followed, and flag time overlaps. */
+function sequence(rows: HarnessWindow[]): HarnessWindow[] {
+  const out = rows.map(w => ({ ...w }));
+  const groups = new Map<string, typeof out>();
+  for (const w of out) groups.set(w.harness + "|" + w.meter, [...(groups.get(w.harness + "|" + w.meter) ?? []), w]);
+  for (const list of groups.values()) {
+    list.sort((a, b) => (a.firstAt ?? a.start).localeCompare(b.firstAt ?? b.start) || a.resetsAt.localeCompare(b.resetsAt));
+    list.forEach((w, i) => {
+      const later = list.slice(i + 1);
+      const mutable = w as { -readonly [K in keyof HarnessWindow]: HarnessWindow[K] };
+      if (later.length) mutable.open = false;
+      mutable.superseded = later.some(n => n.firstAt !== undefined && w.lastAt !== undefined && n.firstAt < w.lastAt);
+    });
+  }
+  return out;
 }
 
 function mondayOf(date: string): string {
@@ -301,7 +382,7 @@ function median(values: number[]): number | null {
 export function summarizeHarnessWeeks(windows: readonly HarnessWindow[]): HarnessWeek[] {
   const groups = new Map<string, HarnessWindow[]>();
   for (const w of windows) {
-    if (w.meter !== "weekly") continue;
+    if (w.meter !== "weekly" || w.superseded) continue;
     const key = mondayOf(w.end) + "|" + w.provider;
     groups.set(key, [...(groups.get(key) ?? []), w]);
   }
@@ -314,7 +395,7 @@ export function summarizeHarnessWeeks(windows: readonly HarnessWindow[]): Harnes
       week, provider,
       windows: rows.length,
       harnesses: new Set(rows.map(w => w.harness)).size,
-      floorUsd: Math.round(rows.reduce((s, w) => s + w.floorUsd * 100, 0)) / 100,
+      floorUsd: Math.round(rows.reduce((s, w) => s + (w.floorUsd ?? 0) * 100, 0)) / 100,
       movementPp, cleanMovementPp,
       cleanShare: movementPp > 0 ? ratio(cleanMovementPp / movementPp) : null,
       qualifying: estimates.length,
@@ -329,18 +410,27 @@ const order = (a: HarnessWindow, b: HarnessWindow) =>
 
 /**
  * Merge a Trail run into the published dataset. A window keeps its place after
- * it ages out of the `--since` range; a window with the same harness and meter
- * whose reset falls within Trail's reset drift replaces it.
+ * it ages out of the `--since` range. A window with the same harness and meter
+ * whose reset falls within Trail's reset drift replaces it, unless the new row
+ * starts later and covers less: a run that saw only the tail of a window must
+ * not overwrite the whole window.
  */
 export function mergeHarnessWindows(
   previous: HarnessWindowsDataset,
   input: TrailQuotaWindows,
   labels: HarnessLabels,
 ): HarnessWindowsDataset {
+  const known = new Set(labels.harnesses.map(row => row.label));
+  if (known.size !== labels.harnesses.length) throw new Error("Two harnesses share a label in the private label file.");
+  const missing = [...new Set(previous.windows.map(w => w.harness))].filter(label => !known.has(label));
+  if (missing.length) {
+    throw new Error(`The private harness labels lack ${missing.length} published harness(es). Restore the full label file before refreshing.`);
+  }
   const byKey = new Map(labels.harnesses.map(row => [row.provider + ":" + row.key, row.label]));
   const rates = input.basis.split("/")[1]!;
   const latest = input.windows.reduce((max, w) => Math.max(max, w.last_at), 0);
-  const incoming: HarnessWindow[] = [];
+  const tolerance = (input.reset_drift_secs + 3600) * 1000;
+  let incoming: HarnessWindow[] = [];
   for (const w of input.windows) {
     if (!PROVIDERS[w.provider]) continue;
     const label = byKey.get(w.provider + ":" + w.account);
@@ -348,11 +438,17 @@ export function mergeHarnessWindows(
     const row = projectWindow(w, label, rates, latest);
     if (row) incoming.push(row);
   }
-  const tolerance = (input.reset_drift_secs + 3600) * 1000;
+  incoming = capGroupModels(incoming, tolerance);
   const same = (a: HarnessWindow, b: HarnessWindow) => a.harness === b.harness && a.meter === b.meter &&
-    Math.abs(Date.parse(a.resetsAt.replace("Z", ":00Z")) - Date.parse(b.resetsAt.replace("Z", ":00Z"))) <= tolerance;
+    Math.abs(at(a.resetsAt) - at(b.resetsAt)) <= tolerance;
+  const startsLater = (next: HarnessWindow, old: HarnessWindow) =>
+    next.usedStart > old.usedStart ||
+    ((old.firstAt !== undefined ? next.firstAt > old.firstAt : next.start > old.start) &&
+      (next.floorUsd ?? next.calls) < (old.floorUsd ?? old.calls));
+  const truncated = incoming.filter(next => previous.windows.some(old => same(old, next) && startsLater(next, old)));
+  incoming = incoming.filter(next => !truncated.includes(next));
   const kept = previous.windows.filter(old => !incoming.some(next => same(old, next)));
-  const windows = [...kept, ...incoming].sort(order);
+  const windows = sequence([...kept, ...incoming]).sort(order);
   const asOf = windows.reduce<string | null>((max, w) => (max === null || w.end > max ? w.end : max), null);
   const dataset: HarnessWindowsDataset = {
     schema: HARNESS_WINDOWS_SCHEMA, asOf, qualifyingMovementPp: QUALIFYING_MOVEMENT_PP,

@@ -84,6 +84,29 @@ const limitsBody = `- **Calls without a known harness.** Many calls in the same 
 - **Five-hour meters** stay out of the published file. Weekly meters give one row per harness and week.
 - **Rates.** A row keeps the rate date it was priced with. Compare two rows with different dates with care.`;
 
+// The December subscriptions under their harness letters. The letters come from
+// the private label file and never change once published.
+const DECEMBER_LETTERS = { fable: "Claude B", mixed: "Claude C", secondUltra: "Claude A", max5x: "Claude D" } as const;
+
+// Measured on 2026-12-20 against a copy of the Trail index: share of GPT Astra API
+// dollars carried by subagent sessions, by ISO week, and Codex D's parent-only total.
+const SUBAGENT_SHARE = [["Nov 9", 58], ["Nov 16", 51], ["Nov 23", 49], ["Nov 30", 60], ["Dec 7", 39]] as const;
+const CODEX_D_PARENTS_USD = 2405;
+
+function reconciliationBody(dataset: HarnessWindowsDataset) {
+  const week = dataset.weeks.find(w => w.week === "2026-12-07" && w.provider === "Claude");
+  const coverage = week ? ` In the week of December 7, the four Claude meters moved ${week.movementPp} points, and fully attributed spans cover ${week.cleanMovementPp} of them.` : "";
+  const codexD = dataset.windows
+    .filter(w => w.harness === "Codex D" && w.meter === "weekly" && w.start === "2026-12-14" && w.usedStart === 0 && w.usedEnd === 100)[0];
+  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. Its subscriptions are ${DECEMBER_LETTERS.fable} (Fable alone), ${DECEMBER_LETTERS.mixed} (Opus and Fable), ${DECEMBER_LETTERS.secondUltra} (the second Ultra in the group), and ${DECEMBER_LETTERS.max5x} (Max 5x).
+
+**Claude totals are lower in the live tables.** The December study priced the calls in each subscription’s session logs for those days. The live tables count only the calls Trail ties to a harness through its meter readings.${coverage} That is why ${DECEMBER_LETTERS.mixed} shows a smaller priced total than the ${usd(claude.mixed.apiUsd)} measured in December, and why the Claude weekly total sits far below the ${usd(claude.pool.apiUsd)} of the December group. The full-meter estimate for ${DECEMBER_LETTERS.fable}’s Fable meter extrapolates the fully attributed part of that week; the December study measured the whole meter at ${usd(claude.fable.apiUsd)}.
+
+**Codex totals are higher in the live tables.** The December Codex figures came from \`trail fuel\` per provider login, which counts a call only when its own session has a billing window. Subagent (worker) sessions have none, so those totals left them out. The live tables charge a subagent’s calls to its parent session’s harness. In a measurement on December 20, subagents carried ${SUBAGENT_SHARE.map(([w, pct]) => `${pct}% (week of ${w})`).join(", ").replace(/, ([^,]*)$/, ", and $1")} of GPT Astra API dollars.${codexD && codexD.floorUsd !== null ? ` For Codex D from December 14 to 19, parent sessions alone come to ${usd(CODEX_D_PARENTS_USD)}, inside the December Pro 200 range of ${usd(codex.windows[1].apiUsd[0])} to ${usd(codex.windows[0].apiUsd[1])}. Subagents bring it to ${usd(codexD.floorUsd)}.` : ""}
+
+We ruled out other explanations. No call is counted under both a parent and a subagent, parent token totals exclude subagent tokens, and forked subagent transcripts replay no parent history. GPT-6.3 Astra and GPT-6.2 Astra have the same rates. Calls after a meter reached 100% were at most 266 of 55,748 in any window. So the December Codex figures likely understate a full meter of our work by a similar share. This compares two measurements of our own workload; it doesn’t test the SemiAnalysis method.`;
+}
+
 export function subscriptionYieldsPost(dataset: HarnessWindowsDataset): BlogPostDocument {
   const checkedAt = dataset.asOf && dataset.asOf > usageStudy.asOf ? dataset.asOf : usageStudy.asOf;
   return {
@@ -112,6 +135,11 @@ export function subscriptionYieldsPost(dataset: HarnessWindowsDataset): BlogPost
       id: "harness-limits",
       label: "Limits of the per-harness data",
       body: limitsBody,
+    },
+    {
+      id: "december-reconciliation",
+      label: "How the live tables compare with the December study",
+      body: reconciliationBody(dataset),
     },
     {
       id: "benchmark-vs-production",

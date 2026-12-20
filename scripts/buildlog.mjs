@@ -864,7 +864,7 @@ switch (command) {
     (await import("./buildlog-windows.mjs")).syncHarnessWindows(ROOT, {
       trailBin: optionValue(rest, "--trail-bin"),
       input: optionValue(rest, "--input"),
-      since: since === undefined ? undefined : Number.parseInt(since, 10),
+      since: since === undefined ? undefined : /^\d+$/.test(since) ? Number(since) : Number.NaN,
       ...(optionValue(rest, "--labels") ? { labelsPath: resolve(optionValue(rest, "--labels")) } : {}),
     });
     break;

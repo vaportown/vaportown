@@ -9,7 +9,7 @@
 
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import {
   EMPTY_HARNESS_WINDOWS,
@@ -26,9 +26,16 @@ export const HARNESS_WINDOWS_PATH = "apps/web/src/data/blog/harness-windows.json
 // Re-read two weeks before the newest published window so open windows close.
 const OVERLAP_SECS = 14 * 86_400;
 
-export function defaultLabelsPath(env = process.env) {
+/**
+ * The shared label file, unless the run reads a database copy (TRAIL_DB) or
+ * saved output (--input): those get a scratch file so a trial run can't add
+ * letters to the shared mapping. VAPORTOWN_HARNESS_LABELS overrides both.
+ */
+export function defaultLabelsPath(env = process.env, { input } = {}) {
   if (env.VAPORTOWN_HARNESS_LABELS) return resolve(env.VAPORTOWN_HARNESS_LABELS);
-  const state = env.XDG_STATE_HOME ? resolve(env.XDG_STATE_HOME) : join(homedir(), ".local", "state");
+  if (input || env.TRAIL_DB) return join(tmpdir(), "vaportown-harness-labels.scratch.json");
+  const home = env.HOME ? resolve(env.HOME) : homedir();
+  const state = env.XDG_STATE_HOME ? resolve(env.XDG_STATE_HOME) : join(home, ".local", "state");
   return join(state, "vaportown", "buildlog", "harness-labels.json");
 }
 
@@ -57,7 +64,8 @@ export function runTrailQuotaWindows(trail, since, env = process.env) {
   const args = [...trail.argsPrefix, "quota-windows", ...(since === undefined ? [] : ["--since", String(since)])];
   const result = spawnSync(trail.command, args, { env, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
   if (result.error) throw new Error(`Could not run ${trail.command}: ${result.error.message}`);
-  if (result.status === 2) return null;
+  // Exit 2 is any usage error. Skip only when the subcommand itself is unknown.
+  if (result.status === 2 && /unrecognized subcommand|unknown (?:sub)?command|invalid choice/i.test(result.stderr || "")) return null;
   if (result.status !== 0) {
     throw new Error(`trail quota-windows exited with status ${result.status}: ${(result.stderr || "").trim().split("\n")[0] ?? ""}`);
   }
@@ -72,7 +80,9 @@ export function runTrailQuotaWindows(trail, since, env = process.env) {
  *   labelsPath Private label table (default: $XDG_STATE_HOME/vaportown/buildlog/harness-labels.json)
  *   log        Logger
  */
-export function syncHarnessWindows(root, { trailBin, input, since, labelsPath = defaultLabelsPath(), log = console.log, env = process.env } = {}) {
+export function syncHarnessWindows(root, { trailBin, input, since, labelsPath, log = console.log, env = process.env } = {}) {
+  if (since !== undefined && (!Number.isSafeInteger(since) || since < 0)) throw new Error("--since takes a Unix time in whole seconds.");
+  labelsPath ??= defaultLabelsPath(env, { input });
   const destination = join(root, HARNESS_WINDOWS_PATH);
   const previous = existsSync(destination)
     ? parseHarnessWindowsDataset(JSON.parse(readFileSync(destination, "utf8")))
