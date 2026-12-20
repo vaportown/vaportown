@@ -121,7 +121,7 @@ fn disasters(seed: u32) {
 #[test] fn every_disaster_keeps_the_water() { disasters(1) }
 #[test] fn every_disaster_keeps_the_water_on_another_island() { disasters(7) }
 #[test] fn the_same_commands_give_the_same_world() {
-    let play = |seed| {
+    let play = |seed, watched: bool| {
         let mut w = W::new(seed, 10);
         for i in 0..400 {
             if i % 60 == 20 { let (x, z) = (200 + i, 900 - i * 2); let y = w.level(w.k(x, z)) / U; w.command(i / 60 % 8, x, y, z, 9) }
@@ -129,11 +129,11 @@ fn disasters(seed: u32) {
             if i == 200 { w.command(23, 0, 0, 0, 0) }
             w.step();
             // Looking at the world must never change it.
-            if seed == 3 && i % 7 == 0 { w.look(); w.gather(64, 300, i, i); }
+            if watched && i % 7 == 0 { w.look(); w.gather(64, 300, i, i); }
         }
         w.digest()
     };
-    let (a, b, c) = (play(3), play(3), play(4));
+    let (a, b, c) = (play(3, true), play(3, false), play(4, false));
     assert_eq!(a, b);
     assert_ne!(a, c);
 }
@@ -224,6 +224,40 @@ fn weather(seed: u32, looks: i32) {
     run(&mut w, 200);
     even(&w, "at the edges");
     for k in 0..w.n * w.n { assert!(w.wat[k] >= 0 && w.soil[k] >= 0 && w.rock[k] >= 0 && w.damp[k] >= 0 && w.level(k) <= Y as i32 * U) }
+}
+#[test] fn a_full_shaft_never_holds_too_much_water() {
+    // A deep pit inside a wall, full to the top of the world.
+    let mut w = W::new(1, 9);
+    let (x, z) = (256, 256);
+    for c in -30..=30 { for a in -30..=30 {
+        let (k, far) = (w.k(x + a, z + c), a * a + c * c);
+        w.smother(k);
+        let floor = if far < 24 * 24 { 4 * U } else { 250 * U };
+        w.rock[k] = floor as i16; w.soil[k] = 0; w.damp[k] = 0; w.wat[k] = (TOP - floor) as i16;
+        w.moved(k);
+    } }
+    w.ext = w.total();
+    // Pour sand around the middle while time stands still. It lifts the water above it,
+    // and that water then falls into the middle.
+    for _ in 0..60 { for (a, c) in [(16, 0), (11, 11), (0, 16), (-11, 11), (-16, 0), (-11, -11), (0, -16), (11, -11)] {
+        let y = w.ground(w.k(x + a, z + c)) / U;
+        w.command(1, x + a, y, z + c, 8);
+    } }
+    even(&w, "under sand");
+    for i in 0..300 {
+        w.step();
+        for k in 0..w.n * w.n { assert!((0..=TOP).contains(&(w.wat[k] as i32)), "{} units at {:?} after {i} ticks", w.wat[k], w.xz(k)) }
+    }
+    even(&w, "in a full shaft");
+}
+#[test] fn the_first_totals_count_the_whole_world() {
+    let mut w = W::new(1, 10);
+    for _ in 0..300 {
+        w.look();
+        let sea = w.wat.iter().map(|v| *v as i64).sum::<i64>() / U as i64;
+        assert!((w.stat[5] as i64 - sea).abs() * 50 < sea, "the page says {} of {sea} at tick {}", w.stat[5], w.tick);
+        w.step();
+    }
 }
 #[test] fn rays_never_start_below_their_ceiling() {
     // The page skips empty space with these maps, so nothing may stand above them.
@@ -383,12 +417,17 @@ fn weather(seed: u32, looks: i32) {
     let all = w.bn * w.bn;
     w.dirty.fill(0);
     let mut seen = w.wat.clone();
+    let mut white: Vec<(i16, u8)> = w.snow.iter().zip(&w.foam).map(|(a, b)| (*a, *b)).collect();
     for _ in 0..500 {
         w.step();
         for b in 0..all {
             let (x, z) = (b % w.bn * B, b / w.bn * B);
             let told = w.dirty[b] & 1 != 0;
             for q in z..z + B { let k = x + q * w.n; if told { seen[k..k + B].copy_from_slice(&w.wat[k..k + B]) } else { assert!(seen[k..k + B] == w.wat[k..k + B], "block {b} changed its water in silence at tick {}", w.tick) } }
+            for q in z..z + B { for k in x + q * w.n..x + q * w.n + B {
+                let now = (w.snow[k], w.foam[k]);
+                if w.dirty[b] & 4 != 0 { white[k] = now } else { assert!(white[k] == now, "block {b} changed its snow or foam in silence at tick {}: {:?} to {now:?}", w.tick, white[k]) }
+            } }
             w.dirty[b] = 0;
         }
     }

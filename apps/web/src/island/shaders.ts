@@ -19,7 +19,7 @@ float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p
 /** The state of the world and the camera, shared by every pass that looks at it. */
 const world = /* glsl */ `
 uniform isampler2D G;uniform sampler2D M,E,RA,LG,NT,SK,CS;uniform usampler2D R;uniform usampler3D P,V;uniform sampler3D A,C3;
-uniform vec3 O,CR,CU,CD,S,sunc,moonc;uniform vec2 size,tan2,jit;uniform float time,day,flash,frame,N,bricks,wetness,calm;uniform vec4 aim;uniform vec2 wind;
+uniform vec3 O,CR,CU,CD,S,sunc,moonc;uniform vec2 size,tan2,jit;uniform float time,day,flash,frame,N,bricks,wetness,calm;uniform vec4 aim;uniform vec2 wind,blown;
 const float SEA=64.;
 `;
 const sky = /* glsl */ `
@@ -172,7 +172,7 @@ float puff(vec3 p,float lod){
   vec2 over=max(abs(p.xz-N*.5)-N*.5,0.);
   float base=a.r*255./128.*(1.-smoothstep(N*.12,N*.48,length(over)));
   if(base<.06)return 0.;
-  vec3 q=p-vec3(wind.x,0,wind.y)*time*.5;
+  vec3 q=p-vec3(blown.x,0,blown.y)*.5;
   float n=textureLod(C3,q/150.,lod).r*.62+textureLod(C3,q.zyx/47.+vec3(0,time*.004,0),lod).g*.28+textureLod(C3,q/19.,lod).g*.10;
   float low=smoothstep(84.,122.,p.y),high=1.-smoothstep(205.,252.,p.y);
   return clamp((base*1.25-.10-n*.80)*2.8,0.,1.)*low*high;
@@ -295,11 +295,13 @@ vec3 ripple(vec2 p,vec2 flow,float px,float deep){
   float w=length(wind),a=clamp(.25+w*.04,.25,1.25)*mix(.4,1.,smoothstep(.3,6.,deep));
   vec2 dir=w>.5?wind/w:vec2(.8,.6),s=vec2(0);
   for(int i=0;i<5;i++){
-    float f=float(i),l=26./pow(1.82,f),turn=(h1(f+3.)-.5)*1.9;vec2 q=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*dir;
-    float k=6.2832/l,ph=dot(p,q)*k-time*sqrt(9.*k)*.9+textureLod(NT,p/260.+f*.17,0.).r*9.;
-    s+=q*cos(ph)*.062*exp(-px*k*.35);
+    // Each wave keeps its own line and grows as the wind comes around to it, so a turn of
+    // the wind never swings the whole sea.
+    float f=float(i),l=26./pow(1.82,f),turn=f*2.2+.4;vec2 q=vec2(cos(turn),sin(turn));float with=dot(q,dir);
+    float k=6.2832/l,ph=dot(p,q)*k-sign(with)*time*sqrt(9.*k)*.9+textureLod(NT,p/260.+f*.17,0.).r*9.;
+    s+=q*cos(ph)*.092*abs(with)*exp(-px*k*.35);
   }
-  vec2 u=p-dir*time*1.7;
+  vec2 u=p-blown*.17;
   float lod=log2(max(px*256./15.,1e-3));
   // Two layers drift with the current and trade places, so a river never smears.
   float ta=fract(time*.35),tb=fract(time*.35+.5);
@@ -396,7 +398,7 @@ void main(){
     vec3 p=o+d*t;float px=px0*t;
     vec4 g,w;corners(p.xz,g,w);vec2 fr=fract(p.xz);
     float bed=off?20.:bil(g,fr),deep=max(0.,p.y-bed);
-    float shore=off?1.:smoothstep(90.,10.,min(min(p.x,p.z),min(N-p.x,N-p.z)));
+    float shore=off?1.:1.-smoothstep(10.,90.,min(min(p.x,p.z),min(N-p.x,N-p.z)));
     ivec4 cell=off?ivec4(0):texelFetch(G,cl(ivec2(floor(p.xz))),0);
     vec2 flow=clamp(vec2(cell.ba)/900.,-2.5,2.5);
     vec3 n=ripple(p.xz,flow,px,deep);
@@ -436,19 +438,19 @@ void main(){
       float fo=textureLod(E,(p.xz+.5)/N,0.).g;
       float lace=textureLod(NT,(p.xz-flow*fract(time*.3)*2.)/21.,max(0.,log2(px*12.))).b,thin=textureLod(NT,(p.xz+time*.4)/8.,max(0.,log2(px*32.))).g;
       float surge=.5+.5*sin(time*.9+textureLod(NT,p.xz/180.,0.).r*14.-deep*1.6);
-      float edge=p.y<SEA+2.5?smoothstep(1.5+surge*1.1,.05,deep)*(.35+.65*surge):smoothstep(.35,.02,deep)*.25;
+      float edge=p.y<SEA+2.5?(1.-smoothstep(.05,1.5+surge*1.1,deep))*(.35+.65*surge):(1.-smoothstep(.02,.35,deep))*.25;
       float foam=smoothstep(.42,.80,max(fo*1.25,edge)+(lace-.5)*.55+(thin-.5)*.3)*clamp(max(fo*2.2,edge*1.3),0.,1.);
       c=mix(c,vec3(.86,.90,.91)*(sunc*cl*(.3+.7*sh)*max(S.y,.05)*.85+ambient(vec3(0,1,0),1.)),foam*.88);
       c+=glow(p,vec3(0))*.06;
       // Drops make rings.
-      if(wetness>.05&&px<.5){vec2 z=p.xz*1.2,i=floor(z);float u=fract(time*1.6+h2(i)*7.),rr=length(fract(z)-.5);c+=(smoothstep(.08,0.,abs(rr-u*.45))*(1.-u))*wetness*.12*sky(vec3(0,1,0),4.);}
+      if(wetness>.05&&px<.5){vec2 z=p.xz*1.2,i=floor(z);float u=fract(time*1.6+h2(i)*7.),rr=length(fract(z)-.5);c+=((1.-smoothstep(0.,.08,abs(rr-u*.45)))*(1.-u))*wetness*.12*sky(vec3(0,1,0),4.);}
     }
     c=haze(c,d,t,p.y);
   }else{
     c=shadeHit(h,o,d,px0,rnd,true);t=h.t;
     c=haze(c,d,t,(o+d*t).y);
   }
-  if(aim.w>0.&&t<9000.){vec3 p=o+d*t;float e=abs(length(p.xz-aim.xz)-aim.w),w=max(.18,px0*t*1.6);c=mix(c,vec3(1.3,1.15,.7),smoothstep(w,w*.4,e)*.8*smoothstep(aim.w*2.+14.,aim.w+6.,abs(p.y-aim.y)));}
+  if(aim.w>0.&&t<9000.){vec3 p=o+d*t;float e=abs(length(p.xz-aim.xz)-aim.w),w=max(.18,px0*t*1.6);c=mix(c,vec3(1.3,1.15,.7),(1.-smoothstep(w*.4,w,e))*.8*(1.-smoothstep(aim.w+6.,aim.w*2.+14.,abs(p.y-aim.y))));}
   color=vec4(min(c,vec3(60.)),1);dist=t;
   // Match the depth that the animals and sparks are drawn with.
   float z=clamp(t*dot(d,CD),.6,11999.);gl_FragDepth=(12000./(11999.5))*(1.-.5/z);
@@ -477,7 +479,7 @@ void main(){
       if(high){k=e=puff(p,0.)*.075;if(k<1e-4)continue;for(int j=0;j<4;j++)sh+=puff(p+S*(4.+float(j*j)*9.),1.)*(6.+float(j)*6.);}
       else{
         vec4 s=textureLod(A,vec3(p.x/N,p.y/256.,p.z/N),0.);
-        sm=max(0.,s.g*1.5-.10-.5*textureLod(C3,(p-vec3(wind.x,1.5,wind.y)*time*.7)/44.,0.).r)*.05*(1.-smoothstep(195.,250.,p.y));
+        sm=max(0.,s.g*1.5-.10-.5*textureLod(C3,(p-vec3(blown.x,1.5*time,blown.y)*.7)/44.,0.).r)*.05*(1.-smoothstep(195.,250.,p.y));
         vec2 rim2=min(p.xz,N-p.xz);ra=s.b*smoothstep(0.,160.,min(rim2.x,rim2.y))*.0013*(.35+.65*textureLod(NT,vec2(p.x+p.z,p.y*.12)/170.-vec2(0,-time*.02),0.).r);
         k=sm+ra;if(k<1e-4)continue;
       }
@@ -641,12 +643,12 @@ void main(){
 /** Rain around the camera. The simulation says where it rains and the wind bends it. */
 export const rainVertex = /* glsl */ `#version 300 es
 precision highp float;precision highp int;precision highp sampler3D;
-${lens}uniform sampler3D A;uniform float time,N;uniform vec2 wind;out float a;
+${lens}uniform sampler3D A;uniform float time,N;uniform vec2 wind,blown;out float a;
 float h(float n){return fract(sin(n)*43758.5453);}
 void main(){
   int i=gl_VertexID>>1;float k=float(i);vec3 s=vec3(h(k*1.7),h(k*3.1+1.),h(k*5.3+2.));const float W=72.;
   vec3 v=vec3(wind.x*.9,-92.,wind.y*.9);
-  vec3 p=s*W+v*time;p=O+CD*30.+mod(p-(O+CD*30.),W)-W*.5;
+  vec3 p=s*W+vec3(blown.x*.9,-92.*time,blown.y*.9);p=O+CD*30.+mod(p-(O+CD*30.),W)-W*.5;
   float r=texture(A,vec3(p.x/N,.3,p.z/N)).b*smoothstep(.05,.3,texture(A,vec3(O.x/N,.3,O.z/N)).b);
   a=smoothstep(0.,.35,r-s.x*.22)*(1.-smoothstep(24.,38.,length(p-O)))*.16;
   if((gl_VertexID&1)==1)p-=v*.016;
@@ -694,7 +696,7 @@ void main(){
     }
     if(!hit)discard;
     l=(c+.5)/V;n=normalize(l/(half3*half3));
-    if(dot(face,face)>0.)n=normalize(mix(n,-face*sign(rd),.5*smoothstep(.06,.03,px)));
+    if(dot(face,face)>0.)n=normalize(mix(n,-face*sign(rd),.5*(1.-smoothstep(.03,.06,px))));
   }
   n=forth(n);vec3 p=O+d*t;
   float sh=shade(p+n*.3+S*.2,n,500.,50),nl=max(dot(n,S),0.);

@@ -17,9 +17,10 @@ const open = (seed: number) => {
 };
 const seeds = process.env.DST_SEED ? [Number(process.env.DST_SEED)] : [7];
 
-/** Keep the parts of a view that must match the world exactly: ground, water and voxels. */
+/** Keep the parts of a view that must match the world exactly: ground, water, snow, foam, lava, flame and voxels. */
 class Mirror {
   readonly land = new Int16Array(side * side * 2);
+  readonly cover = new Uint8Array(side * side * 4);
   readonly bricks = new Map<number, string>();
   take(w: Kernel, blocks: number, tiles: number): number {
     w.look();
@@ -28,8 +29,9 @@ class Mirror {
     const data = new DataView(w.memory.buffer, w.packed(), n * blockBytes + count * tileBytes);
     for (let i = 0; i < n; i++) {
       const at = i * blockBytes, b = data.getUint32(at, true);
-      if (!(data.getUint32(at + 4, true) & 1)) continue;
-      const x0 = (b % (side / 32)) * 32, z0 = Math.floor(b / (side / 32)) * 32;
+      const bits = data.getUint32(at + 4, true), x0 = (b % (side / 32)) * 32, z0 = Math.floor(b / (side / 32)) * 32;
+      if (bits & 4) for (let c = 0; c < 1024; c++) for (let i = 0; i < 4; i++) this.cover[((z0 + (c >> 5)) * side + x0 + (c & 31)) * 4 + i] = data.getUint8(at + 8 + 1024 * 12 + c * 4 + i);
+      if (!(bits & 1)) continue;
       for (let c = 0; c < 1024; c++)
         for (const half of [0, 1]) this.land[((z0 + (c >> 5)) * side + x0 + (c & 31)) * 2 + half] = data.getInt16(at + 8 + c * 8 + half * 2, true);
     }
@@ -71,6 +73,8 @@ test("commands replay exactly, keep all the water and report every change", () =
     for (let i = 0; seen.take(a, 40, 300); i++) assert.ok(i < 5000, "the changes should run out");
     while (whole.take(b, 4096, 100_000));
     assert.deepEqual(seen.land, whole.land, `seed ${seed}`);
+    assert.deepEqual(seen.cover, whole.cover, `seed ${seed}`);
+    assert.ok(whole.cover.some(Boolean));
     assert.equal(seen.bricks.size, whole.bricks.size);
     for (const [tile, brick] of whole.bricks) assert.ok(seen.bricks.get(tile) === brick, `seed ${seed}, tile ${tile}`);
   }

@@ -97,17 +97,22 @@ function loop() {
 }
 
 async function start(seed: number, shift: number) {
-  const res = await fetch(new URL("./island.wasm", import.meta.url));
-  if (!res.ok) throw Error("The island did not download. Reload to try again.");
-  core = (await WebAssembly.instantiate(await res.arrayBuffer())).instance.exports as unknown as Kernel;
-  core.start(seed, shift);
+  const file = await fetch(new URL("./island.wasm", import.meta.url)).then((res) => (res.ok ? res.arrayBuffer() : null)).catch(() => null);
+  if (!file) throw Error("The island did not download. Reload to try again.");
+  const w = (await WebAssembly.instantiate(file)).instance.exports as unknown as Kernel;
+  w.start(seed, shift);
+  core = w;
   last = performance.now();
   loop();
 }
 
 self.onmessage = ({ data }: MessageEvent<Command>) => {
   if (data.t === "start") {
-    start(data.seed, data.shift).catch((e: unknown) => post({ t: "failed", message: e instanceof Error ? e.message : String(e) }));
+    start(data.seed, data.shift).catch((e: unknown) => {
+      // A device short of memory stops the program with a bare code, which helps no one.
+      const known = e instanceof Error && e.message.startsWith("The island");
+      post({ t: "failed", message: known ? e.message : "The island could not start. Close other tabs and reload, or add ?size=1024 to the address for a smaller one." });
+    });
     return;
   }
   if (data.t === "run") rate = data.rate;

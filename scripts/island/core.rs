@@ -38,6 +38,7 @@ pub const SEA: i32 = 64;
 pub const DAY: u32 = 7200;
 pub const LIGHT: i32 = 5040; // ticks of daylight
 pub const SAP: i32 = 2; // water held by one plant voxel
+pub const TOP: i32 = (Y as i32 - 2) * U; // water never stands higher than this
 pub const AF: i32 = 16; // air counts sixteenths of a unit
 pub const MOST_PARTS: usize = 6000;
 
@@ -105,6 +106,7 @@ pub struct W {
     pub front: Vec<i32>, pub drift: [i32; 2],
     pub wind: [i32; 2], pub aim: [i32; 2], pub hold: i32, pub storm: i32,
     pub quake: i32, pub epi: [i32; 2], pub erupt: i32, pub vent: [i32; 2], pub charge: i32, pub rest: i32, pub thick: (i32, usize),
+    pub counted: bool,
     pub event: [i32; 8], pub stat: [i32; 32], pub sums: [i64; 8], pub part: [i64; 8],
     pub pack: Vec<u8>, pub hit: [i32; 8], pub start: [i32; 8], pub busy: u32,
 }
@@ -137,6 +139,7 @@ impl W {
             front: vec![256; bn * bn], drift: [0; 2],
             wind: [9, 3], aim: [9, 3], hold: 0, storm: 0,
             quake: 0, epi: [0; 2], erupt: 0, vent: [n as i32 / 2; 2], charge: 0, rest: 0, thick: (0, 0),
+            counted: false,
             event: [0; 8], stat: [0; 32], sums: [0; 8], part: [0; 8],
             pack: vec![], hit: [0; 8], start: [0; 8], busy: 0,
         }
@@ -206,6 +209,13 @@ impl W {
         let b = self.block(x, z);
         self.dirty[b] |= 1; self.awake[b] = 12; self.loose[b] = 2;
         self.lift(x, z);
+        self.spill(k);
+    }
+    /// Ground that rises under water can lift it past the top of the world. What stands
+    /// too high leaves as vapor, so a column always fits its counter.
+    pub fn spill(&mut self, k: usize) {
+        let m = (self.level(k) - TOP).min(self.wat[k] as i32);
+        if m > 0 { self.wat[k] -= m as i16; self.breathe(k, m) }
     }
     pub fn wet(&mut self, k: usize) { let b = self.block_of(k); self.awake[b] = 12; self.dirty[b] |= 1 }
     /// Give water units to the air above a column.
@@ -213,7 +223,8 @@ impl W {
         if n == 0 { return }
         let (x, z) = self.xz(k);
         let c = self.cell(x, self.level(k) / U + 4, z);
-        self.vap[c] += n * AF;
+        // Air that holds all it can count returns the rest to the sea.
+        if self.vap[c] > 1 << 29 { self.store += n as i64 } else { self.vap[c] += n * AF }
     }
     pub fn steam(&mut self, k: usize, n: i32) {
         let (x, z) = self.xz(k);
@@ -227,7 +238,7 @@ impl W {
     }
     /// Add open water to a column. What cannot fit rises as vapor.
     pub fn pour(&mut self, k: usize, n: i32) {
-        let room = (Y as i32 - 2) * U - self.level(k);
+        let room = TOP - self.level(k);
         let m = n.min(room.max(0));
         self.wat[k] += m as i16;
         if n > m { self.breathe(k, n - m) }

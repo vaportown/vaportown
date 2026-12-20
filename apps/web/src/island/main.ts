@@ -142,18 +142,20 @@ function run() {
     const turn = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
     if (turn) orbit(turn[0]!, turn[1]!);
     else if (e.key === "Enter" && tool >= 0) paint(innerWidth / 2, innerHeight / 2);
-    else if (e.key === "Home") Object.assign(want, { ...home, y: want.y });
     else if (e.key === " ") pace(rate ? 0 : 1);
     else return;
     e.preventDefault();
   };
   addEventListener("keydown", (e) => {
+    // macOS reports no key release while Command is down, so a held key would stick.
+    if (e.metaKey) held.clear();
     if (e.metaKey || e.ctrlKey || e.altKey || notes.open) return;
     const n = Number(e.key), key = e.key.toLowerCase();
     if ("wasdqe".includes(key) && key.length === 1) held.add(key);
     else if (n >= 1 && n <= tools.length) choose(Number(tools[n - 1]!.value));
     else if (e.key === "+" || e.key === "=") zoom(1.2);
     else if (e.key === "-") zoom(1 / 1.2);
+    else if (e.key === "Home") Object.assign(want, { ...home, y: want.y });
   });
   addEventListener("keyup", (e) => held.delete(e.key.toLowerCase()));
   addEventListener("blur", () => held.clear());

@@ -172,6 +172,8 @@ impl W {
         } }
         self.vent = [(1560 * n / 2048) as i32, (780 * n / 2048) as i32];
         self.fronts(0, 1);
+        for b in 0..bn * bn { self.tally(b) }
+        self.sums = self.part;
         for (i, v) in self.vap.iter_mut().enumerate() { if self.shut[i] != 0 { continue } *v = self::air::sat(0, (i / (bn * bn)) as i32, false) / 256 * self.front[i % (bn * bn)] * 8 / 10 }
         for t in 0..bn * bn { for y in 4..8 { let (x, z) = (t % bn, t / bn); if self.front[x + z * bn] < 250 && self.shut[t + y * bn * bn] == 0 { self.cloud[t + y * bn * bn] = 26_000 + (noise(x as f32 / 2.3, z as f32 / 2.3, 6) * 20_000.0) as i32 } } }
     }

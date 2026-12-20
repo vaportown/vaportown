@@ -39,6 +39,9 @@ export class Renderer {
   private readonly tex: Partial<Record<keyof typeof Unit, WebGLTexture>> = {};
   private readonly vaos: WebGLVertexArrayObject[];
   private readonly buffers: WebGLBuffer[];
+  private readonly breeze: [number, number] = [0, 0];
+  private readonly blown: [number, number] = [0, 0];
+  private then = 0;
   private readonly boxData = new Float32Array(mostBoxes * boxFloats);
   private readonly skyView: Target;
   private readonly shadow: Target;
@@ -251,7 +254,8 @@ export class Renderer {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.side / 4, this.side / 4, gl.RG, gl.UNSIGNED_BYTE, bytes, at.tops);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]!);
-    gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STREAM_DRAW, at.parts, view.parts * partBytes);
+    // A length of zero would mean the rest of the view.
+    if (view.parts) gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STREAM_DRAW, at.parts, view.parts * partBytes);
     this.beasts = new Int32Array(view.buffer.slice(at.beasts, at.roof));
     // Skip the pass near the ground when there is no smoke or rain to see.
     this.murk = view.stat[Stat.rain]! > 0;
@@ -346,7 +350,14 @@ export class Renderer {
     // Where inside each pixel this frame looks from.
     const halton = (i: number, b: number) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
     const turn = 1 + (n % (this.detail < 0.8 ? 16 : 8)), jit: [number, number] = [halton(turn, 2) - 0.5, halton(turn, 3) - 0.5];
-    const seconds = (time / 1000) % 3600, wind = [stat[Stat.windX]!, stat[Stat.windZ]!] as const;
+    const seconds = (time / 1000) % 3600, wind = this.breeze, step = Math.min(0.1, Math.max(0, (time - this.then) / 1000));
+    this.then = time;
+    // Add up how far the wind has blown. Multiplying it by the time would move every
+    // cloud and raindrop at once whenever the wind turns.
+    for (const i of [0, 1] as const) {
+      wind[i] += (stat[i ? Stat.windZ : Stat.windX]! - wind[i]) * (1 - Math.exp(-step * 1.5));
+      this.blown[i] += wind[i] * step;
+    }
     const eyes = (p: Program) => {
       gl.useProgram(p.p);
       gl.uniform3fv(p.u("O"), this.O);
@@ -361,6 +372,7 @@ export class Renderer {
       gl.uniform2fv(p.u("tan2"), this.tan);
       gl.uniform2fv(p.u("jit"), jit);
       gl.uniform2f(p.u("wind"), wind[0], wind[1]);
+      gl.uniform2f(p.u("blown"), this.blown[0], this.blown[1]);
       gl.uniform4fv(p.u("aim"), this.aim);
       for (const [name, x] of [["time", seconds], ["day", day], ["flash", this.flash * (this.calm ? 0.1 : 1.6)], ["frame", n % 1024], ["N", this.side], ["wetness", this.wet], ["calm", 1], ["ahead", ahead]] as const) if (p.u(name)) gl.uniform1f(p.u(name), x);
     };

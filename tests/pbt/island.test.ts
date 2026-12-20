@@ -34,9 +34,10 @@ describe("living island page", () => {
   it("only grows an island of a size that the simulation supports", () => {
     assert.equal(shiftOf("", false), 11);
     assert.equal(shiftOf("", true), 10);
-    assert.equal(shiftOf("?size=512", false), 9);
-    fc.assert(fc.property(fc.string(), fc.boolean(), (size, small) => [8, 9, 10, 11].includes(shiftOf(`?size=${encodeURIComponent(size)}`, small))));
-    fc.assert(fc.property(fc.double(), fc.boolean(), (size, small) => [8, 9, 10, 11].includes(shiftOf(`?size=${size}`, small))));
+    assert.equal(shiftOf("?size=1024", false), 10);
+    assert.equal(shiftOf("?size=512", false), 11);
+    fc.assert(fc.property(fc.string(), fc.boolean(), (size, small) => [10, 11].includes(shiftOf(`?size=${encodeURIComponent(size)}`, small))));
+    fc.assert(fc.property(fc.double(), fc.boolean(), (size, small) => [10, 11].includes(shiftOf(`?size=${size}`, small))));
   });
 
   it("shows a clock that runs forward from dawn", () => {

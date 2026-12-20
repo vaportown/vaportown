@@ -107,7 +107,7 @@ impl W {
         }
         for &b in &list {
             let b = b as usize;
-            let mut changed = false;
+            let (mut changed, mut faded) = (false, false);
             for z in 0..B {
                 let k = (b % bn) * B + (b / bn * B + z) * n;
                 let or = |f: &[i16]| f.iter().fold(0, |a, v| a | v);
@@ -123,7 +123,7 @@ impl W {
                 else { for x in 1..B { gain[x] += go(self.qx[k + x - 1], self.lim[k + x - 1], self.lim[k + x]) } }
                 if k + n < n * n { let (q, l, r) = (&self.qz[k..k + B], &self.lim[k..k + B], &self.lim[k + n..k + n + B]); for x in 0..B { let f = go(q[x], l[x], r[x]); gain[x] -= f; rush[x] += f.abs() } }
                 if k >= n { let (q, l, r) = (&self.qz[k - n..k - n + B], &self.lim[k - n..k - n + B], &self.lim[k..k + B]); for x in 0..B { gain[x] += go(q[x], l[x], r[x]) } }
-                let mut any = 0;
+                let (mut any, mut fade, mut high) = (0, 0, 0);
                 let (w, f) = (&mut self.wat[k..k + B], &mut self.foam[k..k + B]);
                 for x in 0..B {
                     w[x] += gain[x] as i16;
@@ -132,11 +132,16 @@ impl W {
                     let deep = w[x] as i32;
                     let froth = if deep == 0 { 0 } else { (gain[x].abs() * 5 + if deep < 260 { rush[x] * 3 / 2 } else { 0 } - 50).clamp(0, 255) };
                     let old = f[x] as i32;
+                    high = high.max(deep);
                     f[x] = old.max(froth).min(old + 20).sub_floor(if froth < old { 4 } else { 0 });
+                    fade |= f[x] as i32 ^ old;
                 }
                 changed |= any != 0;
+                faded |= fade != 0;
+                // A deep shaft can draw in more than one column may hold.
+                if high > TOP { for j in k..k + B { let m = self.wat[j] as i32 - TOP; if m > 0 { self.wat[j] -= m as i16; self.breathe(j, m) } } }
             }
-            if changed { self.dirty[b] |= 5 }
+            if changed { self.dirty[b] |= 5 } else if faded { self.dirty[b] |= 4 }
         }
         self.scour(&list);
         self.list = list;

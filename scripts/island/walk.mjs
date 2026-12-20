@@ -91,6 +91,21 @@ await page.locator("#view").focus();
 await page.keyboard.press("ArrowLeft");
 await page.keyboard.press("Home");
 assert.deepEqual(await camera(), home, "Home resets the camera");
+// Home works from anywhere on the page, and Command lets go of a held key.
+await page.mouse.wheel(0, -400);
+await page.waitForFunction((far) => globalThis.island.want.far < far, home.far);
+await button(page, "Turn").focus();
+await page.keyboard.press("Home");
+assert.deepEqual(await camera(), home, "Home works after a button has the focus");
+await page.evaluate(async () => {
+  const key = (type, key, metaKey = false) => dispatchEvent(new KeyboardEvent(type, { key, metaKey }));
+  key("keydown", "w");
+  key("keydown", "Meta", true);
+  const { want } = globalThis.island, z = want.z;
+  for (let i = 0; i < 5; i++) await new Promise((r) => requestAnimationFrame(r));
+  if (want.z !== z) throw Error("the camera kept moving after Command");
+});
+await page.keyboard.press("Home");
 
 // Wind, weather and an earthquake.
 await page.getByRole("slider").focus();

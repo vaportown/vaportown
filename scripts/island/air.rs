@@ -168,7 +168,7 @@ impl W {
             if self.cloud[i] > thick.0 { thick = (self.cloud[i], i) }
             let full = FULL / 340 * self.front[b];
             if self.cloud[i] > full && self.below(40_000) < self.cloud[i] - full + 4000 {
-                let n = (1 + (self.cloud[i] - full) / 60_000).min(self.cloud[i] / LAYER);
+                let n = (1 + (self.cloud[i] - full) / 60_000).min(self.cloud[i] / LAYER).min(64);
                 if n > 0 { self.cloud[i] -= n * LAYER; self.shower(b, n) }
             }
             let q = |v: i32| v.clamp(0, 255) as u8;
@@ -192,18 +192,18 @@ impl W {
         self.rain[b] = (self.rain[b] as i32 + 16 + n * 16).min(200) as u8;
         let (bx, bz) = (b % self.bn * B, b / self.bn * B);
         let line = self.snow_line();
-        let (mut run, mut film) = (false, false);
+        let (mut run, mut film, mut white) = (false, false, false);
         if self.sea[b] != 0 { self.store += n as i64 * (B * B) as i64; return }
         for z in bz..bz + B { for x in bx..bx + B {
             let k = x + z * self.n;
             let g = self.ground(k);
-            if self.wat[k] as i32 > U { self.wat[k] += n as i16; film = true; continue }
-            if g > line && self.snow[k] < 900 { self.snow[k] += n as i16; continue }
+            if self.wat[k] as i32 > U { if self.level(k) + n > TOP { self.breathe(k, n) } else { self.wat[k] += n as i16; film = true } continue }
+            if g > line && self.snow[k] < 900 { self.snow[k] += n as i16; white = true; continue }
             let room = (self.cap(k) - self.damp[k] as i32).clamp(0, n);
             self.damp[k] += room as i16;
             if n > room { self.wat[k] += (n - room) as i16; film = true; run |= self.wat[k] >= 20 }
         } }
-        self.dirty[b] |= 2 | film as u8;
+        self.dirty[b] |= 2 | film as u8 | (white as u8) << 2;
         if run { self.awake[b] = 12 }
     }
     pub fn snow_line(&self) -> i32 { (170 + self.sun() / 64) * U }
@@ -214,7 +214,10 @@ impl W {
         let mut b = self.tick as usize % 128;
         // Visit in a scattered order so no edge sweeps across the land.
         b = b * 53 % 128;
+        if self.tick % 128 == 0 { self.part = [0; 8]; self.counted = true }
         while b < all { self.season(b); b += 128 }
+        // The first pass may begin partway through the world, so it is not shown.
+        if self.tick % 128 == 127 && self.counted { self.sums = self.part }
     }
     fn season(&mut self, b: usize) {
         let (n, bn) = (self.n, self.bn);
@@ -328,10 +331,9 @@ impl W {
         deep
     }
     // Keep running totals for the page without reading the whole world at once.
-    fn tally(&mut self, b: usize) {
+    pub fn tally(&mut self, b: usize) {
         let mut s = [0i64; 4];
         for z in 0..B { let k = b % self.bn * B + (b / self.bn * B + z) * self.n; for k in k..k + B { s[0] += self.wat[k] as i64; s[1] += self.damp[k] as i64; s[2] += self.snow[k] as i64; s[3] += self.grass[k] as i64 } }
         for i in 0..4 { self.part[i] += s[i] }
-        if self.tick % 128 == 127 && b + 128 >= self.bn * self.bn { self.sums = self.part; self.part = [0; 8] }
     }
 }

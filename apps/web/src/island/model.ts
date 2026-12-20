@@ -161,5 +161,5 @@ export function seedOf(search: string): number {
 /** Columns along one edge, as a power of two. Phones get a quarter of the land. */
 export function shiftOf(search: string, small: boolean): number {
   const n = Math.log2(Number(new URLSearchParams(search).get("size")));
-  return Number.isInteger(n) && n >= 8 && n <= 11 ? n : small ? 10 : 11;
+  return Number.isInteger(n) && n >= 10 && n <= 11 ? n : small ? 10 : 11;
 }

@@ -48,6 +48,7 @@ impl W {
                 continue;
             }
             self.flame[k] = f as u8;
+            self.dirty[b] |= 4;
             if r >> 4 & 3 == 0 {
                 let (p, q) = (x + Self::lean(wind[0], r >> 7), z + Self::lean(wind[1], r >> 17));
                 if self.flat(p, q) {
@@ -113,7 +114,7 @@ impl W {
     // ---- lava --------------------------------------------------------------
     pub fn melt(&mut self, k: usize, n: i32) {
         self.smother(k);
-        if self.lava[k] == 0 { self.molten.push(k as u32) }
+        if self.lava[k] == 0 && !self.molten.contains(&(k as u32)) { self.molten.push(k as u32) }
         self.lava[k] = (self.lava[k] as i32 + n).min(20 * U) as i16;
         let b = self.block_of(k);
         self.dirty[b] |= 5;
