@@ -1,6 +1,12 @@
 {
   "version": 1,
   "cases": {
+    "browser.site-pages-commit": {
+      "path": "apps/web/src/data/browser-site-actions.json",
+      "before": "    \"commit\": \"39cc87fbed71333da18579f74be7a0227968fabc\",",
+      "after": "    \"commit\": \"0000000000000000000000000000000000000000\",",
+      "expect": ["browser.site-pages"]
+    },
     "clients.usage-model-choice": {
       "kind": "document",
       "path": "apps/web/src/data/model-comparison.ts",

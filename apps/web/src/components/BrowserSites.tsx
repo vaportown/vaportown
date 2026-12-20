@@ -10,6 +10,13 @@ import {
   BROWSER_SITE_TOTALS,
   siteCountLabel,
 } from "../data/browser-sites";
+import { BROWSER_SITE_NAV } from "../data/browser-site-nav";
+
+function browserSitePath(id: string): string {
+  const item = BROWSER_SITE_NAV.find(nav => nav.id === id);
+  if (!item) throw new Error(`Missing page for ${id}`);
+  return item.path;
+}
 
 export function SiteMark({ mark }: { readonly mark: string }) {
   return (
@@ -32,10 +39,12 @@ export function BrowserSites() {
         </div>
         <ul className="site-grid" role="list" aria-label={`${BROWSER_SITES.length} sites with Direct mode`}>
           {BROWSER_SITES.map(site => (
-            <li key={site.id} className="site-tile">
-              <SiteMark mark={site.mark} />
-              <span className="site-name">{site.name}</span>
-              <span className="site-count" data-type="ui">{siteCountLabel(site.id)}</span>
+            <li key={site.id}>
+              <a className="site-tile" href={browserSitePath(site.id)}>
+                <SiteMark mark={site.mark} />
+                <span className="site-name">{site.name}</span>
+                <span className="site-count" data-type="ui">{siteCountLabel(site.id)}</span>
+              </a>
             </li>
           ))}
         </ul>

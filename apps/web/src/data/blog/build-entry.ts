@@ -52,6 +52,8 @@ import { musicSitemapPaths } from "../../music-route";
 import { blogSitemapPaths } from "./manifest";
 import { musicLlmsSection } from "../../music-route";
 import { COMPARE_NAV_ITEMS, compareLlmsSection } from "../compare-nav";
+import { browserSitesLlmsSection, browserSitesSitemapPaths } from "../browser-site-nav";
+import { BROWSER_SITE_PAGES, browserSiteQuestions, renderBrowserSiteMarkdown } from "../browser-site-pages";
 import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
 import { DOC_PAGES, SITE_META } from "../docs";
 import { DOC_NAV_ITEMS } from "../doc-nav";
@@ -166,6 +168,11 @@ export {
   buildMarketingMarkdownDocs,
   compareLlmsSection,
   compareSitemapPaths,
+  BROWSER_SITE_PAGES,
+  browserSiteQuestions,
+  browserSitesLlmsSection,
+  browserSitesSitemapPaths,
+  renderBrowserSiteMarkdown,
   formatModelPageMarkdown,
   formatTemplatePageMarkdown,
   forumLlmsSection,

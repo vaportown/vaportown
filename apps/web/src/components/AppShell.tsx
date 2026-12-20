@@ -115,6 +115,29 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           markdownHref: `/blog/${post.slug}.md`,
         });
       });
+    } else if (cleanPath.startsWith("/browser/")) {
+      const slug = cleanPath.slice("/browser/".length);
+      void import("../data/browser-site-nav").then(({ getBrowserSiteNavItem }) => {
+        const site = getBrowserSiteNavItem(slug);
+        if (site) {
+          commitMeta({
+            title: `${site.title} · Vapor Browser`,
+            description: site.description,
+            canonicalPath: site.path,
+            ogImage: "/og/vapor-browser.png",
+            ogVideo: "/og/vapor-browser.mp4",
+            ogAlt: `Vapor Browser with ${site.name} in Direct mode`,
+            ogType: "article",
+            markdownHref: site.mdPath,
+          });
+        } else {
+          commitMeta({
+            title: "No Direct mode page · Vapor Browser",
+            description: "Vapor Browser works on any site through the page. Some sites also have Direct mode, with built-in reads and writes that wait for your approval.",
+            noindex: true,
+          });
+        }
+      });
     } else if (cleanPath.startsWith("/compare/")) {
       const slug = cleanPath.slice("/compare/".length);
       void import("../data/compare-nav").then(({ COMPARE_NAV_ITEMS }) => {

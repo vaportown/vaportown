@@ -80,6 +80,8 @@ function downloadArticle(path: string, markdown: string) {
       ].join("\n");
       return { title: header[1], description: VOCAB_SKILL_LEAD, body };
     }
+  } else if (path.startsWith("/browser/")) {
+    body = afterHeader(body, "\n---\n");
   } else if (["/app", "/news"].includes(path) || path.startsWith("/news/")) {
     body = afterHeader(body, "\n---\n");
     if (path.startsWith("/news/")) {
@@ -240,6 +242,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
           <a href="/compare">Compare</a> · <a href="/tools">Tools</a> · <a href="/models">Models</a> ·{" "}
           {path.startsWith("/vocab/") && <><a href="/vocab">Vocabulary</a> · </>}
           {path.startsWith("/news/") && <><a href="/news">Vapor News</a> · </>}
+          {path.startsWith("/browser/") && <><a href="/browser">Vapor Browser</a> · </>}
           <a href={path === "/vlint/docs" ? VLINT_DOC_PAGES[0]!.mdPath : path + ".md"}>Markdown</a>
         </nav>
         {page ? (
