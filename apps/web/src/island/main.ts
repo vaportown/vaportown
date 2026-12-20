@@ -1,14 +1,14 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Act, characterLink, clock, seedOf, shiftOf, Stat, ticksPerSecond, type Command, type Reply, type View } from "./model";
+import { Act, characterLink, cities, cityId, clock, seedOf, shiftOf, Stat, ticksPerSecond, type Command, type Reply, type View } from "./model";
 import { Soundscape } from "./sound";
 import { Ground, overlook } from "./ground";
 import { Orbit } from "./orbit";
 import { Fleet, type Ride } from "./rides";
-import { chart, familySeed, islands } from "./atlas";
+import { chart, cityView, districtAt, districtCenter, familySeed, islands, skylines, workHeight } from "./atlas";
 import { readJourney, saveKey, undo, type Journey } from "./journal";
-import { Renderer } from "./render";
+import { Renderer, type Camera } from "./render";
 import { firstStep, sharpness, steps } from "./sharpness";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -42,15 +42,25 @@ function run() {
   };
   let pic: Renderer;
   const small = matchMedia("(pointer: coarse)").matches, shift = shiftOf(location.search, small), side = 2 ** shift;
-  const field = new Ground(side), seed = seedOf(location.search), key = saveKey(seed, shift);
+  const field = new Ground(side), seed = seedOf(location.search), city = cityId(location.search), key = saveKey(seed, shift, city);
+  const place = cities[city - 1]?.[0] ?? islands[seed % 8]![0];
+  if (city) {
+    document.body.classList.add("city");
+    document.title = place + " · Vapor World";
+    notice.textContent = "Building " + place;
+    byId("facts").setAttribute("aria-label", place);
+    byId("bar").setAttribute("aria-label", "City controls");
+    byId("notes-title").textContent = "City controls";
+    canvas.setAttribute("aria-label", canvas.getAttribute("aria-label")!.replace("A voxel island with weather and animals", place + " with construction robots"));
+  }
   const params = new URLSearchParams(location.search);
   const saved = () => {
-    try { return readJourney(localStorage.getItem(key), seed, shift); } catch { return null; }
+    try { return readJourney(localStorage.getItem(key), seed, shift, city); } catch { return null; }
   };
   let journey = params.has("resume") ? saved() : null;
   if (params.has("undo")) {
     try {
-      journey = readJourney(sessionStorage.getItem(key), seed, shift);
+      journey = readJourney(sessionStorage.getItem(key), seed, shift, city);
       sessionStorage.removeItem(key);
     } catch { journey = null; }
     params.delete("undo");
@@ -90,8 +100,10 @@ function run() {
     }
   };
 
-  const visit = (id: number, mode = "") => {
+  const visit = (id: number, mode = "", target = city) => {
     const url = new URL(location.href);
+    if (target) url.searchParams.set("city", cities[target - 1]![1]);
+    else url.searchParams.delete("city");
     url.searchParams.set("seed", String(id));
     url.searchParams.set("size", String(side));
     url.searchParams.delete("resume");
@@ -108,7 +120,7 @@ function run() {
   };
   byId("save").onclick = () => save(false);
   byId("undo").onclick = () => save(true);
-  worker.onerror = () => fail("The island stopped. Reload to grow it again.");
+  worker.onerror = () => fail("The simulation stopped. Reload to start it again.");
   worker.onmessage = ({ data }: MessageEvent<Reply>) => {
     if (data.t === "failed") fail(data.message);
     else if (data.t === "view") {
@@ -125,22 +137,22 @@ function run() {
         cancel.onclick = () => visit(seed);
         notice.replaceChildren(label, cancel);
       }
-      label.textContent = `Returning to ${islands[seed % 8]![0]} · ${data.percent}% `;
+      label.textContent = `Returning to ${place} · ${data.percent}% `;
     } else if (data.t === "journal") {
       writing = false;
-      const j: Journey = { version: 1, seed, shift, tick: data.tick, drainage: journey?.drainage ?? 0, edits: data.edits, vehicles: fleet?.snapshot() };
+      const j: Journey = { version: 1, seed, shift, ...(city ? { city } : {}), tick: data.tick, drainage: journey?.drainage ?? 0, edits: data.edits, vehicles: fleet?.snapshot() };
       if (rewind && !j.edits.length) return toast("There are no edits to undo.");
       try {
         const raw = JSON.stringify(rewind ? undo(j) : j);
-        if (!readJourney(raw, seed, shift)) throw Error();
+        if (!readJourney(raw, seed, shift, city)) throw Error();
         if (rewind) {
           sessionStorage.setItem(key, raw);
           visit(seed, "undo");
         } else {
           localStorage.setItem(key, raw);
-          toast(`Saved ${islands[seed % 8]![0]} · ${data.edits.length} edits`);
+          toast(`Saved ${place} · ${data.edits.length} ${data.edits.length === 1 ? "edit" : "edits"}`);
         }
-      } catch { toast("The browser could not store this island. Keep the tab open."); }
+      } catch { toast("The browser could not store this map. Keep the tab open."); }
     } else state.checked = data;
   };
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -149,7 +161,7 @@ function run() {
     sound.quiet();
     release();
     send({ t: "run", rate: 0 });
-    fail("Restoring the view. Your island is open in this tab.");
+    fail("Restoring the view. Your world is open in this tab.");
   });
   canvas.addEventListener("webglcontextrestored", () => {
     try {
@@ -169,6 +181,8 @@ function run() {
   // The camera eases toward where it was asked to go.
   const free = new Orbit();
   let cam = pic.cam;
+  let framing: Camera | undefined;
+  let followSite = false;
   const home = { yaw: 0.42, pitch: 0.2, far: side * 0.3, x: side * 0.5, y: 0, z: side * 0.5 }, want = { ...home };
   let settled = false;
 
@@ -263,6 +277,7 @@ function run() {
     const p = orbit ? fleet.position(fleet.mounted) : fleet.exit();
     if (!p) return toast("Stop beside dry ground to exit, or choose Orbit.");
     fleet.leave();
+    framing = undefined;
     Object.assign(want, { x: p[0], y: p[1] + 3, z: p[2], far: orbit ? 90 : 22, yaw: cam.yaw, pitch: .38 });
     displayRide();
     canvas.focus();
@@ -291,19 +306,64 @@ function run() {
     document.body.style.setProperty("--shelf", `${palette.offsetHeight}px`);
   }).observe(palette);
   id.value = String(seed);
-  byId("place").textContent = islands[seed % 8]![0];
-  const locate = (x: number, z: number, reset = false) => {
+  byId("place").textContent = place;
+  byId("map-title").textContent = "Current map · " + place;
+  const locate = (x: number, z: number, reset = false, subject?: Camera) => {
     exit(true);
-    Object.assign(want, reset ? home : { x, z, y: field.orbitLevel(x, z) + 3, far: 135, pitch: .62 });
+    framing = city && reset ? home : subject;
+    followSite = false;
+    Object.assign(want, framing ?? (reset ? home : { x, z, y: field.orbitLevel(x, z) + 3, far: 135, pitch: .62 }));
     Object.assign(cam, want);
     free.reset();
     pic.cut();
     atlas.close();
     canvas.focus();
   };
+  const worksite = byId<HTMLButtonElement>("worksite");
+  const workJump = document.createElement("button");
+  if (city) {
+    worksite.hidden = byId("city-guide").hidden = byId("construction").hidden = false;
+    byId("city-help").hidden = byId("districts").hidden = false;
+    byId("report-name").textContent = facts.querySelector("summary")!.textContent = "City report";
+    byId("trade-title").textContent = "Deliveries";
+    byId("chart-title").textContent = place + " atlas";
+    byId("map").setAttribute("aria-label", place + " map. Select a point to visit.");
+    const skyline = skylines[city - 1]!;
+    byId("ring").textContent = skyline.districts[1];
+    byId("center").textContent = "Next district";
+    skyline.districts.forEach((name, i) => {
+      const button = document.createElement("button");
+      button.dataset.district = String(i);
+      button.textContent = name;
+      button.onclick = () => {
+        const { x, z } = districtCenter(state.view!.urban!, i);
+        locate(x, z);
+      };
+      byId("districts").append(button);
+    });
+    const visitSite = (stop: "site" | number) => {
+      const urban = state.view?.urban;
+      if (!urban || (stop === "site" && !urban[8])) return;
+      const view = cityView(field, city, urban, innerWidth / innerHeight, stop);
+      choose(-1);
+      facts.open = false;
+      locate(view.x, view.z, false, view);
+      followSite = stop === "site";
+    };
+    workJump.textContent = "Construction site";
+    worksite.onclick = workJump.onclick = () => visitSite("site");
+    byId("landmarks").append(workJump);
+    skyline.landmarks.forEach((name, i) => {
+      const b = document.createElement("button");
+      b.dataset.landmark = String(i);
+      b.textContent = name;
+      b.onclick = () => visitSite(i);
+      byId("landmarks").append(b);
+    });
+  }
   const status = ["No road", "Open", "Flooded", "Road missing", "Obstructed", "Rechecking"];
   const guidance = [
-    "The island has no through road.",
+    "There is no through road.",
     "The green diamond marks a low crossing. Pour water onto the road to interrupt deliveries.",
     "The orange diamond marks a flood. Dig a channel to drain the crossing.",
     "The road surface is missing. Level the ground and use Build to pave the gap.",
@@ -325,14 +385,36 @@ function run() {
     locate((e.clientX - rect.left) * side / rect.width, (e.clientY - rect.top) * side / rect.height);
   };
   const resume = byId<HTMLButtonElement>("resume");
+  const departure = byId("departure");
+  let selectedCity = city;
   function destination() {
+    const list = byId(selectedCity ? "cities" : "destinations");
+    if (list.nextElementSibling !== departure) list.after(departure);
     const n = id.valueAsNumber;
     let j = null;
-    try { j = readJourney(localStorage.getItem(saveKey(n, shift)), n, shift); } catch { /* Storage may be disabled. */ }
-    byId("saved").textContent = j ? `Saved at tick ${j.tick} · ${j.edits.length} edits` : "No save for this seed and size.";
+    if (id.validity.valid) {
+      try { j = readJourney(localStorage.getItem(saveKey(n, shift, selectedCity)), n, shift, selectedCity); } catch { /* Storage may be disabled. */ }
+    }
+    const target = cities[selectedCity - 1]?.[0] ?? islands[n % 8]?.[0];
+    byId("saved").textContent = !id.validity.valid ? "Enter a whole seed from 1 to 2147483647."
+      : j ? `${target} · Saved at tick ${j.tick} · ${j.edits.length} ${j.edits.length === 1 ? "edit" : "edits"}`
+      : `${target} · No save for this seed and size.`;
     resume.disabled = !j;
-    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-family]")) button.setAttribute("aria-pressed", String(n % 8 === Number(button.dataset.family)));
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-family]")) button.setAttribute("aria-pressed", String(!selectedCity && n % 8 === Number(button.dataset.family)));
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-city]")) button.setAttribute("aria-pressed", String(button.dataset.city === cities[selectedCity - 1]?.[1]));
   }
+  cities.forEach(([name, slug], i) => {
+    const button = document.createElement("button");
+    button.dataset.city = slug;
+    button.textContent = name;
+    button.onclick = () => {
+      selectedCity = i + 1;
+      if (!id.validity.valid) id.value = String(seed);
+      destination();
+      byId("sail").scrollIntoView({ block: "nearest" });
+    };
+    byId("cities").append(button);
+  });
   islands.forEach(([name, description], i) => {
     const button = document.createElement("button"), note = document.createElement("small");
     button.dataset.family = String(i);
@@ -340,8 +422,10 @@ function run() {
     note.textContent = description;
     button.append(note);
     button.onclick = () => {
+      selectedCity = 0;
       id.value = String(familySeed(id.validity.valid ? id.valueAsNumber : seed, i));
       destination();
+      byId("sail").scrollIntoView({ block: "nearest" });
     };
     byId("destinations").append(button);
   });
@@ -350,14 +434,15 @@ function run() {
     id.value = String(familySeed(1 + Math.floor(Math.random() * (2 ** 31 - 2)), (id.validity.valid ? id.valueAsNumber : seed) % 8));
     destination();
   };
-  byId("sail").onsubmit = e => { e.preventDefault(); visit(id.valueAsNumber); };
-  resume.onclick = () => visit(id.valueAsNumber, "resume");
+  byId("sail").onsubmit = e => { e.preventDefault(); visit(id.valueAsNumber, "", selectedCity); };
+  resume.onclick = () => visit(id.valueAsNumber, "resume", selectedCity);
   byId("atlas").onclick = () => {
     if (!state.view) return;
     destination();
     byId("closure").textContent = guidance[state.view.survey[34]!]!;
     chart(map, field, cam, state.view.survey, false);
     atlas.showModal();
+    atlas.scrollTop = 0;
   };
   byId("home").onclick = () => locate(home.x, home.z, true);
   byId("center").onclick = () => { const s = state.view!.survey; locate(s[6]!, s[7]!); };
@@ -382,6 +467,23 @@ function run() {
   };
   function report(v: View) {
     const s = v.survey;
+    const u = v.urban;
+    if (u && city) {
+      const district = byId("district"), label = districtAt(city, side, u, cam.x, cam.z);
+      if (district.textContent !== label) district.textContent = label;
+      const floors = `${u[0]} new ${u[0] === 1 ? "floor" : "floors"}`;
+      const workers = `${u[1]} active ${u[1] === 1 ? "robot" : "robots"}`;
+      const site = u[8]! > 0 && u[9]! > 0;
+      worksite.disabled = workJump.disabled = !site;
+      byId("skyline").textContent = `Day ${u[6]} · ${floors}`;
+      byId("site-action").textContent = site ? "Visit construction" : "No active site";
+      byId("city-report").textContent = `${workers} · ${floors} · ${u[5]} ${u[5] === 1 ? "building" : "buildings"} completed`;
+      if (facts.open) table("builders", {
+        Day: u[6]!, "Active robots": u[1]!, "New floors": u[0]!, "New buildings": u[5]!,
+        "Recycled floors": u[182]!, "Residential floors": u[183]!, "Workplace floors": u[184]!,
+        "Stored materials": u[2]!, "Power reserves": u[7]!, "Blocked sites": u[3]!, "Building plots": u[4]!,
+      });
+    }
     const change = (message: string) => {
       const events = byId("changes"), row = document.createElement("li");
       row.textContent = clock(v.stat[Stat.time]!) + " · " + message;
@@ -400,7 +502,7 @@ function run() {
     }
     previous = s;
     if (facts.open) {
-      table("trade", { Crossing: status[s[34]!]!, Towns: s[15]!, Buildings: `${s[8]} / ${s[9]}`, "Open routes": `${s[10]} / ${s[11]}`, "Queued cargo": s[12]!, Delivered: s[13]!, Collapses: s[14]! });
+      table("trade", { Crossing: status[s[34]!]!, [city ? "Districts" : "Towns"]: s[15]!, Buildings: `${s[8]} / ${s[9]}`, "Open routes": `${s[10]} / ${s[11]}`, "Queued cargo": s[12]!, Delivered: s[13]!, Collapses: s[14]! });
       table("life", { Saplings: s[21]!, "Birds feeding": s[18]!, "Mean foot width": s[16] + "%", Generation: s[17]!, "Births / deaths": `${s[19]} / ${s[20]}` });
       table("sample", { Position: `${s[24]}, ${s[25]}`, Surface: ["Ground", "Asphalt", "Center line", "Edge line", "Deck", "Cobbles", "Crosswalk", "Sidewalk", "Plaza", "Wharf"][s[31]!]!, "Water depth": (s[26]! / 96).toFixed(2), Sand: Math.round(s[27]! / 2.55) + "%", Saturation: s[28] + "%", "Pore pressure": s[29]!, "Slip angle": Math.round(Math.atan(s[30]! / 96) * 180 / Math.PI) + "°" });
     }
@@ -628,12 +730,15 @@ function run() {
         if (!fleet) {
           fleet = pic.fleet = new Fleet(field, v.survey);
           const [x,,z] = fleet.position("truck");
-          Object.assign(home, overlook(field, x, z, innerWidth < 600));
+          if (city && v.urban) {
+            Object.assign(home, cityView(field, city, v.urban, innerWidth / innerHeight, "home"));
+            framing = home;
+          } else Object.assign(home, overlook(field, x, z, innerWidth < 600));
           Object.assign(cam, home);
           Object.assign(want, home);
           if (journey?.vehicles) fleet.restore(journey.vehicles);
           displayRide();
-          if (params.has("resume") && !journey) toast("The save is unavailable. This is a fresh island.");
+          if (params.has("resume") && !journey) toast("The save is unavailable. This is a fresh map.");
         }
         settled = true;
         pace(rate);
@@ -665,7 +770,7 @@ function run() {
           const speed = Math.round(fleet.speed);
           byId("speed").textContent = `${rideNames[fleet.mounted]} · ${speed} v/s`;
           const distance = Math.round(Math.hypot(v.survey[6]! - cam.x, v.survey[7]! - cam.z));
-          byId("route").textContent = fleet.blocked ? "Path blocked" : fleet.mounted === "glider" ? `Height ${Math.round(fleet.altitude)}` : `Town · ${distance} voxels`;
+          byId("route").textContent = fleet.blocked ? "Path blocked" : fleet.mounted === "glider" ? `Height ${Math.round(fleet.altitude)}` : `${city ? "District" : "Town"} · ${distance} voxels`;
         }
       }
     }
@@ -676,7 +781,10 @@ function run() {
       }
       // Pan, zoom and terrain height must describe the same frame, even
       // when the simulation is paused or sending a large batch of edits.
-      want.y = field.orbitLevel(want.x, want.z) + Math.min(10, 2 + want.far / 18);
+      // Orbit a landmark at its own height until the player pans away.
+      if (framing && (framing.x !== want.x || framing.z !== want.z)) framing = undefined;
+      if (framing && followSite && v?.urban) framing.y = workHeight(v.urban, framing);
+      want.y = framing?.y ?? field.orbitLevel(want.x, want.z) + Math.min(10, 2 + want.far / 18);
       free.update(cam, want, field, step);
     }
     if (painting && now >= nextStamp && (active < Act.slab || active === Act.pave || (painting.pointerType === "touch" && !stamped))) {
@@ -699,7 +807,7 @@ function run() {
   }
   choose(-1);
   pace(new URLSearchParams(location.search).has("hold") ? 0 : 1);
-  send({ t: "start", seed, shift, ...(journey ? { journey } : {}) });
+  send({ t: "start", seed, shift, ...(city ? { city } : {}), ...(journey ? { journey } : {}) });
   requestAnimationFrame(frame);
   Object.assign(window, { island: { state, get pic() { return pic; }, get fleet() { return fleet; }, send, want } });
 }

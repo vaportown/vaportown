@@ -318,7 +318,7 @@ impl Lot {
 impl W {
     // Open a pocket of soil between shop fronts. The same rain, plant
     // metabolism and fire rules apply inside the district as in the hills.
-    fn garden(&mut self, x: i32, y: i32, z: i32) {
+    pub(super) fn garden(&mut self, x: i32, y: i32, z: i32) {
         for dx in -7..=7 {
             for dz in -8..=8 {
                 if dx * dx + dz * dz > 84 {

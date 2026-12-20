@@ -7,6 +7,15 @@ use land::hash;
 mod district;
 #[path = "paths.rs"]
 mod paths;
+#[cfg(any(cities, test))]
+#[path = "geography.rs"]
+mod geography;
+#[cfg(any(cities, test))]
+#[path = "architecture.rs"]
+mod architecture;
+#[cfg(any(cities, test))]
+#[path = "urban.rs"]
+mod urban;
 
 #[derive(Default)]
 pub struct Town {
@@ -23,6 +32,8 @@ pub struct Town {
     lights: Vec<(i32, i32, i32)>,
     gardens: Vec<(i32, i32)>,
     depots: Vec<Depot>,
+    #[cfg(any(cities, test))]
+    urban: urban::Urban,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -422,6 +433,10 @@ impl W {
         }
         if self.tick % 90 == 0 {
             self.dispatch()
+        }
+        #[cfg(any(cities, test))]
+        if !self.town.urban.parcels.is_empty() {
+            self.city_step()
         }
         // Culverts exchange a limited flow along the difference in head. Once
         // both mouths are level they stay asleep like ordinary wet columns.
