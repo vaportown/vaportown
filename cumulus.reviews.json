@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Vapor 0.7.80 at ba996b94. Verified the signed ARM64 packages on macOS and Linux with OpenCode 2.6.4, isolated setup, cancellation, a pinned local model and tool review at 60 and 120 columns. The signed CLI read the Terminal-Bench 4.1.0 snapshot before sign-in. Two of three default revisions had scores. Only one met 57 percent before the funds check. Reviewed the chooser, retained draft, status fields, separate local and paid paths, receipt recovery and the older OpenRouter key. All eleven desktop and 320 px steps passed. No paid request ran.",
-    "fingerprint": "c81ff00f71c1fd70c9bc0838916f73e71db6a216075bbdbe03774ebb41b82c28"
+    "evidence": "Vapor CLI 0.7.81 at 864030d0. The signed Mac package reported no installed client or saved OpenRouter connection in a fresh home, with no balance or Ollama lookup. Inspected the status reader and checked benchmarks offline. Replayed guided reselection, a changed model and a named model that could not continue with OpenCode 2.6.4 and synthetic Ollama. Confirmed the 16,384-token minimum and the separate active context message. Checked local-only routing, the sign-in and receipt boundaries, and the earlier key advice against the released source. No paid request ran.",
+    "fingerprint": "2e4df25e77340c06782affb6ba71423a5731c554e1a8b1211d6c172d5a688fef"
   },
   "cli.platforms": {
     "assessment": "supported",

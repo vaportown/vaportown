@@ -9124,8 +9124,62 @@
     "cli.opencode-minimum": {
       "repository": "vapor-opencode",
       "path": "crates/vapor/src/command/opencode/local.rs",
-      "before": ".filter(|n| *n >= 16_384)",
-      "after": ".filter(|n| *n >= 8_192)",
+      "before": "if context < 16_384 {",
+      "after": "if context < 8_192 {",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-reselect": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/local.rs",
+      "before": "if pin.is_some()",
+      "after": "if pin.is_none()",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-active-limit": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/local.rs",
+      "before": "&& active_context_exceeded(&data)",
+      "after": "&& !active_context_exceeded(&data)",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-empty-list": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/local.rs",
+      "before": "if models.is_empty() || models.windows(2).any(|w| w[0].id == w[1].id) {",
+      "after": "if models.len() == 1 {",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-status-scope": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "It doesn’t check your OpenRouter balance or list Ollama models.",
+      "after": "It checks your OpenRouter balance and lists Ollama models.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-named-model": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Vapor stops when that model can’t run.",
+      "after": "Vapor silently chooses another model.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-loaded-context": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "to check the active context.",
+      "after": "to confirm the installed model ID.",
       "expect": [
         "cli.opencode"
       ]

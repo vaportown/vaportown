@@ -98,7 +98,7 @@ export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.44";
 // OpenCode shipped after the general CLI examples. Check it against its own release.
-export const OPENCODE_CLI_VERSION = "0.7.80";
+export const OPENCODE_CLI_VERSION = "0.7.81";
 
 // claim[cli.opencode]
 export const OPENCODE = {
