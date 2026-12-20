@@ -15584,6 +15584,7 @@
       "before": "two subscriptions to the same plan",
       "after": "two subscriptions to different plans",
       "expect": [
+        "pricing.weekly-limits",
         "trail.weekly-study"
       ]
     },

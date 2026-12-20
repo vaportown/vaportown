@@ -1069,9 +1069,9 @@
   },
   "pricing.weekly-limits": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Read Anthropic’s Fable plan terms on December 13 and compared the half-allowance rule with the 51% overall reading. OpenAI lists Pro 100, 200, and 500 and describes a gradual transition to shared usage. The $100 observations keep their historical Pro Lite label. November 26 separates two samples, with no claim about a change on that date. Google’s /usage reports quota remaining by model group. The table and calculator use the percentage consumed on the weekly meter.",
-    "fingerprint": "b8355b7ac34cb971b1bc64258e07ad203488bee347c18b25252d2b5e7f00ffb6"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The Fable weekly-share, shared ChatGPT and Codex allowance, and Antigravity group sentences are unchanged and keep their provider links; the paragraph now shares a passage with the December summary. Provider terms were not rechecked in this commit.",
+    "fingerprint": "9d7269f28845616adefde07bd739bdde880ff68b14d56a82fffb5c75f227e747"
   },
   "pro.call-retention": {
     "assessment": "supported",
@@ -1525,21 +1525,21 @@
   },
   "trail.commands": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "In an empty home Vapor 0.7.35 ran the bundled 0.6.7 sync, status, baseline, usage, and forecast examples. Two logs three minutes either side of the seven-day cutoff produced four default calls and eight with --since at UTC midnight. A verified call-only alias priced four calls and had no meter. An unbound session contributed zero calls tied to a payer. A meter-only alias had zero matching calls, two observations with first_seen and last_seen, and no usage percentage in the payer listing. Forecast reported 62 percent remaining from a separate 38 percent reading, zero validation spans, and unknown fit. The 2026-12-03 baseline matched. verifyTrailExamples checked the separate payer lookup, alias instruction, and report across seven HTML and Markdown pages. The 0.7.37 Apple silicon archive includes the identical 0.6.7 Trail executable (SHA-256 214133a30b7d42833ed439c4b67481396984decfb25ee1f0c4a494d53e161414).",
-    "fingerprint": "c36b27c05c47dbecd37a77487cc1a6cb9a46f9b8a3fef97ed4ed757120ee3f6b"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL (vapor trail fuel --account) in product.ts; no command spelling changed.",
+    "fingerprint": "4677d6fabebe0c6098917eaefd5acd146c50f4bcb265887dfae8d1c83dde4b90"
   },
   "trail.forecast": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and bundled Trail 0.6.10. Ran the published six-interval example with disposable data. A missing payer produced unknown. At minute six the range was 60.11 to 62.72 fuel. Requests for 60, 61, and 64 gave yes, unknown, and no. The unexplained jump changed the range to 26.13 to 54.88 and all three answers to no.",
-    "fingerprint": "48d5352560d763f04ff23138df1f94f91a85591cbe08db02ea3cb6d649fdd38a"
+    "date": "2026-12-20",
+    "evidence": "Upstream trail.sample reopened only by PR 546's move of the December study section; the synthetic quota example and its 60.11 to 62.72 fuel range are unchanged.",
+    "fingerprint": "7da889f705aadaa5ddc985a7bf743ea110e1f6e5e82ca8501a6e5d7b30cf1036"
   },
   "trail.fuel": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and Trail 0.6.10. Checked pricing.rs and rates.json against the four token classes and conversion to cents and microfuel. Replaying the published example gave 3.92 fuel, 10.76 at half the cache hits, and 17.60 without hits. The missing rate produced an unpriced result. The API estimate and subscription fee remain separate.",
-    "fingerprint": "63e925f717c9df5376b8778f940ae089034cc11e96cf5a3654a48bfab6f92ef9"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls unbound under trail fuel --account, bound by trail quota-windows via the parent). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged.",
+    "fingerprint": "b37a2b623215c05d38d1ad00bacd683b72ab850c8be2ff6279856f61cf967fce"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1549,9 +1549,9 @@
   },
   "trail.month": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and Trail 0.6.10. Split two payers across UTC midnight at the November boundary with the host set to Honolulu. Each priced slice contributed 1.96 fuel. Two calls without rates had no priced value. The sample’s $0.0392 over $200 rounded to 0.000. Missing payer or month and a fee combined with one exchange failed.",
-    "fingerprint": "41a7c58b3b8b5b9f828ddf68b8db77c441e43524964d01275a4a4b356472eb1d"
+    "date": "2026-12-20",
+    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the monthly fee comparison text and its commands are unchanged.",
+    "fingerprint": "7f25e9a7ca14b959850e366358a84a3d4a62e6a0276291ca765f291f9baeb3e1"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1561,9 +1561,9 @@
   },
   "trail.sample": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and Trail 0.6.10. Replayed both exchanges in a temporary home. Four priced calls and one reported tool failure gave 3.92 fuel. The retry cost 1.96 fuel. Compared the fresh, cached, and output counts with the example and both rendered totals.",
-    "fingerprint": "6e6b35ced4c83438d9293cca1bb4bf9f9fa4a7cc4eda40278e9ecd3ed241d26f"
+    "date": "2026-12-20",
+    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the search-retry sample, its four priced calls, 3.92 fuel, and 1.96-fuel retry are unchanged.",
+    "fingerprint": "cd005a2787656ce92ce0efbe9a3fdd9b8e84e92c7d6ed80171dfc2bfafa0de65"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1573,9 +1573,9 @@
   },
   "trail.weekly-study": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared SubscriptionMeter and the post with 25610787. Only the label presentation changes. Checked the December 13 meter readings and the separate December 3 rate estimates in the HTML and Markdown against the study data. The subscription meter properties distinguish the partial Google sample from the full Claude and Codex readings. Replayed read-vapor-blog, including the $514 input and an interrupted edit. Both receipt examples retain the rate date.",
-    "fingerprint": "3033f8300079d1788958665ee7d4abe1fa2271ae1b59bb3b059e326ae4886c7c"
+    "date": "2026-12-20",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The December 13 report, its completed Claude and Codex meters, partial Google readings, December 3 model estimates, and both receipt rate snapshots are unchanged. The new section maps only verified letters (Claude B Fable-only, Claude D Max 5x) and leaves A and C unmapped.",
+    "fingerprint": "6e5405d3361044fb70370a29155dd13c0973ef15c103f8d8a5c518a1dffc2793"
   },
   "vocab.methods": {
     "assessment": "supported",
