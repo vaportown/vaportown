@@ -36,6 +36,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-19",
+    "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "SpannerCG",
     "readingMinutes": 1,
     "channels": [
@@ -61,6 +62,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-19",
+    "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "Claude Opus",
     "readingMinutes": 1,
     "channels": [
@@ -82,6 +84,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-19",
+    "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "Meta Muse",
     "readingMinutes": 1,
     "channels": [
@@ -105,6 +108,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-19",
+    "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "mote.gs",
     "readingMinutes": 1,
     "channels": [
@@ -776,6 +780,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-20T00:20:33.785Z"],
+  ["/news", "2026-12-20T00:33:19.488Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-20T00:20:33.785Z"
+    "updatedAt": "2026-12-20T00:33:19.488Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -266,6 +266,7 @@
       "pillar": "agents-and-harnesses",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
+      "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-19",
       "readingMinutes": 1,
       "channels": [
@@ -402,6 +403,7 @@
       "pillar": "frontier-evals",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
+      "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-19",
       "readingMinutes": 1,
       "channels": [
@@ -493,6 +495,7 @@
       "pillar": "agents-and-harnesses",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
+      "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-19",
       "readingMinutes": 1,
       "channels": [
@@ -599,6 +602,7 @@
       "pillar": "generative-media-3d",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
+      "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-19",
       "readingMinutes": 1,
       "channels": [
