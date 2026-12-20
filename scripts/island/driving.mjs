@@ -47,12 +47,14 @@ try {
   const neutral = async () => {
     const { steer, throttle, lift, brake } = await input();
     assert.ok(steer === 0 && throttle === 0 && !lift && !brake, "all axes released and coasting");
+    assert.equal(await page.locator("#throttle").getAttribute("aria-valuetext"), "Coast");
   };
 
   const truck = await pads();
   await touch("touchStart", truck()[0]);
   await touch("touchStart", ...truck());
   assert.ok((await input()).brake, "holding the throttle at center brakes");
+  assert.equal(await page.locator("#throttle").getAttribute("aria-valuetext"), "Brake");
   await touch("touchMove", ...truck(.18, 0, .18));
   const half = await input();
   assert.ok(half.steer > 0 && half.steer < 1 && half.throttle > 0 && half.throttle < 1 && !half.brake);
@@ -102,6 +104,7 @@ try {
   await page.keyboard.down("ArrowUp");
   const lift = await input();
   assert.ok(lift.lift === 1 && lift.steer === 0, "up on the glider stick climbs without turning");
+  assert.equal(await page.locator("#steer").getAttribute("aria-valuetext"), "Straight, climb 100%");
   await page.keyboard.up("ArrowUp");
   await neutral();
   for (const key of ["w", "a", "f"]) await page.keyboard.down(key);

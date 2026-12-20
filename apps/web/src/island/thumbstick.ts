@@ -26,6 +26,17 @@ export function thumbstick(pad: HTMLElement, motion: Motion) {
   let pointer: number | undefined;
   let key = "";
   let value = deflection(motion, 0, 0);
+  const describe = () => {
+    const { x, y } = value;
+    const percent = (n: number) => Math.max(1, Math.round(100 * Math.abs(n))) + "%";
+    if (motion === "throttle") {
+      if (!y) return pointer === undefined ? "Coast" : "Brake";
+      return (y > 0 ? "Accelerate " : "Pull back ") + percent(y);
+    }
+    const heading = x ? (x > 0 ? "Right " : "Left ") + percent(x) : "Straight";
+    if (motion !== "fly" || !y) return heading;
+    return heading + (y > 0 ? ", climb " : ", descend ") + percent(y);
+  };
   const move = (x: number, y: number) => {
     value = deflection(motion, x, y);
     // Translation is a percentage of the grip's own width.
@@ -34,7 +45,9 @@ export function thumbstick(pad: HTMLElement, motion: Motion) {
     pad.style.setProperty("--angle", value.x * 110 + "deg");
     pad.classList.toggle("braking", motion === "throttle" && pointer !== undefined && value.y === 0);
     pad.setAttribute("aria-valuenow", String(Math.round(100 * (motion === "throttle" ? value.y : value.x))));
+    pad.setAttribute("aria-valuetext", describe());
   };
+  move(0, 0);
   const reset = () => {
     if (pointer === undefined && !key) return;
     const id = pointer;
