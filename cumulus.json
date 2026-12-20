@@ -1086,8 +1086,8 @@
       "maxAgeDays": 180
     },
     "cli.opencode": {
-      "statement": "On macOS and Linux, Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates.",
-      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Compare local sign-out with the separate OpenRouter key in Vapor 0.7.76. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs.",
+      "statement": "On macOS and Linux, Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates. Vapor can narrow Auto to measured model revisions using a published Terminal-Bench minimum.",
+      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Compare local sign-out with the separate OpenRouter key in Vapor 0.7.76. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs. Compare the benchmark output with the bundled snapshot and check the filter, the status fields for a busy wallet and a pending review, and the draft after canceling.",
       "sources": [
         {
           "repository": "vapor-opencode",
@@ -1107,14 +1107,14 @@
         {
           "repository": "vapor-opencode",
           "path": "crates/vapor/src/guide-supervision.md",
-          "contains": "The final charge can exceed it."
+          "contains": "If a charge exceeded the estimate, routing stays paused until the person reviews it with `vapor opencode resolve`."
         },
         {
           "repository": "vapor-opencode",
           "path": "crates/vapor/src/command/opencode.rs",
           "range": {
             "start": "pub(super) fn parse(args: Vec<String>) -> Result<Action, String> {",
-            "end": "[cmd, flag] if cmd == \"status\" && flag == \"--json\" => Action::Status { json: true },"
+            "end": "Action::Setup(assist::Page::BenchmarkedAuto(terminal_score(percent)?))"
           }
         },
         {
@@ -1122,7 +1122,7 @@
           "path": "crates/vapor/src/command/opencode/assist.rs",
           "range": {
             "start": "let installed = install::release()?.managed(root).is_some();",
-            "end": "\"review_required\":self.review,"
+            "end": "\"review_required\":self.review.is_some(),"
           }
         },
         {
@@ -1158,8 +1158,52 @@
           }
         },
         {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/guide-supervision.md",
+          "contains": "Cancel or return from a setup error to keep the draft. Starting OpenCode closes the workspace."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/guide-supervision.md",
+          "contains": "The snapshot records the test version, agent, effort, and source."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/guide-supervision.md",
+          "contains": "Only measured revisions that meet the minimum and fit the available funds can enter the session."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode.rs",
+          "range": {
+            "start": "\"v\" if next != Next::Review => {",
+            "end": "eprint!(\"{}\", benchmark_view::text());"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor-providers/src/opencode/routing.rs",
+          "range": {
+            "start": "pub fn for_terminal_score(mut self, percent: u8) -> Self {",
+            "end": ".is_some_and(|run| run.meets_minimum(percent))"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor-providers/src/opencode/benchmarks.rs",
+          "line": "self.accuracy >= f64::from(percent)"
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor-tui/src/lib.rs",
+          "range": {
+            "start": "if state.opencode == OpenCodeLaunch::Requested && signals.received().is_none() {",
+            "end": "state.should_quit = false;"
+          }
+        },
+        {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const OPENCODE_CLI_VERSION = \"0.7.79\";"
+          "line": "export const OPENCODE_CLI_VERSION = \"0.7.80\";"
         }
       ],
       "mentions": [
@@ -1185,7 +1229,14 @@
         "If the receipt is missing",
         "If the charge exceeded the estimate",
         "Adding credits won’t clear either",
-        "Press Enter on a blank line for"
+        "Press Enter on a blank line for",
+        "Starting OpenCode closes the workspace",
+        "Cancel or return from a setup error",
+        "review_required",
+        "Each Terminal-Bench score belongs",
+        "Models without a score can’t qualify",
+        "vapor opencode benchmarks",
+        "vapor opencode --min-terminal-score 57"
       ],
       "terms": [
         "OpenRouter",

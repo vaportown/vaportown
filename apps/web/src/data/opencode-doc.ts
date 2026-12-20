@@ -30,8 +30,10 @@ export const OPENCODE_DOC: DocPage = {
       heading: "Check your installation",
       paragraphs: [
         `These commands use [Vapor CLI ${OPENCODE_CLI_VERSION}](${REPOS.vapor}/releases/tag/v${OPENCODE_CLI_VERSION}) on macOS or Linux with an ARM64 or x86-64 processor. If \`vapor --version\` shows an older release or the command is missing, use the [CLI installer](/harness#install).`,
+        "When you see OpenCode during setup or on Vapor’s Pool screen, press `o` to open the chooser. Cancel or return from a setup error to keep your draft. Starting OpenCode closes the workspace. On older releases, save your draft before opening the chooser.",
         "Check `installed` in the status output. If it says `false`, run `vapor opencode install` to install the client Vapor verifies. Check again for `true`.",
         "The `openrouter` field can stay `disconnected` for local work. A value of `saved` means this computer has a sign-in on file. It can expire.",
+        `If \`busy\` is true, wait for sign-in, checkout or the request to finish and check again. If \`review_required\` is still true, [check the charge](${OPENCODE_GUIDE.path}#budget) before trying OpenRouter again. You can still choose Ollama.`,
       ],
       codeBlocks: [{ title: "Check setup without opening a session", lang: "bash", code: OPENCODE.status }],
       setup: [{
@@ -53,6 +55,7 @@ export const OPENCODE_DOC: DocPage = {
       id: "openrouter",
       heading: "Connect OpenCode to OpenRouter",
       paragraphs: [
+        `[Compare OpenRouter models](${OPENCODE_GUIDE.path}#benchmarks) before you sign in.`,
         "Run the sign-in command below in your own terminal. For help from an agent, ask it to run `vapor opencode setup`. Vapor can open a separate terminal for you or print the command to run yourself.",
         "Choose a weekly allowance in your terminal and approve sign-in in your browser. Vapor saves the connection in Keychain on macOS. On Linux, you need Secret Service and `secret-tool`.",
         "Check your OpenRouter sign-in and balance before you pay. If you need funds, `vapor opencode credits` opens a private window.",
@@ -69,6 +72,16 @@ export const OPENCODE_DOC: DocPage = {
           ["Review the Auto selection", "vapor opencode --auto"],
         ],
       },
+    },
+    {
+      id: "benchmarks",
+      heading: "Compare OpenRouter models",
+      paragraphs: [
+        "Run the command below before you sign in, or type `v` and press Enter when the OpenRouter menu shows Compare benchmarks. For a list an agent can read, use `vapor opencode benchmarks --json`.",
+        "Each Terminal-Bench score belongs to a specific test version and agent. A published run can use a different agent from OpenCode.",
+        "After sign-in, preview Auto with a minimum score of 57% by running `vapor opencode --min-terminal-score 57`. Vapor checks each available revision against your minimum and remaining funds. Models without a score can’t qualify. If none qualify, check availability with `vapor opencode models`.",
+      ],
+      codeBlocks: [{ title: "Read the bundled results", lang: "bash", code: "vapor opencode benchmarks" }],
     },
     {
       id: "budget",

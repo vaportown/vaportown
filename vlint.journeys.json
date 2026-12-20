@@ -683,6 +683,11 @@
           "image": "choose.png"
         },
         {
+          "action": "Check how opening the chooser affects a draft in Vapor’s terminal.",
+          "expect": "Canceling or returning from setup keeps the draft. Starting OpenCode closes the workspace.",
+          "image": "draft.png"
+        },
+        {
           "action": "Follow Ollama and copy the command.",
           "expect": "The guide names the model requirements and copies only the local command.",
           "image": "ollama.png"
@@ -693,7 +698,12 @@
           "image": "cli-phone.png"
         },
         {
-          "action": "Tap Set up OpenCode and try to copy the agent request with clipboard access denied.",
+          "action": "Tap Set up OpenCode and check why OpenRouter may be unavailable.",
+          "expect": "The guide distinguishes a request in progress from a charge that requires review and offers a link to check it.",
+          "image": "status-phone.png"
+        },
+        {
+          "action": "Try to copy the agent request with clipboard access denied.",
           "expect": "A readable request and Retry control appear. Retrying copies only that request.",
           "image": "retry-phone.png"
         },
@@ -706,6 +716,16 @@
           "action": "Find out how to retire the API key you entered with Vapor 0.7.76.",
           "expect": "The note separates local sign-out from revocation and links to OpenRouter’s API key settings.",
           "image": "key-phone.png"
+        },
+        {
+          "action": "Compare OpenRouter models before signing in and copy the results command.",
+          "expect": "Scores identify a test version and agent. The copy action selects only the command to read published results.",
+          "image": "benchmarks-phone.png"
+        },
+        {
+          "action": "Follow the link from the setup check to review a charge.",
+          "expect": "The guide distinguishes a missing receipt from an overage and explains that review makes no payment.",
+          "image": "review-phone.png"
         }
       ],
       "run": [
