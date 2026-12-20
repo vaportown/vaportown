@@ -9130,6 +9130,76 @@
         "cli.opencode"
       ]
     },
+    "cli.opencode-draft": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Cancel or return from a setup error to keep your draft.",
+      "after": "The chooser always discards your draft.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-result": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Models without a score can’t qualify.",
+      "after": "Models without a score also qualify.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-benchmark-filter": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "vapor opencode --min-terminal-score 57",
+      "after": "vapor opencode --auto 57",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-review-flag": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/assist.rs",
+      "before": "\"review_required\":self.review.is_some(),",
+      "after": "\"review_required\":self.busy,",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-score-boundary": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor-providers/src/opencode/benchmarks.rs",
+      "before": "self.accuracy >= f64::from(percent)",
+      "after": "self.accuracy > f64::from(percent)",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-exclude-unmeasured": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor-providers/src/opencode/routing.rs",
+      "before": ".is_some_and(|run| run.meets_minimum(percent))",
+      "after": ".is_none_or(|run| run.meets_minimum(percent))",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-cancel": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor-tui/src/lib.rs",
+      "before": "state.should_quit = false;",
+      "after": "state.should_quit = true;",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-nearby-model": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor-providers/src/opencode/routing.rs",
+      "before": "pub fn auto_pool(mut self",
+      "after": "pub fn reviewed_auto_pool(mut self",
+      "expect": []
+    },
     "plans.opencode-provider-guide": {
       "path": "apps/web/src/data/opencode-doc.ts",
       "before": "...OPENCODE_GUIDE,",

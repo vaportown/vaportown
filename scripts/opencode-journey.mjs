@@ -68,6 +68,11 @@ async function follow(browser, phone) {
       } } });
     }, phone);
     if (phone) {
+      const status = page.locator("#check-setup");
+      assert.match(await status.innerText(), /Cancel or return from a setup error to keep your draft[\s\S]*Starting OpenCode closes the workspace/);
+      const review = status.locator('a[href$="#budget"]');
+      await review.evaluate(link => link.closest("p").scrollIntoView({ block: "center", behavior: "instant" }));
+      await checkpoint(page, "status-phone", review);
       const setup = page.locator("#check-setup .setup-request");
       await setup.getByRole("button", { name: "Copy prompt" }).tap();
       const retry = setup.getByRole("button", { name: "Retry copy" });
@@ -88,8 +93,25 @@ async function follow(browser, phone) {
       assert.equal(await settings.getAttribute("href"), "https://openrouter.ai/settings/keys");
       await settings.evaluate(link => link.closest("p").scrollIntoView({ block: "center", behavior: "instant" }));
       await checkpoint(page, "key-phone", settings);
+      await cloud.locator('a[href$="#benchmarks"]').tap();
+      await page.waitForURL(origin + guide + "#benchmarks");
+      const scores = page.locator("#benchmarks");
+      assert.match(await scores.innerText(), /specific test version and agent[\s\S]*--min-terminal-score 57[\s\S]*without a score can’t qualify/);
+      await checkpoint(page, "benchmarks-phone", scores.locator("h2"));
+      await scores.getByRole("button", { name: "Copy", exact: true }).tap();
+      assert.equal(await page.evaluate(() => window.copied), "vapor opencode benchmarks");
+      await review.tap();
+      await page.waitForURL(origin + guide + "#budget");
+      const budget = page.locator("#budget");
+      assert.match(await budget.innerText(), /It makes no payment[\s\S]*If the receipt is missing[\s\S]*If the charge exceeded/);
+      const receipt = budget.getByRole("listitem").filter({ hasText: "If the receipt is missing" });
+      await receipt.evaluate(row => row.scrollIntoView({ block: "center", behavior: "instant" }));
+      await checkpoint(page, "review-phone", receipt);
     } else {
       await checkpoint(page, "choose", choice.locator("h2"));
+      const draft = page.locator("#check-setup p").filter({ hasText: "Starting OpenCode closes the workspace" });
+      await draft.evaluate(p => p.scrollIntoView({ block: "center", behavior: "instant" }));
+      await checkpoint(page, "draft", draft);
       await choice.locator('a[href$="#ollama"]').press("Enter");
       await page.waitForURL(origin + guide + "#ollama");
       const local = page.locator("#ollama");

@@ -82,7 +82,7 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
   }
   assert.ok(read("llms.txt").includes(base + path + ".md"));
   const guide = html(path);
-  for (const id of ["ollama", "openrouter", "when-to-pair-opencode-with-native-clis",
+  for (const id of ["ollama", "openrouter", "benchmarks", "budget", "when-to-pair-opencode-with-native-clis",
     "shared-agents-md-and-skills", "shared-webkit-profiles"]) {
     assert.ok(guide.includes('id="' + id + '"'), id);
   }
@@ -93,10 +93,16 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
     assert.ok(format.includes("[OpenRouter’s API key settings](" + keys + ")"));
   }
   for (const format of [visible, read(path + ".md"), read("llms-full.txt")]) {
-    for (const command of ["status --json", "install", "--local", "setup", "login", "usage", "--auto", "budget 5", "resolve"]) {
+    for (const command of ["status --json", "install", "--local", "setup", "login", "usage", "--auto", "budget 5", "resolve",
+      "benchmarks", "benchmarks --json", "--min-terminal-score 57"]) {
       assert.ok(format.includes("vapor opencode " + command), command);
     }
     assert.match(format, /OpenCode runs outside the subscription pool/);
+    assert.match(format, /Cancel or return from a setup error to keep your draft/);
+    assert.match(format, /Starting OpenCode closes the workspace/);
+    assert.match(format, /busy[\s\S]{0,160}review_required/);
+    assert.match(format, /Each Terminal-Bench score belongs to a specific test version and agent/);
+    assert.match(format, /Models without a score can’t qualify/);
     assert.match(format, /On macOS or Linux, open your project folder in a separate terminal/);
     assert.match(format, /On Windows, use/);
     assert.match(format, /Continue only on macOS or Linux/);

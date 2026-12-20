@@ -134,8 +134,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request. The copied OpenCode request checks for macOS or Linux before running the version or setup commands. Verified the text in the built guide and after denied clipboard access and retry on a 320 px phone.",
-    "fingerprint": "ba6c242fbdf3b934739e4d62b05e572a04962b3ac8c2ede41fcd9abd011f6b87"
+    "evidence": "The three revised passages name Vapor 0.7.80 in the OpenCode setup guide, its Markdown edition and llms-full.txt. The command parser accepts --version in both the 0.7.44 reference and the signed 0.7.80 CLI at ba996b94. Checked setup status with a fresh home, platform guidance and the copied request after clipboard refusal and retry on a 320 px screen. The other command passages and the general CLI pin are unchanged.",
+    "fingerprint": "a4712c580dddf8275fb03d3784b64d311e1681b732a255345a635add43e180c5"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Vapor 0.7.76 at 55ae87f9 asked for a separate OpenRouter key. In 0.7.79 at adf2d761, logout clears the local connection and calls Login::forget. It directs the person to the OpenRouter key settings for revocation. Checked the provider’s key procedure, the settings destination and the note in HTML, Markdown and llms-full.txt. The seven desktop and 320 px steps passed, including clipboard recovery. Verified the macOS and Linux checks, separate Windows instructions, Ollama requirements, tool limits, OpenRouter billing and both interrupted-charge paths. The empty-home install of OpenCode 2.6.4 changed installed from false to true while OpenRouter stayed disconnected. No paid model ran.",
-    "fingerprint": "f0a4d992884b19fa4373f09aa1164c59de7efcd9bdd65f62fc339ec91168ab63"
+    "evidence": "Vapor 0.7.80 at ba996b94. Verified the signed ARM64 packages on macOS and Linux with OpenCode 2.6.4, isolated setup, cancellation, a pinned local model and tool review at 60 and 120 columns. The signed CLI read the Terminal-Bench 4.1.0 snapshot before sign-in. Two of three default revisions had scores. Only one met 57 percent before the funds check. Reviewed the chooser, retained draft, status fields, separate local and paid paths, receipt recovery and the older OpenRouter key. All eleven desktop and 320 px steps passed. No paid request ran.",
+    "fingerprint": "35fb0ceb97fa678cc188367bc283e81edcc254054c5bac8e8162864bdc4d89c9"
   },
   "cli.platforms": {
     "assessment": "supported",

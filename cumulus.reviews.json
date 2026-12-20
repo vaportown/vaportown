@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Vapor 0.7.76 at 55ae87f9 asked for a separate OpenRouter key. In 0.7.79 at adf2d761, logout clears the local connection and calls Login::forget. It directs the person to the OpenRouter key settings for revocation. Checked the provider’s key procedure, the settings destination and the note in HTML, Markdown and llms-full.txt. The seven desktop and 320 px steps passed, including clipboard recovery. Verified the macOS and Linux checks, separate Windows instructions, Ollama requirements, tool limits, OpenRouter billing and both interrupted-charge paths. The empty-home install of OpenCode 2.6.4 changed installed from false to true while OpenRouter stayed disconnected. No paid model ran.",
-    "fingerprint": "db7400c8893d4bae44f402b353efcb3c333a1cb71f3d4c66e4b3763a2da3f242"
+    "evidence": "Vapor 0.7.80 at ba996b94. Verified the signed ARM64 packages on macOS and Linux with OpenCode 2.6.4, isolated setup, cancellation, a pinned local model and tool review at 60 and 120 columns. The signed CLI read the Terminal-Bench 4.1.0 snapshot before sign-in. Two of three default revisions had scores. Only one met 57 percent before the funds check. Reviewed the chooser, retained draft, status fields, separate local and paid paths, receipt recovery and the older OpenRouter key. All eleven desktop and 320 px steps passed. No paid request ran.",
+    "fingerprint": "c81ff00f71c1fd70c9bc0838916f73e71db6a216075bbdbe03774ebb41b82c28"
   },
   "cli.platforms": {
     "assessment": "supported",
