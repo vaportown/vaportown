@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/mote-gs-webgpu-storage-buffers
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-19
+- Published: 2026-12-20T00:33:19.488Z
 - Discovery channels: X feed
 - Reading time: 1 min
 

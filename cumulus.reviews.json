@@ -932,8 +932,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Independent reviewers checked the four December 19 briefs against 20 primary sources, including the updated mote.gs renderer and the limits of the GTX 1080 Ti test. Compared the approved copy, public recording, bylines, review dates and citations in HTML, Markdown and NewsArticle data. Checked both feeds, the archive, sitemap dates, sharing previews, corrections and a related guide. The News journey recovered from a failed load. Changed citations, unsupported exceptions, missing estimates treated as zero and edits after approval all failed their checks.",
-    "fingerprint": "b4333dd90d8d21be89fbe6d3d0bc4ee5dffbbed136ce3a38c477012bf105e20e"
+    "evidence": "Production run 50559803274 confirmed the first publication time for all four December 19 briefs at 00:33:19 UTC on December 20. All 137 live reads matched the release. Independent reviewers checked the four briefs, their 20 primary sources, the public example and the receipt. Only publication times and the archive timestamp changed. Verified structured dates, citations, bylines, all 32 Markdown articles, both feeds and the sitemap. The News journey recovered from an interrupted load. All five sharing previews stayed unchanged. The verifier rejected a stale receipt and altered links.",
+    "fingerprint": "5926b1d8b98cb118402b466a3ee36da46522024bfb9d99f7ee288620e44ad913"
   },
   "news.recovery": {
     "assessment": "supported",
