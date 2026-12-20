@@ -655,6 +655,11 @@ if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(p
   try {
     const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
     const options = parseQuery(argv);
+    if (!options.args.length || options.args[0] === "test") {
+      // Catch local review wording errors before fetching any release sources.
+      const { verifyReviewNames } = await import("./content-pins.mjs");
+      verifyReviewNames();
+    }
     const { probeAlias } = options;
     const localProbe = options.args[0] === "probe" && (!probeAlias || probeAlias === "site");
     if (options.references || localProbe || options.args[0] === "coverage") {

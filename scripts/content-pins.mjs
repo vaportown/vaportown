@@ -116,6 +116,23 @@ export function sourceFiles(alias, claims) {
   return files;
 }
 
+export function verifyReviewNames(claims = registry.claims, cases = read("cumulus.tests.json").cases) {
+  for (const [id, claim] of Object.entries(claims)) {
+    const { sources, mentions, terms, targets, ...prose } = claim;
+    assert.doesNotMatch(JSON.stringify(prose), /\b(?:accounts?|tasks?)\b/i, id);
+  }
+  // The OpenCode pin names real CLI files. Keep checking both sides of each edit.
+  const openCodeSources = new Set(sourceFiles("vapor-opencode", claims));
+  for (const [id, entry] of Object.entries(cases)) {
+    const { path, ...edit } = entry;
+    const { before, after, repository, ...fields } = edit;
+    const upstream = ["vapor", "mac", "trail"].includes(String(repository));
+    const pinned = repository === "vapor-opencode" && typeof path === "string" && openCodeSources.has(path);
+    const content = upstream ? fields : pinned ? edit : entry;
+    assert.doesNotMatch(JSON.stringify([id, content]), /\b(?:accounts?|tasks?)\b/i, id);
+  }
+}
+
 export async function checkout(dir, alias, pin, claims = registry.claims) {
   const files = sourceFiles(alias, claims);
   const path = join(dir, alias);

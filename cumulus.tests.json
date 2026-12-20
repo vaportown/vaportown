@@ -9372,8 +9372,8 @@
     "cli.opencode-model-list-mode": {
       "repository": "vapor-opencode",
       "path": "crates/vapor/src/command/opencode.rs",
-      "before": "account::print_models(&catalog, all,",
-      "after": "account::print_models(&catalog, false,",
+      "before": "print_models(&catalog, all,",
+      "after": "print_models(&catalog, false,",
       "expect": [
         "cli.opencode"
       ]
