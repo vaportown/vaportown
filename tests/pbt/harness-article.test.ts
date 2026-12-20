@@ -88,7 +88,8 @@ describe("per-harness article", () => {
     assert.match(section, /Claude B is the Fable-only subscription and Claude D the Max 5x\. Claude A and Claude C are the two mixed Ultra subscriptions; the published data doesn’t show which one is the \$2,076 observation\./);
     assert.match(section, /Claude A, Claude C, and Claude D show \$659/);
     assert.match(section, /about 16% above the top of the \$1,742 to \$2,073 range/);
-    assert.match(section, /ending December 19 at 21:57 UTC/);
+    assert.match(section, /as of its December 19 at 21:57 UTC reading/);
+    assert.match(section, /understate a full meter of our work by roughly the subagent share/);
     assert.match(section, /What we checked/);
     assert.match(section, /Codex C’s, with 266 of 55,748/);
     assert.match(section, /one-off query of a copy of our Trail index on December 20/);
