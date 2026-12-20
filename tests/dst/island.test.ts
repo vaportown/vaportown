@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { Act, blockBytes, tileBytes, Y, type Kernel } from "../../apps/web/src/island/model.ts";
+import { boxes, boxFloats, mostBoxes } from "../../apps/web/src/island/animals.ts";
+import { Act, beastInts, blockBytes, tileBytes, Y, type Kernel } from "../../apps/web/src/island/model.ts";
 
 const file = readFileSync(new URL("../../apps/web/src/island/island.wasm", import.meta.url));
 const program = new WebAssembly.Module(file);
@@ -86,6 +87,22 @@ test("the shipped module plays the same scene as its Rust source", () => {
   }
   const want = readFileSync(new URL("../../scripts/island/digest.txt", import.meta.url), "utf8").trim();
   assert.equal(String(w.digest() >>> 0), want);
+});
+
+test("every animal on the largest island can be drawn, with room for young", () => {
+  const w = new WebAssembly.Instance(program).exports as unknown as Kernel;
+  w.start(1, 11);
+  w.step();
+  w.look();
+  const stat = new Int32Array(w.memory.buffer, w.stat(), 32), n = stat[29]!;
+  assert.equal(n, stat[26]! + stat[27]! + stat[28]!);
+  assert.ok(n > 3000);
+  const herd = new Int32Array(w.memory.buffer, w.beasts(), n * beastInts).slice(), out = new Float32Array(mostBoxes * boxFloats);
+  for (let x = 0; x <= 2048; x += 256)
+    for (let z = 0; z <= 2048; z += 256) {
+      const parts = boxes(herd, 0, out, [x, 90, z]);
+      assert.ok(parts * 3 < mostBoxes * 2, `${parts} parts seen from ${x}, ${z}`);
+    }
 });
 
 test("the island survives material stacked to the top with lightning", () => {

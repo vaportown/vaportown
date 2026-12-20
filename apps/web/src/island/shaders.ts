@@ -315,7 +315,10 @@ bool mince(vec3 o,vec3 d,inout float t,out vec3 n,out float blade,float px){
     float g=ground(q.xz);
     float up1=g+tall+.1;
     vec3 e=((c+up)*s-o)*inv;
-    if(p.y>up1+.6&&d.y<0.){x=max(x+.01,min((up1+.5-o.y)*inv.y,x+.8));continue;}
+    if(p.y>up1+.6){
+      // Cross open air quickly. A level or climbing ray can meet a slope, so it goes by its clearance.
+      x=d.y<-.2?max(x+.01,min((up1+.5-o.y)*inv.y,x+.8)):x+min((p.y-up1)*.4,.8);continue;
+    }
     float rel=q.y-g;
     float bump=(textureLod(NT,q.xz/9.,0.).g-.5)*.34;
     if(rel<bump){t=x;return true;}
@@ -661,15 +664,28 @@ in vec3 local;flat in vec4 tint;flat in vec3 half3;flat in vec2 turn;in vec3 pla
 vec3 back(vec3 v){float c=cos(turn.x),s=sin(turn.x);v=vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);c=cos(turn.y);s=sin(turn.y);return vec3(v.x*c+v.y*s,-v.x*s+v.y*c,v.z);}
 vec3 forth(vec3 v){float c=cos(turn.y),s=sin(turn.y);v=vec3(v.x*c-v.y*s,v.x*s+v.y*c,v.z);c=cos(turn.x);s=sin(turn.x);return vec3(v.x*c-v.z*s,v.y,v.x*s+v.z*c);}
 void main(){
-  // Each part is an ellipsoid inside its box, cut into small voxels when it is close.
-  vec3 d=normalize(place-O),ro=back(O-mid),rd=back(d),a=ro/half3,b=rd/half3;
+  // Each part is an ellipsoid inside its box, built from small voxels when it is close.
+  vec3 d=normalize(place-O),ro=back(O-mid),rd=back(d);rd+=vec3(equal(rd,vec3(0)))*1e-6;
+  float px=2.*tan2.y/size.y*length(place-O);bool fine=px<.06;
+  const float V=10.;
+  vec3 hull=half3+(fine?.6/V:0.),a=ro/hull,b=rd/hull;
   float A2=dot(b,b),B2=dot(a,b),C2=dot(a,a)-1.,q=B2*B2-A2*C2;if(q<0.)discard;
-  float t=(-B2-sqrt(q))/A2;vec3 l=ro+rd*t,n=normalize(l/(half3*half3));
-  float px=2.*tan2.y/size.y*t;
-  if(px<.06){vec3 c=floor(l*9.)+.5;vec3 f=l*9.-c,z=abs(f);vec3 bn=z.x>z.y&&z.x>z.z?vec3(sign(f.x),0,0):z.y>z.z?vec3(0,sign(f.y),0):vec3(0,0,sign(f.z));n=normalize(mix(n,bn,.45));}
+  float t=max((-B2-sqrt(q))/A2,0.),far=(-B2+sqrt(q))/A2;if(far<0.)discard;
+  vec3 l=ro+rd*t,n=normalize(l/(half3*half3));
+  if(fine){
+    vec3 inv=1./rd,up=step(0.,rd),c=floor(l*V),face=vec3(0);bool hit=false;
+    for(int i=0;i<40&&t<far;i++){
+      vec3 m=(c+.5)/(V*half3);if(dot(m,m)<1.){hit=true;break;}
+      vec3 e=((c+up)/V-ro)*inv;t=min(min(e.x,e.y),e.z);
+      face=t==e.x?vec3(1,0,0):t==e.y?vec3(0,1,0):vec3(0,0,1);c+=face*sign(rd);
+    }
+    if(!hit)discard;
+    l=(c+.5)/V;n=normalize(l/(half3*half3));
+    if(dot(face,face)>0.)n=normalize(mix(n,-face*sign(rd),.5*smoothstep(.06,.03,px)));
+  }
   n=forth(n);vec3 p=O+d*t;
   float sh=shade(p+n*.3+S*.2,n,500.,50),nl=max(dot(n,S),0.);
-  float fur=.82+.36*h3(floor(l*9.));
+  float fur=.82+.36*h3(floor(l*V));
   vec3 c=tint.rgb*fur*(sunc*nl*sh*cover(p)+ambient(n,openness(p+n))+glow(p,n)+flash*.4);
   if(tint.a>.5){
     // Fish are seen through the water above them.
@@ -680,4 +696,6 @@ void main(){
   }
   float k=1.-exp(-t/6800.);c=mix(c,sky(normalize(vec3(d.x,max(d.y,.03),d.z)),2.5),k);
   color=vec4(c,1);dist=t;
+  // Parts overlap, so each pixel needs the depth of its own surface.
+  float z=clamp(t*dot(d,CD),.6,11999.);gl_FragDepth=(12000./(11999.5))*(1.-.5/z);
 }`;
