@@ -155,7 +155,9 @@ const clouds = /* glsl */ `
 float puff(vec3 p,float lod){
   p.y=88.+(p.y-270.)*.95;if(p.y<84.||p.y>252.)return 0.;
   vec4 a=textureLod(A,vec3(p.x/N,p.y/256.,p.z/N),0.);
-  float base=a.r*255./128.;
+  // Past the edge of the world the same clouds go around again and thin out.
+  vec2 over=max(abs(p.xz-N*.5)-N*.5,0.);
+  float base=a.r*255./128.*(1.-smoothstep(N*.12,N*.48,length(over)));
   if(base<.06)return 0.;
   vec3 q=p-vec3(wind.x,0,wind.y)*time*.5;
   float n=textureLod(C3,q/150.,lod).r*.62+textureLod(C3,q.zyx/47.+vec3(0,time*.004,0),lod).g*.28+textureLod(C3,q/19.,lod).g*.10;
@@ -460,7 +462,7 @@ void main(){
       else{
         vec4 s=textureLod(A,vec3(p.x/N,p.y/256.,p.z/N),0.);
         sm=max(0.,s.g*1.5-.10-.5*textureLod(C3,(p-vec3(wind.x,1.5,wind.y)*time*.7)/44.,0.).r)*.05*(1.-smoothstep(195.,250.,p.y));
-        ra=s.b*.0013*(.35+.65*textureLod(NT,vec2(p.x+p.z,p.y*.12)/170.-vec2(0,-time*.02),0.).r);
+        vec2 rim2=min(p.xz,N-p.xz);ra=s.b*smoothstep(0.,160.,min(rim2.x,rim2.y))*.0013*(.35+.65*textureLod(NT,vec2(p.x+p.z,p.y*.12)/170.-vec2(0,-time*.02),0.).r);
         k=sm+ra;if(k<1e-4)continue;
       }
       vec3 li=sunc*((high?1.:cover(p))*exp(-sh*.075)*hg*3.1+.10*exp(-sh*.018))*(1.-.55*exp(-e*26.))*step(0.,S.y)+mix(low,amb,high?smoothstep(270.,420.,p.y)*.6+.4:.5)*.62+flash*vec3(.8,.85,1.2)*1.6;

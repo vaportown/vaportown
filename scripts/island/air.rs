@@ -159,6 +159,12 @@ impl W {
             let extra = self.vap[i] - room;
             if extra > 0 { let n = (extra + 3) / 4; self.vap[i] -= n; self.cloud[i] += n; self.temp[i] += n / 6400 }
             else if self.cloud[i] > 0 { let n = ((-extra) / 10).min(self.cloud[i]); self.vap[i] += n; self.cloud[i] -= n }
+            // High air is too cold to dry a cloud. In fair weather the air sinks and carries
+            // clouds down to where it is warm enough, and the sky opens.
+            if y > 0 && self.shut[i - layer] == 0 {
+                let n = self.cloud[i] / 1000 * (self.front[b] - 190).clamp(0, 250);
+                self.cloud[i] -= n; self.cloud[i - layer] += n;
+            }
             if self.cloud[i] > thick.0 { thick = (self.cloud[i], i) }
             let full = FULL / 340 * self.front[b];
             if self.cloud[i] > full && self.below(40_000) < self.cloud[i] - full + 4000 {
@@ -186,19 +192,19 @@ impl W {
         self.rain[b] = (self.rain[b] as i32 + 16 + n * 16).min(200) as u8;
         let (bx, bz) = (b % self.bn * B, b / self.bn * B);
         let line = self.snow_line();
-        let mut run = false;
+        let (mut run, mut film) = (false, false);
         if self.sea[b] != 0 { self.store += n as i64 * (B * B) as i64; return }
         for z in bz..bz + B { for x in bx..bx + B {
             let k = x + z * self.n;
             let g = self.ground(k);
-            if self.wat[k] as i32 > U { self.wat[k] += n as i16; continue }
+            if self.wat[k] as i32 > U { self.wat[k] += n as i16; film = true; continue }
             if g > line && self.snow[k] < 900 { self.snow[k] += n as i16; continue }
             let room = (self.cap(k) - self.damp[k] as i32).clamp(0, n);
             self.damp[k] += room as i16;
-            if n > room { self.wat[k] += (n - room) as i16; run |= self.wat[k] >= 20 }
+            if n > room { self.wat[k] += (n - room) as i16; film = true; run |= self.wat[k] >= 20 }
         } }
-        self.dirty[b] |= 2;
-        if run { self.awake[b] = 12; self.dirty[b] |= 1 }
+        self.dirty[b] |= 2 | film as u8;
+        if run { self.awake[b] = 12 }
     }
     pub fn snow_line(&self) -> i32 { (170 + self.sun() / 64) * U }
 
@@ -227,8 +233,11 @@ impl W {
             self.store -= e;
             self.vap[c] += e as i32 * AF;
             let goal = SEA * U + (self.store / self.ocean.max(1)) as i32;
-            let m = (goal - self.level(bx + B / 2 + (bz + B / 2) * n)).signum();
-            if m != 0 && self.awake[b] == 0 {
+            // Rivers raise the sea where they meet it, so a high block gives back faster.
+            let mean = (bz..bz + B).map(|z| { let k = bx + z * n; (k..k + B).map(|k| self.level(k) as i64).sum::<i64>() }).sum::<i64>() / (B * B) as i64;
+            let d = goal - mean as i32;
+            let m = (d / 6 + d.signum()).clamp(-16, 4);
+            if m != 0 {
                 for z in bz..bz + B { let k = bx + z * n; for w in &mut self.wat[k..k + B] { *w += m as i16 } }
                 self.store -= m as i64 * (B * B) as i64;
                 self.dirty[b] |= 1;
@@ -247,7 +256,7 @@ impl W {
             let g = self.ground(k);
             if w >= U || (w > 8 && g < SEA * U) {
                 let e = (1 + dry / 2).min(w);
-                self.wat[k] -= e as i16; breath += e;
+                self.wat[k] -= e as i16; breath += e; dirty |= 1;
                 if self.grass[k] > 0 { let d = (self.grass[k] as i32).min(8); self.grass[k] -= d as u8; breath += d; dirty |= 2 }
                 if self.snow[k] > 0 { self.wat[k] += self.snow[k]; self.snow[k] = 0; dirty |= 4 }
                 if (self.damp[k] as i32) < self.cap(k) { let d = (self.cap(k) - self.damp[k] as i32).min(8).min(self.wat[k] as i32); self.damp[k] += d as i16; self.wat[k] -= d as i16 }
@@ -262,7 +271,7 @@ impl W {
             }
             if self.snow[k] > 0 && g < line + (land::hash(x as i32 >> 2, z as i32 >> 2, 4) % 900) as i32 - 450 {
                 let m = (2 + sun / 100 + (line - g).max(0) / 700).min(self.snow[k] as i32);
-                self.snow[k] -= m as i16; dirty |= 4;
+                self.snow[k] -= m as i16; dirty |= 5;
                 let d = (cap - self.damp[k] as i32).clamp(0, m);
                 self.damp[k] += d as i16; self.wat[k] += (m - d) as i16;
                 if m > d { self.awake[b] = 12 }

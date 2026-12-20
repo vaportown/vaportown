@@ -140,9 +140,12 @@ impl W {
         }
         self.scour(&list);
         self.list = list;
-        // Springs draw on the sea, and its level falls to match in `seasons`.
+        // Springs draw on the sea, and its level falls to match in `seasons`. They slow as it
+        // falls and stop at 64 units down, so ponds inland cannot drain it.
+        let full = (64 + self.store / self.ocean.max(1)).clamp(0, 64) as i32;
         for i in 0..self.springs.len() {
             let (k, n) = self.springs[i];
+            let n = n * full / 64;
             self.store -= n as i64;
             self.pour(k as usize, n);
         }

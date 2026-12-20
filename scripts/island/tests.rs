@@ -281,6 +281,17 @@ fn weather(seed: u32, looks: i32) {
     }
 }
 
+#[test] fn springs_slow_down_as_the_sea_falls() {
+    let mut w = W::new(1, 10);
+    run(&mut w, 1);
+    let full = w.springs.iter().map(|s| s.1 as i64).sum::<i64>();
+    assert!(full > 0, "this island needs springs for the test to mean anything");
+    let flow = |w: &mut W, fall: i64| { w.store = -w.ocean * fall; let before = w.store; w.tide(); before - w.store };
+    assert_eq!(flow(&mut w, 0), full);
+    let half = flow(&mut w, 32);
+    assert!(half > full / 3 && half < full * 2 / 3, "{half} of {full}");
+    assert_eq!(flow(&mut w, 64), 0);
+}
 // The site test plays the same scene against the built module.
 #[test] fn the_scene_matches_its_recorded_digest() {
     let mut w = W::new(5, 9);
@@ -346,5 +357,53 @@ fn weather(seed: u32, looks: i32) {
         let mid = |v: &mut Vec<f64>, q: usize| { v.sort_by(f64::total_cmp); v[(v.len() * q / 100).min(v.len() - 1)] };
         println!("crowd {players} on {n}x{n}: tick {:.1}/{:.1} ms p50/p95, changes {:.1} ms, sharing {:.2} ms, {:.1} KB/s each on average, {:.1} KB most in one send",
             mid(&mut tick, 50), mid(&mut tick, 95), mid(&mut diff, 50), mid(&mut fan, 50), sent as f64 * 10.0 / (rounds as usize * players.max(1)) as f64 / 1024.0, most as f64 / 1024.0);
+    }
+}
+// Where all the water is, in thousands of voxels, as days go by.
+#[test] #[ignore] fn where_the_water_goes() {
+    let mut w = W::new(std::env::var("SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(1), 10);
+    for look in 0..9 {
+        let (mut sea, mut coast, mut high) = (0i64, 0i64, 0i64);
+        for b in 0..w.bn * w.bn { for z in 0..B { for x in 0..B {
+            let k = b % w.bn * B + x + (b / w.bn * B + z) * w.n;
+            let v = w.wat[k] as i64;
+            if w.sea[b] != 0 { sea += v } else if w.ground(k) < SEA * U { coast += v } else { high += v }
+        } } }
+        let sum = |f: &[i16]| f.iter().map(|v| *v as i64).sum::<i64>();
+        let t = |v: i64| v / 96_000;
+        println!("t{} store {} sea {} coast {} high {} soil {} snow {} grass {} air {} | sea level {} ocean {} awake {} springs {}", w.tick, t(w.store), t(sea), t(coast), t(high), t(sum(&w.damp)), t(sum(&w.snow)),
+            t(w.grass.iter().map(|v| *v as i64).sum()), t(w.vap.iter().chain(&w.cloud).map(|v| *v as i64).sum::<i64>() / AF as i64), w.level(w.k(4, 4)) - SEA * U, w.ocean, w.busy, w.springs.len());
+        if look < 8 { run(&mut w, 1800) }
+    }
+}
+// The page redraws only what a block reports, so water may never change unannounced.
+#[test] fn every_change_to_water_is_reported() {
+    let mut w = W::new(7, 9);
+    w.storm = 2000;
+    let all = w.bn * w.bn;
+    w.dirty.fill(0);
+    let mut seen = w.wat.clone();
+    for _ in 0..500 {
+        w.step();
+        for b in 0..all {
+            let (x, z) = (b % w.bn * B, b / w.bn * B);
+            let told = w.dirty[b] & 1 != 0;
+            for q in z..z + B { let k = x + q * w.n; if told { seen[k..k + B].copy_from_slice(&w.wat[k..k + B]) } else { assert!(seen[k..k + B] == w.wat[k..k + B], "block {b} changed its water in silence at tick {}", w.tick) } }
+            w.dirty[b] = 0;
+        }
+    }
+}
+// What the air holds as the weather wanders.
+#[test] #[ignore] fn how_the_sky_fills() {
+    let mut w = W::new(std::env::var("SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(2), 10);
+    let all = w.bn * w.bn;
+    for _ in 0..24 {
+        run(&mut w, 800);
+        let t = |f: &[i32]| f.iter().map(|v| *v as i64).sum::<i64>() / AF as i64 / 96_000;
+        let mean = w.front.iter().sum::<i32>() / all as i32;
+        let low = w.front.iter().filter(|f| **f < 200).count() * 100 / all;
+        let sky: Vec<_> = (0..AH).map(|y| w.cloud[y * all..(y + 1) * all].iter().filter(|c| **c > 12_000).count() * 100 / all).collect();
+        let cover = (0..all).filter(|b| (0..AH).any(|y| w.cloud[b + y * all] > 12_000)).count() * 100 / all;
+        println!("t{} front mean {mean} heavy {low}% | vapor {} cloud {} cover {cover}% | rain {}% | wind {:?} drift {:?} | by layer {sky:?}", w.tick, t(&w.vap), t(&w.cloud), w.rain.iter().filter(|r| **r > 0).count() * 100 / all, w.wind, w.drift);
     }
 }

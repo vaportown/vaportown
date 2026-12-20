@@ -81,7 +81,10 @@ export class Renderer {
     this.make("R", gl.TEXTURE_2D, gl.R8UI, [n / 4, n / 4], gl.NEAREST_MIPMAP_NEAREST, N, 6);
     this.make("P", gl.TEXTURE_3D, gl.R32UI, [t, Y / 8, t], N, N);
     this.make("V", gl.TEXTURE_3D, gl.R8UI, [512, 512, this.deep], N, N);
-    this.make("A", gl.TEXTURE_3D, gl.RGBA8, [b, 16, b], L, L);
+    // The wind carries clouds around from one edge of the world to the other, so the picture
+    // of the air repeats sideways. It does not repeat upward.
+    this.make("A", gl.TEXTURE_3D, gl.RGBA8, [b, 16, b], L, L, 1, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.make("NT", gl.TEXTURE_2D, gl.RGBA8, [256, 256], gl.LINEAR_MIPMAP_LINEAR, L, 9, gl.REPEAT);
     this.make("C3", gl.TEXTURE_3D, gl.RGBA8, [64, 64, 64], gl.LINEAR_MIPMAP_LINEAR, L, 7, gl.REPEAT);
     this.make("SK", gl.TEXTURE_2D, gl.RGBA16F, [256, 128], gl.LINEAR_MIPMAP_LINEAR, L, 8);
