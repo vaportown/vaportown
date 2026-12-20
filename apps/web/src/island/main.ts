@@ -4,6 +4,7 @@
 import { Act, characterLink, clock, seedOf, shiftOf, Stat, ticksPerSecond, type Command, type Reply, type View } from "./model";
 import { Soundscape } from "./sound";
 import { Ground, overlook } from "./ground";
+import { Orbit } from "./orbit";
 import { Fleet, type Ride } from "./rides";
 import { chart, familySeed, islands } from "./atlas";
 import { readJourney, saveKey, undo, type Journey } from "./journal";
@@ -158,6 +159,7 @@ function run() {
       pic.fleet = fleet;
       cam = pic.cam;
       Object.assign(cam, want);
+      free.reset();
       refresh();
       broken = false;
       last = performance.now();
@@ -165,6 +167,7 @@ function run() {
   });
 
   // The camera eases toward where it was asked to go.
+  const free = new Orbit();
   let cam = pic.cam;
   const home = { yaw: 0.42, pitch: 0.2, far: side * 0.3, x: side * 0.5, y: 0, z: side * 0.5 }, want = { ...home };
   let settled = false;
@@ -240,6 +243,7 @@ function run() {
   const displayRide = () => {
     const mounted = fleet?.mounted;
     look = 0;
+    free.reset();
     held.clear();
     choose(-1);
     facts.open = false;
@@ -293,6 +297,7 @@ function run() {
     const h = field.surface(x, z);
     Object.assign(want, reset ? home : { x, z, y: h.ground + h.water + 3, far: 135, pitch: .62 });
     Object.assign(cam, want);
+    free.reset();
     pic.cut();
     atlas.close();
     canvas.focus();
@@ -639,10 +644,6 @@ function run() {
       state.view = v;
       pic.aim = v.aim && tool >= 0 ? [...v.aim, reach()] : [0, 0, 0, 0];
       send({ t: "drawn", buffer: v.buffer }, [v.buffer]);
-      if (settled && !fleet?.mounted) {
-        const h = field.surface(want.x, want.z);
-        want.y = h.ground + h.water + Math.min(10, 2 + want.far / 18);
-      }
     }
     // The first image needs all terrain and the final camera pose.
     if (!settled) { requestAnimationFrame(frame); return; }
@@ -674,17 +675,11 @@ function run() {
         walk(axis("d", "a") * go, axis("w", "s") * go);
         want.yaw += axis("q", "e") * step * 1.4;
       }
-      const ease = 1 - Math.exp(-step * 11);
-      for (const k of ["yaw", "pitch", "x", "z"] as const) cam[k] += (want[k] - cam[k]) * ease;
-      cam.far *= Math.exp(Math.log(want.far / cam.far) * ease);
-      cam.y += (want.y - cam.y) * (1 - Math.exp(-step * 4));
-      if (settled) for (let i = 0; i < 4; i++) {
-        const span = Math.cos(cam.pitch) * cam.far;
-        const high = field.clearance(cam.x + Math.sin(cam.yaw) * span, cam.y + Math.sin(cam.pitch) * cam.far, cam.z + Math.cos(cam.yaw) * span);
-        if (cam.y + Math.sin(cam.pitch) * cam.far >= high) break;
-        cam.pitch = Math.max(cam.pitch, Math.asin(clamp((high - cam.y) / cam.far, -1, .999)));
-        cam.y = Math.max(cam.y, high - Math.sin(cam.pitch) * cam.far);
-      }
+      // Pan, zoom and terrain height must describe the same frame, even
+      // when the simulation is paused or sending a large batch of edits.
+      const h = field.surface(want.x, want.z);
+      want.y = h.ground + h.water + Math.min(10, 2 + want.far / 18);
+      free.update(cam, want, field, step);
     }
     if (painting && now >= nextStamp && (active < Act.slab || active === Act.pave || (painting.pointerType === "touch" && !stamped))) {
       paint(painting, active);
