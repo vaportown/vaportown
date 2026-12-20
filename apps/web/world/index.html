@@ -35,6 +35,7 @@
           <span id="clock">10:00</span>
         </header>
         <button id="atlas" type="button">Atlas <span><span id="place"></span><small id="district"></small></span></button>
+        <button id="city-life" aria-haspopup="dialog" hidden>City life <span id="census"></span></button>
         <button id="worksite" type="button" hidden>
           <span id="skyline"></span>
           <span id="site-action">Visit construction</span>
@@ -177,6 +178,76 @@
           <button type="button" id="about">About</button>
         </div>
       </nav>
+      <canvas id="earth" hidden role="img" aria-label="Orbital yard and ground track over Earth"></canvas>
+      <section id="following" hidden class="pane" aria-label="Following">
+        <button id="focus-card"><strong></strong><small></small></button>
+        <button id="next-shot" aria-label="Next view">Next</button>
+        <button id="stop-shot">Stop</button>
+      </section>
+      <dialog id="council" aria-labelledby="city-title">
+        <header><div><small id="date"></small><h2 id="city-title">San Francisco</h2></div>
+          <form method="dialog"><button>Close</button></form>
+        </header>
+        <nav aria-label="City life">
+          <button data-page="stories" aria-pressed="true">Follow</button>
+          <button data-page="policy">Policy</button>
+          <button data-page="flights">Orbit</button>
+          <button data-page="offices">Offices</button>
+        </nav>
+        <div id="city-scroll">
+          <section id="stories">
+            <button data-track="tour" class="gold">Watch the city</button>
+            <button id="concert">Give transit priority for Mateo’s concert</button>
+            <button data-track="lina"><strong></strong><small></small></button>
+            <button data-track="colony"><strong>Follow the swarm</strong><small></small></button>
+            <button data-track="taxi"><strong>Ride an air taxi</strong><small></small></button>
+            <h3>Household</h3>
+            <dl id="family"></dl>
+            <h3>Dispatches</h3>
+            <ol id="dispatches"></ol>
+          </section>
+          <section id="policy" hidden>
+            <dl id="economy"></dl>
+            <p id="constraint"></p>
+            <label>Housing share <output for="housing"></output><input id="housing" type="range" min="0" max="100" step="5"></label>
+            <label>Robot crews <output for="crews"></output><input id="crews" type="range" min="1" max="8"></label>
+            <label>One-way fare <output for="fare"></output><input id="fare" type="range" min="1" max="60"></label>
+            <label>Charging priority <select id="priority"><option value="balanced">Balanced</option><option value="transit">Passengers</option><option value="freight">Freight</option></select></label>
+            <label><input id="reserve" type="checkbox"> Hold two kits for power</label>
+            <label><input id="expand" type="checkbox"> Build substations</label>
+            <p>Changes apply to upcoming shifts. Housing competes with freight for crews. Power shortages can leave finished homes empty.</p>
+            <h3>Districts</h3>
+            <div id="wards"></div>
+            <h3>Generations</h3>
+            <p>Summarize one year of household life and redevelopment. The browser keeps a checkpoint before each jump. Weather and water stay at this instant.</p>
+            <div class="time-row"><button id="year">Advance a year</button><button id="restore-year">Rewind a year</button></div>
+            <p id="year-result" role="status"></p>
+          </section>
+          <section id="flights" hidden>
+            <button data-track="launch"><strong>Watch the launch yard</strong><small></small></button>
+            <button id="seek">Rush to next launch</button>
+            <p>Pause at liftoff or after three days. Use Pause to stop early.</p>
+            <button data-track="earth" class="gold">View low Earth orbit</button>
+            <h3>A ticket home</h3>
+            <progress id="victory" max="7" value="0"></progress>
+            <p id="rotations"></p>
+            <dl id="flights-log"></dl>
+            <p>Keep six of seven rotations on time through two fog days. Keep the family housed, cover upkeep, and hold round trips below a fifth of weekly pay.</p>
+            <p>Departures need three freight loads, <span id="launch-power"></span> spare power units, open routes to the yard, and a break in the fog. Fares of $8 or more cover upkeep.</p>
+          </section>
+          <section id="offices" hidden>
+            <p>December 2026 · Addresses on a scaled map. Lease and planned sites may be unoccupied. Residents and economic activity are fictional.</p>
+            <div id="addresses"></div>
+          </section>
+        </div>
+        <footer>
+          <div class="time-row">
+            <button id="freeze">Pause</button>
+            <button data-tempo="1">Street</button><button data-tempo="4">Watch</button><button data-tempo="16">Rush</button>
+          </div>
+          <small id="pace-note"></small>
+        </footer>
+      </dialog>
       <output id="toast" class="pane" hidden></output>
       <dialog id="chart" aria-labelledby="chart-title">
         <header><h2 id="chart-title">World atlas</h2><form method="dialog"><button>Close</button></form></header>
@@ -187,7 +258,7 @@
         <div class="columns">
           <div id="picker">
             <h3>Future cities</h3>
-            <p>Explore scaled city maps with procedurally generated blocks. Robots add floors as power and materials arrive.</p>
+            <p>Explore scaled city maps with procedurally generated blocks. In San Francisco, follow a family, guide construction, and launch a station.</p>
             <div id="cities" role="group" aria-label="Cities"></div>
             <h3>Islands</h3>
             <div id="destinations" role="group" aria-label="Islands"></div>

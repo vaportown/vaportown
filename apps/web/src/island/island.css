@@ -454,3 +454,82 @@ body.riding #numbers { display: none; }
   #force { font-size: 12px; }
   #facts { width: calc(100vw - 112px); }
 }
+
+/* The city stays visible while residents, freight, and power change. */
+#city-life {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px; border-radius: 0; background: #83e0ce; color: #08282a; font-weight: 650;
+}
+#city-life:hover { background: #aff6da; }
+#census { font-size: 12px; font-weight: 500; }
+body.riding #city-life, body:has(#palette:not([hidden])) #city-life { display: none; }
+#council {
+  position: fixed; inset: max(var(--gap), env(safe-area-inset-top)) auto auto max(var(--gap), env(safe-area-inset-left));
+  width: min(388px, 100vw - 2 * var(--gap)); max-width: none;
+  height: min(804px, 100dvh - max(var(--gap), env(safe-area-inset-top)) - max(var(--gap), env(safe-area-inset-bottom)));
+  max-height: none; padding: 0; margin: 0; overflow: hidden; border-radius: 14px;
+  font-size: 14px; background: #10232b; border-color: #c3f0e74a; box-shadow: 0 16px 60px #03171c66;
+}
+#council[open] { display: grid; grid-template-rows: auto auto 1fr auto; }
+#council::backdrop { background: #06171d27; }
+#council :is(header, footer) { padding: 12px 14px; }
+#council header { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+#council h2 { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+#council h3 { font-size: 15px; margin: 18px 0 6px; }
+#council :is(nav, .time-row) { display: flex; gap: 4px; }
+#council nav { padding-inline: 12px; border-bottom: 1px solid var(--edge); }
+#council :is(nav, .time-row) button { padding-inline: 4px; flex: 1; font-size: 13px; }
+#council nav button { background: transparent; color: var(--soft); border-bottom: 2px solid transparent; border-radius: 0; }
+#council nav button[aria-pressed=true] { color: #9defd9; border-color: currentColor; }
+#council footer { border-top: 1px solid var(--edge); }
+#city-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 14px; }
+#city-scroll :is(button, small, strong), #focus-card { white-space: normal; overflow-wrap: anywhere; }
+#council [data-track], #addresses button, #wards button { width: 100%; padding: 11px 13px; text-align: left; border-radius: 8px; margin-bottom: 6px; }
+#council strong, #following strong { display: block; font-size: 15px; }
+#council small, #following small { display: block; color: var(--soft); font-size: 12px; }
+#council #date, #council #year-result { color: #9defd9; }
+#pace-note { text-align: center; padding-top: 6px; }
+#council .gold { background: var(--lit); color: #26211b; font-weight: 650; }
+#council [data-track]::after { content: "›"; position: absolute; right: 12px; top: calc(50% - 16px); font-size: 20px; }
+#council [data-track] { position: relative; padding-right: 30px; }
+#council button:disabled { opacity: .5; cursor: default; }
+#council button:enabled:hover { box-shadow: inset 0 0 0 1px #b9f3dd; }
+#council :is(p, li) { font-size: 13px; color: var(--soft); }
+#council ol { margin: 0; padding: 0; list-style: none; }
+#council li { border-top: 1px solid var(--edge); padding: 7px 0; }
+#council dl { padding-inline: 0; font-size: 13px; }
+#council dd { max-width: 180px; }
+#council label { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px; min-height: 44px; }
+#council label:has([type=checkbox]) { justify-content: flex-start; }
+#council input, #council progress { accent-color: #9defd9; width: 100%; margin: 0; }
+#council input { height: 28px; }
+#council input[type=checkbox] { width: 18px; margin-right: 6px; }
+#council select { padding: 6px; font-size: 14px; }
+#council output, #council #constraint { color: var(--lit); }
+#council #constraint { min-height: 40px; margin-bottom: 6px; }
+#addresses article { margin-bottom: 16px; }
+#addresses a { color: #9defd9; font-size: 12px; text-underline-offset: 3px; }
+#addresses p { margin: 0 4px; }
+#addresses img { vertical-align: middle; margin-right: 5px; background: white; border-radius: 4px; padding: 2px; }
+#following {
+  display: flex; align-items: center; gap: 4px; left: 50%; transform: translateX(-50%);
+  top: max(var(--gap), env(safe-area-inset-top)); width: min(480px, 100vw - 2 * var(--gap));
+  padding: 5px; z-index: 4; box-shadow: 0 4px 20px #08121928;
+}
+#focus-card { text-align: left; flex: 1; padding-block: 5px; min-width: 0; }
+#focus-card strong { color: #9defd9; }
+body.following :is(#facts, #wind), body.in-space #bar > :not(#time) { display: none; }
+#earth { position: fixed; inset: 0; width: 100%; height: 100%; background: #050f20; }
+body.in-space #bar { z-index: 2; display: flex; }
+body.in-space #bar #time { padding: 0; border: 0; }
+@media (max-height: 520px) {
+  #council :is(header, footer) { padding-block: 5px; }
+  #council h2 { font-size: 16px; }
+  #pace-note { display: none; }
+  #city-scroll { padding-top: 7px; }
+}
+#concert, #seek { display: block; width: 100%; text-align: left; color: #9defd9; margin-bottom: 6px; }
+@media (max-width: 430px) {
+  #following button { padding-inline: 6px; }
+  #following strong { font-size: 13px; }
+}

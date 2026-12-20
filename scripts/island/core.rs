@@ -261,7 +261,8 @@ impl W {
         true
     }
     pub fn say(&mut self, kind: i32, x: i32, y: i32, z: i32) { let n = self.event[0] + 1; self.event = [n, kind, x, y, z, self.tick as i32, 0, 0] }
-    pub fn sun(&self) -> i32 { let p = (self.tick % DAY) as i32; if p < LIGHT { p * (LIGHT - p) / (LIGHT * LIGHT / 1024) } else { 0 } }
+    pub fn sun(&self) -> i32 { Self::sun_at(self.clock()) }
+    fn sun_at(tick: u32) -> i32 { let p = (tick % DAY) as i32; if p < LIGHT { p * (LIGHT - p) / (LIGHT * LIGHT / 1024) } else { 0 } }
 
     /// All the water there is, in sixteenths of a unit. This reads every column.
     pub fn total(&self) -> i64 {

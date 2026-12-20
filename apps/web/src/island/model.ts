@@ -83,7 +83,10 @@ export const Act = {
 
 export interface Kernel {
   readonly memory: WebAssembly.Memory;
-  start(seed: number, shift: number, city?: number): void;
+  start(seed: number, shift: number, city?: number, modern?: number): void;
+  civic?(elapsed: number, housing: number, crews: number, reserve: number, expand: number, pressure: number, demand: number): void;
+  pulse?(): number;
+  future?(years: number): void;
   urban?(): number;
   drainage(start: number): void;
   step(): void;
@@ -116,6 +119,9 @@ export type Command =
   | { t: "start"; seed: number; shift: number; city?: number; journey?: import("./journal").Journey }
   | { t: "refresh"; generation: number }
   | { t: "save" }
+  | { t: "policy"; policy: import("./civic-types").CivicPolicy }
+  | { t: "year" }
+  | { t: "seek" }
   | { t: "run"; rate: number }
   | { t: "act"; kind: number; x?: number; z?: number; stroke?: number }
   | { t: "paint"; kind: number; r: number; ray: Ray; stroke?: number }
@@ -138,6 +144,11 @@ export interface View {
   event: Int32Array;
   survey: Int32Array;
   urban?: Int32Array;
+  civic?: import("./civic-types").CivicReport;
+  policy?: import("./civic-types").CivicPolicy;
+  elapsed?: number;
+  tempo?: number;
+  launchAge?: number;
   edits: number;
   aim: V3 | null;
   /** The height of the ground or water under the point the camera circles. */
@@ -149,7 +160,9 @@ export interface View {
   cost: number;
 }
 export type Reply = View
-  | { t: "journal"; edits: import("./journal").Edit[]; tick: number }
+  | { t: "journal"; edits: import("./journal").Edit[]; tick: number; history?: import("./journal").CityAction[] }
+  | { t: "limit" }
+  | { t: "stopped"; launched: boolean }
   | { t: "progress"; percent: number }
   | { t: "failed"; message: string } | { t: "checked"; drift: number; digest: number };
 

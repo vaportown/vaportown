@@ -8,9 +8,10 @@ import { Orbit } from "./orbit";
 import { Fleet, type Ride } from "./rides";
 import { thumbstick } from "./thumbstick";
 import { chart, cityView, districtAt, districtCenter, familySeed, islands, skylines, workHeight } from "./atlas";
-import { readJourney, saveKey, undo, type Journey } from "./journal";
+import { canJump, precedesYear, readJourney, saveKey, undo, type Journey } from "./journal";
 import { Renderer, type Camera } from "./render";
 import { firstStep, sharpness, steps } from "./sharpness";
+import { sanFrancisco } from "./san-francisco";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const moved = characterLink(location.search, location.hash);
@@ -112,7 +113,10 @@ function run() {
     if (mode) url.searchParams.set(mode, "1");
     location.assign(url);
   };
-  let writing = false, rewind = false;
+  const checkpoint = key + ".before-year";
+  let checkpointHere = false;
+  let life: ReturnType<typeof sanFrancisco> | undefined;
+  let writing = false, rewind = false, jump = false;
   const save = (back: boolean) => {
     if (writing || !settled) return;
     writing = true;
@@ -139,21 +143,42 @@ function run() {
         notice.replaceChildren(label, cancel);
       }
       label.textContent = `Returning to ${place} · ${data.percent}% `;
+    } else if (data.t === "stopped") {
+      pace(0);
+      toast(data.launched ? "Liftoff · Press Play to follow the flight." : "Three days without a launch. Check Orbit for the cause.");
+    } else if (data.t === "limit") {
+      life?.resetPolicy();
+      byId("year-result").textContent = "The history is full. Save this map and start another seed.";
+      toast("City history is full.");
     } else if (data.t === "journal") {
       writing = false;
       const j: Journey = { version: 1, seed, shift, ...(city ? { city } : {}), tick: data.tick, drainage: journey?.drainage ?? 0, edits: data.edits, vehicles: fleet?.snapshot() };
+      if (data.history) j.history = data.history;
       if (rewind && !j.edits.length) return toast("There are no edits to undo.");
       try {
         const raw = JSON.stringify(rewind ? undo(j) : j);
         if (!readJourney(raw, seed, shift, city)) throw Error();
-        if (rewind) {
+        if (jump) {
+          if (!j.history || !canJump(j.history)) {
+            byId("year-result").textContent = "This city has reached its jump limit. Its checkpoint is available until you close this tab.";
+            return;
+          }
+          sessionStorage.setItem(checkpoint, raw);
+          checkpointHere = true;
+          byId<HTMLButtonElement>("restore-year").disabled = false;
+          send({ t: "year" });
+          byId("year-result").textContent = "Checkpoint saved in this tab. Rewind to return to it.";
+        } else if (rewind) {
           sessionStorage.setItem(key, raw);
           visit(seed, "undo");
         } else {
           localStorage.setItem(key, raw);
           toast(`Saved ${place} · ${data.edits.length} ${data.edits.length === 1 ? "edit" : "edits"}`);
         }
-      } catch { toast("The browser could not store this map. Keep the tab open."); }
+      } catch {
+        if (jump) byId("year-result").textContent = "The browser could not store a checkpoint. The year has not advanced.";
+        else toast("The browser could not store this map. Keep the tab open.");
+      } finally { jump = false; }
     } else state.checked = data;
   };
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -210,6 +235,7 @@ function run() {
     for (const b of tools) b.hidden = Number(b.value) >= 0 && (Number(b.value) >= Act.slab) !== (name === "build");
   };
   const choose = (next: number) => {
+    if (next >= 0) life?.stop();
     openMenu(next < 0 ? "" : next >= Act.slab ? "build" : "shape");
     tool = next;
     painting = null;
@@ -221,6 +247,7 @@ function run() {
     for (const b of tools) b.setAttribute("aria-pressed", String(Number(b.value) === tool));
   };
   for (const b of menus) b.onclick = () => {
+    life?.stop();
     const to = menu === b.dataset.menu ? "" : b.dataset.menu!;
     choose(-1);
     openMenu(to);
@@ -241,7 +268,8 @@ function run() {
     rate = next;
     if (!next || document.hidden) sound.quiet();
     pause.textContent = rate ? "Pause" : "Play";
-    fast.setAttribute("aria-pressed", String(rate === 3));
+    if (life) fast.removeAttribute("aria-pressed");
+    else fast.setAttribute("aria-pressed", String(rate === 3));
     send({ t: "run", rate: document.hidden ? 0 : rate });
   };
   pause.onclick = () => pace(rate ? 0 : 1);
@@ -260,6 +288,7 @@ function run() {
   const releaseSticks = () => { steer.reset(); throttle.reset(); };
   addEventListener("resize", releaseSticks);
   const displayRide = () => {
+    life?.stop();
     const mounted = fleet?.mounted;
     release();
     steer.flight(mounted === "glider");
@@ -306,6 +335,7 @@ function run() {
   byId("place").textContent = place;
   byId("map-title").textContent = "Current map · " + place;
   const locate = (x: number, z: number, reset = false, subject?: Camera) => {
+    life?.stop();
     exit(true);
     framing = city && reset ? home : subject;
     followSite = false;
@@ -316,6 +346,45 @@ function run() {
     atlas.close();
     canvas.focus();
   };
+  if (city === 3 && (!journey || journey.history)) {
+    life = sanFrancisco(field, {
+      view: () => state.view!, playing: () => !!rate, pause: () => pace(rate ? 0 : 1),
+      policy: policy => send({ t: "policy", policy }),
+      seek: () => { pace(1); send({ t: "seek" }); },
+      prepare: () => { release(); choose(-1); facts.open = false; },
+      locate: pose => {
+        followSite = false;
+        framing = { ...pose };
+        Object.assign(cam, pose);
+        Object.assign(want, pose);
+        free.reset();
+        pic.cut();
+        canvas.focus({ preventScroll: true });
+      },
+      district: (x, z) => locate(x, z),
+      focus: () => { pic.cut(); canvas.focus({ preventScroll: true }); },
+      jump: () => {
+        if (writing || !settled) return;
+        pace(0);
+        jump = true;
+        save(false);
+      },
+      checkpoint: () => {
+        try {
+          const before = readJourney(sessionStorage.getItem(checkpoint), seed, shift, city);
+          return !!before && (checkpointHere || precedesYear(before, journey));
+        } catch { return false; }
+      },
+      restore: () => {
+        try {
+          const raw = sessionStorage.getItem(checkpoint);
+          if (!raw || !readJourney(raw, seed, shift, city)) throw Error();
+          sessionStorage.setItem(key, raw);
+          visit(seed, "undo");
+        } catch { byId("year-result").textContent = "This checkpoint is unavailable."; }
+      },
+    });
+  }
   const worksite = byId<HTMLButtonElement>("worksite");
   const workJump = document.createElement("button");
   if (city) {
@@ -435,6 +504,7 @@ function run() {
   resume.onclick = () => visit(id.valueAsNumber, "resume", selectedCity);
   byId("atlas").onclick = () => {
     if (!state.view) return;
+    life?.stop();
     release();
     destination();
     byId("closure").textContent = guidance[state.view.survey[34]!]!;
@@ -445,6 +515,7 @@ function run() {
   byId("home").onclick = () => locate(home.x, home.z, true);
   byId("center").onclick = () => { const s = state.view!.survey; locate(s[6]!, s[7]!); };
   byId("survey").onclick = () => {
+    life?.stop();
     if (!facts.open) choose(-1);
     facts.open = !facts.open;
     if (facts.open) {
@@ -467,7 +538,9 @@ function run() {
     const s = v.survey;
     const u = v.urban;
     if (u && city) {
-      const district = byId("district"), label = districtAt(city, side, u, cam.x, cam.z);
+      const district = byId("district"), x = cam.x * 1024 / side, z = cam.z * 1024 / side;
+      const label = v.civic && x >= 576 && x <= 624 && z >= 640 && z <= 784 ? "Mission Bay" :
+        v.civic && x >= 432 && x <= 624 && z >= 560 && z <= 608 ? "SoMa" : districtAt(city, side, u, cam.x, cam.z);
       if (district.textContent !== label) district.textContent = label;
       const floors = `${u[0]} new ${u[0] === 1 ? "floor" : "floors"}`;
       const workers = `${u[1]} active ${u[1] === 1 ? "robot" : "robots"}`;
@@ -542,6 +615,7 @@ function run() {
     look = 0;
   };
   canvas.onpointerdown = (e) => {
+    life?.stop();
     canvas.setPointerCapture(e.pointerId);
     touch.set(e.pointerId, e);
     if (touch.size > 1) {
@@ -587,13 +661,14 @@ function run() {
   canvas.onpointerleave = () => { pointer = null; };
   canvas.oncontextmenu = e => e.preventDefault();
   canvas.addEventListener("wheel", e => {
+    life?.stop();
     e.preventDefault();
     if (!fleet?.mounted) zoom(Math.exp(-e.deltaY * (e.deltaMode ? .04 : e.ctrlKey ? .01 : .0015)));
   }, { passive: false });
   canvas.onkeydown = e => {
     if (fleet?.mounted) return;
     const turn = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
-    if (turn) orbit(turn[0]!, turn[1]!);
+    if (turn) { life?.stop(); orbit(turn[0]!, turn[1]!); }
     else if (e.key === "Enter" && tool >= 0) send({ t: "paint", kind: tool, r: reach(), ray: pic.ray(innerWidth / 2, innerHeight / 2), stroke: ++stroke });
     else if (e.key === " ") pace(rate ? 0 : 1);
     else return;
@@ -601,8 +676,9 @@ function run() {
   };
   addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey) held.clear();
-    if (e.metaKey || e.ctrlKey || e.altKey || notes.open || atlas.open || !settled) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || notes.open || atlas.open || life?.dialog.open || !settled) return;
     const n = Number(e.key), key = e.key.toLowerCase();
+    if ((key.length === 1 && "wasdqe+=-".includes(key)) || key === "escape") life?.stop();
     if (e.repeat && (key === "e" || key === "home")) return;
     if (fleet?.mounted) {
       if (key === "escape") exit(true);
@@ -753,6 +829,12 @@ function run() {
     const step = Math.min(gap, 60) / 1000, go = want.far * step * 0.9;
     const axis = (plus: string, minus: string) => Number(held.has(plus)) - Number(held.has(minus));
     const v = state.view;
+    const ahead = rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0;
+    const target = v && life?.frame(v, ahead);
+    if (target) {
+      framing = target;
+      Object.assign(want, target);
+    }
     if (fleet && v && settled && !document.hidden) {
       const power = throttle.active ? throttle.y : axis("w", "s") || throttle.y;
       if (audible && rate && document.hasFocus() && state.frames % 3 === 0) {
@@ -797,10 +879,13 @@ function run() {
       send({ t: "gaze", at: [cam.x, cam.y, cam.z], eye: pic.O, ray: pointer && (tool >= 0 || facts.open) ? pic.ray(pointer.clientX, pointer.clientY) : null });
     }
 
-    pic.draw(now, rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0, field);
-    if (pic.cost) keep(state.gpu, pic.cost);
+    if (!life?.space) {
+      pic.draw(now, ahead, field);
+      if (pic.cost) keep(state.gpu, pic.cost);
+    }
     if (state.view && state.frames++ % 6 === 0) {
       panel(state.view.stat);
+      life?.update(state.view);
       if (settled) report(state.view);
     }
     if (!fixed && settled && gap < 500) pic.detail = steps[sharpen(gap, pic.cost)]!;

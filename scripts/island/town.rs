@@ -34,6 +34,8 @@ pub struct Town {
     depots: Vec<Depot>,
     #[cfg(any(cities, test))]
     urban: urban::Urban,
+    #[cfg(any(cities, test))]
+    civic: Option<urban::Civic>,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -423,6 +425,14 @@ impl W {
         }
     }
 
+    pub(super) fn clock(&self) -> u32 {
+        #[cfg(any(cities, test))]
+        if let Some(c) = self.town.civic {
+            return c.clock;
+        }
+        self.tick
+    }
+
     pub fn town_step(&mut self) {
         if self.town.sites.is_empty() {
             return;
@@ -431,7 +441,11 @@ impl W {
         if self.tick > self.town.drain_after {
             self.runoff();
         }
-        if self.tick % 90 == 0 {
+        #[cfg(any(cities, test))]
+        let physical_dispatch = self.town.civic.is_none();
+        #[cfg(not(any(cities, test)))]
+        let physical_dispatch = true;
+        if physical_dispatch && self.tick % 90 == 0 {
             self.dispatch()
         }
         #[cfg(any(cities, test))]

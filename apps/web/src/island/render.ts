@@ -4,8 +4,10 @@
 import { boxes, boxFloats, mostBoxes } from "./animals";
 import { builders, builderBoxes } from "./builders";
 import type { Ground } from "./ground";
-import { blockBytes, blockSide, daylight, layout, partBytes, sea, Stat, tileBytes, Y, type Ray, type V3, type View } from "./model";
+import { dawn } from "./journal";
+import { blockBytes, blockSide, day as dayTicks, daylight, layout, partBytes, sea, Stat, tileBytes, Y, type Ray, type V3, type View } from "./model";
 import type { Fleet } from "./rides";
+import { SkyLife, skyBoxes } from "./sky-life";
 import * as glsl from "./shaders";
 
 /** The camera circles a point. Distance is in voxels. */
@@ -46,7 +48,8 @@ export class Renderer {
   private readonly breeze: [number, number] = [0, 0];
   private readonly blown: [number, number] = [0, 0];
   private then = 0;
-  private readonly boxData = new Float32Array((mostBoxes + builderBoxes + 2000) * boxFloats);
+  private boxData = new Float32Array((mostBoxes + builderBoxes + 2000) * boxFloats);
+  private life?: SkyLife;
   private readonly skyView: Target;
   private readonly shadow: Target;
   private murk = false;
@@ -369,7 +372,10 @@ export class Renderer {
     this.resize();
     this.place();
     if (!v || gl.isContextLost()) return;
-    const { stat } = v, hour = stat[Stat.time]! + ahead, storm = Math.min(1, stat[Stat.storm]! / 200), sunc = this.light(hour, storm);
+    const { stat } = v, hour = (stat[Stat.time]! + ahead * (v.tempo ?? 1)) % dayTicks;
+    const storm = Math.min(1, stat[Stat.storm]! / 200);
+    const marine = v.civic?.fog ? 1 : 0, overcast = Math.max(storm, marine * .74);
+    const sunc = this.light(hour, overcast);
     const high = this.S[1], day = Math.max(0, Math.min(1, high * 5)), scene = this.scene, n = this.frame++;
     this.wet += ((storm > 0 ? 1 : Math.min(0.5, stat[Stat.rain]! / 4000)) - this.wet) * 0.004;
     // Where inside each pixel this frame looks from.
@@ -432,10 +438,10 @@ export class Renderer {
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     // The sky moves slowly, so it is drawn every fourth frame.
-    if (n % 4 === 0) {
+    if (n % 4 === 0 || v.tempo === 16) {
       gl.useProgram(all.air.p);
       gl.uniform3fv(all.air.u("S"), this.S);
-      gl.uniform1f(all.air.u("storm"), storm);
+      gl.uniform1f(all.air.u("storm"), overcast);
       onto(this.skyView);
       tri();
       gl.activeTexture(gl.TEXTURE0 + Unit.SK);
@@ -455,9 +461,19 @@ export class Renderer {
     if (this.fleet) gl.uniform4fv(all.land.u("rides[0]"), this.fleet.shadows());
     tri();
     gl.depthFunc(gl.LEQUAL);
+    if (v.civic && !this.life) {
+      this.life = new SkyLife();
+      this.boxData = new Float32Array(this.boxData.length + skyBoxes * boxFloats);
+    }
     const rides = this.fleet?.boxes(this.boxData, this.O) ?? 0;
-    const rigs = v.urban ? builders(v.urban, stat[Stat.tick]! + ahead, this.boxData.subarray(rides * boxFloats), this.O, field) : 0;
-    const count = rides + rigs + boxes(this.beasts, ahead, this.boxData.subarray((rides + rigs) * boxFloats), this.O);
+    // Stop at the end of the current lift. At the fastest civic tempo a
+    // physical step can cross a whole phase before its new panels arrive.
+    const buildTick = v.elapsed === undefined ? stat[Stat.tick]! + ahead :
+      dawn + v.elapsed + Math.min(ahead * (v.tempo ?? 1), 14.999 - v.elapsed % 15);
+    const rigs = v.urban ? builders(v.urban, buildTick, this.boxData.subarray(rides * boxFloats), this.O, field) : 0;
+    const city = this.life?.draw(v, ahead, this.boxData.subarray((rides + rigs) * boxFloats), this.O, field, this.fleet?.position("glider")) ?? 0;
+    const start = rides + rigs + city;
+    const count = start + boxes(this.beasts, ahead, this.boxData.subarray(start * boxFloats), this.O);
     if (count) {
       eyes(all.animals);
       gl.bindVertexArray(this.vaos[3]!);
@@ -499,7 +515,8 @@ export class Renderer {
     gl.uniform1f(all.mist.u("keep"), was && this.veiled ? 0.9 : 0);
     this.veiled = true;
     read("D", scene.t[1]!);
-    gl.uniform1f(all.mist.u("murk"), Number(this.murk));
+    gl.uniform1f(all.mist.u("murk"), Math.max(Number(this.murk), marine));
+    gl.uniform1f(all.mist.u("marine"), marine);
     tri();
     // Join with the frames before.
     const [from, to] = n & 1 ? this.past : [this.past[1], this.past[0]], cw = this.canvas.width, ch = this.canvas.height;

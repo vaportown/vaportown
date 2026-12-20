@@ -47,7 +47,7 @@ impl W {
         let drop = U as i64;
         let air = |f: &Vec<i32>| (f.iter().map(|v| *v as i64).sum::<i64>() / (U * AF) as i64) as i32;
         self.stat = [
-            self.tick as i32, (self.tick % DAY) as i32, self.sun(), self.wind[0], self.wind[1],
+            self.tick as i32, (self.clock() % DAY) as i32, self.sun(), self.wind[0], self.wind[1],
             (self.sums[0] / drop) as i32, (self.sums[1] / drop) as i32, ((self.sums[3] + self.held) / drop) as i32,
             air(&self.vap), air(&self.cloud), (self.sums[2] / drop) as i32, self.trees.len() as i32,
             self.rain.iter().filter(|r| **r > 0).count() as i32, (self.burning.len() + self.turf.len()) as i32, self.molten.len() as i32, self.parts.len() as i32,
