@@ -289,8 +289,8 @@
   },
   "cli.rotation": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Ten signed CLI replays used a private daemon and mock clients. A wrapped Gemini notice triggered one advertised Opus turn. A full Claude window, no Opus, and a second refusal led to Codex. Quotes, a log alone, new work, and draft edits prevented submission. Starting with both groups spent opened no client. Compared agy_opus.rs, the model guide, planner, and comparisons. The 0.7.27 examples name their release.",
+    "date": "2026-12-20",
+    "evidence": "PR 546 pins the subscription article at the top of /blog and changes its description, which moves the blog index, blog.md, and feed entries around the rotation passages. The rotation passages in above-the-harness and the other posts are unchanged, and the source review of cli.rotation stays current (source check exit 0).",
     "fingerprint": "ca3fc40a584a5706b1e9a4405ec5bfab9796eac5260b97cdeacf52cd3bc93356"
   },
   "cli.routing": {
@@ -1070,7 +1070,7 @@
   "pricing.weekly-limits": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The Fable weekly-share, shared ChatGPT and Codex allowance, and Antigravity group sentences are unchanged and keep their provider links; the paragraph now shares a passage with the December summary. Provider terms were not rechecked in this commit.",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The Fable weekly-share, shared ChatGPT and Codex allowance, and Antigravity group sentences are unchanged and keep their provider links; the paragraph now shares a passage with the December summary. Provider terms were not rechecked in this commit. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
     "fingerprint": "9d7269f28845616adefde07bd739bdde880ff68b14d56a82fffb5c75f227e747"
   },
   "pro.call-retention": {
@@ -1526,19 +1526,19 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL in product.ts; no command spelling changed.",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL in product.ts; no command spelling changed. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
     "fingerprint": "4677d6fabebe0c6098917eaefd5acd146c50f4bcb265887dfae8d1c83dde4b90"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Upstream trail.sample reopened only by PR 546's move of the December study section; the synthetic quota example and its 60.11 to 62.72 fuel range are unchanged.",
+    "evidence": "Upstream trail.sample reopened only by PR 546's move of the December study section; the synthetic quota example and its 60.11 to 62.72 fuel range are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
     "fingerprint": "7da889f705aadaa5ddc985a7bf743ea110e1f6e5e82ca8501a6e5d7b30cf1036"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls stay unbound under the per-payer total and are bound by trail quota-windows through the parent session). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged.",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls stay unbound under the per-payer total and are bound by trail quota-windows through the parent session). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
     "fingerprint": "b37a2b623215c05d38d1ad00bacd683b72ab850c8be2ff6279856f61cf967fce"
   },
   "trail.install": {
@@ -1550,7 +1550,7 @@
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the monthly fee comparison text and its commands are unchanged.",
+    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the monthly fee comparison text and its commands are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
     "fingerprint": "7f25e9a7ca14b959850e366358a84a3d4a62e6a0276291ca765f291f9baeb3e1"
   },
   "trail.privacy": {
@@ -1562,7 +1562,7 @@
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the search-retry sample, its four priced calls, 3.92 fuel, and 1.96-fuel retry are unchanged.",
+    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the search-retry sample, its four priced calls, 3.92 fuel, and 1.96-fuel retry are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
     "fingerprint": "cd005a2787656ce92ce0efbe9a3fdd9b8e84e92c7d6ed80171dfc2bfafa0de65"
   },
   "trail.tiers": {
@@ -1574,7 +1574,7 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The December 13 report, its completed Claude and Codex meters, partial Google readings, December 3 model estimates, and both receipt rate snapshots are unchanged. The new section maps only verified letters (Claude B Fable-only, Claude D Max 5x) and leaves A and C unmapped.",
+    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The December 13 report, its completed Claude and Codex meters, partial Google readings, December 3 model estimates, and both receipt rate snapshots are unchanged. The new section maps only verified letters (Claude B Fable-only, Claude D Max 5x) and leaves A and C unmapped. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
     "fingerprint": "6e5405d3361044fb70370a29155dd13c0973ef15c103f8d8a5c518a1dffc2793"
   },
   "vocab.methods": {
