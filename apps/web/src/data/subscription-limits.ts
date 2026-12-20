@@ -71,17 +71,17 @@ function liveSection(dataset: HarnessWindowsDataset, provider: SubscriptionProvi
   const { latest, full, qualifying } = providerWindows(dataset, provider);
   const stamp = dataset.asOf ? `Data as of ${longDate(dataset.asOf)} (UTC).` : "No data yet.";
   if (!dataset.windows.some(w => w.provider === provider)) {
-    return `${stamp} No weekly ${provider} windows are published yet. They appear here after a buildlog run reads a ${provider} usage meter from Vapor Trail. Until then, use the December readings above.`;
+    return `${stamp} No weekly ${provider} windows are published yet. They appear here after a buildlog run reads ${provider} usage meters from Vapor Trail. Until then, use the December readings above.`;
   }
   const top = [...full].sort((a, b) => (b.floorUsd ?? 0) - (a.floorUsd ?? 0))[0];
   const lines = [
     `${stamp} Each buildlog run reads our local logs again and replaces any window that changed. A harness is one subscription signed in on one machine, and each keeps a letter from week to week. **Priced** counts only the calls Vapor Trail can tie to that harness, so it is a lower bound. **Measured** is the share of the meter movement in which every call had a known harness.`,
-    ...(latest.length ? [] : [`No overall weekly meter is published for ${provider} yet. Model group meters appear in the estimates below.`]),
+    ...(latest.length ? [] : [`No overall weekly meter is published for ${provider} yet. Model group meters appear in the estimates below when one qualifies.`]),
     ...latest.length ? ["| Harness | Plan | Dates | Used | Priced | Measured |\n| --- | --- | --- | --- | ---: | ---: |\n" +
       latest.map(w => `| ${w.harness} | ${w.plan} | ${span(w)}${w.open ? " (open)" : ""} | ${pct(w.usedStart)} to ${pct(w.usedEnd)} | ${usd(w.floorUsd ?? 0)} | ${share(w.cleanShare)} |`).join("\n")] : [],
   ];
   if (top && (top.floorUsd ?? 0) > 0) {
-    lines.push(`Of the published ${provider} weekly meters, ${full.length === 1 ? "one" : full.length} went from 0% to 100%. The largest priced total was **${usd(top.floorUsd!)}**, for ${top.harness} on ${top.plan} from ${span(top)}.`);
+    lines.push(`Of all published ${provider} weekly meters, including earlier weeks, ${full.length === 1 ? "one" : full.length} went from 0% to 100%. The largest priced total was **${usd(top.floorUsd!)}**, for ${top.harness} on ${top.plan} from ${span(top)}.`);
   }
   lines.push(qualifying.length
     ? `${qualifying.map(w => `${w.harness}’s ${meterName(w.meter)} (${span(w)}) projects to **${usd(w.estimateUsd!)} for a full meter** from ${w.cleanMovementPp} measured points`).join(". ")}. We publish an estimate only when fully attributed spans cover at least ${dataset.qualifyingMovementPp} points.`
@@ -146,7 +146,7 @@ Input read from cache was ${claude.fable.cachePct}% and ${claude.mixed.cachePct}
         heading: "Is Max or Ultra worth it for your work?",
         body: `An API equivalent measures the listed value of calls you made on a flat fee. It is a saving only for calls you would have paid for. Suppose eight $15 code reviews a month are the work you need. They add up to $120. A $200 plan needs another $80 of work you value, or a reason such as finishing those reviews on the day you need them.
 
-Use the [agent cost calculator](/tools/agent-cost-calculator) to price one review with your token counts. If a five-hour window interrupts you more often than the weekly limit, compare the short windows in [Claude Pro vs. Max vs. Ultra](/models/claude-pro-vs-max-5x-20x). If you are choosing between providers, start with [Claude Max vs. ChatGPT Pro vs. Google AI Ultra](/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra).`,
+Use the [agent cost calculator](/tools/agent-cost-calculator) to price one review with your token counts. If a five-hour window on Pro or Max interrupts you more often than the weekly limit, compare the short windows in [Claude Pro vs. Max vs. Ultra](/models/claude-pro-vs-max-5x-20x). If you are choosing between providers, start with [Claude Max vs. ChatGPT Pro vs. Google AI Ultra](/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra).`,
       },
       { id: "measure", heading: "Measure your own Claude Code week", body: measureYourOwn("Claude", "Claude Code weekly meter") },
       { id: "data", heading: "Download the readings", body: download },
@@ -161,7 +161,7 @@ Use the [agent cost calculator](/tools/agent-cost-calculator) to price one revie
         answer: `There is no fixed dollar or token amount. The model, cache reads, and which meter fills first all change it. Our two individual Ultra weeks covered ${usd(claude.fable.apiUsd)} on Fable alone and ${usd(claude.mixed.apiUsd)} on a mix of Opus and Fable.`,
       },
       {
-        question: "Why did Claude Code stop with half of my weekly limit left?",
+        question: "Why does the Fable meter stop Claude Code before the overall meter fills?",
         answer: `Max and Ultra plans can spend up to half of the weekly allowance on Fable. When the Fable meter fills, the meter for all models can read about half. Our Fable meter reached 100% at ${claude.fable.overallEnd}% overall. Another included model can use the rest.`,
       },
       {
@@ -170,7 +170,7 @@ Use the [agent cost calculator](/tools/agent-cost-calculator) to price one revie
       },
       {
         question: "How do I check my Claude Code usage?",
-        answer: "Run /usage in Claude Code for the five-hour and weekly percentages and their reset times, or open the usage page in Claude settings. Record the percentage before and after a session to see what that work cost the plan.",
+        answer: "Run /usage in Claude Code for the percentage used and reset time of each limit on your plan, or open the usage page in Claude settings. Record the percentage before and after a session to see what that work cost the plan.",
       },
     ],
     sources: [SOURCES.claudePlans, SOURCES.fable, SOURCES.claudeCode, SOURCES.semianalysis],
@@ -189,12 +189,12 @@ function codexGuide(nav: Nav, dataset: HarnessWindowsDataset): SubscriptionDetai
       {
         id: "which-limit",
         heading: "How Codex usage limits work on ChatGPT Pro",
-        body: `OpenAI lists ChatGPT Pro tiers at $100, $200, and $500 a month ([Pro tiers](${SOURCES.proTiers[1]})). Codex signed in with ChatGPT draws on the plan’s usage limits, and OpenAI describes a gradual rollout of usage shared between ChatGPT and Codex ([usage limits](${SOURCES.codexLimits[1]})). Work in ChatGPT can move the same meter as a Codex session, and a local transcript shows only the Codex side.`,
+        body: `OpenAI lists ChatGPT Pro tiers at $100, $200, and $500 a month ([Pro tiers](${SOURCES.proTiers[1]})). All three tiers include one weekly allowance shared by ChatGPT and Codex, with no five-hour limit on it ([Pro tiers](${SOURCES.proTiers[1]})). Codex signed in with ChatGPT draws on that allowance ([usage limits](${SOURCES.codexLimits[1]})). Work in ChatGPT can move the same meter as a Codex session, and a local transcript shows only the Codex side.`,
       },
       {
         id: "december-readings",
         heading: "What a full weekly meter covered in December",
-        body: `Between ${codex.dates}, 2026, we saw ${codex.completedWindows} weekly windows go from 0% to 100%. We set six aside because we couldn’t tell how many subscriptions contributed. Each range below runs from the lowest to the highest reading per subscription. One December 10 window shared by three Pro 200 subscriptions counts once, as their average.
+        body: `From ${codex.dates}, 2026, we saw ${codex.completedWindows} weekly windows go from 0% to 100%. We set six aside because we couldn’t tell how many subscriptions contributed. Each range below runs from the lowest to the highest reading per subscription. One December 10 window shared by three Pro 200 subscriptions counts once, as their average.
 
 | Plan and dates | Weekly windows | API per subscription | 30 days at full use |
 | --- | --- | ---: | ---: |
@@ -229,12 +229,12 @@ The study calls the $100 tier Pro Lite. OpenAI lists it as Pro 100. We have no P
         answer: `It is worth it when a month of the Codex work you would otherwise buy costs more than the fee. Our December windows covered ${usd(Math.min(...all))} to ${usd(Math.max(...all))} per weekly meter at API prices, before counting subagents. Count only work you would have paid for.`,
       },
       {
-        question: "How many tokens does a Codex usage limit buy?",
+        question: "Is a Codex weekly limit a fixed number of tokens?",
         answer: "There is no fixed token count. The model, other work on the same plan, and the share of input read from cache all matter. Two calls with the same total token count can have different API prices.",
       },
       {
         question: "Does ChatGPT use the same limit as Codex?",
-        answer: "OpenAI describes a gradual rollout of usage shared between ChatGPT and Codex. Check the usage page for your plan. Work in ChatGPT can move a meter that a local Codex transcript can’t see.",
+        answer: "On ChatGPT Pro, yes: OpenAI lists one weekly allowance shared by ChatGPT and Codex on all three tiers. Check the usage page for your plan. Work in ChatGPT can move a meter that a local Codex transcript can’t see.",
       },
     ],
     sources: [SOURCES.proTiers, SOURCES.codexLimits, SOURCES.semianalysis],
@@ -341,7 +341,7 @@ export function formatSubscriptionMarkdown(guide: SubscriptionGuide, origin = "h
     `> ${guide.description}`,
     "",
     `- **Category:** ${guide.category}`,
-    `- **Data checked:** ${guide.checkedAt}`,
+    `- **Data as of:** ${guide.checkedAt}`,
     `- **Canonical URL:** ${base}${guide.path}`,
     `- **Markdown URL:** ${base}${guide.mdPath}`,
     "",

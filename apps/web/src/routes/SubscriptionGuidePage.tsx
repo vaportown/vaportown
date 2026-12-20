@@ -33,7 +33,7 @@ export function SubscriptionGuidePage({ guide }: { readonly guide: SubscriptionG
       <section className="panel t-paper">
         <div className="panel-inner reading-page">
           <div className="eyebrow-quiet">
-            {guide.category} · Data checked <time dateTime={guide.checkedAt}>{guide.checkedAt}</time>
+            {guide.category} · Data as of <time dateTime={guide.checkedAt}>{guide.checkedAt}</time>
           </div>
           <MarkdownView
             markdown={subscriptionGuideBody(guide)}

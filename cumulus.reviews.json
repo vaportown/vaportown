@@ -1058,13 +1058,13 @@
   "pricing.personal-tiers": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The Antigravity quota page repeats the Google AI Ultra 5x and 20x variants relative to AI Pro with the Google One help link reviewed on December 14, and says our readings use a $200 fee without naming the variant. The comparison page gained three related links; its plan table and prices are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "evidence": "Re-read on 2026-12-20. claude.com/pricing lists Pro at $20 billed monthly, Max at $100, and Ultra at $200 with no five-hour limit for verified subscribers. The OpenAI Pro tiers article lists Pro 100, Pro 200, and Pro 500 at $100, $200, and $500 a month. The Google AI Ultra help page gives 5x or 20x the AI Pro quota in Gemini and Antigravity and lists no price. The new /models measured-limit pages state these prices and variants with those links; the comparison page plan table is unchanged.",
     "fingerprint": "e534f93e955fdc27605f3d7183b158c750a16b03f32a864c919e5f668f2cb71f"
   },
   "pricing.planner": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Reopened only through pricing.personal-tiers. The planner, its defaults, and the 5,280 turns at 1.96 cents ($103.49) are unchanged on seo/subscription-pages, 2026-12-20; no new page repeats planner text.",
+    "evidence": "Reopened through pricing.personal-tiers, whose prices were re-read on 2026-12-20 and are unchanged. The planner, its defaults, and the 5,280 turns at 1.96 cents ($103.49) are unchanged, and no new page repeats planner text.",
     "fingerprint": "772a0bcfa3cab4da083c0c19a8e6a44cd65c266995beb7009e696fdc0a1d4392"
   },
   "pricing.reference": {
@@ -1076,7 +1076,7 @@
   "pricing.weekly-limits": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The Antigravity quota page repeats the group sentence: /usage shows the quota left per model group, and models in a group share a five-hour and a weekly limit, with links to the Antigravity /usage and plans docs. The page states that its figures use the percentage consumed (100 minus quota left). The Fable and shared ChatGPT and Codex sentences are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "evidence": "Re-read on 2026-12-20. claude.com/pricing says Fable is included up to half of the weekly limit on Max and Ultra. The OpenAI Pro tiers article says all three tiers share one weekly allowance across ChatGPT and Codex, with no five-hour limit on it. The Antigravity /usage and plans docs group models by limit. The new /models pages restate these: Fable up to half the weekly allowance, the shared ChatGPT and Codex allowance, and per-group five-hour and weekly limits, with the same links.",
     "fingerprint": "749e84d31334f4bfcb5345224b971271b661f35e31ed52c0aa049b65c461a2ae"
   },
   "pro.call-retention": {
