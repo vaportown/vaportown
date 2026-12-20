@@ -84,27 +84,37 @@ const limitsBody = `- **Calls without a known harness.** Many calls in the same 
 - **Five-hour meters** stay out of the published file. Weekly meters give one row per harness and week.
 - **Rates.** A row keeps the rate date it was priced with. Compare two rows with different dates with care.`;
 
-// The December subscriptions under their harness letters. The letters come from
-// the private label file and never change once published.
-const DECEMBER_LETTERS = { fable: "Claude B", mixed: "Claude C", secondUltra: "Claude A", max5x: "Claude D" } as const;
+// The December subscriptions whose harness letters the data verifies. The two
+// mixed Ultra subscriptions are Claude A and Claude C; the published data
+// doesn't show which one is the $2,076 observation.
+const DECEMBER_LETTERS = { fable: "Claude B", max5x: "Claude D" } as const;
+const DECEMBER_MIXED = ["Claude A", "Claude C"] as const;
 
-// Measured on 2026-12-20 against a copy of the Trail index: share of GPT Astra API
-// dollars carried by subagent sessions, by ISO week, and Codex D's parent-only total.
+// A one-off query of a copy of our Trail index on 2026-12-20. Share of GPT Astra
+// API dollars carried by subagent sessions, by calendar week, and the parent-only
+// total of one window. Pinned to that window so a later run can't pair the
+// parent total with a new window total.
 const SUBAGENT_SHARE = [["Nov 9", 58], ["Nov 16", 51], ["Nov 23", 49], ["Nov 30", 60], ["Dec 7", 39]] as const;
-const CODEX_D_PARENTS_USD = 2405;
+const CODEX_D_WINDOW = { harness: "Codex D", end: "December 19 at 21:57 UTC", totalUsd: 5252.42, parentsUsd: 2405 } as const;
+const AFTER_FULL = { harness: "Codex C", calls: 266, of: 55748 } as const;
 
 function reconciliationBody(dataset: HarnessWindowsDataset) {
   const week = dataset.weeks.find(w => w.week === "2026-12-07" && w.provider === "Claude");
-  const coverage = week ? ` In the week of December 7, the four Claude meters moved ${week.movementPp} points, and fully attributed spans cover ${week.cleanMovementPp} of them.` : "";
-  const codexD = dataset.windows
-    .filter(w => w.harness === "Codex D" && w.meter === "weekly" && w.start === "2026-12-14" && w.usedStart === 0 && w.usedEnd === 100)[0];
-  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. Its subscriptions are ${DECEMBER_LETTERS.fable} (Fable alone), ${DECEMBER_LETTERS.mixed} (Opus and Fable), ${DECEMBER_LETTERS.secondUltra} (the second Ultra in the group), and ${DECEMBER_LETTERS.max5x} (Max 5x).
+  const coverage = week ? ` In the week of December 7, the ${week.harnesses} Claude meters moved ${week.movementPp} points, and fully attributed spans cover ${week.cleanMovementPp} of them.` : "";
+  const group = [...DECEMBER_MIXED, DECEMBER_LETTERS.max5x];
+  const groupRows = dataset.windows.filter(w => group.includes(w.harness as never) && w.meter === "weekly" && !w.superseded && w.start >= "2026-12-07" && w.end <= "2026-12-13");
+  const groupUsd = groupRows.reduce((sum, w) => sum + (w.floorUsd ?? 0), 0);
+  const [lateLow, lateHigh] = codex.windows[1].apiUsd;
+  const above = Math.round((CODEX_D_WINDOW.parentsUsd / lateHigh - 1) * 100);
+  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. ${DECEMBER_LETTERS.fable} is the Fable-only subscription and ${DECEMBER_LETTERS.max5x} the Max 5x. ${DECEMBER_MIXED.join(" and ")} are the two mixed Ultra subscriptions; the published data doesn’t show which one is the ${usd(claude.mixed.apiUsd)} observation.
 
-**Claude totals are lower in the live tables.** The December study priced the calls in each subscription’s session logs for those days. The live tables count only the calls Trail ties to a harness through its meter readings.${coverage} That is why ${DECEMBER_LETTERS.mixed} shows a smaller priced total than the ${usd(claude.mixed.apiUsd)} measured in December, and why the Claude weekly total sits far below the ${usd(claude.pool.apiUsd)} of the December group. The full-meter estimate for ${DECEMBER_LETTERS.fable}’s Fable meter extrapolates the fully attributed part of that week; the December study measured the whole meter at ${usd(claude.fable.apiUsd)}.
+**Claude totals are lower in the live tables.** The December study priced the calls in each subscription’s session logs for those days. The live tables count only the calls Trail ties to a harness through its meter readings.${coverage} That is why ${DECEMBER_MIXED.join(" and ")} both show far less than the ${usd(claude.mixed.apiUsd)} measured in December.${groupRows.length ? ` The December group of the mixed subscription, the second Ultra, and the Max 5x came to ${usd(claude.pool.apiUsd)}; ${group.slice(0, -1).join(", ")}, and ${group[group.length - 1]} show ${usd(groupUsd)} that week.` : ""} The full-meter estimate for ${DECEMBER_LETTERS.fable}’s Fable meter extrapolates the fully attributed part of that week; the December study measured the whole meter at ${usd(claude.fable.apiUsd)}.
 
-**Codex totals are higher in the live tables.** The December Codex figures came from \`trail fuel\` per provider login, which counts a call only when its own session has a billing window. Subagent (worker) sessions have none, so those totals left them out. The live tables charge a subagent’s calls to its parent session’s harness. In a measurement on December 20, subagents carried ${SUBAGENT_SHARE.map(([w, pct]) => `${pct}% (week of ${w})`).join(", ").replace(/, ([^,]*)$/, ", and $1")} of GPT Astra API dollars.${codexD && codexD.floorUsd !== null ? ` For Codex D from December 14 to 19, parent sessions alone come to ${usd(CODEX_D_PARENTS_USD)}, inside the December Pro 200 range of ${usd(codex.windows[1].apiUsd[0])} to ${usd(codex.windows[0].apiUsd[1])}. Subagents bring it to ${usd(codexD.floorUsd)}.` : ""}
+**Codex totals are higher in the live tables.** The December Codex figures came from \`trail fuel\` per provider login, which counts a call only when its own session has a billing window. Subagent (worker) sessions have none, so those totals left them out. The live tables charge a subagent’s calls to its parent session’s harness. Subagents carried ${SUBAGENT_SHARE.map(([w, pct]) => `${pct}% (week of ${w})`).join(", ").replace(/, ([^,]*)$/, ", and $1")} of GPT Astra API dollars. These shares come from a one-off query of a copy of our Trail index on December 20, over all Codex calls in the index at approximate Astra list prices. The calendar weeks from November 9 to December 13 don’t line up with the December windows, and the published file can’t reproduce them.
 
-We ruled out other explanations. No call is counted under both a parent and a subagent, parent token totals exclude subagent tokens, and forked subagent transcripts replay no parent history. GPT-6.3 Astra and GPT-6.2 Astra have the same rates. Calls after a meter reached 100% were at most 266 of 55,748 in any window. So the December Codex figures likely understate a full meter of our work by a similar share. This compares two measurements of our own workload; it doesn’t test the SemiAnalysis method.`;
+For ${CODEX_D_WINDOW.harness}’s window ending ${CODEX_D_WINDOW.end}, parent sessions alone come to ${usd(CODEX_D_WINDOW.parentsUsd)}, and subagents bring it to ${usd(CODEX_D_WINDOW.totalUsd)}. The parent-only figure is about ${above}% above the top of the ${usd(lateLow)} to ${usd(lateHigh)} range the December study measured for Pro 200 after November 26, when its totals fell.
+
+What we checked: no call is counted under both a parent and a subagent, parent token totals exclude subagent tokens, and forked subagent transcripts replay no parent history. GPT-6.3 Astra and GPT-6.2 Astra have the same rates. The window with the most calls after its meter reached 100% was ${AFTER_FULL.harness}’s, with ${AFTER_FULL.calls} of ${AFTER_FULL.of.toLocaleString("en-US")}. So the December Codex figures likely understate a full meter of our work by a similar share. This compares two measurements of our own workload; it doesn’t test the SemiAnalysis method.`;
 }
 
 export function subscriptionYieldsPost(dataset: HarnessWindowsDataset): BlogPostDocument {

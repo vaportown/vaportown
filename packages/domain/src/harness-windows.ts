@@ -226,7 +226,7 @@ export function parseHarnessLabels(raw: unknown): HarnessLabels {
   if (!doc || doc.schema !== HARNESS_LABELS_SCHEMA || !Array.isArray(doc.harnesses)) throw new Error("Unexpected harness label file.");
   const seen = new Set<string>();
   for (const row of doc.harnesses as Record<string, unknown>[]) {
-    if (!row || !text(row.provider, /^[a-z]+$/) || !text(row.key, /^[a-f0-9]{64}$/) || typeof row.label !== "string" ||
+    if (!row || !text(row.provider, /^[a-z]+$/) || !text(row.key, /^[a-f0-9]{64}$/) || !text(row.label, /^(Claude|Codex|Antigravity) [A-Z]+$/) ||
         seen.has(row.provider + ":" + row.key) || seen.has("label:" + row.label)) {
       throw new Error("Unexpected or duplicate row in the harness label file.");
     }
@@ -412,8 +412,8 @@ const order = (a: HarnessWindow, b: HarnessWindow) =>
  * Merge a Trail run into the published dataset. A window keeps its place after
  * it ages out of the `--since` range. A window with the same harness and meter
  * whose reset falls within Trail's reset drift replaces it, unless the new row
- * starts later and covers less: a run that saw only the tail of a window must
- * not overwrite the whole window.
+ * starts higher on the meter and covers a smaller total: a run that saw only
+ * the tail of a window must not overwrite the whole window.
  */
 export function mergeHarnessWindows(
   previous: HarnessWindowsDataset,
@@ -442,9 +442,7 @@ export function mergeHarnessWindows(
   const same = (a: HarnessWindow, b: HarnessWindow) => a.harness === b.harness && a.meter === b.meter &&
     Math.abs(at(a.resetsAt) - at(b.resetsAt)) <= tolerance;
   const startsLater = (next: HarnessWindow, old: HarnessWindow) =>
-    next.usedStart > old.usedStart ||
-    ((old.firstAt !== undefined ? next.firstAt > old.firstAt : next.start > old.start) &&
-      (next.floorUsd ?? next.calls) < (old.floorUsd ?? old.calls));
+    next.usedStart > old.usedStart && (next.floorUsd ?? next.calls) < (old.floorUsd ?? old.calls);
   const truncated = incoming.filter(next => previous.windows.some(old => same(old, next) && startsLater(next, old)));
   incoming = incoming.filter(next => !truncated.includes(next));
   const kept = previous.windows.filter(old => !incoming.some(next => same(old, next)));

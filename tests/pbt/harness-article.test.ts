@@ -82,6 +82,19 @@ describe("per-harness article", () => {
     assert.ok(tables.length >= 5);
   });
 
+  it("reconciles the live tables with the December study without unverified attributions", () => {
+    const md = POST_SUBSCRIPTION_YIELDS.markdownBody;
+    const section = md.slice(md.indexOf("## How the live tables compare"), md.indexOf("## The December 2026 study"));
+    assert.match(section, /Claude B is the Fable-only subscription and Claude D the Max 5x\. Claude A and Claude C are the two mixed Ultra subscriptions; the published data doesn’t show which one is the \$2,076 observation\./);
+    assert.match(section, /Claude A, Claude C, and Claude D show \$659/);
+    assert.match(section, /about 16% above the top of the \$1,742 to \$2,073 range/);
+    assert.match(section, /ending December 19 at 21:57 UTC/);
+    assert.match(section, /What we checked/);
+    assert.match(section, /Codex C’s, with 266 of 55,748/);
+    assert.match(section, /one-off query of a copy of our Trail index on December 20/);
+    assert.doesNotMatch(section, /four Claude meters|We ruled out|inside the December Pro 200 range/);
+  });
+
   it("pins the article and publishes no harness key", () => {
     assert.equal(BLOG_NAV_ITEMS.filter(item => item.pinned).map(item => item.slug).join(), "subscription-yield-measured-locally");
     assert.equal(POST_SUBSCRIPTION_YIELDS.pinned, true);

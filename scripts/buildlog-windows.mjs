@@ -8,7 +8,7 @@
 // letters reach the committed dataset.
 
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import {
@@ -27,13 +27,14 @@ export const HARNESS_WINDOWS_PATH = "apps/web/src/data/blog/harness-windows.json
 const OVERLAP_SECS = 14 * 86_400;
 
 /**
- * The shared label file, unless the run reads a database copy (TRAIL_DB) or
- * saved output (--input): those get a scratch file so a trial run can't add
- * letters to the shared mapping. VAPORTOWN_HARNESS_LABELS overrides both.
+ * The shared label file, or null for a trial run: one that reads a database
+ * copy (TRAIL_DB) or saved output (--input) without naming a label file. A
+ * trial uses fresh scratch files so it can't change the shared letters or the
+ * published dataset. VAPORTOWN_HARNESS_LABELS names the shared file.
  */
 export function defaultLabelsPath(env = process.env, { input } = {}) {
   if (env.VAPORTOWN_HARNESS_LABELS) return resolve(env.VAPORTOWN_HARNESS_LABELS);
-  if (input || env.TRAIL_DB) return join(tmpdir(), "vaportown-harness-labels.scratch.json");
+  if (input || env.TRAIL_DB) return null;
   const home = env.HOME ? resolve(env.HOME) : homedir();
   const state = env.XDG_STATE_HOME ? resolve(env.XDG_STATE_HOME) : join(home, ".local", "state");
   return join(state, "vaportown", "buildlog", "harness-labels.json");
@@ -77,20 +78,29 @@ export function runTrailQuotaWindows(trail, since, env = process.env) {
  *   trailBin   Trail command or { command, argsPrefix } (default: vapor trail, vapor-trail, trail)
  *   input      Path to a saved `trail quota-windows` JSON instead of running Trail
  *   since      Unix seconds for --since (default: two weeks before the newest published window)
- *   labelsPath Private label table (default: $XDG_STATE_HOME/vaportown/buildlog/harness-labels.json)
+ *   labelsPath Private label table (default: $XDG_STATE_HOME/vaportown/buildlog/harness-labels.json;
+ *              a trial with TRAIL_DB or input and no labels uses scratch files instead)
  *   log        Logger
  */
 export function syncHarnessWindows(root, { trailBin, input, since, labelsPath, log = console.log, env = process.env } = {}) {
   if (since !== undefined && (!Number.isSafeInteger(since) || since < 0)) throw new Error("--since takes a Unix time in whole seconds.");
   labelsPath ??= defaultLabelsPath(env, { input });
-  const destination = join(root, HARNESS_WINDOWS_PATH);
-  const previous = existsSync(destination)
-    ? parseHarnessWindowsDataset(JSON.parse(readFileSync(destination, "utf8")))
+  const trial = labelsPath === null;
+  const scratch = trial ? mkdtempSync(join(tmpdir(), "vaportown-harness-trial-")) : null;
+  if (trial) labelsPath = join(scratch, "harness-labels.json");
+  const destination = trial ? join(scratch, "harness-windows.json") : join(root, HARNESS_WINDOWS_PATH);
+  const published = join(root, HARNESS_WINDOWS_PATH);
+  const previous = !trial && existsSync(published)
+    ? parseHarnessWindowsDataset(JSON.parse(readFileSync(published, "utf8")))
     : EMPTY_HARNESS_WINDOWS;
   const labels = readLabels(labelsPath);
-  if (previous.windows.length && !labels.harnesses.length) {
-    throw new Error(`The private harness labels at ${labelsPath} are missing, but the dataset already has published windows. ` +
-      "Restore the label file before refreshing so each harness keeps its letter.");
+  // Check the file as read, before any letter is assigned or saved: a stale
+  // file would otherwise hand a published letter to a different harness.
+  const known = new Set(labels.harnesses.map(row => row.label));
+  const missing = [...new Set(previous.windows.map(w => w.harness))].filter(label => !known.has(label));
+  if (missing.length) {
+    throw new Error(`The private harness labels at ${labelsPath} lack ${missing.length} published harness(es). ` +
+      "Restore the full label file before refreshing so each harness keeps its letter.");
   }
   let raw;
   if (input) {
@@ -104,14 +114,15 @@ export function syncHarnessWindows(root, { trailBin, input, since, labelsPath, l
     }
   }
   const nextLabels = assignHarnessLabels(labels, raw);
-  if (nextLabels.harnesses.length !== labels.harnesses.length) writeLabels(labelsPath, nextLabels);
   const dataset = mergeHarnessWindows(previous, raw, nextLabels);
+  if (nextLabels.harnesses.length !== labels.harnesses.length) writeLabels(labelsPath, nextLabels);
   const bytes = JSON.stringify(dataset, null, 2) + "\n";
   if (!existsSync(destination) || readFileSync(destination, "utf8") !== bytes) {
     mkdirSync(dirname(destination), { recursive: true });
     writeAtomic(destination, bytes, 0o644);
   }
   const qualifying = dataset.windows.filter(w => w.estimateUsd !== null).length;
-  log(`Harness windows: ${dataset.windows.length} published (${qualifying} with a full-window estimate), as of ${dataset.asOf ?? "no data"}.`);
-  return { skipped: false, dataset };
+  log(`Harness windows: ${dataset.windows.length} ${trial ? "in a trial" : "published"} (${qualifying} with a full-window estimate), as of ${dataset.asOf ?? "no data"}.` +
+    (trial ? ` Trial files: ${scratch}. Pass --labels to refresh the published dataset.` : ""));
+  return { skipped: false, dataset, trial, output: destination, labelsPath };
 }

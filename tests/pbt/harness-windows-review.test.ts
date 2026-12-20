@@ -4,7 +4,7 @@
 // Regressions from the review of vaportown/vaportown#546.
 
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
@@ -13,12 +13,13 @@ import {
   HARNESS_LABELS_SCHEMA,
   assignHarnessLabels,
   mergeHarnessWindows,
+  parseHarnessLabels,
   parseTrailQuotaWindows,
   type HarnessLabels,
   type TrailQuotaWindow,
   type TrailQuotaWindows,
 } from "../../packages/domain/src/harness-windows.ts";
-import { defaultLabelsPath, syncHarnessWindows } from "../../scripts/buildlog-windows.mjs";
+import { HARNESS_WINDOWS_PATH, defaultLabelsPath, syncHarnessWindows } from "../../scripts/buildlog-windows.mjs";
 import { estimatesSection, benchmarkComparison } from "../../apps/web/src/data/blog/harness-report.ts";
 
 const DAY = 86_400;
@@ -133,5 +134,55 @@ describe("review of #546", () => {
     assert.notEqual(defaultLabelsPath({ HOME: "/home/x", TRAIL_DB: "/tmp/copy.sqlite3" }), real);
     assert.notEqual(defaultLabelsPath({ HOME: "/home/x" }, { input: "/tmp/w.json" }), real);
     assert.equal(defaultLabelsPath({ HOME: "/home/x", VAPORTOWN_HARNESS_LABELS: "/l.json" }), "/l.json");
+  });
+});
+
+describe("re-review of #546", () => {
+  function published() {
+    const root = temp();
+    mkdirSync(join(root, "apps/web/src/data/blog"), { recursive: true });
+    const labelsPath = join(temp(), "labels.json");
+    const input = join(temp(), "first.json");
+    writeFileSync(input, JSON.stringify(run([1, 2, 3, 4].map(n => window({ account: key(n), first_at: T0 + n * 60 })))));
+    syncHarnessWindows(root, { input, labelsPath, log: () => {} });
+    return { root, labelsPath };
+  }
+
+  it("refuses a stale label file before assigning or saving any letter", () => {
+    const { root, labelsPath } = published();
+    const full = JSON.parse(readFileSync(labelsPath, "utf8"));
+    const stale = JSON.stringify({ ...full, harnesses: full.harnesses.slice(0, 2) }, null, 2) + "\n";
+    writeFileSync(labelsPath, stale);
+    const dataset = readFileSync(join(root, HARNESS_WINDOWS_PATH), "utf8");
+    // The run sees harness 4 before harness 3, so a late check would save 4 as "Claude C".
+    const input = join(temp(), "second.json");
+    writeFileSync(input, JSON.stringify(run([window({ account: key(4), first_at: T0 }), window({ account: key(3), first_at: T0 + 60 })])));
+    assert.throws(() => syncHarnessWindows(root, { input, labelsPath, log: () => {} }), /label/);
+    assert.equal(readFileSync(labelsPath, "utf8"), stale);
+    assert.equal(readFileSync(join(root, HARNESS_WINDOWS_PATH), "utf8"), dataset);
+  });
+
+  it("runs a trial without --labels on scratch files and leaves the published dataset alone", () => {
+    const { root } = published();
+    const before = readFileSync(join(root, HARNESS_WINDOWS_PATH), "utf8");
+    const input = join(temp(), "trial.json");
+    writeFileSync(input, JSON.stringify(run([window({ account: key(9) })])));
+    const env = { HOME: temp() };
+    const a = syncHarnessWindows(root, { input, env, log: () => {} });
+    const b = syncHarnessWindows(root, { input, env, log: () => {} });
+    assert.equal(readFileSync(join(root, HARNESS_WINDOWS_PATH), "utf8"), before);
+    assert.ok(a.trial && b.trial && a.output !== b.output && a.labelsPath !== b.labelsPath);
+    assert.equal(a.dataset.windows[0]!.harness, "Claude A");
+  });
+
+  it("rejects a label outside the public format", () => {
+    assert.throws(() => parseHarnessLabels({ schema: HARNESS_LABELS_SCHEMA, harnesses: [{ provider: "anthropic", key: key(1), label: "claude a" }] }));
+    assert.throws(() => parseHarnessLabels({ schema: HARNESS_LABELS_SCHEMA, harnesses: [{ provider: "anthropic", key: key(1), label: key(1) }] }));
+  });
+
+  it("lets a row that starts higher replace a published one when it covers a larger total", () => {
+    const first = project(run([window({ first_used: 0, priced_fuel: 10_000 })]));
+    const next = mergeHarnessWindows(first.dataset, run([window({ first_used: 5, priced_fuel: 50_000 })]), first.labels);
+    assert.deepEqual(next.windows.map(w => [w.usedStart, w.floorUsd]), [[5, 500]]);
   });
 });
