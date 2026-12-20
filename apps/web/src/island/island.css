@@ -227,7 +227,7 @@ button { border-radius: 7px; }
 #destinations small { font-size: 12px; opacity: .82; }
 #sail { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
 #sail label { flex: 1; white-space: nowrap; }
-#seed { font: inherit; width: 8em; height: 44px; border: 1px solid var(--edge); background: #112027; border-radius: 6px; padding: 6px; }
+#seed { font-size: inherit; line-height: inherit; width: 8em; height: 44px; border: 1px solid var(--edge); background: #112027; border-radius: 6px; padding: 6px; }
 #chart button { font-size: 14px; }
 #chart button:disabled { opacity: .58; cursor: default; }
 #dash { right: var(--gap); top: var(--gap); padding: 8px; display: grid; gap: 4px; width: 168px; }
