@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 import fc from "fast-check";
 import { boxes, boxFloats, mostBoxes } from "../../apps/web/src/island/animals.ts";
 import { Act, beastInts, brush, characterLink, clock, seedOf, Y } from "../../apps/web/src/island/model.ts";
+import { coarsest, sharpness } from "../../apps/web/src/island/sharpness.ts";
 import { encode, initial } from "../../apps/web/src/world/score.ts";
 
 describe("living island page", () => {
@@ -67,5 +68,25 @@ describe("living island page", () => {
       }),
     );
     assert.equal(boxes(new Int32Array(beastInts - 1), 0, out), 0);
+  });
+
+  it("trades sharpness for speed only when that helps", () => {
+    const play = (frames: number, cost: (px: number, i: number) => number) => {
+      const next = sharpness(), seen: number[] = [];
+      let px = 2;
+      for (let i = 0; i < frames; i++) seen.push((px = next(cost(px, i), px)));
+      return seen;
+    };
+    // A 30 Hz display and a 60 Hz display stay sharp.
+    assert.ok(play(5000, () => 33.4).every((px) => px === 2));
+    assert.ok(play(5000, () => 16.7).every((px) => px === 2));
+    // Slow for a reason pixels cannot fix: one trial, then back.
+    assert.equal(play(5000, () => 60).at(-1), 2);
+    assert.ok(Math.max(...play(5000, () => 60)) === 3);
+    // A slow graphics chip settles where it can keep up.
+    const chip = play(2000, (px) => Math.max(16.7, 400 / px ** 2));
+    assert.ok(chip.at(-1)! >= 4 && chip.at(-1)! < coarsest);
+    // Sharpness returns after a temporary slowdown.
+    assert.equal(play(6000, (px, i) => (i < 400 ? 300 / px ** 2 : 16.7)).at(-1), 2);
   });
 });

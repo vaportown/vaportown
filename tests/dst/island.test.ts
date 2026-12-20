@@ -67,3 +67,28 @@ test("commands replay exactly, keep all the water and report every changed voxel
     assert.equal(wrong, 0, `seed ${seed}`);
   }
 });
+
+test("the shipped module plays the same scene as its Rust source", () => {
+  const w = open(5);
+  for (let i = 0; i < 150; i++) {
+    if (i === 10) w.command(Act.earthquake, 0, 0, 0, 0);
+    if (i === 20) w.command(Act.storm, 0, 0, 0, 0);
+    if (i === 30) w.command(Act.lava, 190, 90, 190, 5);
+    w.step();
+  }
+  const want = readFileSync(new URL("../../scripts/island/digest.txt", import.meta.url), "utf8").trim();
+  assert.equal(String(w.digest() >>> 0), want);
+});
+
+test("the island survives material stacked to the top with lightning and birds", () => {
+  const w = open(2);
+  for (let i = 0; i < 600; i++) {
+    if (i < 200) w.command(Act.rock, 150, Y - 4 - (i % 20), 138, 10);
+    if (i % 40 === 0) w.command(Act.lightning, 150, 0, 138, 0);
+    if (i % 100 === 0) w.command(Act.rock, 200, Y - 4, Z - 1, 10);
+    if (i % 100 === 50) w.command(Act.lightning, 200, 0, Z - 1, 0);
+    w.step();
+  }
+  w.look();
+  assert.equal(new Int32Array(w.memory.buffer, w.stat(), 32)[Stat.drift], 0);
+});

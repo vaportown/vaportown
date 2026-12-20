@@ -133,6 +133,14 @@ for (const [path, want] of [["/world/?model=scan", "/world/characters/?model=sca
   await p.locator("#character").waitFor();
   await p.context().close();
 }
+// So does a character link pasted over an open island.
+const pasted = await open("/world/?hold=1", { width: 1000, height: 700 });
+await ready(pasted);
+await pasted.evaluate(() => {
+  location.hash = "#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0";
+});
+await pasted.waitForURL(at("/world/characters/?hold=1#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0"));
+await pasted.context().close();
 await browser.close();
 assert.deepEqual(errors, []);
 console.log(`${kit ? "webkit" : "chromium"}: the island walk passed at ${base.origin}`);

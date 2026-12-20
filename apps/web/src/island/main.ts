@@ -3,11 +3,17 @@
 
 import { Act, characterLink, clock, seedOf, Stat, ticksPerSecond, X, Y, Z, type Command, type Reply, type View } from "./model";
 import { Renderer } from "./render";
+import { sharpness } from "./sharpness";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const moved = characterLink(location.search, location.hash);
 if (moved) location.replace(moved);
 else run();
+// A character link pasted over an open island changes only the fragment.
+addEventListener("hashchange", () => {
+  const to = characterLink(location.search, location.hash);
+  if (to) location.replace(to);
+});
 
 function run() {
   const canvas = byId<HTMLCanvasElement>("view"), notice = byId("notice"), dial = byId<HTMLCanvasElement>("dial");
@@ -36,6 +42,7 @@ function run() {
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     broken = true;
+    worker.terminate();
     fail("The graphics driver restarted. Reload to see the island.");
   });
 
@@ -194,7 +201,8 @@ function run() {
   }
 
   // ---- frames ----
-  let last = performance.now(), slow = 16;
+  const sharpen = sharpness();
+  let last = performance.now();
   const fixed = Number(new URLSearchParams(location.search).get("px"));
   if (fixed >= 1 && fixed <= 8) pic.px = Math.round(fixed);
   const keep = (a: number[], n: number) => {
@@ -227,15 +235,7 @@ function run() {
     }
     pic.draw(now, rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0);
     if (state.view && state.frames++ % 6 === 0) panel(state.view.stat);
-    // Trade sharpness for speed when a device falls behind.
-    if (!fixed && state.frames > 90 && gap < 500) {
-      slow = slow * 0.95 + gap * 0.05;
-      if (slow > 30 && pic.px < 7) {
-        pic.px++;
-        slow = 16;
-        state.frames = 1;
-      }
-    }
+    if (!fixed && state.view && gap < 500) pic.px = sharpen(gap, pic.px);
     requestAnimationFrame(frame);
   }
   choose(-1);

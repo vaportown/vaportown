@@ -70,7 +70,7 @@ pub struct W {
     surf: Vec<u8>, deep: Vec<u8>, lev: Vec<i32>, qx: Vec<i32>, qz: Vec<i32>, mx: Vec<i32>, mz: Vec<i32>,
     out: Vec<i32>, gain: Vec<i32>, foam: Vec<u8>, stale: Vec<u8>, stales: Vec<u32>,
     roofed: Vec<u32>, roof_at: usize, seen: Vec<u8>, round: u8, queue: Vec<u32>,
-    meadow: Vec<u8>, spring: usize,
+    meadow: Vec<u8>, spring: usize, searched: usize,
     beasts: Vec<Beast>, sheet: Vec<[i16; 2]>, pack: Vec<u8>, hit: [i32; 8],
     parts: Vec<P>, trees: Vec<Tree>,
     held: [i64; 16], count: [i64; 16],
@@ -126,7 +126,7 @@ impl W {
             qx: vec![0; X * Z], qz: vec![0; X * Z], mx: vec![0; X * Z], mz: vec![0; X * Z],
             out: vec![0; X * Z], gain: vec![0; X * Z], foam: vec![0; X * Z], stale: vec![0; X * Z], stales: vec![],
             roofed: vec![u32::MAX; TN], roof_at: 0, seen: vec![0; N], round: 0, queue: vec![],
-            meadow: vec![0; X * Z], spring: 0,
+            meadow: vec![0; X * Z], spring: 0, searched: 0,
             beasts: vec![], sheet: vec![[0; 2]; X * Z], pack: vec![], hit: [0; 8],
             parts: Vec::with_capacity(PMAX), trees: Vec::with_capacity(1024),
             held: [0; 16], count: [0; 16], ext: 0,
@@ -465,7 +465,9 @@ impl W {
                 let (x, y, z) = ((tx * T + dx) as i32, (ty * T + j) as i32, (tz * T + dz) as i32);
                 let i = ix(x, y, z);
                 let m = self.c[i][0];
-                if m == AIR || m == ROCK || m == GLASS || self.stamp[i] == self.tick as u8 { continue }
+                if m == AIR || m == ROCK || m == GLASS { continue }
+                // The stamp wraps, so a skipped cell may not have moved. Look again next tick.
+                if self.stamp[i] == self.tick as u8 { self.next[t] = 1; continue }
                 self.cell(x, y, z, m, self.c[i][1]);
             } } }
         } } }
@@ -650,7 +652,8 @@ impl W {
                 if n == 0 { continue }
                 let drop = self.lev[a] - self.lev[b];
                 self.gain[a] -= n;
-                if drop > 4 * DROP && n > 8 && self.parts.len() < PMAX / 2 {
+                let ledge = (self.surf[a] as i32 - self.deep[a] as i32) * DROP > self.lev[b];
+                if ledge && drop > 4 * DROP && n > 8 && self.parts.len() < PMAX / 2 {
                     // Water leaves a ledge as spray and lands on its own.
                     let (x, z) = ((b % X) as i32, (b / X) as i32);
                     let y = (self.lev[a] / DROP).min(Y as i32 - 1);
@@ -735,7 +738,9 @@ impl W {
     // Pressure. Water under a roof links the open surfaces it touches, and the
     // highest of them feeds the lowest. This fills tunnels and levels siphons.
     fn siphon(&mut self) {
+        self.searched = 0;
         for _ in 0..TN / 12 {
+            if self.searched > 20_000 { break }
             self.roof_at = (self.roof_at + 1) % TN;
             let i = self.roofed[self.roof_at];
             if i == u32::MAX { continue }
@@ -750,6 +755,7 @@ impl W {
             let (mut high, mut low) = ((i32::MIN, 0usize), (i32::MAX, 0usize, false));
             let mut n = 0;
             while n < self.queue.len() && n < 5000 {
+                self.searched += 1;
                 let i = self.queue[n] as usize; n += 1;
                 let (x, y, z) = at(i);
                 let k = x as usize + z as usize * X;
@@ -933,7 +939,7 @@ impl W {
         }
         b.x = (b.x + b.vx + self.u[t] * 2).clamp(512, X as i32 * 256 - 512);
         b.z = (b.z + b.vz + self.w[t] * 2).clamp(512, Z as i32 * 256 - 512);
-        b.y = (b.y + b.vy).clamp(roof * 256, Y as i32 * 256 - 600);
+        b.y = (b.y + b.vy).clamp((roof * 256).min(Y as i32 * 256 - 600), Y as i32 * 256 - 600);
         true
     }
     fn fish(&mut self, b: &mut Beast, me: usize, count: i32) -> bool {
@@ -1214,7 +1220,7 @@ impl W {
             match self.get(p, q, r) {
                 SAND => self.turn(p, q, r, GLASS, 0),
                 LEAF | WOOD | GRASS => self.ignite(p, q, r),
-                SOIL | ROCK if a == 0 && c == 0 && b > -2 => { let d = [self.below(500) - 250, 600, self.below(500) - 250]; self.throw(p, q, r, d) }
+                SOIL | ROCK if a == 0 && c == 0 && b > -2 && inside(p, q, r) => { let d = [self.below(500) - 250, 600, self.below(500) - 250]; self.throw(p, q, r, d) }
                 _ => {}
             }
         } } }
@@ -1540,6 +1546,46 @@ mod tests {
         assert_eq!(w.count[GRASS as usize], 400);
         assert!(wet > 400 * 60 + 5000, "{wet}");
         assert_eq!(held, w.total());
+    }
+    #[test] fn a_bird_crosses_a_column_that_reaches_the_top() {
+        let mut w = tank();
+        for top in [125, 126, 127, 128] {
+            for y in 0..top { w.set(100, y, 100, ROCK, 0) }
+            w.beasts = vec![Beast { x: 100 * 256, y: 120 * 256, z: 100 * 256, kind: BIRD, food: 700, ..Default::default() }];
+            w.live();
+            assert_eq!(w.beasts.len(), 1);
+            assert!(w.beasts[0].y < Y as i32 * 256);
+        }
+    }
+    #[test] fn lightning_on_a_full_column_stays_inside_the_world() {
+        for z in [100, Z as i32 - 1] {
+            let mut w = tank();
+            for y in 0..Y as i32 { w.set(100, y, z, ROCK, 0) }
+            if z + 1 < Z as i32 { w.set(100, 0, z + 1, ROCK, 0) }
+            w.strike(100, z);
+            if z + 1 < Z as i32 { assert_eq!(w.get(100, 0, z + 1), ROCK) }
+            assert_eq!(w.get(100, Y as i32 - 1, z), AIR);
+        }
+    }
+    #[test] fn nothing_freezes_when_the_tick_wraps() {
+        let mut w = tank();
+        w.tick = 767;
+        for z in 30..34 { for x in 30..34 { for y in 10..14 { w.set(x, y, z, FIRE, 60) } } }
+        w.set(50, 30, 50, SAND, 0);
+        for _ in 0..2000 { w.tick += 1; w.cells(); w.fly() }
+        assert_eq!(w.count[FIRE as usize], 0);
+        assert_eq!(w.get(50, 10, 50), SAND);
+    }
+    // The site test plays the same scene on the checked in module.
+    #[test] fn the_shipped_module_matches_this_source() {
+        let mut w = W::new(5);
+        for i in 0..150 { if i == 10 { w.command(21, 0, 0, 0, 0) } if i == 20 { w.command(22, 0, 0, 0, 0) } if i == 30 { w.command(6, 190, 90, 190, 5) } w.step() }
+        assert_eq!(w.digest().to_string(), include_str!("digest.txt").trim());
+    }
+    #[test] fn a_roofed_sea_searches_a_bounded_number_of_cells() {
+        let mut w = W::new(1);
+        for z in 0..Z as i32 { for x in 0..X as i32 { if w.top(x, z) == SEA { w.set(x, SEA, z, ROCK, 0) } } }
+        for _ in 0..30 { w.step(); assert!(w.searched <= 25_000, "{}", w.searched) }
     }
     #[test] fn an_offshore_quake_floods_dry_land() {
         let mut w = W::new(1);

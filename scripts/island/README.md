@@ -12,7 +12,7 @@ The world is 384 by 128 by 384 voxels. A [Rust program](core.rs) with no imports
 | Pressure | Water under a roof joins the open surfaces it touches. The highest one feeds the lowest, so tunnels fill and two shafts settle at one level. |
 | River | Deep water rises at a spring on the mountain and runs to the sea. Fast, shallow water moves the bed. Plants hold it. |
 | Air | Wind, heat, vapor, cloud, and smoke move through cells of 8 voxels. Warm air holds more vapor. Cooled vapor becomes cloud, then rain. |
-| Sand and soil | Both hold moisture. Dry sand blows into dunes. Soil slides when it loses support. |
+| Sand and soil | Both hold moisture. Dry sand blows into dunes. Soil falls when nothing is below it, and an earthquake makes slopes slide. |
 | Plants | Grass and trees grow only where roots find water. Fire follows dry fuel and wind. |
 | Animals | Deer graze, rest at night, and run from fire. Birds flock, perch in storms, and drop seeds. Fish school and follow currents. New arrivals replace a kind that gets too rare. |
 | Shocks | An earthquake loosens slopes and lifts the sea offshore. Lightning starts fires and turns sand to glass. Lava burns, then cools to rock. |
@@ -26,15 +26,15 @@ The waves use shallow water rules, so they cannot curl over. Snow is a color on 
 Use the stable Rust version that built the checked-in module, 1.98.1, with the `wasm32-unknown-unknown` target. Run these commands from the site root.
 
 ```sh
-work=$(mktemp -d)
-rustup run 1.98.1 rustc --edition 2021 --test -O -C overflow-checks=yes -A dead_code scripts/island/core.rs -o "$work/island"
-"$work/island"
-"$work/island" --ignored --nocapture long_run
+sh scripts/island/test.sh
+sh scripts/island/test.sh --ignored --nocapture long_run
 rustup run 1.98.1 sh scripts/island/build.sh
 node --import tsx --test tests/pbt/island.test.ts tests/dst/island.test.ts
 ```
 
-The Rust tests cover a wave that crosses a tank and returns, two shafts joined by a tunnel, an earthquake that floods dry land, rain on a meadow, exact replay, and the water total through every disaster. `long_run` prints four island days.
+The Rust tests cover a wave that crosses a tank and returns, two shafts joined by a tunnel, an earthquake that floods dry land, rain on a meadow, columns that reach the top of the world, exact replay, and the water total through every disaster. `long_run` prints four island days. CI runs them on every pull request.
+
+One Rust test and one site test play the same scene and compare it with [digest.txt](digest.txt), so a change to the source needs a rebuilt module. When a change is meant to alter the island, the Rust test prints the new value to put there.
 
 To walk the page, build the site, start `node scripts/serve-cloud-journeys.mjs`, and set `VAPOR_URL` to the address it prints. Set `OUT_DIR` to a temporary directory to save screenshots.
 
