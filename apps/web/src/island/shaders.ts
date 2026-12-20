@@ -48,6 +48,7 @@ uint vox(ivec3 c){
 }
 bool thing(uint m){return m>1u&&m<32u;}
 bool leaf(uint m){return m>7u&&m<16u;}
+bool wood(uint m){return m>2u&&m<6u;}
 vec3 face(vec3 f){vec3 q=abs(f);return q.x>q.y&&q.x>q.z?vec3(sign(f.x),0,0):q.y>q.z?vec3(0,sign(f.y),0):vec3(0,0,sign(f.z));}
 // Leaves in the way of the sun dim it a little at a time.
 float veil;
@@ -97,7 +98,8 @@ Hit march(vec3 o,vec3 d,float t0,float t1,int limit,bool wet,float crisp,bool so
           }
         }
       }
-      if(thing(m)){
+      // Light that leaves a rounded edge starts inside that edge's own voxel.
+      if(thing(m)&&!(wood(m)&&crisp<=0.&&t<=t0+1e-3)){
         if(soft&&leaf(m)){veil*=exp(-.34*(tn-t));if(veil<.04){h.k=VOX;h.t=t;h.m=m;return h;}}
         else{
           bool hit=true,loose=crisp>0.&&leaf(m)&&t*crisp<1.7;float th=t;vec3 mid=v+.5;
@@ -108,6 +110,17 @@ Hit march(vec3 o,vec3 d,float t0,float t1,int limit,bool wet,float crisp,bool so
               vec3 mc=floor((o+d*x+in3)*k4);
               if(length((mc+.5)/k4-tuft)+h3(mc+.5)*.4<plump){hit=true;th=x;mid=(mc+.5)/k4;break;}
               vec3 ee=((mc+up)/k4-o)*inv;x=max(min(min(ee.x,ee.y),ee.z),x+1e-4);
+            }
+          }
+          else if(crisp>0.&&wood(m)&&t*crisp<.34){
+            // Round off the sides of a trunk that stand in the open, and roughen them into bark.
+            vec3 a0=vec3(!wood(vox(c-ivec3(1,0,0))),!wood(vox(c-ivec3(0,1,0))),!wood(vox(c-ivec3(0,0,1)))),a1=vec3(!wood(vox(c+ivec3(1,0,0))),!wood(vox(c+ivec3(0,1,0))),!wood(vox(c+ivec3(0,0,1))));
+            hit=false;float x=t;
+            for(int k=0;k<28&&x<tn;k++){
+              vec3 mc=floor((o+d*x+in3)*8.),f=(mc+.5)/8.-mid,e1=abs(f)*mix(a0,a1,step(0.,f));
+              float bark=h3(vec3(mc.x,floor(mc.y/5.+h2(mc.xz)*3.),mc.z));
+              if(length(e1)<.56-.16*step(.55,bark)){hit=true;th=x;mid=(mc+.5)/8.;break;}
+              vec3 ee=((mc+up)/8.-o)*inv;x=max(min(min(ee.x,ee.y),ee.z),x+1e-4);
             }
           }
           if(hit){h.n=face(o+d*th-mid);h.t=th;h.k=VOX;h.m=m;return h;}
