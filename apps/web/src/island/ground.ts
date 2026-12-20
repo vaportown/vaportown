@@ -71,15 +71,26 @@ export class Ground implements Terrain {
     const depth = wet ? level + (total / wet) * fill - ground : 0;
     return { ground, water: depth > 0.16 ? depth : 0, flowX, flowZ, road: (cover?.[at + 1] ?? 0) >> 4, sand: (cover?.[at] ?? 0) / 255 };
   }
-  /** Find open air above the eye. Include the rest of a crown even if one
-   * voxel inside it happens to be empty. */
+  /** Leave space around the eye so that a wall or leaf cannot graze the lens.
+   * Scan all touched columns together. As the floor rises, keep checking for
+   * the rest of the crown, including across small gaps between branches. */
   clearance(x: number, y: number, z: number) {
-    if (x < 0 || z < 0 || x >= this.side || z >= this.side) return sea + 1;
+    const r = .38;
+    if (x < -r || z < -r || x >= this.side + r || z >= this.side + r) return sea + 1;
     const s = this.surface(x, z);
-    let h = s.ground + s.water + 1.4;
+    let h = s.ground + s.water;
+    for (let i = 0; i < 4; i++) {
+      const corner = this.surface(x + (i & 1 ? r : -r), z + (i & 2 ? r : -r));
+      h = Math.max(h, corner.ground + corner.water);
+    }
+    h += 1.4;
+    const left = Math.floor(x - r), right = Math.floor(x + r);
+    const back = Math.floor(z - r), front = Math.floor(z + r);
     for (let k = Math.floor(Math.max(h - 1.4, y - 1)); k < Math.min(Y, Math.max(y, h) + 3); k++) {
-      const m = this.voxel(x, k, z);
-      if (m > 1 && m < 32) h = Math.max(h, k + 2);
+      for (let v = back; v <= front; v++) for (let u = left; u <= right; u++) {
+        const m = this.voxel(u, k, v);
+        if (m > 1 && m < 32) h = Math.max(h, k + 2);
+      }
     }
     return h;
   }

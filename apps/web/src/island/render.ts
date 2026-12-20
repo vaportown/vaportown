@@ -404,7 +404,9 @@ export class Renderer {
     const read = (unit: keyof typeof Unit, t: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + Unit[unit]); gl.bindTexture(gl.TEXTURE_2D, t); };
     const before = (p: Program) => {
       const was = this.last ?? this;
-      gl.uniform3fv(p.u("PO"), was.O);
+      // Preserve subpixel motion near a surface even at the far end of
+      // the island. Subtract the two origins before converting to floats.
+      gl.uniform3f(p.u("eyeDelta"), this.O[0] - was.O[0], this.O[1] - was.O[1], this.O[2] - was.O[2]);
       gl.uniform3fv(p.u("PR"), was.R);
       gl.uniform3fv(p.u("PU"), was.U);
       gl.uniform3fv(p.u("PD"), was.D);

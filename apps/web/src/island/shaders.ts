@@ -33,7 +33,7 @@ vec3 sky(vec3 d,float lod){return textureLod(SK,skyuv(d),lod).rgb;}
 // One traversal serves sight, shadow, reflection and refraction.
 const march = /* glsl */ `
 const int AIR=0,LAND=1,WATER=2,VOX=3;
-struct Hit{float t;int k;uint m;vec3 n;};
+struct Hit{float t;int k;uint m;vec3 n;vec3 leafCenter;};
 ivec2 cl(ivec2 c){return clamp(c,ivec2(0),ivec2(int(N)-1));}
 // Ground and water levels at the four corners of a square, in voxels.
 void corners(vec2 p,out vec4 g,out vec4 w){
@@ -54,10 +54,35 @@ bool thing(uint m){return m>1u&&m<32u;}
 bool leaf(uint m){return m>7u&&m<16u;}
 bool wood(uint m){return m>2u&&m<6u;}
 vec3 face(vec3 f){vec3 q=abs(f);return q.x>q.y&&q.x>q.z?vec3(sign(f.x),0,0):q.y>q.z?vec3(0,sign(f.y),0):vec3(0,0,sign(f.z));}
+vec3 tuftCenter(vec3 v){return v+.5+(vec3(h3(v+.3),h3(v+7.7),h3(v+13.1))-.5)*.5;}
+// One grid at every zoom. Walk the eighths inside this voxel in local
+// coordinates so a grazing ray never skips a leaf or repeats a boundary.
+bool tuft(vec3 v,vec3 o,vec3 d,vec3 inv,float t,float end,out float th,out vec3 mid){
+  vec3 center=tuftCenter(v)-v,dir=sign(d);
+  float radius=.41+.4*h3(v+21.9);
+  vec3 start=clamp((o-v)+d*t,0.,1.)*8.;
+  vec3 cell=clamp(floor(start+dir*.0005),0.,7.);
+  vec3 edge=(cell+step(0.,d)-start)*inv*.125;
+  float dt=0.;
+  // Up to seven crossings on each axis, plus the first cell.
+  for(int i=0;i<22;i++){
+    vec3 local=(cell+.5)*.125;
+    if(length(local-center)+h3(v*8.+cell+.5)*.32<radius){
+      mid=v+local;th=t+dt;return true;
+    }
+    dt=min(min(edge.x,edge.y),edge.z);
+    if(dt>=end-t)break;
+    vec3 axes=step(edge,vec3(dt));
+    cell+=axes*dir;
+    if(any(lessThan(cell,vec3(0)))||any(greaterThan(cell,vec3(7))))break;
+    edge+=axes*abs(inv)*.125;
+  }
+  return false;
+}
 // Leaves in the way of the sun dim it a little at a time.
 float veil;
 Hit march(vec3 o,vec3 d,float t0,float t1,int limit,bool wet,float crisp,bool soft){
-  Hit h;h.k=AIR;h.t=t1;h.m=0u;h.n=-d;veil=1.;
+  Hit h;h.k=AIR;h.t=t1;h.m=0u;h.n=-d;h.leafCenter=vec3(0);veil=1.;
   d+=vec3(equal(d,vec3(0)))*1e-6;
   // Look a hair past each boundary on every axis. A ray almost parallel to a side
   // would otherwise stop on it.
@@ -106,16 +131,8 @@ Hit march(vec3 o,vec3 d,float t0,float t1,int limit,bool wet,float crisp,bool so
       if(thing(m)&&!(wood(m)&&crisp<=0.&&t<=t0+1e-3)){
         if(soft&&leaf(m)){veil*=exp(-.34*(tn-t));if(veil<.04){h.k=VOX;h.t=t;h.m=m;return h;}}
         else{
-          bool hit=true,loose=crisp>0.&&leaf(m)&&t*crisp<1.7;float th=t;vec3 mid=v+.5;
-          // Each voxel of foliage is a rough tuft of smaller ones, with gaps between tufts.
-          if(loose){
-            hit=false;float x=t,k4=t*crisp<.10?8.:5.;vec3 tuft=v+.5+(vec3(h3(v+.3),h3(v+7.7),h3(v+13.1))-.5)*.5;float plump=.42+.42*h3(v+21.9);
-            for(int k=0;k<20&&x<tn;k++){
-              vec3 mc=floor((o+d*x+in3)*k4);
-              if(length((mc+.5)/k4-tuft)+h3(mc+.5)*.4<plump){hit=true;th=x;mid=(mc+.5)/k4;break;}
-              vec3 ee=((mc+up)/k4-o)*inv;x=max(min(min(ee.x,ee.y),ee.z),x+1e-4);
-            }
-          }
+          bool hit=true;float th=t;vec3 mid=v+.5;
+          if(crisp>0.&&leaf(m))hit=tuft(v,o,d,inv,t,tn,th,mid);
           else if(crisp>0.&&wood(m)&&t*crisp<.34){
             // Round off the sides of a trunk that stand in the open, and roughen them into bark.
             vec3 a0=vec3(!wood(vox(c-ivec3(1,0,0))),!wood(vox(c-ivec3(0,1,0))),!wood(vox(c-ivec3(0,0,1)))),a1=vec3(!wood(vox(c+ivec3(1,0,0))),!wood(vox(c+ivec3(0,1,0))),!wood(vox(c+ivec3(0,0,1))));
@@ -127,7 +144,7 @@ Hit march(vec3 o,vec3 d,float t0,float t1,int limit,bool wet,float crisp,bool so
               vec3 ee=((mc+up)/8.-o)*inv;x=max(min(min(ee.x,ee.y),ee.z),x+1e-4);
             }
           }
-          if(hit){h.n=face(o+d*th-mid);h.t=th;h.k=VOX;h.m=m;return h;}
+          if(hit){h.n=face(o+d*th-mid);h.t=th;h.k=VOX;h.m=m;h.leafCenter=mid;return h;}
         }
       }
       if(m>31u&&wet&&d.y<0.){float y=v.y+float(m-31u)/96.;if(o.y+d.y*t>=y-.02){float x=(y-o.y)*inv.y;if(x<=tn&&x>=t-.02){h.t=max(x,t);h.k=WATER;return h;}}}
@@ -295,9 +312,18 @@ Skin voxel(uint m,vec3 p,vec3 n,float px){
       base*=1.+(.15*(grain-.5)+.14*(fine-.5)-.15*seams)*close;
     }
     s.c=base*(.91+.18*h3(vec3(c)));
-  }else if(m>=8u&&m<16u){
-    float k4=px<.10?8.:5.;n=normalize(n*.35+normalize(p-vec3(c)-.5+1e-3)*clamp(1.6-px,0.,1.)+1e-3);s.c=leafhue(m,p-n*.02)*mix(1.,.62+.76*h3(floor((p-n*.01)*k4)+.5),clamp(1.25-px,0.,1.));s.through=.8;s.rough=.75;
-    vec3 mj=floor((p-n*.01)*k4)+frame*.37;vec3 o=round3(ivec3(floor(p+(vec3(h3(mj),h3(mj+5.2),h3(mj+9.7))-.5)*2.6)));s.c*=mix(.45,1.,smoothstep(.2,1.9,length(o)+max(o.y,0.)*.5));s.n=normalize(n*mix(.42,.12,clamp(px*2.,0.,1.))+o*.62+vec3(0,.28,0));
+  }else if(leaf(m)){
+    // The same eighth keeps its pigment and its exposure to the sky. Fade
+    // fine contrast as it shrinks, leaving the shape of the crown intact.
+    vec3 v=vec3(c),outward=round3(c);
+    float detail=1.-smoothstep(.035,.19,px),branch=1.-smoothstep(.16,.88,px);
+    float light=smoothstep(.1,1.85,length(outward)+max(outward.y,0.)*.5);
+    float fleck=h3(floor(p*8.)+.5)-.5;
+    s.c=leafhue(m,v+.5)*mix(.54,1.,light)*(1.+.54*detail*fleck);
+    vec3 radial=p-tuftCenter(v);
+    radial/=max(length(radial),.16);
+    s.n=normalize(outward*.55+vec3(0,.38,0)+radial*branch*.42+n*(.05+.19*detail));
+    s.through=.8;s.rough=.75;
   }else if(m==3u)s.c=mix(vec3(.085,.060,.042),vec3(.15,.11,.078),h2(vec2(atan(p.z,p.x)*40.,floor(p.y*1.5)))*.5+fine*.5);
   else if(m==4u){float b=step(.78,h2(vec2(floor(p.y*3.),floor(p.x+p.z))));s.c=mix(vec3(.58,.56,.50),vec3(.08,.07,.06),b);}
   else if(m==5u)s.c=vec3(.020,.018,.017)*(1.+fine);
@@ -393,7 +419,8 @@ bool mince(vec3 o,vec3 d,inout float t,out vec3 n,out float blade,float px){
 vec3 shadeHit(Hit h,vec3 o,vec3 d,float px0,float rnd,bool main){
   float px=px0*h.t;vec3 p=o+d*h.t;
   vec3 n=h.n,ms=h.n;float mk=0.;Skin s;float blade=0.;
-  if(h.k==VOX){s=voxel(h.m,p,n,px);}
+  bool foliage=h.k==VOX&&leaf(h.m);
+  if(h.k==VOX){s=voxel(h.m,foliage?h.leafCenter:p,n,px);}
   else{
     bool flatside=dot(h.n,h.n)>.5;
     vec3 sm=slope(p.xz);
@@ -407,9 +434,13 @@ vec3 shadeHit(Hit h,vec3 o,vec3 d,float px0,float rnd,bool main){
     if(flatside){s.c=mix(s.c,vec3(.23,.20,.17)*(.7+.6*textureLod(NT,vec2(p.x+p.z,p.y*2.)/23.,0.).g),.8);s.n=n;}
   }
   vec3 q=p+n*(.06+h.t*.0007)+S*.03;if(h.k==LAND&&mk>0.)q.y=max(q.y,ground(q.xz)+.05);if(h.k==LAND)q.y+=blade>0.?.1:.04;
+  // Sunlight already attenuates along its path through the leaves. A
+  // random opaque probe inside the same tuft would blink between sky and
+  // deep shade. Use the measured crown exposure above for local shading.
+  if(foliage)q=p+S*.03;
   float sh=shade(q,n,main?900.:260.,main?110:40);
-  float open=openness(p+n*1.2);
-  if(main&&px<.8&&rnd>=0.){
+  float open=openness(p+(foliage?s.n:n)*1.2);
+  if(main&&!foliage&&px<.8&&rnd>=0.){
     // One short ray toward a random part of the sky finds the small dark places.
     float a=h2(gl_FragCoord.xy+frame*7.13)*6.2832,u=rnd;vec3 r=normalize(n*1.02+vec3(cos(a)*sqrt(1.-u*u),u*2.-1.,sin(a)*sqrt(1.-u*u)));
     Hit k=march(q,r,0.,9.,22,false,0.,false);open*=k.k==AIR?1.12:.42;
@@ -499,7 +530,7 @@ void main(){
 }`;
 
 /** Clouds, smoke and rain shafts at a lower resolution, as light and how much is let through. */
-export const mist = /* glsl */ `${top}${world}uniform sampler2D D,MS;uniform float murk,keep;uniform vec3 PO,PR,PU,PD;uniform vec2 ptan;${hashes}${sky}${clouds}
+export const mist = /* glsl */ `${top}${world}uniform sampler2D D,MS;uniform float murk,keep;uniform vec3 eyeDelta,PR,PU,PD;uniform vec2 ptan;${hashes}${sky}${clouds}
 in vec2 uv;out vec4 color;
 void main(){
   vec2 f=uv*2.-1.;vec3 d=normalize(CD+CR*f.x*tan2.x+CU*f.y*tan2.y);
@@ -536,7 +567,7 @@ void main(){
   }
   color=vec4(c,through);
   // Join with the last picture of the same part of the sky.
-  vec3 z=O+d*min(end,1400.)-PO;float w=dot(z,PD);vec2 old=vec2(dot(z,PR)/ptan.x,dot(z,PU)/ptan.y)/w*.5+.5;
+  vec3 z=eyeDelta+d*min(end,1400.);float w=dot(z,PD);vec2 old=vec2(dot(z,PR)/ptan.x,dot(z,PU)/ptan.y)/w*.5+.5;
   if(w>0.&&all(greaterThan(old,vec2(0)))&&all(lessThan(old,vec2(1))))color=mix(color,textureLod(MS,old,0.),keep*(1.-smoothstep(0.,.03,length(old-uv))*.5));
 }`;
 
@@ -593,7 +624,7 @@ void main(){vec3 p=vec3(uv,z);
  * Join this picture with the ones before it. Each frame looks from a slightly different
  * place inside the pixel, so edges and fine detail settle instead of shimmering.
  */
-export const settle = /* glsl */ `${top}uniform sampler2D F,D,H,MS;uniform vec2 size,full,jit,tan2,ptan;uniform vec3 O,CR,CU,CD,PO,PR,PU,PD;uniform float keep;in vec2 uv;out vec4 color;
+export const settle = /* glsl */ `${top}uniform sampler2D F,D,H,MS;uniform vec2 size,full,jit,tan2,ptan;uniform vec3 CR,CU,CD,eyeDelta,PR,PU,PD;uniform float keep;in vec2 uv;out vec4 color;
 vec3 ty(vec3 c){c=c/(1.+max(c.r,max(c.g,c.b)));return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0,-.5)),dot(c,vec3(-.25,.5,-.25)));}
 vec3 fy(vec3 c){float t=c.x-c.z;vec3 r=vec3(t+c.y,c.x+c.z,t-c.y);r=max(r,0.);return r/max(1e-3,1.-max(r.r,max(r.g,r.b)));}
 vec3 hist(vec2 p){
@@ -613,7 +644,7 @@ void main(){
     sum+=s*w;ws+=w;wb=max(wb,w);m1+=s;m2+=s*s;best=min(best,texelFetch(D,k,0).r);
   }
   vec3 now=sum/ws;m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,0.));
-  vec2 f=uv*2.-1.;vec3 d=normalize(CD+CR*f.x*tan2.x+CU*f.y*tan2.y),p=O+d*best-PO;
+  vec2 f=uv*2.-1.;vec3 d=normalize(CD+CR*f.x*tan2.x+CU*f.y*tan2.y),p=eyeDelta+d*best;
   float z=dot(p,PD);vec2 old=vec2(dot(p,PR)/ptan.x,dot(p,PU)/ptan.y)/z*.5+.5;
   float a=1.-keep;
   if(z<=0.||any(lessThan(old,vec2(0)))||any(greaterThan(old,vec2(1)))||keep<=0.){color=vec4(fy(now),1);return;}
