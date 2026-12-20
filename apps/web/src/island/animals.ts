@@ -5,7 +5,9 @@ import { beastInts, type V3 } from "./model";
 
 /** Floats for each part: position and turn, size and pitch, color and whether it is under water. */
 export const boxFloats = 12;
-export const mostBoxes = 24_000;
+/** Maximum counts from W::crowd and reproduction limits at side 2048.
+ * Even a mixed herd gathered at the camera fits without dropping limbs. */
+export const mostBoxes = 371 * 34 + 954 * 10 + 3432 * 4;
 /** The size of the voxels an animal breaks into close up. The shader reads the same number. */
 export const voxel = 0.1;
 type Color = readonly [number, number, number];
@@ -30,14 +32,17 @@ export function boxes(beasts: Int32Array, ahead: number, out: Float32Array, eye?
     const far = eye ? Math.hypot(x - eye[0], y - eye[1], z - eye[2]) : 0;
     if (far > 1100) continue;
     const turn = Math.atan2(beasts[i + 11]!, beasts[i + 10]!), c = Math.cos(turn), s = Math.sin(turn);
-    const me = i / beastInts, t = age + ahead, near = far < 260, small = far > 480;
-    const size = kind === 1 ? 0.5 : 0.85;
+    const t = age + ahead, near = far < 260, small = far > 480;
+    // The high bytes of the food word hold the inherited trait and generation.
+    // Bodies retain their markings when deaths change the order of the flock.
+    const trait = (beasts[i + 8]! >>> 16) & 255;
+    const size = kind === 1 ? 0.36 + 0.14 * Math.min(1, age / 600) : 0.85;
     const put = (a: number, b: number, d: number, w: number, h: number, l: number, color: Color, pitch = 0) => {
       if (n >= mostBoxes) return;
       out.set([x + (a * c - d * s) * size, y + b * size, z + (a * s + d * c) * size, turn, thick(w * size), thick(h * size), thick(l * size), pitch, ...color, kind === 2 ? 1 : 0], n++ * boxFloats);
     };
     if (kind === 0) {
-      const coat = coats[me % 3]!, k = age < 1800 ? 0.6 : 1, speed = Math.hypot(beasts[i + 3]!, beasts[i + 5]!);
+      const coat = coats[trait % 3]!, k = age < 1800 ? 0.6 : 1, speed = Math.hypot(beasts[i + 3]!, beasts[i + 5]!);
       const lie = pose === 4, low = lie ? -2.6 * k : 0, gait = pose === 2 ? 0.85 : 0.36, swing = speed > 8 ? Math.sin(t * gait) : 0;
       const bob = speed > 8 ? Math.abs(Math.cos(t * gait)) * (pose === 2 ? 0.55 : 0.12) : 0;
       const b = (a: number, e: number, d: number, w: number, h: number, l: number, q: Color, pitch = 0) => put(a * k, (e + bob) * k + low, d * k, w * k, h * k, l * k, q, pitch);
@@ -66,7 +71,7 @@ export function boxes(beasts: Int32Array, ahead: number, out: Float32Array, eye?
         if (near) for (const side of [-1, 1]) {
           b(3.45, 8.2, side * 0.62, 0.42, 1.05, 0.62, coat, 0.45);
           b(4.3, 7.8, side * 0.43, 0.26, 0.26, 0.2, dark);
-          if (me % 2 === 0 && k === 1) {
+          if (trait % 2 === 0 && k === 1) {
             // Each antler is a beam that leans back with two points growing from it.
             b(3.5, 8.9, side * 0.42, 0.24, 2.1, 0.24, horn, 0.3);
             b(3.15, 9.9, side * 0.52, 0.22, 1.7, 0.22, horn, 0.1);
@@ -82,15 +87,24 @@ export function boxes(beasts: Int32Array, ahead: number, out: Float32Array, eye?
         if (!small) b(a + lean * 2.1, 0.75, d, 0.46, 1.8, 0.44, dark, lean * 0.7);
       }
     } else if (kind === 1) {
-      const flock = Math.floor(me / 7), color = feathers[flock % 3]!, tip: Color = flock % 3 === 0 ? dark : color;
-      put(0, 0.9, 0, 2.6, 0.85, 0.85, color);
-      if (!small) put(1.35, 1.1, 0, 0.8, 0.7, 0.65, color);
-      if (near) put(1.9, 1.05, 0, 0.7, 0.22, 0.22, [0.6, 0.3, 0.04]);
-      put(-1.5, 0.9, 0, 1.3, 0.2, 0.8, color);
-      if (pose === 4) put(-0.2, 1.1, 0, 2.1, 0.7, 1.05, color);
-      else {
+      const width = trait / 255, color = feathers[Math.floor(width * 2.99)]!, tip: Color = width < 0.33 ? dark : color;
+      const perched = pose === 4, leg: Color = [0.61, 0.29, 0.04];
+      const lift = perched ? 0.8 : 0;
+      const peck = perched ? Math.max(0, Math.sin(t * 0.13 + trait)) ** 5 : 0;
+      put(0, 0.9 + lift, 0, 2.6, 0.85, 0.85, color);
+      if (!small) put(1.28, 1.1 + lift - peck * 0.6, 0, 0.8, 0.7, 0.65, color);
+      if (near) put(1.86, 1.05 + lift - peck, 0, 0.95, 0.22, 0.22, leg, -peck);
+      put(-1.5, 0.9 + lift, 0, 1.3, 0.2, 0.8, color);
+      if (perched) {
+        put(-0.2, 1.1 + lift, 0, 2.1, 0.7, 1.05, color);
+        if (near) for (const side of [-1, 1]) {
+          const stance = side * (0.27 + 0.22 * width);
+          put(0, 0.84, stance, 0.2, 1.65, 0.19, leg);
+          put(0.16, 0.17, stance, 0.49 + width * 0.46, 0.2, 0.24 + width * 0.59, leg);
+        }
+      } else {
         // Flap in bursts, then glide.
-        const beat = Math.sin(t * 0.05 + me) > -0.2 ? Math.sin(t * 0.6 + me) : 0.22;
+        const beat = Math.sin(t * 0.05 + trait) > -0.2 ? Math.sin(t * 0.6 + trait) : 0.22;
         for (const side of [-1, 1]) {
           put(0.1, 1.05 + beat * 0.45, side * 1.25, 1.35, 0.22, 1.9, color);
           put(-0.15, 1.05 + beat * 1.5, side * 2.75, 1, 0.18, 1.9, color);
@@ -98,7 +112,7 @@ export function boxes(beasts: Int32Array, ahead: number, out: Float32Array, eye?
         }
       }
     } else {
-      const color = scales[Math.floor(me / 9) % 3]!, wag = Math.sin(t * 0.45 + me) * 0.3;
+      const color = scales[trait % 3]!, wag = Math.sin(t * 0.45 + trait) * 0.3;
       put(0, 0, 0, 2.3, 0.95, 0.65, color);
       if (small) continue;
       put(0, -0.22, 0, 2, 0.6, 0.5, cream);

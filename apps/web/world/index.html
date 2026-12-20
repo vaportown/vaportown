@@ -34,6 +34,7 @@
           <h1>Vapor World</h1>
           <span id="clock">10:00</span>
         </header>
+        <button id="atlas" type="button">Atlas <span id="place"></span></button>
         <details id="numbers">
           <summary>Where the water is</summary>
           <dl>
@@ -60,6 +61,13 @@
             <dt>Fish</dt>
             <dd data-stat="fish">0</dd>
           </dl>
+          <h2>Settlements</h2>
+          <dl id="trade"></dl>
+          <h2>Forest and shorebirds</h2>
+          <dl id="life"></dl>
+          <h2>Under the pointer</h2>
+          <dl id="sample"></dl>
+          <ol id="changes"></ol>
         </details>
       </section>
       <section class="pane" id="wind" aria-label="Wind">
@@ -76,15 +84,44 @@
         ></canvas>
         <span id="force">Breeze</span>
       </section>
-      <nav class="pane" id="bar" aria-label="Tools">
+      <section id="drive" hidden aria-label="Vehicle">
+        <div class="pane" id="dash">
+          <canvas width="320" height="320" id="radar" aria-label="Local road map"></canvas>
+          <strong id="speed"></strong>
+          <span id="route"></span>
+        </div>
+        <div class="pane" id="seat">
+          <span id="instructions"></span>
+          <button id="exit">Exit</button>
+          <button id="orbit">Orbit</button>
+          <button id="recover">Recover</button>
+        </div>
+        <div id="pedals">
+          <div><button data-key="a" aria-label="Left">←</button><button data-key="d" aria-label="Right">→</button></div>
+          <div><button data-key="s" aria-label="Reverse or slow down">↓</button><button data-key="w" aria-label="Forward">↑</button></div>
+        </div>
+      </section>
+      <section class="pane" id="brush" hidden aria-label="Brush size">
+        <span id="brush-name"></span>
+        <button id="smaller" aria-label="Smaller brush">−</button>
+        <span id="size"></span>
+        <button id="larger" aria-label="Larger brush">+</button>
+        <button id="undo">Undo</button>
+      </section>
+      <section class="pane" id="palette" aria-label="Tools" hidden>
+        <button type="button" id="turn" value="-1" aria-pressed="true">Turn</button>
         <div id="tools" role="group" aria-label="Paint">
-          <button type="button" value="-1" aria-pressed="true">Turn</button>
           <button type="button" value="0" aria-pressed="false">Dig</button>
           <button type="button" value="1" aria-pressed="false">Sand</button>
           <button type="button" value="2" aria-pressed="false">Water</button>
           <button type="button" value="3" aria-pressed="false">Soil</button>
           <button type="button" value="4" aria-pressed="false">Rock</button>
           <button type="button" value="7" aria-pressed="false">Seeds</button>
+          <button type="button" value="11" aria-pressed="false">Road</button>
+          <button type="button" value="8" aria-pressed="false">Slab</button>
+          <button type="button" value="9" aria-pressed="false">Timber</button>
+          <button type="button" value="10" aria-pressed="false">Glass</button>
+          <button type="button" value="12" aria-pressed="false">Remove</button>
           <button type="button" value="5" aria-pressed="false">Fire</button>
           <button type="button" value="6" aria-pressed="false">Lava</button>
         </div>
@@ -94,16 +131,58 @@
           <button type="button" value="21">Earthquake</button>
           <button type="button" value="23">Eruption</button>
         </div>
+      </section>
+      <nav class="pane" id="bar" aria-label="Island controls">
+        <div id="travel" role="group" aria-label="Vehicles">
+          <button type="button" data-ride="truck"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15V9h8V5h6l4 5h2v5h-2m-4 0H8m6-10v5h6 M8 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0m13 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/></svg>Pickup</button>
+          <button type="button" data-ride="skiff"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h20l-4 5H6z M7 12l2-6h6l3 6 M12 6V3 M3 20q2-2 5 0t5 0 5 0h2"/></svg>Skiff</button>
+          <button type="button" data-ride="glider"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2q-2 1-2 7L2 13v2l8-2v5l-3 2v1l5-1 5 1v-1l-3-2v-5l8 2v-2l-8-4q0-6-2-7z"/></svg>Glider</button>
+        </div>
+        <div id="categories" role="group" aria-label="Edit">
+          <button data-menu="shape" aria-expanded="false" aria-controls="palette"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19l7-13 4 7 3-5 6 11z M6 12l3 1 2-2 M16 3l1-1"/></svg>Shape</button>
+          <button data-menu="build" aria-expanded="false" aria-controls="palette"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>Build</button>
+          <button data-menu="weather" aria-expanded="false" aria-controls="palette"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15a4 4 0 1 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 1 1 0 7h-2 M13 10l-4 6h4l-3 6"/></svg>Weather</button>
+        </div>
+        <div id="records">
+          <button type="button" id="survey"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M6 11h2l1-4 2 6 1-3h2"/></svg>Inspect</button>
+          <button type="button" id="save"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3z M7 3v7h9V3 M7 21v-6h10v6"/></svg>Save</button>
+        </div>
         <div id="time" role="group" aria-label="Time">
           <button type="button" id="pause">Pause</button>
           <button type="button" id="fast" aria-label="Three times speed" aria-pressed="false">3×</button>
           <button type="button" id="about">About</button>
         </div>
       </nav>
+      <output id="toast" class="pane" hidden></output>
+      <dialog id="chart" aria-labelledby="chart-title">
+        <header><h2 id="chart-title">Island atlas</h2><form method="dialog"><button>Close</button></form></header>
+        <div class="columns">
+          <div>
+            <canvas id="map" width="512" height="512" aria-label="Island map. Select a point to visit."></canvas>
+            <p>Tap the map to travel. The gold arrow marks your view. The white ring marks the next town.</p>
+            <button id="center">Next town</button>
+            <button id="crossing">Road crossing</button>
+            <button id="home">Home</button>
+            <p id="closure"></p>
+          </div>
+          <div>
+            <div id="destinations"></div>
+            <form id="sail">
+              <label>Seed <input type="number" id="seed" min="1" max="2147483647" required /></label>
+              <button>Visit</button>
+              <button type="button" id="shuffle">New seed</button>
+            </form>
+            <p id="saved"></p>
+            <button id="resume">Return to save</button>
+            <p>Save before leaving. This browser keeps one save per island and size. Returning replays each tick, which can take time.</p>
+          </div>
+        </div>
+      </dialog>
       <p class="pane" id="notice" role="status">Growing the island</p>
       <noscript><p class="pane">The island needs JavaScript.</p></noscript>
       <dialog id="notes" aria-labelledby="notes-title">
-        <h2 id="notes-title">One connected island</h2>
+        <h2 id="notes-title">Island controls</h2>
+        <button id="sound" aria-pressed="false">Enable sound</button>
         <p>
           The sun warms the land and dries the sea. Wind carries the vapor until it cools into cloud and falls as rain.
           Rain feeds grass and trees, and deer eat the grass. Fire follows the wind. An earthquake can send the sea up a
@@ -114,10 +193,21 @@
           follow it. Amounts are in voxels.
         </p>
         <p>
-          Choose a tool and drag on the island to paint. Choose <strong>Turn</strong> to move the camera. Press W, A, S, and D
+          Choose <strong>Shape</strong> to dig or pour sand, soil, and water. Open <strong>Build</strong> to pave a road or place blocks. Choose <strong>Turn</strong> to move the camera. Press W, A, S, and D
           to travel, or drag with two fingers. Scroll or pinch to zoom, and go close enough to see the voxels in the grass.
-          The weather and waves are simplified. The island starts over when you reload.
+          Change brush size with the bracket keys. Tap to place one slab, beam, or pane. Attach another to any face.
+          With a tool selected, right-click to remove a piece. Hold Shift and drag to pan. Press Escape to put the tool away.
         </p>
+        <p>
+          Pick a vehicle from the dock. Steer with A and D, drive with W, and slow with S or Space.
+          In the glider, hold W to launch, then use R and F to climb and descend. Exit at rest on dry land.
+          Orbit leaves the vehicle anywhere. Recover returns it to a launch site.
+        </p>
+        <p>
+          Open the atlas and visit the road crossing. Flood it with water, then inspect the delivery queue. Damp sand holds a bank together.
+          When water fills the gaps between grains, watch the bank slip. Look for young trees on the new ground.
+        </p>
+        <p>Open the atlas to visit another island or return to a local save. Save before reloading.</p>
         <form method="dialog"><button>Close</button></form>
       </dialog>
     </main>

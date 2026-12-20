@@ -28,6 +28,33 @@ fn w() -> &'static mut W { unsafe { WORLD.as_mut().expect("call start first") } 
 #[no_mangle] pub extern "C" fn ground(x: i32, z: i32) -> i32 { let s = w(); let n = s.n as i32 - 1; let k = s.k(x.clamp(0, n), z.clamp(0, n)); s.level(k) }
 // Returns 1 and, at `hit`, the point that was met and what it was.
 #[no_mangle] pub extern "C" fn pick(a: f32, b: f32, c: f32, d: f32, e: f32, f: f32) -> i32 {
-    match w().pick([a, b, c], [d, e, f]) { None => 0, Some(h) => { w().hit[..4].copy_from_slice(&h); 1 } }
+    match w().pick([a, b, c], [d, e, f]) { None => 0, Some(h) => { w().hit[..7].copy_from_slice(&h); 1 } }
 }
 #[no_mangle] pub extern "C" fn hit() -> *const i32 { w().hit.as_ptr() }
+
+// Travel, wildlife, and a local soil reading. Snapshot after picking so
+// survey and cursor describe the same tick, including while paused.
+#[no_mangle] pub extern "C" fn survey(x:i32,z:i32) -> *const i32 {
+    let s = w();
+    let routes = s.travel();
+    let life = s.ecology();
+    s.survey[..16].copy_from_slice(&routes);
+    s.survey[16..24].copy_from_slice(&life);
+    if s.flat(x,z) {
+        let k=s.k(x,z);
+        let soil=[x,z,s.wat[k] as i32,s.sand[k] as i32,s.damp[k] as i32*100/s.cap(k).max(1),s.pore(k),s.repose(k),s.road(k) as i32];
+        s.survey[24..32].copy_from_slice(&soil);
+    }
+    let crossing = s.crossing();
+    s.survey[32..].copy_from_slice(&crossing);
+    s.survey.as_ptr()
+}
+
+#[no_mangle] pub extern "C" fn refresh() {
+    let s=w();
+    s.dirty.fill(7);
+    for (i,&b) in s.at.iter().enumerate() {
+        if b!=0 && s.tile_dirty[i]==0 { s.tiles.push(i as u32); s.tile_dirty[i]=1 }
+    }
+}
+#[no_mangle] pub extern "C" fn pending() -> usize { w().tiles.len() }

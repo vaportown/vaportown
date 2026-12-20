@@ -15,6 +15,8 @@
 #![allow(clippy::needless_range_loop, clippy::too_many_arguments, clippy::missing_safety_doc)]
 
 mod air;
+mod town;
+mod workshop;
 mod beasts;
 mod fire;
 mod land;
@@ -78,6 +80,12 @@ pub struct P { pub x: i32, pub y: i32, pub z: i32, pub vx: i32, pub vy: i32, pub
 #[inline] pub fn open(m: u8) -> bool { m == CAVE || m > POOL }
 
 pub struct W {
+    pub seed: u32,
+    pub town: town::Town,
+    pub bird_events: [i32; 2],
+    pub grains: shock::Grains,
+    pub workshop: workshop::Workshop,
+    pub survey: [i32; 36],
     pub n: usize, // columns along one edge
     pub shift: u32,
     pub tn: usize, // tiles along one edge
@@ -119,7 +127,9 @@ impl W {
         let (tn, bn, nn) = (n / T, n / B, n * n);
         let cells = bn * bn * AH;
         W {
-            n, shift, tn, bn,
+            n, shift, tn, bn, seed,
+            town: town::Town::default(), grains: shock::Grains::new(nn),
+            bird_events: [0; 2], workshop: workshop::Workshop::default(), survey: [0; 36],
             rock: vec![0; nn], soil: vec![0; nn], wat: vec![0; nn], qx: vec![0; nn], qz: vec![0; nn], lim: vec![0; nn],
             damp: vec![0; nn], snow: vec![0; nn], lava: vec![0; nn],
             sand: vec![0; nn], ash: vec![0; nn], grass: vec![0; nn], foam: vec![0; nn], flame: vec![0; nn], wild: vec![0; nn],
@@ -188,6 +198,7 @@ impl W {
         let i = spot(x, y, z);
         let was = self.bricks[b][i];
         if was == m { return }
+        if (24..=26).contains(&was) { self.workshop.changed = true }
         self.held += held(m) - held(was);
         self.bricks[b][i] = m;
         self.fill[b] = self.fill[b] + (m != 0) as u16 - (was != 0) as u16;
@@ -274,6 +285,8 @@ impl W {
         self.forest();
         if self.quake > 0 { self.rumble() }
         if self.erupt > 0 { self.vents() }
+        self.settle_builds();
+        self.town_step();
         self.live();
         self.air();
     }
@@ -281,13 +294,16 @@ impl W {
     // ---- commands ----------------------------------------------------------
     // A command may add or remove water. The ledger records exactly how much.
     pub fn command(&mut self, kind: i32, x: i32, y: i32, z: i32, r: i32) {
+        // Wind and sky commands change no reservoir.
+        if kind == 24 { self.aim = [x.clamp(-32, 32), z.clamp(-32, 32)]; self.hold = 900; self.wind = self.aim; return }
+        if kind == 22 { self.storm = 900; if self.aim[0].abs() + self.aim[1].abs() < 12 { self.aim = [14, 8] } return }
+        if !self.flat(x, z) || !(0..Y as i32).contains(&y) { return }
         let before = self.total();
         match kind {
             20 => self.strike(x, z),
             21 => self.shake(x, z),
-            22 => { self.storm = 900; if self.aim[0].abs() + self.aim[1].abs() < 12 { self.aim = [14, 8] } }
             23 => { self.erupt = 240; let [x, z] = self.vent; self.say(3, x, self.ground(self.k(x, z)) / U, z) }
-            24 => { self.aim = [x.clamp(-32, 32), z.clamp(-32, 32)]; self.hold = 900; for k in 0..2 { self.wind[k] = self.aim[k] } }
+            8..=12 => self.construct(kind, x, y, z, r.clamp(1, 12)),
             0..=7 => self.brush(kind, x, y, z, r.clamp(0, 24)),
             _ => {}
         }
@@ -332,10 +348,8 @@ impl W {
     /// Lay loose ground on a column. Colors blend by how much of each there is.
     pub fn mix(&mut self, k: usize, n: i32, sand: i32) {
         self.smother(k);
-        let s = self.soil[k] as i32;
-        let top = s.min(6 * U);
-        self.sand[k] = ((self.sand[k] as i32 * top + sand * n) / (top + n).max(1)) as u8;
-        self.soil[k] = (s + n) as i16;
+        self.bury(k, n, sand);
+        if self.road(k) != 0 && n >= U / 4 { self.pave(k, 0) }
         self.dirty_ground(k);
     }
     /// Return the water in grass and snow before something covers or removes them.
@@ -345,7 +359,7 @@ impl W {
     }
     /// Remove everything between two heights. Loose ground falls into the hole, and
     /// rock thick enough to span it stays up as the roof of a cave.
-    fn dig(&mut self, k: usize, lo: i32, hi: i32) {
+    pub fn dig(&mut self, k: usize, lo: i32, hi: i32) {
         let lo = lo.max(3 * U);
         let (x, z) = self.xz(k);
         for v in (lo + U / 2) / U..(hi + U / 2) / U {
@@ -360,14 +374,17 @@ impl W {
         }
         self.smother(k);
         let cut = g.min(hi) - lo;
+        if cut > 0 && self.road(k) != 0 { self.pave(k, 0) }
         let soil = (self.soil[k] as i32 - if rock < lo { cut } else { (g.min(hi) - rock).max(0) }).max(0);
         self.rock[k] = rock.min(lo) as i16;
         self.soil[k] = soil as i16;
         if rock < lo { self.soil[k] = (g - cut - rock) as i16 }
+        self.stripped(k, g - rock);
         // A cave that lost its roof becomes part of the open air.
         let g = self.ground(k);
         self.unroof(x, z, g);
         self.squeeze(k);
+        self.workshop.changed = true;
         self.moved(k);
     }
     /// Clear cave voxels that now stand above the ground, and return their water.
@@ -381,38 +398,11 @@ impl W {
     }
 
     // ---- looking -----------------------------------------------------------
-    /// Walk a ray to the first thing it meets: ground, water or a voxel. The result is
-    /// the point in two-hundred-fifty-sixths of a voxel, then the kind that was hit.
-    pub fn pick(&self, o: [f32; 3], d: [f32; 3]) -> Option<[i32; 4]> {
-        let hi = [self.n as f32, Y as f32, self.n as f32];
-        let (mut t0, mut t1) = (0f32, 6000f32);
-        for k in 0..3 {
-            if d[k].abs() < 1e-9 { if o[k] < 0.0 || o[k] > hi[k] { return None } continue }
-            let (a, b) = (-o[k] / d[k], (hi[k] - o[k]) / d[k]);
-            t0 = t0.max(a.min(b)); t1 = t1.min(a.max(b));
-        }
-        let mut t = t0 + 1e-3;
-        while t < t1 {
-            let p = [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
-            let (x, y, z) = (p[0] as i32, p[1] as i32, p[2] as i32);
-            if !self.inside(x, y, z) { t += 0.25; continue }
-            let done = |kind| Some([(p[0] * 256.0) as i32, (p[1] * 256.0) as i32, (p[2] * 256.0) as i32, kind]);
-            let m = self.vox(x, y, z);
-            if m != 0 && !open(m) { return done(2) }
-            let k = self.k(x, z);
-            let h = p[1] * U as f32;
-            if m == 0 && h < self.level(k) as f32 { return done(if h < self.ground(k) as f32 { 0 } else { 1 }) }
-            let tile = (x >> 3) as usize + (z >> 3) as usize * self.tn;
-            // Above everything nearby there is nothing to find.
-            t += if y > self.roof_at(tile) + 8 { 4.0 } else { 0.25 };
-        }
-        None
-    }
-    fn roof_at(&self, t: usize) -> i32 { let (x, z) = (t % self.tn * 2, t / self.tn * 2); let s = self.tn * 2; self.roof[x + z * s].max(self.roof[x + 1 + z * s]).max(self.roof[x + (z + 1) * s]).max(self.roof[x + 1 + (z + 1) * s]) as i32 }
     pub fn digest(&self) -> u32 {
         let mut h = 0x811C_9DC5u32;
         let mut eat = |v: u32| { h = (h ^ v).wrapping_mul(0x0100_0193); h ^= h >> 13 };
         for k in 0..self.n * self.n {
+            eat(self.grains.column[k]);
             eat(self.rock[k] as u16 as u32 | (self.soil[k] as u16 as u32) << 16);
             eat(self.wat[k] as u16 as u32 | (self.damp[k] as u16 as u32) << 16);
             eat(self.snow[k] as u16 as u32 | (self.grass[k] as u32) << 16 | (self.sand[k] as u32) << 24);
@@ -421,7 +411,7 @@ impl W {
         for t in 0..self.at.len() { if self.at[t] != 0 { eat(t as u32); for c in self.bricks[self.at[t] as usize].chunks(4) { eat(u32::from_le_bytes([c[0], c[1], c[2], c[3]])) } } }
         for f in [&self.vap, &self.cloud, &self.temp, &self.smoke, &self.u, &self.v, &self.w] { for v in f { eat(*v as u32) } }
         for p in &self.parts { for v in [p.x, p.y, p.z, p.m, p.d] { eat(v as u32) } }
-        for b in &self.beasts { for v in [b.x, b.y, b.z, b.kind, b.food] { eat(v as u32) } }
+        for b in &self.beasts { for v in [b.x, b.y, b.z, b.kind, b.food as i32, b.pad as i32, b.generation as i32] { eat(v as u32) } }
         eat(self.r);
         h
     }

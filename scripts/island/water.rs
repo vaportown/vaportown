@@ -16,7 +16,12 @@ fn face(la: i32, lb: i32, wa: i32, wb: i32, q: i32) -> i32 {
     v = v.min(wa * 16).max(-wb * 16).clamp(-4000, 4000);
     // A film clings to dry ground until it is deep enough to run.
     let give = if v > 0 { wa } else { wb };
-    let cling = ((wb == 0) & (d < 20)) | ((wa == 0) & (d > -20)) | (give < 12) | ((d.abs() < 7) & (v.abs() < 220));
+    // The deep sea averages out ripples below a sixth of a voxel. The
+    // finer threshold remains at shallows where the shoreline can change.
+    let deep_calm = (wa > 8 * U) & (wb > 8 * U) & (d.abs() < 16) & (v.abs() < 480);
+    let tolerance = if la > (SEA + 2) * U && lb > (SEA + 2) * U { 4 } else { 7 };
+    let cling = ((wb == 0) & (d < 20)) | ((wa == 0) & (d > -20)) | (give < 12)
+        | ((d.abs() < tolerance) & (v.abs() < 220)) | deep_calm;
     if cling { 0 } else { v }
 }
 
@@ -30,15 +35,25 @@ impl W {
         for b in 0..bn * bn {
             if self.awake[b] == 0 { continue }
             let (x, z) = (b % bn, b / bn);
-            let mut add = |j: usize| if self.near[j] == 0 { self.near[j] = 1; list.push(j as u32) };
-            add(b);
-            // Water can only leave across an edge that is wet.
+            if self.near[b] == 0 { self.near[b] = 1; list.push(b as u32) }
+            // A wet edge only wakes the adjacent block when its connecting
+            // pipes carry momentum or can start moving on this pass.
             let k = x * B + z * B * n;
-            let wat = &self.wat;
-            if x > 0 && (0..B).any(|i| wat[k + i * n] > 0) { add(b - 1) }
-            if x + 1 < bn && (0..B).any(|i| wat[k + B - 1 + i * n] > 0) { add(b + 1) }
-            if z > 0 && wat[k..k + B].iter().any(|w| *w > 0) { add(b - bn) }
-            if z + 1 < bn && wat[k + (B - 1) * n..][..B].iter().any(|w| *w > 0) { add(b + bn) }
+            let level = |i: usize| self.rock[i] as i32 + self.soil[i] as i32 + self.wat[i] as i32;
+            let mut cross = |other: usize, base: usize, step: usize, delta: usize, flux: &[i16]| {
+                if self.near[other] != 0 || self.awake[other] > 0 { return }
+                let starts = (0..B).any(|i| {
+                    let a = base + i * step;
+                    let b = a + delta;
+                    let (wa, wb) = (self.wat[a] as i32, self.wat[b] as i32);
+                    flux[a] != 0 || ((wa > 0 || wb > 0) && face(level(a), level(b), wa, wb, 0) != 0)
+                });
+                if starts { self.near[other] = 1; list.push(other as u32) }
+            };
+            if x > 0 { cross(b - 1, k - 1, n, 1, &self.qx) }
+            if x + 1 < bn { cross(b + 1, k + B - 1, n, 1, &self.qx) }
+            if z > 0 { cross(b - bn, k - n, 1, n, &self.qz) }
+            if z + 1 < bn { cross(b + bn, k + (B - 1) * n, 1, n, &self.qz) }
         }
         list.sort_unstable();
         self.busy = list.len() as u32;
@@ -85,7 +100,7 @@ impl W {
                 if rim { for x in 0..B { qx[x] -= qx[x] / 5; qz[x] -= qz[x] / 5 } }
                 line.swap(0, 1); deep.swap(0, 1);
             }
-            if most > 0 { self.awake[b] = 12 } else if self.awake[b] > 0 { self.awake[b] -= 1 }
+            if most > 0 { self.awake[b] = 3 } else if self.awake[b] > 0 { self.awake[b] -= 1 }
         }
         // How much of its promise each column can keep, in two-hundred-fifty-sixths.
         for &b in &list {
@@ -141,6 +156,9 @@ impl W {
                 // A deep shaft can draw in more than one column may hold.
                 if high > TOP { for j in k..k + B { let m = self.wat[j] as i32 - TOP; if m > 0 { self.wat[j] -= m as i16; self.breathe(j, m) } } }
             }
+            // A receiving block may have no moving pipes of its own yet.
+            // Keep it awake until its new depth propagates and foam fades.
+            if changed || faded { self.awake[b] = self.awake[b].max(2) }
             if changed { self.dirty[b] |= 5 } else if faded { self.dirty[b] |= 4 }
         }
         self.scour(&list);
@@ -166,18 +184,22 @@ impl W {
                 let (x, z) = ((b % self.bn * B) as i32 + self.below(32), (b / self.bn * B) as i32 + self.below(32));
                 let k = self.k(x, z);
                 let w = self.wat[k] as i32;
-                if !(12..=4 * U).contains(&w) || self.soil[k] < 24 || x + 1 >= n as i32 || z + 1 >= n as i32 { continue }
-                let (a, c) = (self.qx[k] as i32, self.qz[k] as i32);
-                let fast = a.abs().max(c.abs());
-                if fast < 420 || self.grass[k] > 40 && !self.odds(6) { continue }
-                let j = if a.abs() > c.abs() { if a > 0 { k + 1 } else if x > 0 { k - 1 } else { continue } } else if c > 0 { k + n } else if z > 0 { k - n } else { continue };
+                if !(12..=4 * U).contains(&w) || self.soil[k] < 24 { continue }
+                // Use the outgoing face. A negative east flux enters this
+                // column, so westward erosion must check the other pipe.
+                let east = if x + 1 < n as i32 { self.qx[k] as i32 } else { 0 };
+                let west = if x > 0 { -(self.qx[k - 1] as i32) } else { 0 };
+                let south = if z + 1 < n as i32 { self.qz[k] as i32 } else { 0 };
+                let north = if z > 0 { -(self.qz[k - n] as i32) } else { 0 };
+                let flow = east.max(west).max(south).max(north);
+                let fast = flow * self.lim[k] as i32 / 256;
+                if fast < 320 { continue }
+                let j = if flow == east { k+1 } else if flow == west { k-1 } else if flow == south { k+n } else { k-n };
                 if self.ground(j) > self.ground(k) { continue }
-                let m = (fast / 300).min(8).min(self.soil[k] as i32);
-                let s = self.sand[k] as i32;
-                self.soil[k] -= m as i16; self.soil[j] += m as i16;
-                self.sand[j] = ((self.sand[j] as i32 * 240 + s * m) / (240 + m)) as u8;
-                self.squeeze(k);
-                self.dirty[b] |= 3; self.moved(j);
+                let resist = 320 + self.grass[k] as i32 * 10 + self.root_hold(k) * 22
+                    + (255 - self.sand[k] as i32) - self.pore(k) * 2;
+                if fast <= resist { continue }
+                self.carry_bed(k, j, (1 + (fast - resist) / 300).min(8));
             }
         }
     }
@@ -291,3 +313,26 @@ impl W {
 
 trait Floor { fn sub_floor(self, n: i32) -> u8; }
 impl Floor for i32 { #[inline(always)] fn sub_floor(self, n: i32) -> u8 { (self - n).max(0) as u8 } }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn sleeping_blocks_receive_flux_from_any_side_and_foam_fades() {
+        for (dx,dz) in D4 {
+            let mut w = W::blank(1,8);
+            let (x,z) = (96 + dx.min(0), 96 + dz.min(0));
+            let k = w.k(x,z);
+            let from = w.k(x-dx,z-dz);
+            w.pour(from,10*U);
+            let total = w.total();
+            w.tide();
+            assert!(w.wat[k] > 0 && w.awake[w.block_of(k)] > 0);
+            assert_eq!(w.total(),total);
+            w.foam[k] = 255;
+            for _ in 0..180 { w.tide() }
+            assert_eq!(w.foam[k],0);
+            assert_eq!(w.total(),total);
+        }
+    }
+}

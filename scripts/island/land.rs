@@ -44,20 +44,19 @@ fn ridged(x: f32, z: f32, period: f32, octaves: u32, s: u32) -> f32 {
     sum / top
 }
 fn step(a: f32, b: f32, v: f32) -> f32 { let t = ((v - a) / (b - a)).clamp(0.0, 1.0); t * t * (3.0 - 2.0 * t) }
-fn near(x: f32, z: f32, a: (f32, f32), b: (f32, f32)) -> (f32, f32) {
-    let (dx, dz) = (b.0 - a.0, b.1 - a.1);
-    let t = (((x - a.0) * dx + (z - a.1) * dz) / (dx * dx + dz * dz)).clamp(0.0, 1.0);
-    let (p, q) = (x - a.0 - dx * t, z - a.1 - dz * t);
-    ((p * p + q * q).sqrt(), t)
-}
-
 pub struct Draft { h: Vec<f32>, sand: Vec<f32> }
 
 impl W {
-    pub fn land(&mut self, s: u32) {
+    pub fn snow_base(&self) -> i32 {
+        [196, 147, 218, 235, 229, 172, 179, 201][self.seed as usize % 8]
+    }
+
+    pub fn land(&mut self, seed: u32) {
+        // Derive a separate noise key, leaving room for the octave offsets.
+        let s = hash(seed as i32, 14, 319) >> 1;
         let half = self.n / 2;
         let scale = 2048.0 / half as f32;
-        let mut d = draft(half, scale, s);
+        let mut d = draft(half, scale, s, self.seed as usize % 8);
         erode(&mut d.h, half, s);
         // A little roughness keeps rivers from crossing flat ground in straight lines.
         let rough: Vec<f32> = (0..half * half).map(|k| d.h[k] + noise((k % half) as f32 / 9.0, (k / half) as f32 / 9.0, s + 90) * 0.7 + noise((k % half) as f32 / 3.1, (k / half) as f32 / 3.1, s + 91) * 0.35).collect();
@@ -65,7 +64,11 @@ impl W {
         for k in 0..half * half { if lake[k] < d.h[k] + 0.5 { lake[k] = 0.0 } }
         self.carve(&mut d, half, &fall, &flow, &lake);
         self.lay(&d, half, s, &lake);
+        drop((d, rough, fall, flow, lake));
+        self.settle();
+        self.springs.retain(|&(k, _)| self.town.road[k as usize] == 0);
         self.plants(s);
+        self.plant_gardens();
         self.weather();
         for b in 0..self.bn * self.bn { self.open_sea(b); }
         self.populate();
@@ -75,7 +78,9 @@ impl W {
     // Cut a channel where enough rain collects, and find where each river begins.
     fn carve(&mut self, d: &mut Draft, n: usize, fall: &[u32], flow: &[f32], lake: &[f32]) {
         let sea = SEA as f32;
-        let least = (n * n) as f32 / 1100.0;
+        let family = self.seed as usize % 8;
+        let least = (n * n) as f32 / [1600.0, 1100.0, 800.0, 360.0, 480.0, 970.0, 1800.0, 950.0][family];
+        let sources = [30, 18, 12, 7, 8, 18, 32, 16][family];
         let mut fed = vec![false; n * n];
         for k in 0..n * n { if flow[k] > least && fall[k] != k as u32 && d.h[k] > sea { fed[fall[k] as usize] = true } }
         let before = d.h.clone();
@@ -93,9 +98,9 @@ impl W {
                 let bed = before[k] - deep * (1.0 - step(wide * 0.35, wide + 1.0, far)) + ((far - wide).max(0.0) * 1.1);
                 if bed < d.h[j] { d.h[j] = bed; if far < wide * 0.8 { d.sand[j] = d.sand[j].max(0.5) } }
             } }
-            if !fed[k] && before[k] > sea + 10.0 && self.springs.len() < 40 {
+            if !fed[k] && before[k] > sea + 10.0 && self.springs.len() < sources {
                 let k = self.k(x * 2 + 1, z * 2 + 1);
-                self.springs.push((k as u32, 170));
+                self.springs.push((k as u32, [200, 146, 96, 70, 110, 150, 210, 124][family]));
             }
         }
     }
@@ -104,6 +109,10 @@ impl W {
         let n = self.n;
         let scale = 2048.0 / n as f32;
         let u = U as f32;
+        let family = self.seed as usize % 8;
+        let snowline = self.snow_base() as f32;
+        let moisture = [0.80, 0.62, 0.43, 0.25, 0.60, 0.50, 0.86, 0.47][family];
+        let growth = [0.55, 0.47, 0.38, 0.29, 0.42, 0.47, 0.66, 0.40][family];
         // Quadratic B-splines keep slopes smooth when the half size draft is enlarged.
         let spline = |f: &[f32], x: usize, z: usize| {
             let (a, b) = (x as f32 * 0.5 + 0.25, z as f32 * 0.5 + 0.25);
@@ -149,14 +158,14 @@ impl W {
             self.soil[k] = (cover * u) as i16;
             let shore = 1.0 - step(0.8, 3.6, h - SEA as f32 + noise(a / 30.0, b / 30.0, s + 331) * 1.4);
             self.sand[k] = (sandy.max(shore) * 255.0) as u8;
-            self.wild[k] = ((fbm(a, b, 300.0, 3, s + 340) * 1.7 + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
+            self.wild[k] = ((fbm(a, b, 300.0, 3, s + 340) * 1.7 + growth).clamp(0.0, 1.0) * 255.0) as u8;
             let g = self.ground(k);
             let pond = lake[(x / 2) + (z / 2) * half];
-            let top = if g < SEA * U && h0 < SEA as f32 + 0.5 { SEA * U } else if pond > 0.0 { (pond * u) as i32 } else { 0 };
+            let top = if g < SEA * U && h0 < SEA as f32 + 0.5 { SEA * U } else if pond > 0.0 { ((pond - 3.0) * u) as i32 } else { 0 };
             if top > g { self.wat[k] = (top - g) as i16 }
-            let wet = if top > g { 1.0 } else { 0.62 - 0.45 * step(0.6, 0.9, sandy) + 0.2 * (1.0 - step(0.0, 20.0, h - SEA as f32)) };
-            self.damp[k] = (self.cap(k) as f32 * wet) as i16;
-            if (a - 1560.0).abs().max((b - 780.0).abs()) > 260.0 && h > 178.0 + noise(a / 60.0, b / 60.0, s + 350) * 16.0 + 26.0 * crag { self.snow[k] = (90.0 + (h - 178.0).max(0.0) * 4.0).min(300.0) as i16 }
+            let wet = if top > g { 1.0 } else { moisture - (moisture - 0.13) * step(0.6, 0.9, sandy) + 0.2 * (1.0 - step(0.0, 20.0, h - SEA as f32)) };
+            self.damp[k] = (self.cap(k) as f32 * wet.clamp(0., 1.)) as i16;
+            if h > snowline + noise(a / 60.0, b / 60.0, s + 350) * 16.0 + 26.0 * crag { self.snow[k] = (90.0 + (h - snowline).max(0.0) * 4.0).min(300.0) as i16 }
         } }
     }
 
@@ -170,7 +179,12 @@ impl W {
             for z in 0..B { for x in 0..B { let k = at - B / 2 - B / 2 * n + x + z * n; run |= self.wat[k] > 0 && self.level(k) > SEA * U + 8 } }
             if run { self.awake[bx + bz * bn] = 12 }
         } }
-        self.vent = [(1560 * n / 2048) as i32, (780 * n / 2048) as i32];
+        // Pick the highest exposed ridge after erosion and construction.
+        let summit = (0..n*n).max_by_key(|&k| self.ground(k)).unwrap();
+        let (x,z) = self.xz(summit);
+        self.vent = [x,z];
+        self.wind = [[6,4], [9,3], [-6,5], [4,16], [11,-4], [3,-4], [-7,-6], [8,6]][self.seed as usize % 8];
+        self.aim = self.wind;
         self.fronts(0, 1);
         for b in 0..bn * bn { self.tally(b) }
         self.sums = self.part;
@@ -179,48 +193,116 @@ impl W {
     }
 }
 
-fn draft(n: usize, scale: f32, s: u32) -> Draft {
+// A wave in turns. Use only operations shared exactly by Rust and Wasm.
+fn wave(t: f32) -> f32 {
+    let p = t - t.floor();
+    let a = if p > 0.5 { p * 2.0 - 1.0 } else { p * 2.0 };
+    let y = a * (1.0 - a);
+    let w = (16.0 * y) / (5.0 - 4.0 * y);
+    if p > 0.5 { -w } else { w }
+}
+fn sq(x: f32) -> f32 { x * x }
+fn norm(x: f32, z: f32) -> f32 { (sq(x) + sq(z)).sqrt() }
+fn bump(x: f32) -> f32 { 1.0 / sq(1.0 + 0.55 * sq(x)) }
+
+fn draft(n: usize, scale: f32, s: u32, family: usize) -> Draft {
     let mut d = Draft { h: vec![0.0; n * n], sand: vec![0.0; n * n] };
+    let spin = ((hash(3, 8, s) & 65535) as f32 / 65536.0 - 0.5) * 0.23;
+    let phase = (hash(8, 3, s) & 65535) as f32 / 65536.0;
+    let (cs, sn) = (wave(spin + 0.25), wave(spin));
+    let (a, b) = (wave(phase + 0.25), wave(phase));
     for j in 0..n { for i in 0..n {
-        let (x, z) = (i as f32 * scale, j as f32 * scale);
-        let (wx, wz) = (x + fbm(x, z, 520.0, 4, s + 1) * 130.0, z + fbm(x, z, 520.0, 4, s + 11) * 130.0);
-        // One large island with a wide bay to the south, and smaller ones around it.
-        let (cx, cz) = ((wx - 1010.0) / 740.0, (wz - 960.0) / 640.0);
-        let mut c = 1.0 - (cx * cx + cz * cz).sqrt() + fbm(wx, wz, 560.0, 5, s + 21) * 0.62;
-        let (bay, _) = near(wx, wz, (1010.0, 1430.0), (1120.0, 2048.0));
-        c -= (1.0 - step(40.0, 330.0, bay)) * 1.0;
-        let isle = |x0: f32, z0: f32, r: f32| { let (a, b) = (wx - x0, wz - z0); 0.55 - (a * a + b * b).sqrt() / r };
-        c = c.max(isle(1720.0, 1690.0, 320.0)).max(isle(330.0, 1700.0, 260.0)).max(isle(1740.0, 300.0, 240.0)).max(isle(1260.0, 1880.0, 110.0));
-        let rim = x.min(z).min(2047.0 - x).min(2047.0 - z) + fbm(x, z, 300.0, 3, s + 23) * 90.0;
-        c -= (1.0 - step(40.0, 190.0, rim)) * 1.2;
-        let land = step(-0.02, 0.22, c);
-        // Seafloor, beaches and rolling ground.
-        let mut h = if c < 0.0 { SEA as f32 + (c * 74.0).max(-34.0) + (c * 14.0).max(-10.0) } else { SEA as f32 + c * 34.0 };
-        h += (fbm(wx, wz, 230.0, 5, s + 31) * 15.0 + 5.0) * land;
-        // The main range runs across the north, with a spur to the west.
-        let (far, along) = near(wx, wz, (430.0, 700.0), (1330.0, 470.0));
-        let (spur, _) = near(wx, wz, (760.0, 600.0), (560.0, 1120.0));
-        let m = (1.0 - step(0.0, 330.0, far)).max(0.62 * (1.0 - step(0.0, 210.0, spur)));
-        let peak = 0.80 + 0.2 * (1.0 - (along * 2.0 - 1.0).abs());
-        h += m * m * peak * (36.0 + ridged(wx, wz, 420.0, 6, s + 41) * 132.0) * land;
-        h += fbm(wx, wz, 74.0, 4, s + 35) * 6.0 * land;
-        h += m * fbm(wx, wz, 100.0, 4, s + 51) * 22.0 * land;
-        // A volcano with an open crater stands alone in the east.
-        let (a, b) = (x - 1560.0 + noise(x / 90.0, z / 90.0, s + 61) * 16.0, z - 780.0 + noise(x / 90.0, z / 90.0, s + 62) * 16.0);
-        let r = (a * a + b * b).sqrt();
-        let cone = (1.0 - r / 300.0).max(0.0);
-        h += cone * cone * 165.0 * (1.0 + 0.10 * ridged(x, z, 80.0, 3, s + 63));
-        if r < 42.0 { h -= (42.0 - r) * 1.15 }
-        // Dry country in the south east.
-        let (a, b) = ((wx - 1500.0) / 300.0, (wz - 1290.0) / 230.0);
-        let dry = step(0.72, 1.12, 1.45 - (a * a + b * b).sqrt() + fbm(x, z, 260.0, 3, s + 71) * 0.4) * land;
-        h = h + (SEA as f32 + 9.0 + (h - SEA as f32) * 0.35 - h) * dry * 0.85;
-        // Flatten the shore so the sea can run up it.
-        let o = h - SEA as f32;
-        if o.abs() < 9.0 { h = SEA as f32 + o * (0.3 + 0.7 * (o.abs() / 9.0)) }
-        let deep = 1.0 - step(-7.0, 1.5, h - SEA as f32);
-        d.h[i + j * n] = h.clamp(8.0, 236.0);
-        d.sand[i + j * n] = dry.max(deep * 0.9);
+        let (x, z) = (i as f32 * scale / 1024.0 - 1.0, j as f32 * scale / 1024.0 - 1.0);
+        let (ex, ez) = (cs * x + sn * z, -sn * x + cs * z);
+        let warp = |k| noise(ex * 3.0, ez * 3.0, s + k) + 0.27 * noise(ex * 10.0, ez * 10.0, s + k + 10);
+        let (wx, wz) = (warp(2), warp(5));
+        let (u, v) = (ex + 0.12 * wx, ez + 0.12 * wz);
+        let r = norm(u, v);
+        let field = |f: f32, k| noise(u * f, v * f, s + k);
+        let (p, q, m) = (field(2.3, 7), field(5.3, 9), field(12.0, 14));
+        let f = p * 0.54 + q * 0.29 + m * 0.13;
+        let jag = fbm(ex, ez, 0.039, 4, s + 31);
+        // A radial harmonic without atan2. Successive complex products yield
+        // different numbers of fingers around the rim of a basin or summit.
+        let lobes = |n: usize| {
+            let (c, t) = (u / r.max(0.001), v / r.max(0.001));
+            let (mut dx, mut dz) = (a, b);
+            for _ in 0..n { (dx, dz) = (c * dx - t * dz, t * dx + c * dz) }
+            dz
+        };
+        let mut h = match family {
+            0 => {
+                // A spring-fed fan. Each bifurcation starts in the parent bed.
+                let along = ez + 0.045 * wz;
+                let width = 0.38 + 0.41 * (along + 0.68).max(0.0);
+                let fan = (0.86 - r).min(width - u.abs()).min(0.77 - v);
+                let stream = ex + 0.052 * wave(1.91 * ez + phase) + 0.045 * wz;
+                let mut bed = stream.abs();
+                for sign in [-1.0, 1.0] {
+                    bed = bed.min((stream - sign * (along + 0.26).max(0.0) * (0.48 + 0.05 * wx)).abs())
+                        .min((stream - sign * (along - 0.08).max(0.0) * (0.33 - 0.06 * q)).abs());
+                }
+                let channel = bump(bed / (0.023 + 0.012 * along)) * step(-0.58, -0.40, along);
+                (fan + 0.23 * f) * 0.27 + 0.18 * bump((v + 0.45) * 4.0) + 0.032 * m + 0.023 * jag - channel * 0.38
+            }
+            1 => {
+                // Parallel ice troughs deepen as the glacier approaches the ocean.
+                let valley = wave(v * 2.07 + 0.20 * u + 0.077 * wx + phase).abs();
+                0.98 - 1.34 * norm(0.945 * u, v) + 0.42 * f + 0.06 * jag - 0.21 * u
+                    - 0.52 * sq(1.0 - valley) * step(-0.6, 0.1, u) - 0.85 * bump(valley * 5.0) * step(-0.41, 0.57, u)
+            }
+            2 => {
+                // A drowned caldera with a notch connecting the crater to the sea.
+                let rim = 0.47 + 0.05 * lobes(3);
+                let breach = bump((u * b + v * a) * 8.0) * step(0.0, 0.35, u * a - v * b);
+                let t = norm(u * 0.95, v * 1.025) + 0.037 * q;
+                (0.77 - t) * 0.86 + 0.54 * bump((t - rim) * 6.0) - 0.96 * bump(t * 2.92)
+                    - 1.13 * breach + 0.18 * f + 0.05 * jag
+            }
+            3 => {
+                let dune = wave(v * 4.30 + u * 0.62 + phase + 0.13 * wz);
+                0.23 * (0.85 - norm(u * 1.125, v * 1.26)) + 0.08 * f + 0.053 * (dune - 1.0)
+                    + 0.018 * jag + 0.14 * bump((u + 0.54) * 4.0) * bump(v * 2.5)
+            }
+            4 => {
+                // Reefs are broadest in the lee and break apart on the outer arc.
+                let reef = norm(u * 0.88, v * 1.13) - 0.62 - 0.05 * lobes(4) - 0.035 * q;
+                let lee = ((u * a - v * b) / r.max(0.001)).max(0.0);
+                0.184 * bump(reef * 7.35) - 0.12 + 0.094 * q + 0.079 * m + 0.026 * jag
+                    + 0.025 * lobes(5) + 0.12 * bump(reef * 5.0) * sq(lee) * lee
+            }
+            5 => {
+                let shelf = (0.71 - norm(u * 0.91, v * 1.14) + 0.42 * f) * 8.0;
+                let sink = field(5.0, 238).abs() + field(5.0, 77).abs();
+                (shelf.floor() + 0.35) * 0.096 + 0.035 * jag - 0.015 - 0.68 * bump(sink * 5.6)
+            }
+            6 => {
+                let fingers = lobes(7);
+                let height = (0.67 + 0.145 * fingers + 0.23 * f - r) * 1.1 + 0.40 * f + 0.058 * jag;
+                height + 0.21 * bump((u + 0.06) * 4.0) * bump((v - 0.05) * 4.0)
+                    - 0.32 * bump((fingers + 1.0) * 2.0) * step(0.0, 0.43, r)
+            }
+            _ => {
+                // Two shores of an estuary with a winding channel deep enough for freight.
+                let cut = ex - 0.22 * wave(ez * 0.64 + phase) - 0.035 * wx - 0.05 * wz;
+                (0.8 - norm(u * 0.9, v * 1.16) + 0.25 * f) * 0.90 + 0.096 * q + 0.044 * jag
+                    - 0.96 * bump(cut * 7.5) + 0.08 * wave(1.27 * v + phase) - 0.46 * bump((u + 0.47) * 6.0) * bump((v + 0.19) * 6.0)
+            }
+        };
+        h -= sq((norm(x,z) - 0.70 - 0.05 * q - 0.034 * p).max(0.0)) * 2.25;
+        h = h.min((0.92 - x.abs().max(z.abs())) * 3.5);
+        // Break exposed rock into ridges. Give the intertidal zone a gentle grade.
+        h *= 168.0;
+        h += step(35.0, 115.0, h) * (ridged(u, v, 0.30, 5, s + 41) - 0.45) * 36.0;
+        h *= 0.43 + 0.57 * (h.abs() / 11.0).min(1.0);
+        let dry = match family {
+            3 => step(-0.64, 0.42, 0.54 + f + 0.32 * m),
+            4 => step(-0.25, 0.6, 0.20 + 0.55 * f + 0.34 * m),
+            2 => step(0.23, 0.75, f + 0.28 * m),
+            _ => step(0.34, 0.72, f + 0.18 * m),
+        };
+        d.h[i + j * n] = SEA as f32 + h.clamp(-54.0, 168.0);
+        d.sand[i + j * n] = dry.max((1.0 - step(-7.0, 1.5, h)) * 0.9);
     } }
     d
 }

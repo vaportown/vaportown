@@ -3,7 +3,9 @@
 
 import { voxel } from "./animals";
 
-// The scene has no meshes. Each pixel walks a ray over the ground, the water and the
+import { rideShade } from "./ride-shaders";
+
+// The terrain has no meshes. Each pixel walks a ray over the ground, the water and the
 // sparse voxels, so a landslide or a burning tree needs an upload and no new geometry.
 // Far away, the ground is one smooth surface. Close up, it breaks into voxels an eighth
 // of the size the simulation uses.
@@ -201,6 +203,9 @@ struct Skin{vec3 c;float rough;vec3 n;float wet;float through;};
 // Ground: rock, soil and sand blend by how much of each a column holds.
 Skin soil(vec3 p,vec3 n,float px){
   vec4 m=textureLod(M,(p.xz+.5)/N,0.),e=textureLod(E,(p.xz+.5)/N,0.);
+  int packedRoad=int(texelFetch(M,cl(ivec2(floor(p.xz))),0).g*255.+.5);
+  int road=packedRoad>>4;
+  m.g=float(packedRoad&15)/15.;
   float lod=log2(max(px*256./24.,1e-3));
   vec4 far=textureLod(NT,p.xz/310.,0.),mid=textureLod(NT,p.xz/57.,max(0.,lod-2.5)),fine=textureLod(NT,p.xz/9.,max(0.,lod));
   vec4 wall=textureLod(NT,vec2(p.x+p.z,p.y*2.4)/46.,max(0.,lod-2.));
@@ -223,6 +228,16 @@ Skin soil(vec3 p,vec3 n,float px){
   c=mix(c,grass,cov);
   c=mix(c,rock,bare);
   c=mix(c,vec3(.022,.020,.019),clamp(m.g*1.15+(fine.r-.5)*.3*step(.05,m.g),0.,1.)*.92);
+  if(road>0){
+    // Fade lane markings into the road bed before they are subpixel.
+    vec3 asphalt=mix(vec3(.034,.039,.044),vec3(.066,.07,.075),mid.r);
+    vec3 paint=road==2?vec3(.92,.52,.095):vec3(.79,.79,.7);
+    vec3 paving=road==9?vec3(.21,.128,.074):road==8?vec3(.37,.33,.27):road==7?vec3(.30,.26,.21):vec3(.096,.094,.088);
+    vec2 joint=abs(fract(p.xz*vec2(road==9?.2:.5,road==9?1.5:.5))-.5);
+    paving*=1.-.3*smoothstep(.45,.5,max(joint.x,joint.y))*(1.-smoothstep(.02,.24,px));
+    c=road==2||road==3||road==6?mix(paint,asphalt,smoothstep(.55,2.,px)):road>=5?paving:asphalt;
+    c*=.81+.38*fine.r;cov=0.;bare=.4;
+  }
   float snow=smoothstep(.10,.42,e.r*1.9+(mid.r-.5)*.4-steep*.65)*smoothstep(0.,.07,e.r);
   c=mix(c,vec3(.70,.75,.82)*(.94+.1*fine.r),snow);
   // Ground just above the tide stays dark and shines a little.
@@ -240,6 +255,7 @@ Skin soil(vec3 p,vec3 n,float px){
   float rip=cos(dot(p.xz,normalize(vec2(.8,.35)))*5.2+far.r*30.+mid.r*7.)*smoothstep(.6,.95,m.r)*(1.-tide)*(1.-cov)*clamp(1.-px*3.,0.,1.);
   vec2 dr=normalize(vec2(.8,.35))*rip*.16;
   s.n=normalize(n-vec3(b.x*1.9+b2.x*3.4,0,b.y*1.9+b2.y*3.4)*bump+vec3(dr.x,0,dr.y));
+  if(road>0)s.n=normalize(n+vec3(b.x,0.,b.y)*.24);
   // Lava glows through its crust.
   if(e.b>.01){float hot=smoothstep(.02,.2,e.b)*(1.-smoothstep(.28,.62,textureLod(NT,p.xz/23.+time*.004,0.).b+.18*sin(time*.7+far.r*20.)));s.c=mix(s.c,vec3(.035,.028,.026),smoothstep(0.,.06,e.b));s.through=-1.-hot;}
   else if(e.a>.02)s.through=-1.-.55*step(.35,h2(floor(p.xz*3.)+floor(time*13.)));
@@ -248,7 +264,7 @@ Skin soil(vec3 p,vec3 n,float px){
 vec3 leafhue(uint m,vec3 p){
   float tree=h2(floor(p.xz/11.)),v=textureLod(NT,p.xz/210.,0.).r,f=h3(floor(p)+3.);
   vec3 c=m==8u?mix(vec3(.030,.068,.030),vec3(.052,.092,.036),v):m==9u?mix(vec3(.040,.088,.022),vec3(.082,.122,.028),v*.6+tree*.5):
-    m==10u?mix(vec3(.095,.145,.034),vec3(.27,.20,.035),smoothstep(.62,.98,v*.7+tree*.5)):m==11u?vec3(.085,.150,.040):m==12u?mix(vec3(.050,.085,.026),vec3(.085,.100,.034),tree):mix(vec3(.42,.22,.25),vec3(.50,.32,.34),tree);
+    m==10u?mix(vec3(.095,.145,.034),vec3(.27,.20,.035),smoothstep(.62,.98,v*.7+tree*.5)):m==11u?vec3(.085,.150,.040):m==12u?mix(vec3(.050,.085,.026),vec3(.085,.100,.034),tree):m==14u?mix(vec3(.125,.14,.035),vec3(.22,.17,.055),tree):m==15u?mix(vec3(.018,.071,.041),vec3(.046,.123,.046),tree):mix(vec3(.42,.22,.25),vec3(.50,.32,.34),tree);
   return c*(.92+.16*f);
 }
 // Which way a clump of voxels faces as a whole, from what is missing around it.
@@ -257,7 +273,29 @@ Skin voxel(uint m,vec3 p,vec3 n,float px){
   Skin s;s.rough=.9;s.wet=wetness*.5;s.through=0.;s.n=n;
   ivec3 c=ivec3(floor(p-n*.02));
   float fine=h3(floor((p-n*.01)*8.));
-  if(m>=8u&&m<16u){
+  if(m>=16u&&m<=26u){
+    vec3 base=vec3(.705,.565,.395);
+    if(m==17u)base=vec3(.063,.081,.105);
+    if(m==18u)base=vec3(.45,.116,.054);
+    if(m==19u||m==25u)base=vec3(.185,.084,.036);
+    if(m==22u||m==24u)base=vec3(.56,.535,.455);
+    if(m==23u)base=vec3(.049,.196,.165);
+    vec2 face=abs(n.y)>.5?p.xz:vec2(abs(n.x)>.5?p.z:p.x,p.y);
+    vec2 edge=abs(fract(face)-.5);
+    float close=1.-smoothstep(.05,.4,px);
+    if(m==20u||m==21u||m==26u){
+      base=mix(vec3(.031,.066,.098),vec3(.19,.355,.44),fract(face.y));
+      float frameLine=smoothstep(.405,.48,max(edge.x,edge.y))*close;
+      base=mix(base,vec3(.036,.029,.021),frameLine);
+      s.rough=.16;s.wet=.85;
+      if(m==21u||m==26u)s.through=-.9*(1.-day)*(1.-frameLine);
+    }else{
+      float grain=h2(floor(face*vec2(1.,5.)));
+      float seams=smoothstep(.42,.5,max(edge.x,edge.y));
+      base*=1.+(.15*(grain-.5)+.14*(fine-.5)-.15*seams)*close;
+    }
+    s.c=base*(.91+.18*h3(vec3(c)));
+  }else if(m>=8u&&m<16u){
     float k4=px<.10?8.:5.;n=normalize(n*.35+normalize(p-vec3(c)-.5+1e-3)*clamp(1.6-px,0.,1.)+1e-3);s.c=leafhue(m,p-n*.02)*mix(1.,.62+.76*h3(floor((p-n*.01)*k4)+.5),clamp(1.25-px,0.,1.));s.through=.8;s.rough=.75;
     vec3 mj=floor((p-n*.01)*k4)+frame*.37;vec3 o=round3(ivec3(floor(p+(vec3(h3(mj),h3(mj+5.2),h3(mj+9.7))-.5)*2.6)));s.c*=mix(.45,1.,smoothstep(.2,1.9,length(o)+max(o.y,0.)*.5));s.n=normalize(n*mix(.42,.12,clamp(px*2.,0.,1.))+o*.62+vec3(0,.28,0));
   }else if(m==3u)s.c=mix(vec3(.085,.060,.042),vec3(.15,.11,.078),h2(vec2(atan(p.z,p.x)*40.,floor(p.y*1.5)))*.5+fine*.5);
@@ -275,6 +313,7 @@ vec3 lit(Skin s,vec3 p,vec3 n,vec3 d,float sh,float open,float cl){
   if(s.through>0.)li=mix(li,max(0.,(nl+.45)/1.45),s.through*.7)+s.through*.22*pow(max(0.,dot(d,S)),4.);
   vec3 sun=sunc*li*sh*cl;
   vec3 c=s.c*(sun*(1.+.10*s.through)+ambient(s.n,open)+glow(p,n)+flash*vec3(.55,.6,.8)*open);
+  if(s.through<0.)c+=vec3(2.1,1.14,.38)*(-s.through);
   // Sunlit ground lights what faces it.
   c+=s.c*sunc*cl*.055*max(0.,S.y)*(1.-.5*s.n.y)*open*vec3(1.,.93,.78);
   vec3 h=normalize(S-d);float a=s.rough*s.rough,nh=max(dot(s.n,h),0.),q=nh*nh*(a*a-1.)+1.;
@@ -318,7 +357,7 @@ vec3 ripple(vec2 p,vec2 flow,float px,float deep){
 }
 `;
 /** Sight. Color and distance for every pixel of the scene. */
-export const land = /* glsl */ `${top}${world}${hashes}${sky}${march}${clouds}${light}${surface}${waves}
+export const land = /* glsl */ `${top}${world}${hashes}${sky}${march}${clouds}${light}${surface}${waves}${rideShade}
 in vec2 uv;layout(location=0)out vec4 color;layout(location=1)out float dist;
 float noise1(){return fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*mod(frame,64.),vec2(.06711056,.00583715))));}
 // Near the camera, replace the smooth surface with voxels an eighth of the size.
@@ -361,7 +400,7 @@ vec3 shadeHit(Hit h,vec3 o,vec3 d,float px0,float rnd,bool main){
     if(flatside&&abs(p.y-ground(p.xz))<.6)flatside=false;
     n=flatside?h.n:sm;
     float close=1.-smoothstep(.10,.34,px*2.);
-    if(main&&close>0.&&!flatside){vec3 bn;float t=h.t;if(mince(o,d,t,bn,blade,px)){h.t=t;p=o+d*t;ms=bn;mk=close*(blade>0.?.35:.55);}}
+    if(main&&close>0.&&!flatside&&texelFetch(M,cl(ivec2(floor(p.xz))),0).g<.061){vec3 bn;float t=h.t;if(mince(o,d,t,bn,blade,px)){h.t=t;p=o+d*t;ms=bn;mk=close*(blade>0.?.35:.55);}}
     s=soil(p,n,px);
     if(mk>0.){n=normalize(mix(n,ms,mk));s.n=normalize(mix(s.n,ms,mk));s.c*=.9+.2*h3(floor(p*8.-ms*.05));}
     if(blade>0.){s.n=normalize(n+vec3(0,.6,0));s.c*=mix(.42,1.22,blade)*(.8+.4*h2(floor(p.xz*8.)));s.c=mix(s.c,s.c*vec3(1.25,1.02,.8),step(.86,h2(floor(p.xz*8.)+5.)));s.through=.5;}
@@ -452,6 +491,7 @@ void main(){
     c=shadeHit(h,o,d,px0,rnd,true);t=h.t;
     c=haze(c,d,t,(o+d*t).y);
   }
+  if(t<9000.)c=rideShade(o+d*t,c);
   if(aim.w>0.&&t<9000.){vec3 p=o+d*t;float e=abs(length(p.xz-aim.xz)-aim.w),w=max(.18,px0*t*1.6);c=mix(c,vec3(1.3,1.15,.7),(1.-smoothstep(w*.4,w,e))*.8*(1.-smoothstep(aim.w+6.,aim.w*2.+14.,abs(p.y-aim.y))));}
   color=vec4(min(c,vec3(60.)),1);dist=t;
   // Match the depth that the animals and sparks are drawn with.
@@ -664,23 +704,55 @@ ${lens}out float e;
 void main(){float s=float(gl_VertexID&1)*2.-1.;vec3 a=(gl_VertexID>>1)==0?p:q,d=normalize(cross(q-p,a-O));float z=max(1.,dot(a-O,CD));e=s;gl_Position=see(a+d*s*max(w,z*tan2.y/size.y*2.2*w));}`;
 export const boltColor = /* glsl */ `#version 300 es
 precision highp float;in float e;uniform float flash;out vec4 c;void main(){float a=1.-abs(e);c=vec4(vec3(13.,14.,22.)*a*a*flash,0.);}`;
-/** Animals are built from rounded parts and lit like everything around them. */
+/** The same instanced draw handles rounded animals and rigid vehicle parts. */
 export const animalVertex = /* glsl */ `#version 300 es
 precision highp float;precision highp int;layout(location=0)in vec4 at;layout(location=1)in vec4 box;layout(location=2)in vec4 hue;
 ${lens}out vec3 local;flat out vec4 tint;flat out vec3 half3;flat out vec2 turn;out vec3 place;flat out vec3 mid;
+flat out vec3 panel;
 void main(){
   int f=gl_VertexID/6,c=int[6](0,1,2,2,1,3)[gl_VertexID%6],a=f>>1;float s=(f&1)==0?1.:-1.;
   vec2 q=vec2(c&1,c>>1)*2.-1.;vec3 v=a==0?vec3(s,q):a==1?vec3(q.x,s,q.y):vec3(q,s);
   half3=box.xyz*.5;float co=cos(at.w),si=sin(at.w),p=box.w,cp=cos(p),sp=sin(p);
-  v*=half3;local=v;vec3 u=vec3(v.x*cp-v.y*sp,v.x*sp+v.y*cp,v.z);
+  v*=half3;local=v;panel=vec3(0.);
+  if(hue.a>2.){
+    // The spare channel carries eight times the material number plus roll.
+    float roll=hue.a-8.*round(hue.a/8.);
+    mat2 bank=mat2(cos(roll),sin(roll),-sin(roll),cos(roll));
+    v.yz=bank*v.yz;
+    panel[a]=s;
+    panel.yz=bank*panel.yz;
+    panel.xy=mat2(cp,sp,-sp,cp)*panel.xy;
+    panel.xz=mat2(co,si,-si,co)*panel.xz;
+  }
+  vec3 u=vec3(v.x*cp-v.y*sp,v.x*sp+v.y*cp,v.z);
   mid=at.xyz;place=at.xyz+vec3(u.x*co-u.z*si,u.y,u.x*si+u.z*co);turn=vec2(at.w,p);tint=hue;
   gl_Position=see(place);
 }`;
 export const animalColor = /* glsl */ `${top}${world}${hashes}${sky}${march}${clouds}${light}
+flat in vec3 panel;
 in vec3 local;flat in vec4 tint;flat in vec3 half3;flat in vec2 turn;in vec3 place;flat in vec3 mid;layout(location=0)out vec4 color;layout(location=1)out float dist;
 vec3 back(vec3 v){float c=cos(turn.x),s=sin(turn.x);v=vec3(v.x*c+v.z*s,v.y,-v.x*s+v.z*c);c=cos(turn.y);s=sin(turn.y);return vec3(v.x*c+v.y*s,-v.x*s+v.y*c,v.z);}
 vec3 forth(vec3 v){float c=cos(turn.y),s=sin(turn.y);v=vec3(v.x*c-v.y*s,v.x*s+v.y*c,v.z);c=cos(turn.x);s=sin(turn.x);return vec3(v.x*c-v.z*s,v.y,v.x*s+v.z*c);}
 void main(){
+  if(tint.a>2.){
+    vec3 p=place,d=normalize(p-O),n=panel;
+    if(dot(d,n)>=0.)discard;
+    float t=length(p-O),z=clamp(t*dot(d,CD),.6,11999.);
+    float sh=shade(p+n*.2+S*.2,n,460.,32)*cover(p),sun=max(dot(n,S),0.)*sh;
+    vec3 c=tint.rgb*(ambient(n,openness(p+n*.35))+glow(p,n)+sun*sunc+flash*.4);
+    int mat=int(round(tint.a/8.));
+    if(mat<=2){
+      vec3 r=reflect(d,n);
+      float fres=pow(1.-clamp(dot(-d,n),0.,1.),5.);
+      float reflection=mat==2?.24+.58*fres:.028+.15*fres;
+      c=mix(c,sky(r,mat==2?1.1:3.)*.9,reflection);
+      c+=sunc*sun*pow(clamp(dot(r,S),0.,1.),mat==2?180.:60.)*.28;
+    }
+    if(mat==3)c+=tint.rgb*2.15;
+    c=mix(c,sky(normalize(vec3(d.x,max(d.y,.03),d.z)),2.5),1.-exp(-t/6800.));
+    color=vec4(c,1);dist=t;gl_FragDepth=(12000./11999.5)*(1.-.5/z);
+    return;
+  }
   // Each part is an ellipsoid inside its box, built from small voxels when it is close.
   vec3 d=normalize(place-O),ro=back(O-mid),rd=back(d);rd+=vec3(equal(rd,vec3(0)))*1e-6;
   float px=2.*tan2.y/size.y*length(place-O);bool fine=px<.06;

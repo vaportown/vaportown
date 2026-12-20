@@ -91,6 +91,8 @@ impl W {
             self.dirty[b] = 0;
             let start = self.pack.len();
             self.pack.resize(start + B * B * 16, 0);
+            let mut roads = [0_u8; B * B];
+            for z in 0..B { for x in 0..B { roads[x + z * B] = self.road(bx + x + (bz + z) * n); } }
             let (ha, rest) = self.pack[start..].split_at_mut(B * B * 8);
             let (hb, hc) = rest.split_at_mut(B * B * 4);
             for z in 0..B {
@@ -104,7 +106,7 @@ impl W {
                 let (sand, ash, damp, grass) = (&self.sand[k..k + B], &self.ash[k..k + B], &self.damp[k..k + B], &self.grass[k..k + B]);
                 for (x, o) in hb[z * B * 4..(z + 1) * B * 4].chunks_exact_mut(4).enumerate() {
                     // The first channel is sand, with thin cover over rock counted down to zero.
-                    o[0] = sand[x]; o[1] = ash[x];
+                    o[0] = sand[x]; o[1] = (roads[x + z * B] << 4) | (ash[x] >> 4);
                     o[2] = if s[x] < 48 { 0 } else { 40 + (damp[x] as i32 * 215 / (s[x] as i32 / 2).min(480)).clamp(0, 215) as u8 };
                     o[3] = grass[x];
                 }

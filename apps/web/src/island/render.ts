@@ -3,6 +3,7 @@
 
 import { boxes, boxFloats, mostBoxes } from "./animals";
 import { blockBytes, blockSide, daylight, layout, partBytes, sea, Stat, tileBytes, Y, type Ray, type V3, type View } from "./model";
+import type { Fleet } from "./rides";
 import * as glsl from "./shaders";
 
 /** The camera circles a point. Distance is in voxels. */
@@ -13,6 +14,7 @@ const Unit = { G: 0, M: 1, E: 2, RA: 3, LG: 4, NT: 5, SK: 6, R: 7, P: 8, V: 9, A
 const drops = 7000;
 
 export class Renderer {
+  fleet: Fleet | undefined;
   readonly gl: WebGL2RenderingContext;
   readonly cam: Camera;
   /** Scene pixels for each screen pixel along one edge. */
@@ -42,7 +44,7 @@ export class Renderer {
   private readonly breeze: [number, number] = [0, 0];
   private readonly blown: [number, number] = [0, 0];
   private then = 0;
-  private readonly boxData = new Float32Array(mostBoxes * boxFloats);
+  private readonly boxData = new Float32Array((mostBoxes + 2000) * boxFloats);
   private readonly skyView: Target;
   private readonly shadow: Target;
   private murk = false;
@@ -52,7 +54,7 @@ export class Renderer {
   private past!: [Target, Target];
   private glare: Target[] = [];
   private timer: { e: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number }; q: WebGLQuery | null } | null = null;
-  private readonly deep: number;
+  private deep: number;
 
   constructor(private readonly canvas: HTMLCanvasElement, readonly side: number, private readonly calm: boolean) {
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" });
@@ -230,16 +232,31 @@ export class Renderer {
       }
     }
     // Voxels first, then the map that points at them.
-    const room = (this.deep / 8) * 4096;
+    const needed = Math.ceil(view.stat[Stat.bricks]! / 4096) * 8;
+    if (needed > this.deep) {
+      // Never alias a new brick to empty space. Rebuild the cache from the
+      // worker before showing another frame at the greater depth.
+      const limit = gl.getParameter(gl.MAX_3D_TEXTURE_SIZE) as number;
+      if (needed > limit) throw Error("The island exceeds this graphics card’s capacity. Save and open a smaller island.");
+      this.deep = Math.min(limit, Math.max(needed, this.deep * 2));
+      // A freed brick number can already belong to a different tile.
+      // Refresh only sends live tiles, so invalidate every old reference.
+      gl.deleteTexture(this.tex.P!);
+      gl.deleteTexture(this.tex.V!);
+      this.make("P", gl.TEXTURE_3D, gl.R32UI, [t, Y / 8, t], gl.NEAREST, gl.NEAREST);
+      this.make("V", gl.TEXTURE_3D, gl.R8UI, [512, 512, this.deep], gl.NEAREST, gl.NEAREST);
+      if (gl.getError()) throw Error("The graphics card ran out of space. Try a smaller island with ?size=1024.");
+      return false;
+    }
     bind("V", gl.TEXTURE_3D);
     for (let i = 0; i < view.tiles; i++) {
       const o = at.tiles + i * tileBytes, k = words[(o >> 2) + 1]!;
-      if (k && k < room) gl.texSubImage3D(gl.TEXTURE_3D, 0, (k & 63) * 8, ((k >> 6) & 63) * 8, (k >> 12) * 8, 8, 8, 8, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes, o + 8);
+      if (k) gl.texSubImage3D(gl.TEXTURE_3D, 0, (k & 63) * 8, ((k >> 6) & 63) * 8, (k >> 12) * 8, 8, 8, 8, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes, o + 8);
     }
     bind("P", gl.TEXTURE_3D);
     for (let i = 0; i < view.tiles; i++) {
-      const o = (at.tiles + i * tileBytes) >> 2, k = words[o]!, brick = words[o + 1]!;
-      gl.texSubImage3D(gl.TEXTURE_3D, 0, k % t, Math.floor(k / (t * t)), Math.floor(k / t) % t, 1, 1, 1, gl.RED_INTEGER, gl.UNSIGNED_INT, brick < room ? words : new Uint32Array(1), brick < room ? o + 1 : 0);
+      const o = (at.tiles + i * tileBytes) >> 2, k = words[o]!;
+      gl.texSubImage3D(gl.TEXTURE_3D, 0, k % t, Math.floor(k / (t * t)), Math.floor(k / t) % t, 1, 1, 1, gl.RED_INTEGER, gl.UNSIGNED_INT, words, o + 1);
     }
     bind("A", gl.TEXTURE_3D);
     // Cells arrive as layers of height. The texture keeps height in the middle.
@@ -266,6 +283,7 @@ export class Renderer {
       this.seen = e[0]!;
       if (e[1] === 1) this.strike(e[2]!, e[3]!, e[4]!);
     }
+    return true;
   }
   private get air(): Uint8Array { return (this.cells ??= new Uint8Array((this.side / blockSide) ** 2 * 16 * 4)); }
   private cells: Uint8Array | undefined;
@@ -307,6 +325,11 @@ export class Renderer {
       this.glare = [2, 4, 8, 16, 32, 64].map((k) => this.target(Math.max(1, cw / k | 0), Math.max(1, ch / k | 0), [gl.R11F_G11F_B10F]));
       this.last = undefined;
     }
+  }
+
+  cut() {
+    this.last = undefined;
+    this.veiled = false;
   }
 
   private place() {
@@ -425,9 +448,11 @@ export class Renderer {
     gl.depthMask(true);
     gl.depthFunc(gl.ALWAYS);
     eyes(all.land);
+    if (this.fleet) gl.uniform4fv(all.land.u("rides[0]"), this.fleet.shadows());
     tri();
     gl.depthFunc(gl.LEQUAL);
-    const count = boxes(this.beasts, ahead, this.boxData, this.O);
+    const rides = this.fleet?.boxes(this.boxData, this.O) ?? 0;
+    const count = rides + boxes(this.beasts, ahead, this.boxData.subarray(rides * boxFloats), this.O);
     if (count) {
       eyes(all.animals);
       gl.bindVertexArray(this.vaos[3]!);

@@ -201,12 +201,13 @@ impl W {
             if g > line && self.snow[k] < 900 { self.snow[k] += n as i16; white = true; continue }
             let room = (self.cap(k) - self.damp[k] as i32).clamp(0, n);
             self.damp[k] += room as i16;
+            self.infiltrate(k, n, false);
             if n > room { self.wat[k] += (n - room) as i16; film = true; run |= self.wat[k] >= 20 }
         } }
         self.dirty[b] |= 2 | film as u8 | (white as u8) << 2;
         if run { self.awake[b] = 12 }
     }
-    pub fn snow_line(&self) -> i32 { (170 + self.sun() / 64) * U }
+    pub fn snow_line(&self) -> i32 { (self.snow_base() + self.sun() / 64) * U }
 
     /// Visit a few blocks each tick. Every block is seen once in 128 ticks.
     pub fn seasons(&mut self) {
@@ -230,6 +231,7 @@ impl W {
         let sun = self.sun();
         let line = self.snow_line();
         if self.open_sea(b) {
+            if self.grains.loaded > 0 { for z in bz..bz+B { for x in bx..bx+B { self.infiltrate(x + z * n, 0, true); } } }
             // The open sea moves as one. Rain, springs and the sun change its store, and
             // each block steps toward the level that the store implies.
             let e = (1 + dry / 2) as i64 * (B * B) as i64;
@@ -254,7 +256,7 @@ impl W {
         let turn = (self.tick / 128) as usize;
         for z in bz..bz + B { for x in bx..bx + B {
             let k = x + z * n;
-            if self.lava[k] > 0 { continue }
+            if self.lava[k] > 0 { self.infiltrate(k, 0, true); continue }
             let w = self.wat[k] as i32;
             let g = self.ground(k);
             if w >= U || (w > 8 && g < SEA * U) {
@@ -262,13 +264,18 @@ impl W {
                 self.wat[k] -= e as i16; breath += e; dirty |= 1;
                 if self.grass[k] > 0 { let d = (self.grass[k] as i32).min(8); self.grass[k] -= d as u8; breath += d; dirty |= 2 }
                 if self.snow[k] > 0 { self.wat[k] += self.snow[k]; self.snow[k] = 0; dirty |= 4 }
-                if (self.damp[k] as i32) < self.cap(k) { let d = (self.cap(k) - self.damp[k] as i32).min(8).min(self.wat[k] as i32); self.damp[k] += d as i16; self.wat[k] -= d as i16 }
+                let intake = 8 + self.sand[k] as i32 / 4;
+                let d = (self.cap(k) - self.damp[k] as i32).clamp(0, intake).min(self.wat[k] as i32);
+                self.damp[k] += d as i16; self.wat[k] -= d as i16;
+                let rush = (self.qx[k] as i32).abs().max((self.qz[k] as i32).abs());
+                self.infiltrate(k, d + rush / 96, true);
                 continue;
             }
             let cap = self.cap(k);
+            let mut inflow = 0;
             if w > 0 {
                 let d = (cap - self.damp[k] as i32).clamp(0, w.min(24));
-                self.damp[k] += d as i16; self.wat[k] -= d as i16;
+                self.damp[k] += d as i16; self.wat[k] -= d as i16; inflow += d;
                 let e = (1 + dry).min(self.wat[k] as i32);
                 self.wat[k] -= e as i16; breath += e; dirty |= 1;
             }
@@ -276,7 +283,7 @@ impl W {
                 let m = (2 + sun / 100 + (line - g).max(0) / 700).min(self.snow[k] as i32);
                 self.snow[k] -= m as i16; dirty |= 5;
                 let d = (cap - self.damp[k] as i32).clamp(0, m);
-                self.damp[k] += d as i16; self.wat[k] += (m - d) as i16;
+                self.damp[k] += d as i16; self.wat[k] += (m - d) as i16; inflow += d;
                 if m > d { self.awake[b] = 12 }
             }
             // Moisture creeps toward drier and lower ground.
@@ -286,7 +293,10 @@ impl W {
                 let d = self.damp[k] as i32 - self.damp[j] as i32 + tilt;
                 let m = (d / 6).clamp(-(self.damp[j] as i32) / 4, self.damp[k] as i32 / 4).clamp(-(cap - self.damp[k] as i32).max(0), (self.cap(j) - self.damp[j] as i32).max(0));
                 self.damp[k] -= m as i16; self.damp[j] += m as i16;
+                inflow += (-m).max(0);
+                if m > 0 { self.infiltrate(j, m, false); self.dirty_ground(j) }
             }
+            self.infiltrate(k, inflow, true);
             let damp = self.damp[k] as i32;
             let sand = self.sand[k] as i32;
             if damp > 16 {
@@ -295,7 +305,7 @@ impl W {
             }
             // Grass follows the water, up to the cold and down to the sand.
             let slope = (g - self.ground(if x + 1 < n { k + 1 } else { k - 1 })).abs().max((g - self.ground(if z + 1 < n { k + n } else { k - n })).abs());
-            let mut goal = if cap < 24 || sand > 170 || self.snow[k] > 24 || self.flame[k] > 0 || slope > 190 { 0 } else { (damp * 130 / cap - 14).clamp(0, 96) };
+            let mut goal = if self.road(k) != 0 || cap < 24 || sand > 170 || self.snow[k] > 24 || self.flame[k] > 0 || slope > 190 { 0 } else { (damp * 130 / cap - 14).clamp(0, 96) };
             goal = goal * (200 - sand).clamp(0, 110) / 110;
             goal = goal * (190 * U - g).clamp(0, 40 * U) / (40 * U);
             let have = self.grass[k] as i32;
@@ -309,7 +319,9 @@ impl W {
                 if self.flat(p, q) && self.flat(up.0, up.1) {
                     let (j, i) = (self.k(p, q), self.k(up.0, up.1));
                     let rise = g - self.ground(i);
-                    if rise > -20 && self.wat[j] == 0 { let m = (gale / 8 + rise / 30).clamp(0, 6); self.soil[k] -= m as i16; self.soil[j] += m as i16; dirty |= 1; let o = self.block(p, q); self.dirty[o] |= 1 }
+                    if rise > -20 && self.wat[j] == 0 && self.root_hold(k) < 12 {
+                        self.carry_bed(k, j, (gale / 8 + rise / 30).clamp(0, 6));
+                    }
                 }
             }
             if (k + turn) % 97 == 0 && self.grass[k] > 50 && !self.trees.is_empty() && self.odds(90) { self.seed(x as i32, z as i32, 0); }

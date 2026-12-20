@@ -75,6 +75,7 @@ await shot(page, "wide");
 // Painting changes the place under the pointer and keeps the water total exact.
 const before = await check(page);
 assert.equal(before.drift, 0);
+await button(page, "Shape").click();
 await button(page, "Sand").click();
 await page.mouse.move(600, 430);
 await page.waitForFunction(() => globalThis.island.pic.aim[3] > 0);
@@ -110,6 +111,8 @@ const drawn = await page.evaluate(async () => {
   let one = all.slice(0, ints), query = null;
   // Show one animal at a time and ask the graphics card whether any of it was visible.
   Object.defineProperty(pic, "beasts", { configurable: true, get: () => one, set() {} });
+  const fleet = pic.fleet;
+  pic.fleet = undefined;
   const draw = gl.drawArraysInstanced.bind(gl);
   gl.drawArraysInstanced = (mode, first, vertices, count) => {
     if (vertices !== 36 || !query) return draw(mode, first, vertices, count);
@@ -139,6 +142,7 @@ const drawn = await page.evaluate(async () => {
   delete gl.drawArraysInstanced;
   delete pic.beasts;
   pic.beasts = all;
+  pic.fleet = fleet;
   return seen;
 });
 // Trees and rocks may hide a few of the eight.
@@ -147,7 +151,7 @@ await page.keyboard.press("Home");
 // Home works from anywhere on the page, and Command lets go of a held key.
 await page.mouse.wheel(0, -400);
 await page.waitForFunction((far) => globalThis.island.want.far < far, home.far);
-await button(page, "Turn").focus();
+await button(page, "Shape").focus();
 await page.keyboard.press("Home");
 assert.deepEqual(await camera(), home, "Home works after a button has the focus");
 await page.evaluate(async () => {
@@ -163,6 +167,7 @@ await page.keyboard.press("Home");
 // Wind, weather and an earthquake.
 await page.getByRole("slider").focus();
 await page.keyboard.press("ArrowRight");
+await button(page, "Weather").click();
 await button(page, "Storm").click();
 await button(page, "Earthquake").click();
 await run(page, 60);
@@ -193,13 +198,39 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["small"
   await run(p, 30);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} does not overflow`);
   for (const label of ["Lava", "Eruption", "About"]) {
+    if (label !== "About") await button(p, label === "Lava" ? "Shape" : "Weather").click();
     const b = button(p, label);
     await b.scrollIntoViewIfNeeded();
     const box = await b.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height && box.height >= 44, `${name} ${label} ${JSON.stringify(box)}`);
   }
-  await p.evaluate(() => document.querySelectorAll("#bar, #bar > div").forEach((e) => (e.scrollLeft = 0)));
+  await button(p, "Weather").click();
+  await p.getByText("Where the water is", { exact: true }).first().click();
+  const facts = await p.locator("#facts").boundingBox(), bar = await p.locator("#bar").boundingBox();
+  assert.ok(facts.y + facts.height <= bar.y, name + " can read the water totals above the dock");
+  await p.getByText("Where the water is", { exact: true }).first().click();
+  await button(p, "Pickup").click();
+  await p.waitForFunction(() => window.island.fleet?.mounted === "truck");
+  if (viewport.width < 600) {
+    const pedal = await button(p, "Forward").boundingBox();
+    assert.ok(pedal && pedal.height >= 44 && pedal.x + pedal.width <= viewport.width);
+  }
+  await button(p, "Orbit").click();
+  await p.keyboard.press("Home");
+  const reset = await p.evaluate(() => {
+    const { pic, want } = window.island;
+    return Math.abs(pic.cam.far - want.far);
+  });
+  assert.ok(reset < 0.01, name + " resets the rendered camera on Home");
   await shot(p, name);
+  const fits = await p.evaluate(() => {
+    const note = document.querySelector("#toast");
+    note.textContent = "Delivery route blocked · Open the atlas to find it.";
+    note.hidden = false;
+    const rect = note.getBoundingClientRect(), facts = document.querySelector("#facts").getBoundingClientRect();
+    return (rect.top >= facts.bottom || rect.left >= facts.right) && rect.bottom <= document.querySelector("#bar").getBoundingClientRect().top;
+  });
+  assert.ok(fits, name + " keeps the route notice clear of the island controls");
   await p.context().close();
 }
 

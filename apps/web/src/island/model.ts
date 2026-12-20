@@ -55,6 +55,11 @@ export const Act = {
   fire: 5,
   lava: 6,
   seeds: 7,
+  slab: 8,
+  timber: 9,
+  glass: 10,
+  pave: 11,
+  remove: 12,
   lightning: 20,
   earthquake: 21,
   storm: 22,
@@ -66,6 +71,9 @@ export interface Kernel {
   readonly memory: WebAssembly.Memory;
   start(seed: number, shift: number): void;
   step(): void;
+  survey(x: number, z: number): number;
+  refresh(): void;
+  pending(): number;
   look(): void;
   command(kind: number, x: number, y: number, z: number, r: number): void;
   digest(): number;
@@ -89,10 +97,12 @@ export interface Kernel {
 export type V3 = readonly [number, number, number];
 export type Ray = readonly [number, number, number, number, number, number];
 export type Command =
-  | { t: "start"; seed: number; shift: number }
+  | { t: "start"; seed: number; shift: number; journey?: import("./journal").Journey }
+  | { t: "refresh"; generation: number }
+  | { t: "save" }
   | { t: "run"; rate: number }
-  | { t: "act"; kind: number; x?: number; z?: number }
-  | { t: "paint"; kind: number; r: number; ray: Ray }
+  | { t: "act"; kind: number; x?: number; z?: number; stroke?: number }
+  | { t: "paint"; kind: number; r: number; ray: Ray; stroke?: number }
   /** The point the camera circles, the camera itself, and what the pointer is over. */
   | { t: "gaze"; at: V3; eye: V3; ray: Ray | null }
   | { t: "ticks"; n: number }
@@ -100,6 +110,7 @@ export type Command =
   | { t: "drawn"; buffer: ArrayBuffer };
 export interface View {
   t: "view";
+  generation: number;
   /** Every array below, in one buffer that is handed back after drawing. */
   buffer: ArrayBuffer;
   blocks: number;
@@ -109,6 +120,8 @@ export interface View {
   roof: number;
   stat: Int32Array;
   event: Int32Array;
+  survey: Int32Array;
+  edits: number;
   aim: V3 | null;
   /** The height of the ground or water under the point the camera circles. */
   level: number;
@@ -118,7 +131,10 @@ export interface View {
   /** Milliseconds for the last tick. */
   cost: number;
 }
-export type Reply = View | { t: "failed"; message: string } | { t: "checked"; drift: number; digest: number };
+export type Reply = View
+  | { t: "journal"; edits: import("./journal").Edit[]; tick: number }
+  | { t: "progress"; percent: number }
+  | { t: "failed"; message: string } | { t: "checked"; drift: number; digest: number };
 
 /** Bytes of the pyramid of highest points: one for each 4 by 4 columns, then each level above. */
 export function roofBytes(side: number): number {
@@ -135,8 +151,15 @@ export function layout(v: { blocks: number; tiles: number; parts: number; beasts
 }
 
 /** Sand, soil and water land on the surface. Everything else acts where it was aimed. */
-export function brush(hit: ArrayLike<number>): [number, number, number] {
-  return [hit[0]! >> 8, Math.min(Y - 4, hit[1]! >> 8), hit[2]! >> 8];
+export function brush(hit: ArrayLike<number>, kind: number = Act.dig): [number, number, number] {
+  const x = hit[0]! >> 8, y = hit[1]! >> 8, z = hit[2]! >> 8;
+  // Face edits need the actual hit, even above the limit for terrain brushes.
+  if (kind === Act.remove) return [x, y, z];
+  if (kind >= Act.slab && kind <= Act.glass) {
+    if (hit[3] === 2) return [x + hit[4]!, y + hit[5]!, z + hit[6]!];
+    return [x, Math.round(hit[1]! / 256), z];
+  }
+  return [x, Math.min(Y - 4, y), z];
 }
 
 /** The time of day on the island. The sun is up for the first 5,040 of 7,200 ticks. */

@@ -83,7 +83,9 @@ impl W {
                 let deep = (wide * 3 * U).min(self.ground(k) - 6 * U).max(0);
                 self.smother(k);
                 let s0 = (self.soil[k] as i32).min(deep);
+                let old = self.soil[k] as i32;
                 self.soil[k] -= s0 as i16;
+                self.stripped(k, old);
                 if deep > s0 { self.rock[k] -= (deep - s0) as i16 }
                 let g = self.ground(k);
                 self.unroof(s, t, g);
@@ -111,7 +113,7 @@ impl W {
                 // A steep face sheds stone.
                 self.smother(k);
                 let m = U.min(self.rock[k] as i32 - 8 * U);
-                self.rock[k] -= m as i16; self.soil[k] += m as i16; self.ash[k] = 70;
+                self.rock[k] -= m as i16; self.bury(k, m, 0); self.ash[k] = 70;
                 self.moved(k); self.dirty_ground(k);
             }
             if self.wat[k] as i32 > U { let v = self.below(1400) - 700; self.qx[k] = (self.qx[k] as i32 + v).clamp(-4000, 4000) as i16; self.wet(k) }
@@ -137,50 +139,343 @@ impl W {
         if self.erupt % 2 == 0 { let (a, c) = (self.below(2400) - 1200, self.below(2400) - 1200); self.puff(x * 256 + a, (y + 6) * 256, z * 256 + c, 700) }
     }
 
-    /// Loose ground slides until every slope is shallow enough to hold.
-    pub fn slide(&mut self) {
-        let (n, bn) = (self.n, self.bn);
-        let shaking = self.quake > 0;
-        for b in 0..bn * bn {
-            if self.loose[b] == 0 || (b as u32 + self.tick) % 2 != 0 { continue }
-            self.loose[b] -= 1;
-            let mut any = false;
-            let (bx, bz) = (b % bn * B, b / bn * B);
-            let flip = self.tick & 2 == 0;
-            for j in 0..B { for i in 0..B {
-                let (x, z) = if flip { (bx + B - 1 - i, bz + B - 1 - j) } else { (bx + i, bz + j) };
-                let k = x + z * n;
-                let soil = self.soil[k] as i32;
-                if soil < 4 { continue }
-                let g = self.ground(k);
-                let sand = self.sand[k] as i32;
-                // Sand rests at a shallower angle than soil bound by roots.
-                let mut hold = 185 - sand * 100 / 255 + (self.grass[k] as i32) / 2;
-                if shaking { hold = hold * 2 / 3 }
-                let (mut best, mut to) = (hold, None);
-                for (a, c) in D4 {
-                    let (p, q) = (x as i32 + a, z as i32 + c);
-                    if !self.flat(p, q) { continue }
-                    let o = p as usize + q as usize * n;
-                    let d = g - self.ground(o) - self.lava[o] as i32;
-                    if d > best { best = d; to = Some(o) }
-                }
-                let Some(o) = to else { continue };
-                let m = ((best - hold) / 3 + 1).min(soil);
-                if m > 20 { self.smother(k); self.smother(o) }
-                self.soil[k] -= m as i16;
-                let top = (self.soil[o] as i32).min(3 * U);
-                self.sand[o] = ((self.sand[o] as i32 * top + sand * m) / (top + m)) as u8;
-                self.soil[o] += m as i16;
-                self.squeeze(k);
-                any = true;
-                let e = self.block_of(o);
-                self.loose[e] = 3; self.dirty[e] |= 3;
-                if self.wat[o] > 0 || self.wat[k] > 0 { self.awake[e] = 12 }
-                let (p, q) = self.xz(o);
-                self.lift(p, q); self.lift(x as i32, z as i32);
-            } }
-            if any { self.loose[b] = 3; self.dirty[b] |= 3 }
+}
+
+// Track both constituents, even once a player covers fine soil with a dune.
+// The low 23 bits store sand mass + 1 in 1/255ths of a height unit. Zero means
+// the untouched initial mixture. TOP * 255 + 1 fits. The next byte measures
+// transient pore pressure and the high bit remembers motion on the last pass.
+const MASS: u32 = (1 << 23) - 1;
+const MOVING: u32 = 1 << 31;
+const SKIN: i32 = 2 * U;
+const DIRECTIONS: [(i32, i32); 8] =
+    [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)];
+
+pub struct Grains {
+    pub column: Vec<u32>,
+    cursor: usize,
+    pub loaded: i32,
+    pub moved: i32,
+    requests: Vec<Slide>,
+}
+
+impl Grains {
+    pub fn new(nn: usize) -> Self {
+        Self { column: vec![0; nn], cursor: 0, loaded: 0, moved: 0, requests: vec![] }
+    }
+}
+
+struct Slide {
+    from: usize,
+    flows: [u8; 8],
+    amount: i32,
+    sand: i32,
+    water: i32,
+}
+
+impl W {
+    // The skin mixes readily. The rest mixes separately. Rounding the visible
+    // fraction leaves the residual in the exact inventory, never in a sink.
+    fn strata(&self, k: usize, depth: i32) -> (i32, i32) {
+        let mass = self.grains.column[k] & MASS;
+        let sand = self.sand[k] as i32;
+        let total = if mass == 0 { depth * sand } else { mass as i32 - 1 };
+        let skin = SKIN.min(depth);
+        let top = (skin * sand).clamp(total - (depth - skin) * 255, total);
+        (total, top)
+    }
+
+    fn layers(&mut self, k: usize, total: i32, top: i32) {
+        let depth = (self.soil[k] as i32).min(SKIN);
+        debug_assert!(total >= top && top >= 0 && top <= depth * 255);
+        self.grains.column[k] = (self.grains.column[k] & !MASS) | (total + 1) as u32;
+        self.sand[k] = ((top + depth / 2) / depth.max(1)) as u8;
+    }
+
+    pub fn bury(&mut self, k: usize, amount: i32, sand: i32) {
+        self.deposit(k, amount, amount * sand);
+    }
+
+    fn deposit(&mut self, k: usize, amount: i32, sand: i32) {
+        let depth = self.soil[k] as i32;
+        let (total, top) = self.strata(k, depth);
+        let visible = if amount >= SKIN {
+            // Every deposit thicker than the skin is a homogeneous brush stroke.
+            sand / amount * SKIN
+        } else {
+            let skin = SKIN.min(depth);
+            sand + top * skin.min(SKIN - amount) / skin.max(1)
+        };
+        self.soil[k] += amount as i16;
+        self.layers(k, total + sand, visible);
+    }
+
+    /// Remove material from the surface. The caller lowered the column first.
+    pub fn stripped(&mut self, k: usize, old: i32) -> i32 {
+        let left = self.soil[k] as i32;
+        let (total, top) = self.strata(k, old);
+        let skin = old.min(SKIN);
+        let cut = old - left;
+        let deep = old - skin;
+        let take = |n: i32| ((total - top) as i64 * n as i64 / deep.max(1) as i64) as i32;
+        let lost = if cut <= skin { top * cut / skin.max(1) } else { top + take(cut - skin) };
+        let visible = top + take(deep.min(cut)) - lost;
+        self.layers(k, total - lost, visible);
+        if left == 0 { self.pressure(k, 0); self.grains.column[k] = 0 }
+        lost
+    }
+
+    pub fn pore(&self, k: usize) -> i32 { ((self.grains.column[k] >> 23) & 255) as i32 }
+
+    fn pressure(&mut self, k: usize, value: i32) {
+        let last = self.pore(k);
+        let load = value.clamp(0, 65);
+        self.grains.column[k] = (self.grains.column[k] & (MASS | MOVING)) | (load as u32) << 23;
+        self.grains.loaded += (load > 0) as i32 - (last > 0) as i32;
+        if load > last && load / 8 > last / 8 { let b = self.block_of(k); self.loose[b] = 2 }
+    }
+
+    // Game calibration: sustained inflow into nearly full pores reduces effective
+    // stress. Standing saturated ground can drain. Finer soil drains more slowly.
+    pub fn infiltrate(&mut self, k: usize, inflow: i32, drain: bool) {
+        let last = self.pore(k);
+        if inflow <= 3 && last == 0 { return }
+        let cap = self.cap(k);
+        let fill = if cap < 12 { 0 } else { self.damp[k] as i32 * 100 / cap };
+        let pulse = (fill - 75).clamp(0, 25) * inflow.min(24) / 24;
+        let relief = if drain { 3 + self.sand[k] as i32 / 32 + last / 8 } else { 0 };
+        self.pressure(k, if fill < 65 { 0 } else { last + pulse - relief });
+    }
+
+    /// Maximum still slope in height units per horizontal voxel. Partial wetting
+    /// builds capillary bridges. Only excess pressure weakens saturated material.
+    pub fn repose(&self, k: usize) -> i32 {
+        let sand = self.sand[k] as i32;
+        let sat = (self.damp[k] as i32 * 256 / self.cap(k).max(1)).clamp(0, 256);
+        let capillary = sat * (256 - sat) * (24 + sand / 16) / 16384;
+        let friction = (185 - sand * 100 / 255) * (100 - self.pore(k)) / 100;
+        let roots = self.grass[k] as i32 / 2 + self.root_hold(k);
+        let hold = friction + capillary + roots;
+        let hold = if self.quake > 0 { hold * 2 / 3 } else { hold };
+        if self.grains.column[k] & MOVING != 0 { hold * 9 / 10 } else { hold }
+    }
+
+    // Debiting water along with the moving bed avoids a saturated, unsupported
+    // film at a retreating bank. Any excess at either end becomes open water.
+    fn lift_bed(&mut self, k: usize, amount: i32) -> (i32, i32) {
+        let old = self.soil[k] as i32;
+        let water = self.damp[k] as i32 * amount / old;
+        self.damp[k] -= water as i16;
+        self.soil[k] -= amount as i16;
+        let sand = self.stripped(k, old);
+        self.finish_bed(k, amount);
+        (sand, water)
+    }
+
+    fn lay_bed(&mut self, k: usize, amount: i32, sand: i32, water: i32) {
+        self.deposit(k, amount, sand);
+        self.damp[k] += water as i16;
+        self.finish_bed(k, amount);
+    }
+
+    fn finish_bed(&mut self, k: usize, amount: i32) {
+        if amount > 20 { self.smother(k) }
+        self.squeeze(k);
+        self.spill(k);
+        let (x, z) = self.xz(k);
+        self.lift(x, z);
+        let b = self.block(x, z);
+        self.loose[b] = 2;
+        self.dirty[b] |= 3;
+        if self.wat[k] > 0 { self.awake[b] = 12 }
+        // Cutting a toe on a block boundary wakes the bank on the other side.
+        if x & 31 == 0 && x > 0 { self.loose[b - 1] = 2 }
+        if x & 31 == 31 && x + 1 < self.n as i32 { self.loose[b + 1] = 2 }
+        if z & 31 == 0 && z > 0 { self.loose[b - self.bn] = 2 }
+        if z & 31 == 31 && z + 1 < self.n as i32 { self.loose[b + self.bn] = 2 }
+    }
+
+    pub fn carry_bed(&mut self, k: usize, to: usize, amount: i32) {
+        let moved = amount.min(self.soil[k] as i32).min(TOP - self.ground(to));
+        if moved <= 0 { return }
+        let (sand, water) = self.lift_bed(k, moved);
+        self.lay_bed(to, moved, sand, water);
+    }
+
+    /// Request downhill flux from one snapshot. Limit each donor to one voxel
+    /// and divide each receiver's headroom among its eight possible suppliers.
+    fn slope(&self, k: usize, x: i32, z: i32) -> Option<Slide> {
+        let supply = (self.soil[k] as i32).min(U);
+        if supply <= 0 { return None }
+        let g = self.ground(k);
+        // The interior of most active blocks is settled. Reject whole
+        // neighborhoods below even the weakest possible friction bound.
+        if x > 0 && z > 0 && x + 1 < self.n as i32 && z + 1 < self.n as i32 {
+            let n = self.n;
+            let lower = |p| self.ground(p - 1).min(self.ground(p)).min(self.ground(p + 1));
+            let low = lower(k-n).min(lower(k+n)).min(self.ground(k-1)).min(self.ground(k+1));
+            let base = (185 - self.sand[k] as i32 * 100 / 255) * (100 - self.pore(k)) / 100;
+            if g - low <= base * (if self.quake == 0 { 9 } else { 5 }) / 10 { return None }
         }
+        let mut drop = [0; 8];
+        let mut high = 0;
+        for (i, (a, c)) in DIRECTIONS.iter().enumerate() {
+            if !self.flat(x + a, z + c) { continue }
+            let j = self.k(x + a, z + c);
+            let h = self.ground(j) + self.lava[j] as i32;
+            drop[i] = g - h;
+            high = high.max(drop[i]);
+        }
+        if high < 16 { return None }
+        let hold = self.repose(k);
+        if high <= hold { return None }
+        let mut sum = 0;
+        for (i, v) in drop.iter_mut().enumerate() {
+            let threshold = if i % 2 == 0 { hold } else { (hold * 362 + 128) >> 8 };
+            let room = ((TOP - g + *v) / 8).max(0);
+            *v = ((*v - threshold + 15) / 16).clamp(0, room);
+            sum += *v;
+        }
+        if sum == 0 { return None }
+        let amount = supply.min(sum);
+        let mut flows = [0; 8];
+        let mut prefix = 0;
+        for (i, v) in drop.into_iter().enumerate() {
+            flows[i] = (((prefix + v) * amount / sum) - (prefix * amount / sum)) as u8;
+            prefix += v;
+        }
+        Some(Slide { from: k, flows, amount, sand: 0, water: 0 })
+    }
+
+    pub fn slide(&mut self) {
+        let mut requests = std::mem::take(&mut self.grains.requests);
+        requests.clear();
+        self.grains.moved = 0;
+        // Bound work after an earthquake. All blocks of an ordinary brush stroke
+        // use the same simultaneous pass, even when it crosses a block boundary.
+        let mut budget = 20;
+        for _ in 0..self.loose.len() {
+            let b = self.grains.cursor;
+            self.grains.cursor = (b + 1) % self.loose.len();
+            if self.loose[b] == 0 { continue }
+            self.loose[b] -= 1;
+            let (bx, bz) = (b % self.bn * B, b / self.bn * B);
+            for z in bz..bz + B { for x in bx..bx + B {
+                let k = x + z * self.n;
+                if let Some(request) = self.slope(k, x as i32, z as i32) {
+                    requests.push(request);
+                    self.grains.column[k] |= MOVING;
+                } else { self.grains.column[k] &= !MOVING }
+            } }
+            budget -= 1;
+            if budget == 0 { break }
+        }
+        for r in &mut requests {
+            (r.sand, r.water) = self.lift_bed(r.from, r.amount);
+            self.grains.moved += r.amount;
+        }
+        for r in &requests {
+            let (x, z) = self.xz(r.from);
+            let mut prefix = 0;
+            for (i, &v) in r.flows.iter().enumerate() {
+                if v == 0 { continue }
+                let (a, c) = DIRECTIONS[i];
+                let to = self.k(x + a, z + c);
+                let n = v as i32;
+                let portion = |q: i32| (prefix + n) * q / r.amount - prefix * q / r.amount;
+                self.lay_bed(to, n, portion(r.sand), portion(r.water));
+                prefix += n;
+            }
+        }
+        self.grains.requests = requests;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn stock(w: &W) -> (i64, i64, i64) {
+        let mut bulk = 0;
+        let mut sand = 0;
+        for k in 0..w.soil.len() {
+            let n = w.soil[k] as i32;
+            let (mass, top) = w.strata(k, n);
+            assert!((0..=n*255).contains(&mass));
+            assert!((0..=n.min(SKIN)*255).contains(&top));
+            assert!((0..=(n-SKIN).max(0)*255).contains(&(mass-top)));
+            bulk += n as i64;
+            sand += mass as i64;
+        }
+        (bulk, sand, w.total())
+    }
+
+    #[test]
+    fn independent_solids_survive_mixing_wind_flow_and_landslides() {
+        let mut w = W::blank(97, 8);
+        let a = w.k(31, 32);
+        w.bury(a, 6 * U, 0);
+        w.bury(a, 2 * U, 255);
+        w.damp[a] = 280;
+        let before = stock(&w);
+        w.carry_bed(a, a + 1, 2*U);
+        assert_eq!((w.sand[a], w.sand[a + 1]), (0, 255));
+        assert_eq!(stock(&w), before);
+        for _ in 0..5000 {
+            let k = w.below(512) as usize;
+            let n = w.below(100);
+            let sand = w.below(256);
+            w.bury(k, n, sand);
+            w.damp[k] = w.cap(k) as i16;
+            w.moved(k);
+        }
+        let start = stock(&w);
+        for i in 0..8000 {
+            let (a,b,m) = (w.below(512) as usize, w.below(512) as usize, w.below(999));
+            w.carry_bed(a,b,m.min(U));
+            if i % 100 == 0 { w.slide() }
+        }
+        assert_eq!(stock(&w), start);
+        assert!(w.soil.iter().all(|s| *s >= 0));
+        assert!(w.damp.iter().enumerate().all(|(k,d)| (0..=w.cap(k)).contains(&(*d as i32))));
+    }
+
+    #[test]
+    fn saturation_alone_is_different_from_excess_pressure() {
+        let mut w = W::blank(12,8);
+        let k = w.k(80,90);
+        w.bury(k, 6 * U, 255);
+        let dry = w.repose(k);
+        w.damp[k] = w.cap(k) as i16 / 2;
+        let damp = w.repose(k);
+        assert!(damp > dry);
+        w.damp[k] *= 2;
+        assert_eq!(w.repose(k), dry);
+        for _ in 0..3 { w.infiltrate(k, 16, false); }
+        assert!(w.repose(k) < dry && w.pore(k) > 0);
+        assert_eq!(w.grains.loaded,1);
+        for _ in 0..20 { w.infiltrate(k, 0, true); }
+        assert_eq!(w.repose(k), dry);
+        assert_eq!(w.grains.loaded,0);
+    }
+
+    #[test]
+    fn identical_piles_settle_differently_with_moisture_but_not_translation() {
+        let settle = |offset: i32, wet: bool| {
+            let mut w = W::blank(9,8);
+            let (x,z) = (128+offset,128-offset);
+            for _ in 0..6 { w.command(1,x,1,z,8); }
+            if wet { for k in 0..w.soil.len() { w.damp[k] = (w.cap(k)/2) as i16; } }
+            let start = stock(&w);
+            for _ in 0..260 { w.slide(); }
+            assert_eq!(stock(&w), start);
+            let mut profile = vec![];
+            for c in -32..=32 { for a in -32..=32 { profile.push(w.soil[w.k(x+a,z+c)]) } }
+            profile
+        };
+        let dry = settle(0,false);
+        let wet = settle(0,true);
+        assert_eq!(&dry[..],&settle(5,false)[..]);
+        assert!(wet.iter().max() > dry.iter().max());
     }
 }
