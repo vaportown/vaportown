@@ -10,7 +10,7 @@ import { chromium, webkit } from "playwright-core";
 const base = new URL(process.env.VAPOR_URL ?? "http://127.0.0.1:4173");
 const live = base.origin === "https://vapor.town";
 assert.ok(live || base.hostname === "127.0.0.1" || base.hostname === "localhost");
-const target = new URL("/world", base).href;
+const target = new URL("/world/characters/", base).href;
 const out = process.env.OUT_DIR;
 if (out) await mkdir(out, { recursive: true });
 const kit = process.argv.includes("--webkit");
@@ -157,10 +157,10 @@ async function characters() {
   await page.reload();
   await settled(page);
   assert.equal(await page.textContent("h1"), "Theo");
-  await Promise.all([page.waitForURL(new URL("/world/?model=scan", base).href), page.click("#other")]);
+  await Promise.all([page.waitForURL(new URL("/world/characters/?model=scan", base).href), page.click("#other")]);
   await settled(page);
   assert.equal(await page.textContent("#alternate"), "Theo");
-  await Promise.all([page.waitForURL(new URL("/world/", base).href), page.click("#other")]);
+  await Promise.all([page.waitForURL(new URL("/world/characters/", base).href), page.click("#other")]);
   await settled(page);
   assert.equal(await page.textContent("h1"), "Theo");
   await page.click("#edit");
@@ -493,7 +493,7 @@ try {
   await touch.context().close();
 
   const scan = await fresh(wide);
-  await scan.goto(new URL("/world/?model=scan&source=test", base).href);
+  await scan.goto(new URL("/world/characters/?model=scan&source=test", base).href);
   await settled(scan);
   assert.equal(await scan.textContent("h1"), "3D scan");
   assert.equal(await scan.isVisible("#edit"), false);
@@ -584,7 +584,7 @@ try {
   await settled(scan);
   assert.equal(await scan.inputValue("#time"), "250");
   assert.ok(await scan.isVisible("#rig"));
-  await Promise.all([scan.waitForURL(new URL("/world/", base).href), scan.click("#other")]);
+  await Promise.all([scan.waitForURL(new URL("/world/characters/", base).href), scan.click("#other")]);
   await settled(scan);
   assert.equal(await scan.textContent("h1"), "Mira");
   assert.equal(new URL(scan.url()).search, "");
@@ -593,7 +593,7 @@ try {
   const narrow = await fresh(phone);
   await narrow.goto(target);
   await settled(narrow);
-  await Promise.all([narrow.waitForURL(new URL("/world/?model=scan", base).href), narrow.tap("#other")]);
+  await Promise.all([narrow.waitForURL(new URL("/world/characters/?model=scan", base).href), narrow.tap("#other")]);
   await settled(narrow);
   assert.equal(await narrow.textContent("h1"), "3D scan");
   await capture(narrow, "scan-phone", true);

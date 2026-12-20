@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#141414" />
+    <meta
+      name="description"
+      content="Turn a 3D character into moving voxels. Compare the same jump at seven levels of detail, from a blocky figure to a close-up of a blink."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta property="og:title" content="Characters in motion · Vapor World" />
+    <meta
+      property="og:description"
+      content="Compare a moving mesh and a layer of tiny cubes. Edit Mira or Theo, try a jump or study a 3D scan in motion."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/styles/vapor-foundation.css?v=9eec8038a2f1" />
+    <link rel="stylesheet" href="/src/world/world.css" />
+    <title>Mira in motion · Vapor World</title>
+  </head>
+  <body>
+    <main>
+      <section id="stage" aria-label="3D character">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <canvas
+          id="scene"
+          tabindex="-1"
+          title="Drag to turn. Scroll or pinch to zoom."
+          aria-label="Mira on a coastal cliff. Drag or use the arrow keys to orbit. Use plus and minus to zoom and Home to reset."
+        ></canvas>
+        <canvas id="rig" aria-hidden="true"></canvas>
+        <img
+          id="poster"
+          loading="lazy"
+          alt="Mira in a teal shirt and rust scarf on a flowering cliff above the sea."
+          src="/src/world/poster.webp"
+        />
+        <header>
+          <a href="/" aria-label="Vapor home"
+            ><img src="/brand/vapor-mark-dark.svg" alt="" width="34" height="34" />Vapor World</a
+          >
+          <div class="toolset active">
+            <button id="light" title="Moonlight" aria-label="Moonlight" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M21 14.1A9.4 9.4 0 0 1 9.9 3a9.4 9.4 0 1 0 11.1 11.1Z" /></svg>
+            </button>
+            <button id="turn" title="Orbit camera" aria-label="Orbit camera" aria-pressed="false">
+              <svg viewBox="0 0 24 24">
+                <path d="m5 9 3-3-3-3M8 6C4 7 2 9 2 12c0 3.5 4.6 6 10 6s10-2.5 10-6c0-2.6-2.2-4.5-6-5.5" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+            </button>
+            <button id="reset" title="Reset camera" aria-label="Reset camera">
+              <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2.5 8.2" /></svg>
+            </button>
+            <button id="expand" title="Hide controls" aria-label="Hide controls" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" /></svg>
+            </button>
+          </div>
+        </header>
+        <div id="divider" hidden>
+          <span>Mesh</span>
+          <button
+            id="handle"
+            role="slider"
+            aria-label="Comparison position"
+            aria-valuenow="50"
+            aria-valuemin="5"
+            aria-valuemax="95"
+          >
+            <svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4" /></svg>
+          </button>
+          <span>Voxels</span>
+        </div>
+        <div id="message" role="status" data-type="reading">
+          <noscript>Enable JavaScript to turn the character and play the animation.</noscript>
+          <span id="notice"></span>
+          <button id="retry" hidden>Try again</button>
+        </div>
+        <div class="transport active">
+          <button id="play" aria-label="Play" title="Play">
+            <svg viewBox="0 0 24 24" class="play"><path d="M7 4v16l12-8Z" /></svg>
+            <svg viewBox="0 0 24 24" class="pause"><path d="M8 5v14m8-14v14" /></svg>
+          </button>
+          <button id="back" aria-label="Previous frame" title="Previous frame">
+            <svg viewBox="0 0 24 24"><path d="M5 5v14m14-14v14L9 12Z" /></svg>
+          </button>
+          <button id="next" aria-label="Next frame" title="Next frame">
+            <svg viewBox="0 0 24 24"><path d="M19 5v14M5 5v14l10-7Z" /></svg>
+          </button>
+          <input type="range" id="time" aria-label="Frame" min="0" max="479" value="0" />
+          <span id="seconds">0.00 s</span>
+          <button id="speed" title="Toggle quarter speed" aria-label="Quarter speed" aria-pressed="false">1×</button>
+        </div>
+      </section>
+      <aside aria-label="Character controls" inert>
+        <div class="panel" id="viewer">
+          <div class="identity">
+            <div>
+              <span class="quiet">Character study</span>
+              <div class="subjects">
+                <h1 id="character">Mira</h1>
+                <button
+                  id="edit"
+                  class="mira-only"
+                  aria-label="Edit character"
+                  aria-controls="editor"
+                  aria-expanded="false"
+                >
+                  Edit
+                </button>
+                <a id="other" href="/world/characters/?model=scan">
+                  <span id="alternate">3D scan</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                </a>
+              </div>
+            </div>
+            <div class="swatches mira-only" role="group" aria-label="Outfit colors">
+              <button data-dye="0" title="Spruce and rust" aria-label="Spruce and rust" aria-pressed="true"></button>
+              <button
+                data-dye="1"
+                title="Clay and turquoise"
+                aria-label="Clay and turquoise"
+                aria-pressed="false"
+              ></button>
+              <button data-dye="2" title="Plum and gold" aria-label="Plum and gold" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div role="group" class="row" aria-label="Camera">
+            <button data-focus="0" aria-pressed="true">Body</button>
+            <button data-focus="1" aria-pressed="false">Face</button>
+            <button class="mira-only" data-focus="3" aria-pressed="false">Waist</button>
+            <button data-focus="2" aria-pressed="false">Legs</button>
+          </div>
+          <section class="wardrobe mira-only" aria-label="Wardrobe">
+            <div role="group" class="row" aria-label="Clothing">
+              <button data-wear="0" aria-pressed="false" title="Untextured fitting form">Form</button>
+              <button data-wear="1" aria-pressed="false" title="Painted shirt and jeans">Clothes</button>
+              <button data-wear="31" aria-pressed="true" title="Clothes with all accessories">Outfit</button>
+            </div>
+            <div role="group" class="parts" aria-label="Accessories">
+              <button data-part="2" aria-pressed="true">Scarf</button>
+              <button data-part="4" aria-pressed="true">Belt</button>
+              <button data-part="8" aria-pressed="true">Boots</button>
+              <button data-part="16" aria-pressed="true" title="Earrings and bracelet">Jewelry</button>
+            </div>
+          </section>
+          <section class="controls" id="load" aria-label="Calf test" hidden>
+            <div class="pair">
+              <h2>Calf load</h2>
+              <span id="shift"></span>
+            </div>
+            <div class="row" role="group" aria-label="Simulated load">
+              <button data-load="0" aria-pressed="true">Off</button>
+              <button data-load="1" aria-pressed="false">Half</button>
+              <button data-load="2" aria-pressed="false">Full</button>
+            </div>
+          </section>
+          <section class="controls" aria-label="Geometry">
+            <div class="pair"><label for="detail">Voxel detail</label><span id="pitch"></span></div>
+            <div class="scale">
+              <input type="range" id="detail" min="6" max="12" step="1" value="8" aria-describedby="extent" />
+              <div class="ticks" role="group" aria-label="Grid steps">
+                <button data-level="6" aria-pressed="false" aria-label="64 steps">64</button>
+                <button data-level="7" aria-pressed="false" aria-label="128 steps">128</button>
+                <button data-level="8" aria-pressed="true" aria-label="256 steps">256</button>
+                <button data-level="9" aria-pressed="false" aria-label="512 steps">512</button>
+                <button data-level="10" aria-pressed="false" aria-label="1024 steps">1K</button>
+                <button data-level="11" aria-pressed="false" aria-label="2048 steps">2K</button>
+                <button data-level="12" aria-pressed="false" aria-label="4096 steps">4K</button>
+              </div>
+            </div>
+            <div role="group" class="row" aria-label="Compare geometry">
+              <button data-view="0" aria-pressed="false">Mesh</button>
+              <button data-view="1" aria-pressed="false">Split</button>
+              <button data-view="2" aria-pressed="true">Voxels</button>
+            </div>
+            <div id="extent" class="quiet">Eye and mouth spacing is 1.76 mm.</div>
+          </section>
+          <section class="controls" aria-label="Animation">
+            <h2 id="motion">Motion</h2>
+            <div role="group" class="row" aria-label="Action">
+              <button data-action="0" aria-pressed="false">Idle</button>
+              <button data-action="1" aria-pressed="true">Jump</button>
+              <button data-action="2" aria-pressed="false">Run</button>
+            </div>
+            <div class="line wind">
+              <label for="wind" id="amplitude">Wind</label
+              ><input type="range" id="wind" min="0" max="100" value="77" /><span id="percent">77%</span>
+            </div>
+            <label class="line switch mira-only" for="secondary"
+              >Secondary motion<input type="checkbox" role="switch" id="secondary" checked
+            /></label>
+            <label class="line switch" for="bones">Show rig<input type="checkbox" role="switch" id="bones" /></label>
+            <div class="scan-only quiet">
+              The scan is a standing pose. The squat uses estimated joints.
+              <div class="byline">
+                <a href="https://huggingface.co/datasets/digitalrealitylab/HSRD-100">Digital Reality Lab</a> ·
+                <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+              </div>
+            </div>
+          </section>
+          <div class="bottom">
+            <button id="readings" aria-haspopup="dialog" aria-label="Inspect measurements">
+              <svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5M3 7l9 5" /></svg>
+              <span id="count">Measurements</span>
+              <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+            <button id="share">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="m14 8 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0M10 16l-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M8 14l8-4"
+                />
+              </svg>
+              Copy pose link
+            </button>
+            <button id="about" aria-label="About this study" title="About this study" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5m0-9v.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <section class="panel" id="editor" aria-label="Edit character" hidden>
+          <div class="editor-head">
+            <div class="pair">
+              <h2 id="editing">Edit Mira</h2>
+              <button id="done">Done</button>
+            </div>
+            <div class="row" role="group" aria-label="Character settings">
+              <button data-tab="0" aria-pressed="true">Build</button>
+              <button data-tab="1" aria-pressed="false">Face</button>
+              <button data-tab="2" aria-pressed="false">Hair</button>
+            </div>
+          </div>
+          <div id="body-tab" class="options">
+            <div class="frames" role="group" aria-label="Starting body">
+              <button data-body="0"><strong>Mira</strong>Female</button>
+              <button data-body="1"><strong>Theo</strong>Male</button>
+            </div>
+            <div class="pair">
+              <h3>Proportions</h3>
+              <label class="switch line">Form preview<input type="checkbox" id="preview" /></label>
+            </div>
+            <div id="body-fields"></div>
+          </div>
+          <div id="face-tab" class="options" hidden>
+            <div id="tone"></div>
+            <div id="eyes"></div>
+            <div id="face"></div>
+            <div id="face-fields"></div>
+          </div>
+          <div id="hair-tab" class="options" hidden>
+            <div id="style"></div>
+            <div id="hair"></div>
+            <div id="beard"></div>
+          </div>
+          <div class="editor-foot">
+            <div class="pair">
+              <button id="shuffle">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M3 6h3c4 0 8 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.4 0 2.7-1.5 4-3m4-6c1.4-1.8 2.7-3 4-3h3m-3-3 3 3-3 3"
+                  /></svg
+                >Shuffle
+              </button>
+              <button id="restore">Reset Mira</button>
+            </div>
+            <label class="switch line"
+              >Remember on this device<input type="checkbox" id="remember" aria-describedby="save-note"
+            /></label>
+            <span class="quiet" id="save-note"
+              >Choose Done to apply changes. A copied pose link includes your character.</span
+            >
+          </div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="notes" aria-labelledby="title">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </form>
+      <h2 id="title">How Mira moves</h2>
+      <p class="mira-only">
+        Pause on a jump and choose <b>Split</b>. Drag the divider to compare a triangle mesh and a layer of moving cubes
+        on the same skeleton.
+      </p>
+      <p class="scan-only">
+        Choose <b>Portrait</b>. Drag the divider across an eye to compare the reduced mesh and the cubes. Choose
+        <b>Calf test</b> and switch between <b>Off</b> and <b>Full</b> to see the surface move.
+      </p>
+      <div role="group" class="row moments" aria-label="Jump to a paused view">
+        <button data-moment="0">Blink</button>
+        <button data-moment="3" class="mira-only">Crouch</button>
+        <button data-moment="1">Apex</button>
+        <button data-moment="2">Landing</button>
+      </div>
+      <dl id="stats"></dl>
+      <button id="compare">Compare draw times</button>
+      <output id="result" aria-live="polite"></output>
+      <p class="quiet">
+        Average of 12 draws per view at this pose, after warmup. <span id="method"></span> These timings exclude grid
+        building and display refresh.
+      </p>
+      <p>
+        The detail slider counts grid steps across 1.8 m. At 128 to 512, the eyes and mouth get a finer grid. Above 512
+        the body stays at 3.52 mm per step. Each step up refines a smaller part of the head.
+      </p>
+      <p>
+        Changing shape, hairstyle, detail or an outfit layer rebuilds the cubes. Colors change in place. The cubes
+        overlap slightly. A mesh underneath fills gaps at bending joints. The buffer size counts cube records alone. The
+        build times above exclude drawing.
+      </p>
+      <section class="mira-only">
+        <h3>Edit a character</h3>
+        <p>
+          Choose <b>Edit</b> beside the name. Start with Mira or Theo, then choose <b>Face</b> or <b>Hair</b> for a
+          closer view. Drag to turn. <b>Done</b> returns to your camera. To use this character next time, turn on
+          <b>Remember on this device</b> before choosing <b>Done</b>.
+        </p>
+        <h3>Check the fit</h3>
+        <p>
+          Pause and choose <b>Waist</b>. Switch from the blue fitting <b>Form</b> to <b>Clothes</b>. The shirt and jeans
+          are colors on the same surface. Toggle <b>Belt</b> to see the raised band replace the waistband.
+          <b>Outfit</b> restores every accessory.
+        </p>
+        <p>
+          Choose <b>Crouch</b> to inspect the shoulders and thighs from the side at 256. Turn the model and switch
+          layers without losing the pose.
+        </p>
+        <p>
+          The source omits the skin under the suit. We used the matching body model to rebuild it and fit both
+          characters. The leg contours respond to the bend of each knee.
+        </p>
+        <h3>Inspect the landing</h3>
+        <p>
+          Choose <b>Legs</b> and <b>Show rig</b>. Pause near 1.9 seconds. The lines follow the calf model at its actual
+          size. Turn off <b>Secondary motion</b> to compare the same frame with rigid hair, scarf, and calves.
+        </p>
+        <p>
+          The jump follows gravity in flight. The arms follow a set path. Each calf has 192 tetrahedra. The simulation
+          tries to preserve their volumes at 120 steps per second. The table shows the largest shift of any point and
+          the larger percentage change in total volume across the two calves.
+        </p>
+      </section>
+      <section class="scan-only">
+        <h3>Try the calf test</h3>
+        <p>
+          Choose <b>Calf test</b> to pause just after the bottom of the squat. In <b>Legs</b>, switch loads to compare
+          the same frame. With <b>Show rig</b> on, the ring marks the unloaded surface and the green dot follows the
+          same point under load. Reduce <b>Depth</b> to zero to try the same load while standing. Press Play at quarter
+          speed to watch the rebound.
+        </p>
+        <p>
+          The model applies a load for a tenth of a second at the top and bottom of each squat. Two linked springs
+          simulate the surface and the layer beneath. We chose how much they stiffen as the knee bends. The reading
+          shows simulated indentation. A negative value means the surface has sprung back past its starting point.
+        </p>
+        <h3>What the scan captured</h3>
+        <p>
+          The scan records one standing pose. The squat comes from the
+          <a href="/npc/">NPC motion lab</a>. We estimated the joint positions and solved for each knee as the hips move
+          down and back. The hands, hair and clothing follow the body. The scan has no facial animation.
+        </p>
+        <p>
+          Digital Reality Lab, <a href="https://huggingface.co/datasets/digitalrealitylab/HSRD-100">HSRD-100</a>,
+          HSR0081-Body-074 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). We reoriented the
+          mesh, resized the texture and filled missing colors from nearby surfaces. We then simplified the body, added
+          detail around the eyes and mouth, and fitted a rig.
+        </p>
+      </section>
+      <h3>Share a frame</h3>
+      <p>
+        <b>Copy pose link</b> saves the camera, frame, and character settings in the link. Opening it pauses on that
+        frame. The character runs on your device.
+      </p>
+      <p>
+        Drag to turn. Scroll or pinch to zoom. With the scene selected, use the arrow keys to rotate, plus and minus to
+        zoom, and Home to reset. Press Space to play or pause.
+      </p>
+      <p class="credit mira-only">
+        See the same base character in the <a href="/npc/">NPC motion lab</a>. Mira and Theo share a rig adapted from
+        the
+        <a href="https://github.com/met4citizen/TalkingHead/blob/e3facf9551020fa19fdbc9d6abb92f223498abb6/README.md"
+          >MPFB example in TalkingHead</a
+        >
+        (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).
+      </p>
+    </dialog>
+    <dialog id="manual" aria-label="Pose link">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </form>
+      <label for="link">Copy this pose link</label>
+      <input id="link" type="text" data-type="code" readonly />
+    </dialog>
+    <script type="module" src="/src/world/main.ts"></script>
+  </body>
+</html>

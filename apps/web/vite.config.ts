@@ -56,6 +56,7 @@ export default defineConfig(async () => {
               atlas: fileURLToPath(new URL("./npc/atlas/index.html", import.meta.url)),
               fitness: fileURLToPath(new URL("./npc/fitness/index.html", import.meta.url)),
               world: fileURLToPath(new URL("./world/index.html", import.meta.url)),
+              characters: fileURLToPath(new URL("./world/characters/index.html", import.meta.url)),
               "not-found": fileURLToPath(new URL("./404/index.html", import.meta.url)),
             },
           },
