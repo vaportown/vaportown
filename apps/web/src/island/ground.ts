@@ -71,17 +71,27 @@ export class Ground implements Terrain {
     const depth = wet ? level + (total / wet) * fill - ground : 0;
     return { ground, water: depth > 0.16 ? depth : 0, flowX, flowZ, road: (cover?.[at + 1] ?? 0) >> 4, sand: (cover?.[at] ?? 0) / 255 };
   }
+  /** Anchor the orbit to the bed through passing shallows. This cubic
+   * joins a flat half-voxel margin to the water surface at depth two,
+   * matching the slope at both ends. It stays within .64 of the surface,
+   * leaving at least .76 of the eye's 1.4 voxels of clearance. */
+  orbitLevel(x: number, z: number) {
+    const { ground, water } = this.surface(x, z);
+    if (water <= .5) return ground;
+    if (water >= 2) return ground + water;
+    const t = (water - .5) / 1.5;
+    return ground + t * t * (4.5 - 2.5 * t);
+  }
+
   /** Leave space around the eye so that a wall or leaf cannot graze the lens.
    * Scan all touched columns together. As the floor rises, keep checking for
    * the rest of the crown, including across small gaps between branches. */
   clearance(x: number, y: number, z: number) {
     const r = .38;
     if (x < -r || z < -r || x >= this.side + r || z >= this.side + r) return sea + 1;
-    const s = this.surface(x, z);
-    let h = s.ground + s.water;
+    let h = this.orbitLevel(x, z);
     for (let i = 0; i < 4; i++) {
-      const corner = this.surface(x + (i & 1 ? r : -r), z + (i & 2 ? r : -r));
-      h = Math.max(h, corner.ground + corner.water);
+      h = Math.max(h, this.orbitLevel(x + (i & 1 ? r : -r), z + (i & 2 ? r : -r)));
     }
     h += 1.4;
     const left = Math.floor(x - r), right = Math.floor(x + r);

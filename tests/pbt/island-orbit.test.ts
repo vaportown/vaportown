@@ -98,10 +98,36 @@ test("panning across buildings, foliage, and open water keeps the eye out of the
   fc.assert(fc.property(fc.array(change, { minLength: 5, maxLength: 32 }), moves => {
     const cam = closeup(), orbit = new Orbit();
     for (const { x, z, far, pitch, yaw, ms } of moves) {
-      const h = field.surface(x, z), y = h.ground + h.water + Math.min(10, 2 + far / 18);
+      const y = field.orbitLevel(x, z) + Math.min(10, 2 + far / 18);
       orbit.update(cam, { x, y, z, far, pitch: pitch / 100, yaw: yaw / 100 }, field, ms / 1000);
       assert.ok(cam.pitch >= -.12 && cam.pitch < Math.PI / 2);
       outside(field, cam);
     }
   }));
+});
+
+test("shallow runoff leaves a grazing camera steady while deep floods raise it", () => {
+  const field = new Ground(1024), orbit = new Orbit();
+  let water = 0;
+  field.surface = () => ({ ground: 64, water, flowX: 0, flowZ: 0, road: 0, sand: 0 });
+  const want = { ...closeup(), pitch: -.12 }, cam = { ...want };
+  orbit.update(cam, want, field, 1 / 60);
+  const dry = { ...cam };
+  for (const depth of [.265625, 0, .349, .5, 0]) {
+    water = depth;
+    orbit.update(cam, want, field, 1 / 60);
+    assert.deepEqual(cam, dry);
+    outside(field, cam);
+  }
+  let previous = 64;
+  for (let i = 0; i <= 384; i++) {
+    water = i / 96;
+    const level = field.orbitLevel(64, 64);
+    assert.ok(level >= previous && level <= 64 + water);
+    assert.ok(level - previous < 2 / 96);
+    if (water <= .5) assert.equal(level, 64);
+    if (water >= 2) assert.equal(level, 64 + water);
+    assert.ok(field.clearance(64, 64, 64) >= 64 + water + .75);
+    previous = level;
+  }
 });
