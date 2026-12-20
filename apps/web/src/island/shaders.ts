@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { voxel } from "./animals";
+
 // The scene has no meshes. Each pixel walks a ray over the ground, the water and the
 // sparse voxels, so a landslide or a burning tree needs an upload and no new geometry.
 // Far away, the ground is one smooth surface. Close up, it breaks into voxels an eighth
@@ -239,7 +241,7 @@ Skin soil(vec3 p,vec3 n,float px){
   vec2 dr=normalize(vec2(.8,.35))*rip*.16;
   s.n=normalize(n-vec3(b.x*1.9+b2.x*3.4,0,b.y*1.9+b2.y*3.4)*bump+vec3(dr.x,0,dr.y));
   // Lava glows through its crust.
-  if(e.b>.01){float hot=smoothstep(.02,.2,e.b)*smoothstep(.62,.28,textureLod(NT,p.xz/23.+time*.004,0.).b+.18*sin(time*.7+far.r*20.));s.c=mix(s.c,vec3(.035,.028,.026),smoothstep(0.,.06,e.b));s.through=-1.-hot;}
+  if(e.b>.01){float hot=smoothstep(.02,.2,e.b)*(1.-smoothstep(.28,.62,textureLod(NT,p.xz/23.+time*.004,0.).b+.18*sin(time*.7+far.r*20.)));s.c=mix(s.c,vec3(.035,.028,.026),smoothstep(0.,.06,e.b));s.through=-1.-hot;}
   else if(e.a>.02)s.through=-1.-.55*step(.35,h2(floor(p.xz*3.)+floor(time*13.)));
   return s;
 }
@@ -682,7 +684,7 @@ void main(){
   // Each part is an ellipsoid inside its box, built from small voxels when it is close.
   vec3 d=normalize(place-O),ro=back(O-mid),rd=back(d);rd+=vec3(equal(rd,vec3(0)))*1e-6;
   float px=2.*tan2.y/size.y*length(place-O);bool fine=px<.06;
-  const float V=10.;
+  const float V=${(1 / voxel).toFixed(1)};
   vec3 hull=half3+(fine?.6/V:0.),a=ro/hull,b=rd/hull;
   float A2=dot(b,b),B2=dot(a,b),C2=dot(a,a)-1.,q=B2*B2-A2*C2;if(q<0.)discard;
   float t=max((-B2-sqrt(q))/A2,0.),far=(-B2+sqrt(q))/A2;if(far<0.)discard;

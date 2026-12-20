@@ -6,11 +6,16 @@ import { beastInts, type V3 } from "./model";
 /** Floats for each part: position and turn, size and pitch, color and whether it is under water. */
 export const boxFloats = 12;
 export const mostBoxes = 24_000;
+/** The size of the voxels an animal breaks into close up. The shader reads the same number. */
+export const voxel = 0.1;
 type Color = readonly [number, number, number];
 const coats: readonly Color[] = [[0.23, 0.12, 0.055], [0.29, 0.16, 0.075], [0.17, 0.09, 0.045]];
 const cream: Color = [0.5, 0.36, 0.2], dark: Color = [0.045, 0.03, 0.022], horn: Color = [0.25, 0.15, 0.07];
 const feathers: readonly Color[] = [[0.74, 0.75, 0.74], [0.1, 0.1, 0.11], [0.2, 0.28, 0.36]];
 const scales: readonly Color[] = [[0.62, 0.2, 0.04], [0.42, 0.45, 0.42], [0.62, 0.42, 0.08]];
+
+/** Any smaller and a part could fall between voxels and vanish. */
+const thick = (size: number) => Math.max(size, voxel * 1.8);
 
 /**
  * Turn the simulation's animals into rounded parts. `ahead` is the fraction of a tick
@@ -29,7 +34,7 @@ export function boxes(beasts: Int32Array, ahead: number, out: Float32Array, eye?
     const size = kind === 1 ? 0.5 : 0.85;
     const put = (a: number, b: number, d: number, w: number, h: number, l: number, color: Color, pitch = 0) => {
       if (n >= mostBoxes) return;
-      out.set([x + (a * c - d * s) * size, y + b * size, z + (a * s + d * c) * size, turn, w * size, h * size, l * size, pitch, ...color, kind === 2 ? 1 : 0], n++ * boxFloats);
+      out.set([x + (a * c - d * s) * size, y + b * size, z + (a * s + d * c) * size, turn, thick(w * size), thick(h * size), thick(l * size), pitch, ...color, kind === 2 ? 1 : 0], n++ * boxFloats);
     };
     if (kind === 0) {
       const coat = coats[me % 3]!, k = age < 1800 ? 0.6 : 1, speed = Math.hypot(beasts[i + 3]!, beasts[i + 5]!);

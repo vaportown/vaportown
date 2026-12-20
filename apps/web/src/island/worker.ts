@@ -111,7 +111,7 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
     start(data.seed, data.shift).catch((e: unknown) => {
       // A device short of memory stops the program with a bare code, which helps no one.
       const known = e instanceof Error && e.message.startsWith("The island");
-      post({ t: "failed", message: known ? e.message : "The island could not start. Close other tabs and reload, or add ?size=1024 to the address for a smaller one." });
+      post({ t: "failed", message: known ? e.message : `The island could not start. Close other tabs and reload${data.shift > 10 ? ", or add ?size=1024 to the address for a smaller one" : ""}.` });
     });
     return;
   }

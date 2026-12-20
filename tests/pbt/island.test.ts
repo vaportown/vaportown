@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { boxes, boxFloats, mostBoxes } from "../../apps/web/src/island/animals.ts";
+import { boxes, boxFloats, mostBoxes, voxel } from "../../apps/web/src/island/animals.ts";
 import { beastInts, brush, characterLink, clock, layout, roofBytes, seedOf, shiftOf, Y } from "../../apps/web/src/island/model.ts";
 import { firstStep, sharpness, steps } from "../../apps/web/src/island/sharpness.ts";
 import { encode, initial } from "../../apps/web/src/world/score.ts";
@@ -87,6 +87,21 @@ describe("living island page", () => {
       }),
     );
     assert.equal(boxes(new Int32Array(beastInts - 1), 0, out), 0);
+  });
+
+  it("makes every part of an animal thick enough to hold a voxel", () => {
+    // Close up, a part is the voxels whose centers it contains. A thinner one would vanish.
+    const out = new Float32Array(mostBoxes * boxFloats);
+    for (const kind of [0, 1, 2])
+      for (const pose of [0, 1, 2, 3, 4])
+        for (const age of [0, 500, 90_000]) {
+          const n = boxes(Int32Array.from([0, 0, 0, 40, 0, 0, kind, pose, 0, age, 1, 0]), 0, out, [0, 0, 0]);
+          for (let i = 0; i < n; i++) {
+            const size = [...out.subarray(i * boxFloats + 4, i * boxFloats + 7)];
+            const center = size.reduce((sum, s) => sum + (voxel / s) ** 2, 0);
+            assert.ok(center < 1, `kind ${kind}, pose ${pose}, part ${i}: ${size}`);
+          }
+        }
   });
 
   it("starts at a sharpness the screen can afford", () => {
