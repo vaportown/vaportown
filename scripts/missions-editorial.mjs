@@ -9,7 +9,7 @@
  * Usage:
  *   node scripts/missions-editorial.mjs status
  *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>] [--only <mission-id>] [--update-only]
- *   node scripts/missions-editorial.mjs next news
+ *   node scripts/missions-editorial.mjs next <news|buildlog>
  *   node scripts/missions-editorial.mjs signal <buildlog|news> [event-id]
  */
 
@@ -100,7 +100,11 @@ function buildlogRules(spec, targetCwd, stages) {
     spec.forumEscalation,
     'For each checkpoint, first state the outcome and any blocker in one short sentence. Put supporting evidence below it. Use goals for source coverage, attribution, and publication. ' +
       'Mark only verified steps done. Give the next open goal a specific action. Use work_class "routine" for a counts-only check, "complex" for reconciliation, and "taste" for chapter selection or writing. ' +
-      'Keep "taste" for the next full pass. When waiting on a Forum question, keep its ID in next_wake. Otherwise set next_wake to ' + JSON.stringify(eventWake(spec)) + ".",
+      'Keep "taste" for the next full pass. When waiting on a Forum question, keep its ID in next_wake. Otherwise ' +
+      (spec.dailyUtc
+        ? "save the interval object printed by `npm run --silent missions:editorial -- next buildlog` for next_wake: the next " +
+          spec.dailyUtc + " UTC, never a time relative to when the pass finished. Keep the daily interval after a quiet day or an error."
+        : "set next_wake to " + JSON.stringify(eventWake(spec)) + "."),
   ].join("\n\n");
 }
 
@@ -263,7 +267,7 @@ function cmdSetup(args) {
     const current = byId.get(spec.missionId);
     if (!current && args.includes("--update-only")) throw new Error("Missing Mission. Update-only setup cannot create one.");
     if (current?.active_run_id) {
-      const name = spec.dailyUtc ? "News" : "Buildlog";
+      const name = spec.missionId === "vaportown-news" ? "News" : "Buildlog";
       throw new Error(`Wait for the active ${name} pass to finish before setup.`);
     }
     if (waitingForReply(current?.brief?.wake)) throw new Error(`Wait for a reply to ${spec.missionId} before setup.`);
@@ -323,8 +327,10 @@ switch (subcommand) {
     cmdSetup(rest);
     break;
   case "next":
-    if (rest[0] !== "news") throw new Error("Expected next news.");
-    console.log(JSON.stringify(dailyWake(JSON.parse(readFileSync(NEWS_MISSION_PATH, "utf8")))));
+    if (rest[0] !== "news" && rest[0] !== "buildlog") throw new Error("Expected next news or next buildlog.");
+    console.log(JSON.stringify(dailyWake(JSON.parse(
+      readFileSync(rest[0] === "news" ? NEWS_MISSION_PATH : BUILDLOG_MISSION_PATH, "utf8"),
+    ))));
     break;
   case "signal":
     cmdSignal(rest);
