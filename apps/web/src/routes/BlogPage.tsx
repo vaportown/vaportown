@@ -92,7 +92,7 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
   }
 
   const archive = useMemo(() => posts.filter(post => post.indexable)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .sort((a, b) => Number(b.pinned ?? false) - Number(a.pinned ?? false) || b.publishedAt.localeCompare(a.publishedAt))
     .map(post => ({
       post,
       text: [post.title, post.category, post.dek, post.markdownBody].join(" ").toLowerCase(),
@@ -129,12 +129,14 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
         )}
         <ol className="vb-index-list" data-type="ui">
           {visiblePosts.map(({ post }, index) => {
-            const lead = index === 0 && !words.length && post.slug === SUBSCRIPTION_YIELDS_ARTICLE.slug;
+            const lead = index === 0 && !words.length && post.pinned === true;
             return (
               <li key={post.slug} className={"vb-index-card essay-row" + (lead ? " essay-lead" : "")}>
                 <div className="essay-info">
                   <span>{post.category}</span>
-                  <PublicationDate date={post.publishedAt} />
+                  {lead && post.updatedAt
+                    ? <span>Updated <PublicationDate date={post.updatedAt} /></span>
+                    : <PublicationDate date={post.publishedAt} />}
                   <span>{post.readingMinutes} min</span>
                 </div>
                 <div className="essay-summary">
@@ -145,7 +147,7 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
                   </h2>
                   <p>{harnessText(post.dek)}</p>
                 </div>
-                {lead && <UsagePreview />}
+                {lead && post.slug === SUBSCRIPTION_YIELDS_ARTICLE.slug && <UsagePreview />}
                 <div className="essay-links">
                   {lead && (
                     <BlogRouteLink className="reading-link" to="/blog/$slug" params={{ slug: post.slug }}>

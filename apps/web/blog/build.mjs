@@ -1038,6 +1038,8 @@ export async function prepareBlog() {
   await mkdir(path.join(publicDir, "examples"), { recursive: true });
   await writeFile(path.join(publicDir, "examples", "subscription-usage.json"),
     JSON.stringify(bundle.usageStudy, null, 2) + "\n", "utf8");
+  await writeFile(path.join(publicDir, "examples", "harness-windows.json"),
+    JSON.stringify(bundle.harnessWindows, null, 2) + "\n", "utf8");
   // Package the exact sample strings. Keep both ZIPs independent of build time.
   for (const [folder, files] of [["documentation-drift", bundle.RELEASE_EXAMPLE], ["vendor-notice", bundle.NOTICE_FILES]]) {
     const archive = Object.fromEntries(Object.entries(files).map(([name, code]) =>

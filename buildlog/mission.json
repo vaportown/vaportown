@@ -20,8 +20,8 @@
     {
       "step": "2. Reconcile token and fuel counts",
       "actor": "agent",
-      "command": "npm run buildlog:sync-tokens && npm run buildlog:sync-trail",
-      "verification": "Compare the selected turns with their Trail records. Treat an unpriced call as missing cost data."
+      "command": "npm run buildlog:sync-tokens && npm run buildlog:sync-trail && npm run buildlog:sync-windows",
+      "verification": "Compare the selected turns with their Trail records. Treat an unpriced call as missing cost data. Commit the refreshed per-harness windows with the buildlog pull request. If Trail has no quota-windows command, the step leaves them unchanged. Keep the private harness labels outside the worktree."
     },
     {
       "step": "3. Check the chapters",

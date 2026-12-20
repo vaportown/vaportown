@@ -3,8 +3,11 @@
 
 import { SubscriptionMeter } from "../../components/blog/SubscriptionMeter";
 import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYER_TOTAL } from "../product";
+import { parseHarnessWindowsDataset, type HarnessWindowsDataset } from "@vaportown/domain";
 import { AGENT_RATE_MODELS } from "../tools/rates";
 import { essay } from "./essay";
+import { benchmarkComparison, estimatesSection, harnessOpening, latestSection, weeksSection } from "./harness-report";
+import harnessWindows from "./harness-windows.json";
 import { SUBSCRIPTION_YIELDS_ARTICLE } from "./manifest";
 import { usageStudy } from "./subscription-study";
 import type { BlogFaqItem, BlogPostDocument } from "./types";
@@ -29,9 +32,12 @@ const [low, high] = codex.windows[1].apiUsd;
 const multiple = (api: number, fee: number) => (api / fee).toFixed(1) + "×";
 const range = (values: readonly number[], format: (v: number) => string) => values.map(v => format(v)).join(" to ");
 
-const opening = `Claude Code showed **100% used** on two of our $200 Claude Ultra subscriptions. At API rates, the tokens we recorded would have cost **${usd(claude.fable.apiUsd)}** for one subscription and **${usd(claude.mixed.apiUsd)}** for the other.
+const benchmarkLabel = (model: string) => AGENT_RATE_MODELS.find(rate => rate.id === model)?.label ?? model;
 
-On the first subscription, we’d used up our allowance for Fable 5.2. The weekly meter for all models read **51% used**. We could switch to Opus and keep working. On the second, we’d used a mix of Opus and Fable, and the overall meter had reached **100%**.
+// The December 7 to 13 field study, kept as a dated record below the live tables.
+const december = `From December 7 to 10, Claude Code showed **100% used** on two of our $200 Claude Ultra subscriptions. At API rates, the tokens we recorded would have cost **${usd(claude.fable.apiUsd)}** for one subscription and **${usd(claude.mixed.apiUsd)}** for the other.
+
+On the first subscription, we’d used up our allowance for Fable 5.2. The weekly meter for all models read **51% used**. We could switch to Opus and keep working. On the second, we’d used a mix of Opus and Fable, and the overall meter had reached **100%**. We got different answers on two subscriptions to the same plan.
 
 If you’re deciding whether to pay for a larger plan, start with the warning that interrupted your work. **Which limit did you reach?** We paired usage readings with local token counts from Claude Code, Codex, and Antigravity to see what each allowance covered.`;
 
@@ -52,18 +58,67 @@ const faqs: readonly BlogFaqItem[] = [
       "There is no fixed token count in these results. The model, other work on the same subscription, and the kinds of tokens in a request all matter. Two calls with the same total token count can have different API prices.",
   },
   {
+    question: "How often do the per-harness tables change?",
+    answer:
+      "Each buildlog run reads the local logs again and replaces any window that changed, including one that had not reset at the previous run. Windows older than the run’s look-back period keep their published values.",
+  },
+  {
     question: "Why leave Antigravity out of a ranking?",
     answer:
       "Our two observations on the primary weekly meter cover 14.97 and 4.20 percentage points. Neither covers the whole meter. A change of model or a different quota group could change the cost of the next point.",
   },
 ];
 
-export const POST_SUBSCRIPTION_YIELDS: BlogPostDocument = {
-  ...essay(SUBSCRIPTION_YIELDS_ARTICLE, usageStudy.asOf, opening, [
+const methodBody = (dataset: HarnessWindowsDataset) => `[Vapor Trail](https://github.com/vaportown/vapor-trail) reads the session logs on the machine that ran them. Vapor records each harness’s usage meter readings in Trail as it runs sessions. A **window** is the series of readings of one meter that share a reset time.
+
+For each window, the \`quota-windows\` command adds up the API price of the calls tied to the harness between the first and last reading. The command comes from a Trail source build ([vapor-trail#84](https://github.com/vaportown/vapor-trail/pull/84)); the Trail in the Vapor download doesn’t include it yet. Trail prices fresh input, cache reads, cache writes, and output at the standard text rates named in each row of the download. A call to a model without a list price counts as unpriced.
+
+Trail ties a call to a harness through the meter readings of its session, and a worker session through its parent. It also reports the spans between two readings in which every call to that provider has a known harness. Only those spans feed a full-window estimate, because the meter movement and the dollars in them belong to the same harness.
+
+Each harness has a letter assigned in the order Trail first saw it. The table that maps Trail’s harness key to the letter stays on the machine that runs the buildlog. The published file holds letters, plans, dates, meter readings, call counts, and dollar totals. ${dataset.asOf ? `[Download the per-harness windows (JSON)](/examples/harness-windows.json) to repeat the arithmetic.` : ""}`;
+
+const limitsBody = `- **Calls without a known harness.** Many calls in the same weeks belong to sessions Trail can’t tie to a harness yet. The **At least** figures leave them out, so they understate the work on each meter. The **Measured** share rises as Trail attributes more calls.
+- **Unpriced models.** Calls labeled \`codex-auto-review\` and calls without a model name have no list price. They count toward calls and not toward dollars.
+- **Other machines.** Work on a second machine moves the same meter without appearing in these logs. Inside a measured span, that lowers the estimate.
+- **Usage past 100%.** Trail counts every priced call between the first and last reading. If a plan allows paid usage after the meter fills, those calls count too.
+- **Five-hour meters** stay out of the published file. Weekly meters give one row per harness and week.
+- **Rates.** A row keeps the rate date it was priced with. Compare two rows with different dates with care.`;
+
+export function subscriptionYieldsPost(dataset: HarnessWindowsDataset): BlogPostDocument {
+  const checkedAt = dataset.asOf && dataset.asOf > usageStudy.asOf ? dataset.asOf : usageStudy.asOf;
+  return {
+  ...essay(SUBSCRIPTION_YIELDS_ARTICLE, checkedAt, harnessOpening(dataset), [
+    {
+      id: "harness-latest",
+      label: "Latest weekly window for each harness",
+      body: latestSection(dataset),
+    },
+    {
+      id: "harness-weeks",
+      label: "Weekly totals by provider",
+      body: weeksSection(dataset),
+    },
+    {
+      id: "full-window-estimates",
+      label: "Full-window estimates",
+      body: estimatesSection(dataset),
+    },
+    {
+      id: "harness-method",
+      label: "How each window is measured",
+      body: methodBody(dataset),
+    },
+    {
+      id: "harness-limits",
+      label: "Limits of the per-harness data",
+      body: limitsBody,
+    },
     {
       id: "benchmark-vs-production",
-      label: "What we could measure",
-      body: `From November 5 to December 13, 2026, [Vapor Trail](https://github.com/vaportown/vapor-trail) indexed about 1.90 million model calls across nine repositories where we build Vapor. Only some of those calls fall inside the windows below. A complete window means we saw the same weekly meter move from 0% to 100%. That can take less than seven days.
+      label: "The December 2026 study",
+      body: `${december}
+
+From November 5 to December 13, 2026, [Vapor Trail](https://github.com/vaportown/vapor-trail) indexed about 1.90 million model calls across nine repositories where we build Vapor. Only some of those calls fall inside the windows below. A complete window means we saw the same weekly meter move from 0% to 100%. That can take less than seven days.
 
 | Client | What we matched | What we can report |
 | --- | --- | --- |
@@ -184,7 +239,9 @@ The mixed Claude subscription projects to ${usd(mixed.monthUsd)}. Comparing it w
 
 **Why is the GPT-6.2 Astra projection more than twice the study’s estimate?** At full use, the Pro 200 windows after November 26 project to ${usd(thirtyDays(low))} to ${usd(thirtyDays(high))} over 30 days. That’s ${(thirtyDays(low) / astra).toFixed(1)} to ${(thirtyDays(high) / astra).toFixed(1)} times the ${usd(astra)} estimate. We can’t explain the gap from a cache percentage alone. We’d need to compare the two workloads request by request and see how each affected the meter.
 
-The study has no corresponding row for the $100 Codex tier. We have no separate result for GPT-6.2 Sol or either Gemini model on its own.`,
+The study has no corresponding row for the $100 Codex tier. We have no separate result for GPT-6.2 Sol or either Gemini model on its own.
+
+${benchmarkComparison(dataset, benchmark.rows, benchmarkLabel)}`,
     },
     {
       id: "measure-your-own",
@@ -254,4 +311,7 @@ The [December 13 build](https://github.com/vaportown/vapor-trail/blob/ab87c8680d
     },
   ]),
   faqs,
-};
+  };
+}
+
+export const POST_SUBSCRIPTION_YIELDS = subscriptionYieldsPost(parseHarnessWindowsDataset(harnessWindows));

@@ -91,6 +91,20 @@ Fuel uses Trail’s versioned standard API reference prices. One fuel equals USD
 - If your local checkouts live outside the sibling parent directory, pass `--src-root <path>` or set `VAPOR_SRC_ROOT=<path>`.
 - Run `npm run buildlog:status` to list commits that need a chapter.
 
+#### Refresh the per-harness windows
+
+The [usage limits article](https://vapor.town/blog/subscription-yield-measured-locally) reads its tables from `apps/web/src/data/blog/harness-windows.json`. Refresh the file on each pass and commit it with the buildlog pull request. A changed file alone is an update to publish.
+
+```sh
+npm run buildlog:sync-windows
+```
+
+The step runs `trail quota-windows` and merges the result into the published file. A window outside the look-back range of the run keeps its published values. A window with the same harness, meter, and reset replaces the earlier row. When the installed Trail has no `quota-windows` command, the step prints a notice and leaves the file unchanged.
+
+Trail identifies each harness by a SHA-256 of its provider login, which someone could guess from the login. The step maps each one to a letter per provider, such as Claude A or Codex B, in the order Trail first saw it. The mapping lives in `~/.local/state/vaportown/buildlog/harness-labels.json` (mode 0600; set `VAPORTOWN_HARNESS_LABELS` or `XDG_STATE_HOME` to move it). Keep it out of the worktree and back it up with the machine. If the mapping is missing while the file has windows, the step stops rather than assign new letters to published harnesses. The public file holds letters, plans, dates, meter readings, call counts, and dollar totals, and a test rejects any 64-character hex string in it.
+
+A window gets a full-window estimate only when at least 20 percentage points of its meter movement fall in spans where every call has a known harness. Until then, the article shows priced totals as lower bounds. To try a Trail build or a copy of the index, pass `--trail-bin <path>` and set `TRAIL_DB`, or replay saved output with `--input <file>`. Pass `--labels <path>` with a copy of the mapping to test a change without touching the shared letters.
+
 ### 2. Group changes by decision
 
 Start with one question a reader can answer by opening the change. For example, what happened to a session when one subscription reached its limit? A change to that behavior can touch the router, a client, and the guides. Group those commits together. Ten to thirty commits is a useful starting point. A single decision can take more or fewer.

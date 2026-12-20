@@ -13424,7 +13424,7 @@
     "weekly.unrelated": {
       "kind": "document",
       "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "What we could measure",
+      "before": "The December 2026 study",
       "after": "What the sample covers",
       "expect": []
     },
@@ -15580,7 +15580,7 @@
     },
     "study.summary": {
       "kind": "document",
-      "path": "apps/web/src/data/blog/manifest.ts",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
       "before": "two subscriptions to the same plan",
       "after": "two subscriptions to different plans",
       "expect": [

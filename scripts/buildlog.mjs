@@ -7,6 +7,7 @@
  *
  * Usage:
  *   node --import tsx scripts/buildlog.mjs sync [--fetch] [--src-root <dir>]
+ *   node --import tsx scripts/buildlog.mjs sync-windows [--trail-bin <path>] [--input <json>] [--since <unix>] [--labels <path>]
  *   node --import tsx scripts/buildlog.mjs status
  *   node --import tsx scripts/buildlog.mjs build
  *   node --import tsx scripts/buildlog.mjs check
@@ -858,6 +859,16 @@ switch (command) {
   case "sync-trail":
     syncBuildlogTrail(ROOT, () => loadReviewedPrompts().events, optionValue(rest, "--trail-bin"), optionValue(rest, "--replace-sha256"));
     break;
+  case "sync-windows": {
+    const since = optionValue(rest, "--since");
+    (await import("./buildlog-windows.mjs")).syncHarnessWindows(ROOT, {
+      trailBin: optionValue(rest, "--trail-bin"),
+      input: optionValue(rest, "--input"),
+      since: since === undefined ? undefined : Number.parseInt(since, 10),
+      ...(optionValue(rest, "--labels") ? { labelsPath: resolve(optionValue(rest, "--labels")) } : {}),
+    });
+    break;
+  }
   case "sync-tokens":
     (await import("./buildlog-tokens.mjs")).syncBuildlogTokens(ROOT, rest);
     break;
@@ -871,6 +882,6 @@ switch (command) {
     await cmdCheck();
     break;
   default:
-    console.error(`Unknown command "${command}". Expected: sync | sync-commits | sync-prompts | sync-pulls | sync-tokens | admit-trail | sync-trail | status | build | check`);
+    console.error(`Unknown command "${command}". Expected: sync | sync-commits | sync-prompts | sync-pulls | sync-tokens | admit-trail | sync-trail | sync-windows | status | build | check`);
     process.exit(1);
 }
