@@ -3,7 +3,7 @@
 
 import {
   BENCHMARK_PROBLEMS, CODING_MODELS, costPerPass, computeWarmTurnUsd, filterAndSortModels,
-  formatPct, formatShortUsd, formatWarmTurnUsd, type CodingModelRecord,
+  formatPct, hasTrialPrices, priceCoverage, gradeHistory, formatShortUsd, formatWarmTurnUsd, type CodingModelRecord,
 } from "./model-comparison";
 import { COMPARISON_SNAPSHOT_DATE, MODEL_DOWNLOADS, MODEL_GUIDES, MODEL_NAV_ITEMS } from "./model-nav";
 
@@ -28,7 +28,7 @@ function advice(agent: typeof MODEL_GUIDES[number]["agent"]) {
         explanation: [
           `Both runs used Claude Code ${first.agentVersion} at ${first.terminalBenchEffort} effort. Opus cost ${passPrice(first)} per successful trial and Sonnet cost ${passPrice(second)}. Their pass rate intervals overlap, so the small score gap alone is weak evidence for switching.`,
           `A code review with fixed token counts reverses the price order. With 90,000 cached input tokens, 10,000 fresh ones, and 1,000 output tokens, Sonnet costs ${warm(second)} and Opus costs ${warm(first)} at standard API rates. A full fix can take many turns.`,
-          "Fable and Haiku ran on a different benchmark version. If you are choosing between Fable and Opus, give both the same failing test in separate clean checkouts. Compare the fixes that pass review and count retries.",
+          `The 4.1 regrade moved Opus from ${first.originalSuccesses} to ${first.successes} passes and Sonnet from ${second.originalSuccesses} to ${second.successes}. Fable and Opus tied. Try both on the same failing test in separate checkouts and count retries.`,
         ],
         launch: "Switch models in Claude Code",
         instruction: "In an open session, use `/model` to see the available choices. To start a new session, run one command below. An alias can resolve to a different version as the provider updates its models.",
@@ -39,12 +39,12 @@ function advice(agent: typeof MODEL_GUIDES[number]["agent"]) {
       const first = find("gpt-6-2-sol"), second = find("gpt-6-3-astra");
       return {
         first, second,
-        answer: `Try ${first.name} if a test can check your patch. ${second.name} passed ${trialDelta(second, first)} more trials. With five tries per problem, Astra solved just one more problem than Sol.`,
+        answer: `Try ${first.name} if a test can check your patch. ${second.name} passed ${trialDelta(second, first)} more trials. With five attempts, Astra solved ${second.solvedInFive} distinct problems and Sol solved ${first.solvedInFive}.`,
         question: "How much do retries change the choice?",
         explanation: [
           `Astra passed ${second.successes} of ${second.terminalBenchTrials} trials in Codex ${second.agentVersion}. Sol passed ${first.successes} in Codex ${first.agentVersion}. A problem counts once if any of its five attempts passed. Astra solved ${second.solvedInFive} of ${BENCHMARK_PROBLEMS} problems and Sol solved ${first.solvedInFive}.`,
-          `Sol cost ${passPrice(first)} per pass and Astra cost ${passPrice(second)}. If each retry needs a long manual review, try Astra first and track review time alongside API cost.`,
-          "Terra cost more per pass than Sol and solved fewer problems in this sample. Luna ran on an older benchmark. To check a cheaper model, replay a failed migration with a fixed test and count how many attempts reach a reviewable patch.",
+          `The reported totals give ${passPrice(first)} per pass for Sol and ${passPrice(second)} for Astra. Only ${priceCoverage(first)} Sol prices and ${priceCoverage(second)} Astra prices are visible. To compare your costs, include review time and any retries.`,
+          `Terminal-Bench 4.1 rescored the original Luna trials (${gradeHistory(find("gpt-6-luna"))}). For a migration, run the same test on each patch and count how often you get a fix worth reviewing.`,
         ],
         launch: "Choose a model and effort in Codex",
         instruction: "Use `/model` in Codex to see the available models and effort levels. To start a new session, choose one command below. The model flag alone does not select the effort in the benchmark.",
@@ -59,7 +59,7 @@ function advice(agent: typeof MODEL_GUIDES[number]["agent"]) {
         question: "Which results use the same effort?",
         explanation: [
           `On Terminal-Bench ${first.terminalBenchVersion}, Carbon cost ${passPrice(first)} per successful trial. Hydrogen cost ${passPrice(second)}. For a batch of test failures, try Hydrogen first and reserve Carbon for a failure you can reproduce.`,
-          "Neon ran at xhigh effort on another CLI version. Its result reflects both choices. Changing the effort can change how much work the agent does before it returns.",
+          `Neon ran at xhigh effort on a different CLI version. Its board total has ${priceCoverage(find("gemini-4-neon"))} visible trial prices. Compare token rates separately.`,
           "The benchmark includes Argon, which may be missing from your model list. If the CLI omits a model, use a listed ID and record the effort with your results.",
         ],
         launch: "Find your Antigravity model IDs",
@@ -88,14 +88,14 @@ export const CHOICE_GUIDES = MODEL_GUIDES.map(nav => {
       if (!model.cliCommand) throw new Error("Recheck the launch command for " + model.slug);
       return { name: model.name, command: model.cliCommand };
     }),
-    method: `Each run tested ${BENCHMARK_PROBLEMS} problems five times. Divide the total API cost of all attempts, including failures, by the number of successful trials. For ${first.name}, ${formatShortUsd(first.totalCostUsd)} ÷ ${first.successes} = ${passPrice(first)} per pass.`,
+    method: `Each run tested ${BENCHMARK_PROBLEMS} problems five times. Divide the reported total for all attempts, including failures, by successful trials. For ${first.name}, ${formatShortUsd(first.totalCostUsd)} ÷ ${first.successes} = ${passPrice(first)} per pass.${hasTrialPrices(first) ? "" : ` Only ${priceCoverage(first)} trial prices are visible.`}`,
   };
 });
 
 export type ChoiceGuide = typeof CHOICE_GUIDES[number];
 
-export const RUN_NOTE = "A pass is one successful trial. A solved problem had at least one pass in five attempts. The ranges show 95% confidence intervals. Compare runs on the same benchmark version. Subscription fees are separate. Open a model name for its submission.";
-export const RUN_HEADERS = ["Model", "Benchmark", "Pass rate", "Passes", "Total USD", "Per pass", "Solved"] as const;
+export const RUN_NOTE = "A pass is one successful trial. A solved problem had at least one pass in five attempts. The ranges show 95% confidence intervals. All pass counts use grade 4.1. An arrow shows the original grade. An asterisk marks a total with some trial prices missing. Subscription fees are separate. Open a model for its submission or a grade for its trials.";
+export const RUN_HEADERS = ["Model", "Benchmark", "Pass rate", "Passes", "Total USD", "Per pass", "Solved", "Prices visible"] as const;
 // Antigravity encodes the effort in the ID. Keep it visible alongside the
 // submission so a reader can compare the result with `agy models`.
 export function antigravityId(model: CodingModelRecord) {
@@ -105,10 +105,11 @@ export function antigravityId(model: CodingModelRecord) {
 export function runCells(model: CodingModelRecord) {
   return [
     model.name,
-    `v${model.terminalBenchVersion} · ${model.terminalBenchEffort}`,
+    `${model.originalVersion === model.terminalBenchVersion ? "" : `${model.originalVersion} → `}${model.terminalBenchVersion} · ${model.terminalBenchEffort}`,
     `${formatPct(model.terminalBenchPct)} ±${model.terminalBenchCi95} pts`,
-    `${model.successes}/${model.terminalBenchTrials}`, formatShortUsd(model.totalCostUsd),
-    passPrice(model), `${model.solvedInFive}/${BENCHMARK_PROBLEMS}`,
+    `${model.successes}/${model.terminalBenchTrials}`, formatShortUsd(model.totalCostUsd) + (hasTrialPrices(model) ? "" : "*"),
+    passPrice(model) + (hasTrialPrices(model) ? "" : "*"), `${model.solvedInFive}/${BENCHMARK_PROBLEMS}`,
+    priceCoverage(model),
   ];
 }
 
@@ -125,6 +126,7 @@ export function formatChoiceMarkdown(guide: ChoiceGuide, origin: string) {
     `| ${RUN_HEADERS.join(" | ")} |`, `| ${RUN_HEADERS.map(() => "---").join(" | ")} |`,
     ...guide.rows.map(m => {
       const row = runCells(m);
+      row[1] = `[${row[1]}](${m.gradeUrl})`;
       const id = antigravityId(m);
       row[0] = `[${m.name}](${m.terminalBenchSourceUrl})` + (id ? " " + id : "");
       return `| ${row.join(" | ")} |`;

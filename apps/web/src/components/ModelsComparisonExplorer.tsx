@@ -3,8 +3,10 @@
 
 import { harnessText } from "./HarnessText";
 import { useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { NerdGlyph, SegmentedControl } from "@vaportown/ui";
+import { useBenchmarkActions } from "../lib/use-benchmark-actions";
+import { rateSelection, studyLink, SNAPSHOT } from "../data/aicharts";
 import { harnessOption } from "../lib/harness-names";
 import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import "@vaportown/ui/primitives.css";
@@ -13,6 +15,7 @@ import { useCodeCopy } from "./CodeCopyButton";
 import { ModelCostChart, ModelMark } from "./ModelCostChart";
 import { MODEL_DOWNLOADS } from "../data/model-nav";
 import {
+  hasTrialPrices, priceCoverage, gradeHistory,
   CODING_MODELS, COMPARISON_SOURCES, HARNESS_META, computeCostFrontier, costPerPass,
   computeWarmTurnUsd, filterAndSortModels, formatApiPerM, formatPct, formatShortUsd,
   formatTokenCount, formatWarmTurnUsd, type CodingHarnessId, type CodingModelRecord,
@@ -76,7 +79,7 @@ function ModelPicker({ model, models, label, select }: ModelPickerProps) {
             <optgroup key={id} label={`${agent} · ${vendor}`}>
               {options.map(m => (
                 <option key={m.slug} value={m.slug}
-                  data-description={`${formatPct(m.terminalBenchPct)} · ${formatShortUsd(m.costPerProblemUsd)}/problem`}>
+                  data-description={`${formatPct(m.terminalBenchPct)} · ${formatShortUsd(m.costPerAttemptUsd)}/attempt${hasTrialPrices(m) ? "" : " · partial"}`}>
                   {m.name}
                 </option>
               ))}
@@ -115,9 +118,9 @@ function ModelDetails({ pair }: { pair: ModelPair }) {
       <h3>Benchmark runs and plans</h3>
       <dl>
         <Values pair={pair} label="Max input" render={m => formatTokenCount(m.maxInputTokens)} />
-        <Values pair={pair} label="Output / problem" render={m => formatTokenCount(m.outputTokensPerProblem)} />
-        <Values pair={pair} label="Passing trials" render={m => `${m.successes}/${m.terminalBenchTrials}`} />
-        <Values pair={pair} label="Spend per pass" render={m => formatShortUsd(costPerPass(m))} />
+        <Values pair={pair} label="Output / attempt" render={m => formatTokenCount(m.outputTokensPerAttempt)} />
+        <Values pair={pair} label="Passes by grade" render={gradeHistory} />
+        <Values pair={pair} label="Mean per pass" render={m => formatShortUsd(costPerPass(m)) + (hasTrialPrices(m) ? "" : "*")} />
         <Values pair={pair} label="CLI version" render={m => m.agentVersion} />
         <Values pair={pair} label="MirrorCode" render={m => m.mirrorCodePct === null ? "No result" : formatPct(m.mirrorCodePct)} />
         <Values pair={pair} label="Released" render={m => <time>{m.releaseDate}</time>} />
@@ -130,6 +133,7 @@ function ModelDetails({ pair }: { pair: ModelPair }) {
             <Link to="/models/$slug" params={{ slug: m.pricingGuideSlug }} className="sl-link">Pricing guide</Link>
             <a href={m.aichartsUrl} className="sl-link">aicharts</a>
             <a href={m.terminalBenchSourceUrl} className="sl-link">Benchmark run</a>
+            <a href={m.gradeUrl} className="sl-link">Grade and trials</a>
           </div>
         ))}
       </div>
@@ -137,7 +141,7 @@ function ModelDetails({ pair }: { pair: ModelPair }) {
   );
 }
 
-function LaunchCommands({ pair }: { pair: ModelPair }) {
+function LaunchCommands({ pair, onCopied }: { pair: ModelPair; onCopied: () => void }) {
   const [mode, setMode] = useState("direct");
   return (
     <section className="vt-launch" aria-label="Launch commands">
@@ -151,7 +155,7 @@ function LaunchCommands({ pair }: { pair: ModelPair }) {
           const command = mode === "direct" ? model.cliCommand : model.vaporCommand;
           return (
             <div key={model.slug} role="group" aria-label={model.name}>
-              <CodeBlock title={model.name} lang="bash" code={command ?? "agy models"} />
+              <CodeBlock title={model.name} lang="bash" code={command ?? "agy models"} onCopied={command ? onCopied : undefined} />
               {!command && <p>Check your sign-in for the {harnessText(model.name)} ID before launching.</p>}
             </div>
           );
@@ -163,7 +167,7 @@ function LaunchCommands({ pair }: { pair: ModelPair }) {
 
 const orderColumns = [
   ["score", "Pass rate"],
-  ["benchmarkCost", "Per problem"],
+  ["benchmarkCost", "Per attempt"],
   ["warmTurnCost", "Warm turn"],
 ] as const;
 
@@ -173,7 +177,7 @@ function Rankings({ comparison, frontier, select }: {
   select: (model: CodingModelRecord) => void;
 }) {
   const { harness, pair, metric } = comparison;
-  const frontierLabel = metric === "benchmark" ? "Per problem frontier" : "Warm turn frontier";
+  const frontierLabel = metric === "benchmark" ? "Per attempt frontier" : "Warm turn frontier";
   const [sort, setSort] = useState<ComparisonSortKey>("score");
   const [reverse, setReverse] = useState(false);
   const sorted = filterAndSortModels(harness, sort);
@@ -182,9 +186,9 @@ function Rankings({ comparison, frontier, select }: {
     <section id="rankings" className="vt-rankings">
       <div className="vt-row">
         <h2>Model rankings <span>({sorted.length})</span></h2>
-        <a href="https://aicharts.io/?bench=terminal-bench" className="sl-link">Live charts on aicharts</a>
+        <a href="https://aicharts.io/benchmarks/terminal-bench" className="sl-link">All setups on aicharts</a>
       </div>
-      <p>Choose a row to change the first model. Problem cost is the mean API spend per problem.</p>
+      <p>Choose a row to change the first model. Each mean divides the board total by 330 attempts. An asterisk marks missing trial prices.</p>
       <table aria-label="Coding model rankings">
         <thead>
           <tr>
@@ -225,7 +229,7 @@ function Rankings({ comparison, frontier, select }: {
                     {formatPct(model.terminalBenchPct)}
                   </span>
                 </td>
-                <td>{formatShortUsd(model.costPerProblemUsd)}</td>
+                <td>{formatShortUsd(model.costPerAttemptUsd)}{!hasTrialPrices(model) && <span title={`${priceCoverage(model)} trial prices visible`}>*</span>}</td>
                 <td>{formatWarmTurnUsd(computeWarmTurnUsd(model))}</td>
                 <td className="vt-rates">
                   {formatApiPerM(model.inputUsdPerM)} / {formatApiPerM(model.cacheReadUsdPerM)} / {formatApiPerM(model.outputUsdPerM)}
@@ -251,6 +255,10 @@ export function ModelsComparisonExplorer({ comparison }: { comparison: ModelComp
   const { harness, metric, pair } = comparison;
   const [first, second] = pair;
   const navigate = useNavigate({ from: "/models" });
+  const search = useRouterState({ select: state => state.location.searchStr });
+  const { landing, invalid } = rateSelection(search, first.slug, second.slug, metric);
+  const onCopied = useBenchmarkActions(landing);
+  const warmTurn = <Values pair={pair} label="Warm turn" emphasis render={m => formatWarmTurnUsd(computeWarmTurnUsd(m))} />;
   const inspector = useRef<HTMLElement>(null);
   const models = filterAndSortModels(harness, "score");
   const frontier = computeCostFrontier(models, metric);
@@ -268,6 +276,15 @@ export function ModelsComparisonExplorer({ comparison }: { comparison: ModelComp
 
   return (
     <div className="vt-models-explorer">
+      {invalid && <p role="status" className="vt-method">
+        The aicharts link did not match two available models and a warm turn. Choose both models below.
+      </p>}
+      {landing && <p className="vt-method" data-benchmark-link>
+        A warm turn prices 90k cached, 10k fresh, and 1k output tokens. A benchmark attempt can take many turns.{" "}
+        <a className="sl-link" referrerPolicy="no-referrer" href={studyLink(first.slug, second.slug)}>
+          See these setups on aicharts · {SNAPSHOT}
+        </a>
+      </p>}
       <div className="vt-row vt-toolbar">
         <div role="group" aria-label="Filter by coding agent" className="vt-agents">
           {filters.map(id => (
@@ -289,11 +306,13 @@ export function ModelsComparisonExplorer({ comparison }: { comparison: ModelComp
             <ModelPicker label="Second model" model={second} models={models} select={model => choose(1, model)} />
           </div>
           <dl>
+            {metric === "warmTurn" && warmTurn}
             <Values pair={pair} label="Pass rate" emphasis render={m => formatPct(m.terminalBenchPct)} />
-            <Values pair={pair} label="Per problem" emphasis render={m => formatShortUsd(m.costPerProblemUsd)} />
-            <Values pair={pair} label="Warm turn" emphasis render={m => formatWarmTurnUsd(computeWarmTurnUsd(m))} />
+            <Values pair={pair} label="Per attempt" emphasis render={m => formatShortUsd(m.costPerAttemptUsd) + (hasTrialPrices(m) ? "" : "*")} />
+            <Values pair={pair} label="Prices visible" render={priceCoverage} />
+            {metric === "benchmark" && warmTurn}
             <Values pair={pair} label="Pass rate 95% CI" render={m => `±${m.terminalBenchCi95} pts`} />
-            <Values pair={pair} label="Version" render={m => `v${m.terminalBenchVersion}`} />
+            <Values pair={pair} label="Grade" render={m => m.originalVersion === m.terminalBenchVersion ? m.terminalBenchVersion : `${m.originalVersion} → ${m.terminalBenchVersion}`} />
             <Values pair={pair} label="Effort" render={m => m.terminalBenchEffort} />
           </dl>
           <p role="status" className="vt-model-pair-note">{comparisonNote(comparison)}</p>
@@ -305,7 +324,7 @@ export function ModelsComparisonExplorer({ comparison }: { comparison: ModelComp
           onSelect={model => choose(0, model)}
         />
       </div>
-      <LaunchCommands pair={pair} />
+      <LaunchCommands pair={pair} onCopied={onCopied} />
       <Rankings comparison={comparison} frontier={new Set(frontier.map(m => m.slug))}
         select={model => {
           update({ ...comparison, pair: chooseModel(pair, 0, model) }, "compare-models");

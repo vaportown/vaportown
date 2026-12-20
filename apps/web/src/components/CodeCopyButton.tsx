@@ -8,11 +8,12 @@ interface CopyProps {
   readonly text: string;
   readonly label?: string | undefined;
   readonly onCopyError?: () => void;
+  readonly onCopied?: (() => void) | undefined;
   readonly lang: string;
   readonly copyEventTarget?: string | undefined;
 }
 
-export function useCodeCopy({ text, lang, copyEventTarget, onCopyError }: CopyProps) {
+export function useCodeCopy({ text, lang, copyEventTarget, onCopyError, onCopied }: CopyProps) {
   const source = useMemo(() => ({ text, lang, copyEventTarget }),
     [text, lang, copyEventTarget]);
   const [receipt, setReceipt] = useState<{ source: typeof source; copied: boolean }>();
@@ -40,6 +41,7 @@ export function useCodeCopy({ text, lang, copyEventTarget, onCopyError }: CopyPr
     }
     if (id !== attempt.current) return;
     setReceipt({ source, copied: true });
+    onCopied?.();
     if (source.copyEventTarget) {
       void trackEvent("install_command_copied", { install_target: source.copyEventTarget, lang: source.lang });
     }

@@ -21,12 +21,20 @@ it("publishes the same counts and prices in CSV, JSON and model guides", () => {
     const row = rows[index];
     assert.equal(row.slug, m.slug);
     assert.equal(row.submission_url, m.terminalBenchSourceUrl);
+    assert.equal(row.terminal_bench_version, "4.1");
+    assert.equal(row.snapshot, "2026-12-20");
+    assert.equal(row.priced_trials, m.pricedTrials);
+    assert.equal(row.price_coverage, m.pricedTrials === m.terminalBenchTrials ? "complete" : "partial");
+    assert.equal(row.original_grade, m.originalVersion);
+    assert.equal(row.original_passes, m.originalSuccesses);
+    assert.equal(row.grade_url, m.gradeUrl);
+    assert.match(row.grade_url, /4-1-0\/entries\/[a-f0-9-]{36}$/);
     assert.match(row.submission_url, /\/blob\/[a-f0-9]{40}\//);
     assert.equal(row.trials, BENCHMARK_PROBLEMS * 5);
     assert.ok(row.passes >= row.problems_solved_in_five && row.passes <= 5 * row.problems_solved_in_five);
     assert.ok(row.problems_solved_in_five <= row.problems);
     assert.equal(formatPct(100 * row.passes / row.trials), formatPct(m.terminalBenchPct));
-    assert.equal(formatShortUsd(row.total_usd / row.trials), formatShortUsd(m.costPerProblemUsd));
+    assert.equal(formatShortUsd(row.total_usd / row.trials), formatShortUsd(m.costPerAttemptUsd));
     assert.equal(row.usd_per_pass, Number((row.total_usd / row.passes).toFixed(6)));
     assert.equal(csv[0], Object.keys(row).join(","));
     const cells = csv[index + 1]!.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(field =>
@@ -34,9 +42,15 @@ it("publishes the same counts and prices in CSV, JSON and model guides", () => {
     assert.deepEqual(cells, Object.values(row).map(String));
   }
   const prices = (slug: string) => CODING_MODELS.find(m => m.slug === slug)!;
-  assert.equal(formatPct(prices("claude-opus-5-5").terminalBenchPct), "64.8%");
+  assert.equal(formatPct(prices("claude-opus-5-5").terminalBenchPct), "65.8%");
+  assert.equal(prices("claude-opus-5-5").originalSuccesses, 214);
+  assert.equal(prices("claude-fable-5-2").successes, prices("claude-opus-5-5").successes);
+  assert.equal(prices("claude-sonnet-5-5").successes, 211);
+  assert.equal(prices("gpt-6-luna").successes, 50);
+  assert.equal(prices("gpt-6-2-sol").pricedTrials, 3);
+  assert.equal(prices("gemini-4-neon").pricedTrials, 323);
   assert.equal(formatPct(prices("gemini-4-carbon").terminalBenchPct), "64.5%");
-  assert.equal(formatShortUsd(prices("gemini-4-neon").costPerProblemUsd), "$5.82");
+  assert.equal(formatShortUsd(prices("gemini-4-neon").costPerAttemptUsd), "$5.82");
   for (const file of MODEL_DOWNLOADS) {
     const path = "apps/web/dist/client" + file.path;
     if (existsSync("apps/web/dist/client/models/index.html")) {
@@ -67,7 +81,11 @@ it("opens the named pair and reproduces each decision from comparable trials", (
     }
     for (const copy of copies) {
       assert.ok(!copy.includes("${"), guide.slug + " contains an unevaluated price");
-      if (agent === "codex") assert.ok(copy.includes("Sol cost $1.72 per pass and Astra cost $7.35."));
+      if (agent === "codex") {
+        assert.ok(copy.includes("$1.72 per pass for Sol and $7.35 for Astra."));
+        assert.ok(copy.includes("3/330 Sol prices and 290/330 Astra prices"));
+      }
+      for (const model of guide.rows) assert.ok(copy.includes(model.gradeUrl));
     }
     fc.assert(fc.property(fc.webUrl(), origin => {
       const markdown = formatChoiceMarkdown(guide, origin);

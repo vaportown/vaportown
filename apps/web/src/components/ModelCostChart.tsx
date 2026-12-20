@@ -5,7 +5,7 @@ import { harnessText } from "./HarnessText";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnchoredPopover, SegmentedControl } from "@vaportown/ui";
 import {
-  HARNESS_META, formatPct, formatShortUsd, formatWarmTurnUsd, metricCostUsd,
+  HARNESS_META, hasTrialPrices, formatPct, formatShortUsd, formatWarmTurnUsd, metricCostUsd,
   type CodingHarnessId, type CodingModelRecord, type ComparisonCostMetric,
 } from "../data/model-comparison";
 import type { ModelPair } from "../lib/model-selection";
@@ -13,7 +13,7 @@ import { chartTargets, TARGET_SIZE, type ChartPoint } from "../lib/model-chart";
 
 const axes = {
   benchmark: {
-    label: "Mean API cost per problem",
+    label: "Reported mean per attempt",
     min: 0.16, max: 70,
     ticks: [0.2, 0.5, 1, 2, 5, 10, 20, 50],
     compactTicks: [0.2, 1, 5, 20, 50],
@@ -88,7 +88,7 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
   const [open, setOpen] = useState(-1);
   const targets = chartTargets(points);
   const active = targets[hover];
-  const cost = (model: CodingModelRecord) => axes[metric].format(metricCostUsd(model, metric));
+  const cost = (model: CodingModelRecord) => axes[metric].format(metricCostUsd(model, metric)) + (metric === "benchmark" && !hasTrialPrices(model) ? "*" : "");
   const details = ({ model }: ChartPoint) => (
     <><strong>{harnessText(model.name)}</strong><span>{formatPct(model.terminalBenchPct)} · {cost(model)}</span></>
   );
@@ -114,7 +114,7 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
         const { model } = nearby[0]!;
         const multiple = nearby.length > 1;
         const label = multiple ? "Choose from " + nearby.map(p => p.model.name).join(", ") :
-          `${model.name}, ${formatPct(model.terminalBenchPct)} pass rate, ${cost(model)} ${metric === "benchmark" ? "per problem" : "per warm turn"}`;
+          `${model.name}, ${formatPct(model.terminalBenchPct)} pass rate, ${cost(model)} ${metric === "benchmark" ? "per attempt" : "per warm turn"}`;
         const selected = nearby.some(p => p.model === pair[0]);
         return (
           <button key={model.slug} type="button" className="vt-chart-point"
@@ -206,7 +206,7 @@ export function ModelCostChart({ models, pair, metric, frontier, onMetric, onSel
         <h2>Pass rate vs. cost</h2>
         <SegmentedControl ariaLabel="Chart cost metric" value={metric}
           onChange={value => onMetric(value === "warmTurn" ? "warmTurn" : "benchmark")}
-          options={[{ value: "benchmark", label: "Per problem" }, { value: "warmTurn", label: "Warm turn" }]} />
+          options={[{ value: "benchmark", label: "Per attempt" }, { value: "warmTurn", label: "Warm turn" }]} />
       </div>
       <div className="vt-plot" ref={plot} role="group" aria-label="Terminal-Bench pass rate by cost. Use arrow keys to explore and Enter to choose the first model.">
         <svg className="vt-chart-svg" width="100%" height={bottom + 30} aria-hidden="true">
@@ -222,8 +222,8 @@ export function ModelCostChart({ models, pair, metric, frontier, onMetric, onSel
               <text x={x(value)} y={bottom + 20} textAnchor="middle">${value}</text>
             </g>
           ))}
-          <polyline fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 4"
-            points={frontier.map(m => `${x(metricCostUsd(m, metric))},${y(m.terminalBenchPct)}`).join(" ")} />
+          {frontier.length > 1 && <polyline fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 4"
+            points={frontier.map(m => `${x(metricCostUsd(m, metric))},${y(m.terminalBenchPct)}`).join(" ")} />}
           {labels.map(label => (
             <text key={label.model.slug} x={label.x} y={label.y} className="vt-point-label"
               fontWeight={pair.includes(label.model) ? 700 : 400}>
@@ -236,7 +236,12 @@ export function ModelCostChart({ models, pair, metric, frontier, onMetric, onSel
       </div>
       <div className="vt-x-axis">{axis.label} (log scale)</div>
       <figcaption>
-        <span className="vt-dash" /> The frontier connects the highest pass rates at each budget.
+        {frontier.length > 1
+          ? <><span className="vt-dash" /> The frontier connects the highest pass rates at each budget.</>
+          : frontier.length === 1
+            ? "One run is on the frontier at this scale."
+            : "No run has all trial prices visible."}
+        {metric === "benchmark" && " Only runs with all trial prices qualify. An asterisk marks missing trial prices."}
         {" "}Select a point to replace <a className="sl-link" href="#compare-models">{harnessText(pair[0].name)}</a>.
         {" "}Overlapping points open a list.
         {metric === "warmTurn" && " A warm turn uses 100k input tokens (90% cached) and 1k output tokens."}

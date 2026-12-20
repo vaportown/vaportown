@@ -218,7 +218,7 @@ it("maintains Pareto frontier invariants and warm-turn math across coding models
     seen.add(model.slug);
     assert.ok(getModelPageBySlug(model.pricingGuideSlug), `Missing pricing guide ${model.pricingGuideSlug}`);
     assert.ok(model.terminalBenchPct > 0 && model.terminalBenchPct <= 100);
-    assert.ok(model.costPerProblemUsd > 0 && Number.isFinite(model.costPerProblemUsd));
+    assert.ok(model.costPerAttemptUsd > 0 && Number.isFinite(model.costPerAttemptUsd));
     assert.ok(computeWarmTurnUsd(model) > 0 && Number.isFinite(computeWarmTurnUsd(model)));
     assert.match(model.aichartsUrl, /^https:\/\/aicharts\.io\/models\//);
     assert.match(model.terminalBenchSourceUrl, /^https:\/\/github\.com\/harbor-framework\/terminal-bench\//);
@@ -253,14 +253,16 @@ it("maintains Pareto frontier invariants and warm-turn math across coding models
       const cohort = filterAndSortModels(harness, "score");
       const frontier = computeCostFrontier(cohort, metric);
       assert.ok(frontier.length >= 1);
-      const maxScore = Math.max(...cohort.map((m) => m.terminalBenchPct));
+      const eligible = cohort.filter(m => metric !== "benchmark" || m.pricedTrials === m.terminalBenchTrials);
+      const maxScore = Math.max(...eligible.map((m) => m.terminalBenchPct));
+      assert.ok(frontier.every(m => eligible.includes(m)));
       assert.equal(frontier.at(-1)!.terminalBenchPct, maxScore);
       for (let i = 1; i < frontier.length; i++) {
         assert.ok(metricCostUsd(frontier[i]!, metric) > metricCostUsd(frontier[i - 1]!, metric));
         assert.ok(frontier[i]!.terminalBenchPct > frontier[i - 1]!.terminalBenchPct);
       }
       for (const f of frontier) {
-        for (const p of cohort) {
+        for (const p of eligible) {
           const dominates =
             (metricCostUsd(p, metric) <= metricCostUsd(f, metric) && p.terminalBenchPct > f.terminalBenchPct + 1e-9) ||
             (metricCostUsd(p, metric) < metricCostUsd(f, metric) - 1e-9 && p.terminalBenchPct >= f.terminalBenchPct);
@@ -270,6 +272,10 @@ it("maintains Pareto frontier invariants and warm-turn math across coding models
     }
   }
 
+  const incomplete = CODING_MODELS.filter(m => m.pricedTrials !== m.terminalBenchTrials);
+  assert.deepEqual(computeCostFrontier(incomplete, "benchmark"), []);
+  assert.ok(computeCostFrontier(incomplete, "warmTurn").length > 0);
+
   // Property check over arbitrary non-empty subsets of coding models.
   fc.assert(
     fc.property(
@@ -277,7 +283,13 @@ it("maintains Pareto frontier invariants and warm-turn math across coding models
       fc.constantFrom<ComparisonCostMetric>("benchmark", "warmTurn"),
       (subset, metric) => {
         const frontier = computeCostFrontier(subset, metric);
-        assert.ok(frontier.length >= 1);
+        const eligible = subset.filter(m => metric !== "benchmark" || m.pricedTrials === m.terminalBenchTrials);
+        const expected = eligible.filter(candidate => !eligible.some(other =>
+          metricCostUsd(other, metric) <= metricCostUsd(candidate, metric) &&
+          other.terminalBenchPct >= candidate.terminalBenchPct &&
+          (other.terminalBenchPct > candidate.terminalBenchPct || metricCostUsd(other, metric) < metricCostUsd(candidate, metric))
+        ));
+        assert.deepEqual(new Set(frontier), new Set(expected));
         for (let i = 1; i < frontier.length; i++) {
           assert.ok(metricCostUsd(frontier[i]!, metric) > metricCostUsd(frontier[i - 1]!, metric));
           assert.ok(frontier[i]!.terminalBenchPct > frontier[i - 1]!.terminalBenchPct);

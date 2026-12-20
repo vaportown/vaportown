@@ -29,6 +29,7 @@ export interface CodeBlockProps {
   readonly className?: string | undefined;
   /** Optional allowlisted telemetry target name reported on successful copy. */
   readonly copyEventTarget?: string | undefined;
+  readonly onCopied?: (() => void) | undefined;
 }
 
 const SHELL_LIKE = new Set(["bash", "text"]);
@@ -47,6 +48,7 @@ export function CodeBlock({
   copyLabel,
   className,
   copyEventTarget,
+  onCopied,
 }: CodeBlockProps) {
   const trimmed = code.replace(/\n$/, "");
   const resolvedLang = normalizeLang(lang);
@@ -113,7 +115,7 @@ export function CodeBlock({
   return (
     <CodeFrame lang={lang} title={title} className={className} lineNumbers={showLines}
       highlightState={highlightState} highlightedHtml={html} bodyRef={bodyRef}>
-      {copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}
+      {copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} onCopied={onCopied} copyEventTarget={copyEventTarget} />}
     </CodeFrame>
   );
 }

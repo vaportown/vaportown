@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SNAPSHOT as COMPARISON_SNAPSHOT_DATE } from "./aicharts";
+
 export interface ModelNavItem {
   readonly mdPath: string;
   readonly slug: string;
@@ -29,7 +31,7 @@ function modelItem(
   };
 }
 
-export const COMPARISON_SNAPSHOT_DATE = "2026-12-15";
+export { COMPARISON_SNAPSHOT_DATE };
 export const PRICING_VERIFIED_DATE = "2026-12-12";
 
 export const MODEL_DOWNLOADS = [

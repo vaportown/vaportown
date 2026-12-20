@@ -153,10 +153,10 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/models",
     title: "Coding models for Claude Code, Codex, and Antigravity · Vapor",
     description:
-      "Compare 12 Claude, GPT, and Gemini coding models by Terminal-Bench pass rate, problem cost, prompt-cache rates, and CLI flags across supported harnesses.",
+      "Compare 12 Claude, GPT, and Gemini coding setups by Terminal-Bench 4.1 pass rate, cost per attempt, and cache price. Copy a CLI command.",
     ogImage: "/og/vapor-models.png",
     ogVideo: "/og/vapor-models.mp4",
-    ogAlt: "Compare Terminal-Bench scores, cost per problem, and CLI setup across Claude, GPT, and Gemini coding models.",
+    ogAlt: "Compare Terminal-Bench scores, cost per attempt, and CLI setup across Claude, GPT, and Gemini coding models.",
     markdownHref: "/models.md",
   },
   "/templates": {

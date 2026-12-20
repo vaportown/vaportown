@@ -1201,9 +1201,9 @@
   },
   "site.event-forwarding": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The Worker integration test for the two proposed proxy rules at bafa013e sent a command, an unknown event, extra fields, an IP address, and a cookie to a test collector. The forwarded batch contained only the allowed command event and no incoming address or cookie. The proxy set $geoip_disable to true, the PostHog setting for skipping location lookup. The allowlist property passed 300 batches. These checks cover what Vapor forwards.",
-    "fingerprint": "33ea3aa73183712cbf5ce1277d4283a9f581b8ab1eba48f390a286749079c858"
+    "date": "2026-12-20",
+    "evidence": "At f73320a1 with the aicharts changes, telemetry-update-routes and telemetry-proxy-pbt exercised the Worker and its outbound batch. The collector got one allowed command and no unknown event, extra fields, incoming addresses, or cookie. The proxy set $geoip_disable and forced person processing off for the anonymous aicharts action. It accepted the listed native clients and vaportown-web, rejected a signed-in user ID for this action, and dropped URL, session, campaign, cost, cache, and prompt fields. The capture ends at the outbound request.",
+    "fingerprint": "bebe151170e6ea5d655ee217bc27ad2d95c86c3c9a113cc12dfdc1fb3d6123a7"
   },
   "site.identity": {
     "assessment": "supported",
@@ -1225,15 +1225,15 @@
   },
   "site.telemetry": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Checked the rendered privacy tables against the event allowlist and ran the attribution, proxy and telemetry route tests. The new static path keeps only /lab/sessions. In the browser, search and fork actions sent no request. The page view kept the campaign tag separately and omitted the query and fragment. Copying a Browser example sent its target and language through the proxy without the command. The failed copy and a copy without a target sent no copy event. The Music score, identity and error handling tests still pass.",
-    "fingerprint": "2d127e62cf61015c20b7cb684d7ed1099cb3c738b25364ea8bf0ce7a5109d18b"
+    "date": "2026-12-20",
+    "evidence": "At f73320a1 with the aicharts changes, /privacy lists the fields from telemetry-events.ts. In Chromium 159 the tagged model and calculator links sent the selected slugs, placement, layout, snapshot, and action. A failed copy, duplicate pair, Do Not Track, and Global Privacy Control produced no matching action. Changing turns and cache reads sent no values. A Browser example retried from a failed copy sent browser_agent and bash without the command. An untagged launch copy produced no install event. The proxy kept a missing /docs slug, grouped an unknown path under /other and a score with parentheses under /music/score, and discarded the query and fragment. Attribution, identity, and error tests covered direct visits, campaigns, sign-out, and script locations.",
+    "fingerprint": "6afeeeaaae2671c55a7f9fa387cbc2e9eb08d32a4e24d3d08276a15ef39d75b1"
   },
   "site.usage-fields": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The Worker and telemetry proxy tests distinguish allowed client fields from unrecognized fields and exercise campaign labels, event IDs, timestamps, and crash fingerprints. Vapor 0.7.35 telemetry.rs adds the command names backup and sync. The schema excludes command arguments, prompts, transcripts, and repository paths.",
-    "fingerprint": "0ca526de3022025fb68b3d58866bc5b49fc43c5260e11a5eb245790c544951ab"
+    "date": "2026-12-20",
+    "evidence": "Compared /privacy and the telemetry schemas with Vapor 0.7.44 event.rs and Vapor Browser 0.12.7 TelemetryEvents.swift. Browser supplies a distinct ID, UUID, and timestamp. telemetry-proxy-pbt checks the outgoing keys separately from properties, with and without each optional field, and covers all six clients. A synthetic prompt on web.aicharts_action in a disposable schema failed the independent field list. With the reviewed schema, the proxy dropped extra properties, including command arguments and repository fields, limited SDK properties to their scopes, and kept the allowed crash and error fields in separate tests. The new action uses a fresh anonymous ID.",
+    "fingerprint": "858964b5ca47b90775e88e523a0e1aa9fceea82518f8b7bbda5742460d2f04e4"
   },
   "site.weather": {
     "assessment": "supported",
@@ -1586,8 +1586,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat the December 3 SemiAnalysis rows from the article: Opus 5.5 $11,726 (58.6x), Fable 5.2 $2,460 (12.3x), GPT-6.2 Sol $4,484 (22.4x), Astra $3,538 (17.7x), Gemini 4 Neon $10,436 (52.2x), and Carbon $3,477 (17.4x). Each figure matches the built article Markdown. The Pro 200 range of $7,466 to $8,884 is 2.11 to 2.51 times $3,538. All figures come from the unchanged subscription-study.ts. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6. The article FAQ gained one sentence linking the three pages; its figures are unchanged.",
-    "fingerprint": "47f89fe0c69b8ffc30db8948506f7ffb37fa2f3605ea44b7b388290b9efa9ce2"
+    "evidence": "The JSON matches subscription-study.ts from 1beceecd and all six study rows in Trail 0.6.7. Ten observed Codex windows cover twelve subscription cycles, including one shared reset. The matched call count is unknown. The weekly Fable observation of $514 projects to $2,203 over 30 days, $257 or 10.45% below the $2,460 study estimate. The meter tests cover missing prices and interruption. Replaying both examples on the macOS arm64 readers from Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 gave 8,608,000 microfuel for Astra. Their December 6 basis priced Neon and Carbon at 450,000 and 600,000 but left the effort suffixes unpriced. Trail 0.6.7 built from ab87c868 with the December 13 basis priced -xhigh and -tiered-high like their base names. An unknown suffix stayed unpriced.",
+    "fingerprint": "2b7f371b458a025ff3c2abec6b444ddb6e68f5463ecedbfad8137495fdf987e2"
   },
   "vocab.methods": {
     "assessment": "supported",

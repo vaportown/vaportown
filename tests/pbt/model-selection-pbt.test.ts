@@ -60,6 +60,12 @@ it("normalizes incomplete, stale and malformed comparisons to safe, stable bookm
 });
 
 it("compares the displayed precision and flags mixed benchmark versions", () => {
+  const ref = CODING_MODELS[0]!;
+  for (const alternate of [{ terminalBenchVersion: "4.0" as const }, { terminalBenchTrials: 329 }]) {
+    const note = comparisonNote({ harness: "all", metric: "benchmark", pair: [ref, { ...ref, ...alternate }] });
+    assert.match(note, /different versions|330 attempts/);
+    assert.doesNotMatch(note, /higher|lower|more|less/);
+  }
   for (const first of CODING_MODELS) for (const second of CODING_MODELS) {
     if (first === second) continue;
     for (const metric of metrics) {
@@ -71,7 +77,13 @@ it("compares the displayed precision and flags mixed benchmark versions", () => 
       }
       const score = (value: number) => parseFloat(formatPct(value));
       const delta = score(first.terminalBenchPct) - score(second.terminalBenchPct);
-      assert.ok(note.includes(Math.abs(delta).toFixed(1)) && note.includes(delta > 0 ? "higher" : "lower"), note);
+      if (delta === 0) assert.match(note, /matched the pass rate/);
+      else assert.ok(note.includes(Math.abs(delta).toFixed(1)) && note.includes(delta > 0 ? "higher" : "lower"), note);
+      if (metric === "benchmark" && [first, second].some(m => m.pricedTrials !== m.terminalBenchTrials)) {
+        assert.match(note, /partial trial prices/);
+        assert.doesNotMatch(note, /more|less|the same/);
+        continue;
+      }
       const format = metric === "benchmark" ? formatShortUsd : formatWarmTurnUsd;
       const price = (value: number) => Number(format(value).slice(1));
       const cost = price(metricCostUsd(first, metric)) - price(metricCostUsd(second, metric));
@@ -94,5 +106,50 @@ it("keeps every plotted value at its measured position and separates overlapping
     for (const a of targets) for (const b of targets) {
       if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= TARGET_SIZE);
     }
+  }));
+});
+
+import {
+  calculatorModel, calculatorSelection, CALCULATOR_MODELS, COMPARISON_MODELS, rateSelection, studyLink,
+} from "../../apps/web/src/data/aicharts";
+import { AGENT_RATE_MODELS } from "../../apps/web/src/data/tools/rates";
+
+it("resolves every aicharts pair in order and every calculator model to its own price row", () => {
+  assert.deepEqual([...COMPARISON_MODELS].sort(), CODING_MODELS.map(m => m.slug).sort());
+  assert.deepEqual([...CALCULATOR_MODELS].sort(), AGENT_RATE_MODELS.map(m => calculatorModel(m.id)).sort());
+  for (const model of CALCULATOR_MODELS) {
+    const search = "?from=aicharts&placement=model&model=" + model;
+    assert.deepEqual(calculatorSelection(search), {
+      model, invalid: false, landing: { placement: "model", model },
+    });
+    assert.equal(calculatorSelection("?model=" + model).landing, undefined);
+    assert.equal(calculatorSelection(search + "&model=" + model).invalid, true);
+  }
+  for (const first of CODING_MODELS) for (const second of CODING_MODELS) {
+    if (first === second) continue;
+    const model = first.slug, vs = second.slug, metric = "warmTurn";
+    const search = new URLSearchParams({ from: "aicharts", placement: "pair", model, vs, metric });
+    const selected = readComparison(Object.fromEntries(search));
+    assert.deepEqual(selected.pair, [first, second]);
+    assert.deepEqual(rateSelection("?" + search, model, vs, selected.metric),
+      { invalid: false, landing: { placement: "pair", model, other: vs } });
+    const link = new URL(studyLink(model, vs));
+    assert.deepEqual(Object.fromEntries(link.searchParams), { first: model, other: vs });
+    assert.equal(link.pathname, "/studies/2026-12-20/retry-or-switch");
+    assert.equal(rateSelection("?" + search + "&vs=" + vs, model, vs, metric).landing, undefined);
+    assert.equal(rateSelection("?" + search, vs, model, metric).landing, undefined);
+    assert.equal(rateSelection("?" + search, model, vs, "benchmark").landing, undefined);
+  }
+});
+
+it("never counts a fallback, duplicate, or free text as a match", () => {
+  fc.assert(fc.property(fc.string(), value => {
+    const params = new URLSearchParams({ from: "aicharts", placement: "model", model: value });
+    const result = calculatorSelection(params.toString());
+    assert.equal(result.invalid, !CALCULATOR_MODELS.some(id => id === value));
+    if (result.landing) assert.equal(result.landing.model, value);
+    params.append("model", "claude-opus-5-5");
+    assert.equal(calculatorSelection(params.toString()).landing, undefined);
+    assert.equal(rateSelection(params.toString(), value, value, "warmTurn").landing, undefined);
   }));
 });

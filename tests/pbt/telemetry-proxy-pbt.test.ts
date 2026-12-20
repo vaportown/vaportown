@@ -95,6 +95,7 @@ describe("telemetry proxy sanitizer", () => {
       ["web.webgl_context_lost", "stage_type"],
       ["web.page_load_vitals", "ttfb_ms dom_content_loaded_ms load_ms fcp_ms lcp_ms cls transfer_kb nav_type"],
       ["web.install_command_copied", "install_target lang"],
+      ["web.aicharts_action", "action placement model other_model layout snapshot"],
       ["web.download_cta_clicked", "cta_location cta_target"],
     ]);
     // Crash and error reports have a separate disclosure, including scrubbed text.
@@ -133,7 +134,7 @@ describe("telemetry proxy sanitizer", () => {
           rules.set(`${app}.${event}`, approved);
           batch.push({
             event,
-            distinct_id: userId,
+            distinct_id: event === "aicharts_action" ? anon : userId,
             transcript: "not_an_event_field",
             properties: {
               ...sample, app, $anon_distinct_id: anon, utm_campaign: "Sample Person",
@@ -177,7 +178,7 @@ describe("telemetry proxy sanitizer", () => {
         assert.ok(approved, `Unexpected usage event ${scope}`);
         const fields = ["distinct_id", "event", "properties", ...Object.keys(metadata)].sort();
         assert.deepEqual(Object.keys(item).sort(), fields);
-        assert.equal(item.distinct_id, userId);
+        assert.equal(item.distinct_id, item.event === "aicharts_action" ? "anon_00112233445566778899aabb" : userId);
         assert.equal(item.uuid, metadata.uuid);
         assert.equal(item.timestamp, metadata.timestamp);
         for (const key of Object.keys(item.properties)) assert.ok(approved.has(key), `Unexpected usage field ${scope}.${key}`);
@@ -569,3 +570,24 @@ describe("telemetry ids and crash fingerprints", () => {
   });
 });
 
+
+// spec[verify telemetry.proxy.filter]
+it("limits aicharts actions to anonymous, catalog-only events", () => {
+  const properties = {
+    app: "vaportown-web", action: "rates_opened", placement: "pair",
+    model: "gpt-6-3-astra", other_model: "gemini-4-carbon", snapshot: "2026-12-20", layout: "narrow",
+  };
+  const raw = {
+    event: "aicharts_action", distinct_id: "anon_00112233445566778899aabb",
+    properties: { ...properties, $process_person_profile: true, $current_url: "https://vapor.town/models",
+      $session_id: "123e4567-e89b-42d3-a456-426614174000", utm_campaign: "Campaign",
+      $referring_domain: "example.org", cost: 340, cache: 52, text: "example", prompt: "example" },
+  };
+  assert.deepEqual(sanitizeEvent(raw)?.properties, {
+    ...properties, $process_person_profile: false, $geoip_disable: true,
+  });
+  assert.equal(sanitizeEvent({ ...raw, distinct_id: "acct_" + "ab".repeat(16) }), null);
+  const foreign = sanitizeEvent({ ...raw, properties: { ...properties, other_model: "secret", placement: "outside" } });
+  assert.equal(foreign?.properties.other_model, undefined);
+  assert.equal(foreign?.properties.placement, undefined);
+});

@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
 import { ModelMark } from "../components/ModelCostChart";
-import { BENCHMARK_PROBLEMS, HARNESS_META, costPerPass, formatPct, formatShortUsd } from "../data/model-comparison";
+import { BENCHMARK_PROBLEMS, HARNESS_META, costPerPass, hasTrialPrices, priceCoverage, formatPct, formatShortUsd } from "../data/model-comparison";
 import { RUN_HEADERS, RUN_NOTE, antigravityId, runCells, type ChoiceGuide } from "../data/model-guides";
 import { MODEL_DOWNLOADS } from "../data/model-nav";
 
@@ -37,6 +37,7 @@ export function ModelChoiceGuide({ guide }: { guide: ChoiceGuide }) {
                     <strong>{harnessText(model.name)}</strong>
                     <span>{formatPct(model.terminalBenchPct)} pass rate</span>
                     <span>{formatShortUsd(costPerPass(model))} per pass</span>
+                    {!hasTrialPrices(model) && <span>Partial · {priceCoverage(model)} prices</span>}
                     <div className="vt-solved-bar" aria-hidden="true">
                       <i style={{ width: formatPct(100 * model.solvedInFive / BENCHMARK_PROBLEMS), background: HARNESS_META[guide.agent].token }} />
                     </div>
@@ -65,7 +66,8 @@ export function ModelChoiceGuide({ guide }: { guide: ChoiceGuide }) {
                       {guide.agent === "antigravity" && <small> {antigravityId(model)}</small>}
                     </th>
                     {runCells(model).slice(1).map((value, i) => (
-                      <td key={i} data-label={RUN_HEADERS[i + 1]}>{value}</td>
+                      <td key={i} data-label={RUN_HEADERS[i + 1]}>{i === 0
+                        ? <a href={model.gradeUrl} className="sl-link">{value}</a> : value}</td>
                     ))}
                   </tr>
                 ))}

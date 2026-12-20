@@ -36,10 +36,15 @@ const rows = CODING_MODELS.map(m => ({
   warm_turn_usd: rounded(computeWarmTurnUsd(m)),
   submission_url: m.terminalBenchSourceUrl,
   model_url: m.aichartsUrl,
+  original_grade: m.originalVersion,
+  original_passes: m.originalSuccesses,
+  priced_trials: m.pricedTrials,
+  price_coverage: m.pricedTrials === m.terminalBenchTrials ? "complete" : "partial",
+  grade_url: m.gradeUrl,
 }));
 
 const sources = COMPARISON_SOURCES.map(([label, url]) => ({ label, url }));
-const description = "Each coding agent ran 66 Terminal-Bench problems five times. Cost per pass divides total API spend, including failed attempts, by the number of passes. A warm turn estimates a separate request at standard API rates.";
+const description = "Each coding agent ran 66 Terminal-Bench problems five times. The 4.1 grade includes rescored attempts. Cost per pass divides the reported total, including failures, by passes. Partial price coverage prevents independent verification of that total. A warm turn estimates a separate request at standard API rates.";
 
 export function modelDatasetJsonLd(origin: string) {
   const url = origin + "/models";
@@ -51,8 +56,8 @@ export function modelDatasetJsonLd(origin: string) {
     url,
     dateModified: COMPARISON_SNAPSHOT_DATE,
     creator: { "@id": origin + "/#organization" },
-    measurementTechnique: "Terminal-Bench 4.0 and 4.1 submissions, grouped by agent, version, and effort",
-    variableMeasured: ["Pass rate", "Successful trials", "Problems solved in five attempts", "USD per trial", "USD per pass", "USD per warm turn"],
+    measurementTechnique: "Terminal-Bench 4.1 grades paired with original submissions by agent, version, and effort",
+    variableMeasured: ["Pass rate", "Successful trials", "Trials with visible prices", "Problems solved in five attempts", "USD per trial", "USD per pass", "USD per warm turn"],
     isBasedOn: sources.map(source => source.url),
     distribution: MODEL_DOWNLOADS.map(file => ({
       "@type": "DataDownload",

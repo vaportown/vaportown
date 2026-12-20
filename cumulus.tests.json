@@ -1,6 +1,101 @@
 {
   "version": 1,
   "cases": {
+    "privacy.aicharts-id": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "event: \"aicharts_action\", distinct_id: randomAnonId(),",
+      "after": "event: \"aicharts_action\", distinct_id: userId,",
+      "expect": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.aicharts-id-control": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "nor its page context for this handoff",
+      "after": "nor its page fields for this action",
+      "expect": []
+    },
+    "privacy.aicharts-repeats": {
+      "path": "apps/web/src/lib/use-benchmark-actions.ts",
+      "before": "if (seen.has(key)) return;",
+      "after": "if (false) return;",
+      "expect": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.aicharts-repeats-control": {
+      "path": "apps/web/src/lib/use-benchmark-actions.ts",
+      "before": "A calculator reset, a second keystroke",
+      "after": "A calculator reset, another keystroke",
+      "expect": []
+    },
+    "privacy.aicharts-models": {
+      "path": "apps/web/src/data/aicharts.ts",
+      "before": "\"gpt-6-3-astra\", \"claude-fable-5-2\",",
+      "after": "\"arbitrary\", \"claude-fable-5-2\",",
+      "expect": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.aicharts-models-control": {
+      "path": "apps/web/src/data/aicharts.ts",
+      "before": "a newer release on a tagged link",
+      "after": "a newer model on a tagged link",
+      "expect": []
+    },
+    "privacy.aicharts-isolation": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "return new Set([\"app\", \"site_id\", \"$lib\", \"$process_person_profile\", ...Object.keys(spec.props)]);",
+      "after": "return new Set([...Object.keys(client.common), ...Object.keys(spec.props)]);",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.aicharts-action": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "other_model: enumOf(...COMPARISON_MODELS),",
+      "after": "other_model: NAME,",
+      "expect": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.aicharts-action-control": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "The complete set of property names",
+      "after": "The full set of property names",
+      "expect": []
+    },
+    "privacy.aicharts-fields": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "[\"web.aicharts_action\", \"action placement model other_model layout snapshot\"],",
+      "after": "[\"web.aicharts_action\", \"action placement model other_model layout snapshot prompt\"],",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "privacy.aicharts-fields-control": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "limits aicharts actions to anonymous, catalog-only events",
+      "after": "limits benchmark actions to anonymous, catalog-only events",
+      "expect": []
+    },
+    "privacy.aicharts-copy": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "onCopied?.();",
+      "after": "onCopied?.(source.text);",
+      "expect": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.aicharts-copy-control": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "An older completion must not announce",
+      "after": "A late copy must not announce",
+      "expect": []
+    },
     "browser.site-pages-commit": {
       "path": "apps/web/src/data/browser-site-actions.json",
       "before": "    \"commit\": \"39cc87fbed71333da18579f74be7a0227968fabc\",",
@@ -12958,8 +13053,8 @@
     },
     "privacy.copy-code-block": {
       "path": "apps/web/src/components/CodeBlock.tsx",
-      "before": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}",
-      "after": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={source.text} />}",
+      "before": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} onCopied={onCopied} copyEventTarget={copyEventTarget} />}",
+      "after": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} onCopied={onCopied} copyEventTarget={source.text} />}",
       "expect": [
         "site.telemetry"
       ],
