@@ -9218,7 +9218,7 @@
     },
     "cli.opencode-minimum": {
       "repository": "vapor-opencode",
-      "path": "crates/vapor/src/command/opencode/local.rs",
+      "path": "crates/vapor-providers/src/opencode/local.rs",
       "before": "if context < 16_384 {",
       "after": "if context < 8_192 {",
       "expect": [
@@ -9341,6 +9341,101 @@
       "expect": [
         "cli.opencode"
       ]
+    },
+    "cli.opencode-model-hold": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "Listing models sends no prompt and reserves no funds.",
+      "after": "Listing models requires a hold.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-terminal-status": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "reply means the terminal reached the project folder.",
+      "after": "reply confirms OpenCode started.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-uncertain-request": {
+      "kind": "document",
+      "path": "apps/web/src/data/opencode-doc.ts",
+      "before": "look for an open terminal before trying again.",
+      "after": "send a second request automatically.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-model-list-mode": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode.rs",
+      "before": "account::print_models(&catalog, all,",
+      "after": "account::print_models(&catalog, false,",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-auto-list": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/account.rs",
+      "before": "if !all {",
+      "after": "if all {",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-model-access": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/account.rs",
+      "before": "\"Pin only\"",
+      "after": "\"Auto or pin\"",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-model-picker": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/account.rs",
+      "before": "pub(super) fn choose_model(",
+      "after": "pub(super) fn another_model(",
+      "expect": []
+    },
+    "cli.opencode-terminal-wait": {
+      "repository": "vapor-opencode",
+      "path": "crates/vapor/src/command/opencode/assist.rs",
+      "before": "while !ready.is_dir() {",
+      "after": "while false {",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-terminal-doc": {
+      "repository": "vapor-opencode",
+      "path": "docs/opencode.md",
+      "before": "The person must continue there.",
+      "after": "The app starts the session automatically.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-listing-doc": {
+      "repository": "vapor-opencode",
+      "path": "docs/opencode.md",
+      "before": "Listing models sends no prompt and reserves no funds.",
+      "after": "Listing models creates a hold.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-disconnect-heading": {
+      "repository": "vapor-opencode",
+      "path": "docs/opencode.md",
+      "before": "## Disconnect OpenRouter or revoke a key",
+      "after": "## Disconnect OpenRouter",
+      "expect": []
     },
     "cli.opencode-nearby-model": {
       "repository": "vapor-opencode",

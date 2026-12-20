@@ -59,7 +59,7 @@ export const pins = {
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
   vapor: { tag: "v" + CLI_VERSION, commit: "05fb627e9205c6ab5ae740d18a87c9f583998531" },
-  "vapor-opencode": { tag: "v" + OPENCODE_CLI_VERSION, commit: "864030d0c1a725e7a4585f633d38740c5606e67c" },
+  "vapor-opencode": { tag: "v" + OPENCODE_CLI_VERSION, commit: "b94a93998de9b965dfc927a7901cfe29303ba262" },
 };
 
 // A guide always lives in the same repository as its product.

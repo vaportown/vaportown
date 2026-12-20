@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Vapor CLI 0.7.81 at 864030d0. The signed Mac package reported no installed client or saved OpenRouter connection in a fresh home, with no balance or Ollama lookup. Inspected the status reader and checked benchmarks offline. Replayed guided reselection, a changed model and a named model that could not continue with OpenCode 2.6.4 and synthetic Ollama. Confirmed the 16,384-token minimum and the separate active context message. Checked local-only routing, the sign-in and receipt boundaries, and the earlier key advice against the released source. No paid request ran.",
-    "fingerprint": "2e4df25e77340c06782affb6ba71423a5731c554e1a8b1211d6c172d5a688fef"
+    "evidence": "Reviewed the signed Vapor 0.7.82 release at b94a9399. The signed ARM64 Mac and Linux commands distinguish a busy OpenRouter request from local Ollama. A wrong project identity stopped before launch. In an empty Mac home both model lists required sign-in without creating a profile. Checked the Auto and full list branches, permissions, step limits and maximum holds in the released source. The acknowledgement covers reaching the project folder. Compared the shared Ollama model validation, local selection, status and spending recovery with the 0.7.81 guide. No paid call ran.",
+    "fingerprint": "cedad705a45c8a7d13840fa9044a0121696bd39e99579dead20e9d20904dd455"
   },
   "cli.platforms": {
     "assessment": "supported",

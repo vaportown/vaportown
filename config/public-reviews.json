@@ -134,8 +134,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Compared setup examples with the signed Vapor 0.7.81 client at 864030d0 and checked the version command against the general 0.7.44 reference. The three edited guide passages include HTML, Markdown and llms-full.txt. The setup request on the 320 px layout still copies only the platform check, the version and status commands and the optional verified client install. Reviewed the CLI and comparison links. The general CLI pin is unchanged.",
-    "fingerprint": "7c655a5ee33a35d1c5bb8ba1790ad3b2aa8a9bb50fc4fc06d7bccac1d6717df5"
+    "evidence": "Checked the version and provider commands, tui, doctor and its JSON flag against the general 0.7.44 source. The OpenCode guide now links to the signed 0.7.82 release. The signed client returned the matching version. The narrow setup request still copies only the platform, version and status checks with an optional verified install. Checked the HTML, Markdown and llms-full.txt versions.",
+    "fingerprint": "c0dde9477a677b1d36517a23c34991f3df86fb42c774ab916c96f00dcd15b9e7"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Checked 11 desktop and 320 px checkpoints, including the setup link, a clipboard refusal and recovery, the local command, OpenRouter charges and both review paths. The guide, direct and negotiated Markdown, and llms-full.txt name the local status limits, guided model choice, refusal on a named model and ollama ps for active context. Compared those steps with signed Vapor 0.7.81 at 864030d0 and isolated OpenCode 2.6.4 sessions. Verified that the public setup request leaves sign-in and spending to the person.",
-    "fingerprint": "5f2df4ef5001c2ab07cf63a712e21e10e20d526d12192a9d77fd89b5d1ff86a6"
+    "evidence": "Compared the 0.7.82 model lists, project acknowledgement and sign-in requirement with the released source at b94a9399. Inspected all 13 desktop and 320 px checkpoints. Each model-list button copied its own command. The app integration link points to the 0.7.82 guide. Confirmed the distinction between a request and a session start, the uncertain outcome, the older key advice, local selection, and charge review in HTML, both Markdown responses and llms-full.txt.",
+    "fingerprint": "3578da030b02df8d5af9fd5a8b83a82f706c14c7cf2ce096bf65dc705fded3b0"
   },
   "cli.platforms": {
     "assessment": "supported",
