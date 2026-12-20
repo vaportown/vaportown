@@ -1363,15 +1363,15 @@
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 on the ZIP returned document cli.platforms for the qualifier, 1 for the heading and the unmarked sentence, and 2 for an ambiguous match. File bytes stayed fixed. The site wrapper reopened the archive claims and mac.install for the command in comparisons.ts. The documented probe runs in the content test. Both browser widths showed the qualifier and control.",
-    "fingerprint": "1ab3395c0529028d65b7f533aecde5e944f63f18cd98f7a5e92ab3ffaaab1117"
+    "date": "2026-12-20",
+    "evidence": "Replayed the offline probe after adding the review wording check. The documented comparisons.ts edit reopened mac.install, the nearby OpenCode prose control returned 1 and an ambiguous match returned 2. The source bytes stayed fixed. Cumulus 0.18.0 passed the guide’s ZIP and qualifier cases. The new guard runs for a full check or test only.",
+    "fingerprint": "bf537b1a332f73be2570da0b37b936272a01f3770b24b3e1f130d86589e9b482"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The signed 0.18.0 replay checked the vendor archive without Git. Registry-only lookup left passages unscanned. The five files resolved a direct citation and a dependent guide. Summary, graph, exact URL, missing URL, edit controls, and reference plans matched the guide. The archive link and dependency controls worked at both widths.",
-    "fingerprint": "7da673159ea9120de6e40b3b988c1f9f496b7da48081765b19ad69a81728e386"
+    "date": "2026-12-20",
+    "evidence": "Cumulus 0.18.0 resolved both vendor claims from the ZIP, with null passages in registry-only mode. Replayed graph, exact URL, missing URL, and nearby edit controls. Offline planning matched full source lookup for the 83 general Vapor claims and the OpenCode claim. Both the published and candidate indexes resolved the OpenCode alias without checking out release sources.",
+    "fingerprint": "92651934422de3c65731378fa2388f1456eac1970e22101a2664872d57111203"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
