@@ -25,6 +25,20 @@ it("anchors each daily wake to the next 23:45 UTC, including late checkpoints an
   }
 });
 
+it("anchors the buildlog's daily wake to the next 11:30 UTC", () => {
+  for (const [input, output] of [
+    ["2026-12-19T11:29:59Z", "2026-12-19T11:30:00Z"],
+    ["2026-12-19T11:30:00Z", "2026-12-20T11:30:00Z"],
+    ["2026-12-31T23:58:00Z", "2027-01-01T11:30:00Z"],
+  ] as const) {
+    const clock = "data:text/javascript,Date.now=()=>" + Date.parse(input);
+    const run = spawnSync(process.execPath, ["--import", clock, script, "next", "buildlog"],
+      { encoding: "utf8", timeout: 6000, env: { ...process.env, TZ: "America/Puerto_Rico" } });
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(JSON.parse(run.stdout), { kind: "interval", every_secs: 86400, next_at_secs: Date.parse(output) / 1000 });
+  }
+});
+
 function fixture(t: TestContext, target: "news" | "buildlog") {
   const home = mkdtempSync(join(tmpdir(), "news-mission-"));
   t.after(() => rmSync(home, { force: true, recursive: true }));
@@ -185,7 +199,7 @@ it("applies only the intended Mission, preserves unrelated fields and diagnoses 
   assert.deepEqual(read(), occupied);
 });
 
-it("finds Buildlog after the first page and checks its brief, event, and current pass", t => {
+it("finds Buildlog after the first page and checks its brief, daily wake, and current pass", t => {
   const { home, before, calls, read, write, run } = fixture(t, "buildlog");
   const data = read();
   data.page = { host: data.host, missions: [], next_cursor: "earlier" };
@@ -201,21 +215,24 @@ it("finds Buildlog after the first page and checks its brief, event, and current
   assert.deepEqual(read(), data);
   const setup = ["setup", "--only", "buildlog", "--cwd", home, "--update-only"];
   const repaired = run(...setup);
-  assert.equal(repaired.status, 0, repaired.stderr);
+  // A daily Mission left paused never runs, so setup reports it after the update.
+  assert.equal(repaired.status, 2, repaired.stderr);
+  assert.match(repaired.stderr, /Needs attention: inactive/);
   const updated = read();
   const live = updated.missions[0];
   assert.equal(live.revision, 5);
   assert.equal(live.status, "paused");
   assert.equal(live.brief.note, "preserve");
-  assert.deepEqual(live.brief.wake, { kind: "event", key: "buildlog.refresh" });
-  for (const phrase of ["fresh worktree", "owner approval", "fixed prompt archive", "buildlog:check", "next_wake", "buildlog.refresh"]) {
+  // Regression: an event-only wake left the buildlog idle for days with nothing sending the event.
+  assert.deepEqual(live.brief.wake, { kind: "interval", every_secs: 86400, next_at_secs: Date.parse("2026-12-16T11:30:00Z") / 1000 });
+  for (const phrase of ["fresh worktree", "owner approval", "fixed prompt archive", "buildlog:check", "next_wake", "next buildlog", "11:30 UTC"]) {
     assert.ok(live.brief.instructions.includes(phrase), phrase);
   }
   live.status = "active";
   write(updated);
   assert.match(run(...setup).stdout, /unchanged/);
   assert.equal(run("status").status, 0);
-  live.brief.wake.key = "old.refresh";
+  live.brief.wake = { kind: "event", key: "buildlog.refresh" };
   write(updated);
   assert.match(run("status").stderr, /schedule differs/);
   live.active_run_id = "reserved";

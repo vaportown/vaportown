@@ -59,7 +59,7 @@ Review the title, short label, topic and last pull request in [session-map.json]
 
 Run `npm run missions:editorial -- status` to inspect the selected host. The script checks the buildlog and News IDs. Check the host and the full list when a row says `unregistered`. Use `vapor mission show vaportown-buildlog --json` to inspect a matching brief.
 
-With owner authorization, `npm run missions:editorial -- setup --only buildlog --cwd "$PWD"` creates or updates the [buildlog brief](mission.json). Add `--update-only` to require an existing Mission. Omitting `--only` also changes [News](../news/EDITORIAL.md). Signaling `buildlog.refresh` can start a pass that reads local records and uses fuel.
+With owner authorization, `npm run missions:editorial -- setup --only buildlog --cwd "$PWD"` creates or updates the [buildlog brief](mission.json). Add `--update-only` to require an existing Mission. Omitting `--only` also changes [News](../news/EDITORIAL.md). The Mission wakes once a day at 11:30 UTC. Each pass reads local records and uses fuel. `npm run missions:editorial -- signal buildlog` starts a pass before then.
 
 ## Update the record
 
