@@ -90,4 +90,13 @@ describe("Direct mode site pages", () => {
   it("keeps the Worker's slug list equal to the page index", () => {
     assert.deepEqual([...BROWSER_SITE_SLUGS], BROWSER_SITE_NAV.map((item) => item.slug));
   });
+  it("runs the Worker first for every site page so it skips the asset trailing-slash redirect", () => {
+    const wrangler = readFileSync(new URL("../../apps/web/wrangler.jsonc", import.meta.url), "utf8");
+    const list = wrangler.match(/"run_worker_first":\s*\[([\s\S]*?)\]/);
+    assert.ok(list, "wrangler.jsonc lists run_worker_first");
+    const patterns = [...list[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const matches = (route: string) => patterns.some((pattern) =>
+      pattern.endsWith("/*") ? route.startsWith(pattern.slice(0, -1)) : pattern === route);
+    for (const item of BROWSER_SITE_NAV) assert.ok(matches(item.path), `${item.path} skips the Worker`);
+  });
 });
