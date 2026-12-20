@@ -84,10 +84,11 @@ const limitsBody = `- **Calls without a known harness.** Many calls in the same 
 - **Five-hour meters** stay out of the published file. Weekly meters give one row per harness and week.
 - **Rates.** A row keeps the rate date it was priced with. Compare two rows with different dates with care.`;
 
-// The December subscriptions by harness letter. Matched on 2026-12-20 from each
-// Claude profile's session logs for December 7 to 10, priced in a copy of our
-// Trail index: only Claude C's profile held one login and mostly Opus calls,
-// and Claude A's own profile was 95% Fable by API dollars.
+// The December subscriptions by harness letter. A partial match on 2026-12-20 of
+// Claude profile folders to a copy of our Trail index: Claude C's sessions ran
+// under its own login only, while Claude A's shared a folder with Claude D. The
+// December study named the mixed subscription as the Ultra without cross-harness
+// handoff overlap, which makes it Claude C.
 const DECEMBER_LETTERS = { fable: "Claude B", mixed: "Claude C", secondUltra: "Claude A", max5x: "Claude D" } as const;
 
 // A one-off query of a copy of our Trail index on 2026-12-20. Share of GPT Astra
@@ -106,7 +107,7 @@ function reconciliationBody(dataset: HarnessWindowsDataset) {
   const groupUsd = groupRows.reduce((sum, w) => sum + (w.floorUsd ?? 0), 0);
   const [lateLow, lateHigh] = codex.windows[1].apiUsd;
   const above = Math.round((CODEX_D_WINDOW.parentsUsd / lateHigh - 1) * 100);
-  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. ${DECEMBER_LETTERS.fable} is the Fable-only subscription, ${DECEMBER_LETTERS.mixed} the mixed one, ${DECEMBER_LETTERS.secondUltra} the second Ultra, and ${DECEMBER_LETTERS.max5x} the Max 5x. We matched each subscription to its Claude profile’s session logs for December 7 to 10 in a copy of our Trail index on December 20. Only ${DECEMBER_LETTERS.mixed}’s profile held a single login with mostly Opus calls, and ${DECEMBER_LETTERS.secondUltra}’s own profile was 95% Fable by API dollars, so it can’t be the mixed subscription, which was about 15% Fable.
+  return `The [December 2026 study](#benchmark-vs-production) below covers some of the same harnesses and weeks. ${DECEMBER_LETTERS.fable} is the Fable-only subscription, ${DECEMBER_LETTERS.mixed} the mixed one, ${DECEMBER_LETTERS.secondUltra} the second Ultra, and ${DECEMBER_LETTERS.max5x} the Max 5x. We matched the December subscriptions to Claude profile folders in a copy of our Trail index on December 20. ${DECEMBER_LETTERS.mixed}’s sessions ran under its own login only; ${DECEMBER_LETTERS.secondUltra}’s shared a folder with ${DECEMBER_LETTERS.max5x}. The December study identified the mixed subscription as the Ultra without cross-harness handoff overlap, which makes it ${DECEMBER_LETTERS.mixed}. This partial match recovers about a quarter of each subscription’s December dollars, and in that part ${DECEMBER_LETTERS.mixed}’s calls were about half Fable by API dollars, not the 15% the December study reported.
 
 **Claude totals are lower in the live tables.** The December study priced the calls in each subscription’s session logs for those days. The live tables count only the calls Trail ties to a harness through its meter readings.${coverage} That is why ${DECEMBER_LETTERS.mixed} shows far less than the ${usd(claude.mixed.apiUsd)} measured in December.${groupRows.length ? ` The December group of the mixed subscription, the second Ultra, and the Max 5x came to ${usd(claude.pool.apiUsd)}; ${group.slice(0, -1).join(", ")}, and ${group[group.length - 1]} show ${usd(groupUsd)} that week.` : ""} The full-meter estimate for ${DECEMBER_LETTERS.fable}’s Fable meter extrapolates the fully attributed part of that week; the December study measured the whole meter at ${usd(claude.fable.apiUsd)}.
 

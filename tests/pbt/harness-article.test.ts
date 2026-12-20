@@ -86,7 +86,10 @@ describe("per-harness article", () => {
     const md = POST_SUBSCRIPTION_YIELDS.markdownBody;
     const section = md.slice(md.indexOf("## How the live tables compare"), md.indexOf("## The December 2026 study"));
     assert.match(section, /Claude B is the Fable-only subscription, Claude C the mixed one, Claude A the second Ultra, and Claude D the Max 5x\./);
-    assert.match(section, /matched each subscription to its Claude profile’s session logs for December 7 to 10/);
+    assert.match(section, /Claude C’s sessions ran under its own login only; Claude A’s shared a folder with Claude D\./);
+    assert.match(section, /Ultra without cross-harness handoff overlap, which makes it Claude C/);
+    assert.match(section, /partial match recovers about a quarter/);
+    assert.doesNotMatch(section, /can’t be the mixed subscription/);
     assert.match(section, /That is why Claude C shows far less than the \$2,076/);
     assert.match(section, /Claude C, Claude A, and Claude D show \$659/);
     assert.doesNotMatch(section, /doesn’t show which one/);
