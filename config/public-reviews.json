@@ -134,8 +134,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Compared setup examples with the signed Vapor 0.7.81 client at 864030d0 and checked the version command against the general 0.7.44 reference. The three edited guide passages include HTML, Markdown and llms-full.txt. The setup request on the 320 px layout still copies only the platform check, the version and status commands and the optional verified client install. Reviewed the CLI and comparison links. The general CLI pin is unchanged.",
-    "fingerprint": "7c655a5ee33a35d1c5bb8ba1790ad3b2aa8a9bb50fc4fc06d7bccac1d6717df5"
+    "evidence": "Checked the version and provider commands, tui, doctor and its JSON flag against the general 0.7.44 source. The OpenCode guide now links to the signed 0.7.82 release. The signed client returned the matching version. The narrow setup request still copies only the platform, version and status checks with an optional verified install. Checked the HTML, Markdown and llms-full.txt versions.",
+    "fingerprint": "c0dde9477a677b1d36517a23c34991f3df86fb42c774ab916c96f00dcd15b9e7"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Checked 11 desktop and 320 px checkpoints, including the setup link, a clipboard refusal and recovery, the local command, OpenRouter charges and both review paths. The guide, direct and negotiated Markdown, and llms-full.txt name the local status limits, guided model choice, refusal on a named model and ollama ps for active context. Compared those steps with signed Vapor 0.7.81 at 864030d0 and isolated OpenCode 2.6.4 sessions. Verified that the public setup request leaves sign-in and spending to the person.",
-    "fingerprint": "5f2df4ef5001c2ab07cf63a712e21e10e20d526d12192a9d77fd89b5d1ff86a6"
+    "evidence": "Compared the 0.7.82 model lists, project acknowledgement and sign-in requirement with the released source at b94a9399. Inspected all 13 desktop and 320 px checkpoints. Each model-list button copied its own command. The app integration link points to the 0.7.82 guide. Confirmed the distinction between a request and a session start, the uncertain outcome, the older key advice, local selection, and charge review in HTML, both Markdown responses and llms-full.txt.",
+    "fingerprint": "3578da030b02df8d5af9fd5a8b83a82f706c14c7cf2ce096bf65dc705fded3b0"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -1345,15 +1345,15 @@
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 on the ZIP returned document cli.platforms for the qualifier, 1 for the heading and the unmarked sentence, and 2 for an ambiguous match. File bytes stayed fixed. The site wrapper reopened the archive claims and mac.install for the command in comparisons.ts. The documented probe runs in the content test. Both browser widths showed the qualifier and control.",
-    "fingerprint": "3e919dc4c1eb248df17d51ce888355bc434c842bb9da6b9c3e4416120754c2cd"
+    "date": "2026-12-20",
+    "evidence": "Replayed the offline probe after adding the review wording check. The documented comparisons.ts edit reopened mac.install, the nearby OpenCode prose control returned 1 and an ambiguous match returned 2. The source bytes stayed fixed. Cumulus 0.18.0 passed the guide’s ZIP and qualifier cases. The new guard runs for a full check or test only.",
+    "fingerprint": "6491e19a7c68b2188c7c567755834a9b57cd2efe805f898b6c05d9feb55e82aa"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The signed 0.18.0 replay checked the vendor archive without Git. Registry-only lookup left passages unscanned. The five files resolved a direct citation and a dependent guide. Summary, graph, exact URL, missing URL, edit controls, and reference plans matched the guide. The archive link and dependency controls worked at both widths.",
-    "fingerprint": "78fffdc51d9ba97c43071412165124127e81067175c28d24642f22ac4ffb2960"
+    "date": "2026-12-20",
+    "evidence": "Cumulus 0.18.0 resolved both vendor claims from the ZIP, with null passages in registry-only mode. Replayed graph, exact URL, missing URL, and nearby edit controls. Offline planning matched full source lookup for the 83 general Vapor claims and the OpenCode claim. Both the published and candidate indexes resolved the OpenCode alias without checking out release sources.",
+    "fingerprint": "2597c2645fd05aacb144a826f96c63580fe8f12533d9b261733e44f0ee88c6f7"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",

@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Vapor CLI 0.7.81 at 864030d0. The signed Mac package reported no installed client or saved OpenRouter connection in a fresh home, with no balance or Ollama lookup. Inspected the status reader and checked benchmarks offline. Replayed guided reselection, a changed model and a named model that could not continue with OpenCode 2.6.4 and synthetic Ollama. Confirmed the 16,384-token minimum and the separate active context message. Checked local-only routing, the sign-in and receipt boundaries, and the earlier key advice against the released source. No paid request ran.",
-    "fingerprint": "2e4df25e77340c06782affb6ba71423a5731c554e1a8b1211d6c172d5a688fef"
+    "evidence": "Reviewed the signed Vapor 0.7.82 release at b94a9399. The signed ARM64 Mac and Linux commands distinguish a busy OpenRouter request from local Ollama. A wrong project identity stopped before launch. In an empty Mac home both model lists required sign-in without creating a profile. Checked the Auto and full list branches, permissions, step limits and maximum holds in the released source. The acknowledgement covers reaching the project folder. Compared the shared Ollama model validation, local selection, status and spending recovery with the 0.7.81 guide. No paid call ran.",
+    "fingerprint": "cedad705a45c8a7d13840fa9044a0121696bd39e99579dead20e9d20904dd455"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -1363,15 +1363,15 @@
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 on the ZIP returned document cli.platforms for the qualifier, 1 for the heading and the unmarked sentence, and 2 for an ambiguous match. File bytes stayed fixed. The site wrapper reopened the archive claims and mac.install for the command in comparisons.ts. The documented probe runs in the content test. Both browser widths showed the qualifier and control.",
-    "fingerprint": "1ab3395c0529028d65b7f533aecde5e944f63f18cd98f7a5e92ab3ffaaab1117"
+    "date": "2026-12-20",
+    "evidence": "Replayed the offline probe after adding the review wording check. The documented comparisons.ts edit reopened mac.install, the nearby OpenCode prose control returned 1 and an ambiguous match returned 2. The source bytes stayed fixed. Cumulus 0.18.0 passed the guide’s ZIP and qualifier cases. The new guard runs for a full check or test only.",
+    "fingerprint": "bf537b1a332f73be2570da0b37b936272a01f3770b24b3e1f130d86589e9b482"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The signed 0.18.0 replay checked the vendor archive without Git. Registry-only lookup left passages unscanned. The five files resolved a direct citation and a dependent guide. Summary, graph, exact URL, missing URL, edit controls, and reference plans matched the guide. The archive link and dependency controls worked at both widths.",
-    "fingerprint": "7da673159ea9120de6e40b3b988c1f9f496b7da48081765b19ad69a81728e386"
+    "date": "2026-12-20",
+    "evidence": "Cumulus 0.18.0 resolved both vendor claims from the ZIP, with null passages in registry-only mode. Replayed graph, exact URL, missing URL, and nearby edit controls. Offline planning matched full source lookup for the 83 general Vapor claims and the OpenCode claim. Both the published and candidate indexes resolved the OpenCode alias without checking out release sources.",
+    "fingerprint": "92651934422de3c65731378fa2388f1456eac1970e22101a2664872d57111203"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",

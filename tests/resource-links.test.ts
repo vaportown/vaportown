@@ -8,6 +8,7 @@ import { it } from "node:test";
 import { parse } from "parse5";
 import { elements, text } from "./support/html.ts";
 import { extractHtml } from "../scripts/content-review.mjs";
+import { OPENCODE_CLI_VERSION, REPOS } from "../apps/web/src/data/product.ts";
 import { DIRECTORY_SECTIONS } from "../apps/web/src/data/directory-markdown.ts";
 import { COMPARE_PAGES } from "../apps/web/src/data/comparisons.ts";
 import { WORKFLOWS, workflowPath } from "../apps/web/src/data/system-nav.ts";
@@ -88,16 +89,23 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
   }
   const visible = elements(parse(guide), "main").map(text).join(" ");
   const keys = "https://openrouter.ai/settings/keys";
+  const protocol = REPOS.vapor + "/blob/v" + OPENCODE_CLI_VERSION + "/docs/opencode.md#check-a-terminal-request-from-a-local-app";
+  assert.ok(elements(parse(guide), "a").some(link => attributes(link).href === protocol));
   assert.ok(elements(parse(guide), "a").some(link => attributes(link).href === keys));
   for (const format of [read(path + ".md"), read("llms-full.txt")]) {
     assert.ok(format.includes("[OpenRouter’s API key settings](" + keys + ")"));
+    assert.ok(format.includes("[check the terminal request](" + protocol + ")"));
   }
   for (const format of [visible, read(path + ".md"), read("llms-full.txt")]) {
     for (const command of ["status --json", "install", "--local", "setup", "login", "usage", "--auto", "budget 5", "resolve",
-      "benchmarks", "benchmarks --json", "--min-terminal-score 57"]) {
+      "models --all", "--model ID", "benchmarks", "benchmarks --json", "--min-terminal-score 57"]) {
       assert.ok(format.includes("vapor opencode " + command), command);
     }
     assert.match(format, /OpenCode runs outside the subscription pool/);
+    assert.match(format, /vapor opencode models`? in your own terminal to see which IDs Auto can use/);
+    assert.match(format, /per prompt[\s\S]{0,40}maximum hold per request[\s\S]{0,80}reserves no funds/);
+    assert.match(format, /requested`? reply means the terminal reached the project folder/);
+    assert.match(format, /unconfirmed`?, look for an open terminal before trying again/);
     assert.match(format, /Cancel or return from a setup error to keep your draft/);
     assert.match(format, /Starting OpenCode closes the workspace/);
     assert.match(format, /busy[\s\S]{0,160}review_required/);

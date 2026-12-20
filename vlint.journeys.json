@@ -688,6 +688,11 @@
           "image": "draft.png"
         },
         {
+          "action": "Check what a local app can learn from a terminal request.",
+          "expect": "The guide separates reaching the folder from starting the session and links to the same release’s status definitions.",
+          "image": "terminal.png"
+        },
+        {
           "action": "Follow Ollama and copy the command.",
           "expect": "The guide explains how to pick again, why a named model can stop, and how to check the active context. Copy gives only the local command.",
           "image": "ollama.png"
@@ -716,6 +721,11 @@
           "action": "Find out how to retire the API key you entered with Vapor 0.7.76.",
           "expect": "The note separates local sign-out from revocation and links to OpenRouter’s API key settings.",
           "image": "key-phone.png"
+        },
+        {
+          "action": "Copy the Auto model list, then the list of all eligible IDs.",
+          "expect": "Each button copies its own command. The guide explains the per-request hold and how to select one model.",
+          "image": "models-phone.png"
         },
         {
           "action": "Compare OpenRouter models before signing in and copy the results command.",

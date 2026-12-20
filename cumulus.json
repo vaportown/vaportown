@@ -1086,8 +1086,8 @@
       "maxAgeDays": 180
     },
     "cli.opencode": {
-      "statement": "On macOS and Linux, Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates. Vapor can narrow Auto to measured model revisions using a published Terminal-Bench minimum.",
-      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Compare local sign-out with the separate OpenRouter key in Vapor 0.7.76. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs. Compare the benchmark output with the bundled snapshot and check the filter, the status fields for a busy wallet and a pending review, and the draft after canceling. Verify what status checks locally. Compare an empty Ollama list, a second choice after a mismatch, a pinned model and a prompt that exceeds the active context.",
+      "statement": "On macOS and Linux, Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates. Vapor can narrow Auto to measured model revisions using a published Terminal-Bench minimum. Signed-in users can compare Auto and other eligible IDs. A terminal request confirms only that the terminal reached the project folder.",
+      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Compare local sign-out with the separate OpenRouter key in Vapor 0.7.76. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs. Compare the benchmark output with the bundled snapshot and check the filter, the status fields for a busy wallet and a pending review, and the draft after canceling. Verify what status checks locally. Compare an empty Ollama list, a second choice after a mismatch, a pinned model and a prompt that exceeds the active context. Check the Auto list against all eligible IDs, tool and step limits, and maximum holds. Compare the terminal reply with the release guide and the signed CLI.",
       "sources": [
         {
           "repository": "vapor-opencode",
@@ -1135,9 +1135,9 @@
         },
         {
           "repository": "vapor-opencode",
-          "path": "crates/vapor/src/command/opencode/local.rs",
+          "path": "crates/vapor-providers/src/opencode/local.rs",
           "range": {
-            "start": "fn checked(&self, details: &Value) -> Result<Device, &'static str> {",
+            "start": "pub fn checked(&self, details: &Value) -> Result<Device, &'static str> {",
             "end": "let review = if parameters.is_some_and(|n| n >= 32_000_000_000) {"
           }
         },
@@ -1234,8 +1234,52 @@
           }
         },
         {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode.rs",
+          "range": {
+            "start": "Action::Models { all } => {",
+            "end": "account::print_models(&catalog, all, &mut io::stdout().lock())?;"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/account.rs",
+          "range": {
+            "start": "fn write_models(catalog: &Catalog, all: bool, output: &mut impl io::Write) -> io::Result<()> {",
+            "end": "review.steps(),"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/account.rs",
+          "contains": "review.steps(),\n            offer.maximum.compact()"
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/assist.rs",
+          "range": {
+            "start": "fn acknowledge(mut child: std::process::Child, ready: &Path, limit: Duration) -> Status {",
+            "end": "std::thread::sleep(Duration::from_millis(50));"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/assist.rs",
+          "contains": "std::thread::sleep(Duration::from_millis(50));\n    }\n    Status::Requested"
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "docs/opencode.md",
+          "contains": "`requested` means the terminal reached the project folder. The person must continue there."
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "docs/opencode.md",
+          "contains": "Listing models sends no prompt and reserves no funds."
+        },
+        {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const OPENCODE_CLI_VERSION = \"0.7.81\";"
+          "line": "export const OPENCODE_CLI_VERSION = \"0.7.82\";"
         }
       ],
       "mentions": [
@@ -1272,7 +1316,11 @@
         "check your OpenRouter balance or list Ollama models",
         "Choose another local model?",
         "Vapor stops when that model can’t run",
-        "check the active context"
+        "check the active context",
+        "reserves no funds",
+        "check the terminal request",
+        "reached the project folder",
+        "look for an open terminal"
       ],
       "terms": [
         "OpenRouter",

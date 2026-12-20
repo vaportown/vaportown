@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { OPENCODE_CLI_VERSION, REPOS } from "../apps/web/src/data/product.ts";
 import { openBrowser } from "@vaportown/vlint";
 import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
 
@@ -48,14 +49,15 @@ async function follow(browser, phone) {
       await checkpoint(page, "cli-phone", page.locator("#opencode h3"));
       await link.tap();
     } else {
+      // Both previews frame the guide link. Wait for them before positioning the screenshot.
+      await page.locator("#menu [data-route-placeholder], #browser [data-route-placeholder]").first()
+        .waitFor({ state: "detached" });
       await link.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
       await link.focus();
       await checkpoint(page, "home-guide", link);
       await page.keyboard.press("Enter");
     }
     await page.waitForURL(origin + guide);
-    // The site navigation finishes loading above the guide.
-    await page.locator("#menu [data-route-placeholder]").waitFor({ state: "detached" });
     const choice = page.locator("section#choose-a-source");
     assert.match(await choice.innerText(), /On macOS or Linux,[\s\S]*vapor opencode[\s\S]*On Windows, use/);
     assert.match(await choice.innerText(), /No OpenRouter charges[\s\S]*OpenRouter charges you per request/);
@@ -102,6 +104,18 @@ async function follow(browser, phone) {
       assert.equal(await settings.getAttribute("href"), "https://openrouter.ai/settings/keys");
       await settings.evaluate(link => link.closest("p").scrollIntoView({ block: "center", behavior: "instant" }));
       await checkpoint(page, "key-phone", settings);
+      const models = cloud.locator("p").filter({ hasText: "For more choices" });
+      assert.match(await models.innerText(), /step limit per prompt[\s\S]*maximum hold per request[\s\S]*reserves no funds/);
+      assert.match(await cloud.innerText(), /vapor opencode --model ID[\s\S]*Vapor checks your funds before you start/);
+      for (const [name, command] of [
+        ["List Auto models", "vapor opencode models"],
+        ["See eligible IDs and limits", "vapor opencode models --all"],
+      ]) {
+        await cloud.getByRole("row").filter({ hasText: name }).getByRole("button").tap();
+        assert.equal(await page.evaluate(() => window.copied), command);
+      }
+      await models.evaluate(p => p.scrollIntoView({ block: "center", behavior: "instant" }));
+      await checkpoint(page, "models-phone", models);
       await cloud.locator('a[href$="#benchmarks"]').tap();
       await page.waitForURL(origin + guide + "#benchmarks");
       const scores = page.locator("#benchmarks");
@@ -121,6 +135,13 @@ async function follow(browser, phone) {
       const draft = page.locator("#check-setup p").filter({ hasText: "Starting OpenCode closes the workspace" });
       await draft.evaluate(p => p.scrollIntoView({ block: "center", behavior: "instant" }));
       await checkpoint(page, "draft", draft);
+      const requestLink = page.getByRole("link", { name: "check the terminal request" });
+      assert.equal(await requestLink.getAttribute("href"),
+        REPOS.vapor + "/blob/v" + OPENCODE_CLI_VERSION + "/docs/opencode.md#check-a-terminal-request-from-a-local-app");
+      const terminal = page.locator("#check-setup p").filter({ has: requestLink });
+      assert.match(await terminal.innerText(), /requested[\s\S]*reached the project folder[\s\S]*unconfirmed[\s\S]*before trying again/);
+      await terminal.evaluate(p => p.scrollIntoView({ block: "center", behavior: "instant" }));
+      await checkpoint(page, "terminal", requestLink);
       await choice.locator('a[href$="#ollama"]').press("Enter");
       await page.waitForURL(origin + guide + "#ollama");
       const local = page.locator("#ollama");

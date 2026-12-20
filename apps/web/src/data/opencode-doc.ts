@@ -34,6 +34,7 @@ export const OPENCODE_DOC: DocPage = {
         "The status command reads local settings. It doesn’t check your OpenRouter balance or list Ollama models. If `installed` is `false`, run `vapor opencode install` and check again for `true`.",
         "The `openrouter` field can stay `disconnected` for local work. A value of `saved` means this computer has a sign-in on file. It can expire.",
         `If \`busy\` is true, wait for sign-in, checkout or the request to finish and check again. If \`review_required\` is still true, [check the charge](${OPENCODE_GUIDE.path}#budget) before trying OpenRouter again. You can still choose Ollama.`,
+        `When building an app, [check the terminal request](${REPOS.vapor}/blob/v${OPENCODE_CLI_VERSION}/docs/opencode.md#check-a-terminal-request-from-a-local-app). A \`requested\` reply means the terminal reached the project folder. You still decide whether to start. If you get \`unconfirmed\`, look for an open terminal before trying again.`,
       ],
       codeBlocks: [{ title: "Check setup without opening a session", lang: "bash", code: OPENCODE.status }],
       setup: [{
@@ -62,7 +63,9 @@ export const OPENCODE_DOC: DocPage = {
         "Choose a weekly allowance in your terminal and approve sign-in in your browser. Vapor saves the connection in Keychain on macOS. On Linux, you need Secret Service and `secret-tool`.",
         "Check your OpenRouter sign-in and balance before you pay. If you need funds, `vapor opencode credits` opens a private window.",
         "Run `vapor opencode logout` to disconnect this computer. If you entered an OpenRouter API key in OpenCode with Vapor 0.7.76, signing out or upgrading won’t revoke it. When you no longer need that key, remove it in [OpenRouter’s API key settings](https://openrouter.ai/settings/keys).",
-        "Auto picks an available model for each request. To use one eligible model, run `vapor opencode --model <organization/model>` with its ID. Review the folder, estimated cost and tool access before confirming.",
+        "Auto picks an available model for each request. After sign-in, run `vapor opencode models` in your own terminal to see which IDs Auto can use.",
+        "For more choices, run `vapor opencode models --all`. Each eligible ID shows its tool permissions, step limit per prompt, and maximum hold per request. Listing models sends no prompt and reserves no funds.",
+        "To use one model, replace `ID` in `vapor opencode --model ID` with an ID from the list. If your model is missing, check your OpenRouter access. Vapor checks your funds before you start. Review the folder, estimated cost, and tool access before confirming.",
       ],
       table: {
         headers: ["Step", "Command"],
@@ -70,7 +73,8 @@ export const OPENCODE_DOC: DocPage = {
         rows: [
           ["Sign in to OpenRouter", "vapor opencode login"],
           ["Check credits and spending", "vapor opencode usage"],
-          ["List available defaults", "vapor opencode models"],
+          ["List Auto models", "vapor opencode models"],
+          ["See eligible IDs and limits", "vapor opencode models --all"],
           ["Review the Auto selection", "vapor opencode --auto"],
         ],
       },
