@@ -25,12 +25,12 @@ export function BrowserSites() {
     <section className="panel t-light" id="sites">
       <div className="panel-inner">
         <div className="section-head">
-          <h2 className="section-title">Read and act on sites you sign in to</h2>
+          <h2 className="section-title">Any site works. These {BROWSER_SITES.length} also get Direct mode.</h2>
           <p className="section-lead">
-            Your agent reads feeds, inboxes, and analytics as JSON. It posts, replies, or sends a message after you approve the change in the Browser window.
+            Your agent can use any site through the page, the way you would. These {BROWSER_SITES.length} also have Direct mode: built-in actions that read feeds, inboxes, and analytics in one step. Posts and messages wait for your approval in the Browser window.
           </p>
         </div>
-        <ul className="site-grid" role="list" aria-label={`${BROWSER_SITES.length} sites with site actions`}>
+        <ul className="site-grid" role="list" aria-label={`${BROWSER_SITES.length} sites with Direct mode`}>
           {BROWSER_SITES.map(site => (
             <li key={site.id} className="site-tile">
               <SiteMark mark={site.mark} />
@@ -42,8 +42,8 @@ export function BrowserSites() {
         <div className="cols-3">
           <article className="col-card">
             {/* claim[browser.sites] */}
-            <h3>Uses your sign-in</h3>
-            <p>Each action runs in the Vapor Browser profile you signed in to. You need no API key, OAuth app, or third-party server.</p>
+            <h3>Nothing to switch on</h3>
+            <p>Your agent finds these actions on its own through the Vapor Browser skill. Each runs in the profile you signed in to. You need no API key, OAuth app, or third-party server.</p>
           </article>
           <article className="col-card">
             <h3>You approve each write</h3>
@@ -55,9 +55,9 @@ export function BrowserSites() {
           </article>
         </div>
         <p className="ps-note site-footnote">
-          {total} site actions in standalone Vapor Browser {BROWSER_SITES_VERSION}: {BROWSER_SITE_TOTALS.reads} reads and {BROWSER_SITE_TOTALS.writes} writes.
+          Direct mode runs {total} site actions in standalone Vapor Browser {BROWSER_SITES_VERSION}: {BROWSER_SITE_TOTALS.reads} reads and {BROWSER_SITE_TOTALS.writes} writes.
           {" "}The Browser {MAC_BROWSER_VERSION} bundled with Vapor for Mac has fewer.
-          {" "}<a href="/docs/vapor-browser#site-actions" className="sl-link">See every action →</a>
+          {" "}<a href="/docs/vapor-browser#direct-mode" className="sl-link">See every action →</a>
         </p>
         <p className="ps-note site-footnote">{BROWSER_SITES_TRADEMARKS}</p>
       </div>
