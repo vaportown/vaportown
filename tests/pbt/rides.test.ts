@@ -53,6 +53,68 @@ test("loose and inundated surfaces cost traction, and braking parks the truck", 
   assert.equal(dry.mounted, null);
 });
 
+test("more steering never widens the truck's turn at a fixed speed and grip", () => {
+  const f = mount("truck");
+  const yaw = (speed: number, steer: number, lift = 0) => {
+    // Start with the steering rack in position. Compare one contact step
+    // before drag or wheel slip changes the speed.
+    const fresh = mount("truck").snapshot();
+    Object.assign(fresh.truck, { speed, steer, y: fresh.truck.y + lift });
+    assert.ok(f.restore(fresh));
+    f.update(1/120, { ...coast, steer });
+    return f.snapshot().truck.yaw * 120;
+  };
+  for (const speed of [3, 14, 30]) {
+    let last = 0;
+    for (const steer of [.1, .25, .5, .75, 1]) {
+      const turn = yaw(speed, steer);
+      assert.ok(turn > 0 && turn >= last);
+      assert.equal(yaw(speed, -steer), -turn);
+      last = turn;
+    }
+    assert.ok(last <= 1.22 && speed * last <= 28 * 1.12 + 1e-6);
+  }
+  assert.ok(yaw(3, 1) > .35);
+  assert.equal(yaw(-3, 1), -yaw(3, 1));
+  assert.equal(yaw(0, 1), 0);
+  assert.equal(yaw(30, 1, 3), 0);
+});
+
+test("opposing the throttle brakes progressively before reversing the pickup or skiff", () => {
+  for (const kind of ["truck", "skiff"] as const) {
+    const f = mount(kind);
+    play(f, start, 4);
+    const moving = f.snapshot();
+    const speed = (throttle: number) => {
+      assert.ok(f.restore(moving));
+      play(f, { ...coast, throttle }, .5);
+      const saved = f.snapshot();
+      assert.ok(f.restore(saved));
+      return f.speed;
+    };
+    const speeds = [0, -.1, -.5, -1].map(speed);
+    assert.ok(speeds.every((v, i) => v > 0 && (!i || v < speeds[i - 1]!)));
+    play(f, { ...coast, throttle: -.5 }, 2);
+    assert.ok(f.speed < 0);
+    play(f, brake, 2);
+    assert.ok(Math.abs(f.speed) < .01);
+  }
+});
+
+test("light stick input leaves the glider parked and allows fine control once airborne", () => {
+  const f = mount("glider"), parked = f.position("glider");
+  play(f, { ...coast, throttle: .2, steer: .5 }, 1);
+  assert.deepEqual(f.position("glider"), parked);
+  play(f, start, 2);
+  assert.ok(f.altitude > 10);
+  const flying = f.snapshot();
+  play(f, { ...coast, throttle: .2 }, .5);
+  const powered = f.speed;
+  assert.ok(f.restore(flying));
+  play(f, coast, .5);
+  assert.ok(powered > f.speed);
+});
+
 test("the skiff drifts relative to current, grounds in shoals, and cannot dismount offshore", () => {
   let tide = 14;
   const f = mount("skiff", { surface: (x,z) => z < 360 ? field.surface(x,z) : { ...field.surface(x,z), flowZ: 1.5, water: tide } });

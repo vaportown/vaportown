@@ -211,9 +211,9 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["small"
   await p.getByText("Where the water is", { exact: true }).first().click();
   await button(p, "Pickup").click();
   await p.waitForFunction(() => window.island.fleet?.mounted === "truck");
-  if (viewport.width < 600) {
-    const pedal = await button(p, "Forward").boundingBox();
-    assert.ok(pedal && pedal.height >= 44 && pedal.x + pedal.width <= viewport.width);
+  if (viewport.width < 600) for (const id of ["steer", "throttle"]) {
+    const pad = await p.locator(`#pedals #${id}`).boundingBox();
+    assert.ok(pad && pad.height >= 44 && pad.width >= 44 && pad.x >= 0 && pad.x + pad.width <= viewport.width, `${name} ${id}`);
   }
   await button(p, "Orbit").click();
   await p.keyboard.press("Home");

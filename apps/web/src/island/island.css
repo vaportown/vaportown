@@ -265,13 +265,91 @@ body.riding #worksite { display: none; }
 #route { font-size: 12px; }
 #seat { bottom: var(--base); }
 #instructions { font-size: 13px; padding-inline: 8px; white-space: normal; }
-#pedals { position: fixed; bottom: calc(var(--base) + 66px); display: none; width: 100%; justify-content: space-between; padding-inline: 12px; pointer-events: none; }
-#pedals button { font-size: 25px; min-width: 58px; height: 62px; border-radius: 16px; background: #10272ee8; touch-action: none; pointer-events: auto; user-select: none; -webkit-user-select: none; }
-#pedals button:active { color: var(--lit); }
+#pedals {
+  --diameter: clamp(108px, min(35vw, 29dvh), 148px);
+  --inset: clamp(14px, 5vw, 76px);
+  position: fixed;
+  bottom: calc(var(--base) + 68px);
+  display: none;
+  width: 100%;
+  justify-content: space-between;
+  padding-left: max(var(--inset), env(safe-area-inset-left));
+  padding-right: max(var(--inset), env(safe-area-inset-right));
+  pointer-events: none;
+}
+.stick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--diameter);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #9ae3d4;
+  --well: radial-gradient(circle, #0c1a23ad 32%, #1126318c 60%, #091923a6);
+  background: var(--well);
+  box-shadow: 0 2px 10px #05182145, inset 0 0 0 1px #ffffff82, inset 0 0 0 6px #07172040;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.stick:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.stick.dragging { cursor: grabbing; box-shadow: inset 0 0 0 2px currentColor, inset 0 0 0 7px #07172070; }
+.stick::before, .stick::after {
+  position: absolute;
+}
+#steer::before, #steer::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  left: 8%;
+  opacity: .9;
+  box-shadow: 8px 0 0 -1px currentColor, 15px 0 0 -2px currentColor;
+}
+#steer::after { left: auto; right: 8%; transform: rotate(180deg); }
+#steer.flying { background: linear-gradient(#ffffff66, #ffffff66) center / 2px 80% no-repeat, var(--well); }
+#throttle { color: var(--lit); }
+#throttle::before, #throttle::after {
+  content: "+";
+  inset: 5% auto auto;
+  width: 24%;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+}
+#throttle::after { content: "−"; inset: auto auto 5%; }
+#throttle.braking { color: #ff997e; }
+#throttle.braking svg { display: none; }
+#throttle.braking .grip::before { content: ""; width: 36%; aspect-ratio: 1; background: #101e26; border-radius: 3px; }
+.grip {
+  display: grid;
+  place-items: center;
+  width: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#29404b, #101f28);
+  border: 2px solid currentColor;
+  box-shadow: 0 3px 9px #0007, inset 0 1px 1px #fff3;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  pointer-events: none;
+  z-index: 1;
+}
+.grip svg { width: 65%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#steer svg { transform: rotate(var(--angle, 0deg)); }
+.dragging .grip { background: currentColor; }
+.dragging svg { color: #101e26; }
+@media (prefers-reduced-motion: no-preference) {
+  .stick:not(.dragging) :is(.grip, svg) { transition: transform 100ms ease-out; }
+}
 body.riding :is(#palette, #bar, #wind, #brush) { display: none; }
 body.riding #facts { max-width: calc(100vw - 162px); }
 body.riding #facts:not(:has(details[open])) summary { display: none; }
-@media (pointer:coarse), (max-width:720px) {
+@media (any-pointer:coarse), (max-width:720px) {
   #pedals { display: flex; }
   #instructions { display: none; }
   #dash { width: 130px; }
@@ -315,12 +393,20 @@ body.riding #facts:not(:has(details[open])) summary { display: none; }
   #bar button { padding-inline: 4px; font-size: 11px; }
   #bar > #records { padding-left: 6px; border-left: 1px solid var(--edge); }
   #facts header, body.riding #facts { display: none; }
-  #dash { width: 122px; top: 6px; right: 6px; }
+  #dash { width: 132px; top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); font-size: 12px; }
+  #radar { width: min(23dvh, 108px); justify-self: center; }
   #seat { font-size: 12px; }
   #brush { font-size: 12px; }
   #dial { width: 54px; height: 54px; }
   #wind { width: 84px; font-size: 12px; }
-  #pedals { padding-right: 8px; }
+  #pedals { --diameter: clamp(96px, 31dvh, 132px); }
+}
+@media (max-height: 520px) and (min-width: 540px) {
+  #pedals { bottom: calc(var(--base) + 10px); }
+}
+@media (max-height: 290px), (max-width: 539px) and (max-height: 365px) {
+  #dash { width: auto; max-width: 42vw; }
+  #radar { display: none; }
 }
 #facts:has(details[open]) { max-height: calc(100dvh - var(--bar) - 100px); }
 #facts:has(details[open]) summary { position: sticky; top: 0; background: #12252d; z-index: 1; }
@@ -334,8 +420,6 @@ body.riding #facts header { display: none; }
 body.riding #facts { width: auto; }
 body.riding #atlas { gap: 12px; }
 body.riding #numbers { display: none; }
-#pedals > div { display: flex; gap: 6px; }
-#pedals button { -webkit-touch-callout: none; }
 @media (max-height: 520px) {
   #facts:has(details[open]) { max-height: calc(100dvh - var(--bar) - 102px); }
 }
