@@ -127,9 +127,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. The Apple binary reports its version, lists claude, codex, agy, and tui, and returns a JSON report from doctor --json. A private daemon accepted harness add with a temporary directory and rejected an unknown provider. The signed agy entry point ran against a mock client. Antigravity CLI 1.5.32 listed the guide’s Carbon, Neon, and Opus IDs.",
-    "fingerprint": "75cb7642d61ed71b451a336ef5925dd2d16e5776e2b5111e4a35f0f8ed5e745d"
+    "date": "2026-12-20",
+    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request.",
+    "fingerprint": "d935be2c2a93d66b1c3b8efa17cd612c1aa091b8995e4553b890f6654edcf284"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -238,6 +238,12 @@
     "date": "2026-12-17",
     "evidence": "Compared the guide examples at 05fb627e with the 0.7.49 host selected by Mac 0.14.71. The project path helper retains the source-directory checks. Both spare quota flags, the time interval and fuel rules agree. A completed pass can exceed its estimate. The next pass still needs enough remaining allowance. The tutorial keeps its named CLI version.",
     "fingerprint": "2674be6910d45c8dfc7fcfe59b2e197b58f12515294877922b7744322b5a537c"
+  },
+  "cli.opencode": {
+    "assessment": "supported",
+    "date": "2026-12-20",
+    "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent.",
+    "fingerprint": "02e592e55ce11637593b1b8ae68d632e4720760160fb965e8842195dc6e39d97"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -937,9 +943,9 @@
   },
   "plans.auth": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "OpenAI documents eligible ChatGPT subscriptions and separate API organization billing. OpenCode documents ChatGPT sign-in, API providers, and a local Claude Agent connection. The revised guides and export tie charges to the credentials selected for the session.",
-    "fingerprint": "ace4cf7d20ad2f4df02bf538e492d5ab2713b68658cdce6e9005fa0b50a90877"
+    "date": "2026-12-20",
+    "evidence": "The OpenAI authentication guide distinguishes ChatGPT sign-in from API organization billing. The OpenCode provider guide distinguishes ChatGPT, APIs and Claude Agent. The standalone section retains the provider check. The setup table separates local Ollama from OpenRouter and direct charges for linked keys.",
+    "fingerprint": "a3852510109698742bdb6d237be89bda08803f3202dd05ce97c4b896ab68db9a"
   },
   "platform.plans": {
     "assessment": "supported",

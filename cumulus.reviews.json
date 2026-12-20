@@ -127,9 +127,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Verified the Apple silicon archive against its release digest and SHA256SUMS. The binary reported 0.7.44, listed claude, codex, agy, tui, and doctor in help, and returned parseable JSON from doctor --json in a disposable home. Matched all three commands in the HTML and Markdown with command.rs. Copied the manual approval example to a test clipboard.",
-    "fingerprint": "b1602e00390ec1d714f06fd2c2854a4b68a1b838e46cddc8b360319a2d3b1c2f"
+    "date": "2026-12-20",
+    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request.",
+    "fingerprint": "275465ffc474ecda2230604a30f68cdeffe640c6b78e807a91911d60d9c4da79"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -238,6 +238,12 @@
     "date": "2026-12-20",
     "evidence": "PR 544 changes the buildlog Mission from the buildlog.refresh event to a daily interval at 11:30 UTC (buildlog/mission.json everySeconds 86400, dailyUtc 11:30, brief --every 86400) and updates workflow-editorial.ts and buildlog/EDITORIAL.md to say so. Checked against vapor mission create --every and the live Mission (rev 16, interval 86400 s, next run 11:30 UTC). Fuel allowance, estimate, and Forum wake text unchanged.",
     "fingerprint": "60572807226275631f998e86d11f95543babc26c494228cc83c5d88e1ccd8607"
+  },
+  "cli.opencode": {
+    "assessment": "supported",
+    "date": "2026-12-20",
+    "evidence": "Verified Vapor 0.7.79 at adf2d761 against the parser, setup status, release guide, Ollama checks and spending prompts. In an empty home the verified OpenCode 2.6.4 install changed installed from false to true with OpenRouter disconnected. Checked the desktop and phone flows, the published setup request, Markdown commands, local model restrictions and interrupted charge recovery. No paid request was sent.",
+    "fingerprint": "3d416ae39e670b6d73346ccd05737244cd965ed1bd5cc36a58514bcd3c92b10a"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -955,9 +961,9 @@
   },
   "plans.auth": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "OpenAI documents eligible ChatGPT subscriptions and separate API organization billing. OpenCode documents ChatGPT sign-in, API providers, and a local Claude Agent connection. The revised guides and export tie charges to the credentials selected for the session.",
-    "fingerprint": "a0fd49697ed2b896a95872252daf3fb34ae981315756c757cd93160bf5c3e404"
+    "date": "2026-12-20",
+    "evidence": "The OpenAI authentication guide distinguishes ChatGPT sign-in from API organization billing. The OpenCode provider guide distinguishes ChatGPT, APIs and Claude Agent. The standalone section retains the provider check. The setup table separates local Ollama from OpenRouter and direct charges for linked keys.",
+    "fingerprint": "13ebe371ff1c2b4a080c01dfaae78b5e34ed73d123052fdc294a6e5cbd76e2ac"
   },
   "platform.plans": {
     "assessment": "supported",
