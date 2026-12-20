@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { boxFloats } from "./animals";
+import { structureTop, type Ground } from "./ground";
 import { robotLimit, type V3 } from "./model";
 
 export const builderBoxes = robotLimit * 40;
@@ -10,7 +11,7 @@ const cyan: V3 = [.12, .78, 1], white: V3 = [.81, .78, .68], hot: V3 = [1, .22, 
 
 /** Rigs track the same six construction phases that commit a floor.
  * Interpolate only inside the current phase. Pause freezes the entire rig. */
-export function builders(u: Int32Array, tick: number, out: Float32Array, eye: V3) {
+export function builders(u: Int32Array, tick: number, out: Float32Array, eye: V3, field: Pick<Ground, "voxel">) {
   let n = 0;
   for (let i = 0; i < Math.min(robotLimit, u[1]!); i++) {
     const offset = 20 + 4 * i;
@@ -39,7 +40,11 @@ export function builders(u: Int32Array, tick: number, out: Float32Array, eye: V3
     const angle = 2 * Math.PI * (fraction + ((x + 3 * z) % 13) / 13);
     const c = Math.cos(angle), s = Math.sin(angle);
     const r = 6 / Math.pow(c ** 8 + s ** 8, 1 / 8);
-    const height = recycle ? 15 : capped ? 10 : rise;
+    // Keep the body above roof machinery and telescope the tool to the
+    // surface. Once the roof is gone only the six-voxel floor remains.
+    const roof = recycle && structureTop(field, x, z, y + 6, y + 15, 1) > y + 6;
+    const height = recycle ? (roof ? 16 : 6) : capped ? 10 : rise;
+    const tip = recycle || capped ? structureTop(field, x + r*c, z + r*s, y, y + height - 1) - y : height;
     const bend = .72 + .21 * Math.sin(angle * 3);
     const reach = Math.cos(bend) * 2.7;
     const body = height + 1.1 + 5.4 * Math.sin(bend);
@@ -48,7 +53,8 @@ export function builders(u: Int32Array, tick: number, out: Float32Array, eye: V3
     arm(r - reach / 2, body - .9 - Math.sin(bend) * 1.35, 2.7, .58, yellow, bend);
     arm(r - reach / 2, height + .2 + Math.sin(bend) * 1.35, 2.7, .49, rail, -bend);
     arm(r - reach, height + .2 + 2.7 * Math.sin(bend), .86, .86, carbon);
-    panel(r * c, height + .36, r * s, .62, .72, .62, recycle ? hot : cyan, angle, 0, 3);
+    if (tip < height) panel(r * c, (height + tip) / 2, r * s, .32, height - tip + .5, .32, rail, angle);
+    panel(r * c, tip + .36, r * s, .62, .72, .62, recycle ? hot : cyan, angle, 0, 3);
     panel(c * r, body - .62, s * r, 2.5, .78, 1.9, carbon, angle);
     panel(c * r, body + .11, s * r, 3.4, 1.15, 2.6, yellow, angle);
     panel(c * r, body + .9, s * r, 2, .6, 1.8, white, angle);

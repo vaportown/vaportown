@@ -796,7 +796,7 @@ function run() {
       send({ t: "gaze", at: [cam.x, cam.y, cam.z], eye: pic.O, ray: pointer && (tool >= 0 || facts.open) ? pic.ray(pointer.clientX, pointer.clientY) : null });
     }
 
-    pic.draw(now, rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0);
+    pic.draw(now, rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0, field);
     if (pic.cost) keep(state.gpu, pic.cost);
     if (state.view && state.frames++ % 6 === 0) {
       panel(state.view.stat);

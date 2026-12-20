@@ -3,6 +3,7 @@
 
 import { boxes, boxFloats, mostBoxes } from "./animals";
 import { builders, builderBoxes } from "./builders";
+import type { Ground } from "./ground";
 import { blockBytes, blockSide, daylight, layout, partBytes, sea, Stat, tileBytes, Y, type Ray, type V3, type View } from "./model";
 import type { Fleet } from "./rides";
 import * as glsl from "./shaders";
@@ -363,7 +364,7 @@ export class Renderer {
     return [0.055, 0.125, 0.29].map((k) => Math.exp(-k * m) * 9.5 * on) as unknown as V3;
   }
 
-  draw(time: number, ahead: number) {
+  draw(time: number, ahead: number, field: Ground) {
     const v = this.view, gl = this.gl;
     this.resize();
     this.place();
@@ -455,7 +456,7 @@ export class Renderer {
     tri();
     gl.depthFunc(gl.LEQUAL);
     const rides = this.fleet?.boxes(this.boxData, this.O) ?? 0;
-    const rigs = v.urban ? builders(v.urban, stat[Stat.tick]! + ahead, this.boxData.subarray(rides * boxFloats), this.O) : 0;
+    const rigs = v.urban ? builders(v.urban, stat[Stat.tick]! + ahead, this.boxData.subarray(rides * boxFloats), this.O, field) : 0;
     const count = rides + rigs + boxes(this.beasts, ahead, this.boxData.subarray((rides + rigs) * boxFloats), this.O);
     if (count) {
       eyes(all.animals);

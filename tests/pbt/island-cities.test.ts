@@ -57,8 +57,8 @@ test("landmark jumps frame both roof and foundation, and construction jumps cent
     fc.constantFrom(1024, 2048), fc.constantFrom(320 / 568, 390 / 844, 1120 / 660),
     fc.integer({ min: 1, max: cities.length }), fc.integer({ min: 0, max: 2 }), fc.integer({ min: 8, max: 168 }),
     (side, aspect, city, i, height) => {
-      const field = { side, voxel: () => 0, orbitLevel: () => 70 };
       const urban = new Int32Array(urbanInts), top = 70 + height;
+      const field = { side, voxel: (x: number, y: number, z: number) => x === side/2 && y === top-1 && z === side/4 ? 28 : 0, orbitLevel: () => 70 };
       urban.set([150, 220], 8);
       urban[19] = top;
       urban.set([side / 2, side / 4], 10 + i * 2);
@@ -78,6 +78,15 @@ test("landmark jumps frame both roof and foundation, and construction jumps cent
       }
     },
   ));
+});
+
+test("a landmark jump follows the surviving masonry after demolition", () => {
+  const urban = new Int32Array(urbanInts);
+  urban.set([512, 512], 10);
+  urban[16] = 220;
+  const field = { side: 1024, orbitLevel: () => 70, voxel: (_: number, y: number) => y === 84 ? 31 : 0 };
+  const view = cityView(field, 1, urban, 1.6, 0);
+  assert.ok(view.y > 70 && view.y < 85);
 });
 
 test("a tower between the waterfront and the worksite changes the approach", () => {

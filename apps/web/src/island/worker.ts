@@ -109,7 +109,7 @@ function loop() {
 async function start(seed: number, shift: number, journey?: Journey, city = 0) {
   const url = city ? new URL("./cities.wasm", import.meta.url) : new URL("./island.wasm", import.meta.url);
   const file = await fetch(url).then((res) => (res.ok ? res.arrayBuffer() : null)).catch(() => null);
-  if (!file) throw Error("The island did not download. Reload to try again.");
+  if (!file) throw Error(`The ${city ? "city" : "island"} did not download. Reload to try again.`);
   const w = (await WebAssembly.instantiate(file)).instance.exports as unknown as Kernel;
   w.start(seed, shift, city);
   if (journey) {
@@ -138,8 +138,9 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   if (data.t === "start") {
     start(data.seed, data.shift, data.journey, data.city).catch((e: unknown) => {
       // A device short of memory stops the program with a bare code, which helps no one.
-      const known = e instanceof Error && e.message.startsWith("The island");
-      post({ t: "failed", message: known ? e.message : `The island could not start. Close other tabs and reload${data.shift > 10 ? ", or add ?size=1024 to the address for a smaller one" : ""}.` });
+      const place = data.city ? "city" : "island";
+      const known = e instanceof Error && e.message.startsWith("The " + place);
+      post({ t: "failed", message: known ? e.message : `The ${place} could not start. Close other tabs and reload${data.shift > 10 ? ", or set size=1024 in the address for a smaller map" : ""}.` });
     });
     return;
   }

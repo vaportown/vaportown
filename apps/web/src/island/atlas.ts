@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { Ground } from "./ground";
+import { structureTop, type Ground } from "./ground";
 import { districtOffset } from "./model";
 import type { Camera } from "./render";
 
@@ -88,7 +88,8 @@ export function cityView(field: Pick<Ground, "side" | "orbitLevel" | "voxel">, c
   }
   const index = stop === "site" ? 8 : 10 + stop * 2;
   const x = urban[index]! + .5, z = urban[index + 1]! + .5;
-  const ground = field.orbitLevel(x, z), top = urban[stop === "site" ? 19 : 16 + stop]!;
+  const ground = field.orbitLevel(x, z);
+  const top = stop === "site" ? urban[19]! : structureTop(field, x - .5, z - .5, Math.floor(ground), urban[16 + stop]!, 14);
   // A portrait screen has a status panel above the building and the
   // controls below it. Aim higher so both ends fit in the open area.
   const building = stop !== "site", height = Math.max(8, top - ground);

@@ -4,6 +4,17 @@
 import { blockBytes, blockSide, layout, sea, tileBytes, unit, Y, type View } from "./model";
 import type { Terrain } from "./rides";
 
+/** Find the top face of the remaining structure inside its design envelope. */
+export function structureTop(field: Pick<Terrain, "voxel">, x: number, z: number, low: number, high: number, radius = 0) {
+  for (let y = high; y >= low; y--) {
+    for (let a = x - radius; a <= x + radius; a++) for (let b = z - radius; b <= z + radius; b++) {
+      const m = field.voxel(a, y, b);
+      if (m >= 16 && m <= 31) return y + 1;
+    }
+  }
+  return low;
+}
+
 /** The last terrain sent to the GPU. The renderer and wheels see the same edit,
  * even when a region takes more than one frame to arrive from the worker. */
 export class Ground implements Terrain {
