@@ -13,7 +13,7 @@ import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs
 import { CLI_QUICK_SETUP, CLI_VERSION, CUMULUS_VERSION, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_VERSION, PINNED_CLI_INSTALL } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
-import { verifyRelease } from "../../scripts/content-pins.mjs";
+import { sourceFiles, verifyRelease } from "../../scripts/content-pins.mjs";
 import { buildWorkstationBootstrap, SUBSCRIPTION_POOL_PORTFOLIOS } from "../../apps/web/src/data/tools/catalog.ts";
 import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates.ts";
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
@@ -400,10 +400,14 @@ it("keeps literal upstream names out of review prose and model copy", () => {
     assert.doesNotMatch(JSON.stringify(prose), /\b(?:accounts?|tasks?)\b/i, id);
   }
   const cases = JSON.parse(read("cumulus.tests.json")).cases;
+  // The OpenCode pin names real CLI files. Keep checking both sides of each edit.
+  const openCodeSources = new Set(sourceFiles("vapor-opencode", claims));
   for (const [id, entry] of Object.entries(cases) as [string, Record<string, unknown>][]) {
-    const { path, before, after, repository, ...fields } = entry;
+    const { path, ...edit } = entry;
+    const { before, after, repository, ...fields } = edit;
     const upstream = ["vapor", "mac", "trail"].includes(String(repository));
-    const content = upstream ? fields : entry;
+    const pinned = repository === "vapor-opencode" && typeof path === "string" && openCodeSources.has(path);
+    const content = upstream ? fields : pinned ? edit : entry;
     assert.doesNotMatch(JSON.stringify([id, content]), /\b(?:accounts?|tasks?)\b/i, id);
   }
   const diagram = read("apps/web/src/lib/vapor-diagrams/catalog.ts")

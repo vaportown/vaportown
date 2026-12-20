@@ -55,7 +55,8 @@ export const OPENCODE_DOC: DocPage = {
       paragraphs: [
         "Run the sign-in command below in your own terminal. For help from an agent, ask it to run `vapor opencode setup`. Vapor can open a separate terminal for you or print the command to run yourself.",
         "Choose a weekly allowance in your terminal and approve sign-in in your browser. Vapor saves the connection in Keychain on macOS. On Linux, you need Secret Service and `secret-tool`.",
-        "Check your OpenRouter sign-in and balance before you pay. If you need funds, `vapor opencode credits` opens a private window. Run `vapor opencode logout` to disconnect this computer.",
+        "Check your OpenRouter sign-in and balance before you pay. If you need funds, `vapor opencode credits` opens a private window.",
+        "Run `vapor opencode logout` to disconnect this computer. If you entered an OpenRouter API key in OpenCode with Vapor 0.7.76, signing out or upgrading won’t revoke it. When you no longer need that key, remove it in [OpenRouter’s API key settings](https://openrouter.ai/settings/keys).",
         "Auto picks an available model for each request. To use one eligible model, run `vapor opencode --model <organization/model>` with its ID. Review the folder, estimated cost and tool access before confirming.",
       ],
       table: {

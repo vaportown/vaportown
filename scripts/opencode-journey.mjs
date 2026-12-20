@@ -84,6 +84,10 @@ async function follow(browser, phone) {
       await checkpoint(page, "router-phone", cloud.locator("h2"));
       await cloud.getByRole("row").filter({ hasText: "Check credits" }).getByRole("button").tap();
       assert.equal(await page.evaluate(() => window.copied), "vapor opencode usage");
+      const settings = cloud.getByRole("link", { name: "OpenRouter’s API key settings" });
+      assert.equal(await settings.getAttribute("href"), "https://openrouter.ai/settings/keys");
+      await settings.evaluate(link => link.closest("p").scrollIntoView({ block: "center", behavior: "instant" }));
+      await checkpoint(page, "key-phone", settings);
     } else {
       await checkpoint(page, "choose", choice.locator("h2"));
       await choice.locator('a[href$="#ollama"]').press("Enter");

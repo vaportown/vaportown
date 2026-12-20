@@ -87,6 +87,11 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
     assert.ok(guide.includes('id="' + id + '"'), id);
   }
   const visible = elements(parse(guide), "main").map(text).join(" ");
+  const keys = "https://openrouter.ai/settings/keys";
+  assert.ok(elements(parse(guide), "a").some(link => attributes(link).href === keys));
+  for (const format of [read(path + ".md"), read("llms-full.txt")]) {
+    assert.ok(format.includes("[OpenRouter’s API key settings](" + keys + ")"));
+  }
   for (const format of [visible, read(path + ".md"), read("llms-full.txt")]) {
     for (const command of ["status --json", "install", "--local", "setup", "login", "usage", "--auto", "budget 5", "resolve"]) {
       assert.ok(format.includes("vapor opencode " + command), command);
@@ -96,6 +101,9 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
     assert.match(format, /On Windows, use/);
     assert.match(format, /Continue only on macOS or Linux/);
     assert.match(format, /A local session never falls back to OpenRouter/);
+    assert.match(format, /vapor opencode logout`? to disconnect this computer/);
+    assert.match(format, /OpenRouter API key in OpenCode with Vapor 0\.7\.76, signing out or upgrading won’t revoke it/);
+    assert.match(format, /When you no longer need that key, remove it in/);
     assert.match(format, /Press Enter on a blank line for/);
     assert.match(format, /The final charge can exceed the estimate/);
     assert.match(format, /It makes no payment/);
