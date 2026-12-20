@@ -68,6 +68,7 @@ import {
 import {
   MODEL_DOWNLOADS,
   MODEL_LINKS,
+  SUBSCRIPTION_GUIDES,
   modelLastModified,
   modelsLlmsSection,
   modelsSitemapPaths,
@@ -1040,8 +1041,9 @@ export default {
             "/llms-full.txt",
           ],
           SITEMAP_LASTMOD,
-          // The article dates live in the built sitemap. Omit a date when only the hub is known.
-          path => path === "/news" ? "" : modelLastModified(path),
+          // The article and measured-limit dates live in the built sitemap. Omit a
+          // date when only the hub or the page is known.
+          path => path === "/news" || SUBSCRIPTION_GUIDES.some(guide => guide.path === path) ? "" : modelLastModified(path),
         ),
         {
           status: 200,

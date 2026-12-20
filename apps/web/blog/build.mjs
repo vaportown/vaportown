@@ -551,7 +551,7 @@ function buildRouteJsonLd(routePath, meta, bundle) {
   };
 }
 
-function buildBlogPostJsonLd(post, imageUrl) {
+function buildBlogPostJsonLd(post, imageUrl, datasets = []) {
   const fullUrl = `${CANONICAL_ORIGIN}/blog/${post.slug}`;
   const graph = [
     buildOrgPublisher(),
@@ -576,7 +576,9 @@ function buildBlogPostJsonLd(post, imageUrl) {
       },
       publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
       mainEntityOfPage: fullUrl,
+      ...(datasets.length > 0 && { isBasedOn: datasets.map((set) => ({ "@id": set["@id"] })) }),
     },
+    ...datasets,
   ];
   if (Array.isArray(post.faqs) && post.faqs.length > 0) {
     graph.push({
@@ -810,6 +812,47 @@ function buildModelPageJsonLd(model, imageUrl) {
   };
 }
 
+function buildSubscriptionGuideJsonLd(guide, imageUrl, bundle) {
+  const fullUrl = `${CANONICAL_ORIGIN}${guide.path}`;
+  const plain = (text) => text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\*\*/g, "");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrgPublisher(),
+      buildBreadcrumbs([
+        { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+        { name: "Coding models", url: `${CANONICAL_ORIGIN}/models` },
+        { name: guide.title, url: fullUrl },
+      ]),
+      {
+        "@type": "TechArticle",
+        headline: guide.title,
+        description: guide.description,
+        abstract: plain(guide.answer),
+        articleSection: guide.category,
+        datePublished: guide.publishedAt,
+        dateModified: guide.checkedAt,
+        url: fullUrl,
+        image: imageUrl,
+        author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+        mainEntityOfPage: fullUrl,
+        citation: guide.sources.map(([, href]) => href),
+        isBasedOn: bundle.subscriptionDatasetJsonLd(CANONICAL_ORIGIN).map((set) => ({ "@id": set["@id"] })),
+      },
+      ...bundle.subscriptionDatasetJsonLd(CANONICAL_ORIGIN),
+      {
+        "@type": "FAQPage",
+        mainEntity: guide.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: plain(f.answer) },
+        })),
+      },
+    ],
+  };
+}
+
 function buildTemplatePageJsonLd(tmpl, imageUrl) {
   const fullUrl = `${CANONICAL_ORIGIN}${tmpl.path}`;
   const graph = [
@@ -958,6 +1001,7 @@ export async function prepareBlog() {
     VOCAB_COMPARISONS,
     VOCAB_TERMS,
     VOCAB_TERM_MAP,
+    blogLastModified,
     blogLlmsSection,
     blogSitemapPaths,
     buildMarketingMarkdownDocs,
@@ -967,6 +1011,7 @@ export async function prepareBlog() {
     compareSitemapPaths,
     formatModelPageMarkdown,
     CHOICE_GUIDES, formatChoiceMarkdown,
+    SUBSCRIPTION_PAGES, formatSubscriptionMarkdown, subscriptionLastModified,
     MODEL_DOWNLOADS, modelDatasetFile, modelLastModified,
     formatTemplatePageMarkdown,
     forumLlmsSection,
@@ -1139,6 +1184,11 @@ export async function prepareBlog() {
     modelMarkdownList.push({ model, md });
     await writeFile(path.join(publicModelsDir, `${model.slug}.md`), md, "utf8");
   }
+  for (const guide of SUBSCRIPTION_PAGES) {
+    const md = download(guide.path, formatSubscriptionMarkdown(guide, SITE_META.url));
+    modelMarkdownList.push({ model: guide, md });
+    await writeFile(path.join(publicModelsDir, `${guide.slug}.md`), md, "utf8");
+  }
 
   await rm(publicTemplatesDir, { recursive: true, force: true });
   await mkdir(publicTemplatesDir, { recursive: true });
@@ -1192,6 +1242,8 @@ export async function prepareBlog() {
     }));
   }
 
+  // A data-backed article moves its date with each refresh.
+  const postModified = blogLastModified(BLOG_POSTS);
   const sitemapXml = renderSitemapXml(
     DOC_NAV_ITEMS,
     SITE_META,
@@ -1237,7 +1289,7 @@ export async function prepareBlog() {
       "/llms-full.txt",
     ],
     "2026-12-11",
-    (path) => NEWS_SITEMAP.get(path) ?? modelLastModified(path),
+    (path) => NEWS_SITEMAP.get(path) ?? postModified(path) ?? subscriptionLastModified(path) ?? modelLastModified(path),
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
@@ -1500,7 +1552,8 @@ export function emitStaticBlogHtmlPlugin() {
           videoUrl: postVideoUrl,
           imageAlt: `${post.title} (${post.category} essay on Vapor)`,
           noindex: !post.indexable,
-          jsonLd: post.indexable ? buildBlogPostJsonLd(post, postImg) : null,
+          jsonLd: post.indexable ? buildBlogPostJsonLd(post, postImg,
+            post.slug === bundle.SUBSCRIPTION_YIELDS_ARTICLE.slug ? bundle.subscriptionDatasetJsonLd(CANONICAL_ORIGIN) : []) : null,
         });
       }
 
@@ -1697,6 +1750,23 @@ export function emitStaticBlogHtmlPlugin() {
           imageAlt: model.rows ? model.title : `${model.title} token pricing card on Vapor`,
           noindex: false,
           jsonLd: buildModelPageJsonLd(model, modelImg),
+        });
+      }
+
+      // 8b. Measured subscription limits by provider (/models/<slug>)
+      for (const guide of bundle.SUBSCRIPTION_PAGES) {
+        const guideImg = `${CANONICAL_ORIGIN}/og/model-${guide.slug}.png`;
+        await writeRouteHtml(guide.path, {
+          title: `${guide.title} · Vapor`,
+          description: guide.description,
+          canonicalUrl: `${CANONICAL_ORIGIN}${guide.path}`,
+          markdownHref: guide.mdPath,
+          ogType: "article",
+          imageUrl: guideImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(guide.title)}`,
+          imageAlt: `${guide.title} card on Vapor`,
+          noindex: false,
+          jsonLd: buildSubscriptionGuideJsonLd(guide, guideImg, bundle),
         });
       }
 

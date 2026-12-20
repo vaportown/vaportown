@@ -10,6 +10,7 @@ import { elements, text, type Node } from "../support/html.ts";
 import { vocabComparisonPath, vocabTermPath } from "@vaportown/contracts";
 import { renderVocabComparisonMarkdown, renderVocabIndexMarkdown, renderVocabSkillMarkdown, renderVocabTermMarkdown, VOCAB_LOOK_COMMAND, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import { VOCAB_COMPARISONS, VOCAB_TERMS, VOCAB_TERM_MAP } from "../../apps/web/src/data/vocab/index.ts";
+import { MODEL_LINKS } from "../../apps/web/src/data/model-nav.ts";
 import { DIAGRAM_CATALOG } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { loadBlogBundle } from "../../apps/web/blog/build.mjs";
 import { renderLandingRouteHtml } from "../../apps/web/blog/landing-prerender.mjs";
@@ -139,6 +140,7 @@ test("each related guide and calculator link resolves in the public catalog", ()
     ...BLOG_NAV_ITEMS.map((post) => "/blog/" + post.slug),
     ...DOC_PAGES.map((page) => page.path),
     ...TOOL_NAV_ITEMS.map((page) => page.path),
+    ...MODEL_LINKS.map((page) => page.path),
   ]);
   for (const page of COMPARE_PAGES) {
     assert.ok(page.related.length > 0, page.path);

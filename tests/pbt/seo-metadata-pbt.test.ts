@@ -19,7 +19,7 @@ import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
 import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups.ts";
 import { FORUM_THREADS } from "../../apps/web/src/data/forum-threads.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
-import { MODEL_LINKS, MODEL_DOWNLOADS, MODEL_GUIDES, modelsSitemapPaths, modelLastModified } from "../../apps/web/src/data/model-nav.ts";
+import { MODEL_LINKS, MODEL_DOWNLOADS, MODEL_GUIDES, SUBSCRIPTION_GUIDES, modelsSitemapPaths, modelLastModified } from "../../apps/web/src/data/model-nav.ts";
 import { NEWS_NAV_ITEMS, NEWS_SITEMAP, newsArticleMeta } from "../../apps/web/src/data/news-nav.ts";
 import { writeNewsCards } from "../../apps/web/blog/news-cards.mjs";
 import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
@@ -681,7 +681,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
     assert.ok(sitemapText.includes("<lastmod>2026-12-11</lastmod>"));
     for (const route of modelsSitemapPaths()) {
-      assert.ok(sitemapText.includes(`<loc>https://vapor.town${route}</loc>\n    <lastmod>${modelLastModified(route)}</lastmod>`));
+      // A measured-limit page takes its date from the dataset in the built sitemap.
+      assert.ok(sitemapText.includes(`<loc>https://vapor.town${route}</loc>\n` +
+        (SUBSCRIPTION_GUIDES.some(guide => guide.path === route) ? "  </url>" : `    <lastmod>${modelLastModified(route)}</lastmod>`)));
       assert.ok(!sitemapText.includes(route + ".md</loc>"));
     }
 
