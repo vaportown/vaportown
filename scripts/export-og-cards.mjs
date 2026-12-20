@@ -330,11 +330,11 @@ const CARDS = [
   })),
   ...MODEL_LINKS.map((model) => ({
     file: `model-${model.slug}.png`,
-    eyebrow: `${model.agent ? "Coding models" : "Model pricing"} · ${model.category}`,
+    eyebrow: `${"provider" in model ? "Measured usage" : model.agent ? "Coding models" : "Model pricing"} · ${model.category}`,
     title: model.title,
     subtitle: model.description,
     pathLabel: `vapor.town${model.path}`,
-    footerRight: model.agent ? "Terminal-Bench · CSV and JSON" : "Rates and examples · Markdown",
+    footerRight: "provider" in model ? "Weekly windows · JSON and Markdown" : model.agent ? "Terminal-Bench · CSV and JSON" : "Rates and examples · Markdown",
   })),
   ...TEMPLATE_NAV_ITEMS.map((tmpl) => ({
     file: `template-${tmpl.slug}.png`,

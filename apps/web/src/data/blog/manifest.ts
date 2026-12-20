@@ -304,6 +304,22 @@ export function blogLlmsSection(origin: string): string {
   return lines.join("\n") + "\n";
 }
 
+/**
+ * The sitemap date for an article and its Markdown edition: the last data or
+ * source check when the article has one, otherwise the publication date.
+ */
+export function blogLastModified(
+  posts: readonly { readonly slug: string; readonly publishedAt: string; readonly updatedAt?: string }[],
+): (path: string) => string | undefined {
+  const dates = new Map<string, string>();
+  for (const post of posts) {
+    const date = post.updatedAt ?? post.publishedAt;
+    dates.set(`/blog/${post.slug}`, date);
+    dates.set(`/blog/${post.slug}.md`, date);
+  }
+  return path => dates.get(path);
+}
+
 export function blogSitemapPaths(): readonly string[] {
   const paths: string[] = ["/blog", "/blog/rss.xml", "/blog/feed.xml", "/blog/atom.xml"];
   for (const post of BLOG_NAV_ITEMS) {

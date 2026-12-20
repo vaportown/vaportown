@@ -296,8 +296,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 pins the subscription article at the top of /blog and changes its description, which moves the blog index, blog.md, and feed entries around the rotation passages. The rotation passages in above-the-harness and the other posts are unchanged, and the source review of cli.rotation stays current (source check exit 0).",
-    "fingerprint": "b5ec3af6ffa45e52ecca2dbba2dcf93624136843342da309b354cfd748252e7d"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The new matches on the three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) and the /models hub are the provider list in the measure step and a link title; they make no rotation statement. The rotation passages in the article, the hub, and the other pages are unchanged, and the source review stays current. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "7ac84e14c85697d5b2efa3958ed205e0217b1316c1c0465370c87992614a4a28"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -938,8 +938,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Production run 50559803274 confirmed the first publication time for all four December 19 briefs at 00:33:19 UTC on December 20. All 137 live reads matched the release. Independent reviewers checked the four briefs, their 20 primary sources, the public example and the receipt. Only publication times and the archive timestamp changed. Verified structured dates, citations, bylines, all 32 Markdown articles, both feeds and the sitemap. The News journey recovered from an interrupted load. All five sharing previews stayed unchanged. The verifier rejected a stale receipt and altered links.",
-    "fingerprint": "5dffeeb20b0590f3e3f13d8241fc353cdacb39b0292644a9c1cc799bc691ad4f"
+    "evidence": "Since the December 20 review of production run 50559803274, only the sitemap date callback changed: it checks NEWS_SITEMAP before the blog, measured-limit, and model dates. Source build on seo/subscription-pages, 2026-12-20: all 33 NEWS_SITEMAP entries keep their dates in the built sitemap. tests/pbt/seo-metadata-pbt.test.ts passed 15 of 15, including the News sitemap and outage checks. Cumulus case news.sitemap-modified breaks the claim when the News lookup is removed. News HTML, Markdown, feeds, and bylines were not changed.",
+    "fingerprint": "b4a9ab51831ef7c50328a8e5d137dfdd580132ea9022c4cc7c2fb64d9a5bace5"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -1039,15 +1039,15 @@
   },
   "pricing.personal-tiers": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "On December 14, US web pricing listed Claude Max and Ultra at $100 and $200 and ChatGPT Pro tiers at $100, $200, and $500. Google listed AI Ultra 5x and 20x at $99.99 and $199.99. Checked Claude Code billing, shared ChatGPT and Codex use, and Antigravity age, sign-in, and product restrictions against the provider guides. The examples keep provider limits separate from API use.",
-    "fingerprint": "f955702e6a215627038c3d4f91d1cfaaefb2cbb08461a84ef7c5b91bdc8ac01e"
+    "date": "2026-12-20",
+    "evidence": "Re-read on 2026-12-20. claude.com/pricing lists Pro at $20 billed monthly, Max at $100, and Ultra at $200 with no five-hour limit for verified subscribers. The OpenAI Pro tiers article lists Pro 100, Pro 200, and Pro 500 at $100, $200, and $500 a month. The Google AI Ultra help page gives 5x or 20x the AI Pro quota in Gemini and Antigravity and lists no price. The new /models measured-limit pages state these prices and variants with those links; the comparison page plan table is unchanged.",
+    "fingerprint": "82ea4d19c72ec451754f785d13a7a81a2c555f453d74239fa44ef4641374d462"
   },
   "pricing.planner": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared all seven plan defaults and the calculator with 25610787. The three-plan starting fee rounds $599.99 to $600. The example supplies 120 of 150 turns and reaches full coverage with 30 more. With three panes, eight hours, ten turns per hour, and 22 days, 5,280 turns at 1.96 cents give $103.49. Tested fees with cents and zero. A changed fee changes the ratio and leaves the turn count and API cost intact.",
-    "fingerprint": "2e3436abb7701b746a49b05f0ce3d3c65f42f485db970eea5b425299e073797e"
+    "date": "2026-12-20",
+    "evidence": "Reopened through pricing.personal-tiers, whose prices were re-read on 2026-12-20 and are unchanged. The planner, its defaults, and the 5,280 turns at 1.96 cents ($103.49) are unchanged, and no new page repeats planner text.",
+    "fingerprint": "eb10500f141d6b42b4651e6381a4e6cd84f71b11e314ae0f6270984764eb6d85"
   },
   "pricing.reference": {
     "assessment": "supported",
@@ -1058,8 +1058,8 @@
   "pricing.weekly-limits": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The Fable weekly-share, shared ChatGPT and Codex allowance, and Antigravity group sentences are unchanged and keep their provider links; the paragraph now shares a passage with the December summary. Provider terms were not rechecked in this commit. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "ca76fe5a891705de516c68fdc2b442410a78f67b5e99acc1b184d443e5cdd538"
+    "evidence": "Re-read on 2026-12-20. claude.com/pricing says Fable is included up to half of the weekly limit on Max and Ultra. The OpenAI Pro tiers article says all three tiers share one weekly allowance across ChatGPT and Codex, with no five-hour limit on it. The Antigravity /usage and plans docs group models by limit. The new /models pages restate these: Fable up to half the weekly allowance, the shared ChatGPT and Codex allowance, and per-group five-hour and weekly limits, with the same links.",
+    "fingerprint": "4ff24516d5e638a0f7e65daa3e57897fc20835703485eaa4fc44e4d9758ca058"
   },
   "pro.call-retention": {
     "assessment": "supported",
@@ -1171,9 +1171,9 @@
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Built the site with the canonical News links. Compared the generated sitemap and both llms files with Worker GET and HEAD on production, mirror, and preview origins. Verified the alternate and HTML routes for Privacy, 252 direct and negotiated News Markdown responses, and dates on the 21 News pages. The fallback exposes the hub without an invented change date. Replaying an older sitemap dropped alternate News formats and found no duplicate submissions.",
-    "fingerprint": "4b142691f561f1a2cf06180659dd52658d468f7bc72c905d7dc5ea7ab1a113cd"
+    "date": "2026-12-20",
+    "evidence": "Since the December 17 review, the sitemap gained per-article and measured-limit dates and llms.txt gained three /models pages and two JSON downloads. Source build on seo/subscription-pages, 2026-12-20: tests/integration/worker-http.test.ts passed 7 of 7 (llms.txt, sitemap.xml, Markdown). seo-metadata-pbt passed Markdown negotiation and canonical Link headers for every /models path on vapor.town and vaportown.co. The asset-outage sitemap omits dates for the News hub and the measured-limit pages. Production origins were not checked.",
+    "fingerprint": "6517651df4bcaa04ec544a899a3ee4605b4c0b7e5f9467d12bec78575694e1ae"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1514,8 +1514,8 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new text names trail fuel per provider login, which matches TRAIL_PAYER_TOTAL in product.ts; no command spelling changed. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "5babad99e34e438c59540f3d85f28b4e52157f5ea1da502cf0f4eb25348db32a"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat one measure step: record the meter and reset time, run vapor trail sync, then total priced calls between two readings with the article method. The command spelling matches the CLI and the article. The comparison and pricing page commands are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "3a1ad689d5a91f5f659c5bd946bfe7145989b721109d095544a16d787e97bef4"
   },
   "trail.forecast": {
     "assessment": "supported",
@@ -1531,15 +1531,15 @@
   },
   "trail.install": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Verified the signed Vapor 0.7.44 archive, bundled Trail 0.6.10, stage-trail.sh, checksums, and vapor trail --version. Read the same scratch index with the bundle, standalone 0.6.9, and the bundle again. Compared parser revisions, the standalone MIT license, and the Mac app and host setup paths. The successful round trip covers those parser revisions only.",
-    "fingerprint": "4c4f9fe0d76705132e1070c668f44907276fe085d9bd76d2658a7a11f79e4a9b"
+    "date": "2026-12-20",
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) link the Vapor CLI download before vapor trail sync, which matches the packaged CLI shipping the Trail companion. No version, license, or installer statement changed. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "21d151c4f4964793038a7e1dc0c1670153f23fa79e8ea175a23ea9b6c73557b8"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the monthly fee comparison text and its commands are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "e02934db0197bbc4f909e243ef95f6f2cf47e80e4ff2f0a51b9000b497202705"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat the measure step, which divides priced dollars by meter points for a weekly window. It does not restate the UTC monthly fee multiple. The monthly fee comparison text and commands are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
+    "fingerprint": "19764bb806689e534c084191d9a7e0ff48b9ca719a7111f5a3ffb68308c7583f"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1562,8 +1562,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The December 13 report, its completed Claude and Codex meters, partial Google readings, December 3 model estimates, and both receipt rate snapshots are unchanged. The new section maps only verified letters (Claude B Fable-only, Claude D Max 5x) and leaves A and C unmapped. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "5d3e680cdc73f55f4e676da2b1cd5afc4fcf61f07f5dcd8c3f5f12508695e8df"
+    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat the December 3 SemiAnalysis rows from the article: Opus 5.5 $11,726 (58.6x), Fable 5.2 $2,460 (12.3x), GPT-6.2 Sol $4,484 (22.4x), Astra $3,538 (17.7x), Gemini 4 Neon $10,436 (52.2x), and Carbon $3,477 (17.4x). Each figure matches the built article Markdown. The Pro 200 range of $7,466 to $8,884 is 2.11 to 2.51 times $3,538. All figures come from the unchanged subscription-study.ts. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6. The article FAQ gained one sentence linking the three pages; its figures are unchanged.",
+    "fingerprint": "780a84ef2a10df5032ba7895e29637c6372f7fd6b10e2cac591b4dfc8f1d4b86"
   },
   "vocab.methods": {
     "assessment": "supported",
