@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import { boxes, boxFloats, mostBoxes, voxel } from "../../apps/web/src/island/animals.ts";
-import { beastInts, brush, characterLink, clock, layout, roofBytes, seedOf, shiftOf, Y } from "../../apps/web/src/island/model.ts";
+import { Act, beastInts, brush, characterLink, clock, layout, roofBytes, seedOf, shiftOf, Y } from "../../apps/web/src/island/model.ts";
 import { firstStep, sharpness, steps } from "../../apps/web/src/island/sharpness.ts";
 import { encode, initial } from "../../apps/web/src/world/score.ts";
 
@@ -57,6 +57,10 @@ describe("living island page", () => {
   it("acts on the voxel that was hit and stays below the top of the world", () => {
     assert.deepEqual(brush([10 * 256 + 128, 20 * 256 + 5, 30 * 256, 1]), [10, 20, 30]);
     assert.ok(brush([0, 255 * 256, 0, 1])[1] < Y);
+    const upperFace = [8 * 256, 253 * 256, 3 * 256, 2, 0, -1, 0];
+    assert.deepEqual(brush(upperFace, Act.remove), [8, 253, 3]);
+    assert.deepEqual(brush(upperFace, Act.slab), [8, 252, 3]);
+    assert.deepEqual(brush(upperFace, Act.dig), [8, Y - 4, 3]);
   });
 
   it("gives every part of a view its own aligned place in the buffer", () => {

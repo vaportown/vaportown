@@ -77,6 +77,18 @@ function run() {
   const state: { view: View | null; frames: number; gaps: number[]; costs: number[]; gpu: number[]; checked: Reply | null } = { view: null, frames: 0, gaps: [], costs: [], gpu: [], checked: null };
   let pending: View | null = null, arrived = 0, rate = 1, broken = false;
 
+  let generation = 0;
+  const refresh = () => {
+    settled = false;
+    field.clearTiles();
+    pic.cut();
+    send({ t: "refresh", generation: ++generation });
+    if (pending) {
+      send({ t: "drawn", buffer: pending.buffer }, [pending.buffer]);
+      pending = null;
+    }
+  };
+
   const visit = (id: number, mode = "") => {
     const url = new URL(location.href);
     url.searchParams.set("seed", String(id));
@@ -98,7 +110,11 @@ function run() {
   worker.onerror = () => fail("The island stopped. Reload to grow it again.");
   worker.onmessage = ({ data }: MessageEvent<Reply>) => {
     if (data.t === "failed") fail(data.message);
-    else if (data.t === "view") pending = data;
+    else if (data.t === "view") {
+      // A delta already in transit cannot complete a replacement scene.
+      if (data.generation === generation) pending = data;
+      else send({ t: "drawn", buffer: data.buffer }, [data.buffer]);
+    }
     else if (data.t === "progress") {
       let label = notice.querySelector("span");
       if (!label) {
@@ -142,9 +158,8 @@ function run() {
       pic.fleet = fleet;
       cam = pic.cam;
       Object.assign(cam, want);
-      send({ t: "refresh" });
-      if (pending) { send({ t: "drawn", buffer: pending.buffer }, [pending.buffer]); pending = null; }
-      settled = broken = false;
+      refresh();
+      broken = false;
       last = performance.now();
     } catch { fail("The graphics card could not restore the view. Reload to try again."); }
   });
@@ -282,7 +297,7 @@ function run() {
     atlas.close();
     canvas.focus();
   };
-  const status = ["No road", "Open", "Flooded", "Road missing", "Obstructed", "Water receding"];
+  const status = ["No road", "Open", "Flooded", "Road missing", "Obstructed", "Rechecking"];
   const guidance = [
     "The island has no through road.",
     "The green diamond marks a low crossing. Pour water onto the road to interrupt deliveries.",
@@ -590,9 +605,8 @@ function run() {
       field.take(v);
       try {
         if (!pic.take(v)) {
-          settled = false;
           fail("Making room for more structures");
-          send({ t: "refresh" });
+          refresh();
           send({ t: "drawn", buffer: v.buffer }, [v.buffer]);
           requestAnimationFrame(frame);
           return;
@@ -627,6 +641,8 @@ function run() {
         want.y = h.ground + h.water + Math.min(10, 2 + want.far / 18);
       }
     }
+    // The first image needs all terrain and the final camera pose.
+    if (!settled) { requestAnimationFrame(frame); return; }
     const step = Math.min(gap, 60) / 1000, go = want.far * step * 0.9;
     const axis = (plus: string, minus: string) => Number(held.has(plus)) - Number(held.has(minus));
     const v = state.view;

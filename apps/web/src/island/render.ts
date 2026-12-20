@@ -239,7 +239,11 @@ export class Renderer {
       const limit = gl.getParameter(gl.MAX_3D_TEXTURE_SIZE) as number;
       if (needed > limit) throw Error("The island exceeds this graphics card’s capacity. Save and open a smaller island.");
       this.deep = Math.min(limit, Math.max(needed, this.deep * 2));
+      // A freed brick number can already belong to a different tile.
+      // Refresh only sends live tiles, so invalidate every old reference.
+      gl.deleteTexture(this.tex.P!);
       gl.deleteTexture(this.tex.V!);
+      this.make("P", gl.TEXTURE_3D, gl.R32UI, [t, Y / 8, t], gl.NEAREST, gl.NEAREST);
       this.make("V", gl.TEXTURE_3D, gl.R8UI, [512, 512, this.deep], gl.NEAREST, gl.NEAREST);
       if (gl.getError()) throw Error("The graphics card ran out of space. Try a smaller island with ?size=1024.");
       return false;

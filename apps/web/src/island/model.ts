@@ -98,7 +98,7 @@ export type V3 = readonly [number, number, number];
 export type Ray = readonly [number, number, number, number, number, number];
 export type Command =
   | { t: "start"; seed: number; shift: number; journey?: import("./journal").Journey }
-  | { t: "refresh" }
+  | { t: "refresh"; generation: number }
   | { t: "save" }
   | { t: "run"; rate: number }
   | { t: "act"; kind: number; x?: number; z?: number; stroke?: number }
@@ -110,6 +110,7 @@ export type Command =
   | { t: "drawn"; buffer: ArrayBuffer };
 export interface View {
   t: "view";
+  generation: number;
   /** Every array below, in one buffer that is handed back after drawing. */
   buffer: ArrayBuffer;
   blocks: number;
@@ -150,8 +151,15 @@ export function layout(v: { blocks: number; tiles: number; parts: number; beasts
 }
 
 /** Sand, soil and water land on the surface. Everything else acts where it was aimed. */
-export function brush(hit: ArrayLike<number>): [number, number, number] {
-  return [hit[0]! >> 8, Math.min(Y - 4, hit[1]! >> 8), hit[2]! >> 8];
+export function brush(hit: ArrayLike<number>, kind: number = Act.dig): [number, number, number] {
+  const x = hit[0]! >> 8, y = hit[1]! >> 8, z = hit[2]! >> 8;
+  // Face edits need the actual hit, even above the limit for terrain brushes.
+  if (kind === Act.remove) return [x, y, z];
+  if (kind >= Act.slab && kind <= Act.glass) {
+    if (hit[3] === 2) return [x + hit[4]!, y + hit[5]!, z + hit[6]!];
+    return [x, Math.round(hit[1]! / 256), z];
+  }
+  return [x, Math.min(Y - 4, y), z];
 }
 
 /** The time of day on the island. The sun is up for the first 5,040 of 7,200 ticks. */

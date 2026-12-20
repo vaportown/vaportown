@@ -17,7 +17,7 @@ impl W {
         if kind == 12 {
             let m = self.vox(x, y, z);
             if m != 0 && !open(m) {
-                self.put(x, y, z, 0)
+                self.clear_piece(x, y, z)
             } else if self.road(self.k(x, z)) > 0 {
                 self.pave(self.k(x, z), 0)
             } else {
@@ -56,6 +56,17 @@ impl W {
         }
     }
 
+    fn clear_piece(&mut self, x: i32, y: i32, z: i32) {
+        // Under a stone roof, clearing to zero would seal the tunnel.
+        if (24..=26).contains(&self.vox(x, y, z)) && y * U + U / 2 < self.rock[self.k(x, z)] as i32
+        {
+            self.put(x, y, z, CAVE);
+            self.pools.push(key(x, y, z));
+        } else {
+            self.put(x, y, z, 0);
+        }
+    }
+
     pub fn settle_builds(&mut self) {
         if self.workshop.pieces.is_empty() || (!self.workshop.changed && self.tick % 30 != 0) {
             return;
@@ -76,6 +87,7 @@ impl W {
             while i < group.len() {
                 let (x, y, z) = unkey(group[i]);
                 i += 1;
+                rests |= y == 0;
                 for (a, b, c) in [
                     (1, 0, 0),
                     (-1, 0, 0),
@@ -93,7 +105,7 @@ impl W {
                         if todo.remove(&key(p, q, r)) {
                             group.push(key(p, q, r))
                         }
-                    } else if (b < 0 && (m != 0 || self.solid(p, q, r)))
+                    } else if (b < 0 && (pool(m) > 0 || self.solid(p, q, r)))
                         || woody(m)
                         || m == STONE
                         || (16..24).contains(&m)
@@ -111,7 +123,7 @@ impl W {
             for &p in &group {
                 let (x, y, z) = unkey(p);
                 let m = self.vox(x, y, z);
-                self.put(x, y, z, 0);
+                self.clear_piece(x, y, z);
                 self.put(x, y - 1, z, m);
                 self.workshop.pieces.remove(&p);
                 self.workshop.pieces.insert(key(x, y - 1, z));
@@ -160,9 +172,12 @@ impl W {
         if !o.iter().chain(&d).all(|v| v.is_finite()) || d.iter().all(|v| v.abs() < 1e-8) {
             return None;
         }
-        let hi = [self.n as f32, Y as f32, self.n as f32];
-        let (mut t, mut end) = (0f32, 6000f32);
-        let mut normal = [0, 1, 0];
+        let o = o.map(f64::from);
+        let d = d.map(f64::from);
+        let hi = [self.n as f64, Y as f64, self.n as f64];
+        let (mut t, mut end) = (0f64, 6000f64);
+        let mut normal = [0; 3];
+        let mut step = [0; 3];
         for j in 0..3 {
             if d[j].abs() < 1e-8 {
                 if o[j] < 0. || o[j] >= hi[j] {
@@ -170,25 +185,46 @@ impl W {
                 }
                 continue;
             }
+            step[j] = if d[j] > 0. { 1 } else { -1 };
             let (a, b) = (-o[j] / d[j], (hi[j] - o[j]) / d[j]);
-            if a.min(b) > t {
+            if a.min(b) > t || a.min(b) == t && normal == [0; 3] {
                 t = a.min(b);
                 normal = [0; 3];
-                normal[j] = -d[j].signum() as i32;
+                normal[j] = -step[j];
             }
             end = end.min(a.max(b));
         }
-        let point = |t: f32| [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
+        if t >= end {
+            return None;
+        }
+        let point = |t: f64| [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
+        // A negative ray on a grid plane starts in the cell below it. From
+        // here on, move integer indices so shallow rays always make progress.
+        let start = point(t);
+        let mut cell = [0; 3];
+        for j in 0..3 {
+            let v = if step[j] < 0 {
+                start[j].ceil() - 1.
+            } else {
+                start[j].floor()
+            };
+            cell[j] = (v as i32).clamp(0, hi[j] as i32 - 1);
+            if normal == [0; 3] && start[j].fract() == 0. {
+                normal[j] = -step[j];
+            }
+        }
+        if normal == [0; 3] {
+            normal = [0, 1, 0];
+        }
         for _ in 0..(self.n * 2 + Y + 8) {
             if t >= end {
                 break;
             }
-            let cell = point(t + 0.0005).map(|v| v.floor() as i32);
             let [x, y, z] = cell;
             if !self.inside(x, y, z) {
                 break;
             }
-            let done = |t: f32, kind: i32, n: [i32; 3]| {
+            let done = |t: f64, kind: i32, n: [i32; 3]| {
                 let p = point(t);
                 let pos =
                     |j: usize| ((p[j] * 256.) as i32).clamp(cell[j] * 256, cell[j] * 256 + 255);
@@ -199,27 +235,23 @@ impl W {
                 return done(t, 2, normal);
             }
             let mut next = end;
-            let mut axis = 0;
+            let mut edge = [f64::INFINITY; 3];
             for j in 0..3 {
-                if d[j].abs() < 1e-8 {
-                    continue;
-                }
-                let v = ((cell[j] + (d[j] > 0.) as i32) as f32 - o[j]) / d[j];
-                if v < next {
-                    next = v;
-                    axis = j;
+                if step[j] != 0 {
+                    edge[j] = ((cell[j] + (step[j] > 0) as i32) as f64 - o[j]) / d[j];
+                    next = next.min(edge[j]);
                 }
             }
             if m == 0 {
-                let depth = |u: f32| {
+                let depth = |u: f64| {
                     let p = point(u);
                     let (g, l) = self.surfaces(
                         x,
                         z,
-                        (p[0] - x as f32).clamp(0., 1.),
-                        (p[2] - z as f32).clamp(0., 1.),
+                        (p[0] - x as f64).clamp(0., 1.) as f32,
+                        (p[2] - z as f64).clamp(0., 1.) as f32,
                     );
-                    (p[1] - l, (l > g) as i32)
+                    (p[1] - l as f64, (l > g) as i32)
                 };
                 let a = depth(t);
                 if a.0 <= 0. {
@@ -241,8 +273,17 @@ impl W {
                     lo = right;
                 }
             }
+            // An edge or corner advances every tied axis. Choose one face
+            // in x, y, z order for adjacent placement.
             normal = [0; 3];
-            normal[axis] = -d[axis].signum() as i32;
+            for j in 0..3 {
+                if edge[j] == next {
+                    cell[j] += step[j];
+                    if normal == [0; 3] {
+                        normal[j] = -step[j];
+                    }
+                }
+            }
             t = next;
         }
         None
@@ -272,6 +313,64 @@ mod checks {
         assert_eq!(&h[3..], &[2, -1, 0, 0]);
         assert!(w.pick([0.; 3], [f32::NAN; 3]).is_none());
     }
+    #[test]
+    fn shallow_negative_rays_cross_boundaries_without_revisiting_a_cell() {
+        let mut w = W::blank(1, 8);
+        w.put(239, 12, 232, STONE);
+        let h = w
+            .pick([240.25, 253., 232.31], [-0.005, -0.9999875, 0.])
+            .unwrap();
+        assert_eq!([h[0] >> 8, h[1] >> 8, h[2] >> 8], [239, 12, 232]);
+        assert_eq!(&h[3..], &[2, 0, 1, 0]);
+        w.put(255, 40, 4, STONE);
+        let h = w.pick([256., 40.5, 4.5], [-1., 0., 0.]).unwrap();
+        assert_eq!(&h[3..], &[2, 1, 0, 0]);
+        assert!(w.pick([256., 40.5, 4.5], [1., 0., 0.]).is_none());
+    }
+
+    #[test]
+    fn diagonal_ray_skips_cells_touching_only_the_corner() {
+        let mut w = W::blank(1, 8);
+        for (x, y, z) in [
+            (11, 10, 11),
+            (11, 10, 10),
+            (11, 11, 11),
+            (10, 11, 10),
+            (10, 11, 11),
+            (10, 10, 10),
+            (12, 12, 9),
+        ] {
+            w.put(x, y, z, STONE);
+        }
+        let h = w.pick([10.5, 10.5, 11.5], [1., 1., -1.]).unwrap();
+        assert_eq!([h[0] >> 8, h[1] >> 8, h[2] >> 8], [12, 12, 9]);
+        assert_eq!(&h[3..], &[2, -1, 0, 0]);
+    }
+
+    #[test]
+    fn empty_cave_lets_a_span_fall_without_erasing_the_pool() {
+        let mut w = W::blank(1, 8);
+        for x in 5..8 {
+            w.command(8, x, 10, 5, 1);
+            let k = w.k(x, 5);
+            w.rock[k] = (14 * U) as i16;
+            for y in 7..10 {
+                w.put(x, y, 5, CAVE);
+            }
+        }
+        w.put(6, 7, 5, POOL + 43);
+        let total = w.total();
+        for _ in 0..4 {
+            w.settle_builds();
+        }
+        for x in 5..8 {
+            assert_eq!(w.vox(x, 8, 5), 24);
+            assert_eq!(w.vox(x, 9, 5), CAVE);
+        }
+        assert_eq!(w.vox(6, 7, 5), POOL + 43);
+        assert_eq!(w.total(), total);
+    }
+
     #[test]
     fn cutting_a_support_drops_a_connected_span_without_losing_material() {
         let mut w = W::blank(1, 8);

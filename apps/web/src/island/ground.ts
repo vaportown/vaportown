@@ -16,6 +16,10 @@ export class Ground implements Terrain {
     this.blocks = new Array((side / blockSide) ** 2);
     this.cover = new Array(this.blocks.length);
   }
+  /** A refresh sends all columns but omits empty tiles. An interrupted
+   * deletion must disappear even if its delta never reached the page. */
+  clearTiles() { this.tiles.clear(); }
+
   take(v: View) {
     const bytes = new Uint8Array(v.buffer), words = new Uint32Array(v.buffer);
     for (let i = 0; i < v.blocks; i++) {

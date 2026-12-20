@@ -14,6 +14,7 @@ let core: Kernel | undefined,
   waiting = false,
   fresh = false,
   loading = true,
+  generation = 0,
   tickNumber = dawn,
   side = 0,
   cost = 0,
@@ -63,6 +64,7 @@ function show(w: Kernel) {
     survey: new Int32Array(w.memory.buffer, sample, 36).slice(),
     edits: edits.length,
     t: "view",
+    generation,
     buffer,
     ...size,
     stat,
@@ -148,6 +150,9 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
     ({ at, eye, ray } = data);
     fresh = true;
   }
+  // A restart during initial generation or save replay has no core yet.
+  // Tag the first complete stream even in that case.
+  if (data.t === "refresh") generation = data.generation;
   if (!core) return;
   if (data.t === "check") post({ t: "checked", drift: core.drift(), digest: core.digest() >>> 0 });
   if (data.t === "refresh") {
@@ -165,17 +170,7 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   if (data.t === "ticks") for (let i = 0; i < data.n; i++) tick(core);
   if (data.t === "paint") {
     const hit = pick(core, data.ray);
-    if (hit) {
-      let [x, y, z] = brush(hit);
-      if (data.kind >= Act.slab && data.kind <= Act.glass) {
-        if (hit[3] === 2) {
-          x += hit[4]!;
-          y += hit[5]!;
-          z += hit[6]!;
-        } else y = Math.round(hit[1]! / 256);
-      }
-      commit(data.kind, x, y, z, data.r, data.stroke);
-    }
+    if (hit) commit(data.kind, ...brush(hit, data.kind), data.r, data.stroke);
   }
   if (data.t === "act" || data.t === "paint") fresh = true;
 };

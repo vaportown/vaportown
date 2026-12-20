@@ -79,8 +79,46 @@ try {
   await ready();
   assert.equal(await page.locator("#place").textContent(), "Lantern Keys");
   assert.equal(await page.evaluate(() => window.island.state.view.edits), 0);
+
+  // Removing the last voxel in a brick sends one deletion. Interrupt that
+  // frame. Recovery streams occupied bricks, so the deletion must survive.
+  await page.goto(new URL("/world/?size=1024&seed=1&hold=1", url).href);
+  await ready();
+  const road = () => page.evaluate(() => window.island.fleet.terrain.voxel(252, 67, 232));
+  const ray = [252.5, 180, 232.5, 0, -1, 0];
+  assert.equal(await road(), 0);
+  await page.evaluate(ray => window.island.send({ t: "paint", kind: 8, r: 1, ray, stroke: 1 }), ray);
+  await page.waitForFunction(() => window.island.state.view.edits === 1);
+  assert.equal(await road(), 24, "the slab blocks traffic");
+  await page.evaluate(async ray => {
+    const { pic, state, send } = window.island;
+    const ext = pic.gl.getExtension("WEBGL_lose_context");
+    // Issue the deletion between camera requests, with no older view in flight.
+    while (state.frames % 3 !== 0) await new Promise(requestAnimationFrame);
+    send({ t: "paint", kind: 12, r: 1, ray, stroke: 2 });
+    ext.loseContext();
+    setTimeout(() => ext.restoreContext(), 700);
+  }, ray);
+  await page.waitForSelector("body:not(.ready)");
+  await ready();
+  await page.waitForFunction(() => window.island.state.view.edits === 2);
+  assert.equal(await road(), 0, "a removed slab cannot block traffic after graphics recovery");
+
+  // Force the renderer to outgrow a one-layer brick atlas. The indirection
+  // texture must be replaced with it, or old tiles can point at reused bricks.
+  const beforeGrowth = await check();
+  const oldMap = await page.evaluateHandle(() => window.island.pic.tex.P);
+  await page.evaluate(() => {
+    const { pic, send } = window.island;
+    pic.deep = 8;
+    send({ t: "gaze", at: [252, 67, 232], eye: pic.O, ray: null });
+  });
+  await page.waitForFunction(old => window.island.pic.tex.P !== old && document.body.classList.contains("ready"), oldMap);
+  await oldMap.dispose();
+  assert.deepEqual(await check(), beforeGrowth, "growing graphics storage preserves the simulation");
+  assert.equal(await road(), 0, "the crossing stays open after rebuilding graphics storage");
   assert.deepEqual(errors, []);
-  console.log("Pinch, paint, restart, restore, build, undo, three rides, and island transfer passed.");
+  console.log("Pinch, paint, restart, restore, build, undo, three rides, island transfer, interrupted removal, and atlas growth passed.");
 } finally {
   await browser.close();
 }
