@@ -54,6 +54,8 @@ async function follow(browser, phone) {
       await page.keyboard.press("Enter");
     }
     await page.waitForURL(origin + guide);
+    // The site navigation finishes loading above the guide.
+    await page.locator("#menu [data-route-placeholder]").waitFor({ state: "detached" });
     const choice = page.locator("section#choose-a-source");
     assert.match(await choice.innerText(), /On macOS or Linux,[\s\S]*vapor opencode[\s\S]*On Windows, use/);
     assert.match(await choice.innerText(), /No OpenRouter charges[\s\S]*OpenRouter charges you per request/);
@@ -70,8 +72,15 @@ async function follow(browser, phone) {
     if (phone) {
       const status = page.locator("#check-setup");
       assert.match(await status.innerText(), /Cancel or return from a setup error to keep your draft[\s\S]*Starting OpenCode closes the workspace/);
+      assert.match(await status.innerText(), /It doesn’t check your OpenRouter balance or list Ollama models/);
       const review = status.locator('a[href$="#budget"]');
-      await review.evaluate(link => link.closest("p").scrollIntoView({ block: "center", behavior: "instant" }));
+      const scope = status.locator("p").filter({ hasText: "The status command" });
+      await status.locator("p").filter({ hasText: "The openrouter field" })
+        .evaluate(p => p.scrollIntoView({ block: "center", behavior: "instant" }));
+      assert.ok(await scope.evaluate(p => {
+        const box = p.getBoundingClientRect();
+        return p.contains(document.elementFromPoint(box.x + box.width / 2, box.y + 4));
+      }), "Show the status limits below the navigation");
       await checkpoint(page, "status-phone", review);
       const setup = page.locator("#check-setup .setup-request");
       await setup.getByRole("button", { name: "Copy prompt" }).tap();
@@ -115,6 +124,11 @@ async function follow(browser, phone) {
       await choice.locator('a[href$="#ollama"]').press("Enter");
       await page.waitForURL(origin + guide + "#ollama");
       const local = page.locator("#ollama");
+      const instructions = await local.innerText();
+      assert.match(instructions, /If Vapor finds no local models[\s\S]*16,384 context tokens/);
+      assert.match(instructions, /Choose another local model\?[\s\S]*type y and press Enter to pick again/);
+      assert.match(instructions, /Vapor stops when that model can’t run[\s\S]*never falls back to OpenRouter/);
+      assert.match(instructions, /ollama ps to check the active context/);
       await checkpoint(page, "ollama", local.locator("h2"));
       await local.getByRole("button", { name: "Copy", exact: true }).press("Enter");
       assert.equal(await page.evaluate(() => window.copied), "vapor opencode --local");

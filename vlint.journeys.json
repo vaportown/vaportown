@@ -689,7 +689,7 @@
         },
         {
           "action": "Follow Ollama and copy the command.",
-          "expect": "The guide names the model requirements and copies only the local command.",
+          "expect": "The guide explains how to pick again, why a named model can stop, and how to check the active context. Copy gives only the local command.",
           "image": "ollama.png"
         },
         {
@@ -699,7 +699,7 @@
         },
         {
           "action": "Tap Set up OpenCode and check why OpenRouter may be unavailable.",
-          "expect": "The guide distinguishes a request in progress from a charge that requires review and offers a link to check it.",
+          "expect": "Status checks this computer without fetching a balance or a model list. The guide distinguishes a busy request from a charge that needs review and links to it.",
           "image": "status-phone.png"
         },
         {

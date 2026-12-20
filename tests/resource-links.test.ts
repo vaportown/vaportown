@@ -106,7 +106,13 @@ it("keeps OpenCode launch choices, approvals and costs discoverable before JavaS
     assert.match(format, /On macOS or Linux, open your project folder in a separate terminal/);
     assert.match(format, /On Windows, use/);
     assert.match(format, /Continue only on macOS or Linux/);
+    assert.match(format, /It doesn’t check your OpenRouter balance or list Ollama models/);
+    assert.match(format, /If Vapor finds no local models[\s\S]{0,120}16,384 context tokens/);
+    assert.match(format, /Choose another local model\?[\s\S]{0,30}press Enter to pick again/);
+    assert.match(format, /Vapor stops when that model can’t run/);
     assert.match(format, /A local session never falls back to OpenRouter/);
+    assert.match(format, /ollama ps[\s\S]{0,12}to check the active context/);
+    assert.doesNotMatch(format, /If the picker is empty/);
     assert.match(format, /vapor opencode logout`? to disconnect this computer/);
     assert.match(format, /OpenRouter API key in OpenCode with Vapor 0\.7\.76, signing out or upgrading won’t revoke it/);
     assert.match(format, /When you no longer need that key, remove it in/);

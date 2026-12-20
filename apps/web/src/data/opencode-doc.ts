@@ -31,7 +31,7 @@ export const OPENCODE_DOC: DocPage = {
       paragraphs: [
         `These commands use [Vapor CLI ${OPENCODE_CLI_VERSION}](${REPOS.vapor}/releases/tag/v${OPENCODE_CLI_VERSION}) on macOS or Linux with an ARM64 or x86-64 processor. If \`vapor --version\` shows an older release or the command is missing, use the [CLI installer](/harness#install).`,
         "When you see OpenCode during setup or on Vapor’s Pool screen, press `o` to open the chooser. Cancel or return from a setup error to keep your draft. Starting OpenCode closes the workspace. On older releases, save your draft before opening the chooser.",
-        "Check `installed` in the status output. If it says `false`, run `vapor opencode install` to install the client Vapor verifies. Check again for `true`.",
+        "The status command reads local settings. It doesn’t check your OpenRouter balance or list Ollama models. If `installed` is `false`, run `vapor opencode install` and check again for `true`.",
         "The `openrouter` field can stay `disconnected` for local work. A value of `saved` means this computer has a sign-in on file. It can expire.",
         `If \`busy\` is true, wait for sign-in, checkout or the request to finish and check again. If \`review_required\` is still true, [check the charge](${OPENCODE_GUIDE.path}#budget) before trying OpenRouter again. You can still choose Ollama.`,
       ],
@@ -46,7 +46,9 @@ export const OPENCODE_DOC: DocPage = {
       heading: "Run OpenCode with a local Ollama model",
       paragraphs: [
         "Start [Ollama](https://docs.ollama.com/) on this computer. Run `ollama list` to check your installed models, then choose one in Vapor. Check the model and folder before confirming.",
-        "If the picker is empty, install a local model that supports text completion, tools and at least 16,384 context tokens. Try the command again. A local session never falls back to OpenRouter.",
+        "If Vapor finds no local models, install one that supports text completion, tools and at least 16,384 context tokens. Run `vapor opencode --local` again.",
+        "If you see “Choose another local model?” type `y` and press Enter to pick again. If you named a model on the command line, Vapor stops when that model can’t run. A local session never falls back to OpenRouter.",
+        "Ollama can load a smaller context than the model supports. If your prompt is too long, run `ollama ps` to check the active context. Start a shorter conversation or increase the context in Ollama.",
         "Try asking “Which test covers checkout? Give me the file path and leave the files unchanged.” Review each request to read a file.",
       ],
       codeBlocks: [{ title: "Choose an installed model", lang: "bash", code: "vapor opencode --local" }],

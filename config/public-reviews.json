@@ -134,8 +134,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "The three revised passages name Vapor 0.7.80 in the OpenCode setup guide, its Markdown edition and llms-full.txt. The command parser accepts --version in both the 0.7.44 reference and the signed 0.7.80 CLI at ba996b94. Checked setup status with a fresh home, platform guidance and the copied request after clipboard refusal and retry on a 320 px screen. The other command passages and the general CLI pin are unchanged.",
-    "fingerprint": "a4712c580dddf8275fb03d3784b64d311e1681b732a255345a635add43e180c5"
+    "evidence": "Compared setup examples with the signed Vapor 0.7.81 client at 864030d0 and checked the version command against the general 0.7.44 reference. The three edited guide passages include HTML, Markdown and llms-full.txt. The setup request on the 320 px layout still copies only the platform check, the version and status commands and the optional verified client install. Reviewed the CLI and comparison links. The general CLI pin is unchanged.",
+    "fingerprint": "7c655a5ee33a35d1c5bb8ba1790ad3b2aa8a9bb50fc4fc06d7bccac1d6717df5"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-20",
-    "evidence": "Vapor 0.7.80 at ba996b94. Verified the signed ARM64 packages on macOS and Linux with OpenCode 2.6.4, isolated setup, cancellation, a pinned local model and tool review at 60 and 120 columns. The signed CLI read the Terminal-Bench 4.1.0 snapshot before sign-in. Two of three default revisions had scores. Only one met 57 percent before the funds check. Reviewed the chooser, retained draft, status fields, separate local and paid paths, receipt recovery and the older OpenRouter key. All eleven desktop and 320 px steps passed. No paid request ran.",
-    "fingerprint": "35fb0ceb97fa678cc188367bc283e81edcc254054c5bac8e8162864bdc4d89c9"
+    "evidence": "Checked 11 desktop and 320 px checkpoints, including the setup link, a clipboard refusal and recovery, the local command, OpenRouter charges and both review paths. The guide, direct and negotiated Markdown, and llms-full.txt name the local status limits, guided model choice, refusal on a named model and ollama ps for active context. Compared those steps with signed Vapor 0.7.81 at 864030d0 and isolated OpenCode 2.6.4 sessions. Verified that the public setup request leaves sign-in and spending to the person.",
+    "fingerprint": "5f2df4ef5001c2ab07cf63a712e21e10e20d526d12192a9d77fd89b5d1ff86a6"
   },
   "cli.platforms": {
     "assessment": "supported",

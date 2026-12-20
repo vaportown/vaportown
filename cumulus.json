@@ -1087,7 +1087,7 @@
     },
     "cli.opencode": {
       "statement": "On macOS and Linux, Vapor can start a supervised OpenCode session outside the subscription pool. Ollama uses installed weights without OpenRouter fallback. OpenRouter requests can incur separate charges. The weekly allowance applies to this computer and reserves estimates. Vapor can narrow Auto to measured model revisions using a published Terminal-Bench minimum.",
-      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Compare local sign-out with the separate OpenRouter key in Vapor 0.7.76. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs. Compare the benchmark output with the bundled snapshot and check the filter, the status fields for a busy wallet and a pending review, and the draft after canceling.",
+      "review": "Compare the release guide, supported installer targets, argument parser, model requirements, permission rules and spending prompts. Check status before and after preparing the client with an empty home. Compare local sign-out with the separate OpenRouter key in Vapor 0.7.76. Verify the homepage, CLI, README, comparison and setup guide distinguish direct OpenCode, local inference, OpenRouter charges and subscription handoffs. Compare the benchmark output with the bundled snapshot and check the filter, the status fields for a busy wallet and a pending review, and the draft after canceling. Verify what status checks locally. Compare an empty Ollama list, a second choice after a mismatch, a pinned model and a prompt that exceeds the active context.",
       "sources": [
         {
           "repository": "vapor-opencode",
@@ -1137,8 +1137,40 @@
           "repository": "vapor-opencode",
           "path": "crates/vapor/src/command/opencode/local.rs",
           "range": {
-            "start": "if !offline(details) || !supports(\"completion\") || !supports(\"tools\") {",
+            "start": "fn checked(&self, details: &Value) -> Result<Device, &'static str> {",
             "end": "let review = if parameters.is_some_and(|n| n >= 32_000_000_000) {"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/local.rs",
+          "range": {
+            "start": "pub(super) async fn select(pin: Option<&str>) -> Result<Option<Device>, String> {",
+            "end": "if !confirm(\"Choose another local model? [y/N]\")? {"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/local.rs",
+          "range": {
+            "start": "async fn list() -> Result<Vec<Installed>, &'static str> {",
+            "end": "return Err(MISSING);"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode/local.rs",
+          "range": {
+            "start": "pub(super) async fn rejection(response: Response<Incoming>) -> &'static str {",
+            "end": "return \"This prompt exceeds Ollama's active context. Run ollama ps to check the size. Start a shorter conversation or increase the context in Ollama.\";"
+          }
+        },
+        {
+          "repository": "vapor-opencode",
+          "path": "crates/vapor/src/command/opencode.rs",
+          "range": {
+            "start": "fn confirm(message: &str) -> Result<bool, String> {",
+            "end": ".is_some_and(|value| matches!(value.to_ascii_lowercase().as_str(), \"y\" | \"yes\")))"
           }
         },
         {
@@ -1203,7 +1235,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const OPENCODE_CLI_VERSION = \"0.7.80\";"
+          "line": "export const OPENCODE_CLI_VERSION = \"0.7.81\";"
         }
       ],
       "mentions": [
@@ -1236,7 +1268,11 @@
         "Each Terminal-Bench score belongs",
         "Models without a score can’t qualify",
         "vapor opencode benchmarks",
-        "vapor opencode --min-terminal-score 57"
+        "vapor opencode --min-terminal-score 57",
+        "check your OpenRouter balance or list Ollama models",
+        "Choose another local model?",
+        "Vapor stops when that model can’t run",
+        "check the active context"
       ],
       "terms": [
         "OpenRouter",
