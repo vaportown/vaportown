@@ -88,10 +88,11 @@ struct Design {
 impl Design {
     fn facade(&self, b: &mut Frame, floor: i32, floors: i32) {
         let (city, style, wall, accent) = (self.city, self.style, self.wall, self.accent);
-        let tower = style == 3;
+        let apartment = style == 4;
+        let tower = style == 3 || apartment;
         let shop = style == 1;
         let works = style == 2;
-        let r = if tower && 3 * floor < 2 * floors { 7i32 } else { 6 };
+        let r = if tower && !apartment && 3 * floor < 2 * floors { 7i32 } else { 6 };
         let frame = if works {
             IRON
         } else if tower {
@@ -122,6 +123,8 @@ impl Design {
                     }
                     let m = if a == r {
                         frame
+                    } else if apartment {
+                        if y == 0 || a % 4 == 2 { wall } else { pane }
                     } else if tower {
                         // Spiral ribbons, limestone piers, glass belts or sun shades.
                         match city {
@@ -162,7 +165,12 @@ impl Design {
                     b.face(side, u, y, r, m);
                 }
                 if tower {
-                    if r < 7 && (city == 4 || floor % 5 == 0) {
+                    if apartment && floor > 0 && a < 6 && (floor + side) % 2 == 0 {
+                        // Alternating loggias wrap the residential tower.
+                        b.face(side, u, 0, 7, TRIM);
+                        b.face(side, u, 1, 7, if a % 3 == 0 { accent } else { GLASS });
+                        b.face(side, u, 2, 7, accent);
+                    } else if r < 7 && (city == 4 || floor % 5 == 0) {
                         b.face(side, u, 5, r + 1, accent);
                     }
                     continue;
@@ -420,7 +428,7 @@ pub(super) fn build(
     floors: i32,
     seed: u32,
 ) {
-    if !(1..=4).contains(&city) || style > 3 || floors < 1 || !(0..=floors).contains(&floor) {
+    if !(1..=4).contains(&city) || style > 4 || floors < 1 || !(0..=floors).contains(&floor) {
         return;
     }
     let variant = hash(x, z, seed);
@@ -1056,9 +1064,9 @@ mod tests {
     #[test]
     fn each_floor_keeps_the_four_piers_and_does_not_claim_the_next_storey() {
         for city in 1..=4 {
-            for style in 0..4 {
+            for style in 0..if city == 3 { 5 } else { 4 } {
                 let mut w = W::blank(1, 8);
-                let floors = if style == 3 { 24 } else { 4 };
+                let floors = if style >= 3 { 24 } else { 4 };
                 for f in 0..=floors {
                     build(&mut w, city, 128, 70, 128, style, f, floors, city.wrapping_mul(2053) + style);
                     if f < floors {

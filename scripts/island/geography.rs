@@ -422,7 +422,30 @@ fn level(i: usize, len: usize, a: Site, b: Site, style: u8) -> i32 {
     }
 }
 
-fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32) {
+// SoMa shares downtown's depot. Mission Bay shares the Mission's. The two
+// grids start at their northwest corners and retain the 48-column pitch
+// on both maps, including where they meet the older neighborhoods.
+pub(super) fn grids(sites: &[Site], scale: i32, metro: bool) -> Vec<(usize, Site, bool)> {
+    let mut grids: Vec<_> = sites.iter().enumerate().map(|(i, &s)| (i, s, false)).collect();
+    if metro {
+        for (d, x, z, a, b) in [(0, 432, 560, 192, 48), (4, 576, 640, 48, 144)] {
+            let s = Site { x: x * scale, z: z * scale, a: a * scale, b: b * scale, y: sites[d].y };
+            grids.push((d, s, true));
+        }
+    }
+    grids
+}
+
+// Rise in terraces only over the streets. Each interior 31-by-31 block
+// stays level and every street leaving a district meets its original grade.
+fn terrace(s: Site, dx: i32, dz: i32) -> i32 {
+    let inset = (s.a - dx.abs()).min(s.b - dz.abs()).max(0);
+    let rise = (inset + 9) / 48;
+    let ramp = ((inset + 9) % 48).min(18) * U / 18;
+    (rise * U + ramp - U / 2) * 2
+}
+
+fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
     let count = w.n * w.n;
     let mut deck = vec![0i16; count];
     let mut dist = vec![255u8; count];
@@ -481,9 +504,11 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32) {
         }
         w.town.routes.push(route);
     }
-    for &s in sites {
-        for dz in -s.b - 7..=s.b + 7 {
-            for dx in -s.a - 7..=s.a + 7 {
+    for (district, s, extension) in grids(sites, scale, metro) {
+        let hill = metro && matches!(district, 2 | 3 | 5 | 6);
+        let (left, top) = if extension { (0, 0) } else { (-s.a, -s.b) };
+        for dz in top - 7..=s.b + 7 {
+            for dx in left - 7..=s.a + 7 {
                 let k = w.k(s.x + dx, s.z + dz);
                 let grid = |i: i32| ((i + 24).rem_euclid(48) - 24).abs();
                 let (u, v) = (grid(dx), grid(dz));
@@ -520,7 +545,31 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32) {
                 };
                 w.town.road[k] = code;
                 bridge[k] = 0;
-                deck[k] = (s.y * U) as i16;
+                deck[k] = (s.y * U + if hill { terrace(s, dx, dz) } else { 0 }) as i16;
+            }
+        }
+    }
+    if metro {
+        // A second freight path keeps Mission Bay connected during a closure
+        // on the inland route. Both run over the same graded park strip.
+        let line = (560 * scale..=640 * scale).map(|z| w.k(576 * scale, z)).collect();
+        w.town.routes.push(Route { from: 0, to: 4, line, blocked: 0 });
+        for z in 608 * scale..=640 * scale {
+            let rise = ((z - 608 * scale) * U / 8).min(U) + (U - (640 * scale - z) * U / 8).max(0);
+            for x in 432 * scale - 7..=624 * scale + 7 {
+                let k = w.k(x, z);
+                let dx = ((x + 24).rem_euclid(48) - 24).abs();
+                let dz = (z - 608 * scale).min(640 * scale - z);
+                let d = dx.min(dz);
+                w.town.road[k] = match d {
+                    0 if dx.max(dz) > 10 && (x + z) % 14 < 7 => 2,
+                    0..=5 if (8..=10).contains(&dx.max(dz)) && d % 2 == 0 => 6,
+                    0..=5 => 1,
+                    6..=7 => 7,
+                    _ => 8,
+                };
+                deck[k] = (sites[0].y * U + rise) as i16;
+                bridge[k] = 0;
             }
         }
     }
@@ -556,7 +605,7 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32) {
     w.town.pipes.retain(|&(a, b)| road[a] == 0 && road[b] == 0 && w.wat[a] > 0 && w.wat[b] > 0);
 }
 
-pub(super) fn lay(w: &mut W, city: u32) -> Vec<Site> {
+pub(super) fn lay(w: &mut W, city: u32, metro: bool) -> Vec<Site> {
     let scale = (w.n / 1024) as i32;
     assert!(matches!(w.n, 1024 | 2048));
     let blocks = match city {
@@ -571,7 +620,10 @@ pub(super) fn lay(w: &mut W, city: u32) -> Vec<Site> {
         .collect();
     w.town.road = vec![0; w.n * w.n];
     relief(w, city, scale);
-    roads(w, &sites, city, scale);
+    roads(w, &sites, city, scale, metro);
+    if metro {
+        promenade(w, scale);
+    }
     for &link in network(city) {
         if link.6 == ROAD {
             continue;
@@ -585,6 +637,7 @@ pub(super) fn lay(w: &mut W, city: u32) -> Vec<Site> {
 // Structural details use the same solid materials as the city buildings.
 // A cable or railing follows consecutive samples even on a curved deck.
 const STEEL: u8 = 28;
+const GLASS: u8 = 20;
 const VERMILION: u8 = 30;
 const LIMESTONE: u8 = 31;
 const LAMP: u8 = 21;
@@ -595,6 +648,39 @@ fn strut(w: &mut W, a: Voxel, b: Voxel, m: u8) {
     for i in 0..=n {
         let along = |p, q| (p * (n - i) + q * i + n / 2) / n;
         w.put(along(a.0, b.0), along(a.1, b.1), along(a.2, b.2), m);
+    }
+}
+
+// A planted promenade and a stepped steel footbridge over the freight road.
+fn promenade(w: &mut W, scale: i32) {
+    let (cx, z) = (576 * scale, 624 * scale);
+    for x in (432 * scale + 24..624 * scale).step_by(48) {
+        if (x - cx).abs() > 24 {
+            w.garden(x - 6, 72, z);
+            w.garden(x + 6, 72, z);
+        }
+    }
+    for dx in -23i32..=23 {
+        let x = cx + dx;
+        let h = 72 + ((24 - dx.abs()) / 2).min(8);
+        strut(w, (x, h, z - 3), (x, h, z + 3), LIMESTONE);
+        let truss = 85 + (8 - dx.abs()) / 3;
+        if dx.abs() <= 8 {
+            strut(w, (x, truss, z - 3), (x, truss, z + 3), if dx % 4 == 0 { STEEL } else { GLASS });
+        }
+        for side in [z - 3, z + 3] {
+            if dx.abs() >= 8 {
+                strut(w, (x, 72, side), (x, h, side), STEEL);
+            }
+            w.put(x, h + 1, side, STEEL);
+            w.put(x, h + 2, side, if dx % 6 == 0 { LAMP } else { VERMILION });
+            if dx.abs() <= 8 {
+                w.put(x, truss, side, VERMILION);
+                if dx % 4 == 0 {
+                    strut(w, (x, h + 1, side), (x, truss, side), VERMILION);
+                }
+            }
+        }
     }
 }
 
@@ -722,7 +808,7 @@ fn crossing(w: &mut W, path: &[Point], style: u8, scale: i32) {
 fn harbors_have_open_routes_level_lots_and_a_skiff_channel() {
     for city in 1..=4 {
         let mut w = W::blank(1, 10);
-        let sites = lay(&mut w, city);
+        let sites = lay(&mut w, city, false);
         let start = sites[0];
         let (x, z, yaw) = w.moor(start.x - 40, start.z);
         let (dx, dz) = match yaw {

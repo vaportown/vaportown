@@ -10,7 +10,15 @@ fn w() -> &'static mut W { unsafe { WORLD.as_mut().expect("call start first") } 
 #[cfg(not(cities))]
 #[no_mangle] pub extern "C" fn start(seed: u32, shift: u32) { unsafe { WORLD = None; WORLD = Some(Box::new(W::new(seed, shift))) } }
 #[cfg(cities)]
-#[no_mangle] pub extern "C" fn start(seed: u32, shift: u32, city: u32) { unsafe { WORLD = None; WORLD = Some(Box::new(W::city(seed, shift, city))) } }
+#[no_mangle] pub extern "C" fn start(seed: u32, shift: u32, city: u32, metro: u32) { unsafe { WORLD = None; WORLD = Some(Box::new(W::city_version(seed, shift, city, metro == 1))) } }
+#[cfg(cities)]
+#[no_mangle] pub extern "C" fn civic(elapsed: u32, housing: u32, crews: u32, reserve: u32, expand: u32, pressure: i32, demand: i32) {
+    w().civic(elapsed, housing, crews, reserve, expand, pressure, demand)
+}
+#[cfg(cities)]
+#[no_mangle] pub extern "C" fn future(years: u32) { w().future(years) }
+#[cfg(cities)]
+#[no_mangle] pub extern "C" fn pulse() -> *const i32 { w().pulse().as_ptr() }
 #[cfg(cities)]
 #[no_mangle] pub extern "C" fn urban() -> *const i32 { w().urban_report().as_ptr() }
 #[no_mangle] pub extern "C" fn drainage(after: u32) { w().town.drain_after = after }

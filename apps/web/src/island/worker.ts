@@ -4,6 +4,7 @@
 // The island lives here, away from the page. When a device is too slow, its clock
 // slows down and the page stays responsive. No tick is ever skipped.
 import { dawn, playback, type Journey, type Edit } from "./journal";
+import { Metropolis } from "./metropolis";
 import { Act, beastInts, brush, layout, partBytes, roofBytes, Stat, ticksPerSecond, unit, urbanInts, type Command, type Kernel, type Ray, type Reply, type V3, type View } from "./model";
 
 const post = (data: Reply, transfer: Transferable[] = []) => self.postMessage(data, { transfer });
@@ -22,6 +23,8 @@ let core: Kernel | undefined,
   eye: V3 = [0, 0, 0],
   ray: Ray | null = null;
 let edits: Edit[] = [];
+let metro: Metropolis | undefined;
+let seek: { launches: number; until: number } | undefined;
 const spare: ArrayBuffer[] = [];
 
 const pick = (w: Kernel, ray: Ray) => (w.pick(...ray) ? new Int32Array(w.memory.buffer, w.hit(), 7).slice() : null);
@@ -76,6 +79,7 @@ function show(w: Kernel) {
     cost,
   };
   if (w.urban) view.urban = new Int32Array(w.memory.buffer, w.urban(), urbanInts).slice();
+  metro?.view(view);
   loading = view.left;
   fresh = loading || w.pending() > 0;
   waiting = true;
@@ -84,8 +88,17 @@ function show(w: Kernel) {
 
 function tick(w: Kernel) {
   const t = performance.now();
-  w.step();
+  if (metro) metro.step();
+  else w.step();
   tickNumber++;
+  if (seek && metro) {
+    const launched = metro.people.report().launches > seek.launches;
+    if (launched || tickNumber >= seek.until) {
+      rate = 0;
+      seek = undefined;
+      post({ t: "stopped", launched });
+    }
+  }
   cost = performance.now() - t;
   fresh = true;
 }
@@ -98,9 +111,9 @@ function loop() {
   owed = rate && !loading ? Math.min(owed + ((now - last) / 1000) * ticksPerSecond * rate, rate * 2) : 0;
   last = now;
   const stop = now + 28;
-  while (owed >= 1 && performance.now() < stop) {
+  while (rate && !loading && (seek || owed >= 1) && performance.now() < stop) {
     tick(w);
-    owed--;
+    owed = Math.max(0, owed - 1);
   }
   if ((fresh || loading) && !waiting) show(w);
   setTimeout(loop, rate ? 4 : 16);
@@ -111,9 +124,11 @@ async function start(seed: number, shift: number, journey?: Journey, city = 0) {
   const file = await fetch(url).then((res) => (res.ok ? res.arrayBuffer() : null)).catch(() => null);
   if (!file) throw Error(`The ${city ? "city" : "island"} did not download. Reload to try again.`);
   const w = (await WebAssembly.instantiate(file)).instance.exports as unknown as Kernel;
-  w.start(seed, shift, city);
+  const modern = city === 3 && (!journey || !!journey.history);
+  w.start(seed, shift, city, +modern);
+  if (modern) metro = new Metropolis(w, seed);
   if (journey) {
-    const advance = playback(w, journey);
+    const advance = playback(w, journey, metro);
     let count = 0;
     for (;;) {
       const stop = performance.now() + 80;
@@ -144,7 +159,10 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
     });
     return;
   }
-  if (data.t === "run") rate = data.rate;
+  if (data.t === "run") {
+    rate = data.rate;
+    if (!rate) seek = undefined;
+  }
   if (data.t === "drawn") {
     waiting = false;
     if (spare.length < 2) spare.push(data.buffer);
@@ -157,13 +175,22 @@ self.onmessage = ({ data }: MessageEvent<Command>) => {
   // Tag the first complete stream even in that case.
   if (data.t === "refresh") generation = data.generation;
   if (!core) return;
-  if (data.t === "check") post({ t: "checked", drift: core.drift(), digest: core.digest() >>> 0 });
+  // Run the same physical steps as Rush, yielding between batches. A
+  // manual pause cancels the search, even when the city cannot launch.
+  if (data.t === "seek" && metro && rate) {
+    seek = { launches: metro.people.report().launches, until: tickNumber + 1350 };
+  }
+  if (data.t === "check") post({ t: "checked", drift: core.drift(), digest: (core.digest() ^ (metro?.digest() ?? 0)) >>> 0 });
   if (data.t === "refresh") {
     core.refresh();
     loading = true;
     fresh = true;
   }
-  if (data.t === "save") post({ t: "journal", tick: tickNumber, edits });
+  if (data.t === "save") post({ t: "journal", tick: tickNumber, edits, ...(metro ? { history: metro.history } : {}) });
+  if (metro && (data.t === "policy" || data.t === "year")) {
+    if (!metro.apply({ tick: tickNumber, edits: edits.length, change: data.t === "policy" ? data.policy : "year" })) post({ t: "limit" });
+    fresh = true;
+  }
   const commit = (kind: number, x: number, y: number, z: number, r: number, stroke?: number) => {
     if (!core || (kind !== Act.wind && (x < 0 || z < 0 || x >= side || z >= side)) || y < 0 || y > 255) return;
     core.command(kind, x, y, z, r);
