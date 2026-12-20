@@ -59,7 +59,7 @@ if (captured) {
   document.title = "A 3D scan in motion · Vapor World";
   byId("character").textContent = "3D scan";
   byId("alternate").textContent = names[shapeOf(saved()?.shape ?? 0).body]!;
-  byId<HTMLAnchorElement>("other").href = "/world/";
+  byId<HTMLAnchorElement>("other").href = "/world/characters/";
   byId("motion").textContent = "Squats in four seconds";
   byId("amplitude").textContent = "Depth";
   byId("title").textContent = "How the scan moves";

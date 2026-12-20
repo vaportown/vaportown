@@ -1,18 +1,18 @@
 # How the characters move
 
-[Open the character study](https://vapor.town/world/). Click the cube count and choose **Blink**. Drag the divider to move between a triangle mesh and a grid of oriented cubes at the same instant. **Landing** shows the calf simulation at frame 228. Step backward and forward, then switch off **Secondary motion**.
+[Open the character study](https://vapor.town/world/characters/). Click the cube count and choose **Blink**. Drag the divider to move between a triangle mesh and a grid of oriented cubes at the same instant. **Landing** shows the calf simulation at frame 228. Step backward and forward, then switch off **Secondary motion**.
 
-[Inspect the belt at 256](https://vapor.town/world/#m2.8.3.1.0.1.0.0.77.0.100.190.55.18.31). Choose **Form** for the blue fitting model, **Clothes** for the shirt and jeans, then **Belt**. Turn the character and check the back. The camera and frame stay fixed when you change layers. **Outfit** restores the scarf, belt, boots and jewelry.
+[Inspect the belt at 256](https://vapor.town/world/characters/#m2.8.3.1.0.1.0.0.77.0.100.190.55.18.31). Choose **Form** for the blue fitting model, **Clothes** for the shirt and jeans, then **Belt**. Turn the character and check the back. The camera and frame stay fixed when you change layers. **Outfit** restores the scarf, belt, boots and jewelry.
 
-[Inspect the crouch from the side](https://vapor.town/world/#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0). Turn Mira slightly to see both thighs. Switch between **Form**, **Clothes** and **Outfit** on frame 138. To return to this angle, click the cube count and choose **Crouch**. It keeps the selected layers.
+[Inspect the crouch from the side](https://vapor.town/world/characters/#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0). Turn Mira slightly to see both thighs. Switch between **Form**, **Clothes** and **Outfit** on frame 138. To return to this angle, click the cube count and choose **Crouch**. It keeps the selected layers.
 
-[Open the standing scan](https://vapor.town/world/?model=scan). Choose **Face** and **Split** to inspect the mesh and cubes together. For a repeatable contact, open the cube count and choose **Calf test**. Compare **Full**, **Half** and **Off** on the same frame. Then reduce **Depth** to zero to compare the response while standing. The subject link switches between the editable character and the scan.
+[Open the standing scan](https://vapor.town/world/characters/?model=scan). Choose **Face** and **Split** to inspect the mesh and cubes together. For a repeatable contact, open the cube count and choose **Calf test**. Compare **Full**, **Half** and **Off** on the same frame. Then reduce **Depth** to zero to compare the response while standing. The subject link switches between the editable character and the scan.
 
-The page has its own [HTML entry](../../apps/web/world/index.html) and [client](../../apps/web/src/world/). It uses the site's static assets. It needs no account, API, room, database, or third-party asset request. Copy pose link encodes the frame, camera and appearance as bounded integers in the URL fragment. The link opens paused. It carries no model bytes. The optional query parameter `model=scan` selects the scan. Editable characters share the Mira kit. The worker fetches the small Theo offset file on first use.
+The page has its own [HTML entry](../../apps/web/world/characters/index.html) and [client](../../apps/web/src/world/). It uses the site's static assets. It needs no account, API, room, database, or third-party asset request. Copy pose link encodes the frame, camera and appearance as bounded integers in the URL fragment. The link opens paused. It carries no model bytes. The optional query parameter `model=scan` selects the scan. Editable characters share the Mira kit. The worker fetches the small Theo offset file on first use.
 
 ## Edit your character
 
-Click **Edit** beside the name. **Build** switches between Mira and [Theo](https://vapor.town/world/#m3.8.0.1.0.1.0.0.77.0.100.330.145.18.31.jj4i000ih). Try the shoulders, chest, waist, hips, thighs and upper arms. **Form preview** shows an untextured mannequin with the same proportions. **Face** and **Hair** bring the camera closer. Try [Mira with twin buns](https://vapor.town/world/#m3.10.1.1.0.1.0.0.77.0.100.-400.27.18.31.e5rkae3xg) or [Theo with curls](https://vapor.town/world/#m3.10.1.1.0.1.0.0.77.0.100.-400.27.18.31.mgldi0qc1). Drag to turn the character.
+Click **Edit** beside the name. **Build** switches between Mira and [Theo](https://vapor.town/world/characters/#m3.8.0.1.0.1.0.0.77.0.100.330.145.18.31.jj4i000ih). Try the shoulders, chest, waist, hips, thighs and upper arms. **Form preview** shows an untextured mannequin with the same proportions. **Face** and **Hair** bring the camera closer. Try [Mira with twin buns](https://vapor.town/world/characters/#m3.10.1.1.0.1.0.0.77.0.100.-400.27.18.31.e5rkae3xg) or [Theo with curls](https://vapor.town/world/characters/#m3.10.1.1.0.1.0.0.77.0.100.-400.27.18.31.mgldi0qc1). Drag to turn the character.
 
 **Shuffle** varies the selected character. Switch between the starting bodies to compare your two drafts. **Reset** restores the selected one. **Done** returns to the original camera, detail and clothing layers. **Remember on this device** saves only the chosen shape and colors when you choose **Done**. To remove the saved character, open it, clear the setting and choose **Done**. An explicit pose link always takes precedence. The scan has its own controls.
 
@@ -26,7 +26,7 @@ npm run build
 node scripts/serve-cloud-journeys.mjs
 ```
 
-Open the printed loopback address followed by `/world`. In another terminal at the site root, set `VAPOR_URL` to the printed address. The walkthrough uses a synthetic clipboard. Set `OUT_DIR` to a temporary directory to save screenshots.
+Open the printed loopback address followed by `/world/characters/`. In another terminal at the site root, set `VAPOR_URL` to the printed address. The walkthrough uses a synthetic clipboard. Set `OUT_DIR` to a temporary directory to save screenshots.
 
 ```sh
 node --import tsx --test tests/pbt/world.test.ts tests/dst/world.test.ts
