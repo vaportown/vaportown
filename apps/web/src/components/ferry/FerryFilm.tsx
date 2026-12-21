@@ -20,6 +20,7 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
   const canvas = useRef<HTMLCanvasElement>(null);
   const artist = useRef<ReturnType<typeof printShop>>(undefined);
   const clock = useRef({ shot, take, time: 0 });
+  const painted = useRef({ shot, choice, time: Number.NaN });
 
   useEffect(() => {
     const view = canvas.current;
@@ -36,7 +37,17 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
     let ticket = 0;
     let visible = false;
     let current = true;
-    const draw = () => paint(reel.time, shot, choice);
+    // A pause reconnects the observers. Neither initial callback needs to
+    // repaint an unchanged scene, even when the same tab is shown again.
+    const draw = () => {
+      if (!visible || document.hidden) return;
+      const last = painted.current;
+      if (last.shot === shot && last.choice === choice && last.time === reel.time) return;
+      paint(reel.time, shot, choice);
+      last.time = reel.time;
+      last.shot = shot;
+      last.choice = choice;
+    };
     const tick = (now: number) => {
       if (!current || !visible || stopped() || document.hidden) return;
       if (!previous || now - previous >= 1000 / 30 - 1) {
@@ -65,6 +76,7 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
       if (view.width !== width || view.height !== height) {
         view.width = width;
         view.height = height;
+        painted.current.time = Number.NaN;
       }
       draw();
     };

@@ -45,14 +45,39 @@ async function motion(page, demo) {
   await playing(true);
   await button("Replay").click();
   await playing(true);
-  assert.equal(new Set(await frames(film)).size, 2);
-  await button("Pause").click();
-  await playing(false);
-  assert.equal(new Set(await frames(film)).size, 1);
-  await button("Resume").click();
-  await playing(true);
-  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-  await playing(false);
+  // Watch the original canvas from before Pause until the tab is offscreen.
+  // Matching pixels alone would let repeated, identical repaints pass.
+  const probe = await film.evaluateHandle(canvas => {
+    const surface = canvas.getContext("2d");
+    const draw = surface.drawImage;
+    let live = 0, stopped = 0;
+    surface.drawImage = function (...args) {
+      if (canvas.dataset.playing === "true") live++;
+      else stopped++;
+      return draw.apply(this, args);
+    };
+    return () => {
+      delete surface.drawImage;
+      return { live, stopped };
+    };
+  });
+  let counts;
+  try {
+    assert.equal(new Set(await frames(film)).size, 2);
+    await button("Pause").click();
+    await playing(false);
+    assert.equal(new Set(await frames(film)).size, 1);
+    await button("Resume").click();
+    await playing(true);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await playing(false);
+    await frames(film);
+  } finally {
+    counts = await probe.evaluate(finish => finish());
+    await probe.dispose();
+  }
+  assert.ok(counts.live > 0, "Replay should draw the scene.");
+  assert.equal(counts.stopped, 0, "Pause and leaving the viewport should stop drawing.");
   await demo.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await playing(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
