@@ -3,7 +3,7 @@
 
 import { districtCenter, skylines } from "./atlas";
 import { bayCapacity, bayStops, bayView, landings, phases, taxiLoad } from "./bay";
-import { companyPins, identity } from "./company-pins";
+import { identity } from "./company-art";
 import { colonyNames, firstPolicy, launchPower, type CivicPolicy } from "./civic-types";
 import type { Ground } from "./ground";
 import { bayOffset, clock, Stat, type View } from "./model";
@@ -52,14 +52,9 @@ export function sanFrancisco(field: Ground, game: {
   const scenes: SkySubject[] = ["colony", "lina", "taxi", "launch"];
   const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const bay = (v: View, angle = 0) => bayView(v.urban!, field.side, innerWidth / innerHeight, angle, landing);
-  const pins = companyPins(field, i => {
-    search.value = "";
-    filterCompanies();
-    select(i);
-  });
   const search = input("company-search");
   const shown = offices.map((_, i) => i);
-  let street = false, namesOn = true, landing = 0;
+  let street = false, landing = 0;
   const officePose = (i: number, v: View) => addressView(i, field, v.urban!, street, innerWidth / innerHeight);
   const showPage = (id: string) => {
     page = id;
@@ -166,10 +161,6 @@ export function sanFrancisco(field: Ground, game: {
     change({ tempo: policy.tempo === 16 && game.playing() ? 4 : 16 });
     if (!game.playing()) game.pause();
   };
-  node("names").onclick = () => {
-    namesOn = !namesOn;
-    node("names").setAttribute("aria-pressed", String(namesOn));
-  };
   node("companies").onclick = () => { showPage("offices"); open(); };
   node("street").onclick = () => {
     if (typeof shot === "number") select(shot, false, 0, !street);
@@ -218,7 +209,7 @@ export function sanFrancisco(field: Ground, game: {
   for (const [i, place] of offices.entries()) {
     const row = document.createElement("article"), b = document.createElement("button");
     const title = document.createElement("strong"), caption = document.createElement("small");
-    title.append(identity(i), companyName(i));
+    title.append(identity(offices[i]!.name), companyName(i));
     caption.textContent = place.address + " · " + place.area;
     b.append(title, caption);
     b.dataset.address = String(i);
@@ -377,7 +368,6 @@ export function sanFrancisco(field: Ground, game: {
     return pose;
   }
 
-  return { dialog, stop, frame, update, pins, resetPolicy: () => begin(game.view()),
-    get labels() { return namesOn && shot === undefined && !dialog.open; },
+  return { dialog, stop, frame, update, resetPolicy: () => begin(game.view()),
     get space() { return shot === "earth"; } };
 }

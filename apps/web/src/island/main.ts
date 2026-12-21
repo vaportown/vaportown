@@ -117,6 +117,8 @@ function run() {
   };
   const checkpoint = key + ".before-year";
   const expanded = cityEdition(city, journey) === 2;
+  let region: Awaited<ReturnType<typeof import("./region/region").region>> | undefined;
+  let loadingRegion = false;
   if (!city) {
     byId("to-sf").hidden = false;
     byId("to-sf").onclick = () => visit(seed, "", 3);
@@ -689,6 +691,7 @@ function run() {
     e.preventDefault();
   };
   addEventListener("keydown", e => {
+    if (region?.active) return;
     if (e.metaKey || e.ctrlKey || e.altKey) held.clear();
     if (e.metaKey || e.ctrlKey || e.altKey || notes.open || atlas.open || life?.dialog.open || !settled) return;
     const n = Number(e.key), key = e.key.toLowerCase();
@@ -785,6 +788,40 @@ function run() {
   }
 
   // ---- frames ----
+  const regionButton = byId<HTMLButtonElement>("to-region");
+  function workshop() {
+    region?.activate(false);
+    canvas.focus();
+    pic.cut();
+  }
+  async function openRegion() {
+    if (loadingRegion) return;
+    loadingRegion = regionButton.disabled = true;
+    regionButton.textContent = "Loading…";
+    try {
+      if (!region) {
+        const module = await import("./region/region");
+        region = await module.region(seed, () => !!rate, () => pace(rate ? 0 : 1), workshop);
+      }
+      if (life?.dialog.open || notes.open || atlas.open || fleet?.mounted) return;
+      release();
+      life?.stop();
+      choose(-1);
+      sound.quiet();
+      region.activate(true);
+    } catch {
+      workshop();
+      toast("Bay Area map unavailable. Choose Bay Area to retry.");
+    } finally {
+      loadingRegion = regionButton.disabled = false;
+      regionButton.textContent = "Bay Area";
+    }
+  }
+  if (expanded) {
+    regionButton.hidden = false;
+    regionButton.onclick = openRegion;
+    if (!journey && !params.has("view") && params.get("map") !== "workshop") void openRegion();
+  }
   const fixed = Number(new URLSearchParams(location.search).get("detail"));
   const ratio = Math.min(devicePixelRatio || 1, 2.5), start = firstStep(innerWidth * innerHeight * ratio * ratio, small), sharpen = sharpness(start);
   pic.detail = fixed > 0 && fixed <= 1 ? fixed : steps[start]!;
@@ -844,6 +881,17 @@ function run() {
     const step = Math.min(gap, 60) / 1000, go = want.far * step * 0.9;
     const axis = (plus: string, minus: string) => Number(held.has(plus)) - Number(held.has(minus));
     const v = state.view;
+    if (region?.active && v) {
+      if (state.frames++ % 6 === 0) life?.update(v);
+      try { region.frame(step, v); }
+      catch (err) {
+        console.error(err);
+        workshop();
+        toast("The map stopped drawing. Choose Bay Area to retry.");
+      }
+      requestAnimationFrame(frame);
+      return;
+    }
     const ahead = rate ? Math.min(1, ((now - arrived) / 1000) * ticksPerSecond * rate) : 0;
     const target = v && life?.frame(v, ahead);
     if (target) {
@@ -896,7 +944,6 @@ function run() {
 
     if (!life?.space) {
       pic.draw(now, ahead, field);
-      if (life && v?.urban) life.pins(pic, v.urban, life.labels && !menu && !fleet?.mounted && !facts.open && !notes.open && !atlas.open);
       if (pic.cost) keep(state.gpu, pic.cost);
     }
     if (state.view && state.frames++ % 6 === 0) {
@@ -911,5 +958,5 @@ function run() {
   pace(new URLSearchParams(location.search).has("hold") ? 0 : 1);
   send({ t: "start", seed, shift, ...(city ? { city } : {}), ...(journey ? { journey } : {}) });
   requestAnimationFrame(frame);
-  Object.assign(window, { island: { state, get pic() { return pic; }, get fleet() { return fleet; }, send, want } });
+  Object.assign(window, { island: { state, get pic() { return pic; }, get fleet() { return fleet; }, get region() { return region; }, send, want } });
 }

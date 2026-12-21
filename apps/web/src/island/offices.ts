@@ -13,15 +13,6 @@ export function companyName(i: number) {
   return name + (status === "observed" ? "" : " · " + status);
 }
 
-export function companyColor(i: number) {
-  const palette: Record<string, string> = {
-    OpenAI: "#0b7562", Cursor: "#3e4457", Salesforce: "#076eb5", Anthropic: "#a44728",
-    NVIDIA: "#477111", Databricks: "#bf4136", Google: "#255ccc", "Scale AI": "#654aa3",
-    Uber: "#22252b", GitHub: "#41305a", Adobe: "#bb2724", Airbnb: "#bd3857",
-  };
-  return palette[offices[i]!.name] ?? ["#28626a", "#5f4989", "#8f4a30", "#265181", "#783953"][i % 5]!;
-}
-
 function parcel(i: number, field: Ground, u: Int32Array) {
   const { base, dx, dz } = offices[i]!, scale = field.side / 1024;
   const origin = base === 9 ? { x: 432 * scale, z: 560 * scale }
