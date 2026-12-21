@@ -107,6 +107,8 @@ async function run(width,height) {
     await wait(()=>document.body.matches(".ready.regional.globe") && window.island?.region?.active);
     await frame("globe");
     console.log(width,"globe");
+    const ids = await page.locator("[id]").evaluateAll(nodes=>nodes.map(node=>node.id));
+    assert.equal(new Set(ids).size,ids.length);
     if (!touch) {
       const center = await page.evaluate(()=>window.island.region.globe.center.lon);
       await page.mouse.move(width/2,height/2);
@@ -189,6 +191,19 @@ async function run(width,height) {
       await wait(()=>!document.body.matches(".globe") && !document.querySelector("#gazetteer").open);
       assert.ok(await page.evaluate(()=>window.island.region.controls.range<40));
     }
+    // Earth and the Workshop both offer a random choice. Each button must
+    // keep its own action when the player switches between the two maps.
+    await click("#globe");
+    await press(page.getByRole("button",{name:"Surprise me"}));
+    await wait(()=>document.body.matches(".regional:not(.globe)") &&
+      document.querySelector("#locality").textContent!=="Earth");
+    await click("#workshop");
+    await click("#atlas");
+    const seed=page.locator("#seed");
+    await seed.fill("");
+    await press(page.getByRole("button",{name:"New seed"}));
+    assert.ok(await seed.evaluate(field=>field.checkValidity()));
+    assert.equal(await page.locator("body.regional").count(),0);
     assert.deepEqual(errors,[]);
     console.log(width,"San Juan recovered",rebuilt,"structures and returned to San Francisco");
   } catch (error) {

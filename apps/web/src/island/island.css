@@ -672,7 +672,7 @@ body.regional main { display: none; }
 #earth-tools { position:fixed; bottom:max(4vh,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:grid; gap:7px; justify-items:center; text-align:center; font-size:13px; width:max-content; max-width:95vw; text-shadow:0 1px 3px black,0 0 6px #102631; }
 #earth-tools strong { font-size:16px; }
 #earth-tools div { display:flex; gap:8px; }
-#region #shuffle { background:var(--mint); color:#102631; }
+#region #surprise { background:var(--mint); color:#102631; }
 body.globe :is(#region-bottom,#scale-legend,#weather,#firms) { display:none; }
 body.globe #region #skyline-home { display:none; }
 body.globe #region #region-camera { bottom:50%; transform:translateY(50%); }
