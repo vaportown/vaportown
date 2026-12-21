@@ -18,9 +18,23 @@ const browser = process.argv.includes("--webkit")
   : await chromium.launch({args:["--enable-unsafe-swiftshader",
     ...(process.env.GPU ? ["--enable-gpu", "--use-angle="+process.env.GPU] : [])]});
 
+// Closing this page before starting the journey frees both WebGL
+// contexts and keeps unfinished imagery requests out of the next page.
+async function styleLink(){
+  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  try{
+    await page.goto(new URL("/world/?style=oil",base).href,{timeout:90000});
+    await page.waitForFunction(()=>document.body.matches(".ready.regional.globe") &&
+      window.island?.region?.active,undefined,{timeout:90000});
+    assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"true");
+    assert.equal(await page.evaluate(()=>window.island.region.renderer.getContext().getError()),0);
+  }finally{await page.close();}
+}
+
 async function run(width,height) {
   const touch = width < 500;
   const page = await browser.newPage({viewport:{width,height},hasTouch:touch});
+  if(process.argv.includes("--webkit"))page.setDefaultTimeout(90000);
   const errors = [], cells = [];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",m=>{
@@ -37,7 +51,7 @@ async function run(width,height) {
     const sample = await page.evaluate(async ()=>{
       for (let i=0;i<4;i++) await new Promise(requestAnimationFrame);
       const {renderer,controls} = window.island.region;
-      const cutOff = Array.from(document.querySelectorAll("#region-camera button,#region-top button"))
+      const cutOff = Array.from(document.querySelectorAll("#region-camera button,#region-top button,#sky-tools button"))
         .filter(b=>{
           const {top,left,bottom,right,width} = b.getBoundingClientRect();
           return width && (left<0 || top<0 || bottom>innerHeight || right>innerWidth);
@@ -129,6 +143,11 @@ async function run(width,height) {
     await page.goto(url.href);
     await wait(()=>document.body.matches(".ready.regional.globe") && window.island?.region?.active);
     await frame("globe");
+    assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"false");
+    if(touch)await page.emulateMedia({reducedMotion:"reduce"});
+    await click("#oil");
+    assert.equal(new URL(page.url()).searchParams.get("style"),"oil");
+    await frame("oil-globe");
     console.log(width,"globe");
     const ids = await page.locator("[id]").evaluateAll(nodes=>nodes.map(node=>node.id));
     assert.equal(new Set(ids).size,ids.length);
@@ -151,6 +170,10 @@ async function run(width,height) {
       await retry;
     }
     await city("Shanghai",31.235,121.502);
+    assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"true");
+    await click("#oil");
+    assert.equal(new URL(page.url()).searchParams.get("style"),"natural");
+    await frame("natural");
     const range = await page.evaluate(()=>window.island.region.controls.range);
     await click("#zoom-in");
     await wait(r=>window.island.region.controls.range<r,range);
@@ -189,6 +212,10 @@ async function run(width,height) {
       const direct=new URL(url.href);
       direct.searchParams.set("lat","37.77625");
       direct.searchParams.set("lon","-122.4327");
+      // Local data is optional. A failed download must not trap the
+      // player when zooming out of the district to the globe.
+      await page.route("**/world-data/mobility-SanFrancisco.bin",
+        route=>route.fulfill({status:503,body:""}),{times:1});
       await page.goto(direct.href);
       await wait(()=>document.body.matches(".regional.ready") && window.island.region.active);
       const {global,x,z}=await page.evaluate(()=>{
@@ -198,7 +225,8 @@ async function run(width,height) {
       assert.equal(global,false);
       assert.ok(Math.abs(x+2881)<10 && Math.abs(z-2636)<10);
       await frame("direct");
-      await click("#globe");
+      await wait(()=>document.querySelector("#map-status").textContent.includes("Retry"));
+      await page.evaluate(()=>{window.island.region.controls.range=219000;});
       await wait(()=>document.body.matches(".globe"));
       await page.keyboard.press("m");
       await wait(()=>document.querySelector("#gazetteer").open);
@@ -232,6 +260,7 @@ async function run(width,height) {
 }
 
 try {
+  await styleLink();
   await run(1280,800);
   await run(320,568);
 } finally {

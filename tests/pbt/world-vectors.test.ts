@@ -86,6 +86,18 @@ const project = (lon:number,lat:number) => ({
 });
 const decode = (layers:Layers) => decodeVectorTile(14,8192,8192,project,tile(layers));
 
+it("carries dedicated paths outside the surveyed cities without sending runners onto steps or private ways",async()=>{
+  const path={class:"path",subclass:"path"};
+  const mapped=await decode({transportation:[
+    road([0,0],[120,20],path),
+    road([0,5],[120,25],{...path,subclass:"cycleway",oneway:1}),
+    road([0,10],[120,30],{...path,access:"private"}),
+    road([0,30],[120,50],{...path,subclass:"steps"}),
+    road([0,20],[120,40],{...path,brunnel:"tunnel"}),
+  ]});
+  assert.deepEqual(mapped.paths.map(p=>[p.kind,p.points.length,p.oneway]),[["run",4,false],["cycle",4,true]]);
+});
+
 it("stitches roads across adjacent tiles, pairs names with bearings, and skips tunnels", async () => {
   await fc.assert(fc.asyncProperty(fc.integer({min:1,max:4095}), async y => {
     const left = road([4160,y],[3000,y],{brunnel:"bridge"});

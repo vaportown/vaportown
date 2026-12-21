@@ -7,6 +7,8 @@ import { overviewTile, surfaces, vectorTile } from "./vectors";
 import type { Relief } from "./relief";
 import { distanceSquared, type Building, type BuildingsSource } from "./buildings";
 import type { Road, RoadsSource } from "./roads";
+import {Mobility,nearPaths} from "./mobility";
+import type {Clock} from "./local-time";
 import { Neighborhoods } from "./neighborhoods";
 import type { Venue } from "./venues";
 import { foot } from "./architecture";
@@ -106,6 +108,7 @@ export class WorldMap {
   private streets=new Index<Road>();
   private overview=new Map<string,Awaited<ReturnType<typeof overviewTile>>>();
   readonly district=new Neighborhoods();
+  readonly mobility=new Mobility();
   private venues=new Index<Venue>();
   private lots=new Index<Building>();
   private vectors=new Map<number,{mask:Uint8Array|undefined;data:Vector}>();
@@ -132,6 +135,11 @@ export class WorldMap {
   // needs the detailed vector tiles for venues and mapped materials.
   constructor(private relief?:Relief){if(!relief)this.origin=tangent(-122.4,37.8);}
   get projection(){return this.origin.project;}
+  paths(x:number,z:number,radius:number,clock:Clock){
+    const local=this.mobility.paths(x,z,radius,clock);
+    if(local.length)return local;
+    return nearPaths(Array.from(this.vectors.values()).flatMap(v=>v.data.paths),x,z,radius,clock);
+  }
   parks(x:number,z:number,radius:number){
     const local=this.district.nearby(x,z,radius);
     if(!local.length)for(const {data} of this.vectors.values())for(const p of data.parks)
@@ -147,10 +155,10 @@ export class WorldMap {
     }
     return local;
   }
-  get pending(){return this.district.pending||this.wanted.some(t=>!t.wide && !this.loaded(t)&&!this.failed.has(t.id));}
-  get incomplete(){return this.wanted.some(t=>this.failed.has(t.id));}
+  get pending(){return this.district.pending||this.mobility.pending||this.wanted.some(t=>!t.wide && !this.loaded(t)&&!this.failed.has(t.id));}
+  get incomplete(){return this.district.failed||this.mobility.failed||this.wanted.some(t=>this.failed.has(t.id));}
   get ready(){return this.wanted.filter(t=>t.vector && !t.wide).every(t=>this.loaded(t));}
-  retry(){this.failed.clear();this.plan="";}
+  retry(){this.district.retry();this.mobility.retry();this.failed.clear();this.plan="";}
   position(x:number,z:number){
     const p=this.origin.inverse(x,z);
     p.lon=wrap(p.lon);
@@ -158,7 +166,7 @@ export class WorldMap {
   }
   stop(){
     this.generation++;
-    this.district.stop();
+    this.district.stop();this.mobility.stop();
     this.inflight.forEach(c=>c.abort());
     this.inflight.clear();
     this.wanted=[];
@@ -167,7 +175,7 @@ export class WorldMap {
   focus(p:Position){
     this.stop();
     this.origin=tangent(p.lon,p.lat);
-    this.district.clear();
+    this.district.clear();this.mobility.clear();
     this.vectors.clear();
     this.overview.clear();
     this.chartVersion++;
@@ -269,7 +277,7 @@ export class WorldMap {
     if(this.plan!==plan){
       this.plan=plan;
       const p=this.position(x,z);
-      if(range<4200)this.district.update(p,this.origin.project,()=>{
+      if(range<4200)for(const layer of [this.district,this.mobility])layer.update(p,this.origin.project,()=>{
         this.dirty=true;
         this.lastChange=performance.now();
       });

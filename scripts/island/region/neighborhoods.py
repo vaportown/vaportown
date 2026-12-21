@@ -91,5 +91,6 @@ def extract(root, city):
     print(city, len(shops), len(parks), len(walls), output.stat().st_size, flush=True)
 
 
-for name in sys.argv[2:] or bounds:
-    extract(Path(sys.argv[1]), name)
+if __name__ == '__main__':
+    for name in sys.argv[2:] or bounds:
+        extract(Path(sys.argv[1]), name)

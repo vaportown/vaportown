@@ -18,6 +18,9 @@ import { City } from "./blocks";
 import { Earth } from "./earth";
 import { updateRoofMap } from "./roof-map";
 import { lighting } from "./daylight";
+import { ActiveTravel } from "./active-travel";
+import { Transit } from "./transit";
+import { Oil,oilPreference } from "./oil";
 import { Traffic } from "./streets";
 import { landmarks } from "./landmarks";
 import { district, districts, town, towns } from "./districts";
@@ -70,6 +73,25 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   let demandTime=-1;
   const canvas=node<HTMLCanvasElement>("panorama");
   const renderer=new T.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,powerPreference:"high-performance"});
+  const brush=node<HTMLButtonElement>("oil");
+  let oil:Oil|undefined;
+  function paint(on:boolean){
+    if(on)oil??=new Oil();
+    else {oil?.dispose();oil=undefined;}
+    brush.setAttribute("aria-pressed",String(on));
+  }
+  const preference="world.finish";
+  let saved:string|null=null;
+  try{saved=localStorage.getItem(preference);}catch{}
+  paint(oilPreference(params.get("style"),saved));
+  brush.onclick=()=>{
+    paint(!oil);
+    const style=oil?"oil":"natural";
+    try{localStorage.setItem(preference,style);}catch{}
+    const url=new URL(location.href);
+    url.searchParams.set("style",style);
+    history.replaceState(history.state,"",url);
+  };
   const camera=new T.PerspectiveCamera(47,1,.2,20000);
   const scene=new T.Scene();
   const horizon=new T.Color(0xc0d7e1);
@@ -115,6 +137,11 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     controls.deck=(x,z)=>city.deck(x,z);
     controls.obstacle=b=>city.obstacle(b);
     const traffic=new Traffic(roads,terrain,buildings);
+    traffic.mobility=detailMap.mobility;
+    const trails=new ActiveTravel(roads,terrain,buildings);
+    trails.paths=(x,z,r)=>detailMap.paths(x,z,r,local);
+    const transit=world?undefined:new Transit(terrain);
+    if(transit)transit.deck=(x,z)=>city.deck(x,z);
     traffic.parks=(x,z,radius)=>detailMap.parks(x,z,radius);
     traffic.hubs=(x,z,radius)=>detailMap.nearby(x,z,radius).map(v=>{
       const intensity=v.hours?Number(openAt(v.hours,local)):
@@ -122,18 +149,19 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
         venueLight(v.use,local.hour,local.weekday);
       return {...v,intensity};
     });
-    traffic.deck=(r,x,z)=>city.deck(x,z,r);
+    trails.deck=traffic.deck=(r,x,z)=>city.deck(x,z,r);
     const ground=(x:number,z:number)=>Math.max(0,terrain.height(x,z));
     const group=new T.Group();
-    group.add(earth,city,traffic);
+    group.add(earth,city,traffic,trails);
+    if(transit)group.add(transit);
     if(!world) group.add(landmarks(ground));
-    return {world,ground,earth,city,traffic,controls,group,roads,detailMap};
+    return {world,ground,earth,city,traffic,trails,transit,controls,group,roads,detailMap};
   }
   let bay=Array.isArray(initial)?environment(initial):undefined;
   let relief=Array.isArray(initial)?undefined:initial;
   let abroad=relief?environment(new WorldMap(relief)):undefined;
   let layer=(bay??abroad)!;
-  let {world,ground,earth,city,traffic,controls,group,roads,detailMap}=layer;
+  let {world,ground,earth,city,traffic,trails,transit,controls,group,roads,detailMap}=layer;
   scene.add(group);
   let revision=-1,trip=0,loading=false;
   let lastName="",nameX=Infinity,nameZ=Infinity;
@@ -153,16 +181,17 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   function switchTo(target:typeof layer){
     if(layer===target)return;
     controls.active=false;
-    detailMap.stop();tides.stop();footfall.stop();
+    detailMap.stop();transit?.stop();tides.stop();footfall.stop();
     scene.remove(group);
     earth.stop();
     layer=target;
-    ({world,ground,earth,city,traffic,controls,group,roads,detailMap}=layer);
+    ({world,ground,earth,city,traffic,trails,transit,controls,group,roads,detailMap}=layer);
     controls.active=opened && !globe.active;
     revision=-1;
     scene.add(group);
   }
   function setGlobe(on:boolean){
+    if(globe.active!==on)oil?.depart();
     globe.active=on;
     controls.active=opened && !on;
     document.body.classList.toggle("globe",on);
@@ -173,7 +202,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     node("photo-credit").hidden=true;
     if(on) {
       earth.stop();
-      detailMap.stop();tides.stop();footfall.stop();
+      detailMap.stop();transit?.stop();tides.stop();footfall.stop();
       loadBook();
       weather.feed.stop();
       label("locality","Earth");
@@ -233,7 +262,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
       setGlobe(false);
       earth.stop();
       world!.focus(p);
-      traffic.reset();
+      traffic.reset();trails.reset();
       tides.stop();footfall.stop();
       city.refresh(true);
       destination=p;
@@ -251,6 +280,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const find=node<HTMLInputElement>("find-place");
   const dest=node("region-list");
   function jump(x:number,z:number,range:number,y=ground(x,z)+5,yaw=-.55,pitch=.62){
+    oil?.depart();
     frameCount=0;
     demandTime=-1;
     Object.assign(controls,{x,z,range,y,yaw,pitch,orbiting:false,cruising:false});
@@ -381,7 +411,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     controls.active=on && !globe.active;
     document.body.classList.toggle("globe",on && globe.active);
     if(!on){
-      trip++;loading=false;message("");earth.stop();detailMap.stop();tides.stop();footfall.stop();weather.feed.stop();globe.suspend();
+      trip++;loading=false;message("");earth.stop();detailMap.stop();transit?.stop();tides.stop();footfall.stop();weather.feed.stop();globe.suspend();
       for(const id of ["weather-menu","source-menu"])node<HTMLDialogElement>(id).close();
     }
     document.body.classList.toggle("regional",on);
@@ -400,14 +430,20 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
         nameX=x;nameZ=z;
       }
       label("locality",lastName);
-      if(!loading&&(!again||again===retryMap)){
-        if(world.incomplete) message("Partial map · Retry",retryMap);
-        else message(world.pending?"Loading map…":"");
-      }
     }else{
       const area=district(x,z)?.name??town(x,z)?.name??"Bay Area";
       label("locality",range>6500?"San Francisco Bay":area.split("/")[0]!);
     }
+    if(!loading&&(!again||again===retryMap)){
+      if(detailMap.incomplete) message("Partial map · Retry",retryMap);
+      else message(world&&detailMap.pending?"Loading map…":"");
+    }
+    const near=range<1300&&traffic.counters.some(q=>(x-q.x)**2+(z-q.z)**2<365**2);
+    const source=footfall.counts.length?(near?footfall.description:""):
+      footfall.description || (near?surveySource(position()):"");
+    label("activity-status",source || "Pedestrian activity estimated from nearby places and local time");
+    label("transit-status",transit?.description??"");
+    node("transit-status").hidden=!transit?.description;
     label("road-label",range<900?roads.nearest(x,z,70)?.name??"":"");
     node("glide").setAttribute("aria-pressed",String(cruising));
     node("circle").setAttribute("aria-pressed",String(orbiting));
@@ -428,7 +464,8 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     }
     if(globe.active){
       label("position",coordinates(globe.focus));
-      globe.draw(renderer);
+      if(oil)oil.draw(renderer,()=>globe.draw(renderer),.6,true);
+      else globe.draw(renderer);
       label("photo-credit",globe.sourced?"NASA GIBS":"");
       node("photo-credit").hidden=!globe.sourced;
       return;
@@ -439,8 +476,9 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     controls.update(dt);
     const {x,y,z,range}=controls;
     const p=position();
-    if(!loading && !again && range>=218000){controls.range=130000;void showGlobe();}
-    if(!loading && !again && ((world && Math.hypot(x,z)>62000)||(!world&&(x< -78000||x>110000||z< -102000||z>118000)))){
+    const canTravel=!loading&&(!again||again===retryMap);
+    if(canTravel && range>=218000){controls.range=130000;void showGlobe();}
+    else if(canTravel && ((world && Math.hypot(x,z)>62000)||(!world&&(x< -78000||x>110000||z< -102000||z>118000)))){
       const {yaw,pitch}=controls;
       void travel(p,range).then(()=>Object.assign(controls,{yaw,pitch}));
       return;
@@ -449,7 +487,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     if(revision!==detailMap.revision){
       revision=detailMap.revision;
       if(world)earth.reset();
-      city.refresh();traffic.invalidate();
+      city.refresh();traffic.invalidate();trails.invalidate();
       if(list.open)results();
     }
     if(world){
@@ -469,10 +507,9 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
       traffic.counters=obs.map(o=>({...detailMap.projection(o.lon,o.lat),rate:o.perMinute}))
         .filter(q=>(x-q.x)**2+(z-q.z)**2<600**2);
       if(footRevision!==footfall.revision||Math.abs(slot-demandTime)>5)traffic.demandChanged();
-      footRevision=footfall.revision;demandTime=slot;
-      const source=surveySource(p);
+      if(Math.floor(slot/60)!==Math.floor(demandTime/60))trails.invalidate();
       label("clock-status",local.time+" · "+local.zone.replaceAll("_"," "));
-      label("activity-status",footfall.description || (traffic.counters.length?source:"") || "Pedestrian activity estimated from nearby places and local time");
+      footRevision=footfall.revision;demandTime=slot;
     }
     const conditions=weather.current;
     const fog=conditions?.fogAmount??0;
@@ -500,9 +537,12 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     city.update(x,z,range);
     updateRoofMap(city,x,z,range,night);
     traffic.update(x,z,range,elapsed,night,city.terraces,conditions?.rainAmount??0);
+    trails.update(x,z,range,elapsed,night,conditions?.rainAmount??0);
+    transit?.update(x,z,range,weather.time,night,elapsed);
     if(frameCount++%4===0) info();
     flight.update(x,z,range,elapsed,city,conditions,night,tide);
-    renderer.render(scene,camera);
+    if(oil)oil.draw(renderer,()=>renderer.render(scene,camera),night,!city.pending&&!detailMap.pending);
+    else renderer.render(scene,camera);
   }
   if(start)await travel(start);
   else if(bayFirst)visit(tour??visits[0]!);
@@ -513,6 +553,6 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     else await showGlobe();
   }
   activate(false);
-  return {activate,frame,renderer,weather,globe,get controls(){return controls;},get earth(){return earth;},get city(){return city;},get active(){return opened;},
+  return {activate,frame,renderer,weather,globe,get trails(){return trails;},get transit(){return transit;},get traffic(){return traffic;},get controls(){return controls;},get earth(){return earth;},get city(){return city;},get active(){return opened;},
     get overviewReady(){return world?world.chartReady:earth.overviewReady;}};
 }

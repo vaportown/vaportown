@@ -54,7 +54,7 @@ function run() {
   const small = matchMedia("(pointer: coarse)").matches, shift = shiftOf(location.search, small), side = 2 ** shift;
   const params = new URLSearchParams(location.search);
   // Keep explicit island seeds, save links, and Workshop deep links intact.
-  const planet = !params.size || params.get("map") === "earth" ||
+  const planet = !params.size || (params.size===1 && params.has("style")) || params.get("map") === "earth" ||
     (params.has("lat") && params.has("lon")) || (params.has("city") && !cityId(location.search));
   const field = new Ground(side), seed = seedOf(location.search), city = cityId(location.search) || (planet ? 3 : 0);
   const key = saveKey(seed, shift, city);
