@@ -12,11 +12,14 @@ import type { Road } from "./roads";
 type Project = (lon: number, lat: number) => { x: number; z: number };
 type Point = { x: number; y: number };
 type Props = VectorTileFeature["properties"];
-export const surfaces=["grass","forest","sand","farm","paved","pitch"] as const;
+export const surfaces=["grass","forest","sand","farm","paved","pitch",
+  "meadow","scrub","wetland","mangrove","heath","rock","ice","vineyard","orchard"] as const;
 type Land=typeof surfaces[number];
 export interface VectorData {
   roads: Road[]; buildings: Building[]; water: number[][][];
   venues:Venue[];
+  waterways:{width:number;points:number[]}[];
+  pools:Set<number[][]>;
   parks:Park[];
   paths:TravelPath[];
   sea:Set<number[][]>;
@@ -24,14 +27,27 @@ export interface VectorData {
 }
 
 function surface(p:Props):Land|undefined {
+  // https://openmaptiles.org/docs/schema/#landcover
+  // Subclasses retain the habitat even under a coarse grass/wood label.
+  switch(p.subclass || p.class){
+    case "vineyard":case "orchard":return (p.subclass || p.class) as Land;
+    case "meadow":case "grassland":return "meadow";
+    case "scrub":case "shrubbery":return "scrub";
+    case "tundra":case "fell":case "heath":return "heath";
+    case "mangrove":return "mangrove";
+    case "marsh":case "reedbed":case "bog":case "swamp":case "saltmarsh":case "tidalflat":return "wetland";
+    case "scree":case "bare_rock":return "rock";
+    case "glacier":case "ice_shelf":return "ice";
+  }
   switch(p.class){
+    case "wetland":case "rock":case "ice":return p.class;
     case "wood": case "forest": return "forest";
     case "sand": case "beach": return "sand";
-    case "grass": case "grassland": case "park": case "garden": case "meadow":
+    case "grass": case "park": case "garden":
     case "cemetery": case "village_green": case "recreation_ground": return "grass";
     case "pitch": case "playground": case "fitness_station": case "track": return "pitch";
     case "dog_park":return "grass";
-    case "farmland": case "orchard": case "vineyard": return "farm";
+    case "farmland": return "farm";
     case "parking": case "apron": case "runway": case "taxiway": return "paved";
   }
 }
@@ -200,7 +216,8 @@ function bounds(points: number[]) {
 }
 
 function roadKind(p: Props): Road["kind"] | undefined {
-  if (p.indoor || p.brunnel === "tunnel" || Number(p.layer) < 0) return;
+  if (p.indoor || p.brunnel === "tunnel" || Number(p.layer) < 0 ||
+      (p.class==="path" && !p.brunnel && Number(p.level))) return;
   switch (p.class) {
     case "motorway": case "trunk": return p.ramp ? "ramp" : "motorway";
     case "primary": case "secondary": case "tertiary": return p.ramp ? "ramp" : "arterial";
@@ -211,8 +228,30 @@ function roadKind(p: Props): Road["kind"] | undefined {
 }
 const widths = { motorway:11, arterial:9, street:6, service:4, ramp:5, path:2 };
 
+// OpenMapTiles folds private and no into access=no. More specific tags
+// may open a path to only one mode. Keep the surface for restricted ways.
+// https://openmaptiles.org/docs/schema/#transportation
+const restricted=(tag:Props[string]|undefined)=>tag==="no" || tag==="private" || tag===false ||
+  tag==="customers" || tag==="use_sidepath" || tag==="dismount";
+const allowed=(tag:Props[string]|undefined)=>tag==="yes" || tag==="designated" || tag==="permissive";
+function roadDetails(p:Props,kind:Road["kind"]){
+  const noCars=restricted(p.access);
+  const cycleway=kind==="path" && p.subclass==="cycleway";
+  const noWalk=restricted(p.foot) || ((noCars || cycleway) && !allowed(p.foot));
+  const bike=kind==="path" && (cycleway || p.bicycle==="designated") &&
+    !restricted(p.bicycle) && (!noCars || allowed(p.bicycle));
+  const details:Pick<Road,"oneway"|"noCars"|"noWalk"|"surface"|"cycleway">={};
+  if(noCars)details.noCars=true;
+  if(noWalk)details.noWalk=true;
+  if(cycleway)details.cycleway=true;
+  if(p.surface==="paved" || p.surface==="unpaved")details.surface=p.surface;
+  if(p.oneway===1 || p.oneway===-1)details.oneway=p.oneway;
+  return {details,bike};
+}
+
 function appendSegment(roads: Road[], a: Point, b: Point, edge: number,
-  at: Project, kind: Road["kind"], bridge: boolean, name: string, detail: boolean) {
+  at: Project, kind: Road["kind"], bridge: boolean, name: string, detail: boolean,
+  details:ReturnType<typeof roadDetails>["details"]) {
   let lo = 0, hi = 1;
   for (const axis of ["x","y"] as const) {
     const v = a[axis], d = b[axis]-v;
@@ -227,7 +266,10 @@ function appendSegment(roads: Road[], a: Point, b: Point, edge: number,
   if (lo >= hi) return;
   const dx = b.x-a.x, dy = b.y-a.y;
   let p = at(a.x + dx*lo, a.y + dy*lo), q = at(a.x + dx*hi, a.y + dy*hi);
-  if (p.x > q.x) [p,q] = [q,p];
+  if (p.x > q.x) {
+    [p,q] = [q,p];
+    if(details.oneway)details={...details,oneway:details.oneway===1?-1:1};
+  }
   const length = Math.hypot(q.x-p.x,q.z-p.z);
   if (length < .1) return;
   if (detail && length > 4000) throw invalid();
@@ -235,9 +277,32 @@ function appendSegment(roads: Road[], a: Point, b: Point, edge: number,
   let x1 = p.x, z1 = p.z;
   for (let i = 1; i <= n; i++) {
     const x2 = p.x + (q.x-p.x)*i/n, z2 = p.z + (q.z-p.z)*i/n;
-    roads.push({x1,z1,x2,z2,kind,width:widths[kind],bridge,name});
+    roads.push({x1,z1,x2,z2,kind,width:widths[kind],bridge,name,...details});
     x1 = x2; z1 = z2;
   }
+}
+
+// OSM heights are measured from grade, even on raised building parts.
+// https://wiki.openstreetmap.org/wiki/Simple_3D_Buildings
+function dimension(raw:Props[string] | undefined,levels=false) {
+  let value:number;
+  if(typeof raw==="number")value=raw;
+  else if(typeof raw==="string" && raw.length<=32){
+    const text=raw.trim();
+    if(/^\d+(?:\.\d+)?$/.test(text))value=Number(text);
+    else if(levels)return;
+    else {
+      const metres=/^(\d+(?:\.\d+)?) ?m$/.exec(text);
+      const feet=/^(\d+)'(?:(\d{1,2})")?$/.exec(text);
+      if(metres)value=Number(metres[1]);
+      else if(feet && Number(feet[2]??0)<12)value=(Number(feet[1])*12+Number(feet[2]??0))*.0254;
+      else return;
+    }
+  }else return;
+  // Match Planetiler's floor estimate only when the tile lacks metres.
+  // https://github.com/openmaptiles/planetiler-openmaptiles/blob/main/src/main/java/org/openmaptiles/layers/Building.java
+  if(levels)value*=3.66;
+  return value>=0 && value<=1200?value:undefined;
 }
 
 // Keep a single footprint per tower. Render stacked parts when they cover
@@ -262,25 +327,30 @@ function assemble(buildings: Building[], envelopes: Set<Building>, bases: Map<nu
       if (parent.minX > b.x || parent.maxX < b.x || parent.minZ > b.z || parent.maxZ < b.z) continue;
       if (distanceSquared(parent,b.x,b.z) > 0) continue;
       parent.height = Math.max(parent.height,b.height);
-      if (b.height > base) (parent.parts ??= []).push({...b,base,height:b.height-base});
+      (parent.parts ??= []).push({...b,base,height:b.height-base});
       return false;
     }
-    return !base;
+    // A tile can contain a skyway or an overhang without its parent.
+    if(base)b.parts=[{...b,base,height:b.height-base}];
+    return true;
   });
   for (const b of envelopes) {
     if (!b.parts) continue;
+    const needsPodium=b.parts.every(p=>p.base>0);
+    if(b.parts.length+(needsPodium?1:0)>128){delete b.parts;continue;}
+    const parts=b.parts.sort((a,b) => a.base-b.base);
+    // An upper setback can be the only part in a clipped outline. Fill
+    // the missing podium to its sill instead of extruding the whole tower.
+    if(needsPodium) {
+      const {parts:_,...outline}=b;
+      parts.unshift({...outline,base:0,height:parts[0]!.base});
+    }
     let top = 0;
-    for (const part of b.parts.sort((a,b) => a.base-b.base)) {
-      if (part.base > top + .5) break;
+    for (const part of parts) {
+      if (part.base > top + 1e-6) {delete b.parts;break;}
       top = Math.max(top,part.base+part.height);
     }
-    if (b.parts.length > 128 || top < b.height*.94) delete b.parts;
-  }
-  // OpenMapTiles uses five metres when both levels and height are missing.
-  // Vary that estimate for standalone buildings. Preserve mapped tier heights.
-  for (const b of homes) if (b.height === 5 && !b.parts) {
-    const sample = (Math.imul(b.id ^ (b.id >>> 16), 0x9e3779b1) >>> 0) / 2**32;
-    b.height = 4.5 + Math.floor(4*sample*sample)*3;
+    if (top < b.height*.94) delete b.parts;
   }
   return homes;
 }
@@ -294,6 +364,7 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
   if (bytes.length && !Object.keys(tile.layers).length) throw invalid();
   const roads: Road[] = [], water: number[][][] = [], buildings: Building[] = [];
   const world = 2**zoom, detail = zoom === 14;
+  const waterways:VectorData["waterways"]=[],pools=new Set<number[][]>();
   const venues:Venue[]=[],parks:Park[]=[],paths:TravelPath[]=[],sea=new Set<number[][]>();
   const land:VectorData["land"]=[];
   // The name layer joins multiple transportation features into one line.
@@ -309,9 +380,9 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
     signal?.throwIfAborted();
     deadline = performance.now() + 6;
   };
-  for (const key of ["water", "building", "transportation_name", "transportation", "landcover", "landuse", "aeroway", "poi"] as const) {
+  for (const key of ["water", "building", "transportation_name", "transportation", "landcover", "landuse", "aeroway", "poi", "place", "mountain_peak", "park", "water_name", "waterway"] as const) {
     const area=key==="landcover" || key==="landuse" || key==="aeroway";
-    if (!detail && (area || key==="poi" || key === "building" || key === "transportation_name")) continue;
+    if (!detail && key!=="water" && key!=="transportation") continue;
     const layer = tile.layers[key];
     if (!layer) continue;
     const edge = layer.extent;
@@ -326,15 +397,23 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
     for (let i = 0; i < layer.length; i++) {
       if (signal && i%128 === 0 && performance.now() > deadline) await pause();
       const feature = layer.feature(i), props = feature.properties;
-      if(key==="poi"){
-        if(feature.type!==1 || venues.length>=6000 || typeof props.name!=="string")continue;
-        const name=props.name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,90);
-        const kind=String(props.class??"").slice(0,48),sub=String(props.subclass??"").slice(0,48);
-        const use=useOf(kind,sub);
-        if(!use || !name)continue;
+      if(key==="poi" || key==="place" || key==="mountain_peak" || key==="park" || key==="water_name"){
+        if(feature.type!==1 || venues.length>=6000)continue;
+        const clean=(v:unknown,n:number)=>typeof v==="string"?
+          v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,n):"";
+        const name=clean(props.name,90)||clean(props.name_int,90)||clean(props.name_en,90);
+        const kind=clean(props.class,48),sub=clean(props.subclass,48);
+        const use=key==="poi"?useOf(kind,sub):"landmark";
+        if(!use || (!name && (key!=="poi" || use==="landmark" && (sub||kind)!=="lighthouse" || use==="park" && sub==="garden")))continue;
         const pos=feature.loadGeometry()[0]?.[0];
-        if(pos && pos.x>=0 && pos.y>=0 && pos.x<edge && pos.y<edge)
-          venues.push({...at(pos.x,pos.y),name,use,kind:(sub||kind).replaceAll("_"," ")});
+        if(!pos || pos.x<0 || pos.y<0 || pos.x>=edge || pos.y>=edge)continue;
+        const v:Venue={...at(pos.x,pos.y),name,use,kind:(sub||kind||key).replaceAll("_"," ")};
+        // Label anchors help local searches but are not destinations
+        // for pedestrian demand, particularly over water or a summit.
+        if(key!=="poi")v.feature=key==="place"?520:key==="water_name"?300:410;
+        if(props.indoor || Number(props.layer)<0 || (props.level!==undefined && Number(props.level)!==0))v.inside=true;
+        if(Number.isFinite(props.rank) && Number(props.rank)>0)v.rank=Number(props.rank);
+        venues.push(v);
         continue;
       }
       const plaza=detail && key==="transportation" && feature.type===3 &&
@@ -346,21 +425,37 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
       const lines = feature.loadGeometry();
       for (const line of lines) for (const p of line)
         if (++count > 600000 || p.x < -edge || p.x > 2*edge || p.y < -edge || p.y > 2*edge) throw invalid();
+      if(key==="waterway"){
+        // Widths are estimates. Mapped river banks and pools take priority
+        // over the centreline. Omit buried and seasonal watercourses.
+        const width=props.class==="canal"?5:props.class==="river"?6:props.class==="stream"?2.25:0;
+        if(!width || props.brunnel || props.intermittent || Number(props.layer)<0)continue;
+        for(const line of lines){
+          if(line.length<2 || waterways.length>=4096)continue;
+          const points:number[]=[];
+          for(const p of line){
+            const {x,z}=at(p.x,p.y);
+            points.push(x,z);
+          }
+          waterways.push({width,points});
+        }
+        continue;
+      }
       if (!isPolygon) {
         const kind = roadKind(props);
         if (!kind) continue;
+        const {details,bike}=roadDetails(props,kind);
         if(detail && kind==="path" && key==="transportation" && !props.brunnel &&
-           (props.subclass==="cycleway" || props.subclass==="path") &&
-           props.access!=="private" && props.access!=="no"){
+           (bike || (props.subclass==="path" && !details.noWalk))){
           for(const line of lines){
             if(line.length<2||line.length>2000||paths.length>=5000)continue;
-            const points:number[]=[],bike=props.subclass==="cycleway";
+            const points:number[]=[];
             for(let i=0;i<line.length;i++){
-              const q=line[bike&&props.oneway===-1?line.length-1-i:i]!;
+              const q=line[bike&&details.oneway===-1?line.length-1-i:i]!;
               const {x,z}=at(q.x,q.y);
               points.push(x,z);
             }
-            paths.push({kind:bike?"cycle":"run",points,oneway:bike&&Math.abs(Number(props.oneway))===1});
+            paths.push({kind:bike?"cycle":"run",points,oneway:bike&&!!details.oneway});
           }
         }
         for (const line of lines) for (let j = 1; j < line.length; j++) {
@@ -384,23 +479,27 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
             const score = (dx*label.dx+dy*label.dy)**2 / ((dx*dx+dy*dy)*(label.dx**2+label.dy**2));
             if (score > best) { best = score; name = label.name; }
           }
-          appendSegment(roads,a,b,edge,at,kind,props.brunnel === "bridge",name,detail);
+          appendSegment(roads,a,b,edge,at,kind,props.brunnel === "bridge",name,detail,details);
           if (roads.length > 100000) throw invalid();
         }
         continue;
       }
-      if (props.brunnel === "tunnel" || props.class === "swimming_pool") continue;
+      const pool=key==="water" && props.class==="swimming_pool";
+      if (props.brunnel === "tunnel" || (pool && (!detail || props.indoor || Number(props.layer)<0))) continue;
       for (const shape of classifyRings(lines)) {
         // Features can group thousands of disjoint buildings. Keep IDs
         // independent of the camera origin and the projection's rounding.
-        const id = (y*world+x+1)*65536 + ++serial;
+        // Pool inserts must not reshuffle the appearance of every
+        // building that follows them in a detailed tile.
+        const id = (y*world+x+1)*65536 + (pool?0:++serial);
         if (serial > 65535) throw invalid();
         if (signal && serial%128 === 0 && performance.now() > deadline) await pause();
         const rings = polygon(shape,edge,at,key==="building");
         if (!rings.length) continue;
         if (key === "water") {
           water.push(rings);
-          if(props.class==="ocean"||props.class==="sea"||props.tidal===1)sea.add(rings);
+          if(pool)pools.add(rings);
+          else if(props.class==="ocean"||props.class==="sea"||props.tidal===1)sea.add(rings);
           continue;
         }
         if (material) {
@@ -420,20 +519,27 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
         if(props.building==="bridge" || props.class==="bridge" || props.man_made==="bridge")continue;
         const outline = rings[0]!, box = bounds(outline);
         if (box.maxX-box.minX < .9 || box.maxZ-box.minZ < .9) continue;
-        const h = Number(props.render_height);
-        const height = h > 0 && h <= 1200 ? h : 5;
-        const building: Building = {id, ...box, height, outline};
+        // OpenMapTiles cannot distinguish a reported 5 m from its default.
+        // Keep both at 5 m. Never vary the height by tile or feature order.
+        const explicit=dimension(props.height),render=dimension(props.render_height);
+        const estimate=dimension(props["building:levels"]??props.levels,true);
+        const height=explicit || render || estimate || 5;
+        const base=dimension(props.min_height) ?? dimension(props.render_min_height) ??
+          dimension(props["building:min_level"]??props.min_level,true) ?? 0;
+        if(base>=height)continue;
+        const building: Building = {id, ...box, height, outline,
+          heightSource:explicit?"explicit":render?"render":estimate?"levels":"fallback"};
+        if(estimate && Number.isInteger(estimate/3.66))building.levels=estimate/3.66;
         const wall=mapColor(props.colour??props["building:colour"]??props.color);
         const roof=mapColor(props.roof_colour??props["roof:colour"]);
         if(wall!==undefined)building.wallColor=wall;
         if(roof!==undefined)building.roofColor=roof;
         if (rings.length > 1) building.holes = rings.slice(1);
         buildings.push(building);
-        if (props.hide_3d) envelopes.add(building);
-        const base = Number(props.render_min_height);
+        if (!base && (props.hide_3d===true || props.hide_3d===1)) envelopes.add(building);
         if (base > 0) bases.set(id,base);
       }
     }
   }
-  return {roads, buildings:assemble(buildings,envelopes,bases), water, land,venues,sea,parks,paths};
+  return {roads, buildings:assemble(buildings,envelopes,bases), water, land,venues,sea,parks,paths,waterways,pools};
 }

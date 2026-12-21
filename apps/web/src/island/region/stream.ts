@@ -62,36 +62,59 @@ class Index<A> {
   }
 }
 
+// Use the same connected lines for ground shading and planting exclusions.
+function channels(ctx:CanvasRenderingContext2D,data:Vector,scale:number,ink:string,
+  at:(x:number,z:number)=>{x:number;y:number}){
+  ctx.strokeStyle=ink;
+  ctx.lineCap=ctx.lineJoin="round";
+  for(const {points,width} of data.waterways){
+    ctx.lineWidth=width*scale;
+    ctx.beginPath();
+    for(let k=0;k<points.length;k+=2){
+      const {x,y}=at(points[k]!,points[k+1]!);
+      if(!k)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+}
+
 // Rasterize the actual shorelines once per tile. Inland lakes stay at the
 // surrounding terrain height instead of cutting ravines down to sea level.
 function shoreline(data:Vector, tile:Address, origin:ReturnType<typeof tangent>) {
-  if(!data.water.length && !data.land.length) return;
+  if(!data.water.length && !data.land.length && !data.waterways.length) return;
   const n=2**tile.zoom, dim=512;
   const canvas=document.createElement("canvas");
   canvas.width=canvas.height=dim;
   const ctx=canvas.getContext("2d",{willReadFrequently:true})!;
   // Water gets the last draw and a separate channel. A park surrounding
   // a lake must never override the shoreline or seed trees in the lake.
+  function at(east:number,south:number){
+    const p=origin.inverse(east,south);
+    const x=dim*(.5+wrap(p.lon-((tile.x+.5)/n-.5)*360)*n/360);
+    return {x,y:dim*(mercator(p.lat)*n-tile.y)};
+  }
   function draw(polygon:number[][],ink:string){
     ctx.fillStyle=ink;
     ctx.beginPath();
     for(const ring of polygon){
       for(let k=0;k<ring.length;k+=2){
-        const p=origin.inverse(ring[k]!,ring[k+1]!);
-        const x=dim*(.5+wrap(p.lon-((tile.x+.5)/n-.5)*360)*n/360);
-        const y=dim*(mercator(p.lat)*n-tile.y);
+        const {x,y}=at(ring[k]!,ring[k+1]!);
         if(!k) ctx.moveTo(x,y);else ctx.lineTo(x,y);
       }
       ctx.closePath();
     }
     ctx.fill("evenodd");
   }
-  for(const {surface,rings} of data.land) draw(rings,"rgb("+(surfaces.indexOf(surface)+1)*32+",0,0)");
-  for(const polygon of data.water) draw(polygon,data.sea.has(polygon)?"blue":"cyan");
+  for(const {surface,rings} of data.land) draw(rings,"rgb("+(surfaces.indexOf(surface)+1)*16+",0,0)");
+  if(data.waterways.length){
+    const lat=Math.atan(Math.sinh(Math.PI*(1-2*(tile.y+.5)/n)));
+    channels(ctx,data,dim*n/(40075017*Math.cos(lat)),"cyan",at);
+  }
+  for(const polygon of data.water)draw(polygon,data.pools.has(polygon)?"magenta":data.sea.has(polygon)?"blue":"cyan");
   const bytes=ctx.getImageData(0,0,dim,dim).data;
   const mask=new Uint8Array(dim*dim);
   for(let i=0;i<mask.length;i++) if(bytes[4*i+3]!>=128)
-    mask[i]=bytes[4*i+2]!>127?(bytes[4*i+1]!>127?254:255):Math.round(bytes[4*i]!/32);
+    mask[i]=bytes[4*i+2]!>127?(bytes[4*i+1]!>127?254:bytes[4*i]!>127?253:255):Math.round(bytes[4*i]!/16);
   return mask;
 }
 
@@ -100,6 +123,9 @@ function shoreline(data:Vector, tile:Address, origin:ReturnType<typeof tangent>)
 // Only water has a blue component greater than its red component.
 export const surfaceColors={
   grass:"#719146",pitch:"#69864a",forest:"#33562d",paved:"#787670",
+  meadow:"#94ae51",scrub:"#728341",wetland:"#688453",mangrove:"#3f6637",
+  heath:"#958159",rock:"#ab9986",ice:"#ebebe5",
+  vineyard:"#787f34",orchard:"#7a943e",
   sand:"#e4d5ab",farm:"#a4a15c",water:"#226b84",
 } as const;
 
@@ -110,6 +136,7 @@ export class WorldMap {
   readonly district=new Neighborhoods();
   readonly mobility=new Mobility();
   private venues=new Index<Venue>();
+  readonly lighthouses:Venue[]=[];
   private lots=new Index<Building>();
   private vectors=new Map<number,{mask:Uint8Array|undefined;data:Vector}>();
   private inflight=new Map<string,AbortController>();
@@ -132,7 +159,7 @@ export class WorldMap {
   private alt=0;
   revision=0;
   // The Bay has a fixed survey projection and local terrain. It only
-  // needs the detailed vector tiles for venues and mapped materials.
+  // uses detail tiles for places, materials, land cover, and directions.
   constructor(private relief?:Relief){if(!relief)this.origin=tangent(-122.4,37.8);}
   get projection(){return this.origin.project;}
   paths(x:number,z:number,radius:number,clock:Clock){
@@ -146,9 +173,10 @@ export class WorldMap {
       if((p.x-x)**2+(p.z-z)**2<=radius**2)local.push(p);
     return local;
   }
-  nearby(x:number,z:number,radius:number){
+  nearby(x:number,z:number,radius:number,search=false){
     const local=this.venues.query(x-radius,z-radius,x+radius,z+radius)
-      .filter(v=>(v.x-x)**2+(v.z-z)**2<=radius**2).map(v=>this.district.schedule(v));
+      .filter(v=>(search||!v.feature) && (v.x-x)**2+(v.z-z)**2<=radius**2)
+      .map(v=>v.name && !v.feature?this.district.schedule(v):v);
     for(const p of this.district.nearby(x,z,radius)){
       const kind=p.kind.replaceAll("_"," ");
       local.push({x:p.x,z:p.z,kind,use:"park",name:p.name||kind[0]!.toUpperCase()+kind.slice(1)});
@@ -183,6 +211,7 @@ export class WorldMap {
     this.streets.clear();
     this.lots.clear();
     this.venues.clear();
+    this.lighthouses.length=0;
     this.lastX=NaN;
     this.revision++;
   }
@@ -200,14 +229,27 @@ export class WorldMap {
       }
       context.fill("evenodd");
     }
-    context.fillStyle=wide?"blue":surfaceColors.water;
-    const tiles=wide?this.overview.values():Array.from(this.vectors.values(),entry=>entry.data);
+    if(!wide)for(const {data} of this.vectors.values())
+      channels(context,data,1,surfaceColors.water,(x,z)=>({x,y:z}));
+    const tiles:Iterable<{water:number[][][];pools?:Vector["pools"];sea?:Vector["sea"]}>=
+      wide?this.overview.values():Array.from(this.vectors.values(),entry=>entry.data);
     for(const data of tiles) for(const polygon of data.water){
+      const pool=data.pools?.has(polygon);
+      // The Bay's sea and surveyed bathymetry have their own moving
+      // surface. Painting the ocean twice would leave a second shore.
+      if(!this.relief && data.sea?.has(polygon))continue;
+      context.fillStyle=wide?"blue":pool?"#30ccdf":surfaceColors.water;
       context.beginPath();
       for(const ring of polygon){
         context.moveTo(ring[0]!,ring[1]!);
         for(let i=2;i<ring.length;i+=2) context.lineTo(ring[i]!,ring[i+1]!);
         context.closePath();
+      }
+      if(pool){
+        context.lineJoin="round";
+        context.lineWidth=1.16;
+        context.strokeStyle="#e1d5bd";
+        context.stroke();
       }
       context.fill("evenodd");
     }
@@ -223,7 +265,8 @@ export class WorldMap {
       context.stroke();
     }
   }
-  isWater(x:number,z:number){this.height(x,z);return this.surface>=254;}
+  isPool(x:number,z:number){this.height(x,z);return this.surface===253;}
+  isWater(x:number,z:number){this.height(x,z);return this.surface>=253;}
   isSea(x:number,z:number){this.height(x,z);return this.surface===255;}
   private loaded(t:Address){
     if(t.wide)return this.overview.has(t.id);
@@ -242,13 +285,14 @@ export class WorldMap {
       }else if(t.vector){
         const data=await vectorTile(t.zoom,t.x,t.y,this.origin.project,signal);
         if(signal.aborted) return;
-        this.vectors.set(t.x*16384+t.y,{data,mask:this.relief?shoreline(data,t,this.origin):undefined});
+        this.vectors.set(t.x*16384+t.y,{data,mask:shoreline(data,t,this.origin)});
         if(this.vectors.size>20){
           const needed=new Set(this.wanted.filter(t=>t.vector && !t.wide).map(t=>t.x*16384+t.y));
           for(const id of this.vectors.keys()) if(!needed.has(id)){this.vectors.delete(id);break;}
           this.streets.clear();
           this.lots.clear();
           this.venues.clear();
+          this.lighthouses.length=0;
           for(const entry of this.vectors.values()) this.insert(entry.data);
         }else this.insert(data);
       }else await this.relief!.load(t.zoom,t.x,t.y,signal);
@@ -266,9 +310,12 @@ export class WorldMap {
   }
   get chartReady(){return this.wanted.every(t=>!t.wide||this.loaded(t));}
   private insert(data:Vector){
-    for(const v of data.venues)this.venues.add(v,{minX:v.x,maxX:v.x,minZ:v.z,maxZ:v.z});
+    for(const v of data.venues){
+      this.venues.add(v,{minX:v.x,maxX:v.x,minZ:v.z,maxZ:v.z});
+      if(v.kind==="lighthouse" && !v.inside)this.lighthouses.push(v);
+    }
     for(const b of data.buildings) this.lots.add(b,b,b.id);
-    if(this.relief)for(const r of data.roads) this.streets.add(r,{minX:r.x1,maxX:r.x2,minZ:Math.min(r.z1,r.z2),maxZ:Math.max(r.z1,r.z2)});
+    for(const r of data.roads) this.streets.add(r,{minX:r.x1,maxX:r.x2,minZ:Math.min(r.z1,r.z2),maxZ:Math.max(r.z1,r.z2)});
   }
   update(x:number,z:number,range:number){
     const now=performance.now();
@@ -348,7 +395,19 @@ export class WorldMap {
     const u=(lon/360+.5)*16384,v=mercator(lat)*16384;
     const i=Math.floor(u),j=Math.floor(v);
     const entry=this.vectors.get(i*16384+j);
-    this.surface=entry?.mask?.[Math.floor((v-j)*512)*512+Math.floor((u-i)*512)]??0;
+    const a=Math.floor((u-i)*512),b=Math.floor((v-j)*512),offset=b*512+a;
+    const mask=entry?.mask;
+    this.surface=mask?.[offset]??0;
+    // Taper mapped beach sand over the last two shore cells. The global
+    // elevation grid cannot resolve the slope down to the waterline.
+    if(mask && this.relief && surfaces[this.surface-1]==="sand" && h<9){
+      const top=Math.max(1,h);
+      for(const k of [1,2]){
+        if((a>=k && mask[offset-k]===255) || (a<512-k && mask[offset+k]===255) ||
+          mask[offset-k*512]===255 || mask[offset+k*512]===255)
+          return this.alt=.04+(top-.04)*(k===1?.32:.71);
+      }
+    }
     return this.alt=entry?(this.surface===255?.04:this.surface===254?Math.max(.2,h-.24):Math.max(1,h)):h;
   }
   cover(x:number,z:number){

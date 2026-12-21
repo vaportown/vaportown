@@ -9,6 +9,10 @@ export interface Building {
   occupancy?:"residential"|"office"|"hotel"|"civic";
   wallColor?:number;
   roofColor?:number;
+  roofShape?:"flat"|"gabled"|"hipped"|"pyramidal"|"skillion"|"dome";
+  levels?:number;
+  /** Absent on survey and custom geometry. Do not infer provenance from the value. */
+  heightSource?:"fallback"|"levels"|"render"|"explicit";
   use?:Use;
   /** DataSF area_id, plus 200,000 per additional disjoint polygon. */
   id: number;
@@ -179,6 +183,15 @@ export class Buildings {
     }
     return closest;
   }
+}
+
+// The envelope of an elevated walkway or setback can extend well
+// beyond the occupied ground floor. Keep headroom under those spans.
+export function groundDistanceSquared(h:Building,x:number,z:number,clearance=2.5){
+  if(!h.parts?.length)return distanceSquared(h,x,z);
+  let best=Infinity;
+  for(const p of h.parts)if(p.base<clearance)best=Math.min(best,distanceSquared(p,x,z));
+  return best;
 }
 
 export type BuildingsSource = Pick<Buildings, "query" | "nearest">;

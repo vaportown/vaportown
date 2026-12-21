@@ -4,6 +4,7 @@
 import * as T from "three";
 import { deckHeight } from "./landmarks";
 import { parseSchedule,type Bus,type Timetable } from "./transit-schedule";
+import {VehicleLights,headlight,stoplight} from "./vehicle-lights";
 import type { TerrainSource } from "./terrain";
 
 const limit=48;
@@ -14,8 +15,8 @@ const glyphs:Record<string,string>={
   T:"72222",U:"55557",X:"55255",
 };
 const red=0xd34336, ivory=0xe9e7e0, rubber=0x20252b, glass=0x273c49;
-function batch(geometry:T.BufferGeometry,count:number){
-  const m=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),count);
+function batch(geometry:T.BufferGeometry,count:number,lit=false){
+  const m=new T.InstancedMesh(geometry,lit?new T.MeshBasicMaterial():new T.MeshLambertMaterial(),count);
   m.count=0;
   m.frustumCulled=false;
   m.receiveShadow=m.castShadow=true;
@@ -44,7 +45,8 @@ async function schedule(signal:AbortSignal){
 export class Transit extends T.Group {
   private body=batch(new T.BoxGeometry(),limit*48);
   private wheels=batch(new T.CylinderGeometry(.5,.5,1,12).rotateX(Math.PI/2),limit*8);
-  private lamps=batch(new T.BoxGeometry(),limit*66);
+  private lamps=batch(new T.BoxGeometry(),limit*66,true);
+  readonly lights=new VehicleLights(limit);
   private dummy=new T.Object3D();
   private color=new T.Color();
   private table?:Timetable;
@@ -60,6 +62,7 @@ export class Transit extends T.Group {
   constructor(private terrain:TerrainSource){
     super();
     this.lamps.castShadow=false;
+    this.lamps.add(this.lights);
     this.add(this.body,this.wheels,this.lamps);
   }
 
@@ -67,6 +70,7 @@ export class Transit extends T.Group {
     this.request?.abort();
     this.request=undefined;
     this.body.count=this.wheels.count=this.lamps.count=this.busCount=0;
+    this.lights.begin();
     this.visible=false;
     this.previous=NaN;
     this.description="";
@@ -124,14 +128,14 @@ export class Transit extends T.Group {
       Math.abs(f-r)>3 || Math.abs(middle-(f+r)/2)>.75)return false;
     const grade=(f-r)/7.2;
     const y=Math.max(middle,(f+r)/2),yaw=-Math.atan2(v,u),pitch=Math.atan(grade);
-    const box=(s:number,h:number,d:number,length:number,tall:number,width:number,ink:number,mesh=this.body)=>{
+    const box=(s:number,h:number,d:number,length:number,tall:number,width:number,ink:number,mesh=this.body,intensity=1)=>{
       const m=this.dummy;
       m.position.set(x+u*s-v*d,y+h+grade*s,z+v*s+u*d);
       m.rotation.set(0,yaw,pitch,"YZX");
       m.scale.set(length,tall,width);
       m.updateMatrix();
       mesh.setMatrixAt(mesh.count,m.matrix);
-      mesh.setColorAt(mesh.count++,this.color.setHex(ink));
+      mesh.setColorAt(mesh.count++,this.color.setHex(ink).multiplyScalar(intensity));
     };
     box(0,.97,0,11.7,1.18,2.43,ivory);
     box(0,.58,0,11.73,.32,2.46,red);
@@ -157,12 +161,21 @@ export class Transit extends T.Group {
         if(near)box(axle,.49,1.27*side,.54,.54,.052,0xafaca3,this.wheels);
       }
       box(5.89,.91,.91*side,.09,.21,.39,0xfff0c5,this.lamps);
-      box(-5.88,.94,1.06*side,.08,.34,.2,0xcf2617,this.lamps);
+      const p=this.dummy.position;
+      this.lights.glows.addLens(p.x+.07*u,p.y,p.z+.07*v,u,v,1.32,headlight,.89);
+      box(-5.88,.94,1.06*side,.08,.34,.2,bus.braking?stoplight:0xcf2617,this.lamps,
+        bus.braking?2.36:1-.61*this.lights.level);
+      this.lights.glows.addLens(p.x-.07*u,p.y,p.z-.07*v,-u,-v,bus.braking?1.12:.65,
+        stoplight,bus.braking?1.13:.5);
       if(near){
         box(5.43,2.45,side*1.36,.15,.34,.19,rubber);
         box(5.42,2.58,side*1.26,.11,.1,.36,rubber);
         for(let i=-5;i<=5;i+=1.68)box(i,2.09,1.211*side,.082,1.12,.047,rubber);
       }
+    }
+    if(this.lights.visible){
+      this.lights.pools.paint(x,y,z,u,v,grade,0,5.98,15,.91,headlight,.29,height);
+      if(bus.braking)this.lights.pools.paint(x,y,z,u,v,grade,0,-5.92,-2.45,1.06,stoplight,.22,height);
     }
     if(!near)return true;
     for(const x of [-3.84,-2.16])box(x,3.395,0,1.27,.046,1.47,0x657071);
@@ -193,7 +206,8 @@ export class Transit extends T.Group {
     const dist=(b:Bus)=>(b.x-x)**2+(b.z-z)**2;
     nearby.sort((a,b)=>dist(a)-dist(b));
     this.body.count=this.wheels.count=this.lamps.count=0;
-    this.lamps.material.color.setScalar(.78+night*2.65);
+    this.lights.begin(night);
+    this.lamps.material.color.setScalar(.78+night*.84);
     const shown:Bus[]=[];
     for(const b of nearby){
       if(shown.length>=limit)break;
@@ -202,6 +216,7 @@ export class Transit extends T.Group {
       if(this.draw(b,range<360 && dist(b)<270**2,range<80 && dist(b)<90**2))shown.push(b);
     }
     this.busCount=shown.length;
+    this.lights.finish();
     this.description="SF buses · "+(this.table.replay?"Sample week replay":"Schedule estimate")+
       " · "+this.table.first+" – "+this.table.end;
     for(const mesh of [this.body,this.wheels,this.lamps]){

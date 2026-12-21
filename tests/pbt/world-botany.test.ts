@@ -93,3 +93,60 @@ test("sidewalk trees respect climate and leave the following street surface unma
   }
   assert.ok(shapes.size>=3);
 });
+
+test("the same planting slot takes its shape from the region and keeps its root at each zoom",()=>{
+  const canopies=new Set<string>();
+  for(const grove of ["coastal","caribbean","eastAsia","pacific","mediterranean"] as const){
+    const biome=grove==="caribbean"?"tropical":"temperate";
+    for(const k of [.17,.56,.93]){
+      let height=0;
+      for(const detail of [0,1,2]){
+        const b=new Blocks();
+        tree(b,[8,12,-30],9,detail,biome,k,.71,false,grove);
+        const g=b.geometry();
+        g.computeBoundingBox();
+        const box=g.boundingBox!;
+        assert.ok(g.index!.count/3<=[22,80,220][detail]!);
+        assert.ok(box.min.y<12 && box.min.x<8 && box.min.z< -30);
+        if(height)assert.ok(Math.abs(box.max.y-height)<.42);
+        height=box.max.y;
+        if(detail===2 && k===.56)canopies.add(g.index!.count+":"+g.getAttribute("color").array.slice(-3).join());
+        g.dispose();
+      }
+    }
+  }
+  assert.ok(canopies.size>=4);
+});
+
+test("Bay beaches keep their sand clear of planted street trees",()=>{
+  const b=new Blocks();
+  streetTree(b,[-9954,1,3350],.64,2);
+  const g=b.geometry();
+  assert.equal(g.index!.count,0);
+  g.dispose();
+});
+
+test("mapped clearings, bogs, and rain forest use distinct vertical layers",()=>{
+  const site=(cover:string,detail:number,lon:number,lat:number)=>{
+    const b=new Blocks();
+    gardens(b,0,0,224,{height:()=>12},[],[],detail,()=>true,9,"tropical",()=>cover,{lon,lat});
+    const g=b.geometry(),p=g.getAttribute("position");
+    assert.ok(g.index!.count/3<=121*[22,80,220][detail]!);
+    assert.ok(p.array.every(Number.isFinite));
+    g.computeBoundingBox();
+    const height=g.boundingBox!.max.y-12;
+    g.dispose();
+    return height;
+  };
+  for(const level of [0,1,2]){
+    const wet=site("forest",level,-60,-3);
+    const dry=site("forest",level,29,-24);
+    assert.ok(wet>35 && dry<30);
+    for(const cover of ["rock","ice"])assert.equal(site(cover,level,-60,-3),-Infinity);
+  }
+  for(const cover of ["meadow","wetland","scrub","heath"]) {
+    const h=site(cover,2,-60,-3);
+    assert.ok(h>0 && h<=3);
+  }
+  assert.ok(site("mangrove",2,-60,-3)>5);
+});

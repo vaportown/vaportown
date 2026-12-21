@@ -4,6 +4,8 @@
 import { ShapeUtils, Vector2 } from "three";
 import { roomCode } from "./room-lights";
 import { elevation } from "./facades";
+import { balcony } from "./night-buildings";
+import { coping, fittings, gable, mappedRoof, storeys } from "./roofscape";
 import { rooftop } from "./rooftops";
 import type { Building } from "./buildings";
 import { hash, type Style } from "./districts";
@@ -55,8 +57,8 @@ const steiner = new Map([
   [52851,0xc68978],[110065,0xa9c6be],[109792,0x9caec2],[112685,0xe2c686],
   [112735,0xba9193],[93068,0x9daa92],[105612,0xd79e72],
 ]);
-const slates=[0x595862,0x635d5c,0x544a48,0x464f58,0x716962,0x716052,0x615957];
-const membranes=[0xd1cabc,0xa8a5a1,0xb4aea5,0xdedbd2,0x9a928a,0xccc2b1,0x84837d];
+const slates=[0x455978,0x846354,0x9d5944,0x3f5d67,0x687b89,0xa97652,0x61566c];
+const membranes=[0xf2e2c4,0x9eaeaf,0xd3a77f,0xe2ece7,0x8d8074,0xd4c6ac,0x6a8386,0xc7b7a7,0xda926f,0x7b9b94];
 const tiles=[0xb46e50,0xb9825d,0x974f37,0x9e6349];
 const palettes = {
   victorian:[0xa1bcbd,0xc47762,0xe4b060,0x719484,0xc69baf,0x87a6c3,0xe3c8a6],
@@ -112,13 +114,15 @@ export function core(home:Building) {
   return inside ? Math.sqrt(d) : 0;
 }
 
+const lampSeed=(id:number)=>Math.floor(hash(id%65536,Math.floor(id/65536),56)*256);
+
 // Shared extrusion keeps exterior and courtyard walls fixed across detail levels.
 export function shell(b:Blocks,home:Building,base:number,top:number,wall:number,cap:number,
-  stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0,owner=home,style:Style="apartment") {
+  stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0,owner=home,style:Style="apartment",gableRoof?:ReturnType<typeof gable>|{cap:()=>void}) {
   const building=owner.id;
   // Deep plinths keep the uphill and downhill corners seated.
   const plinth=Math.min(12,.4+.21*Math.max(home.maxX-home.minX,home.maxZ-home.minZ));
-  const lamps=Math.floor(hash(building%65536,Math.floor(building/65536),56)*256);
+  const lamps=lampSeed(building);
   b.paint(home,core(home),roomCode(owner,style,grounded));
   let roofU=1,roofV=0,longest=0;
   for(const ring of [p,...(home.holes ?? [])]) {
@@ -131,13 +135,75 @@ export function shell(b:Blocks,home:Building,base:number,top:number,wall:number,
       const mode=elevation(style,building,i,len,shared,ring!==p,finish);
       const bays=Math.max(1,Math.round(len/(mode===11?4.7:mode===12?5.3:mode===15?3.45:bayWidth)));
       b.quad([x1,base,z1],[x1,top,z1],[x2,top,z2],[x2,base,z2],wall,bays,stories,0,mode,lamps);
-      if(grounded) b.quad([x1,base-plinth,z1],[x1,base,z1],[x2,base,z2],[x2,base-plinth,z2],0x817972);
+      if(gableRoof && "edge" in gableRoof)gableRoof.edge([x1,top,z1],[x2,top,z2]);
+      if(grounded){
+        const ground=b.ground;
+        const low=ground?Math.min(base,ground(x1,z1),ground(x2,z2),ground((x1+x2)/2,(z1+z2)/2)):base;
+        const bottom=Math.min(base-plinth,low-1.5);
+        // A downhill frontage can expose several complete storeys. Keep
+        // the footing below grade and continue the window rhythm above it.
+        const extra=shared?0:Math.min(8,Math.floor((base-low)/3.08));
+        const sill=base-extra*3.08;
+        b.quad([x1,bottom,z1],[x1,sill,z1],[x2,sill,z2],[x2,bottom,z2],0xb4a28d,
+          low<base-.05?Math.max(1,Math.round(len/2.7)):0,Math.max(1,Math.round((sill-bottom)/3)),0,8,lamps);
+        if(extra)b.quad([x1,sill,z1],[x1,base,z1],[x2,base,z2],[x2,sill,z2],
+          wall,bays,extra,0,mode===8 || mode===9?11:mode,lamps);
+      }
     }
   }
+  if(gableRoof && "cap" in gableRoof)return gableRoof.cap();
   const outline=loop(p), holes=home.holes?.map(loop)??[], vertices=outline.concat(...holes);
   for (const face of ShapeUtils.triangulateShape(outline,holes)) {
     const a=vertices[face[0]!]!,c=vertices[face[1]!]!,e=vertices[face[2]!]!;
-    b.roof([a.x,top,a.y],[e.x,top,e.y],[c.x,top,c.y],cap,roofU,roofV);
+    if(gableRoof)gableRoof.face([a.x,top,a.y],[e.x,top,e.y],[c.x,top,c.y]);
+    else b.roof([a.x,top,a.y],[e.x,top,e.y],[c.x,top,c.y],cap,roofU,roofV);
+  }
+}
+
+// Use the grade at the entrance, not the height at the lot centre.
+// On a steep block the threshold can sit a full floor below the lobby.
+export function reachable(b:Blocks,home:Building,road:Road|undefined,base:number) {
+  if(!road || !b.ground)return true;
+  const f=frontage(home,road);
+  const y=b.ground(f.x+.5*f.v,f.z-.5*f.u);
+  return Math.abs(base-y)<.8;
+}
+
+export function streetDoors(b:Blocks,h:Building,base:number,road:Road|undefined) {
+  if(!road || road.bridge || road.kind==="motorway" || road.kind==="ramp" || h.parts?.length || !b.ground)return;
+  const f=frontage(h,road), {x,z,u,v,width}=f;
+  if(width<3.2 || b.occupied(h.id,x+v,z-u))return;
+  const curb=foot(road,x,z),setback=(curb.x-x)*v-(curb.z-z)*u-road.width*.5;
+  if(setback<.12 || setback>14 || Math.abs((curb.x-x)*u+(curb.z-z)*v)>width*.5+3)return;
+  const tilted=!reachable(b,h,road,base);
+  // The primary lobby and awning are part of the architectural style.
+  // Extend long street walls with additional entries and shopfronts.
+  if(!tilted && width<13)return;
+  const count=Math.min(6,Math.max(1,Math.floor(width/6.3))),span=width/count;
+  const accent=hash(h.x,h.z,247)<.5?0x217377:0xa74c32;
+  for(let j=0;j<count;j++) {
+    const a=span*(j+.5-count/2);
+    if(!tilted && (Math.abs(a)<3.3 || (h.use && Math.abs(a)<5)))continue;
+    const px=x+u*a,pz=z+v*a;
+    if(b.occupied(h.id,px+v,pz-u))continue;
+    const y=b.ground(px+v*.5,pz-u*.5);
+    if(y<.3 || y+3.15>base+h.height ||
+       Math.abs(b.ground(px+u,pz+v)-b.ground(px-u,pz-v))>.65)continue;
+    const {box,at}=frame(b,px,y,pz,u,v);
+    const shop=span>4.7 && (h.use || h.occupancy==="office" || h.height>12);
+    const half=shop?Math.min(span*.39,2.25):.9;
+    const paint=shop?accent:0x554338;
+    box(0,-.35,.08,2*half+.25,3.08,.15,0xead6ae);
+    box(0,-.19,.17,2*half,2.75,.1,paint);
+    const n=shop?4:2;
+    for(let i=0;i<n;i++){
+      const l=half*(2*i/n-1)+.075,r=l+2*half/n-.15;
+      const y0=shop?.47:.92;
+      b.quad(at(l,y0,.235),at(l,2.39,.235),at(r,2.39,.235),at(r,y0,.235),0x678d9b,1,1,0,7);
+    }
+    box(0,-.35,.31,half*2+.32,.59,.64,0xbdaf98);
+    box(0,2.71,.34,half*2+.48,.17,.78,paint);
+    box(.17,.96,.26,.08,.4,.1,0xffc16c);
   }
 }
 
@@ -161,39 +227,47 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
   const w=f.width, d=f.depth;
   const house=kind==="victorian" || kind==="cottage" || kind==="stucco";
   const variant=hash(home.x,home.z,43);
-  const pitched=row || (house && !home.holes && h>3 && h<14 && w>=4 && w>f.span*.79 &&
-    d>4 && d<34 && w<17 && r<(kind==="stucco" ? .28 : kind==="victorian" ? .8 : .69));
-  const hip=pitched && !row && (kind==="stucco" || variant<.38);
-  const rise=pitched ? Math.min(w*(row ? .43 : hip ? .22 : .31),h*.32,d*.46) : 0;
+  const axis=frontage(home);
+  const ridge=axis.depth;
+  const chance=kind==="stucco"?.23:kind==="victorian"?.61:kind==="cottage"?.72:.08;
+  const mapped=row?undefined:mappedRoof(b,home,axis,y,wall,roof,trim,detail);
+  const folded=!home.roofShape && !row && (house || kind==="apartment") && !home.holes && !home.parts &&
+    h>4 && h<14 && ridge>4 && ridge<14 && axis.span>=ridge && axis.span<36 &&
+    axis.width>axis.span*.45 && p.length<=48 && r<chance;
+  const pitched=row || folded || !!mapped;
+  const rise=mapped?mapped.rise:row?Math.min(w*.43,h*.32,d*.46):folded?Math.min(ridge*(.19+.16*variant),h*.29):0;
   const eave=h-rise;
-  const stories=row ? 3 : Math.max(1,Math.round(eave/(kind==="loft"?4:3.25)));
+  const stories=row ? 3 : storeys(home,eave,kind==="loft"?4:3.25);
   const accent=variant<.3 ? 0x4f6569 : variant<.64 ? 0x794030 : 0x49566b;
   const flat=home.roofColor??membranes[Math.floor(variant*membranes.length)]!;
-  shell(b,home,base,y-rise,wall,pitched?roof:flat,stories,kind==="highrise"?1.65:kind==="loft"?3.7:2.7,p,true,0,home,kind);
-  const used=!pitched && rooftop(b,home,y,kind,detail,core(home),frontage(home),trim,"bay");
-  if(pitched) {
-    const l=w*.5+.14, inset=hip ? Math.min(w*.4,d*.33) : 0;
+  const fold=folded?gable(b,axis,y-rise,rise,wall,roof,trim,detail):mapped?.cover;
+  shell(b,home,base,y-rise,wall,pitched?roof:flat,stories,kind==="highrise"?1.65:kind==="loft"?3.7:2.7,p,true,0,home,kind,fold);
+  const used=!pitched && rooftop(b,home,y,kind,detail,core(home),axis,trim,"bay");
+  if(detail && !pitched) {
+    coping(b,home,y,variant<.36?0xe2d8bf:variant<.72?0x66777a:trim);
+    if(!used && (house || kind==="apartment"))fittings(b,home,y,axis,detail,trim);
+  }
+  if(row) {
+    const l=w*.5+.14;
     for(const side of [-1,1]) {
-      b.roof(at(side*l,eave,.18),at(0,h,.18-inset),at(0,h,-d+inset),roof,-f.v,f.u,true,at(side*l,eave,-d));
+      b.roof(at(side*l,eave,.18),at(0,h,.18),at(0,h,-d),roof,-f.v,f.u,true,at(side*l,eave,-d));
     }
-    b.triangle(at(-l,eave,.18),at(0,h,.18-inset),at(l,eave,.18),hip?roof:wall);
-    b.triangle(at(l,eave,-d),at(0,h,-d+inset),at(-l,eave,-d),hip?roof:wall);
-    if(detail && !hip && rise>1) {
+    b.triangle(at(-l,eave,.18),at(0,h,.18),at(l,eave,.18),wall);
+    b.triangle(at(l,eave,-d),at(0,h,-d),at(-l,eave,-d),wall);
+    if(detail && rise>1) {
       for(const side of [-1,1]) {
         b.quad(at(side*l,eave,.2),at(0,h,.2),at(0,h-.2,.2),at(side*l,eave-.2,.2),trim);
       }
       const attic=Math.min(1,rise*.39);
       box(0,eave+.14,.21,attic,attic,.12,trim);
       box(0,eave+.21,.29,attic*.7,attic*.74,.05,0x405463);
-      if (row) {
-        box(0,h-.67,.23,.13,.97,.13,accent);
-        for(const side of [-1,1]) {
-          box(side*.85,eave+.2,.24,.28,.74,.16,accent);
-          box(side*.85,eave+.31,.33,.15,.51,.06,trim);
-        }
+      box(0,h-.67,.23,.13,.97,.13,accent);
+      for(const side of [-1,1]) {
+        box(side*.85,eave+.2,.24,.28,.74,.16,accent);
+        box(side*.85,eave+.31,.33,.15,.51,.06,trim);
       }
     }
-    if (detail && (row || variant>.68)) {
+    if (detail) {
       box(-w*.28,eave-.5,-d*.61,.63,rise+1,.7,0x905340);
       box(-w*.28,h+.45,-d*.61,.8,.21,.86,0x635251);
     }
@@ -206,7 +280,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
         b.quad(pt(i,h-.35,1.8),pt(i,h,1.8),pt(i+1,h,1.8),pt(i+1,h-.35,1.8),trim);
       }
     }
-  } else if(!used && kind==="highrise" && h>35) {
+  } else if(!pitched && !used && kind==="highrise" && h>35) {
     const size=Math.min(core(home),19);
     if (size>3) {
       const levels=r>.7 ? 3 : r>.27 ? 2 : 1;
@@ -217,42 +291,35 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
       }
       if(h>70 && variant<.39) b.box(home.x,y+levels*step,home.z,.48,Math.min(h*.07,12),.48,0xc8c3b4);
     }
-  } else if(detail && house && w>=4 && d>=6 && !home.holes) {
-    // Flat Richmond and Sunset roofs have low side parapets and rooflights.
-    box(0,h,-.08,w,.35,.22,wall);
-    if (!used && variant>.33 && core(home)>1.4) {
-      b.box(home.x,y,home.z,1.4,.25,1.9,trim,f.u,f.v);
-      b.box(home.x,y+.25,home.z,1.14,.13,1.64,0x67828d,f.u,f.v);
-    }
-    if(kind==="stucco" && r<.62) {
+  } else if(detail && !pitched && kind==="stucco" && w>=4 && d>=6 && !home.holes && r<.62) {
       b.quad(at(-w/2,h-.6,.64),at(-w/2,h+.17,-.02),at(w/2,h+.17,-.02),at(w/2,h-.6,.64),
         tiles[Math.floor(variant*tiles.length)]!);
-    }
   }
   if(!detail || w<3 || eave<2.7 || b.occupied(home.id,f.x+.78*f.v,f.z-.78*f.u)) return;
   box(0,eave-.2,.05,w+.14,.21,.42,trim);
   if(kind==="highrise" || kind==="loft") {
-    if(!used && kind==="loft" && w>12 && d>10 && core(home)>4) {
+    if(!pitched && !used && kind==="loft" && w>12 && d>10 && core(home)>4) {
       const plant=frame(b,home.x,y,home.z,f.u,f.v);
       plant.box(0,0,0,6,1.5,4,0x888885);
       for (let i=0;i<3;i++) plant.box(i*1.7-1.7,1.5,0,1.4,.42,1.4,0x424d50);
     }
     if(kind==="highrise") {
-      for(let i=-1;i<=1;i++) box(w*.46*i,0,.03,.32,h,.42,trim);
+      for(let i=-1;i<=1;i++) box(w*.46*i,0,.03,.32,eave,.42,trim);
     } else {
-      for(let i=2;i<Math.min(w,66);i+=4) box(i-w/2,0,.01,.3,h,.4,0x845d45);
+      for(let i=2;i<Math.min(w,66);i+=4) box(i-w/2,0,.01,.3,eave,.4,0x845d45);
     }
-    if(h>3.5) box(0,3.1,.38,Math.min(w,8),.22,1.6,0x38464c);
+    if(eave>3.5) box(0,3.1,.38,Math.min(w,8),.22,1.6,0x38464c);
   } else if(kind==="apartment") {
     // Mirrored stacks of balconies and recessed doors for a walk-up.
     const n=Math.max(1,Math.min(6,Math.floor(w/4.6)));
     for(let j=0;j<n;j++) {
       const a=((j+.5)/n-.5)*w;
       for(let i=1;i<Math.min(stories,9);i++) {
-        const level=h*i/stories;
+        const level=eave*i/stories;
         box(a,level,.45,3,.19,1.12,trim);
         box(a,level+.2,.89,2.94,.78,.12,r>.55?0x7f9ca2:0xbaac94);
         box(a,level+.98,.89,3,.08,.14,0x323e48);
+        balcony(b,home.id,j*10+i,at,a,level+1.04,.986,3);
       }
     }
   } else if(kind==="victorian" || (kind==="stucco" && r>.42)) {
@@ -262,7 +329,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
     const first=kind==="stucco" && stories>1 ? Math.min(2.55,eave/stories) : .44;
     const section=Math.max(1,stories-(first>1 ? 1 : 0)), floor=(eave-first)/section;
     const corners=[[-.5,.05],[-.23,.94],[.23,.94],[.5,.05]] as const;
-    const ink=row ? 0xffedcc : trim;
+    const ink=row ? 0xffedcc : trim,lamps=lampSeed(home.id);
     for(let i=0;i<3;i++) {
       const [l,d1]=corners[i]!, [r,d2]=corners[i+1]!;
       const dx=(r-l)*bay,dz=d2-d1,len=Math.hypot(dx,dz);
@@ -273,7 +340,9 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
       for(let j=0;j<section;j++) {
         const h=first+j*floor;
         panel(.06,.94,h+floor*.16,floor*.76,-.035,ink);
-        panel(.13,.87,h+floor*.21,floor*.65,-.06,0x355364);
+        const sill=h+floor*.21,top=h+floor*.86;
+        b.pane(face(.13,sill,-.06),face(.13,top,-.06),face(.87,top,-.06),face(.87,sill,-.06),
+          0x355364,0,j+stories-section,lamps);
         if(detail===2 || row) {
           panel(.11,.89,h+floor*.53,.055,-.08,ink);
           panel(0,1,h+.1,.13,-.09,accent);
@@ -292,8 +361,10 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
         for(let j=1;j<section;j++) {
           const level=first+j*floor;
           box(-w*.3,level+.45,.15,1.35,1.95,.18,ink);
-          box(-w*.3,level+.55,.26,1.1,1.67,.09,0x416273);
-          box(-w*.3,level+1.45,.32,1.15,.07,.08,ink);
+          const left=-w*.3-.55,right=-w*.3+.55,sill=level+.55,top=level+2.22;
+          b.pane(at(left,sill,.265),at(left,top,.265),at(right,top,.265),at(right,sill,.265),
+            0x416273,1,j,lamps);
+          box(-w*.3,level+1.45,.292,1.15,.07,.08,ink);
           box(-w*.3,level+2.37,.2,1.58,.17,.45,accent);
         }
       }
@@ -307,7 +378,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
     for(const s of [-1,1]) box(s*w*.39,0,1.1,.17,2.45,.17,trim);
 
   }
-  if (detail<2) return;
+  if (detail<2 || !reachable(b,home,road,base)) return;
   const door=house ? -w*.3 : 0;
   const landing=kind==="victorian" && eave>4 ? .96 : .24;
   if (kind==="victorian" && w>5 && eave>4) {

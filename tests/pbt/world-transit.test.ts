@@ -38,9 +38,14 @@ test("24-hour departures survive midnight and wait at the stop before turning",(
   const at=(s:number)=>t.around(0,0,300,Date.parse("2026-12-02T08:00:00Z")+s*1000);
   assert.equal(at(-1).length,0);
   assert.equal(at(10)[0]?.u,1);
+  assert.equal(at(10)[0]?.braking,false);
+  assert.equal(at(23)[0]?.braking,true);
+  assert.equal(at(23)[0]?.doors,false);
   assert.deepEqual(at(25),at(33));
   assert.equal(at(33)[0]?.doors,true);
+  assert.equal(at(33)[0]?.braking,true);
   assert.equal(at(46)[0]?.v,1);
+  assert.equal(at(46)[0]?.braking,false);
   assert.equal(at(60).length,0);
   fixture.profiles[0]![4]=3000;
   assert.throws(()=>parseSchedule(JSON.stringify(fixture)),/Invalid transit/);
@@ -64,7 +69,12 @@ test("cancelled transit downloads cannot populate another view and bus batches s
     assert.ok(m.count>0 && m.count<=m.instanceMatrix.count);
     assert.ok(m.instanceMatrix.array.every(Number.isFinite));
   }
+  assert.equal(layer.lights.glows.count,0);
+  layer.update(0,1150,600,morning,1);
+  assert.equal(layer.lights.glows.count,layer.busCount*4);
+  assert.ok(layer.lights.pools.count>=layer.busCount && layer.lights.pools.count<=layer.busCount*2);
   layer.update(0,0,2000,morning);
+  assert.equal(layer.lights.glows.count+layer.lights.pools.count,0);
   assert.equal(layer.busCount,0);
   assert.equal(layer.visible,false);
 });

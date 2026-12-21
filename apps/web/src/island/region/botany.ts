@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { Blocks, Point } from "./mesh";
+import { baySand } from "./beach-sites";
 
 // Three sizes of leaf clusters share the building material's mip chain.
 // Weight the projections by the normal so vertical branches and horizontal
@@ -30,7 +31,17 @@ type Leaves = readonly [number,number,number,number];
 const oak:Leaves = [0x304536,0x45683b,0x638345,0x8fa253];
 const lime:Leaves = [0x3d542f,0x648239,0x8fa644,0xb2bf61];
 const eucalyptus:Leaves = [0x344c43,0x4d7561,0x74977a,0x9cae83];
-const blossom:Leaves = [0x733f49,0xae606d,0xd9898b,0xf6c7b1];
+const blossom:Leaves = [0x803d56,0xbf647c,0xeb9ba1,0xffd7c5];
+const magnolia:Leaves = [0x234439,0x426939,0x76a05b,0xffe3bb];
+const cypress:Leaves = [0x1c3b31,0x315f45,0x57805b,0x82a559];
+const canopy:Leaves = [0x15392d,0x28613e,0x4c8744,0x8eb553];
+const emergent:Leaves = [0x1d3b2b,0x47753d,0x769c46,0xa8c75d];
+const swamp:Leaves = [0x253f2a,0x477535,0x70a456,0x9ebe5e];
+const heather:Leaves = [0x414631,0x706345,0x995d79,0xc58eb9];
+const scrub:Leaves = [0x463e2c,0x696138,0x959250,0xcbb566];
+const olive:Leaves = [0x444e3c,0x637959,0x8f9f76,0xb6c29a];
+const grape:Leaves = [0x304132,0x427049,0x79a446,0xbb8e43];
+const ginkgo:Leaves = [0x4e6938,0x799f41,0xa2b94d,0xd7cf70];
 const ficus:Leaves = [0x163e33,0x236343,0x468339,0x73a743];
 const flame:Leaves = [0x484732,0x7c6235,0xc55b32,0xee863d];
 const acacia:Leaves = [0x44452c,0x666b36,0x8e8f45,0xafa45f];
@@ -38,6 +49,7 @@ const spruce:Leaves = [0x1a3335,0x23483f,0x366552,0x548364];
 const fir:Leaves = [0x20382b,0x30553a,0x457249,0x709055];
 const palm:Leaves = [0x28482e,0x426931,0x679338,0x97ae45];
 const date:Leaves = [0x354833,0x567045,0x78965c,0xb3b975];
+const {sin,cos}=Math;
 const turn = Math.PI*2, spiral = Math.PI*(3-Math.sqrt(5));
 
 function radial([x,y,z]:Point, angle:number, r:number, h:number):Point {
@@ -87,10 +99,13 @@ function lobe(b:Blocks,p:Point,r:number,rise:number,angle:number,leaf:Leaves,n:n
 }
 
 function spreading(b:Blocks,base:Point,h:number,detail:number,angle:number,leaf:Leaves,street:boolean) {
-  const flat=leaf===acacia || leaf===flame;
-  const width=h*(flat?.64:leaf===eucalyptus?.31:.44)*(street?.76:1);
-  const depth=h*(flat?.19:.33);
-  const crown=radial(base,angle,width*.13,h-depth);
+  const wind=leaf===cypress;
+  const flat=leaf===acacia || leaf===flame || wind;
+  const width=h*(wind?.53:flat?.64:leaf===eucalyptus?.31:leaf===olive?.51:.44)*(street?.76:1);
+  const depth=h*(wind?.15:flat?.19:leaf===olive || leaf===blossom?.25:.33);
+  // On the exposed coast the main leader leans inland. Keep the same
+  // trunk anchor, crown centre and top even when the branches simplify.
+  const crown=radial(base,wind?.37*Math.sin(angle):angle,width*(wind?.51:.13),h-depth);
   const fork=radial(base,angle,.04*width,h*(flat?.49:.36));
   const wood=leaf===eucalyptus?0x988570:0x604537;
   stem(b,radial(base,0,0,-.52),detail?fork:crown,h*.028,wood,detail);
@@ -104,10 +119,16 @@ function spreading(b:Blocks,base:Point,h:number,detail:number,angle:number,leaf:
   lobe(b,crown,width*.64,depth,angle,leaf,5,detail===2);
   for(let i=0;i<3;i++){
     const a=angle+i*spiral;
-    const center=radial(crown,a,width*(.55+.09*Math.sin(a*3)),-depth*(.34+.22*Math.sin(a)));
+    const center=radial(crown,a,width*(.55+.09*Math.sin(a*3)),
+      -depth*(wind?.16+i*.46:.34+.22*Math.sin(a)));
     const r=width*(.52+.06*Math.cos(a)), d=depth*(.69+.12*Math.sin(a));
-    stem(b,fork,center,h*.013,wood,1);
-    lobe(b,center,r,d,a,leaf,detail===2?6:5,detail===2);
+    if(wind){
+      // Distinct horizontal shelves grow from crooked low forks.
+      const bend=radial(fork,a,width*.43,h*(.16+.04*i));
+      stem(b,fork,bend,h*.023,wood,1);
+      stem(b,bend,center,h*.014,wood,1);
+    }else stem(b,fork,center,h*.013,wood,1);
+    lobe(b,center,r,d,a,leaf,detail===2?(wind?5:6):wind?3:5,detail===2);
     if(detail===2){
       // Peripheral sprays interrupt the outline, with a lower, shaded
       // cluster at the outer end of each branch.
@@ -196,18 +217,107 @@ function fronds(b:Blocks,base:Point,h:number,detail:number,angle:number,leaf:Lea
   b.leaves=false;
 }
 
-export function tree(b:Blocks,p:Point,height:number,detail:number,biome:string|undefined,k:number,angle:number,street=false) {
-  if(biome==="polar") return;
+// The climate grid identifies wet tropical belts. Only mapped woodland
+// gets the tall, closed canopy, occasional emergents and shaded palms.
+// https://striresearch.si.edu/rainforest/home/rainforest-layers/
+export function rainforest(b:Blocks,base:Point,h:number,detail:number,angle:number,variant:number){
+  if(h<10){
+    fronds(b,base,h,detail,angle,palm);
+    return;
+  }
+  const wide=h>32, r=Math.min(17,h*(wide?.41:.55)),d=h*(wide?.18:.235);
+  const leaf=wide?emergent:variant<.5?canopy:ficus;
+  const bark=wide?0x866249:0x644e37;
+  const tip=radial(base,angle,.08*r,h-d);
+  const fork=radial(base,angle,.065*r,.49*h);
+  stem(b,radial(base,0,0,-.64),detail?fork:tip,h*.021,bark,detail);
+  if(!detail){
+    lobe(b,tip,r,d,angle,leaf,7,false);
+    return;
+  }
+  stem(b,fork,tip,h*.016,bark,1);
+  lobe(b,tip,.73*r,d,angle,leaf,6,detail===2);
+  for(let i=0;i<4;i++){
+    const a=angle+i*spiral;
+    const crown=radial(tip,a,.59*r,-d*(.15+.18*i));
+    stem(b,fork,crown,h*.012,bark,1);
+    lobe(b,crown,r*(.49+.08*sin(a*3)),.72*d,a,leaf,detail===2?4:3,detail===2);
+    if(detail===2){
+      // Tall flanges brace the trunk. Lianas hang from shaded branches.
+      const foot=radial(base,a,Math.min(2.35,h*.067),-.56);
+      const join=radial(base,a,0,h*.16);
+      for(const s of [-1,1])b.triangle(radial(base,a+s*1.3,h*.015,-.34),foot,join,bark);
+      if(i===0 || i===3){
+        const bend=radial(crown,a+.38,.75,-h*.24);
+        stem(b,crown,bend,.08,0x40532e,1);
+        stem(b,bend,radial(bend,a+2.1,.82,-h*.15),.052,0x51673a,1);
+      }
+    }
+  }
+}
+
+// Emergent roots in mapped mangrove stands. Ordinary marshes keep reeds.
+// https://www.nps.gov/viis/learn/nature/mangroves.htm
+export function mangrove(b:Blocks,p:Point,h:number,detail:number,a:number){
+  const fork=radial(p,a,.12*h,.47*h),crown=radial(p,a,.12*h,.72*h);
+  stem(b,radial(p,a,0,-.41),crown,.041*h,0x714f37,detail);
+  lobe(b,crown,.55*h,.28*h,a,swamp,detail===2?6:5,detail===2);
+  if(!detail)return;
+  for(let i=0;i<4;i++){
+    const theta=a+i*spiral;
+    const root=radial(p,theta,.18*h,.19*h);
+    stem(b,root,fork,.028*h,0x78533a,1);
+    stem(b,radial(p,theta,.27*h,-.39),root,.021*h,0x935e39,1);
+    if(detail===2)lobe(b,radial(crown,theta,.39*h,-.1*h),h*.28,h*.19,theta,swamp,4,false);
+  }
+}
+
+// Heather and scrub form low, uneven mats with branches rooted beneath
+// the soil. All details retain the same crown height.
+export function brush(b:Blocks,p:Point,r:number,detail:number,angle:number,heath:boolean,dry:boolean){
+  const h=r*(heath?.38:.68),leaf=heath?heather:dry?scrub:olive;
+  const crown=radial(p,angle,0,h*.36);
+  lobe(b,crown,r*.82,h,angle,leaf,5,detail===2);
+  if(detail)for(let i=0;i<3;i++){
+    const a=angle+i*spiral;
+    lobe(b,radial(p,a,r*.67,h*.18),r*.53,h*(.5+.19*cos(2*a)),a,leaf,4,false);
+  }
+}
+
+export type Grove="coastal"|"caribbean"|"eastAsia"|"pacific"|"mediterranean";
+
+export function tree(b:Blocks,p:Point,height:number,detail:number,biome:string|undefined,
+  k:number,angle:number,street=false,grove?:Grove) {
+  if(biome==="polar" || !biome && street && baySand(p[0],p[2]))return;
   if(biome==="arid"){
     if(street && k<.58) fronds(b,p,height*1.32,detail,angle,date);
     else spreading(b,p,height*.74,detail,angle,acacia,street);
   }else if(biome==="tropical"){
-    if(k<(street?.57:.29)) fronds(b,p,height*1.34,detail,angle,palm);
-    else spreading(b,p,height,detail,angle,k>.93?flame:ficus,street);
-  }else if(biome==="boreal" && k<.81 || !biome && k<.34 || k<.14){
-    evergreen(b,p,height*1.28,detail,angle,k<.11?spruce:fir,!biome && k>.21);
+    if(k<(street?.57:grove==="caribbean"?.42:.29)) fronds(b,p,height*1.34,detail,angle,palm);
+    else{
+      const vine=grove==="caribbean" && k<.64;
+      spreading(b,p,height*(vine?.76:1),detail,angle,vine?grape:k>.90?flame:ficus,street);
+    }
+  }else if(grove==="coastal"){
+    if(k<.42)spreading(b,p,height*1.22,detail,angle,cypress,false);
+    else if(k<.69)evergreen(b,p,height*1.35,detail,angle,fir,false);
+    else spreading(b,p,height*1.31,detail,angle,eucalyptus,false);
+  }else if(!biome){
+    // Use flowering plum and magnolia for sheltered street plantings.
+    // https://sfpublicworks.org/services/recommended-street-tree-and-plant-lists
+    if(street && k<.08)fronds(b,p,height*1.34,detail,angle,palm);
+    else if(!street && k<.14)evergreen(b,p,height*1.18,detail,angle,fir,k>.07);
+    else{
+      const leaf=k>.91?blossom:k>.73?magnolia:k>.52?lime:k>.32?oak:street?olive:eucalyptus;
+      spreading(b,p,height*(leaf===blossom?.79:leaf===magnolia?.86:1),detail,angle,leaf,street);
+    }
+  }else if(grove==="mediterranean"){
+    if(k<.22)evergreen(b,p,height*1.28,detail,angle,cypress,true);
+    else spreading(b,p,height,detail,angle,k<.71?olive:oak,street);
+  }else if(k<(biome==="boreal"?.81:grove==="pacific"?.62:.14)){
+    evergreen(b,p,height*1.28,detail,angle,k<.11?spruce:fir,false);
   }else{
-    const leaf=k>.964?blossom:!biome && k<.6?eucalyptus:k>.71?lime:oak;
+    const leaf=grove==="eastAsia"?(k>.83?blossom:k>.49?ginkgo:oak):k>.964?blossom:k>.71?lime:oak;
     spreading(b,p,height,detail,angle,leaf,street);
   }
 }

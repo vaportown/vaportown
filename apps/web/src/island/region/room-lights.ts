@@ -62,7 +62,7 @@ export function roomActivity(type:Room,hour:number,weekday:number,shift:-1|0|1) 
 // The first two bits choose an upper-floor profile. The next four identify
 // a ground-floor tenant. A zero high byte requests the local time estimate,
 // leaving all values from closed to open available to a mapped schedule.
-export function roomCode(b:Building,style:Style,grounded:boolean) {
+export function roomCode(b:Pick<Building,"height"|"occupancy"|"use"|"openLight">,style:Style,grounded:boolean) {
   const use=b.use;
   const kind:Room=b.occupancy??(use==="hotel"?"hotel":
     use && use!=="cafe" && use!=="shop" && (style!=="highrise" || b.height<36)?"civic":

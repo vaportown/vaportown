@@ -32,6 +32,36 @@ const cross=()=>routes([street(-82,0,82,0),street(0,-80,0,80)]);
 const centre={x:0,z:0};
 const local=(phase:number)=>phase-Math.floor(hash(0,0,343)*80)+240;
 
+test("only active traffic lenses and visible crossing symbols glow after dark",()=>{
+  const signals=new Signals();
+  signals.refresh([centre],cross(),terrain);
+  const at=(t:number,night=1)=>signals.update(local(t),[],night);
+  const glow=signals.glows;
+  at(12,0);
+  assert.equal(glow.count,0);
+  // Change daylight without advancing the signal clock.
+  at(12);
+  assert.equal(glow.count,8);
+  const lenses=signals.children[1] as InstancedMesh;
+  for(let i=0;i<4;i++){
+    const light=glow.instanceMatrix.array,front=32*i;
+    const j=[0,1,2].find(k=>Math.abs(lenses.instanceMatrix.array[16*(3*i+k)+13]!-light[front+13]!)<.001)!;
+    assert.ok(Number.isInteger(j));
+    for(let c=0;c<3;c++)
+      assert.equal(glow.instanceColor!.array[6*i+c],lenses.instanceColor!.array[9*i+3*j+c]);
+    // Crossing signs point across the road, perpendicular to the lenses.
+    assert.ok(Math.abs(light[front]!*light[front+16]!+light[front+2]!*light[front+18]!)<.0001);
+  }
+  at(22.5);
+  assert.equal(glow.count,6);
+  at(23);
+  assert.equal(glow.count,8);
+  at(23,0);
+  assert.equal(glow.count,0);
+  signals.reset();
+  assert.equal(glow.count,0);
+});
+
 test("opposing legs share a green, conflicting arms wait through amber, clearance and midnight",()=>{
   for(const count of [1,2,3,4,5,6]){
     let amber=0,allRed=0;

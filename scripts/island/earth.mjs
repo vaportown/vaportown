@@ -20,13 +20,14 @@ const browser = process.argv.includes("--webkit")
 
 // Closing this page before starting the journey frees both WebGL
 // contexts and keeps unfinished imagery requests out of the next page.
-async function styleLink(){
+async function legacyStyleLink(){
   const page=await browser.newPage({viewport:{width:1280,height:800}});
   try{
+    await page.addInitScript(()=>localStorage.setItem("world.finish","oil"));
     await page.goto(new URL("/world/?style=oil",base).href,{timeout:90000});
     await page.waitForFunction(()=>document.body.matches(".ready.regional.globe") &&
       window.island?.region?.active,undefined,{timeout:90000});
-    assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"true");
+    assert.equal(await page.locator("#oil").count(),0);
     assert.equal(await page.evaluate(()=>window.island.region.renderer.getContext().getError()),0);
   }finally{await page.close();}
 }
@@ -34,6 +35,7 @@ async function styleLink(){
 async function run(width,height) {
   const touch = width < 500;
   const page = await browser.newPage({viewport:{width,height},hasTouch:touch});
+  if(touch)await page.emulateMedia({reducedMotion:"reduce"});
   if(process.argv.includes("--webkit"))page.setDefaultTimeout(90000);
   const errors = [], cells = [];
   page.on("pageerror",error=>errors.push(error.message));
@@ -143,11 +145,7 @@ async function run(width,height) {
     await page.goto(url.href);
     await wait(()=>document.body.matches(".ready.regional.globe") && window.island?.region?.active);
     await frame("globe");
-    assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"false");
-    if(touch)await page.emulateMedia({reducedMotion:"reduce"});
-    await click("#oil");
-    assert.equal(new URL(page.url()).searchParams.get("style"),"oil");
-    await frame("oil-globe");
+    assert.equal(await page.locator("#oil").count(),0);
     console.log(width,"globe");
     const ids = await page.locator("[id]").evaluateAll(nodes=>nodes.map(node=>node.id));
     assert.equal(new Set(ids).size,ids.length);
@@ -170,10 +168,6 @@ async function run(width,height) {
       await retry;
     }
     await city("Shanghai",31.235,121.502);
-    assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"true");
-    await click("#oil");
-    assert.equal(new URL(page.url()).searchParams.get("style"),"natural");
-    await frame("natural");
     const range = await page.evaluate(()=>window.island.region.controls.range);
     await click("#zoom-in");
     await wait(r=>window.island.region.controls.range<r,range);
@@ -260,7 +254,7 @@ async function run(width,height) {
 }
 
 try {
-  await styleLink();
+  await legacyStyleLink();
   await run(1280,800);
   await run(320,568);
 } finally {

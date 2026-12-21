@@ -43,7 +43,8 @@ function tile(layers: Layers) {
     layer.writeVarintField(15,2);
     layer.writeStringField(1,name);
     layer.writeVarintField(5,4096);
-    const polygon = name !== "poi" && name !== "transportation" && name !== "transportation_name";
+    const point=["poi","place","mountain_peak","park","water_name"].includes(name);
+    const polygon=!point && !["waterway","transportation","transportation_name"].includes(name);
     let index = 0;
     for (const {shape,properties,broken} of features) {
       const tags: number[] = [];
@@ -58,7 +59,7 @@ function tile(layers: Layers) {
       }
       layer.writeMessage(2,(_,p) => {
         p.writePackedVarint(2,tags);
-        p.writeVarintField(3,name==="poi"?1:polygon ? 3 : 2);
+        p.writeVarintField(3,point?1:polygon ? 3 : 2);
         const geometry: number[] = [];
         const zig = (v:number) => v < 0 ? -2*v-1 : 2*v;
         let u=0,v=0;
@@ -125,6 +126,19 @@ it("assigns a house in the border buffer to its center tile exactly once", async
   }));
 });
 
+it("land cover subclasses separate wild habitats from lawns and managed groves",async()=>{
+  const shape=[rectangle(120,500,90,150)];
+  const examples=[
+    ["grass","grassland","meadow"],["grass","meadow","meadow"],["grass","heath","heath"],
+    ["farmland","orchard","orchard"],["farmland","vineyard","vineyard"],
+    ["grass","park","grass"],["wood","forest","forest"],["wood","scrub","scrub"],
+    ["wetland","mangrove","mangrove"],["wetland","reedbed","wetland"],
+    ["rock","bare_rock","rock"],["ice","glacier","ice"],
+  ] as const;
+  const data=await decode({landcover:examples.map(([group,subclass])=>({shape,properties:{class:group,subclass}}))});
+  assert.deepEqual(data.land.map(l=>l.surface),examples.map(e=>e[2]));
+});
+
 it("matches vegetation and paving to mapped land without creating synthetic building lots",async()=>{
   const shape=[rectangle(120,500,90,150),rectangle(130,520,18,16).reverse()];
   const data=await decode({
@@ -132,9 +146,46 @@ it("matches vegetation and paving to mapped land without creating synthetic buil
     landuse:[{shape,properties:{class:"parking"}},{shape,properties:{class:"park"}}],
     aeroway:[{shape,properties:{class:"runway"}}],
   });
-  assert.deepEqual(data.land.map(l=>l.surface),["forest","paved","grass","paved"]);
+  assert.deepEqual(data.land.map(l=>l.surface),["forest","rock","paved","grass","paved"]);
   assert.ok(data.land.every(l=>l.rings.length===2));
   assert.equal(data.buildings.length+data.roads.length+data.water.length,0);
+});
+
+it("keeps outdoor pool footprints separate from the ocean and omits hidden and seasonal channels",async()=>{
+  const shape=[rectangle(100,200,280,140)];
+  const pool={shape,properties:{class:"swimming_pool"}};
+  const building=[{shape:[rectangle(210,370,50,80)]}];
+  const baseline=await decode({building});
+  const waterway=[{class:"stream"},{class:"canal"},{class:"river",brunnel:"tunnel"},
+    {class:"stream",intermittent:1},{class:"ditch"}].map(p=>road([30,0],[60,100],p));
+  const data=await decode({building,waterway,water:[pool,{shape,properties:{...pool.properties,indoor:1}}]});
+  assert.equal(data.pools.size,1);
+  assert.ok(data.pools.has(data.water[0]!));
+  assert.equal(data.sea.size,0);
+  assert.deepEqual(data.waterways.map(w=>w.width),[2.25,5]);
+  assert.equal(data.roads.length,0);
+  assert.deepEqual(data.buildings,baseline.buildings);
+  await assert.rejects(decode({waterway:[road([10,90],[60000,0],{class:"canal"})]}));
+});
+
+it("uses unnamed shops for activity, prioritizes ground tenants and keeps label anchors out of buildings",async()=>{
+  const point=(p:Feature["properties"]):Feature=>({shape:[[[121,120]]],properties:p});
+  const building=[{shape:[rectangle(100,100,50,50)]}];
+  const {venues,buildings}=await decode({building,poi:[
+    point({class:"cafe",name:"Upstairs",level:1,rank:1}),
+    point({class:"shop",name:"Interior",indoor:1}),
+    point({class:"restaurant",layer:"-1",name:"Below"}),
+    point({class:"shop"}),point({class:"cafe",level:0,name:"Bakery",rank:7}),
+    point({class:"bus",subclass:"bus_stop"}),
+  ],place:[point({name_int:"District",class:"neighbourhood"})],
+    water_name:[point({name:"Pond",class:"lake"})],mountain_peak:[point({name:"Summit",class:"peak"})]});
+  assert.equal(venues.length,9);
+  assert.equal(entrances(buildings,venues.slice(0,3)).size,0);
+  assert.equal(entrances(buildings,venues.slice(0,4)).get(buildings[0]!.id)?.name,"");
+  assert.equal(entrances(buildings,venues).get(buildings[0]!.id)?.name,"Bakery");
+  assert.equal(venues[5]?.use,"transit");
+  assert.equal(entrances(buildings,venues.slice(5)).size,0);
+  assert.deepEqual(venues.filter(v=>v.feature).map(v=>v.name),["District","Summit","Pond"]);
 });
 
 it("keeps a water-only tile and the dry island inside a lake", async () => {
@@ -167,6 +218,62 @@ it("treats stepped towers as one structure and disjoint polygons as different ad
   assert.equal(buildings[1]!.holes?.length,1);
   const moved = await decodeVectorTile(14,8192,8192,(lon,lat)=>({x:project(lon,lat).x-15,z:project(lon,lat).z+20}),bytes);
   assert.deepEqual(moved.buildings.map(b=>[b.id,b.height]),buildings.map(b=>[b.id,b.height]));
+});
+
+it("keeps five-metre roofs and reads more precise heights before estimates",async()=>{
+  const {buildings}=await decode({building:[
+    {shape:[rectangle(100,100,24,36),rectangle(140,100,24,36)],properties:{render_height:5}},
+    {shape:[rectangle(180,100,24,36)],properties:{height:"5.75 m",render_height:6}},
+    {shape:[rectangle(220,100,24,36)],properties:{height:`22'6"`}},
+    {shape:[rectangle(260,100,24,36)],properties:{"building:levels":"4"}},
+    {shape:[rectangle(300,100,24,36)],properties:{render_height:19,"building:levels":"3"}},
+  ]});
+  assert.deepEqual(buildings.map(b=>b.height),[5,5,5.75,270*.0254,4*3.66,19]);
+});
+
+it("keeps mapped setbacks above a missing podium, and separates raised spans from their clearances",async()=>{
+  const {buildings}=await decode({building:[
+    {shape:[rectangle(100,100,75,75)],properties:{hide_3d:true,render_height:50}},
+    {shape:[rectangle(115,115,35,35)],properties:{min_height:"10 m",height:50}},
+    {shape:[rectangle(300,300,30,30)],properties:{render_min_height:10,render_height:13}},
+    {shape:[rectangle(400,400,30,30)],properties:{"building:min_level":2,"building:levels":4}},
+  ]});
+  assert.deepEqual(buildings.map(b=>b.parts?.map(p=>[p.base,p.height])),[
+    [[0,10],[10,40]],[[10,3]],[[7.32,7.32]],
+  ]);
+  assert.equal(buildings[0]!.parts![0]!.outline,buildings[0]!.outline);
+  const span=buildings[1]!;
+  assert.equal(entrances(buildings,[{x:span.x,z:span.z,use:"shop",kind:"bakery",name:"Bread"}]).size,0);
+  assert.ok(buildings[0]!.parts!.every(p=>!p.parts));
+});
+
+it("falls back to a solid envelope when even the topmost section is detached",async()=>{
+  const outline=rectangle(80,80,120,100);
+  const {buildings}=await decode({building:[
+    {shape:[outline],properties:{hide_3d:true,render_height:200}},
+    {shape:[outline],properties:{render_height:191}},
+    {shape:[rectangle(100,110,35,30)],properties:{render_min_height:197,render_height:200}},
+  ]});
+  assert.equal(buildings.length,1);
+  assert.equal(buildings[0]!.height,200);
+  assert.equal(buildings[0]!.parts,undefined);
+});
+
+it("rejects malformed dimensions without inventing towers or negative thickness",async()=>{
+  await fc.assert(fc.asyncProperty(
+    fc.oneof(fc.string(),fc.boolean(),fc.constantFrom("1e3","0x333","1201","9'13\"","3;12")),
+    async bad=>{
+      const {buildings}=await decode({building:[
+        {shape:[rectangle(10,10,40,50)],properties:{height:bad,render_height:bad,"building:levels":bad}},
+        {shape:[rectangle(110,110,40,50)],properties:{min_height:bad,height:59}},
+      ]});
+      assert.ok(buildings[0]!.height>0 && buildings[0]!.height<=1200);
+      if(typeof bad==="boolean" || ["1e3","0x333","1201","9'13\"","3;12"].includes(bad))
+        assert.equal(buildings[0]!.height,5);
+      for(const b of buildings)for(const part of b.parts??[]){
+        assert.ok(part.base>=0 && part.height>0 && part.base+part.height<=1200);
+      }
+    }));
 });
 
 it("retains long roads and the shore at regional zooms without loading houses", async () => {
@@ -251,4 +358,24 @@ it("keeps mapped colors, excludes bridge outlines, and only links places inside 
   assert.equal(useOf("station","subway"),"transit");
   assert.equal(useOf("house","private"),undefined);
   for(const color of ["constructor","red;",null,"#abcd","00ff00",-1])assert.equal(mapColor(color),undefined);
+});
+
+it("keeps mapped travel direction through tile clipping and respects per-mode access",async()=>{
+  const path={class:"path",subclass:"path"};
+  const data=await decode({transportation:[
+    road([4680,0],[3300,0],{oneway:1,surface:"unpaved"}),
+    road([10,8],[12,8],{oneway:3,access:"no"}),
+    road([10,9],[12,9],{...path,foot:"no"}),
+    road([10,10],[12,10],{...path,subclass:"cycleway",bicycle:"dismount"}),
+    road([10,11],[12,11],{...path,bicycle:"designated",access:"no",oneway:1}),
+    road([10,12],[12,12],{...path,access:"no",foot:"yes",surface:"paved"}),
+    road([10,13],[12,13],{...path,level:1}),
+  ]});
+  assert.equal(data.roads.length,9);
+  assert.ok(data.roads.slice(0,4).every(r=>r.oneway===-1 && r.surface==="unpaved" && r.x1<r.x2));
+  assert.equal(data.roads[4]!.oneway,undefined);
+  assert.ok(data.roads[4]!.noCars && data.roads[4]!.noWalk && data.roads[5]!.noWalk);
+  assert.ok(data.roads[6]!.cycleway && data.roads[6]!.noWalk);
+  assert.ok(!data.roads[8]!.noWalk && data.roads[8]!.surface==="paved");
+  assert.deepEqual(data.paths.map(p=>[p.kind,p.oneway]),[["cycle",true],["run",false]]);
 });

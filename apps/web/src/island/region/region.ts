@@ -4,8 +4,11 @@
 import * as T from "three";
 import { frontage } from "./architecture";
 import { type Venue } from "./venues";
+import { localTemperatureAt } from "@vaportown/seascape/local-weather";
+import { Waterfront } from "./beaches";
 import { Footfall } from "./footfall";
 import { surveyCounts,surveySource } from "./counts";
+import { Lighthouses } from "./lighthouses";
 import { updateRoomLights,venueLight } from "./room-lights";
 import { localClock,openAt } from "./local-time";
 import { Tides } from "./tides";
@@ -16,11 +19,11 @@ import { Roads } from "./roads";
 import { Controls } from "./controls";
 import { City } from "./blocks";
 import { Earth } from "./earth";
+import { updateStreetLamps } from "./street-lamps";
 import { updateRoofMap } from "./roof-map";
 import { lighting } from "./daylight";
 import { ActiveTravel } from "./active-travel";
 import { Transit } from "./transit";
-import { Oil,oilPreference } from "./oil";
 import { Traffic } from "./streets";
 import { landmarks } from "./landmarks";
 import { district, districts, town, towns } from "./districts";
@@ -50,6 +53,12 @@ const visits=[
   {name:"Carquinez Bridge",...project(-122.226,38.061),range:1300,height:48,pitch:.35,yaw:1.06},
   {name:"Benicia Martinez Bridge",...project(-122.122,38.039),range:1760,height:50,pitch:.32,yaw:.74},
   {name:"Mission Bay Dog Park",...project(-122.399161,37.770678),range:62,height:1,pitch:.58,yaw:.78},
+  {name:"City Hall",...project(-122.419226,37.779277),range:205,height:34,pitch:.40,yaw:1.38},
+  {name:"Ferry Building",...project(-122.393418,37.795552),range:246,height:24,pitch:.36,yaw:-.56},
+  {name:"Salesforce Tower",...project(-122.39691,37.78978),range:556,height:154,pitch:.41,yaw:.87},
+  {name:"Aquatic Park",x:-2051,z:-767,range:77,height:2,pitch:.57,yaw:2.72},
+  {name:"Crissy Field East Beach",x:-5070,z:-640,range:95,height:2,pitch:.51,yaw:2.39},
+  {name:"Ocean Beach",x:-9948,z:3240,range:125,height:2,pitch:.53,yaw:-.9},
   {name:"Coit Tower",...project(-122.40583,37.8024),range:203,height:24,pitch:.38,yaw:-.62},
   {name:"Painted Ladies",...project(-122.4327,37.77625),range:99,height:6,pitch:.39,yaw:-1.4},
   {name:"Lombard Street",...project(-122.4189,37.80213),range:165,height:4,pitch:1.08,yaw:.12},
@@ -63,7 +72,9 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const start=parsePoint((params.get("lat")??"")+","+(params.get("lon")??""));
   const inBay=(p:Position)=>Math.abs(p.lon+122.4)<.82 && Math.abs(p.lat-37.8)<.8;
   const tour=visits.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
-  const bayFirst=start?inBay(start):!!tour || (params.get("city")==="san-francisco" && params.get("map")!=="earth");
+  const selected=highlights.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
+  const bayFirst=start?inBay(start):!!tour || !!(selected && inBay(selected)) ||
+    (params.get("city")==="san-francisco" && params.get("map")!=="earth");
   const loadBay=()=>Promise.all([Terrain.load(),Buildings.load(),Roads.load()] as const);
   const initial=bayFirst?await loadBay():await loadRelief();
   const weather=new Weather();
@@ -73,25 +84,6 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   let demandTime=-1;
   const canvas=node<HTMLCanvasElement>("panorama");
   const renderer=new T.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,powerPreference:"high-performance"});
-  const brush=node<HTMLButtonElement>("oil");
-  let oil:Oil|undefined;
-  function paint(on:boolean){
-    if(on)oil??=new Oil();
-    else {oil?.dispose();oil=undefined;}
-    brush.setAttribute("aria-pressed",String(on));
-  }
-  const preference="world.finish";
-  let saved:string|null=null;
-  try{saved=localStorage.getItem(preference);}catch{}
-  paint(oilPreference(params.get("style"),saved));
-  brush.onclick=()=>{
-    paint(!oil);
-    const style=oil?"oil":"natural";
-    try{localStorage.setItem(preference,style);}catch{}
-    const url=new URL(location.href);
-    url.searchParams.set("style",style);
-    history.replaceState(history.state,"",url);
-  };
   const camera=new T.PerspectiveCamera(47,1,.2,20000);
   const scene=new T.Scene();
   const horizon=new T.Color(0xc0d7e1);
@@ -99,7 +91,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   scene.background=horizon;
   const direction=new T.Vector3();
   const sky=new T.Mesh(new T.SphereGeometry(1,32,16),new T.ShaderMaterial({
-    uniforms:{weather:weather.clouds,solar:{value:direction}},
+    uniforms:{weather:weather.clouds,solar:{value:direction},veil:weather.veil,skyHorizon:{value:horizon}},
     side:T.BackSide,depthWrite:false,depthTest:false,
     vertexShader:`varying vec3 p;
       void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -125,8 +117,8 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   function environment(data:Awaited<ReturnType<typeof loadBay>>|WorldMap){
     const world=data instanceof WorldMap?data:undefined;
     const [terrain,survey,roads]=data instanceof WorldMap?[data,data.buildings,data.roads] as const:data;
-    const earth=new Earth(terrain,world?undefined:roads,world);
     const detailMap=world??new WorldMap();
+    const earth=new Earth(terrain,world?undefined:roads,world,detailMap);
     const buildings=world?survey:extendSurvey(survey,detailMap.buildings,(x,z)=>!!district(x,z));
     const city=new City(terrain,buildings,roads,seed,world,{
       texture:earth.imagery.texture,anchor:earth.imagery.anchor,
@@ -138,6 +130,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     controls.obstacle=b=>city.obstacle(b);
     const traffic=new Traffic(roads,terrain,buildings);
     traffic.mobility=detailMap.mobility;
+    if(!world)traffic.directions=detailMap.roads;
     const trails=new ActiveTravel(roads,terrain,buildings);
     trails.paths=(x,z,r)=>detailMap.paths(x,z,r,local);
     const transit=world?undefined:new Transit(terrain);
@@ -152,10 +145,16 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     trails.deck=traffic.deck=(r,x,z)=>city.deck(x,z,r);
     const ground=(x:number,z:number)=>Math.max(0,terrain.height(x,z));
     const group=new T.Group();
-    group.add(earth,city,traffic,trails);
+    const waterfront=new Waterfront(terrain,roads,buildings,world);
+    const lights=new Lighthouses(terrain,buildings,detailMap);
+    controls.fixtureFloor=(x,z,margin)=>{
+      lights.prepare(controls.x,controls.z);
+      return lights.clearance(x,z,margin);
+    };
+    group.add(earth,city,traffic,trails,waterfront,lights);
     if(transit)group.add(transit);
-    if(!world) group.add(landmarks(ground));
-    return {world,ground,earth,city,traffic,trails,transit,controls,group,roads,detailMap};
+    if(!world) group.add(landmarks(ground,city.lights));
+    return {lights,waterfront,world,ground,earth,city,traffic,trails,transit,controls,group,roads,detailMap};
   }
   let bay=Array.isArray(initial)?environment(initial):undefined;
   let relief=Array.isArray(initial)?undefined:initial;
@@ -191,7 +190,6 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     scene.add(group);
   }
   function setGlobe(on:boolean){
-    if(globe.active!==on)oil?.depart();
     globe.active=on;
     controls.active=opened && !on;
     document.body.classList.toggle("globe",on);
@@ -280,7 +278,6 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const find=node<HTMLInputElement>("find-place");
   const dest=node("region-list");
   function jump(x:number,z:number,range:number,y=ground(x,z)+5,yaw=-.55,pitch=.62){
-    oil?.depart();
     frameCount=0;
     demandTime=-1;
     Object.assign(controls,{x,z,range,y,yaw,pitch,orbiting:false,cruising:false});
@@ -328,7 +325,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   }
   function visitPlace(v:Venue){
     const home=city.buildings.nearest(v.x,v.z,0)??detailMap.buildings.nearest(v.x,v.z,0);
-    if(home && v.use!=="park" && v.use!=="landmark"){
+    if(home && v.use!=="park" && v.use!=="landmark" && !v.inside){
       const road=roads.nearest(home.x,home.z,47);
       if(road){
         const face=frontage(home,road);
@@ -337,7 +334,8 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
         return;
       }
     }
-    jump(v.x,v.z,86,ground(v.x,v.z)+6);
+    const range=v.feature?Math.max(150,Math.min(710,v.feature)):86;
+    jump(v.x,v.z,range,ground(v.x,v.z)+6);
   }
   function results(){
     rows.length=0;
@@ -357,7 +355,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     if(!globe.active){
       const {x,z}=controls;
       const distance=(p:{x:number;z:number})=>Math.hypot(p.x-x,p.z-z);
-      const nearby=detailMap.nearby(x,z,900).filter(v=>match(v.name,v.kind+" "+v.use));
+      const nearby=detailMap.nearby(x,z,900,true).filter(v=>v.name && match(v.name,v.kind+" "+v.use));
       nearby.sort((a,b)=>distance(a)-distance(b)||a.name.localeCompare(b.name));
       for(const v of nearby.slice(0,q?12:4)){
         const sub=v.kind+" · "+Math.round(distance(v))+" m away"+
@@ -464,8 +462,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     }
     if(globe.active){
       label("position",coordinates(globe.focus));
-      if(oil)oil.draw(renderer,()=>globe.draw(renderer),.6,true);
-      else globe.draw(renderer);
+      globe.draw(renderer);
       label("photo-credit",globe.sourced?"NASA GIBS":"");
       node("photo-credit").hidden=!globe.sourced;
       return;
@@ -513,7 +510,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     }
     const conditions=weather.current;
     const fog=conditions?.fogAmount??0;
-    const night=lighting(p,weather.time,conditions?.cloudCover??.2,direction,sun,ambient,horizon);
+    const night=lighting(p,weather.time,conditions?.cloudCover??.2,direction,sun,ambient,horizon,conditions);
     const step=playing()&&!document.hidden?dt:0;
     elapsed+=step;
     sky.position.copy(camera.position);
@@ -535,24 +532,27 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     node("tide-status").hidden=!tides.description;
     earth.update(x,z,range,direction,night,elapsed,tide);
     city.update(x,z,range);
+    layer.lights.update(x,z,range,night,elapsed,camera.position);
+    layer.waterfront.update(x,z,range,elapsed,tide,night,conditions,localTemperatureAt(weather.feed.series,weather.time),revision,camera.position);
     updateRoofMap(city,x,z,range,night);
+    city.lights.update(night,elapsed);
+    updateStreetLamps(city.lights,x,z,night,range);
+    traffic.people.setLocation(p);
     traffic.update(x,z,range,elapsed,night,city.terraces,conditions?.rainAmount??0);
     trails.update(x,z,range,elapsed,night,conditions?.rainAmount??0);
     transit?.update(x,z,range,weather.time,night,elapsed);
     if(frameCount++%4===0) info();
     flight.update(x,z,range,elapsed,city,conditions,night,tide);
-    if(oil)oil.draw(renderer,()=>renderer.render(scene,camera),night,!city.pending&&!detailMap.pending);
-    else renderer.render(scene,camera);
+    renderer.render(scene,camera);
   }
   if(start)await travel(start);
-  else if(bayFirst)visit(tour??visits[0]!);
+  else if(bayFirst && !selected)visit(tour??visits[0]!);
   else{
     loadBook();
-    const selected=highlights.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
     if(selected)await travel(selected,selected.range,selected.name);
     else await showGlobe();
   }
   activate(false);
-  return {activate,frame,renderer,weather,globe,get trails(){return trails;},get transit(){return transit;},get traffic(){return traffic;},get controls(){return controls;},get earth(){return earth;},get city(){return city;},get active(){return opened;},
+  return {activate,frame,renderer,weather,globe,get trails(){return trails;},get transit(){return transit;},get traffic(){return traffic;},get waterfront(){return layer.waterfront;},get controls(){return controls;},get earth(){return earth;},get city(){return city;},get active(){return opened;},
     get overviewReady(){return world?world.chartReady:earth.overviewReady;}};
 }

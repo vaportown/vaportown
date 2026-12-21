@@ -11,6 +11,26 @@ const clear={query:()=>[],nearest:()=>undefined},flat={height:()=>8};
 const path:TravelPath={kind:"cycle",points:[-42,0,42,0],surface:true};
 const road:Road={kind:"path",name:"Trail",x1:-42,z1:0,x2:42,z2:0,width:2,bridge:false};
 const read=(mesh:InstancedMesh)=>mesh.instanceMatrix.array.slice(0,16*mesh.count);
+
+test("night rides carry a red rear light and a forward beam along the trail",()=>{
+  const travel=new ActiveTravel(clear,flat);
+  travel.paths=()=>Array.from({length:17},(_,i)=>({...path,points:[-65,i*4,65,i*4],weight:2}));
+  const {glows,pools}=travel.lights;
+  travel.update(0,0,110,20);
+  assert.equal(glows.count+pools.count,0);
+  travel.update(0,0,110,20,1);
+  assert.ok(pools.count>0);
+  assert.equal(glows.count,travel.tires.count);
+  assert.equal(glows.count,2*pools.count);
+  for(let i=0;i<pools.count;i++){
+    const bulb=glows.instanceMatrix.array,pool=pools.instanceMatrix.array;
+    assert.ok(bulb[32*i]!*bulb[32*i+16]!+bulb[32*i+2]!*bulb[32*i+18]!<0);
+    assert.ok(bulb[32*i]!*pool[16*i]!+bulb[32*i+2]!*pool[16*i+2]!>0);
+    assert.ok(glows.instanceColor!.getY(i*2)>glows.instanceColor!.getY(i*2+1));
+  }
+  travel.update(0,0,540,20,1);
+  assert.equal(glows.count+pools.count,0);
+});
 const distance=(a:ArrayLike<number>,b:ArrayLike<number>,i:number,j:number)=>
   Math.hypot(a[i+12]!-b[j+12]!,a[i+13]!-b[j+13]!,a[i+14]!-b[j+14]!);
 

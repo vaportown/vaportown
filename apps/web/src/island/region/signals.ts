@@ -5,6 +5,7 @@ import * as T from "three";
 import { hash } from "./districts";
 import { Blocks, type Point } from "./mesh";
 import { level } from "./road-mesh";
+import { LampGlows } from "./vehicle-lights";
 import { nodeKey, pavement, sidewalk, type RoadPath } from "./road-surface";
 import type { Road } from "./roads";
 import type { TerrainSource } from "./terrain";
@@ -18,7 +19,7 @@ interface Leg extends Location {
   road:Road;
   path:RoadPath;
 }
-interface Actor<L extends Leg=Leg> { leg:L; distance:number; walk:boolean }
+interface Actor<L extends Leg=Leg> { leg:L; distance:number; walk:boolean; length?:number }
 interface Phase {
   aspect:"green"|"amber"|"red";
   walk:boolean;
@@ -155,6 +156,7 @@ function axes(arms:Leg[]) {
 export class Signals extends T.Group {
   private readonly masts=mast();
   private readonly lamps=lenses();
+  readonly glows=new LampGlows(maxHeads*2);
   private readonly walkers=symbol(true);
   private readonly hands=symbol(false);
   private readonly paint=new T.InstancedMesh(new T.BoxGeometry(1,1,1),
@@ -172,6 +174,7 @@ export class Signals extends T.Group {
 
   constructor(){
     super();
+    this.lamps.add(this.glows);
     for(const mesh of [this.masts,this.lamps,this.walkers,this.hands,this.paint]){
       mesh.count=0;
       mesh.frustumCulled=false;
@@ -180,6 +183,7 @@ export class Signals extends T.Group {
   }
 
   reset(){
+    this.glows.begin();
     this.heads=[];
     this.controls=[];
     this.stops.clear();
@@ -228,7 +232,9 @@ export class Signals extends T.Group {
     const m=new T.Matrix4().makeRotationY(Math.atan2(f.u,f.v)).setPosition(x,y+.15,z);
     const line=s+(mid?2.28:3.52);
     const car=l.length-line-2.76;
-    if(line<l.length-endTrim(l)-.5)this.stripe(t,l,line,f.w*.5,f.w-.3,.424);
+    const direction=l.road.oneway;
+    if(!l.road.noCars && (!direction || (direction===1)===inbound.forward) && line<l.length-endTrim(l)-.5)
+      this.stripe(t,l,line,direction?0:f.w*.5,(direction?2:1)*f.w-.3,.424);
     this.register(inbound,{control,axis,car,...(mid?{}:{foot:l.length-s-.44})});
     this.masts.setMatrixAt(this.masts.count++,m);
     const translation=new T.Matrix4();
@@ -340,9 +346,12 @@ export class Signals extends T.Group {
       if(q)q.push(sample);else this.queues.set(key,[sample]);
     }
     this.lamps.material.color.setScalar(1.58+1.45*night);
-    if(!Number.isFinite(seconds)||!this.heads.length)return;
+    if(!Number.isFinite(seconds)||!this.heads.length){this.glows.begin();return;}
+    const visible=this.glows.visible;
+    this.glows.dim(night);
     const tick=Math.floor(seconds*2);
-    if(tick===this.second)return;
+    if(tick===this.second && visible===this.glows.visible)return;
+    this.glows.begin(night);
     this.second=tick;
     for(const c of this.controls){
       for(let i=0;i<c.phases.length;i++)c.phases[i]=signalPhase(seconds,i,c.phases.length,c.offset);
@@ -352,6 +361,9 @@ export class Signals extends T.Group {
     for(const h of this.heads){
       const active=h.control.phases[h.axis]!.aspect;
       const lit=active==="red"?0:active==="amber"?1:2;
+      const m=h.matrix.elements;
+      this.glows.addLens(m[12]+m[8]*.341,m[13]+4.24-lit*.42,m[14]+m[10]*.341,
+        m[8],m[10],1.12,tones[lit]!,1.2);
       for(let i=0;i<3;i++){
         this.lamps.setColorAt(index++,this.tint.setHex((i===lit?tones:unlit)[i]!));
       }
@@ -359,7 +371,10 @@ export class Signals extends T.Group {
       if(ped.clearing && tick%2)continue;
       const mesh=ped.walk?this.walkers:this.hands;
       mesh.setMatrixAt(mesh.count++,h.matrix);
+      this.glows.addLens(m[12]-m[0]*.324,m[13]+2.17,m[14]-m[2]*.324,
+        -m[0],-m[2],.76,ped.walk?0xdafff4:0xff5422,ped.walk?.69:.88);
     }
+    this.glows.finish();
     this.lamps.instanceColor!.needsUpdate=true;
     this.walkers.instanceMatrix.needsUpdate=this.hands.instanceMatrix.needsUpdate=true;
   }
@@ -378,7 +393,8 @@ export class Signals extends T.Group {
       if(stops)for(const stop of stops){
         const target=a.walk?stop.foot:stop.car;
         if(target===undefined)continue;
-        const d=along+target;
+        // Stop coordinates are calibrated to the original 4.34 m sedan.
+        const d=along+target-(a.walk?0:((a.length??4.34)-4.34)*.5);
         if(d<-.001 || d>horizon)continue;
         const phase=stop.control.phases[stop.axis]!;
         const mustStop=a.walk?!phase.walk:phase.aspect==="red" ||
@@ -392,7 +408,7 @@ export class Signals extends T.Group {
       if(cars)for(const car of cars){
         const d=along+car.distance;
         if(car.driver===a || d<=0 || d>horizon)continue;
-        const spare=Math.max(0,d-5.65);
+        const spare=Math.max(0,d-1.31-((a.length??4.34)+(car.driver.length??4.34))*.5);
         gap=Math.min(gap,spare);
         limit=Math.min(limit,Math.sqrt(car.velocity**2+2*brake*spare),spare/.95);
       }

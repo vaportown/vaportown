@@ -5,7 +5,9 @@ import type { City } from "./blocks";
 import { distanceSquared } from "./buildings";
 import { inverse } from "./coordinates";
 import { district, hash } from "./districts";
+import cells from "./fauna-cells.json";
 import type { Position } from "./places";
+import { humidTropics } from "./vernacular";
 
 type Bird = "westernGull" | "herringGull" | "brownPelican" | "littleEgret";
 type Resident = "groundSquirrel" | "graySquirrel" | "crestedAnole" | "raccoon" | "raccoonDog" | "redFox";
@@ -48,7 +50,52 @@ export function community({lon,lat}:Position):Community|undefined {
   if(lon>=-.42 && lon<=.13 && lat>=51.38 && lat<=51.65) return communities[5];
   return;
 }
-export type Animal=Bird|Resident;
+// GBIF CC0 observations aggregated by scripts/island/region/fauna.mjs.
+// An occupied cell is a coarse range constraint, not a sighting on this
+// patch. The tile must independently supply the relevant habitat.
+type Wild=keyof typeof cells;
+const records=new Map<number,Set<Wild>>();
+for(const species of Object.keys(cells) as Wild[])for(const id of cells[species]){
+  let local=records.get(id);
+  if(!local)records.set(id,local=new Set());
+  local.add(species);
+}
+function localRecords({lon,lat}:Position){
+  if(!(lon>=-180 && lon<180 && lat>-90 && lat<=90))return;
+  return records.get(Math.floor((lon+180)*32/45)+256*Math.floor((90-lat)*32/45));
+}
+
+export const habitatAt=(p:Position)=>!!(community(p) || localRecords(p));
+export type Animal=Bird|Resident|Wild;
+export const winged=(kind:Animal)=>kind==="morpho" || kind==="longwing" || kind==="paintedLady";
+export const reptile=(kind:Animal)=>kind==="shadeAnole" || kind==="crestedAnole";
+
+// Grazers take a small share of suitable patches. Butterflies use the
+// sunny openings. Coquís call after dark where the anoles fed by day.
+function wild(p:Position,cover:string,seed:number,night:boolean):Wild|undefined {
+  const seen=localRecords(p);
+  if(!seen)return;
+  const forest=cover==="forest",open=cover==="meadow" || cover==="scrub";
+  if(forest && humidTropics(p.lon,p.lat)){
+    if(p.lon>=-67.4 && p.lon<=-65.5 && p.lat>=17.8 && p.lat<=18.6){
+      if(night && seen.has("coqui"))return "coqui";
+      if(!night && seed<.36 && seen.has("shadeAnole"))return "shadeAnole";
+    }
+    if(!night && seed<.17 && seen.has("agouti"))return "agouti";
+    if(!night && seed<.47 && seen.has("morpho"))return "morpho";
+    if(!night && seen.has("longwing"))return "longwing";
+  }
+  if(cover==="wetland" && seed<.2 && seen.has("capybara"))return "capybara";
+  if((open || forest) && seed<(night?.064:.13)){
+    if(seen.has("muleDeer"))return "muleDeer";
+    if(seen.has("roeDeer"))return "roeDeer";
+    if(seen.has("chital"))return "chital";
+    if(open && seen.has("kangaroo"))return "kangaroo";
+    if(!night && open && seen.has("impala"))return "impala";
+  }
+  if(!night && (open || cover==="heath") && seen.has("paintedLady"))return "paintedLady";
+  return;
+}
 export interface Trail {
   x:number; z:number; u:number; v:number; seed:number;
   radius:number; water:boolean; kind:Animal;
@@ -57,35 +104,38 @@ export interface Trail {
 export const wet=(city:City,x:number,z:number)=>city.world?.isWater(x,z)??city.terrain.height(x,z)<=0;
 export const locationAt=(city:City,x:number,z:number)=>city.world?.position(x,z)??inverse(x,z);
 
-// The nearest patches in the regional terrain have surveyed elevations,
-// streets and footprints, but lack global land-use tags.
-function green(city:City,x:number,z:number){
-  if(!city.world)return district(x,z)?.style==="park" || Math.hypot(x+3054,z-2625)<79;
-  const cover=city.world.landUse(x,z);
-  return cover==="grass" || cover==="forest";
+// In the Bay the view can also start offline, before land cover arrives.
+function habitat(city:City,x:number,z:number){
+  const cover=(city.world??city.detailMap)?.landUse(x,z);
+  if(cover || city.world)return cover;
+  if(district(x,z)?.style==="park" || Math.hypot(x+3054,z-2625)<79)return "grass";
+  return;
 }
 
 export function trail(city:City,x:number,z:number,seed:number,night:boolean):Trail|undefined {
-  const fauna=community(locationAt(city,x,z));
-  if(!fauna)return;
+  const p=locationAt(city,x,z),fauna=community(p);
+  if(city.detailMap?.isPool?.(x,z))return;
   const water=wet(city,x,z);
-  const kind=water?(night?undefined:fauna.shore):night?fauna.night:
-    (fauna.shore==="littleEgret"?"littleEgret":fauna.day);
+  const cover=water?undefined:habitat(city,x,z);
+  const kind=water?(night?undefined:fauna?.shore):
+    fauna && (cover==="grass" || cover==="forest")?
+      (night?fauna.night:fauna.shore==="littleEgret"?"littleEgret":fauna.day):
+      cover && wild(p,cover,seed,night);
   if(!kind)return;
-  if(water || kind==="littleEgret"){
+  if(water || kind==="littleEgret" || kind==="capybara"){
     if(water && kind==="littleEgret")return;
     // Keep resting birds in sheltered water close to a bank. Egrets
     // forage on the bank itself instead of swimming like the gulls.
     let near=false;
     for(let i=0;i<8;i++){
       const a=i*Math.PI/4;
-      const d=water?51:13;
+      const d=water?51:kind==="capybara"?32:13;
       if(wet(city,x+d*Math.cos(a),z+d*Math.sin(a))!==water){near=true;break;}
     }
     if(!near)return;
   }
-  if(!water && !green(city,x,z))return;
-  const radius=kind==="littleEgret"?1.8:water?3.3:kind==="crestedAnole"?1.1:night?6.8:3.6;
+  const small=reptile(kind) || kind==="coqui";
+  const radius=kind==="littleEgret"?1.8:water?3.3:small?1.1:winged(kind)?2.7:night?6.8:3.6;
   const buffer=radius+1.3;
   const blocked=(lots:City["buildings"])=>lots.query(x-buffer,z-buffer,x+buffer,z+buffer)
     .some(b=>distanceSquared(b,x,z)<buffer*buffer);
@@ -98,11 +148,12 @@ export function trail(city:City,x:number,z:number,seed:number,night:boolean):Tra
   }
   const y=city.terrain.height(x,z);
   if(!Number.isFinite(y) || (water?y>6:y<=.6))return;
+  const maxSlope=small || winged(kind) ? .58 : .18;
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6,px=x+buffer*Math.cos(a),pz=z+buffer*Math.sin(a);
-    if(water!==wet(city,px,pz) || (!water && !green(city,px,pz)))return;
+    if(water!==wet(city,px,pz) || (!water && habitat(city,px,pz)!==cover))return;
     const h=city.terrain.height(px,pz);
-    if(!Number.isFinite(h) || Math.abs(h-y)>buffer*.18)return;
+    if(!Number.isFinite(h) || Math.abs(h-y)>buffer*maxSlope)return;
   }
   const angle=hash(x,z,81)*Math.PI*2;
   return {x,z,seed,u:Math.cos(angle),v:Math.sin(angle),radius,water,kind};
@@ -111,11 +162,13 @@ export function trail(city:City,x:number,z:number,seed:number,night:boolean):Tra
 // Integrate a periodic speed profile analytically, so freezing the clock
 // or crossing a tile boundary preserves a pause, stride, and heading.
 export function forage(t:Trail,time:number) {
-  const small=t.kind==="crestedAnole", quick=small||t.kind==="graySquirrel"||t.kind==="groundSquirrel";
-  const beat=t.water?4:quick?7:5;
-  const rate=(t.water?.098:quick?.38:.142)*(.8+.4*t.seed);
+  const small=reptile(t.kind) || t.kind==="coqui";
+  const quick=small||t.kind==="graySquirrel"||t.kind==="groundSquirrel"||t.kind==="agouti";
+  const fly=winged(t.kind),jump=t.kind==="kangaroo" || t.kind==="coqui";
+  const beat=t.water?4:jump?22:quick?7:5;
+  const rate=(t.water?.098:t.kind==="coqui"?.16:fly?.52:quick?.38:.142)*(.8+.4*t.seed);
   const clock=time*rate+t.seed*2*Math.PI;
-  const a=clock-Math.sin(clock*beat)/beat*(t.water?.18:1);
+  const a=clock-Math.sin(clock*beat)/beat*(t.water || fly ? .18 : 1);
   const pace=.5-.5*Math.cos(beat*clock);
   const c=Math.cos(a),s=Math.sin(a), bend=.48+.18*t.seed, radius=t.radius;
   const x=t.x+radius*(t.u*c-t.v*bend*s);

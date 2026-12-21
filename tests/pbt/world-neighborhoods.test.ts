@@ -51,12 +51,82 @@ test("refuses ambiguous tenant hours and keeps a measured color over a secondary
   assert.equal(district.schedule({...v,x:-12}).hours,undefined);
 });
 
+test("district measurements refine one footprint while protecting surveys, storeys, and tiers",()=>{
+  const district=new Neighborhoods();
+  const local=(lon:number,lat:number)=>({x:lon*1e6,z:lat*1e6});
+  const home=rectangle(21,0,0,8,10,5);
+  district.index([[],[],[[0,0,1,"","",1219,4,"hipped",8,10]]],local);
+  for(const heightSource of ["fallback","levels","render"] as const){
+    const h=district.style({...home,heightSource});
+    assert.equal(h.height,12.19);
+    assert.equal(h.heightSource,"explicit");
+    assert.equal(h.levels,4);
+    assert.equal(h.roofShape,"hipped");
+  }
+  assert.equal(district.style({...home,height:12,heightSource:"render"}).height,12.19);
+  assert.equal(district.style({...home,height:25,heightSource:"render"}).height,25);
+  assert.equal(district.style({...home,heightSource:"explicit"}).height,5);
+  assert.equal(district.style(home).height,5);
+  assert.equal(district.style(home).levels,undefined);
+  assert.equal(district.style({...home,roofShape:"flat"}).roofShape,"flat");
+  const tower=district.style({...home,heightSource:"fallback",parts:[{...home,base:0}]});
+  assert.equal(tower.height,5);
+  assert.equal(tower.roofShape,undefined);
+  const clipped=district.style({...rectangle(21,0,0,5,10,5),heightSource:"fallback"});
+  assert.equal(clipped.height,5);
+  assert.equal(clipped.roofShape,undefined);
+  district.clear();
+  district.index([[],[],[[0,0,1,"","",0,4,"flat",8,10]]],local);
+  assert.equal(district.style({...home,heightSource:"fallback"}).height,14.64);
+  for(const heightSource of ["levels","render","explicit"] as const)
+    assert.equal(district.style({...home,heightSource}).height,5);
+  district.clear();
+  district.index([[],[],[[0,0,1,"","",1219,4,"hipped",8,10],[1,0,2,"","",1380,4,"flat",8,10]]],local);
+  const ambiguous=district.style({...home,heightSource:"fallback"});
+  assert.equal(ambiguous.roofShape,undefined);
+  assert.equal(ambiguous.height,5);
+  assert.equal(home.height,5);
+});
+
+test("invalid heights, level counts, and roof shapes cannot override geometry",()=>{
+  for(const [cm,n] of [[Infinity,NaN],[-100,-9],[1e7,301],[1219.5,2.5]] as const){
+    const district=new Neighborhoods();
+    district.index([[],[],[[0,0,1,"","",cm,n,"other",8,10]]],()=>({x:0,z:0}));
+    const h=district.style({...rectangle(21,0,0,8,10,5),heightSource:"fallback"});
+    assert.equal(h.height,5);
+    assert.equal(h.levels,undefined);
+    assert.equal(h.roofShape,undefined);
+  }
+});
+
+test("aborting halfway through a district never exposes its first batch",async()=>{
+  class Staging extends Neighborhoods {
+    load(signal:AbortSignal,project:(x:number,z:number)=>{x:number;z:number}){
+      const walls=Array.from({length:1100},(_,i):[number,number,number,string,string]=>[i,0,0,"red",""]);
+      return this.install([[],[],walls],project,"NewYork",signal);
+    }
+  }
+  const next=new Staging(),trip=new AbortController();
+  let n=0;
+  await assert.rejects(next.load(trip.signal,(x,z)=>{
+    if(++n===527)trip.abort();
+    return {x,z};
+  }),{name:"AbortError"});
+  const home=rectangle(1,0,0,10,10,8);
+  assert.equal(next.style(home).wallColor,undefined);
+  await next.load(new AbortController().signal,(x,z)=>({x,z}));
+  assert.equal(next.style(home).wallColor,0xb65846);
+});
+
 test("the district downloads contain only bounded public place data and the Mission Bay dog run",()=>{
   for(const city of ["SanFrancisco","SanJuan","NewYork","Shanghai","Melbourne"]){
     const data=gunzipSync(readFileSync("apps/web/public/world-data/district-"+city+".bin"));
     assert.ok(data.length<9000000,city);
     const [shops,parks,walls]=JSON.parse(data.toString());
     assert.ok(shops.length>0&&parks.length>0&&walls.length>0,city);
+    assert.ok(Math.max(shops.length,parks.length,walls.length)<150000,city);
+    assert.ok(walls.some((r:number[])=>r[5]!>0 || r[6]!>0),city);
+    assert.ok(walls.every((r:unknown[])=>r.length===5 || r.length===10),city);
     assert.ok(shops.some((r:string[])=>weekly(r[3]!)),city);
     if(city==="SanFrancisco"){
       const district=new Neighborhoods();

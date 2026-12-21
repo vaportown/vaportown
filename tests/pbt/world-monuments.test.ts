@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
+import { Buildings } from "../../apps/web/src/island/region/buildings.ts";
 import { Blocks } from "../../apps/web/src/island/region/mesh.ts";
 import { monument, monumentHeight } from "../../apps/web/src/island/region/monuments.ts";
-import { tangent } from "../../apps/web/src/island/region/coordinates.ts";
+import { inverse,project,tangent } from "../../apps/web/src/island/region/coordinates.ts";
 
 function site(x:number,z:number,w:number,d:number,height:number) {
   return {id:1,x,z,minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2,height,outline:[]};
@@ -25,6 +28,34 @@ function geometry(b:Blocks,height:number,detail:number){
   assert.ok(min.y<ground);
   return {p,min,max,n};
 }
+
+test("the surveyed City Hall and Ferry Building carry aligned towers at every detail level",()=>{
+  const data=gunzipSync(readFileSync("apps/web/public/world-data/buildings-v1.bin"));
+  const map=Buildings.decode(new Uint8Array(data).buffer);
+  for(const [id,lon,lat,height,u,v,offset] of [
+    [41,-122.419226,37.779277,93.726,.15853,.98735,0],
+    [58,-122.393418,37.795552,74.676,-.59048,-.80705,24],
+  ] as const){
+    const {x,z}=project(lon,lat);
+    const home=map.query(x,z,x,z).find(b=>b.id===id)!;
+    assert.ok(home);
+    const p=inverse(home.x,home.z);
+    assert.ok(Math.abs(monumentHeight(home,p.lon,p.lat)-height)<.001);
+    assert.equal(monumentHeight({...home,id:id+1},p.lon,p.lat),home.height);
+    assert.equal(monumentHeight(home,p.lon+.001,p.lat),home.height);
+    for(const detail of [0,1,2]){
+      const b=new Blocks();
+      assert.ok(monument(b,home,ground,p.lon,p.lat,detail));
+      const {p:positions,min,max}=geometry(b,height,detail);
+      assert.ok(Math.abs(min.x-home.minX)<3 && Math.abs(max.x-home.maxX)<3);
+      assert.ok(Math.abs(min.z-home.minZ)<3 && Math.abs(max.z-home.maxZ)<3);
+      for(let i=0;i<positions.count;i++)if(positions.getY(i)>ground+height-.01){
+        assert.ok(Math.abs(positions.getX(i)-home.x-v*offset)<.01);
+        assert.ok(Math.abs(positions.getZ(i)-home.z+u*offset)<.01);
+      }
+    }
+  }
+});
 
 test("DataSF's low annex and the Shanghai building envelope anchor complete towers",()=>{
   for(const detail of [0,1,2]){

@@ -7,7 +7,6 @@ import type { City } from "./blocks";
 import { hash } from "./districts";
 import { community, locationAt, wet } from "./fauna";
 import { Wildlife } from "./fauna-mesh";
-import { monumentHeight } from "./monuments";
 
 const { sin, cos, PI } = Math;
 const smooth = T.MathUtils.smoothstep, tau = 2 * PI, spacing = 380;
@@ -23,8 +22,7 @@ function survey(city: City, x: number, z: number, seed: number): Roost {
   // of the flight. Birds don't have to jump vertically over each parapet.
   for (const { home, y } of city.nearby(x, z, 350)) {
     if (home.minX > x + 126 || home.maxX < x - 126 || home.minZ > z + 126 || home.maxZ < z - 126) continue;
-    const {lon,lat}=locationAt(city,home.x,home.z);
-    const height=monumentHeight(home,lon,lat);
+    const height=city.obstacle(home);
     roof = Math.max(roof, y + height + Math.min(42, 4 + height * .2));
     occupied = true;
   }

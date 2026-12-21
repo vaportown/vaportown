@@ -15,6 +15,12 @@ export interface Road {
   /** Estimated carriageway width in metres. */
   width: number;
   bridge: boolean;
+  /** Relative to stored endpoints, after clipping and west-to-east ordering. */
+  oneway?: 1 | -1;
+  noCars?: boolean;
+  noWalk?: boolean;
+  surface?: "paved" | "unpaved";
+  cycleway?: boolean;
 }
 
 const west = -80000, north = -104000;

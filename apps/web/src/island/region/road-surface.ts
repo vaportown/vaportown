@@ -225,9 +225,11 @@ function switchbacks(roads:Road[],links:Map<Road,Road[]>) {
     }
     for(const r of chain) {
       let a=from(r), b=to(r);
-      if(a.x>b.x) [a,b]=[b,a];
+      const flip=a.x>b.x;
+      if(flip) [a,b]=[b,a];
+      const direction=flip && r.oneway?{oneway:r.oneway===1?-1 as const:1 as const}:{};
       links.set(r,Math.hypot(b.x-a.x,b.z-a.z)<.03 ? [] :
-        [{...r,x1:a.x,z1:a.z,x2:b.x,z2:b.z,width:3.8}]);
+        [{...r,...direction,x1:a.x,z1:a.z,x2:b.x,z2:b.z,width:3.8}]);
     }
   }
 }

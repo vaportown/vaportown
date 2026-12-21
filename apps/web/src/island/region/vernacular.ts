@@ -1,13 +1,15 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { core, foot, frontage, shell } from "./architecture";
+import { core, foot, frontage, reachable, shell } from "./architecture";
 import type { Building } from "./buildings";
 import { hash, type Style } from "./districts";
 import { frame, type Blocks, type Point } from "./mesh";
 import type { Road } from "./roads";
+import { fittings, mappedRoof, storeys } from "./roofscape";
 import { rooftop } from "./rooftops";
 import { climate } from "./vernacular-climate";
+import { balcony } from "./night-buildings";
 
 // One character per Köppen-Geiger class followed by an optional repeat
 // count. Keep sampling synchronous even when the first tile arrives offline.
@@ -26,6 +28,13 @@ function koppen(lon:number, lat:number) {
   const col = (Math.floor((lon+180)*2)%720+720)%720;
   const row = Math.max(0,Math.min(359,Math.floor((90-lat)*2)));
   return classes[row*720+col] ?? 0;
+}
+
+// Af and Am on the historical climate grid. Pair this coarse climate
+// test with mapped forest polygons before drawing a rain forest.
+export function humidTropics(lon:number,lat:number) {
+  const code=koppen(lon,lat);
+  return code===1 || code===2;
 }
 
 export function ecology(lon:number, lat:number) {
@@ -145,13 +154,19 @@ export function buildLocal(b:Blocks, home:Building, y:number, style:Style, detai
   const radius=core(home);
   const slope = district==="brick" ? .21 : district==="ochre" ? 0 :
     district==="coral" ? .54 : district==="timber" ? .93 : .75;
-  const rise = !tower && style!=="loft" && radius>1.7 && h>4 && r<slope && convex(home.outline)
-    ? Math.min(h*.27,radius*(district==="timber"?.97:.57),4.6):0;
-  const eave=h-rise, stories=Math.max(1,Math.round(eave/(style==="loft"?4.2:3.3)));
-  shell(b,home,y,y+eave,palette.wall,roof,stories,bayWidth,home.outline,true,finish,home,style);
-  if (rise) roofline(b,home,y+eave,rise,district,palette);
-  else if (h>4) {
-    if (!rooftop(b,home,y+h,style,detail,radius,frontage(home),palette.trim,district) && radius>1.7) crown(b,home,y+h,radius,district,palette,detail,lat);
+  const axis=frontage(home);
+  const mapped=mappedRoof(b,home,axis,y+h,palette.wall,roof,palette.trim,detail);
+  const rise=mapped?.rise??(!home.roofShape && !home.holes?.length && !tower &&
+    style!=="loft" && radius>1.7 && h>4 && r<slope && convex(home.outline)
+    ? Math.min(h*.27,radius*(district==="timber"?.97:.57),4.6):0);
+  const eave=h-rise, stories=storeys(home,eave,style==="loft"?4.2:3.3);
+  shell(b,home,y,y+eave,palette.wall,roof,stories,bayWidth,home.outline,true,finish,home,style,mapped?.cover);
+  if (rise && !mapped) roofline(b,home,y+eave,rise,district,palette);
+  else if (!rise && h>4) {
+    if (!rooftop(b,home,y+h,style,detail,radius,axis,palette.trim,district)){
+      if(!tower && radius<4.4 && axis.depth<12)fittings(b,home,y+h,axis,detail,palette.trim);
+      else if(radius>1.7)crown(b,home,y+h,radius,district,palette,detail,lat);
+    }
     if (detail && !tower && home.outline.length<=48 && r>.48) parapet(b,home,y+h,palette.trim);
   }
   if (detail) {
@@ -307,6 +322,7 @@ function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:num
       if (variant>.24) {
         box(0,base,.41,span,.19,1,rail);
         box(0,base+.92,.84,span,.11,.12,ink);
+        balcony(b,home.id,j,at,0,base+.99,.93,span);
         const n=Math.min(11,Math.ceil(span/.65));
         for (let i=0;i<=n;i++) plate(b,face,(span-.13)*(i/n-.5),base+.19,.84,.09,.73,rail);
         if (district!=="timber" && variant>.51) {
@@ -335,5 +351,5 @@ function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:num
       }
     }
   }
-  if (detail===2) entrance(b,face,w,eave,district,palette,roll(home,33),!!home.use);
+  if (detail===2 && reachable(b,home,road,y)) entrance(b,face,w,eave,district,palette,roll(home,33),!!home.use);
 }
