@@ -37,9 +37,9 @@
   },
   "browser.handoff": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. LoginHandoff permits done or cancelled. A saved workflow returns learned in WebKitWorkflows. Compared eight status checks in HTML and Markdown, including both waits with a tab ID and selector. Of 104 synthetic replies, only the expected single success status continued. Missing, cancelled, interrupted, malformed, and extra replies stopped before the next step.",
-    "fingerprint": "78be557bc0c76c56a0e20cf2f714a70cc17e5a237db5d1f0cc9147e5af49cc7d"
+    "date": "2026-12-21",
+    "evidence": "Checked show --wait, login, recording and the return footer against Vapor Browser 0.12.7 and 0.13.9. In the desktop and 320 px ferry replays, changing a choice left the handoff open. Cancel kept the selection, returning an empty tab chose nothing and Return to agent left the chosen route visible. A changed footer or return instruction triggered review. A new pier number did not. The shell examples continued only on a single done for returning a tab or learned for a recording.",
+    "fingerprint": "10e49267363fcd16349820d233134ca1597a35eacee7f05477d8e22253cf406d"
   },
   "browser.install": {
     "assessment": "supported",
