@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { DOWNLOAD, HOME } from "./product";
+import { DOWNLOAD } from "./product";
 import { NEWS_HUB_CARD_ALT } from "./news-card-alt";
 
 export interface RouteMetaEntry {
@@ -40,7 +40,8 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
     path: "/",
     title: "Vapor · Run your swarm.",
-    description: HOME.summary,
+    description:
+      "Vapor can choose an available subscription for Claude Code, Codex, or Antigravity. Run OpenCode locally with Ollama or pay through OpenRouter in the CLI.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,

@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Checked both introductions and the guide against Vapor 0.7.82 at b94a9399. The home and CLI HTML and Markdown distinguish the three subscriptions from OpenCode. Both homepage screenshots show all four marks. The 15-step phone and desktop walk checked separate local and paid commands, project receipt scope, draft recovery, clipboard denial, Auto and full model lists, the old API key and charge review. No live provider or clipboard was used.",
-    "fingerprint": "8d353633face581741704418377a80f08366b2c660bad43cddb2ea0577b4bfa6"
+    "evidence": "The top of the homepage and CLI page and their share descriptions name OpenCode with local Ollama and separately paid OpenRouter. Compared the site copy and Markdown with b94a9399 and the two signed ARM64 CLI exercises. Checked all four marks on the desktop and narrow phone. The 15-step guide replay covered the model lists, retry after clipboard denial, project and status checks, keeping a draft, charge review and the old API key. The local choice never switches to OpenRouter. No live provider was used.",
+    "fingerprint": "db1036da872403c9e9ef09ffb796caf873d3a7db465deaabc4bc0a8e6fcb23b7"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -974,8 +974,8 @@
   "pool.ranking": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "At 05fb627e slot_switch defaults to SequentialDrain. The health key demotes five-hour use at 90% before comparing untouched accounts. At 35% an active window precedes an otherwise equal unused peer. Spread disables the reserve preference. Expired windows, missing readings and active sessions retain their distinct branches. The lease governor checks provider and eligibility even for a preferred account. The host guide example remains unchanged and the extra client is outside this pool.",
-    "fingerprint": "bfd0ef008c060e16c38bc08a87edd38dd1c016672d668e13ce223f2f477d9328"
+    "evidence": "The homepage description restricts available subscription selection to Claude Code, Codex and Antigravity. OpenCode has its own local and paid choices in the CLI. At 05fb627e the default SequentialDrain health key orders a healthy 35% account ahead of an untouched peer. The five-hour 90% bit demotes it first. Spread removes the reserve preference. Resets, active sessions and unavailable readings keep their own branches. Verified the lease path checks provider and eligibility even for a preferred account.",
+    "fingerprint": "b01f39de37a7c3640f847b291197f10218109c55c48c48bd86123572a4d7ed44"
   },
   "pricing.claude.cache": {
     "assessment": "supported",
