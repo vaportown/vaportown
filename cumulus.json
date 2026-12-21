@@ -13818,6 +13818,11 @@
         },
         {
           "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
+          "quote": "Control returned.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
           "quote": "Return the tab when you’re ready.",
           "context": "line"
         },

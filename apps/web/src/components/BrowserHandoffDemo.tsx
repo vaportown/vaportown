@@ -38,7 +38,7 @@ function NightFerry() {
   const scene = returned && ride ? ride : "pier";
   const instruction = returned ? "Control returned. Page stays open."
     : ride ? "Return the tab when you’re ready."
-      : "All 128 buildings are asleep on board. How should the lighthouse follow?";
+      : "128 buildings set sail in their sleep. How should the lighthouse follow?";
 
   // Return and Cancel have different outcomes. Hiding the window never
   // rewrites a choice already made on the fictional page.
