@@ -35,8 +35,10 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
     let previous = 0;
     let ticket = 0;
     let visible = false;
+    let current = true;
     const draw = () => paint(reel.time, shot, choice);
     const tick = (now: number) => {
+      if (!current || !visible || stopped() || document.hidden) return;
       if (!previous || now - previous >= 1000 / 30 - 1) {
         if (previous) reel.time += Math.min(.09, (now - previous) / 1000);
         previous = now;
@@ -45,6 +47,7 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
       ticket = requestAnimationFrame(tick);
     };
     const play = () => {
+      if (!current) return;
       cancelAnimationFrame(ticket);
       previous = 0;
       if (motion.matches) reel.time = still;
@@ -54,6 +57,7 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
       else if (visible) draw();
     };
     const fit = () => {
+      if (!current) return;
       const bounds = view.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       const dpi = Math.min(window.devicePixelRatio || 1, 2);
@@ -76,6 +80,8 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
     motion.addEventListener("change", play);
     document.addEventListener("visibilitychange", play);
     return () => {
+      // A queued observer from the previous shot may finish after cleanup.
+      current = false;
       motion.removeEventListener("change", play);
       document.removeEventListener("visibilitychange", play);
       frame.disconnect();

@@ -35,6 +35,17 @@ test("the Mac guide names the apps where the reader needs them and explains the 
   assert.doesNotMatch(page.navLabel, /Field/);
 });
 
+test("the ferry example on both pages separates a choice from returning control", () => {
+  for (const route of ["/", "/browser"]) {
+    const text = marketing.find(entry => entry.routePath === route)!.content;
+    assert.match(text, /ferry example, choose a ride.+lighthouse.+Return to agent/);
+    assert.doesNotMatch(text, /sample Google Sheets|Choose Work/);
+  }
+  assert.match(browser, /Make a choice and return the tab/);
+  assert.match(browser, /Check the site and account before/);
+  assert.match(browser, /interactive example.+\/browser#teach/);
+});
+
 test("each browser handoff step has a separate command and uses the returned tab ID", () => {
   const steps = commands(browser).filter((code) => /\bvapor-browser (open|snapshot|click|type|show|teach|run)\b/.test(code));
   assert.deepEqual(steps.map((code) => code.split(" ")[1]), ["open", "snapshot", "show"]);

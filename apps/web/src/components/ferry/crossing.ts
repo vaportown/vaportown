@@ -9,7 +9,7 @@ export type Crossing = "moon" | "window";
 export type Shot = "pier" | Crossing;
 export const still = 7;
 
-function moon(p: Paint, x: number, y: number, size: number, t: number, warm: number) {
+function moon(p: Paint, x: number, y: number, size: number, t: number, warm: boolean) {
   p.at(x, y, size, .06 * sin(t * 1.28));
   p.glow(0, 0, 154, "#fff49b61");
   p.oval("#ffe4bc17", 0, 0, 113);
@@ -24,8 +24,8 @@ function moon(p: Paint, x: number, y: number, size: number, t: number, warm: num
   p.path("M35 -15Q42 -6 51 -18M44 -11L45 -8M52 -18L56 -18", null, ink, 3);
   p.oval("#ff896a9c", 51, -3, 9, 4, -.25);
   p.path("M24 14Q30 22 38 14", null, "#8b543d", 2.4);
-  if (warm > 0) {
-    scarf(p, -40, 69, t, 110 * warm, 1);
+  if (warm) {
+    scarf(p, -40, 69, t, 110, 1);
     p.path("M-52 65Q21 105 79 50L69 71Q19 115 -58 79Z", red, "#a73530", 1.6);
     p.oval(red, -53, 72, 11, 12);
     p.path("M-44 74Q-5 94 30 81", null, "#ff9662", 2);
@@ -61,8 +61,8 @@ function stars(p: Paint, w: number, t: number) {
   }
 }
 
-// Portholes are cut through the cabin walls. The original harbor outside
-// travels by, with the bench, curtains and passengers fixed to the boat.
+// Portholes are cut through the cabin walls. The flotilla outside passes
+// the bench, lamps and passengers as the hull rocks in the water.
 function cabin(p: Paint, w: number, t: number) {
   const c = p.ctx;
   const windowX = .57 * w;
@@ -177,6 +177,8 @@ export function printShop(view: HTMLCanvasElement) {
   const tile = texture(view);
   const grain = tile && c.createPattern(tile, "repeat");
   const back = view.ownerDocument.createElement("canvas");
+  const city = view.ownerDocument.createElement("canvas");
+  const cityTop = 193, cityHeight = 92;
   let plate = "";
   return (t: number, shot: Shot, choice: Crossing | null) => {
     const w = view.width / view.height * 480;
@@ -186,19 +188,32 @@ export function printShop(view: HTMLCanvasElement) {
     if (plate !== key) {
       back.width = view.width;
       back.height = view.height;
-      const background = back.getContext("2d");
-      if (background) {
+      city.width = view.width;
+      city.height = Math.ceil(cityHeight * size);
+      const background = back.getContext("2d"), houses = city.getContext("2d");
+      if (background && houses) {
         background.scale(size, size);
-        const horizon = new Paint(background);
-        sky(horizon, w, morning);
-        flotilla(horizon, w);
+        sky(new Paint(background), w, morning);
+        houses.scale(size, size);
+        houses.translate(0, -cityTop);
+        flotilla(new Paint(houses), w);
         plate = key;
       }
     }
     c.setTransform(size, 0, 0, size, 0, 0);
     c.lineJoin = c.lineCap = "round";
-    if (plate === key) c.drawImage(back, 0, 0, w, 480);
-    else sky(p, w, morning);
+    if (plate === key) {
+      c.drawImage(back, 0, 0, w, 480);
+      // Only the foreground boats slide past the cabin. The mountains,
+      // sky and stars remain steady. Cache the 128 houses as one strip.
+      const slip = morning && shot === "window" ? ((t - 1.45) * 31) % w : 0;
+      const tide = cityTop + 1.5 * sin(.83 * t);
+      c.drawImage(city, -slip, tide, w, city.height / size);
+      if (slip) c.drawImage(city, w - slip, tide, w, city.height / size);
+    } else {
+      sky(p, w, morning);
+      flotilla(p, w);
+    }
     stars(p, w, t);
     const moonFlight = shot === "moon";
     const entering = shot === "pier";
@@ -208,8 +223,9 @@ export function printShop(view: HTMLCanvasElement) {
     const departure = w * .78;
     const mx = mix(mix(departure, x + 76, pickup), w * .57 + 33, flight);
     const my = 112 + 124 * pickup - 57 * flight + 5 * sin(t * 1.52);
-    const scarfTime = moonFlight ? ease(1.77, 2.14, t) : 0;
-    moon(p, mx, my, .78 + pickup * .83, t, scarfTime);
+    const scarfTime = moonFlight ? ease(2.24, 2.99, t) : 0;
+    const crescent = .78 + pickup * .83;
+    moon(p, mx, my, crescent, t, scarfTime === 1);
     water(p, w, t, mx);
     const window = shot === "window";
     const sail = window ? ease(.05, 1.18, t) : 0;
@@ -239,8 +255,19 @@ export function printShop(view: HTMLCanvasElement) {
         : choice === "window" ? Math.atan2(288 - lanternY, shipX - px) : .23 + .13 * sin(t);
       beam(p, px, lanternY, w * .7, mix(aim, -.34 + .08 * sin(t), boarding));
       p.at(px, py, scale, .06 * sin(t * 1.2) * flight);
-      passenger(p, { t, step: .25 - remaining / (128 * scale), running: run, look, silk: 1 - scarfTime });
+      passenger(p, { t, step: .25 - remaining / (128 * scale), running: run, look, silk: scarfTime === 0 ? 1 : 0 });
       p.end();
+      // The traveller passes its single scarf down to the moon after
+      // both boots have landed. The fringe catches the wind on the way.
+      if (scarfTime > 0 && scarfTime < 1) {
+        const toss = sin(scarfTime * Math.PI);
+        const u = mix(px - 18 * scale, mx - 46 * crescent, scarfTime) + 62 * toss;
+        const v = mix(py - 135 * scale, my + 71 * crescent, scarfTime) - 58 * toss;
+        p.at(u, v, mix(scale, crescent, scarfTime), -.68 * toss);
+        scarf(p, 0, 0, t, 100 + 10 * scarfTime, 1);
+        p.oval(red, -1, 7, 12, 9);
+        p.end();
+      }
     }
     if (window && t >= 1.45) cabin(p, w, t);
     if (!entering && t > 1.06 && t < 1.84) {
