@@ -31331,8 +31331,8 @@
     "plans.home": {
       "kind": "document",
       "path": "apps/web/src/components/HomeContent.tsx",
-      "before": "{HOME.terms} {HOME.planned}",
-      "after": "{HOME.terms}",
+      "before": "{HOME.planned}",
+      "after": "Available everywhere",
       "expect": [
         "platform.plans"
       ]
