@@ -19,7 +19,7 @@ export const AGENT_SKILLS = [
     clawhub: owner && {
       owner,
       slug: name,
-      // Earlier publishers maintain independent versions.
+      // The listing check compares each vaportown copy with the skill on main.
       sourceUrl: owner === "vaportown"
         ? `https://raw.githubusercontent.com/${project}/main/${directory ?? `skills/${name}`}/SKILL.md`
         : undefined,

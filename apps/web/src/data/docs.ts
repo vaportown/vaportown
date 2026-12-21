@@ -1864,7 +1864,7 @@ vapor-browser open https://staging.example.com/workspace --ephemeral`,
         heading: "Install one skill in your project",
         paragraphs: [
           "Follow a skill name to read the file on Skills.sh. For GitHub, run one command from your project with [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-a-skill) and choose your agent.",
-          "ClawHub lists the same seven skills under `@vaportown`. A ClawHub copy can lag behind GitHub after a change, so compare its version with the release you run.",
+          "ClawHub lists all seven skills in the table under `@vaportown`. A ClawHub copy can differ from the skill for the release you run, so compare the two SKILL.md files before installing.",
         ],
         table: {
           headers: ["Skill", "ClawHub slug", "GitHub install command"],

@@ -7869,29 +7869,33 @@
       "maxAgeDays": 120
     },
     "tools.skills": {
-      "statement": "The guide lists seven project skills on Skills.sh. The vaportown publisher on ClawHub distributes the same seven. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
+      "statement": "The guide lists seven project skills on Skills.sh. The vaportown publisher on ClawHub distributes the same seven. A ClawHub copy can differ from the skill for a given release. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
       "sources": [
         {
           "path": "apps/web/src/data/agent-skills.ts"
         },
         {
           "path": "skills/vapor-design-vocab/SKILL.md",
-          "line": "name: vapor-design-vocab"
+          "line": "name: vapor-design-vocab",
+          "url": "https://clawhub.ai/api/v1/skills/vapor-design-vocab?ownerHandle=vaportown"
         },
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "name: vapor-music"
+          "line": "name: vapor-music",
+          "url": "https://clawhub.ai/api/v1/skills/vapor-music?ownerHandle=vaportown"
         },
         {
           "repository": "vlint",
           "path": "skills/vlint/SKILL.md",
-          "line": "name: vlint"
+          "line": "name: vlint",
+          "url": "https://clawhub.ai/api/v1/skills/vlint?ownerHandle=vaportown"
         },
         {
           "repository": "cumulus",
           "path": "skills/maintain-content/SKILL.md",
-          "line": "name: maintain-content"
+          "line": "name: maintain-content",
+          "url": "https://clawhub.ai/api/v1/skills/maintain-content?ownerHandle=vaportown"
         },
         {
           "path": "skills/vapor/SKILL.md",
@@ -7952,7 +7956,7 @@
         "npx clawhub@latest install <slug>",
         "vapor-browser skill from ClawHub",
         "Store project skills in .claude/skills/",
-        "A ClawHub copy can lag behind GitHub",
+        "A ClawHub copy can differ from the skill for the release you run",
         "Vapor CLI and Missions",
         "If you edited a bundled skill"
       ],
@@ -7961,7 +7965,7 @@
         "ClawHub slug",
         "maintain-content"
       ],
-      "review": "Run npm run seo:listings. Check the returned name, publisher, and version. Compare the seven vaportown releases with their GitHub files. Test project installs in an empty directory and compare the copied commands and prompt with the README. Run the Vapor skill’s first commands with the signed CLI. Try an empty pool and a missing Mission ID.",
+      "review": "Run npm run seo:listings. Check the returned name, publisher, and version. Compare the seven vaportown releases with their GitHub files and one with the skill from an earlier product release. Test project installs in an empty directory and compare the copied commands and prompt with the README. Run the Vapor skill’s first commands with the signed CLI. Try an empty pool and a missing Mission ID.",
       "maxAgeDays": 30
     },
     "music.desktop": {
