@@ -13806,8 +13806,8 @@
         "verify the site and signed-in identity",
         "open returned tab_1",
         "vapor-browser show TAB_ID --wait",
-        "Take over the tab to make a choice",
-        "In the ferry example, choose a ride for a late lighthouse."
+        "Take over the tab to sign in",
+        "Try the sample sign-in and two-step verification."
       ],
       "terms": [
         "vapor-browser login",
@@ -13829,7 +13829,7 @@
         },
         {
           "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
-          "quote": "Return the tab when you’re ready.",
+          "quote": "Sign in to Fernhill, then",
           "context": "line"
         },
         {

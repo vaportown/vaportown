@@ -158,7 +158,7 @@ export const BROWSER = {
   title: "Give your agents their own browser",
   // claim[browser.session]
   point: "Two buttons say Export. In a session on your Mac, point to the one you mean and add it to your reply.",
-  summary: "Ask an agent to check a site on your Mac. Take over the tab to make a choice, then hand it back.",
+  summary: "Ask an agent to check a site on your Mac. Take over the tab to sign in or enter a verification code, then hand it back.",
 } as const;
 
 export const DOWNLOAD = {

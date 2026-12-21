@@ -4,7 +4,7 @@
 import { drawMacWindowButtons, MAC_SYSTEM_FONT } from "../macos-chrome.js";
 import { deployments } from "../staging.js";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
-import type { CoastalStep } from "../coastal-story.js";
+import { COASTAL_CHECKS, COASTAL_RETURN_MS, COASTAL_SAMPLE_CODE, COASTAL_STEPS, type CoastalStep } from "../coastal-story.js";
 
 type Context = CanvasRenderingContext2D;
 export type BrowserStep = Exclude<CoastalStep["id"], "dispatch" | "done">;
@@ -25,14 +25,16 @@ const formWidth = 256;
 const codeGap = 6;
 const codeWidth = (formWidth - codeGap * 5) / 6;
 
-const OTP_CODE = "419728";
+const OTP_CODE = COASTAL_SAMPLE_CODE.replaceAll(" ", "");
 const OTP_TIMES = [12050, 12260, 12480, 12700, 12940, 13160] as const;
+const FILTER_STAGING_MS = 20100;
+const OPEN_CHECKS_MS = 21600;
+const HIDE_MS = 24870;
 
 interface ClickRippleSpec {
   readonly x: number;
   readonly atMs: number;
   readonly y: number;
-  readonly recording?: boolean;
   readonly color: string;
 }
 
@@ -41,10 +43,9 @@ const CLICK_RIPPLES: readonly ClickRippleSpec[] = [
   { atMs: 11850, x: 295, y: 221, color: green },
   { atMs: 14300, x: 404, y: 270, color: green },
   { atMs: 16080, x: 726, y: 420, color: "#cf5123" },
-  { atMs: 20480, x: 524, y: 212, color: "#ce4d20" },
-  { atMs: 21680, x: 222, y: 177, color: "#e85d2a", recording: true },
-  { atMs: 22830, x: 106, y: 257, color: "#e85d2a", recording: true },
-  { atMs: 24380, x: 726, y: 420, color: "#cf5123" },
+  { atMs: FILTER_STAGING_MS, x: 222, y: 177, color: green },
+  { atMs: OPEN_CHECKS_MS, x: 106, y: 257, color: green },
+  { atMs: HIDE_MS, x: 614, y: 421, color: "#d9dadd" },
 ];
 
 export interface BrowserCursorState {
@@ -55,16 +56,12 @@ export interface BrowserCursorState {
 
 export interface CoastalBrowserVisualState {
   readonly continueHovered: boolean;
-  readonly clipboardBadgeAlpha: number;
-  readonly sheetScale: number;
   readonly windowAlpha: number;
-  readonly startTeachingHovered: boolean;
   readonly dashboardRevealProgress: number;
   readonly stagingHovered: boolean;
-  readonly sheetAlpha: number;
   readonly row184Hovered: boolean;
   readonly windowScale: number;
-  readonly stagingProgress: number;
+  readonly stagingSelected: boolean;
   readonly verifySubmitting: boolean;
   readonly passwordDots: number;
   readonly cursor: BrowserCursorState;
@@ -74,9 +71,10 @@ export interface CoastalBrowserVisualState {
   readonly otpFocusX: number;
   readonly otpCaretVisible: boolean;
   readonly authRevealProgress: number;
-  readonly returnedProgress: number;
+  readonly returned: boolean;
   readonly otpDigits: readonly { readonly char: string; readonly progress: number }[];
   readonly returnHovered: boolean;
+  readonly hideHovered: boolean;
   readonly otpFocused: boolean;
 }
 
@@ -126,11 +124,8 @@ function evaluateCursor(t: number): BrowserCursorState {
     (t >= 10050 && t < 10220) ||
     (t >= 11840 && t < 11970) ||
     (t >= 14300 && t < 14470) ||
-    (t >= 16080 && t < 16230) ||
-    (t >= 20480 && t < 20630) ||
-    (t >= 21680 && t < 21830) ||
-    (t >= 22830 && t < 22980) ||
-    (t >= 24380 && t < 24530);
+    (t >= 16080 && t < COASTAL_RETURN_MS) ||
+    (t >= HIDE_MS && t < 25020);
 
   let pt: { readonly x: number; readonly y: number };
   if (t < 9100) {
@@ -153,24 +148,17 @@ function evaluateCursor(t: number): BrowserCursorState {
     pt = { x: 404, y: 270 };
   } else if (t < 16050) {
     pt = arcPoint(t, 15450, 16050, 404, 270, 726, 420, 28, -18);
-  } else if (t < 19700) {
+  } else if (t < COASTAL_RETURN_MS) {
     pt = { x: 726, y: 420 };
-  } else if (t < 20450) {
-    pt = arcPoint(t, 19700, 20450, 726, 420, 524, 212, 32, -26);
-  } else if (t < 20800) {
-    pt = { x: 524, y: 212 };
-  } else if (t < 21650) {
-    pt = arcPoint(t, 20800, 21650, 524, 212, 222, 177, -18, -28);
-  } else if (t < 21900) {
-    pt = { x: 222, y: 177 };
-  } else if (t < 22800) {
-    pt = arcPoint(t, 21900, 22800, 222, 177, 106, 257, -22, -12);
-  } else if (t < 23400) {
-    pt = { x: 106, y: 257 };
-  } else if (t < 24300) {
-    pt = arcPoint(t, 23400, 24300, 106, 257, 726, 420, 24, -36);
+  } else if (t < 16550) {
+    pt = arcPoint(t, COASTAL_RETURN_MS, 16550, 726, 420, 684, 368, 5, -8);
+  } else if (t < 24200) {
+    // The agent's clicks inside WebKit leave the person's Mac pointer alone.
+    pt = { x: 684, y: 368 };
+  } else if (t < 24800) {
+    pt = arcPoint(t, 24200, 24800, 684, 368, 614, 421, -9, -4);
   } else {
-    pt = { x: 726, y: 420 };
+    pt = { x: 614, y: 421 };
   }
 
   return { x: pt.x, y: pt.y, pressed };
@@ -178,13 +166,13 @@ function evaluateCursor(t: number): BrowserCursorState {
 
 function resolveTimeMs(stage: BrowserStep, timeOrBeat?: number): number {
   if (timeOrBeat === undefined || !Number.isFinite(timeOrBeat)) {
-    return { handoff: 7800, verify: 12900, resume: 16300, teach: 22600 }[stage];
+    return COASTAL_STEPS.find(step => step.id === stage)!.sample;
   }
   // Backwards-compatible quantized 0..3 beat fallback
   if (timeOrBeat >= 0 && timeOrBeat <= 4 && stage !== "handoff") {
     if (stage === "verify") return 11400 + timeOrBeat * 800;
-    if (stage === "resume") return 16300;
-    return [20000, 21800, 23200, 24500][Math.min(3, Math.floor(timeOrBeat))] ?? 22600;
+    if (stage === "resume") return 17000;
+    return [19600, 20800, 22600, 24500][Math.min(3, Math.floor(timeOrBeat))] ?? 22600;
   }
   if (timeOrBeat >= 0 && timeOrBeat <= 4 && stage === "handoff") {
     return 7800;
@@ -230,30 +218,6 @@ export function evaluateCoastalBrowserState(timeMs: number): CoastalBrowserVisua
   const otpCaretVisible =
     otpFocused && enteredCount < 6 && Math.floor(Math.max(0, t - 11850) / 420) % 2 === 0;
 
-  let sheetAlpha = 0;
-  let sheetScale = 1;
-  if (t >= 19400 && t < 20780) {
-    if (t < 19620) {
-      const p = easeOutCubic((t - 19400) / 220);
-      sheetAlpha = p;
-      sheetScale = 0.95 + 0.05 * p;
-    } else if (t < 20550) {
-      sheetAlpha = 1;
-      sheetScale = 1;
-    } else {
-      const p = 1 - easeOutCubic((t - 20550) / 230);
-      sheetAlpha = p;
-      sheetScale = 0.96 + 0.04 * p;
-    }
-  }
-
-  const returnedProgress =
-    t >= 16080 && t < 19400
-      ? easeOutCubic((t - 16080) / 160)
-      : t >= 24380
-        ? easeOutCubic((t - 24380) / 180)
-        : 0;
-
   return {
     windowScale,
     windowAlpha,
@@ -267,21 +231,15 @@ export function evaluateCoastalBrowserState(timeMs: number): CoastalBrowserVisua
     otpCaretVisible,
     verifyHovered: t >= 14120 && t < 14560,
     verifySubmitting: t >= 14540 && t < 15400,
-    clipboardBadgeAlpha:
-      t >= 12050 && t < 14600
-        ? clamp01((t - 12050) / 180) * (t > 14350 ? 1 - clamp01((t - 14350) / 250) : 1)
-        : 0,
     authRevealProgress: t >= 11000 && t < 15400 ? easeOutCubic((t - 11000) / 260) : 1,
     dashboardRevealProgress: t >= 15400 && t < 15640 ? easeOutCubic((t - 15400) / 220) : 1,
-    sheetAlpha,
-    sheetScale,
-    startTeachingHovered: t >= 20340 && t < 20600,
-    stagingProgress: t >= 21700 ? easeOutCubic((t - 21700) / 220) : 0,
-    stagingHovered: t >= 21540 && t < 21840,
-    row184Hovered: t >= 22620 && t < 22920,
-    detailProgress: t >= 22880 ? easeOutCubic((t - 22880) / 250) : 0,
-    returnHovered: (t >= 15950 && t < 16120) || (t >= 24200 && t < 24420),
-    returnedProgress,
+    stagingSelected: t >= FILTER_STAGING_MS,
+    stagingHovered: t >= FILTER_STAGING_MS - 270 && t < FILTER_STAGING_MS,
+    row184Hovered: t >= OPEN_CHECKS_MS - 360 && t < OPEN_CHECKS_MS,
+    detailProgress: easeOutCubic((t - OPEN_CHECKS_MS) / 250),
+    returnHovered: t >= 15950 && t < COASTAL_RETURN_MS,
+    hideHovered: t >= 24680,
+    returned: t >= COASTAL_RETURN_MS,
   };
 }
 
@@ -316,7 +274,7 @@ function text(
   weight = 400,
   mono = false,
 ): void {
-  // Atlas is the third-party site; the native handoff uses Vapor's own face.
+  // Fernhill is the third-party site. The native handoff uses Vapor's own face.
   ctx.font = `${weight} ${size}px ${mono ? VAPOR_FONT_FAMILY : `system-ui, ${VAPOR_FONT_FAMILY}`}`;
   ctx.fillStyle = color;
   ctx.fillText(value, x, y);
@@ -362,8 +320,8 @@ function stagingHeader(ctx: Context, signedIn = false): void {
   box(ctx, 0, 75, WIDTH, 1, 0, rule);
   box(ctx, 20, 49, 16, 16, 4, green);
   dot(ctx, 28, 57, 3.1, "#fff");
-  text(ctx, "Atlas", 43, 57, 12, ink, 650);
-  text(ctx, signedIn ? "Deployments" : "Demo workspace", 82, 57, 12, muted);
+  text(ctx, "Fernhill", 43, 57, 12, ink, 650);
+  text(ctx, signedIn ? "Console / atlas" : "Console", 101, 57, 12, muted);
   if (signedIn) {
     ctx.textAlign = "right";
     text(ctx, "dev@atlas-team.example", WIDTH - 20, 57, 10.5, muted);
@@ -385,12 +343,6 @@ function authPage(ctx: Context, verify: boolean, state: CoastalBrowserVisualStat
     text(ctx, "Two-step verification", x, 128, 19, ink, 650);
     text(ctx, "Enter the 6-digit code from your authenticator", x, 152, 11.5, muted);
     text(ctx, "app for dev@atlas-team.example.", x, 170, 11.5, muted);
-    if (state.clipboardBadgeAlpha > 0.01) {
-      ctx.save();
-      ctx.globalAlpha *= state.clipboardBadgeAlpha;
-      text(ctx, "Pasted from iPhone", x, 189, 10, green, 550);
-      ctx.restore();
-    }
 
     const enteredCount = state.otpDigits.filter((d) => d.progress > 0).length;
     if (state.otpFocused) {
@@ -420,7 +372,7 @@ function authPage(ctx: Context, verify: boolean, state: CoastalBrowserVisualStat
     button(ctx, "Use a recovery code", x, 294, w, 29, "#fff", ink, rule);
   } else {
     box(ctx, x - 22, 84, w + 44, 279, 9, "#fff", rule);
-    text(ctx, "Sign in to Atlas", x, 105, 19, ink, 650);
+    text(ctx, "Sign in to Fernhill", x, 105, 19, ink, 650);
     text(ctx, "Use your work account to open the", x, 126, 11.5, muted);
     text(ctx, "deployment console.", x, 141, 11.5, muted);
     text(ctx, "Work email", x, 159, 11.5, ink, 600);
@@ -479,46 +431,30 @@ function pointer(ctx: Context, x: number, y: number, pressed = false): void {
 function drawClickRipples(ctx: Context, timeMs: number): void {
   for (const ripple of CLICK_RIPPLES) {
     const dt = timeMs - ripple.atMs;
-    const duration = ripple.recording ? 320 : 250;
-    if (dt < 0 || dt > duration) continue;
-    const p = clamp01(dt / duration);
-    const ease = easeOutCubic(p);
-    const radius = 5 + ease * (ripple.recording ? 26 : 20);
-    const alpha = (1 - p) * (ripple.recording ? 0.62 : 0.45);
+    if (dt < 0 || dt > 250) continue;
+    const p = dt / 250;
+    const radius = 5 + easeOutCubic(p) * 20;
 
     ctx.save();
-    ctx.globalAlpha *= alpha;
+    ctx.globalAlpha *= (1 - p) * 0.45;
     ctx.beginPath();
     ctx.arc(ripple.x, ripple.y, radius, 0, Math.PI * 2);
     ctx.strokeStyle = ripple.color;
-    ctx.lineWidth = ripple.recording ? 2.2 : 1.8;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
-
-    if (ripple.recording && p > 0.15) {
-      const innerR = 3 + easeOutCubic((p - 0.15) / 0.85) * 14;
-      ctx.beginPath();
-      ctx.arc(ripple.x, ripple.y, innerR, 0, Math.PI * 2);
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
     ctx.restore();
   }
 }
 
 function drawSmokeChecksCard(ctx: Context): void {
   box(ctx, 35, 210, 738, 155, 9, "#fff", rule);
-  text(ctx, "web / main", 54, 234, 17, ink, 650);
+  text(ctx, "atlas-web / main", 54, 234, 17, ink, 650);
   text(ctx, "Deployment #184", 54, 258, 12, muted, 450, true);
   text(ctx, "Smoke checks", 54, 296, 14, ink, 650);
   dot(ctx, 61, 327, 4, "#36976a");
   text(ctx, "4 of 4 passed", 74, 327, 13, green, 600);
   box(ctx, 346, 225, 1, 125, 0, rule);
-  for (const [i, title] of [
-    "Dashboard opens",
-    "Work profile signed in",
-    "API responds",
-    "Export completes",
-  ].entries()) {
+  for (const [i, title] of COASTAL_CHECKS.entries()) {
     const y = 242 + i * 28;
     dot(ctx, 370, y, 6.4, "#d9eee1");
     ctx.strokeStyle = green;
@@ -556,8 +492,8 @@ function drawDeploymentsTable(
     }
     box(ctx, 36, y, 736, 1, 0, rule);
     dot(ctx, 53, y + 20, 3.6, "#428561");
-    text(ctx, row.project, 66, y + 20, 14, ink, 650);
-    text(ctx, `#${row.id}`, 111, y + 20, 11.5, muted, 400, true);
+    text(ctx, `atlas-${row.project}`, 66, y + 20, 14, ink, 650);
+    text(ctx, `#${row.id}`, 150, y + 20, 11.5, muted, 400, true);
     text(ctx, row.branch, 245, y + 20, 12.5, ink, 450, true);
     text(ctx, row.target, 438, y + 20, 13);
     text(ctx, row.age, 628, y + 20, 12, muted);
@@ -565,7 +501,7 @@ function drawDeploymentsTable(
   }
 }
 
-function dashboard(ctx: Context, teaching: boolean, state: CoastalBrowserVisualState): void {
+function dashboard(ctx: Context, state: CoastalBrowserVisualState): void {
   box(ctx, 0, 37, WIDTH, FOOTER - 37, 0, "#f6f6f3");
 
   ctx.save();
@@ -577,7 +513,7 @@ function dashboard(ctx: Context, teaching: boolean, state: CoastalBrowserVisualS
 
   stagingHeader(ctx, true);
 
-  const selected = teaching && state.stagingProgress > 0.35;
+  const selected = state.stagingSelected;
   text(ctx, "Deployments", 35, 114, 26, ink, 650);
   text(ctx, "View recent releases and inspect deployment checks.", 35, 143, 13, muted);
   button(
@@ -602,13 +538,11 @@ function dashboard(ctx: Context, teaching: boolean, state: CoastalBrowserVisualS
     stagingFill,
     selected || state.stagingHovered ? green : muted,
     selected ? "#9bbfab" : rule,
-    false,
-    teaching && state.cursor.pressed && state.stagingHovered,
   );
 
-  const detailP = teaching ? state.detailProgress : 0;
+  const detailP = state.detailProgress;
   if (detailP <= 0.001) {
-    drawDeploymentsTable(ctx, selected, teaching && state.row184Hovered);
+    drawDeploymentsTable(ctx, selected, state.row184Hovered);
   } else if (detailP >= 0.999) {
     drawSmokeChecksCard(ctx);
   } else {
@@ -630,58 +564,17 @@ function dashboard(ctx: Context, teaching: boolean, state: CoastalBrowserVisualS
   ctx.restore();
 }
 
-function teachingSheet(ctx: Context, state: CoastalBrowserVisualState): void {
-  if (state.sheetAlpha <= 0.001) return;
-  ctx.save();
-  ctx.globalAlpha *= state.sheetAlpha;
-  box(ctx, 0, 37, WIDTH, HEIGHT - 37, 0, "#0c171f55");
-
-  ctx.translate(404, 148);
-  ctx.scale(state.sheetScale, state.sheetScale);
-  ctx.translate(-404, -148);
-
-  box(ctx, 198, 51, 412, 194, 12, "#272829", "#565856");
-  text(ctx, "Teach a workflow", 218, 81, 17, "#f5f5f2", 650, true);
-  text(ctx, "staging.checks · work", 218, 109, 12, "#e2e4df", 450, true);
-  text(ctx, "atlas.example", 218, 128, 12, "#b6bbb6", 400, true);
-  text(ctx, "Demonstrate clicks on this page.", 218, 157, 12, "#e2e4df", 400, true);
-  text(ctx, "Field contents are omitted.", 218, 175, 12, "#e2e4df", 400, true);
-  button(ctx, "Cancel", 382, 197, 69, 30, "#363739", "#f0f0ef", "#545657", true);
-  button(
-    ctx,
-    "Start teaching",
-    460,
-    197,
-    129,
-    30,
-    state.startTeachingHovered ? "#dd5626" : "#ce4d20",
-    "#fff",
-    undefined,
-    true,
-    state.cursor.pressed && state.startTeachingHovered,
-  );
-  ctx.restore();
-}
-
-function footer(ctx: Context, stage: BrowserStep, state: CoastalBrowserVisualState): void {
-  const returned = state.returnedProgress >= 0.5;
-  const instruction =
-    stage === "resume"
-      ? returned
-        ? "Control returned. Page stays open."
-        : "Signed in. Return the window to resume."
-      : stage === "teach" && returned
-        ? "Workflow saved. Returning to Rex…"
-        : {
-            handoff: "Sign in to Atlas in your work profile.",
-            verify: "Enter the code from your authenticator.",
-            teach: "Demonstrate the checks, then return to save.",
-          }[stage];
+function footer(ctx: Context, state: CoastalBrowserVisualState): void {
+  const { returned } = state;
+  const instruction = returned
+    ? "Control returned. Page stays open."
+    : "Sign in to Fernhill, then choose Return to agent.";
   box(ctx, 0, FOOTER, WIDTH, HEIGHT - FOOTER, 0, "#1e1f22");
   dot(ctx, 17, FOOTER + 27, 3.4, returned ? "#8e9198" : "#e85d2a");
   text(ctx, instruction, 30, FOOTER + 19, 12.5, "#f1f1ef", 600, true);
-  text(ctx, "profile: work · atlas.example", 30, FOOTER + 37, 10.5, "#b4b7bc", 400, true);
-  button(ctx, returned ? "Hide" : "Cancel", 581, FOOTER + 12, 67, 30, "#313235", "#d9dadd", "#515254", true);
+  text(ctx, "profile: work · console.fernhill.example", 30, FOOTER + 37, 10.5, "#b4b7bc", 400, true);
+  button(ctx, returned ? "Hide" : "Cancel", 581, FOOTER + 12, 67, 30,
+    state.hideHovered ? "#454649" : "#313235", "#d9dadd", "#515254", true, state.cursor.pressed && state.hideHovered);
   const returnFill = returned
     ? "#393b3b"
     : state.returnHovered
@@ -736,18 +629,16 @@ export function drawCoastalBrowser(ctx: Context, stage: BrowserStep, timeOrBeat?
   ctx.textAlign = "center";
   ctx.font = `600 13px ${MAC_SYSTEM_FONT}`;
   ctx.fillStyle = "#e0e0e1";
-  ctx.fillText("Atlas demo · work", WIDTH / 2, 18);
+  const title = stage === "handoff" ? "Sign in to Fernhill" : stage === "verify" ? "Two-step verification" : "Deployments";
+  ctx.fillText(`${title} — work [tab_1]`, WIDTH / 2, 18);
   ctx.textAlign = "left";
 
   if (stage === "handoff" || stage === "verify") {
     authPage(ctx, stage === "verify", state);
   } else {
-    dashboard(ctx, stage === "teach", state);
+    dashboard(ctx, state);
   }
-  footer(ctx, stage, state);
-  if (stage === "teach") {
-    teachingSheet(ctx, state);
-  }
+  footer(ctx, state);
 
   drawClickRipples(ctx, timeMs);
   pointer(ctx, state.cursor.x, state.cursor.y, state.cursor.pressed);

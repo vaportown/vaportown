@@ -606,15 +606,18 @@ async function checkTimedPlayback(page) {
 
   const demo = page.getByRole("region", { name: "Browser handoff example" });
   await center(demo);
-  await demo.locator('canvas[data-scene="pier"][data-playing="false"]').waitFor();
-  await button(demo, "Window seat").press("Space");
+  await button(demo, "Continue").press("Space");
+  await demo.locator('[aria-label="Six digits from a sample authenticator"]').waitFor();
   await page.clock.fastForward(7000);
   assert.equal(await demo.getAttribute("data-step"), "request");
-  assert.equal(await demo.getAttribute("data-choice"), "window");
+  assert.equal(await demo.getAttribute("data-page"), "verify");
+  await button(demo, "Verify").press("Enter");
+  await demo.getByRole("table", { name: "Atlas deployments" }).waitFor();
+  assert.equal(await demo.getAttribute("data-step"), "request");
   await button(demo, "Return to agent").press("Enter");
-  await demo.locator('canvas[data-scene="window"][data-playing="false"]').waitFor();
-  assert.match(await demo.innerText(), /The suitcase got the window/);
-  if (output) await page.screenshot({ path: join(output, "phone-ferry-result.png") });
+  await button(demo, "Returned").waitFor();
+  assert.match(await demo.innerText(), /check deployment #184/);
+  if (output) await page.screenshot({ path: join(output, "phone-sign-in-result.png") });
 }
 
 async function checkMacTour(page, wideHome) {
@@ -932,7 +935,7 @@ try {
   assert.deepEqual(await page.locator("main section.panel").evaluateAll(panels =>
     panels.map(panel => panel.id || panel.classList.contains("hero-panel") && "hero")), ["hero", "menu", "browser", "price", "pieces"]);
   for (const [label, step] of [["Dispatch", "dispatch"], ["Verify", "verify"], ["Resume", "resume"],
-    ["Teach", "teach"], ["Review", "done"], ["Sign in", "handoff"]]) {
+    ["Inspect", "inspect"], ["Review", "done"], ["Sign in", "handoff"]]) {
     await button(demo, label).click();
     await demo.and(page.locator('[data-step="' + step + '"]')).waitFor();
   }

@@ -167,7 +167,7 @@ export function CoastalDemo() {
             <summary>Read the example prompt</summary>
             <blockquote>{COASTAL_PROMPT}</blockquote>
           </details>
-          <a href="/browser#teach">Try recording this workflow ↗</a>
+          <a href="/browser">Try the sign-in demo ↗</a>
         </div>
       </figcaption>
       <ModalSheet isOpen={device !== null} onOpenChange={() => setDevice(null)}

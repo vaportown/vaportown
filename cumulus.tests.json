@@ -31786,8 +31786,8 @@
     "tour.browser-handoff": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "Take over the tab to make a choice, then hand it back.",
-      "after": "The agent may choose without asking.",
+      "before": "Take over the tab to sign in or enter a verification code, then hand it back.",
+      "after": "Send your verification code to the agent so it can sign in.",
       "expect": [
         "browser.handoff"
       ]
@@ -32414,25 +32414,25 @@
         "cli.graphics"
       ]
     },
-    "tour.ferry": {
+    "tour.signin": {
       "kind": "document",
       "path": "apps/web/src/data/tour.ts",
-      "before": "Select Return to agent to see how it gets across the bay.",
-      "after": "Close the window to send the lighthouse home.",
+      "before": "Once you see the deployments, choose Return to agent. The tab stays open.",
+      "after": "Close the window to return control.",
       "expect": [
         "browser.handoff"
       ]
     },
-    "tour.ferry-return": {
+    "tour.signin-return": {
       "kind": "document",
       "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
-      "before": "Return the tab when you’re ready.",
-      "after": "Return the tab when you’re ready. The agent can continue without you.",
+      "before": "Sign in to Fernhill, then choose Return to agent.",
+      "after": "Sign in to Fernhill, then close the window.",
       "expect": [
         "browser.handoff"
       ]
     },
-    "tour.ferry-open": {
+    "tour.signin-open": {
       "kind": "document",
       "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
       "before": "Control returned. Page stays open.",
@@ -32441,11 +32441,11 @@
         "browser.handoff"
       ]
     },
-    "tour.pier": {
+    "tour.signin-email": {
       "kind": "document",
       "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
-      "before": "Pier 9",
-      "after": "Pier 8",
+      "before": "dev@atlas-team.example",
+      "after": "test@atlas-team.example",
       "expect": []
     },
     "tour.alert-pairing": {

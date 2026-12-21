@@ -297,7 +297,10 @@
           "image": "take-long.png"
         }
       ],
-      "run": ["node", "scripts/music-saved-journey.cjs"],
+      "run": [
+        "node",
+        "scripts/music-saved-journey.cjs"
+      ],
       "sources": [
         "apps/web/music/player.html",
         "apps/web/music/open/app.mjs",
@@ -820,86 +823,92 @@
         "tests/pbt/content-handoff-pbt.test.ts"
       ]
     },
-    "bring-a-lighthouse-home": {
-      "title": "Bring a lighthouse home in Vapor Browser",
-      "start": "Serve a fresh build on loopback and set VAPOR_URL. The page, browser handoff and both rides use synthetic data and the pinned headless Chromium.",
+    "return-a-signed-in-tab": {
+      "title": "Return a signed-in tab to a coding agent",
+      "start": "Serve a fresh build on loopback and set VAPOR_URL. Leave the sample email and verification code in place. No typing, real sign-in or external service is needed.",
       "steps": [
         {
-          "action": "Open the example on the Browser page. Replay, pause, resume, scroll away and return. Turn on reduced motion.",
-          "expect": "The ferry tab waits for a choice. Motion stops offscreen, while paused and under reduced motion.",
-          "image": "mac-pier.png"
+          "action": "Open /browser at desktop width. Switch from the sample login to the iPhone and back.",
+          "expect": "The work profile shows a sample email and masked password on Fernhill. The page accepts no credentials.",
+          "image": "mac-login.png"
         },
         {
-          "action": "Choose Window seat with Space, then press Escape.",
-          "expect": "Cancel hides the tab. The invitation to reopen it gets keyboard focus.",
+          "action": "Return the tab before continuing.",
+          "expect": "The login remains on screen with the Returned button disabled. No deployment is visible.",
+          "image": "mac-early.png"
+        },
+        {
+          "action": "Reopen the handoff. Press Space on Continue.",
+          "expect": "The sample authenticator code is ready. Verify has focus. The Browser instruction stays the same.",
+          "image": "mac-verify.png"
+        },
+        {
+          "action": "Press Escape during verification.",
+          "expect": "The window hides. Focus moves to Reopen the handoff.",
           "image": "mac-cancelled.png"
         },
         {
-          "action": "Reopen with Enter. Press Command and Enter to return the tab.",
-          "expect": "The selection survived. A cabin replaces the pier, the suitcase has the view and Returned is disabled.",
-          "image": "mac-window.png"
+          "action": "Reopen, return early during verification, then reopen and choose Verify.",
+          "expect": "The deployment list and signed-in email are visible. You still have control.",
+          "image": "mac-signed-in.png"
         },
         {
-          "action": "Hide and show the tab. Try again and return it without picking a ride.",
-          "expect": "The cabin survived Hide. An empty handoff leaves the lighthouse on the pier and offers another choice.",
-          "image": "mac-empty.png"
+          "action": "Cancel and reopen, then return the tab with Command-Enter. Hide and show it. Start over and repeat by clicking.",
+          "expect": "The same deployments survive cancellation and return. The tab stays open. The agent can check deployment #184.",
+          "image": "mac-returned.png"
         },
         {
-          "action": "Change a window seat to Send the moon. Cancel, reopen and select Return to agent.",
-          "expect": "The lighthouse is aboard the moon. It has given the moon its scarf. No external page opens.",
-          "image": "mac-moon.png"
+          "action": "Open /browser at 320 px. Switch from the sample login to the iPhone and back.",
+          "expect": "The work profile shows a sample email and masked password on Fernhill. The page accepts no credentials.",
+          "image": "phone-login.png"
         },
         {
-          "action": "Repeat at 320 px. Open the example on the Browser page. Replay, pause, resume, scroll away and return. Turn on reduced motion.",
-          "expect": "The ferry tab waits for a choice. Motion stops offscreen, while paused and under reduced motion.",
-          "image": "phone-pier.png"
+          "action": "Return the tab before continuing.",
+          "expect": "The login remains on screen with the Returned button disabled. No deployment is visible.",
+          "image": "phone-early.png"
         },
         {
-          "action": "Choose Window seat with Space, then press Escape.",
-          "expect": "Cancel hides the tab. The invitation to reopen it gets keyboard focus.",
+          "action": "Reopen the handoff. Press Space on Continue.",
+          "expect": "The sample authenticator code is ready. Verify has focus. The Browser instruction stays the same.",
+          "image": "phone-verify.png"
+        },
+        {
+          "action": "Press Escape during verification.",
+          "expect": "The window hides. Focus moves to Reopen the handoff.",
           "image": "phone-cancelled.png"
         },
         {
-          "action": "Reopen with Enter. Press Command and Enter to return the tab.",
-          "expect": "The selection survived. A cabin replaces the pier, the suitcase has the view and Returned is disabled.",
-          "image": "phone-window.png"
+          "action": "Reopen, return early during verification, then reopen and choose Verify.",
+          "expect": "The deployment list and signed-in email are visible. You still have control.",
+          "image": "phone-signed-in.png"
         },
         {
-          "action": "Hide and show the tab. Try again and return it without picking a ride.",
-          "expect": "The cabin survived Hide. An empty handoff leaves the lighthouse on the pier and offers another choice.",
-          "image": "phone-empty.png"
+          "action": "Cancel and reopen, then return the tab with Command-Enter. Hide and show it. Start over and repeat by clicking.",
+          "expect": "The same deployments survive cancellation and return. The tab stays open. The agent can check deployment #184.",
+          "image": "phone-returned.png"
         },
         {
-          "action": "Change a window seat to Send the moon. Cancel, reopen and select Return to agent.",
-          "expect": "The lighthouse is aboard the moon. It has given the moon its scarf. No external page opens.",
-          "image": "phone-moon.png"
-        },
-        {
-          "action": "Use the same tab on the homepage at 390 px. Try the two routes and return the tab.",
-          "expect": "The same three illustrations and recovery controls work here. The tab never leaves the homepage.",
-          "image": "home-moon.png"
+          "action": "At 390 px, repeat the sign-in, cancellation and return on the homepage.",
+          "expect": "The same email and deployment appear. The demo stays on the homepage.",
+          "image": "home-returned.png"
         }
       ],
       "run": [
         "node",
-        "scripts/ferry-journey.mjs"
+        "scripts/sign-in-journey.mjs"
       ],
       "sources": [
         "apps/web/src/components/BrowserContent.tsx",
         "apps/web/src/components/BrowserHandoffDemo.tsx",
         "apps/web/src/components/HomeContent.tsx",
-        "apps/web/src/components/ferry/FerryFilm.tsx",
-        "apps/web/src/components/ferry/crossing.ts",
-        "apps/web/src/components/ferry/harbor.ts",
-        "apps/web/src/components/ferry/paint.ts",
-        "apps/web/src/components/ferry/passenger.ts",
-        "apps/web/src/components/ferry/last-ferry.css",
+        "apps/web/src/components/browser-sign-in.css",
         "apps/web/src/components/browser-handoff.css",
         "apps/web/src/routes/BrowserPage.tsx",
         "apps/web/src/routes/HomePage.tsx",
         "scripts/navigation-assertions.mjs",
         "scripts/browser-handoff-journey.mjs",
-        "scripts/ferry-journey.mjs"
+        "scripts/sign-in-journey.mjs",
+        "apps/web/src/data/tour.ts"
       ]
     },
     "discover-vapor-routing": {
@@ -951,8 +960,8 @@
           "image": "03-recovery.png"
         },
         {
-          "action": "Share a tab from the Mac to the iPhone. Switch back to the Mac example, return an empty choice and try both rides.",
-          "expect": "The agent sees only the confirmed calendar time. Empty hands leave the lighthouse on the pier. Choosing the moon gives it a red scarf.",
+          "action": "Share a calendar tab with the iPhone. On the Mac, return the login tab before and after two-step verification.",
+          "expect": "Returning an empty calendar leaves the time unset. The work profile shows deployments only after Verify.",
           "image": "04-browser.png"
         },
         {
@@ -991,8 +1000,8 @@
           "image": "07-home-phone.png"
         },
         {
-          "action": "Choose a window seat, cancel and reopen the same tab on a 320 px screen. Return it, then try the moon.",
-          "expect": "The selection survives cancellation. Each ride has a different ending and both fit without horizontal scrolling.",
+          "action": "On a 320 px screen, cancel and reopen the verification step, finish signing in and return the tab.",
+          "expect": "The sample code survives cancellation. The signed-in dashboard and handoff controls fit without horizontal scrolling.",
           "image": "08-handoff-phone.png"
         },
         {
@@ -1075,9 +1084,9 @@
           "image": "phone-retry.png"
         },
         {
-          "action": "Scroll to the Browser example and choose a window seat with the keyboard.",
-          "expect": "The reduced motion example holds the choice until you return the tab. Its closing frame shows the suitcase riding on five books.",
-          "image": "phone-ferry-result.png"
+          "action": "Use the keyboard to complete the sample sign-in and return the Browser tab.",
+          "expect": "Verification waits for you. The deployments remain visible after returning the tab.",
+          "image": "phone-sign-in-result.png"
         }
       ],
       "run": [
@@ -1103,12 +1112,7 @@
         "apps/web/src/components/TourControls.tsx",
         "apps/web/src/components/tour-controls.css",
         "apps/web/src/components/ProductComparisons.tsx",
-        "apps/web/src/components/ferry/FerryFilm.tsx",
-        "apps/web/src/components/ferry/crossing.ts",
-        "apps/web/src/components/ferry/harbor.ts",
-        "apps/web/src/components/ferry/paint.ts",
-        "apps/web/src/components/ferry/passenger.ts",
-        "apps/web/src/components/ferry/last-ferry.css",
+        "apps/web/src/components/browser-sign-in.css",
         "apps/web/src/data/product-comparisons.ts",
         "packages/mockups/src/CoastalDemo.tsx",
         "packages/mockups/src/coastal-story.ts",
@@ -1514,13 +1518,13 @@
         },
         {
           "action": "Choose Resume.",
-          "expect": "The staging checks continue after the browser returns to the agent.",
+          "expect": "The signed-in dashboard stays open with Hide and Returned in the footer.",
           "image": "coastal-resume.png"
         },
         {
-          "action": "Choose Teach.",
-          "expect": "The phone shows the running session while the demonstration opens the staging checks.",
-          "image": "coastal-teach.png"
+          "action": "Choose Inspect.",
+          "expect": "The agent opens staging deployment #184 while the phone shows the running session. The Browser footer still reads Returned.",
+          "image": "coastal-inspect.png"
         },
         {
           "action": "Choose Review.",

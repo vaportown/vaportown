@@ -255,7 +255,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           mac,
           "",
-          "## Make a choice and return the tab",
+          "## Sign in and return the tab",
           "",
           TOUR.browserDemo,
           "",

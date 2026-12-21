@@ -14,7 +14,7 @@ import {
 import { COASTAL_SCENARIO_ID, getScenarioById } from "../src/scenarios.ts";
 import { getThemeById } from "../src/themes.ts";
 import { renderSceneToCanvas } from "../src/webgl/canvas-renderer.ts";
-import { evaluateCoastalBrowserState } from "../src/webgl/coastal-browser.ts";
+import { drawCoastalBrowser, evaluateCoastalBrowserState } from "../src/webgl/coastal-browser.ts";
 import {
   cubicBezier,
   evaluateCoastalPhoneState,
@@ -119,11 +119,11 @@ describe("COASTAL_STEPS navigation & landing journey contracts", () => {
   it("preserves exact step ids, button labels, and phone accessibility regexes", () => {
     assert.deepEqual(
       COASTAL_STEPS.map((s) => s.id),
-      ["dispatch", "handoff", "verify", "resume", "teach", "done"],
+      ["dispatch", "handoff", "verify", "resume", "inspect", "done"],
     );
     assert.deepEqual(
       COASTAL_STEPS.map((s) => s.label),
-      ["Dispatch", "Sign in", "Verify", "Resume", "Teach", "Review"],
+      ["Dispatch", "Sign in", "Verify", "Resume", "Inspect", "Review"],
     );
 
     const byId = Object.fromEntries(COASTAL_STEPS.map((s) => [s.id, s]));
@@ -131,12 +131,70 @@ describe("COASTAL_STEPS navigation & landing journey contracts", () => {
     assert.match(byId.handoff!.phone, /iPhone notification asking you to sign in/);
     assert.match(byId.verify!.phone, /sign-in is waiting/);
     assert.match(byId.resume!.phone, /showing the staging smoke checks in progress/);
-    assert.match(byId.teach!.phone, /running staging session/);
+    assert.match(byId.inspect!.phone, /running staging session/);
     assert.match(byId.done!.phone, /showing the staging smoke checks finished/);
   });
 });
 
 describe("60fps Mac browser choreography & cursor continuity", () => {
+  function siteAt(t: number) {
+    const rec = createRecordingCanvas();
+    const { id } = coastalStepAt(t);
+    assert.ok(id !== "dispatch" && id !== "done");
+    drawCoastalBrowser(rec.ctx, id, t);
+    return rec.texts;
+  }
+
+  it("keeps one handoff through 2FA, then lets the agent inspect a deployment while the tab stays open", () => {
+    const request = siteAt(7800).at(-4);
+    assert.ok(request?.startsWith("Sign in to Fernhill"));
+    for (const t of [7800, 12900, 15700]) {
+      const screen = siteAt(t);
+      assert.deepEqual(screen.slice(-4), [request, "profile: work · console.fernhill.example", "Cancel", "Return to agent"],
+        `Changed handoff request at ${t} ms`);
+      assert.ok(!screen.includes("Returned"));
+    }
+    assert.ok(siteAt(7800).includes("Sign in to Fernhill"));
+    assert.ok(siteAt(12900).includes("Two-step verification"));
+    assert.ok(siteAt(15700).includes("Deployments"));
+    const pointer = evaluateCoastalBrowserState(17000).cursor;
+    for (const t of [20100, 21600]) {
+      assert.deepEqual(evaluateCoastalBrowserState(t).cursor, pointer, "Agent actions moved the person's pointer");
+    }
+    const hide = evaluateCoastalBrowserState(24900);
+    assert.ok(hide.returned && hide.hideHovered && hide.cursor.pressed);
+    for (const t of [16400, 19600, 20800, 22600, 24700]) {
+      const screen = siteAt(t);
+      assert.deepEqual(screen.slice(-4), ["Control returned. Page stays open.", "profile: work · console.fernhill.example", "Hide", "Returned"],
+        `Lost return at ${t} ms`);
+      assert.doesNotMatch(screen.join(" "), /teach|record|workflow/i);
+    }
+    assert.ok(siteAt(19600).includes("Production"));
+    const filtered = siteAt(20800);
+    assert.ok(filtered.includes("#184") && filtered.includes("#182"));
+    assert.ok(!filtered.includes("Production"));
+    const checks = siteAt(22600);
+    assert.ok(checks.includes("Deployment #184") && checks.includes("4 of 4 passed"));
+    const desktop = createRecordingCanvas(1920, 1160);
+    renderSceneToCanvas(desktop.canvas, getScenarioById(COASTAL_SCENARIO_ID).evaluate(26100), getThemeById("tokyo-night"));
+    assert.ok(desktop.texts.includes("Staging deployment #184 passed all four checks."));
+    assert.ok(!desktop.texts.includes("cargo test -p vapord"));
+    for (const result of ["Dashboard opens", "Work profile signed in", "API responds", "Export completes"]) {
+      assert.ok(checks.includes(result));
+      assert.ok(desktop.texts.some(text => text.includes(result)), result);
+    }
+  });
+
+  it("waits for the person to return the tab before changing the phone and Rex status", () => {
+    for (const [t, state, status] of [[15900, "Waiting", "blocked"], [17000, "Working", "working"]] as const) {
+      const phone = createRecordingCanvas();
+      paintCoastalPhone(phone.canvas, coastalStepAt(t), 0, undefined, t);
+      assert.ok(phone.texts.includes(state), `Missing ${state} at ${t} ms`);
+      const scene = getScenarioById(COASTAL_SCENARIO_ID).evaluate(t);
+      assert.equal(scene.panes.find(p => p.tui.kind === "codex")?.osc7501, status);
+    }
+  });
+
   it("interpolates cursor smoothly with zero single-frame teleports > 40px across 16ms ticks", () => {
     let prev = evaluateCoastalBrowserState(7000).cursor;
     let maxStepPx = 0;
@@ -180,7 +238,7 @@ describe("60fps Mac browser choreography & cursor continuity", () => {
     assert.ok(opening.windowScale > 0.968 && opening.windowScale < 1);
     assert.ok(opening.windowAlpha > 0 && opening.windowAlpha < 1);
 
-    for (const sampleMs of [7800, 12900, 16300, 22600]) {
+    for (const sampleMs of [7800, 12900, 17000, 22600]) {
       const settled = evaluateCoastalBrowserState(sampleMs);
       assert.equal(settled.windowScale, 1);
       assert.equal(settled.windowAlpha, 1);
@@ -227,7 +285,6 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
 
     const sample = evaluateCoastalPhoneState(verifyStep, verifyStep.sample);
     assert.equal(sample.mode, "authenticator");
-    assert.equal(sample.copiedProgress, 1);
     assert.ok(sample.remainingSec > 18 && sample.remainingSec < 20);
 
     const swipeBack = evaluateCoastalPhoneState(verifyStep, 13935);
@@ -238,14 +295,15 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
     assert.equal(settledBack.mode, "verify-vapor");
   });
 
-  it("renders the Authenticator fallback, demo rows and copy confirmation with zero shadowBlur", () => {
+  it("shows the sample code in Authenticator for manual entry without any clipboard prompt", () => {
     const rec = createRecordingCanvas();
-    drawAuthenticatorApp(rec.ctx, { remainingSec: 19.1, copiedProgress: 1 });
+    drawAuthenticatorApp(rec.ctx, { remainingSec: 19.1 });
     assert.equal(rec.getShadowBlurWrites(), 0);
     assert.ok(rec.texts.includes("Google Authenticator"));
+    assert.equal(AUTHENTICATOR_PRIMARY.issuer, "Fernhill");
     assert.ok(rec.texts.includes(`${AUTHENTICATOR_PRIMARY.issuer}: ${AUTHENTICATOR_PRIMARY.account}`));
     assert.ok(rec.texts.includes(AUTHENTICATOR_PRIMARY.code));
-    assert.ok(rec.texts.includes("Copied 419 728 · Universal Clipboard"));
+    assert.doesNotMatch(rec.texts.join(" "), /copied|clipboard/i);
 
     const phoneRec = createRecordingCanvas(PHONE_WIDTH * 2, PHONE_HEIGHT * 2);
     const verifyStep = COASTAL_STEPS.find((s) => s.id === "verify")!;
@@ -256,14 +314,15 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
     const desktopRec = createRecordingCanvas(1920, 1160);
     const scenario = getScenarioById(COASTAL_SCENARIO_ID);
     const theme = getThemeById("tokyo-night");
-    for (const t of [80, 5450, 6900, 7100, 7800, 12900, 16300, 22600, 25100, 26100]) {
+    for (const t of [80, 5450, 6900, 7100, 7800, 12900, 17000, 22600, 25100, 26100]) {
       renderSceneToCanvas(desktopRec.canvas, scenario.evaluate(t), theme);
     }
     assert.equal(desktopRec.getShadowBlurWrites(), 0);
+    assert.doesNotMatch(desktopRec.texts.join(" "), /Pasted from iPhone/);
   });
 
   it("keeps one Session visible through sign-in, review, and completion without fetching screenshots", () => {
-    for (const [time, expected] of [[11020, /sign in/i], [16300, /dashboard/i], [22600, /demonstration/i], [26100, /checks passed/i]] as const) {
+    for (const [time, expected] of [[11020, /sign in/i], [17000, /dashboard/i], [22600, /deployment #184/i], [26100, /checks passed for #184/i]] as const) {
       const rec = createRecordingCanvas();
       paintCoastalPhone(rec.canvas, coastalStepAt(time), 0, undefined, time);
       for (const label of ["Session", "Staging smoke checks", "Rex · web / staging", "Copy", "Draft Mission brief…", "Archive session"]) {
@@ -339,7 +398,7 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
     background.complete = false;
     background.naturalWidth = 0;
     const releaseSwitch = paintCoastalPhone(rec.canvas, verify, 0, onPaint, 11500);
-    assert.ok(![...assets.keys()].some(name => /^ios-(?:verify|resume|teach|done)\.webp$/.test(name)));
+    assert.ok(![...assets.keys()].some(name => /^ios-(?:verify|resume|inspect|done)\.webp$/.test(name)));
 
     const wordmark = assets.get("authenticator-wordmark.webp")!;
     const authIcon = assets.get("authenticator-icon.webp")!;
@@ -366,7 +425,7 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
 
 describe("nextCoastalWakeDelayMs & evaluateCoastalHandoff gating", () => {
   it("requests RAF (0ms) during active motion and sleeps (> 16ms) during settled reading holds", () => {
-    for (const activeMs of [0, 120, 3200, 6900, 7200, 9500, 11500, 12900, 14000, 15800, 20100, 22600, 25100, 30600]) {
+    for (const activeMs of [0, 120, 3200, 6900, 7200, 9500, 11500, 12900, 14000, 15800, 20100, 21600, 24870, 25100, 30600]) {
       assert.equal(isCoastalAnimatingAt(activeMs), true, `expected ${activeMs}ms to be active`);
       assert.equal(nextCoastalWakeDelayMs(activeMs), 0, `expected 0ms RAF wake at ${activeMs}ms`);
     }
@@ -376,6 +435,7 @@ describe("nextCoastalWakeDelayMs & evaluateCoastalHandoff gating", () => {
       [8000, 9100],
       [14800, 15400],
       [17000, 19400],
+      [22600, 24200],
       [26100, 30500],
     ] as const) {
       assert.equal(isCoastalAnimatingAt(holdMs), false, `expected ${holdMs}ms to be a static hold`);
@@ -401,7 +461,7 @@ describe("nextCoastalWakeDelayMs & evaluateCoastalHandoff gating", () => {
     assert.ok(closing.menubar.openProgress > 0 && closing.menubar.openProgress < 1);
 
     // Static hold timestamps share the exact same revisionKey (zero wasted DesktopCanvas paints)
-    const holdA = scenario.evaluate(16500);
+    const holdA = scenario.evaluate(17000);
     const holdB = scenario.evaluate(18900);
     assert.equal(holdA.revisionKey, holdB.revisionKey);
 

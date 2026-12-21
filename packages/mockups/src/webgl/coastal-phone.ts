@@ -14,7 +14,7 @@ import {
   PHONE_WIDTH,
 } from "@vaportown/phonemock";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
-import { COASTAL_PROMPT, COASTAL_TIME, coastalNotification, type CoastalStep } from "../coastal-story.js";
+import { COASTAL_PROMPT, COASTAL_RETURN_MS, COASTAL_TIME, coastalNotification, type CoastalStep } from "../coastal-story.js";
 import { authenticatorIconUrl } from "../staging.js";
 import { drawAuthenticatorApp } from "./ios-authenticator.js";
 
@@ -24,15 +24,15 @@ type SessionStepId = Exclude<CoastalStep["id"], "dispatch" | "handoff">;
 
 const sessionSteps = {
   verify: { state: "Waiting", status: "Sign in on your Mac to continue." },
-  resume: { state: "Working", status: "Opening the staging dashboard." },
-  teach: { state: "Working", status: "Following your demonstration." },
+  resume: { state: "Working", status: "Reading the Atlas dashboard." },
+  inspect: { state: "Working", status: "Checking staging deployment #184." },
   done: { state: "Exited", status: "All four checks passed for #184." },
 } as const;
 
 const previousSessionStep: Partial<Record<SessionStepId, SessionStepId>> = {
   resume: "verify",
-  teach: "resume",
-  done: "teach",
+  inspect: "resume",
+  done: "inspect",
 };
 
 const authenticatorWordmarkUrl = new URL("../assets/authenticator-wordmark.webp", import.meta.url).href;
@@ -107,7 +107,6 @@ export interface CoastalPhoneVisualState {
   readonly launchProgress: number;
   readonly switcherScale: number;
   readonly bannerTapScale: number;
-  readonly copiedProgress: number;
   readonly mode:
     | "home"
     | "handoff-banner"
@@ -136,7 +135,6 @@ export function evaluateCoastalPhoneState(
     authCardX: -426,
     switcherScale: 1,
     remainingSec: 21,
-    copiedProgress: 0,
     stepCrossfade: 1,
   };
 
@@ -168,7 +166,6 @@ export function evaluateCoastalPhoneState(
 
   if (step.id === "verify") {
     const remainingSec = Math.max(1, 21 - (t - 11000) / 1000);
-    const copiedProgress = t < 12050 ? 0 : clamp01((t - 12050) / 380);
 
     if (t < 11220) {
       const lift = easeOutCubic((t - 11000) / 220);
@@ -191,7 +188,6 @@ export function evaluateCoastalPhoneState(
         authCardX: -426 * (1 - slide),
         switcherScale,
         remainingSec,
-        copiedProgress,
       };
     }
     if (t < 13650) {
@@ -201,7 +197,6 @@ export function evaluateCoastalPhoneState(
         vaporCardX: 426,
         authCardX: 0,
         remainingSec,
-        copiedProgress,
       };
     }
     if (t < 14220) {
@@ -216,7 +211,6 @@ export function evaluateCoastalPhoneState(
         authCardX: -426 * slide,
         switcherScale,
         remainingSec,
-        copiedProgress,
       };
     }
     return {
@@ -225,12 +219,11 @@ export function evaluateCoastalPhoneState(
       vaporCardX: 0,
       authCardX: -426,
       remainingSec,
-      copiedProgress,
     };
   }
 
-  const elapsed = t - step.start;
-  if (elapsed >= 0 && elapsed < 340) {
+  const elapsed = t - (step.id === "resume" ? COASTAL_RETURN_MS : step.start);
+  if (elapsed < 340) {
     return {
       ...base,
       mode: "task-transition",
@@ -275,7 +268,6 @@ export function coastalPhoneRevisionKey(
     Math.round(s.authCardX),
     Math.round(s.switcherScale * 200),
     Math.round(s.remainingSec * 10),
-    Math.round(s.copiedProgress * 100),
   ].join(":");
 }
 
@@ -455,7 +447,6 @@ export function paintCoastalPhone(
     .filter((img): img is HTMLImageElement => img !== undefined);
   const drawAuth = (appCtx: CanvasRenderingContext2D) => drawAuthenticatorApp(appCtx, {
     remainingSec: state.remainingSec,
-    copiedProgress: state.copiedProgress,
     wordmark,
   });
 
@@ -572,6 +563,7 @@ export function paintCoastalPhone(
             appCtx.translate(0, -6 * p);
             drawSession(appCtx, priorStep);
             appCtx.restore();
+            if (p === 0) return;
 
             appCtx.save();
             appCtx.globalAlpha = p;

@@ -41,7 +41,6 @@ const runsByPath = new Map([
     ['a[href="https://api-docs.deepseek.com/quick_start/pricing"]', "ui"],
   ]],
   ["/workflows/review-a-change", [[".wf-map-label h2", "ui"], [".wf-map-label span", "reading"]]],
-  ["/browser", [[".lf-manifest strong", "ui"], [".lf-fare", "reading"], [".bh-instruction strong", "reading"], [".bh-instruction small", "ui"]]],
   ["/prompts", [[".pa-detail h2", "ui"], [".pa-detail blockquote", "reading"],
     [".pa-method dd", "reading"], [".pa-day p", "ui"], [".pa-log blockquote", "reading"],
     ["#prompt-activity p", "reading"], ["#prompt-activity .pa-meta", "ui"]]],
@@ -65,6 +64,14 @@ async function checkExamples(page, examples) {
     assert.ok(face.includes(expected === "reading" ? "IBM Plex Sans" : "OpenMono Nerd"),
       [page.url(), selector, face, expected].join(" "));
   }
+}
+
+// The focused handoff walk also checks these samples on the homepage.
+export async function checkSignInTypography(page) {
+  await checkExamples(page, [
+    [".bh-signin .bh-login button", "ui"], [".bh-signin .bh-login p", "reading"],
+    [".bh-signin .bh-instruction strong", "reading"], [".bh-signin .bh-instruction small", "ui"],
+  ]);
 }
 
 // spec[verify ui.design.site-and-app]
@@ -217,6 +224,7 @@ export async function verifySiteTypography(page, origin) {
     await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
     await page.locator(marker).first().waitFor({ state: "attached" });
     if (path === "/browser") {
+      await checkSignInTypography(page);
       await page.locator(".browser-guides #agents > summary").click();
       await page.locator(".browser-guides .ps-note").first().waitFor({ state: "visible" });
     }

@@ -3,10 +3,10 @@
 
 import { IPHONE } from "@vaportown/phonemock";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
+import { COASTAL_SAMPLE_CODE } from "../coastal-story.js";
 
 export interface AuthenticatorRenderOptions {
   readonly remainingSec: number;
-  readonly copiedProgress: number;
   readonly wordmark?: HTMLImageElement | undefined;
 }
 
@@ -17,9 +17,9 @@ interface TotpEntry {
 }
 
 export const AUTHENTICATOR_PRIMARY: TotpEntry = {
-  issuer: "Atlas demo",
+  issuer: "Fernhill",
   account: "dev@atlas-team.example",
-  code: "419 728",
+  code: COASTAL_SAMPLE_CODE,
 };
 
 const entries: readonly TotpEntry[] = [
@@ -56,7 +56,6 @@ function drawCountdown(ctx: CanvasRenderingContext2D, x: number, y: number, seco
 /** The dark account list is measured from Google's iPhone App Store capture (see assets/README.md). */
 export function drawAuthenticatorApp(ctx: CanvasRenderingContext2D, opts: AuthenticatorRenderOptions): void {
   const { width, height } = IPHONE;
-  const copied = Math.max(0, Math.min(1, opts.copiedProgress));
   ctx.save();
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
@@ -86,9 +85,6 @@ export function drawAuthenticatorApp(ctx: CanvasRenderingContext2D, opts: Authen
 
   for (const [index, entry] of entries.entries()) {
     const y = 167 + index * 96;
-    if (index === 0 && copied > 0 && copied < 1) {
-      fillRoundRect(ctx, 14, y, width - 28, 92, 6, `rgba(168,199,250,${0.15 * Math.sin(copied * Math.PI)})`);
-    }
     ctx.font = `500 15px ${UI_FONT}`;
     ctx.fillStyle = "#e8eaed";
     ctx.fillText(`${entry.issuer}: ${entry.account}`, 24, y + 18, width - 52);
@@ -116,14 +112,5 @@ export function drawAuthenticatorApp(ctx: CanvasRenderingContext2D, opts: Authen
     ctx.fillRect(x, y, w, h);
   }
 
-  if (copied > 0) {
-    // A short-lived snackbar keeps the demo's cross-device copy legible.
-    ctx.globalAlpha *= Math.min(1, copied * 3);
-    const toastY = height - 96 + 10 * (1 - copied);
-    fillRoundRect(ctx, 16, toastY, width - 105, 42, 7, "#e3e3e3");
-    ctx.font = `500 13px ${UI_FONT}`;
-    ctx.fillStyle = "#252526";
-    ctx.fillText("Copied 419 728 · Universal Clipboard", 29, toastY + 21);
-  }
   ctx.restore();
 }

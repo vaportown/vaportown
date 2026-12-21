@@ -150,7 +150,7 @@ export function BrowserPhoneDemo() {
         }}>
         <MacMenuBar app="Vapor Browser" time={TOUR_TIME} />
         <div className="sl-window-wrap bh-window" role="group" aria-label="Mac">
-          <MacWindowTitleBar title="Team calendar" />
+          <MacWindowTitleBar title="Team calendar — work [tab_1]" />
           <div className="bt-calendar">
             <MacCalendar hour={hour} />
             {sharing ? (
@@ -168,7 +168,7 @@ export function BrowserPhoneDemo() {
             <div className="bh-actions">
               {sharing ? <button type="button" onClick={() => show("stopped")}>Stop sharing</button> : !returned && <>
                 <button type="button" id={hintTarget} className="bh-primary" onClick={() => show("offer")} data-next>iPhone</button>
-                <button type="button" disabled={!hour} onClick={() => show("returned")}>Return to agent</button>
+                <button type="button" onClick={() => show("returned")}>Return to agent</button>
               </>}
             </div>
           </div>

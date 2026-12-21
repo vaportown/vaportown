@@ -86,7 +86,7 @@ test("site styles share the foundation palette, spacing, and reading and UI type
   assert.equal(checkFoundation(":root { --font-reading: serif }", "drift.css").length, 1);
   assert.equal(checkFoundation('p { font-family: "IBM Plex Sans" }', "drift.css").length, 1);
   assert.equal(checkFoundation("button { font-family: system-ui }", "drift.css").length, 1);
-  assert.equal(checkFoundation(".lf-site { font-family: Arial, sans-serif }", "apps/web/src/components/ferry/last-ferry.css").length, 1);
+  assert.equal(checkFoundation(".bh-site { font-family: Arial, sans-serif }", "apps/web/src/components/browser-sign-in.css").length, 1);
   assert.equal(checkFoundation(".dark { --paper: navy }", "drift.css").length, 1);
   assert.equal(checkFoundation("header { --radius-action: 999px }", "drift.css").length, 1);
 });
