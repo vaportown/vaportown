@@ -7,7 +7,7 @@ import fc from "fast-check";
 import { readFileSync } from "node:fs";
 import { tangent } from "../../apps/web/src/island/region/coordinates.ts";
 import { pick } from "../../apps/web/src/island/region/globe.ts";
-import { Gazetteer, parsePoint, wrap } from "../../apps/web/src/island/region/places.ts";
+import { Gazetteer, highlights, parsePoint, wrap } from "../../apps/web/src/island/region/places.ts";
 import { tilesAt } from "../../apps/web/src/island/region/stream.ts";
 import { forecastCell } from "../../apps/web/src/island/region/weather.ts";
 
@@ -46,6 +46,23 @@ test("coordinates reject junk, empty input, swapped out-of-range values, and non
     const p=parsePoint(input);
     if(p) assert.ok(Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180);
   }));
+});
+
+test("Surprise me retries unused numbers and can select either end of the place list",t=>{
+  const book=new Gazetteer();
+  const draws=[0,0xffffffff,2,0];
+  t.mock.method(crypto,"getRandomValues",(array:Uint32Array)=>{
+    assert.ok(draws.length);
+    array[0]=draws.shift()!;
+    return array;
+  });
+  assert.equal(book.surprise(),highlights[0]);
+  book.entries=highlights.slice(0,3).map(p=>({...p,key:p.name}));
+  assert.equal(book.surprise(),book.entries[2]);
+  assert.equal(book.surprise(),book.entries[0]);
+  assert.equal(draws.length,0);
+  book.entries=[{...highlights[0]!,key:"only"}];
+  assert.equal(book.surprise(),book.entries[0]);
 });
 
 test("the bundled place search recovers from an interrupted request, resolves accents, and bounds results",async t=>{

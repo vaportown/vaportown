@@ -34,6 +34,17 @@ const names=new Intl.DisplayNames(["en"],{type:"region"});
 export class Gazetteer {
   entries: Entry[]=[];
   private request?:Promise<void>|undefined;
+  surprise():Destination {
+    const pool=this.entries.length?this.entries:highlights;
+    if(pool.length===1) return pool[0]!;
+    // Draw just enough bits to index the pool. Discard the unused values
+    // so every place has the same probability, even for a partial list.
+    const mask=0xffffffff >>> Math.clz32(pool.length-1);
+    const word=new Uint32Array(1);
+    let i:number;
+    do { i=crypto.getRandomValues(word)[0]! & mask; } while(i>=pool.length);
+    return pool[i]!;
+  }
   load() {
     return this.request??=this.read().catch(error=>{this.request=undefined;throw error;});
   }

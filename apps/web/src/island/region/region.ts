@@ -243,9 +243,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   node("source-close").onclick=()=>node<HTMLDialogElement>("source-menu").close();
   node("drop").onclick=()=>void travel(globe.center);
   node("surprise").onclick=()=>{
-    const pool=book.entries.length?book.entries:highlights;
-    const draw=crypto.getRandomValues(new Uint32Array(1))[0]! / 2**32;
-    const p=pool[Math.floor(draw*pool.length)]!;
+    const p=book.surprise();
     void travel(p,510,p.name);
   };
   node("skyline-home").onclick=home;
