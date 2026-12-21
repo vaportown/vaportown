@@ -31786,8 +31786,8 @@
     "tour.browser-handoff": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "Take over the tab to make a choice, then hand it back.",
-      "after": "The agent may choose without asking.",
+      "before": "Take over the tab to sign in or enter a verification code, then hand it back.",
+      "after": "Send your verification code to the agent so it can sign in.",
       "expect": [
         "browser.handoff"
       ]
