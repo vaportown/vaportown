@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { BufferAttribute, BufferGeometry, Object3D, SkinnedMesh, Vector3 } from "three";
+import { bindShoulders } from "../../apps/web/src/npc/pose.ts";
+import { Bone, Skeleton, BufferAttribute, BufferGeometry, Object3D, SkinnedMesh, Vector3 } from "three";
 import { bindArms, flexor } from "../../apps/web/src/npc/arm.ts";
 
 it("preserves the flexor proxy volume through the supported curl", () => {
@@ -52,4 +53,40 @@ it("binds a differently sampled sleeve without changing the skin and returns exa
   hand.position.set(.26, .9, 0);
   together();
   assert.equal(skin[1].getZ(0), rest);
+});
+
+it("transfers the rib weights into the shoulder across the whole lower fold",()=>{
+  const bones=["Spine1","Spine2","Neck","LeftShoulder","LeftArm","RightShoulder","RightArm"].map(name=>{
+    const b=new Bone();
+    b.name=name;
+    return b;
+  });
+  const points:number[]=[],indices:number[]=[],weights:number[]=[];
+  for(const side of [-1,1]) for(let mm=1120;mm<=1234;mm+=2) {
+    points.push(side*.11,mm/1000,.158);
+    indices.push(0,1,2,3);
+    weights.push(.31,.69,0,0);
+  }
+  const g=new BufferGeometry();
+  g.setAttribute("position",new BufferAttribute(new Float32Array(points),3));
+  g.setAttribute("skinIndex",new BufferAttribute(new Uint16Array(indices),4));
+  g.setAttribute("skinWeight",new BufferAttribute(new Float32Array(weights),4));
+  const mesh=new SkinnedMesh(g);
+  mesh.bind(new Skeleton(bones));
+  bindShoulders(mesh);
+  const joints=g.getAttribute("skinIndex"),mass=g.getAttribute("skinWeight");
+  let previous=.69;
+  for(let i=0;i<mass.count;i++) {
+    let total=0,ribs=0;
+    for(let j=0;j<4;j++) {
+      const w=mass.getComponent(i,j);
+      total+=w;
+      if(joints.getComponent(i,j)===1) ribs+=w;
+    }
+    assert.ok(Math.abs(1-total)<1.e-6);
+    if(i%58===0) previous=.69;
+    assert.ok(Math.abs(ribs-previous)<.012,`Weight jump on row ${i}`);
+    previous=ribs;
+    if(i%58===57) assert.ok(ribs>.995);
+  }
 });
