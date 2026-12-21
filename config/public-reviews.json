@@ -285,7 +285,7 @@
     "assessment": "supported",
     "date": "2026-12-21",
     "evidence": "Replayed the Mac and CLI tabs, prompt copy and clipboard denial with a synthetic clipboard. The CLI command and production installer URL are unchanged. The installer proof covers empty, failed and interrupted downloads, stdin preservation and forwarding --open in sh, Bash and Zsh. The updated hero retains both the guided path and the direct install.",
-    "fingerprint": "70095e41110fd1adaec874467a924f3db5f573ad86d46025f04a78121a7c82fc"
+    "fingerprint": "cf05f2e8965460ec94a842614ee785b00ca18e380e2daa2d68ad93b61bcc4cfc"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -625,9 +625,9 @@
   },
   "mac.install": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Matched the 0.14.71 installer at d67f4dba, the download links, both signed assets, and the installed app. Verified Gatekeeper, notarization, the Sparkle enclosure and signature, and the macOS 14 minimum. The script selects CLI 0.7.49 for a fresh host. The 19 installer cases cover matching and newer pairs, partial and mismatched installs, and when a new service starts. The workstation fixture stopped on a failed status check before importing sign-ins.",
-    "fingerprint": "81dffa1a2ba8f1e1ac8b076a1b862c43dbf8691812da0298722be4117f415ebb"
+    "date": "2026-12-21",
+    "evidence": "Compared the Mac tab, disk image link and copied installation request against the 0.14.71 installer at d67f4dba. The new label still opens that exact disk image. The keyboard check opens the preview, recovers from a refused clipboard and copies the same setup. A new installation on this pin gets CLI 0.7.49, so the OpenCode guide checks the installed CLI separately.",
+    "fingerprint": "7d3bbb06d0d2db69f53e7563c80a6c853f13e25d07ee12fa5e83d6facf4d7511"
   },
   "mac.launcher": {
     "assessment": "supported",

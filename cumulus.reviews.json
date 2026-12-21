@@ -285,7 +285,7 @@
     "assessment": "supported",
     "date": "2026-12-21",
     "evidence": "Replayed the Mac and CLI tabs, prompt copy and clipboard denial with a synthetic clipboard. The CLI command and production installer URL are unchanged. The installer proof covers empty, failed and interrupted downloads, stdin preservation and forwarding --open in sh, Bash and Zsh. The updated hero retains both the guided path and the direct install.",
-    "fingerprint": "8c9ec2632f1bbe8e55cd3db19e127522ac8653026b0ad40546c9d5aff5a72f7d"
+    "fingerprint": "8129053c9990428aadb63718251ff03124d3fa0113d5eb40dacb7cf7c7ef77cc"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -627,7 +627,7 @@
     "assessment": "supported",
     "date": "2026-12-21",
     "evidence": "Compared the Mac tab, disk image link and copied installation request against the 0.14.71 installer at d67f4dba. The new label still opens that exact disk image. The keyboard check opens the preview, recovers from a refused clipboard and copies the same setup. A new installation on this pin gets CLI 0.7.49, so the OpenCode guide checks the installed CLI separately.",
-    "fingerprint": "9fabe6ca7a5756118032d35819987b73c351e29a1ac6be0ff4c5065c697089e5"
+    "fingerprint": "9dfe962a43c2d3437f8e53037133a034c91141330d46ead2d4d3c61ea5dd837d"
   },
   "mac.launcher": {
     "assessment": "supported",
