@@ -51,7 +51,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/harness",
     title: "Vapor CLI · Keep working in the same terminal pane",
     description:
-      "On macOS or Linux, use your subscriptions for Claude Code, Codex, or Antigravity. Run OpenCode locally with Ollama or pay through OpenRouter.",
+      "Start a coding agent on macOS or Linux. Use subscriptions for Claude Code, Codex, or Antigravity. Run OpenCode locally with Ollama or pay through OpenRouter.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
     ogAlt: `Vapor CLI. ${CLI_SHARE_CARD.subtitle}`,

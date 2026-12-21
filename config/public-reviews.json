@@ -248,14 +248,14 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Compared the visible openings and CLI search description with b94a9399 and two signed ARM64 exercises. The 15-step desktop and narrow phone replay covered both model lists, recovery from clipboard denial, project and status, saved draft, charge review and the old API key. The local option stays local. OpenRouter is separately billed. Twenty name and metadata checks passed against the rebuilt pages and the static descriptions. No live provider was used.",
-    "fingerprint": "0b150d5c3dab596dffbabd797e2db38784a6ee80293e772f84f44ef166fbd529"
+    "evidence": "Checked both entry pages with b94a9399 and the two signed ARM64 exercises. Only the three subscriptions rotate. OpenCode uses local Ollama or separately charged OpenRouter. The 15-step desktop and phone replay covered both lists, clipboard recovery, project, status, draft and charge review, and the old key. The rebuilt CLI page includes all four names and both funding paths. All 20 name and metadata tests pass. No live provider was used.",
+    "fingerprint": "c1fd676fdbadb389498d72729469e4945d27bb4b075a45a152703789b32f0fce"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "The general CLI pin is 05fb627e. Both test-install-target.py and test-install-release-choice.py passed for that tree. Checked Apple silicon, Linux ARM64 and Linux x86-64 in the installer and release jobs. The GNU target checks SQLite and glibc 2.39. An older glibc or a missing library selects musl. Explicit incompatible targets fail. The rebuilt CLI description retains macOS and Linux within the search length limit.",
-    "fingerprint": "10929b47417dc803e863276ef35cf38439c1de90518a08b3f682d914736632ce"
+    "evidence": "At CLI pin 05fb627e both test-install-target.py and test-install-release-choice.py passed. Checked Apple silicon, Linux ARM64 and Linux x86-64 in the installer and release jobs. GNU checks SQLite and glibc 2.39, falling back to musl when necessary. Incompatible explicit targets fail. The 157-character description appears five times on the rebuilt CLI page, including the platform watch phrase. The 20 name and metadata tests pass.",
+    "fingerprint": "c8d86239d38f34541b99d8b89fcfdb850890513542aade9360bbc801ec233cb5"
   },
   "cli.plugin-test": {
     "assessment": "supported",
