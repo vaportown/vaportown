@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-20T00:33:19.488Z
+- Updated: 2026-12-21T00:27:47.447Z
 
 ---
 
@@ -20,6 +20,30 @@ XTE Industries LLC publishes Vapor News. Include the story URL and a link to the
 [Request a correction on GitHub](https://github.com/vaportown/vaportown/issues/new?title=News%20correction)
 
 ## Latest stories
+
+### [A compressed file on macOS can look empty after install -C](https://vapor.town/news/macos-install-c-compressed-file-appears-empty)
+
+2026-12-20 edition · Engineering · [Markdown](https://vapor.town/news/macos-install-c-compressed-file-appears-empty.md)
+
+Astral hit the bug while updating a certificate bundle. A second run can hide the problem by replacing the file.
+
+### [TypeScript 7.1 can check imports that Node still can’t load](https://vapor.town/news/typescript-7-1-content-mappers-node-loader)
+
+2026-12-20 edition · Engineering · [Markdown](https://vapor.town/news/typescript-7-1-content-mappers-node-loader.md)
+
+An .ini import can pass the compiler and fail when the app starts. Colin McDonnell’s example uses the same code for both steps.
+
+### [Naimer Keyboard now detects one-handed typing on Mac](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac)
+
+2026-12-20 edition · Research · [Markdown](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac.md)
+
+On the ten-key layout, J can double as F. Press a key on the other side to switch back.
+
+### [Bob 1.0.1 saves texture paths in GLB files for Blender](https://vapor.town/news/bob-blender-glb-texture-paths)
+
+2026-12-20 edition · Media & 3D · [Markdown](https://vapor.town/news/bob-blender-glb-texture-paths.md)
+
+You can leave the .pipe file behind for photo textures. Keep it if you want Blender to recreate Bob’s sky or ground.
 
 ### [Google’s SpannerCG tutorial can upload untracked source files](https://vapor.town/news/spannercg-store-source-untracked-files)
 
@@ -121,7 +145,7 @@ Standard and Premium customers can save older audit records before December 28.
 
 2026-12-15 edition · AI agents · [Markdown](https://vapor.town/news/fly-io-sprites-2-cli-migration.md)
 
-Version 2 runs only in Virginia. Check which workloads can move and how to keep access to the ones that stay behind.
+Version 2 runs only in Virginia. On Fly.io’s Free plan, even a stopped Sprite counts toward the limit of three.
 
 ### [Gemini Decision 2 weighs the gap between ratings](https://vapor.town/news/gemini-decision-2-confidence-thresholds)
 

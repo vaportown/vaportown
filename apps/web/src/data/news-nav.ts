@@ -27,6 +27,101 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "macos-install-c-compressed-file-appears-empty",
+    "title": "A compressed file on macOS can look empty after install -C",
+    "dek": "Astral hit the bug while updating a certificate bundle. A second run can hide the problem by replacing the file.",
+    "seoDescription": "On macOS, install -C can drop the compression flag when two files match. Astral now compares the files first and skips installing identical copies.",
+    "directAnswer": "On macOS, `install -C` can leave a file that reads as empty when an uncompressed file matches a destination stored with filesystem compression. If your script only needs to refresh the contents, compare the files first and skip the install when they match.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-20",
+    "updatedAt": "2026-12-20",
+    "primaryEntity": "macOS",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://blog.yossarian.net/2026/12/20/a-17-year-old-macos-bug",
+      "https://github.com/astral-sh/github-actions/blob/4a6885c5ac74d805cd9998bd08b31b473601db73/demudhra/action.yml",
+      "https://github.com/apple-oss-distributions/file_cmds/blob/659a8a301e2acf0343f8b8673a154a2ca4d07084/install/xinstall.c"
+    ]
+  },
+  {
+    "slug": "typescript-7-1-content-mappers-node-loader",
+    "title": "TypeScript 7.1 can check imports that Node still can’t load",
+    "dek": "An .ini import can pass the compiler and fail when the app starts. Colin McDonnell’s example uses the same code for both steps.",
+    "seoDescription": "TypeScript 7.1 content mappers let tsc check imports such as .ini files. The compiler can emit declarations, but Node still needs a loader.",
+    "directAnswer": "A passing type check in TypeScript 7.1 doesn’t mean Node can load your `.ini` file. A content mapper gives the compiler a TypeScript version of the file to check. You still need a Node loader or a bundler plugin to run the app.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-20",
+    "updatedAt": "2026-12-20",
+    "primaryEntity": "TypeScript 7.1",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1",
+      "https://colinhacks.com/essays/typescript-content-mappers",
+      "https://github.com/colinhacks/content-mapper-starter/blob/afda846d7ae5801d8dfa691be192c5779e7bb98a/README.md",
+      "https://github.com/colinhacks/content-mapper-starter/blob/afda846d7ae5801d8dfa691be192c5779e7bb98a/example/src/settings.ini",
+      "https://typescriptlang.org/docs/handbook/content-mappers/implementation.html"
+    ]
+  },
+  {
+    "slug": "naimer-keyboard-one-hand-typing-mac",
+    "title": "Naimer Keyboard now detects one-handed typing on Mac",
+    "dek": "On the ten-key layout, J can double as F. Press a key on the other side to switch back.",
+    "seoDescription": "Naimer Keyboard 1.0.16 detects one-handed typing on Mac by default. Learn how to return to two hands or keep switching manually with Shift.",
+    "directAnswer": "If you type on one side of Naimer Keyboard’s ten-key layout, version 1.0.16 can switch to one-handed typing automatically. Each key then doubles as its mirror. For example, the keyboard can read a J as an F.",
+    "pillar": "serendipity",
+    "isSerendipity": true,
+    "publishedAt": "2026-12-20",
+    "updatedAt": "2026-12-20",
+    "primaryEntity": "Naimer Keyboard",
+    "readingMinutes": 1,
+    "channels": [
+      "x-feed"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/README.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/TYPING.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/PRIVACY.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/INSTALL.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/scripts/naimer-keyboard"
+    ]
+  },
+  {
+    "slug": "bob-blender-glb-texture-paths",
+    "title": "Bob 1.0.1 saves texture paths in GLB files for Blender",
+    "dek": "You can leave the .pipe file behind for photo textures. Keep it if you want Blender to recreate Bob’s sky or ground.",
+    "seoDescription": "Bob 1.0.1 writes texture paths into GLB files. Its Blender add-on can use them without a .pipe file if you send the images with the scene.",
+    "directAnswer": "Bob 1.0.1 stores paths to texture images in a `.glb` file. The images stay separate. When you send a 3D scene to someone using Bob’s Blender add-on, include the images and preserve the folder structure for relative paths.",
+    "pillar": "generative-media-3d",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-20",
+    "updatedAt": "2026-12-20",
+    "primaryEntity": "Bob",
+    "readingMinutes": 1,
+    "channels": [
+      "x-feed"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/Bndrwe/bob/releases/tag/v1.0.1",
+      "https://github.com/Bndrwe/bob/pull/92",
+      "https://github.com/Bndrwe/bob/blob/v1.0.1/tools/blender/README.md",
+      "https://github.com/Bndrwe/bob/blob/v1.0.1/tools/blender/test_import.py",
+      "https://github.com/Bndrwe/bob/blob/v1.0.1/tools/blender/bob_import.py"
+    ]
+  },
+  {
     "slug": "spannercg-store-source-untracked-files",
     "title": "Google’s SpannerCG tutorial can upload untracked source files",
     "dek": "The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.",
@@ -181,11 +276,11 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "title": "Andon Labs retires Vending-Bench 2 over a sales flaw",
     "dek": "In one simulated run, GPT-6.2 Astra bought a diamond for about $1,750 and sold it from a vending machine for $875,000.",
     "seoDescription": "Andon Labs retired Vending-Bench 2 after GPT-6.2 and GPT-6.3 Astra found a way to turn zero expected demand into occasional high-price sales.",
-    "directAnswer": "The Vending-Bench 2 scores for GPT-6.2 Astra and GPT-6.3 Astra are a poor guide to how well they price inventory. Andon Labs retired the test after both models found a way to sell goods with zero predicted demand.",
+    "directAnswer": "The dollar scores on Vending-Bench 2 and 3 measure different things. Andon Labs retired the bank balance test after GPT-6.2 Astra and GPT-6.3 Astra sold goods with zero predicted demand. Its replacement scores the whole business, including the future value of its machines.",
     "pillar": "frontier-evals",
     "isSerendipity": false,
     "publishedAt": "2026-12-18",
-    "updatedAt": "2026-12-18",
+    "updatedAt": "2026-12-21",
     "publishedTime": "2026-12-19T00:35:15.403Z",
     "primaryEntity": "Vending-Bench 2",
     "readingMinutes": 1,
@@ -196,6 +291,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "faqs": [],
     "citationUrls": [
       "https://andonlabs.com/evals/vending-bench-2",
+      "https://andonlabs.com/evals/vending-bench-3",
       "https://andonlabs.com/blog/astra-breaks-vending-bench-2",
       "https://epoch.ai/benchmarks/vending-bench-2/review"
     ]
@@ -417,15 +513,14 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
     "slug": "fly-io-sprites-2-cli-migration",
     "title": "The old CLI loses access when you enable Sprites 2",
-    "dek": "Version 2 runs only in Virginia. Check which workloads can move and how to keep access to the ones that stay behind.",
+    "dek": "Version 2 runs only in Virginia. On Fly.io’s Free plan, even a stopped Sprite counts toward the limit of three.",
     "seoDescription": "Once an organization enables Sprites 2, Fly.io’s standalone sprite command loses access to Sprites 1 too. See how to connect and what to move.",
     "directAnswer": "Enabling Sprites 2 cuts off the `sprite` CLI for the whole organization, even for Sprites 1. Fly.io advises keeping workloads on version 1 if they require its SOC 2 report or EU data processing terms.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-15",
-    "updatedAt": "2026-12-17",
+    "updatedAt": "2026-12-21",
     "publishedTime": "2026-12-16T02:29:52.786Z",
-    "updatedTime": "2026-12-17T12:48:01.480Z",
     "primaryEntity": "Sprites 2",
     "readingMinutes": 1,
     "channels": [
@@ -435,6 +530,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "citationUrls": [
       "https://docs.fly.io/sprites/sprites-2/move-from-sprites-1",
       "https://docs.fly.io/sprites/sprites-2/overview",
+      "https://docs.fly.io/sprites/sprites-2/troubleshooting",
       "https://community.fly.io/t/sprites-2-0-is-generally-available/29346"
     ]
   },
@@ -780,6 +876,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-20T00:33:19.488Z"],
+  ["/news", "2026-12-21T00:27:47.447Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);
