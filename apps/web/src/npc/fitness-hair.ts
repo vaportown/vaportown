@@ -20,8 +20,7 @@ export const firstCut=6;
 // combed styles have no corresponding tile or stored control points.
 export { longWaveStyle, shavedStyle, thinningStyle };
 export const generatedCuts=["Long waves","Shaved scalp","Thinning crown",...shapedCuts];
-export const hairLengths=(p:Profile)=>p.style<firstCut ? !p.sex || p.style===0 || p.style>=3 :
-  p.style>=firstCut+5 && p.style!==shavedStyle;
+export const hairLengths=(p:Profile)=>p.style!==2 && p.style!==shavedStyle && !(p.sex && p.style===1);
 export const hanging=(p:Profile)=>!p.surface && ((!p.sex && p.style<2) ||
   p.style===firstCut+6 || p.style===firstCut+7 || p.style===longWaveStyle || trailingCut(p.style));
 export type Hair=Asset & {atlas?:T.Texture};

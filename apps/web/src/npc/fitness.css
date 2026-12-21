@@ -90,7 +90,7 @@ fieldset,footer { border:0;padding:15px var(--fit-inset);min-width:0;max-width:1
   border-block:1px solid var(--fit-border);padding-block:6px;z-index:1
 }
 #jump button { font-size:13px;background:transparent;border:0;padding:4px 10px;min-height:29px }
-#jump button:hover,#jump button:focus-visible { background:var(--fit-dark) }
+#jump button:hover,#jump button:focus-visible { background:var(--fit-dark);color:white }
 .setup {
   display:grid;margin-top:12px;gap:11px;grid-template-columns:repeat(3,minmax(0,1fr)) auto;
   align-items:end;padding:12px 15px;background:#e4ede6;border-radius:9px

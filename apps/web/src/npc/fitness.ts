@@ -165,8 +165,9 @@ async function start() {
   let playing=!reduced.matches;
   const cancelSwitch=()=>{for(const a of actors) a?.transition.cancel();};
   const study=el("study") as HTMLInputElement;
+  const motionMap=()=>study.checked && !view.startsWith("face");
   duration.onchange=()=>{cancelSwitch();impact.cancel();dirty=true;};
-  study.onchange=()=>{el("legend").hidden=!study.checked;dirty=true;};
+  study.onchange=()=>{el("legend").hidden=!motionMap();dirty=true;};
   const clocks=names[0]!.map((_,i)=>.28+(i%3)*.103);
   const elapsed=clocks.map(t=>t*cycleSeconds);
   let dirty=true,last=performance.now();
@@ -375,7 +376,7 @@ async function start() {
       link.hidden=el(link.value).hidden;
     const portrait=view.startsWith("face");
     study.parentElement!.hidden=portrait;
-    el("legend").hidden=portrait || !study.checked;
+    el("legend").hidden=!motionMap();
     const driven=(p:Profile)=>p.softness>0 || !p.surface;
     const performanceKey=[group.value,people.value,active,current.motion,current.headMotion,current.action,current.actionSide].join("/");
     impact.configure(performanceKey,portrait,comparing ? preview.some(v=>driven(v.profile)) : driven(current),
@@ -628,7 +629,9 @@ async function start() {
   function draw() {
     const width=canvas.clientWidth,height=canvas.clientHeight;
     if(!width || !height) return;
-    const quality=cameraSettings.configure(width,height,view,visible.length);
+    const mapping=motionMap();
+    const diagram=showAnatomy || visible.some(i=>!!requested[i]!.surface);
+    const quality=cameraSettings.configure(width,height,view,visible.length,diagram);
     // A resize or a texture callback can request a second draw before
     // the first shader links. Rendering that revision would synchronously
     // wait on the GPU and hold up every pending fit behind it.
@@ -733,7 +736,7 @@ async function start() {
       const scale=slot.scale.y;
       slot.rotation.y=yaw;
       slot.updateMatrixWorld(true);
-      look.study.value=Number(study.checked && !portrait);
+      look.study.value=Number(mapping);
       const faceLens=look.move(t,motion,i===active || compare.value ? impact.events : -1,track,playback,{
         oral:oral?.state,seconds:elapsed[clock]!,speaking:speaking(motion),portrait,headMotion:key,cameraPitch:pitch,perspective:lens===portraitLens,
         crowd:quality.crowd,hands:quality.hands,feet:quality.feet,hairQuality:quality.hairQuality,
@@ -843,7 +846,7 @@ async function start() {
     // Each visible panel has either consumed its track or solved it
     // locally. Release the batch worker, including any late responses.
     if(!pending.length && !preflight.signal.aborted) preflight.abort();
-    morphs.draw(()=>render(scene,lens,quality.post && !showAnatomy && !study.checked && visible.every(i=>!requested[i]!.surface),
+    morphs.draw(()=>render(scene,lens,quality.post && !diagram && !mapping,
       optics,displayed===revision ? undefined : batch));
     displayed=revision;
   }
@@ -883,7 +886,7 @@ async function start() {
     const params=poseLink(view,active,Number(group.value),Number(people.value),
       roster()[active]!,clocks[active]!,elapsed[active]!);
     for(const control of [lighting,region,duration,speed,...cameraSettings.controls]) params.set(control.id,control.value);
-    if(study.checked) params.set("study","1");
+    if(motionMap()) params.set("study","1");
     cameraControl.save(params);
     impact.save(params);
     return params;

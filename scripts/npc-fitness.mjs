@@ -52,6 +52,14 @@ try {
       await page.waitForFunction(()=>document.querySelector("#status")?.textContent==="");
       await save("start");
       assert.deepEqual(errors,[]);
+      await page.mouse.move(2,2);
+      await page.focus("#reset");
+      await page.keyboard.press("Tab");
+      assert.ok(await page.evaluate(()=>{
+        const node=document.activeElement;
+        const style=getComputedStyle(node);
+        return node.matches("#jump button:focus-visible") && style.color!==style.backgroundColor;
+      }),"Keyboard focus hid the section shortcut");
       assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
       assert.equal(await page.locator("#cast button").count(),width===320?3:9);
       if(width===1440) {
@@ -156,6 +164,10 @@ try {
       await page.selectOption("#style",beforeHair);
       const gaze=await page.inputValue("#gaze");
       const pupil=await page.inputValue("#pupil");
+      await page.click('#views [value="one"]');
+      await page.check("#study");
+      await page.click('#views [value="face"]');
+      assert.ok(await page.isHidden("#study"));
       await page.click("#camera-panel summary");
       await page.selectOption("#quality","desktop");
       await page.selectOption("#lens","85");
@@ -172,10 +184,12 @@ try {
         const nearEye=await frame();
         assert.ok(!nearEye.equals(sharp),"Depth of field did not change the portrait");
         await page.selectOption("#focus","far");
-        assert.ok(!(await frame()).equals(nearEye),"Focal plane stayed on the near eye");
+        const farEye=await frame();
+        assert.ok(!farEye.equals(nearEye),"Focal plane stayed on the near eye");
         await save("lens");
         await page.click("#pose-link");
         const savedCamera=await page.inputValue("#pose-url");
+        assert.ok(!new URLSearchParams(new URL(savedCamera).hash.slice(1)).has("study"));
         await page.keyboard.press("Escape");
         await page.selectOption("#quality","crowd");
         await page.selectOption("#lens","35");
@@ -187,6 +201,12 @@ try {
         assert.equal(await page.inputValue("#gaze"),"4");
         assert.equal(await page.inputValue("#focus"),"far");
         assert.equal(await page.inputValue("#aperture"),"1.4");
+        assert.ok((await frame()).equals(farEye),"Reopening the portrait changed the light or focus");
+        await page.selectOption("#surface","1");
+        await page.waitForFunction(()=>document.querySelector("#aperture").disabled && document.querySelector("#focus").disabled);
+        assert.match(await page.textContent("#lens-info"),/Clothed/);
+        await page.selectOption("#surface","0");
+        await page.waitForFunction(()=>!document.querySelector("#aperture").disabled && !document.querySelector("#focus").disabled);
         await page.selectOption("#focus","near");
         await page.selectOption("#aperture","0");
       }
@@ -308,7 +328,12 @@ try {
       await page.click("#cast button:first-child");
       await page.click('[value="one"]');
       assert.equal(await page.locator('#top option[value="2"]').textContent(),"Training singlet");
+      const originalStyle=await page.inputValue("#style");
+      await page.selectOption("#style","2");
       assert.ok(await page.locator("#length").isHidden());
+      await page.selectOption("#style","10");
+      assert.ok(await page.locator("#length").isVisible());
+      await page.selectOption("#style",originalStyle);
       assert.equal(await page.textContent("#athlete"),shown[0]);
       await page.selectOption("#top","2");
       await page.selectOption("#bottom","2");

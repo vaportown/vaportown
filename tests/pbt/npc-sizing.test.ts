@@ -13,7 +13,7 @@ import { fitOption, fitOptions, gradeEase } from "../../apps/web/src/npc/fitness
 import { daywear, footwear, parseCollection, tailoring } from "../../apps/web/src/npc/fitness-wardrobe.ts";
 import { makePose } from "../../apps/web/src/npc/pose.ts";
 import { costumeOption } from "../../apps/web/src/npc/fitness-costume-book.ts";
-import { alternatives, dress, profile, type Profile } from "../../apps/web/src/npc/roster.ts";
+import { alternatives, dress, profile, traits, type Profile } from "../../apps/web/src/npc/roster.ts";
 
 const base={...profile(0,0),sex:0,stature:1,build:1,frame:1,top:0,bottom:0};
 const axes=["chestEase","waistEase","hipEase"] as const;
@@ -79,7 +79,7 @@ it("sizes only visible cuts, keeping the leggings fixed where a tee overlaps the
   assert.equal(points.getX(1),before.getX(1));
 });
 
-it("measures independent changes on a bodice and pleats and restores the original cut",async()=>{
+async function fitReader() {
   const file=(name:string)=>readFileSync(new URL("../../apps/web/public/npc/"+name,import.meta.url));
   const bytes=(name:string)=>Uint8Array.from(gunzipSync(file(name+".bin"))).buffer;
   Object.assign(globalThis,{self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
@@ -89,11 +89,29 @@ it("measures independent changes on a bodice and pleats and restores the origina
     tailoring:parseCollection(bytes("tailoring"),tailoring),daywear:parseCollection(bytes("daywear"),daywear),
     footwear:parseCollection(bytes("footwear"),footwear),
   });
-  const set={...base,top:43,bottom:25,legLength:1,sleeveVolume:2};
-  function read(p:Profile) {
+  return (p:Profile)=>{
     look.apply(p);
     return look.measure(p);
+  };
+}
+
+it("follows the exposed back when measuring room on an open bodice",async()=>{
+  const read=await fitReader();
+  for(const name of ["Halter dress","High-low dress","Floral dress","Shift dress"]) {
+    const wearer=name==="High-low dress" ? {...dress(base,"Halter dress"),top:traits.top.indexOf(name)} : dress(base,name);
+    assert.equal(traits.top[wearer.top],name);
+    const bust=alternatives(wearer,"sizing").map(({profile})=>read(profile)[0]!);
+    assert.ok(bust.every(row=>row.site==="Bust" && row.body===bust[1]!.body && row.height===bust[1]!.height));
+    const room=bust.map(row=>Math.round((row.worn!-row.body)*1000));
+    assert.ok(room[0]!>0 && room[0]!<room[1]! && room[1]!<room[2]!,name+" (mm) "+room.join(", "));
+    const open=name==="Halter dress" || name==="High-low dress";
+    assert.ok(Math.abs(room[1]!-(open ? 31 : 73))<=1,name+" neutral (mm) "+room[1]);
   }
+});
+
+it("measures independent changes on a bodice and pleats and restores the original cut",async()=>{
+  const read=await fitReader();
+  const set={...base,top:43,bottom:25,legLength:1,sleeveVolume:2};
   const start=read(set);
   assert.deepEqual(start.map(x=>x.site),["Bust","Waist","Hips"]);
   for(const [slot,key] of axes.entries()) {

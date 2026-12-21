@@ -57,6 +57,33 @@ it("grades the ridge, side, and rear lengths independently",()=>{
   }
 });
 
+it("offers length on the short layered cuts and curls, and hides it for fixed styles",()=>{
+  for(const sex of [0,1]) {
+    const p={...person,sex};
+    assert.ok(!hairLengths({...p,style:2}));
+    assert.ok(!hairLengths({...p,style:19}));
+    for(const style of [6,7,8,9,10]) {
+      assert.ok(hairLengths({...p,style}),label("style",p)[style]);
+      assert.deepEqual(label("length",{...p,style}),["Grown out","Trimmed","Close"]);
+      const guides=(length:number)=>comb(grid,{...p,style,length},0).locks;
+      const long=guides(0),short=guides(2);
+      assert.equal(long.length,short.length);
+      assert.ok(long.some((l,i)=>l.rest.at(-1)!.distanceTo(short[i]!.rest.at(-1)!)>.003),label("style",p)[style]);
+    }
+  }
+});
+
+it("ignores a previous cut's length when the editor hides the control",()=>{
+  for(const [sex,style] of [[0,2],[1,2],[1,1],[0,19],[1,19]] as const) {
+    const p={...person,sex,style};
+    assert.ok(!hairLengths(p));
+    const guides=(length:number)=>comb(grid,{...p,length},0).locks;
+    const long=guides(0),short=guides(2);
+    assert.equal(long.length,short.length);
+    assert.ok(long.every((l,i)=>l.rest.every((v,j)=>v.equals(short[i]!.rest[j]!))),label("style",p)[style]);
+  }
+});
+
 it("trims the brushed crop at the fringe without shifting the follicles",()=>{
   const p={...person,sex:1,style:0};
   assert.ok(hairLengths(p));

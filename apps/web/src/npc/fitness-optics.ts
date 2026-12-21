@@ -60,7 +60,7 @@ export function cameraOptions(renderer:T.WebGLRenderer,redraw:()=>void) {
   for(const item of controls) item.onchange=redraw;
   return {
     controls,
-    configure(width:number,height:number,view:string,people:number) {
+    configure(width:number,height:number,view:string,people:number,diagram:boolean) {
       const plan=qualityPlan(quality.value,view,people,width,height,devicePixelRatio);
       renderer.getSize(prior);
       if(renderer.getPixelRatio()!==plan.ratio) renderer.setPixelRatio(plan.ratio);
@@ -70,11 +70,12 @@ export function cameraOptions(renderer:T.WebGLRenderer,redraw:()=>void) {
       if(size.textContent!==caption) size.textContent=caption;
       renderer.toneMappingExposure=1.22*2**Number(compensation.value);
       const face=view==="face";
-      const canBlur=available && plan.post;
+      const canBlur=available && plan.post && !diagram;
       aperture.disabled=!canBlur;
       target.disabled=!canBlur || aperture.value==="0";
       const advice=!face ? "Select Face for lens, aperture, and focus." :
         !available ? "Depth of field requires floating-point color on this device." :
+        diagram ? "Choose Clothed under View for depth of field." :
         !canBlur ? "Choose Auto or Close-up for depth of field." :
         "Focus follows the head during movement. Exposure stays fixed when you change aperture.";
       if(info.textContent!==advice) info.textContent=advice;

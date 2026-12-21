@@ -57,7 +57,7 @@ export function tape(points:Point[],center=0,axis?:number) {
   }
   const correction=girth/length[steps]!;
   for(let i=0;i<=steps;i++) length[i]=length[i]!*correction;
-  return {center,origin,girth,radii,length};
+  return {center,origin,girth,radii,length,hull};
 }
 
 type Tape=NonNullable<ReturnType<typeof tape>>;
@@ -87,7 +87,7 @@ export function torsoFaces(body:BufferGeometry,skeleton:Skeleton,low:number,high
 // Collect the intersections of the measurement planes and all triangle
 // edges in one pass. This avoids a dependence on tessellation density.
 export function sections(points:Vector3[]|Position,indices:ArrayLike<number>,first:number,last:number,interval:number,
-  leg=0,axis?:number,scale?:readonly [number,number,number],planes?:ReadonlySet<number>) {
+  leg=0,axis?:number,scale?:readonly [number,number,number],underneath?:ReadonlyMap<number,readonly Point[]>) {
   if(!(last>first) || !(interval>0) || !Number.isFinite(last-first+interval))
     throw RangeError("Invalid garment measurement interval");
   const rows=Math.ceil((last-first)/interval)+1;
@@ -106,7 +106,7 @@ export function sections(points:Vector3[]|Position,indices:ArrayLike<number>,fir
       const stop=Math.min(rows-1,Math.floor((hi-first)/spacing));
       for(let row=start;row<=stop;row++) {
         const h=first+spacing*row;
-        if(planes && !planes.has(h)) continue;
+        if(underneath && !underneath.has(h)) continue;
         const t=(h-lo)/(hi-lo);
         const u=lerp(x(a),x(b),t),v=lerp(z(a),z(b),t);
         if(leg && u*leg<0) continue;
@@ -116,10 +116,16 @@ export function sections(points:Vector3[]|Position,indices:ArrayLike<number>,fir
   }
   const result:Station[]=[];
   for(const [j,pts] of samples.entries()) {
+    if(!pts.length) continue;
+    const height=first+j*spacing;
+    // Where a cut leaves skin exposed, a taut tape follows the body.
+    // Skip empty planes above so a missing garment stays unmeasured.
+    const inner=underneath?.get(height);
+    if(inner) pts.push(...inner);
     let min=Infinity,max=-Infinity;
     for(const p of pts) {min=Math.min(min,p.x);max=Math.max(max,p.x);}
     const band=tape(pts,leg ? .5*(min+max) : 0,axis===undefined ? axis : axis*(scale?.[2]??1));
-    if(band) result.push({...band,height:first+j*spacing});
+    if(band) result.push({...band,height});
   }
   return result;
 }

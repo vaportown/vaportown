@@ -71,7 +71,7 @@ export function sizeTable() {
       }
     }
     const note=document.createElement("p");
-    note.textContent="Room is garment circumference minus body circumference in the standing pose. Seams can limit the change. Measurements exclude outer layers and trim.";
+    note.textContent="Room is garment circumference minus body circumference in the standing pose. The tape follows exposed skin across openings. Seams can limit the change. Measurements exclude outer layers and trim.";
     content.push(note);
     output.replaceChildren(...content);
   }

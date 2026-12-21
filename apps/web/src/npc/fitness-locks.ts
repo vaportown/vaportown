@@ -450,6 +450,7 @@ function combBase(surface:Surface,profile:Profile,quality:number) {
   // temples the direction turns downwards, leaving the ears clear.
   if(short) {
     const fade=thin || style===7 || crop;
+    const trimScale=buzz ? 1 : 1-length*.164;
     const projected=new Vector3();
     // Uniform solid angles avoid a sparse patch on the occipital
     // prominence despite a much lower hairline there than at the brow.
@@ -470,7 +471,7 @@ function combBase(surface:Surface,profile:Profile,quality:number) {
       const top=smooth(normal.y,.07,.87);
       const front=smooth(normal.z,.04,.79);
       const side=smooth(Math.abs(normal.x),.57,.97);
-      const factor=(.84+.32*random())*(1-length*.164)*(.471+.529*cover);
+      const factor=(.84+.32*random())*trimScale*(.471+.529*cover);
       const crest=(.62+.38*top)*(.9+.22*front);
       const layer=random(),q=random()*tau;
       const root=surface(a,b,-.0012);

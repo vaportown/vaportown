@@ -128,7 +128,7 @@ export function label(key:keyof Profile,p:Profile) {
     const id=foundationTop({...p,bra:0});
     return id===undefined ? foundations : ["Auto · "+traits.top[id]!,...foundations.slice(1)];
   }
-  if(key==="length" && (p.style===thinningStyle || (p.sex && p.style===0))) return shortLengths;
+  if(key==="length" && (p.style===thinningStyle || (p.sex && p.style===0) || (p.style>=6 && p.style<=10))) return shortLengths;
   if(key==="density" && (p.style===shavedStyle || p.style===thinningStyle)) return growth;
   return (p.sex ? male[key] : undefined)??traits[key];
 }
