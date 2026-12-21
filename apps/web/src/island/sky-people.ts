@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { districtCenter } from "./atlas";
+import { phases } from "./bay";
 import type { Ground } from "./ground";
-import { Stat, type V3, type View } from "./model";
+import { bayOffset, Stat, type V3, type View } from "./model";
 import { amber, aqua, blend, carbon, ceramic, Panels, tau } from "./sky-parts";
 
 type Street = Pick<Ground, "surface" | "voxel" | "side">;
@@ -27,7 +28,7 @@ export function resident(v: View, field: Street, seconds: number) {
   const person = v.civic!.person;
   const { x, z } = districtCenter(v.urban!, person.district);
   if (person.pose === "orbit" || person.pose === "ferry") {
-    const port = spaceport(field.side, person.pose === "orbit");
+    const port = spaceport(field.side, person.pose === "orbit", v);
     return { x: port.x + 7, y: port.deck, z: port.z + 4, stride: 0, pace: 0, yaw: 0, safe: true };
   }
   const t = seconds * .066, walk = person.pose === "walk";
@@ -44,10 +45,13 @@ export function resident(v: View, field: Street, seconds: number) {
   return { x: start, y: field.surface(start, sidewalk).ground, z: sidewalk, stride, pace: 0, yaw: 0, safe: false };
 }
 
-/** A floating launch deck and its orbital counterpart. The south
- * channel stays clear of the Bay Bridge and the shipping piers. */
-export function spaceport(side: number, orbit: boolean) {
-  return { x: (orbit ? 778 : 691) * side / 1024, z: 644 * side / 1024, deck: orbit ? 433 : 67 };
+/** The Bay settlement occupies the old launch site. Move both ends of
+ * the ascent down the channel, keeping the original pier for replays. */
+export function spaceport(side: number, orbit: boolean, v: View) {
+  const phase = v.urban?.[bayOffset] ?? 0;
+  const south = phase > 0 && phase < phases.length;
+  return { x: (orbit ? 778 : south ? 675 : 691) * side / 1024,
+    z: (south ? 820 : 644) * side / 1024, deck: orbit ? 433 : 67 };
 }
 
 // Both limbs are two rigid links. During stance the foot travels backward
@@ -117,6 +121,27 @@ function human(p: Panels, id: number, seconds: number, stride: number, pace: num
   }
 }
 
+// Horizontal offsets from the spire and absolute deck levels in bay.rs.
+// Stay between the pavilions on the pontoons. The bridge endpoints are
+// inside the towers, so use the open middle of each span.
+function pontoon(phase: number, x: number, z: number, r: number, half: number) {
+  return [
+    [phase, x-r,69,z-half, x-r,69,z+half], [phase, x+r,69,z-half, x+r,69,z+half],
+    [phase, x-half,69,z-r, x+half,69,z-r], [phase, x-half,69,z+r, x+half,69,z+r],
+  ] as const;
+}
+
+// Trees stand six cells in from the rim on either map. Walk outside
+// the trees on the small decks and inside them on the larger ones.
+const promenades = [3, 5].map(inset => [
+  ...pontoon(3, -10, -80, 18 - inset, 6),
+  ...pontoon(4, 6, 92, 20 - inset, 7),
+  [5, -10,134,-80, 0,140,0], [5, 6,140,92, 0,140,0],
+  [6, -10,134,-80, 50,159,-50], [6, 6,140,92, 56,164,62],
+  [7, 50,159,-50, -15,196,-30],
+  [8, -34,164,-47, -37,166,55], [8, 50,159,-50, 56,164,62],
+] as const);
+
 export function pedestrians(p: Panels, v: View, field: Street, eye: V3, seconds: number) {
   const city = v.civic!, lina = resident(v, field, seconds);
   let near = 0, far = 0;
@@ -128,6 +153,45 @@ export function pedestrians(p: Panels, v: View, field: Street, eye: V3, seconds:
   // Mirror a 72-voxel stretch of sidewalk in both directions. Group
   // commuters into pairs with the same cadence and different stride phase.
   const night = v.stat[Stat.time]! > 5100;
+  const u = v.urban!, phase = u[bayOffset] ?? 0, scale = field.side / 1024;
+  if (phase >= 3 && phase < phases.length && city.population) {
+    const cx = u[bayOffset + 1]! + .5, cz = u[bayOffset + 3]! + .5;
+    for (const [route, [opens,x0,y0,z0,x1,y1,z1]] of promenades[scale - 1]!.entries()) {
+      if (phase < opens) break;
+      const dx = (x1 - x0) * scale, dz = (z1 - z0) * scale;
+      const length = Math.hypot(dx,dz), steps = Math.max(Math.abs(dx), Math.abs(dz));
+      const bridge = opens >= 5, reach = bridge ? .25 : .5, lane = bridge ? .55 : .65;
+      const a = cx + x0 * scale, b = cz + z0 * scale;
+      if (Math.hypot(a + dx/2 - eye[0], (y0+y1)/2 - eye[1], b + dz/2 - eye[2]) > 365 + length * reach) continue;
+      const count = night ? 2 : bridge ? 8 : 4;
+      for (let i = 0; i < count; i++) {
+        // An oval slows each walker through the turn. Integrate distance
+        // along the span for the same foot cadence on both map sizes.
+        const half = length * reach, id = 220 + route * 8 + i;
+        const t = seconds * (1.48 + .07 * (route % 4)) / half + route * 1.28 + i * tau / count;
+        const c = Math.cos(t), s = Math.sin(t), f = .5 - c * reach;
+        const x = a + dx*f - lane*s*dz/length, z = b + dz*f + lane*s*dx/length;
+        const j = Math.abs(dx) > Math.abs(dz) ? Math.abs(Math.floor(x) - Math.floor(a))
+          : Math.abs(Math.floor(z) - Math.floor(b));
+        const q = j / steps;
+        // Match the rounded centerline and integer arch, then verify the
+        // surface in the current frame. An edit can remove any segment.
+        let h = Math.round(y0 + (y1-y0)*q) + (bridge ? Math.floor(32*j*(steps-j)/(steps*steps)) : 0);
+        if (bridge && field.voxel(x,h+1,z) === 28) h++;
+        else if (bridge && !field.voxel(x,h,z) && field.voxel(x,h-1,z) === 28) h--;
+        if (field.voxel(x,h,z) !== (bridge ? 28 : 19) || field.voxel(x,h+1,z) ||
+            field.voxel(x,h+2,z) || field.voxel(x,h+3,z)) continue;
+        const dist = Math.hypot(x - eye[0], h+1 - eye[1], z - eye[2]);
+        const simple = dist > 46 || near >= closeLimit;
+        if (dist > 365 || (simple && far >= farLimit)) continue;
+        const stride = half * (2*Math.floor(t / Math.PI) + 1 - (s < 0 ? -c : c));
+        p.frame(x, h+1, z, Math.atan2(dz,dx) + Math.atan2(lane*c,half*s));
+        human(p, id, seconds, stride, Math.min(1, Math.abs(s)*2), false, false, simple);
+        if (simple) far++;
+        else near++;
+      }
+    }
+  }
   for (let d = 0; d < city.districts.length; d++) {
     const {x, z} = districtCenter(v.urban!, d);
     if (Math.abs(x - eye[0]) > 250 || Math.abs(z - eye[2]) > 250) continue;

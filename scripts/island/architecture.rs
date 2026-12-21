@@ -4,6 +4,9 @@
 // City parcels are assembled one six-voxel storey at a time. Every feature,
 // including a balcony or a robot arm, belongs to that storey's own volume.
 use super::*;
+#[path = "sf_blocks.rs"]
+mod sf_blocks;
+pub(super) use sf_blocks::ferry;
 
 const STUCCO: u8 = 16;
 const IRON: u8 = 17;
@@ -428,10 +431,16 @@ pub(super) fn build(
     floors: i32,
     seed: u32,
 ) {
-    if !(1..=4).contains(&city) || style > 4 || floors < 1 || !(0..=floors).contains(&floor) {
+    let last_style = if city == 3 { sf_blocks::COTTAGE } else { 4 };
+    if !(1..=4).contains(&city) || style > last_style || floors < 1 || !(0..=floors).contains(&floor) {
         return;
     }
     let variant = hash(x, z, seed);
+    let mut b = Frame { w, x, y: y + 6 * floor, z, height: 0, rotated: variant & 8 != 0 };
+    if style > 4 {
+        sf_blocks::course(&mut b, style, variant, floor, floors);
+        return;
+    }
     let i = (variant % 4) as usize;
     let (wall, accent) = match city {
         1 => ([TRIM, STONE, STEEL, STUCCO][i], [IRON, STEEL, COPPER, TRIM][i]),
@@ -440,7 +449,6 @@ pub(super) fn build(
         _ => ([PASTEL, STUCCO, PASTEL, STONE][i], [COPPER, STONE, TRIM, TIMBER][i]),
     };
     let d = Design { city, style, variant, wall, accent };
-    let mut b = Frame { w, x, y: y + 6 * floor, z, height: 0, rotated: variant & 8 != 0 };
     if floor == floors {
         d.roof(&mut b);
     } else {
@@ -1083,6 +1091,93 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn sf_courses_fit_the_recyclable_volume_and_keep_entry_and_piers() {
+        for style in 5..=sf_blocks::COTTAGE {
+            let extent = if style == sf_blocks::COTTAGE { 6 } else { 7 };
+            for seed in 0..12 {
+                let mut w = W::blank(8, 8);
+                for floor in 0..=3 {
+                    build(&mut w, 3, 128, 64, 128, style, floor, 3, seed);
+                    let base = 64 + 6 * floor;
+                    check(&w, extent, 64, base + if floor == 3 { 9 } else { 5 });
+                    if floor < 3 {
+                        for x in [122, 134] {
+                            for z in [122, 134] {
+                                assert!((0..6).all(|h| w.vox(x, base + h, z) != 0), "pier for style {style}");
+                            }
+                        }
+                    }
+                }
+                for u in -1..=1 {
+                    for v in -extent..=extent {
+                        let (x, z) = if hash(128, 128, seed) & 8 == 0 { (u, v) } else { (v, u) };
+                        assert!((64..68).all(|h| w.vox(128 + x, h, 128 + z) == 0), "entry for style {style}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn sf_shells_keep_their_shape_after_an_interrupted_roof_lift() {
+        for style in [8, 9, 11, 12] {
+            for seed in (0..48).filter(|&s| hash(128, 128, s) >> 20 & 1 == 1).take(4) {
+                let mut w = W::blank(seed, 8);
+                let mut straight = W::blank(seed, 8);
+                let lift = |w: &mut W, floor, floors| build(w, 3, 128, 64, 128, style, floor, floors, seed);
+                for f in 0..=7 {
+                    lift(&mut w, f, 7);
+                }
+                check(&w, 7, 64, 115);
+                for y in 106..=115 {
+                    for x in 121..=135 {
+                        for z in 121..=135 {
+                            w.put(x, y, z, 0);
+                        }
+                    }
+                }
+                check(&w, 7, 64, 105);
+                for f in 0..=16 {
+                    lift(&mut straight, f, 16);
+                    if f >= 7 {
+                        lift(&mut w, f, 16);
+                    }
+                }
+                check(&w, 7, 64, 169);
+                assert_eq!(w.vox(128, 169, 128), LIT);
+                assert!((0..4).all(|side| {
+                    let (dx, dz) = D4[side];
+                    w.vox(128 + dx * 7, 69, 128 + dz * 7) != 0
+                }));
+                for y in 64..=169 {
+                    for x in 121..=135 {
+                        for z in 121..=135 {
+                            assert_eq!(w.vox(x, y, z), straight.vox(x, y, z));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn ferry_opens_to_the_water_and_shows_a_clock_on_each_face() {
+        let mut w = W::blank(8, 8);
+        ferry(&mut w, 128, 64, 128);
+        check(&w, 15, 64, 107);
+        for x in -15..=15 {
+            for z in -1..=1 {
+                assert!((0..5).all(|y| w.vox(x + 128, y + 64, z + 128) == 0));
+            }
+        }
+        for (x, z) in D4 {
+            assert_eq!(w.vox(128 + x * 5, 90, 128 + z * 5), IRON);
+            assert_eq!(w.vox(128 + x * 5, 89, 128 + z * 5), LIT);
+        }
+        assert_eq!(w.vox(128, 107, 128), LIT);
     }
 
     #[test]

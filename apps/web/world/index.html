@@ -28,6 +28,8 @@
         role="img"
         aria-label="A voxel island with weather and animals. Drag or use the arrow keys to turn. Use W, A, S, and D to travel, plus and minus to zoom, and Home to return to the start. With a tool chosen, press Enter to use it at the center."
       ></canvas>
+      <nav id="company-pins" aria-label="Offices in view" hidden></nav>
+      <button class="pane" id="bay" hidden>Bay city <small></small><progress max="8" value="1" aria-label="Bay development"></progress></button>
       <section class="pane" id="facts" aria-label="Island">
         <header>
           <a href="/" aria-label="Vapor home"><img src="/brand/vapor-mark-dark.svg" alt="" width="26" height="26" /></a>
@@ -36,6 +38,15 @@
         </header>
         <button id="atlas" type="button">Atlas <span><span id="place"></span><small id="district"></small></span></button>
         <button id="city-life" aria-haspopup="dialog" hidden>City life <span id="census"></span></button>
+        <button id="to-sf" hidden>Visit San Francisco <span>›</span></button>
+        <div id="company-tools" hidden>
+          <button id="companies" aria-haspopup="dialog" aria-keyshortcuts="C">Companies <span id="sites"></span></button>
+          <button id="names" aria-label="Show company names" aria-pressed="true" title="Show company names">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/>
+            </svg>
+          </button>
+        </div>
         <button id="worksite" type="button" hidden>
           <span id="skyline"></span>
           <span id="site-action">Visit construction</span>
@@ -181,6 +192,8 @@
       <canvas id="earth" hidden role="img" aria-label="Orbital yard and ground track over Earth"></canvas>
       <section id="following" hidden class="pane" aria-label="Following">
         <button id="focus-card"><strong></strong><small></small></button>
+        <button id="street" hidden>Street</button>
+        <button id="bay-rush" hidden>Rush</button>
         <button id="next-shot" aria-label="Next view">Next</button>
         <button id="stop-shot">Stop</button>
       </section>
@@ -192,11 +205,12 @@
           <button data-page="stories" aria-pressed="true">Follow</button>
           <button data-page="policy">Policy</button>
           <button data-page="flights">Orbit</button>
-          <button data-page="offices">Offices</button>
+          <button data-page="offices">Companies</button>
         </nav>
         <div id="city-scroll">
           <section id="stories">
             <button data-track="tour" class="gold">Watch the city</button>
+            <button id="watch-bay" hidden><strong>Watch the bay grow</strong><small></small></button>
             <button id="concert">Give transit priority for Mateo’s concert</button>
             <button data-track="lina"><strong></strong><small></small></button>
             <button data-track="colony"><strong>Follow the swarm</strong><small></small></button>
@@ -209,6 +223,12 @@
           <section id="policy" hidden>
             <dl id="economy"></dl>
             <p id="constraint"></p>
+            <section id="bay-plan" hidden>
+              <h3>Bay city</h3>
+              <dl id="bay-ledger"></dl>
+              <p id="bay-status"></p>
+              <p>Air taxis use less power as crews gain flight experience. Give passengers priority to speed up trials. Fog grounds the fleet.</p>
+            </section>
             <label>Housing share <output for="housing"></output><input id="housing" type="range" min="0" max="100" step="5"></label>
             <label>Robot crews <output for="crews"></output><input id="crews" type="range" min="1" max="8"></label>
             <label>One-way fare <output for="fare"></output><input id="fare" type="range" min="1" max="60"></label>
@@ -236,7 +256,12 @@
             <p>Departures need three freight loads, <span id="launch-power"></span> spare power units, open routes to the yard, and a break in the fog. Fares of $8 or more cover upkeep.</p>
           </section>
           <section id="offices" hidden>
-            <p>December 2026 · Addresses on a scaled map. Lease and planned sites may be unoccupied. Residents and economic activity are fictional.</p>
+            <div id="find-office">
+              <input type="search" id="company-search" aria-label="Find a company or street" placeholder="Find a company" />
+              <button id="company-tour" class="gold">Tour</button>
+            </div>
+            <p>December 2026 · Addresses on a scaled map. Lease and planned sites may be unoccupied. Signs and city life are fictional.</p>
+            <p id="no-companies" hidden>No matches. Try another company or district.</p>
             <div id="addresses"></div>
           </section>
         </div>
@@ -253,6 +278,7 @@
         <header><h2 id="chart-title">World atlas</h2><form method="dialog"><button>Close</button></form></header>
         <section id="city-guide" hidden>
           <nav id="landmarks" aria-label="Landmarks"></nav>
+          <nav id="neighborhoods" aria-label="Neighborhoods" hidden></nav>
           <p id="city-report"></p>
         </section>
         <div class="columns">

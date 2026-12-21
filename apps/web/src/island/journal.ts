@@ -28,14 +28,22 @@ export interface Journey {
   edits: Edit[];
   /** Absence selects the original city generator, including on a second save. */
   history?: CityAction[];
+  /** An expanded street plan must be replayed with the same generator. */
+  streets?: 2;
   vehicles: unknown;
+}
+
+export function cityEdition(city: number, j?: Journey | null) {
+  if (city !== 3) return 0;
+  if (!j) return 2;
+  return j.history ? j.streets ?? 1 : 0;
 }
 
 export const dawn = 1500;
 /** A tab can visit a fresh version of the same city while keeping a
  * different saved run. Only offer a checkpoint from this history. */
 export function precedesYear(before: Journey | null, after: Journey | null) {
-  if (!before?.history || !after?.history) return false;
+  if (!before?.history || !after?.history || after.streets !== before.streets) return false;
   const action = after.history[before.history.length];
   return action?.change === "year" && action.tick === before.tick && action.edits === before.edits.length &&
     JSON.stringify(after.history.slice(0, before.history.length)) === JSON.stringify(before.history) &&
@@ -55,6 +63,7 @@ export function readJourney(raw: string | null, seed: number, shift: number, cit
     // Preserve that boundary even after the player advances and saves again.
     if (!Object.hasOwn(j, "drainage")) j.drainage = j.tick;
     if (!Number.isSafeInteger(j.drainage) || (j.drainage !== 0 && (j.drainage < dawn || j.drainage > j.tick))) return null;
+    if (j.streets !== undefined && (j.streets !== 2 || !j.history)) return null;
     if (!Array.isArray(j.edits) || j.edits.length > 80_000) return null;
     let last = dawn;
     for (const row of j.edits) {

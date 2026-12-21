@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { draw, Residents } from "./civic-people";
+import { bayCapacity, phases, taxiLoad } from "./bay";
 import { colonyNames as roles, firstPolicy, launchPower, type CivicEnv, type CivicPolicy, type CivicReport } from "./civic-types";
 import { dawn } from "./journal";
 import { day, daylight } from "./model";
@@ -67,6 +68,8 @@ export class Civic {
   private station = 0;
   private lunar = 0;
   private taxis = 0;
+  private taxiShifts = 0;
+  private bay = 0;
   private fog = false;
   private routes = 100;
   private market = 0;
@@ -106,6 +109,16 @@ export class Civic {
     this.routes = e.routes > 0 ? clamp(Math.floor(e.open * 100 / e.routes), 0, 100) : 0;
     this.homes = Math.min(this.commissioned, Math.floor(23500 * e.housing / (this.baseHousing || opening.housing)));
     this.jobs = Math.floor(36000 * e.jobs / (this.baseJobs || opening.jobs)) + this.market * 8 + this.station * 48;
+    if (e.bay) {
+      if (e.bay !== this.bay) {
+        this.bay = e.bay;
+        this.cached = undefined;
+        this.log(phases[this.bay] + " opens in the bay.");
+      }
+      const district = bayCapacity(this.bay);
+      this.homes += district.homes;
+      this.jobs += district.jobs;
+    }
     const front = (this.date - 1) % 14;
     this.fog = front === 6 || front === 7 || e.storm > 0;
     const supply = (428 + 32 * this.substations - (this.fog ? 112 : 0)) * block;
@@ -115,7 +128,8 @@ export class Civic {
 
   private dispatch(power: number) {
     const transit = this.policy.priority === "transit" ? 6 : this.policy.priority === "freight" ? 1 : 3;
-    return this.fog ? 0 : Math.floor(Math.min(transit * 14, power / 24, this.people.population / 100) * this.routes / 100);
+    const load = taxiLoad(this.taxiShifts);
+    return this.fog ? 0 : Math.floor(Math.min(96, transit * 14 * 24 / load, power / load, this.people.population / 100) * this.routes / 100);
   }
 
   // Feed the total clock, including after pause and replay. Only a crossed
@@ -193,7 +207,8 @@ export class Civic {
       if (spare < 8 * block) this.log("Two kits diverted to restart the grid next shift.");
     }
     this.taxis = this.dispatch(power);
-    power -= this.taxis * 24;
+    power -= this.taxis * taxiLoad(this.taxiShifts);
+    if (this.bay) this.taxiShifts += this.taxis;
     const slot = p.priority === "transit" && this.freight >= 3 && !this.fog ? launchPower : 0;
     let construction = 0, cargo = 0;
     for (let i = 0; i < crews && this.routes >= 50; i++) {
@@ -419,6 +434,7 @@ export class Civic {
       colonies: this.flocks.length, flocks: this.flocks.map(c => ({ district: c.district, pulse: c.pulse / 100,
         spacing: c.spacing / 100, battery: c.charge / 100, role: c.role, members: c.members })),
       taxis: this.fog ? 0 : this.taxis, fog: this.fog,
+      ...(this.bay && { taxiShifts: this.taxiShifts }),
       pressure, demand, launchTick: this.launchTick, goal: this.goal, reason: this.reason(),
       person: this.person(), events: this.events.slice(), districts,
     };

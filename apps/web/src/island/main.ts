@@ -8,7 +8,8 @@ import { Orbit } from "./orbit";
 import { Fleet, type Ride } from "./rides";
 import { thumbstick } from "./thumbstick";
 import { chart, cityView, districtAt, districtCenter, familySeed, islands, skylines, workHeight } from "./atlas";
-import { canJump, precedesYear, readJourney, saveKey, undo, type Journey } from "./journal";
+import { neighborhood, neighborhoods } from "./neighborhoods";
+import { canJump, cityEdition, precedesYear, readJourney, saveKey, undo, type Journey } from "./journal";
 import { Renderer, type Camera } from "./render";
 import { firstStep, sharpness, steps } from "./sharpness";
 import { sanFrancisco } from "./san-francisco";
@@ -110,10 +111,16 @@ function run() {
     url.searchParams.set("size", String(side));
     url.searchParams.delete("resume");
     url.searchParams.delete("undo");
+    url.searchParams.delete("view");
     if (mode) url.searchParams.set(mode, "1");
     location.assign(url);
   };
   const checkpoint = key + ".before-year";
+  const expanded = cityEdition(city, journey) === 2;
+  if (!city) {
+    byId("to-sf").hidden = false;
+    byId("to-sf").onclick = () => visit(seed, "", 3);
+  }
   let checkpointHere = false;
   let life: ReturnType<typeof sanFrancisco> | undefined;
   let writing = false, rewind = false, jump = false;
@@ -154,6 +161,7 @@ function run() {
       writing = false;
       const j: Journey = { version: 1, seed, shift, ...(city ? { city } : {}), tick: data.tick, drainage: journey?.drainage ?? 0, edits: data.edits, vehicles: fleet?.snapshot() };
       if (data.history) j.history = data.history;
+      if (data.history && cityEdition(city, journey) === 2) j.streets = 2;
       if (rewind && !j.edits.length) return toast("There are no edits to undo.");
       try {
         const raw = JSON.stringify(rewind ? undo(j) : j);
@@ -395,6 +403,11 @@ function run() {
     byId("chart-title").textContent = place + " atlas";
     byId("map").setAttribute("aria-label", place + " map. Select a point to visit.");
     const skyline = skylines[city - 1]!;
+    if (expanded) neighborhoods(field, camera => {
+      choose(-1);
+      facts.open = false;
+      locate(camera.x, camera.z, false, camera);
+    });
     byId("ring").textContent = skyline.districts[1];
     byId("center").textContent = "Next district";
     skyline.districts.forEach((name, i) => {
@@ -539,7 +552,8 @@ function run() {
     const u = v.urban;
     if (u && city) {
       const district = byId("district"), x = cam.x * 1024 / side, z = cam.z * 1024 / side;
-      const label = v.civic && x >= 576 && x <= 624 && z >= 640 && z <= 784 ? "Mission Bay" :
+      const label = expanded ? neighborhood(x, z, side) || districtAt(city, side, u, cam.x, cam.z) :
+        v.civic && x >= 576 && x <= 624 && z >= 640 && z <= 784 ? "Mission Bay" :
         v.civic && x >= 432 && x <= 624 && z >= 560 && z <= 608 ? "SoMa" : districtAt(city, side, u, cam.x, cam.z);
       if (district.textContent !== label) district.textContent = label;
       const floors = `${u[0]} new ${u[0] === 1 ? "floor" : "floors"}`;
@@ -689,6 +703,7 @@ function run() {
     }
     if (key === "escape") { choose(-1); facts.open = false; }
     else if (key === "m") byId("atlas").click();
+    else if (key === "c" && life) byId("companies").click();
     else if (key === "e" && fleet) {
       const dist = (r: Ride) => { const p = fleet!.position(r); return Math.hypot(p[0] - cam.x, p[2] - cam.z); };
       const rides: Ride[] = ["truck", "skiff", "glider"];
@@ -881,6 +896,7 @@ function run() {
 
     if (!life?.space) {
       pic.draw(now, ahead, field);
+      if (life && v?.urban) life.pins(pic, v.urban, life.labels && !menu && !fleet?.mounted && !facts.open && !notes.open && !atlas.open);
       if (pic.cost) keep(state.gpu, pic.cost);
     }
     if (state.view && state.frames++ % 6 === 0) {

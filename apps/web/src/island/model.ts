@@ -28,7 +28,8 @@ export function cityId(search: string): number {
 // Construction counters and camera targets, then x, y, z and progress for each robot.
 export const robotLimit = 36;
 export const districtOffset = 20 + robotLimit * 4;
-export const urbanInts = districtOffset + 9 * 2 + 3;
+export const bayOffset = districtOffset + 9 * 2 + 3;
+export const urbanInts = bayOffset + 8;
 
 /** Positions in the counters that `look` fills. */
 export const Stat = {
@@ -84,7 +85,7 @@ export const Act = {
 export interface Kernel {
   readonly memory: WebAssembly.Memory;
   start(seed: number, shift: number, city?: number, modern?: number): void;
-  civic?(elapsed: number, housing: number, crews: number, reserve: number, expand: number, pressure: number, demand: number): void;
+  civic?(elapsed: number, housing: number, crews: number, reserve: number, expand: number, pressure: number, demand: number, mobility: number): void;
   pulse?(): number;
   future?(years: number): void;
   urban?(): number;

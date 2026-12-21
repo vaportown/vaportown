@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { districtCenter, skylines } from "./atlas";
+import { bayCapacity, bayStops, bayView, landings, phases, taxiLoad } from "./bay";
+import { companyPins, identity } from "./company-pins";
 import { colonyNames, firstPolicy, launchPower, type CivicPolicy } from "./civic-types";
 import type { Ground } from "./ground";
-import { clock, Stat, type View } from "./model";
-import { addressView, offices } from "./offices";
+import { bayOffset, clock, Stat, type View } from "./model";
+import { addressView, companyName, offices, officeSites, standing } from "./offices";
 import { FlightMap } from "./flight-map";
 import type { Camera } from "./render";
 import { skyTarget, type SkySubject } from "./sky-life";
@@ -20,7 +22,9 @@ const names = skylines[2].districts;
 const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const n = fmt.format;
 const speed = { 1: "Street", 4: "Watch", 16: "Rush" };
-type Shot = SkySubject | "earth" | number;
+const delays = ["", "Enable substation construction", "Restore housing demand", "Running flight trials",
+  "Reconnect freight routes", "Repair the spire supports", "Clear the worksite"];
+type Shot = SkySubject | "earth" | "bay" | number;
 
 function rows(id: string, values: Record<string, string | number>) {
   const list = node(id);
@@ -46,6 +50,17 @@ export function sanFrancisco(field: Ground, game: {
   let tour = false, nextCut = 0, lastLaunch = -1, since = 0;
   let prior: Camera | undefined, group = 0;
   const scenes: SkySubject[] = ["colony", "lina", "taxi", "launch"];
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bay = (v: View, angle = 0) => bayView(v.urban!, field.side, innerWidth / innerHeight, angle, landing);
+  const pins = companyPins(field, i => {
+    search.value = "";
+    filterCompanies();
+    select(i);
+  });
+  const search = input("company-search");
+  const shown = offices.map((_, i) => i);
+  let street = false, namesOn = true, landing = 0;
+  const officePose = (i: number, v: View) => addressView(i, field, v.urban!, street, innerWidth / innerHeight);
   const showPage = (id: string) => {
     page = id;
     for (const b of buttons("[data-page]")) {
@@ -77,7 +92,11 @@ export function sanFrancisco(field: Ground, game: {
     for (const k of ["reserve", "expand"] as const) input(k).checked = policy[k];
     policyLabels();
     node("city-life").hidden = false;
+    node("company-tools").hidden = false;
+    node("bay").hidden = node("watch-bay").hidden = node("bay-plan").hidden = !v.urban![bayOffset];
+    write("sites", offices.length + " sites");
     initialized = true;
+    if (v.urban![bayOffset] && new URLSearchParams(location.search).get("view") === "bay" && !shot) select("bay");
   };
   function open() {
     game.prepare();
@@ -92,43 +111,73 @@ export function sanFrancisco(field: Ground, game: {
     hud.hidden = earth.hidden = true;
     document.body.classList.remove("following", "in-space");
   }
-  function select(target: Shot, auto = false, index = 0) {
+  function select(target: Shot, auto = false, index = 0, atDoor = false) {
     if (dialog.open) dialog.close();
     game.prepare();
     const v = game.view(), t = v.stat[Stat.tick]!;
     const inSpace = target === "earth";
     if (target === "colony") group = index;
-    const pose = typeof target === "number" ? addressView(target, field, v.urban!) :
+    street = atDoor;
+    if (target === "bay") landing = index;
+    const pose = typeof target === "number" ? officePose(target, v) :
+      target === "bay" ? bay(v) :
       skyTarget(inSpace ? "launch" : target, v, field, 0, group);
     game.locate(pose);
     prior = pose;
     shot = target;
     tour = auto;
     lastLaunch = v.civic!.launches;
-    nextCut = t + (target === "launch" ? 485 : 330);
+    nextCut = t + (typeof target === "number" ? 195 : target === "launch" ? 485 : 330);
     since = t;
     document.body.classList.add("following");
     document.body.classList.toggle("in-space", inSpace);
     hud.hidden = false;
     earth.hidden = !inSpace;
     if (inSpace) flightMap ??= new FlightMap(earth);
+    node("street").hidden = typeof target !== "number";
+    node("bay-rush").hidden = target !== "bay";
+    node("next-shot").hidden = false;
+    write("street", street ? "Roof" : "Street");
     write("next-shot", inSpace ? "Yard" : target === "launch" ? "Orbit" : "Next");
     write("stop-shot", inSpace ? "Return" : "Stop");
     update(v);
   }
   function next() {
     const city = game.view().civic!;
-    if (typeof shot === "number") return select((shot + 1) % offices.length);
+    if (typeof shot === "number") {
+      const next = shown.length > 1 && shown.includes(shot)
+        ? shown[(shown.indexOf(shot) + 1) % shown.length]! : (shot + 1) % offices.length;
+      return select(next, tour, 0, street);
+    }
     if (shot === "earth") return select("launch");
+    if (shot === "bay") {
+      const count = bayStops(game.view().urban![bayOffset]!);
+      return select("bay", false, (landing + 1) % count);
+    }
     if (shot === "launch" && !tour) return select("earth");
     if (shot === "colony" && !tour) return select("colony", false, (group + 1) % city.colonies);
     let i = shot ? (scenes.indexOf(shot) + 1) % scenes.length : 0;
     if (tour && scenes[i] === "taxi" && !city.taxis) i++;
     select(scenes[i]!, tour, (group + 1) % city.colonies);
   }
-  node("city-life").onclick = open;
+  node("city-life").onclick = () => { showPage("stories"); open(); };
+  node("bay").onclick = node("watch-bay").onclick = () => select("bay");
+  node("bay-rush").onclick = () => {
+    change({ tempo: policy.tempo === 16 && game.playing() ? 4 : 16 });
+    if (!game.playing()) game.pause();
+  };
+  node("names").onclick = () => {
+    namesOn = !namesOn;
+    node("names").setAttribute("aria-pressed", String(namesOn));
+  };
+  node("companies").onclick = () => { showPage("offices"); open(); };
+  node("street").onclick = () => {
+    if (typeof shot === "number") select(shot, false, 0, !street);
+  };
+  node("company-tour").onclick = () => { if (shown.length) select(shown[0]!, true); };
   node("focus-card").onclick = () => {
-    showPage(typeof shot === "number" ? "offices" : shot === "earth" || shot === "launch" ? "flights" : "stories");
+    showPage(typeof shot === "number" ? "offices" : shot === "bay" ? "policy" :
+      shot === "earth" || shot === "launch" ? "flights" : "stories");
     open();
   };
   dialog.onclick = e => {
@@ -169,14 +218,7 @@ export function sanFrancisco(field: Ground, game: {
   for (const [i, place] of offices.entries()) {
     const row = document.createElement("article"), b = document.createElement("button");
     const title = document.createElement("strong"), caption = document.createElement("small");
-    // Vendored identifiers may only accompany their names in the directory.
-    if (place.name === "Cursor" || place.name === "OpenAI") {
-      const icon = new Image(22, 22);
-      icon.src = "/marks/" + place.name.toLowerCase() + ".svg";
-      icon.alt = "";
-      title.append(icon);
-    }
-    title.append(place.name + (place.status === "observed" ? "" : " · " + place.status));
+    title.append(identity(i), companyName(i));
     caption.textContent = place.address + " · " + place.area;
     b.append(title, caption);
     b.dataset.address = String(i);
@@ -190,6 +232,19 @@ export function sanFrancisco(field: Ground, game: {
     row.append(b, detail);
     node("addresses").append(row);
   }
+  function filterCompanies() {
+    shown.length = 0;
+    const query = search.value.trim().toLowerCase();
+    offices.forEach((p, i) => {
+      const found = [p.name, p.area, p.address, p.note].some(s => s.toLowerCase().includes(query));
+      (node("addresses").children[i] as HTMLElement).hidden = !found;
+      if (found) shown.push(i);
+    });
+    node("no-companies").hidden = shown.length !== 0;
+    node<HTMLButtonElement>("company-tour").disabled = shown.length < 2;
+    node("city-scroll").scrollTop = 0;
+  }
+  search.oninput = filterCompanies;
   const wards = names.map((name, i) => {
     const b = document.createElement("button"), small = document.createElement("small");
     b.append(name, small);
@@ -215,8 +270,25 @@ export function sanFrancisco(field: Ground, game: {
     const air = c.taxis ? `${c.taxis} taxis in service` : "Waiting for service";
     const date = `Day ${n(c.day)} · ${clock(v.stat[Stat.time]!)}`;
     write("census", n(c.population) + " people");
+    const u = v.urban!, phase = u[bayOffset]!, stage = phases[phase];
+    const kits = u[bayOffset+5]!, needed = u[bayOffset+6]!, load = taxiLoad(c.taxiShifts ?? 0);
+    const status = phase === 8 ? "All crossings open" : delays[u[bayOffset+7]!] || kits + " / " + needed + " kits";
+    if (stage) {
+      if (shot === "bay") {
+        node("next-shot").hidden = bayStops(phase) < 2;
+        write("next-shot", bayStops(phase) === landing + 1 ? "Wide" : "Next");
+      }
+      label(node("bay").querySelector("small")!, stage);
+      const meter = node("bay").querySelector("progress")!;
+      const completed = phase + (needed ? Math.min(.99, kits / needed) : 0);
+      if (meter.value !== completed) meter.value = completed;
+      label(node("watch-bay").querySelector("small")!, stage + " · " + status);
+      write("bay-rush", policy.tempo === 16 && game.playing() ? "Slow" : "Rush");
+    }
     if (shot !== undefined) {
-      const [title, body] = typeof shot === "number" ? [offices[shot]!.name, offices[shot]!.address + " · " + offices[shot]!.status] :
+      const [title, body] = typeof shot === "number" ? [companyName(shot), offices[shot]!.address + " · " +
+        (standing(officeSites(field, v.urban!)[shot]!) ? offices[shot]!.area : "Site cleared")] :
+        shot === "bay" ? [`${phase}/8 · ${landings[landing] || stage}`, status + " · Day " + n(c.day)] :
         shot === "lina" ? [resident, `${names[p.district]} · $${n(p.balance)} saved`] :
         shot === "colony" ? [`${colonyNames[flock?.role ?? 0]} · ${flock?.members ?? 0} drones`,
           `${names[flock?.district ?? 0]} · ${Math.round((flock?.battery ?? 1) * 100)}% charge`] :
@@ -249,6 +321,14 @@ export function sanFrancisco(field: Ground, game: {
         label(list.children[i]!, "Day " + n(event.day) + " · " + event.text);
       });
     } else if (page === "policy") {
+      if (stage) {
+        const district = bayCapacity(phase);
+        rows("bay-ledger", {
+          "Open": stage, "Homes / jobs": n(district.homes) + " / " + n(district.jobs),
+          "Taxi shifts": c.taxiShifts ?? 0, "Power per taxi": load + " home loads",
+        });
+        write("bay-status", phase === 8 ? status : "Next · " + phases[phase + 1] + " · " + status);
+      }
       rows("economy", {
         Residents: c.population, "Births / deaths": n(c.births) + " / " + n(c.deaths),
         "Employed / jobs": n(c.employed) + " / " + n(c.jobs), Commuters: c.commuters ?? 0,
@@ -276,14 +356,15 @@ export function sanFrancisco(field: Ground, game: {
     if (!v.civic || shot === undefined) return;
     const tick = v.stat[Stat.tick]!;
     if (tour && !dialog.open) {
-      if (v.civic.launches > lastLaunch && tick - since > 60) select("launch", true);
+      if (typeof shot !== "number" && v.civic.launches > lastLaunch && tick - since > 60) select("launch", true);
       else if (tick >= nextCut) next();
     }
     if (shot === "earth") {
       flightMap!.draw(v, ahead);
       return;
     }
-    if (typeof shot === "number") return;
+    if (typeof shot === "number") return officePose(shot, v);
+    if (shot === "bay") return bay(v, quiet ? 0 : .52 * Math.sin((tick + ahead - since) / 345));
     const pose = skyTarget(shot, v, field, ahead, group);
     if (prior) {
       // A district transfer is a cut. Crossing the map at street height
@@ -296,5 +377,7 @@ export function sanFrancisco(field: Ground, game: {
     return pose;
   }
 
-  return { dialog, stop, frame, update, resetPolicy: () => begin(game.view()), get space() { return shot === "earth"; } };
+  return { dialog, stop, frame, update, pins, resetPolicy: () => begin(game.view()),
+    get labels() { return namesOn && shot === undefined && !dialog.open; },
+    get space() { return shot === "earth"; } };
 }

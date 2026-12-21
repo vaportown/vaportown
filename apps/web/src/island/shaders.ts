@@ -216,6 +216,7 @@ vec3 ambient(vec3 n,float open){
 `;
 const surface = /* glsl */ `
 vec3 grain(vec2 p){return textureLod(NT,p,0.).rgb;}
+uniform vec2 bayHub;
 struct Skin{vec3 c;float rough;vec3 n;float wet;float through;};
 int roadCover(vec2 p){return int(texelFetch(M,cl(ivec2(floor(p))),0).g*255.+.5);}
 // Ground: rock, soil and sand blend by how much of each a column holds.
@@ -305,7 +306,12 @@ Skin voxel(uint m,vec3 p,vec3 n,float px){
     if(m==22u||m==24u)base=vec3(.56,.535,.455);
     if(m==23u)base=vec3(.049,.196,.165);
     if(m==28u){base=vec3(.37,.43,.48);s.rough=.34;}
-    if(m==29u)base=vec3(.80,.38,.255);
+    if(m==29u){
+      base=vec3(.80,.38,.255);
+      if(bayHub.x>0.&&p.y>202.&&length(p.xz-bayHub)<N*.034){
+        base=vec3(.86,.37,.043);s.rough=.23;s.through=-.14-.38*(1.-day);
+      }
+    }
     if(m==30u)base=vec3(.56,.043,.022);
     if(m==31u)base=vec3(.67,.585,.483);
     vec2 face=abs(n.y)>.5?p.xz:vec2(abs(n.x)>.5?p.z:p.x,p.y);
@@ -867,4 +873,32 @@ void main(){
   color=vec4(c,1);dist=t;
   // Parts overlap, so each pixel needs the depth of its own surface.
   float z=clamp(deep*dot(d,CD),.6,11999.);gl_FragDepth=(12000./(11999.5))*(1.-.5/z);
+}`;
+/** Entrance plates and rooftop boards share the scene depth, fog, and jitter. */
+export const signVertex = /* glsl */ `#version 300 es
+precision highp float;
+layout(location=0)in vec4 base;layout(location=1)in vec4 board;
+${lens}
+out vec3 at;out vec3 letter;
+void main(){
+  vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1);
+  vec2 axis=(p.x-.5)*board.xy*board.z;
+  float mast=board.w*4.8/board.z;
+  at=base.xyz+vec3(axis.x,p.y*(1.+mast)*board.z/4.8,axis.y);
+  letter=vec3(p.x,(1.-p.y)*(1.+mast),base.w);
+  gl_Position=see(at);
+}`;
+export const signColor = /* glsl */ `#version 300 es
+precision highp float;
+uniform highp sampler2DArray boards;uniform vec3 O;uniform float day;
+in vec3 at;in vec3 letter;layout(location=0)out vec4 color;layout(location=1)out float dist;
+void main(){
+  vec3 q=letter;if(!gl_FrontFacing)q.x=1.-q.x;
+  vec3 ink=texture(boards,q).rgb;
+  if(q.y>1.){
+    if(abs(q.x-.5)>.035)discard;
+    ink=vec3(.21,.24,.25);
+  }
+  color=vec4(ink*ink*(.86+day*.62),1.);
+  dist=length(at-O);
 }`;
