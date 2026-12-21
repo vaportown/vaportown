@@ -133,9 +133,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Checked the version and provider commands, tui, doctor and its JSON flag against the general 0.7.44 source. The OpenCode guide now links to the signed 0.7.82 release. The signed client returned the matching version. The narrow setup request still copies only the platform, version and status checks with an optional verified install. Checked the HTML, Markdown and llms-full.txt versions.",
-    "fingerprint": "c0dde9477a677b1d36517a23c34991f3df86fb42c774ab916c96f00dcd15b9e7"
+    "date": "2026-12-21",
+    "evidence": "Verified the command rows, copied request and version check against the pinned CLI parsers and the 0.7.82 OpenCode setup guide. The CLI hero names all four entry points. The project path remains a working directory. The prompt does not choose a paid service or copy a key.",
+    "fingerprint": "49d01e8f64f130e983a132cd8509e56fc015002d1e8bc16875fb99ae68f53269"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -193,9 +193,9 @@
   },
   "cli.graphics": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Rendered the seven terminal captures from 0.7.51 at 9a593e89 using the synthetic checkout and a separate reference run. Compared the text fallback with Kitty at 52 and 104 columns. Claude personal fell from 2% to 0% and checkout moved to Claude work at 66%. Age restarted on the new harness. Both widths show provider marks. Only the wider Pool view includes the readiness gauge. Compared the 0.7.44 tutorial controls with the later renderer.",
-    "fingerprint": "23167cab873995630ed7cc37aa57d4df3c0bd8fbc7bbc333aa76821f3254ebd8"
+    "date": "2026-12-21",
+    "evidence": "The four names in the CLI hero do not change the terminal captures. Compared the CLI presentation and text edition with the pinned 0.7.51 fixture. The comparison at 52 and 104 columns still shows the same Claude account transition, provider marks and text fallback.",
+    "fingerprint": "10703e8ee628f79371eb053ed4869d151dbaea3ed45f984080356afcecfa1e58"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -248,14 +248,14 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Checked both entry pages with b94a9399 and the two signed ARM64 exercises. Only the three subscriptions rotate. OpenCode uses local Ollama or separately charged OpenRouter. The 15-step desktop and phone replay covered both lists, clipboard recovery, project, status, draft and charge review, and the old key. The rebuilt CLI page includes all four names and both funding paths. All 20 name and metadata tests pass. No live provider was used.",
-    "fingerprint": "c1fd676fdbadb389498d72729469e4945d27bb4b075a45a152703789b32f0fce"
+    "evidence": "Checked the pinned 0.7.82 guide and CLI at b94a9399 and the two signed ARM64 rehearsals. The entry pages name four clients. Only Claude Code, Codex and Antigravity share subscription switching. The OpenCode guide distinguishes local Ollama from separately billed OpenRouter. Verified local setup, checkout boundaries, status, retry and the project and draft review in the phone and desktop replay.",
+    "fingerprint": "28cdfe850c90833123e7bbc95e58e65a2af1a984929b53d56f3321f9b0167da4"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "At CLI pin 05fb627e both test-install-target.py and test-install-release-choice.py passed. Checked Apple silicon, Linux ARM64 and Linux x86-64 in the installer and release jobs. GNU checks SQLite and glibc 2.39, falling back to musl when necessary. Incompatible explicit targets fail. The 157-character description appears five times on the rebuilt CLI page, including the platform watch phrase. The 20 name and metadata tests pass.",
-    "fingerprint": "c8d86239d38f34541b99d8b89fcfdb850890513542aade9360bbc801ec233cb5"
+    "evidence": "Checked the rebuilt homepage and CLI page against the retained installer and package targets. Both keep the Mac and Linux host distinction. The CLI quick setup and download paths remain Apple silicon Mac or Linux on the supported architectures. The new action names do not add a platform.",
+    "fingerprint": "af44f72bbe24dcf9c074678ec119ac6ac4606b6d0b44e6e5a3ac84faed9c8295"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -283,9 +283,9 @@
   },
   "cli.quick-install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The live /install.sh redirect returned the 0.7.37 installer byte for byte. The copied command preserved stdin and passed --open in sh, Bash and Zsh. Empty, failed, partial and interrupted transfers stopped without starting an unrelated vapor on PATH. The release tests exercised a launch and retry with synthetic clients. Download, the homepage, Search and the CLI page copied the same command after a clipboard failure.",
-    "fingerprint": "d2748deef211a03833a93098017b14ab906caab6f0e5046c002449f1aee3078b"
+    "date": "2026-12-21",
+    "evidence": "Replayed the Mac and CLI tabs, prompt copy and clipboard denial with a synthetic clipboard. The CLI command and production installer URL are unchanged. The installer proof covers empty, failed and interrupted downloads, stdin preservation and forwarding --open in sh, Bash and Zsh. The updated hero retains both the guided path and the direct install.",
+    "fingerprint": "70095e41110fd1adaec874467a924f3db5f573ad86d46025f04a78121a7c82fc"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -302,8 +302,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Read the replacement and recovery transitions, input guards and real PTY cases at 05fb627e. They cover readiness, typed drafts, late original activity, and the Antigravity quota and Opus cases. The CLI introduction scopes switching to Claude Code, Codex and Antigravity. OpenCode starts a separate sentence and its guide at b94a9399 excludes rotation. Checked the four readable marks on both home layouts, CLI cards and both Markdown introductions.",
-    "fingerprint": "7eaef8da7378557ee3317878b63ee4a6f9b211d5dde18f56e1ec426225b91c36"
+    "evidence": "Compared the moved sentence with the 05fb627e provider switching and input guards and the separate OpenCode flow at b94a9399. The CLI guide names Claude Code, Codex and Antigravity in the sentence about changing subscriptions in one terminal. Neither hero offers subscription rotation for OpenCode. The product guide keeps its local and paid sources separate.",
+    "fingerprint": "19c6ed56e743168e1be14bebcae6e851ef6b55b99611543a1b179d78635837e5"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -847,9 +847,9 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples compared the six served Markdown guides and both skill downloads with the release. The phone test loaded the fallback reference with the guide script blocked.",
-    "fingerprint": "bd3f238dc71541040196221bb54f57b876d3dfb2b17ac37cb88c5b64f3b82c26"
+    "date": "2026-12-21",
+    "evidence": "The change to the shared copy button is limited to the setup prompt option. The Vapor Music references still point to the guide and skill assets checked against 2.17.0 at 957ff9e. The reference does not pass the setup option or use the homepage CSS selectors.",
+    "fingerprint": "f1218957c0932e64c31d069a9f852836f9fe05fa431910add4652419b6859f1a"
   },
   "music.rooms": {
     "assessment": "supported",
@@ -955,9 +955,9 @@
   },
   "platform.plans": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The pinned Vapor spec bafa013e platforms.json lists Windows, Windows x64 and ARM, Linux GNU, musl, and ARM for the desktop app, and Android for mobile under requested. The generated homepage and /download distinguish the available Linux CLI from Windows and Linux desktop plans and Android mobile plans without promising dates. /app, /download, /, and /docs/getting-started identify the iOS test build, paired computer, and Pro requirement. The Windows instructions describe connecting over SSH to a computer running Vapor.",
-    "fingerprint": "4452087d7c707099efc60dce22bbdd61eae4094ef655c6dd915c6f98b5f9dba3"
+    "date": "2026-12-21",
+    "evidence": "Compared the homepage with the recorded platform inventory at bafa013e. The hero still distinguishes the Mac app from the CLI on Linux. The plans for Windows and Linux desktop and Android mobile moved to the free offer below. They remain plans, with no new download link or claim that an app already ships.",
+    "fingerprint": "43c63db1750bb2e7325a2eec18a765d2b0afa6fc0e6d0cbb7ed51b27ee530816"
   },
   "pool.cooldown": {
     "assessment": "supported",
@@ -1093,9 +1093,9 @@
   },
   "pro.local": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared the free offer in the home page structured data, the pricing card, static HTML, and Markdown. One computer costs $0. Provider subscriptions are separate. Download offers the app and CLI before sign-in. The billing and pairing replays require a verified user and Pro for pairing. Compared the price label and plan benefits with and without scripts at 320 pixels.",
-    "fingerprint": "a0a8ef1b16444fc8a4bbc88235e5df9fcbbfd2da017ef61f56bc6e103d90eb42"
+    "date": "2026-12-21",
+    "evidence": "Compared the one-computer offer and pricing link with the Home and Download HTML, text representations and structured data. Moving the platform roadmap leaves the local offer free. The OpenCode guide still identifies paid OpenRouter separately, and the CLI switching instructions apply to the three subscriptions only.",
+    "fingerprint": "d2ad553cc9ca9a0bd79da3d2b131818e23daf5b240824658078784a38bc76f68"
   },
   "pro.monthly": {
     "assessment": "supported",

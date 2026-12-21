@@ -7,9 +7,9 @@
   },
   "apple.requirements": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Checked the signed Mac 0.14.71 ZIP and DMG at d67f4dba against the tagged README and Package.swift. The app has x86_64 and arm64 slices. Its Browser 0.12.12 helper and standalone Browser 0.12.7 have arm64 only. All three declare macOS 14.0. The setup instructions require Apple silicon and distinguish local Rex dispatch on macOS 15 or later.",
-    "fingerprint": "c7538da39b740d75f058454812c613f29778920643d636e8305db413b0a60e2b"
+    "date": "2026-12-21",
+    "evidence": "The card still names Apple silicon and macOS 14 or later. Checked its prose and download destination against the 0.14.71 release and prior signed asset receipt at d67f4dba. The Universal app includes a Browser helper that requires arm64. The tab and actions changed typography only.",
+    "fingerprint": "25878e1ed9c11db10ab5648c1bf99f0d15103394c0f07fec04c3292dd6aa21ac"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -133,9 +133,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Checked the 0.7.44 and 0.7.79 command parsers for --version and the provider launch commands. The handoff retains vapor codex. The OpenCode installation check uses the version flag, verified against the 0.7.79 binary. Checked the guide, its text edition and the copied request. The copied OpenCode request checks for macOS or Linux before running the version or setup commands. Verified the text in the built guide and after denied clipboard access and retry on a 320 px phone.",
-    "fingerprint": "b083d7851d1c41ba4d3bed31951045d55b0f86a0ae03acd79f1ec42e04d2efd5"
+    "date": "2026-12-21",
+    "evidence": "Verified the command rows, copied request and version check against the pinned CLI parsers and the 0.7.82 OpenCode setup guide. The CLI hero names all four entry points. The project path remains a working directory. The prompt does not choose a paid service or copy a key.",
+    "fingerprint": "4fd478f69e12366b324da715a14a12cbde5e89af1b28e9b744ad3d3f0218e3a6"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Checked both entry pages with b94a9399 and the two signed ARM64 exercises. Only the three subscriptions rotate. OpenCode uses local Ollama or separately charged OpenRouter. The 15-step desktop and phone replay covered both lists, clipboard recovery, project, status, draft and charge review, and the old key. The rebuilt CLI page includes all four names and both funding paths. All 20 name and metadata tests pass. No live provider was used.",
-    "fingerprint": "36a7a7856e9c0e41c53cb68bc37fd42fab574d08ccd4d9441ce29ce578a2bf1a"
+    "evidence": "Checked the pinned 0.7.82 guide and CLI at b94a9399 and the two signed ARM64 rehearsals. The entry pages name four clients. Only Claude Code, Codex and Antigravity share subscription switching. The OpenCode guide distinguishes local Ollama from separately billed OpenRouter. Verified local setup, checkout boundaries, status, retry and the project and draft review in the phone and desktop replay.",
+    "fingerprint": "16081d0a232f4e9ff170cb1041debbfe87bb5eecd1e164fec651eb79e3b02e9b"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -283,9 +283,9 @@
   },
   "cli.quick-install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The live /install.sh redirect returned the 0.7.37 installer byte for byte. The copied command preserved stdin and passed --open in sh, Bash and Zsh. Empty, failed, partial and interrupted transfers stopped without starting an unrelated vapor on PATH. The release tests exercised a launch and retry with synthetic clients. Download, the homepage, Search and the CLI page copied the same command after a clipboard failure.",
-    "fingerprint": "d98ec9f8fd7b879ceda41f6c0b271c2c6614676cfbf637ffbb3c9c59fa8b1b64"
+    "date": "2026-12-21",
+    "evidence": "Replayed the Mac and CLI tabs, prompt copy and clipboard denial with a synthetic clipboard. The CLI command and production installer URL are unchanged. The installer proof covers empty, failed and interrupted downloads, stdin preservation and forwarding --open in sh, Bash and Zsh. The updated hero retains both the guided path and the direct install.",
+    "fingerprint": "8c9ec2632f1bbe8e55cd3db19e127522ac8653026b0ad40546c9d5aff5a72f7d"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -302,8 +302,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Read the replacement and recovery transitions, input guards and real PTY cases at 05fb627e. They cover readiness, typed drafts, late original activity, and the Antigravity quota and Opus cases. The CLI introduction scopes switching to Claude Code, Codex and Antigravity. OpenCode starts a separate sentence and its guide at b94a9399 excludes rotation. Checked the four readable marks on both home layouts, CLI cards and both Markdown introductions.",
-    "fingerprint": "0024fc86e1d7b38e0270fff671177b0b5c7095f5242c2a7902435750d97136f6"
+    "evidence": "Compared the moved sentence with the 05fb627e provider switching and input guards and the separate OpenCode flow at b94a9399. The CLI guide names Claude Code, Codex and Antigravity in the sentence about changing subscriptions in one terminal. Neither hero offers subscription rotation for OpenCode. The product guide keeps its local and paid sources separate.",
+    "fingerprint": "437427eed83e22d7509bbafbcb7f17962240eefbd9a02f7f99775efa2077aaf1"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -625,9 +625,9 @@
   },
   "mac.install": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Matched the 0.14.71 installer at d67f4dba, the download links, both signed assets, and the installed app. Verified Gatekeeper, notarization, the Sparkle enclosure and signature, and the macOS 14 minimum. The script selects CLI 0.7.49 for a fresh host. The 19 installer cases cover matching and newer pairs, partial and mismatched installs, and when a new service starts. The workstation fixture stopped on a failed status check before importing sign-ins.",
-    "fingerprint": "ce7fcd8a392c8e49cf0e094f7d4f6dea48af3f5b29489440afa600e1ba784ebe"
+    "date": "2026-12-21",
+    "evidence": "Compared the Mac tab, disk image link and copied installation request against the 0.14.71 installer at d67f4dba. The new label still opens that exact disk image. The keyboard check opens the preview, recovers from a refused clipboard and copies the same setup. A new installation on this pin gets CLI 0.7.49, so the OpenCode guide checks the installed CLI separately.",
+    "fingerprint": "9fabe6ca7a5756118032d35819987b73c351e29a1ac6be0ff4c5065c697089e5"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -973,9 +973,9 @@
   },
   "platform.plans": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The platform inventory at bafa013e still lists Windows and Linux desktop and Android mobile under requested platforms. Vapor 0.7.37 ships the Mac and Linux CLI builds. Mac 0.14.51 offers a desktop app. Its companion build script targets internal iOS testing. Download links Windows users to SSH and separates the free beta request from invitations and host pairing.",
-    "fingerprint": "96dd0273016d35a6e68f98d75e01db488b11a559f7a9064aaa8142929d2b180c"
+    "date": "2026-12-21",
+    "evidence": "Compared the homepage with the recorded platform inventory at bafa013e. The hero still distinguishes the Mac app from the CLI on Linux. The plans for Windows and Linux desktop and Android mobile moved to the free offer below. They remain plans, with no new download link or claim that an app already ships.",
+    "fingerprint": "f7fb41902a7e6efab6c21ad957e613e01af18a9751ddbb76b942495aa5200ab8"
   },
   "pool.cooldown": {
     "assessment": "supported",
