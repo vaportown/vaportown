@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { markSource } from "../data/mark-source";
-import { HARNESS_META } from "../data/harnesses";
+import { HARNESS_META, OPENCODE_CLIENT } from "../data/harnesses";
 
 const names = new Map<string, string>([
   ...Object.values(HARNESS_META).map(({ label, mark }) => [label, mark] as const),
+  [OPENCODE_CLIENT.label, OPENCODE_CLIENT.mark],
   ["Claude", "claude"],
   ["Codex CLI", HARNESS_META.codex.mark],
   ["Antigravity CLI", HARNESS_META.antigravity.mark],
@@ -29,6 +30,7 @@ export function* harnessNames(text: string) {
     const after = text.slice(start + name.length);
     if (/^(?:[\p{L}\p{N}_@\\-]|[./]\w)/u.test(after)) continue;
     if (name === "Claude Code" && /^ (?:Router|Usage Monitor)\b/.test(after)) continue;
+    if (name === OPENCODE_CLIENT.label && text.endsWith("Oh My ", start)) continue;
     // Avoid a second icon in "Antigravity (agy)" and keep CLI examples literal.
     if (name === "agy" && (text.endsWith("vapor ", start) || text.endsWith("Antigravity (", start)
       || /^ (?:-|usage\b|models\b|update\b)/.test(after))) continue;

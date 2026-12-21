@@ -247,15 +247,15 @@
   },
   "cli.opencode": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Compared the 0.7.82 model lists, project acknowledgement and sign-in requirement with the released source at b94a9399. Inspected all 13 desktop and 320 px checkpoints. Each model-list button copied its own command. The app integration link points to the 0.7.82 guide. Confirmed the distinction between a request and a session start, the uncertain outcome, the older key advice, local selection, and charge review in HTML, both Markdown responses and llms-full.txt.",
-    "fingerprint": "3578da030b02df8d5af9fd5a8b83a82f706c14c7cf2ce096bf65dc705fded3b0"
+    "date": "2026-12-21",
+    "evidence": "Checked both entry pages with b94a9399 and the two signed ARM64 exercises. Only the three subscriptions rotate. OpenCode uses local Ollama or separately charged OpenRouter. The 15-step desktop and phone replay covered both lists, clipboard recovery, project, status, draft and charge review, and the old key. The rebuilt CLI page includes all four names and both funding paths. All 20 name and metadata tests pass. No live provider was used.",
+    "fingerprint": "c1fd676fdbadb389498d72729469e4945d27bb4b075a45a152703789b32f0fce"
   },
   "cli.platforms": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Verified the release signature and checksums, target metadata, executable modes, and Trail companion for all four archives. The Apple silicon build ran locally. The release workflow passed its Linux archive and container checks. test-install-target.py and test-install-release-choice.py passed, including incompatible targets, unavailable SQLite, and an older glibc.",
-    "fingerprint": "356d77efe81b6a86b2b6344f290b8f7adca89510f08af723aa970a33b6a758d9"
+    "date": "2026-12-21",
+    "evidence": "At CLI pin 05fb627e both test-install-target.py and test-install-release-choice.py passed. Checked Apple silicon, Linux ARM64 and Linux x86-64 in the installer and release jobs. GNU checks SQLite and glibc 2.39, falling back to musl when necessary. Incompatible explicit targets fail. The 157-character description appears five times on the rebuilt CLI page, including the platform watch phrase. The 20 name and metadata tests pass.",
+    "fingerprint": "c8d86239d38f34541b99d8b89fcfdb850890513542aade9360bbc801ec233cb5"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -301,9 +301,9 @@
   },
   "cli.rotation": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The new matches on the three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) and the /models hub are the provider list in the measure step and a link title; they make no rotation statement. The rotation passages in the article, the hub, and the other pages are unchanged, and the source review stays current. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
-    "fingerprint": "7ac84e14c85697d5b2efa3958ed205e0217b1316c1c0465370c87992614a4a28"
+    "date": "2026-12-21",
+    "evidence": "Read the replacement and recovery transitions, input guards and real PTY cases at 05fb627e. They cover readiness, typed drafts, late original activity, and the Antigravity quota and Opus cases. The CLI introduction scopes switching to Claude Code, Codex and Antigravity. OpenCode starts a separate sentence and its guide at b94a9399 excludes rotation. Checked the four readable marks on both home layouts, CLI cards and both Markdown introductions.",
+    "fingerprint": "7eaef8da7378557ee3317878b63ee4a6f9b211d5dde18f56e1ec426225b91c36"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -973,9 +973,9 @@
   },
   "pool.ranking": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Ran 48 selection cases per release on 0.7.27 and 0.7.44, varying both input orders, strategies, reserve, weekly balance, and the 89.99% to 90% boundary. The results matched. Default routing used the active peer below the threshold and the untouched peer at it. Checked eligibility, provider scope, held harnesses, and unavailable usage against the ranking tests.",
-    "fingerprint": "b6446cdc7744f05a46245204d41c23d8addf4e9fafb262a97c5cb979a2e62fb8"
+    "date": "2026-12-21",
+    "evidence": "The homepage limits subscription selection to Claude Code, Codex and Antigravity. OpenCode offers separate local and paid CLI choices. At 05fb627e SequentialDrain prefers a healthy subscription at 35% usage over an untouched peer. The five-hour 90% threshold demotes it first. Spread removes the reserve preference. Resets, active sessions and unavailable readings use separate branches. The lease path checks provider and eligibility even for a preferred subscription.",
+    "fingerprint": "b01f39de37a7c3640f847b291197f10218109c55c48c48bd86123572a4d7ed44"
   },
   "pricing.claude.cache": {
     "assessment": "supported",
@@ -1171,9 +1171,9 @@
   },
   "site.app-recovery": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared the Spaces document and recovery sources against 25610787. The page requests the versioned foundation sheet. The local data, export, and request rules are unchanged. Replayed recover-saved-design and the portable app properties with synthetic profiles. Verified signed design and publisher bytes in the link fragment, rejected damaged links, and kept other sign-ins and signing keys out of the local export.",
-    "fingerprint": "38f6f532786c907215c80499915a75270c1c848b4814cba911e56cf679496a11"
+    "date": "2026-12-21",
+    "evidence": "The only Spaces edit replaces the stylesheet key with 2ebc3810d1bd. Confirmed it matches the built file. Replayed recover-saved-design in a disposable profile and inspected all three checkpoints. The signed design, displayed publisher key, back navigation, damaged link, empty profile and read-only backup behaved as expected. Other sign-ins and the signing database stayed out of the export. The replay checked the built script, headers and requests and rejected unexpected resources. The fragment and one-byte mutation cases passed.",
+    "fingerprint": "2a782c3bdc472cee01ea1faa40252746a8b8d958223362edda447f1349ef8216"
   },
   "site.discovery": {
     "assessment": "supported",

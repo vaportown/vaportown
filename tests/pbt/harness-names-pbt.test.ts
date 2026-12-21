@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import fc from "fast-check";
-import { parseFragment } from "parse5";
+import { parse, parseFragment } from "parse5";
 import { elements, text } from "../support/html";
 import { harnessNames, harnessRuns, markedHarnessText } from "../../apps/web/src/lib/harness-names";
 import { HARNESS_META } from "../../apps/web/src/data/harnesses";
@@ -56,4 +57,24 @@ it("preserves selectable text and escaping when a name touches punctuation or ma
       assert.match(image.src, /^\/marks\/[a-z0-9-]+\.svg$/);
     }
   }));
+});
+
+it("displays OpenCode with the other clients without treating it as a subscription", async () => {
+  const { HOME, CLI } = await import("../../apps/web/src/data/product");
+  const { ROUTE_PAGE_META } = await import("../../apps/web/src/data/route-meta");
+  assert.deepEqual(Object.keys(HARNESS_META), ["claude-code", "codex", "antigravity"]);
+  for (const intro of [HOME.summary, CLI.summary]) {
+    assert.deepEqual([...harnessNames(intro)].map(x => x.name), ["Claude Code", "Codex", "Antigravity", "OpenCode"]);
+    assert.match(intro, /\. Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter\.$/);
+    assert.equal([...harnessRuns(intro)].find(run => run.text === "OpenCode")?.src, "/marks/opencode.svg");
+  }
+  const description = ROUTE_PAGE_META["/"].description;
+  assert.deepEqual([...harnessNames(description)].map(x => x.name), ["Claude Code", "Codex", "Antigravity", "OpenCode"]);
+  assert.match(description, /subscription for Claude Code, Codex, or Antigravity\. Run OpenCode locally with Ollama or pay through OpenRouter in the CLI\.$/);
+  const html = parse(readFileSync(new URL("../../apps/web/index.html", import.meta.url), "utf8"));
+  const metadata = elements(html, "meta").map(meta => Object.fromEntries(meta.attrs.map(a => [a.name, a.value])));
+  for (const key of ["description", "og:description", "twitter:description"]) {
+    assert.deepEqual(metadata.filter(entry => (entry.name ?? entry.property) === key).map(entry => entry.content), [description]);
+  }
+  assert.deepEqual([...harnessNames("vapor opencode, Oh My OpenCode, OpenCode.json, and openrouter/OpenCode")], []);
 });

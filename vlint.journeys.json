@@ -673,6 +673,11 @@
       "start": "Serve a fresh build on loopback and set VAPOR_URL. Use the synthetic clipboard without running commands.",
       "steps": [
         {
+          "action": "Read the four client names at the top of the homepage.",
+          "expect": "The first three use subscriptions. OpenCode has its own mark and separate local and paid options.",
+          "image": "home-clients.png"
+        },
+        {
           "action": "Find OpenCode from the homepage with the keyboard.",
           "expect": "The app guides include Ollama and OpenRouter.",
           "image": "home-guide.png"
@@ -696,6 +701,11 @@
           "action": "Follow Ollama and copy the command.",
           "expect": "The guide explains how to pick again, why a named model can stop, and how to check the active context. Copy gives only the local command.",
           "image": "ollama.png"
+        },
+        {
+          "action": "Read the homepage at 320 px in dark mode.",
+          "expect": "The four badges fit with the subscription, local and paid choices in reading order.",
+          "image": "home-phone.png"
         },
         {
           "action": "Open the CLI page at OpenCode on a 320 px phone.",
@@ -747,6 +757,8 @@
         "apps/web/src/components/CliContent.tsx",
         "apps/web/src/data/doc-nav.ts",
         "apps/web/src/data/opencode-doc.ts",
+        "apps/web/src/data/harnesses.ts",
+        "apps/web/src/lib/harness-names.ts",
         "apps/web/src/data/product.ts",
         "apps/web/src/routes/DocsPage.tsx",
         "apps/web/src/components/AgentSetup.tsx",

@@ -41,7 +41,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/",
     title: "Vapor · Run your swarm.",
     description:
-      "Run Claude Code, Codex, or Antigravity on Mac or Linux. Vapor can choose an available subscription for your next session.",
+      "Vapor can choose an available subscription for Claude Code, Codex, or Antigravity. Run OpenCode locally with Ollama or pay through OpenRouter in the CLI.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
@@ -51,7 +51,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/harness",
     title: "Vapor CLI · Keep working in the same terminal pane",
     description:
-      "Start a coding agent on macOS or Linux. See how Vapor switches subscriptions at a usage limit and continues after a temporary error.",
+      "Start a coding agent on macOS or Linux. Use subscriptions for Claude Code, Codex, or Antigravity. Run OpenCode locally with Ollama or pay through OpenRouter.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
     ogAlt: `Vapor CLI. ${CLI_SHARE_CARD.subtitle}`,
