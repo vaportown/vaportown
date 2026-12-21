@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
+import { salesforceHeight, towerSite } from "./skyline";
 import type { Lot } from "./blocks";
 import type { Building } from "./buildings";
 
@@ -37,7 +38,7 @@ export class RoofGrid {
       for(const part of b.parts) this.draw(part,base+part.base);
       return;
     }
-    const top=Math.min(65535,Math.round((base+b.height)*4));
+    const top=Math.min(65535,Math.round((base+(towerSite(b)?salesforceHeight:b.height))*4));
     const rings=[b.outline,...(b.holes??[])];
     const row=Math.max(0,Math.ceil((b.minZ-this.north)/pitch-.5));
     const end=Math.min(size,Math.ceil((b.maxZ-this.north)/pitch-.5));

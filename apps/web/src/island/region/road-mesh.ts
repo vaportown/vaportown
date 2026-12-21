@@ -7,6 +7,8 @@ import { pavement, sidewalk, type Join, type RoadPath, type Station } from "./ro
 import type { TerrainSource as Terrain } from "./terrain";
 
 export const asphalt = 0x52565a, concrete = 0xbeb9ac;
+const surfacing=(r:Road)=>r.surface==="unpaved"?0xb69973:
+  r.kind!=="path"?asphalt:r.cycleway?0x5d6966:r.surface==="paved"?0xaba99e:0xab9d8c;
 const curb = 0xaaa698;
 export function level(r:Road,t:Terrain,x:number,z:number,path?:RoadPath,k?:number) {
   const y=path?.grade?.height(t,path,k??path.fraction(x,z),x,z)??Math.max(r.bridge?5:.7,t.height(x,z));
@@ -38,7 +40,7 @@ function apron(b:Blocks,t:Terrain,j:Join,detail:number,path:RoadPath) {
     b.triangle(a,c,d,ink);
     if(r.bridge)b.triangle(up(a,-slab),up(d,-slab),up(c,-slab),soffit);
   };
-  const surface = r.kind==="path" ? 0xab9d8c : asphalt;
+  const surface = surfacing(r);
   const f = {...a,x:a.x+a.u*trim,z:a.z+a.v*trim};
   const middle=at(a,0), start=at(f,w);
   if(trim) {
@@ -92,11 +94,13 @@ function apron(b:Blocks,t:Terrain,j:Join,detail:number,path:RoadPath) {
 
 export function pave(b:Blocks,t:Terrain,path:RoadPath,detail:number) {
   const r=path.start.arm.road, d=path.samples(detail);
-  const ink=r.kind==="path" ? 0xab9d8c : asphalt;
+  const ink=surfacing(r);
   const open=path.length-path.start.trim-path.end.trim;
-  const zebra=sidewalk(r) && detail && open>12;
+  const zebra=sidewalk(r) && !r.noWalk && r.surface!=="unpaved" && detail && open>12;
   const brick=r.kind==="street" && r.width<=4.2 && r.name==="Lombard St";
-  const style=brick?6:r.kind==="motorway"?3:r.kind==="arterial"?2:r.kind==="ramp"?7:1;
+  const style=brick?6:r.surface==="unpaved"?1:
+    r.oneway && (r.kind==="motorway" || r.kind==="arterial")?7:
+    r.kind==="motorway"?3:r.kind==="arterial"?2:r.kind==="ramp"?7:1;
   const bays=Math.max(1,Math.round(path.length/(brick?.12:9)))/path.length;
   const joints=Math.max(1,Math.round(path.length/1.8))/path.length;
   const flush=!detail && sidewalk(r) && !path.start.landing && !path.end.landing;

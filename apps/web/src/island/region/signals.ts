@@ -18,7 +18,7 @@ interface Leg extends Location {
   road:Road;
   path:RoadPath;
 }
-interface Actor<L extends Leg=Leg> { leg:L; distance:number; walk:boolean }
+interface Actor<L extends Leg=Leg> { leg:L; distance:number; walk:boolean; length?:number }
 interface Phase {
   aspect:"green"|"amber"|"red";
   walk:boolean;
@@ -228,7 +228,9 @@ export class Signals extends T.Group {
     const m=new T.Matrix4().makeRotationY(Math.atan2(f.u,f.v)).setPosition(x,y+.15,z);
     const line=s+(mid?2.28:3.52);
     const car=l.length-line-2.76;
-    if(line<l.length-endTrim(l)-.5)this.stripe(t,l,line,f.w*.5,f.w-.3,.424);
+    const direction=l.road.oneway;
+    if(!l.road.noCars && (!direction || (direction===1)===inbound.forward) && line<l.length-endTrim(l)-.5)
+      this.stripe(t,l,line,direction?0:f.w*.5,(direction?2:1)*f.w-.3,.424);
     this.register(inbound,{control,axis,car,...(mid?{}:{foot:l.length-s-.44})});
     this.masts.setMatrixAt(this.masts.count++,m);
     const translation=new T.Matrix4();
@@ -378,7 +380,8 @@ export class Signals extends T.Group {
       if(stops)for(const stop of stops){
         const target=a.walk?stop.foot:stop.car;
         if(target===undefined)continue;
-        const d=along+target;
+        // Stop coordinates are calibrated to the original 4.34 m sedan.
+        const d=along+target-(a.walk?0:((a.length??4.34)-4.34)*.5);
         if(d<-.001 || d>horizon)continue;
         const phase=stop.control.phases[stop.axis]!;
         const mustStop=a.walk?!phase.walk:phase.aspect==="red" ||
@@ -392,7 +395,7 @@ export class Signals extends T.Group {
       if(cars)for(const car of cars){
         const d=along+car.distance;
         if(car.driver===a || d<=0 || d>horizon)continue;
-        const spare=Math.max(0,d-5.65);
+        const spare=Math.max(0,d-1.31-((a.length??4.34)+(car.driver.length??4.34))*.5);
         gap=Math.min(gap,spare);
         limit=Math.min(limit,Math.sqrt(car.velocity**2+2*brake*spare),spare/.95);
       }

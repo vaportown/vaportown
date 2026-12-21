@@ -12,6 +12,9 @@ const regions=[
   ["Melbourne",144.92,-37.85,145.01,-37.77],
 ] as const;
 export type District=typeof regions[number][0];
+export function districtAt(p:Position):District|undefined{
+  return regions.find(([,w,s,e,n])=>p.lon>=w&&p.lon<=e&&p.lat>=s&&p.lat<=n)?.[0];
+}
 
 async function download(path:string,signal:AbortSignal){
   const response=await fetch(path,{signal});
@@ -40,6 +43,9 @@ export abstract class DistrictFile<Bundle extends unknown[][]> {
   constructor(private prefix:string,private tables:number){}
   abstract index(data:Bundle,project:Project,name:District):void;
   protected abstract empty():void;
+  protected install(data:Bundle,project:Project,name:District,_signal:AbortSignal):void|Promise<void>{
+    this.index(data,project,name);
+  }
   stop(){
     this.controller?.abort();
     if(this.controller)this.region=undefined;
@@ -53,7 +59,7 @@ export abstract class DistrictFile<Bundle extends unknown[][]> {
   }
   retry(){if(this.failed)this.clear();}
   update(p:Position,project:Project,change:()=>void){
-    const name=regions.find(([,w,s,e,n])=>p.lon>=w&&p.lon<=e&&p.lat>=s&&p.lat<=n)?.[0];
+    const name=districtAt(p);
     if(name===this.region)return;
     if(this.region){this.clear();change();}
     if(!name)return;
@@ -61,10 +67,11 @@ export abstract class DistrictFile<Bundle extends unknown[][]> {
     const c=this.controller=new AbortController();
     const timer=setTimeout(()=>c.abort(),20000);
     let ok=false;
-    void download("/world-data/"+this.prefix+"-"+name+".bin",c.signal).then(data=>{
+    void download("/world-data/"+this.prefix+"-"+name+".bin",c.signal).then(async data=>{
       if(c!==this.controller||c.signal.aborted||!Array.isArray(data)||data.length!==this.tables||
          !data.every(t=>Array.isArray(t)&&t.length<150000))return;
-      this.index(data as Bundle,project,name);
+      await this.install(data as Bundle,project,name,c.signal);
+      if(c!==this.controller || c.signal.aborted)return;
       ok=true;
       change();
     }).catch(()=>{}).finally(()=>{

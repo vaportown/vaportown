@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
+import { hash } from "./districts";
 import type { Building } from "./buildings";
 import { Neighbors } from "./facades";
 import { buildingSurface, grain, materialFunctions, materialVaryings } from "./building-material";
 import { roadSurface } from "./road-material";
+import { pavingWeather } from "./weather-surface";
 import { leafSurface } from "./botany";
 import { roomUniforms, roomVertex } from "./room-lights";
 import { roofUniforms } from "./roof-map";
@@ -63,22 +65,24 @@ export function masonry(survey?:RoofSurvey) {
         if(roofPaint.a>0.) {
           // Orthophotos mostly see roofs. Let them steer the wall value
           // slightly while retaining each regional facade material.
-          float amount=finish<-.5?.84:.14;
+          float chroma=max(max(roofPaint.r,roofPaint.g),roofPaint.b)-min(min(roofPaint.r,roofPaint.g),roofPaint.b);
+          float amount=finish<-.5?mix(.29,.78,smoothstep(.025,.21,chroma)):.08;
           diffuseColor.rgb=mix(diffuseColor.rgb,roofPaint.rgb,amount*roofPaint.a);
         }`);
     }
-    Object.assign(shader.uniforms,roofUniforms,roomUniforms,{grain});
+    Object.assign(shader.uniforms,roofUniforms,roomUniforms,{grain,pavingWeather});
     shader.vertexShader=materialVaryings+roomVertex+"attribute float rows;\n"+shader.vertexShader.replace("#include <uv_vertex>",`
       #include <uv_vertex>
       sitePosition=(modelMatrix*vec4(position,1.)).xyz;
       float code=fract(abs(rows))*16.;
       storeys=uv.x>=0. ? floor(abs(rows)) : rows;
       lampSeed=fract(code)*256.;
+      if(rows>=0. && rows<1.)lampSeed=roomCode;
       floorSchedule=lightingSchedule(roomCode);
       roomType=mod(roomCode,4.);
       finish=rows<0. ? floor(code) : rows<1. ? -1.-rows*2. : 0.;
       faceUV=uv;`);
-    shader.fragmentShader=materialVaryings+materialFunctions+shader.fragmentShader.replace("#include <normal_fragment_maps>",`
+    shader.fragmentShader="uniform vec2 pavingWeather;\n"+materialVaryings+materialFunctions+shader.fragmentShader.replace("#include <normal_fragment_maps>",`
       #include <normal_fragment_maps>
       ${roadSurface}
       ${buildingSurface}
@@ -95,15 +99,20 @@ export interface Terrace {
 
 export class Blocks {
   survey?:RoofSurvey|undefined;
+  ground?:((x:number,z:number)=>number)|undefined;
   private samples:number[]=[];
   private sampleU=0;
   private sampleV=0;
   private roofSpan=0;
   private wallSpan=0;
   private lighting=0;
+  private roofKey=0;
   private codes:number[]=[];
   paint(home:Building,radius:number,lighting=0) {
     this.lighting=lighting;
+    // Roof vertices don't have rooms. Reuse the low six bits for finish
+    // and roll offset, keeping the same key across all the roof triangles.
+    this.roofKey=Math.floor(40*hash(home.id%65536,Math.floor(home.id/65536),94));
     this.wallSpan=this.roofSpan=0;
     if(!this.survey || radius<1.8)return;
     const {u,v}=this.survey.uv(home.x,home.z);
@@ -130,7 +139,7 @@ export class Blocks {
     this.p.push(...p);
     this.c.push(c.r,c.g,c.b);
     this.rows.push(floors);
-    this.codes.push(u>=0 && Math.abs(floors)>=1 ? this.lighting : 0);
+    this.codes.push(floors===0 || floors===.5 ? this.roofKey : u>=0 && Math.abs(floors)>=1 ? this.lighting : 0);
     this.uv.push(u,v);
   }
   triangle(a:Point,b:Point,c:Point,ink:number) {

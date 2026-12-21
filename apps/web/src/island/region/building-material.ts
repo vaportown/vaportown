@@ -120,16 +120,24 @@ export const buildingSurface=`
   vec3 wallNormal=normalize((vec4(normal,0.)*viewMatrix).xyz);
   if (finish<-.5) {
     vec2 st=vec2(dot(sitePosition.xz,faceUV),dot(sitePosition.xz,vec2(-faceUV.y,faceUV.x)));
-    vec2 size=finish< -1.5 ? vec2(.31,.26) : vec2(1.12,5.4);
-    vec2 p=st/size, fw=max(fwidth(p),vec2(.0001));
-    if(finish< -1.5) p.x+=.5*mod(floor(p.y),2.);
-    vec2 seam=interval(abs(fract(p)-.5),vec2(.471,.457),fw);
-    float aggregate=grainAt(st*.002)+.43*grainAt(st*.039)+.28*grainAt(st*.17);
+    // Courses follow the long edge, with a different roll offset for
+    // each building. Resolve isolated joints only while they span pixels.
+    float key=floor(lampSeed+.5);
+    float kind=mod(key,4.);
+    bool pitch=finish< -1.5;
+    vec2 size=pitch?vec2(.36,.23):kind<.5?vec2(12.,1.36):kind<1.5?vec2(2.1,1.06):
+      kind<2.5?vec2(6.,.48):vec2(9.,7.);
+    vec2 p=st/size+key*vec2(.268,.79), fw=max(fwidth(p),vec2(.0001));
+    float fine=1.-smoothstep(.28,1.,max(fw.x,fw.y));
+    if(pitch || kind<1.5)p.x+=.5*mod(floor(p.y),2.);
+    float unit=variation(mod(floor(p),4096.))-.5;
+    vec2 seam=interval(abs(fract(p)-.5),pitch?vec2(.478,.452):vec2(.496,.483),fw);
+    float aggregate=grainAt(st*.0018)+.43*grainAt(st*.039)+.28*grainAt(st*.17);
     float occlusion=obstruction(sitePosition+vec3(6.,6.,3.))+
       obstruction(sitePosition+vec3(-5.,5.,-5.));
-    float slope=finish< -1.5 ? .36:.19;
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.23,.65,.12))),.23);
-    diffuseColor.rgb*=max(.25,(.82+aggregate*.49-slope*(1.-seam.x*seam.y))*(1.-.17*occlusion));
+    float joint=pitch?.41:kind>2.5?.0:kind>1.5?.32:.13;
+    float mottling=pitch?.26:kind>2.5?.0:kind<1.5?.095:.055;
+    diffuseColor.rgb*=max(.35,(.97+aggregate*.25+fine*(mottling*unit-joint*(1.-seam.x*seam.y)))*(1.-.18*occlusion));
   } else if(faceUV.x>=0. && finish>7.5 && finish<9.5) {
     // Party walls and service cores retain a solid, unlit surface. Stagger
     // brick headers and leave casting joints in the poured wall panels.
@@ -207,18 +215,58 @@ export const buildingSurface=`
     float glass=coverage(max(edge,abs(q-recess)),opening,windowWidth)*usable;
     vec2 sash=interval(abs(q-recess),vec2(.012,.011),fw);
     glass*=1.-fine*max(sash.x*mix(.92,.1,tower),sash.y*(1.-tower))*(1.-storefront);
-    // Mortar and staining are tied to the wall, not the camera.
+    // Measure the pixel footprint on the continuous wall before wrapping
+    // boards and blocks. A joint then reads the same mip as its neighbours.
     vec2 surface=vec2(dot(sitePosition,tangent),sitePosition.y);
-    float grainWall=grainAt(surface*.007)*.36 + grainAt(surface*.13)*.2;
-    vec2 course=surface/vec2(.29,.091);
-    vec2 cw=max(fwidth(course),vec2(.0001));
-    course.x+=.5*mod(floor(course.y),2.);
-    float brick=coverage(abs(fract(course)-.5),vec2(.474,.456),cw);
+    vec2 sx=dFdx(surface),sy=dFdy(surface),pixel=max(abs(sx)+abs(sy),vec2(.0001));
+    float relief=1.-smoothstep(.022,.115,max(pixel.x,pixel.y));
     float clay=step(diffuseColor.g*1.82,diffuseColor.r)*step(diffuseColor.b*1.2,diffuseColor.g)*(1.-tower);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.23,.65,.12))),.15);
-    diffuseColor.rgb*=.88+grainWall+clay*(brick-.85)*.45;
+    diffuseColor.rgb*=1.+grainAt(surface*.007)*.22;
+    if(relief>0. && outer<1.) {
+      // The same grain texture supplies fine plaster and the much longer
+      // fibres of painted timber. Keep the underlying mapped pigment.
+      bool wood=paired>.5 && tower<.5;
+      bool brick=!wood && (clay>.5 || loading>.5);
+      vec2 density=wood?vec2(.031,.325):vec2(.41);
+      vec2 tooth=textureGrad(grain,surface*density,sx*density,sy*density).rg-.5;
+      float value=.21*tooth.x;
+      vec2 slope=tooth*vec2(.17,.13);
+      if(wood) {
+        float pitch=.149+.037*fract(id*.613);
+        float board=surface.y/pitch;
+        float w=pixel.y/pitch;
+        float bevel=fract(board+.5)-.5;
+        float lip=1.-smoothstep(.062-w*.5,.062+w*.5,abs(bevel));
+        float visible=1.-smoothstep(.17,.59,w);
+        value+=visible*(.055*(fract(board)-.5)-.31*lip);
+        slope.y+=visible*(.055-.42*lip);
+      } else if(brick || arched>.5 || (tower<.5 && faceUV.y<.38)) {
+        // Stagger the bed joints on the brick and dressed stone courses.
+        vec2 size=brick?vec2(.245,.082):vec2(.78,.36);
+        vec2 course=surface/size, cw=pixel/size;
+        course.x+=.5*mod(floor(course.y),2.);
+        vec2 local=fract(course)-.5;
+        vec2 span=vec2(.5)-.005/size;
+        vec2 bed=interval(abs(local),span,cw);
+        vec2 bevel=interval(abs(local),span-.008/size,cw);
+        float visible=1.-smoothstep(.18,.56,max(cw.x,cw.y));
+        float unit=variation(mod(floor(course),4096.))-.5;
+        value+=visible*((brick?.21:.082)*unit-(1.-bed.x*bed.y)*.28);
+        slope+=visible*.4*sign(local)*(bed-bevel);
+      } else {
+        // Overlapping trowel passes vary at a coarser scale than grit.
+        vec2 spread=vec2(.013,.032);
+        vec2 plaster=textureGrad(grain,surface*spread,sx*spread,sy*spread).rg-.5;
+        value+=.103*plaster.x;
+        slope+=.086*plaster;
+      }
+      float amount=relief*(1.-outer);
+      diffuseColor.rgb*=1.+amount*value;
+      vec3 bump=tangent*slope.x+vec3(0.,slope.y,0.);
+      normal=normalize(normal+amount*(mat3(viewMatrix)*bump));
+    }
     vec2 rib=interval(abs(fract(surface/vec2(.22,.13))-.5),vec2(.29,.39),
-      max(fwidth(surface)/vec2(.22,.13),vec2(.0001)));
+      pixel/vec2(.22,.13));
     diffuseColor.rgb*=1.+industrial*(rib.x-.62)*.36;
     float door=coverage(abs(fract(faceUV)-vec2(.5,.376)),vec2(.39,.39),fw);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.19,.21)*(.69+.33*rib.y),shutter*door);
@@ -228,10 +276,20 @@ export const buildingSurface=`
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.267,.24),tower*band*.47);
     vec3 trim=mix(vec3(.72,.675,.563),vec3(.079,.091,.098),tower);
     diffuseColor.rgb=mix(diffuseColor.rgb,trim,max(0.,outer-hole)*.91);
+    if(closeView>0. && tower<1.) {
+      // The bottom rail casts a narrow contact shadow below the sill.
+      float under=closeView*(1.-tower)*(1.-storefront)*usable;
+      vec2 foot=vec2(edge.x,q.y+opening.y);
+      vec2 ledge=vec2(opening.x+.05,.014);
+      float sill=coverage(abs(foot+vec2(0.,.03)),ledge,windowWidth);
+      float shade=coverage(abs(foot+vec2(0.,.056)),ledge,windowWidth);
+      diffuseColor.rgb=mix(diffuseColor.rgb,trim*1.17,sill*under);
+      diffuseColor.rgb*=1.-.31*shade*under;
+    }
     float pier=1.-smoothstep(.093-fw.x*.5,.093+fw.x*.5,abs(fract(faceUV.x+.5)-.5));
     diffuseColor.rgb*=1.-.31*service*pier*fine;
     diffuseColor.rgb*=1.-.68*max(0.,hole-glass);
-    float dirt=.45*base+.24*exp(-max(.0,storeys-faceUV.y)*5.);
+    float dirt=.27*base+.24*exp(-max(.0,storeys-faceUV.y)*5.);
     float canyon=obstruction(sitePosition+wallNormal*9.+vec3(0.,6.,0.))*.26+
       obstruction(sitePosition+wallNormal*29.+vec3(0.,18.,0.))*.22;
     diffuseColor.rgb*=(1.-canyon)*(1.-dirt);

@@ -3,7 +3,8 @@
 
 import * as T from "three";
 import { Blocks, masonry, type Terrace, type RoofSurvey } from "./mesh";
-import { build } from "./architecture";
+import { salesforce, salesforceHeight, towerSite } from "./skyline";
+import { build, reachable, streetDoors } from "./architecture";
 import { district, type Style } from "./districts";
 import { street } from "./streets";
 import { RoadNetwork } from "./road-surface";
@@ -52,6 +53,8 @@ export class City extends T.Group {
   }
   obstacle(b:Building){
     if(this.spans.some(c=>c.omit?.(b)))return 0;
+    if(!this.world && towerSite(b))return salesforceHeight;
+    if(this.detailMap)b=this.detailMap.district.style(b);
     const p=this.world?.position(b.x,b.z)??inverse(b.x,b.z);
     return monumentHeight(b,p.lon,p.lat);
   }
@@ -121,10 +124,14 @@ export class City extends T.Group {
   emit(b:Blocks,lot:Lot,detail:number){
     const {home,style,y,road}=lot;
     const {lon,lat}=this.world?.position(home.x,home.z)??inverse(home.x,home.z);
+    if(!this.world && towerSite(home))return salesforce(b,home,y,detail);
     if(monument(b,home,y,lon,lat,detail))return;
-    if(this.world)buildLocal(b,home,y,style,detail,road,lon,lat);
+    if(this.world || home.parts?.length)buildLocal(b,home,y,style,detail,road,lon,lat);
     else build(b,home,y,style,detail,road);
-    if(detail)entrance(b,home,y,road);
+    if(detail && home.height>=3.4){
+      streetDoors(b,home,y,road);
+      if(home.use && reachable(b,home,road,y))entrance(b,home,y,road);
+    }
   }
   nearby(x:number,z:number,radius:number) {
     const lots:Lot[]=[];
@@ -141,6 +148,7 @@ export class City extends T.Group {
     const footprints=this.buildings.query(x-6,z-6,x+side+6,z+side+6);
     const local=!this.world && !!this.detailMap;
     b.survey=this.survey;
+    b.ground=(x,z)=>terrain.height(x,z);
     if(detail)b.neighbors=footprints;
     const places=detail?this.detailMap?.nearby(x+side/2,z+side/2,side*1.4):undefined;
     const entries=places?.length?entrances(footprints,places):undefined;
@@ -153,20 +161,21 @@ export class City extends T.Group {
       const use=venue?.use;
       if(venue?.hours)h={...h,openLight:Number(openAt(venue.hours,this.clock))};
       if(use && use!=="landmark" && use!=="park")h={...h,use};
-      if(local && detail && h.wallColor===undefined){
+      if(local && (h.wallColor===undefined || h.roofColor===undefined)){
         const mapped=this.detailMap!.buildings.nearest(h.x,h.z,0);
-        if(mapped?.wallColor!==undefined)h={...h,wallColor:mapped.wallColor};
+        if(mapped?.wallColor!==undefined && h.wallColor===undefined)h={...h,wallColor:mapped.wallColor};
+        if(mapped?.roofColor!==undefined && h.roofColor===undefined)h={...h,roofColor:mapped.roofColor};
       }
       const p=this.world?.position(h.x,h.z);
       const style=p?localStyle(p.lon,p.lat,h):district(h.x,h.z)?.style??"loft";
       lots.push({home:h,hours:venue?.hours,style,y:Math.max(.7,y),road:detail?this.roads.nearest(h.x,h.z,47):undefined});
     }
     for(const lot of lots)if(detail || lot.home.height>2.6)this.emit(b,lot,detail);
-    const clear=(x:number,z:number)=>!this.world?.isWater(x,z) &&
+    const clear=(x:number,z:number)=>!this.detailMap?.isWater(x,z) &&
       !footprints.some(h=>x>h.minX-1 && x<h.maxX+1 && z>h.minZ-1 && z<h.maxZ+1 && distanceSquared(h,x,z)<1);
     const center=this.world?.position(x+side/2,z+side/2);
     const biome=center && ecology(center.lon,center.lat);
-    gardens(b,x,z,side,terrain,lots,roads,detail,clear,this.seed,biome,this.world?.landUse);
+    gardens(b,x,z,side,terrain,lots,roads,detail,clear,this.seed,biome,this.detailMap?.landUse,center);
     if(detail && this.detailMap){
       let runs=0;
       for(const p of this.detailMap.parks(x+side/2,z+side/2,side*.71)){

@@ -16,6 +16,11 @@ export const roadSurface = `
     vec2 st = sitePosition.xz;
     float grit = grainAt(st*.17);
     float patchy = grainAt(st*.0017)+.36*grainAt(st*.012);
+    // Damp aggregate darkens in patches. Limit the effect to diffuse
+    // colour so there is no mirror layer over dry streets or crosswalks.
+    float damp=pavingWeather.x*clamp(.64+.63*patchy+.35*grit,.12,1.);
+    diffuseColor.rgb*=1.-.34*damp;
+    float dusting=pavingWeather.y*clamp(.77+.54*patchy+.31*grit,.2,1.);
     if (kind==4.) {
       vec2 joints = interval(abs(fract(vec2(d,faceUV.y))-.5),vec2(.492),fw);
       float kerb = 1.-smoothstep(.16-fw.x*.5,.16+fw.x*.5,d);
@@ -31,6 +36,8 @@ export const roadSurface = `
       float lane = kind==3. ? w*.5 : min(w*.55,2.35);
       float tracks = 1.-smoothstep(.04,.44+fw.x,abs(abs(d-lane)-.75));
       float gutter = smoothstep(w-.58,w,d);
+      if(kind==6.)diffuseColor.rgb*=1.-.26*damp;
+      else dusting*=mix(.56,.94,gutter)*(1.-.85*tracks/(1.+fw.x));
       diffuseColor.rgb *= .99+.16*patchy+.37*grit-.15*gutter-.105*tracks/(1.+fw.x);
       float stroke = min(1.,.155/fw.x);
       float white = 0.;
@@ -49,6 +56,10 @@ export const roadSurface = `
         float dash = coverage(vec2(abs(d-w*.55),abs(fract(faceUV.y)-.5)),vec2(.068,.185),fw);
         white = max(white,stroke*dash);
       }
+      if (kind==7. && w>=3.6) {
+        float dash = coverage(vec2(d,abs(fract(faceUV.y)-.5)),vec2(.068,.185),fw);
+        white = max(white,stroke*dash);
+      }
       if (kind==5.) {
         float zebra = interval(vec2(abs(fract(d/1.06)-.5),0.),vec2(.26,.5),fw).x;
         white = zebra*(1.-smoothstep(w-.52,w-.35,d));
@@ -60,5 +71,6 @@ export const roadSurface = `
       if(flushRoad) diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.423,.405,.35),
         smoothstep(w-fw.x*.5,w+fw.x*.5,d));
     }
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.862,.895),dusting*.72);
   }
 `;

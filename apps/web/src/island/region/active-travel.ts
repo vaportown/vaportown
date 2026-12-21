@@ -3,7 +3,7 @@
 
 import * as T from "three";
 import { foot } from "./architecture";
-import { distanceSquared, type Building, type BuildingsSource } from "./buildings";
+import { groundDistanceSquared, type Building, type BuildingsSource } from "./buildings";
 import { hash } from "./districts";
 import { People } from "./people";
 import { level } from "./road-mesh";
@@ -120,7 +120,7 @@ class Survey {
     const ground=this.terrain.height(x,z);
     if(!route?.bridge){
       for(const b of cell.walls)if(x>b.minX-2&&x<b.maxX+2&&z>b.minZ-2&&z<b.maxZ+2 &&
-        !(distanceSquared(b,x,z)>2.56))return;
+        !(groundDistanceSquared(b,x,z)>2.56))return;
       if(!(ground>.45))return;
     }
     if(route){
