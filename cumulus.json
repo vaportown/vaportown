@@ -45,7 +45,6 @@
     "apps/web/src/components/VaporSuiteCta.tsx",
     "apps/web/src/components/SiteCommandMenu.tsx",
     "apps/web/src/components/AppShell.tsx",
-    "apps/web/src/components/CheckoutSheet.tsx",
     "apps/web/src/components/IPhoneBeta.tsx",
     "apps/web/src/components/PhoneTour.tsx",
     "apps/web/src/components/TerminalTour.tsx",
@@ -13749,13 +13748,18 @@
       "maxAgeDays": 60
     },
     "browser.handoff": {
-      "statement": "A successful Browser RPC can return a cancellation. Only done completes a sign-in handoff and only learned indicates a saved recording.",
+      "statement": "A successful Browser RPC can return a cancellation. Only done completes a sign-in or tab handoff. Returning control keeps the page open. Only learned indicates a saved recording.",
       "review": "Read the protocol and CLI result for each command. Check all published examples with synthetic success, cancellation, missing status, and malformed replies. Stop before any dependent step unless the expected status matches.",
       "sources": [
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/LoginHandoff.swift",
           "line": "status == \"done\" || status == \"cancelled\","
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+          "line": "updateMessage(returned ? \"Control returned. Page stays open.\" : \"Handoff cancelled. Agent has control.\")"
         },
         {
           "repository": "browser",
@@ -13801,8 +13805,8 @@
         "verify the site and signed-in identity",
         "open returned tab_1",
         "vapor-browser show TAB_ID --wait",
-        "When it needs you to sign in",
-        "Choose Work to open a sample Google Sheets file"
+        "Take over the tab to make a choice",
+        "In the ferry example, choose a ride for a late lighthouse."
       ],
       "terms": [
         "vapor-browser login",
@@ -13819,7 +13823,12 @@
         },
         {
           "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
-          "quote": "Choose Work so I can check the test results.",
+          "quote": "Control returned.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
+          "quote": "Return the tab when you’re ready.",
           "context": "line"
         },
         {

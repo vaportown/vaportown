@@ -40,7 +40,7 @@ const runsByPath = new Map([
     ['a[href="https://api-docs.deepseek.com/quick_start/pricing"]', "ui"],
   ]],
   ["/workflows/review-a-change", [[".wf-map-label h2", "ui"], [".wf-map-label span", "reading"]]],
-  ["/browser", [[".bh-instruction strong", "reading"], [".bh-instruction small", "ui"]]],
+  ["/browser", [[".lf-manifest strong", "ui"], [".lf-fare", "reading"], [".bh-instruction strong", "reading"], [".bh-instruction small", "ui"]]],
   ["/prompts", [[".pa-detail h2", "ui"], [".pa-detail blockquote", "reading"],
     [".pa-method dd", "reading"], [".pa-day p", "ui"], [".pa-log blockquote", "reading"],
     ["#prompt-activity p", "reading"], ["#prompt-activity .pa-meta", "ui"]]],
@@ -250,7 +250,6 @@ export async function verifySiteTypography(page, origin) {
         "button, input, option, select, optgroup, textarea, [role=button], .btn, .nf-glyph, svg";
       const owner = [prose, ui, "pre, code, kbd, samp, [data-type]"].join(", ");
       function expectedFamily(element) {
-        if (element.closest('.bh-window .gs-sheet[data-sample-site="sheets"]')) return "Arial";
         if (element.closest('.bh-window svg[data-sample-site="calendar"]')) return "-apple-system";
         const run = element.closest(owner);
         if (run?.hasAttribute("data-type")) {

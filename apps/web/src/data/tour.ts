@@ -26,7 +26,7 @@ export const TOUR = {
   // claim[browser.phone]
   sharedTab: "Tap or scroll in one Mac tab from your iPhone. You’ll need Vapor Pro, macOS 26+, and the test build on iOS 26+.",
   // claim[browser.handoff]
-  browserDemo: "Choose Work to open a sample Google Sheets file. Return the tab to your agent to find the failed checkout test.",
+  browserDemo: "In the ferry example, choose a ride for a late lighthouse. Select Return to agent to see how it gets across the bay.",
 } as const;
 
 export const TOUR_TIME = { day: "Dec 15", clock: "9:41 AM" } as const;

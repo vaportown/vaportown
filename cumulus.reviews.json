@@ -37,9 +37,9 @@
   },
   "browser.handoff": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "The guide moved to browser-docs.ts. Its complete page data stayed identical across the move. Checked the five handoff excerpts in bf6d355e and the current release. Replayed the example tests for a single returned tab ID and exact status. Login and show require done. Teach requires learned. Cancellation, malformed replies, missing fields and a second line stop the command chain.",
-    "fingerprint": "32e52db32c028f9e4afcb81752e295d339d23257cd40ba2dcb3495102506b2af"
+    "date": "2026-12-21",
+    "evidence": "Checked show --wait, login, recording and the return footer against Vapor Browser 0.12.7 and 0.13.9. In the desktop and 320 px ferry replays, changing a choice left the handoff open. Cancel kept the selection, returning an empty tab chose nothing and Return to agent left the chosen route visible. A changed footer or return instruction triggered review. A new pier number did not. The shell examples continued only on a single done for returning a tab or learned for a recording.",
+    "fingerprint": "f88ceb1b126b4c3bbc00f3a75471a651e2647a7358dc8df1cbc3b19249240364"
   },
   "browser.install": {
     "assessment": "supported",

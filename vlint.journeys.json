@@ -820,8 +820,90 @@
         "tests/pbt/content-handoff-pbt.test.ts"
       ]
     },
+    "bring-a-lighthouse-home": {
+      "title": "Bring a lighthouse home in Vapor Browser",
+      "start": "Serve a fresh build on loopback and set VAPOR_URL. The page, browser handoff and both rides use synthetic data and the pinned headless Chromium.",
+      "steps": [
+        {
+          "action": "Open the example on the Browser page. Replay, pause, resume, scroll away and return. Turn on reduced motion.",
+          "expect": "The ferry tab waits for a choice. Motion stops offscreen, while paused and under reduced motion.",
+          "image": "mac-pier.png"
+        },
+        {
+          "action": "Choose Window seat with Space, then press Escape.",
+          "expect": "Cancel hides the tab. The invitation to reopen it gets keyboard focus.",
+          "image": "mac-cancelled.png"
+        },
+        {
+          "action": "Reopen with Enter. Press Command and Enter to return the tab.",
+          "expect": "The selection survived. A cabin replaces the pier, the suitcase has the view and Returned is disabled.",
+          "image": "mac-window.png"
+        },
+        {
+          "action": "Hide and show the tab. Try again and return it without picking a ride.",
+          "expect": "The cabin survived Hide. An empty handoff leaves the lighthouse on the pier and offers another choice.",
+          "image": "mac-empty.png"
+        },
+        {
+          "action": "Change a window seat to Send the moon. Cancel, reopen and select Return to agent.",
+          "expect": "The lighthouse is aboard the moon. It has given the moon its scarf. No external page opens.",
+          "image": "mac-moon.png"
+        },
+        {
+          "action": "Repeat at 320 px. Open the example on the Browser page. Replay, pause, resume, scroll away and return. Turn on reduced motion.",
+          "expect": "The ferry tab waits for a choice. Motion stops offscreen, while paused and under reduced motion.",
+          "image": "phone-pier.png"
+        },
+        {
+          "action": "Choose Window seat with Space, then press Escape.",
+          "expect": "Cancel hides the tab. The invitation to reopen it gets keyboard focus.",
+          "image": "phone-cancelled.png"
+        },
+        {
+          "action": "Reopen with Enter. Press Command and Enter to return the tab.",
+          "expect": "The selection survived. A cabin replaces the pier, the suitcase has the view and Returned is disabled.",
+          "image": "phone-window.png"
+        },
+        {
+          "action": "Hide and show the tab. Try again and return it without picking a ride.",
+          "expect": "The cabin survived Hide. An empty handoff leaves the lighthouse on the pier and offers another choice.",
+          "image": "phone-empty.png"
+        },
+        {
+          "action": "Change a window seat to Send the moon. Cancel, reopen and select Return to agent.",
+          "expect": "The lighthouse is aboard the moon. It has given the moon its scarf. No external page opens.",
+          "image": "phone-moon.png"
+        },
+        {
+          "action": "Use the same tab on the homepage at 390 px. Try the two routes and return the tab.",
+          "expect": "The same three illustrations and recovery controls work here. The tab never leaves the homepage.",
+          "image": "home-moon.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/ferry-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/components/BrowserContent.tsx",
+        "apps/web/src/components/BrowserHandoffDemo.tsx",
+        "apps/web/src/components/HomeContent.tsx",
+        "apps/web/src/components/ferry/FerryFilm.tsx",
+        "apps/web/src/components/ferry/crossing.ts",
+        "apps/web/src/components/ferry/harbor.ts",
+        "apps/web/src/components/ferry/paint.ts",
+        "apps/web/src/components/ferry/passenger.ts",
+        "apps/web/src/components/ferry/last-ferry.css",
+        "apps/web/src/components/browser-handoff.css",
+        "apps/web/src/routes/BrowserPage.tsx",
+        "apps/web/src/routes/HomePage.tsx",
+        "scripts/navigation-assertions.mjs",
+        "scripts/browser-handoff-journey.mjs",
+        "scripts/ferry-journey.mjs"
+      ]
+    },
     "discover-vapor-routing": {
-      "title": "Follow a checkout fix on Mac, in the terminal, on iPhone, and in Vapor Browser",
+      "title": "Find the right Vapor app, follow a checkout fix and return a Browser tab",
       "start": "Build with npm run build and serve the result on a loopback origin. Set VAPOR_URL to that origin. npm ci and npx --no-install playwright-core install chromium provision the pinned runner.",
       "steps": [
         {
@@ -869,8 +951,8 @@
           "image": "03-recovery.png"
         },
         {
-          "action": "Choose Work in Google Sheets, compare Mobile with Desktop, cancel, and return the tab by keyboard. Open the iPhone alert and answer.",
-          "expect": "Mobile reports that the keyboard covers Pay and opens a session alert. An empty reply stays unsent. Going back keeps the draft. All six desktop checks pass without an alert.",
+          "action": "Share a tab from the Mac to the iPhone. Switch back to the Mac example, return an empty choice and try both rides.",
+          "expect": "The agent sees only the confirmed calendar time. Empty hands leave the lighthouse on the pier. Choosing the moon gives it a red scarf.",
           "image": "04-browser.png"
         },
         {
@@ -909,8 +991,8 @@
           "image": "07-home-phone.png"
         },
         {
-          "action": "Choose Work and return to the Mobile sheet on a 320 px screen.",
-          "expect": "Only Mobile shows a failed test. Switching from iPhone to Mac result and back keeps the draft and the height of the demo.",
+          "action": "Choose a window seat, cancel and reopen the same tab on a 320 px screen. Return it, then try the moon.",
+          "expect": "The selection survives cancellation. Each ride has a different ending and both fit without horizontal scrolling.",
           "image": "08-handoff-phone.png"
         },
         {
@@ -993,9 +1075,9 @@
           "image": "phone-retry.png"
         },
         {
-          "action": "Scroll to the Browser example and start playback from the keyboard.",
-          "expect": "The login choice waits for Play. The Mobile sheet opens, the agent identifies the failed Pay test, and Replay appears beside the answer.",
-          "image": "phone-sheet-result.png"
+          "action": "Scroll to the Browser example and choose a window seat with the keyboard.",
+          "expect": "The reduced motion example holds the choice until you return the tab. Its closing frame shows the suitcase riding on five books.",
+          "image": "phone-ferry-result.png"
         }
       ],
       "run": [
@@ -1021,8 +1103,12 @@
         "apps/web/src/components/TourControls.tsx",
         "apps/web/src/components/tour-controls.css",
         "apps/web/src/components/ProductComparisons.tsx",
-        "apps/web/src/components/CheckoutSheet.tsx",
-        "apps/web/src/components/checkout-sheet.css",
+        "apps/web/src/components/ferry/FerryFilm.tsx",
+        "apps/web/src/components/ferry/crossing.ts",
+        "apps/web/src/components/ferry/harbor.ts",
+        "apps/web/src/components/ferry/paint.ts",
+        "apps/web/src/components/ferry/passenger.ts",
+        "apps/web/src/components/ferry/last-ferry.css",
         "apps/web/src/data/product-comparisons.ts",
         "packages/mockups/src/CoastalDemo.tsx",
         "packages/mockups/src/coastal-story.ts",

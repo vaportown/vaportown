@@ -10,7 +10,6 @@ import postcss from "postcss";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 const root = new URL("../../../", import.meta.url);
-const workbookSheet = "apps/web/src/components/checkout-sheet.css";
 const sharedSheet = "apps/web/public/styles/vapor-foundation.css";
 const fontDirectory = "apps/web/public/fonts/";
 const glyphDirectory = "apps/web/music/musicbox/";
@@ -53,11 +52,7 @@ function checkFoundation(css: string, path: string): string[] {
     } else if (prop === "font-family" && face?.type === "atrule" && face.name === "font-face") {
       allowed = path === sharedSheet && ['"OpenMono Nerd"', '"IBM Plex Sans"'].includes(value);
     } else if (prop === "font-family") {
-      allowed = value === "var(--font-role)" ||
-        (path === workbookSheet && face?.type === "rule" && (
-          (face.selector === ".gs-sheet" && value === "Arial, sans-serif") ||
-          (face.selector === ".gs-sheet :is(button, td, th, small, strong)" && value === "inherit")
-        ));
+      allowed = value === "var(--font-role)";
     } else if (prop === "font") {
       allowed = postcss.list.comma(value).length === 1 &&
         postcss.list.space(value).at(-1) === "var(--font-role)";
@@ -91,9 +86,7 @@ test("site styles share the foundation palette, spacing, and reading and UI type
   assert.equal(checkFoundation(":root { --font-reading: serif }", "drift.css").length, 1);
   assert.equal(checkFoundation('p { font-family: "IBM Plex Sans" }', "drift.css").length, 1);
   assert.equal(checkFoundation("button { font-family: system-ui }", "drift.css").length, 1);
-  assert.equal(checkFoundation(".gs-sheet { font-family: Arial, sans-serif }", workbookSheet).length, 0);
-  assert.equal(checkFoundation("button { font-family: Arial, sans-serif }", workbookSheet).length, 1);
-  assert.equal(checkFoundation(".gs-sheet { font-family: Arial, sans-serif }", "drift.css").length, 1);
+  assert.equal(checkFoundation(".lf-site { font-family: Arial, sans-serif }", "apps/web/src/components/ferry/last-ferry.css").length, 1);
   assert.equal(checkFoundation(".dark { --paper: navy }", "drift.css").length, 1);
   assert.equal(checkFoundation("header { --radius-action: 999px }", "drift.css").length, 1);
 });

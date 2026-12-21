@@ -6794,6 +6794,18 @@
         "browser.handoff"
       ]
     },
+    "browser.returned-page": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "Control returned. Page stays open.",
+      "after": "Control returned. The tab closes.",
+      "expect": [
+        "browser.handoff"
+      ],
+      "expectBroken": [
+        "browser.handoff"
+      ]
+    },
     "browser.recording-result": {
       "repository": "browser",
       "path": "Sources/VaporBrowser/WebKitWorkflows.swift",
@@ -31762,11 +31774,11 @@
         "mac.navigation"
       ]
     },
-    "tour.sign-in": {
+    "tour.browser-handoff": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "take the tab and hand it back",
-      "after": "the agent handles your login",
+      "before": "Take over the tab to make a choice, then hand it back.",
+      "after": "The agent may choose without asking.",
       "expect": [
         "browser.handoff"
       ]
@@ -32393,14 +32405,39 @@
         "cli.graphics"
       ]
     },
-    "tour.sheet": {
+    "tour.ferry": {
       "kind": "document",
       "path": "apps/web/src/data/tour.ts",
-      "before": "Return the tab to your agent",
-      "after": "Close the tab",
+      "before": "Select Return to agent to see how it gets across the bay.",
+      "after": "Close the window to send the lighthouse home.",
       "expect": [
         "browser.handoff"
       ]
+    },
+    "tour.ferry-return": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
+      "before": "Return the tab when you’re ready.",
+      "after": "Return the tab when you’re ready. The agent can continue without you.",
+      "expect": [
+        "browser.handoff"
+      ]
+    },
+    "tour.ferry-open": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
+      "before": "Control returned. Page stays open.",
+      "after": "Control returned. The tab closes.",
+      "expect": [
+        "browser.handoff"
+      ]
+    },
+    "tour.pier": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
+      "before": "Pier 9",
+      "after": "Pier 8",
+      "expect": []
     },
     "tour.alert-pairing": {
       "kind": "document",

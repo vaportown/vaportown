@@ -72,7 +72,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
                 {" "}Choose <strong>Return to agent</strong> to save your steps or <strong>Cancel</strong> to discard them.</p>
               {workflow}
             </details>
-          ) : <p>The interactive example shows how to find Deployment #184 in Staging and save the steps.</p>}
+          ) : !interactive && <p>The <a href="/browser#teach">recording example</a> shows how to find Deployment #184 in Staging and save the steps.</p>}
         </div>
       </section>
 

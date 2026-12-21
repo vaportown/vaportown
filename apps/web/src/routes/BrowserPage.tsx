@@ -14,8 +14,8 @@ export function BrowserPage() {
   return (
     <BrowserContent
       hash={hash}
-      handoff={<Suspense fallback={<p data-route-placeholder>Loading the sample workbook…</p>}><BrowserHandoffDemo /></Suspense>}
-      workflow={<Suspense fallback={<p data-route-placeholder>Loading the sample workspace…</p>}><WorkflowDemo /></Suspense>}
+      handoff={<Suspense fallback={<p data-route-placeholder>Opening the ferry tab…</p>}><BrowserHandoffDemo /></Suspense>}
+      workflow={hash === "teach" && <Suspense fallback={<p data-route-placeholder>Loading the sample workspace…</p>}><WorkflowDemo /></Suspense>}
     />
   );
 }
