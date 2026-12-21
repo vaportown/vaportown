@@ -7869,7 +7869,7 @@
       "maxAgeDays": 120
     },
     "tools.skills": {
-      "statement": "The guide lists seven project skills on Skills.sh. The vaportown publisher on ClawHub distributes the same seven. A ClawHub copy can differ from the skill for a given release. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
+      "statement": "The guide lists seven project skills on Skills.sh. The vaportown publisher on ClawHub distributes the same seven. ClawHub numbers its own versions, and a ClawHub copy can differ from the skill for a given release. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
       "sources": [
         {
           "path": "apps/web/src/data/agent-skills.ts"
@@ -7958,6 +7958,8 @@
         "Store project skills in .claude/skills/",
         "A ClawHub copy can differ from the skill for the release you run",
         "prints for the release you installed",
+        "confirm that the publisher is",
+        "Compare again after each Browser update",
         "Vapor CLI and Missions",
         "If you edited a bundled skill"
       ],
