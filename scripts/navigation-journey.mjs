@@ -807,14 +807,15 @@ async function coastalDemo(page) {
   });
   assert.deepEqual(cornerAlpha, [0, 0], "The desktop mask must clear both top corners.");
   await demo.getByText("Read the example prompt").click();
-  assert.match(await demo.locator("blockquote").innerText(), /Open Atlas in my work profile.+Did the latest build pass\?/);
+  assert.match(await demo.locator("blockquote").innerText(), /Open Atlas in Fernhill with my work profile\. I’ll sign in\. Did the latest staging build pass\?/);
+  assert.equal(await demo.getByRole("link", { name: /Try the sign-in demo/ }).getAttribute("href"), "/browser");
   await demo.getByText("Read the example prompt").click();
 
   for (const [button, step, phoneLabel, image] of [
     ["Sign in", "handoff", /notification asking you to sign in/, "coastal-handoff.png"],
     ["Verify", "verify", /sign-in is waiting/, "coastal-verify.png"],
     ["Resume", "resume", /showing the staging smoke checks in progress/, "coastal-resume.png"],
-    ["Teach", "teach", /running staging session/, "coastal-teach.png"],
+    ["Inspect", "inspect", /running staging session/, "coastal-inspect.png"],
     ["Review", "done", /showing the staging smoke checks finished/, "coastal-result.png"],
   ]) {
     const control = demo.getByRole("button", { name: button, exact: true });

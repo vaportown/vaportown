@@ -3,8 +3,10 @@
 
 import {
   COASTAL_ACTIVE_WINDOWS,
+  COASTAL_CHECKS,
   COASTAL_DURATION,
   COASTAL_PROMPT,
+  COASTAL_RETURN_MS,
   coastalStepAt,
   isCoastalAnimatingAt,
 } from "./coastal-story.js";
@@ -910,10 +912,15 @@ function evaluateCoastalHandoff(rawTimeMs: number): EvaluatedScene {
     age: "now",
   };
   const stage = coastalStep.id;
-  const waiting = stage === "handoff" || stage === "verify";
-  const recording = stage === "teach";
-  const running = stage === "resume" || recording || (stage === "dispatch" && !typing);
+  const waiting = stage !== "dispatch" && timeMs < COASTAL_RETURN_MS;
+  const running = stage === "resume" || stage === "inspect" || (stage === "dispatch" && !typing);
   const status = stage === "done" ? "done" : waiting ? "blocked" : running ? "working" : "idle";
+  const reply = stage === "done"
+    ? ["Staging deployment #184 passed all four checks.", ...COASTAL_CHECKS.map(name => "✓ " + name)].join("\n")
+    : waiting ? "Waiting for browser sign-in"
+    : stage === "inspect" ? "Checking staging deployment #184…"
+    : stage === "resume" ? "Reading the Atlas dashboard…"
+    : typing ? "" : "Opening Atlas in Fernhill…";
   const codex = base.panes.find((pane) => pane.tui.kind === "codex");
   const openProgress =
     stage !== "dispatch"
@@ -941,22 +948,16 @@ function evaluateCoastalHandoff(rawTimeMs: number): EvaluatedScene {
       : tab),
     panes: base.panes.map((pane) => pane === codex && pane.tui.kind === "codex" ? {
       ...pane,
-      title: "Staging smoke checks",
+      title: typing ? "Codex" : "Staging smoke checks",
       osc7501: status,
-      oscDetail: stage === "done" ? "4 checks passed" : undefined,
+      oscDetail: stage === "done" ? "4 checks passed for #184" : undefined,
       tui: {
         ...pane.tui,
-        turnLabel: "staging smoke checks",
+        turnLabel: typing ? "" : COASTAL_PROMPT,
         resetBanner: undefined,
-        filePath: "checks/staging",
-        diff: stage === "done"
-          ? [
-              { kind: "add", text: "✓ Dashboard opens" },
-              { kind: "add", text: "✓ Work profile signed in" },
-              { kind: "add", text: "✓ API responds" },
-              { kind: "add", text: "✓ Export completes" },
-            ]
-          : [{ kind: "ctx", text: waiting ? "Waiting for browser sign-in" : recording ? "Teaching the staging checks workflow" : running ? "Running smoke checks…" : "Ready for dispatch" }],
+        filePath: "",
+        diff: [],
+        reply,
         prompt: "",
       },
     } : pane),

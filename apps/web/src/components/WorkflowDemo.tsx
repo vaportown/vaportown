@@ -80,10 +80,10 @@ export default function WorkflowDemo() {
   return (
     <div ref={demo} className="wf-demo" data-mode={mode} aria-label="Workflow recording example" role="region">
       <div className="wf-window">
-        <MacWindowTitleBar title="Atlas demo · work" />
+        <MacWindowTitleBar title="Deployments — work [tab_1]" />
         <div className="wf-site">
           <header className="wf-brand">
-            <span className="wf-mark" aria-hidden="true" /><b>Atlas</b><span>Demo workspace</span>
+            <span className="wf-mark" aria-hidden="true" /><b>Fernhill</b><span>Console / atlas</span>
             <span className="wf-account" title="dev@atlas-team.example">dev@atlas-team.example</span>
           </header>
           <div className="wf-content">
@@ -111,7 +111,7 @@ export default function WorkflowDemo() {
           </div>
         </div>
         <div className="wf-footer">
-          <div><b role="status" data-type="reading">{hints[mode]}</b><small>work · atlas.example</small></div>
+          <div><b role="status" data-type="reading">{hints[mode]}</b><small>profile: work · console.fernhill.example</small></div>
           <div className="wf-actions">
             {mode === "recording" && <>
               <button onClick={() => { resetPage(); setSteps([]); setMode("cancelled"); }}>Cancel</button>

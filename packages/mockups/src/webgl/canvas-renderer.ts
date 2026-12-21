@@ -1675,6 +1675,35 @@ function renderCodexTui(
 
   let y = body.y + 6;
 
+  if (tui.reply !== undefined) {
+    // A short pane scrolls past the startup banner to keep the whole answer in view.
+    ctx.textBaseline = "middle";
+    ctx.font = monoFont(10, 400);
+    if (tui.turnLabel) {
+      const prompt = wrapText(ctx, tui.turnLabel, w - 14, 3);
+      const height = prompt.length * lineH + 6;
+      ctx.fillStyle = hexToRgba(theme.fg, 0.07);
+      ctx.fillRect(body.x, y, body.w, height);
+      ctx.fillStyle = theme.muted;
+      ctx.fillText("›", x, y + 3 + lineH / 2);
+      ctx.fillStyle = theme.fg;
+      prompt.forEach((line, i) => ctx.fillText(line, x + 12, y + 3 + (i + 0.5) * lineH));
+      y += height + 7;
+    }
+    if (tui.reply) {
+      const lines = wrapText(ctx, tui.reply, w - 14, Math.floor((scrollMaxY - y) / lineH));
+      ctx.fillStyle = theme.codex;
+      ctx.fillText("•", x, y + lineH / 2);
+      for (const line of lines) {
+        ctx.fillStyle = line.startsWith("✓") ? theme.ok : theme.fg;
+        ctx.fillText(line, x + 12, y + lineH / 2);
+        y += lineH;
+      }
+    }
+    renderCodexComposer(ctx, tui, body, theme, composerY, x, w);
+    return;
+  }
+
   // 1. Authentic OpenAI Codex Rust (ratatui) Unicode rounded header box
   const boxBorderCol = hexToRgba(theme.muted, 0.72);
   const box = drawUnicodeBoxFrame(
@@ -1895,7 +1924,18 @@ function renderCodexTui(
     ctx.fillText(truncateText(ctx, outStr, w - 22), x + 21, y + lineH / 2);
   }
 
-  // 6. Bottom composer: › prompt + solid block cursor + dim status line
+  renderCodexComposer(ctx, tui, body, theme, composerY, x, w);
+}
+
+function renderCodexComposer(
+  ctx: CanvasRenderingContext2D,
+  tui: CodexTuiState,
+  body: Rect,
+  theme: TerminalTheme,
+  composerY: number,
+  x: number,
+  w: number,
+): void {
   if (composerY > body.y + 30) {
     ctx.fillStyle = dividerColor(theme);
     ctx.fillRect(body.x, composerY, body.w, 1);
@@ -2624,6 +2664,7 @@ export function rexLayerKey(
         break;
       }
       case "codex": {
+        if (tui.reply !== undefined) key += `\x1fReply:\x1f${tui.reply}`;
         key += `\x1f${tui.account}\x1f${tui.model}\x1f${tui.turnLabel}\x1f${Math.round(tui.quota5hPct)}\x1f${tui.resetCreditAvailable ? 1 : 0}\x1f${tui.filePath}\x1f${tui.prompt}`;
         if (tui.resetBanner) {
           key += `\x1f${tui.resetBanner.tone}:${tui.resetBanner.text}`;

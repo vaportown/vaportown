@@ -78,6 +78,8 @@ export interface CodexDiffLine {
 
 export interface CodexTuiState {
   readonly prompt: string;
+  /** A read-only turn shows the agent's reply in place of an edit and test run. */
+  readonly reply?: string;
   readonly account: string;
   readonly resetBanner?:
     | {

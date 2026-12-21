@@ -75,7 +75,7 @@ async function exercisePhoneControl(page, demo) {
     assert.equal(await img.getAttribute("src"), "/product/tour/ios-tab-" + screen + ".webp");
     await img.evaluate(el => el.decode());
     assert.ok(await demo.evaluate(el => el.scrollWidth <= el.clientWidth), step);
-    assert.equal(await demo.locator(".lf-site, .bt-stage a, form, input, select, textarea, [contenteditable], iframe, [role=textbox]").count(), 0);
+    assert.equal(await demo.locator(".bh-site, .bt-stage a, form, input, select, textarea, [contenteditable], iframe, [role=textbox]").count(), 0);
     assert.deepEqual(await demo.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
       ["/docs/vapor-browser#iphone-tab"]);
   };
@@ -171,82 +171,105 @@ async function exercisePhoneControl(page, demo) {
   await active("iPhone");
   await state("mac", "paired");
   assert.doesNotMatch(await calendar.textContent(), /selected/);
+  // The Mac footer does not require a site-specific selection.
+  await button("Return to agent", mac).click();
+  await state("returned", "returned");
+  assert.match(await demo.getByRole("status").innerText(), /without a time selected/);
   await tab("From your iPhone").press("ArrowLeft");
 }
 
 export async function exerciseHandoff(page, demo, photograph = async () => {}) {
   const button = name => demo.getByRole("button", { name, exact: true });
   const window = demo.locator(".bh-window");
-  const film = window.locator("canvas.lf-film");
-  const state = async (step, choice, shot = "pier") => {
-    await demo.and(page.locator('[data-step="' + step + '"]')).waitFor();
-    assert.equal(await demo.getAttribute("data-choice"), choice);
-    assert.equal(await film.getAttribute("data-scene"), shot);
+  const site = demo.getByRole("group", { name: "Fernhill sample site" });
+  const state = async (phase, screen) => {
+    await demo.and(page.locator('[data-step="' + phase + '"][data-page="' + screen + '"]')).waitFor();
+    assert.equal(await demo.locator("a, input, textarea, form, select, iframe, [contenteditable], [role=textbox]").count(), 0);
+    if (phase === "request") {
+      assert.match(await window.innerText(), /profile: work · console\.fernhill\.example/);
+      assert.equal(await demo.locator(".bh-instruction strong").innerText(), "Sign in to Fernhill, then choose Return to agent.");
+      assert.ok(await button("Return to agent").isEnabled());
+    } else if (phase === "returned") {
+      assert.match(await window.innerText(), /Control returned\. Page stays open\./);
+      assert.ok(await button("Returned").isDisabled());
+    } else {
+      assert.equal(await window.isVisible(), false);
+      assert.equal(await button("Return to agent").count(), 0);
+    }
   };
-  const active = async name => button(name).and(page.locator(":focus")).waitFor();
-  const play = async name => button(name).press("Space");
+  const active = async name => button(name).and(page.locator(":focus")).waitFor({ timeout: 4000 });
+  const press = async name => button(name).press("Space");
+  const digits = demo.getByRole("img", { name: "Six digits from a sample authenticator" });
 
-  await state("request", "none");
-  await film.waitFor();
+  await state("request", "login");
   await demo.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  assert.match(await window.innerText(), /128 buildings/);
-  assert.match(await window.innerText(), /profile: bay · night-ferry\.example/);
-  for (const name of ["Window seat", "Send the moon"]) {
-    const bounds = await button(name).boundingBox();
-    assert.ok(bounds.width >= 44 && bounds.height >= 44);
-    assert.equal(await button(name).getAttribute("aria-pressed"), "false");
-  }
-  await photograph("pier");
-  await play("Window seat");
-  await state("request", "window");
-  assert.equal(await button("Window seat").getAttribute("aria-pressed"), "true");
-  await page.keyboard.press("Escape");
-  await state("cancelled", "window");
+  assert.match(await site.innerText(), /Sign in to Fernhill/);
+  assert.match(await site.innerText(), /dev@atlas-team\.example/);
+  assert.match(await demo.locator(".bh-note").innerText(), /Demo only/);
+  assert.match(await demo.locator(".bh-site p").evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Sans/);
+  assert.match(await button("Continue").evaluate(el => getComputedStyle(el).fontFamily), /OpenMono Nerd/);
+  await photograph("login");
+
+  // Return can settle the handoff without authenticating the site.
+  await button("Return to agent").click();
+  await state("returned", "login");
   await active("Reopen the handoff");
-  assert.equal(await window.isVisible(), false);
-  assert.equal(await button("Return to agent").count(), 0);
+  assert.match(await demo.locator(".bh-note").innerText(), /before sign-in finished/);
+  assert.ok(await button("Continue").isDisabled());
+  assert.equal(await site.getByRole("table").count(), 0);
+  await photograph("early");
+  await page.keyboard.press("Enter");
+  await active("Continue");
+
+  await press("Continue");
+  await state("request", "verify");
+  await active("Verify");
+  assert.match(await site.innerText(), /Two-step verification/);
+  assert.match(await digits.textContent(), /^\d{6}$/);
+  await photograph("verify");
+  await page.keyboard.press("Escape");
+  await state("cancelled", "verify");
+  await active("Reopen the handoff");
   assert.match(await demo.getByRole("status").innerText(), /cancelled/);
   await photograph("cancelled");
-
   await page.keyboard.press("Enter");
-  await state("request", "window");
-  await active("Window seat");
-  assert.equal(await button("Window seat").getAttribute("aria-pressed"), "true");
+  await active("Verify");
   await page.keyboard.press("Meta+Enter");
-  await state("returned", "window", "window");
-  await active("Try the other route");
-  assert.ok(await button("Returned").isDisabled());
-  assert.match(await window.innerText(), /The suitcase got the window/);
-  await photograph("window");
-  await play("Hide");
-  await state("hidden", "window", "window");
+  await state("returned", "verify");
+  assert.equal(await site.getByRole("table").count(), 0);
+  assert.ok(await button("Verify").isDisabled());
+  await press("Reopen the handoff");
+  await state("request", "verify");
+  await active("Verify");
+  await page.keyboard.press("Enter");
+  await state("request", "deployments");
+  await active("Return to agent");
+  assert.match(await site.innerText(), /Signed in as dev@atlas-team\.example/);
+  const builds = site.getByRole("table", { name: "Atlas deployments" });
+  assert.match(await builds.innerText(), /atlas-web #184/);
+  await photograph("signed-in");
+
+  // A finished sign-in survives cancellation, return, hide and show.
+  await button("Cancel").click();
+  await state("cancelled", "deployments");
+  await button("Reopen the handoff").click();
+  await state("request", "deployments");
+  await active("Return to agent");
+  await page.keyboard.press("Meta+Enter");
+  await state("returned", "deployments");
+  await active("Start over");
+  await press("Hide");
+  await state("hidden", "deployments");
   await active("Show tab");
   await page.keyboard.press("Enter");
-  await state("returned", "window", "window");
-  assert.ok(await button("Returned").isDisabled());
-
-  // An empty return is a completed handoff, never an inferred seat.
-  await play("Try the other route");
-  await button("Return to agent").click();
-  await state("returned", "none");
-  assert.match(await window.innerText(), /No route selected/);
-  await active("Choose a route");
-  await photograph("empty");
-  await page.keyboard.press("Enter");
-
-  await button("Window seat").click();
-  await button("Send the moon").click();
-  await state("request", "moon");
-  assert.equal(await button("Window seat").getAttribute("aria-pressed"), "false");
-  await button("Cancel").click();
-  await state("cancelled", "moon");
-  await button("Reopen the handoff").click();
-  await active("Send the moon");
-  assert.equal(await button("Send the moon").getAttribute("aria-pressed"), "true");
-  await button("Return to agent").click();
-  await state("returned", "moon", "moon");
-  assert.match(await window.innerText(), /gave the moon its scarf/);
-  assert.match(await window.innerText(), /Control returned\. Page stays open\./);
-  assert.ok(await button("Returned").isDisabled());
-  await photograph("moon");
+  await state("returned", "deployments");
+  assert.match(await builds.innerText(), /atlas-web #184/);
+  await active("Start over");
+  await press("Start over");
+  await state("request", "login");
+  await active("Continue");
+  for (const name of ["Continue", "Verify", "Return to agent"]) await button(name).click();
+  await state("returned", "deployments");
+  assert.match(await demo.locator(".bh-note").innerText(), /check deployment #184/);
+  await photograph("returned");
 }
