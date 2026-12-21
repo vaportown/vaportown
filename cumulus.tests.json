@@ -32441,7 +32441,7 @@
         "browser.handoff"
       ]
     },
-    "tour.signin-account": {
+    "tour.signin-email": {
       "kind": "document",
       "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
       "before": "dev@atlas-team.example",
