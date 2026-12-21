@@ -18,6 +18,8 @@ export interface Building {
   /** Absolute x,z pairs with positive signed area and implicit closing edge. */
   outline: number[];
   holes?: number[][];
+  /** Mapped tiers above this foundation, each with its own thickness. */
+  parts?: (Building & {base:number})[];
 }
 
 const cell = 256, units = 8, stride = 5;
@@ -172,3 +174,5 @@ export class Buildings {
     return closest;
   }
 }
+
+export type BuildingsSource = Pick<Buildings, "query" | "nearest">;

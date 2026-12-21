@@ -5,8 +5,8 @@ import * as THREE from "three";
 import { hash } from "./districts";
 import { deckHeight } from "./landmarks";
 import { type Blocks, type Point } from "./mesh";
-import type { Road, Roads } from "./roads";
-import type { Terrain } from "./terrain";
+import type { Road, RoadsSource as Roads } from "./roads";
+import type { TerrainSource as Terrain } from "./terrain";
 
 const paints = [0xefe9dc,0xb74e37,0x3d5664,0x406773,0x878f99,0xb7c7bd,0xe5b840];
 const asphalt = 0x535961, concrete = 0xc9bfae, stripe = 0xffdc86;
@@ -232,6 +232,12 @@ export class Traffic extends THREE.Group {
     this.add(this.parts);
   }
 
+  reset(){
+    this.cx=Infinity;
+    this.actors=[];
+    this.routes.clear();
+    this.parts.count=0;
+  }
   private refresh(x: number, z: number) {
     this.cx = x;
     this.cz = z;

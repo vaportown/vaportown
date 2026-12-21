@@ -3,7 +3,7 @@
 
 import { hash } from "./districts";
 import type { Blocks, Point } from "./mesh";
-import type { Terrain } from "./terrain";
+import type { TerrainSource as Terrain } from "./terrain";
 import type { Lot } from "./blocks";
 import type { Road } from "./roads";
 import { foot } from "./architecture";
@@ -44,17 +44,18 @@ function tree(b:Blocks,x:number,y:number,z:number,h:number,detail:number,seed:nu
 }
 
 export function gardens(b:Blocks,x:number,z:number,side:number,terrain:Terrain,
-  lots:Lot[],roads:Road[],detail:number,clear:(x:number,z:number)=>boolean,seed:number) {
+  lots:Lot[],roads:Road[],detail:number,clear:(x:number,z:number)=>boolean,seed:number,biome?:string) {
+  if(biome==="polar") return;
   const n=detail?16:8;
   for(let i=0;i<n;i++) for(let j=0;j<n;j++){
     const u=x+side*(i+hash(x+i,z+j,seed))/n,v=z+side*(j+hash(x+i,z+j,17))/n;
     const y=terrain.height(u,v);
-    if(y<1.6) continue;
+    if(y<(biome?.8:1.6) || y>3550) continue;
     const angle=hash(u,v,5);
-    const park=Math.hypot(u+2990,v-2635)<85 || (u< -4900 && u> -9900 && Math.abs(v-3420)<420);
+    const park=!biome && (Math.hypot(u+2990,v-2635)<85 || (u< -4900 && u> -9900 && Math.abs(v-3420)<420));
     // The eastern lawn at Alamo Square leaves a view of the Steiner row.
-    if(u< -2898 && u> -2980 && Math.abs(v-2638)<35) continue;
-    if(!park && angle>(detail?.44:.24)) continue;
+    if(!biome && u< -2898 && u> -2980 && Math.abs(v-2638)<35) continue;
+    if(!park && angle>(biome==="arid"?.045:biome==="tropical"?.56:detail?.44:.24)) continue;
     if(!clear(u,v)) continue;
     if(lots.some(({home:h})=>u>h.minX-2 && u<h.maxX+2 && v>h.minZ-2 && v<h.maxZ+2)) continue;
     if(roads.some(r=>{
@@ -64,6 +65,19 @@ export function gardens(b:Blocks,x:number,z:number,side:number,terrain:Terrain,
       return (u-p.x)**2+(v-p.z)**2<w*w;
     })) continue;
     const h=(park?7:3.6)+hash(u,v,91)*(park?8:5.6);
-    tree(b,u,y,v,h,detail,hash(u,v,seed));
+    if((biome==="tropical" || biome==="arid") && angle<.32){
+      const height=h*1.34, top=y+height;
+      b.box(u,y-.5,v,.33,height+.5,.33,0x916443);
+      for(let i=0;i<7;i++){
+        const a=i*2.4+angle*5,dx=Math.cos(a),dz=Math.sin(a);
+        const mid:Point=[u+dx*1.4,top+.58,v+dz*1.4];
+        const tip:Point=[u+dx*3.4,top-.65,v+dz*3.4];
+        for(const side of [-1,1]){
+          const rim:Point=[mid[0]+dz*side*.5,top+.26,mid[2]-dx*side*.5];
+          b.triangle([u,top,v],rim,mid,0x538446);
+          b.triangle(mid,rim,tip,side>0?0x376b47:0x609649);
+        }
+      }
+    }else tree(b,u,y,v,h,detail,hash(u,v,seed)*(biome==="boreal"?.34:1));
   }
 }
