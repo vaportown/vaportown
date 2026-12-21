@@ -1,10 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// node scripts/npc-body.mjs MPFB_FOLDER
+// node scripts/npc-body.mjs MPFB_FOLDER MPFB_ZIP
 // The folder holds the World body inputs (scripts/world/README.md) plus the
 // three male macrodetails targets and both universal muscle targets below,
-// from the same MPFB pin. Writes apps/web/public/npc/training.bin.
+// from the same MPFB pin. Supply that archive for the regional shapes.
+// https://codeload.github.com/makehumancommunity/mpfb2/zip/232321450cb8f1090efb30dd70465c6749dc94d6
 //
 // The clothed TalkingHead rig omits the torso and legs under its suit. This
 // restores them from the CC0 MPFB base and stores shape offsets for every
@@ -13,15 +14,16 @@
 // skin vertex and follow its offset in the browser.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync,writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync,gzipSync } from "node:zlib";
+import { gunzipSync } from "node:zlib";
 import { MathUtils,Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { archive, mpfbHash, revision, writeAsset } from "./npc-assets.mjs";
 import { bodyReference } from "./world/body.mjs";
 
 const folder=process.argv[2];
-assert.ok(folder,"Usage: node scripts/npc-body.mjs MPFB_FOLDER");
+assert.ok(folder && process.argv[3],"Usage: node scripts/npc-body.mjs MPFB_FOLDER MPFB_ZIP");
 const base=bodyReference(folder);
 const source=new URL("../apps/web/public/npc/",import.meta.url);
 Object.assign(globalThis,{self:globalThis,createImageBitmap:async()=>({width:1,height:1})});
@@ -268,7 +270,35 @@ const morph=(list)=>Int16Array.from(list.flatMap(v=>v.toArray()).map(n=>{
   assert.ok(Math.abs(q)<32767,"offset out of range");
   return q;
 }));
-const skinMorph=morph(vertices.flatMap(v=>[relative.m(v.base),relative.fm(v.base),offset(shapes.mm,shapes.m,v.base)]));
+// Registration to individual finger centroids can give two adjacent
+// vertices at the wrist opposing shifts of a centimetre. Diffuse the
+// displacement (never the skin itself) around each hand in mesh space.
+// Match UV duplicates by their MPFB vertex, keeping separate digits apart.
+const hand=new Map();
+for(const {p:[x],base:id} of vertices) if(Math.abs(x)>.39)
+  hand.set(id,{gain:.76*smooth(Math.abs(x),.39,.445),near:new Set()});
+for(let i=0;i<ix.length;i+=3) for(let k=0;k<3;k++) {
+  const a=vertices[ix[i+k]].base,b=vertices[ix[i+(k+1)%3]].base;
+  if(hand.has(a) && hand.has(b)) {
+    hand.get(a).near.add(b);
+    hand.get(b).near.add(a);
+  }
+}
+function wristFit(read) {
+  let shifts=new Map([...hand.keys()].map(id=>[id,read(id)]));
+  for(let step=0;step<6;step++) {
+    const next=new Map();
+    for(const [id,{near,gain}] of hand) {
+      const v=shifts.get(id),mean=new Vector3();
+      for(const i of near) mean.add(shifts.get(i));
+      next.set(id,near.size ? v.clone().lerp(mean.divideScalar(near.size),gain) : v);
+    }
+    shifts=next;
+  }
+  return id=>shifts.get(id)??read(id);
+}
+const maleShift=wristFit(relative.m);
+const skinMorph=morph(vertices.flatMap(v=>[maleShift(v.base),relative.fm(v.base),offset(shapes.mm,shapes.m,v.base)]));
 const bodyMorph=morph(order.flatMap(id=>[
   fitted.m.get(id).clone().sub(fitted.f.get(id)),
   fitted.fm.get(id).clone().sub(fitted.f.get(id)),
@@ -304,7 +334,49 @@ const follow=followers.map(m=>{
   return Uint16Array.from({length:p.count},(_,i)=>closest(nearest.fromBufferAttribute(p,i)));
 });
 
+// Pair the authored left and right sculpts. Store one displacement per
+// source vertex. UV duplicates and both pieces of every limb seam inherit
+// exactly the same movement. Local edits operate on top of the macroshape.
+const directory="mpfb2-"+revision+"/src/mpfb/data/targets/";
+const local=archive(process.argv[3],mpfbHash,path=>path.startsWith(directory) &&
+  /^(arms|torso|legs|stomach|pelvis|head|macrodetails)\//.test(path.slice(directory.length)) &&
+  /(-incr|-averagemuscle-maxweight)\.target\.gz$/.test(path));
+const pair=(group,name)=>["l","r"].map(side=>group+"/"+side+"-"+name+"-incr");
+const regions={
+  deltoids:pair("arms","upperarm-shoulder-muscle"),
+  biceps:pair("arms","upperarm-muscle"),
+  forearms:pair("arms","lowerarm-muscle"),
+  pectorals:["torso/torso-muscle-pectoral-incr"],
+  back:["torso/torso-muscle-dorsi-incr"],
+  abdominals:["stomach/stomach-tone-incr"],
+  quads:pair("legs","upperleg-muscle"),
+  calves:pair("legs","lowerleg-muscle"),
+  softArms:[...pair("arms","upperarm-fat"),...pair("arms","lowerarm-fat")],
+  softLegs:[...pair("legs","upperleg-fat"),...pair("legs","lowerleg-fat")],
+  softFace:["head/head-fat-incr"],
+  softFemale:["macrodetails/universal-female-young-averagemuscle-maxweight"],
+  softMale:["macrodetails/universal-male-young-averagemuscle-maxweight"],
+};
+const sourceIds=[...vertices.map(v=>v.base),...order];
+const details=Object.entries(regions).map(([region,stems])=>{
+  const delta=new Map();
+  for(const stem of stems) {
+    const file=directory+stem+".target.gz";
+    assert.ok(local[file],file);
+    for(const line of gunzipSync(local[file]).toString().split("\n")) if(/^\d/.test(line)) {
+      const [id,x,y,z]=line.trim().split(/\s+/).map(Number);
+      if(!delta.has(id)) delta.set(id,new Vector3());
+      delta.get(id).add(new Vector3(.11*x,.105*y,.108*z));
+    }
+  }
+  const zero=new Vector3();
+  const read=id=>delta.get(id)??zero;
+  const fit=/^soft(Male|Female|Arms)$/.test(region) ? wristFit(read) : read;
+  return ["form:"+region,morph(sourceIds.map(fit))];
+});
+
 const blocks=[
+  ...details,
   ["position",Float32Array.from(attrs.position)],
   ["uv",Float32Array.from(attrs.uv)],
   ["skinIndex",Uint16Array.from(attrs.skinIndex)],
@@ -319,23 +391,5 @@ const header={
   format:"npc-training-1",
   credit:"MPFB base mesh, rig weights and shape targets (CC0), makehumancommunity/mpfb2@232321450cb8",
   vertices:order.length,skin:vertices.length,unit,
-  blocks:[],
 };
-let cursor=0;
-for(const [name,data] of blocks) {
-  header.blocks.push({name,type:data.constructor.name,length:data.length,offset:cursor});
-  cursor+=Math.ceil(data.byteLength/4)*4;
-}
-const json=Buffer.from(JSON.stringify(header));
-const head=Buffer.alloc(8);
-head.write("NPCB",0);
-head.writeUInt32LE(json.length,4);
-const pad=Buffer.alloc((4-json.length%4)%4);
-const payload=Buffer.concat(blocks.map(([,data])=>{
-  const bytes=Buffer.from(data.buffer,data.byteOffset,data.byteLength);
-  return Buffer.concat([bytes,Buffer.alloc((4-bytes.length%4)%4)]);
-}));
-const bytes=gzipSync(Buffer.concat([head,json,pad,payload]),{level:9});
-writeFileSync(new URL("training.bin",source),bytes);
-console.log({vertices:order.length,skin:vertices.length,triangles:indices.length/3,
-  followers:followers.map(m=>m.material.name+":"+m.geometry.attributes.position.count),bytes:bytes.length});
+writeAsset("training.bin",header,blocks);

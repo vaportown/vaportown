@@ -79,7 +79,20 @@ The fallback poster is a WebP capture of the initial frame at 696 × 608 scene p
 
 The source omits the skin under the suit. The [body importer](body.mjs) uses texture coordinates to match the exposed triangles to the MPFB base. It restores 2,688 missing quads and fits them to 122 shared vertices around the neck, upper arms and ankles. When the shape targets combine, the importer keeps neighboring rows on their original sides of the centerline. This prevents a small overlap at the back of the pelvis. The [fitting step](fit.mjs) blends the joint influences across the shoulders and hips. Both sets of proportions are artistic choices. The original covered shape is unknown. The shirt and jeans share positions, joint weights and motion with the form. Their seams follow coordinates on the resting body, as in the [NPC lineup](../../apps/web/src/npc/fitness-look.ts).
 
-The [NPC lineup importer](../npc-body.mjs) reads the same reference and writes [training.bin](../../apps/web/public/npc/training.bin) for the women and men in the lineup. Run `node scripts/npc-body.mjs <mpfb-folder>` with the files listed in [body.mjs](body.mjs) plus the male and muscle targets that the importer checks by SHA-256. It fits four shapes to the shared vertices: female, muscular female, male, and muscular male. The male shapes are moved so each joint keeps its place on the shared skeleton. The file stores the restored positions, joint weights, the three offsets per vertex, and the nearest body vertex for each other mesh, so eyes, hair, and the suit follow the change. The lineup paints the sports bra and spandex shorts on the restored body and shows the suit halves only where a tee, jacket, leggings, or layered shorts cover it.
+To rebuild [training.bin](../../apps/web/public/npc/training.bin) for the NPC lineup, run the following commands inside the subshell above, after the download loop. The [lineup importer](../npc-body.mjs) reads the flat folder and the matching MPFB archive. It checks the hashes before fitting the shapes.
+
+```sh
+curl -fL https://codeload.github.com/makehumancommunity/mpfb2/zip/232321450cb8f1090efb30dd70465c6749dc94d6 -o "$work/mpfb.zip"
+for file in \
+  universal-female-young-maxmuscle-averageweight.target.gz \
+  universal-male-young-maxmuscle-averageweight.target.gz
+do
+  curl -fL "$data/targets/macrodetails/$file" -o "$work/$file"
+done
+node scripts/npc-body.mjs "$work" "$work/mpfb.zip"
+```
+
+The importer fits four shapes to the shared skeleton and stores regional offsets for changes in build. Eyes, hair, and other attached meshes follow the nearest skin vertices. The [lineup](../../apps/web/src/npc/fitness-look.ts) combines a fitted base layer with separate garments. [Fit controls](../../apps/web/src/npc/fitness-size.ts) change the room at the bust, waist, and hips.
 
 A belt replaces a strip of denim. The belt shares the strip's boundary and follows the pelvis, with a raised middle and a separate buckle. Boots replace the feet at matching ankle boundaries. The bracelet follows cross sections of the forearm. The scarf still has its own chain. These rules avoid two moving surfaces competing for a waistband cell. They do not solve arbitrary garment collisions.
 
