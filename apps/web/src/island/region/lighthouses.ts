@@ -88,6 +88,7 @@ type Chart=Pick<WorldMap,"projection"|"position"|"lighthouses"|"revision">;
 export class Lighthouses extends T.Group {
   private readonly towers=new T.Mesh(new T.BufferGeometry(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   private readonly lamps=new Map<Station,T.Sprite>();
+  private readonly sites:{x:number;z:number;top:number}[]=[];
   private revision=-1;
   private x=Infinity;
   private z=Infinity;
@@ -96,10 +97,20 @@ export class Lighthouses extends T.Group {
     this.towers.castShadow=this.towers.receiveShadow=true;
     this.add(this.towers);
   }
-  private rebuild(x:number,z:number){
+  clearance(x:number,z:number,margin:number){
+    let floor=0;
+    for(const site of this.sites){
+      const d=Math.hypot(x-site.x,z-site.z);
+      if(d<margin+6)floor=Math.max(floor,site.top*(1-T.MathUtils.smoothstep(d,6,margin+6)));
+    }
+    return floor;
+  }
+  prepare(x:number,z:number){
+    if(this.revision===this.chart.revision && (x-this.x)**2+(z-this.z)**2<=500**2)return;
     this.x=x;this.z=z;this.revision=this.chart.revision;
     const p=this.chart.position(x,z),b=new Blocks();
-    const used:{x:number;z:number}[]=[];
+    const used=this.sites;
+    used.length=0;
     for(const lamp of this.lamps.values())lamp.visible=false;
     const place=(a:number,c:number,s?:Station)=>{
       if(!Number.isFinite(a+c) || (a-x)**2+(c-z)**2>6000**2 || used.some(u=>(u.x-a)**2+(u.z-c)**2<45**2))return;
@@ -110,7 +121,7 @@ export class Lighthouses extends T.Group {
         Math.max(ground,this.terrain.height(lot.x,lot.z)+lot.height):ground;
       if(!Number.isFinite(roof))return;
       const y=tower(b,a,c,ground,roof,s);
-      used.push({x:a,z:c});
+      used.push({x:a,z:c,top:y+2.35});
       if(!s)return;
       let lamp=this.lamps.get(s);
       if(!lamp){
@@ -139,7 +150,7 @@ export class Lighthouses extends T.Group {
   update(x:number,z:number,range:number,night:number,elapsed:number,eye:T.Vector3){
     this.visible=range<6500;
     if(!this.visible)return;
-    if(this.revision!==this.chart.revision || (x-this.x)**2+(z-this.z)**2>500**2)this.rebuild(x,z);
+    this.prepare(x,z);
     for(const [s,lamp] of this.lamps){
       if(!lamp.visible)continue;
       const p=lamp.position,d=p.distanceTo(eye);

@@ -30,6 +30,7 @@ export class Controls {
   private orbit=false;
   deck?: (x:number,z:number)=>number|undefined;
   obstacle?:(building:Building)=>number;
+  fixtureFloor?:(x:number,z:number,margin:number)=>number;
   private base=0;
   private lift=0;
   private following=false;
@@ -289,6 +290,7 @@ export class Controls {
   private clearance(x: number,z: number) {
     let floor=this.ground(x,z)+4;
     const margin=this.cruising ? 60 : 12;
+    if(this.fixtureFloor)floor=Math.max(floor,this.fixtureFloor(x,z,margin)+4);
     const include=(b: Building)=>{
       if (x<b.minX-margin || z<b.minZ-margin || x>b.maxX+margin || z>b.maxZ+margin) return;
       const d=Math.sqrt(distanceSquared(b,x,z));

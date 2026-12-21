@@ -11,8 +11,10 @@ import type { City } from "../../apps/web/src/island/region/blocks.ts";
 const city = {
   pending: 0,
   terrain: {height: () => 14},
+  // The renderer replaces the low survey shell with a 120 m landmark.
+  obstacle: (home: {height:number}) => home.height+100,
   nearby: (x: number, z: number) => [{home: {
-    minX: x - 4, maxX: x + 4, minZ: z - 4, maxZ: z + 4, height: 120,
+    minX: x - 4, maxX: x + 4, minZ: z - 4, maxZ: z + 4, height: 20,
   }, y: 14}],
 } as unknown as City;
 const weather = {

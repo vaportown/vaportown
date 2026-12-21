@@ -147,6 +147,10 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     const group=new T.Group();
     const waterfront=new Waterfront(terrain,roads,buildings,world);
     const lights=new Lighthouses(terrain,buildings,detailMap);
+    controls.fixtureFloor=(x,z,margin)=>{
+      lights.prepare(controls.x,controls.z);
+      return lights.clearance(x,z,margin);
+    };
     group.add(earth,city,traffic,trails,waterfront,lights);
     if(transit)group.add(transit);
     if(!world) group.add(landmarks(ground,city.lights));

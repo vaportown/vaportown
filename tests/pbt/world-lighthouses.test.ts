@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import * as T from "three";
 import {signal,stations} from "../../apps/web/src/island/region/light-stations.ts";
+import {Controls} from "../../apps/web/src/island/region/controls.ts";
 import {bridgeSupport} from "../../apps/web/src/island/region/landmarks.ts";
 import {project} from "../../apps/web/src/island/region/coordinates.ts";
 import {bayLantern,Lighthouses} from "../../apps/web/src/island/region/lighthouses.ts";
@@ -70,4 +71,27 @@ test("charted towers survive a tile refresh and duplicate POIs without restartin
   assert.equal(size(),0);
   assert.equal(lens.visible,false);
   assert.equal(map.lighthouses.length,0);
+});
+
+test("maximum zoom clears the lantern even before the footprint arrives",()=>{
+  const map=new WorldMap(),s=stations[0]!,p=project(s.lon,s.lat);
+  const terrain={height:()=>39};
+  const tower=new Lighthouses(terrain,map.buildings,map);
+  const ownerDocument=Object.assign(new EventTarget(),{defaultView:new EventTarget(),querySelector:()=>null});
+  const canvas=Object.assign(new EventTarget(),{ownerDocument,style:{},clientHeight:640}) as unknown as HTMLCanvasElement;
+  const camera=new T.PerspectiveCamera(50,1);
+  const controls=new Controls(canvas,camera,terrain,map.roads,map.buildings);
+  Object.assign(controls,p,{range:14,pitch:Math.PI/2,y:44});
+  controls.fixtureFloor=(x,z,margin)=>{
+    tower.prepare(controls.x,controls.z);
+    return tower.clearance(x,z,margin);
+  };
+  for(let i=0;i<24;i++){
+    controls.yaw=i*Math.PI/12;
+    controls.update(1/60);
+    assert.ok(camera.position.y>=s.focal+6);
+    assert.ok(camera.position.y<s.focal+8);
+  }
+  assert.equal(tower.clearance(p.x+24,p.z,12),0);
+  controls.dispose();
 });

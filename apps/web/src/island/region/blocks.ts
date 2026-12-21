@@ -60,7 +60,9 @@ export class City extends T.Group {
     return this.spans.some(c=>c.omit?.(h));
   }
   obstacle(b:Building){
-    if(this.replaced(b))return 0;
+    // Suppressing duplicate architecture must not remove the mapped
+    // height from the camera's collision checks.
+    if(this.spans.some(c=>c.omit?.(b)))return 0;
     if(!this.world && towerSite(b))return salesforceHeight;
     if(this.detailMap)b=this.detailMap.district.style(b);
     const p=this.world?.position(b.x,b.z)??inverse(b.x,b.z);
