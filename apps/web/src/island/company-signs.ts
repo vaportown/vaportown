@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { Ground } from "./ground";
-import { companyColor, companyName, offices, officeSites, standing } from "./offices";
+import { paintSign, logo } from "./company-art";
+import { companyName, offices, officeSites, standing } from "./offices";
 
 // One texture array keeps lettering from bleeding into adjacent signs at
 // distant mip levels. Make the lettering once, independently of frame rate.
@@ -23,7 +24,8 @@ export class CompanySigns {
     gl.uniform1i(sampler, 15);
     gl.activeTexture(gl.TEXTURE15);
     const target = gl.TEXTURE_2D_ARRAY;
-    gl.bindTexture(target, gl.createTexture());
+    const texture = gl.createTexture();
+    gl.bindTexture(target, texture);
     const canvas = document.createElement("canvas");
     canvas.width = 384;
     canvas.height = 80;
@@ -32,19 +34,21 @@ export class CompanySigns {
     gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(target, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(target, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = "bold 56px system-ui";
-    offices.forEach((_, i) => {
-      ctx.fillStyle = "#17232c";
-      ctx.fillRect(0, 0, 384, 80);
-      ctx.fillStyle = companyColor(i);
-      ctx.fillRect(3, 3, 378, 74);
-      ctx.fillStyle = "#fff8e7";
-      ctx.fillText(companyName(i), 192, 38, 350);
+    const upload = (i: number, icon?: HTMLImageElement) => {
+      paintSign(ctx, offices[i]!.name, companyName(i), icon);
       gl.texSubImage3D(target, 0, 0, 0, i, 384, 80, 1, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-    });
+    };
+    offices.forEach((_, i) => upload(i));
     gl.generateMipmap(target);
+    void Promise.all(offices.map(o => logo(o.name))).then(images => {
+      if (gl.isContextLost() || !gl.isTexture(texture)) return;
+      const active = gl.getParameter(gl.ACTIVE_TEXTURE);
+      gl.activeTexture(gl.TEXTURE15);
+      gl.bindTexture(target, texture);
+      images.forEach((image, i) => { if (image) upload(i, image); });
+      gl.generateMipmap(target);
+      gl.activeTexture(active);
+    });
   }
 
   draw(field: Ground, urban: Int32Array) {

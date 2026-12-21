@@ -21,7 +21,7 @@ try {
     const page = await ctx.newPage();
     page.on("pageerror", err => errors.push(err.message));
     await page.setViewportSize({ width, height });
-    await page.goto(new URL(`/world/?city=${city}&size=${size}&seed=1&hold=1`,base).href);
+    await page.goto(new URL(`/world/?city=${city}&map=workshop&size=${size}&seed=1&hold=1`,base).href);
     await page.waitForSelector("body.ready", { timeout: 60000 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     return page;

@@ -18,7 +18,7 @@ try {
     const errors = [];
     const page = await browser.newPage({ viewport: {width, height}, hasTouch: width < 500 });
     page.on("pageerror", err => { errors.push(err.message); console.error(err.message); });
-    const url = new URL("/world/?city=san-francisco&size=1024&hold=1&seed=1", base);
+    const url = new URL("/world/?city=san-francisco&map=workshop&size=1024&hold=1&seed=1", base);
     const ready = () => page.waitForSelector("body.ready #city-life:not([hidden])", { timeout: 60000 });
     const click = selector => page.locator(selector).click({timeout:12000});
     const shot = async name => {
@@ -39,14 +39,10 @@ try {
     const first = await sample();
     assert.ok(first.city.population > 10000 && first.city.drones >= 64);
     console.log(width, "start", first.city.population, "residents");
-    const pins = page.locator("[data-office].visible");
-    assert.ok(await pins.count() >= (width < 500 ? 2 : 5));
-    await click("#names");
-    await page.waitForSelector("#company-pins[hidden]", {state:"attached"});
-    await click("#names");
-    const chosen = await pins.first().innerText();
-    await pins.first().click();
-    assert.ok((await page.locator("#focus-card").innerText()).includes(chosen));
+    assert.equal(await page.locator("#company-pins, #names").count(), 0);
+    await click("#companies");
+    await click('[data-address="2"]');
+    assert.match(await page.locator("#focus-card").innerText(), /Salesforce/);
     await click("#street");
     await shot("door");
     await click("#stop-shot");

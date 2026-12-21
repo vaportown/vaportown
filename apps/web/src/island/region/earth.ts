@@ -1,0 +1,380 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import * as THREE from "three";
+import { density, district } from "./districts";
+import type { Roads } from "./roads";
+import type { Terrain } from "./terrain";
+
+// Concentric square meshes. Each ring doubles the cell size and only moves
+// by whole groups of eight cells. This keeps samples fixed as the eye moves.
+// The finer ring's centre may be offset by -4, 0, or 4 parent cells per axis.
+const radius = 64, side = radius * 2 + 1, snap = 8;
+const anchor = (x: number, spacing: number) => Math.round(x / (snap * spacing)) * (snap * spacing);
+
+function topology(dx: number, dz: number, solid: boolean) {
+  const indices: number[] = [];
+  function index(x: number, z: number) {
+    // Collapse odd edge vertices onto even neighbours. A single edge in the
+    // coarse ring touches a single edge here, including at a steep shoreline.
+    if (Math.abs(z) === radius && x % 2) x--;
+    if (Math.abs(x) === radius && z % 2) z--;
+    return (z + radius) * side + x + radius;
+  }
+  for (let z = -radius; z < radius; z++) {
+    for (let x = -radius; x < radius; x++) {
+      if (!solid && Math.max(Math.abs(x + .5 - dx), Math.abs(z + .5 - dz)) < radius / 2) continue;
+      const a = index(x, z), b = index(x + 1, z), c = index(x, z + 1), d = index(x + 1, z + 1);
+      // Both southeast edges collapse away from this corner. The usual
+      // diagonal would skip the interior vertex and cut across its height.
+      if (x === radius - 1 && z === radius - 1) indices.push(a, c, d, a, d, b);
+      else {
+        if (a !== b && a !== c && b !== c) indices.push(a, c, b);
+        if (d !== b && d !== c && b !== c) indices.push(c, d, b);
+      }
+    }
+  }
+  return new THREE.Uint16BufferAttribute(indices, 1);
+}
+
+class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
+  private readonly positions = new THREE.BufferAttribute(new Float32Array(side * side * 3), 3);
+  private readonly normals = new THREE.BufferAttribute(new Float32Array(side * side * 3), 3);
+  private readonly cover = new THREE.BufferAttribute(new Float32Array(side * side), 1);
+  private cx = NaN;
+  private cz = NaN;
+
+  constructor(readonly spacing: number, material: THREE.MeshLambertMaterial) {
+    super(new THREE.BufferGeometry(), material);
+    this.geometry.setAttribute("position", this.positions.setUsage(THREE.DynamicDrawUsage));
+    this.geometry.setAttribute("normal", this.normals.setUsage(THREE.DynamicDrawUsage));
+    this.geometry.setAttribute("cover", this.cover.setUsage(THREE.DynamicDrawUsage));
+    this.frustumCulled = false;
+    this.receiveShadow = true;
+  }
+
+  move(terrain: Terrain, cx: number, cz: number, index: THREE.BufferAttribute, urban: Uint8Array) {
+    if (this.cx === cx && this.cz === cz) {
+      this.geometry.setIndex(index);
+      return;
+    }
+    this.cx = cx;
+    this.cz = cz;
+    for (let row = -radius, i = 0; row <= radius; row++) {
+      const z = cz + row * this.spacing;
+      for (let col = -radius; col <= radius; col++, i++) {
+        const x = cx + col * this.spacing;
+        const h = terrain.height(x, z);
+        this.positions.setXYZ(i, x, h, z);
+        // District lookup is shared across rings and independent of view.
+        let value = 0;
+        if (h > 0) {
+          const u = Math.round(x / 100), v = Math.round(z / 100);
+          const key = (v + 1040) * 1921 + u + 800;
+          value = urban[key]!;
+          if (!value) {
+            value = Math.round(density(u * 100, v * 100) * 254) + 1;
+            urban[key] = value;
+          }
+        }
+        this.cover.setX(i, Math.max(0, value - 1) / 254);
+      }
+    }
+    // Compute normals even inside the hole. It can shift four cells without
+    // this ring moving, exposing vertices that the previous index skipped.
+    for (let row = 0, i = 0; row < side; row++) {
+      for (let col = 0; col < side; col++, i++) {
+        const left = col ? i - 1 : i, right = col + 1 < side ? i + 1 : i;
+        const up = row ? i - side : i, down = row + 1 < side ? i + side : i;
+        const nx = (this.positions.getY(left) - this.positions.getY(right)) / (right - left);
+        const nz = (this.positions.getY(up) - this.positions.getY(down)) * side / (down - up);
+        const k = 1 / Math.sqrt(nx*nx + nz*nz + this.spacing*this.spacing);
+        this.normals.setXYZ(i, nx*k, this.spacing*k, nz*k);
+      }
+    }
+    this.positions.needsUpdate = this.cover.needsUpdate = this.normals.needsUpdate = true;
+    this.geometry.setIndex(index);
+  }
+}
+
+const noise = /* glsl */ `
+  float hash2(vec2 p) {
+    vec3 q = fract(p.xyx * vec3(.1031,.1030,.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+  float field(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3. - 2. * f);
+    float n = mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),
+                  mix(hash2(i+vec2(0.,1.)),hash2(i+1.),f.x),f.y);
+    // Drop subpixel detail before it aliases as the camera moves.
+    return mix(n, .5, smoothstep(.3, 1., length(fwidth(p))));
+  }
+`;
+
+// The geometry rings are intentionally sparse at altitude. Retain the coast,
+// drainage, and actual street network in one map sampled by both surfaces.
+// At 62.5 m/texel the whole region fits the 4096 texture limit. Process short
+// strips on successive frames, keeping one strip of road objects at a time.
+const stride = 62.5, width = 3072, rows = 3584;
+export function* cartography(t: Terrain, roads: Roads) {
+  const data = new Uint8ClampedArray(4*width*rows);
+  const bands = [new Float32Array(width), new Float32Array(width), new Float32Array(width)];
+  const x0 = -80000 + stride/2, z0 = -104000 + stride/2;
+  for (let j = -1; j <= rows; j++) {
+    const south = bands[(j+3)%3]!;
+    const z = z0 + stride*Math.max(0,Math.min(rows-1,j));
+    for (let i = 0; i < width; i++) south[i] = t.height(x0+i*stride,z);
+    if (j < 1) continue;
+    const north = bands[(j+1)%3]!, line = bands[(j+2)%3]!;
+    for (let i = 0, k = (j-1)*width*4; i < width; i++, k+=4) {
+      const h = line[i]!;
+      if (h <= 0) continue;
+      const w = line[Math.max(0,i-1)]!, e = line[Math.min(width-1,i+1)]!;
+      const n = north[i]!, s = south[i]!;
+      // Low northwest light picks out ridges. North aspects and concave
+      // slopes retain more moisture than sunlit spurs and exposed summits.
+      data[k] = 126 + 2.55*(e-w) + 1.95*(s-n);
+      // Reserve the top of the aspect channel for mapped SF parks.
+      const x = x0+i*stride, y = z0+(j-1)*stride;
+      const park = x > -10500 && x < 5000 && y > -4000 && y < 11000 &&
+        (district(x,y)?.style === "park" || (Math.abs(x+3054)<132 && Math.abs(y-2625)<90));
+      data[k+1] = park ? 255 : Math.min(224,125 + 1.72*(s-n) + 3.6*(n+s+e+w-4*h));
+      data[k+3] = 255;
+    }
+    if (!(j%16)) yield;
+  }
+
+  // Integrate length per unit area, splatting each short line piece to four
+  // neighbouring pixels. Mipmaps give us the local density at block scale.
+  for (let z = -104000; z < 120000; z += 1024) {
+    const batch = roads.query(-80000,z,112000,z+1024);
+    for (const r of batch) {
+      const mid = (r.z1+r.z2)*.5;
+      if (mid<z || mid>=z+1024 || r.kind==="path") continue;
+      const dx = r.x2-r.x1, dz = r.z2-r.z1;
+      const length = Math.hypot(dx,dz)/stride, count = Math.ceil(length*2);
+      const weight = length/count * (r.kind==="motorway" ? 440 : r.kind==="arterial" ? 243 : r.width*15);
+      for (let i = 0; i < count; i++) {
+        const p = (i+.5)/count;
+        const x = (r.x1+dx*p-x0)/stride, y = (r.z1+dz*p-z0)/stride;
+        const col = Math.floor(x), row = Math.floor(y);
+        if (col<0 || col>=width-1 || row<0 || row>=rows-1) continue;
+        const a = x-col, b = y-row;
+        const k = 4*(row*width+col)+2, l = k+4*width;
+        data[k] = data[k]! + weight*(1-a)*(1-b);
+        data[k+4] = data[k+4]! + weight*a*(1-b);
+        data[l] = data[l]! + weight*(1-a)*b;
+        data[l+4] = data[l+4]! + weight*a*b;
+      }
+    }
+    yield;
+  }
+  const texture = new THREE.DataTexture(new Uint8Array(data.buffer),width,rows);
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const regional = /* glsl */ `
+  uniform sampler2D relief;
+  uniform float overview;
+  vec2 mapUv(vec2 p) { return (p+vec2(80000.,104000.))/vec2(192000.,224000.); }
+  vec3 cartography(vec2 p) {
+    vec2 uv = mapUv(p);
+    vec4 fine = texture2D(relief,uv);
+    vec4 broad = textureLod(relief,uv,2.4);
+    float h = fine.r / max(.04,fine.a);
+    float aspect = fine.g / max(.04,fine.a);
+    float edge = min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
+    float coast = smoothstep(.32,.68,fine.a)*step(.0,edge);
+    float rain = 1. - smoothstep(-24000.,15000.,p.x-.45*p.y);
+    float grain = field(mat2(.84,.54,-.54,.84)*p/430.);
+    float wet = smoothstep(.42,.87,aspect+.30*rain-.085+.12*(grain-.5));
+    vec3 meadow = mix(vec3(.59,.423,.193),vec3(.12,.237,.112),wet);
+    vec3 hill = meadow * (.29+1.32*h) * (.92+.16*grain);
+    float density = smoothstep(.065,.33,broad.b);
+    vec3 block = mix(vec3(.19,.21,.195),vec3(.545,.492,.40),fine.b);
+    block *= .58+.78*h;
+    vec3 land = mix(hill,block,density);
+    float parks = smoothstep(.885,.965,aspect);
+    land = mix(land,vec3(.083,.192,.081)*(.53+grain+.27*h),parks);
+    float arterial = smoothstep(.76,.99,fine.b);
+    land = mix(land,vec3(.87,.74,.54),.46*arterial);
+    float estuary = smoothstep(-14000.,-2000.,p.x);
+    float shallows = textureLod(relief,uv,5.).a;
+    vec3 sea = mix(vec3(.012,.077,.147),vec3(.018,.146,.181),estuary);
+    sea += vec3(.016,.091,.048)*shallows + vec3(.011,.062,.039)*broad.a;
+    sea *= .91+.18*field(p/3200.);
+    sea = mix(sea,vec3(.84,.75,.56),.72*smoothstep(.39,.97,fine.b));
+    return mix(sea,land,coast);
+  }
+`;
+
+class Survey {
+  private jobs?: ReturnType<typeof cartography>;
+  private readonly relief = { value: null as THREE.DataTexture | null };
+  private readonly blend = { value: 0 };
+
+  constructor(t: Terrain, roads?: Roads) {
+    if (roads) this.jobs = cartography(t,roads);
+  }
+
+  get ready() { return !!this.relief.value; }
+
+  update(range: number) {
+    if (!this.relief.value && this.jobs) {
+      const end = performance.now() + (range > 4000 ? 12 : 3);
+      do {
+        const job = this.jobs.next();
+        if (job.done) {
+          this.relief.value = job.value;
+          break;
+        }
+      } while (performance.now() < end);
+    }
+    this.blend.value = this.relief.value ? THREE.MathUtils.smoothstep(range,2200,7600) : 0;
+  }
+
+  shade(shader: Parameters<THREE.Material["onBeforeCompile"]>[0], position: string) {
+    shader.uniforms.relief = this.relief;
+    shader.uniforms.overview = this.blend;
+    shader.fragmentShader = noise + regional + shader.fragmentShader.replace("#include <opaque_fragment>", `
+      if (overview > 0.) outgoingLight = mix(outgoingLight,cartography(${position}.xz),overview);
+      #include <opaque_fragment>
+    `);
+  }
+}
+
+function ground(survey: Survey) {
+  const material = new THREE.MeshLambertMaterial();
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = "attribute float cover; varying vec4 vGround; varying vec3 vSlope;\n" +
+      shader.vertexShader.replace("#include <begin_vertex>", `
+        #include <begin_vertex>
+        vGround = vec4(position, cover);
+        vSlope = normal;
+      `);
+    shader.fragmentShader = "varying vec4 vGround; varying vec3 vSlope;\n" +
+      shader.fragmentShader.replace("#include <color_fragment>", `
+        vec2 p = vGround.xz;
+        float h = vGround.y;
+        // Ocean-facing slopes and north-facing ravines keep more vegetation.
+        float wet = .50 * field(p / 1200.) + .32 * field(p / 150.) +
+          .18 * field(p / 37.) - .48 * vSlope.z - .26 * vSlope.x;
+        float gold = smoothstep(.33, .65, .95 - wet + .16 * smoothstep(8000., 50000., p.x));
+        vec3 grass = mix(vec3(.078,.175,.093), vec3(.55,.393,.157), gold);
+        vec3 rock = vec3(.31,.258,.215);
+        vec3 soil = mix(grass, rock, 1. - smoothstep(.62,.88,vSlope.y));
+        vec3 shore = mix(vec3(.64,.52,.34),vec3(.215,.275,.127),field(p/320.));
+        soil = mix(shore, soil, smoothstep(0.,7.,h));
+        // Neighbourhood garden courtyards. Align Alamo Square to its four
+        // surveyed corners on Scott, Fulton, Steiner, and Hayes.
+        vec2 local = mat2(.9873,.1597,-.1597,.9873) * (p - vec2(-3054.25,2624.75));
+        vec2 edge = abs(local) - vec2(139.,97.);
+        float alamo = 1. - smoothstep(-2.,1.,max(edge.x,edge.y));
+        float vegetation = .63*field(p/22.)+.37*field(p/9.);
+        float yard = smoothstep(.43,.67,vegetation) * (1. - smoothstep(.54,.99,vGround.w));
+        vec3 lawn = mix(vec3(.057,.155,.06), vec3(.26,.398,.12),vegetation);
+        vec3 block = mix(vec3(.27,.265,.245),vec3(.485,.42,.345),field(p/96.));
+        vec3 land = mix(soil,mix(block,lawn,yard),smoothstep(.015,.63,vGround.w));
+        // Procedural gravel walks around the lawn and over the crest.
+        vec2 q = abs(local);
+        float border = abs(length(max(q-vec2(100.,56.),0.))-30.);
+        float walk = min(border,abs(local.y-.45*local.x-12.*sin(.028*local.x)));
+        float path = (1.-smoothstep(1.,2.2,walk)) * (1.-smoothstep(1.5,7.,length(fwidth(p))));
+        land = mix(land,mix(lawn,vec3(.61,.512,.367),path),alamo);
+        float detail = 1. - smoothstep(.25,2.,length(fwidth(p)));
+        float grain = detail * (field(p / 1.8) - .5);
+        diffuseColor.rgb *= land * (.86 + .28 * field(p / 21.) + .14 * grain);
+      `);
+    survey.shade(shader,"vGround");
+  };
+  return material;
+}
+
+function ocean(time: THREE.IUniform<number>, survey: Survey) {
+  const material = new THREE.MeshBasicMaterial();
+  material.onBeforeCompile = shader => {
+    shader.uniforms.waveTime = time;
+    shader.vertexShader = "varying vec3 vSea;\n" +
+      shader.vertexShader.replace("#include <begin_vertex>", `
+        #include <begin_vertex>
+        vSea = position;
+      `);
+    shader.fragmentShader = "uniform float waveTime; varying vec3 vSea;\n" +
+      shader.fragmentShader.replace("#include <color_fragment>", `
+        vec2 p = vSea.xz;
+        vec3 eye = normalize(cameraPosition - vSea);
+        float scale = length(fwidth(p));
+        float close = 1. - smoothstep(.3, 3., scale);
+        float t = waveTime;
+        vec2 swell = vec2(field(p / 24. + vec2(.1*t,0.)), field(p / 32. - .08*t)) - .5;
+        vec2 chop = vec2(field(p / 2. + vec2(.5*t,0.)), field(p / 2.6 - .4*t)) - .5;
+        vec2 waves = swell * (1. - smoothstep(4., 32., scale)) + close * chop;
+        vec3 n = normalize(vec3(.14*waves.x, 1., .14*waves.y));
+        float fresnel = pow(1. - clamp(dot(n,eye),0.,1.), 3.);
+        float bay = smoothstep(-14000., -1000., p.x) * smoothstep(-30000., 0., p.y);
+        vec3 deep = mix(vec3(.018,.109,.182), vec3(.034,.207,.212),bay);
+        deep *= .84 + .24 * field(p / 2400.) + .18 * field(p / 340.);
+        vec3 water = mix(deep, vec3(.55,.72,.82), .08 + .81 * fresnel);
+        vec3 sun = normalize(vec3(-.75,1.,.55));
+        float glint = pow(max(0.,dot(reflect(-eye,n),sun)), 225.);
+        diffuseColor.rgb = water + vec3(1.,.79,.49) * glint;
+      `);
+    survey.shade(shader,"vSea");
+  };
+  const geometry = new THREE.PlaneGeometry(800_000, 800_000, 128, 128);
+  geometry.rotateX(-Math.PI / 2);
+  return new THREE.Mesh(geometry, material);
+}
+
+export class Earth extends THREE.Group {
+  private readonly rings: Ring[] = [];
+  private readonly time = { value: 0 };
+  private readonly urban = new Uint8Array(1921 * 2241);
+  private readonly indices = new Map<number, THREE.BufferAttribute>();
+
+  private readonly survey: Survey;
+
+  constructor(private readonly terrain: Terrain, roads?: Roads) {
+    super();
+    this.survey = new Survey(terrain,roads);
+    const material = ground(this.survey);
+    for (let spacing = 2.5; spacing <= 5120; spacing *= 2) {
+      const ring = new Ring(spacing, material);
+      this.rings.push(ring);
+      this.add(ring);
+    }
+    this.add(ocean(this.time,this.survey));
+  }
+
+  get overviewReady() { return this.survey.ready; }
+
+  update(x: number, z: number, range: number) {
+    this.survey.update(range);
+    this.time.value = performance.now() / 1000;
+    let solid = true;
+    for (const ring of this.rings) {
+      const step = ring.spacing;
+      const span = step * radius;
+      // The outer limit sits beyond the local fog and the camera far plane.
+      ring.visible = span >= range * .25 && span <= Math.max(80_000, range * 14);
+      if (!ring.visible) continue;
+      const cx = anchor(x, step), cz = anchor(z, step);
+      const dx = (anchor(x, step / 2) - cx) / step;
+      const dz = (anchor(z, step / 2) - cz) / step;
+      const key = solid ? 100 : dx + dz * 10;
+      let index = this.indices.get(key);
+      if (!index) {
+        index = topology(dx, dz, solid);
+        this.indices.set(key, index);
+      }
+      ring.move(this.terrain, cx, cz, index, this.urban);
+      solid = false;
+    }
+  }
+}

@@ -20,7 +20,7 @@ export const offices = [
   { name: "Anthropic", address: "300 Howard St", area: "Financial District/South Beach", status: "planned",
     lon: -122.394525894, lat: 37.789916951, base: 0, dx: 64, dz: 32,
     note: "A headquarters move is expected in 2027.", source: "https://www.sfchronicle.com/realestate/article/anthropic-office-lease-22192053.php" },
-  { name: "181 Fremont", address: "181 Fremont St", area: "Financial District/South Beach", status: "lease",
+  { name: "Perplexity", address: "181 Fremont St", area: "Financial District/South Beach", status: "lease",
     lon: -122.395345839, lat: 37.789592307, base: 0, dx: 64, dz: 16,
     note: "Shared tower. Mercor and Anthropic registered here. Perplexity signed a sublease.", source: "https://www.sfchronicle.com/realestate/article/amazon-leaving-sf-office-22156355.php" },
   { name: "Google", address: "345 Spear St", area: "Financial District/South Beach", status: "observed",

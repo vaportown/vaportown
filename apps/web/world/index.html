@@ -28,7 +28,6 @@
         role="img"
         aria-label="A voxel island with weather and animals. Drag or use the arrow keys to turn. Use W, A, S, and D to travel, plus and minus to zoom, and Home to return to the start. With a tool chosen, press Enter to use it at the center."
       ></canvas>
-      <nav id="company-pins" aria-label="Offices in view" hidden></nav>
       <button class="pane" id="bay" hidden>Bay city <small></small><progress max="8" value="1" aria-label="Bay development"></progress></button>
       <section class="pane" id="facts" aria-label="Island">
         <header>
@@ -41,11 +40,7 @@
         <button id="to-sf" hidden>Visit San Francisco <span>›</span></button>
         <div id="company-tools" hidden>
           <button id="companies" aria-haspopup="dialog" aria-keyshortcuts="C">Companies <span id="sites"></span></button>
-          <button id="names" aria-label="Show company names" aria-pressed="true" title="Show company names">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-              <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3L21 21"/>
-            </svg>
-          </button>
+          <button id="to-region" hidden>Bay Area</button>
         </div>
         <button id="worksite" type="button" hidden>
           <span id="skyline"></span>
@@ -351,6 +346,58 @@
         <form method="dialog"><button>Close</button></form>
       </dialog>
     </main>
+    <section id="region" aria-label="Bay Area" hidden>
+      <canvas id="panorama" tabindex="0" aria-label="Bay Area in metres. Drag to travel, Shift-drag to orbit, and scroll to zoom. Press Home for the skyline."></canvas>
+      <nav id="region-top" aria-label="Explore the bay">
+        <button id="places" aria-haspopup="dialog" aria-keyshortcuts="M">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M16.8 6.6 13.3 13.3 7 17l3.4-6.6Z" fill="currentColor"/>
+          </svg>
+          <span><small>Bay Area · Atlas</small><strong id="locality">San Francisco</strong></span>
+        </button>
+        <button id="firms" aria-haspopup="dialog" aria-keyshortcuts="C">Companies</button>
+        <button id="workshop" title="Build, drive, and set city policy in the compact city">Workshop</button>
+      </nav>
+      <div id="scale-legend"><span id="metres"></span><small id="road-label"></small></div>
+      <div id="region-camera">
+        <button id="zoom-in" aria-label="Zoom in">+</button>
+        <button id="zoom-out" aria-label="Zoom out">−</button>
+        <button id="skyline-home" aria-label="Return to the skyline" title="Home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M2 21h20M4 21V10h5m0 11V4h6v17m0-8h5v8M12 4V1"/>
+          </svg>
+        </button>
+      </div>
+      <div id="region-bottom">
+        <button id="incident" hidden></button>
+        <nav aria-label="Bay Area controls">
+          <button id="glide" aria-pressed="false">Cruise</button>
+          <button id="circle" aria-pressed="false">Orbit</button>
+          <button id="hazards" aria-haspopup="dialog">Events</button>
+          <button id="region-pause">Pause</button>
+          <button id="region-speed" title="Change speed">1×</button>
+        </nav>
+      </div>
+      <dialog id="gazetteer" aria-labelledby="list-title">
+        <header><h2 id="list-title">Bay Area</h2><button id="list-close">Done</button></header>
+        <input id="find-place" type="search" autocomplete="off" placeholder="Find a place" aria-label="Search destinations" />
+        <div id="region-list"></div>
+        <p id="list-empty" hidden>No results. Try a different name.</p>
+      </dialog>
+      <dialog id="hazard-menu" aria-labelledby="event-title">
+        <header><h2 id="event-title">City events</h2><button id="event-close">Done</button></header>
+        <p id="city-pulse"></p>
+        <label><input type="checkbox" id="recurring" checked /> Repeat events while exploring a city</label>
+        <p id="recovery"></p>
+        <div id="triggers">
+          <button data-event="wildfire">Wildfire</button>
+          <button data-event="flood">Storm surge</button>
+          <button data-event="quake">Earthquake</button>
+        </div>
+        <p>Start an event on the block in view. Watch the crews clear debris and reinforce new structures. Set the crew budget in Workshop under City life.</p>
+        <button id="find-event" hidden>Visit recovery site</button>
+      </dialog>
+    </section>
     <script type="module" src="/src/island/main.ts"></script>
   </body>
 </html>
