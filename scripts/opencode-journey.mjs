@@ -52,7 +52,33 @@ async function follow(browser, phone) {
     const hero = page.locator(".hero-panel .hero-sub");
     assert.deepEqual(await hero.locator(".harness-name").allTextContents(),
       ["Claude Code", "Codex", "Antigravity", "OpenCode"]);
-    assert.match(await hero.innerText(), /subscriptions for Claude Code, Codex, and Antigravity\. Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter\./);
+    assert.equal((await hero.innerText()).replace(/\s+/g, " ").trim(), "Work with Claude Code, Codex, Antigravity, and OpenCode side by side.");
+    await page.evaluate(() => document.fonts.ready);
+    const actions = await page.locator(".hero-panel .home-grid").evaluate(root => {
+      const problems = [];
+      const selectors = [".home-text-action", ".cta-row .btn", ".setup-request summary", ".setup-request .code-copy", ".btn-primary"];
+      for (const selector of selectors) {
+        const control = root.querySelector(selector);
+        if (!control) {
+          problems.push([selector, "missing"]);
+          continue;
+        }
+        const style = getComputedStyle(control);
+        const box = control.getBoundingClientRect();
+        if (!style.fontFamily.includes("IBM Plex Sans")) problems.push([selector, "face", style.fontFamily]);
+        if (style.textDecorationLine.includes("underline")) problems.push([selector, "underline"]);
+        if (box.height < 44 || box.width < 44) problems.push([selector, "size", box.width, box.height]);
+        if (box.right > innerWidth + 1 || box.left < -1) problems.push([selector, "off screen"]);
+      }
+      const preview = root.querySelector(".setup-request summary").getBoundingClientRect();
+      const copy = root.querySelector(".setup-request .code-copy").getBoundingClientRect();
+      if (copy.left < preview.right + 6 && copy.top < preview.bottom) {
+        problems.push(["prompt controls need a gap", copy.left - preview.right]);
+      }
+      if (Math.abs(preview.height - copy.height) > 1 || copy.height > 46) problems.push(["prompt actions wrapped"]);
+      return problems;
+    });
+    assert.deepEqual(actions, []);
     const icon = hero.locator('img[src="/marks/opencode.svg"]');
     await icon.evaluate(node => node.decode());
     assert.ok(await icon.isVisible());

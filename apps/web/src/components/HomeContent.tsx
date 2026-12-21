@@ -33,10 +33,12 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
             </div>
             <div className="hero-claim-col">
               <div className="cta-row">
-                <a href="#menu" className="btn">See how it works <NerdGlyph name="chevronDown" size="sm" /></a>
-                <a href="/harness" className="sl-link">Explore the CLI →</a>
+                <a href="#menu" className="btn" data-type="reading">See how it works <NerdGlyph name="chevronDown" size="sm" /></a>
+                <a href="/harness" className="home-text-action" data-type="reading">
+                  Explore the CLI <NerdGlyph name="arrowRight" size="sm" />
+                </a>
               </div>
-              <p className="ps-note home-platforms">{HOME.terms} {HOME.planned}</p>
+              <p className="ps-note home-platforms">{HOME.terms}</p>
             </div>
           </div>
           {overview && <div className="home-demo">{overview}</div>}
@@ -97,6 +99,7 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
             <a href="/pricing" className="sl-link">See pricing →</a>
             <a href={REPOS.vapor} className="sl-link">Source on GitHub · FSL-1.1-MIT</a>
           </div>
+          <p className="ps-note home-platforms">{HOME.planned}</p>
         </div>
       </section>
 

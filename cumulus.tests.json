@@ -9082,8 +9082,17 @@
     "cli.opencode-hero": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter.",
-      "after": "Run OpenCode in the CLI on any spare subscription.",
+      "before": "Work with Claude Code, Codex, Antigravity, and OpenCode side by side.",
+      "after": "Share subscriptions across Claude Code, Codex, Antigravity, and OpenCode.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-terminal-hero": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Start Claude Code, Codex, Antigravity, or OpenCode right from your project folder.",
+      "after": "Start OpenCode with an unused Codex subscription.",
       "expect": [
         "cli.opencode"
       ]

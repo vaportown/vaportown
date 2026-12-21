@@ -1284,7 +1284,8 @@
       "mentions": [
         "vapor opencode",
         "OpenCode with Ollama or OpenRouter",
-        "Run OpenCode in the CLI",
+        "and OpenCode side by side",
+        "or OpenCode right from your project folder",
         "Run OpenCode locally with Ollama",
         "local Ollama model",
         "OpenCode runs outside the subscription pool",

@@ -167,7 +167,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           ...cli,
           "## Start your first session",
           "",
-          CLI.start + " " + TOUR.terminal,
+          CLI.start + " " + CLI.switching + " " + TOUR.terminal,
           "",
           ...Object.values(HARNESS_META).map(({ label, binary }) => `- ${label} · \`vapor ${binary}\``),
           "",

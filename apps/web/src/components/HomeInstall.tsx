@@ -11,7 +11,7 @@ import { TerminalFrame } from "./TerminalFrame";
 
 export function MacDownload({ location }: { readonly location: string }) {
   return (
-    <a href={MAC_DMG_URL} className="btn btn-primary"
+    <a href={MAC_DMG_URL} className="btn btn-primary" data-type={location === "home_hero_mac_card" ? "reading" : "ui"}
       onClick={() => void trackEvent("download_cta_clicked", { cta_location: location, cta_target: "mac_dmg" })}>
       <NerdGlyph name="apple" />
       <span>Download Vapor for Mac</span>
@@ -26,7 +26,7 @@ export function MacInstall({ interactive, location, children }: {
 }) {
   return (
     <>
-      <p data-type="ui">Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
+      <p data-type={location === "home_hero_mac_card" ? "reading" : "ui"}>Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
       <MacDownload location={location} />
       {children}
       <ProductSetup request={SETUP.mac} interactive={interactive} />
@@ -62,8 +62,8 @@ export function HomeInstall({ interactive = true }: { readonly interactive?: boo
     </div>
   );
   const options = [
-    { id: "mac", label: "Mac app", content: mac },
-    { id: "cli", label: "CLI only", content: <CliInstall interactive={interactive} /> },
+    { id: "mac", label: <span data-type="reading">Mac app</span>, content: mac },
+    { id: "cli", label: <span data-type="reading">CLI only</span>, content: <CliInstall interactive={interactive} /> },
   ];
   if (!interactive) {
     return (
