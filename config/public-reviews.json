@@ -1171,9 +1171,9 @@
   },
   "site.app-recovery": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared the Spaces document and recovery sources against 25610787. The page requests the versioned foundation sheet. The local data, export, and request rules are unchanged. Replayed recover-saved-design and the portable app properties with synthetic profiles. Verified signed design and publisher bytes in the link fragment, rejected damaged links, and kept other sign-ins and signing keys out of the local export.",
-    "fingerprint": "38f6f532786c907215c80499915a75270c1c848b4814cba911e56cf679496a11"
+    "date": "2026-12-21",
+    "evidence": "The only Spaces edit replaces the stylesheet key with 2ebc3810d1bd. Confirmed it matches the built file. Replayed recover-saved-design in a disposable profile and inspected all three checkpoints. The signed design, displayed publisher key, back navigation, damaged link, empty profile and read-only backup behaved as expected. Other sign-ins and the signing database stayed out of the export. The replay checked the built script, headers and requests and rejected unexpected resources. The fragment and one-byte mutation cases passed.",
+    "fingerprint": "2a782c3bdc472cee01ea1faa40252746a8b8d958223362edda447f1349ef8216"
   },
   "site.discovery": {
     "assessment": "supported",
