@@ -91,6 +91,14 @@ function shoreline(data:Vector, tile:Address, origin:ReturnType<typeof tangent>)
   return mask;
 }
 
+// This texture supplies both ground color and water coverage. Use a
+// shade of water at the edge, since bilinear samples mix both colors.
+// Only water has a blue component greater than its red component.
+export const surfaceColors={
+  grass:"#719146",pitch:"#69864a",forest:"#33562d",paved:"#787670",
+  sand:"#e4d5ab",farm:"#a4a15c",water:"#226b84",
+} as const;
+
 export class WorldMap {
   private origin=tangent(0,0);
   private streets=new Index<Road>();
@@ -150,7 +158,7 @@ export class WorldMap {
     context.setTransform(k,0,0,k,-west*k,-north*k);
     context.clearRect(west,north,span,span);
     if(!wide) for(const {data} of this.vectors.values()) for(const {rings,surface} of data.land){
-      context.fillStyle=({grass:"#719146",pitch:"#69864a",forest:"#33562d",paved:"#787670",sand:"#e4d5ab",farm:"#a4a15c"})[surface];
+      context.fillStyle=surfaceColors[surface];
       context.beginPath();
       for(const ring of rings){
         context.moveTo(ring[0]!,ring[1]!);
@@ -159,7 +167,7 @@ export class WorldMap {
       }
       context.fill("evenodd");
     }
-    context.fillStyle="blue";
+    context.fillStyle=wide?"blue":surfaceColors.water;
     const tiles=wide?this.overview.values():Array.from(this.vectors.values(),entry=>entry.data);
     for(const data of tiles) for(const polygon of data.water){
       context.beginPath();
