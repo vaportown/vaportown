@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/andon-labs-retires-vending-bench-2
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-19T00:35:15.403Z (Updated 2026-12-21)
+- Published: 2026-12-19T00:35:15.403Z (Updated 2026-12-21T00:46:58.586Z)
 - Discovery channels: Hacker News, TBPN
 - Reading time: 1 min
 

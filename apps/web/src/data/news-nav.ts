@@ -36,6 +36,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-20",
+    "publishedTime": "2026-12-21T00:46:58.586Z",
     "primaryEntity": "macOS",
     "readingMinutes": 1,
     "channels": [
@@ -58,6 +59,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-20",
+    "publishedTime": "2026-12-21T00:46:58.586Z",
     "primaryEntity": "TypeScript 7.1",
     "readingMinutes": 1,
     "channels": [
@@ -82,6 +84,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": true,
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-20",
+    "publishedTime": "2026-12-21T00:46:58.586Z",
     "primaryEntity": "Naimer Keyboard",
     "readingMinutes": 1,
     "channels": [
@@ -107,6 +110,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-20",
+    "publishedTime": "2026-12-21T00:46:58.586Z",
     "primaryEntity": "Bob",
     "readingMinutes": 1,
     "channels": [
@@ -282,6 +286,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-21",
     "publishedTime": "2026-12-19T00:35:15.403Z",
+    "updatedTime": "2026-12-21T00:46:58.586Z",
     "primaryEntity": "Vending-Bench 2",
     "readingMinutes": 1,
     "channels": [
@@ -521,6 +526,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-15",
     "updatedAt": "2026-12-21",
     "publishedTime": "2026-12-16T02:29:52.786Z",
+    "updatedTime": "2026-12-21T00:46:58.586Z",
     "primaryEntity": "Sprites 2",
     "readingMinutes": 1,
     "channels": [
@@ -876,6 +882,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-21T00:27:47.447Z"],
+  ["/news", "2026-12-21T00:46:58.586Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

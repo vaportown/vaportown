@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/macos-install-c-compressed-file-appears-empty
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-20
+- Published: 2026-12-21T00:46:58.586Z
 - Discovery channels: Hacker News
 - Reading time: 1 min
 

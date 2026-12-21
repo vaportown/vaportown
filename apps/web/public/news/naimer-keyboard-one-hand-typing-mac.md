@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/naimer-keyboard-one-hand-typing-mac
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-20
+- Published: 2026-12-21T00:46:58.586Z
 - Discovery channels: X feed
 - Reading time: 1 min
 
