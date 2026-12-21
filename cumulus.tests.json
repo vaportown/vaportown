@@ -14054,8 +14054,8 @@
     "agent-skill.setup": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "The ClawHub copy can differ",
-      "after": "All copies match",
+      "before": "A ClawHub copy can lag behind GitHub",
+      "after": "A ClawHub copy always matches GitHub",
       "expect": [
         "tools.skills"
       ]

@@ -3,9 +3,9 @@
 
 // The install guide and the public listing check use the same project and publisher.
 export const AGENT_SKILLS = [
-  { label: "Test a site with Vapor Browser", repo: "vapor-browser", name: "vapor-browser", owner: "hraness" },
-  { label: "Run sessions with the Vapor CLI and Missions", repo: "vaportown", name: "vapor", owner: null },
-  { label: "Measure usage with Vapor Trail", repo: "vapor-trail", name: "vapor-trail", owner: "hraness" },
+  { label: "Test a site with Vapor Browser", repo: "vapor-browser", name: "vapor-browser", owner: "vaportown" },
+  { label: "Run sessions with the Vapor CLI and Missions", repo: "vaportown", name: "vapor", owner: "vaportown" },
+  { label: "Measure usage with Vapor Trail", repo: "vapor-trail", name: "vapor-trail", owner: "vaportown" },
   { label: "Check a layout with vlint", repo: "vlint", name: "vlint", owner: "vaportown" },
   { label: "Review docs with Cumulus", repo: "cumulus", name: "maintain-content", owner: "vaportown" },
   { label: "Edit a score with Vapor Music", repo: "vapor-music", name: "vapor-music", owner: "vaportown", directory: "skill" },

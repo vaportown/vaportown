@@ -7869,7 +7869,7 @@
       "maxAgeDays": 120
     },
     "tools.skills": {
-      "statement": "The guide lists seven project skills on Skills.sh. The vaportown publisher on ClawHub distributes Cumulus, vlint, Vapor Music, and the design vocabulary. Browser and Trail have earlier listings. The guide selects GitHub for the Vapor CLI and Missions. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
+      "statement": "The guide lists seven project skills on Skills.sh. The vaportown publisher on ClawHub distributes the same seven. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
       "sources": [
         {
           "path": "apps/web/src/data/agent-skills.ts"
@@ -7896,18 +7896,18 @@
         {
           "path": "skills/vapor/SKILL.md",
           "line": "name: vapor",
-          "url": "https://clawhub.ai/api/v1/skills/vapor?ownerHandle=hraness"
+          "url": "https://clawhub.ai/api/v1/skills/vapor?ownerHandle=vaportown"
         },
         {
           "path": "skills/vapor-trail/SKILL.md",
           "line": "name: vapor-trail",
-          "url": "https://clawhub.ai/api/v1/skills/vapor-trail?ownerHandle=hraness",
+          "url": "https://clawhub.ai/api/v1/skills/vapor-trail?ownerHandle=vaportown",
           "repository": "trail-standalone"
         },
         {
           "path": "skills/vapor-browser/SKILL.md",
           "line": "name: vapor-browser",
-          "url": "https://clawhub.ai/api/v1/skills/vapor-browser?ownerHandle=hraness",
+          "url": "https://clawhub.ai/api/v1/skills/vapor-browser?ownerHandle=vaportown",
           "repository": "browser"
         },
         {
@@ -7931,7 +7931,7 @@
       "mentions": [
         "npx skills add vaportown/vapor-music",
         "@vaportown/maintain-content",
-        "clawhub inspect @hraness/vapor-browser",
+        "clawhub inspect @vaportown/vapor-browser",
         "Choose one skill for this project from the table in",
         "Install one skill in your project",
         "The site repository contains two skills",
@@ -7952,8 +7952,7 @@
         "npx clawhub@latest install <slug>",
         "vapor-browser skill from ClawHub",
         "Store project skills in .claude/skills/",
-        "The ClawHub copy can differ",
-        "Use the [GitHub skill]",
+        "A ClawHub copy can lag behind GitHub",
         "Vapor CLI and Missions",
         "If you edited a bundled skill"
       ],
@@ -7962,7 +7961,7 @@
         "ClawHub slug",
         "maintain-content"
       ],
-      "review": "Run npm run seo:listings. Check the returned name, publisher, and version. Compare the four vaportown releases with their GitHub files. Test project installs in an empty directory and compare the copied commands and prompt with the README. Run the Vapor skill’s first commands with the signed CLI. Try an empty pool and a missing Mission ID.",
+      "review": "Run npm run seo:listings. Check the returned name, publisher, and version. Compare the seven vaportown releases with their GitHub files. Test project installs in an empty directory and compare the copied commands and prompt with the README. Run the Vapor skill’s first commands with the signed CLI. Try an empty pool and a missing Mission ID.",
       "maxAgeDays": 30
     },
     "music.desktop": {
