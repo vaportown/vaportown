@@ -22,7 +22,7 @@ Run commands from the repository root with the Node version in `.node-version`. 
 
 ## Product pages
 
-For the sign-in demo on the homepage and on `/browser`, run `npx --no-install vlint map return-a-signed-in-tab`. [Serve a fresh build on loopback](docs/engineering/journeys.md), then run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk return-a-signed-in-tab`. Inspect sign-in and two-step verification, cancel and reopen the same tab, return it early and after verification, and check Hide at desktop width and 320 px. The pinned headless browser uses a sample account and code. No sign-in or dedicated runner is needed.
+For the sign-in demo on the homepage and on `/browser`, run `npx --no-install vlint map return-a-signed-in-tab`. [Serve a fresh build on loopback](docs/engineering/journeys.md), then run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk return-a-signed-in-tab`. Inspect sign-in and two-step verification, cancel and reopen the same tab, return it early and after verification, and check Hide at desktop width and 320 px. The pinned headless browser uses a sample email address and code. No sign-in or dedicated runner is needed.
 
 For the homepage seascape, run `npx --no-install vlint map navigate-vapor-town`. [Serve a fresh build on loopback](docs/engineering/journeys.md#seascape-and-device-artwork) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk navigate-vapor-town`. Check the sky slider, Ocean view, Escape recovery and phone controls. The pinned headless browser uses synthetic data and needs no dedicated runner. With a GPU, use `OUT_DIR=/tmp/seascape-bench npm run bench:seascape -- --motion` to check [twilight](docs/engineering/twilight.md) during playback and after a pause.
 

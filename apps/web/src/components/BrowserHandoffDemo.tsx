@@ -23,7 +23,7 @@ type Phase = "request" | "cancelled" | "returned" | "hidden";
 const email = "dev@atlas-team.example";
 
 // The example mirrors the Fernhill screens from the Browser release. All
-// account details are illustrations. There is no form or editable field.
+// sign-in details are illustrations. There is no form or editable field.
 function Fernhill({ page, returned, advance }: {
   page: Page;
   returned: boolean;
@@ -57,7 +57,7 @@ function Fernhill({ page, returned, advance }: {
           <div className="bh-login" key={page}>
             <strong className="bh-title">{titles[page]}</strong>
             {page === "login" ? <>
-              <p>Use your work account to open the deployment console.</p>
+              <p>Use your work email to open the deployment console.</p>
               <div className="bh-field">Work email<span>{email}</span></div>
               <div className="bh-field">Password<span aria-label="Sample password">••••••••••••</span></div>
               <button type="button" disabled={returned} data-next onClick={() => advance("verify")}>Continue</button>
@@ -141,7 +141,7 @@ function SignInHandoff() {
       <div className="bh-note bh-hint">
         <span data-type="reading" aria-live="polite">{returned
           ? signedIn ? "Your agent can now check deployment #184." : "Your agent got the tab back before sign-in finished."
-          : signedIn ? "Check the account, then return the tab." : "Demo only. The account and verification code are samples."}</span>
+          : signedIn ? "Check the email, then return the tab." : "Demo only. The email and verification code are samples."}</span>
         {!hidden && returned && <button type="button" data-next onClick={() => show("request", signedIn ? "login" : page)}>
           {signedIn ? "Start over" : "Reopen the handoff"}
         </button>}

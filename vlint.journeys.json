@@ -825,11 +825,11 @@
     },
     "return-a-signed-in-tab": {
       "title": "Return a signed-in tab to a coding agent",
-      "start": "Serve a fresh build on loopback and set VAPOR_URL. Leave the sample work account and verification code in place. No account, typing or external service is needed.",
+      "start": "Serve a fresh build on loopback and set VAPOR_URL. Leave the sample email and verification code in place. No typing, real sign-in or external service is needed.",
       "steps": [
         {
           "action": "Open /browser at desktop width. Switch from the sample login to the iPhone and back.",
-          "expect": "The work profile shows a sample Fernhill account and masked password. The page accepts no credentials.",
+          "expect": "The work profile shows a sample email and masked password on Fernhill. The page accepts no credentials.",
           "image": "mac-login.png"
         },
         {
@@ -849,7 +849,7 @@
         },
         {
           "action": "Reopen, return early during verification, then reopen and choose Verify.",
-          "expect": "The deployments for the sample account are visible. You still have control.",
+          "expect": "The deployment list and signed-in email are visible. You still have control.",
           "image": "mac-signed-in.png"
         },
         {
@@ -859,7 +859,7 @@
         },
         {
           "action": "Open /browser at 320 px. Switch from the sample login to the iPhone and back.",
-          "expect": "The work profile shows a sample Fernhill account and masked password. The page accepts no credentials.",
+          "expect": "The work profile shows a sample email and masked password on Fernhill. The page accepts no credentials.",
           "image": "phone-login.png"
         },
         {
@@ -879,7 +879,7 @@
         },
         {
           "action": "Reopen, return early during verification, then reopen and choose Verify.",
-          "expect": "The deployments for the sample account are visible. You still have control.",
+          "expect": "The deployment list and signed-in email are visible. You still have control.",
           "image": "phone-signed-in.png"
         },
         {
@@ -889,7 +889,7 @@
         },
         {
           "action": "At 390 px, repeat the sign-in, cancellation and return on the homepage.",
-          "expect": "The same account and deployment appear. The demo stays on the homepage.",
+          "expect": "The same email and deployment appear. The demo stays on the homepage.",
           "image": "home-returned.png"
         }
       ],
