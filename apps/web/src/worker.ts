@@ -660,13 +660,6 @@ export default {
     // Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.
     if (pathname === "/api/spaces") return jsonResponse({ ok: false, error: "disabled" }, 404);
     if (isRead) {
-      if (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") {
-        if (url.searchParams.get("model") === "scan") {
-          url.pathname = "/world/characters/";
-          return Response.redirect(url, 308);
-        }
-        return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
-      }
       if (pathname === "/spaces" || pathname === "/spaces/index.html") {
         return Response.redirect(new URL("/spaces/", url), 308);
       }
@@ -679,6 +672,13 @@ export default {
         headers.set("x-content-type-options", "nosniff");
         headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         return new Response(page.body, { headers });
+      }
+      if (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") {
+        if (url.searchParams.get("model") === "scan") {
+          url.pathname = "/world/characters/";
+          return Response.redirect(url, 308);
+        }
+        return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
       }
       // Keep bookmarks to the public excerpts and the original machine-readable links.
       if (/^\/vision(?:\/index\.html|\/|\.md|\.json)?$/i.test(pathname)) {
