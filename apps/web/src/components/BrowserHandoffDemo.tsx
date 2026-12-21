@@ -4,113 +4,144 @@
 import { useEffect, useRef, useState } from "react";
 import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
 import { Tabs } from "@vaportown/ui";
-import { TOUR, TOUR_TIME } from "../data/tour";
 import { BrowserPhoneDemo } from "./BrowserPhoneDemo";
-import { CheckoutSheet, DemoCursor, sheetResult, type Sheet } from "./CheckoutSheet";
-import { PhoneTour } from "./PhoneTour";
-import { TourControls, useTour } from "./TourControls";
+import { Harbor } from "./ferry/FerryFilm";
+import type { Crossing } from "./ferry/crossing";
 import "./browser-handoff.css";
-
-const chapters = [
-  { label: "Choose a login", short: "Login", caption: "Choose Work in the sample Google Sheets file. This demo stays on this page." },
-  { label: "Return the tab", short: "Return", caption: "Pick Mobile or Desktop, then choose Return to agent. Try Mobile for an iPhone alert." },
-  { label: "See the result", short: "Result", caption: "The agent reports what it found." },
-] as const;
-
-const frames = [
-  { chapter: 0, ms: 4800 },
-  { chapter: 1, ms: 5500 },
-  { chapter: 2, ms: 0 },
-  { chapter: -1, ms: 0 },
-] as const;
+import "./ferry/last-ferry.css";
 
 export default function BrowserHandoffDemo() {
   return <Tabs className="bh-examples" ariaLabel="Browser handoff examples" items={[
-    { id: "mac", label: "On your Mac", content: <CheckoutDemo /> },
+    { id: "mac", label: "On your Mac", content: <NightFerry /> },
     { id: "phone", label: "From your iPhone", content: <BrowserPhoneDemo /> },
   ]} />;
 }
 
-function CheckoutDemo() {
-  const [sheet, setSheet] = useState<Sheet>("Mobile");
-  const [compact, setCompact] = useState<"mac" | "phone">("phone");
-  const playback = useTour(frames, 0, true, () => {
-    setSheet("Mobile");
-    setCompact("phone");
-  });
-  const { index, running, stage, seek } = playback;
-  const followAction = useRef(false);
-  const choosing = index === 0;
-  const answered = index === 2;
-  const result = answered ? sheetResult(sheet) : undefined;
-  const withPhone = result?.failed;
-  const cancelled = index === 3;
-  const step = ["choose", "sheet", "answer", "cancelled"][index];
-  const message = choosing ? "Choose Work so I can check the test results." :
-    answered ? "Control returned. Page stays open." : "Which sheet should I check?";
-  const reply = result ? "Agent · " + result.answer :
-    cancelled ? "You cancelled the handoff. The agent didn’t check the sheet." : undefined;
+const watch = { day: "Thu", clock: "4:52 AM" };
+const rides = { window: "Window seat", moon: "Send the moon" };
+const destination = { window: "Window seat", moon: "Moon passage" };
+const outcome = {
+  window: "The suitcase got the window. It had never been anywhere either.",
+  moon: "The moon gave it a lift. It gave the moon its scarf.",
+};
+type Phase = "request" | "cancelled" | "returned" | "hidden";
 
-  function select(next: number, focus = false) {
-    followAction.current = focus;
-    setCompact("phone");
-    if (next === 0) setSheet("Mobile");
-    seek(next);
+function NightFerry() {
+  const [phase, setPhase] = useState<Phase>("request");
+  const [ride, choose] = useState<Crossing | null>(null);
+  const [take, restart] = useState(0);
+  const [paused, pause] = useState(false);
+  const scope = useRef<HTMLElement>(null);
+  const follow = useRef(false);
+  const hidden = phase === "cancelled" || phase === "hidden";
+  const returned = phase === "returned" || phase === "hidden";
+  const scene = returned && ride ? ride : "pier";
+  const instruction = returned ? "Control returned. Page stays open."
+    : ride ? "Return the tab when you’re ready."
+      : "All 128 buildings are asleep on board. How should the lighthouse follow?";
+
+  // Return and Cancel have different outcomes. Hiding the window never
+  // rewrites a choice already made on the fictional page.
+  function show(next: Phase) {
+    follow.current = true;
+    setPhase(next);
+  }
+
+  function replay() {
+    restart(n => n + 1);
+    pause(false);
   }
 
   useEffect(() => {
-    if (followAction.current) stage.current?.querySelector<HTMLButtonElement>("[data-next]:not([inert] *)")?.focus({ preventScroll: true });
-    followAction.current = false;
-  }, [index, stage]);
+    if (!follow.current) return;
+    follow.current = false;
+    scope.current?.querySelector<HTMLButtonElement>("[data-next]:not([inert] *)")?.focus({ preventScroll: true });
+  }, [phase]);
 
   return (
-    <section className="bh-demo" aria-label="Browser handoff example" data-shot="browser-handoff"
-      data-step={step} data-running={running}>
-      <div className="sl-desktop bh-stage" data-wallpaper="indigo" data-compact={withPhone ? compact : undefined} ref={stage}
-        onFocus={playback.pause} onKeyDown={event => {
-          if (event.key === "Escape" && !answered && !cancelled) select(3, true);
-          if (event.key === "Enter" && event.metaKey && index === 1) select(2, true);
-        }}>
-        <MacMenuBar app="Vapor Browser" time={TOUR_TIME} />
-        <div className="sl-window-wrap bh-window" inert={cancelled}>
-          <MacWindowTitleBar title={choosing ? "Google Sheets" : "Checkout tests - Google Sheets"} />
-          <CheckoutSheet choosing={choosing} sheet={sheet} answered={answered} cursor={running}
-            choose={name => { setSheet(name); select(1); }} onChooseWork={() => select(1, true)} />
+    <section ref={scope} className="bh-demo lf-demo" aria-label="Browser handoff example" data-shot="browser-handoff"
+      data-step={phase} data-choice={ride ?? "none"} onKeyDown={event => {
+        if (hidden || event.defaultPrevented || event.repeat) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          show(returned ? "hidden" : "cancelled");
+        } else if (event.metaKey && event.key === "Enter" && !returned) {
+          event.preventDefault();
+          show("returned");
+        }
+      }}>
+      <div className="sl-desktop lf-desktop" data-wallpaper="indigo">
+        <MacMenuBar app="Vapor Browser" time={watch} />
+        <div className="bh-window lf-window" inert={hidden}>
+          <MacWindowTitleBar title="Night Ferry · bay [tab_1]" />
+          <div className="lf-site" role="group" aria-label="Night Ferry, sample site">
+            <div className="lf-illustration">
+              <Harbor shot={scene} choice={ride} paused={paused} hidden={hidden} take={take} />
+              <div className="lf-masthead">
+                <svg viewBox="0 0 44 36" aria-hidden="true">
+                  <path d="M5 17H38L32 25H12ZM11 12H31M18 7H25M3 29Q8 25 13 29T23 29T33 29T43 29"
+                    fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+                </svg>
+                Night Ferry
+              </div>
+            </div>
+            <div className="lf-ticket">
+              <div className="lf-manifest">
+                <span>{returned && ride ? "Aboard" : "Pier 9"}</span>
+                <strong>{returned && ride ? destination[ride] : "One lighthouse"}</strong>
+              </div>
+              <div className="lf-fare" role="status" aria-live="polite" data-type="reading">
+                {returned ? ride ? outcome[ride] : "No route selected. The lighthouse is still on the pier."
+                  : "It’s never been anywhere."}
+              </div>
+              {returned ? (
+                <button data-next type="button" className="lf-again" onClick={() => {
+                  choose(null);
+                  restart(n => n + 1);
+                  show("request");
+                }}>{ride ? "Try the other route" : "Choose a route"}</button>
+              ) : (
+                <div className="lf-routes" role="group" aria-label="Choose a ride">
+                  {(["window", "moon"] as const).map(id => (
+                    <button key={id} type="button" aria-pressed={ride === id} data-next={ride === id || !ride && id === "window" ? "" : undefined}
+                      onClick={() => choose(id)}>
+                      <span aria-hidden="true" />
+                      {rides[id]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
           <div className="bh-footer">
             <div className="bh-instruction">
-              <strong data-type="reading">{message}</strong>
-              <small>profile: work · docs.google.com</small>
+              <strong data-type="reading" aria-live="polite">{instruction}</strong>
+              <small>profile: bay · night-ferry.example</small>
             </div>
             <div className="bh-actions">
-              {answered ? <button type="button" data-next={withPhone ? undefined : ""} onClick={() => select(0, true)}>Start over</button> : (
-                <button type="button" onClick={() => select(3, true)}>Cancel</button>
-              )}
-              <button className="bh-primary" type="button" disabled={choosing || answered}
-                onClick={() => select(2, true)}>
-                {answered ? "Returned" : "Return to agent"}
-                {index === 1 && running && <DemoCursor />}
+              <button type="button" onClick={() => show(returned ? "hidden" : "cancelled")}>{returned ? "Hide" : "Cancel"}</button>
+              <button className="bh-primary" type="button" disabled={returned} onClick={() => show("returned")}>
+                {returned ? "Returned" : "Return to agent"}
               </button>
             </div>
           </div>
         </div>
-        {withPhone && <>
-          <PhoneTour fromAlert />
-          <div role="group" className="bh-devices" aria-label="Checkout result">
-            <button type="button" aria-pressed={compact === "mac"} onClick={() => setCompact("mac")}>Mac result</button>
-            <button type="button" aria-pressed={compact === "phone"} onClick={() => setCompact("phone")}>iPhone</button>
-            <button type="button" onClick={() => select(0, true)}>Start over</button>
-          </div>
-        </>}
-        {cancelled && (
-          <div className="bh-cancelled">
-            <span>Handoff cancelled</span>
-            <button className="btn btn-compact" type="button" onClick={() => select(0, true)} data-next>Try again</button>
+        {hidden && (
+          <div className="bh-cancelled lf-hidden">
+            <span role="status">{returned ? "The tab is still open." : "You cancelled the handoff. The lighthouse is still on the pier."}</span>
+            <button data-next className="btn btn-compact" type="button" onClick={() => show(returned ? "returned" : "request")}>
+              {returned ? "Show tab" : "Reopen the handoff"}
+            </button>
           </div>
         )}
       </div>
-      <TourControls label="Browser demo playback" chapters={chapters} current={playback.chapter}
-        select={select} playback={playback} caption={reply} />
-      <p className="bh-note">{TOUR.browserPhone}</p>
+      <div className="lf-controls">
+        <span data-type="reading">A sample tab. Your choices stay on this page.</span>
+        {!hidden && <div>
+          <button type="button" onClick={() => pause(value => !value)}>{paused ? "Resume" : "Pause"}</button>
+          <button type="button" onClick={replay}>Replay</button>
+        </div>}
+      </div>
     </section>
   );
 }

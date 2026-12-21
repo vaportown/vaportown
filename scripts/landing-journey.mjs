@@ -605,22 +605,16 @@ async function checkTimedPlayback(page) {
   if (output) await page.screenshot({ path: join(output, "phone-retry.png") });
 
   const demo = page.getByRole("region", { name: "Browser handoff example" });
-  const step = name => demo.and(page.locator('[data-step="' + name + '"]'));
   await center(demo);
-  await button(demo, "Play").waitFor();
-  await advance(step("choose"));
-  assert.equal(await demo.locator("[data-failed]").count(), 0);
-  await button(demo, "Play").press("Space");
-  await demo.and(page.locator('[data-running="true"]')).waitFor();
-  await advance(step("sheet"));
-  await demo.getByRole("table", { name: "Mobile checkout tests" }).waitFor();
-  assert.equal(await demo.locator("[data-failed]").count(), 1);
-  assert.equal(await demo.locator("[data-found]").count(), 0);
-  await advance(step("answer"));
-  assert.match(await demo.locator("[data-found]").innerText(), /Tap Pay/);
-  assert.match(await demo.locator(".tour-caption").innerText(), /keyboard covers Pay on iPhone/);
-  await button(demo, "Replay").waitFor();
-  if (output) await page.screenshot({ path: join(output, "phone-sheet-result.png") });
+  await demo.locator('canvas[data-scene="pier"][data-playing="false"]').waitFor();
+  await button(demo, "Window seat").press("Space");
+  await page.clock.fastForward(7000);
+  assert.equal(await demo.getAttribute("data-step"), "request");
+  assert.equal(await demo.getAttribute("data-choice"), "window");
+  await button(demo, "Return to agent").press("Enter");
+  await demo.locator('canvas[data-scene="window"][data-playing="false"]').waitFor();
+  assert.match(await demo.innerText(), /The suitcase got the window/);
+  if (output) await page.screenshot({ path: join(output, "phone-ferry-result.png") });
 }
 
 async function checkMacTour(page, wideHome) {
@@ -1136,7 +1130,8 @@ try {
   await fits(page);
   await checkpoint(page, "04-browser.png");
 
-  await page.locator("#teach details > summary").press("Enter");
+  assert.equal(await page.locator("#teach details").count(), 0);
+  await openInteractivePage(page, origin + "/browser#teach");
   const workflow = page.getByRole("region", { name: "Workflow recording example" });
   const workflowCheckpoint = async (file) => {
     if (!output) return;
@@ -1690,7 +1685,8 @@ try {
 
       if (output) await example.screenshot({ path: join(output, "08-handoff-phone.png"), animations: "disabled", style: ".ui-sticky-header-rail { visibility: hidden }" });
       await checkpoint(page, "08-browser-phone.png");
-      await page.locator("#teach details > summary").press("Enter");
+      assert.equal(await page.locator("#teach details").count(), 0);
+      await openInteractivePage(page, origin + "/browser#teach");
       await action("Start teaching").click();
       await action("Staging").click();
       await fits(page);

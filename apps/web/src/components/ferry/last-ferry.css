@@ -1,0 +1,148 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.lf-demo .lf-desktop {
+  --desktop-tint: linear-gradient(145deg, #00173d55, #72203a33);
+  padding: clamp(36px, 4.2cqi, 50px) 3cqi 2.4cqi;
+}
+.lf-window {
+  position: relative;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #0006, 0 12px 38px #080a2499;
+}
+.lf-site {
+  background: #fff0d4;
+  color: #17233d;
+  text-align: left;
+}
+.lf-illustration {
+  position: relative;
+  background: linear-gradient(#182344, #796b99 53%, #255c77 56%, #14203d);
+}
+.lf-film {
+  display: block;
+  width: 100%;
+  height: clamp(227px, 37cqi, 440px);
+}
+.lf-masthead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  top: 5%;
+  left: 3%;
+  color: #fff0d4;
+  font-weight: 700;
+  font-size: clamp(15px, 2cqi, 22px);
+  letter-spacing: -.035em;
+  line-height: 1;
+  text-shadow: 0 1px 4px #101a33, 0 0 11px #14203d;
+  pointer-events: none;
+}
+.lf-masthead svg { width: 1.65em; }
+.lf-ticket {
+  position: relative;
+  display: flex;
+  gap: clamp(12px, 2cqi, 22px);
+  align-items: center;
+  padding: 15px 2.5%;
+  line-height: 1.3;
+  min-height: 84px;
+}
+.lf-manifest {
+  min-width: 16ch;
+  border-right: 1px dashed #8c7965;
+  display: grid;
+  gap: 3px;
+  padding-right: 1.5cqi;
+}
+.lf-manifest span { color: #805139; font-size: 12px; font-weight: 600; }
+.lf-manifest strong { font-size: clamp(15px, 1.7cqi, 19px); }
+.lf-fare {
+  font-size: clamp(16px, 1.75cqi, 20px);
+  text-wrap: pretty;
+  max-width: 40ch;
+}
+.lf-routes { display: flex; gap: 8px; }
+.lf-routes, .lf-again { margin-left: auto; }
+.lf-ticket button {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid #28354d;
+  background: transparent;
+  border-radius: 7px;
+  color: #14203d;
+  font-size: clamp(13px, 1.38cqi, 15px);
+  font-weight: 600;
+}
+.lf-ticket button:hover { background: #f7dbb0; }
+.lf-ticket button[aria-pressed="true"] { background: #14203d; color: #fff0d4; }
+.lf-ticket button:focus-visible { outline: 3px solid #af3617; outline-offset: 3px; }
+.lf-routes span { width: 13px; height: 13px; border: 1.5px solid; border-radius: 50%; }
+.lf-routes [aria-pressed="true"] span { background: #ffd275; box-shadow: inset 0 0 0 2px #14203d; }
+.lf-demo .bh-footer { min-height: 68px; }
+.lf-demo .bh-actions button { min-height: 36px; }
+.lf-demo .bh-instruction small { color: #ccc; }
+.lf-demo[data-step="returned"] .bh-instruction::before { background: #aaa; }
+.lf-demo .bh-actions button:disabled { color: #b8b9bc; border: none; background: none; opacity: 1; }
+.lf-hidden { width: min(88%, 426px); line-height: 1.55; }
+.lf-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
+  min-height: 45px;
+  color: var(--muted);
+}
+.lf-controls > div { flex: none; display: flex; gap: 12px; }
+.lf-controls button {
+  min-height: 42px;
+  color: var(--ink);
+  background: transparent;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lf-controls button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@container (max-width: 768px) {
+  .lf-demo .lf-desktop { padding-inline: 1.75cqi; }
+  .lf-demo .bh-footer { min-height: 82px; }
+  .lf-ticket { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; min-height: 108px; }
+  .lf-manifest { display: flex; gap: 10px; align-items: center; min-width: 0; border: 0; padding: 0; }
+  .lf-fare { font-size: 15px; }
+  .lf-routes, .lf-again { grid-column: 2; grid-row: 1 / 3; }
+  .lf-ticket button { padding-inline: 10px; }
+  .lf-demo .bh-actions button { min-height: 44px; }
+}
+@container (max-width: 590px) {
+  .lf-ticket { grid-template-columns: minmax(0, 1fr); padding: 12px; min-height: 144px; align-content: center; }
+  .lf-routes, .lf-again { grid-column: 1; grid-row: auto; margin: 4px 0 0; }
+  .lf-routes { display: grid; grid-template-columns: 1fr 1.13fr; }
+  .lf-ticket button { flex: 1; gap: 5px; padding-inline: 3px; }
+  .lf-controls { gap: 8px; flex-wrap: wrap; padding: 10px 2px 0; }
+  .lf-demo .bh-actions { width: 100%; justify-content: end; }
+  .lf-demo .bh-footer { align-content: center; padding: 12px; min-height: 148px; }
+  .lf-demo .lf-desktop { padding: 24px 0 0; }
+  .lf-window { border-radius: 0; }
+  .lf-masthead { gap: 4px; font-size: 13px; left: 12px; }
+  .lf-masthead svg { width: 1.4em; }
+}
+@container (max-width: 350px) {
+  .lf-routes span { display: none; }
+  .lf-routes button { font-size: 12px; }
+  .lf-controls { padding-inline: 10px; font-size: 13px; gap: 0; }
+  .lf-demo .bh-instruction small { font-size: 11px; }
+  .lf-demo .bh-footer { min-height: 164px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-controls > div { display: none; }
+}
