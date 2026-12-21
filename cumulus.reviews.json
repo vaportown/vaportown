@@ -86,8 +86,8 @@
   "browser.utilities": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "The ClawHub guide now tells readers to diff ClawHub's SKILL.md with the copy that vapor-browser skill prints for the installed release. On 2026-12-21 the output of vapor-browser skill from Browser 0.13.29 matched the v0.13.29 SKILL.md byte for byte, and the pinned v0.12.7 source prints VaporSkillDocument.markdown for the skill command. vapor-browser --help lists health, profiles, skill, and serve, with --max-tabs and --idle-ttl on serve. The claim's text and sources are unchanged. The tab and idle defaults weren't rechecked.",
-    "fingerprint": "a5e55ba8afc75e2fb20d780838e709506f4854caef89a3fe9ff4db5df7162789"
+    "evidence": "The ClawHub guide tells readers to diff ClawHub's SKILL.md with the copy that vapor-browser skill prints, on the Mac that runs Vapor Browser. On 2026-12-21 the output of vapor-browser skill from Browser 0.13.29 matched the v0.13.29 SKILL.md byte for byte. The pinned v0.12.7 source prints VaporSkillDocument.markdown for the skill command. The 0.13.29 help lists health, profiles, skill, and serve, with --max-tabs and --idle-ttl on serve. The claim's text and sources are unchanged, and its pinned sources still resolve. Profile tab counts and the tab and idle defaults weren't rechecked.",
+    "fingerprint": "72ec67e84bbd5ddb67d8fad9744ae1aabc641d194c76e1577f2c38daae9aea67"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -1412,8 +1412,8 @@
   "tools.skills": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "On 2026-12-21 npm run seo:listings passed for all seven skills on Skills.sh and ClawHub, and each served SKILL.md matches main. The vaportown publisher holds vapor, vapor-browser, and vapor-trail 1.0.0, moved from hraness with their history, plus vlint 1.0.1, maintain-content 1.0.0, vapor-music 1.0.1, and vapor-design-vocab 1.0.0. The guide's comparison, diff <(clawhub inspect @vaportown/vapor-browser --file SKILL.md) <(vapor-browser skill), printed one changed line against an installed Browser 0.13.29 and nothing against the v0.13.31 file, so a ClawHub copy can differ from a given release. Project installs of vapor, vapor-browser, and vapor-trail from GitHub and from ClawHub into empty directories copied files identical to main. With Vapor CLI 0.7.84, vapor --version, vapor daemon status, and vapor harness status succeeded, and a missing Mission ID returned HTTP 404. The empty-pool case wasn't run. clawhub.ai/vaportown/skills/ra-ui redirects to vlint. The hraness API records for ra-ui and the three moved skills return 404.",
-    "fingerprint": "0a760895c44258b190f9fcab891d40bedf6d662e8701f151564bf5bb6287b88d"
+    "evidence": "On 2026-12-21 npm run seo:listings passed for all seven skills on Skills.sh and ClawHub, and each served SKILL.md matches main. The vaportown publisher holds vapor, vapor-browser, and vapor-trail 1.0.0, moved from hraness with their history, plus vlint 1.0.1, maintain-content 1.0.0, vapor-music 1.0.1, and vapor-design-vocab 1.0.0. Plain clawhub inspect @vaportown/vapor-browser printed the owner and version. On a Mac with Browser 0.13.29, the guide's diff <(clawhub inspect @vaportown/vapor-browser --file SKILL.md) <(vapor-browser skill) printed one changed line. It printed nothing when the v0.13.31 SKILL.md replaced vapor-browser skill, so a ClawHub copy can differ from a given release. Project installs of vapor, vapor-browser, and vapor-trail from GitHub and from ClawHub into empty directories copied files identical to main. With Vapor CLI 0.7.84, vapor --version, vapor daemon status, and vapor harness status succeeded, and a missing Mission ID returned HTTP 404. The empty-pool case wasn't run. clawhub.ai/vaportown/skills/ra-ui redirects to vlint. The hraness API records for ra-ui and the three moved skills return 404.",
+    "fingerprint": "3c406751df5c9b40340e21358c25cfa83d70df2925984869f733963a9347797e"
   },
   "tools.spec": {
     "assessment": "supported",
