@@ -5,7 +5,25 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
 import Pbf from "pbf";
+import { surfaceColors } from "../../apps/web/src/island/region/stream.ts";
 import { decodeVectorTile, overviewTile, vectorTile } from "../../apps/web/src/island/region/vectors.ts";
+
+it("filtered banks keep blue markers out of ground colors for every surface",()=>{
+  const channels=(ink:string)=>[1,3,5].map(i=>Number.parseInt(ink.slice(i,i+2),16));
+  const water=channels(surfaceColors.water);
+  assert.ok((water[2]!-water[0]!)/255>.345);
+  for(const [name,ink] of Object.entries(surfaceColors)){
+    if(name==="water")continue;
+    const land=channels(ink);
+    assert.ok(land[2]!<=land[0]!,name);
+    // A filtered surface texel may contain both banks and water. Water is
+    // darker teal even before the shader applies reflected sky and ripples.
+    for(let i=0;i<=16;i++){
+      const mixed=land.map((c,k)=>c+(water[k]!-c)*i/16);
+      assert.ok(mixed[2]!-mixed[1]!<=32,name);
+    }
+  }
+});
 
 type Point = [number, number];
 type Feature = { shape: Point[][]; properties?: Record<string, number|string|boolean>; broken?: boolean };

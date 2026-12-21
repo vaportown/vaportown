@@ -373,7 +373,9 @@ function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vecto
           float edge=min(min(st.x,st.y),min(1.-st.x,1.-st.y));
           vec4 surface=texture2D(waterTiles,st);
           float coverage=surface.a*smoothstep(0.,.04,edge);
-          float water=smoothstep(.79,.98,surface.b)*coverage;
+          // surfaceColors uses blue minus red to distinguish water, even
+          // on pale sand. Keep the original shore color at partial coverage.
+          float water=smoothstep(.025,.345,surface.b-surface.r)*coverage;
           riverMask=smoothstep(.18,.72,water);
           paving=mix(paving,1.-smoothstep(.035,.09,length(surface.rgb-vec3(.47,.463,.439))),coverage);
           land=mix(land,pow(surface.rgb,vec3(2.2)),coverage*(1.-(.34+.52*macro)*photoMix));
