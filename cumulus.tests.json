@@ -14063,8 +14063,8 @@
     "agent-skill.inspect": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "clawhub inspect @vaportown/vapor-browser",
-      "after": "clawhub inspect @hraness/vapor-browser",
+      "before": "\"clawhub inspect @vaportown/vapor-browser\",",
+      "after": "\"clawhub inspect @hraness/vapor-browser\",",
       "expect": [
         "tools.skills"
       ]
@@ -14074,6 +14074,23 @@
       "path": "apps/web/src/data/docs.ts",
       "before": "Follow a skill name to read the file on Skills.sh.",
       "after": "Follow a skill name to read its file on Skills.sh.",
+      "expect": []
+    },
+    "agent-skill.compare": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "prints for the release you installed",
+      "after": "prints for the latest release",
+      "expect": [
+        "browser.utilities",
+        "tools.skills"
+      ]
+    },
+    "agent-skill.compare-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "On a test site you control, open",
+      "after": "On a test site that you control, open",
       "expect": []
     },
     "music.piano-roll-short": {

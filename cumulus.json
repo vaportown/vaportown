@@ -7957,6 +7957,7 @@
         "vapor-browser skill from ClawHub",
         "Store project skills in .claude/skills/",
         "A ClawHub copy can differ from the skill for the release you run",
+        "prints for the release you installed",
         "Vapor CLI and Missions",
         "If you edited a bundled skill"
       ],
@@ -7965,7 +7966,7 @@
         "ClawHub slug",
         "maintain-content"
       ],
-      "review": "Run npm run seo:listings. Check the returned name, publisher, and version. Compare the seven vaportown releases with their GitHub files and one with the skill from an earlier product release. Test project installs in an empty directory and compare the copied commands and prompt with the README. Run the Vapor skill’s first commands with the signed CLI. Try an empty pool and a missing Mission ID.",
+      "review": "Run npm run seo:listings. Check the returned name, publisher, and version. Compare the seven vaportown releases with their GitHub files. Run the guide’s comparison against an earlier Browser release. Test project installs in an empty directory and compare the copied commands and prompt with the README. Run the Vapor skill’s first commands with the signed CLI. Try an empty pool and a missing Mission ID.",
       "maxAgeDays": 30
     },
     "music.desktop": {
