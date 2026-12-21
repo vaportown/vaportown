@@ -1,6 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { inverse } from "./coordinates";
+import { oceanBeachHeight } from "./beach-sites";
+import type { Lidar } from "./lidar";
+
 // USGS 3DEP elevation with a Census TIGER/Line water mask.
 // scripts/island/region/terrain.py generates the two grids, in this order.
 const region = { x: -80_000, z: -104_000, width: 3841, height: 4481, spacing: 50, precision: 2 };
@@ -34,6 +38,7 @@ function sample(grid: Grid, pixels: Int16Array, x: number, z: number) {
 }
 
 export class Terrain {
+  survey?:Lidar;
   private constructor(private readonly base: Int16Array, private readonly inset: Int16Array) {}
 
   static async load(): Promise<Terrain> {
@@ -62,6 +67,20 @@ export class Terrain {
 
   /** Metres. Positive land, synthetic floor under the bay and Pacific. */
   height(x: number, z: number): number {
+    let h=this.overviewHeight(x,z);
+    if(h>1.5 && this.survey?.active){
+      const p=inverse(x,z);
+      // The bay plane follows the tide. Keep the mapped edge of levees
+      // and piers even when the lidar contains negative elevations.
+      const measured=Math.max(1.5,this.survey.sample(p.lon,p.lat,h));
+      h+=Math.min(1,h-1.5)*(measured-h);
+    }
+    return oceanBeachHeight(x,z,h);
+  }
+
+  // The regional map is baked over several frames. Its 62.5 m texels
+  // must stay independent of the current neighbourhood's tile arrivals.
+  overviewHeight(x: number, z: number): number {
     if (!(x >= region.x && x <= 112_000 && z >= region.z && z <= 120_000)) return -3;
     // Blend over two regional cells so crossing the inset edge never steps.
     const edge = Math.min(x - city.x, 6000 - x, z - city.z, 12_000 - z);
@@ -73,4 +92,4 @@ export class Terrain {
   }
 }
 
-export type TerrainSource = Pick<Terrain, "height">;
+export type TerrainSource = Pick<Terrain, "height"> & Partial<Pick<Terrain, "overviewHeight">>;

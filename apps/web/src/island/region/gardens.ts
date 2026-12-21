@@ -7,9 +7,9 @@ import type { TerrainSource as Terrain } from "./terrain";
 import type { Lot } from "./blocks";
 import type { Road } from "./roads";
 import { foot } from "./architecture";
-import { brush, mangrove, rainforest, tree, type Grove } from "./botany";
+import { brush, mangrove, rainforest, sandyEdge, streetSpecimen, tree, type Grove } from "./botany";
+import type { TreeSurvey } from "./tree-survey";
 import { humidTropics } from "./vernacular";
-import { baySand } from "./beach-sites";
 
 // A smooth field across tile boundaries leaves glades between stands. Sample
 // separate scales for density and species so neighbouring trees can be related
@@ -65,10 +65,29 @@ function grove(center:Location|undefined,biome:string|undefined):Grove|undefined
   if(lat>32 && lat<46 && lon> -11 && lon<40)return "mediterranean";
 }
 
+function nearRoad(roads:Road[],x:number,z:number){
+  return roads.some(r=>{
+    const w=r.width/2+3;
+    if(x<r.x1-w || x>r.x2+w || z<Math.min(r.z1,r.z2)-w || z>Math.max(r.z1,r.z2)+w) return false;
+    const p=foot(r,x,z);
+    return (x-p.x)**2+(z-p.z)**2<w*w;
+  });
+}
+
 export function gardens(b:Blocks,x:number,z:number,side:number,terrain:Terrain,
   lots:Lot[],roads:Road[],detail:number,clear:(x:number,z:number)=>boolean,seed:number,biome?:string,
-  landUse?:(x:number,z:number)=>string|undefined,center?:Location) {
+  landUse?:(x:number,z:number)=>string|undefined,center?:Location,survey?:TreeSurvey) {
   if(biome==="polar") return;
+  // The inventory is already screened against the Census road network.
+  // Check buildings, beaches and water against the same tile as the gardens.
+  if(!biome)survey?.visit(x/side,z/side,(u,v,form,size)=>{
+    const y=terrain.height(u,v);
+    if(!Number.isFinite(y) || y<=.7 || !clear(u,v) || sandyEdge(u,v) || landUse?.(u,v)==="sand")return;
+    const seed=hash(u,v,123);
+    // Reserve full branch detail for larger trees in crowded blocks.
+    const level=size>0 && size<6?Math.min(detail,1):detail;
+    streetSpecimen(b,[u,y,v],form,size,level,seed);
+  });
   const dry=biome==="arid", mild=biome==="temperate";
   const regional=grove(center,biome);
   const humid=center && humidTropics(center.lon,center.lat);
@@ -88,7 +107,7 @@ export function gardens(b:Blocks,x:number,z:number,side:number,terrain:Terrain,
       if(landUse?.(u,v)!==cover)continue;
     }
     const y=terrain.height(u,v);
-    if(!Number.isFinite(y) || y<=0 || !biome && baySand(u,v))continue;
+    if(!Number.isFinite(y) || y<=0 || !biome && sandyEdge(u,v))continue;
     // Keep the sightline across the eastern lawn to the Painted Ladies.
     if(!biome && u< -2898 && u> -2980 && Math.abs(v-2638)<35) continue;
     if(cover==="paved" || cover==="sand" || cover==="farm" || cover==="pitch" ||
@@ -108,18 +127,13 @@ export function gardens(b:Blocks,x:number,z:number,side:number,terrain:Terrain,
     const jungle=forest && humid && y<2050;
     const density=jungle?.98:forest?.88:park?.49:cover==="grass"?.19:base;
     const scale=Math.min(1,(limit-y)/420);
-    const p=(density+(moisture-.5)*(dry&&!forest&&!park?.26:1.18))*scale;
+    const p=(density+(moisture-.5)*(jungle?.21:dry&&!forest&&!park?.26:1.18))*scale;
     const draw=hash(u,v,5);
     const shrub=!open && !plot && draw>p;
     if(shrub && (detail!==2 || draw>p+.19)) continue;
-    if(!clear(u,v)) continue;
+    if(!clear(u,v) || survey?.near(u,v,4)) continue;
     if(lots.some(({home:h})=>u>h.minX-3 && u<h.maxX+3 && v>h.minZ-3 && v<h.maxZ+3)) continue;
-    if(roads.some(r=>{
-      const w=r.width/2+3;
-      if(u<r.x1-w || u>r.x2+w || v<Math.min(r.z1,r.z2)-w || v>Math.max(r.z1,r.z2)+w) return false;
-      const p=foot(r,u,v);
-      return (u-p.x)**2+(v-p.z)**2<w*w;
-    })) continue;
+    if(nearRoad(roads,u,v))continue;
     // A stem on a precipitous cut would emerge sideways or hang in space.
     if(Math.abs(terrain.height(u+3,v)-y)>2.6 || Math.abs(terrain.height(u,v+3)-y)>2.6) continue;
     const size=hash(u,v,91);
@@ -177,12 +191,20 @@ export function gardens(b:Blocks,x:number,z:number,side:number,terrain:Terrain,
     }
     if(jungle && !shrub){
       const elevation=1-.41*(y/2050);
-      const rise=size<.18?5+size*19:size>.89?35+size*8:20+size*11+moisture*3;
-      rainforest(b,[u,y,v],rise*elevation,detail,draw*Math.PI*2,hash(u,v,seed+84));
-      if(detail===2 && size>.4){
-        const floor=terrain.height(u+1,v);
-        if(floor>0 && Math.abs(floor-y)<1 && clear(u+1,v) && landUse?.(u+1,v)==="forest")
-          tuft(b,u+1,floor,v,.84+moisture,false,0);
+      const rise=size<.08?6+size*29:size>.89?35+size*8:17+size*15+moisture*4;
+      const h=rise*elevation;
+      rainforest(b,[u,y,v],h,detail,draw*Math.PI*2,hash(u,v,seed+84));
+      // Keep smaller palms and young broadleaf trees under breaks in
+      // the canopy. Each uses at most 20 triangles even at full zoom.
+      if(h>=10)for(let k=0;k<detail;k++){
+        const a=hash(u,v,seed+317)*Math.PI*2+k*2.4;
+        const r=5.5+3.9*hash(u,v,seed+159+k);
+        const px=u+r*Math.cos(a),pz=v+r*Math.sin(a);
+        const floor=terrain.height(px,pz);
+        if(!(floor>0 && Math.abs(floor-y)<r*.67) || landUse?.(px,pz)!=="forest" ||
+          !clear(px,pz) || nearRoad(roads,px,pz))continue;
+        const t=hash(u,v,seed+431+k);
+        tree(b,[px,floor,pz],(.19+.22*t)*h,0,biome,hash(u,v,seed+97+k),a,false,regional);
       }
       continue;
     }

@@ -3,7 +3,8 @@
 
 import * as THREE from "three";
 import type { WorldMap } from "./stream";
-import { baySand } from "./beach-sites";
+import profiles from "./ocean-beach.json";
+import { beachRise, sandCover } from "./beach-sites";
 import { inverse } from "./coordinates";
 import { roofUniforms } from "./roof-map";
 import { waterWeather } from "./weather-surface";
@@ -79,7 +80,7 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
         this.positions.setXYZ(i, x, h, z);
         const uv=uvOffset(world?world.position(x,z):inverse(x,z),origin);
         this.map.setXY(i,uv.u,uv.v);
-        if(world){this.cover.setX(i,world.isSea(x,z)?-1:world.landUse(x,z)==="sand"?2:world.cover(x,z));continue;}
+        if(world){this.cover.setX(i,world.cover(x,z));continue;}
         // District lookup is shared across rings and independent of view.
         let value = 0;
         if (h > 0) {
@@ -91,7 +92,8 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
             urban[key] = value;
           }
         }
-        this.cover.setX(i, h<6 && x< -1980 && baySand(x,z)?2:Math.max(0, value - 1) / 254);
+        const sand=h<8 && x< -1980?sandCover(x,z,h):0;
+        this.cover.setX(i, sand>0?1+sand:Math.max(0, value - 1) / 254);
       }
     }
     // Compute normals even inside the hole. It can shift four cells without
@@ -133,13 +135,14 @@ const noise = /* glsl */ `
 // strips on successive frames, keeping one strip of road objects at a time.
 const stride = 62.5, width = 3072, rows = 3584;
 export function* cartography(t: Terrain, roads: Roads) {
+  const sample=(t.overviewHeight??t.height).bind(t);
   const data = new Uint8ClampedArray(4*width*rows);
   const bands = [new Float32Array(width), new Float32Array(width), new Float32Array(width)];
   const x0 = -80000 + stride/2, z0 = -104000 + stride/2;
   for (let j = -1; j <= rows; j++) {
     const south = bands[(j+3)%3]!;
     const z = z0 + stride*Math.max(0,Math.min(rows-1,j));
-    for (let i = 0; i < width; i++) south[i] = t.height(x0+i*stride,z);
+    for (let i = 0; i < width; i++) south[i] = sample(x0+i*stride,z);
     if (j < 1) continue;
     const north = bands[(j+1)%3]!, line = bands[(j+2)%3]!;
     for (let i = 0, k = (j-1)*width*4; i < width; i++, k+=4) {
@@ -231,16 +234,63 @@ const regional = /* glsl */ `
   }
 `;
 
+// A strip of measured eastings and metres per metre of rise lets both
+// meshes shade the same swash zone. Its texture is under 4 KiB. Sampling
+// the float texels directly avoids requiring float linear filtering.
+function surfProfiles(){
+  const data=new Float32Array(profiles.profiles.length*2);
+  profiles.profiles.forEach(([east,width],i)=>{
+    data[2*i]=east!;
+    data[2*i+1]=width!/beachRise;
+  });
+  const map=new THREE.DataTexture(data,profiles.profiles.length,1,THREE.RGFormat,THREE.FloatType);
+  map.needsUpdate=true;
+  return map;
+}
+
+const surf = /* glsl */ `
+  uniform highp sampler2D beachSections;
+  uniform vec3 beachIndex;
+  vec3 breakers(vec3 color,vec2 p,float level,float t,float wind){
+    float pixel=length(fwidth(p));
+    float u=(p.y-beachIndex.x)/beachIndex.y;
+    float ends=min(u,beachIndex.z-1.-u);
+    if(ends<6. || p.x< -10200. || p.x> -9400. || pixel>4.)return color;
+    int cell=int(floor(u));
+    vec2 profile=mix(texelFetch(beachSections,ivec2(cell,0),0).rg,
+      texelFetch(beachSections,ivec2(cell+1,0),0).rg,fract(u));
+    float offshore=profile.x+level*profile.y-p.x;
+    if(offshore< -9. || offshore>98.)return color;
+    float strength=smoothstep(6.,10.,ends)*(1.-smoothstep(1.8,4.,pixel));
+    float breeze=smoothstep(1.,13.,wind);
+    float bend=field(vec2(p.y*.034,.019*t));
+    float foam=field(p*.55+vec2(-.29*t,.013*t));
+    float d=offshore+5.*bend+1.6*foam;
+    float phase=d*.31+t*.78;
+    float band=pow(max(0.,cos(phase)),6.);
+    float gap=smoothstep(.17,.68,field(p*.086-.04*t));
+    float lip=1.-smoothstep(.05,.15,abs(sin(.46*d+.84*t)));
+    float white=(band*(.32+.53*gap)+.16*lip)*(.49+.8*foam)*(.69+.31*breeze);
+    vec3 shallows=mix(vec3(.032,.189,.224),vec3(.21,.393,.396),gap*.57+.36*foam);
+    vec3 foamColor=mix(shallows,vec3(.88,.946,.92),clamp(white,0.,1.));
+    float wet=smoothstep(-5.,-.45,offshore+2.*(bend-.5)+foam);
+    float depth=1.-smoothstep(9.,95.,offshore);
+    return mix(color,foamColor*mix(vec3(1.),vec3(.07,.111,.19),darkness),strength*wet*depth);
+  }
+`;
+
 class Survey {
   private jobs?: ReturnType<typeof cartography>;
+  private sections?: THREE.DataTexture;
   private readonly relief = { value: null as THREE.DataTexture | null };
   private readonly blend = { value: 0 };
 
   constructor(t: Terrain, private night:THREE.IUniform<number>, roads?: Roads) {
-    if (roads) this.jobs = cartography(t,roads);
+    if (roads) {this.jobs = cartography(t,roads);this.sections=surfProfiles();}
   }
 
   get ready() { return !!this.relief.value; }
+  get shaderKey(){return this.sections?"pacific":"global";}
 
   update(range: number) {
     if (!this.relief.value && this.jobs) {
@@ -260,7 +310,13 @@ class Survey {
     shader.uniforms.darkness=this.night;
     shader.uniforms.relief = this.relief;
     shader.uniforms.overview = this.blend;
-    shader.fragmentShader = noise + regional + shader.fragmentShader.replace("#include <opaque_fragment>", `
+    const land=position==="vGround";
+    if(this.sections){
+      shader.uniforms.beachSections={value:this.sections};
+      shader.uniforms.beachIndex={value:new THREE.Vector3(profiles.north,profiles.step,profiles.profiles.length)};
+    }
+    shader.fragmentShader = noise + regional + (this.sections?surf:"") + shader.fragmentShader.replace("#include <opaque_fragment>", `
+      ${this.sections?`outgoingLight=breakers(outgoingLight,${position}.xz,${land?"tide,waterTime":"vSea.y,waveTime"},waterWeather.z);`:""}
       if (overview > 0.) outgoingLight = mix(outgoingLight,cartography(${position}.xz),overview${position==="vGround"?"*(1.-photoMix)":""});
       #include <opaque_fragment>
     `);
@@ -294,6 +350,7 @@ class Shore {
 }
 function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vector3>,climate:THREE.IUniform<THREE.Vector3>,shore:Shore,chart:Shore,close:Shore,time:THREE.IUniform<number>,tide:THREE.IUniform<number>) {
   const material = new THREE.MeshLambertMaterial();
+  material.customProgramCacheKey=()=>"terrain-"+survey.shaderKey;
   material.onBeforeCompile = shader => {
     shader.uniforms.solarDirection=solar;
     shader.uniforms.roofHeights=roofUniforms.roofHeights;
@@ -310,17 +367,20 @@ function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vecto
     shader.uniforms.chartAnchor=chart.anchor;
     shader.uniforms.nearTiles=close.texture;
     shader.uniforms.nearAnchor=close.anchor;
-    shader.vertexShader = "uniform float tide; attribute vec2 atlasUV; varying vec2 vPhoto; attribute float cover; varying vec4 vGround; varying vec3 vSlope;\n" +
+    shader.vertexShader = "uniform float tide; attribute vec2 atlasUV; varying vec2 vPhoto; attribute float cover; varying vec4 vGround; varying vec3 vSlope; varying vec2 vBeach;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
         #include <begin_vertex>
         vPhoto=atlasUV;
         // Move only ocean vertices. Lakes, canals, and the surveyed land
         // beside them retain their elevations across forecast changes.
         transformed.y += tide*step(cover,-.5);
-        vGround = vec4(transformed, max(0.,cover));
+        // Separate material channels before interpolation. A triangle
+        // between sand and grass must never pass through urban asphalt.
+        vGround = vec4(transformed, cover>1.?0.:max(0.,cover));
+        vBeach = vec2(clamp(cover-1.,0.,1.),max(0.,cover-2.));
         vSlope = normal;
       `);
-    shader.fragmentShader = "uniform vec4 waterWeather; uniform float tide; uniform sampler2D photoMap,roofHeights; uniform vec3 roofProjection,photoAnchor,solarDirection; varying vec2 vPhoto; uniform sampler2D waterTiles,chartTiles,nearTiles; uniform vec3 waterAnchor,chartAnchor,nearAnchor,climate; uniform float waterTime; varying vec4 vGround; varying vec3 vSlope;\n" +
+    shader.fragmentShader = "uniform vec4 waterWeather; uniform float tide; uniform sampler2D photoMap,roofHeights; uniform vec3 roofProjection,photoAnchor,solarDirection; varying vec2 vPhoto; uniform sampler2D waterTiles,chartTiles,nearTiles; uniform vec3 waterAnchor,chartAnchor,nearAnchor,climate; uniform float waterTime; varying vec4 vGround; varying vec3 vSlope; varying vec2 vBeach;\n" +
       shader.fragmentShader.replace("#include <color_fragment>", `
         vec2 p = vGround.xz;
         float h = vGround.y;
@@ -416,21 +476,48 @@ function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vecto
           }
           land=mix(land,river,riverMask);
         }
-        // Dry sand, darker damp sediment, and combed ripples at shore.
-        float sand=smoothstep(1.,1.88,vGround.w)*(1.-riverMask);
-        float ripple=sin(19.*p.x+9.*p.y+4.*field(p*.85));
-        float damp=1.-smoothstep(.12,1.78,h-tide);
-        vec3 sediment=mix(vec3(.92,.728,.437),vec3(.41,.269,.147),damp);
-        sediment*=.91+.13*field(p*.67)+.042*ripple*(1.-smoothstep(.04,.23,length(fwidth(p))));
-        float runup=.29+.14*sin(waterTime*.91+field(p*.16)*5.)+.15*field(p*1.3);
-        float lace=1.-smoothstep(.045,.14+length(fwidth(p))*.13,abs(h-tide-runup));
-        sediment=mix(sediment,vec3(.89,.92,.82),lace*(.22+.52*field(p*1.8)));
-        land=mix(land,sediment,sand*.84);
+        // Bay sand is already coastal. Elsewhere cover 2 is dry sand,
+        // rising to 3 only where mapped sand reaches the open sea.
+        float sand=smoothstep(.015,.98,vBeach.x+.26*(vegetation-.5)*vBeach.x*(1.-vBeach.x))*(1.-riverMask);
+        float beachPixel=length(fwidth(p));
+        if(sand>0.){
+          float tidal=max(1.-climate.z,smoothstep(0.,.8,vBeach.y));
+          float ripple=sin(19.*p.x+9.*p.y+4.*field(p*.85));
+          float level=h-tide;
+          float damp=tidal*(1.-smoothstep(.1,1.18,level));
+          vec3 sediment=mix(vec3(.90,.733,.488),vec3(.355,.254,.169),damp);
+          sediment*=.91+.13*field(p*.67)+.042*ripple*(1.-smoothstep(.04,.23,beachPixel));
+          // A shared swell phase travels along the beach. Wind raises
+          // its reach. Each retreat leaves a dark film until the next set.
+          float exposure=tidal*(1.-smoothstep(.45,3.,beachPixel));
+          float phase=waterTime*.87+3.8*field(p*.032);
+          float crest=.12+.14*smoothstep(.25,14.,waterWeather.z);
+          float edge=.05*(field(p*.74)-.5);
+          float runup=crest*(.94+.72*sin(phase)+.22*sin(.61*phase))+edge;
+          float film=crest*(1.31+.47*sin(phase-1.2))+edge;
+          float gloss=exposure*(1.-smoothstep(film,film+.08,level));
+          float wash=exposure*(1.-smoothstep(runup-.054,runup+.025,level));
+          float foam=1.-smoothstep(.009,.052+.045*beachPixel,abs(level-runup));
+          float bubbles=field(p*1.76);
+          sediment*=1.-.18*gloss;
+          sediment=mix(sediment,vec3(.075,.206,.235),wash*(.78-.25*bubbles));
+          sediment=mix(sediment,vec3(.90,.94,.91),exposure*foam*(.22+.76*bubbles));
+          land=mix(land,sediment,sand*.88);
+        }
         paving*=1.-sand;
         // Restore texture smaller than an aerial pixel. Restrict joints to
         // mapped paving and fade each frequency at its screen footprint.
         float footprint=length(fwidth(p));
         float detail=(1.-smoothstep(.25,1.8,footprint))*(1.-riverMask);
+        // Exposed rock follows the measured slope. Keep its fracture
+        // pattern in world metres and filter grains beneath a pixel.
+        float face=(1.-smoothstep(.64,.91,vSlope.y))*(1.-riverMask)*(1.-sand)*(1.-paving);
+        float bed=field(vec2(.17*dot(p,vec2(.72,.69)),h*.82+.038*p.x));
+        float fracture=field(p*.92);
+        vec3 outcrop=mix(vec3(.126,.105,.089),vec3(.39,.337,.27),bed);
+        float lichen=smoothstep(.44,.82,wet+.33*(fracture-.5));
+        outcrop=mix(outcrop,vec3(.104,.152,.057),.48*lichen);
+        land=mix(land,outcrop*(.75+.45*fracture),face*detail*.72*(1.-snow));
         float blades=smoothstep(.01,.068,land.g-max(land.r,land.b));
         float grain=field(p*3.7)-.5;
         grain+=(field(p*12.6)-.5)*1.4;
@@ -471,6 +558,7 @@ function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vecto
 
 function ocean(time: THREE.IUniform<number>, survey: Survey,solar:THREE.IUniform<THREE.Vector3>) {
   const material = new THREE.MeshBasicMaterial();
+  material.customProgramCacheKey=()=>"ocean-"+survey.shaderKey;
   material.onBeforeCompile = shader => {
     shader.uniforms.solarDirection=solar;
     shader.uniforms.waveTime = time;
@@ -539,7 +627,7 @@ export class Earth extends THREE.Group {
     super();
     this.survey = new Survey(terrain,this.night,roads);
     const material = ground(this.survey,this.imagery,this.sun,this.climate,this.shore,this.chart,this.close,this.time,this.tide);
-    for (let spacing = 2.5; spacing <= 5120; spacing *= 2) {
+    for (let spacing = 1.25; spacing <= 5120; spacing *= 2) {
       const ring = new Ring(spacing, material);
       this.rings.push(ring);
       this.add(ring);

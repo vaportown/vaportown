@@ -10,7 +10,7 @@ const wrap = (x: number, n: number) => x < 0 || x >= n ? ((x % n) + n) % n : x;
 const mix = (a: number, b: number, t: number) => a + t * (b - a);
 const key = (n: number, x: number, y: number) => n * n + n * y + x;
 
-async function bounded(stream: ReadableStream<Uint8Array>, limit: number) {
+export async function bounded(stream: ReadableStream<Uint8Array>, limit: number) {
   const bytes = new Uint8Array(limit);
   const reader = stream.getReader();
   let size = 0;
@@ -28,7 +28,11 @@ async function bounded(stream: ReadableStream<Uint8Array>, limit: number) {
 
 async function tilePixels(zoom: number, x: number, y: number, signal: AbortSignal) {
   const url = `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${zoom}/${x}/${y}.png`;
-  const r = await fetch(url, { signal, credentials: "omit", referrerPolicy: "no-referrer" });
+  return elevationImage(url,signal);
+}
+
+export async function elevationImage(url:string,signal:AbortSignal) {
+  const r = await fetch(url, { signal, credentials: "omit", referrerPolicy: "no-referrer", redirect:"error" });
   if (!r.ok || !r.body) throw new Error("Elevation tile unavailable");
   const bytes = await bounded(r.body, 512 * 1024);
   const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
