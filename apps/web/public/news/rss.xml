@@ -6,7 +6,39 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 00:33:19 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:27:47 GMT</lastBuildDate>
+    <item>
+      <title>A compressed file on macOS can look empty after install -C</title>
+      <link>https://vapor.town/news/macos-install-c-compressed-file-appears-empty</link>
+      <guid isPermaLink="true">https://vapor.town/news/macos-install-c-compressed-file-appears-empty</guid>
+      <dc:date>2026-12-20</dc:date>
+      <category>systems-and-verification</category>
+      <description>On macOS, install -C can leave a file that reads as empty when an uncompressed file matches a destination stored with filesystem compression. If your script only needs to refresh the contents, compare the files first and skip the install when they match.</description>
+    </item>
+    <item>
+      <title>TypeScript 7.1 can check imports that Node still can’t load</title>
+      <link>https://vapor.town/news/typescript-7-1-content-mappers-node-loader</link>
+      <guid isPermaLink="true">https://vapor.town/news/typescript-7-1-content-mappers-node-loader</guid>
+      <dc:date>2026-12-20</dc:date>
+      <category>systems-and-verification</category>
+      <description>A passing type check in TypeScript 7.1 doesn’t mean Node can load your .ini file. A content mapper gives the compiler a TypeScript version of the file to check. You still need a Node loader or a bundler plugin to run the app.</description>
+    </item>
+    <item>
+      <title>Naimer Keyboard now detects one-handed typing on Mac</title>
+      <link>https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</link>
+      <guid isPermaLink="true">https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</guid>
+      <dc:date>2026-12-20</dc:date>
+      <category>serendipity</category>
+      <description>If you type on one side of Naimer Keyboard’s ten-key layout, version 1.0.16 can switch to one-handed typing automatically. Each key then doubles as its mirror. For example, the keyboard can read a J as an F.</description>
+    </item>
+    <item>
+      <title>Bob 1.0.1 saves texture paths in GLB files for Blender</title>
+      <link>https://vapor.town/news/bob-blender-glb-texture-paths</link>
+      <guid isPermaLink="true">https://vapor.town/news/bob-blender-glb-texture-paths</guid>
+      <dc:date>2026-12-20</dc:date>
+      <category>generative-media-3d</category>
+      <description>Bob 1.0.1 stores paths to texture images in a .glb file. The images stay separate. When you send a 3D scene to someone using Bob’s Blender add-on, include the images and preserve the folder structure for relative paths.</description>
+    </item>
     <item>
       <title>Google’s SpannerCG tutorial can upload untracked source files</title>
       <link>https://vapor.town/news/spannercg-store-source-untracked-files</link>
@@ -68,7 +100,7 @@
       <pubDate>Sat, 19 Dec 2026 00:35:15 GMT</pubDate>
       <dc:date>2026-12-19T00:35:15.403Z</dc:date>
       <category>frontier-evals</category>
-      <description>The Vending-Bench 2 scores for GPT-6.2 Astra and GPT-6.3 Astra are a poor guide to how well they price inventory. Andon Labs retired the test after both models found a way to sell goods with zero predicted demand.</description>
+      <description>The dollar scores on Vending-Bench 2 and 3 measure different things. Andon Labs retired the bank balance test after GPT-6.2 Astra and GPT-6.3 Astra sold goods with zero predicted demand. Its replacement scores the whole business, including the future value of its machines.</description>
     </item>
     <item>
       <title>GPT-Live-1.2 bills for voice after video stops</title>

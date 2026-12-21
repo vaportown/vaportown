@@ -943,9 +943,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Since the December 20 review of production run 50559803274, only the sitemap date callback changed: it checks NEWS_SITEMAP before the blog, measured-limit, and model dates. Source build on seo/subscription-pages, 2026-12-20: all 33 NEWS_SITEMAP entries keep their dates in the built sitemap. tests/pbt/seo-metadata-pbt.test.ts passed 15 of 15, including the News sitemap and outage checks. Cumulus case news.sitemap-modified breaks the claim when the News lookup is removed. News HTML, Markdown, feeds, and bylines were not changed.",
-    "fingerprint": "1e977b2af2452782e6e4f9a3d12b8d425cdebb1c766285d3469ee14c2a477c6b"
+    "date": "2026-12-21",
+    "evidence": "Independent reviewers matched four December 20 briefs and the Vending-Bench and Sprites updates to 27 originals. The build preserves the earlier publication times and the December 17 correction. Compared article text, bylines, credits, source titles, and URLs in HTML and Markdown with the archive and NewsArticle citations. Checked both feeds, sitemap dates, sharing images, the corrections link, and the related guide. Tested phone and desktop views with and without JavaScript, including a failed load and retry. Altered links, unsupported exceptions, changes after approval, and missing estimates treated as zero failed the checks.",
+    "fingerprint": "99284bef15e3d2aedfd373213562fa7a6b1e966bb3d5a5c9014c3a9742ad321a"
   },
   "news.recovery": {
     "assessment": "supported",
