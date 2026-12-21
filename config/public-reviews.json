@@ -194,7 +194,7 @@
   "cli.graphics": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "The four names in the CLI hero do not change the terminal captures. Compared the CLI presentation and text edition with the pinned 0.7.51 fixture. The comparison at 52 and 104 columns still shows the same Claude account transition, provider marks and text fallback.",
+    "evidence": "The four names in the CLI hero do not change the terminal captures. Compared the CLI presentation and text edition with the pinned 0.7.51 fixture. The comparison at 52 and 104 columns still shows the same Claude subscription transition, provider marks and text fallback.",
     "fingerprint": "10703e8ee628f79371eb053ed4869d151dbaea3ed45f984080356afcecfa1e58"
   },
   "cli.handoff": {
