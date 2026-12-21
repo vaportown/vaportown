@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-21T00:27:47.447Z"
+    "updatedAt": "2026-12-21T00:46:58.586Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -267,6 +267,7 @@
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-20",
+      "publishedTime": "2026-12-21T00:46:58.586Z",
       "updatedAt": "2026-12-20",
       "readingMinutes": 1,
       "channels": [
@@ -366,6 +367,7 @@
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-20",
+      "publishedTime": "2026-12-21T00:46:58.586Z",
       "updatedAt": "2026-12-20",
       "readingMinutes": 1,
       "channels": [
@@ -482,6 +484,7 @@
       "pillar": "serendipity",
       "isSerendipity": true,
       "publishedAt": "2026-12-20",
+      "publishedTime": "2026-12-21T00:46:58.586Z",
       "updatedAt": "2026-12-20",
       "readingMinutes": 1,
       "channels": [
@@ -599,6 +602,7 @@
       "pillar": "generative-media-3d",
       "isSerendipity": false,
       "publishedAt": "2026-12-20",
+      "publishedTime": "2026-12-21T00:46:58.586Z",
       "updatedAt": "2026-12-20",
       "readingMinutes": 1,
       "channels": [
@@ -1423,6 +1427,7 @@
       "publishedAt": "2026-12-18",
       "publishedTime": "2026-12-19T00:35:15.403Z",
       "updatedAt": "2026-12-21",
+      "updatedTime": "2026-12-21T00:46:58.586Z",
       "readingMinutes": 1,
       "channels": [
         "hacker-news",
@@ -2577,6 +2582,7 @@
       "isSerendipity": false,
       "publishedAt": "2026-12-15",
       "updatedAt": "2026-12-21",
+      "updatedTime": "2026-12-21T00:46:58.586Z",
       "readingMinutes": 1,
       "channels": [
         "hacker-news"

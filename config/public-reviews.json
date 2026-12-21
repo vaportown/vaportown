@@ -944,8 +944,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Independent reviewers matched four December 20 briefs and the Vending-Bench and Sprites updates to 27 originals. The build preserves the earlier publication times and the December 17 correction. Compared article text, bylines, credits, source titles, and URLs in HTML and Markdown with the archive and NewsArticle citations. Checked both feeds, sitemap dates, sharing images, the corrections link, and the related guide. Tested phone and desktop views with and without JavaScript, including a failed load and retry. Altered links, unsupported exceptions, changes after approval, and missing estimates treated as zero failed the checks.",
-    "fingerprint": "183fc19eb492d172a88c4b2e95d18e734961f134004628494b103b3dd1b5201d"
+    "evidence": "The successful deployment in run 50702994900 confirms December 21 at 00:46:58.586 UTC for four new briefs and two revisions. Its receipt and 153 production reads match the first archive at 8f591533. Independent reviewers checked the six revised records against the receipt and their earlier sources. The December 20 edition date, older publication times, correction, copy, credits and links stay intact. Verified the visible dates, NewsArticle metadata, Markdown, both RSS feeds, sitemap, and all seven sharing images. Checked the phone and desktop views with and without JavaScript and tested a failed load and retry.",
+    "fingerprint": "d369a1e82369fe4f76c78205b82a87ce2a677793ccc513d9827af0b2307ec300"
   },
   "plans.auth": {
     "assessment": "supported",

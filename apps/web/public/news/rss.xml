@@ -6,12 +6,13 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:27:47 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:46:58 GMT</lastBuildDate>
     <item>
       <title>A compressed file on macOS can look empty after install -C</title>
       <link>https://vapor.town/news/macos-install-c-compressed-file-appears-empty</link>
       <guid isPermaLink="true">https://vapor.town/news/macos-install-c-compressed-file-appears-empty</guid>
-      <dc:date>2026-12-20</dc:date>
+      <pubDate>Mon, 21 Dec 2026 00:46:58 GMT</pubDate>
+      <dc:date>2026-12-21T00:46:58.586Z</dc:date>
       <category>systems-and-verification</category>
       <description>On macOS, install -C can leave a file that reads as empty when an uncompressed file matches a destination stored with filesystem compression. If your script only needs to refresh the contents, compare the files first and skip the install when they match.</description>
     </item>
@@ -19,7 +20,8 @@
       <title>TypeScript 7.1 can check imports that Node still can’t load</title>
       <link>https://vapor.town/news/typescript-7-1-content-mappers-node-loader</link>
       <guid isPermaLink="true">https://vapor.town/news/typescript-7-1-content-mappers-node-loader</guid>
-      <dc:date>2026-12-20</dc:date>
+      <pubDate>Mon, 21 Dec 2026 00:46:58 GMT</pubDate>
+      <dc:date>2026-12-21T00:46:58.586Z</dc:date>
       <category>systems-and-verification</category>
       <description>A passing type check in TypeScript 7.1 doesn’t mean Node can load your .ini file. A content mapper gives the compiler a TypeScript version of the file to check. You still need a Node loader or a bundler plugin to run the app.</description>
     </item>
@@ -27,7 +29,8 @@
       <title>Naimer Keyboard now detects one-handed typing on Mac</title>
       <link>https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</link>
       <guid isPermaLink="true">https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</guid>
-      <dc:date>2026-12-20</dc:date>
+      <pubDate>Mon, 21 Dec 2026 00:46:58 GMT</pubDate>
+      <dc:date>2026-12-21T00:46:58.586Z</dc:date>
       <category>serendipity</category>
       <description>If you type on one side of Naimer Keyboard’s ten-key layout, version 1.0.16 can switch to one-handed typing automatically. Each key then doubles as its mirror. For example, the keyboard can read a J as an F.</description>
     </item>
@@ -35,7 +38,8 @@
       <title>Bob 1.0.1 saves texture paths in GLB files for Blender</title>
       <link>https://vapor.town/news/bob-blender-glb-texture-paths</link>
       <guid isPermaLink="true">https://vapor.town/news/bob-blender-glb-texture-paths</guid>
-      <dc:date>2026-12-20</dc:date>
+      <pubDate>Mon, 21 Dec 2026 00:46:58 GMT</pubDate>
+      <dc:date>2026-12-21T00:46:58.586Z</dc:date>
       <category>generative-media-3d</category>
       <description>Bob 1.0.1 stores paths to texture images in a .glb file. The images stay separate. When you send a 3D scene to someone using Bob’s Blender add-on, include the images and preserve the folder structure for relative paths.</description>
     </item>
