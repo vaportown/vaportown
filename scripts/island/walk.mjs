@@ -240,9 +240,17 @@ const plain = await open("/world/", { width: 800, height: 600 }, (p) =>
 );
 await plain.getByText("The island needs WebGL 2.").waitFor();
 await plain.context().close();
-const cut = await open("/world/", { width: 800, height: 600 }, (p) => p.context().route(/island.*\.wasm/, (r) => r.fulfill({ status: 503, body: "" })));
-await cut.getByText("The island did not download.").waitFor();
-await cut.context().close();
+// Earth starts with the city Workshop. A seeded island uses a separate
+// binary, so exercise each failure against the route that requests it.
+for (const [url, binary, message] of [
+  ["/world/?map=workshop", /island.*\.wasm/, "The island did not download."],
+  ["/world/", /cities.*\.wasm/, "The city did not download."],
+]) {
+  const cut = await open(url, { width: 800, height: 600 }, (p) =>
+    p.context().route(binary, r => r.fulfill({ status: 503, body: "" })));
+  await cut.getByText(message).waitFor();
+  await cut.context().close();
+}
 
 // Links to characters from before the move keep working.
 for (const [path, want] of [["/world/?model=scan", "/world/characters/?model=scan"], ["/world/#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0", "/world/characters/#m2.8.0.1.0.1.0.0.77.0.108.1410.220.138.0"]]) {
