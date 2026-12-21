@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { TOUR } from "../apps/web/src/data/tour.ts";
+import { checkSignInTypography } from "./navigation-typography.mjs";
 
 // The landing test blocks external requests. Fail even if a sign-in attempt was blocked.
 export async function verifyBrowserHandoff(page) {
@@ -206,8 +207,7 @@ export async function exerciseHandoff(page, demo, photograph = async () => {}) {
   assert.match(await site.innerText(), /Sign in to Fernhill/);
   assert.match(await site.innerText(), /dev@atlas-team\.example/);
   assert.match(await demo.locator(".bh-note").innerText(), /Demo only/);
-  assert.match(await demo.locator(".bh-site p").evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Sans/);
-  assert.match(await button("Continue").evaluate(el => getComputedStyle(el).fontFamily), /OpenMono Nerd/);
+  await checkSignInTypography(page);
   await photograph("login");
 
   // Return can settle the handoff without authenticating the site.
