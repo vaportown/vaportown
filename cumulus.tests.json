@@ -31478,8 +31478,8 @@
     "home.cli-tab": {
       "kind": "document",
       "path": "apps/web/src/components/HomeInstall.tsx",
-      "before": "label: \"CLI only\"",
-      "after": "label: \"Cargo\"",
+      "before": ">CLI only</span>",
+      "after": ">Cargo</span>",
       "expect": [
         "cli.quick-install"
       ]
@@ -31487,8 +31487,8 @@
     "home.app-tab": {
       "kind": "document",
       "path": "apps/web/src/components/HomeInstall.tsx",
-      "before": "label: \"Mac app\"",
-      "after": "label: \"Windows\"",
+      "before": ">Mac app</span>",
+      "after": ">Windows</span>",
       "expect": [
         "mac.install"
       ]
