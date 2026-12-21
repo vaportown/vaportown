@@ -3,7 +3,7 @@
 
 import { tangent } from "./coordinates";
 import { wrap, type Position } from "./places";
-import { overviewTile, vectorTile } from "./vectors";
+import { overviewTile, surfaces, vectorTile } from "./vectors";
 import type { Relief } from "./relief";
 import { distanceSquared, type Building, type BuildingsSource } from "./buildings";
 import type { Road, RoadsSource } from "./roads";
@@ -61,12 +61,15 @@ class Index<A> {
 // Rasterize the actual shorelines once per tile. Inland lakes stay at the
 // surrounding terrain height instead of cutting ravines down to sea level.
 function shoreline(data:Vector, tile:Address, origin:ReturnType<typeof tangent>) {
-  if(!data.water.length) return;
+  if(!data.water.length && !data.land.length) return;
   const n=2**tile.zoom, dim=512;
   const canvas=document.createElement("canvas");
   canvas.width=canvas.height=dim;
   const ctx=canvas.getContext("2d",{willReadFrequently:true})!;
-  for(const polygon of data.water){
+  // Water gets the last draw and a separate channel. A park surrounding
+  // a lake must never override the shoreline or seed trees in the lake.
+  function draw(polygon:number[][],ink:string){
+    ctx.fillStyle=ink;
     ctx.beginPath();
     for(const ring of polygon){
       for(let k=0;k<ring.length;k+=2){
@@ -79,9 +82,12 @@ function shoreline(data:Vector, tile:Address, origin:ReturnType<typeof tangent>)
     }
     ctx.fill("evenodd");
   }
+  for(const {surface,rings} of data.land) draw(rings,"rgb("+(surfaces.indexOf(surface)+1)*32+",0,0)");
+  for(const polygon of data.water) draw(polygon,"blue");
   const bytes=ctx.getImageData(0,0,dim,dim).data;
   const mask=new Uint8Array(dim*dim);
-  for(let i=0;i<mask.length;i++) mask[i]=bytes[4*i+3]!>=128?1:0;
+  for(let i=0;i<mask.length;i++) if(bytes[4*i+3]!>=128)
+    mask[i]=bytes[4*i+2]!>127?255:Math.round(bytes[4*i]!/32);
   return mask;
 }
 
@@ -101,7 +107,11 @@ export class WorldMap {
   private generation=0;
   chartSpan=0;
   chartVersion=0;
-  private water=0;
+  private surface=0;
+  readonly landUse=(x:number,z:number)=>{
+    this.height(x,z);
+    return surfaces[this.surface-1];
+  };
   private lastX=NaN;
   private lastZ=NaN;
   private alt=0;
@@ -139,6 +149,16 @@ export class WorldMap {
     const k=context.canvas.width/span;
     context.setTransform(k,0,0,k,-west*k,-north*k);
     context.clearRect(west,north,span,span);
+    if(!wide) for(const {data} of this.vectors.values()) for(const {rings,surface} of data.land){
+      context.fillStyle=({grass:"#719146",pitch:"#69864a",forest:"#33562d",paved:"#787670",sand:"#e4d5ab",farm:"#a4a15c"})[surface];
+      context.beginPath();
+      for(const ring of rings){
+        context.moveTo(ring[0]!,ring[1]!);
+        for(let i=2;i<ring.length;i+=2) context.lineTo(ring[i]!,ring[i+1]!);
+        context.closePath();
+      }
+      context.fill("evenodd");
+    }
     context.fillStyle="blue";
     const tiles=wide?this.overview.values():Array.from(this.vectors.values(),entry=>entry.data);
     for(const data of tiles) for(const polygon of data.water){
@@ -162,7 +182,7 @@ export class WorldMap {
       context.stroke();
     }
   }
-  isWater(x:number,z:number){this.height(x,z);return !!this.water;}
+  isWater(x:number,z:number){this.height(x,z);return this.surface===255;}
   private loaded(t:Address){
     if(t.wide)return this.overview.has(t.id);
     return t.vector ? this.vectors.has(t.x*16384+t.y):this.relief.has(t.zoom,t.x,t.y);
@@ -280,8 +300,8 @@ export class WorldMap {
     const u=(lon/360+.5)*16384,v=mercator(lat)*16384;
     const i=Math.floor(u),j=Math.floor(v);
     const entry=this.vectors.get(i*16384+j);
-    this.water=entry?.mask?.[Math.floor((v-j)*512)*512+Math.floor((u-i)*512)]??0;
-    return this.alt=entry?(this.water?Math.max(.2,h-.24):Math.max(1,h)):h;
+    this.surface=entry?.mask?.[Math.floor((v-j)*512)*512+Math.floor((u-i)*512)]??0;
+    return this.alt=entry?(this.surface===255?Math.max(.2,h-.24):Math.max(1,h)):h;
   }
   cover(x:number,z:number){
     this.height(x,z);

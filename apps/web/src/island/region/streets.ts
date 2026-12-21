@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as THREE from "three";
+import { foot } from "./architecture";
+import { tree } from "./botany";
+import { streetTree } from "./gardens";
+import { RoadNetwork, nodeKey, pavement, sidewalk, type RoadPath } from "./road-surface";
+import { asphalt, concrete, level, pave, point } from "./road-mesh";
 import { hash } from "./districts";
 import { deckHeight } from "./landmarks";
 import { type Blocks, type Point } from "./mesh";
@@ -9,11 +14,8 @@ import type { Road, RoadsSource as Roads } from "./roads";
 import type { TerrainSource as Terrain } from "./terrain";
 
 const paints = [0xefe9dc,0xb74e37,0x3d5664,0x406773,0x878f99,0xb7c7bd,0xe5b840];
-const asphalt = 0x535961, concrete = 0xc9bfae, stripe = 0xffdc86;
+const stripe = 0xffdc86;
 const landmark = (r: Road) => r.name === "Bay Bridge" || r.name === "Golden Gate Bridge";
-const sidewalk = (r: Road) => !!r.name && !r.bridge && (r.kind === "street" || r.kind === "arterial");
-const level = (r: Road, t: Terrain, x: number, z: number) =>
-  Math.max(r.bridge ? 5 : .7, t.height(x,z)) + .19 + (r.kind === "arterial" ? .035 : 0);
 
 function sign(signs: THREE.Group, name: string, p: Point, u: number, v: number) {
   if (typeof document === "undefined") return;
@@ -38,21 +40,6 @@ function sign(signs: THREE.Group, name: string, p: Point, u: number, v: number) 
   mesh.position.set(...p);
   mesh.rotation.y = -Math.atan2(v,u);
   signs.add(mesh);
-}
-
-function canopy(b: Blocks, [x,y,z]: Point, seed: number) {
-  b.box(x,y-.35,z,.28,3.8,.28,0x604935);
-  const r = 1.15 + .8*seed;
-  const ink = seed < .25 ? 0x476b45 : seed < .7 ? 0x608644 : 0x8c9f47;
-  const at = (i: number,h: number,s: number): Point =>
-    [x+r*s*Math.cos(i*Math.PI/3),y+h,z+r*s*Math.sin(i*Math.PI/3)];
-  for (let i = 0; i < 6; i++) {
-    const a = at(i,3.5,.95), c = at(i+1,3.5,.95);
-    const d = at(i+1,4.5,.78), e = at(i,4.5,.78);
-    b.triangle([x,y+2.5,z],a,c,0x44653e);
-    b.quad(a,c,d,e,ink);
-    b.triangle(e,d,[x,y+4.5+r*.65,z],ink);
-  }
 }
 
 // The coastal DEM contains the ravine or water under each viaduct. Start
@@ -102,87 +89,107 @@ function approach(b: Blocks, r: Road, t: Terrain) {
   return false;
 }
 
-export function street(b: Blocks, r: Road, t: Terrain, detail: number, signs: THREE.Group, roads?: Roads,
-  clear?: (x:number,z:number)=>boolean) {
+export function street(b:Blocks,r:Road,t:Terrain,detail:number,signs:THREE.Group,roads?:Roads,
+  clear?:(x:number,z:number)=>boolean, network?:RoadNetwork, biome?:string) {
   if (landmark(r) || approach(b,r,t)) return;
-  const dx = r.x2-r.x1, dz = r.z2-r.z1, length = Math.hypot(dx,dz);
-  if (!length || (!r.bridge && t.height(r.x1+dx/2,r.z1+dz/2) < 0)) return;
-  const u = dx / length, v = dz / length, w = r.width/2;
-  // Right-hand offsets in a frame with +z pointing south.
-  function at(s: number, side: number, lift = 0): Point {
-    const x = r.x1 + u*s - v*side, z = r.z1 + v*s + u*side;
-    return [x,level(r,t,x,z)+lift,z];
+  if (!(Math.hypot(r.x2-r.x1,r.z2-r.z1)>.01) ||
+    (!r.bridge && t.height((r.x1+r.x2)/2,(r.z1+r.z2)/2)<0)) return;
+  const graph=network ?? new RoadNetwork(roads?.query(Math.min(r.x1,r.x2)-1,Math.min(r.z1,r.z2)-1,
+    Math.max(r.x1,r.x2)+1,Math.max(r.z1,r.z2)+1) ?? [r]);
+  for(const link of graph.sections(r)) {
+    const path=graph.path(link);
+    pave(b,t,path,detail);
+    if(detail && sidewalk(link) && link.width<=4.2 && clear) {
+      verge(b,path,t,detail,roads,clear,biome);
+    } else furnish(b,path,t,detail,signs,clear,biome);
   }
-  function strip(start: number, end: number, l: number, h: number, lift: number, color: number) {
-    b.quad(at(start,l,lift),at(start,h,lift),at(end,h,lift),at(end,l,lift),color);
-  }
-  const count = Math.ceil(length / (detail === 2 ? 3 : detail ? 6 : 20));
-  const paved = sidewalk(r), path = r.kind === "path";
-  const columns = detail ? Math.ceil(r.width / (detail === 2 ? 4 : 6)) : 1;
-  for (let i = 0; i < count; i++) {
-    const a = length*i/count, c = length*(i+1)/count;
-    for (let j = 0; j < columns; j++) {
-      strip(a,c,-w+2*w*j/columns,-w+2*w*(j+1)/columns,0,path ? 0xb8a48c : asphalt);
-    }
-    if (!detail) continue;
-    if (r.kind === "arterial" || r.kind === "motorway") {
-      strip(a,c,-.18,.18,.07,stripe);
-    }
-    if (r.bridge) {
-      for (const side of [-1,1]) strip(a,c,w*side-.24,w*side+.24,.35,concrete);
-    }
-    if (paved && length > 16) {
-      const start = Math.max(7,a), end = Math.min(length-7,c);
-      if (end <= start) continue;
-      for (const side of [-1,1]) {
-        strip(start,end,w*side,(w+2.4)*side,.15,concrete);
-        if (detail === 2) {
-          b.quad(at(start,w*side),at(end,w*side),at(end,w*side,.15),at(start,w*side,.15),0xb0a798);
-          if (w >= 6) strip(start,end,(w-2.16)*side,(w-2.04)*side,.065,0xf8f3e4);
-        }
+}
+
+// On switchbacks the unsmoothed survey line can cross the planting
+// bed. Follow the fitted curb and reject other streets and footpaths.
+function verge(b:Blocks,path:RoadPath,t:Terrain,detail:number,roads:Roads|undefined,
+  clear:(x:number,z:number)=>boolean,biome?:string) {
+  const r=path.start.arm.road;
+  const adjacent=roads?.query(r.x1-15,Math.min(r.z1,r.z2)-15,r.x2+15,Math.max(r.z1,r.z2)+15)
+    .filter(l=>l.kind!==r.kind || l.name!==r.name) ?? [];
+  const flowers=[0xb685ac,0xc86c76,0x9682bf,0xe6d8bd,0xd08e9a];
+  for(const side of [-1,1]) {
+    for(let s=path.start.trim+.7;s<path.length-path.end.trim-.25;s+=detail===2?1.1:1.6) {
+      const f=path.at(s), k=hash(f.x,f.z,side), lush=hash(f.x,f.z,23*side);
+      const distance=side*(f.w+pavement(f.w)+1.03+.4*k);
+      const x=f.x-f.v*distance, z=f.z+f.u*distance;
+      if(!clear(x,z) || adjacent.some(l=>{
+        const q=foot(l,x,z);
+        return Math.hypot(q.x-x,q.z-z)<l.width/2+(sidewalk(l)?2.7:1);
+      })) continue;
+      const y=t.height(x,z);
+      if(y<.7) continue;
+      const h=.69+.73*lush, radius=.76+.25*k;
+      const at=(i:number,scale:number,lift:number):Point=>{
+        const angle=i*Math.PI/3+k;
+        const u=x+Math.cos(angle)*radius*scale, v=z+Math.sin(angle)*radius*scale;
+        return [u,t.height(u,v)+lift,v];
+      };
+      const ink=k<.37?0x487239:k<.79?0x386038:0x738d42;
+      const bloom=flowers[Math.floor(lush*flowers.length)]!;
+      b.leaves=true;
+      for(let i=0;i<6;i++) {
+        const a=at(i,.74,h*.72), c=at(i+1,.74,h*.72);
+        b.quad(at(i,1,-.22),a,c,at(i+1,1,-.22),ink);
+        b.triangle(a,[x,y+h,z],c,k>.46 && i%3!==0?bloom:ink);
       }
+      b.leaves=false;
+      if(k<.074) tree(b,[x,y,z],3.6+lush*2.9,detail,biome,.28,6*k,true);
     }
   }
-  if (!detail || !paved || length < 24) return;
-  const seed = hash(r.x1,r.z1);
-  if (detail === 2 && roads) {
-    const cross = roads.query(r.x1,r.z1,r.x1,r.z1).find(q => sidewalk(q) && q.name !== r.name);
-    if (cross) {
-      const stop = cross.width/2 + 2;
-      const [x,y,z] = at(stop,w+1,.15);
-      b.box(x,y-.2,z,.10,3.3,.1,0x616565);
-      sign(signs,r.name,[x,y+3,z],u,v);
-      sign(signs,cross.name,[x,y+2.58,z],-v,u);
-      strip(stop,stop+.4,.25,w-.25,.11,0xf5f0d9);
-    }
+}
+
+function furnish(b:Blocks,path:RoadPath,t:Terrain,detail:number,signs:THREE.Group,
+  clear?:(x:number,z:number)=>boolean, biome?:string) {
+  const r=path.start.arm.road;
+  if(!detail || !sidewalk(r) || path.length<24) return;
+  const {start,end,length}=path;
+  const at=(s:number,side:number,lift=0) => point(r,t,path.at(s),side,lift);
+  const w=r.width/2, seed=hash(r.x1,r.z1);
+  if (detail===2 && start.cross && start.trim && r.name) {
+    const stop=start.trim+3.4;
+    const [x,y,z] = at(stop,w+1,.15), {u,v}=path.at(stop);
+    b.box(x,y-.2,z,.10,3.3,.1,0x616565);
+    sign(signs,r.name,[x,y+3,z],u,v);
+    sign(signs,start.cross.name,[x,y+2.58,z],-v,u);
   }
-  for (let s = 12 + seed*6; s < length-9; s += 17) {
-    const k = hash(r.x1+s,r.z1), side = k < .5 ? 1 : -1;
-    const tree=at(s,side*(w+.75),.15);
-    if (k > .18 && (!clear || clear(tree[0],tree[2]))) canopy(b,tree,k);
-    if (k < .68 && w >= 4) {
-      // Follow the grade between the axles on steep San Francisco streets.
-      const offset = -side*(w-1.05);
-      const front = at(s+1.32,offset)[1], rear = at(s-1.32,offset)[1];
-      function body(long: number,wide: number,low: number,high: number,ink: number) {
-        function corner(along: number,across: number,h: number): Point {
-          const d = along*long/2;
-          const [x,,z] = at(s+d,offset+across*wide/2);
-          return [x,(front+rear)/2 + d*(front-rear)/2.64+h,z];
+  for(let s=12+seed*6;s<length-9;s+=17) {
+    if(s<start.trim+6 || s>length-end.trim-6) continue;
+    const k=hash(r.x1+s,r.z1), side=k<.5 ? 1 : -1, {u,v}=path.at(s);
+    const tree=at(s,side*(w+.87),.15);
+    if (k>.18 && (!clear || clear(tree[0],tree[2]))) streetTree(b,tree,k,detail,biome);
+    if (k<.68 && w>=4.4 && s>start.cut+2 && s<length-end.cut-2) {
+      // Take both axle and crossfall slopes from the same paved section.
+      const offset=-side*(w-1.05);
+      const front=at(s+1.32,offset)[1], rear=at(s-1.32,offset)[1];
+      const slope=(at(s,offset+.86)[1]-at(s,offset-.86)[1])/1.72;
+      function body(long:number,wide:number,low:number,high:number,ink:number,roof=1) {
+        function corner(along:number,across:number,h:number):Point {
+          const size=h===high?roof:1;
+          const d=along*long*size/2, c=across*wide*size/2;
+          const [x,,z]=at(s+d,offset+c);
+          return [x,(front+rear)/2 + d*(front-rear)/2.64 + c*slope+h,z];
         }
-        const p = corner(-1,-1,low), q = corner(-1,1,low), r = corner(1,1,low), h = corner(1,-1,low);
-        const P = corner(-1,-1,high), Q = corner(-1,1,high), R = corner(1,1,high), H = corner(1,-1,high);
+        const p=corner(-1,-1,low), q=corner(-1,1,low), r=corner(1,1,low), h=corner(1,-1,low);
+        const P=corner(-1,-1,high), Q=corner(-1,1,high), R=corner(1,1,high), H=corner(1,-1,high);
         b.quad(P,Q,R,H,ink);
         b.quad(p,q,Q,P,ink);
         b.quad(q,r,R,Q,ink);
         b.quad(r,h,H,R,ink);
         b.quad(h,p,P,H,ink);
       }
-      body(4.25,1.76,.16,.94,paints[Math.floor(k*10)]!);
-      body(2.38,1.64,.94,1.49,0x394855);
-      for (const d of [-1.32,1.32]) {
-        const [a,h,c] = at(s+d,-side*(w-1.05));
-        b.box(a,h,c,.65,.46,1.82,0x202329,u,v);
+      const ink=paints[Math.floor(k*10)]!;
+      body(4.25,1.76,.16,.88,ink,.97);
+      body(2.92,1.64,.88,1.42,0x34404b,.72);
+      body(2.11,1.19,1.42,1.47,ink);
+      for (const d of [-1.32,1.32]) for(const c of [-.81,.81]) {
+        const [a,h,z]=at(s+d,offset+c);
+        b.box(a,h,z,.62,.49,.21,0x202329,u,v);
       }
     }
   }
@@ -190,6 +197,8 @@ export function street(b: Blocks, r: Road, t: Terrain, detail: number, signs: TH
 
 interface Leg {
   road: Road;
+  path: RoadPath;
+  forward: boolean;
   x: number;
   z: number;
   u: number;
@@ -199,6 +208,9 @@ interface Leg {
 }
 interface Actor {
   leg: Leg;
+  previous?: Leg;
+  u:number;
+  v:number;
   walk: boolean;
   distance: number;
   speed: number;
@@ -207,16 +219,18 @@ interface Actor {
   z: number;
 }
 
-const key = (x: number,z: number) => x*4 + z*4*1048576;
 const people = [0x31536f,0xe2974e,0x783b4f,0x619595,0x483f55];
 const capacity = 144;
 
 export class Traffic extends THREE.Group {
   private readonly parts = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial(),capacity*6);
+    new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial(),capacity*7);
+  private readonly lamps = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial(),capacity*4);
   private readonly transform = new THREE.Object3D();
   private readonly color = new THREE.Color();
   private readonly routes = new Map<number, Leg[]>();
+  private readonly lanes = new Map<Road, Leg>();
   private actors: Actor[] = [];
   private cx = Infinity;
   private cz = Infinity;
@@ -229,83 +243,141 @@ export class Traffic extends THREE.Group {
     this.parts.frustumCulled = false;
     this.parts.castShadow = this.parts.receiveShadow = true;
     this.parts.count = 0;
-    this.add(this.parts);
+    this.lamps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.lamps.frustumCulled = false;
+    this.lamps.count = 0;
+    this.add(this.parts,this.lamps);
   }
 
   reset(){
     this.cx=Infinity;
     this.actors=[];
     this.routes.clear();
-    this.parts.count=0;
+    this.lanes.clear();
+    this.parts.count=this.lamps.count=0;
   }
   private refresh(x: number, z: number) {
     this.cx = x;
     this.cz = z;
     this.routes.clear();
+    this.lanes.clear();
     this.actors = this.actors.filter(a => Math.hypot(a.x-x,a.z-z) < 400);
-    const occupied = new Set(this.actors.map(a => key(a.leg.road.x1,a.leg.road.z1)));
-    const around = this.roads.query(x-540,z-540,x+540,z+540)
-      .filter(r => sidewalk(r) && this.terrain.height((r.x1+r.x2)/2,(r.z1+r.z2)/2)>0);
+    const occupied = new Set(this.actors.map(a => nodeKey(a.leg.road.x1,a.leg.road.z1)));
+    const roads = this.roads.query(x-540,z-540,x+540,z+540);
+    const network = new RoadNetwork(roads);
+    const around = roads.flatMap(r=>network.sections(r)).filter(r => sidewalk(r) && this.terrain.height((r.x1+r.x2)/2,(r.z1+r.z2)/2)>0);
     around.sort((a,b) => (a.x1-x)**2+(a.z1-z)**2 - (b.x1-x)**2-(b.z1-z)**2);
+    const narrow=new Set<number>();
     for (const r of around) {
-      const dx = r.x2-r.x1, dz = r.z2-r.z1, length = Math.hypot(dx,dz);
-      if (!length) continue;
-      const a = key(r.x1,r.z1), b = key(r.x2,r.z2);
-      const forward = {road:r,x:r.x1,z:r.z1,u:dx/length,v:dz/length,length,end:b};
-      const backward = {road:r,x:r.x2,z:r.z2,u:-dx/length,v:-dz/length,length,end:a};
+      const path=network.path(r), {length}=path;
+      if (!(length>.01)) continue;
+      const a = nodeKey(r.x1,r.z1), b = nodeKey(r.x2,r.z2);
+      const forward = {...path.start.arm,path,forward:true,length,end:b};
+      const backward = {...path.end.arm,path,forward:false,length,end:a};
       if (!this.routes.has(a)) this.routes.set(a,[]);
       if (!this.routes.has(b)) this.routes.set(b,[]);
       this.routes.get(a)!.push(forward);
       this.routes.get(b)!.push(backward);
+      if(r.width<=4.2) {narrow.add(a);narrow.add(b);}
       if (length < 18 || occupied.has(a) || this.actors.length >= capacity ||
           Math.hypot(r.x1-x,r.z1-z) > 380) continue;
       const k = hash(r.x1,r.z1,4), walk = hash(r.x1,r.z1,6) < .58;
       const leg = k < .5 ? forward : backward, palette = walk ? people : paints;
       this.actors.push({leg,walk,distance:length*hash(r.x1,r.z1,7),speed:walk ? 1.1+.5*k : 5+4*k,
-        ink:palette[Math.floor(k*palette.length)]!,x:leg.x,z:leg.z});
+        ink:palette[Math.floor(k*palette.length)]!,x:leg.x,z:leg.z,u:leg.u,v:leg.v});
       occupied.add(a);
+    }
+    // The source has no direction tags. Choose one consistent downhill
+    // direction between the ends of a tight single-lane chain.
+    const starts:Leg[]=[];
+    for(const node of narrow) {
+      const out=this.routes.get(node)!.filter(l=>l.road.width<=4.2);
+      if(out.length===1) starts.push(out[0]!);
+    }
+    starts.sort((a,b)=>this.terrain.height(b.x,b.z)-this.terrain.height(a.x,a.z));
+    for(const start of starts) {
+      let link:Leg|undefined=start;
+      while(link && !this.lanes.has(link.road)) {
+        this.lanes.set(link.road,link);
+        link=this.routes.get(link.end)?.find(l=>l.road.width<=4.2 && !this.lanes.has(l.road));
+      }
     }
   }
 
   // Follow connected street segments through intersections. Prefer the same
   // named street, then the shallowest turn. Never jump to a parallel street.
-  private advance(a: Actor, dt: number) {
-    a.distance += a.speed * dt;
-    while (a.distance >= a.leg.length) {
-      const old = a.leg;
-      let next: Leg | undefined, best = -.25;
-      for (const option of this.routes.get(old.end) ?? []) {
-        const alignment = old.u*option.u + old.v*option.v;
-        if (alignment < -.5) continue;
-        const score = alignment + (option.road.name === old.road.name ? 1 : 0);
-        if (score > best) { best=score; next=option; }
-      }
-      if (!next) return false;
-      a.leg = next;
-      a.distance -= old.length;
+  private next(old:Leg,walk:boolean) {
+    let next:Leg|undefined,best=-.25;
+    const out=old.path.at(old.forward?old.length:0);
+    for(const option of this.routes.get(old.end) ?? []) {
+      if(!walk && this.lanes.has(option.road) && this.lanes.get(option.road)!==option) continue;
+      const entry=option.path.at(option.forward?0:option.length);
+      const alignment=(out.u*entry.u+out.v*entry.v)*(old.forward===option.forward?1:-1);
+      if(alignment<-.5) continue;
+      const score=alignment+(option.road.name===old.road.name?1:0);
+      if(score>best) {best=score;next=option;}
     }
-    const {road,x,z,u,v} = a.leg;
-    const side = a.walk ? road.width/2 + 1.72 : Math.max(1,Math.min(2.05,road.width*.14));
-    a.x = x + u*a.distance - v*side;
-    a.z = z + v*a.distance + u*side;
+    return next;
+  }
+
+  private advance(a:Actor,dt:number) {
+    const lane=!a.walk && this.lanes.get(a.leg.road);
+    if(lane && a.leg!==lane) {a.distance=a.leg.length-a.distance;a.leg=lane;}
+    a.distance += a.speed*dt*(a.leg.road.width<=4.2 && !a.walk?.55:1);
+    while (a.distance >= a.leg.length) {
+      const next=this.next(a.leg,a.walk);
+      if (!next) return false;
+      a.previous=a.leg;
+      a.distance-=a.leg.length;
+      a.leg=next;
+    }
+    const {path,length,forward}=a.leg;
+    const f=path.at(forward?a.distance:length-a.distance);
+    const offset=(w:number) => a.walk ? w+pavement(w)*.63 : Math.min(2.05,w*.34,Math.max(.18,w-1.82));
+    a.u=forward?f.u:-f.u;
+    a.v=forward?f.v:-f.v;
+    a.x=f.x-a.v*offset(f.w);
+    a.z=f.z+a.u*offset(f.w);
+    // Blend both offset lanes through the unmarked junction, starting
+    // and finishing tangent to the painted carriageway.
+    const entry=(l:Leg)=>(l.forward?l.path.start:l.path.end).trim;
+    const exit=(l:Leg)=>(l.forward?l.path.end:l.path.start).trim;
+    const leaving=a.distance<entry(a.leg);
+    if(!leaving && a.distance<=length-exit(a.leg)) return true;
+    const from=leaving?a.previous:a.leg, to=leaving?a.leg:this.next(a.leg,a.walk);
+    if(!from || !to) return true;
+    const h=exit(from), d=entry(to);
+    const t=(h+a.distance-(leaving?0:length))/(h+d), q=1-t;
+    const side=offset(from.road.width/2), other=offset(to.road.width/2);
+    const x=-from.u*h-from.v*side, z=-from.v*h+from.u*side;
+    const X=to.u*d-to.v*other, Z=to.v*d+to.u*other;
+    const cx=-(from.v*side+to.v*other)*.5, cz=(from.u*side+to.u*other)*.5;
+    a.x=to.x+q*q*x+2*t*q*cx+t*t*X;
+    a.z=to.z+q*q*z+2*t*q*cz+t*t*Z;
+    const dx=q*(cx-x)+t*(X-cx), dz=q*(cz-z)+t*(Z-cz);
+    const norm=Math.hypot(dx,dz);
+    if(norm>.01) {a.u=dx/norm;a.v=dz/norm;}
     return true;
   }
 
   private draw(a: Actor, seconds: number) {
-    const {u,v,road} = a.leg;
-    const y = level(road,this.terrain,a.x,a.z);
+    const {u,v}=a, {road}=a.leg;
+    const y = level(road,this.terrain,a.x,a.z)+(a.walk?.15:0);
     const yaw = -Math.atan2(v,u);
-    const grade = a.walk ? 0 : (level(road,this.terrain,a.x+u*1.3,a.z+v*1.3)
-      - level(road,this.terrain,a.x-u*1.3,a.z-v*1.3))/2.6;
-    const pitch = Math.atan(grade);
-    const box = (along:number,h:number,side:number,w:number,height:number,d:number,ink:number,tilt=0) => {
-      const i = this.parts.count++;
-      this.transform.position.set(a.x+u*along-v*side,y+h+grade*along,a.z+v*along+u*side);
-      this.transform.rotation.set(0,yaw,tilt+pitch,"YXZ");
+    const slope=(dx:number,dz:number) => (level(road,this.terrain,a.x+dx,a.z+dz)
+      -level(road,this.terrain,a.x-dx,a.z-dz))/(2*Math.hypot(dx,dz));
+    const grade=a.walk?0:slope(u*1.31,v*1.31);
+    const bank=a.walk?0:slope(-v*.81,u*.81);
+    const pitch=Math.atan(grade), roll=-Math.atan(bank);
+    const box = (along:number,h:number,side:number,w:number,height:number,d:number,ink:number,tilt=0,
+      mesh:THREE.InstancedMesh=this.parts) => {
+      const i = mesh.count++;
+      this.transform.position.set(a.x+u*along-v*side,y+h+grade*along+bank*side,a.z+v*along+u*side);
+      this.transform.rotation.set(roll,yaw,tilt+pitch,"YZX");
       this.transform.scale.set(w,height,d);
       this.transform.updateMatrix();
-      this.parts.setMatrixAt(i,this.transform.matrix);
-      this.parts.setColorAt(i,this.color.setHex(ink));
+      mesh.setMatrixAt(i,this.transform.matrix);
+      mesh.setColorAt(i,this.color.setHex(ink));
     };
     if (a.walk) {
       const stride = .52*Math.sin(seconds*6*a.speed + a.ink);
@@ -317,14 +389,17 @@ export class Traffic extends THREE.Group {
       }
     } else {
       box(0,.6,0,4.22,.78,1.75,a.ink);
-      box(-.19,1.26,0,2.48,.58,1.6,0x435363);
-      for (const s of [-1,1]) box(1.31*s,.32,0,.64,.59,1.84,0x252629);
-      box(2.13,.62,0,.08,.15,1.43,0xffe9b3);
-      box(-2.13,.62,0,.08,.15,1.42,0xe75336);
+      box(-.19,1.21,0,2.48,.47,1.53,0x34404b);
+      box(-.19,1.46,0,2.38,.07,1.46,a.ink);
+      for (const s of [-1,1]) {
+        for(const t of [-1,1]) box(1.31*s,.27,.813*t,.64,.54,.2,0x242627);
+        box(2.13,.62,.58*s,.08,.19,.41,0xffedc7,0,this.lamps);
+        box(-2.13,.62,.58*s,.08,.17,.37,0xd62e19,0,this.lamps);
+      }
     }
   }
 
-  update(x: number, z: number, range: number, seconds: number) {
+  update(x: number, z: number, range: number, seconds: number, night=0) {
     this.visible = range < 1300;
     if (!this.visible) return;
     if (Math.hypot(this.cx-x,this.cz-z)>85 || seconds >= this.refill || seconds < this.last) {
@@ -333,13 +408,15 @@ export class Traffic extends THREE.Group {
     }
     const dt = Math.max(0,Math.min(.25,seconds-this.last));
     this.last = seconds;
-    this.parts.count = 0;
+    this.parts.count = this.lamps.count = 0;
+    this.lamps.material.color.setScalar(.47+night*2.55);
     this.actors = this.actors.filter(a => {
       if (!this.advance(a,dt)) return false;
       if (!a.walk || range < 650) this.draw(a,seconds);
       return true;
     });
-    this.parts.instanceMatrix.needsUpdate = true;
+    this.lamps.instanceMatrix.needsUpdate = this.parts.instanceMatrix.needsUpdate = true;
+    if(this.lamps.instanceColor) this.lamps.instanceColor.needsUpdate = true;
     if (this.parts.instanceColor) this.parts.instanceColor.needsUpdate = true;
   }
 }

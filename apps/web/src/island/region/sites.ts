@@ -164,9 +164,9 @@ export class Offices extends T.Group {
     else if(s.apple) ring(b,s);
     else build(b,s.home,s.ground,"highrise",detail,s.road);
   }
-  update(x:number,z:number,range:number,missing:Set<number>) {
+  update(x:number,z:number,range:number) {
     for(const s of this.sites) {
-      this.boards.get(s.id)!.visible=!missing.has(s.id) && range<1800 && Math.hypot(x-s.x,z-s.z)<900;
+      this.boards.get(s.id)!.visible=range<1800 && Math.hypot(x-s.x,z-s.z)<900;
     }
   }
 }

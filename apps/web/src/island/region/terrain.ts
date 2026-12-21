@@ -37,7 +37,7 @@ export class Terrain {
   private constructor(private readonly base: Int16Array, private readonly inset: Int16Array) {}
 
   static async load(): Promise<Terrain> {
-    return Terrain.from(await fetch("/world-data/terrain-v1.bin"));
+    return Terrain.from(await fetch("/world-data/terrain-v1.bin",{signal:AbortSignal.timeout(30000)}));
   }
 
   static async from(response: Response): Promise<Terrain> {

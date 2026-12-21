@@ -5,11 +5,10 @@ import * as T from "three";
 import type { LocalWeatherInput } from "@vaportown/seascape/local-weather";
 import type { City } from "./blocks";
 import { hash } from "./districts";
-import type { Incident } from "./response";
 
 const { sin, cos, PI } = Math;
 const smooth = T.MathUtils.smoothstep, tau = 2 * PI, spacing = 380;
-const flockSize = 48;
+const flockSize = 19;
 type Roost = { x: number; z: number; roof: number; seed: number; occupied: boolean };
 
 function survey(city: City, x: number, z: number, seed: number): Roost {
@@ -31,28 +30,17 @@ function survey(city: City, x: number, z: number, seed: number): Roost {
 
 // Each bird follows the same thermals with a phase lag along each arm
 // of its chevron. The two lines open and fold as the leader turns.
-function path(out: T.Vector3, t: number, i: number, seed: number, drones: boolean, alarm: number) {
+function path(out: T.Vector3, t: number, i: number, seed: number) {
   const phase = seed * tau;
-  if (drones) {
-    const a = tau * i / flockSize + t * .22 + phase;
-    const wave = a * 3 - t * .47;
-    const fold = (1 - cos(.31 * t)) * .5 * (1 - alarm);
-    const r = 38 + 9 * fold * cos(wave) + alarm * 22;
-    out.set(r * cos(a), 21 * fold * sin(wave) + 10 * sin(a + phase), r * sin(a));
-  } else {
-    const row = Math.ceil(i / 2), side = i % 2 ? -1 : 1;
-    const a = t * .258 + phase - row * .071;
-    const beat = phase + i * 2.4 + t * .64;
-    const r = 48 + row * side * (1.9 + .64 * sin(a * 2) + .7 * alarm);
-    out.set(r * cos(a) + 4 * sin(a * 3), 5 * sin(2 * a) + 2 * sin(beat) + side * alarm * row,
-      r * sin(a) + 4 * cos(a * 2));
-  }
-  out.y += alarm * 24;
+  const row = Math.ceil(i / 2), side = i % 2 ? -1 : 1;
+  const a = t * .258 + phase - row * .071;
+  const beat = phase + i * 2.4 + t * .64;
+  const r = 48 + row * side * (1.9 + .64 * sin(a * 2));
+  out.set(r * cos(a) + 4 * sin(a * 3), 5 * sin(2 * a) + 2 * sin(beat),
+    r * sin(a) + 4 * cos(a * 2));
 }
 
 const feather = new T.Color(0x223748), silver = new T.Color(0xd6e0dc);
-const shell = new T.Color(0x24374c), amber = new T.Color(0xffac39), sea = new T.Color(0x4be5ff);
-const glow = new T.Color(0xfff7d8);
 
 // A camera intersects at most four active roosts. Each agent occupies
 // eight triangles, with no per-bird nodes, textures, or shadow passes.
@@ -71,7 +59,6 @@ export class Flight extends T.Group {
   private readonly direction = new T.Vector3();
   private readonly side = new T.Vector3();
   private readonly normal = new T.Vector3();
-  private readonly light = new T.Color();
 
   constructor(private readonly seed = 1) {
     super();
@@ -88,7 +75,7 @@ export class Flight extends T.Group {
   }
 
   update(x: number, z: number, range: number, elapsed: number, city: City,
-    weather: LocalWeatherInput | null, incident: Incident | undefined) {
+    weather: LocalWeatherInput | null, night=0) {
     const revision = city.world?.revision ?? 0;
     if (city !== this.city || revision !== this.revision) {
       this.city = city;
@@ -110,7 +97,7 @@ export class Flight extends T.Group {
           r = survey(city, cx, cz, this.seed);
           this.roosts.set(id, r);
         }
-        if (r.occupied) this.pass(r, elapsed, weather, incident, visibility * (1 - smooth(distance, 175, 320)));
+        if (r.occupied) this.pass(r, elapsed, weather, (1-night) * visibility * (1 - smooth(distance, 175, 320)));
       }
     }
     this.visible = this.cursor > 0;
@@ -122,25 +109,23 @@ export class Flight extends T.Group {
     }
   }
 
-  private pass(r: Roost, elapsed: number, weather: LocalWeatherInput | null, event: Incident | undefined, alpha: number) {
+  private pass(r: Roost, elapsed: number, weather: LocalWeatherInput | null, alpha: number) {
     const clock = elapsed + r.seed * 54;
-    const drones = clock % 54 < 27, t = clock % 27;
+    const t = clock % 54;
     const storm = weather?.stormActivity ?? 0;
     alpha *= smooth(t, 0, 2.6) * (1 - smooth(t, 21, 25)) * (1 - .65 * (weather?.fogAmount ?? 0));
-    if (!drones) alpha *= 1 - smooth(storm, .34, .86);
+    alpha *= 1 - smooth(storm, .34, .86);
     if (alpha < .01) return;
-    const alarm = event ? (1 - smooth(Math.hypot(event.x - r.x, event.z - r.z), 80, event.radius + 180)) *
-      smooth(event.time, 0, 3) * (1 - smooth(event.time, 11, 18)) : 0;
     const wind = (weather?.windFromDeg ?? 270) * PI / 180;
-    const drift = Math.min(14, weather?.windSpeedMps ?? 2) * (drones ? .3 : 1) * (.7 + .3 * sin(.41 * t));
+    const drift = Math.min(14, weather?.windSpeedMps ?? 2) *  (.7 + .3 * sin(.41 * t));
     const ox = r.x - sin(wind) * drift, oz = r.z + cos(wind) * drift;
-    const oy = r.roof + (drones ? 54 : 28) + 5 * r.seed;
+    const oy = r.roof + 28 + 5 * r.seed;
     const { point, before, after, direction, side, normal } = this;
     const dt = .12;
-    for (let i = 0; i < (drones ? flockSize : 19); i++) {
-      path(point, t, i, r.seed, drones, alarm);
-      path(before, t - dt, i, r.seed, drones, alarm);
-      path(after, t + dt, i, r.seed, drones, alarm);
+    for (let i = 0; i < flockSize; i++) {
+      path(point, t, i, r.seed);
+      path(before, t - dt, i, r.seed);
+      path(after, t + dt, i, r.seed);
       direction.subVectors(after, before).normalize();
       side.set(-direction.z, 0, direction.x).normalize();
       // Coordinated turn. Project acceleration onto the local lateral axis
@@ -150,24 +135,13 @@ export class Flight extends T.Group {
       side.applyAxisAngle(direction, roll);
       normal.crossVectors(side, direction);
       point.set(point.x + ox, point.y + oy, point.z + oz);
-      if (drones) {
-        const wave = .5 + .5 * cos(i * tau / flockSize * 2 - t * 1.8);
-        const led = this.light.copy(sea).lerp(amber, alarm).lerp(glow, wave ** 5);
-        for (let s = -1; s <= 1; s += 2) {
-          this.v(0, .38, .9, shell, alpha); this.v(s * 1.2, 0, -.28, shell, alpha); this.v(0, .38, -.9, shell, alpha);
-          this.v(0, .4, .7, led, alpha); this.v(s * .86, 0, -.3, led, alpha); this.v(0, -.5, .2, glow, alpha);
-          this.v(0, .4, .7, led, alpha); this.v(s * .86, 0, -.3, led, alpha); this.v(0, .4, -.65, led, alpha);
-          this.v(0, -.5, .2, led, alpha); this.v(s * .86, 0, -.3, led, alpha); this.v(0, .4, -.65, led, alpha);
-        }
-      } else {
-        const phase = t * 22 + i * 1.71;
-        const lift = sin(phase) * smooth(cos(t * 1.3 + i * .42), -.6, .5) * .64;
-        for (let s = -1; s <= 1; s += 2) {
-          this.v(0, .08, .54, silver, alpha); this.v(s * .14, .05, 0, feather, alpha); this.v(0, 0, -.58, feather, alpha);
-          this.v(0, 0, .24, feather, alpha); this.v(s * .58, .17 + lift * .55, .19, silver, alpha); this.v(0, 0, -.19, feather, alpha);
-          this.v(0, 0, -.19, feather, alpha); this.v(s * .58, .17 + lift * .55, .19, silver, alpha); this.v(s * 1.01, lift, -.26, feather, alpha);
-          this.v(0, 0, -.25, feather, alpha); this.v(s * .23, .07, -.57, silver, alpha); this.v(0, 0, -.49, feather, alpha);
-        }
+      const phase = t * 22 + i * 1.71;
+      const lift = sin(phase) * smooth(cos(t * 1.3 + i * .42), -.6, .5) * .64;
+      for (let s = -1; s <= 1; s += 2) {
+        this.v(0, .08, .54, silver, alpha); this.v(s * .14, .05, 0, feather, alpha); this.v(0, 0, -.58, feather, alpha);
+        this.v(0, 0, .24, feather, alpha); this.v(s * .58, .17 + lift * .55, .19, silver, alpha); this.v(0, 0, -.19, feather, alpha);
+        this.v(0, 0, -.19, feather, alpha); this.v(s * .58, .17 + lift * .55, .19, silver, alpha); this.v(s * 1.01, lift, -.26, feather, alpha);
+        this.v(0, 0, -.25, feather, alpha); this.v(s * .23, .07, -.57, silver, alpha); this.v(0, 0, -.49, feather, alpha);
       }
     }
   }

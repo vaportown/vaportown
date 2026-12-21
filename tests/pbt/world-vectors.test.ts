@@ -24,7 +24,7 @@ function tile(layers: Layers) {
     layer.writeVarintField(15,2);
     layer.writeStringField(1,name);
     layer.writeVarintField(5,4096);
-    const polygon = name === "building" || name === "water";
+    const polygon = name !== "transportation" && name !== "transportation_name";
     let index = 0;
     for (const {shape,properties,broken} of features) {
       const tags: number[] = [];
@@ -92,6 +92,18 @@ it("assigns a house in the border buffer to its center tile exactly once", async
     assert.equal(both.length,1);
     assert.equal(both[0]!.maxX-both[0]!.minX,20);
   }));
+});
+
+it("matches vegetation and paving to mapped land without creating synthetic building lots",async()=>{
+  const shape=[rectangle(120,500,90,150),rectangle(130,520,18,16).reverse()];
+  const data=await decode({
+    landcover:[{shape,properties:{class:"wood"}},{shape,properties:{class:"rock"}}],
+    landuse:[{shape,properties:{class:"parking"}},{shape,properties:{class:"park"}}],
+    aeroway:[{shape,properties:{class:"runway"}}],
+  });
+  assert.deepEqual(data.land.map(l=>l.surface),["forest","paved","grass","paved"]);
+  assert.ok(data.land.every(l=>l.rings.length===2));
+  assert.equal(data.buildings.length+data.roads.length+data.water.length,0);
 });
 
 it("keeps a water-only tile and the dry island inside a lake", async () => {

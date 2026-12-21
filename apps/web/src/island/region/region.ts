@@ -3,15 +3,14 @@
 
 import * as T from "three";
 import { identity } from "../company-art";
-import type { View } from "../model";
 import { Buildings } from "./buildings";
 import { Terrain } from "./terrain";
 import { Roads } from "./roads";
 import { Controls } from "./controls";
 import { City } from "./blocks";
 import { Earth } from "./earth";
-import { Events } from "./events";
-import { Growth, projectSite } from "./growth";
+import { updateRoofMap } from "./roof-map";
+import { lighting } from "./daylight";
 import { Traffic } from "./streets";
 import { landmarks } from "./landmarks";
 import { district, districts, town, towns } from "./districts";
@@ -24,7 +23,6 @@ import { Gazetteer, coordinates, fold, highlights, parsePoint, type Position, ty
 import { ecology } from "./vernacular";
 import { project, inverse } from "./coordinates";
 import { approach, type Site } from "./sites";
-import type { Hazard } from "./hazards";
 
 const node=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E;
 function label(id:string,value:string) {
@@ -38,7 +36,7 @@ const visits=[
   {name:"Golden Gate Bridge",...project(-122.4784,37.8199),range:2320,height:82,pitch:.25,yaw:1.06},
   {name:"Bay Bridge",...project(-122.366,37.798),range:1830,height:60,pitch:.24,yaw:-.82},
   {name:"Painted Ladies",...project(-122.4327,37.77625),range:99,height:6,pitch:.39,yaw:-1.4},
-  {name:"Bay city",...projectSite,range:437,height:52,pitch:.46,yaw:2.14},
+  {name:"Lombard Street",...project(-122.4189,37.80213),range:165,height:4,pitch:1.08,yaw:.12},
   {name:"Transamerica Pyramid",...project(-122.402777,37.795203),range:452,height:115,pitch:.42,yaw:-.7},
   {name:"Sutro Tower",...project(-122.4528,37.7552),range:720,height:114,pitch:.25,yaw:-.75},
 ];
@@ -48,7 +46,8 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const params=new URLSearchParams(location.search);
   const start=parsePoint((params.get("lat")??"")+","+(params.get("lon")??""));
   const inBay=(p:Position)=>Math.abs(p.lon+122.4)<.82 && Math.abs(p.lat-37.8)<.8;
-  const bayFirst=start?inBay(start):params.get("city")==="san-francisco" && params.get("map")!=="earth";
+  const tour=visits.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
+  const bayFirst=start?inBay(start):!!tour || (params.get("city")==="san-francisco" && params.get("map")!=="earth");
   const loadBay=()=>Promise.all([Terrain.load(),Buildings.load(),Roads.load()] as const);
   const initial=bayFirst?await loadBay():await loadRelief();
   const weather=new Weather();
@@ -59,17 +58,16 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const horizon=new T.Color(0xc0d7e1);
   scene.fog=new T.FogExp2(horizon,.0004);
   scene.background=horizon;
+  const direction=new T.Vector3();
   const sky=new T.Mesh(new T.SphereGeometry(1,32,16),new T.ShaderMaterial({
-    uniforms:{weather:weather.clouds},
+    uniforms:{weather:weather.clouds,solar:{value:direction}},
     side:T.BackSide,depthWrite:false,depthTest:false,
     vertexShader:`varying vec3 p;
       void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:cloudShader+`varying vec3 p;
       void main(){
         vec3 d=normalize(p);
-        vec3 col=mix(vec3(.527,.68,.75),vec3(.12,.38,.64),smoothstep(0.,.74,d.y));
-        col+=vec3(.52,.32,.12)*pow(max(dot(d,normalize(vec3(-.75,1.,.55))),0.),16.);
-        gl_FragColor=vec4(skyWeather(d,col),1.);
+        gl_FragColor=vec4(skyWeather(d),1.);
         #include <colorspace_fragment>
       }`,
   }));
@@ -93,18 +91,18 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     const controls=new Controls(canvas,camera,terrain,roads,buildings,!!world);
     controls.active=false;
     controls.sites=city.offices.sites;
-    const traffic=new Traffic(roads,terrain),events=new Events(city,seed);
+    const traffic=new Traffic(roads,terrain);
     const ground=(x:number,z:number)=>Math.max(0,terrain.height(x,z));
-    const group=new T.Group(),growth=world?undefined:new Growth();
-    group.add(earth,city,traffic,events);
-    if(growth) group.add(growth,landmarks(ground));
-    return {world,ground,earth,city,traffic,events,growth,controls,group,roads,buildings};
+    const group=new T.Group();
+    group.add(earth,city,traffic);
+    if(!world) group.add(landmarks(ground));
+    return {world,ground,earth,city,traffic,controls,group,roads,buildings};
   }
   let bay=Array.isArray(initial)?environment(initial):undefined;
   let relief=Array.isArray(initial)?undefined:initial;
   let abroad=relief?environment(new WorldMap(relief)):undefined;
   let layer=(bay??abroad)!;
-  let {world,ground,earth,city,traffic,events,growth,controls,group,roads,buildings}=layer;
+  let {world,ground,earth,city,traffic,controls,group,roads,buildings}=layer;
   scene.add(group);
   let revision=-1,trip=0,loading=false;
   let lastName="",nameX=Infinity,nameZ=Infinity;
@@ -126,11 +124,9 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     controls.active=false;
     world?.stop();
     scene.remove(group);
-    const {automatic,speed}=events;
+    earth.stop();
     layer=target;
-    ({world,ground,earth,city,traffic,events,growth,controls,group,roads,buildings}=layer);
-    events.automatic=automatic;
-    events.speed=speed;
+    ({world,ground,earth,city,traffic,controls,group,roads,buildings}=layer);
     controls.active=opened && !globe.active;
     revision=-1;
     scene.add(group);
@@ -143,7 +139,9 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     node("globe").setAttribute("aria-pressed",String(on));
     label("globe",on?(bay || lastName?"Return":"San Francisco"):"Globe");
     node("osm").hidden=on || !world;
+    node("photo-credit").hidden=true;
     if(on) {
+      earth.stop();
       world?.stop();
       loadBook();
       weather.feed.stop();
@@ -202,7 +200,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
       abroad??=environment(new WorldMap(relief));
       switchTo(abroad);
       setGlobe(false);
-      events.reset();
+      earth.stop();
       world!.focus(p);
       city.refresh(true);
       destination=p;
@@ -216,14 +214,13 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     }finally{if(n===trip)loading=false;}
   }
   let width=0,height=0,elapsed=0,frameCount=0,opened=false;
-  const list=node<HTMLDialogElement>("gazetteer"),menu=node<HTMLDialogElement>("hazard-menu");
+  const list=node<HTMLDialogElement>("gazetteer");
   const find=node<HTMLInputElement>("find-place");
   const dest=node("region-list");
   function jump(x:number,z:number,range:number,y=ground(x,z)+5,yaw=-.55,pitch=.62){
     frameCount=0;
     Object.assign(controls,{x,z,range,y,yaw,pitch,orbiting:false,cruising:false});
     if(list.open) list.close();
-    if(menu.open) menu.close();
     canvas.focus({preventScroll:true});
   }
   function visit(place:typeof visits[number]){
@@ -256,10 +253,6 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   node("circle").onclick=()=>{controls.cruising=false;controls.orbiting=!controls.orbiting;};
   node("glide").onclick=()=>{controls.cruising=!controls.cruising;};
   node("region-pause").onclick=toggle;
-  node("region-speed").onclick=()=>{
-    events.speed=events.speed===1?2:events.speed===2?4:1;
-    if(!playing()) toggle();
-  };
   node("workshop").onclick=exit;
   const rows:HTMLButtonElement[]=[];
   function row(title:string,sub:string,go:()=>void,icon?:string) {
@@ -288,7 +281,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
       }
     }else{
       for(const p of visits) {
-        const sub=p.name==="Bay city"?"Construction off Mission Bay":"Bay Area";
+        const sub="Bay Area";
         if(match(p.name,sub)) row(p.name,sub,()=>backToBay(()=>visit(p)));
       }
       const places=book.find(q);
@@ -328,23 +321,6 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   node("places").onclick=()=>search(false);
   node("firms").onclick=()=>world||globe.active?backToBay(()=>{visit(visits[0]!);search(true);}):search(true);
   node("list-close").onclick=()=>list.close();
-  node("event-close").onclick=()=>menu.close();
-  node("hazards").onclick=()=>menu.showModal();
-  node<HTMLInputElement>("recurring").onchange=e=>{events.automatic=(e.target as HTMLInputElement).checked;};
-  const triggers=Array.from(menu.querySelectorAll<HTMLButtonElement>("[data-event]"));
-  for(const button of triggers) button.onclick=()=>{
-    if(events.current) return;
-    if(controls.range>1000) jump(controls.x,controls.z,370);
-    controls.cruising=false;
-    events.trigger(button.dataset.event as Hazard);
-    if(!playing()) toggle();
-    menu.close();
-  };
-  node("incident").onclick=node("find-event").onclick=()=>{
-    const c=events.current;
-    if(c) jump(c.x,c.z,360,c.ground+30,-.61,.63);
-    else events.error="";
-  };
   document.addEventListener("keydown",e=>{
     if(!opened || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     const key=e.key.toLowerCase();
@@ -355,13 +331,12 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();exit();});
   function activate(on:boolean) {
     document.title=on?"Earth · Vapor World":title;
-    if(menu.open) menu.close();
     if(list.open) list.close();
     opened=on;
     controls.active=on && !globe.active;
     document.body.classList.toggle("globe",on && globe.active);
     if(!on){
-      trip++;loading=false;message("");world?.stop();weather.feed.stop();
+      trip++;loading=false;message("");earth.stop();world?.stop();weather.feed.stop();globe.suspend();
       for(const id of ["weather-menu","source-menu"])node<HTMLDialogElement>(id).close();
     }
     document.body.classList.toggle("regional",on);
@@ -369,8 +344,10 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     if(on) canvas.focus({preventScroll:true});
   }
   const retryMap=()=>{world?.retry();message("");};
-  function info(v:View) {
+  function info() {
     const {x,z,range,cruising,orbiting}=controls;
+    label("photo-credit",earth.imagery.credit);
+    node("photo-credit").hidden=!earth.imagery.credit;
     if(world) {
       const p=position();
       if(Math.hypot(x-nameX,z-nameZ)>1400){
@@ -390,24 +367,14 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     node("glide").setAttribute("aria-pressed",String(cruising));
     node("circle").setAttribute("aria-pressed",String(orbiting));
     label("region-pause",playing()?"Pause":"Play");
-    label("region-speed",events.speed+"×");
     const units=2*range*Math.tan(camera.fov*Math.PI/360)/height;
     const order=10**Math.floor(Math.log10(units*90));
     const distance=(units*90>=order*5?5:units*90>=order*2?2:1)*order;
     label("metres",nice(distance));
     node("metres").style.width=distance/units+"px";
     node<HTMLButtonElement>("glide").disabled=!!world && (range>4200 || !world.roads.nearest(x,z,450));
-    const c=events.current;
-    node("incident").hidden=!c && !events.error;
-    label("incident",events.status());
-    node("find-event").hidden=!c;
-    for(const t of triggers) t.disabled=!!c;
-    node("city-pulse").hidden=!!world || !v.civic;
-    const stats=v.civic;
-    if(stats) label("city-pulse",`Day ${stats.day} · ${stats.population.toLocaleString()} residents · ${stats.drones} drones`);
-    label("recovery",events.status()+(c?` · ${c.impacts} impacts · ${c.cascades} secondary falls`:""));
   }
-  function frame(dt:number,v:View) {
+  function frame(dt:number) {
     if(width!==innerWidth || height!==innerHeight) {
       width=innerWidth;height=innerHeight;
       renderer.setPixelRatio(Math.min(1.65,devicePixelRatio||1));
@@ -417,6 +384,8 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     if(globe.active){
       label("position",coordinates(globe.focus));
       globe.draw(renderer);
+      label("photo-credit",globe.sourced?"NASA GIBS":"");
+      node("photo-credit").hidden=!globe.sourced;
       return;
     }
     // The street-level view needs room for a full entrance in portrait.
@@ -442,13 +411,11 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
         kind==="polar"?-350:5400-54*Math.abs(p.lat),1);
     }
     if(!document.hidden)weather.update(p,camera,range,playing()?dt:0);
-    const conditions=events.weather=weather.current;
-    const cloud=conditions?.cloudCover??0,fog=conditions?.fogAmount??0;
-    sun.intensity=2.72-1.57*cloud;
-    ambient.intensity=1.17+.45*cloud;
-    horizon.setHex(0xc0d7e1).lerp(overcast,cloud*.8);
+    const conditions=weather.current;
+    const fog=conditions?.fogAmount??0;
+    const night=lighting(p,weather.time,conditions?.cloudCover??.2,direction,sun,ambient,horizon);
     const step=playing()&&!document.hidden?dt:0;
-    elapsed+=step*events.speed;
+    elapsed+=step;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far*.75);
     const span=T.MathUtils.clamp(range*.95,115,900);
@@ -460,22 +427,19 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     const snap=span*2/sun.shadow.mapSize.x;
     sun.target.position.set(Math.round(x/snap)*snap,Math.round(y/snap)*snap,Math.round(z/snap)*snap);
     sun.position.copy(sun.target.position).addScaledVector(direction,1400);
-    sun.castShadow=range<2500;
+    sun.castShadow=range<2500 && direction.y>.02;
     (scene.fog as T.FogExp2).color.copy(horizon);
     (scene.fog as T.FogExp2).density=(1+fog*5)/Math.max(2200,range*2.15);
-    earth.update(x,z,range);
+    earth.update(x,z,range,direction,night,elapsed);
     city.update(x,z,range);
-    growth?.update(v,elapsed);
-    traffic.update(x,z,range,elapsed);
-    events.update(x,z,range,step,.68+.08*(v.policy?.crews??4));
-    if(frameCount++%4===0) info(v);
-    flight.update(x,z,range,elapsed,city,conditions,events.current);
+    updateRoofMap(city,x,z,range,night);
+    traffic.update(x,z,range,elapsed,night);
+    if(frameCount++%4===0) info();
+    flight.update(x,z,range,elapsed,city,conditions,night);
     renderer.render(scene,camera);
   }
-  const direction=new T.Vector3(-.75,1,.55);
-  const overcast=new T.Color(0x9caeb9);
   if(start)await travel(start);
-  else if(bayFirst)visit(visits[0]!);
+  else if(bayFirst)visit(tour??visits[0]!);
   else{
     loadBook();
     const selected=highlights.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
@@ -483,6 +447,6 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     else await showGlobe();
   }
   activate(false);
-  return {activate,frame,renderer,weather,globe,get controls(){return controls;},get events(){return events;},get city(){return city;},get active(){return opened;},
+  return {activate,frame,renderer,weather,globe,get controls(){return controls;},get earth(){return earth;},get city(){return city;},get active(){return opened;},
     get overviewReady(){return world?world.chartReady:earth.overviewReady;}};
 }

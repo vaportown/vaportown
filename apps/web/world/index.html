@@ -6,19 +6,19 @@
     <meta name="theme-color" content="#7fb0c4" />
     <meta
       name="description"
-      content="An island of small voxels where weather, water, fire, plants, and animals affect one another. Start a storm or an earthquake and follow what changes."
+      content="Explore Earth in 3D. Search for a place, follow mapped roads, and see the local forecast."
     />
     <meta name="referrer" content="no-referrer" />
-    <meta property="og:title" content="A living island · Vapor World" />
+    <meta property="og:title" content="Earth · Vapor World" />
     <meta
       property="og:description"
-      content="Paint with sand, water, and fire. Turn the wind. Start a storm and follow the rain through the soil and back to the sea."
+      content="Explore streets, skylines, and coastlines with sunlight and weather for the place in view."
     />
     <link rel="icon" href="/favicon.svg" />
     <meta name="robots" content="noindex" />
     <link rel="stylesheet" href="/styles/vapor-foundation.css?v=2ebc3810d1bd" />
     <link rel="stylesheet" href="/src/island/island.css" />
-    <title>A living island · Vapor World</title>
+    <title>Earth · Vapor World</title>
   </head>
   <body>
     <main>
@@ -159,12 +159,6 @@
           <button type="button" value="5" aria-pressed="false">Fire</button>
           <button type="button" value="6" aria-pressed="false">Lava</button>
         </div>
-        <div id="events" role="group" aria-label="Events">
-          <button type="button" value="22">Storm</button>
-          <button type="button" value="20">Lightning</button>
-          <button type="button" value="21">Earthquake</button>
-          <button type="button" value="23">Eruption</button>
-        </div>
       </section>
       <nav class="pane" id="bar" aria-label="Island controls">
         <div id="travel" role="group" aria-label="Vehicles">
@@ -175,7 +169,6 @@
         <div id="categories" role="group" aria-label="Edit">
           <button data-menu="shape" aria-expanded="false" aria-controls="palette"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19l7-13 4 7 3-5 6 11z M6 12l3 1 2-2 M16 3l1-1"/></svg>Shape</button>
           <button data-menu="build" aria-expanded="false" aria-controls="palette"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>Build</button>
-          <button data-menu="weather" aria-expanded="false" aria-controls="palette"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 15a4 4 0 1 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 1 1 0 7h-2 M13 10l-4 6h4l-3 6"/></svg>Weather</button>
         </div>
         <div id="records">
           <button type="button" id="survey"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M6 11h2l1-4 2 6 1-3h2"/></svg>Inspect</button>
@@ -321,8 +314,7 @@
         </p>
         <p>
           The sun warms the land and dries the sea. Wind carries the vapor until it cools into cloud and falls as rain.
-          Rain feeds grass and trees, and deer eat the grass. Fire follows the wind. An earthquake can send the sea up a
-          beach.
+          Rain feeds grass and trees, and deer eat the grass. Fire follows the wind.
         </p>
         <p>
           The total amount of water stays the same unless you add or remove some. Open <strong id="report-name">Where the water is</strong> to
@@ -374,6 +366,7 @@
       </div>
       <div id="map-sources">
         <span id="osm" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+        <span id="photo-credit" hidden></span>
         <button id="credits" aria-haspopup="dialog">Sources</button>
       </div>
       <div id="scale-legend"><span id="metres"></span><small id="road-label"></small></div>
@@ -387,13 +380,11 @@
         </button>
       </div>
       <div id="region-bottom">
-        <button id="incident" hidden></button>
         <nav aria-label="Map controls">
           <button id="glide" aria-pressed="false">Cruise</button>
           <button id="circle" aria-pressed="false">Orbit</button>
-          <button id="hazards" aria-haspopup="dialog">Events</button>
+          <button id="daylight" hidden>Daylight</button>
           <button id="region-pause">Pause</button>
-          <button id="region-speed" title="Change speed">1×</button>
         </nav>
       </div>
       <dialog id="gazetteer" aria-labelledby="list-title">
@@ -410,28 +401,17 @@
         <input id="forecast-hour" type="range" min="0" max="48" value="0" aria-label="Hours ahead" />
         <button id="weather-current">Return to current weather</button>
         <p id="forecast-cell"></p>
-        <p>Wind carries smoke and heat. Rain slows the fire and adds to the surge. Disasters are fictional.</p>
+        <p>Sunlight follows the location and forecast hour. Wind moves the clouds, rain, and snow.</p>
         <p>Forecast adapted from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       </dialog>
       <dialog id="source-menu" aria-labelledby="source-title">
         <header><h2 id="source-title">Map sources</h2><button id="source-close">Done</button></header>
-        <p>Mapped buildings and roads vary by location. Vapor generates facade details, missing heights, and some homes along surveyed streets.</p>
+        <p>Survey dates and coverage vary. Building faces, missing heights, trees, people, and traffic are simulated.</p>
         <p>Global terrain from <a href="/world-data/relief-credits.txt" target="_blank" rel="noopener">NOAA, Natural Earth, and Mapzen</a>. San Francisco uses USGS terrain, Census roads, and DataSF footprints.</p>
         <p>Places adapted from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, climate from <a href="https://doi.org/10.1038/s41597-023-02549-6" target="_blank" rel="noopener">Beck et al. (2023)</a>, and forecasts from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
-        <p>For detail outside the Bay Area, your browser requests the tiles in view from OpenFreeMap and Amazon S3. Weather follows the map location.</p>
-      </dialog>
-      <dialog id="hazard-menu" aria-labelledby="event-title">
-        <header><h2 id="event-title">City events</h2><button id="event-close">Done</button></header>
-        <p id="city-pulse"></p>
-        <label><input type="checkbox" id="recurring" checked /> Repeat events while exploring a city</label>
-        <p id="recovery"></p>
-        <div id="triggers">
-          <button data-event="wildfire">Wildfire</button>
-          <button data-event="flood">Storm surge</button>
-          <button data-event="quake">Earthquake</button>
-        </div>
-        <p>Start an event on the block in view. Watch the crews clear debris and reinforce new structures. Set the crew budget in Workshop under City life.</p>
-        <button id="find-event" hidden>Visit recovery site</button>
+        <p>Your browser requests map tiles for the area in view from OpenFreeMap, Amazon S3, NASA, USGS, and Terrascope. Weather uses a quarter-degree grid. Aerial photos and satellite mosaics predate the forecast.</p>
+        <p>The globe combines Blue Marble and 2016 VIIRS night lights from <a href="https://www.earthdata.nasa.gov/data/tools/gibs">NASA GIBS</a> with sunlight calculated for the current time. Traffic, rooms, and street lighting are simulated.</p>
+        <p>U.S. aerial imagery from <a href="https://www.usgs.gov/faqs/what-are-base-map-services-or-urls-used-national-map">USDA and USGS, The National Map</a>. Satellite basemap © <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover project 2021</a> / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. Colors adapted for lighting under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
       </dialog>
     </section>
     <script type="module" src="/src/island/main.ts"></script>

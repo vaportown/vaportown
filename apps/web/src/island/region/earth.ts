@@ -3,6 +3,10 @@
 
 import * as THREE from "three";
 import type { WorldMap } from "./stream";
+import { inverse } from "./coordinates";
+import { roofUniforms } from "./roof-map";
+import { Imagery, uvOffset } from "./imagery";
+import type { Position } from "./places";
 import { density, district } from "./districts";
 import type { RoadsSource as Roads } from "./roads";
 import type { TerrainSource as Terrain } from "./terrain";
@@ -41,6 +45,7 @@ function topology(dx: number, dz: number, solid: boolean) {
 class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
   private readonly positions = new THREE.BufferAttribute(new Float32Array(side * side * 3), 3);
   private readonly normals = new THREE.BufferAttribute(new Float32Array(side * side * 3), 3);
+  private readonly map = new THREE.BufferAttribute(new Float32Array(side * side * 2), 2);
   private readonly cover = new THREE.BufferAttribute(new Float32Array(side * side), 1);
   private cx = NaN;
   private cz = NaN;
@@ -49,6 +54,7 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
     super(new THREE.BufferGeometry(), material);
     this.geometry.setAttribute("position", this.positions.setUsage(THREE.DynamicDrawUsage));
     this.geometry.setAttribute("normal", this.normals.setUsage(THREE.DynamicDrawUsage));
+    this.geometry.setAttribute("atlasUV",this.map.setUsage(THREE.DynamicDrawUsage));
     this.geometry.setAttribute("cover", this.cover.setUsage(THREE.DynamicDrawUsage));
     this.frustumCulled = false;
     this.receiveShadow = true;
@@ -56,7 +62,7 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
 
   reset(){this.cx=NaN;}
 
-  move(terrain: Terrain, cx: number, cz: number, index: THREE.BufferAttribute, urban: Uint8Array,world?:WorldMap) {
+  move(terrain: Terrain, cx: number, cz: number, index: THREE.BufferAttribute, urban: Uint8Array,origin:Position,world?:WorldMap) {
     if (this.cx === cx && this.cz === cz) {
       this.geometry.setIndex(index);
       return;
@@ -69,6 +75,8 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
         const x = cx + col * this.spacing;
         const h = terrain.height(x, z);
         this.positions.setXYZ(i, x, h, z);
+        const uv=uvOffset(world?world.position(x,z):inverse(x,z),origin);
+        this.map.setXY(i,uv.u,uv.v);
         if(world){this.cover.setX(i,world.cover(x,z));continue;}
         // District lookup is shared across rings and independent of view.
         let value = 0;
@@ -96,7 +104,7 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
         this.normals.setXYZ(i, nx*k, this.spacing*k, nz*k);
       }
     }
-    this.positions.needsUpdate = this.cover.needsUpdate = this.normals.needsUpdate = true;
+    this.map.needsUpdate = this.positions.needsUpdate = this.cover.needsUpdate = this.normals.needsUpdate = true;
     this.geometry.setIndex(index);
   }
 }
@@ -184,6 +192,7 @@ export function* cartography(t: Terrain, roads: Roads) {
 }
 
 const regional = /* glsl */ `
+  uniform float darkness;
   uniform sampler2D relief;
   uniform float overview;
   vec2 mapUv(vec2 p) { return (p+vec2(80000.,104000.))/vec2(192000.,224000.); }
@@ -214,7 +223,9 @@ const regional = /* glsl */ `
     sea += vec3(.016,.091,.048)*shallows + vec3(.011,.062,.039)*broad.a;
     sea *= .91+.18*field(p/3200.);
     sea = mix(sea,vec3(.84,.75,.56),.72*smoothstep(.39,.97,fine.b));
-    return mix(sea,land,coast);
+    vec3 lights=vec3(.64,.39,.15)*smoothstep(.38,.89,fine.b)*density;
+    vec3 mapped=mix(sea,land,coast);
+    return mix(mapped,mapped*vec3(.07,.105,.18)+lights,darkness);
   }
 `;
 
@@ -223,7 +234,7 @@ class Survey {
   private readonly relief = { value: null as THREE.DataTexture | null };
   private readonly blend = { value: 0 };
 
-  constructor(t: Terrain, roads?: Roads) {
+  constructor(t: Terrain, private night:THREE.IUniform<number>, roads?: Roads) {
     if (roads) this.jobs = cartography(t,roads);
   }
 
@@ -244,10 +255,11 @@ class Survey {
   }
 
   shade(shader: Parameters<THREE.Material["onBeforeCompile"]>[0], position: string) {
+    shader.uniforms.darkness=this.night;
     shader.uniforms.relief = this.relief;
     shader.uniforms.overview = this.blend;
     shader.fragmentShader = noise + regional + shader.fragmentShader.replace("#include <opaque_fragment>", `
-      if (overview > 0.) outgoingLight = mix(outgoingLight,cartography(${position}.xz),overview);
+      if (overview > 0.) outgoingLight = mix(outgoingLight,cartography(${position}.xz),overview${position==="vGround"?"*(1.-photoMix)":""});
       #include <opaque_fragment>
     `);
   }
@@ -278,22 +290,28 @@ class Shore {
     this.texture.value.needsUpdate=true;
   }
 }
-function ground(survey: Survey, climate:THREE.IUniform<THREE.Vector3>,shore:Shore,chart:Shore,time:THREE.IUniform<number>) {
+function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vector3>,climate:THREE.IUniform<THREE.Vector3>,shore:Shore,chart:Shore,time:THREE.IUniform<number>) {
   const material = new THREE.MeshLambertMaterial();
   material.onBeforeCompile = shader => {
+    shader.uniforms.solarDirection=solar;
+    shader.uniforms.roofHeights=roofUniforms.roofHeights;
+    shader.uniforms.roofProjection=roofUniforms.roofProjection;
+    shader.uniforms.photoMap=imagery.texture;
+    shader.uniforms.photoAnchor=imagery.anchor;
     shader.uniforms.climate=climate;
     shader.uniforms.waterTiles=shore.texture;
     shader.uniforms.waterAnchor=shore.anchor;
     shader.uniforms.waterTime=time;
     shader.uniforms.chartTiles=chart.texture;
     shader.uniforms.chartAnchor=chart.anchor;
-    shader.vertexShader = "attribute float cover; varying vec4 vGround; varying vec3 vSlope;\n" +
+    shader.vertexShader = "attribute vec2 atlasUV; varying vec2 vPhoto; attribute float cover; varying vec4 vGround; varying vec3 vSlope;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
         #include <begin_vertex>
+        vPhoto=atlasUV;
         vGround = vec4(position, cover);
         vSlope = normal;
       `);
-    shader.fragmentShader = "uniform sampler2D waterTiles,chartTiles; uniform vec3 waterAnchor,chartAnchor,climate; uniform float waterTime; varying vec4 vGround; varying vec3 vSlope;\n" +
+    shader.fragmentShader = "uniform sampler2D photoMap,roofHeights; uniform vec3 roofProjection,photoAnchor,solarDirection; varying vec2 vPhoto; uniform sampler2D waterTiles,chartTiles; uniform vec3 waterAnchor,chartAnchor,climate; uniform float waterTime; varying vec4 vGround; varying vec3 vSlope;\n" +
       shader.fragmentShader.replace("#include <color_fragment>", `
         vec2 p = vGround.xz;
         float h = vGround.y;
@@ -326,6 +344,20 @@ function ground(survey: Survey, climate:THREE.IUniform<THREE.Vector3>,shore:Shor
         land = mix(land,mix(lawn,vec3(.61,.512,.367),path),alamo);
         float snow = smoothstep(climate.y-160.,climate.y+200.,h+94.*(wet-.5));
         land = mix(land,vec3(.81,.88,.95),snow*smoothstep(.49,.88,vSlope.y));
+        vec2 puv=(vPhoto-photoAnchor.xy)*photoAnchor.z;
+        vec4 photo=texture2D(photoMap,puv);
+        float margin=min(min(puv.x,puv.y),min(1.-puv.x,1.-puv.y));
+        float photoMix=step(.001,photoAnchor.z)*smoothstep(.0,.135,margin)*smoothstep(.55,1.,photo.a);
+        // Use the orthophoto for real ground texture and long-range detail.
+        // Preserve a little material variation below its pixel resolution.
+        float macro=smoothstep(.6,7.,length(fwidth(p)));
+        // Filter out baked building shadows under the detailed streets.
+        // They were photographed at a different solar angle.
+        float urban=smoothstep(.12,.64,vGround.w);
+        float green=smoothstep(.002,.038,photo.g-max(photo.r,photo.b));
+        vec3 base=mix(block*.74,lawn,green);
+        land=mix(land,base,photoMix*urban*(1.-macro)*.86);
+        land=mix(land,photo.rgb*(1.05+.13*macro),photoMix*mix(.71-.31*urban,1.,macro));
         if(chartAnchor.z>0.){
           vec2 uv=(p-chartAnchor.xy)*chartAnchor.z;
           float border=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
@@ -333,35 +365,71 @@ function ground(survey: Survey, climate:THREE.IUniform<THREE.Vector3>,shore:Shor
           float transition=waterAnchor.z>0.?smoothstep(1350.,1860.,length(p-cameraPosition.xz)):1.;
           float alpha=smoothstep(0.,.055,border)*transition*survey.a;
           land=mix(land,vec3(.025,.164,.199),alpha*survey.b);
-          land=mix(land,vec3(.46,.43,.39),alpha*survey.r);
+          land=mix(land,vec3(.27,.26,.24),alpha*survey.r*(1.-.84*photoMix));
         }
+        float paving=urban*(1.-green)*photoMix, riverMask=0.;
         if(waterAnchor.z>0.){
           vec2 st=(p-waterAnchor.xy)*waterAnchor.z;
           float edge=min(min(st.x,st.y),min(1.-st.x,1.-st.y));
-          float water=texture2D(waterTiles,st).a*smoothstep(0.,.04,edge);
+          vec4 surface=texture2D(waterTiles,st);
+          float coverage=surface.a*smoothstep(0.,.04,edge);
+          float water=smoothstep(.79,.98,surface.b)*coverage;
+          riverMask=smoothstep(.18,.72,water);
+          paving=mix(paving,1.-smoothstep(.035,.09,length(surface.rgb-vec3(.47,.463,.439))),coverage);
+          land=mix(land,pow(surface.rgb,vec3(2.2)),coverage*(1.-(.34+.52*macro)*photoMix));
           float ripples=field(p*vec2(.068,.21)+vec2(waterTime*.1,waterTime*.23));
           vec3 river=mix(vec3(.017,.118,.166),vec3(.037,.219,.236),ripples);
-          land=mix(land,river,smoothstep(.18,.72,water));
+          vec3 view=normalize(cameraPosition-vGround.xyz);
+          vec3 normalWave=normalize(vec3((ripples-.5)*.12,1.,(field(p*.08-waterTime*.18)-.5)*.13));
+          vec3 refl=reflect(-view,normalWave);
+          river=mix(vec3(.015,.063,.084),river,.36)+vec3(.18,.23,.27)*pow(1.-abs(view.y),3.);
+          river+=vec3(.88,.72,.51)*pow(max(0.,dot(refl,solarDirection)),180.)*smoothstep(.0,.12,solarDirection.y);
+          land=mix(land,river,riverMask);
         }
-        float detail = 1. - smoothstep(.25,2.,length(fwidth(p)));
-        float grain = detail * (field(p / 1.8) - .5);
-        diffuseColor.rgb *= land * (.86 + .28 * field(p / 21.) + .14 * grain);
+        // Restore texture smaller than an aerial pixel. Restrict joints to
+        // mapped paving and fade each frequency at its screen footprint.
+        float footprint=length(fwidth(p));
+        float detail=(1.-smoothstep(.25,1.8,footprint))*(1.-riverMask);
+        float blades=smoothstep(.01,.068,land.g-max(land.r,land.b));
+        float grain=field(p*3.7)-.5;
+        grain+=(field(p*12.6)-.5)*1.4;
+        land*=1.+detail*((.32+.72*blades)*grain+.21*(field(p*.75)-.5));
+        vec2 slab=mat2(.964,.266,-.266,.964)*p/vec2(1.25,.83);
+        vec2 seam=abs(fract(slab+.5)-.5);
+        float line=1.-smoothstep(.009,.022+footprint*.55,min(seam.x,seam.y));
+        float stone=hash2(floor(slab))-.5;
+        float pattern=1.+.22*stone-.64*line/(1.+footprint*5.);
+        land*=mix(1.,pattern,paving*(1.-smoothstep(.1,.52,footprint)));
+        // Soft contact shadows at building bases, even on overcast days.
+        vec2 lot=(p-roofProjection.xy)*roofProjection.z;
+        float shade=0.;
+        if(roofProjection.z>0. && max(abs(lot.x),abs(lot.y))<.5 && detail>0.){
+          for(int i=0;i<4;i++){
+            vec2 shift=vec2((i%2)*2-1,(i/2)*2-1)*2.;
+            vec2 uv=lot+.5+shift*roofProjection.z;
+            float roof=dot(texture2D(roofHeights,uv).rg,vec2(16320.,63.75));
+            shade+=smoothstep(1.,9.,roof-max(0.,h))*.165;
+          }
+          shade*=1.-smoothstep(.42,.5,max(abs(lot.x),abs(lot.y)));
+        }
+        diffuseColor.rgb *= land * (.86+.28*field(p/21.))*(1.-shade*detail);
       `);
     survey.shade(shader,"vGround");
   };
   return material;
 }
 
-function ocean(time: THREE.IUniform<number>, survey: Survey) {
+function ocean(time: THREE.IUniform<number>, survey: Survey,solar:THREE.IUniform<THREE.Vector3>) {
   const material = new THREE.MeshBasicMaterial();
   material.onBeforeCompile = shader => {
+    shader.uniforms.solarDirection=solar;
     shader.uniforms.waveTime = time;
     shader.vertexShader = "varying vec3 vSea;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
         #include <begin_vertex>
         vSea = position;
       `);
-    shader.fragmentShader = "uniform float waveTime; varying vec3 vSea;\n" +
+    shader.fragmentShader = "uniform vec3 solarDirection; uniform float waveTime; varying vec3 vSea;\n" +
       shader.fragmentShader.replace("#include <color_fragment>", `
         vec2 p = vSea.xz;
         vec3 eye = normalize(cameraPosition - vSea);
@@ -377,9 +445,10 @@ function ocean(time: THREE.IUniform<number>, survey: Survey) {
         vec3 deep = mix(vec3(.018,.109,.182), vec3(.034,.207,.212),bay);
         deep *= .84 + .24 * field(p / 2400.) + .18 * field(p / 340.);
         vec3 water = mix(deep, vec3(.55,.72,.82), .08 + .81 * fresnel);
-        vec3 sun = normalize(vec3(-.75,1.,.55));
+        vec3 sun = solarDirection;
         float glint = pow(max(0.,dot(reflect(-eye,n),sun)), 225.);
-        diffuseColor.rgb = water + vec3(1.,.79,.49) * glint;
+        diffuseColor.rgb = water * mix(vec3(1.),vec3(.06,.097,.17),darkness) +
+          vec3(1.,.79,.49)*glint*smoothstep(0.,.09,sun.y);
       `);
     survey.shade(shader,"vSea");
   };
@@ -395,6 +464,10 @@ export class Earth extends THREE.Group {
   private readonly indices = new Map<number, THREE.BufferAttribute>();
 
   private readonly survey: Survey;
+  private readonly sun={value:new THREE.Vector3(-.4,.8,.4).normalize()};
+  private readonly night={value:0};
+  readonly imagery=new Imagery();
+  stop(){this.imagery.stop();}
 
   private shore=new Shore();
   private chart=new Shore(true);
@@ -402,26 +475,31 @@ export class Earth extends THREE.Group {
   reset(){for(const r of this.rings) r.reset();}
   constructor(private readonly terrain: Terrain, roads?: Roads,private world?:WorldMap) {
     super();
-    this.survey = new Survey(terrain,roads);
-    const material = ground(this.survey,this.climate,this.shore,this.chart,this.time);
+    this.survey = new Survey(terrain,this.night,roads);
+    const material = ground(this.survey,this.imagery,this.sun,this.climate,this.shore,this.chart,this.time);
     for (let spacing = 2.5; spacing <= 5120; spacing *= 2) {
       const ring = new Ring(spacing, material);
       this.rings.push(ring);
       this.add(ring);
     }
-    this.add(ocean(this.time,this.survey));
+    this.add(ocean(this.time,this.survey,this.sun));
   }
 
   get overviewReady() { return this.survey.ready; }
 
-  update(x: number, z: number, range: number) {
+  update(x:number,z:number,range:number,sun?:THREE.Vector3,night=0,elapsed=0) {
+    const origin=this.world?this.world.position(0,0):inverse(0,0);
+    if(sun)this.sun.value.copy(sun);
+    this.night.value=night;
+    if(typeof document!=="undefined" && !document.hidden)
+      this.imagery.update(this.world?this.world.position(x,z):inverse(x,z),origin,range);
     this.survey.update(range);
     if(this.world){
       if(range<4200) this.shore.update(this.world,x,z);
       else this.shore.anchor.value.set(0,0,0);
       this.chart.update(this.world,x,z);
     }
-    this.time.value = performance.now() / 1000;
+    this.time.value = elapsed;
     let solid = true;
     for (const ring of this.rings) {
       const step = ring.spacing;
@@ -438,7 +516,7 @@ export class Earth extends THREE.Group {
         index = topology(dx, dz, solid);
         this.indices.set(key, index);
       }
-      ring.move(this.terrain, cx, cz, index, this.urban,this.world);
+      ring.move(this.terrain, cx, cz, index, this.urban,origin,this.world);
       solid = false;
     }
   }
