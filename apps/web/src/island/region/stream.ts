@@ -7,6 +7,8 @@ import { overviewTile, surfaces, vectorTile } from "./vectors";
 import type { Relief } from "./relief";
 import { distanceSquared, type Building, type BuildingsSource } from "./buildings";
 import type { Road, RoadsSource } from "./roads";
+import { Neighborhoods } from "./neighborhoods";
+import type { Venue } from "./venues";
 import { foot } from "./architecture";
 
 const rad=Math.PI/180;
@@ -83,11 +85,11 @@ function shoreline(data:Vector, tile:Address, origin:ReturnType<typeof tangent>)
     ctx.fill("evenodd");
   }
   for(const {surface,rings} of data.land) draw(rings,"rgb("+(surfaces.indexOf(surface)+1)*32+",0,0)");
-  for(const polygon of data.water) draw(polygon,"blue");
+  for(const polygon of data.water) draw(polygon,data.sea.has(polygon)?"blue":"cyan");
   const bytes=ctx.getImageData(0,0,dim,dim).data;
   const mask=new Uint8Array(dim*dim);
   for(let i=0;i<mask.length;i++) if(bytes[4*i+3]!>=128)
-    mask[i]=bytes[4*i+2]!>127?255:Math.round(bytes[4*i]!/32);
+    mask[i]=bytes[4*i+2]!>127?(bytes[4*i+1]!>127?254:255):Math.round(bytes[4*i]!/32);
   return mask;
 }
 
@@ -103,6 +105,8 @@ export class WorldMap {
   private origin=tangent(0,0);
   private streets=new Index<Road>();
   private overview=new Map<string,Awaited<ReturnType<typeof overviewTile>>>();
+  readonly district=new Neighborhoods();
+  private venues=new Index<Venue>();
   private lots=new Index<Building>();
   private vectors=new Map<number,{mask:Uint8Array|undefined;data:Vector}>();
   private inflight=new Map<string,AbortController>();
@@ -124,8 +128,26 @@ export class WorldMap {
   private lastZ=NaN;
   private alt=0;
   revision=0;
-  constructor(private relief:Relief){}
-  get pending(){return this.wanted.some(t=>!t.wide && !this.loaded(t)&&!this.failed.has(t.id));}
+  // The Bay has a fixed survey projection and local terrain. It only
+  // needs the detailed vector tiles for venues and mapped materials.
+  constructor(private relief?:Relief){if(!relief)this.origin=tangent(-122.4,37.8);}
+  get projection(){return this.origin.project;}
+  parks(x:number,z:number,radius:number){
+    const local=this.district.nearby(x,z,radius);
+    if(!local.length)for(const {data} of this.vectors.values())for(const p of data.parks)
+      if((p.x-x)**2+(p.z-z)**2<=radius**2)local.push(p);
+    return local;
+  }
+  nearby(x:number,z:number,radius:number){
+    const local=this.venues.query(x-radius,z-radius,x+radius,z+radius)
+      .filter(v=>(v.x-x)**2+(v.z-z)**2<=radius**2).map(v=>this.district.schedule(v));
+    for(const p of this.district.nearby(x,z,radius)){
+      const kind=p.kind.replaceAll("_"," ");
+      local.push({x:p.x,z:p.z,kind,use:"park",name:p.name||kind[0]!.toUpperCase()+kind.slice(1)});
+    }
+    return local;
+  }
+  get pending(){return this.district.pending||this.wanted.some(t=>!t.wide && !this.loaded(t)&&!this.failed.has(t.id));}
   get incomplete(){return this.wanted.some(t=>this.failed.has(t.id));}
   get ready(){return this.wanted.filter(t=>t.vector && !t.wide).every(t=>this.loaded(t));}
   retry(){this.failed.clear();this.plan="";}
@@ -136,6 +158,7 @@ export class WorldMap {
   }
   stop(){
     this.generation++;
+    this.district.stop();
     this.inflight.forEach(c=>c.abort());
     this.inflight.clear();
     this.wanted=[];
@@ -144,12 +167,14 @@ export class WorldMap {
   focus(p:Position){
     this.stop();
     this.origin=tangent(p.lon,p.lat);
+    this.district.clear();
     this.vectors.clear();
     this.overview.clear();
     this.chartVersion++;
     this.failed.clear();
     this.streets.clear();
     this.lots.clear();
+    this.venues.clear();
     this.lastX=NaN;
     this.revision++;
   }
@@ -190,10 +215,11 @@ export class WorldMap {
       context.stroke();
     }
   }
-  isWater(x:number,z:number){this.height(x,z);return this.surface===255;}
+  isWater(x:number,z:number){this.height(x,z);return this.surface>=254;}
+  isSea(x:number,z:number){this.height(x,z);return this.surface===255;}
   private loaded(t:Address){
     if(t.wide)return this.overview.has(t.id);
-    return t.vector ? this.vectors.has(t.x*16384+t.y):this.relief.has(t.zoom,t.x,t.y);
+    return t.vector ? this.vectors.has(t.x*16384+t.y):this.relief!.has(t.zoom,t.x,t.y);
   }
   private async load(t:Address,controller:AbortController){
     const generation=this.generation;
@@ -208,15 +234,16 @@ export class WorldMap {
       }else if(t.vector){
         const data=await vectorTile(t.zoom,t.x,t.y,this.origin.project,signal);
         if(signal.aborted) return;
-        this.vectors.set(t.x*16384+t.y,{data,mask:shoreline(data,t,this.origin)});
+        this.vectors.set(t.x*16384+t.y,{data,mask:this.relief?shoreline(data,t,this.origin):undefined});
         if(this.vectors.size>20){
           const needed=new Set(this.wanted.filter(t=>t.vector && !t.wide).map(t=>t.x*16384+t.y));
           for(const id of this.vectors.keys()) if(!needed.has(id)){this.vectors.delete(id);break;}
           this.streets.clear();
           this.lots.clear();
+          this.venues.clear();
           for(const entry of this.vectors.values()) this.insert(entry.data);
         }else this.insert(data);
-      }else await this.relief.load(t.zoom,t.x,t.y,signal);
+      }else await this.relief!.load(t.zoom,t.x,t.y,signal);
       if(signal.aborted) return;
       this.lastX=NaN;
       this.failed.delete(t.id);
@@ -231,8 +258,9 @@ export class WorldMap {
   }
   get chartReady(){return this.wanted.every(t=>!t.wide||this.loaded(t));}
   private insert(data:Vector){
+    for(const v of data.venues)this.venues.add(v,{minX:v.x,maxX:v.x,minZ:v.z,maxZ:v.z});
     for(const b of data.buildings) this.lots.add(b,b,b.id);
-    for(const r of data.roads) this.streets.add(r,{minX:r.x1,maxX:r.x2,minZ:Math.min(r.z1,r.z2),maxZ:Math.max(r.z1,r.z2)});
+    if(this.relief)for(const r of data.roads) this.streets.add(r,{minX:r.x1,maxX:r.x2,minZ:Math.min(r.z1,r.z2),maxZ:Math.max(r.z1,r.z2)});
   }
   update(x:number,z:number,range:number){
     const now=performance.now();
@@ -241,11 +269,15 @@ export class WorldMap {
     if(this.plan!==plan){
       this.plan=plan;
       const p=this.position(x,z);
-      const height=tilesAt(p,zoom,Math.max(2450,range*1.3),false);
-      const detail=range<4200?tilesAt(p,14,1970,true):[];
+      if(range<4200)this.district.update(p,this.origin.project,()=>{
+        this.dirty=true;
+        this.lastChange=performance.now();
+      });
+      const height=this.relief?tilesAt(p,zoom,Math.max(2450,range*1.3),false):[];
+      const detail=range<4200?tilesAt(p,14,this.relief?1970:1100,true):[];
       const wideZoom=Math.max(6,zoom-1);
       this.chartSpan=zoom===12?16384:zoom===10?65536:zoom===8?262144:524288;
-      const wide=tilesAt(p,wideZoom,this.chartSpan*.45,true)
+      const wide=!this.relief?[]:tilesAt(p,wideZoom,this.chartSpan*.45,true)
         .map(t=>({...t,wide:true,id:"chart/"+t.id}));
       this.wanted=[...height.slice(0,1),...detail,...height.slice(1),...wide];
       for(const id of this.overview.keys()) if(!wide.some(t=>t.id===id)){
@@ -304,12 +336,12 @@ export class WorldMap {
     if(x===this.lastX && z===this.lastZ) return this.alt;
     this.lastX=x;this.lastZ=z;
     const {lon,lat}=this.position(x,z);
-    const h=this.relief.height(lon,lat);
+    const h=this.relief?.height(lon,lat)??0;
     const u=(lon/360+.5)*16384,v=mercator(lat)*16384;
     const i=Math.floor(u),j=Math.floor(v);
     const entry=this.vectors.get(i*16384+j);
     this.surface=entry?.mask?.[Math.floor((v-j)*512)*512+Math.floor((u-i)*512)]??0;
-    return this.alt=entry?(this.surface===255?Math.max(.2,h-.24):Math.max(1,h)):h;
+    return this.alt=entry?(this.surface===255?.04:this.surface===254?Math.max(.2,h-.24):Math.max(1,h)):h;
   }
   cover(x:number,z:number){
     this.height(x,z);

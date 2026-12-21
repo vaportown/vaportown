@@ -484,7 +484,7 @@ body.riding #city-life, body:has(#palette:not([hidden])) #city-life { display: n
 #council footer { border-top: 1px solid var(--edge); }
 #city-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 14px; }
 #city-scroll :is(button, small, strong), #focus-card { white-space: normal; overflow-wrap: anywhere; }
-#council [data-track], #addresses button, #wards button { width: 100%; padding: 11px 13px; text-align: left; border-radius: 8px; margin-bottom: 6px; }
+#council [data-track], #wards button { width: 100%; padding: 11px 13px; text-align: left; border-radius: 8px; margin-bottom: 6px; }
 #council strong, #following strong { display: block; font-size: 15px; }
 #council small, #following small { display: block; color: var(--soft); font-size: 12px; }
 #council #date, #council #year-result { color: #9defd9; }
@@ -507,10 +507,6 @@ body.riding #city-life, body:has(#palette:not([hidden])) #city-life { display: n
 #council select { padding: 6px; font-size: 14px; }
 #council output, #council #constraint { color: var(--lit); }
 #council #constraint { min-height: 40px; margin-bottom: 6px; }
-#addresses article { margin-bottom: 16px; }
-#addresses a { color: #9defd9; font-size: 12px; text-underline-offset: 3px; }
-#addresses p { margin: 0 4px; }
-#addresses img { vertical-align: middle; }
 #following {
   display: flex; align-items: center; gap: 4px; left: 50%; transform: translateX(-50%);
   top: max(var(--gap), env(safe-area-inset-top)); width: min(480px, 100vw - 2 * var(--gap));
@@ -533,31 +529,21 @@ body.in-space #bar #time { padding: 0; border: 0; }
   #following button { padding-inline: 6px; }
   #following strong { font-size: 13px; }
 }
-#company-tools, #to-sf { display: flex; width: 100%; color: var(--lit); font-weight: 650; }
-#to-sf, #companies { display: flex; align-items: center; justify-content: space-between; border-radius: 0; }
-#companies { flex: 1; }
-#sites { font-size: 12px; color: var(--text); font-weight: 500; }
-body.riding :is(#company-tools, #to-sf), body:has(#palette:not([hidden])) :is(#company-tools, #to-sf) { display: none; }
-.company-mark {
-  display: inline-grid; place-items: center; width: 21px; height: 21px; flex: none;
-  background: white; color: white; font: 700 14px/1 var(--font-role); border-radius: 5px;
-}
-#addresses .company-mark { margin-right: 7px; vertical-align: middle; }
-#find-office, #neighborhoods { display: flex; gap: 6px; align-items: center; padding-block: 8px; }
-#neighborhoods select, #council #company-search {
+#to-region, #to-sf { display: flex; width: 100%; color: var(--lit); font-weight: 650; }
+#to-sf { display: flex; align-items: center; justify-content: space-between; border-radius: 0; }
+body.riding :is(#to-region, #to-sf), body:has(#palette:not([hidden])) :is(#to-region, #to-sf) { display: none; }
+#neighborhoods { display: flex; gap: 6px; align-items: center; padding-block: 8px; }
+#neighborhoods select {
   flex: 1; min-width: 0; height: 44px; border: 1px solid var(--edge); border-radius: 7px;
   background: #0f1f28; color: var(--text); font-size: 16px; padding-inline: 8px;
 }
-#find-office { position: sticky; z-index: 1; top: 0; background: #12252d; }
 #focus-card :is(small,strong) { text-overflow: ellipsis; overflow: hidden; }
 @media (max-width: 520px) {
   #council nav { padding-inline: 5px; gap: 0; }
   #council nav button { font-size: 12px; }
-  #following:has(#street:not([hidden])) { display: grid; grid-template-columns: 1fr 1fr 1fr; }
-  #following:has(#street:not([hidden])) #focus-card { grid-column: 1 / -1; }
 }
 @media (max-height: 430px) {
-  #facts:has(#companies):has(#company-tools:not([hidden])):not(:has(details[open])) #worksite { display: none; }
+  #facts:has(#to-region:not([hidden])):not(:has(details[open])) #worksite { display: none; }
 }
 #bay {
   right: max(var(--gap), env(safe-area-inset-right));
@@ -576,16 +562,14 @@ body.riding #bay, body.following #bay, body:has(#palette:not([hidden])) #bay { d
 @media (max-width: 520px), (max-height: 520px) {
   #bay { top: calc(max(var(--gap), env(safe-area-inset-top)) + 119px); width: 84px; font-size: 12px; }
   body:has(#numbers[open]) #bay { visibility: hidden; }
-  #council #addresses small { white-space: normal; }
 }
-.company-mark[data-initial]::before { content: attr(data-initial); }
 @media (max-width: 960px) {
   body:not(.city):not(.riding):has(#to-sf:not([hidden])) #toast { top: calc(max(var(--gap), env(safe-area-inset-top)) + 192px); }
-  body:not(.riding):has(#company-tools:not([hidden])) #toast { top: calc(max(var(--gap), env(safe-area-inset-top)) + 282px); }
+  body:not(.riding):has(#to-region:not([hidden])) #toast { top: calc(max(var(--gap), env(safe-area-inset-top)) + 282px); }
 }
 @media (max-height: 520px) {
   body:not(.city):not(.riding):has(#to-sf:not([hidden])) #toast { top: calc(max(var(--gap), env(safe-area-inset-top)) + 144px); }
-  body:not(.riding):has(#company-tools:not([hidden])) #toast { top: calc(max(var(--gap), env(safe-area-inset-top)) + 184px); }
+  body:not(.riding):has(#to-region:not([hidden])) #toast { top: calc(max(var(--gap), env(safe-area-inset-top)) + 184px); }
 }
 /* The map stays free of location pins. Search and camera controls occupy
    the screen edges, leaving the streets available for pan and pinch. */
@@ -631,9 +615,8 @@ body.regional main { display: none; }
 #region dialog p { margin: 4px 0; color: var(--soft); }
 #region #find-place { flex: none; width: 100%; font-size: 16px; padding: 12px; background: #071820; border-radius: 10px; color: var(--text); border: 1px solid var(--edge); }
 #region-list { overflow: auto; overscroll-behavior: contain; }
-#region #region-list button { text-align: left; justify-content: start; width: 100%; min-height: 56px; padding: 9px 10px; gap: 12px; }
+#region #region-list button { white-space: normal; overflow-wrap: anywhere; text-align: left; justify-content: start; width: 100%; min-height: 56px; padding: 9px 10px; gap: 12px; }
 #region-list small { display: block; font-size: 12px; font-weight: 450; color: var(--soft); }
-#region-list .company-mark { width: 30px; height: 30px; border-radius: 8px; }
 #region [hidden], #to-region[hidden] { display: none; }
 @media (max-width: 760px) {
   #region { --gap: 8px; }
@@ -646,7 +629,6 @@ body.regional main { display: none; }
   #region-camera { right: 8px; bottom: calc(70px + env(safe-area-inset-bottom)); }
   #scale-legend { bottom: calc(120px + env(safe-area-inset-bottom)); left: 11px; }
   #road-label { max-width: 55vw; }
-  #region #region-list button { white-space: normal; }
 }
 @media (max-width: 370px) {
   #region button { padding-inline: 6px; font-size: 12px; }
@@ -669,7 +651,7 @@ body.regional main { display: none; }
 #earth-tools strong { font-size:16px; }
 #earth-tools div { display:flex; gap:8px; }
 #region #surprise { background:var(--mint); color:#102631; }
-body.globe :is(#region-bottom,#scale-legend,#weather,#firms) { display:none; }
+body.globe :is(#region-bottom,#scale-legend,#weather) { display:none; }
 body.globe #region #skyline-home { display:none; }
 body.globe #region #region-camera { bottom:50%; transform:translateY(50%); }
 body.globe #panorama { cursor:crosshair; }

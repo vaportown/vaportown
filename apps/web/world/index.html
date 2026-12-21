@@ -41,10 +41,7 @@
           <button id="to-sf" hidden>San Francisco</button>
           <button id="to-earth" hidden>Earth</button>
         </div>
-        <div id="company-tools" hidden>
-          <button id="companies" aria-haspopup="dialog" aria-keyshortcuts="C">Companies <span id="sites"></span></button>
-          <button id="to-region" hidden>Earth</button>
-        </div>
+        <button id="to-region" hidden>Earth</button>
         <button id="worksite" type="button" hidden>
           <span id="skyline"></span>
           <span id="site-action">Visit construction</span>
@@ -183,7 +180,6 @@
       <canvas id="earth" hidden role="img" aria-label="Orbital yard and ground track over Earth"></canvas>
       <section id="following" hidden class="pane" aria-label="Following">
         <button id="focus-card"><strong></strong><small></small></button>
-        <button id="street" hidden>Street</button>
         <button id="bay-rush" hidden>Rush</button>
         <button id="next-shot" aria-label="Next view">Next</button>
         <button id="stop-shot">Stop</button>
@@ -196,7 +192,6 @@
           <button data-page="stories" aria-pressed="true">Follow</button>
           <button data-page="policy">Policy</button>
           <button data-page="flights">Orbit</button>
-          <button data-page="offices">Companies</button>
         </nav>
         <div id="city-scroll">
           <section id="stories">
@@ -245,15 +240,6 @@
             <dl id="flights-log"></dl>
             <p>Keep six of seven rotations on time through two fog days. Keep the family housed, cover upkeep, and hold round trips below a fifth of weekly pay.</p>
             <p>Departures need three freight loads, <span id="launch-power"></span> spare power units, open routes to the yard, and a break in the fog. Fares of $8 or more cover upkeep.</p>
-          </section>
-          <section id="offices" hidden>
-            <div id="find-office">
-              <input type="search" id="company-search" aria-label="Find a company or street" placeholder="Find a company" />
-              <button id="company-tour" class="gold">Tour</button>
-            </div>
-            <p>December 2026 · Addresses on a scaled map. Lease and planned sites may be unoccupied. Signs and city life are fictional.</p>
-            <p id="no-companies" hidden>No matches. Try another company or district.</p>
-            <div id="addresses"></div>
           </section>
         </div>
         <footer>
@@ -352,7 +338,6 @@
           <span><small>World atlas</small><strong id="locality">San Francisco</strong></span>
         </button>
         <button id="globe" aria-pressed="false">Globe</button>
-        <button id="firms" aria-haspopup="dialog" aria-keyshortcuts="C">Companies</button>
         <button id="workshop" title="Build, drive, and set city policy in the compact city">Workshop</button>
       </nav>
       <div id="sky-tools">
@@ -401,12 +386,20 @@
         <input id="forecast-hour" type="range" min="0" max="48" value="0" aria-label="Hours ahead" />
         <button id="weather-current">Return to current weather</button>
         <p id="forecast-cell"></p>
+        <p id="tide-status" hidden></p>
+        <p id="clock-status"></p>
+        <p id="activity-status"></p>
         <p>Sunlight follows the location and forecast hour. Wind moves the clouds, rain, and snow.</p>
         <p>Forecast adapted from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       </dialog>
       <dialog id="source-menu" aria-labelledby="source-title">
         <header><h2 id="source-title">Map sources</h2><button id="source-close">Done</button></header>
-        <p>Survey dates and coverage vary. Building faces, missing heights, trees, people, and traffic are simulated.</p>
+        <p>Survey dates and coverage vary. Building faces, missing colors and heights, bridge profiles, animals, people, and traffic are simulated. Nearby places from OpenStreetMap guide storefronts and foot traffic. They do not identify individual units.</p>
+        <p>Within 20 km of a <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA CO-OPS</a> reference station, the sea follows tide predictions relative to local mean sea level. The model omits storm surge and local currents. Outside coverage, sea level stays fixed.</p>
+        <p>Ground-floor lighting uses mapped weekly opening hours where available. Gaps and complex exceptions use estimated schedules. Upper floors follow local residential, office, hotel, or civic patterns.</p>
+        <p>District extracts © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · December 2026. Download the adapted data as compressed JSON for <a href="/world-data/district-SanFrancisco.bin" download>San Francisco</a>, <a href="/world-data/district-NewYork.bin" download>New York</a>, <a href="/world-data/district-SanJuan.bin" download>San Juan</a>, <a href="/world-data/district-Shanghai.bin" download>Shanghai</a>, and <a href="/world-data/district-Melbourne.bin" download>Melbourne</a>.</p>
+        <p>Pedestrian activity uses <a href="https://data.cityofnewyork.us/Transportation/Bi-Annual-Pedestrian-Counts/cqsj-cfgu">NYC DOT surveys</a> from September 2026 and San Francisco estimates informed by <a href="https://www.sfcta.org/reports/congestion-management-program-2025">SFCTA 2025</a> and Census TIGER/Line intersections. These counts cover selected hours and locations.</p>
+        <p>In central Melbourne, your browser requests City of Melbourne <a href="https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-past-hour-counts-per-minute/">pedestrian counts</a> and <a href="https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-sensor-locations/">sensor locations</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Simulated crowds use 15-minute averages. All individual movements are simulated.</p>
         <p>Global terrain from <a href="/world-data/relief-credits.txt" target="_blank" rel="noopener">NOAA, Natural Earth, and Mapzen</a>. San Francisco uses USGS terrain, Census roads, and DataSF footprints.</p>
         <p>Places adapted from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, climate from <a href="https://doi.org/10.1038/s41597-023-02549-6" target="_blank" rel="noopener">Beck et al. (2023)</a>, and forecasts from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
         <p>Your browser requests map tiles for the area in view from OpenFreeMap, Amazon S3, NASA, USGS, and Terrascope. Weather uses a quarter-degree grid. Aerial photos and satellite mosaics predate the forecast.</p>

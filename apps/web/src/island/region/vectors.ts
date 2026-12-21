@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { classifyRings, VectorTile, type VectorTileFeature } from "@mapbox/vector-tile";
+import type {Park} from "./neighborhoods";
+import {mapColor,useOf,type Venue} from "./venues";
 import Pbf from "pbf";
 import { distanceSquared, type Building } from "./buildings";
 import type { Road } from "./roads";
@@ -13,6 +15,9 @@ export const surfaces=["grass","forest","sand","farm","paved","pitch"] as const;
 type Land=typeof surfaces[number];
 export interface VectorData {
   roads: Road[]; buildings: Building[]; water: number[][][];
+  venues:Venue[];
+  parks:Park[];
+  sea:Set<number[][]>;
   land: {surface:Land;rings:number[][]}[];
 }
 
@@ -22,7 +27,8 @@ function surface(p:Props):Land|undefined {
     case "sand": case "beach": return "sand";
     case "grass": case "grassland": case "park": case "garden": case "meadow":
     case "cemetery": case "village_green": case "recreation_ground": return "grass";
-    case "pitch": return "pitch";
+    case "pitch": case "playground": case "fitness_station": case "track": return "pitch";
+    case "dog_park":return "grass";
     case "farmland": case "orchard": case "vineyard": return "farm";
     case "parking": case "apron": case "runway": case "taxiway": return "paved";
   }
@@ -286,6 +292,7 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
   if (bytes.length && !Object.keys(tile.layers).length) throw invalid();
   const roads: Road[] = [], water: number[][][] = [], buildings: Building[] = [];
   const world = 2**zoom, detail = zoom === 14;
+  const venues:Venue[]=[],parks:Park[]=[],sea=new Set<number[][]>();
   const land:VectorData["land"]=[];
   // The name layer joins multiple transportation features into one line.
   // Match directions at shared vertices to keep side streets distinct.
@@ -300,9 +307,9 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
     signal?.throwIfAborted();
     deadline = performance.now() + 6;
   };
-  for (const key of ["water", "building", "transportation_name", "transportation", "landcover", "landuse", "aeroway"] as const) {
+  for (const key of ["water", "building", "transportation_name", "transportation", "landcover", "landuse", "aeroway", "poi"] as const) {
     const area=key==="landcover" || key==="landuse" || key==="aeroway";
-    if (!detail && (area || key === "building" || key === "transportation_name")) continue;
+    if (!detail && (area || key==="poi" || key === "building" || key === "transportation_name")) continue;
     const layer = tile.layers[key];
     if (!layer) continue;
     const edge = layer.extent;
@@ -317,6 +324,17 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
     for (let i = 0; i < layer.length; i++) {
       if (signal && i%128 === 0 && performance.now() > deadline) await pause();
       const feature = layer.feature(i), props = feature.properties;
+      if(key==="poi"){
+        if(feature.type!==1 || venues.length>=6000 || typeof props.name!=="string")continue;
+        const name=props.name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,90);
+        const kind=String(props.class??"").slice(0,48),sub=String(props.subclass??"").slice(0,48);
+        const use=useOf(kind,sub);
+        if(!use || !name)continue;
+        const pos=feature.loadGeometry()[0]?.[0];
+        if(pos && pos.x>=0 && pos.y>=0 && pos.x<edge && pos.y<edge)
+          venues.push({...at(pos.x,pos.y),name,use,kind:(sub||kind).replaceAll("_"," ")});
+        continue;
+      }
       const plaza=detail && key==="transportation" && feature.type===3 &&
         (props.class==="path" || props.class==="pedestrian" || props.class==="service");
       const isPolygon = area || plaza || key === "water" || key === "building";
@@ -364,13 +382,35 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
         if (signal && serial%128 === 0 && performance.now() > deadline) await pause();
         const rings = polygon(shape,edge,at,key==="building");
         if (!rings.length) continue;
-        if (key === "water") { water.push(rings); continue; }
-        if (material) { land.push({surface:material,rings}); continue; }
+        if (key === "water") {
+          water.push(rings);
+          if(props.class==="ocean"||props.class==="sea"||props.tidal===1)sea.add(rings);
+          continue;
+        }
+        if (material) {
+          land.push({surface:material,rings});
+          const kind=props.subclass||props.class;
+          if(key==="landuse" && props.access!=="private" && props.access!=="no" &&
+            rings.length===1 && rings[0]!.length<=2000 &&
+            (kind==="pitch"||kind==="park"||kind==="track"||kind==="playground"||kind==="fitness_station"||kind==="dog_park")){
+            const outline=rings[0]!,{x,z}=bounds(outline);
+            const dog=props.dog==="no"||props.dog==="leashed"?props.dog:"";
+            parks.push({kind,outline,x,z,name:"",dog});
+          }
+          continue;
+        }
+        // Covered crossings and piers are emitted by the transport layer.
+        // They are not enclosed residential floor plates.
+        if(props.building==="bridge" || props.class==="bridge" || props.man_made==="bridge")continue;
         const outline = rings[0]!, box = bounds(outline);
         if (box.maxX-box.minX < .9 || box.maxZ-box.minZ < .9) continue;
         const h = Number(props.render_height);
         const height = h > 0 && h <= 1200 ? h : 5;
         const building: Building = {id, ...box, height, outline};
+        const wall=mapColor(props.colour??props["building:colour"]??props.color);
+        const roof=mapColor(props.roof_colour??props["roof:colour"]);
+        if(wall!==undefined)building.wallColor=wall;
+        if(roof!==undefined)building.roofColor=roof;
         if (rings.length > 1) building.holes = rings.slice(1);
         buildings.push(building);
         if (props.hide_3d) envelopes.add(building);
@@ -379,5 +419,5 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
       }
     }
   }
-  return {roads, buildings:assemble(buildings,envelopes,bases), water, land};
+  return {roads, buildings:assemble(buildings,envelopes,bases), water, land,venues,sea,parks};
 }

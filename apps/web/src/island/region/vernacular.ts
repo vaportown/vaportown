@@ -6,6 +6,7 @@ import type { Building } from "./buildings";
 import { hash, type Style } from "./districts";
 import { frame, type Blocks, type Point } from "./mesh";
 import type { Road } from "./roads";
+import { rooftop } from "./rooftops";
 import { climate } from "./vernacular-climate";
 
 // One character per Köppen-Geiger class followed by an optional repeat
@@ -123,13 +124,13 @@ export function buildLocal(b:Blocks, home:Building, y:number, style:Style, detai
   const block = hash(Math.floor(lon*265),Math.floor(lat*290),31);
   const r = roll(home,75), h=home.height;
   const wall = mat.walls[Math.floor((roll(home,5)<.45 ? block : roll(home,1))*mat.walls.length)]!;
-  const roof = mat.roofs[Math.floor(roll(home,2)*mat.roofs.length)]!;
+  const roof = home.roofColor??mat.roofs[Math.floor(roll(home,2)*mat.roofs.length)]!;
   const tower=style==="highrise";
   const finishSeed=roll(home,15)<.32 ? block : roll(home,57);
   const finish=tower ? 3+Math.floor(finishSeed*4) : finishSeed<.42?1:finishSeed<.9?2:3;
   const bayWidth=tower ? 1.46+finishSeed*1.27 : style==="loft"?3.8:2.28+finishSeed*1.43;
-  const palette = {wall: tower && roll(home,72)<.62 ?
-    [0x82acbf,0xd2b68a,0x4a788b,0xe1d8bc][finish-3]! : wall,
+  const palette = {wall: home.wallColor??(tower && roll(home,72)<.62 ?
+    [0x82acbf,0xd2b68a,0x4a788b,0xe1d8bc][finish-3]! : wall),
     roof,trim:mat.trim,ink:mat.ink,finish};
   // Keep measured setbacks, spires and podiums.
   // Above-ground pieces start exactly at the mapped level with no plinth.
@@ -137,7 +138,7 @@ export function buildLocal(b:Blocks, home:Building, y:number, style:Style, detai
     for (const part of home.parts) {
       const base=y+part.base;
       const stories=part.height<2 ? 0 : Math.max(1,Math.round(part.height/3.4));
-      shell(b,part,base,base+part.height,palette.wall,roof,stories,bayWidth,part.outline,part.base===0,finish,home.id);
+      shell(b,part,base,base+part.height,part.wallColor??palette.wall,part.roofColor??roof,stories,bayWidth,part.outline,part.base===0,finish,home,style);
     }
     return;
   }
@@ -147,10 +148,10 @@ export function buildLocal(b:Blocks, home:Building, y:number, style:Style, detai
   const rise = !tower && style!=="loft" && radius>1.7 && h>4 && r<slope && convex(home.outline)
     ? Math.min(h*.27,radius*(district==="timber"?.97:.57),4.6):0;
   const eave=h-rise, stories=Math.max(1,Math.round(eave/(style==="loft"?4.2:3.3)));
-  shell(b,home,y,y+eave,palette.wall,roof,stories,bayWidth,home.outline,true,finish);
+  shell(b,home,y,y+eave,palette.wall,roof,stories,bayWidth,home.outline,true,finish,home,style);
   if (rise) roofline(b,home,y+eave,rise,district,palette);
   else if (h>4) {
-    if (radius>1.7) crown(b,home,y+h,radius,district,palette,detail,lat);
+    if (!rooftop(b,home,y+h,style,detail,radius,frontage(home),palette.trim,district) && radius>1.7) crown(b,home,y+h,radius,district,palette,detail,lat);
     if (detail && !tower && home.outline.length<=48 && r>.48) parapet(b,home,y+h,palette.trim);
   }
   if (detail) {
@@ -257,15 +258,15 @@ function arcade(b:Blocks, face:Facade, w:number, palette:Palette) {
   return (.5+door-n/2)*span;
 }
 
-function entrance(b:Blocks, face:Facade, w:number, h:number, district:Region, palette:Palette, pick:number) {
+function entrance(b:Blocks, face:Facade, w:number, h:number, district:Region, palette:Palette, pick:number, tenant=false) {
   const {box,at}=face, {trim,ink}=palette;
-  const portico = (district==="ochre" || district==="terra" || district==="coral") && pick<.69 && h>3.6;
+  const portico = !tenant && (district==="ochre" || district==="terra" || district==="coral") && pick<.69 && h>3.6;
   const center=portico ? arcade(b,face,w,palette) : 0;
   box(center,-.34,.14,1.54,2.78,.13,trim);
   plate(b,face,center,-.18,.23,1.27,2.48,ink);
   for(const s of [-1,1]) plate(b,face,center+s*.285,1.04,.28,.48,1.06,0x8db0b4,true);
   box(center,-.44,.37,1.72,.65,.74,0xb6aaa1);
-  if(portico) return;
+  if(portico || tenant) return;
   const wide=Math.min(7.6,w*.88);
   if (district==="tile") {
     box(0,2.55,.35,wide,.21,.9,palette.roof);
@@ -290,7 +291,7 @@ function entrance(b:Blocks, face:Facade, w:number, h:number, district:Region, pa
 function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:number,
   stories:number, district:Region, palette:Palette, detail:number) {
   const f=frontage(home,road);
-  if (f.width<3.3 || eave<3) return;
+  if (f.width<3.3 || eave<3 || b.occupied(home.id,f.x+.78*f.v,f.z-.78*f.u)) return;
   const face=frame(b,f.x,y,f.z,f.u,f.v), {box,at}=face;
   const w=f.width-.15;
   const {trim,ink}=palette;
@@ -334,5 +335,5 @@ function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:num
       }
     }
   }
-  if (detail===2) entrance(b,face,w,eave,district,palette,roll(home,33));
+  if (detail===2) entrance(b,face,w,eave,district,palette,roll(home,33),!!home.use);
 }

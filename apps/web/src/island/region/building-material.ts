@@ -3,9 +3,9 @@
 
 import * as T from "three";
 
-// Red supplies grain from a few centimetres to a city block. The remaining
-// channels carry three occupancy levels of one window plan. Lit rooms
-// share a floor schedule, and smaller suites often share a switch.
+// Red supplies surface grain. The other channels describe a room’s switch
+// threshold, bulb power and working hours. Suites share a switch group
+// with some variation per room. Floors tend towards early or late shifts.
 function grainMap() {
   const bytes=new Uint8Array(256*256*4);
   let seed=175;
@@ -23,12 +23,12 @@ function grainMap() {
       }
       remaining--;
       const p=(y*256+x)*4;
-      const occupied=.25*shift+.41*suite+.34*random();
+      const threshold=(suite+.19*(random()-.5)+1)%1;
       const power=Math.round(45+210*random()**2);
       bytes[p]=Math.floor(random()*256);
-      bytes[p+1]=occupied>.709?power:0;
-      bytes[p+2]=occupied>.616?power:0;
-      bytes[p+3]=occupied>.526?power:0;
+      bytes[p+1]=Math.floor(threshold*256);
+      bytes[p+2]=power;
+      bytes[p+3]=Math.floor(((shift+.37*(suite-.5)+1)%1)*256);
     }
   }
   const map=new T.DataTexture(bytes,256,256,T.RGBAFormat);
@@ -46,6 +46,8 @@ export const materialVaryings=`
   varying float storeys;
   varying float finish;
   varying float lampSeed;
+  varying float roomType;
+  varying vec4 floorSchedule;
   varying vec3 sitePosition;
 `;
 
@@ -128,6 +130,22 @@ export const buildingSurface=`
     float slope=finish< -1.5 ? .36:.19;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.23,.65,.12))),.23);
     diffuseColor.rgb*=max(.25,(.82+aggregate*.49-slope*(1.-seam.x*seam.y))*(1.-.17*occlusion));
+  } else if(faceUV.x>=0. && finish>7.5 && finish<9.5) {
+    // Party walls and service cores retain a solid, unlit surface. Stagger
+    // brick headers and leave casting joints in the poured wall panels.
+    vec3 tangent=vec3(-wallNormal.z,0.,wallNormal.x);
+    vec2 st=vec2(dot(sitePosition,tangent),sitePosition.y);
+    bool masonry=finish>8.5;
+    vec2 p=st/(masonry?vec2(.29,.092):vec2(2.47,3.28));
+    vec2 fw=max(fwidth(p),vec2(.0001));
+    if(masonry)p.x+=.5*mod(floor(p.y),2.);
+    float course=coverage(abs(fract(p)-.5),masonry?vec2(.477,.455):vec2(.494,.496),fw);
+    float streaks=grainAt(st*vec2(.019,.0008))*.17+grainAt(st*.13)*.23;
+    float grime=1.-smoothstep(.0,1.25,faceUV.y);
+    float shadow=obstruction(sitePosition+wallNormal*6.+vec3(0.,3.,0.));
+    vec3 clay=masonry?vec3(.34,.124,.078):vec3(.37,.33,.278);
+    diffuseColor.rgb=mix(diffuseColor.rgb,clay,masonry?.36:.14)*
+      (.49+.39*course+streaks)*(1.-.3*shadow-.28*grime);
   } else if(faceUV.x>=0.) {
     vec2 fw=uvWidth;
     vec2 q=fract(faceUV)-.5, edge=abs(q);
@@ -147,8 +165,28 @@ export const buildingSurface=`
       opening=vec2(.469,.442);tint=vec3(.53,.78,1.);period=7.;
     }
     if(finish>5.5) {opening=vec2(.306,.412);tint=vec3(.67,.78,.8);}
-    float storefront=step(6.5,finish);
+    float storefront=step(6.5,finish)*(1.-step(7.5,finish));
     if(storefront>.5) opening=vec2(.461,.466);
+    // Clerestories, service stairs, loading bays, sunshades, recessed
+    // arches and paired sash windows use the same atlas as the offices.
+    float industrial=step(9.5,finish)*(1.-step(10.5,finish));
+    float service=step(10.5,finish)*(1.-step(11.5,finish));
+    float loading=step(11.5,finish)*(1.-step(12.5,finish));
+    float ribbon=step(12.5,finish)*(1.-step(13.5,finish));
+    float arched=step(13.5,finish)*(1.-step(14.5,finish));
+    float paired=step(14.5,finish);
+    if(industrial>.5) {opening=vec2(.455,.116);q.y-=.213;}
+    if(service>.5)opening=vec2(.115,.204);
+    float shutter=loading*(1.-smoothstep(1.-fw.y*.5,1.+fw.y*.5,faceUV.y));
+    if(loading>.5)opening=vec2(.344,.22);
+    if(ribbon>.5) {opening=vec2(.49,.208);q.y-=.079;}
+    if(arched>.5)opening=vec2(.217,.384);
+    if(paired>.5) {opening=vec2(.306,.315);q.x=abs(q.x)-.161;opening.x=.121;}
+    edge=abs(q);
+    if(arched>.5){
+      float head=length(vec2(q.x,max(0.,q.y-.162)));
+      edge.x=max(edge.x,head);
+    }
     float fine=1.-smoothstep(.16,.62,max(fw.x,fw.y));
     float closeView=1.-smoothstep(.014,.058,max(fw.x,fw.y));
     float id=floor(lampSeed+.5);
@@ -160,9 +198,13 @@ export const buildingSurface=`
     vec3 tangent=vec3(-wallNormal.z,0.,wallNormal.x);
     vec2 lean=vec2(dot(eye,tangent),eye.y);
     vec2 recess=lean*mix(.054,.011,max(tower,storefront))/max(.19,facing);
-    float hole=coverage(edge,opening,fw);
-    float outer=coverage(edge,opening+mix(.029,.013,tower),fw);
-    float glass=coverage(max(edge,abs(q-recess)),opening,fw);
+    vec2 windowWidth=fw;
+    if(paired>.5) windowWidth.x*=2.;
+    float usable=1.-shutter;
+    if(industrial>.5)usable*=smoothstep(storeys-1.-fw.y*.5,storeys-1.+fw.y*.5,faceUV.y);
+    float hole=coverage(edge,opening,windowWidth)*usable;
+    float outer=coverage(edge,opening+mix(.029,.013,tower),windowWidth)*usable;
+    float glass=coverage(max(edge,abs(q-recess)),opening,windowWidth)*usable;
     vec2 sash=interval(abs(q-recess),vec2(.012,.011),fw);
     glass*=1.-fine*max(sash.x*mix(.92,.1,tower),sash.y*(1.-tower))*(1.-storefront);
     // Mortar and staining are tied to the wall, not the camera.
@@ -175,12 +217,19 @@ export const buildingSurface=`
     float clay=step(diffuseColor.g*1.82,diffuseColor.r)*step(diffuseColor.b*1.2,diffuseColor.g)*(1.-tower);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.23,.65,.12))),.15);
     diffuseColor.rgb*=.88+grainWall+clay*(brick-.85)*.45;
+    vec2 rib=interval(abs(fract(surface/vec2(.22,.13))-.5),vec2(.29,.39),
+      max(fwidth(surface)/vec2(.22,.13),vec2(.0001)));
+    diffuseColor.rgb*=1.+industrial*(rib.x-.62)*.36;
+    float door=coverage(abs(fract(faceUV)-vec2(.5,.376)),vec2(.39,.39),fw);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.19,.21)*(.69+.33*rib.y),shutter*door);
     float line=abs(fract(faceUV.y/period+.5)-.5);
     float band=(1.-smoothstep(.036-fw.y*.5/period,.036+fw.y*.5/period,line))*
       (1.-smoothstep(.19,.64,fw.y/period));
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.267,.24),tower*band*.47);
     vec3 trim=mix(vec3(.72,.675,.563),vec3(.079,.091,.098),tower);
     diffuseColor.rgb=mix(diffuseColor.rgb,trim,max(0.,outer-hole)*.91);
+    float pier=1.-smoothstep(.093-fw.x*.5,.093+fw.x*.5,abs(fract(faceUV.x+.5)-.5));
+    diffuseColor.rgb*=1.-.31*service*pier*fine;
     diffuseColor.rgb*=1.-.68*max(0.,hole-glass);
     float dirt=.45*base+.24*exp(-max(.0,storeys-faceUV.y)*5.);
     float canyon=obstruction(sitePosition+wallNormal*9.+vec3(0.,6.,0.))*.26+
@@ -222,16 +271,28 @@ export const buildingSurface=`
         // Centre a sample on each pane and interpolate across its edges
         // over one screen pixel. Minification filters rooms together in
         // two dimensions rather than averaging an entire floor at once.
-        vec2 shift=sign(q)*max((edge-.5)/min(vec2(1.),fw)+.5,0.);
-        vec2 uv=(origin+faceUV-q+shift)/256.;
+        vec2 cell=fract(faceUV)-.5;
+        vec2 shift=sign(cell)*max((abs(cell)-.5)/min(vec2(1.),fw)+.5,0.);
+        vec2 uv=(origin+faceUV-cell+shift)/256.;
         vec4 plan=textureGrad(grain,uv,dx/256.,dy/256.);
-        float activity=fract(id*.618034)*1.81+.19*tower;
-        float intensity=mix(plan.g,plan.b,min(activity,1.));
-        intensity=mix(intensity,plan.a,max(activity-1.,0.));
-        float white=fract(id*.41147)*.85+.15*tower+.63*(plan.r-.5);
-        vec3 warm=mix(vec3(1.,.36,.074),vec3(1.,.84,.54),smoothstep(.06,.61,white));
-        vec3 light=mix(warm,vec3(.53,.8,1.),smoothstep(.53,.96,white));
-        lamp=light*intensity*night*mix(2.48,1.25,fine);
+        // Each floor mixes the local early, regular and late shifts.
+        // The same suite always switches at the same point in the curve.
+        float cohort=plan.a*2.-1.;
+        float activity=mix(floorSchedule.y,cohort<0.?floorSchedule.x:floorSchedule.z,abs(cohort));
+        float occupied=smoothstep(plan.g-.038,plan.g+.038,activity);
+        // Filtering a threshold directly would flash entire floors as the
+        // camera recedes. Converge to mean power as rooms become subpixel.
+        float resolved=1.-smoothstep(.29,1.3,max(fw.x,fw.y));
+        float intensity=mix(floorSchedule.y*.45,occupied*plan.b,resolved);
+        float lobby=step(0.,floorSchedule.w)*(1.-smoothstep(1.-.5*fw.y,1.+.5*fw.y,faceUV.y));
+        float openingLight=.009+max(0.,floorSchedule.w)*(.38+.4*plan.b);
+        intensity=mix(intensity,openingLight,lobby);
+        float white=clamp(.48+.58*(plan.r-.5)+.39*(fract(id*.41147)-.5),0.,1.);
+        vec3 warm=mix(vec3(1.,.31,.067),vec3(1.,.77,.44),white);
+        vec3 cool=mix(vec3(1.,.75,.48),vec3(.63,.83,1.),white);
+        float work=mod(floor(roomType+.5),2.);
+        vec3 light=mix(warm,cool,work);
+        lamp=light*intensity*night*mix(2.36,1.25,fine);
       }
       vec3 inside=room(pane,transmitted,mix(.48,key,fine),lamp,closeView);
       float reveal=smoothstep(.01,.085,min(pane.x,1.-pane.x))*

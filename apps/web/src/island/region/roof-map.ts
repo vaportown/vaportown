@@ -14,6 +14,7 @@ type RoofLot=Pick<Lot,"home"|"y">;
 type Origin={lon:number;lat:number};
 type District={
   pending:number;
+  detailMap?:{revision:number}|undefined;
   world?:{revision:number; position(x:number,z:number):Origin}|undefined;
   nearby(x:number,z:number,radius:number):RoofLot[];
 };
@@ -76,7 +77,7 @@ export function updateRoofMap(city:District,x:number,z:number,range:number,night
     district=undefined;
     return;
   }
-  const key=city.world?.revision??0;
+  const key=city.detailMap?.revision??city.world?.revision??0;
   if(city!==district || revision!==key) {
     // Incoming tiles change the revision as well as travel. Keep the
     // preceding map visible until replacement if coordinates still agree.
