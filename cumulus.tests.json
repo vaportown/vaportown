@@ -6794,6 +6794,18 @@
         "browser.handoff"
       ]
     },
+    "browser.returned-page": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "Control returned. Page stays open.",
+      "after": "Control returned. The tab closes.",
+      "expect": [
+        "browser.handoff"
+      ],
+      "expectBroken": [
+        "browser.handoff"
+      ]
+    },
     "browser.recording-result": {
       "repository": "browser",
       "path": "Sources/VaporBrowser/WebKitWorkflows.swift",

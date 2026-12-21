@@ -13748,13 +13748,18 @@
       "maxAgeDays": 60
     },
     "browser.handoff": {
-      "statement": "A successful Browser RPC can return a cancellation. Only done completes a sign-in handoff and only learned indicates a saved recording.",
+      "statement": "A successful Browser RPC can return a cancellation. Only done completes a sign-in or tab handoff. Returning control keeps the page open. Only learned indicates a saved recording.",
       "review": "Read the protocol and CLI result for each command. Check all published examples with synthetic success, cancellation, missing status, and malformed replies. Stop before any dependent step unless the expected status matches.",
       "sources": [
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/LoginHandoff.swift",
           "line": "status == \"done\" || status == \"cancelled\","
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+          "line": "updateMessage(returned ? \"Control returned. Page stays open.\" : \"Handoff cancelled. Agent has control.\")"
         },
         {
           "repository": "browser",
