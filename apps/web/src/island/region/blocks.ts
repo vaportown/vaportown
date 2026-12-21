@@ -25,8 +25,8 @@ import { bayCrossings, type Crossing } from "./bridges";
 import { distanceSquared, type BuildingsSource as Buildings, type Building } from "./buildings";
 import type { Road, RoadsSource as Roads } from "./roads";
 import type { TerrainSource as Terrain } from "./terrain";
+import { blockSize as side, TreeSurvey } from "./tree-survey";
 
-const side=224;
 const cell=(x:number)=>Math.floor(x/side);
 const key=(i:number,j:number)=>i*2048+j;
 const owns=(i:number,j:number,x:number,z:number)=>cell(x)===i && cell(z)===j;
@@ -119,7 +119,25 @@ export class City extends T.Group {
     this.add(this.lights);
     if(!world)this.crossings();
   }
-  get pending() {return this.jobs.length+(this.detailMap?.pending?1:0);}
+  private trees:TreeSurvey|undefined;
+  private loadingTrees=false;
+  private retryTrees=0;
+  private loadTrees(x:number,z:number,range:number){
+    // Only the persistent Bay layer uses these coordinates. Start nearby,
+    // keep its procedural canopy during download, then replace tiles in order.
+    if(this.world || this.trees || this.loadingTrees || range>=4000 || x< -13000 ||
+       x>7500 || z< -7500 || z>13500 || performance.now()<this.retryTrees)return;
+    this.loadingTrees=true;
+    void TreeSurvey.load().then(survey=>{
+      if(!survey)return;
+      this.trees=survey;
+      this.refresh();
+    }).catch(()=>{}).finally(()=>{
+      this.retryTrees=performance.now()+60000;
+      this.loadingTrees=false;
+    });
+  }
+  get pending() {return this.jobs.length+(this.detailMap?.pending?1:0)+(this.loadingTrees?1:0);}
   refresh(clear=false) {
     this.plan="";
     this.jobs=[];
@@ -183,11 +201,11 @@ export class City extends T.Group {
       lots.push({home:h,hours:venue?.hours,style,y:Math.max(.7,y),road:detail?this.roads.nearest(h.x,h.z,47):undefined});
     }
     for(const lot of lots)if(detail || lot.home.height>2.6)this.emit(b,lot,detail);
-    const clear=(x:number,z:number)=>!this.detailMap?.isWater(x,z) &&
+    const clear=(x:number,z:number)=>!this.detailMap?.isWater(x,z) && this.detailMap?.landUse(x,z)!=="sand" &&
       !footprints.some(h=>x>h.minX-1 && x<h.maxX+1 && z>h.minZ-1 && z<h.maxZ+1 && distanceSquared(h,x,z)<1);
     const center=this.world?.position(x+side/2,z+side/2);
     const biome=center && ecology(center.lon,center.lat);
-    gardens(b,x,z,side,terrain,lots,roads,detail,clear,this.seed,biome,this.detailMap?.landUse,center);
+    gardens(b,x,z,side,terrain,lots,roads,detail,clear,this.seed,biome,this.detailMap?.landUse,center,this.trees);
     if(detail && this.detailMap){
       let runs=0;
       for(const p of this.detailMap.parks(x+side/2,z+side/2,side*.71)){
@@ -200,7 +218,7 @@ export class City extends T.Group {
     for (const road of roads) {
       if(!owns(i,j,(road.x1+road.x2)/2,(road.z1+road.z2)/2)) continue;
       if(this.spans.some(c=>c.suppress(road)))continue;
-      street(b,road,terrain,detail,signs,this.roads,clear,network,biome);
+      street(b,road,terrain,detail,signs,this.roads,clear,network,biome,this.trees);
     }
     const mesh=new T.Mesh(b.geometry(),this.material);
     mesh.castShadow=mesh.receiveShadow=true;
@@ -211,6 +229,7 @@ export class City extends T.Group {
     this.tiles.set(k,{mesh,signs,detail,lots,terraces:b.terraces});
   }
   update(x:number,z:number,range:number) {
+    this.loadTrees(x,z,range);
     const a=cell(x),b=cell(z);
     const radius=range<4000 ? (range>900 ? 9 : 7) : 0;
     const detail=range<650?2:range<1250?1:0;

@@ -30,7 +30,7 @@ export type RoofSurvey={
 };
 
 export function masonry(survey?:RoofSurvey) {
-  const mat = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const mat = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,alphaToCoverage:true});
   mat.customProgramCacheKey=()=>survey?"survey":"palette";
   mat.onBeforeCompile = shader => {
     if(survey) {
@@ -154,6 +154,13 @@ export class Blocks {
     this.vertex(c,ink,-1.5,d?high:low);
     this.index.push(i,i+1,i+2);
     if(d) {this.vertex(d,ink,-1.5,low);this.index.push(i,i+2,i+3);}
+  }
+  // Share vertices inside one crown so computeVertexNormals rounds each
+  // mass of foliage without smoothing across separate branches or trunks.
+  foliage(points:Point[],inks:number[],triangles:number[]) {
+    const start=this.p.length/3;
+    for(let i=0;i<points.length;i++)this.vertex(points[i]!,inks[i]!,-2);
+    for(const i of triangles)this.index.push(start+i);
   }
   triangle(a:Point,b:Point,c:Point,ink:number) {
     const i=this.p.length/3;

@@ -15,6 +15,7 @@ import { distanceSquared, groundDistanceSquared, type Building, type BuildingsSo
 import { foot } from "./architecture";
 import { tree } from "./botany";
 import { streetTree } from "./gardens";
+import type { TreeSurvey } from "./tree-survey";
 import { RoadNetwork, nodeKey, pavement, sidewalk, type RoadPath } from "./road-surface";
 import { asphalt, concrete, level, pave, point } from "./road-mesh";
 import { hash } from "./districts";
@@ -100,7 +101,7 @@ function approach(b: Blocks, r: Road, t: Terrain) {
 }
 
 export function street(b:Blocks,r:Road,t:Terrain,detail:number,signs:THREE.Group,roads?:Roads,
-  clear?:(x:number,z:number)=>boolean, network?:RoadNetwork, biome?:string) {
+  clear?:(x:number,z:number)=>boolean, network?:RoadNetwork, biome?:string, survey?:TreeSurvey) {
   if (!biome && (landmark(r) || approach(b,r,t))) return;
   if (!(Math.hypot(r.x2-r.x1,r.z2-r.z1)>.01) ||
     (!r.bridge && t.height((r.x1+r.x2)/2,(r.z1+r.z2)/2)<0)) return;
@@ -110,15 +111,15 @@ export function street(b:Blocks,r:Road,t:Terrain,detail:number,signs:THREE.Group
     const path=graph.path(link);
     pave(b,t,path,detail);
     if(detail && sidewalk(link) && link.width<=4.2 && clear) {
-      verge(b,path,t,detail,roads,clear,biome);
-    } else furnish(b,path,t,detail,signs,clear,biome);
+      verge(b,path,t,detail,roads,clear,biome,survey);
+    } else furnish(b,path,t,detail,signs,clear,biome,survey);
   }
 }
 
 // On switchbacks the unsmoothed survey line can cross the planting
 // bed. Follow the fitted curb and reject other streets and footpaths.
 function verge(b:Blocks,path:RoadPath,t:Terrain,detail:number,roads:Roads|undefined,
-  clear:(x:number,z:number)=>boolean,biome?:string) {
+  clear:(x:number,z:number)=>boolean,biome?:string,survey?:TreeSurvey) {
   const r=path.start.arm.road;
   const adjacent=roads?.query(r.x1-15,Math.min(r.z1,r.z2)-15,r.x2+15,Math.max(r.z1,r.z2)+15)
     .filter(l=>l.kind!==r.kind || l.name!==r.name) ?? [];
@@ -149,16 +150,16 @@ function verge(b:Blocks,path:RoadPath,t:Terrain,detail:number,roads:Roads|undefi
         b.triangle(a,[x,y+h,z],c,k>.46 && i%3!==0?bloom:ink);
       }
       b.leaves=false;
-      if(k<.074) tree(b,[x,y,z],3.6+lush*2.9,detail,biome,.28,6*k,true);
+      if(k<.074 && !survey?.near(x,z,8)) tree(b,[x,y,z],3.6+lush*2.9,detail,biome,.28,6*k,true);
     }
   }
 }
 
 function furnish(b:Blocks,path:RoadPath,t:Terrain,detail:number,signs:THREE.Group,
-  clear?:(x:number,z:number)=>boolean, biome?:string) {
+  clear?:(x:number,z:number)=>boolean, biome?:string, survey?:TreeSurvey) {
   const r=path.start.arm.road;
   if(!detail || !sidewalk(r) || path.length<24) return;
-  streetLamps(b,path,t,clear);
+  streetLamps(b,path,t,survey?(x,z)=>!survey.near(x,z,2) && (!clear || clear(x,z)):clear);
   const {start,end,length}=path;
   const at=(s:number,side:number,lift=0) => point(r,t,path.at(s),side,lift);
   const w=r.width/2, seed=hash(r.x1,r.z1);
@@ -173,7 +174,8 @@ function furnish(b:Blocks,path:RoadPath,t:Terrain,detail:number,signs:THREE.Grou
     if(s<start.trim+6 || s>length-end.trim-6) continue;
     const k=hash(r.x1+s,r.z1), side=k<.5 ? 1 : -1;
     const tree=at(s,side*(w+.87),.15);
-    if (k>.18 && (!clear || clear(tree[0],tree[2]))) streetTree(b,tree,k,detail,biome);
+    if(k>.18 && !survey?.near(tree[0],tree[2],28) && (!clear || clear(tree[0],tree[2])))
+      streetTree(b,tree,k,detail,biome);
     if (k<.68 && w>=4.4 && !r.noCars && r.surface!=="unpaved") {
       const kind=vehicle(hash(r.x1+s,r.z1,43),r.width);
       const {length:long,axle,width}=dimensions(kind);

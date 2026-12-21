@@ -58,7 +58,7 @@ const visits=[
   {name:"Salesforce Tower",...project(-122.39691,37.78978),range:556,height:154,pitch:.41,yaw:.87},
   {name:"Aquatic Park",x:-2051,z:-767,range:77,height:2,pitch:.57,yaw:2.72},
   {name:"Crissy Field East Beach",x:-5070,z:-640,range:95,height:2,pitch:.51,yaw:2.39},
-  {name:"Ocean Beach",x:-9948,z:3240,range:125,height:2,pitch:.53,yaw:-.9},
+  {name:"Ocean Beach",x:-9992,z:3240,range:134,height:2,pitch:.48,yaw:-.27},
   {name:"Coit Tower",...project(-122.40583,37.8024),range:203,height:24,pitch:.38,yaw:-.62},
   {name:"Painted Ladies",...project(-122.4327,37.77625),range:99,height:6,pitch:.39,yaw:-1.4},
   {name:"Lombard Street",...project(-122.4189,37.80213),range:165,height:4,pitch:1.08,yaw:.12},
@@ -118,6 +118,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     const world=data instanceof WorldMap?data:undefined;
     const [terrain,survey,roads]=data instanceof WorldMap?[data,data.buildings,data.roads] as const:data;
     const detailMap=world??new WorldMap();
+    if(terrain instanceof Terrain)terrain.survey=detailMap.survey;
     const earth=new Earth(terrain,world?undefined:roads,world,detailMap);
     const buildings=world?survey:extendSurvey(survey,detailMap.buildings,(x,z)=>!!district(x,z));
     const city=new City(terrain,buildings,roads,seed,world,{
@@ -293,7 +294,14 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   }
   canvas.addEventListener("home",home);
   node("globe").onclick=()=>{if(globe.active && !bay && !lastName) home();else void showGlobe();};
-  node("credits").onclick=()=>node<HTMLDialogElement>("source-menu").showModal();
+  const sources=node<HTMLDialogElement>("source-menu");
+  function describeTerrain(){
+    const {lon,lat}=position();
+    const survey=globe.active?"":detailMap.surveyCredit(lon,lat);
+    label("terrain-source",globe.active?"Terrain · NOAA global relief":
+      survey?"Ground survey at center · "+survey:world?"Terrain · Global relief and available elevation tiles":"Terrain · Bay Area elevation grid");
+  }
+  node("credits").onclick=()=>{describeTerrain();sources.showModal();};
   node("source-close").onclick=()=>node<HTMLDialogElement>("source-menu").close();
   node("drop").onclick=()=>void travel(globe.center);
   node("surprise").onclick=()=>{
@@ -418,6 +426,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   }
   const retryMap=()=>{detailMap.retry();message("");};
   function info() {
+    if(sources.open)describeTerrain();
     const {x,z,range,cruising,orbiting}=controls;
     label("photo-credit",earth.imagery.credit);
     node("photo-credit").hidden=!earth.imagery.credit;
@@ -483,7 +492,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     detailMap.update(x,z,range);
     if(revision!==detailMap.revision){
       revision=detailMap.revision;
-      if(world)earth.reset();
+      earth.reset();
       city.refresh();traffic.invalidate();trails.invalidate();
       if(list.open)results();
     }

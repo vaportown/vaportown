@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { Lidar, lidarProvider, lidarZoom } from "./lidar";
+import { shoreFraction } from "./shoreline";
 import { tangent } from "./coordinates";
 import { wrap, type Position } from "./places";
 import { overviewTile, surfaces, vectorTile } from "./vectors";
@@ -19,7 +21,7 @@ const cell=(x:number)=>Math.floor(x/pixel);
 const key=(i:number,j:number)=>i*8192+j;
 type Extent={minX:number;minZ:number;maxX:number;maxZ:number};
 type Vector=Awaited<ReturnType<typeof vectorTile>>;
-type Address={zoom:number;x:number;y:number;id:string;vector:boolean;wide?:boolean;dist:number};
+type Address={zoom:number;x:number;y:number;id:string;vector:boolean;wide?:boolean;optional?:boolean;survey?:Lidar;dist:number};
 export const mercator=(lat:number)=>.5-Math.asinh(Math.tan(Math.max(-85.05112878,Math.min(85.05112878,lat))*rad))/(2*Math.PI);
 
 // Request only the visible neighborhood. Clip rows at the poles, and wrap
@@ -130,6 +132,11 @@ export const surfaceColors={
 } as const;
 
 export class WorldMap {
+  readonly survey=new Lidar();
+  private readonly regional=new Lidar();
+  surveyCredit(lon:number,lat:number){
+    return this.survey.credit(lon,lat) || this.regional.credit(lon,lat);
+  }
   private origin=tangent(0,0);
   private streets=new Index<Road>();
   private overview=new Map<string,Awaited<ReturnType<typeof overviewTile>>>();
@@ -150,6 +157,7 @@ export class WorldMap {
   chartSpan=0;
   chartVersion=0;
   private surface=0;
+  private strand=0;
   readonly landUse=(x:number,z:number)=>{
     this.height(x,z);
     return surfaces[this.surface-1];
@@ -183,8 +191,8 @@ export class WorldMap {
     }
     return local;
   }
-  get pending(){return this.district.pending||this.mobility.pending||this.wanted.some(t=>!t.wide && !this.loaded(t)&&!this.failed.has(t.id));}
-  get incomplete(){return this.district.failed||this.mobility.failed||this.wanted.some(t=>this.failed.has(t.id));}
+  get pending(){return this.district.pending||this.mobility.pending||this.wanted.some(t=>!t.optional && !t.wide && !this.loaded(t)&&!this.failed.has(t.id));}
+  get incomplete(){return this.district.failed||this.mobility.failed||this.wanted.some(t=>!t.optional&&this.failed.has(t.id));}
   get ready(){return this.wanted.filter(t=>t.vector && !t.wide).every(t=>this.loaded(t));}
   retry(){this.district.retry();this.mobility.retry();this.failed.clear();this.plan="";}
   position(x:number,z:number){
@@ -194,6 +202,7 @@ export class WorldMap {
   }
   stop(){
     this.generation++;
+    this.survey.discard();this.regional.discard();
     this.district.stop();this.mobility.stop();
     this.inflight.forEach(c=>c.abort());
     this.inflight.clear();
@@ -269,6 +278,7 @@ export class WorldMap {
   isWater(x:number,z:number){this.height(x,z);return this.surface>=253;}
   isSea(x:number,z:number){this.height(x,z);return this.surface===255;}
   private loaded(t:Address){
+    if(t.survey)return t.survey.has(t.x,t.y);
     if(t.wide)return this.overview.has(t.id);
     return t.vector ? this.vectors.has(t.x*16384+t.y):this.relief!.has(t.zoom,t.x,t.y);
   }
@@ -281,6 +291,9 @@ export class WorldMap {
         if(signal.aborted)return;
         this.overview.set(t.id,data);
         this.chartVersion++;
+        return;
+      }else if(t.survey){
+        await t.survey.load(t.x,t.y,signal);
         return;
       }else if(t.vector){
         const data=await vectorTile(t.zoom,t.x,t.y,this.origin.project,signal);
@@ -320,7 +333,8 @@ export class WorldMap {
   update(x:number,z:number,range:number){
     const now=performance.now();
     const zoom=range<4200?12:range<18000?10:range<60000?8:6;
-    const plan=[Math.round(x/300),Math.round(z/300),zoom,range<4200].join("/");
+    const close=range<850, near=range<1800, step=close?65:near?180:300;
+    const plan=[Math.round(x/step),Math.round(z/step),zoom,near,close].join("/");
     if(this.plan!==plan){
       this.plan=plan;
       const p=this.position(x,z);
@@ -334,7 +348,22 @@ export class WorldMap {
       this.chartSpan=zoom===12?16384:zoom===10?65536:zoom===8?262144:524288;
       const wide=!this.relief?[]:tilesAt(p,wideZoom,this.chartSpan*.45,true)
         .map(t=>({...t,wide:true,id:"chart/"+t.id}));
-      this.wanted=[...height.slice(0,1),...detail,...height.slice(1),...wide];
+      // The highest Terrarium level is a mixed-source global fallback.
+      // One-metre surveys cover a smaller area and never block navigation.
+      const fine=this.relief && near?tilesAt(p,15,420,false).slice(0,9)
+        .map(t=>({...t,optional:true})):[];
+      const local=near?lidarProvider(p.lon,p.lat):undefined;
+      const provider=close?local:undefined;
+      const japan=local==="gsi";
+      const changed=near && this.regional.select(japan?"gsi5":"");
+      if((close && this.survey.select(provider??"")) || changed){
+        this.lastX=NaN;
+        this.dirty=true;
+      }
+      const scans=provider?tilesAt(p,lidarZoom(provider),145,false).slice(0,9)
+        .map(t=>({...t,id:provider+"/"+t.id,survey:this.survey,optional:true})):[];
+      const japan5=japan?fine.map(t=>({...t,id:"gsi5/"+t.id,survey:this.regional})):[];
+      this.wanted=[...height.slice(0,1),...detail,...height.slice(1),...fine,...japan5,...scans,...wide];
       for(const id of this.overview.keys()) if(!wide.some(t=>t.id===id)){
         this.overview.delete(id);
         this.chartVersion++;
@@ -345,14 +374,26 @@ export class WorldMap {
       for(const id of this.failed.keys()) if(!this.wanted.some(t=>t.id===id)) this.failed.delete(id);
       this.deadline=now+120;
     }
+    let surveying=0;
+    for(const t of this.wanted)if(t.survey && this.inflight.has(t.id))surveying++;
     if(now>=this.deadline) for(const t of this.wanted){
       if(this.inflight.size>=4) break;
+      if(t.survey && surveying>=2)continue;
       if(this.loaded(t) || this.inflight.has(t.id) || now<(this.failed.get(t.id)??0)) continue;
       this.failed.delete(t.id);
       const c=new AbortController();
       this.inflight.set(t.id,c);
+      if(t.survey)surveying++;
       const timer=setTimeout(()=>c.abort(),12000);
       void this.load(t,c).finally(()=>clearTimeout(timer));
+    }
+    // Commit the neighbourhood together. A late survey must not update
+    // collisions a frame before it updates roads, buildings, and the ground.
+    const regionalUpdate=!surveying && this.regional.publish();
+    if(!surveying && (this.survey.publish() || regionalUpdate)){
+      this.lastX=NaN;
+      this.dirty=true;
+      this.lastChange=0;
     }
     if(this.dirty && (!this.pending || now-this.lastChange>180)){
       this.dirty=false;
@@ -391,27 +432,36 @@ export class WorldMap {
     if(x===this.lastX && z===this.lastZ) return this.alt;
     this.lastX=x;this.lastZ=z;
     const {lon,lat}=this.position(x,z);
-    const h=this.relief?.height(lon,lat)??0;
+    let h=this.relief?.height(lon,lat)??0;
     const u=(lon/360+.5)*16384,v=mercator(lat)*16384;
     const i=Math.floor(u),j=Math.floor(v);
     const entry=this.vectors.get(i*16384+j);
     const a=Math.floor((u-i)*512),b=Math.floor((v-j)*512),offset=b*512+a;
     const mask=entry?.mask;
     this.surface=mask?.[offset]??0;
-    // Taper mapped beach sand over the last two shore cells. The global
-    // elevation grid cannot resolve the slope down to the waterline.
+    const dry=this.surface<253 && (entry || h>0);
+    if(this.regional.active && dry)h=this.regional.sample(lon,lat,h);
+    this.strand=0;
     if(mask && this.relief && surfaces[this.surface-1]==="sand" && h<9){
-      const top=Math.max(1,h);
-      for(const k of [1,2]){
-        if((a>=k && mask[offset-k]===255) || (a<512-k && mask[offset+k]===255) ||
-          mask[offset-k*512]===255 || mask[offset+k*512]===255)
-          return this.alt=.04+(top-.04)*(k===1?.32:.71);
+      const t=shoreFraction(this.vectors,mask,i,j,(u-i)*512,(v-j)*512,lat,this.surface);
+      if(t<1){
+        // Meet the sea at 4 cm. Feather into inland dunes and leave
+        // actual survey relief intact as its tile blends into view.
+        this.strand=Math.min(1,4*(1-t))*Math.min(1,(9-h)/3);
+        const f=1-(1-t)*(1-t*t)*Math.min(1,(9-h)/3);
+        const base=.04+(Math.max(1,h)-.04)*f;
+        const y=this.survey.active?this.survey.sample(lon,lat,base):base;
+        return this.alt=Math.max(.04+.96*f,y);
       }
     }
+    if(this.relief && this.survey.active && dry)
+      h=Math.max(1,this.survey.sample(lon,lat,h));
     return this.alt=entry?(this.surface===255?.04:this.surface===254?Math.max(.2,h-.24):Math.max(1,h)):h;
   }
   cover(x:number,z:number){
     this.height(x,z);
+    if(this.surface===255)return -1;
+    if(surfaces[this.surface-1]==="sand")return 2+this.strand;
     return this.lots.has(x,z)?.78:this.streets.has(x,z)?.24:0;
   }
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
-import { strands } from "./beach-sites";
+import { oceanBeachProfile, strands } from "./beach-sites";
 import { hash } from "./districts";
 import { Blocks,frame } from "./mesh";
 import { bayTraffic } from "./maritime";
@@ -23,6 +23,7 @@ const roll=(id:number)=>hash(id,572,317);
 // axis is +d. Locate mean water first so tidal motion never re-rolls a site.
 export function beachSites(t:TerrainSource,world:Shore|undefined,x:number,z:number){
   const sites:Site[]=[];
+  if(!(Math.abs(x)<1e8 && Math.abs(z)<1e8))return sites;
   if(!world){
     for(const [index,s] of strands.entries()){
       const len=hypot(s.a-s.x,s.c-s.z),u=(s.a-s.x)/len,v=(s.c-s.z)/len;
@@ -35,6 +36,16 @@ export function beachSites(t:TerrainSource,world:Shore|undefined,x:number,z:numb
         if(d===-12 || d===14)continue;
         const depth=6+roll(id+1)*(s.width-7);
         sites.push({...site,...move(site,0,d),depth});
+      }
+    }
+    if(x< -8900){
+      // Stay on the same numbered transect as the viewer pans. Keep
+      // picnics landward of the high-water contour and off the dunes.
+      for(let k=Math.floor((z-460)/11);k*11<=z+460;k++){
+        const id=30000+k,row=k*11+6*roll(id)-3,p=oceanBeachProfile(row);
+        if(!p || hypot(p.x-x,row-z)>460 || Math.abs(t.height(p.x,row))>.1)continue;
+        const depth=p.width+11+roll(id+1)**1.6*(Math.min(54,p.berm)-p.width-14);
+        sites.push({kind:"surf",x:p.x,z:row,u:0,v:-1,id,depth});
       }
     }
     return sites;
@@ -137,7 +148,7 @@ export class Waterfront extends T.Group {
       if(!this.wet(move(site,a,d+depth)))return;
     this.courses.push({site,kind,depth,radius,width,speed});
   }
-  private layout(x:number,z:number,activity:number){
+  private layout(x:number,z:number,activity:number,waterline:number){
     const b=new Blocks();
     this.sites=[];this.courses=[];
     const centers:Point[]=[];
@@ -146,7 +157,7 @@ export class Waterfront extends T.Group {
       if(roll(id+807)>activity)continue;
       const beach=move(site,0,-site.depth);
       const px=beach.x,pz=beach.z,y=this.terrain.height(px,pz);
-      if(y>.85 && y<9 && !this.buildings.nearest(px,pz,2.4) && !this.roads.nearest(px,pz,4.1)
+      if(y>waterline && y<9 && !this.buildings.nearest(px,pz,2.4) && !this.roads.nearest(px,pz,4.1)
          && Math.abs(this.terrain.height(px+1,pz)-this.terrain.height(px-1,pz))<.32
          && Math.abs(this.terrain.height(px,pz+1)-this.terrain.height(px,pz-1))<.33)picnic(b,site,y);
       // Ocean Beach faces the Pacific. Keep its beachgoers ashore.
@@ -187,9 +198,11 @@ export class Waterfront extends T.Group {
     const active=range<1150 && night<.44 && rain<.24 && wind<12 && (temperature??20)>6;
     if(active){
       const activity=(temperature??20)>21?.94:.59;
-      const key=[revision,activity].join("/");
+      // Keep blanket edges above the water, even during spring tides.
+      const waterline=Math.max(.85,Math.ceil(tide*2)/2+.35);
+      const key=[revision,activity,waterline].join("/");
       if(key!==this.last || hypot(x-this.cx,z-this.cz)>130){
-        this.layout(x,z,activity);this.last=key;this.cx=x;this.cz=z;
+        this.layout(x,z,activity,waterline);this.last=key;this.cx=x;this.cz=z;
       }
       const water=tide+(this.world?.04:0);
       this.shore.visible=this.shore.geometry.getAttribute("position").count>0;
