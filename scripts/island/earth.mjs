@@ -18,9 +18,23 @@ const browser = process.argv.includes("--webkit")
   : await chromium.launch({args:["--enable-unsafe-swiftshader",
     ...(process.env.GPU ? ["--enable-gpu", "--use-angle="+process.env.GPU] : [])]});
 
+// Closing this page before starting the journey frees both WebGL
+// contexts and keeps unfinished imagery requests out of the next page.
+async function styleLink(){
+  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  try{
+    await page.goto(new URL("/world/?style=oil",base).href,{timeout:90000});
+    await page.waitForFunction(()=>document.body.matches(".ready.regional.globe") &&
+      window.island?.region?.active,undefined,{timeout:90000});
+    assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"true");
+    assert.equal(await page.evaluate(()=>window.island.region.renderer.getContext().getError()),0);
+  }finally{await page.close();}
+}
+
 async function run(width,height) {
   const touch = width < 500;
   const page = await browser.newPage({viewport:{width,height},hasTouch:touch});
+  if(process.argv.includes("--webkit"))page.setDefaultTimeout(90000);
   const errors = [], cells = [];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",m=>{
@@ -126,12 +140,6 @@ async function run(width,height) {
     },{times:1});
     if (!touch) await page.route("https://basemap.nationalmap.gov/**",route=>
       route.fulfill({status:503,headers:{"access-control-allow-origin":"*"},body:""}),{times:1});
-    // A saved finish alone should open the same atlas as a bare URL.
-    if(!touch){
-      await page.goto(new URL("/world/?style=oil",base).href);
-      await wait(()=>document.body.matches(".ready.regional.globe") && window.island?.region?.active);
-      assert.equal(await page.locator("#oil").getAttribute("aria-pressed"),"true");
-    }
     await page.goto(url.href);
     await wait(()=>document.body.matches(".ready.regional.globe") && window.island?.region?.active);
     await frame("globe");
@@ -252,6 +260,7 @@ async function run(width,height) {
 }
 
 try {
+  await styleLink();
   await run(1280,800);
   await run(320,568);
 } finally {

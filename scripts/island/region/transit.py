@@ -28,7 +28,7 @@ prefix = base64.b64encode(b"https://api.511.org/transit/datafeeds?operator_id=SF
 def download():
     cache.mkdir(exist_ok=True, parents=True)
     with urlopen(source, timeout=60) as page:
-        links = re.findall(r'href="(https://publish.data.ca.gov/[^"]+/download/[^"]+.csv)"',
+        links = re.findall(r'href="(https://publish\.data\.ca\.gov/[^"\s?#]+/download/[^"/\s?#]+\.csv)"',
                            page.read().decode())
     for name in ["routes", "feed_info", "calendar", "calendar_dates", "trips", "stop_times"]:
         path = cache / (name + ".csv")
