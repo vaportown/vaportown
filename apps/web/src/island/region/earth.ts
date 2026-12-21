@@ -265,12 +265,16 @@ const surf = /* glsl */ `
     float breeze=smoothstep(1.,13.,wind);
     float bend=field(vec2(p.y*.034,.019*t));
     float foam=field(p*.55+vec2(-.29*t,.013*t));
-    float d=offshore+5.*bend+1.6*foam;
-    float phase=d*.31+t*.78;
-    float band=pow(max(0.,cos(phase)),6.);
-    float gap=smoothstep(.17,.68,field(p*.086-.04*t));
-    float lip=1.-smoothstep(.05,.15,abs(sin(.46*d+.84*t)));
-    float white=(band*(.32+.53*gap)+.16*lip)*(.49+.8*foam)*(.69+.31*breeze);
+    // Crossing swells break in sections. Stretch foam along the crest
+    // and filter the lip before it becomes a single-pixel line.
+    float d=offshore+6.*bend+1.6*foam;
+    float swell=sin(.18*d-.061*p.y+.58*t);
+    float phase=d*.29+t*.78+.87*swell;
+    float gap=smoothstep(.23,.77,field(p*.086-.04*t));
+    float band=pow(max(0.,cos(phase)),4.+5.*gap);
+    float froth=field(vec2(d*.39+.71*t,p.y*.115));
+    float lip=smoothstep(.42,.72,froth+.18*foam)*smoothstep(-.2,.9,cos(phase-.45));
+    float white=(band*(.16+.52*gap)+.47*lip)*(.42+.94*foam)*(.7+.3*breeze);
     vec3 shallows=mix(vec3(.032,.189,.224),vec3(.21,.393,.396),gap*.57+.36*foam);
     vec3 foamColor=mix(shallows,vec3(.88,.946,.92),clamp(white,0.,1.));
     float wet=smoothstep(-5.,-.45,offshore+2.*(bend-.5)+foam);

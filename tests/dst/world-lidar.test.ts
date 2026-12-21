@@ -35,6 +35,15 @@ test("neighbouring surveys join the regional model and each other on publication
   assert.equal(read(20025.5),18);
 });
 
+test("the date line joins the opposite column on the same row",async()=>{
+  const grid=new Lidar(async(_,x,y)=>full(y===50000?(x?20:30):42));
+  grid.select("usgs");
+  for(const y of [49999,50000,50001])for(const x of [0,n-1])await grid.load(x,y,signal);
+  grid.publish();
+  for(const x of [180,-180,180-1e-10,-180+1e-10])
+    assert.ok(Math.abs(grid.sample(x,lat(50000.5),12)-25)<.001);
+});
+
 test("a partial shoreline recovers its base in holes and empty tiles",async()=>{
   const grid=new Lidar(async(_,x)=>{
     const data=full(NaN);
@@ -53,6 +62,32 @@ test("a partial shoreline recovers its base in holes and empty tiles",async()=>{
   assert.equal(read(260),2);
   assert.equal(grid.credit(lon(20000.7),y),"");
   assert.equal(grid.credit(lon(20000.3),y),"USGS 3DEP");
+});
+
+test("a partial survey feathers into a full neighbour across every tile edge",async()=>{
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1]] as const){
+    const grid=new Lidar(async(_,x,y)=>{
+      const a=full(30);
+      if(x===20000+dx && y===50000+dy)for(let i=0;i<a.length;i++){
+        const u=i%256,v=i>>8;
+        if((!dx || (dx>0?u<5:u>=251)) && (!dy || (dy>0?v<5:v>=251)))a[i]=NaN;
+      }
+      return a;
+    });
+    grid.select("usgs");
+    await grid.load(20000,50000,signal);
+    if(dx && dy){
+      await grid.load(20000+dx,50000,signal);
+      await grid.load(20000,50000+dy,signal);
+    }
+    await grid.load(20000+dx,50000+dy,signal);
+    grid.publish();
+    const read=(d:number)=>grid.sample(lon(20000.5+dx*(.5+d/256)),lat(50000.5+dy*(.5+d/256)),10);
+    assert.equal(read(-10),30);
+    assert.ok(read(-.5)<14);
+    assert.ok(Math.abs(read(.5)-10)<.0001);
+    for(let i=-20;i<2;i++)assert.ok(Math.abs(read(i/2)-read(i/2+.5))<4);
+  }
 });
 
 test("short holes under Dutch buildings interpolate without claiming an observation",async()=>{

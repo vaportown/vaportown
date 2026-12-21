@@ -198,10 +198,36 @@ export class Lidar {
     if(this.source.startsWith("gsi"))return this.source==="gsi"?"GSI DEM1A":"GSI DEM5A";
     return this.source==="usgs"?"USGS 3DEP":this.source==="ahn"?"AHN":this.source==="hrdem"?"NRCan HRDEM":"PNOA-LiDAR";
   }
+  private neighbour(x:number,y:number){
+    return this.tiles.get(key(x&(this.n-1),y));
+  }
+
+  // Continue the distance transform through tile borders, including a
+  // missing corner of the diagonal tile. Keep the original values intact
+  // so eviction and out-of-order arrivals never leave a stale feather.
+  private support(x:number,y:number,c:number,r:number,local:number){
+    const dx=c<128?c+1:edge-c,dy=r<128?r+1:edge-r;
+    const col=x+(c<128?-1:1),row=y+(r<128?-1:1);
+    const u=c<128?255:0,v=r<128?255:0;
+    if(dx<local){
+      const p=this.neighbour(col,y)?.support;
+      if(p)local=Math.min(local,dx+(p[r*edge+u]!&127));
+    }
+    if(dy<local){
+      const p=this.neighbour(x,row)?.support;
+      if(p)local=Math.min(local,dy+(p[v*edge+c]!&127));
+    }
+    if(dx+dy<local){
+      const p=this.neighbour(col,row)?.support;
+      if(p)local=Math.min(local,dx+dy+(p[v*edge+u]!&127));
+    }
+    return local;
+  }
+
   sample(lon:number,lat:number,base:number) {
     if(!this.active || !(Math.abs(lat)<85.05112878 && Math.abs(lon)<=180))return base;
     const n=this.n,u=(lon/360+.5)*n,v=(.5-Math.asinh(Math.tan(lat*Math.PI/180))/(2*Math.PI))*n;
-    const x=Math.floor(u),y=Math.floor(v),tile=this.tiles.get(key(x,y));
+    const x=Math.floor(u),y=Math.floor(v),tile=this.neighbour(x,y);
     if(!tile)return base;
     const a=(u-x)*edge,b=(v-y)*edge;
     const i=Math.floor(a-.5),j=Math.floor(b-.5),dx=a-.5-i,dy=b-.5-j;
@@ -209,25 +235,25 @@ export class Lidar {
     let distance=fade;
     if(gapX<fade || gapY<fade){
       const col=x+(a<128?-1:1),row=y+(b<128?-1:1);
-      if(gapX<fade && !this.tiles.get(key(col,y)))distance=gapX;
-      if(gapY<fade && !this.tiles.get(key(x,row)))distance=Math.min(distance,gapY);
-      if(gapX<fade && gapY<fade && !this.tiles.get(key(col,row)))
+      if(gapX<fade && !this.neighbour(col,y))distance=gapX;
+      if(gapY<fade && !this.neighbour(x,row))distance=Math.min(distance,gapY);
+      if(gapX<fade && gapY<fade && !this.neighbour(col,row))
         distance=Math.min(distance,Math.hypot(gapX,gapY));
     }
     if(!distance)return base;
     const k=j*edge+i,h=tile.height;
     let value:number;
-    if(!tile.support && i>=0 && j>=0 && i<255 && j<255){
+    if(!tile.support && gapX>=8 && gapY>=8){
       value=mix(mix(h[k]!,h[k+1]!,dx),mix(h[k+edge]!,h[k+edge+1]!,dx),dy);
     }else{
       const point=(c:number,r:number)=>{
-        const near=this.tiles.get(key(x+Math.floor(c/edge),y+Math.floor(r/edge)));
+        const tx=x+Math.floor(c/edge),ty=y+Math.floor(r/edge);
+        const near=this.neighbour(tx,ty);
         if(!near)return base;
         const index=(r&255)*edge+(c&255),level=near.height[index]!;
-        if(!near.support)return level;
-        const confidence=near.support[index]!;
+        const confidence=near.support?.[index]??8;
         if(Number.isNaN(base))return confidence&128?NaN:level;
-        const t=(confidence&127)/8;
+        const t=this.support(tx,ty,c&255,r&255,confidence&127)/8;
         return t?mix(base,level,smooth(t)):base;
       };
       value=mix(mix(point(i,j),point(i+1,j),dx),mix(point(i,j+1),point(i+1,j+1),dx),dy);
