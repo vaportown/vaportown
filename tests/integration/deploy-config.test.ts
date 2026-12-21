@@ -33,6 +33,30 @@ it("enables reviewed questions, one-time decisions and session input only for th
   }
 });
 
+it("sends World bookmarks to Earth before serving assets and leaves character links local", async () => {
+  const routes = buildDeployWranglerConfig(base, env, sha).assets.run_worker_first;
+  const ASSETS = { fetch: async () => new Response("static") };
+  for (const path of ["/world", "/world/", "/world/index.html"]) {
+    assert.ok(routes.includes(path));
+    for (const method of ["GET", "HEAD"]) {
+      for (const suffix of ["", "?model=other", "?city=san-francisco&seed=42", "?lat=18.44&lon=-66.02&tag=a%2Bb&tag=b+c#sunset"]) {
+        const response = await worker.fetch(new Request(env.appOrigin + path + suffix, { method }), { ASSETS });
+        assert.equal(response.status, 308);
+        assert.equal(response.headers.get("location"), "https://npc.ing/earth" + suffix);
+      }
+      for (const query of ["?model=scan", "?seed=42&model=%73can&tag=a%2Bb&tag=b+c"]) {
+        const response = await worker.fetch(new Request(env.appOrigin + path + query, { method }), { ASSETS });
+        assert.equal(response.status, 308);
+        assert.equal(response.headers.get("location"), env.appOrigin + "/world/characters/" + query);
+      }
+    }
+  }
+  const character = await worker.fetch(new Request(env.appOrigin + "/world/characters/?model=scan"), { ASSETS });
+  assert.equal(await character.text(), "static");
+  const write = await worker.fetch(new Request(env.appOrigin + "/world", { method: "POST" }), { ASSETS });
+  assert.equal(write.headers.get("location"), null);
+});
+
 it("negotiates the guide, crawler tool, and developer pages before static assets can redirect them", async () => {
   const routes = buildDeployWranglerConfig(base, env, sha).assets.run_worker_first;
   assert.ok(Array.isArray(routes));

@@ -673,6 +673,13 @@ export default {
         headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         return new Response(page.body, { headers });
       }
+      if (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") {
+        if (url.searchParams.get("model") === "scan") {
+          url.pathname = "/world/characters/";
+          return Response.redirect(url, 308);
+        }
+        return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
+      }
       // Keep bookmarks to the public excerpts and the original machine-readable links.
       if (/^\/vision(?:\/index\.html|\/|\.md|\.json)?$/i.test(pathname)) {
         const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
