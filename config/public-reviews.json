@@ -974,7 +974,7 @@
   "pool.ranking": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "The homepage description restricts available subscription selection to Claude Code, Codex and Antigravity. OpenCode has its own local and paid choices in the CLI. At 05fb627e the default SequentialDrain health key orders a healthy 35% account ahead of an untouched peer. The five-hour 90% bit demotes it first. Spread removes the reserve preference. Resets, active sessions and unavailable readings keep their own branches. Verified the lease path checks provider and eligibility even for a preferred account.",
+    "evidence": "The homepage limits subscription selection to Claude Code, Codex and Antigravity. OpenCode offers separate local and paid CLI choices. At 05fb627e SequentialDrain prefers a healthy subscription at 35% usage over an untouched peer. The five-hour 90% threshold demotes it first. Spread removes the reserve preference. Resets, active sessions and unavailable readings use separate branches. The lease path checks provider and eligibility even for a preferred subscription.",
     "fingerprint": "b01f39de37a7c3640f847b291197f10218109c55c48c48bd86123572a4d7ed44"
   },
   "pricing.claude.cache": {
