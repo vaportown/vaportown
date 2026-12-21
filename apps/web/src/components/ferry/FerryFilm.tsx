@@ -40,7 +40,7 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
     // A pause reconnects the observers. Neither initial callback needs to
     // repaint an unchanged scene, even when the same tab is shown again.
     const draw = () => {
-      if (!visible || document.hidden) return;
+      if (!current || !visible || document.hidden) return;
       const last = painted.current;
       if (last.shot === shot && last.choice === choice && last.time === reel.time) return;
       paint(reel.time, shot, choice);
@@ -84,6 +84,7 @@ export function Harbor({ shot, choice, paused, hidden, take }: {
     fit();
     const frame = new ResizeObserver(fit);
     const screen = new IntersectionObserver(([entry]) => {
+      if (!current) return;
       visible = Boolean(entry?.isIntersecting);
       play();
     });

@@ -80,6 +80,20 @@ async function motion(page, demo) {
   assert.equal(counts.stopped, 0, "Pause and leaving the viewport should stop drawing.");
   await demo.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await playing(true);
+  // Switch the actual product tabs with a live frame pending. An abandoned
+  // canvas must stop ticking even if a callback is already queued.
+  const old = await film.elementHandle();
+  const tabs = page.getByRole("tablist", { name: "Browser handoff examples" });
+  const select = name => tabs.getByRole("tab", { name, exact: true }).click();
+  try {
+    await select("From your iPhone");
+    await page.waitForFunction(canvas => !canvas.isConnected && canvas.dataset.playing === "false", old);
+    assert.equal(new Set(await frames(old)).size, 1);
+  } finally {
+    await old.dispose();
+  }
+  await select("On your Mac");
+  await playing(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await playing(false);
   assert.equal(await demo.getAttribute("data-step"), "request");
