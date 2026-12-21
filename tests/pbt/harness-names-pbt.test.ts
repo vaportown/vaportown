@@ -63,9 +63,12 @@ it("displays OpenCode with the other clients without treating it as a subscripti
   const { HOME, CLI } = await import("../../apps/web/src/data/product");
   const { ROUTE_PAGE_META } = await import("../../apps/web/src/data/route-meta");
   assert.deepEqual(Object.keys(HARNESS_META), ["claude-code", "codex", "antigravity"]);
+  assert.match(CLI.switching, /Claude Code, Codex, or Antigravity/);
+  assert.doesNotMatch(CLI.switching, /OpenCode/);
   for (const intro of [HOME.summary, CLI.summary]) {
     assert.deepEqual([...harnessNames(intro)].map(x => x.name), ["Claude Code", "Codex", "Antigravity", "OpenCode"]);
-    assert.match(intro, /\. Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter\.$/);
+    assert.doesNotMatch(intro, /subscription|Ollama|pay per request|OpenRouter/);
+    assert.equal(intro.split("OpenCode").length, 2);
     assert.equal([...harnessRuns(intro)].find(run => run.text === "OpenCode")?.src, "/marks/opencode.svg");
   }
   const description = ROUTE_PAGE_META["/"].description;

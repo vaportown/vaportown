@@ -3,6 +3,7 @@
 
 import { useRef, type ReactNode } from "react";
 import type { SetupPrompt } from "@vaportown/contracts";
+import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "./CodeBlock";
 import { CodeCopyButton } from "./CodeCopyButton";
 
@@ -33,11 +34,15 @@ export function ProductSetup({ request, interactive = true, showProduct = false,
   return (
     <div className="setup-request" role="group" aria-label={request.title}>
       <details ref={preview} id={anchor ? "ask-your-agent" : undefined}>
-        <summary aria-label={request.title}>{showProduct ? request.title : "Ask your agent"}</summary>
+        <summary data-type="reading" aria-label={request.title}>
+          <NerdGlyph name="chevronRight" size="sm" />
+          {showProduct ? request.title : "Ask your agent"}
+        </summary>
         <CodeBlock code={request.prompt} copyable={false} />
       </details>
       {interactive && (
         <CodeCopyButton
+          promptAction
           label="Copy prompt"
           text={request.prompt}
           lang="text"

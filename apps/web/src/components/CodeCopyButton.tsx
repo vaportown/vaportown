@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { NerdGlyph } from "@vaportown/ui";
 import { trackEvent } from "../lib/analytics";
 
 interface CopyProps {
   readonly text: string;
   readonly label?: string | undefined;
+  readonly promptAction?: boolean;
   readonly onCopyError?: () => void;
   readonly onCopied?: (() => void) | undefined;
   readonly lang: string;
@@ -55,6 +57,7 @@ export function CodeCopyButton(props: CopyProps) {
     <button
       type="button"
       className="code-copy"
+      data-type={props.promptAction ? "reading" : undefined}
       data-copied={copied || undefined}
       data-failed={copied === false || undefined}
       aria-live="polite"
@@ -62,6 +65,7 @@ export function CodeCopyButton(props: CopyProps) {
       title={copied === false ? "Copy failed. Select the text or try again." : undefined}
       onClick={copy}
     >
+      {props.promptAction && <NerdGlyph name={copied ? "check" : "copy"} size="sm" />}
       {copied === false ? "Retry" : copied ? "Copied" : props.label ?? "Copy"}
     </button>
   );

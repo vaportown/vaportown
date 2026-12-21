@@ -324,15 +324,18 @@ test("the homepage offers a disk image and one CLI command before the app overvi
   }
   const overview = md.content.indexOf("/app)");
   assert.ok(overview > 0 && overview < md.content.indexOf("## More ways to work"));
-  for (const view of [sections[0]!, parseFragment(marked.parse(md.content, { async: false }))]) {
+  const markdown = parseFragment(marked.parse(md.content, { async: false }));
+  for (const view of [sections[0]!, markdown]) {
     const urls = elements(view, "a").map(link => link.attrs.find(a => a.name === "href")?.value);
     assert.equal(urls.filter(url => url === MAC_DMG_URL).length, 1);
     assert.deepEqual(elements(view, "pre").map(node => text(elements(node, "code")[0]!).trim()), [
       SETUP.mac.prompt, CLI_QUICK_SETUP, SETUP.vapor.prompt,
     ]);
-    assert.ok(text(view).includes(HOME.planned));
     assert.doesNotMatch(text(view), /Install in Terminal|Install via terminal|service setup guide|All releases/);
   }
+  assert.ok(text(markdown).includes(HOME.planned));
+  assert.ok(text(sections[ids.indexOf("price")]!).includes(HOME.planned));
+  assert.ok(!text(sections[0]!).includes(HOME.planned));
   assert.doesNotMatch(text(sections[0]!), /See the Mac app|manifesto|Cargo/);
 });
 

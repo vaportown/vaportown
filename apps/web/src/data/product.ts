@@ -103,7 +103,7 @@ export const OPENCODE_CLI_VERSION = "0.7.82";
 // claim[cli.opencode]
 export const OPENCODE = {
   title: "OpenCode with Ollama or OpenRouter",
-  intro: "Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter.",
+
   summary: `On macOS or Linux, use Vapor CLI ${OPENCODE_CLI_VERSION} to run a model on this computer with Ollama or pay per request through OpenRouter. OpenCode runs outside the subscription pool, so Vapor won’t switch subscriptions at a limit.`,
   status: "vapor opencode status --json",
 } as const;
@@ -140,7 +140,7 @@ export const ROTATION_CHECK = "Vapor checks that the replacement is ready before
 
 export const HOME = {
   title: "Run your swarm.",
-  summary: "Use your subscriptions for Claude Code, Codex, and Antigravity. " + OPENCODE.intro,
+  summary: "Work with Claude Code, Codex, Antigravity, and OpenCode side by side.",
   terms: "Free Mac app and CLI. The CLI also runs on Linux.",
   // spec[ref platform.tier.one-table]
   // claim[platform.plans]
@@ -150,7 +150,8 @@ export const HOME = {
 export const CLI = {
   title: "Keep working in your terminal",
   start: "When Vapor asks, choose Find and import to add your sign-ins. Then start your agent from your project folder.",
-  summary: "With Claude Code, Codex, or Antigravity, Vapor can switch subscriptions at a usage limit in the same terminal. " + OPENCODE.intro,
+  summary: "Start Claude Code, Codex, Antigravity, or OpenCode right from your project folder.",
+  switching: "With Claude Code, Codex, or Antigravity, Vapor can switch subscriptions at a usage limit in the same terminal.",
 } as const;
 
 export const BROWSER = {

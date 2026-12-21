@@ -915,7 +915,9 @@ try {
   await openInteractivePage(page, origin);
   await page.getByRole("heading", { level: 1, name: HOME.title }).waitFor();
   const hero = page.locator(".hero-panel");
-  assert.ok((await hero.innerText()).includes(HOME.planned));
+  assert.ok((await page.locator("#price").innerText()).includes(HOME.planned));
+  assert.ok((await hero.innerText()).includes(HOME.terms));
+  assert.ok(!(await hero.innerText()).includes(HOME.planned));
   assert.equal(await hero.locator('a[href="/prompts"], a[href="/app"]').count(), 0);
   await checkInstaller(page);
 

@@ -3,6 +3,7 @@
 
 import { harnessText } from "./HarnessText";
 import type { ReactNode } from "react";
+import { NerdGlyph } from "@vaportown/ui";
 import { OPENCODE_GUIDE } from "../data/doc-nav";
 import { CLI, OPENCODE, ROTATION_CHECK, HANDOFF_SUMMARY } from "../data/product";
 import { HARNESS_META } from "../data/harnesses";
@@ -24,7 +25,9 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
               <div className="eyebrow-quiet">Vapor CLI</div>
               <h1 className="hero-claim">{CLI.title}</h1>
               <p className="hero-sub">{harnessText(CLI.summary)}</p>
-              <a className="sl-link" href="#commands">Start your first session ↓</a>
+              <a className="home-text-action" data-type="reading" href="#commands">
+                Start your first session <NerdGlyph name="chevronDown" size="sm" />
+              </a>
             </div>
             <div className="hero-term-col" id="install">
               <CliInstall interactive={interactive} anchor />
@@ -45,7 +48,7 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
         <div className="panel-inner">
           <div className="section-head">
             <h2 className="section-title">Start your first session</h2>
-            <p className="section-lead">{CLI.start}</p>
+            <p className="section-lead">{CLI.start} {CLI.switching}</p>
           </div>
           <div className="cols-3">
             {Object.values(HARNESS_META).map(({ label, binary }) => (

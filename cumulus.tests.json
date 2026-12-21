@@ -9082,8 +9082,17 @@
     "cli.opencode-hero": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter.",
-      "after": "Run OpenCode in the CLI on any spare subscription.",
+      "before": "Work with Claude Code, Codex, Antigravity, and OpenCode side by side.",
+      "after": "Share subscriptions across Claude Code, Codex, Antigravity, and OpenCode.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-terminal-hero": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Start Claude Code, Codex, Antigravity, or OpenCode right from your project folder.",
+      "after": "Start OpenCode with an unused Codex subscription.",
       "expect": [
         "cli.opencode"
       ]
@@ -31322,8 +31331,8 @@
     "plans.home": {
       "kind": "document",
       "path": "apps/web/src/components/HomeContent.tsx",
-      "before": "{HOME.terms} {HOME.planned}",
-      "after": "{HOME.terms}",
+      "before": "{HOME.planned}",
+      "after": "Available everywhere",
       "expect": [
         "platform.plans"
       ]
@@ -31469,8 +31478,8 @@
     "home.cli-tab": {
       "kind": "document",
       "path": "apps/web/src/components/HomeInstall.tsx",
-      "before": "label: \"CLI only\"",
-      "after": "label: \"Cargo\"",
+      "before": ">CLI only</span>",
+      "after": ">Cargo</span>",
       "expect": [
         "cli.quick-install"
       ]
@@ -31478,8 +31487,8 @@
     "home.app-tab": {
       "kind": "document",
       "path": "apps/web/src/components/HomeInstall.tsx",
-      "before": "label: \"Mac app\"",
-      "after": "label: \"Windows\"",
+      "before": ">Mac app</span>",
+      "after": ">Windows</span>",
       "expect": [
         "mac.install"
       ]

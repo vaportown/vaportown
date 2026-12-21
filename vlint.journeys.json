@@ -674,7 +674,7 @@
       "steps": [
         {
           "action": "Read the four client names at the top of the homepage.",
-          "expect": "The first three use subscriptions. OpenCode has its own mark and separate local and paid options.",
+          "expect": "All four clients appear in one sentence. OpenCode has its own mark. The CLI link, prompt preview and copy button use the same proportional face.",
           "image": "home-clients.png"
         },
         {
@@ -704,7 +704,7 @@
         },
         {
           "action": "Read the homepage at 320 px in dark mode.",
-          "expect": "The four badges fit with the subscription, local and paid choices in reading order.",
+          "expect": "All four names fit. The prompt preview and copy control have separate targets. The guide keeps both model choices.",
           "image": "home-phone.png"
         },
         {

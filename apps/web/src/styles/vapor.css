@@ -453,6 +453,10 @@ a {
 .hero-grid.home-grid { margin-top: 8px; }
 .hero-panel .home-grid { row-gap: 0; }
 @media (min-width: 981px) {
+  .hero-panel .home-grid {
+    grid-template-rows: max-content 1fr;
+    align-items: start;
+  }
   .hero-panel .hero-term-col { grid-area: 1 / 8 / 3 / -1; }
 }
 .vs-cta {
@@ -470,7 +474,37 @@ a {
 .vs-cta h2 { font: 700 clamp(17px, 2vw, 22px)/1.28 var(--font-role); margin: 0; }
 .vs-cta p { max-width: 65ch; margin: 6px 0 0; font-size: 14px; line-height: 1.65; color: var(--muted); }
 .section-title { text-wrap: balance; }
-.home-grid .cta-row { align-items: center; gap: 20px; }
+.home-grid .cta-row { align-items: center; gap: 12px; }
+.home-grid :is(.cta-row .btn, .home-text-action, .home-install .btn) {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.home-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-action);
+  text-decoration: none;
+  color: var(--ink);
+}
+.home-text-action:hover,
+.home-text-action:focus-visible { background: var(--surface-sub); }
+.home-grid .btn .nf-glyph,
+.home-text-action .nf-glyph { font-size: 17px; }
+.home-grid .hero-sub { line-height: 1.85; margin-bottom: 21px; }
+#price .home-platforms { margin: 18px 0 0; max-width: 70ch; }
+@media (max-width: 420px) {
+  .home-grid .cta-row > :is(.btn, .home-text-action) { padding-inline: 9px; font-size: 14px; gap: 6px; }
+}
+@media (max-width: 365px) {
+  .home-grid .cta-row { display: grid; grid-template-columns: 1fr; }
+  .home-grid .cta-row > a { justify-content: center; }
+}
 .home-grid .home-install-mac { justify-items: center; }
 .home-grid .home-install-mac .btn { width: 100%; max-width: 360px; }
 .home-demo { padding-bottom: var(--pad-y); }
@@ -510,6 +544,9 @@ a {
 
 .home-install .ui-tab {
   min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: normal;
 }
 
 .home-install .ui-tab-panel:not([hidden]),
@@ -528,7 +565,7 @@ a {
 }
 
 .home-install-mac p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 0;
   line-height: 1.6;
@@ -550,6 +587,7 @@ a {
 
 /* Leave room for a separate copy button beside the native disclosure. */
 .setup-request {
+  --prompt-width: 138px;
   position: relative;
   width: 100%;
   max-width: 45rem;
@@ -558,25 +596,50 @@ a {
   text-align: left;
 }
 .home-install-mac .setup-request { margin-top: 0; max-width: 360px; }
-.setup-request summary {
-  cursor: pointer;
-  padding: 18px 0;
-  font: 500 12.5px/1.6 var(--font-role);
-}
-.setup-request:has(button) summary { margin-right: 101px; }
+.setup-request summary,
 .setup-request .code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 44px;
-  min-width: 95px;
+  font: 600 14px/1.35 var(--font-role);
+  letter-spacing: normal;
+  cursor: pointer;
+}
+.setup-request summary {
+  display: flex;
+  list-style: none;
+  padding: 10px 0;
+  margin-top: 6px;
+}
+.setup-request summary::-webkit-details-marker { display: none; }
+.setup-request summary .nf-glyph { font-size: 12px; }
+.setup-request details[open] summary .nf-glyph { transform: rotate(90deg); }
+.setup-request:has(button) summary { margin-right: calc(var(--prompt-width) + 10px); }
+.setup-request .code-copy {
   top: 6px;
   right: 0;
-  border-color: var(--rule);
-  background: var(--surface-sub);
+  padding: 8px 10px;
+  justify-content: center;
+  width: var(--prompt-width);
+  border-radius: var(--radius-action);
+  background: transparent;
+  border: 1px solid var(--rule);
   color: inherit;
-  font-size: 12px;
 }
 .setup-request .code-copy:is(:hover, :focus-visible, [data-copied], [data-failed]) {
   color: inherit;
   border-color: currentColor;
+  background: var(--surface-sub);
+}
+@media (max-width: 388px) {
+  .setup-request summary, .setup-request .code-copy { font-size: 13px; gap: 5px; }
+  .setup-request { --prompt-width: 118px; }
+  .setup-request .code-copy { padding-inline: 4px; }
+}
+@media (max-width: 365px) {
+  .home-install-mac .setup-request { --prompt-width: 100px; }
+  .home-install-mac .code-copy .nf-glyph { display: none; }
 }
 
 .hero-claim {
@@ -1794,7 +1857,7 @@ span.status-banner-icon {
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-grid > :is(.hero-claim-col, .hero-term-col) { grid-column: 1; }
   .hero-panel .hero-term-col { margin-bottom: 24px; }
-  .home-grid .cta-row { gap: 12px 18px; font-size: 13px; }
+  .home-grid .cta-row { gap: 6px; }
   .hero-claim-col,
   .hero-term-col,
   .section-title,
