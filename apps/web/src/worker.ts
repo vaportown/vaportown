@@ -660,6 +660,9 @@ export default {
     // Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.
     if (pathname === "/api/spaces") return jsonResponse({ ok: false, error: "disabled" }, 404);
     if (isRead) {
+      if (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") {
+        return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
+      }
       if (pathname === "/spaces" || pathname === "/spaces/index.html") {
         return Response.redirect(new URL("/spaces/", url), 308);
       }
