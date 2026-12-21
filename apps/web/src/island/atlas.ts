@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { structureTop, type Ground } from "./ground";
-import { districtOffset } from "./model";
+import { bayOffset, districtOffset } from "./model";
 import type { Camera } from "./render";
 
 export const islands = [
@@ -78,6 +78,8 @@ export function cityView(field: Pick<Ground, "side" | "orbitLevel" | "voxel">, c
   if (stop === "home") {
     const { x, z } = districtCenter(urban, 0), ground = field.orbitLevel(x, z);
     const height = Math.max(36, Math.max(urban[16]!, urban[17]!) - ground);
+    if (city === 3 && urban[bayOffset]) return { x: x + 6 * scale, z: z + (wide ? 78 : 26) * scale, y: ground + (wide ? 52 : 72),
+      yaw: 1.21, pitch: wide ? .45 : .56, far: Math.max(345 * scale, 82 * scale / (tan * aspect)) };
     // The larger Lujiazui blocks separate the Pearl and the financial
     // center along the river. Look upstream to split all three silhouettes.
     let yaw: number = skyline.yaw;

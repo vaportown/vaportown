@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { Civic } from "./civic";
+import { flightTechnology } from "./bay";
 import { firstPolicy, validPolicy, type CivicEnv } from "./civic-types";
 import { historyLimit, yearLimit, type CityAction } from "./journal";
-import { day, urbanInts, type Kernel, type View } from "./model";
+import { bayOffset, day, urbanInts, type Kernel, type View } from "./model";
 
 /** Shared by live play and recovery. Views and camera requests never advance the city. */
 export class Metropolis {
@@ -26,8 +27,8 @@ export class Metropolis {
 
   private sync() {
     const { housing, crews, reserve, expand } = this.policy;
-    const { pressure, demand } = this.people.report();
-    this.w.civic!(this.elapsed, housing, crews, +reserve, +expand, pressure, demand);
+    const { pressure, demand, taxiShifts } = this.people.report();
+    this.w.civic!(this.elapsed, housing, crews, +reserve, +expand, pressure, demand, flightTechnology(taxiShifts ?? 0));
   }
 
   private environment(): CivicEnv {
@@ -37,6 +38,7 @@ export class Metropolis {
     return {
       housing: u[183]!, jobs: u[184]!, stock: u[2]!, power: u[7]!, built: u[0]!,
       open: a[0]!, routes: a[1]!, storm: a[2]!,
+      bay: u[bayOffset]!,
     };
   }
 
@@ -49,6 +51,7 @@ export class Metropolis {
       this.years++;
       this.sync();
       this.people.year(this.policy, this.environment());
+      if (this.people.report().taxiShifts !== undefined) this.sync();
       this.w.future!(1);
       this.liftoff = -1;
     } else {

@@ -425,15 +425,99 @@ fn level(i: usize, len: usize, a: Site, b: Site, style: u8) -> i32 {
 // SoMa shares downtown's depot. Mission Bay shares the Mission's. The two
 // grids start at their northwest corners and retain the 48-column pitch
 // on both maps, including where they meet the older neighborhoods.
-pub(super) fn grids(sites: &[Site], scale: i32, metro: bool) -> Vec<(usize, Site, bool)> {
-    let mut grids: Vec<_> = sites.iter().enumerate().map(|(i, &s)| (i, s, false)).collect();
+#[derive(Clone, Copy)]
+pub(super) struct Grid {
+    pub(super) district: usize,
+    pub(super) site: Site,
+    pub(super) extension: bool,
+    pub(super) infill: bool,
+    pub(super) pitch: (i32, i32),
+}
+
+impl Grid {
+    pub(super) fn origin(&self) -> Point {
+        if self.extension { (0, 0) } else { (-self.site.a, -self.site.b) }
+    }
+}
+
+pub(super) fn grids(sites: &[Site], scale: i32, metro: bool, spread: bool) -> Vec<Grid> {
+    let mut grids: Vec<_> = sites.iter().enumerate().map(|(district, &site)| Grid {
+        district, site, extension: false, infill: false, pitch: (48, 48),
+    }).collect();
     if metro {
         for (d, x, z, a, b) in [(0, 432, 560, 192, 48), (4, 576, 640, 48, 144)] {
             let s = Site { x: x * scale, z: z * scale, a: a * scale, b: b * scale, y: sites[d].y };
-            grids.push((d, s, true));
+            grids.push(Grid { district: d, site: s, extension: true, infill: false, pitch: (48, 48) });
+        }
+    }
+    if spread {
+        // The same rectangles drive zoning and pavement. Narrow seams have
+        // one line of houses and a mews instead of two back-to-back rows.
+        for (d, x, z, east, south) in [
+            (2, 336, 272, 432, 368), // Russian Hill
+            (2, 432, 328, 528, 368), // Chinatown
+            (2, 528, 328, 576, 368), // eastern waterfront
+            (3, 240, 320, 336, 368), // Pacific Heights
+            (3, 296, 368, 336, 560), // Divisadero
+            (0, 336, 368, 432, 608), // Western Addition and western SoMa
+            (3, 56, 368, 104, 560),  // Ocean Beach
+            (4, 240, 640, 384, 832), // Castro, Twin Peaks and Noe Valley
+            (5, 48, 832, 240, 976),  // Parkside and Lake Merced
+            (5, 16, 736, 48, 976),  // Great Highway
+            (8, 240, 832, 432, 976), // Ingleside and Excelsior
+            (8, 48, 976, 432, 1016), // county line
+            (4, 432, 832, 576, 888), // Bernal Heights
+            (4, 576, 784, 624, 832), // Dogpatch
+            (4, 576, 832, 624, 888),
+            (8, 448, 984, 640, 1016),
+            (8, 640, 888, 680, 984), // shipyards
+            (1, 784, 408, 976, 504), // Uptown Oakland
+            (1, 832, 312, 976, 408), // Temescal
+            (1, 880, 168, 976, 312), // Berkeley
+            (1, 832, 264, 880, 312),
+            (1, 880, 120, 928, 168),
+            (1, 928, 24, 976, 168),
+            (1, 976, 24, 1016, 696), // East Bay hills
+            (1, 736, 552, 784, 696), // West Oakland
+            (7, 760, 760, 952, 808), // Alameda waterfront
+            (7, 760, 904, 952, 952),
+            (7, 712, 808, 760, 856),
+            (6, 56, 32, 152, 128),   // Marin
+            (6, 16, 32, 56, 128),
+            (6, 248, 32, 296, 80),
+        ] {
+            let (a, b) = (east - x, south - z);
+            let pitch = |n| if n % 48 == 0 { 48 } else { n };
+            let site = Site { x: x * scale, z: z * scale, a: a * scale, b: b * scale, y: sites[d].y };
+            grids.push(Grid { district: d, site, extension: true, infill: true, pitch: (pitch(a), pitch(b)) });
         }
     }
     grids
+}
+
+// Shared elevation contours. Cross a grade on the nine columns either
+// side of a street center. Floors and footings stay on integer terraces.
+fn peninsula(x: i32, z: i32, scale: i32) -> i32 {
+    let rise = |p: i32, line: i32| (line * scale + 9 - p).clamp(0, 18) * U / 18;
+    let corner = 288 * scale + (z - 368 * scale + 9).clamp(0, 18) * 8 * scale / 18;
+    let west = 71 * U + 2 * (rise(x, 336) + rise(x, 384)) + (corner + 9 - x).clamp(0,18) * U / 18 + rise(x, 432);
+    let turn = 320 * scale + (x - 432 * scale + 9).clamp(0, 18) * 8 * scale / 18;
+    let north = 71 * U + (turn + 9 - z).clamp(0, 18) * 3 * U / 18 + 2 * rise(z, 368);
+    let south = 73 * U + 2 * rise(x, 336);
+    let t = (z - 608 * scale).clamp(0, 32 * scale);
+    let shore = if x >= 432 * scale {
+        71 * U + (t * U / 8).min(U) + (U - (32 * scale - t) * U / 8).max(0)
+    } else {
+        71 * U
+    };
+    let base = west.max(north);
+    if x < 320 * scale && z >= 632 * scale {
+        south
+    } else if x >= 432 * scale && t > 0 {
+        shore
+    } else {
+        base + (south - base) * t / (32 * scale)
+    }
 }
 
 // Rise in terraces only over the streets. Each interior 31-by-31 block
@@ -445,7 +529,33 @@ fn terrace(s: Site, dx: i32, dz: i32) -> i32 {
     (rise * U + ramp - U / 2) * 2
 }
 
-fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
+fn street(points: &[Point], scale: i32) -> Vec<Point> {
+    let mut path = vec![(points[0].0 * scale, points[0].1 * scale)];
+    for &(x, z) in &points[1..] {
+        let (mut a, mut b) = *path.last().unwrap();
+        while (a, b) != (x * scale, z * scale) {
+            a += (x * scale - a).signum();
+            b += (z * scale - b).signum();
+            path.push((a, b));
+        }
+    }
+    path
+}
+
+fn alignment_for(a: Site, mut b: Site, link: Link, scale: i32, spread: bool) -> Vec<Point> {
+    if spread {
+        match (link.0, link.3) {
+            // Follow the new streets instead of slicing through blocks.
+            (2, 3) => return street(&[(432, 280), (432, 272), (336, 272), (336, 320), (240, 320), (240, 368)], scale),
+            (4, 8) => return street(&[(528, 832), (528, 888), (544, 888)], scale),
+            (1, 7) => b.b += 48 * scale,
+            _ => {}
+        }
+    }
+    alignment(a, b, link, scale)
+}
+
+fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool, spread: bool) {
     let count = w.n * w.n;
     let mut deck = vec![0i16; count];
     let mut dist = vec![255u8; count];
@@ -453,7 +563,7 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
     for &link in network(city) {
         let (from, _, _, to, _, _, style) = link;
         let (a, b) = (sites[from], sites[to]);
-        let path = alignment(a, b, link, scale);
+        let path = alignment_for(a, b, link, scale, spread);
         let mut route = Route { from, to, line: Vec::with_capacity(path.len()), blocked: 0 };
         for (i, &(x, z)) in path.iter().enumerate() {
             let y = level(i, path.len(), a, b, style);
@@ -504,14 +614,18 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
         }
         w.town.routes.push(route);
     }
-    for (district, s, extension) in grids(sites, scale, metro) {
-        let hill = metro && matches!(district, 2 | 3 | 5 | 6);
-        let (left, top) = if extension { (0, 0) } else { (-s.a, -s.b) };
+    for g in grids(sites, scale, metro, spread) {
+        let (district, s) = (g.district, g.site);
+        let hill = metro && !g.infill && matches!(district, 2 | 3 | 5 | 6) && !(spread && district == 2);
+        let (left, top) = g.origin();
         for dz in top - 7..=s.b + 7 {
             for dx in left - 7..=s.a + 7 {
                 let k = w.k(s.x + dx, s.z + dz);
-                let grid = |i: i32| ((i + 24).rem_euclid(48) - 24).abs();
-                let (u, v) = (grid(dx), grid(dz));
+                if g.infill && (dx < 0 || dz < 0 || dx > s.a || dz > s.b) && dist[k] == 254 {
+                    continue;
+                }
+                let grid = |i: i32, pitch: i32| ((i + pitch / 2).rem_euclid(pitch) - pitch / 2).abs();
+                let (u, v) = (grid(dx, g.pitch.0), grid(dz, g.pitch.1));
                 let d = u.min(v);
                 let avenue = dz.abs() <= 7;
                 let shoulder = 9 - dz.abs();
@@ -544,8 +658,14 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
                     8
                 };
                 w.town.road[k] = code;
+                if spread { dist[k] = 254; }
                 bridge[k] = 0;
-                deck[k] = (s.y * U + if hill { terrace(s, dx, dz) } else { 0 }) as i16;
+                let base = if spread && matches!(district, 0 | 2 | 3 | 4 | 5 | 8) {
+                    peninsula(s.x + dx, s.z + dz, scale)
+                } else {
+                    s.y * U
+                };
+                deck[k] = (base + if hill { terrace(s, dx, dz) } else { 0 }) as i16;
             }
         }
     }
@@ -556,7 +676,8 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
         w.town.routes.push(Route { from: 0, to: 4, line, blocked: 0 });
         for z in 608 * scale..=640 * scale {
             let rise = ((z - 608 * scale) * U / 8).min(U) + (U - (640 * scale - z) * U / 8).max(0);
-            for x in 432 * scale - 7..=624 * scale + 7 {
+            let left = if spread { 336 } else { 432 };
+            for x in left * scale - 7..=624 * scale + 7 {
                 let k = w.k(x, z);
                 let dx = ((x + 24).rem_euclid(48) - 24).abs();
                 let dz = (z - 608 * scale).min(640 * scale - z);
@@ -568,9 +689,19 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
                     6..=7 => 7,
                     _ => 8,
                 };
-                deck[k] = (sites[0].y * U + rise) as i16;
+                deck[k] = if spread { peninsula(x, z, scale) } else { sites[0].y * U + rise } as i16;
                 bridge[k] = 0;
             }
+        }
+    }
+    if spread {
+        for (from, to, path) in [
+            (0, 3, street(&[(432, 512), (296, 512)], scale)),
+            (0, 4, street(&[(384, 560), (384, 640)], scale)),
+            (4, 5, street(&[(384, 832), (240, 832)], scale)),
+        ] {
+            let line = path.into_iter().map(|(x,z)| w.k(x,z)).collect();
+            w.town.routes.push(Route { from, to, line, blocked: 0 });
         }
     }
     // Keep the banks of each channel clear of the artificial slopes that
@@ -605,7 +736,7 @@ fn roads(w: &mut W, sites: &[Site], city: u32, scale: i32, metro: bool) {
     w.town.pipes.retain(|&(a, b)| road[a] == 0 && road[b] == 0 && w.wat[a] > 0 && w.wat[b] > 0);
 }
 
-pub(super) fn lay(w: &mut W, city: u32, metro: bool) -> Vec<Site> {
+pub(super) fn lay(w: &mut W, city: u32, metro: bool, spread: bool) -> Vec<Site> {
     let scale = (w.n / 1024) as i32;
     assert!(matches!(w.n, 1024 | 2048));
     let blocks = match city {
@@ -614,13 +745,16 @@ pub(super) fn lay(w: &mut W, city: u32, metro: bool) -> Vec<Site> {
         3 => SAN_FRANCISCO,
         _ => SAN_JUAN,
     };
-    let sites: Vec<_> = blocks
+    let mut sites: Vec<_> = blocks
         .iter()
         .map(|&(x, z, a, b, y)| Site { x: x * scale, z: z * scale, a: a * scale, b: b * scale, y })
         .collect();
     w.town.road = vec![0; w.n * w.n];
     relief(w, city, scale);
-    roads(w, &sites, city, scale, metro);
+    if spread {
+        sites[8].y = sites[4].y;
+    }
+    roads(w, &sites, city, scale, metro, spread);
     if metro {
         promenade(w, scale);
     }
@@ -628,7 +762,7 @@ pub(super) fn lay(w: &mut W, city: u32, metro: bool) -> Vec<Site> {
         if link.6 == ROAD {
             continue;
         }
-        let path = alignment(sites[link.0], sites[link.3], link, scale);
+        let path = alignment_for(sites[link.0], sites[link.3], link, scale, spread);
         crossing(w, &path, link.6, scale);
     }
     sites
@@ -808,7 +942,7 @@ fn crossing(w: &mut W, path: &[Point], style: u8, scale: i32) {
 fn harbors_have_open_routes_level_lots_and_a_skiff_channel() {
     for city in 1..=4 {
         let mut w = W::blank(1, 10);
-        let sites = lay(&mut w, city, false);
+        let sites = lay(&mut w, city, false, false);
         let start = sites[0];
         let (x, z, yaw) = w.moor(start.x - 40, start.z);
         let (dx, dz) = match yaw {

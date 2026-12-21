@@ -3,7 +3,7 @@
 
 // The island lives here, away from the page. When a device is too slow, its clock
 // slows down and the page stays responsive. No tick is ever skipped.
-import { dawn, playback, type Journey, type Edit } from "./journal";
+import { cityEdition, dawn, playback, type Journey, type Edit } from "./journal";
 import { Metropolis } from "./metropolis";
 import { Act, beastInts, brush, day, layout, partBytes, roofBytes, Stat, ticksPerSecond, unit, urbanInts, type Command, type Kernel, type Ray, type Reply, type V3, type View } from "./model";
 
@@ -124,8 +124,8 @@ async function start(seed: number, shift: number, journey?: Journey, city = 0) {
   const file = await fetch(url).then((res) => (res.ok ? res.arrayBuffer() : null)).catch(() => null);
   if (!file) throw Error(`The ${city ? "city" : "island"} did not download. Reload to try again.`);
   const w = (await WebAssembly.instantiate(file)).instance.exports as unknown as Kernel;
-  const modern = city === 3 && (!journey || !!journey.history);
-  w.start(seed, shift, city, +modern);
+  const modern = cityEdition(city, journey);
+  w.start(seed, shift, city, modern);
   if (modern) metro = new Metropolis(w, seed);
   if (journey) {
     const advance = playback(w, journey, metro);

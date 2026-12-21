@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 use super::*;
+#[path = "bay.rs"]
+mod bay;
 
 // Nine freight districts, each with up to four mobile fabrication rigs.
 // One crew erects a storey in 90 civic ticks if it can draw power and reach the site.
@@ -13,6 +15,7 @@ const CENTERS: usize = 20 + 4 * DISTRICTS * CREWS;
 const RECYCLED: usize = CENTERS + DISTRICTS * 2;
 const HOUSING: usize = RECYCLED + 1;
 const WORK: usize = HOUSING + 1;
+const SETTLEMENT: usize = WORK + 1;
 const DAWN: u32 = 1500;
 
 #[derive(Clone, Copy)]
@@ -26,6 +29,7 @@ pub(super) struct Civic {
     expand: bool,
     pressure: i32,
     demand: i32,
+    mobility: u32,
 }
 
 impl Civic {
@@ -40,6 +44,7 @@ impl Civic {
             expand: true,
             pressure: 0,
             demand: 75,
+            mobility: 0,
         }
     }
 }
@@ -52,6 +57,7 @@ pub(super) struct Urban {
     power: [i32; DISTRICTS],
     substations: [i32; DISTRICTS],
     pulse: [i32; 3],
+    bay: Option<bay::Settlement>,
 }
 
 pub(super) struct Parcel {
@@ -101,7 +107,11 @@ fn monuments(city: u32, sites: &[Site]) -> [(usize, i32, i32); 3] {
 
 impl Parcel {
     fn home(&self) -> bool {
-        matches!(self.style, 0 | 4)
+        matches!(self.style, 0 | 4 | 5 | 6 | 12 | 13)
+    }
+
+    fn factory(&self) -> bool {
+        matches!(self.style, 2 | 7 | 10)
     }
 
     fn roof(&self) -> i32 {
@@ -216,16 +226,18 @@ impl Parcel {
 
 impl W {
     pub fn city(seed: u32, shift: u32, city: u32) -> Self {
-        Self::city_version(seed, shift, city, false)
+        Self::city_version(seed, shift, city, 0)
     }
 
-    pub fn city_version(seed: u32, shift: u32, city: u32, metro: bool) -> Self {
-        let metro = metro && city == 3;
+    pub fn city_version(seed: u32, shift: u32, city: u32, version: u32) -> Self {
+        let metro = matches!(version, 1 | 2) && city == 3;
+        let spread = metro && version == 2;
         let city = city.clamp(1, 4);
         let mut w = W::blank(seed, shift.clamp(10, 11));
         w.town.civic = metro.then(Civic::start);
-        w.town.sites = geography::lay(&mut w, city, metro);
+        w.town.sites = geography::lay(&mut w, city, metro, spread);
         architecture::offshore(&mut w, city);
+        let bay = spread.then(|| bay::Settlement::start(&mut w));
         let start = w.town.sites[0];
         let end = w.town.sites[1];
         let truck = start.x - 40;
@@ -263,11 +275,12 @@ impl W {
         );
         let mut u = Urban {
             city,
-            report: vec![0; WORK + 1],
+            report: vec![0; SETTLEMENT + 8],
             power: [48; DISTRICTS],
+            bay,
             ..Default::default()
         };
-        u.layout(&mut w);
+        u.layout(&mut w, spread);
         w.plan_drains();
         w.plants(hash(seed as i32, 14, 319) >> 1);
         w.plant_gardens();
@@ -300,6 +313,7 @@ impl W {
         expand: u32,
         pressure: i32,
         demand: i32,
+        mobility: u32,
     ) {
         if let Some(c) = &mut self.town.civic {
             c.clock = c.clock.max(DAWN.saturating_add(elapsed));
@@ -309,6 +323,10 @@ impl W {
             c.expand = expand == 1;
             c.pressure = pressure.clamp(-100, 100);
             c.demand = demand.clamp(0, 100);
+            c.mobility = mobility.min(100);
+        }
+        if let (Some(c), Some(project)) = (self.town.civic, &self.town.urban.bay) {
+            self.town.urban.report[SETTLEMENT + 7] = project.blocker(self, c);
         }
     }
 
@@ -362,20 +380,68 @@ impl W {
     }
 }
 
+// Architectural families cluster by neighborhood. Keep the longest streets
+// lined with low houses and let the skyline concentrate at the two cores.
+fn neighborhood_style(grid: geography::Grid, seed: u32, limit: i32) -> (i32, u32) {
+    let i = (seed % 8) as usize;
+    let d = grid.district;
+    if grid.pitch.0 < 48 || grid.pitch.1 < 48 {
+        return (3, 13);
+    }
+    let style = if grid.infill {
+        match d {
+            0 => [6, 8, 8, 6, 12, 8, 10, 11],
+            1 => [5, 6, 7, 8, 5, 5, 12, 6],
+            2 => [6, 5, 5, 8, 8, 6, 11, 5],
+            7 => [5, 7, 7, 6, 10, 10, 8, 6],
+            _ => [5, 5, 5, 5, 5, 6, 8, 12],
+        }
+    } else {
+        match d {
+            0 if grid.extension => [6, 8, 8, 8, 9, 10, 11, 12],
+            0 => [8, 9, 9, 9, 11, 11, 11, 12],
+            1 => [6, 7, 8, 9, 9, 11, 12, 12],
+            2 => [5, 6, 6, 8, 8, 8, 11, 5],
+            4 if grid.extension => [8, 8, 8, 9, 10, 12, 8, 9],
+            4 => [6, 6, 8, 8, 8, 10, 12, 5],
+            7 | 8 => [5, 6, 6, 7, 7, 8, 10, 12],
+            _ => [5, 5, 5, 5, 5, 6, 8, 12],
+        }
+    }[i];
+    let cap = match style {
+        5 | 7 | 10 => 4,
+        6 | 8 => 7,
+        _ => 28,
+    };
+    let cap = if grid.infill {
+        cap.min(if d == 0 { 9 } else { 3 + ((seed >> 10) % 2) as i32 })
+    } else {
+        cap
+    };
+    (limit.min(cap), style)
+}
+
 impl Urban {
-    fn layout(&mut self, w: &mut W) {
+    fn layout(&mut self, w: &mut W, spread: bool) {
         let monuments = monuments(self.city, &w.town.sites);
         let metro = w.town.civic.is_some();
-        for (district, s, extension) in geography::grids(&w.town.sites, (w.n / 1024) as i32, metro) {
+        let scale = (w.n / 1024) as i32;
+        for g in geography::grids(&w.town.sites, scale, metro, spread) {
+            let (district, s, extension) = (g.district, g.site, g.extension);
             if !extension {
                 self.report[CENTERS + 2 * district] = s.x;
                 self.report[CENTERS + 2 * district + 1] = s.z;
             }
-            let (left, top) = if extension { (0, 0) } else { (-s.a, -s.b) };
-            for dx in (left + 24..s.a).step_by(48) {
-                for dz in (top + 24..s.b).step_by(48) {
+            let (left, top) = g.origin();
+            let (px, pz) = g.pitch;
+            for dx in (left + px / 2..s.a).step_by(px as usize) {
+                for dz in (top + pz / 2..s.b).step_by(pz as usize) {
                     let (x, z) = (s.x + dx, s.z + dz);
                     let y = if metro { w.ground(w.k(x, z)) / U } else { s.y };
+                    if spread && (x, z) == (624 * scale - 24, 368 * scale + 24) {
+                        architecture::ferry(w, x, y, z);
+                        continue;
+                    }
                     if let Some(id) = monuments.iter().position(|&p| !extension && p == (district, dx, dz)) {
                         architecture::landmark(w, self.city, id, x, y, z);
                         self.report[10 + 2 * id] = x;
@@ -389,18 +455,29 @@ impl Urban {
                     let block = hash(x, z, w.seed ^ self.city);
                     // A continuous commercial frontage along South Beach,
                     // the North Beach waterfront, and the Mission center.
-                    let frontage = metro
-                        && (extension
-                            || district == 0 && dz > 0
-                            || district == 2 && dx < 0
-                            || district == 4 && dx.abs() == 24 && dz.abs() == 24);
+                    let frontage = if spread {
+                        matches!(district, 0 | 2 | 4) || px < 48 || pz < 48
+                    } else {
+                        metro
+                            && (extension
+                                || district == 0 && dz > 0
+                                || district == 2 && dx < 0
+                                || district == 4 && dx.abs() == 24 && dz.abs() == 24)
+                    };
                     if !frontage && block % 13 == 0 {
                         w.garden(x - 6, y, z);
                         w.garden(x + 6, y, z);
                         continue;
                     }
-                    for a in [-8, 8] {
-                        for b in [-8, 8] {
+                    let offsets = |pitch| -> &'static [i32] {
+                        if pitch < 48 {
+                            &[0]
+                        } else {
+                            &[-8, 8]
+                        }
+                    };
+                    for &a in offsets(px) {
+                        for &b in offsets(pz) {
                             let (x, z) = (x + a, z + b);
                             let seed = hash(x, z, block);
                             // A low-rise frontage leaves room to drift across the
@@ -426,7 +503,7 @@ impl Urban {
                             let limit = if style == 2 { 4.min(limit) } else { limit };
                             // Step down toward the waterfront. Empty pads and later
                             // additions can rise above the original street profile.
-                            let built = frontage || (seed >> 20) % 10 < if district < 2 { 8 } else { 6 };
+                            let built = frontage || (seed >> 20) % 10 < if district < 2 || spread { 8 } else { 6 };
                             let edge = (35 * (dx + a).abs() / s.a).max(35 * (dz + b).abs() / s.b);
                             let height = if built && maximum > 12 {
                                 limit.min(maximum * (70 - edge) / 100)
@@ -462,6 +539,13 @@ impl Urban {
                             } else {
                                 (limit, style)
                             };
+                            let (limit, style) = if spread {
+                                neighborhood_style(g, seed, limit)
+                            } else {
+                                (limit, style)
+                            };
+                            let target = target.min(limit);
+                            let floors = floors.min(limit);
                             let p = Parcel {
                                 district,
                                 x,
@@ -499,6 +583,12 @@ impl Urban {
 impl Urban {
     fn schedule(&mut self, w: &mut W, clock: u32, annual: bool) {
         let civic = w.town.civic;
+        if let (Some(project), Some(c)) = (&mut self.bay, civic) {
+            if annual || clock % 180 == 0 {
+                project.build(w, &mut self.power, c, annual);
+            }
+            self.report[SETTLEMENT..].copy_from_slice(&project.report(w, c));
+        }
         let day = 1 + civic.map_or(clock, |_| clock - DAWN) / DAY;
         let season = day ^ civic.map_or(0, |c| c.years.rotate_left(16));
         let mut jobs = [0; DISTRICTS];
@@ -510,7 +600,7 @@ impl Urban {
             // Offices and fabrication floors attract residents. Additional
             // housing makes the next commercial project more attractive.
             jobs[p.district] += if p.home() { -p.floors } else { p.floors };
-            if p.style == 2 && p.capped {
+            if p.factory() && p.capped {
                 shops[p.district] += 1;
             }
         }
@@ -536,13 +626,17 @@ impl Urban {
             if let Some(c) = civic {
                 // A policy change can rezone an uncommitted lot. Once the
                 // crew starts pouring, the owner must finish the contract.
-                if p.floors == 0 && p.progress == 0 && p.style != 2 {
+                if p.floors == 0 && p.progress == 0 && !p.factory() {
                     let share = (c.housing + c.pressure / 4).clamp(0, 100);
-                    p.style = match ((p.seed % 100) < share as u32, p.limit >= 9) {
-                        (true, true) => 4,
-                        (true, false) => 0,
-                        (false, true) => 3,
-                        (false, false) => 1,
+                    p.style = match ((p.seed % 100) < share as u32, p.limit >= 9, p.style > 4) {
+                        (true, true, true) => 12,
+                        (true, false, true) => 5,
+                        (false, true, true) => 9,
+                        (false, false, true) => 8,
+                        (true, true, false) => 4,
+                        (true, false, false) => 0,
+                        (false, true, false) => 3,
+                        (false, false, false) => 1,
                     };
                 }
                 bias = ((c.housing - 50) * 2 + c.pressure / 2 + bias.clamp(-100, 100) / 3).clamp(-100, 100);
@@ -773,26 +867,90 @@ mod tests {
     }
 
     #[test]
+    fn peninsula_streets_hold_their_grade_at_both_map_sizes() {
+        for shift in [10, 11] {
+            let mut w = W::city_version(15497, shift, 3, 2);
+            let s = (w.n / 1024) as i32;
+            let streets = w.town.road.iter().filter(|v| (1..=6).contains(*v)).count();
+            let pads = w.town.urban.parcels.len();
+            let buildings = w.travel()[8];
+            let bricks = w.bricks.len();
+            assert_eq!(w.total(), w.ext);
+            assert!(streets >= 260_000 * (s * s) as usize);
+            assert!(pads >= 750 * (s * s) as usize);
+            assert!(buildings >= 620 * s * s);
+            assert!(bricks < if shift == 10 { 14 * 4096 } else { 30 * 4096 });
+            for r in &w.town.routes {
+                for &k in &r.line {
+                    let (x, z) = w.xz(k);
+                    for (a, b) in [(0, 0), (3, 0), (-3, 0), (0, 3), (0, -3)] {
+                        assert_eq!(w.route_blockage(w.k(x + a, z + b)), None, "blocked at {x},{z} {a},{b}");
+                    }
+                }
+                for pair in r.line.windows(2) {
+                    let (x, z) = w.xz(pair[0]);
+                    let climb = (w.ground(pair[0]) - w.ground(pair[1])).abs();
+                    assert!(climb <= U / 5, "grade {climb} at {x},{z}");
+                }
+            }
+            for p in &w.town.urban.parcels {
+                for a in [-7, 0, 7] {
+                    for b in [-7, 0, 7] {
+                        let k = w.k(p.x + a, p.z + b);
+                        assert_eq!(w.ground(k), p.y * U, "uneven pad {},{} at {a},{b}", p.x, p.z);
+                        assert!(w.road(k) >= 7, "intrusion at {},{}", p.x + a, p.z + b);
+                    }
+                }
+                if p.floors > 0 {
+                    assert!(p.sound(&w), "bad pier at {},{}", p.x, p.z);
+                }
+            }
+            assert_eq!(w.road(w.k(144 * s, 600 * s)), 0);
+            assert_eq!(w.pulse(), &[14, 14, 0]);
+            assert_eq!(
+                &w.urban_report()[SETTLEMENT..],
+                &[1, 680 * s, 70, 640 * s, 106, 0, 10, 0]
+            );
+            w.future(4);
+            assert_eq!(
+                &w.urban_report()[SETTLEMENT..],
+                &[4, 680 * s, 70, 640 * s, 166, 0, 16, 3]
+            );
+            w.civic(0, 75, 4, 1, 1, 35, 80, 100);
+            w.future(4);
+            assert_eq!(
+                &w.urban_report()[SETTLEMENT..],
+                &[8, 680 * s, 70, 640 * s, 242, 0, 0, 0]
+            );
+            assert_eq!(w.vox(682 * s, 242, 642 * s), 29);
+            assert_eq!(w.ground(w.k(701 * s, 640 * s)), 70 * U);
+            assert!(w.bricks.len() < if shift == 10 { 14 * 4096 } else { 30 * 4096 });
+            assert!(w.urban_report()[0] > 0);
+            assert_eq!(w.total(), w.ext);
+        }
+    }
+
+    #[test]
     fn crossing_two_shifts_and_switching_tempo_never_double_books_a_crew() {
         // 14 -> 30 crosses both the 15th and the 30th tick. A pause can
         // still deliver a policy change at an unchanged timestamp.
         let mut w = civic_block();
         for elapsed in [4, 8, 12, 13, 14, 30, 30] {
-            w.civic(elapsed, 100, 1, 0, 0, 0, 100);
+            w.civic(elapsed, 100, 1, 0, 0, 0, 100, 0);
             advance(&mut w, 1);
         }
         assert_eq!(w.town.urban.parcels[0].progress, 2);
         assert_eq!(w.clock(), DAWN + 30);
         assert_eq!(w.tick, DAWN + 7);
         for elapsed in [46, 62, 78, 90] {
-            w.civic(elapsed, 100, 1, 0, 0, 0, 100);
+            w.civic(elapsed, 100, 1, 0, 0, 0, 100, 0);
             advance(&mut w, 1);
         }
         assert_eq!(w.urban_report()[0], 1);
         assert_eq!(w.urban_report()[HOUSING], 1);
         assert_eq!(w.urban_report()[WORK], 0);
         assert_eq!(w.town.travel[13], 1);
-        w.civic(u32::MAX, u32::MAX, u32::MAX, 2, 2, i32::MAX, i32::MIN);
+        w.civic(u32::MAX, u32::MAX, u32::MAX, 2, 2, i32::MAX, i32::MIN, 0);
         advance(&mut w, 1);
         let c = w.town.civic.unwrap();
         assert_eq!((c.crews, c.housing, c.pressure, c.demand), (8, 100, 100, 0));
@@ -806,17 +964,17 @@ mod tests {
         let mut w = civic_block();
         w.town.depots[1].stock = 1;
         for i in 1..=4 {
-            w.civic(15 * i, 0, 8, 1, 0, -100, 100);
+            w.civic(15 * i, 0, 8, 1, 0, -100, 100, 0);
             advance(&mut w, 1);
         }
         assert_eq!(w.urban_report()[0], 0);
         assert_eq!(w.town.depots[1].stock, 2);
-        w.civic(75, 0, 8, 0, 1, -100, 100);
+        w.civic(75, 0, 8, 0, 1, -100, 100, 0);
         advance(&mut w, 1);
         assert_eq!(w.town.urban.parcels[0].progress, 2);
         w.put(128, 70, 128, 24);
         for i in 6..=8 {
-            w.civic(15 * i, 0, 8, 0, 1, -100, 100);
+            w.civic(15 * i, 0, 8, 0, 1, -100, 100, 0);
             advance(&mut w, 1);
         }
         assert_eq!(w.town.urban.substations[1], 1);
@@ -832,7 +990,7 @@ mod tests {
 
     #[test]
     fn bay_corridor_terraces_and_towers_survive_redevelopment() {
-        let mut w = W::city_version(15497, 10, 3, true);
+        let mut w = W::city_version(15497, 10, 3, 1);
         let centers = w.urban_report()[CENTERS..RECYCLED].to_vec();
         let monuments = w.urban_report()[10..19].to_vec();
         let initial = w.urban_report()[HOUSING] + w.urban_report()[WORK];
@@ -872,7 +1030,7 @@ mod tests {
         w.wat[plaza] = 0;
         w.storm = 0;
         for i in 1..=900 {
-            w.civic(i * 16, 75, 8, 1, 1, 30, 80);
+            w.civic(i * 16, 75, 8, 1, 1, 30, 80, 0);
             w.tick += 1;
             w.city_step();
             assert!(w.urban_report()[1] <= (DISTRICTS * CREWS) as i32);

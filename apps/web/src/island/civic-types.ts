@@ -34,6 +34,7 @@ export interface CivicEnv {
   power: number;
   storm: number;
   built: number;
+  bay?: number;
 }
 
 export interface CivicReport {
@@ -62,6 +63,7 @@ export interface CivicReport {
   lunar?: number;
   flocks?: { district: number; pulse: number; spacing: number; battery: number; role?: number; members?: number }[];
   taxis: number;
+  taxiShifts?: number;
   fog: boolean;
   pressure: number;
   demand: number;
