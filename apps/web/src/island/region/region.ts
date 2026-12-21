@@ -47,7 +47,8 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const title=document.title;
   const params=new URLSearchParams(location.search);
   const start=parsePoint((params.get("lat")??"")+","+(params.get("lon")??""));
-  const bayFirst=!start && params.get("city")==="san-francisco" && params.get("map")!=="earth";
+  const inBay=(p:Position)=>Math.abs(p.lon+122.4)<.82 && Math.abs(p.lat-37.8)<.8;
+  const bayFirst=start?inBay(start):params.get("city")==="san-francisco" && params.get("map")!=="earth";
   const loadBay=()=>Promise.all([Terrain.load(),Buildings.load(),Roads.load()] as const);
   const initial=bayFirst?await loadBay():await loadRelief();
   const weather=new Weather();
@@ -188,7 +189,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   }
   async function travel(p:Position,range=485,name=""){
     if(list.open)list.close();
-    if(Math.abs(p.lon+122.4)<.82 && Math.abs(p.lat-37.8)<.8){
+    if(inBay(p)){
       backToBay(()=>{const {x,z}=project(p.lon,p.lat);jump(x,z,range);});
       return;
     }
@@ -326,7 +327,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   find.oninput=results;
   find.onkeydown=e=>{if(e.key==="Enter") rows[0]?.click();};
   node("places").onclick=()=>search(false);
-  node("firms").onclick=()=>world?backToBay(()=>{visit(visits[0]!);search(true);}):search(true);
+  node("firms").onclick=()=>world||globe.active?backToBay(()=>{visit(visits[0]!);search(true);}):search(true);
   node("list-close").onclick=()=>list.close();
   node("event-close").onclick=()=>menu.close();
   node("hazards").onclick=()=>menu.showModal();
@@ -474,12 +475,12 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   }
   const direction=new T.Vector3(-.75,1,.55);
   const overcast=new T.Color(0x9caeb9);
-  if(bayFirst)visit(visits[0]!);
+  if(start)await travel(start);
+  else if(bayFirst)visit(visits[0]!);
   else{
     loadBook();
     const selected=highlights.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
-    if(start)await travel(start);
-    else if(selected)await travel(selected,selected.range,selected.name);
+    if(selected)await travel(selected,selected.range,selected.name);
     else await showGlobe();
   }
   activate(false);

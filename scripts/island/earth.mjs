@@ -165,6 +165,30 @@ async function run(width,height) {
     await wait(()=>!window.island.region.city.world && !window.island.region.city.pending);
     await frame("bay");
     assert.equal(await page.locator("#osm").isVisible(),false);
+    // A fresh coordinate link must finish loading the Bay survey before
+    // the Workshop activates the regional canvas.
+    if (!touch) {
+      const direct=new URL(url.href);
+      direct.searchParams.set("lat","37.77625");
+      direct.searchParams.set("lon","-122.4327");
+      await page.goto(direct.href);
+      await wait(()=>document.body.matches(".regional.ready") && window.island.region.active);
+      const {global,x,z}=await page.evaluate(()=>{
+        const {controls,city}=window.island.region;
+        return {global:!!city.world,x:controls.x,z:controls.z};
+      });
+      assert.equal(global,false);
+      assert.ok(Math.abs(x+2881)<10 && Math.abs(z-2636)<10);
+      await frame("direct");
+      await click("#globe");
+      await wait(()=>document.body.matches(".globe"));
+      await page.keyboard.press("c");
+      await wait(()=>document.querySelector("#gazetteer").open);
+      await page.locator("#find-place").fill("Salesforce");
+      await page.locator("#region-list button").first().click();
+      await wait(()=>!document.body.matches(".globe") && !document.querySelector("#gazetteer").open);
+      assert.ok(await page.evaluate(()=>window.island.region.controls.range<40));
+    }
     assert.deepEqual(errors,[]);
     console.log(width,"San Juan recovered",rebuilt,"structures and returned to San Francisco");
   } catch (error) {
