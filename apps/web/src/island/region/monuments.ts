@@ -4,6 +4,7 @@
 import type { Building } from "./buildings";
 import {frame,type Blocks,type Point} from "./mesh";
 import {roomCode} from "./room-lights";
+import {beacon} from "./night-buildings";
 
 const tau=2*Math.PI;
 
@@ -128,6 +129,7 @@ function pearl(b:Blocks,x:number,y:number,z:number,detail:number) {
     band(354+j*9.5,r,354+(j+1)*9.5,j===11?0:r,j%2?cranberry:silver);
   }
   band(411,2.45,411,1.25,silver);
+  beacon(b,[x,y+468,z],468);
 }
 
 // https://www.toureiffel.paris/en/the-monument/key-figures
@@ -207,6 +209,7 @@ function eiffel(b:Blocks,x:number,y:number,z:number,detail:number) {
   ring(b,x,z,y+286,4.4,y+295,2.6,brown,12);
   ring(b,x,z,y+295,2.6,y+305,1.7,gold,12);
   ring(b,x,z,y+305,1.7,y+330,0,0xbeb6ad,8);
+  beacon(b,p(0,330,0),330);
 }
 
 // Vertices from the DataSF outlines give the street axes of both halls.

@@ -72,5 +72,9 @@ export const roadSurface = `
         smoothstep(w-fw.x*.5,w+fw.x*.5,d));
     }
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.862,.895),dusting*.72);
+    if(night>.005 && streetGrid.z>0.){
+      vec3 beam=poolOfLight(sitePosition);
+      totalEmissiveRadiance+=beam*night*(.04+diffuseColor.rgb*.46);
+    }
   }
 `;

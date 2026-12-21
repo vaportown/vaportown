@@ -8,7 +8,7 @@ import type { TerrainSource } from "./terrain";
 
 export type VesselKind="cargo"|"ferry"|"sail";
 export interface VesselPose {
-  id:number; kind:VesselKind; x:number; y:number; z:number; yaw:number; speed:number;
+  id:number; kind:VesselKind; x:number; y:number; z:number; yaw:number; speed:number; moored:boolean;
 }
 
 // Simplified circuits for the simulation. The charted portion of each
@@ -88,7 +88,9 @@ function circuit(kind:VesselKind,period:number,cruise:number,phases:number[],fix
     const progress=(lo+t*(a.speed+speed)/(a.speed+b.speed))/count;
     const {x,z}=curve.getPoint(progress);
     const tangent=curve.getTangent(progress);
-    return {x,z,yaw:Math.atan2(tangent.x,tangent.z),speed:speed*ratio};
+    // Only the scheduled time alongside counts as moored. A vessel making
+    // little or no way on the crossing still shows its running lights.
+    return {x,z,yaw:Math.atan2(tangent.x,tangent.z),speed:speed*ratio,moored:at<a.depart};
   }
   return {kind,phases,position};
 }

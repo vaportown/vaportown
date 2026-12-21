@@ -3,6 +3,8 @@
 
 import * as THREE from "three";
 import {Signals} from "./signals";
+import { streetLamps } from "./street-lamps";
+import {VehicleLights,headlight,stoplight} from "./vehicle-lights";
 import {matchDirections} from "./directions";
 import { dimensions, extraParts, maxParts, vehicle, vehicleBody, type Vehicle } from "./vehicles";
 import {caution,type Mobility} from "./mobility";
@@ -156,6 +158,7 @@ function furnish(b:Blocks,path:RoadPath,t:Terrain,detail:number,signs:THREE.Grou
   clear?:(x:number,z:number)=>boolean, biome?:string) {
   const r=path.start.arm.road;
   if(!detail || !sidewalk(r) || path.length<24) return;
+  streetLamps(b,path,t,clear);
   const {start,end,length}=path;
   const at=(s:number,side:number,lift=0) => point(r,t,path.at(s),side,lift);
   const w=r.width/2, seed=hash(r.x1,r.z1);
@@ -233,6 +236,7 @@ interface Actor {
   leg: Leg;
   previous?: Leg;
   pace?: number;
+  brakeHold?:number;
   u:number;
   v:number;
   walk: boolean;
@@ -264,6 +268,7 @@ export class Traffic extends THREE.Group {
     new THREE.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2),new THREE.MeshLambertMaterial(),closeCars*8);
   private readonly lamps = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial(),capacity*4);
+  readonly lights=new VehicleLights(capacity);
   private readonly transform = new THREE.Object3D();
   private readonly color = new THREE.Color();
   private readonly routes = new Map<number, Leg[]>();
@@ -309,6 +314,7 @@ export class Traffic extends THREE.Group {
     this.lamps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.lamps.frustumCulled = false;
     this.lamps.count = 0;
+    this.lamps.add(this.lights);
     this.add(this.parts,this.lamps,this.people.near,this.people.far,this.signals);
   }
 
@@ -325,6 +331,7 @@ export class Traffic extends THREE.Group {
     this.routes.clear();
     this.lanes.clear();
     this.parts.count=this.lamps.count=this.wheels.count=0;
+    this.lights.begin();
   }
   private refresh(x: number, z: number) {
     this.cx = x;
@@ -515,7 +522,15 @@ export class Traffic extends THREE.Group {
       remaining=Math.max(0,a.leg.length-margin-a.distance);
       cruise=Math.min(cruise,Math.sqrt(1+5*remaining));
     }
+    const previous=a.pace??a.speed;
     if(dt>0 || a.pace===undefined)a.pace=this.signals.speed(a,dt,cruise*scale,l=>this.next(l,a.walk));
+    if(!a.walk && dt>0){
+      // Use actual travel, including the last few centimetres allowed by
+      // the queue or road end. A short hold prevents pulse-width flicker.
+      const pace=Math.min(a.pace,remaining/dt);
+      a.brakeHold=pace<.12 || previous-pace>.55*dt?.22:
+        pace>previous+.2*dt?0:Math.max(0,(a.brakeHold??0)-dt);
+    }
     const step=a.pace*dt;
     a.distance+=Math.min(step,remaining);
     if(step>=remaining && this.turn(a,dt,margin))return;
@@ -581,23 +596,38 @@ export class Traffic extends THREE.Group {
     const yaw = -Math.atan2(v,u);
     const slope=(dx:number,dz:number) => (this.carHeight(a.leg,a.x+dx,a.z+dz)
       -this.carHeight(a.leg,a.x-dx,a.z-dz))/(2*Math.hypot(dx,dz));
-    const kind=a.kind!,{axle}=dimensions(kind);
+    const kind=a.kind!,{axle,length,width}=dimensions(kind);
+    const braking=(a.brakeHold??0)>0;
     const grade=slope(u*axle,v*axle);
     const bank=slope(-v*.81,u*.81);
     const pitch=Math.atan(grade), roll=-Math.atan(bank);
     const box = (along:number,h:number,side:number,w:number,height:number,d:number,ink:number,
-      mesh:THREE.InstancedMesh=this.parts) => {
+      mesh:THREE.InstancedMesh=this.parts,intensity=1) => {
       const i = mesh.count++;
       this.transform.position.set(a.x+u*along-v*side,y+h+grade*along+bank*side,a.z+v*along+u*side);
       this.transform.rotation.set(roll,yaw,pitch,"YZX");
       this.transform.scale.set(w,height,d);
       this.transform.updateMatrix();
       mesh.setMatrixAt(i,this.transform.matrix);
-      mesh.setColorAt(i,this.color.setHex(ink));
+      mesh.setColorAt(i,this.color.setHex(ink).multiplyScalar(intensity));
     };
     vehicleBody(kind,a.ink,box,
-      (along,h,side,w,height,d,ink)=>box(along,h,side,w,height,d,ink,this.lamps),
+      (along,h,side,w,height,d,ink)=>{
+        const front=along>0,sign=front?1:-1;
+        box(along,h,side,w,height,d,!front && braking?stoplight:ink,this.lamps,
+          front?1:braking?2.6:1-.68*this.lights.level);
+        const {x,y,z}=this.transform.position;
+        this.lights.glows.addLens(x+sign*u*.084,y,z+sign*v*.084,sign*u,sign*v,
+          front?1.14:braking?.91:.57,front?headlight:stoplight,front?.8:braking?1.1:.41);
+      },
       close?(along,h,side,w,height,d,ink)=>box(along,h,side,w,height,d,ink,this.wheels):undefined);
+    if(!this.lights.visible)return;
+    const left=a.leg.length-a.distance-length*.5;
+    const reach=left>13 || this.next(a.leg,false)?13:Math.max(0,left+1);
+    if(reach>1 && !a.turning)this.lights.pools.paint(a.x,y,a.z,u,v,grade,bank,
+      length*.5,reach,width*.33,headlight,.27*Math.min(1,reach/4),
+      s=>this.carHeight(a.leg,a.x+u*s,a.z+v*s));
+    if(braking)this.lights.pools.paint(a.x,y,a.z,u,v,grade,bank,-length*.5,-2.2,width*.33,stoplight,.19);
   }
 
   // Survey widths can put the pavement under a facade. Test nearby
@@ -662,6 +692,7 @@ export class Traffic extends THREE.Group {
   update(x: number, z: number, range: number, seconds: number, night=0,
     terraces:readonly Terrace[]=[],rain=0) {
     this.visible = range < 1300;
+    this.lights.begin(this.visible?night:0);
     if (!this.visible) return;
     if (this.moved(x,z) || seconds >= this.refill || seconds < this.last) {
       this.refresh(x,z);
@@ -682,11 +713,12 @@ export class Traffic extends THREE.Group {
     for(const a of this.walkers)this.pedestrian(a,dt,night);
     this.people.finish();
     this.parts.count=this.lamps.count=this.wheels.count=0;
-    this.lamps.material.color.setScalar(.47+night*2.55);
+    this.lamps.material.color.setScalar(.47+night*1.54);
     for(const a of this.actors){
       this.advance(a,dt);
       this.draw(a,range<185 && (a.x-x)**2+(a.z-z)**2<112**2 && this.wheels.count<closeCars*8);
     }
+    this.lights.finish();
     for(const mesh of [this.parts,this.lamps,this.wheels]){
       for(const buffer of [mesh.instanceMatrix,mesh.instanceColor]){
         if(!buffer || !mesh.count)continue;

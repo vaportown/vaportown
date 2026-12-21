@@ -7,6 +7,7 @@ import { groundDistanceSquared, type Building, type BuildingsSource } from "./bu
 import { hash } from "./districts";
 import { People } from "./people";
 import { level } from "./road-mesh";
+import { VehicleLights,headlight,stoplight } from "./vehicle-lights";
 import { RoadNetwork, pavement, sidewalk, type RoadPath } from "./road-surface";
 import type { Road, RoadsSource } from "./roads";
 import type { TerrainSource } from "./terrain";
@@ -241,7 +242,9 @@ function position(ride:Ride,seconds:number,index:number,count:number){
   const pace=ramp?blend(slow,speed,clamp(edge/ramp)):speed;
   const coverage=through?T.MathUtils.smoothstep(edge,0,.47):1;
   const arrival=through?Math.floor(clock/period):0;
-  return {x,y,z,u:cos(heading),v:sin(heading),travel,pace,coverage,arrival,slope:slope*dir*cos(turn),curve};
+  return {x,y,z,u:cos(heading),v:sin(heading),travel,pace,coverage,arrival,slope:slope*dir*cos(turn),curve,
+    bank:blend(a.bank,b.bank,t)*dir*cos(turn),braking:both && local>=duration-ramp,
+    ahead:loop?Infinity:lengthInUse-leg};
 }
 
 type Sample=NonNullable<ReturnType<typeof position>>;
@@ -281,11 +284,13 @@ export class ActiveTravel extends T.Group {
   paths?:(x:number,z:number,radius:number)=>readonly TravelPath[];
   deck?:Deck;
   readonly runners=new People();
+  readonly lights=new VehicleLights(maxBikes);
   readonly tires=batch(new T.TorusGeometry(.324,.025,5,20),maxBikes*2);
   readonly parts=batch(new T.CapsuleGeometry(.5,.7,1,6).scale(1,1/1.7,1),maxBikes*48);
   readonly surface=new T.Mesh(new T.BufferGeometry(),new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}));
   private coverage=1;
   private frame=new T.Matrix4();
+  private lens=new T.Vector3();
   private localMatrix=new T.Matrix4();
   private angles=new T.Euler();
   private ink=new T.Color();
@@ -296,7 +301,7 @@ export class ActiveTravel extends T.Group {
     super();
     this.surface.receiveShadow=true;
     this.surface.visible=false;
-    this.add(this.surface,this.tires,this.parts,this.runners.near,this.runners.far);
+    this.add(this.surface,this.tires,this.parts,this.runners.near,this.runners.far,this.lights);
   }
 
   invalidate(){this.cx=Infinity;}
@@ -305,6 +310,7 @@ export class ActiveTravel extends T.Group {
     this.invalidate();
     this.routes=[];
     this.runners.reset();
+    this.lights.begin();
     this.tires.count=this.parts.count=0;
     this.surface.visible=this.visible=false;
   }
@@ -345,6 +351,7 @@ export class ActiveTravel extends T.Group {
 
   update(x:number,z:number,range:number,seconds:number,night=0,rain=0){
     this.visible=range<980 && range>0 && seconds>=0 && Number.isFinite(x+z+range+seconds+night+rain);
+    this.lights.begin(this.visible && range<530?night:0);
     this.tires.count=this.parts.count=0;
     this.runners.begin(x,z,range,seconds,night,rain);
     if(!this.visible)return;
@@ -376,6 +383,7 @@ export class ActiveTravel extends T.Group {
       }
     }
     this.runners.finish();
+    this.lights.finish();
     for(const mesh of [this.tires,this.parts])if(mesh.count)for(const a of [mesh.instanceMatrix,mesh.instanceColor!,mesh.geometry.getAttribute("coverage") as T.InstancedBufferAttribute]){
       a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true;
     }
@@ -455,8 +463,19 @@ export class ActiveTravel extends T.Group {
     this.piece(shoulder+.098,hip+.665,0,.319,.164,.257,seed<.5?0xf1e7de:0x28344a,.13);
     if(near){
       this.piece(shoulder+.226,hip+.602,0,.055,.064,.205,0x262e38);
-      this.piece(-.035,.788,0,.044,.086,.047,0xc52d30);
+      this.piece(-.327,.845,0,.044,.086,.047,0xc52d30);
       this.piece(.465,1.035,0,.058,.068,.068,0xffeca2);
+    }
+    if(this.lights.visible){
+      const {glows,pools}=this.lights;
+      const front=this.lens.set(.505,1.035,0).applyMatrix4(this.frame);
+      glows.addLens(front.x,front.y,front.z,p.u,p.v,.57,headlight,1.16*p.coverage);
+      const rear=this.lens.set(-.362,.845,0).applyMatrix4(this.frame);
+      glows.addLens(rear.x,rear.y,rear.z,-p.u,-p.v,p.braking?.49:.36,stoplight,
+        (p.braking?1.15:.72)*p.coverage);
+      const reach=Math.min(5.3,p.ahead+.55);
+      pools.paint(p.x,p.y,p.z,p.u,p.v,p.slope,p.bank,.56,reach,0,headlight,
+        .21*p.coverage*Math.min(1,reach/2.7));
     }
   }
 }

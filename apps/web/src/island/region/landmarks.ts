@@ -3,6 +3,8 @@
 
 import * as T from "three";
 import { project } from "./coordinates";
+import { roomCode } from "./room-lights";
+import { beacon, type BuildingLights, type BuildingLight } from "./night-buildings";
 import { Blocks, frame, masonry, type Point } from "./mesh";
 
 type Sample = (x: number, z: number) => number;
@@ -93,6 +95,21 @@ const east = alignment([
   [-122.328223,37.821945],
 ], s => 57 + 12*Math.sin(Math.PI/2 * Math.min(1,s/860)) - 65*Math.max(0,(s-860)/2740)**1.35);
 
+// Map tiles also contain the suspension towers and central anchorage
+// as building polygons, including split fragments on either side of a
+// deck. These locations are far from the approach buildings on land.
+// Arc distances in metres from the centreline origin, in order from
+// anchorage to tower, tower, and anchorage. The two chains share a pier.
+// Fit the western alignment to the five OpenStreetMap support footprints.
+const gateChain=[[140,483,1763,2106]] as const;
+const bayChains=[[0,284,988,1368],[1368,1746,2450,2804]] as const;
+const supports=[...gateChain.flatMap(([,a,c])=>[gate.pose(a),gate.pose(c)]),
+  ...bayChains.flatMap(([,a,c])=>[west.pose(a),west.pose(c)]),
+  west.pose(bayChains[1][0]),east.pose(855)];
+export function bridgeSupport(x:number,z:number){
+  return supports.some(p=>(x-p.x)**2+(z-p.z)**2<55**2);
+}
+
 export function deckHeight(name: string,x: number,z: number): number | undefined {
   if (name === "Golden Gate Bridge") return gate.height(x,z,17);
   if (name === "Bay Bridge") return west.height(x,z,17) ?? east.height(x,z,40);
@@ -170,6 +187,7 @@ function tower(b: Blocks, path: Span, s: number) {
     }
     f.box(0,top,a,8,1.3,5,red ? 0x9f3827 : 0xd0d7dc);
     f.box(0,top+1.3,a,1,1.2,1,0xff6335);
+    beacon(b,f.at(0,top+2.5,a),red?227:160);
   }
   f.box(0,y-14,0,12,4,34,ink);
   const panels=red ? 4 : 3;
@@ -202,15 +220,15 @@ function cables(b: Blocks, path: Span, start: number, end: number, anchor: "left
 function suspension(b: Blocks,path: Span) {
   deck(b,path);
   const red=path===gate;
-  for (const origin of red ? [140] : [64,1476]) {
-    const a=origin+(red ? 343 : 354), c=a+(red ? 1280 : 704), end=c+(a-origin);
+  const chains=red?gateChain:bayChains;
+  for (const [origin,a,c,end] of chains) {
     tower(b,path,a);
     tower(b,path,c);
     cables(b,path,origin,a,"left");
     cables(b,path,a,c,"both");
     cables(b,path,c,end,"right");
   }
-  for (const s of red ? [140,2106] : [64,1476,2888]) {
+  for (const s of [chains[0][0],...chains.map(chain=>chain[3])]) {
     const {x,z,u,v}=path.pose(s), h=path.elevation(s);
     const f=frame(b,x,0,z,u,v);
     f.box(0,-5,0,36,h-4,33,sandstone);
@@ -227,6 +245,7 @@ function skyway(b: Blocks) {
     beam(b,tower.at(a*6,9,d*5),tower.at(a*2,160,d*2),3.8,pearl);
   }
   tower.box(0,159,0,10,2,10,pearl);
+  beacon(b,tower.at(0,161,0),160);
   for (let y=18;y<155;y+=14) tower.box(0,y,0,14-y/25,1,12-y/35,pearl);
   cables(b,east,675,855,"left");
   cables(b,east,855,1240,"right");
@@ -249,6 +268,8 @@ function pyramid(b: Blocks, sample: Sample) {
   const {x,z}=project(-122.402777,37.795174);
   const y=sample(x,z), u=Math.cos(0.165), v=-Math.sin(0.165);
   const f=frame(b,x,y,z,u,v), shell=0xf5e7d1, rib=0xd4c3ae;
+  const home={id:687,x,z,height:259};
+  b.paint(home,0,roomCode(home,"highrise",true));
   f.box(0,-3,0,53,3.5,53,0xc3b4a3);
   f.box(0,0,0,32,15,32,0x646c6f,true);
   const radius=(h: number) => 26.5*(259-h)/244;
@@ -269,7 +290,7 @@ function pyramid(b: Blocks, sample: Sample) {
         shell,Math.round((l+r)/2.25),4,i*4);
     }
     const d=radius(196);
-    b.triangle(side.at(-d,196,d),side.at(0,259,0),side.at(d,196,d),0xf0ede5);
+    b.crown(side.at(-d,196,d),side.at(0,259,0),side.at(d,196,d),undefined,0xf0ede5);
     beam(b,side.at(-26.5,15,26.5),side.at(-d,196,d),0.85,rib);
     for (let k=-2;k<=2;k++) beam(b,side.at(k*2.9,196,d),side.at(0,258,0),0.35,0xd5cfbe);
   }
@@ -279,6 +300,7 @@ function pyramid(b: Blocks, sample: Sample) {
     f.box(18.8*side,73,0,0.25,98,2,0x989d9d);
   }
   f.box(0,258,0,0.8,1,0.8,0xff9459);
+  beacon(b,f.at(0,259,0),687);
 }
 
 // https://www.sutrotower.com/about
@@ -304,6 +326,7 @@ function sutro(b: Blocks,sample: Sample) {
       beam(b,leg(j,c),leg(j+1,a),0.9,ink);
     }
     const tip=leg(j,228);
+    beacon(b,[tip[0],ground+298,tip[2]],298);
     b.box(tip[0],ground+226,tip[2],8,4,8,white);
     for (let i=0;i<7;i++) {
       const size=2.6-i*0.3;
@@ -317,11 +340,13 @@ function sutro(b: Blocks,sample: Sample) {
 }
 
 /** Each structure has a single indexed draw and an independent culling volume. */
-export function landmarks(sample: Sample): T.Group {
+export function landmarks(sample: Sample,lights?:BuildingLights): T.Group {
+  const fixtures:BuildingLight[]=[];
   const group=new T.Group(), surface=masonry();
   function add(name: string, build: (b: Blocks) => void) {
     const blocks=new Blocks();
     build(blocks);
+    fixtures.push(...blocks.lights);
     const mesh=new T.Mesh(blocks.geometry(),surface);
     mesh.name=name;
     group.add(mesh);
@@ -331,5 +356,6 @@ export function landmarks(sample: Sample): T.Group {
   add("Bay Bridge east span",skyway);
   add("Transamerica Pyramid",b => pyramid(b,sample));
   add("Sutro Tower",b => sutro(b,sample));
+  lights?.setTile("landmarks",fixtures);
   return group;
 }

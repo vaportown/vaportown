@@ -4,6 +4,7 @@
 import { ShapeUtils, Vector2 } from "three";
 import { roomCode } from "./room-lights";
 import { elevation } from "./facades";
+import { balcony } from "./night-buildings";
 import { coping, fittings, gable, mappedRoof, storeys } from "./roofscape";
 import { rooftop } from "./rooftops";
 import type { Building } from "./buildings";
@@ -113,13 +114,15 @@ export function core(home:Building) {
   return inside ? Math.sqrt(d) : 0;
 }
 
+const lampSeed=(id:number)=>Math.floor(hash(id%65536,Math.floor(id/65536),56)*256);
+
 // Shared extrusion keeps exterior and courtyard walls fixed across detail levels.
 export function shell(b:Blocks,home:Building,base:number,top:number,wall:number,cap:number,
   stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0,owner=home,style:Style="apartment",gableRoof?:ReturnType<typeof gable>|{cap:()=>void}) {
   const building=owner.id;
   // Deep plinths keep the uphill and downhill corners seated.
   const plinth=Math.min(12,.4+.21*Math.max(home.maxX-home.minX,home.maxZ-home.minZ));
-  const lamps=Math.floor(hash(building%65536,Math.floor(building/65536),56)*256);
+  const lamps=lampSeed(building);
   b.paint(home,core(home),roomCode(owner,style,grounded));
   let roofU=1,roofV=0,longest=0;
   for(const ring of [p,...(home.holes ?? [])]) {
@@ -316,6 +319,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
         box(a,level,.45,3,.19,1.12,trim);
         box(a,level+.2,.89,2.94,.78,.12,r>.55?0x7f9ca2:0xbaac94);
         box(a,level+.98,.89,3,.08,.14,0x323e48);
+        balcony(b,home.id,j*10+i,at,a,level+1.04,.986,3);
       }
     }
   } else if(kind==="victorian" || (kind==="stucco" && r>.42)) {
@@ -325,7 +329,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
     const first=kind==="stucco" && stories>1 ? Math.min(2.55,eave/stories) : .44;
     const section=Math.max(1,stories-(first>1 ? 1 : 0)), floor=(eave-first)/section;
     const corners=[[-.5,.05],[-.23,.94],[.23,.94],[.5,.05]] as const;
-    const ink=row ? 0xffedcc : trim;
+    const ink=row ? 0xffedcc : trim,lamps=lampSeed(home.id);
     for(let i=0;i<3;i++) {
       const [l,d1]=corners[i]!, [r,d2]=corners[i+1]!;
       const dx=(r-l)*bay,dz=d2-d1,len=Math.hypot(dx,dz);
@@ -336,7 +340,9 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
       for(let j=0;j<section;j++) {
         const h=first+j*floor;
         panel(.06,.94,h+floor*.16,floor*.76,-.035,ink);
-        panel(.13,.87,h+floor*.21,floor*.65,-.06,0x355364);
+        const sill=h+floor*.21,top=h+floor*.86;
+        b.pane(face(.13,sill,-.06),face(.13,top,-.06),face(.87,top,-.06),face(.87,sill,-.06),
+          0x355364,0,j+stories-section,lamps);
         if(detail===2 || row) {
           panel(.11,.89,h+floor*.53,.055,-.08,ink);
           panel(0,1,h+.1,.13,-.09,accent);
@@ -355,8 +361,10 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
         for(let j=1;j<section;j++) {
           const level=first+j*floor;
           box(-w*.3,level+.45,.15,1.35,1.95,.18,ink);
-          box(-w*.3,level+.55,.26,1.1,1.67,.09,0x416273);
-          box(-w*.3,level+1.45,.32,1.15,.07,.08,ink);
+          const left=-w*.3-.55,right=-w*.3+.55,sill=level+.55,top=level+2.22;
+          b.pane(at(left,sill,.265),at(left,top,.265),at(right,top,.265),at(right,sill,.265),
+            0x416273,1,j,lamps);
+          box(-w*.3,level+1.45,.292,1.15,.07,.08,ink);
           box(-w*.3,level+2.37,.2,1.58,.17,.45,accent);
         }
       }

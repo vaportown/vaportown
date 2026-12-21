@@ -136,6 +136,7 @@ export class WorldMap {
   readonly district=new Neighborhoods();
   readonly mobility=new Mobility();
   private venues=new Index<Venue>();
+  readonly lighthouses:Venue[]=[];
   private lots=new Index<Building>();
   private vectors=new Map<number,{mask:Uint8Array|undefined;data:Vector}>();
   private inflight=new Map<string,AbortController>();
@@ -210,6 +211,7 @@ export class WorldMap {
     this.streets.clear();
     this.lots.clear();
     this.venues.clear();
+    this.lighthouses.length=0;
     this.lastX=NaN;
     this.revision++;
   }
@@ -290,6 +292,7 @@ export class WorldMap {
           this.streets.clear();
           this.lots.clear();
           this.venues.clear();
+          this.lighthouses.length=0;
           for(const entry of this.vectors.values()) this.insert(entry.data);
         }else this.insert(data);
       }else await this.relief!.load(t.zoom,t.x,t.y,signal);
@@ -307,7 +310,10 @@ export class WorldMap {
   }
   get chartReady(){return this.wanted.every(t=>!t.wide||this.loaded(t));}
   private insert(data:Vector){
-    for(const v of data.venues)this.venues.add(v,{minX:v.x,maxX:v.x,minZ:v.z,maxZ:v.z});
+    for(const v of data.venues){
+      this.venues.add(v,{minX:v.x,maxX:v.x,minZ:v.z,maxZ:v.z});
+      if(v.kind==="lighthouse" && !v.inside)this.lighthouses.push(v);
+    }
     for(const b of data.buildings) this.lots.add(b,b,b.id);
     for(const r of data.roads) this.streets.add(r,{minX:r.x1,maxX:r.x2,minZ:Math.min(r.z1,r.z2),maxZ:Math.max(r.z1,r.z2)});
   }

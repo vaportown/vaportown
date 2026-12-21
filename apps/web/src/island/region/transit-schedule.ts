@@ -9,7 +9,7 @@
 // scripts/island/region/transit.py generates the compressed offline asset.
 type Path=[string,number[]];
 type Schedule={start:string;days:number[];paths:Path[];profiles:number[][];departures:number[][]};
-export type Bus={x:number;z:number;u:number;v:number;label:string;doors:boolean};
+export type Bus={x:number;z:number;u:number;v:number;label:string;doors:boolean;braking:boolean};
 
 const day=86400000;
 const pacific=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Los_Angeles",
@@ -81,7 +81,7 @@ function position(line:number[],p:number[],t:number){
   const a=point(line,s-34),b=point(line,s+34),d=Math.hypot(b.x-a.x,b.z-a.z);
   if(d<.1)return;
   const u=(b.x-a.x)/d,v=(b.z-a.z)/d;
-  return {x:(a.x+b.x)/2-v*1.48,z:(a.z+b.z)/2+u*1.48,u,v,doors:f===0};
+  return {x:(a.x+b.x)/2-v*1.48,z:(a.z+b.z)/2+u*1.48,u,v,doors:f===0,braking:f===0 || f>1-ramp};
 }
 
 export class Timetable {

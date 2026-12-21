@@ -404,7 +404,7 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
         const name=clean(props.name,90)||clean(props.name_int,90)||clean(props.name_en,90);
         const kind=clean(props.class,48),sub=clean(props.subclass,48);
         const use=key==="poi"?useOf(kind,sub):"landmark";
-        if(!use || (!name && (key!=="poi" || use==="landmark" || use==="park" && sub==="garden")))continue;
+        if(!use || (!name && (key!=="poi" || use==="landmark" && (sub||kind)!=="lighthouse" || use==="park" && sub==="garden")))continue;
         const pos=feature.loadGeometry()[0]?.[0];
         if(!pos || pos.x<0 || pos.y<0 || pos.x>=edge || pos.y>=edge)continue;
         const v:Venue={...at(pos.x,pos.y),name,use,kind:(sub||kind||key).replaceAll("_"," ")};

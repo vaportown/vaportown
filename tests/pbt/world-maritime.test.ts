@@ -31,6 +31,7 @@ test("a full Bay circuit stays on surveyed water, under the bridges, and clear o
       assert.ok(p.speed>=0 && p.speed<={cargo:7.71,ferry:16,sail:4}[p.kind]);
       assert.ok(Number.isFinite(p.x+p.z+p.yaw) && p.y===-1.7);
       if(p.kind==="ferry" && p.speed===0)stopped=true;
+      assert.equal(p.moored,p.kind==="ferry" && p.speed===0);
       for(const q of poses)if(q.id<p.id){
         assert.ok((p.x-q.x)**2+(p.z-q.z)**2>((size.length+marineSize[q.kind].length)*.5+8)**2);
       }

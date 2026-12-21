@@ -3,9 +3,11 @@
 
 import * as T from "three";
 import { hash } from "./districts";
+import type { BuildingLight } from "./night-buildings";
 import type { Building } from "./buildings";
 import { Neighbors } from "./facades";
 import { buildingSurface, grain, materialFunctions, materialVaryings } from "./building-material";
+import { streetGLSL, streetUniforms } from "./street-lamps";
 import { roadSurface } from "./road-material";
 import { pavingWeather } from "./weather-surface";
 import { leafSurface } from "./botany";
@@ -70,7 +72,7 @@ export function masonry(survey?:RoofSurvey) {
           diffuseColor.rgb=mix(diffuseColor.rgb,roofPaint.rgb,amount*roofPaint.a);
         }`);
     }
-    Object.assign(shader.uniforms,roofUniforms,roomUniforms,{grain,pavingWeather});
+    Object.assign(shader.uniforms,roofUniforms,roomUniforms,streetUniforms,{grain,pavingWeather});
     shader.vertexShader=materialVaryings+roomVertex+"attribute float rows;\n"+shader.vertexShader.replace("#include <uv_vertex>",`
       #include <uv_vertex>
       sitePosition=(modelMatrix*vec4(position,1.)).xyz;
@@ -82,7 +84,7 @@ export function masonry(survey?:RoofSurvey) {
       roomType=mod(roomCode,4.);
       finish=rows<0. ? floor(code) : rows<1. ? -1.-rows*2. : 0.;
       faceUV=uv;`);
-    shader.fragmentShader="uniform vec2 pavingWeather;\n"+materialVaryings+materialFunctions+shader.fragmentShader.replace("#include <normal_fragment_maps>",`
+    shader.fragmentShader="uniform vec2 pavingWeather;\n"+streetGLSL+materialVaryings+materialFunctions+shader.fragmentShader.replace("#include <normal_fragment_maps>",`
       #include <normal_fragment_maps>
       ${roadSurface}
       ${buildingSurface}
@@ -108,7 +110,7 @@ export class Blocks {
   private lighting=0;
   private roofKey=0;
   private codes:number[]=[];
-  paint(home:Building,radius:number,lighting=0) {
+  paint(home:Pick<Building,"id"|"x"|"z"|"wallColor"|"roofColor">,radius:number,lighting=0) {
     this.lighting=lighting;
     // Roof vertices don't have rooms. Reuse the low six bits for finish
     // and roll offset, keeping the same key across all the roof triangles.
@@ -123,6 +125,7 @@ export class Blocks {
   }
   leaves=false;
   readonly terraces:Terrace[]=[];
+  readonly lights:BuildingLight[]=[];
   private contacts?:Neighbors;
   set neighbors(footprints:readonly Building[]){ this.contacts=new Neighbors(footprints); }
   occupied(owner:number,x:number,z:number){ return this.contacts?.occupied(owner,x,z)??false; }
@@ -139,13 +142,32 @@ export class Blocks {
     this.p.push(...p);
     this.c.push(c.r,c.g,c.b);
     this.rows.push(floors);
-    this.codes.push(floors===0 || floors===.5 ? this.roofKey : u>=0 && Math.abs(floors)>=1 ? this.lighting : 0);
+    this.codes.push(floors===0 || floors===.5 ? this.roofKey : u>=0 && (floors<0 || floors>=1) ? this.lighting : 0);
     this.uv.push(u,v);
+  }
+  // UV x=-1.5 marks a lit crown. UV y runs from the foot to the tip,
+  // positive for the louvres and negative for a solid spire.
+  crown(a:Point,b:Point,c:Point,d:Point|undefined,ink:number,low=0,high=1) {
+    const i=this.p.length/3;
+    if(!d){low=-1-low;high=-1-high;}
+    this.vertex(a,ink,-1.5,low);this.vertex(b,ink,-1.5,high);
+    this.vertex(c,ink,-1.5,d?high:low);
+    this.index.push(i,i+1,i+2);
+    if(d) {this.vertex(d,ink,-1.5,low);this.index.push(i,i+2,i+3);}
   }
   triangle(a:Point,b:Point,c:Point,ink:number) {
     const i=this.p.length/3;
     this.vertex(a,ink);this.vertex(b,ink);this.vertex(c,ink);
     this.index.push(i,i+1,i+2);
+  }
+  // A framed pane covers the glass portion of a single room. Use the
+  // unsplit glazing finish (7) with zero whole storeys to distinguish
+  // individual panes from a wall with an implicit grid of windows.
+  pane(a:Point,b:Point,c:Point,d:Point,ink:number,bay:number,floor:number,lamps:number) {
+    const i=this.p.length/3,rows=-(7/16+lamps/4096);
+    this.vertex(a,ink,bay+.06,floor+.06,rows);this.vertex(b,ink,bay+.06,floor+.94,rows);
+    this.vertex(c,ink,bay+.94,floor+.94,rows);this.vertex(d,ink,bay+.94,floor+.06,rows);
+    this.index.push(i,i+1,i+2,i,i+2,i+3);
   }
   // A roof shares its local grain direction across all triangles. Store
   // that direction in the UV slot and distinguish roofs by fractional rows.

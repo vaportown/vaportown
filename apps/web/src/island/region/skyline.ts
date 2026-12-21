@@ -3,6 +3,7 @@
 
 import type { Building } from "./buildings";
 import { roomCode } from "./room-lights";
+import { beacon } from "./night-buildings";
 import type { Blocks,Point } from "./mesh";
 
 // The footprint survey predates the new Transbay district. Area 548
@@ -36,15 +37,22 @@ export function salesforce(b:Blocks,h:Building,base:number,detail:number) {
     for(let i=0;i<n;i++){
       const p=at(i,y,off),q=at(i+1,y,off);
       const bays=floors?Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[2]-p[2])/1.68)):0;
-      b.quad(p,at(i,y+height,off),at(i+1,y+height,off),q,color,bays,floors,0,4,(i*11)%256);
+      const a=at(i,y+height,off),c=at(i+1,y+height,off);
+      if(y>=top)b.crown(p,a,c,q,color,(y-top)/crown,(y+height-top)/crown);
+      else b.quad(p,a,c,q,color,bays,floors,0,4,(i*11)%256);
     }
   }
+  const crown=salesforceHeight-top;
   belt(-4,4,0,0x626a79);
   for(let floor=0;floor<60;floor+=5)belt(top*floor/60,top/12,0,glass,5);
   for(let floor=1;floor<=60;floor+=detail?1:2)belt(top*floor/60-.46,.46,.16,silver);
   for(let i=0;i<n;i++)b.triangle(at(i,top),at(i+1,top),[h.x,base+top,h.z],0x647b89);
-  const crown=salesforceHeight-top;
   belt(top,crown*.64,-4,0x698799);
+  // Ring vertices straddle the four axes. Anchor markers on the axes
+  // themselves, so doubling the tessellation never moves a light.
+  const offset=(27.55-9.35+.14)*Math.SQRT1_2;
+  for(const dx of [-offset,offset])for(const dz of [-offset,offset])
+    beacon(b,[h.x+dx,base+salesforceHeight,h.z+dz],h.id);
   for(let i=0;i<n;i++){
     const p=at(i,top),q=at(i,salesforceHeight);
     const rib=(p:Point):Point=>[p[0]+(p[2]-h.z)*.025,p[1],p[2]-(p[0]-h.x)*.025];

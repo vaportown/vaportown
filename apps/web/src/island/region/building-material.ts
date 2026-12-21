@@ -118,7 +118,15 @@ export const buildingSurface=`
   vec2 dx=dFdx(faceUV), dy=dFdy(faceUV);
   vec2 uvWidth=max(abs(dx)+abs(dy),vec2(.0005));
   vec3 wallNormal=normalize((vec4(normal,0.)*viewMatrix).xyz);
-  if (finish<-.5) {
+  if(abs(faceUV.x+1.5)<.1) {
+    if(night>.001) {
+      // Cool light behind the louvres. Solid stone gets a warm uplight.
+      float t=faceUV.y;
+      vec3 wash=t<0.?mix(vec3(.14,.063,.024),vec3(.61,.44,.21),smoothstep(1.,2.,-t)):
+        mix(vec3(.042,.12,.23),vec3(.37,.68,.79),smoothstep(.0,.92,t));
+      totalEmissiveRadiance+=wash*night*.68;
+    }
+  } else if (finish<-.5) {
     vec2 st=vec2(dot(sitePosition.xz,faceUV),dot(sitePosition.xz,vec2(-faceUV.y,faceUV.x)));
     // Courses follow the long edge, with a different roll offset for
     // each building. Resolve isolated joints only while they span pixels.
@@ -198,7 +206,8 @@ export const buildingSurface=`
     float fine=1.-smoothstep(.16,.62,max(fw.x,fw.y));
     float closeView=1.-smoothstep(.014,.058,max(fw.x,fw.y));
     float id=floor(lampSeed+.5);
-    vec2 origin=mod(id*vec2(17.,43.)+floor(wallNormal.xz*29.+.423),256.);
+    // The angled faces of a projecting bay look into the same room.
+    vec2 origin=mod(id*vec2(17.,43.)+(storefront>.5 && storeys<.5?vec2(0.):floor(wallNormal.xz*29.+.423)),256.);
     float key=variation(floor(faceUV)+origin);
     float base=1.-smoothstep(.045,1.9,faceUV.y);
     vec3 eye=normalize(cameraPosition-sitePosition);
@@ -293,6 +302,19 @@ export const buildingSurface=`
     float canyon=obstruction(sitePosition+wallNormal*9.+vec3(0.,6.,0.))*.26+
       obstruction(sitePosition+wallNormal*29.+vec3(0.,18.,0.))*.22;
     diffuseColor.rgb*=(1.-canyon)*(1.-dirt);
+    if(night>.001 && storeys>=12.) {
+      // Illuminate a subset of crowns. Continuous storey coordinates
+      // and pixel coverage keep the cornice stable at a distance.
+      float kit=fract(id*.618034+.27);
+      if(kit<.63) {
+        float extent=storeys-faceUV.y;
+        float strength=night*smoothstep(11.,26.,storeys);
+        float shoulder=1.-smoothstep(.0,kit<.27?3.8:1.65,extent);
+        float cornice=(1.-smoothstep(.16-fw.y*.5,.16+fw.y*.5,extent))*min(1.,.25/fw.y);
+        vec3 accent=kit<.19?vec3(.29,.63,.86):kit<.42?vec3(1.,.59,.23):vec3(.64,.77,.95);
+        totalEmissiveRadiance+=strength*accent*(.13*shoulder+.27*cornice)*(1.-.72*glass);
+      }
+    }
     if(glass>.001) {
       // Offset each pane a fraction of a degree to break up reflections.
       vec3 ray=reflect(-eye,wallNormal);
@@ -345,12 +367,16 @@ export const buildingSurface=`
         float lobby=step(0.,floorSchedule.w)*(1.-smoothstep(1.-.5*fw.y,1.+.5*fw.y,faceUV.y));
         float openingLight=.009+max(0.,floorSchedule.w)*(.38+.4*plan.b);
         intensity=mix(intensity,openingLight,lobby);
-        float white=clamp(.48+.58*(plan.r-.5)+.39*(fract(id*.41147)-.5),0.,1.);
-        vec3 warm=mix(vec3(1.,.31,.067),vec3(1.,.77,.44),white);
-        vec3 cool=mix(vec3(1.,.75,.48),vec3(.63,.83,1.),white);
-        float work=mod(floor(roomType+.5),2.);
-        vec3 light=mix(warm,cool,work);
-        lamp=light*intensity*night*mix(2.36,1.25,fine);
+        // Tenant lighting varies by building, suite and individual room.
+        // Preserve its average hue through mip transitions. Offices skew
+        // cooler than homes and the lobby can have its own warmer fitout.
+        float work=mod(floor(roomType+.5),2.)*(1.-.81*lobby);
+        float fitting=fract(id*.41147+.15);
+        float temp=.29+.36*work+.46*(fitting-.5)+resolved*(.58*(plan.r-.5)+.19*cohort);
+        vec3 warm=mix(vec3(1.,.235,.038),vec3(1.,.64,.32),smoothstep(.025,.41,temp));
+        vec3 cool=mix(vec3(.92,.86,.72),vec3(.34,.665,1.),smoothstep(.54,.95,temp));
+        vec3 light=mix(warm,cool,smoothstep(.36,.62,temp));
+        lamp=light*intensity*night*mix(1.84,1.18,fine);
       }
       vec3 inside=room(pane,transmitted,mix(.48,key,fine),lamp,closeView);
       float reveal=smoothstep(.01,.085,min(pane.x,1.-pane.x))*
@@ -359,6 +385,12 @@ export const buildingSurface=`
       inside*=mix(.37+.19*(1.-canyon),1.32,night);
       vec3 radiance=mix(inside,reflected*tint,reflectance);
       radiance+=.19*lamp*max(0.,.5-pane.y)*fine;
+      if(night>.001) {
+        // Roll off bright pendants without clipping their hue to white.
+        float peak=max(radiance.r,max(radiance.g,radiance.b));
+        float extra=max(.0,peak-.65);
+        radiance*=1.-night*(extra*extra/(.35+extra))/max(.65,peak);
+      }
       diffuseColor.rgb*=1.-glass;
       totalEmissiveRadiance+=glass*radiance;
     }

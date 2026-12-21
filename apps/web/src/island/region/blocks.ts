@@ -6,6 +6,9 @@ import { Blocks, masonry, type Terrace, type RoofSurvey } from "./mesh";
 import { salesforce, salesforceHeight, towerSite } from "./skyline";
 import { build, reachable, streetDoors } from "./architecture";
 import { district, type Style } from "./districts";
+import { bridgeSupport } from "./landmarks";
+import { bayLantern } from "./lighthouses";
+import { BuildingLights, roofBeacons } from "./night-buildings";
 import { street } from "./streets";
 import { RoadNetwork } from "./road-surface";
 import { gardens } from "./gardens";
@@ -44,6 +47,7 @@ function dispose(tile:Tile) {
 }
 
 export class City extends T.Group {
+  readonly lights=new BuildingLights();
   private material:ReturnType<typeof masonry>;
   private spans:Crossing[]=[];
   private decks:Terrace[]|undefined;
@@ -51,8 +55,12 @@ export class City extends T.Group {
     if(!this.decks)this.decks=Array.from(this.tiles.values()).flatMap(t=>t.terraces);
     return this.decks;
   }
+  private replaced(h:Building){
+    if(!this.world && (h.id===687 || bayLantern(h) || bridgeSupport(h.x,h.z)))return true;
+    return this.spans.some(c=>c.omit?.(h));
+  }
   obstacle(b:Building){
-    if(this.spans.some(c=>c.omit?.(b)))return 0;
+    if(this.replaced(b))return 0;
     if(!this.world && towerSite(b))return salesforceHeight;
     if(this.detailMap)b=this.detailMap.district.style(b);
     const p=this.world?.position(b.x,b.z)??inverse(b.x,b.z);
@@ -106,6 +114,7 @@ export class City extends T.Group {
     readonly world?:WorldMap,private survey?:RoofSurvey,readonly detailMap=world) {
     super();
     this.material=masonry(survey);
+    this.add(this.lights);
     if(!world)this.crossings();
   }
   get pending() {return this.jobs.length+(this.detailMap?.pending?1:0);}
@@ -117,7 +126,7 @@ export class City extends T.Group {
     if(clear || this.landings.some(p=>Math.abs(this.terrain.height(p.x,p.z)-p.y)>.05))this.crossings();
     if(clear) {
       this.decks=undefined;
-      for(const tile of this.tiles.values()) dispose(tile);
+      for(const [k,tile] of this.tiles) {dispose(tile);this.lights.setTile(k);}
       this.tiles.clear();
     }else for(const tile of this.tiles.values()) tile.detail=-1;
   }
@@ -126,6 +135,7 @@ export class City extends T.Group {
     const {lon,lat}=this.world?.position(home.x,home.z)??inverse(home.x,home.z);
     if(!this.world && towerSite(home))return salesforce(b,home,y,detail);
     if(monument(b,home,y,lon,lat,detail))return;
+    roofBeacons(b,home,y);
     if(this.world || home.parts?.length)buildLocal(b,home,y,style,detail,road,lon,lat);
     else build(b,home,y,style,detail,road);
     if(detail && home.height>=3.4){
@@ -153,7 +163,7 @@ export class City extends T.Group {
     const places=detail?this.detailMap?.nearby(x+side/2,z+side/2,side*1.4):undefined;
     const entries=places?.length?entrances(footprints,places):undefined;
     for (let h of footprints) {
-      if(!owns(i,j,h.x,h.z) || (!this.world&&h.id===687) || this.spans.some(c=>c.omit?.(h))) continue;
+      if(!owns(i,j,h.x,h.z) || this.replaced(h)) continue;
       const y=terrain.height(h.x,h.z);
       if(y<=0 && h.height<5) continue;
       if(this.detailMap)h=this.detailMap.district.style(h);
@@ -194,6 +204,7 @@ export class City extends T.Group {
     mesh.castShadow=mesh.receiveShadow=true;
     if(old) dispose(old);
     this.add(mesh,signs);
+    this.lights.setTile(k,b.lights);
     this.decks=undefined;
     this.tiles.set(k,{mesh,signs,detail,lots,terraces:b.terraces});
   }
@@ -216,7 +227,7 @@ export class City extends T.Group {
         if(this.tiles.get(key(i,j))?.detail!==d) this.jobs.push({i,j,detail:d,distance});
       }
       this.jobs.sort((a,b)=>a.distance-b.distance);
-      for (const [k,t] of this.tiles) if(!keep.has(k)) {dispose(t);this.tiles.delete(k);}
+      for (const [k,t] of this.tiles) if(!keep.has(k)) {dispose(t);this.lights.setTile(k);this.tiles.delete(k);}
     }
     const end=performance.now()+7;
     for(let count=0;this.jobs.length && count<10 && (count<(arriving?9:1) || performance.now()<end);count++){

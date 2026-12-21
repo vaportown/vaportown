@@ -8,6 +8,7 @@ import { localTemperatureAt } from "@vaportown/seascape/local-weather";
 import { Waterfront } from "./beaches";
 import { Footfall } from "./footfall";
 import { surveyCounts,surveySource } from "./counts";
+import { Lighthouses } from "./lighthouses";
 import { updateRoomLights,venueLight } from "./room-lights";
 import { localClock,openAt } from "./local-time";
 import { Tides } from "./tides";
@@ -18,6 +19,7 @@ import { Roads } from "./roads";
 import { Controls } from "./controls";
 import { City } from "./blocks";
 import { Earth } from "./earth";
+import { updateStreetLamps } from "./street-lamps";
 import { updateRoofMap } from "./roof-map";
 import { lighting } from "./daylight";
 import { ActiveTravel } from "./active-travel";
@@ -70,7 +72,9 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const start=parsePoint((params.get("lat")??"")+","+(params.get("lon")??""));
   const inBay=(p:Position)=>Math.abs(p.lon+122.4)<.82 && Math.abs(p.lat-37.8)<.8;
   const tour=visits.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
-  const bayFirst=start?inBay(start):!!tour || (params.get("city")==="san-francisco" && params.get("map")!=="earth");
+  const selected=highlights.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
+  const bayFirst=start?inBay(start):!!tour || !!(selected && inBay(selected)) ||
+    (params.get("city")==="san-francisco" && params.get("map")!=="earth");
   const loadBay=()=>Promise.all([Terrain.load(),Buildings.load(),Roads.load()] as const);
   const initial=bayFirst?await loadBay():await loadRelief();
   const weather=new Weather();
@@ -142,10 +146,11 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     const ground=(x:number,z:number)=>Math.max(0,terrain.height(x,z));
     const group=new T.Group();
     const waterfront=new Waterfront(terrain,roads,buildings,world);
-    group.add(earth,city,traffic,trails,waterfront);
+    const lights=new Lighthouses(terrain,buildings,detailMap);
+    group.add(earth,city,traffic,trails,waterfront,lights);
     if(transit)group.add(transit);
-    if(!world) group.add(landmarks(ground));
-    return {waterfront,world,ground,earth,city,traffic,trails,transit,controls,group,roads,detailMap};
+    if(!world) group.add(landmarks(ground,city.lights));
+    return {lights,waterfront,world,ground,earth,city,traffic,trails,transit,controls,group,roads,detailMap};
   }
   let bay=Array.isArray(initial)?environment(initial):undefined;
   let relief=Array.isArray(initial)?undefined:initial;
@@ -523,8 +528,11 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     node("tide-status").hidden=!tides.description;
     earth.update(x,z,range,direction,night,elapsed,tide);
     city.update(x,z,range);
-    layer.waterfront.update(x,z,range,elapsed,tide,night,conditions,localTemperatureAt(weather.feed.series,weather.time),revision);
+    layer.lights.update(x,z,range,night,elapsed,camera.position);
+    layer.waterfront.update(x,z,range,elapsed,tide,night,conditions,localTemperatureAt(weather.feed.series,weather.time),revision,camera.position);
     updateRoofMap(city,x,z,range,night);
+    city.lights.update(night,elapsed);
+    updateStreetLamps(city.lights,x,z,night,range);
     traffic.people.setLocation(p);
     traffic.update(x,z,range,elapsed,night,city.terraces,conditions?.rainAmount??0);
     trails.update(x,z,range,elapsed,night,conditions?.rainAmount??0);
@@ -534,10 +542,9 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     renderer.render(scene,camera);
   }
   if(start)await travel(start);
-  else if(bayFirst)visit(tour??visits[0]!);
+  else if(bayFirst && !selected)visit(tour??visits[0]!);
   else{
     loadBook();
-    const selected=highlights.find(p=>fold(p.name).replaceAll(" ","-")===params.get("city"));
     if(selected)await travel(selected,selected.range,selected.name);
     else await showGlobe();
   }

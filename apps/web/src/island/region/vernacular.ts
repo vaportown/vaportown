@@ -9,6 +9,7 @@ import type { Road } from "./roads";
 import { fittings, mappedRoof, storeys } from "./roofscape";
 import { rooftop } from "./rooftops";
 import { climate } from "./vernacular-climate";
+import { balcony } from "./night-buildings";
 
 // One character per Köppen-Geiger class followed by an optional repeat
 // count. Keep sampling synchronous even when the first tile arrives offline.
@@ -321,6 +322,7 @@ function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:num
       if (variant>.24) {
         box(0,base,.41,span,.19,1,rail);
         box(0,base+.92,.84,span,.11,.12,ink);
+        balcony(b,home.id,j,at,0,base+.99,.93,span);
         const n=Math.min(11,Math.ceil(span/.65));
         for (let i=0;i<=n;i++) plate(b,face,(span-.13)*(i/n-.5),base+.19,.84,.09,.73,rail);
         if (district!=="timber" && variant>.51) {

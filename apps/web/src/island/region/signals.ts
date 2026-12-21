@@ -5,6 +5,7 @@ import * as T from "three";
 import { hash } from "./districts";
 import { Blocks, type Point } from "./mesh";
 import { level } from "./road-mesh";
+import { LampGlows } from "./vehicle-lights";
 import { nodeKey, pavement, sidewalk, type RoadPath } from "./road-surface";
 import type { Road } from "./roads";
 import type { TerrainSource } from "./terrain";
@@ -155,6 +156,7 @@ function axes(arms:Leg[]) {
 export class Signals extends T.Group {
   private readonly masts=mast();
   private readonly lamps=lenses();
+  readonly glows=new LampGlows(maxHeads*2);
   private readonly walkers=symbol(true);
   private readonly hands=symbol(false);
   private readonly paint=new T.InstancedMesh(new T.BoxGeometry(1,1,1),
@@ -172,6 +174,7 @@ export class Signals extends T.Group {
 
   constructor(){
     super();
+    this.lamps.add(this.glows);
     for(const mesh of [this.masts,this.lamps,this.walkers,this.hands,this.paint]){
       mesh.count=0;
       mesh.frustumCulled=false;
@@ -180,6 +183,7 @@ export class Signals extends T.Group {
   }
 
   reset(){
+    this.glows.begin();
     this.heads=[];
     this.controls=[];
     this.stops.clear();
@@ -342,9 +346,12 @@ export class Signals extends T.Group {
       if(q)q.push(sample);else this.queues.set(key,[sample]);
     }
     this.lamps.material.color.setScalar(1.58+1.45*night);
-    if(!Number.isFinite(seconds)||!this.heads.length)return;
+    if(!Number.isFinite(seconds)||!this.heads.length){this.glows.begin();return;}
+    const visible=this.glows.visible;
+    this.glows.dim(night);
     const tick=Math.floor(seconds*2);
-    if(tick===this.second)return;
+    if(tick===this.second && visible===this.glows.visible)return;
+    this.glows.begin(night);
     this.second=tick;
     for(const c of this.controls){
       for(let i=0;i<c.phases.length;i++)c.phases[i]=signalPhase(seconds,i,c.phases.length,c.offset);
@@ -354,6 +361,9 @@ export class Signals extends T.Group {
     for(const h of this.heads){
       const active=h.control.phases[h.axis]!.aspect;
       const lit=active==="red"?0:active==="amber"?1:2;
+      const m=h.matrix.elements;
+      this.glows.addLens(m[12]+m[8]*.341,m[13]+4.24-lit*.42,m[14]+m[10]*.341,
+        m[8],m[10],1.12,tones[lit]!,1.2);
       for(let i=0;i<3;i++){
         this.lamps.setColorAt(index++,this.tint.setHex((i===lit?tones:unlit)[i]!));
       }
@@ -361,7 +371,10 @@ export class Signals extends T.Group {
       if(ped.clearing && tick%2)continue;
       const mesh=ped.walk?this.walkers:this.hands;
       mesh.setMatrixAt(mesh.count++,h.matrix);
+      this.glows.addLens(m[12]-m[0]*.324,m[13]+2.17,m[14]-m[2]*.324,
+        -m[0],-m[2],.76,ped.walk?0xdafff4:0xff5422,ped.walk?.69:.88);
     }
+    this.glows.finish();
     this.lamps.instanceColor!.needsUpdate=true;
     this.walkers.instanceMatrix.needsUpdate=this.hands.instanceMatrix.needsUpdate=true;
   }

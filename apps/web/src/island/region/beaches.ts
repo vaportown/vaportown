@@ -113,7 +113,7 @@ function picnic(b:Blocks,s:Site,y:number) {
 type Course={site:Site;kind:MarineKind;depth:number;radius:number;speed:number;width:number};
 type Weather={rainAmount?:number;windSpeedMps?:number};
 export class Waterfront extends T.Group {
-  readonly models=new MarineModels(this);
+  readonly models=new MarineModels(this,(x,z)=>this.wet({x,z}));
   private readonly fleet;
   private readonly shore=new T.Mesh(new T.BufferGeometry(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   private courses:Course[]=[];
@@ -176,13 +176,13 @@ export class Waterfront extends T.Group {
     this.shore.visible=this.shore.geometry.getAttribute("position").count>0;
   }
   update(x:number,z:number,range:number,seconds:number,tide:number,night:number,weather:Weather|null|undefined,
-    temperature:number|null,revision:number){
+    temperature:number|null,revision:number,eye?:Pick<T.Vector3,"x"|"y"|"z">){
     this.visible=range<20000;
     if(!this.visible)return;
     const models=this.models;
-    models.begin(seconds);
+    models.begin(seconds,night,eye);
     if(this.fleet)for(const p of this.fleet.update(x,z,range,seconds,tide))
-      models.add(p.kind,p.x,p.y,p.z,p.yaw,p.id,p.speed);
+      models.add(p.kind,p.x,p.y,p.z,p.yaw,p.id,p.speed,p.moored);
     const rain=weather?.rainAmount??0,wind=weather?.windSpeedMps??0;
     const active=range<1150 && night<.44 && rain<.24 && wind<12 && (temperature??20)>6;
     if(active){

@@ -9,6 +9,34 @@ import { Blocks } from "../../apps/web/src/island/region/mesh.ts";
 import { roomActivity, roomCode, roomUniforms, updateRoomLights, venueLight } from "../../apps/web/src/island/region/room-lights.ts";
 import { buildLocal } from "../../apps/web/src/island/region/vernacular.ts";
 
+test("projecting Victorian bays share one room per floor and the sash has its own switch",()=>{
+  const home=rectangle(52851,0,0,8,16,12);
+  home.use="shop";
+  home.openLight=.52;
+  const code=roomCode(home,"victorian",true);
+  for(const detail of [1,2]){
+    const b=new Blocks();
+    build(b,home,0,"victorian",detail);
+    const g=b.geometry(),rows=g.getAttribute("rows"),uv=g.getAttribute("uv"),room=g.getAttribute("roomCode");
+    const seed=(i:number)=>Math.round(Math.abs(rows.getX(i))*4096)%256;
+    const bays=[0,0,0],sashes=[0,0,0];
+    for(let i=0;i<rows.count;i++){
+      const row=rows.getX(i);
+      if(row<=-1 || row>=0)continue;
+      assert.equal(Math.floor(-row*16),7);
+      assert.equal(seed(i),seed(0));
+      assert.equal(room.getX(i),code);
+      const floor=Math.floor(uv.getY(i)),bay=Math.floor(uv.getX(i));
+      assert.ok((bay===0 || bay===1) && floor>=0 && floor<3);
+      const set=bay?sashes:bays;
+      set[floor]=set[floor]!+1;
+    }
+    assert.deepEqual(bays,[12,12,12]);
+    assert.deepEqual(sashes,[0,4,4]);
+    g.dispose();
+  }
+});
+
 test("home, office, civic, and hotel suites keep separate local shifts",()=>{
   assert.ok(roomActivity("office",14,2,0)>.75);
   assert.ok(roomActivity("office",14,6,0)<.2);

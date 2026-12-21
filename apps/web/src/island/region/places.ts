@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import {stations} from "./light-stations";
+
 export type Position = {lon:number;lat:number};
 export type Destination = Position & {name:string;area:string;range?:number};
 type Entry = Destination & {key:string};
@@ -26,6 +28,7 @@ export const highlights: Destination[] = [
   {name:"El Yunque",area:"Luquillo Mountains · Puerto Rico",lat:18.3034,lon:-65.7871,range:174},
   {name:"Yosemite Valley",area:"Cook’s Meadow · United States",lat:37.7429,lon:-119.5925,range:230},
   {name:"Everest",area:"Himalayas",lat:27.9881,lon:86.925,range:8300},
+  ...stations.map(({name,area,lat,lon})=>({name,area,lat,lon,range:135})),
   {name:"South Pole",area:"Antarctica",lat:-90,lon:0,range:22000},
 ];
 
