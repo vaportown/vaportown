@@ -661,6 +661,10 @@ export default {
     if (pathname === "/api/spaces") return jsonResponse({ ok: false, error: "disabled" }, 404);
     if (isRead) {
       if (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") {
+        if (url.searchParams.get("model") === "scan") {
+          url.pathname = "/world/characters/";
+          return Response.redirect(url, 308);
+        }
         return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
       }
       if (pathname === "/spaces" || pathname === "/spaces/index.html") {

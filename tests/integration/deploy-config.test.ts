@@ -39,10 +39,15 @@ it("sends World bookmarks to Earth before serving assets and leaves character li
   for (const path of ["/world", "/world/", "/world/index.html"]) {
     assert.ok(routes.includes(path));
     for (const method of ["GET", "HEAD"]) {
-      for (const suffix of ["", "?city=san-francisco&seed=42", "?lat=18.44&lon=-66.02&tag=a%2Bb&tag=b+c#sunset"]) {
+      for (const suffix of ["", "?model=other", "?city=san-francisco&seed=42", "?lat=18.44&lon=-66.02&tag=a%2Bb&tag=b+c#sunset"]) {
         const response = await worker.fetch(new Request(env.appOrigin + path + suffix, { method }), { ASSETS });
         assert.equal(response.status, 308);
         assert.equal(response.headers.get("location"), "https://npc.ing/earth" + suffix);
+      }
+      for (const query of ["?model=scan", "?seed=42&model=%73can&tag=a%2Bb&tag=b+c"]) {
+        const response = await worker.fetch(new Request(env.appOrigin + path + query, { method }), { ASSETS });
+        assert.equal(response.status, 308);
+        assert.equal(response.headers.get("location"), env.appOrigin + "/world/characters/" + query);
       }
     }
   }
