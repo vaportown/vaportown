@@ -8,6 +8,7 @@ import { district, type Style } from "./districts";
 import { street } from "./streets";
 import { RoadNetwork } from "./road-surface";
 import { gardens } from "./gardens";
+import { dogRun } from "./park-ground";
 import { buildLocal, ecology, localStyle } from "./vernacular";
 import type { WorldMap } from "./stream";
 import { openAt,type Clock,type Hours } from "./local-time";
@@ -166,6 +167,14 @@ export class City extends T.Group {
     const center=this.world?.position(x+side/2,z+side/2);
     const biome=center && ecology(center.lon,center.lat);
     gardens(b,x,z,side,terrain,lots,roads,detail,clear,this.seed,biome,this.world?.landUse);
+    if(detail && this.detailMap){
+      let runs=0;
+      for(const p of this.detailMap.parks(x+side/2,z+side/2,side*.71)){
+        if(p.kind!=="dog_park" || !owns(i,j,p.x,p.z))continue;
+        dogRun(b,p,terrain,detail,this.roads,this.buildings);
+        if(++runs===4)break;
+      }
+    }
     const network=new RoadNetwork(roads,this.roads,[x-48,z-48,x+side+48,z+side+48]);
     for (const road of roads) {
       if(!owns(i,j,(road.x1+road.x2)/2,(road.z1+road.z2)/2)) continue;

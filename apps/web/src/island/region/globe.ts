@@ -237,7 +237,8 @@ export class Globe {
           surface+=vec3(.65,.32,.12)*twilight*pow(1.-z,3.);
           col=mix(col,surface,smoothstep(0.,1.5,(1.-r)*frame.z));
         }
-        gl_FragColor=vec4(col,1.);
+        gl_FragColor=sRGBTransferEOTF(vec4(max(col,0.),1.));
+        #include <colorspace_fragment>
       }`,
     });
     this.scene.add(new T.Mesh(new T.PlaneGeometry(2,2),material));

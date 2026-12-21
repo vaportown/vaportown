@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { classifyRings, VectorTile, type VectorTileFeature } from "@mapbox/vector-tile";
+import type {TravelPath} from "./active-travel";
 import type {Park} from "./neighborhoods";
 import {mapColor,useOf,type Venue} from "./venues";
 import Pbf from "pbf";
@@ -17,6 +18,7 @@ export interface VectorData {
   roads: Road[]; buildings: Building[]; water: number[][][];
   venues:Venue[];
   parks:Park[];
+  paths:TravelPath[];
   sea:Set<number[][]>;
   land: {surface:Land;rings:number[][]}[];
 }
@@ -292,7 +294,7 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
   if (bytes.length && !Object.keys(tile.layers).length) throw invalid();
   const roads: Road[] = [], water: number[][][] = [], buildings: Building[] = [];
   const world = 2**zoom, detail = zoom === 14;
-  const venues:Venue[]=[],parks:Park[]=[],sea=new Set<number[][]>();
+  const venues:Venue[]=[],parks:Park[]=[],paths:TravelPath[]=[],sea=new Set<number[][]>();
   const land:VectorData["land"]=[];
   // The name layer joins multiple transportation features into one line.
   // Match directions at shared vertices to keep side streets distinct.
@@ -347,6 +349,20 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
       if (!isPolygon) {
         const kind = roadKind(props);
         if (!kind) continue;
+        if(detail && kind==="path" && key==="transportation" && !props.brunnel &&
+           (props.subclass==="cycleway" || props.subclass==="path") &&
+           props.access!=="private" && props.access!=="no"){
+          for(const line of lines){
+            if(line.length<2||line.length>2000||paths.length>=5000)continue;
+            const points:number[]=[],bike=props.subclass==="cycleway";
+            for(let i=0;i<line.length;i++){
+              const q=line[bike&&props.oneway===-1?line.length-1-i:i]!;
+              const {x,z}=at(q.x,q.y);
+              points.push(x,z);
+            }
+            paths.push({kind:bike?"cycle":"run",points,oneway:bike&&Math.abs(Number(props.oneway))===1});
+          }
+        }
         for (const line of lines) for (let j = 1; j < line.length; j++) {
           const a = line[j-1]!, b = line[j]!;
           const dx = b.x-a.x, dy = b.y-a.y;
@@ -419,5 +435,5 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
       }
     }
   }
-  return {roads, buildings:assemble(buildings,envelopes,bases), water, land,venues,sea,parks};
+  return {roads, buildings:assemble(buildings,envelopes,bases), water, land,venues,sea,parks,paths};
 }

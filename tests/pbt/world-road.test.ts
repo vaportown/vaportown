@@ -7,11 +7,16 @@ import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
 import fc from "fast-check";
 import * as THREE from "three";
+import { Mobility } from "../../apps/web/src/island/region/mobility.ts";
 import { Blocks } from "../../apps/web/src/island/region/mesh.ts";
 import { RoadNetwork } from "../../apps/web/src/island/region/road-surface.ts";
 import { street, Traffic } from "../../apps/web/src/island/region/streets.ts";
 import { project } from "../../apps/web/src/island/region/coordinates.ts";
 import { Roads, type Road } from "../../apps/web/src/island/region/roads.ts";
+
+// The app and test runner can load different module builds of Three.
+const instanced=(mesh:THREE.Object3D):mesh is THREE.InstancedMesh=>
+  (mesh as THREE.InstancedMesh).isInstancedMesh===true;
 
 const ground = {height:(x:number,z:number) => 50+.1*x-.04*z};
 function road(x1:number,z1:number,x2:number,z2:number):Road {
@@ -95,15 +100,23 @@ test("a degenerate road never produces invalid positions or unbounded traffic", 
   assert.equal(block.geometry().getAttribute("position").count,0);
   const roads=[bad,road(-65,0,0,0),road(0,0,18,12),road(-7,29,18,12)];
   const live=new Traffic({query:()=>roads,nearest:()=>undefined},ground);
+  live.mobility=new Mobility();
+  live.mobility.controls=()=>({lights:[{x:-30,z:0}],clusters:[]});
+  let sawSignal=false;
   for(let i=0;i<120;i++) {
     live.update(0,0,150,i/8,i/120);
-    for(const mesh of live.children as THREE.InstancedMesh[]) {
+    live.traverse(mesh=>{
+      if(!instanced(mesh))return;
+      if(mesh.parent===live.signals && mesh.count>0)sawSignal=true;
       assert.ok(mesh.count<=mesh.instanceMatrix.count);
       assert.ok(mesh.instanceMatrix.array.subarray(0,16*mesh.count).every(Number.isFinite));
-    }
+    });
   }
+  assert.ok(sawSignal);
   live.reset();
-  assert.ok(live.children.every(m=>(m as THREE.InstancedMesh).count===0));
+  live.traverse(mesh=>{
+    if(instanced(mesh))assert.equal(mesh.count,0);
+  });
 });
 
 test("the surveyed Lombard switchbacks keep their branch points and fit a single lane", () => {

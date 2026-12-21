@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as THREE from "three";
+import {Signals} from "./signals";
+import {caution,type Mobility} from "./mobility";
 import { ParkLife } from "./parks";
 import type { Park } from "./neighborhoods";
 import { People, type Terrace } from "./people";
@@ -213,6 +215,7 @@ interface Leg {
 interface Actor {
   leg: Leg;
   previous?: Leg;
+  pace?: number;
   u:number;
   v:number;
   walk: boolean;
@@ -260,6 +263,9 @@ export class Traffic extends THREE.Group {
   }
   private walls=new Map<number,Building[]>();
   deck?:(road:Road,x:number,z:number)=>number|undefined;
+  mobility?:Mobility;
+  private clusters:ReturnType<Mobility["controls"]>["clusters"]=[];
+  readonly signals=new Signals();
   hubs?: (x:number,z:number,radius:number)=>readonly {x:number;z:number;use:string;intensity?:number;kind?:string}[];
   private drawRadius2=0;
   private eyeX=0;
@@ -279,7 +285,7 @@ export class Traffic extends THREE.Group {
     this.lamps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.lamps.frustumCulled = false;
     this.lamps.count = 0;
-    this.add(this.parts,this.lamps,this.people.near,this.people.far);
+    this.add(this.parts,this.lamps,this.people.near,this.people.far,this.signals);
   }
 
   invalidate(){
@@ -290,6 +296,7 @@ export class Traffic extends THREE.Group {
     this.invalidate();
     this.walkers=[];
     this.people.reset();
+    this.signals.reset();
     this.actors=[];
     this.routes.clear();
     this.lanes.clear();
@@ -384,6 +391,9 @@ export class Traffic extends THREE.Group {
         ink:paints[Math.floor(k*paints.length)]!,x:leg.x,z:leg.z,u:leg.u,v:leg.v});
       occupied.add(a);
     }
+    const controls=this.mobility?.controls(x,z,680);
+    this.clusters=controls?.clusters??[];
+    this.signals.refresh(controls?.lights??[],this.routes,this.terrain);
     // Near groups get the detailed batch first after a camera move.
     this.walkers.sort((a,b)=>(a.x-x)**2+(a.z-z)**2-(b.x-x)**2-(b.z-z)**2);
     // The source has no direction tags. Choose one consistent downhill
@@ -423,7 +433,9 @@ export class Traffic extends THREE.Group {
   private advance(a:Actor,dt:number) {
     const lane=!a.walk && this.lanes.get(a.leg.road);
     if(lane && a.leg!==lane) {a.distance=a.leg.length-a.distance;a.leg=lane;}
-    a.distance += a.speed*dt*(a.leg.road.width<=4.2 && !a.walk?.55:1);
+    const scale=a.walk?1:(a.leg.road.width<=4.2?.55:1)*(a.leg.road.bridge?1:caution(a.x,a.z,this.clusters));
+    a.pace=this.signals.speed(a,dt,a.speed*scale,l=>this.next(l,a.walk));
+    a.distance+=a.pace*dt;
     while (a.distance >= a.leg.length) {
       const next=this.next(a.leg,a.walk);
       if (!next) return false;
@@ -523,8 +535,8 @@ export class Traffic extends THREE.Group {
       Math.min(1,road.width/2.6);
     const chat=a.companion==="pair" && room>.8 && crossing>2 &&
       (this.last+64*a.seed)%33<6;
-    const speed=chat?0:a.speed;
     if(!this.advance(a,chat?0:dt))return false;
+    const speed=a.pace??0;
     a.travel+=dt*speed;
     if((a.x-this.eyeX)**2+(a.z-this.eyeZ)**2>=this.drawRadius2 ||
       activity(a)<night*.64 || this.indoors(a.x,a.z))return true;
@@ -563,6 +575,7 @@ export class Traffic extends THREE.Group {
     this.eyeX=x;
     this.eyeZ=z;
     this.drawRadius2=range>=740?0:Math.min(345,range*1.35+52)**2;
+    this.signals.update(seconds,this.actors,night);
     this.people.begin(x,z,range,seconds,night,rain);
     if(range<500)this.parkLife.draw(this.people,seconds,night,rain);
     if(this.drawRadius2)this.people.terraces(terraces);

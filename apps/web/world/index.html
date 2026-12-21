@@ -342,6 +342,11 @@
       </nav>
       <div id="sky-tools">
         <button id="weather" aria-haspopup="dialog">Weather</button>
+        <button id="oil" aria-pressed="false" title="Oil paint">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+            <path d="M10 12C12 9 19 2 21 3s-5 10-8 12zM9 14c-5 0-3 5-7 6 5 2 10 0 10-3z"/>
+          </svg>Oil paint
+        </button>
         <button id="map-status" hidden></button>
       </div>
       <div id="earth-tools" hidden>
@@ -389,6 +394,7 @@
         <p id="tide-status" hidden></p>
         <p id="clock-status"></p>
         <p id="activity-status"></p>
+        <p id="transit-status" hidden></p>
         <p>Sunlight follows the location and forecast hour. Wind moves the clouds, rain, and snow.</p>
         <p>Forecast adapted from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       </dialog>
@@ -398,6 +404,9 @@
         <p>Within 20 km of a <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA CO-OPS</a> reference station, the sea follows tide predictions relative to local mean sea level. The model omits storm surge and local currents. Outside coverage, sea level stays fixed.</p>
         <p>Ground-floor lighting uses mapped weekly opening hours where available. Gaps and complex exceptions use estimated schedules. Upper floors follow local residential, office, hotel, or civic patterns.</p>
         <p>District extracts © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · December 2026. Download the adapted data as compressed JSON for <a href="/world-data/district-SanFrancisco.bin" download>San Francisco</a>, <a href="/world-data/district-NewYork.bin" download>New York</a>, <a href="/world-data/district-SanJuan.bin" download>San Juan</a>, <a href="/world-data/district-Shanghai.bin" download>Shanghai</a>, and <a href="/world-data/district-Melbourne.bin" download>Melbourne</a>.</p>
+        <p>Runners and cyclists follow mapped paths. Traffic signals use simulated timing. Download the path and signal extracts © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> for <a href="/world-data/mobility-SanFrancisco.bin" download>San Francisco</a>, <a href="/world-data/mobility-NewYork.bin" download>New York</a>, <a href="/world-data/mobility-SanJuan.bin" download>San Juan</a>, <a href="/world-data/mobility-Shanghai.bin" download>Shanghai</a>, and <a href="/world-data/mobility-Melbourne.bin" download>Melbourne</a>.</p>
+        <p>New York cycling activity uses September 2026 weekday and weekend averages from <a href="https://data.cityofnewyork.us/d/ct66-47at">NYC DOT</a> near <a href="https://data.cityofnewyork.us/d/6up2-gnw8">counters</a>. Cars ease off near clusters of 2025 crash reports in <a href="https://data.sf.gov/d/ubvf-ztfx">San Francisco</a> and <a href="https://data.cityofnewyork.us/d/h9gi-nx95">New York</a>. Reports describe past incidents.</p>
+        <p>San Francisco buses follow selected published schedules. Positions are estimates. Adapted from <a href="https://data.ca.gov/@caltrans/cal-itp-gtfs-ingest-pipeline-dataset">Caltrans Cal-ITP GTFS</a> (October 2026, CC BY) and DataSF Muni <a href="https://data.sf.gov/d/9exe-acju">routes</a> and <a href="https://data.sf.gov/d/i28k-bkz6">stops</a> (PDDL).</p>
         <p>Pedestrian activity uses <a href="https://data.cityofnewyork.us/Transportation/Bi-Annual-Pedestrian-Counts/cqsj-cfgu">NYC DOT surveys</a> from September 2026 and San Francisco estimates informed by <a href="https://www.sfcta.org/reports/congestion-management-program-2025">SFCTA 2025</a> and Census TIGER/Line intersections. These counts cover selected hours and locations.</p>
         <p>In central Melbourne, your browser requests City of Melbourne <a href="https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-past-hour-counts-per-minute/">pedestrian counts</a> and <a href="https://data.melbourne.vic.gov.au/explore/dataset/pedestrian-counting-system-sensor-locations/">sensor locations</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Simulated crowds use 15-minute averages. All individual movements are simulated.</p>
         <p>Global terrain from <a href="/world-data/relief-credits.txt" target="_blank" rel="noopener">NOAA, Natural Earth, and Mapzen</a>. San Francisco uses USGS terrain, Census roads, and DataSF footprints.</p>

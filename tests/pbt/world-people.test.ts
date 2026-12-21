@@ -9,6 +9,10 @@ import { People } from "../../apps/web/src/island/region/people.ts";
 import { Traffic } from "../../apps/web/src/island/region/streets.ts";
 import type { Road } from "../../apps/web/src/island/region/roads.ts";
 
+// The app and test runner can load different module builds of Three.
+const instanced=(mesh:T.Object3D):mesh is T.InstancedMesh=>
+  (mesh as T.InstancedMesh).isInstancedMesh===true;
+
 const height=()=>20;
 const street:Road={x1:-85,z1:0,x2:85,z2:0,bridge:false,kind:"street",name:"Lane",width:8};
 const roads={query:()=>[street],nearest:()=>street};
@@ -44,12 +48,15 @@ test("mapped footprint suppresses walkers under walls and reset clears both batc
   const t=new Traffic(roads,{height},{query:()=>[b],nearest:()=>b});
   for(const range of [65,150,410]){
     t.update(0,0,range,.1);
-    const crowds=t.children.slice(2) as T.InstancedMesh[];
+    const crowds=t.children.slice(2).filter(instanced);
+    assert.equal(crowds.length,2);
     assert.ok(crowds.some(m=>m.count>0));
     for(const m of crowds)assert.ok(batch(m).every((v,i)=>i%16!==14 || v<0));
   }
   t.reset();
-  assert.ok(t.children.every(m=>(m as T.InstancedMesh).count===0));
+  t.traverse(mesh=>{
+    if(instanced(mesh))assert.equal(mesh.count,0);
+  });
 });
 
 test("a moving dog adds a connected lead, muzzle, ears, four legs and tail",()=>{
