@@ -248,14 +248,14 @@
   "cli.opencode": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "The top of the homepage and CLI page and their share descriptions name OpenCode with local Ollama and separately paid OpenRouter. Compared the site copy and Markdown with b94a9399 and the two signed ARM64 CLI exercises. Checked all four marks on the desktop and narrow phone. The 15-step guide replay covered the model lists, retry after clipboard denial, project and status checks, keeping a draft, charge review and the old API key. The local choice never switches to OpenRouter. No live provider was used.",
-    "fingerprint": "0643965ddd9c5dc2dcde012ce2a0744dfe4eeb98020873e8fc0c49f245798769"
+    "evidence": "Compared the visible openings and CLI search description with b94a9399 and two signed ARM64 exercises. The 15-step desktop and narrow phone replay covered both model lists, recovery from clipboard denial, project and status, saved draft, charge review and the old API key. The local option stays local. OpenRouter is separately billed. Twenty name and metadata checks passed against the rebuilt pages and the static descriptions. No live provider was used.",
+    "fingerprint": "c464af3e9d83332156c825d641763c400ccc56d31ca2cb1347c7eea9d0f3fb09"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "Replayed test-install-target.py and test-install-release-choice.py from 05fb627e for the general CLI pin. Both passed. The installer and release workflows retain Apple silicon and Linux ARM64 and x86-64 targets. The GNU selection checks SQLite and glibc 2.39. Older glibc and missing libraries select musl, and incompatible explicit targets are refused. The changed descriptions retain macOS and Linux scope. The OpenCode instructions are separately pinned at b94a9399.",
-    "fingerprint": "1f8f9554c21c6a5a3e9149b73e67a9c86da3d1ad4f430b772aea713ac9460220"
+    "evidence": "The general CLI pin is 05fb627e. Both test-install-target.py and test-install-release-choice.py passed for that tree. Checked Apple silicon, Linux ARM64 and Linux x86-64 in the installer and release jobs. The GNU target checks SQLite and glibc 2.39. An older glibc or a missing library selects musl. Explicit incompatible targets fail. The rebuilt CLI description retains macOS and Linux within the search length limit.",
+    "fingerprint": "85a131ed777ad568f9ab77fe3a4745ee57d9df06dc401efcf583eedd42feb121"
   },
   "cli.plugin-test": {
     "assessment": "supported",

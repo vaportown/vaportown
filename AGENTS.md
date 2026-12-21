@@ -87,6 +87,8 @@ For `/tools`, [serve a fresh build on loopback](docs/engineering/journeys.md) an
 
 ## Before pushing
 
+For changes to an opening or share description, run `npm run build` followed by `node --import tsx --test tests/pbt/harness-names-pbt.test.ts tests/pbt/seo-metadata-pbt.test.ts`. This checks the source and the built pages together, including the 110 to 160 character limit and the client marks.
+
 Use the names and behavior in the [Vapor spec](https://github.com/vaportown/vapor-spec). Cite each statement you implement or verify with its marker. Keep a clone of the spec beside this checkout and run the pinned check.
 
 Use `cumulus spec show trail.identity.one-per-session` to read the rule that links a session to a trail.
