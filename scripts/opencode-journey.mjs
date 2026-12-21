@@ -17,16 +17,23 @@ if (folder) await mkdir(folder, { recursive: true });
 async function checkpoint(page, name, target) {
   await page.evaluate(() => document.fonts.ready);
   await assertNoOverflow(page, name);
-  assert.ok(await target.evaluate(node => {
-    const { x, y, width, height } = node.getBoundingClientRect();
-    return node.contains(document.elementFromPoint(x + width / 2, y + height / 2));
-  }), name + " should be visible below the navigation");
+  // A wrapped inline link can leave the center of its bounding box empty.
+  // Hit-test every line so a clipped first or last line fails the walk.
+  const covered = await target.evaluate(node => {
+    const boxes = [...node.getClientRects()].filter(box => box.width && box.height);
+    if (!boxes.length) return ["empty"];
+    return boxes.filter(({ x, y, width, height }) =>
+      !node.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    ).map(({ x, y, width, height }) => [x, y, width, height]);
+  });
+  assert.deepEqual(covered, [], name + " should be visible below the navigation");
   if (folder) await page.screenshot({ path: join(folder, name + ".png"), animations: "disabled" });
 }
 
 async function follow(browser, phone) {
   const context = await browser.newContext({
     viewport: phone ? { width: 320, height: 760 } : { width: 1280, height: 900 },
+    colorScheme: phone ? "dark" : "light",
     hasTouch: phone, reducedMotion: "reduce", serviceWorkers: "block",
   });
   try {
@@ -40,8 +47,20 @@ async function follow(browser, phone) {
     page.setDefaultTimeout(10000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    const response = await openInteractivePage(page, origin + (phone ? "/harness#opencode" : "/"));
-    assert.ok((await response.text()).includes('href="' + guide + '"'));
+    const home = await openInteractivePage(page, origin + "/");
+    assert.ok((await home.text()).includes('href="' + guide + '"'));
+    const hero = page.locator(".hero-panel .hero-sub");
+    assert.deepEqual(await hero.locator(".harness-name").allTextContents(),
+      ["Claude Code", "Codex", "Antigravity", "OpenCode"]);
+    assert.match(await hero.innerText(), /subscriptions for Claude Code, Codex, and Antigravity\. Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter\./);
+    const icon = hero.locator('img[src="/marks/opencode.svg"]');
+    await icon.evaluate(node => node.decode());
+    assert.ok(await icon.isVisible());
+    await checkpoint(page, phone ? "home-phone" : "home-clients", hero);
+    if (phone) {
+      const response = await openInteractivePage(page, origin + "/harness#opencode");
+      assert.ok((await response.text()).includes('href="' + guide + '"'));
+    }
     const link = page.locator(phone ? "#opencode a" : 'nav[aria-label="App guides"] a').filter({ hasText: "OpenCode" });
     assert.equal(await link.getAttribute("href"), guide);
     if (phone) {

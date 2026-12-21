@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { inspectPage } from "@vaportown/vlint";
-import { HARNESS_META } from "../apps/web/src/data/harnesses.ts";
+import { HARNESS_META, OPENCODE_CLIENT } from "../apps/web/src/data/harnesses.ts";
 import { assertVerticalAlignment } from "./navigation-assertions.mjs";
 
 // Pin both halves of mixed content independently of the markup and the CSS.
@@ -73,7 +73,7 @@ async function checkHarnessNames(page, path) {
   const clients = Object.values(HARNESS_META);
   if (path === "/" || path === "/harness") {
     const names = page.locator(".hero-sub .harness-name");
-    assert.deepEqual(await names.allTextContents(), clients.map(client => client.label), path);
+    assert.deepEqual(await names.allTextContents(), [...clients, OPENCODE_CLIENT].map(client => client.label), path);
   }
   if (path === "/harness") {
     const cards = page.locator("#commands .col-card");

@@ -247,15 +247,15 @@
   },
   "cli.opencode": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Compared the 0.7.82 model lists, project acknowledgement and sign-in requirement with the released source at b94a9399. Inspected all 13 desktop and 320 px checkpoints. Each model-list button copied its own command. The app integration link points to the 0.7.82 guide. Confirmed the distinction between a request and a session start, the uncertain outcome, the older key advice, local selection, and charge review in HTML, both Markdown responses and llms-full.txt.",
-    "fingerprint": "3578da030b02df8d5af9fd5a8b83a82f706c14c7cf2ce096bf65dc705fded3b0"
+    "date": "2026-12-21",
+    "evidence": "Checked both introductions and the guide against Vapor 0.7.82 at b94a9399. The home and CLI HTML and Markdown distinguish the three subscriptions from OpenCode. Both homepage screenshots show all four marks. The 15-step phone and desktop walk checked separate local and paid commands, project receipt scope, draft recovery, clipboard denial, Auto and full model lists, the old API key and charge review. No live provider or clipboard was used.",
+    "fingerprint": "8d353633face581741704418377a80f08366b2c660bad43cddb2ea0577b4bfa6"
   },
   "cli.platforms": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Verified the release signature and checksums, target metadata, executable modes, and Trail companion for all four archives. The Apple silicon build ran locally. The release workflow passed its Linux archive and container checks. test-install-target.py and test-install-release-choice.py passed, including incompatible targets, unavailable SQLite, and an older glibc.",
-    "fingerprint": "356d77efe81b6a86b2b6344f290b8f7adca89510f08af723aa970a33b6a758d9"
+    "date": "2026-12-21",
+    "evidence": "Replayed test-install-target.py and test-install-release-choice.py from 05fb627e for the general CLI pin. Both passed. The installer and release workflows retain Apple silicon and Linux ARM64 and x86-64 targets. The GNU selection checks SQLite and glibc 2.39. Older glibc and missing libraries select musl, and incompatible explicit targets are refused. The changed descriptions retain macOS and Linux scope. The OpenCode instructions are separately pinned at b94a9399.",
+    "fingerprint": "506f35dc679d53fb3306de28aa70f7f53a781f824842dc361e943b81fb30e0c4"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -301,9 +301,9 @@
   },
   "cli.rotation": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The new matches on the three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) and the /models hub are the provider list in the measure step and a link title; they make no rotation statement. The rotation passages in the article, the hub, and the other pages are unchanged, and the source review stays current. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
-    "fingerprint": "7ac84e14c85697d5b2efa3958ed205e0217b1316c1c0465370c87992614a4a28"
+    "date": "2026-12-21",
+    "evidence": "Read the replacement and recovery transitions, input guards and real PTY cases at 05fb627e. They cover readiness, typed drafts, late original activity, and the Antigravity quota and Opus cases. The CLI introduction scopes switching to Claude Code, Codex and Antigravity. OpenCode starts a separate sentence and its guide at b94a9399 excludes rotation. Checked the four readable marks on both home layouts, CLI cards and both Markdown introductions.",
+    "fingerprint": "7eaef8da7378557ee3317878b63ee4a6f9b211d5dde18f56e1ec426225b91c36"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -973,9 +973,9 @@
   },
   "pool.ranking": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Ran 48 selection cases per release on 0.7.27 and 0.7.44, varying both input orders, strategies, reserve, weekly balance, and the 89.99% to 90% boundary. The results matched. Default routing used the active peer below the threshold and the untouched peer at it. Checked eligibility, provider scope, held harnesses, and unavailable usage against the ranking tests.",
-    "fingerprint": "b6446cdc7744f05a46245204d41c23d8addf4e9fafb262a97c5cb979a2e62fb8"
+    "date": "2026-12-21",
+    "evidence": "At 05fb627e slot_switch defaults to SequentialDrain. The health key demotes five-hour use at 90% before comparing untouched accounts. At 35% an active window precedes an otherwise equal unused peer. Spread disables the reserve preference. Expired windows, missing readings and active sessions retain their distinct branches. The lease governor checks provider and eligibility even for a preferred account. The host guide example remains unchanged and the extra client is outside this pool.",
+    "fingerprint": "bfd0ef008c060e16c38bc08a87edd38dd1c016672d668e13ce223f2f477d9328"
   },
   "pricing.claude.cache": {
     "assessment": "supported",

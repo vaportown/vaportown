@@ -247,15 +247,15 @@
   },
   "cli.opencode": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Reviewed the signed Vapor 0.7.82 release at b94a9399. The signed ARM64 Mac and Linux commands distinguish a busy OpenRouter request from local Ollama. A wrong project identity stopped before launch. In an empty Mac home both model lists required sign-in without creating a profile. Checked the Auto and full list branches, permissions, step limits and maximum holds in the released source. The acknowledgement covers reaching the project folder. Compared the shared Ollama model validation, local selection, status and spending recovery with the 0.7.81 guide. No paid call ran.",
-    "fingerprint": "cedad705a45c8a7d13840fa9044a0121696bd39e99579dead20e9d20904dd455"
+    "date": "2026-12-21",
+    "evidence": "Compared the four names, badge data and metadata with the signed Vapor 0.7.82 checks at b94a9399 and docs/opencode.md. The supervised CLI offers local Ollama without an OpenRouter fallback and separate per-request OpenRouter billing. The status and terminal checks distinguish a busy request from a charge awaiting review and reaching a project from starting work. The model choices, project check, cancellation and account directions are unchanged. No paid call ran.",
+    "fingerprint": "ba1e50a9257b2fe14e46d0726354badf163f1a37e99ecdacd8159e9b18232b37"
   },
   "cli.platforms": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Replayed test-install-target.py and test-install-release-choice.py. With SQLite, glibc 2.39 selected GNU. With 2.36 or a missing library, the installer selected musl. An explicit target and incompatible CPU cases behaved as documented. Compared the 22 source selections in the installer and release workflows with 687bd542. They agree. This edit leaves the CLI links and targets in the fff69445 build intact.",
-    "fingerprint": "4b110bf4f538b3ec23e9a81f4249022b66edba638fbf0ad3004a6cd71d87ee1b"
+    "date": "2026-12-21",
+    "evidence": "Replayed test-install-target.py and test-install-release-choice.py from 05fb627e for the general CLI pin. Both passed. The installer and release workflows retain Apple silicon and Linux ARM64 and x86-64 targets. The GNU selection checks SQLite and glibc 2.39. Older glibc and missing libraries select musl, and incompatible explicit targets are refused. The changed descriptions retain macOS and Linux scope. The OpenCode instructions are separately pinned at b94a9399.",
+    "fingerprint": "1f8f9554c21c6a5a3e9149b73e67a9c86da3d1ad4f430b772aea713ac9460220"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -301,9 +301,9 @@
   },
   "cli.rotation": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The new matches on the three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) and the /models hub are the provider list in the measure step and a link title; they make no rotation statement. The rotation passages in the article, the hub, and the other pages are unchanged, and the source review stays current. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
-    "fingerprint": "a3b084f7899ffcc088ce5b0afeec7eea5955868c8e0920c35c18fc7854cdc6f4"
+    "date": "2026-12-21",
+    "evidence": "Read the replacement and recovery transitions, input guards and real PTY cases at 05fb627e. They cover readiness, typed drafts, late original activity, and the Antigravity quota and Opus cases. The CLI introduction scopes switching to Claude Code, Codex and Antigravity. OpenCode starts a separate sentence and its guide at b94a9399 excludes rotation. Checked the four readable marks on both home layouts, CLI cards and both Markdown introductions.",
+    "fingerprint": "0024fc86e1d7b38e0270fff671177b0b5c7095f5242c2a7902435750d97136f6"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -991,9 +991,9 @@
   },
   "pool.ranking": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Ran 48 selection cases per release on 0.7.27 and 0.7.44, varying both input orders, strategies, reserve, weekly balance, and the 89.99% to 90% boundary. The results matched. Default routing used the active peer below the threshold and the untouched peer at it. Checked eligibility, provider scope, held harnesses, and unavailable usage against the ranking tests.",
-    "fingerprint": "9cfc34c6623628513c2bfa4aec5353318378dad7f46421bcaa0d987e764f378b"
+    "date": "2026-12-21",
+    "evidence": "At 05fb627e slot_switch defaults to SequentialDrain. The health key demotes five-hour use at 90% before comparing untouched accounts. At 35% an active window precedes an otherwise equal unused peer. Spread disables the reserve preference. Expired windows, missing readings and active sessions retain their distinct branches. The lease governor checks provider and eligibility even for a preferred account. The host guide example remains unchanged and the extra client is outside this pool.",
+    "fingerprint": "eabf499e984e33fae9794a53bc40a2a3b906e6e7e083faca0e8ff08b3053887a"
   },
   "pricing.claude.cache": {
     "assessment": "supported",

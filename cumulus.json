@@ -1285,6 +1285,8 @@
       "mentions": [
         "vapor opencode",
         "OpenCode with Ollama or OpenRouter",
+        "Run OpenCode in the CLI",
+        "Run OpenCode locally with Ollama",
         "local Ollama model",
         "OpenCode runs outside the subscription pool",
         "Vapor can launch it with Ollama or OpenRouter",
@@ -5397,11 +5399,6 @@
         {
           "path": "apps/web/src/lib/vapor-diagrams/catalog.ts",
           "quote": "\"Switches if the limit remains\""
-        },
-        {
-          "path": "apps/web/src/data/product.ts",
-          "quote": "with your own subscriptions. At a usage limit,",
-          "context": "line"
         },
         {
           "path": "apps/web/src/data/product.ts",

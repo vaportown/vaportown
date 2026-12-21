@@ -29,4 +29,8 @@ export const HARNESS_META = {
   },
 } as const;
 
+// Display the OpenCode mark alongside the three subscription clients.
+// Only subscription clients belong in the rotation and usage controls.
+export const OPENCODE_CLIENT = { label: "OpenCode", binary: "opencode", mark: "opencode" } as const;
+
 export type CodingHarnessId = keyof typeof HARNESS_META;

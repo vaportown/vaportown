@@ -208,6 +208,11 @@ td[data-label]::before, input::file-selector-button {
   margin-right: .28em;
   vertical-align: -.2em;
 }
+/* The standalone monochrome mark needs a light ground in dark palettes. */
+.harness-name img[src="/marks/opencode.svg"] {
+  background: #f5f5f4;
+  border-radius: .19em;
+}
 :where(p:not([data-type="ui"]), .doc-bullets, .plan-features, .md-prose li, blockquote, td.is-prose, [data-type="reading"]) .harness-name {
   padding: .06em .32em .1em .22em;
   border-radius: .36em;

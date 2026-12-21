@@ -2592,12 +2592,13 @@
       ],
       "repository": "vapor"
     },
-    "routing.meta": {
+    "routing.auto": {
       "kind": "document",
-      "path": "apps/web/src/data/route-meta.ts",
-      "before": "Vapor can choose an available subscription",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Vapor picks an eligible harness",
       "after": "Vapor always chooses the first subscription",
       "expect": [
+        "mac.dispatch",
         "pool.ranking"
       ]
     },
@@ -9064,6 +9065,22 @@
       "path": "apps/web/src/data/comparisons.ts",
       "before": "Run a short prompt with synthetic data.",
       "after": "Use sample data for the test.",
+      "expect": []
+    },
+    "cli.opencode-hero": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Run OpenCode in the CLI with a local Ollama model or pay per request through OpenRouter.",
+      "after": "Run OpenCode in the CLI on any spare subscription.",
+      "expect": [
+        "cli.opencode"
+      ]
+    },
+    "cli.opencode-hero-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Run your swarm.",
+      "after": "Follow your swarm.",
       "expect": []
     },
     "cli.opencode-launch": {
@@ -31640,8 +31657,8 @@
     "start.switch": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "Vapor can switch subscriptions in the same terminal",
-      "after": "Vapor sends the request to a new terminal",
+      "before": "at a usage limit in the same terminal.",
+      "after": "at a usage limit in a new terminal.",
       "expect": [
         "cli.rotation"
       ]
