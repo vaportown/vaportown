@@ -90,15 +90,11 @@ function convex(p:number[]) {
 
 type Palette = { wall:number; roof:number; ink:number; trim:number; finish:number };
 function roofline(b:Blocks, home:Building, base:number, rise:number, area:Region, palette:Palette) {
-  const {wall,roof,trim}=palette, p=home.outline, tower=home.height>=32;
-  // A long asymmetrical ridge folds along the longest wall. The wide eave
-  // shelters the entrance regardless of which road is available on approach.
+  const {roof}=palette, p=home.outline;
+  // Align the ridge to the longest wall, even before road tiles arrive.
   const {u,v,depth,span}=frontage(home);
   const ridge = Math.min(.79, Math.max(.15, 1-.65*depth/span));
-  const spire=tower && roll(home,62)<.48;
-  const setback=.54+.35*roll(home,67), peak=setback*(.41+.36*roll(home,78));
-  const profile = spire ? [[1,1,0],[.97,.97,0],[.77,.77,.6],[.65,.65,.6],[.31,.31,1]] :
-    tower ? [[1,1,0],[setback,setback,0],[setback,setback,.56],[peak,peak,.56],[peak,peak,1]] :
+  const profile =
     area==="stone" ? [[1,1,0],[.88,.72,.83],[.7,.6,1]] :
     area==="tile" ? [[1,1,0],[.91,.66,.16],[ridge,.06,1]] :
     area==="canopy" ? [[1,1,0],[.75,.52,.54],[.68,.46,.54],[.68,.46,.68],[ridge,.09,1]] :
@@ -114,14 +110,10 @@ function roofline(b:Blocks, home:Building, base:number, rise:number, area:Region
   };
   for (let i=0;i<p.length;i+=2) {
     const j=(i+2)%p.length;
-    for (let k=tower?2:1;k<profile.length;k++) {
-      const a=at(i,k-1), c=at(j,k-1);
-      const width=tower?Math.hypot(a[0]-c[0],a[2]-c[2]):0;
-      const windows=tower && k%2===0;
-      b.quad(a,at(i,k),at(j,k),c,windows?wall:tower?trim:roof,
-        windows ? Math.round(width/1.82) : 0, windows ? Math.max(1,Math.round(rise*.5/3.5)):0,0,palette.finish);
+    for (let k=1;k<profile.length;k++) {
+      b.roof(at(i,k-1),at(i,k),at(j,k),roof,u,v,true,at(j,k-1));
     }
-    b.triangle(at(i,profile.length-1), [home.x,base+rise,home.z], at(j,profile.length-1), tower?trim:roof);
+    b.roof(at(i,profile.length-1),[home.x,base+rise,home.z],at(j,profile.length-1),roof,u,v,true);
   }
 }
 
@@ -139,22 +131,21 @@ export function buildLocal(b:Blocks, home:Building, y:number, style:Style, detai
   const palette = {wall: tower && roll(home,72)<.62 ?
     [0x82acbf,0xd2b68a,0x4a788b,0xe1d8bc][finish-3]! : wall,
     roof,trim:mat.trim,ink:mat.ink,finish};
-  // Preserve mapped setbacks, spires and podiums as one target for impacts.
+  // Keep measured setbacks, spires and podiums.
   // Above-ground pieces start exactly at the mapped level with no plinth.
   if (home.parts?.length) {
     for (const part of home.parts) {
       const base=y+part.base;
       const stories=part.height<2 ? 0 : Math.max(1,Math.round(part.height/3.4));
-      shell(b,part,base,base+part.height,palette.wall,roof,stories,bayWidth,part.outline,part.base===0,finish);
+      shell(b,part,base,base+part.height,palette.wall,roof,stories,bayWidth,part.outline,part.base===0,finish,home.id);
     }
     return;
   }
   const radius=core(home);
   const slope = district==="brick" ? .21 : district==="ochre" ? 0 :
     district==="coral" ? .54 : district==="timber" ? .93 : .75;
-  const rise = radius>1.7 && h>4 && convex(home.outline) && style!=="loft" ?
-    tower ? (r<.56 ? Math.min((.14+.21*roll(home,31))*h,2.5*radius) : 0) :
-    r<slope ? Math.min(h*.27,radius*(district==="timber"?.97:.57),4.6):0 : 0;
+  const rise = !tower && style!=="loft" && radius>1.7 && h>4 && r<slope && convex(home.outline)
+    ? Math.min(h*.27,radius*(district==="timber"?.97:.57),4.6):0;
   const eave=h-rise, stories=Math.max(1,Math.round(eave/(style==="loft"?4.2:3.3)));
   shell(b,home,y,y+eave,palette.wall,roof,stories,bayWidth,home.outline,true,finish);
   if (rise) roofline(b,home,y+eave,rise,district,palette);
@@ -163,7 +154,6 @@ export function buildLocal(b:Blocks, home:Building, y:number, style:Style, detai
     if (detail && !tower && home.outline.length<=48 && r>.48) parapet(b,home,y+h,palette.trim);
   }
   if (detail) {
-    if (tower) ribs(b,home,y,eave,palette,detail);
     facade(b,home,road,y,eave,stories,district,palette,detail);
   }
 }
@@ -178,31 +168,12 @@ function crown(b:Blocks, home:Building, top:number, radius:number, district:Regi
   const {box,at}=frame(b,x,top,z,f.u,f.v);
   const pick=roll(home,9), tower=home.height>=32;
   const r=Math.min(tower?14:11,radius*(.54+.31*roll(home,601)),home.height*(tower?.16:.59));
-  const point=(i:number, w:number, h:number):Point=>at(w*r*Math.cos(i*Math.PI/5),h*r,w*r*Math.sin(i*Math.PI/5));
-  if ((tower && pick<.028) || (pick<.008 && radius>4)) {
-    // Ten folded collector petals around a skylight. The two triangles on
-    // each blade share an inclined crease, alternating warm and cool sides.
-    for (let j=0;j<10;j++) {
-      const root=point(j,.17,.06), neck=point(j+.5,.58,.93);
-      const tip=point(j,.94,1.15+.21*Math.sin(j*Math.PI*.4));
-      b.triangle(root,point(j-.5,.58,.93),tip,0x3c897e);
-      b.triangle(root,tip,neck,0x8fc6ae);
-      b.triangle(root,neck,point(j+1,.17,.06),0x386572);
-    }
-    box(0,0,0,r*.48,.3*r,r*.48,trim);
-  } else if (district==="ochre" && pick<.36) {
-    // Glazed dome with a restrained faceted silhouette.
-    for(let j=0;j<10;j++) {
-      b.quad(point(j,.86,0),point(j,.84,.36),point(j+1,.84,.36),point(j+1,.86,0),trim);
-      b.quad(point(j,.84,.36),point(j,.57,.89),point(j+1,.57,.89),point(j+1,.84,.36),ink);
-      b.triangle(point(j,.57,.89),point(j+1,.57,.89),at(0,1.18*r,0),0x449489);
-    }
-  } else if (tower && pick<.27 || district==="ochre" && pick<.61) {
-    const h=Math.min(r*(.34+roll(home,145)*.6),home.height*.15);
+  if ((tower && pick<.27) || (district==="ochre" && pick<.31)) {
+    const h=Math.min(3.6,r*(.34+roll(home,145)*.6),home.height*.15);
     box(0,0,0,r,h,r*.7,roll(home,228)<.5?trim:roof);
     if (detail) {
       for (let i=1;i<=2;i++) box(0,h*i*.33,0,r+.07,.096*h,r*.7+.07,ink);
-      if(tower && pick>.15) box(0,h,0,.31,Math.min(home.height*.09,23),.31,trim);
+      if(tower && pick>.15) box(0,h,0,.31,Math.min(home.height*.045,6),.31,trim);
     }
   } else if (detail && district==="brick" && pick<.38 && home.height>9) {
     // Water tank on steel legs.
@@ -256,9 +227,9 @@ function parapet(b:Blocks, home:Building, y:number, ink:number) {
 
 // Small fittings use two-sided plates. Keep railings, reveals, and glass in
 // the same indexed mesh without paying for five box faces on every slat.
-function plate(b:Blocks, face:Facade, x:number, y:number, z:number, w:number, h:number, color:number) {
+function plate(b:Blocks, face:Facade, x:number, y:number, z:number, w:number, h:number, color:number, pane=false) {
   const {at}=face;
-  b.quad(at(x-w/2,y,z),at(x-w/2,y+h,z),at(x+w/2,y+h,z),at(x+w/2,y,z),color);
+  b.quad(at(x-w/2,y,z),at(x-w/2,y+h,z),at(x+w/2,y+h,z),at(x+w/2,y,z),color,pane?1:0,1,0,7);
 }
 
 function arcade(b:Blocks, face:Facade, w:number, palette:Palette) {
@@ -272,7 +243,7 @@ function arcade(b:Blocks, face:Facade, w:number, palette:Palette) {
     // Shadowed portico behind a cut stone arch.
     plate(b,face,x,-.25,.08,2*radius,2.15,0x33363e);
     if(i!==door) {
-      for (const s of [-1,1]) plate(b,face,x+s*radius*.44,.53,.15,radius*.76,1.36,i%3?0x60888d:0xd5a162);
+      for (const s of [-1,1]) plate(b,face,x+s*radius*.44,.53,.15,radius*.76,1.36,i%3?0x60888d:0xd5a162,true);
       box(x,.38,.16,2*radius,.17,.39,palette.ink);
     }
     for(const side of [-1,1]) box(x+side*(radius+.085),-.25,.13,.19,2.15,.36,palette.trim);
@@ -292,7 +263,7 @@ function entrance(b:Blocks, face:Facade, w:number, h:number, district:Region, pa
   const center=portico ? arcade(b,face,w,palette) : 0;
   box(center,-.34,.14,1.54,2.78,.13,trim);
   plate(b,face,center,-.18,.23,1.27,2.48,ink);
-  for(const s of [-1,1]) plate(b,face,center+s*.285,1.04,.28,.48,1.06,0x8db0b4);
+  for(const s of [-1,1]) plate(b,face,center+s*.285,1.04,.28,.48,1.06,0x8db0b4,true);
   box(center,-.44,.37,1.72,.65,.74,0xb6aaa1);
   if(portico) return;
   const wide=Math.min(7.6,w*.88);
@@ -340,6 +311,7 @@ function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:num
         if (district!=="timber" && variant>.51) {
           const side=(j%2?1:-1)*span*.24;
           box(side,base+.19,.56,span*.44,.36,.42,0xb26342);
+          b.leaves=true;
           for(let i=0;i<5;i++) {
             const x=side+(i-2)*span*.078;
             const h=base+1.11+.24*Math.sin(variant*5+3*j+i*7);
@@ -351,6 +323,7 @@ function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:num
             b.triangle(a,leaf,end,0x486f45);
             b.triangle(c,end,leaf,0x5e8242);
           }
+          b.leaves=false;
         }
       } else {
         // Timber or enamel sun screens.
@@ -362,41 +335,4 @@ function facade(b:Blocks, home:Building, road:Road|undefined, y:number, eave:num
     }
   }
   if (detail===2) entrance(b,face,w,eave,district,palette,roll(home,33));
-}
-// Fold the vertical supports out of the facade at sky gardens and draw them
-// back towards the glass between decks. Cap work on detailed survey outlines.
-function ribs(b:Blocks, home:Building, y:number, height:number, palette:Palette, detail:number) {
-  const p=home.outline;
-  if(p.length>48) return;
-  const variant=roll(home,13), color=variant<.67 ? palette.trim:palette.ink;
-  const floors=Math.min(8,Math.max(2,Math.floor(height/(11+7*variant))));
-  const pitch=height/floors;
-  let count=0;
-  for(let i=0;i<p.length && count<6;i+=2) {
-    const k=(i+2)%p.length, dx=p[k]!-p[i]!, dz=p[k+1]!-p[i+1]!;
-    const width=Math.hypot(dx,dz);
-    if(width<6) continue;
-    const {at}=frame(b,p[i]!+dx*.5,y,p[i+1]!+dz*.5,dx/width,dz/width);
-    count++;
-    const offset=(j:number)=>variant<.33 ? (j%2?.43:.09) :
-      variant<.67 ? .28+.15*Math.sin(j*1.37+variant*5) : .38;
-    for(let j=0;j<floors;j++) {
-      const base=j*pitch;
-      for (const side of [-1,1]) {
-        const a=side*offset(j)*width, c=side*offset(j+1)*width;
-        b.quad(at(a-.31,base,.27),at(c-.31,base+pitch,.27),
-          at(c+.31,base+pitch,.27),at(a+.31,base,.27),color);
-        b.quad(at(a+.31,base,.27),at(c+.31,base+pitch,.27),
-          at(c+.41,base+pitch,0),at(a+.41,base,0),palette.ink);
-      }
-      if(j && detail===2) {
-        const w=width*.475;
-        const d=variant<.67?.85:.41;
-        b.quad(at(-w,base,-.02),at(-w,base,d),at(w,base,d),at(w,base,-.02),color);
-        b.quad(at(-w,base-.45,d),at(-w,base,d),at(w,base,d),at(w,base-.45,d),color);
-        if(variant<.67) b.quad(at(-w,base,d),at(-w,base+.81,d*.57),
-          at(w,base+.81,d*.57),at(w,base,d),j%2?0x608650:0x709259);
-      }
-    }
-  }
 }

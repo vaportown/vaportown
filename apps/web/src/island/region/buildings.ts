@@ -54,7 +54,7 @@ export class Buildings {
   private readonly cells = new Map<number, number[]>();
 
   static async load(): Promise<Buildings> {
-    const response = await fetch("/world-data/buildings-v1.bin");
+    const response = await fetch("/world-data/buildings-v1.bin",{signal:AbortSignal.timeout(30000)});
     if (!response.ok || !response.body) throw new Error("Could not load building footprints");
     const bytes = response.body.pipeThrough(new DecompressionStream("gzip"));
     return Buildings.decode(await new Response(bytes).arrayBuffer());

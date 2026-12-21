@@ -4,6 +4,8 @@
 import * as T from "three";
 import type { Relief } from "./relief";
 import { type Position, wrap } from "./places";
+import { sunAt } from "./daylight";
+import { imageTile } from "./imagery";
 import { ecology } from "./vernacular";
 
 const radians=Math.PI/180;
@@ -56,6 +58,61 @@ async function surface(relief:Relief){
   return tex;
 }
 
+// GIBS geographic 500m matrix. At level 2 five 512px tiles span 360°.
+// The bottom half of the last row is padding south of the pole.
+const gibs="https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/";
+class PlanetMaps {
+  readonly daylight={value:null as T.CanvasTexture|null};
+  readonly lights={value:null as T.CanvasTexture|null};
+  private request?:AbortController|undefined;
+  private finished=false;
+
+  stop(){
+    this.request?.abort();
+    this.request=undefined;
+  }
+  start(){
+    if(this.finished || this.request)return;
+    const request=this.request=new AbortController();
+    const queue:(()=>Promise<void>)[]=[];
+    const layers=[this.daylight,this.lights].map((layer,i)=>{
+      const level=2;
+      const canvas=document.createElement("canvas");
+      canvas.width=level*1280;
+      canvas.height=level*640;
+      const ctx=canvas.getContext("2d")!;
+      const layerPath=i?"VIIRS_Night_Lights/default/2016-01-01":"BlueMarble_ShadedRelief_Bathymetry/default";
+      const prefix=gibs+layerPath+"/500m/"+level+"/";
+      let loaded=0;
+      for(let y=0;y<canvas.height/512;y++)for(let x=0;x<canvas.width/512;x++){
+        queue.push(async()=>{
+          const tile=await imageTile(prefix+y+"/"+x+(i?".png":".jpeg"),request.signal,512);
+          ctx.drawImage(tile,x*512,y*512);
+          tile.close();
+          loaded++;
+        });
+      }
+      return ()=>{
+        if(!loaded)return;
+        const texture=layer.value=new T.CanvasTexture(canvas);
+        texture.wrapS=T.RepeatWrapping;
+      };
+    });
+    const worker=async()=>{
+      while(!request.signal.aborted && queue.length){
+        try{await queue.shift()!();}catch{/* Transparent tiles reveal relief. */}
+      }
+    };
+    const timer=setTimeout(()=>request.abort(),12000);
+    void Promise.all([worker(),worker(),worker()]).then(()=>{
+      clearTimeout(timer);
+      if(this.request!==request)return;
+      for(const publish of layers)publish();
+      this.finished=true;
+      this.request=undefined;
+    });
+  }
+}
 export class Globe {
   center:Position={lon:-99,lat:20};
   private magnification=1;
@@ -66,13 +123,18 @@ export class Globe {
   private angles=new T.Vector2();
   private aim:Position|undefined;
   private held=new Map<number,{x:number;y:number;tap:boolean}>();
+  private maps=new PlanetMaps();
+  private solar=new T.Vector3();
   private live=false;
+  get sourced(){return !!(this.maps.daylight.value || this.maps.lights.value);}
+  suspend(){this.maps.stop();}
   get active(){return this.live;}
   set active(on:boolean){
     this.live=on;
     this.held.clear();
     this.aim=undefined;
     if(on) this.magnification=1;
+    else this.suspend();
   }
   get focus(){return this.aim??this.center;}
   zoom(factor:number){
@@ -133,12 +195,13 @@ export class Globe {
   async prepare(relief:Relief){
     const map=await surface(relief);
     const material=new T.ShaderMaterial({
-      uniforms:{atlas:{value:map},frame:{value:this.frame},angles:{value:this.angles}},
+      uniforms:{atlas:{value:map},dayMap:this.maps.daylight,nightMap:this.maps.lights,solar:{value:this.solar},frame:{value:this.frame},angles:{value:this.angles}},
       vertexShader:`varying vec2 vUv;
       void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
       fragmentShader:`
       varying vec2 vUv;
-      uniform sampler2D atlas;
+      uniform sampler2D atlas,dayMap,nightMap;
+      uniform vec3 solar;
       uniform vec4 frame;
       uniform vec2 angles;
       float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -155,15 +218,23 @@ export class Globe {
           vec2 ll=vec2(atan(p.x,c*z-s*p.y)+angles.x,asin(clamp(c*p.y+s*z,-1.,1.)));
           vec2 uv=ll/vec2(6.2831853,3.14159265)+.5;
           vec4 t=textureLod(atlas,uv,frame.w);
-          vec3 n=vec3(p,z), L=normalize(vec3(-.67,.56,.72));
-          float light=.55+.55*max(0.,dot(L,n));
-          vec3 surface=t.rgb*light;
+          vec3 n=vec3(p,z), L=vec3(solar.x,-solar.z,solar.y);
+          float h=dot(n,L);
+          vec4 day=textureLod(dayMap,uv,frame.w);
+          vec3 land=mix(t.rgb,day.rgb,day.a);
+          float lit=smoothstep(-.14,.16,h);
+          float twilight=1.-smoothstep(.0,.24,abs(h));
+          vec3 surface=land*(vec3(.14,.22,.36)+lit*(.38+.57*sqrt(max(0.,h))));
+          float lamp=textureLod(nightMap,uv,frame.w+.16).r;
+          surface+=vec3(1.,.68,.35)*(1.-lit)*sqrt(lamp)*1.4;
+          surface+=vec3(.28,.096,.025)*twilight*land;
           if(t.a<.002){
             float coast=textureLod(atlas,uv,frame.w+2.8).a;
-            surface+=vec3(.01,.24,.19)*smoothstep(.0004,.011,coast);
-            surface+=vec3(.45,.39,.30)*pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),22.);
+            surface+=vec3(.01,.13,.135)*lit*smoothstep(.0004,.011,coast);
+            surface+=vec3(.51,.43,.32)*lit*pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),65.);
           }
-          surface+=vec3(.18,.49,.75)*pow(1.-z,3.);
+          surface+=vec3(.19,.5,.82)*pow(1.-z,2.6)*(.45+.69*lit);
+          surface+=vec3(.65,.32,.12)*twilight*pow(1.-z,3.);
           col=mix(col,surface,smoothstep(0.,1.5,(1.-r)*frame.z));
         }
         gl_FragColor=vec4(col,1.);
@@ -172,6 +243,8 @@ export class Globe {
     this.scene.add(new T.Mesh(new T.PlaneGeometry(2,2),material));
   }
   draw(renderer:T.WebGLRenderer){
+    this.maps.start();
+    sunAt(this.center,Date.now(),this.solar);
     this.radius=Math.min(innerWidth*.45,innerHeight*.388)*this.magnification;
     this.frame.set(innerWidth,innerHeight,this.radius,Math.max(0,Math.log2(380/this.radius)));
     this.angles.set(this.center.lon*radians,this.center.lat*radians);

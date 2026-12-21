@@ -9,7 +9,24 @@ import type { Road } from "./roads";
 type Project = (lon: number, lat: number) => { x: number; z: number };
 type Point = { x: number; y: number };
 type Props = VectorTileFeature["properties"];
-export interface VectorData { roads: Road[]; buildings: Building[]; water: number[][][] }
+export const surfaces=["grass","forest","sand","farm","paved","pitch"] as const;
+type Land=typeof surfaces[number];
+export interface VectorData {
+  roads: Road[]; buildings: Building[]; water: number[][][];
+  land: {surface:Land;rings:number[][]}[];
+}
+
+function surface(p:Props):Land|undefined {
+  switch(p.class){
+    case "wood": case "forest": return "forest";
+    case "sand": case "beach": return "sand";
+    case "grass": case "grassland": case "park": case "garden": case "meadow":
+    case "cemetery": case "village_green": case "recreation_ground": return "grass";
+    case "pitch": return "pitch";
+    case "farmland": case "orchard": case "vineyard": return "farm";
+    case "parking": case "apron": case "runway": case "taxiway": return "paved";
+  }
+}
 
 // The public TileJSON endpoint points to a dated planet build. Never send
 // requests to a different origin or accept query parameters from metadata.
@@ -215,7 +232,7 @@ function appendSegment(roads: Road[], a: Point, b: Point, edge: number,
   }
 }
 
-// One earthquake target per tower. Render stacked parts when they cover
+// Keep a single footprint per tower. Render stacked parts when they cover
 // the building's height from the ground. Incomplete towers use the outline.
 function assemble(buildings: Building[], envelopes: Set<Building>, bases: Map<number, number>) {
   const cell = (x: number) => Math.floor(x/96);
@@ -269,6 +286,7 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
   if (bytes.length && !Object.keys(tile.layers).length) throw invalid();
   const roads: Road[] = [], water: number[][][] = [], buildings: Building[] = [];
   const world = 2**zoom, detail = zoom === 14;
+  const land:VectorData["land"]=[];
   // The name layer joins multiple transportation features into one line.
   // Match directions at shared vertices to keep side streets distinct.
   const labels = new Map<number, {name: string; dx: number; dy: number; type: Props["class"]}[]>();
@@ -282,8 +300,9 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
     signal?.throwIfAborted();
     deadline = performance.now() + 6;
   };
-  for (const key of ["water", "building", "transportation_name", "transportation"] as const) {
-    if (!detail && (key === "building" || key === "transportation_name")) continue;
+  for (const key of ["water", "building", "transportation_name", "transportation", "landcover", "landuse", "aeroway"] as const) {
+    const area=key==="landcover" || key==="landuse" || key==="aeroway";
+    if (!detail && (area || key === "building" || key === "transportation_name")) continue;
     const layer = tile.layers[key];
     if (!layer) continue;
     const edge = layer.extent;
@@ -298,7 +317,11 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
     for (let i = 0; i < layer.length; i++) {
       if (signal && i%128 === 0 && performance.now() > deadline) await pause();
       const feature = layer.feature(i), props = feature.properties;
-      const isPolygon = key === "water" || key === "building";
+      const plaza=detail && key==="transportation" && feature.type===3 &&
+        (props.class==="path" || props.class==="pedestrian" || props.class==="service");
+      const isPolygon = area || plaza || key === "water" || key === "building";
+      const material=plaza?"paved":area?surface(props):undefined;
+      if(area && !material) continue;
       if (feature.type !== (isPolygon ? 3 : 2)) continue;
       const lines = feature.loadGeometry();
       for (const line of lines) for (const p of line)
@@ -342,6 +365,7 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
         const rings = polygon(shape,edge,at,key==="building");
         if (!rings.length) continue;
         if (key === "water") { water.push(rings); continue; }
+        if (material) { land.push({surface:material,rings}); continue; }
         const outline = rings[0]!, box = bounds(outline);
         if (box.maxX-box.minX < .9 || box.maxZ-box.minZ < .9) continue;
         const h = Number(props.render_height);
@@ -355,5 +379,5 @@ export async function decodeVectorTile(zoom: number, x: number, y: number, proje
       }
     }
   }
-  return {roads, buildings:assemble(buildings,envelopes,bases), water};
+  return {roads, buildings:assemble(buildings,envelopes,bases), water, land};
 }

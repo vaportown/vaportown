@@ -106,7 +106,7 @@ test("varying lot dimensions, climate and rotation keeps replay deterministic an
 });
 
 test("distant towers keep the same window divisions and finishes as the street view",()=>{
-  const finishes=new Set<number>(), bays=new Set<number>();
+  const finishes=new Set<number>(), bays=new Set<number>(), lampSeeds=new Set<number>();
   for(let id=800;id<832;id++) {
     const home=rectangle(id,0,0,16,15,60);
     const near=render(home,-74,40.73), far=render(home,-74,40.73,0);
@@ -114,11 +114,13 @@ test("distant towers keep the same window divisions and finishes as the street v
     assert.equal(code,-near.getAttribute("rows").getX(0));
     assert.equal(Math.floor(code),near.getAttribute("uv").getY(1));
     assert.equal(far.getAttribute("uv").getX(2),near.getAttribute("uv").getX(2));
-    finishes.add((code%1)*16);
+    finishes.add(Math.floor((code%1)*16));
+    lampSeeds.add((code*4096)%256);
     bays.add(near.getAttribute("uv").getX(2));
     near.dispose(); far.dispose();
   }
   assert.deepEqual(finishes,new Set([3,4,5,6]));
+  assert.ok(lampSeeds.size>24);
   assert.ok(bays.size>=4);
 
   const blocks=new Blocks();

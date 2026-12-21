@@ -30,7 +30,7 @@ export class Roads {
   ) {}
 
   static async load(): Promise<Roads> {
-    const response = await fetch("/world-data/roads-v1.bin");
+    const response = await fetch("/world-data/roads-v1.bin",{signal:AbortSignal.timeout(30000)});
     if (!response.ok || !response.body) throw new Error(`Road index unavailable (${response.status})`);
     const unpacked = response.body.pipeThrough(new DecompressionStream("gzip"));
     return Roads.decode(await new Response(unpacked).arrayBuffer());

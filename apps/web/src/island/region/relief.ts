@@ -208,5 +208,5 @@ export class Relief {
 }
 
 export async function loadRelief() {
-  return Relief.from(await fetch("/world-data/relief-v1.bin"));
+  return Relief.from(await fetch("/world-data/relief-v1.bin",{signal:AbortSignal.timeout(30000)}));
 }

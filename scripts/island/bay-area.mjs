@@ -133,38 +133,14 @@ async function run(width, height) {
       return city.nearby(controls.x, controls.z, 155).length >= 10;
     });
     await frame("block");
-    const kind = touch ? "wildfire" : "quake";
-    await click("#hazards");
-    await click("#recurring");
-    assert.equal(await page.locator("#recurring").isChecked(), false);
-    await click(`[data-event="${kind}"]`);
-    await wait(kind => window.island.region.events.current?.kind === kind, kind);
-    // Retain the incident so completion can be distinguished from cancellation.
-    const incident = await page.evaluateHandle(() => window.island.region.events.current);
-    await click("#region-speed");
-    await click("#region-speed");
-    await wait(() => document.querySelector("#region-speed").textContent === "4×");
-    await wait(event => event.collapsed > 0, incident);
-    await click("#incident");
+    assert.equal(await page.locator("#hazards, #incident, #events, [data-event]").count(),0);
+    assert.equal(await page.evaluate(()=>"events" in window.island.region),false);
+    await click("#region-pause");
+    await wait(() => document.querySelector("#region-pause").textContent === "Pause");
+    await frame("playing");
     await click("#region-pause");
     await wait(() => document.querySelector("#region-pause").textContent === "Play");
-    const held = await incident.evaluate(event => event.time);
-    await frame(kind);
-    assert.equal(await incident.evaluate(event => event.time), held);
-    assert.ok(await page.evaluate(() => window.island.region.city.missing.size > 0));
-    await click("#region-pause");
-    await wait(event => event.sites.some(s => s.phase === "building" && s.progress < 1), incident);
-    await frame("crews");
-    console.log(width, kind, "rebuilding");
-    await wait(event => event.done && !window.island.region.events.current, incident);
-    const [collapsed, rebuilt] = await incident.evaluate(event => [event.collapsed, event.rebuilt]);
-    await incident.dispose();
-    assert.equal(rebuilt, collapsed);
-    await click("#region-pause");
-    await wait(() => document.querySelector("#region-pause").textContent === "Play");
-    assert.equal(await page.evaluate(() => window.island.region.city.missing.size), 0);
-    assert.equal(await page.locator("#incident").isVisible(), false);
-    await frame("recovered");
+    await frame("paused");
 
     const before = await camera();
     await click("#workshop");
@@ -176,7 +152,7 @@ async function run(width, height) {
     await frame("return");
     assert.deepEqual(await camera(), before);
     assert.deepEqual(errors, []);
-    console.log(width, kind, rebuilt, "structures recovered, Workshop round trip passed");
+    console.log(width, "Workshop round trip passed");
   } catch (error) {
     if (out) await page.screenshot({ path: join(out, width + "-failure.jpg") }).catch(() => {});
     console.error(width, errors, await page.evaluate(() => document.body.innerText.slice(0, 550)).catch(() => ""));

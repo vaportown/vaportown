@@ -61,7 +61,7 @@ const check = (page) =>
 const shot = async (page, name) => out && page.screenshot({ path: join(out, `${kit ? "webkit" : "chromium"}-${name}.png`) });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 
-const page = await open("/world/", { width: 1283, height: 797 });
+const page = await open("/world/?map=workshop", { width: 1283, height: 797 });
 await ready(page);
 // Time runs by itself, and Pause holds it.
 await reach(page, Stat.tick, "v > 20");
@@ -164,19 +164,17 @@ await page.evaluate(async () => {
 });
 await page.keyboard.press("Home");
 
-// Wind, weather and an earthquake.
+// The wind dial remains independent of the removed disaster controls.
 await page.getByRole("slider").focus();
 await page.keyboard.press("ArrowRight");
-await button(page, "Weather").click();
-await button(page, "Storm").click();
-await button(page, "Earthquake").click();
+assert.equal(await page.locator("#events, [data-menu=weather]").count(), 0);
 await run(page, 60);
-assert.ok((await stat(page, Stat.quake)) > 0 && (await stat(page, Stat.storm)) > 0);
+assert.equal(await stat(page, Stat.quake), 0);
 assert.ok(Math.abs(await stat(page, Stat.windX)) + Math.abs(await stat(page, Stat.windZ)) > 12, "wind follows the dial");
 assert.equal((await check(page)).drift, 0);
 await page.getByText("Where the water is", { exact: true }).first().click();
 assert.notEqual(await page.locator('[data-stat="sea"]').textContent(), "0");
-await shot(page, "storm");
+await shot(page, "wind");
 // All the way in, and all the way out.
 for (const [name, far] of [["near", 14], ["far", 3072]]) {
   await page.evaluate((far) => (globalThis.island.want.far = far), far);
@@ -197,14 +195,14 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["small"
   await ready(p);
   await run(p, 30);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} does not overflow`);
-  for (const label of ["Lava", "Eruption", "About"]) {
-    if (label !== "About") await button(p, label === "Lava" ? "Shape" : "Weather").click();
+  for (const label of ["Seeds", "Glass", "About"]) {
+    if (label !== "About") await button(p, label === "Seeds" ? "Shape" : "Build").click();
     const b = button(p, label);
     await b.scrollIntoViewIfNeeded();
     const box = await b.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height && box.height >= 44, `${name} ${label} ${JSON.stringify(box)}`);
   }
-  await button(p, "Weather").click();
+  await button(p, "Build").click();
   await p.getByText("Where the water is", { exact: true }).first().click();
   const facts = await p.locator("#facts").boundingBox(), bar = await p.locator("#bar").boundingBox();
   assert.ok(facts.y + facts.height <= bar.y, name + " can read the water totals above the dock");

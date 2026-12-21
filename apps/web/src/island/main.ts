@@ -27,12 +27,13 @@ addEventListener("hashchange", () => {
 function run() {
   const canvas = byId<HTMLCanvasElement>("view"), notice = byId("notice"), dial = byId<HTMLCanvasElement>("dial");
   let region: Awaited<ReturnType<typeof import("./region/region").region>> | undefined;
-  let loadingRegion = false, enterRegion = false;
+  let loadingRegion = false, enterRegion = false, readyToShow = false;
   const fail = (message: string) => {
     if (region?.active) {
       region.activate(false);
       enterRegion = true;
     }
+    readyToShow = false;
     notice.hidden = false;
     notice.textContent = message;
     document.body.classList.remove("ready");
@@ -52,14 +53,16 @@ function run() {
   let pic: Renderer;
   const small = matchMedia("(pointer: coarse)").matches, shift = shiftOf(location.search, small), side = 2 ** shift;
   const params = new URLSearchParams(location.search);
-  const planet = params.get("map") === "earth" || (params.has("lat") && params.has("lon"));
+  // Keep explicit island seeds, save links, and Workshop deep links intact.
+  const planet = !params.size || params.get("map") === "earth" ||
+    (params.has("lat") && params.has("lon")) || (params.has("city") && !cityId(location.search));
   const field = new Ground(side), seed = seedOf(location.search), city = cityId(location.search) || (planet ? 3 : 0);
   const key = saveKey(seed, shift, city);
   const place = cities[city - 1]?.[0] ?? islands[seed % 8]![0];
   if (city) {
     document.body.classList.add("city");
     document.title = place + " · Vapor World";
-    notice.textContent = planet ? "Loading Earth…" : "Building " + place;
+    notice.textContent = planet ? "Loading Earth…" : "Loading " + place;
     byId("facts").setAttribute("aria-label", place);
     byId("bar").setAttribute("aria-label", "City controls");
     byId("notes-title").textContent = "City controls";
@@ -246,8 +249,6 @@ function run() {
   const openMenu = (name: string) => {
     menu = name;
     byId("palette").hidden = !name;
-    byId("events").hidden = name !== "weather";
-    byId("tools").hidden = name === "weather";
     for (const b of menus) b.setAttribute("aria-expanded", String(name === b.dataset.menu));
     for (const b of tools) b.hidden = Number(b.value) >= 0 && (Number(b.value) >= Act.slab) !== (name === "build");
   };
@@ -277,9 +278,6 @@ function run() {
   }
   byId("smaller").onclick = () => adjust(-1);
   byId("larger").onclick = () => adjust(1);
-  // Sudden things happen where a person is looking.
-  const spot = (middle: number) => Math.round(Math.max(1, Math.min(side - 2, middle)));
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#events button")) b.onclick = () => send({ t: "act", kind: Number(b.value), x: spot(cam.x), z: spot(cam.z), stroke: ++stroke });
   const pause = byId<HTMLButtonElement>("pause"), fast = byId<HTMLButtonElement>("fast");
   const pace = (next: number) => {
     rate = next;
@@ -287,7 +285,7 @@ function run() {
     pause.textContent = rate ? "Pause" : "Play";
     if (life) fast.removeAttribute("aria-pressed");
     else fast.setAttribute("aria-pressed", String(rate === 3));
-    send({ t: "run", rate: document.hidden ? 0 : rate });
+    send({ t: "run", rate: document.hidden || region?.active ? 0 : rate });
   };
   pause.onclick = () => pace(rate ? 0 : 1);
   fast.onclick = () => pace(rate === 3 ? 1 : 3);
@@ -647,7 +645,6 @@ function run() {
       return;
     }
     stamped = false;
-    if (menu === "weather") openMenu("");
     if (fleet?.mounted || e.shiftKey || tool < 0 || e.button === 1) return;
     active = e.button === 2 ? Act.remove : tool;
     stroke++;
@@ -799,6 +796,7 @@ function run() {
   function workshop() {
     enterRegion = false;
     region?.activate(false);
+    pace(rate);
     canvas.focus();
     pic.cut();
   }
@@ -832,12 +830,13 @@ function run() {
     byId("to-earth").hidden=false;
     byId("to-earth").onclick=openRegion;
   }
+  const openMap=(expanded || planet || !!city) && !journey && !params.has("view") && params.get("map") !== "workshop";
   if (expanded || planet || (city && !journey)) {
     byId("company-tools").hidden = false;
     if(!expanded)byId("companies").hidden=true;
     regionButton.hidden = false;
     regionButton.onclick = openRegion;
-    if (!journey && !params.has("view") && params.get("map") !== "workshop") void openRegion();
+    if (openMap) void openRegion();
   }
   const fixed = Number(new URLSearchParams(location.search).get("detail"));
   const ratio = Math.min(devicePixelRatio || 1, 2.5), start = firstStep(innerWidth * innerHeight * ratio * ratio, small), sharpen = sharpness(start);
@@ -885,16 +884,22 @@ function run() {
           if (params.has("resume") && !journey) toast("The save is unavailable. This is a fresh map.");
         }
         settled = true;
-        pace(rate);
-        notice.hidden = true;
-        document.body.classList.add("ready");
+        readyToShow = true;
       }
       state.view = v;
       pic.aim = v.aim && tool >= 0 ? [...v.aim, reach()] : [0, 0, 0, 0];
       send({ t: "drawn", buffer: v.buffer }, [v.buffer]);
     }
     // The first image needs all terrain and the final camera pose.
-    if (!settled) { requestAnimationFrame(frame); return; }
+    // Keep the loading screen through both downloads. A failed map request
+    // releases the Workshop, with its retry button and save state intact.
+    if (!settled || (openMap && loadingRegion && !notice.hidden)) { requestAnimationFrame(frame); return; }
+    if (readyToShow) {
+      readyToShow = false;
+      notice.hidden = true;
+      document.body.classList.add("ready");
+      pace(rate);
+    }
     const step = Math.min(gap, 60) / 1000, go = want.far * step * 0.9;
     const axis = (plus: string, minus: string) => Number(held.has(plus)) - Number(held.has(minus));
     const v = state.view;
@@ -908,11 +913,12 @@ function run() {
         choose(-1);
         sound.quiet();
         region.activate(true);
+        pace(rate);
       }
     }
     if (region?.active && v) {
-      if (state.frames++ % 6 === 0) life?.update(v);
-      try { region.frame(step, v); }
+      state.frames++;
+      try { region.frame(step); }
       catch (err) {
         console.error(err);
         workshop();

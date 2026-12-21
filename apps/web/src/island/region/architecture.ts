@@ -111,23 +111,26 @@ export function core(home:Building) {
 
 // Shared extrusion keeps exterior and courtyard walls fixed across detail levels.
 export function shell(b:Blocks,home:Building,base:number,top:number,wall:number,cap:number,
-  stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0) {
+  stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0,building=home.id) {
   // Deep plinths keep the uphill and downhill corners seated.
   const plinth=Math.min(12,.4+.21*Math.max(home.maxX-home.minX,home.maxZ-home.minZ));
+  const lamps=Math.floor(hash(building%65536,Math.floor(building/65536),56)*256);
+  let roofU=1,roofV=0,longest=0;
   for(const ring of [p,...(home.holes ?? [])]) {
     for(let i=0;i<ring.length;i+=2) {
       const j=(i+2)%ring.length,x1=ring[i]!,z1=ring[i+1]!,x2=ring[j]!,z2=ring[j+1]!;
       const len=Math.hypot(x2-x1,z2-z1);
       if(len<.01) continue;
+      if(len>longest) {longest=len;roofU=(x2-x1)/len;roofV=(z2-z1)/len;}
       const bays=Math.round(len/bayWidth);
-      b.quad([x1,base,z1],[x1,top,z1],[x2,top,z2],[x2,base,z2],wall,bays,stories,0,finish);
+      b.quad([x1,base,z1],[x1,top,z1],[x2,top,z2],[x2,base,z2],wall,bays,stories,0,finish,lamps);
       if(grounded) b.quad([x1,base-plinth,z1],[x1,base,z1],[x2,base,z2],[x2,base-plinth,z2],0x817972);
     }
   }
   const outline=loop(p), holes=home.holes?.map(loop)??[], vertices=outline.concat(...holes);
   for (const face of ShapeUtils.triangulateShape(outline,holes)) {
     const a=vertices[face[0]!]!,c=vertices[face[1]!]!,e=vertices[face[2]!]!;
-    b.triangle([a.x,top,a.y],[e.x,top,e.y],[c.x,top,c.y],cap);
+    b.roof([a.x,top,a.y],[e.x,top,e.y],[c.x,top,c.y],cap,roofU,roofV);
   }
 }
 
@@ -163,7 +166,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
   if(pitched) {
     const l=w*.5+.14, inset=hip ? Math.min(w*.4,d*.33) : 0;
     for(const side of [-1,1]) {
-      b.quad(at(side*l,eave,.18),at(0,h,.18-inset),at(0,h,-d+inset),at(side*l,eave,-d),roof);
+      b.roof(at(side*l,eave,.18),at(0,h,.18-inset),at(0,h,-d+inset),roof,-f.v,f.u,true,at(side*l,eave,-d));
     }
     b.triangle(at(-l,eave,.18),at(0,h,.18-inset),at(l,eave,.18),hip?roof:wall);
     b.triangle(at(l,eave,-d),at(0,h,-d+inset),at(-l,eave,-d),hip?roof:wall);

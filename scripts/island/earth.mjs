@@ -42,6 +42,9 @@ async function run(width,height) {
           const {top,left,bottom,right,width} = b.getBoundingClientRect();
           return width && (left<0 || top<0 || bottom>innerHeight || right>innerWidth);
         }).map(b=>b.id);
+      const controlsBox=document.querySelector(document.body.matches(".globe")?"#earth-tools":"#region-bottom").getBoundingClientRect();
+      const credits=document.querySelector("#map-sources").getBoundingClientRect();
+      if(credits.left<controlsBox.right && credits.top<controlsBox.bottom)cutOff.push("map-sources");
       return {gl:renderer.getContext().getError(), triangles:renderer.info.render.triangles,cutOff,
         globe:document.body.classList.contains("globe"), fits:document.documentElement.scrollWidth<=innerWidth,
         camera:[controls.x,controls.y,controls.z,controls.range,controls.yaw]};
@@ -80,6 +83,7 @@ async function run(width,height) {
     if (name === "Shanghai") assert.ok(counts.tallest>500 && counts.tiers>0,name);
     console.log(width,name,counts);
     assert.ok(await page.locator("#osm").isVisible());
+    if(name==="San Juan") await wait(()=>document.querySelector("#photo-credit").textContent.includes("USGS"));
     await frame(name.toLowerCase());
     await click("#weather");
     await wait(()=>document.querySelector("#weather-menu").open &&
@@ -94,6 +98,14 @@ async function run(width,height) {
     }
     await frame(name.toLowerCase()+"-weather");
     await click("#weather-close");
+    if(await page.locator("#daylight").isVisible()){
+      await click("#daylight");
+      await wait(()=>document.querySelector("#daylight").textContent==="Live" &&
+        Number(document.querySelector("#forecast-hour").value)>0);
+      await frame(name.toLowerCase()+"-day");
+      await click("#daylight");
+      await wait(()=>document.querySelector("#forecast-hour").value==="0");
+    }
   }
   try {
     // Fail the first requested street tile in Shanghai without changing
@@ -103,6 +115,8 @@ async function run(width,height) {
       failed = route.request().url();
       return route.fulfill({status:503,body:"",headers:{"access-control-allow-origin":"*"}});
     },{times:1});
+    if (!touch) await page.route("https://basemap.nationalmap.gov/**",route=>
+      route.fulfill({status:503,headers:{"access-control-allow-origin":"*"},body:""}),{times:1});
     await page.goto(url.href);
     await wait(()=>document.body.matches(".ready.regional.globe") && window.island?.region?.active);
     await frame("globe");
@@ -148,21 +162,13 @@ async function run(width,height) {
     await choose("San Juan",/Old San Juan/);
     await city("San Juan",18.46543,-66.1167);
 
-    await click("#hazards");
-    if (await page.locator("#recurring").isChecked()) await click("#recurring");
-    await click('[data-event="quake"]');
-    await wait(()=>window.island.region.events.current?.kind==="quake");
-    const incident = await page.evaluateHandle(()=>window.island.region.events.current);
-    await click("#region-speed");
-    await click("#region-speed");
-    await wait(event=>event.collapsed>0,incident);
-    await frame("quake");
-    await wait(event=>event.done && !window.island.region.events.current,incident);
-    const [fallen,rebuilt] = await incident.evaluate(event=>[event.collapsed,event.rebuilt]);
-    await incident.dispose();
-    assert.equal(rebuilt,fallen);
-    assert.equal(await page.evaluate(()=>window.island.region.city.missing.size),0);
-    await frame("rebuilt");
+    assert.equal(await page.locator("#hazards, #incident, #events, [data-event]").count(),0);
+    assert.equal(await page.evaluate(()=>"events" in window.island.region),false);
+    await click("#region-pause");
+    await wait(()=>document.querySelector("#region-pause").textContent==="Pause");
+    await frame("playing");
+    await click("#region-pause");
+    await wait(()=>document.querySelector("#region-pause").textContent==="Play");
     await choose("San Francisco skyline",/^San Francisco skyline/);
     await wait(()=>!window.island.region.city.world && !window.island.region.city.pending);
     await frame("bay");
@@ -205,7 +211,7 @@ async function run(width,height) {
     assert.ok(await seed.evaluate(field=>field.checkValidity()));
     assert.equal(await page.locator("body.regional").count(),0);
     assert.deepEqual(errors,[]);
-    console.log(width,"San Juan recovered",rebuilt,"structures and returned to San Francisco");
+    console.log(width,"Old San Juan to San Francisco");
   } catch (error) {
     if (out) await page.screenshot({path:join(out,width+"-failure.jpg")}).catch(()=>{});
     console.error(width, errors, await page.evaluate(()=>document.body.innerText.slice(0,550)).catch(()=>""));
