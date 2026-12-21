@@ -1839,7 +1839,7 @@ vapor-browser skill`,
           {
             title: "Inspect a listing before installing",
             lang: "bash",
-            code: "clawhub inspect @hraness/vapor-browser",
+            code: "clawhub inspect @vaportown/vapor-browser",
           },
           {
             title: "Use your test address after signing in to staging",
@@ -1864,7 +1864,7 @@ vapor-browser open https://staging.example.com/workspace --ephemeral`,
         heading: "Install one skill in your project",
         paragraphs: [
           "Follow a skill name to read the file on Skills.sh. For GitHub, run one command from your project with [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-a-skill) and choose your agent.",
-          "Use the [GitHub skill](https://github.com/vaportown/vaportown/blob/main/skills/vapor/SKILL.md) for the Vapor CLI and Missions. The ClawHub copy can differ. For Browser and Trail, check the earlier publisher’s instructions against the release you run.",
+          "ClawHub lists all seven skills in the table under `@vaportown`. A ClawHub copy can differ from the skill for the release you run, so compare the two SKILL.md files before installing.",
         ],
         table: {
           headers: ["Skill", "ClawHub slug", "GitHub install command"],

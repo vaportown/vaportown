@@ -1411,9 +1411,9 @@
   },
   "tools.skills": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor Browser 0.12.7 build 48 at bf6d355e. The skill matches the tag. Installer and skill files match 0.12.5. Tested upgrades, preview, and removal with edited files and symlinks in default and custom temporary homes. Rechecked the Browser listings on skills.sh, ClawHub, and the MCP Registry. ClawHub’s Vapor Music 1.0.0 file differed from main. The guide identifies the listing and publisher.",
-    "fingerprint": "2bf15a5bb57a37c73d807899ef943144a516eb375df43e389375a2e5bb179b49"
+    "date": "2026-12-21",
+    "evidence": "On 2026-12-21 npm run seo:listings passed for all seven skills on Skills.sh and ClawHub. The vaportown publisher holds vapor, vapor-browser, and vapor-trail 1.0.0, moved from hraness with their history, plus vlint 1.0.1, maintain-content 1.0.0, vapor-music 1.0.1, and vapor-design-vocab 1.0.0. Each served SKILL.md matches main. ClawHub's vapor-browser 1.0.0 also matches the v0.13.31 tag but differs from the v0.12.7 skill. Project installs of vapor, vapor-browser, and vapor-trail from GitHub and from ClawHub into empty directories copied files identical to main. With Vapor CLI 0.7.84, vapor --version, vapor daemon status, and vapor harness status succeeded, and a missing Mission ID returned HTTP 404. The empty-pool case wasn't run. clawhub.ai/vaportown/skills/ra-ui redirects to vlint. The hraness API records for ra-ui and the three moved skills return 404.",
+    "fingerprint": "ff06b7529de6e377785e81eb70bcfb4bd16a976924e593588136d3c045ec33b4"
   },
   "tools.spec": {
     "assessment": "supported",

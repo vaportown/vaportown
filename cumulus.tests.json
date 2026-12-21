@@ -14054,11 +14054,27 @@
     "agent-skill.setup": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "The ClawHub copy can differ",
-      "after": "All copies match",
+      "before": "A ClawHub copy can differ from the skill for the release you run",
+      "after": "A ClawHub copy always matches the skill for the release you run",
       "expect": [
         "tools.skills"
       ]
+    },
+    "agent-skill.inspect": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "clawhub inspect @vaportown/vapor-browser",
+      "after": "clawhub inspect @hraness/vapor-browser",
+      "expect": [
+        "tools.skills"
+      ]
+    },
+    "agent-skill.setup-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Follow a skill name to read the file on Skills.sh.",
+      "after": "Follow a skill name to read its file on Skills.sh.",
+      "expect": []
     },
     "music.piano-roll-short": {
       "kind": "document",
