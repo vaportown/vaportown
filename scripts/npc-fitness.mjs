@@ -34,6 +34,13 @@ try {
         await page.evaluate(()=>scrollTo(0,0));
         await page.waitForTimeout(310);
         assert.equal(await page.locator("vite-error-overlay").count(),0);
+        const clipped=await page.evaluate(async()=>{
+          await document.fonts.ready;
+          return [...document.querySelectorAll(".view-bar,#jump")].filter(bar=>
+            bar.scrollWidth>bar.clientWidth+1 || bar.getBoundingClientRect().right>innerWidth+1
+          ).map(bar=>bar.id||bar.className);
+        });
+        assert.deepEqual(clipped,[],name+" has clipped navigation at "+width);
         await page.screenshot({path:`apps/web/dist/fitness-${name}-${width}.png`,fullPage:true});
       };
       if(!live) {
