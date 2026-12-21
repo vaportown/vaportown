@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
-import { Blocks, masonry } from "./mesh";
+import { Blocks, masonry, type Terrace, type RoofSurvey } from "./mesh";
 import { build } from "./architecture";
 import { district, type Style } from "./districts";
 import { street } from "./streets";
@@ -10,7 +10,13 @@ import { RoadNetwork } from "./road-surface";
 import { gardens } from "./gardens";
 import { buildLocal, ecology, localStyle } from "./vernacular";
 import type { WorldMap } from "./stream";
-import { Offices } from "./sites";
+import { openAt,type Clock,type Hours } from "./local-time";
+import { entrances, entrance } from "./venues";
+import { inverse } from "./coordinates";
+import { monument, monumentHeight } from "./monuments";
+import { manhattan } from "./manhattan";
+import { brooklyn } from "./brooklyn";
+import { bayCrossings, type Crossing } from "./bridges";
 import { distanceSquared, type BuildingsSource as Buildings, type Building } from "./buildings";
 import type { Road, RoadsSource as Roads } from "./roads";
 import type { TerrainSource as Terrain } from "./terrain";
@@ -19,9 +25,9 @@ const side=224;
 const cell=(x:number)=>Math.floor(x/side);
 const key=(i:number,j:number)=>i*2048+j;
 const owns=(i:number,j:number,x:number,z:number)=>cell(x)===i && cell(z)===j;
-export interface Lot { home:Building; style:Style; y:number; road:Road|undefined }
+export interface Lot { hours?:Hours|undefined; home:Building; style:Style; y:number; road:Road|undefined }
 
-interface Tile { mesh:T.Mesh; signs:T.Group; detail:number; lots:Lot[] }
+interface Tile { mesh:T.Mesh; signs:T.Group; detail:number; lots:Lot[]; terraces:Terrace[] }
 function dispose(tile:Tile) {
   tile.mesh.removeFromParent();
   tile.mesh.geometry.dispose();
@@ -36,31 +42,88 @@ function dispose(tile:Tile) {
 }
 
 export class City extends T.Group {
-  private material=masonry();
+  private material:ReturnType<typeof masonry>;
+  private spans:Crossing[]=[];
+  private decks:Terrace[]|undefined;
+  get terraces(){
+    if(!this.decks)this.decks=Array.from(this.tiles.values()).flatMap(t=>t.terraces);
+    return this.decks;
+  }
+  obstacle(b:Building){
+    if(this.spans.some(c=>c.omit?.(b)))return 0;
+    const p=this.world?.position(b.x,b.z)??inverse(b.x,b.z);
+    return monumentHeight(b,p.lon,p.lat);
+  }
+  deck(x:number,z:number,road?:Road){
+    for(const crossing of this.spans){
+      if(road&&!crossing.suppress(road))continue;
+      const y=crossing.height(x,z);
+      if(y!==undefined)return y;
+    }
+  }
+  private landings:{x:number;z:number;y:number}[]=[];
+  private crossings(){
+    this.landings=[];
+    for(const {mesh} of this.spans){
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+    this.spans=[];
+    if(this.world){
+      const p=this.world.position(0,0);
+      if(Math.abs(p.lat-40.706)<.65 && Math.abs(p.lon+73.996)<.85)
+        this.spans=[brooklyn,manhattan].map(build=>build(this.world!.projection,(x,z)=>{
+          const y=this.terrain.height(x,z);
+          this.landings.push({x,z,y});
+          return y;
+        }));
+    }else this.spans=bayCrossings(this.roads,this.terrain);
+    for(const span of this.spans)this.add(span.mesh);
+  }
+  private clock:Pick<Clock,"hour"|"weekday">={hour:12,weekday:1};
+  private minute=-1;
+  setTime(clock:Clock){
+    this.clock=clock;
+    const minute=clock.weekday*1440+Math.floor(clock.hour*60);
+    if(this.minute===minute)return;
+    this.minute=minute;
+    // Only rebuild a tile if a mapped tenant actually changed state.
+    for(const t of this.tiles.values())if(t.detail>0 &&
+      t.lots.some(l=>l.hours && l.home.openLight!==Number(openAt(l.hours,clock)))){
+      t.detail=-1;
+      this.plan="";
+    }
+  }
   private tiles=new Map<number,Tile>();
   private jobs:{i:number;j:number;detail:number;distance:number}[]=[];
   private plan="";
-  readonly offices:Offices;
-  constructor(readonly terrain:Terrain,readonly buildings:Buildings,readonly roads:Roads,private seed:number,readonly world?:WorldMap) {
+  constructor(readonly terrain:Terrain,readonly buildings:Buildings,readonly roads:Roads,private seed:number,
+    readonly world?:WorldMap,private survey?:RoofSurvey,readonly detailMap=world) {
     super();
-    this.offices=new Offices(buildings,roads,terrain,!world);
-    this.add(this.offices);
+    this.material=masonry(survey);
+    if(!world)this.crossings();
   }
-  get pending() {return this.jobs.length+(this.world?.pending?1:0);}
+  get pending() {return this.jobs.length+(this.detailMap?.pending?1:0);}
   refresh(clear=false) {
     this.plan="";
     this.jobs=[];
+    // Initial relief is coarse. Refit the approaches only if a streamed
+    // elevation tile changed a measured landing under this projection.
+    if(clear || this.landings.some(p=>Math.abs(this.terrain.height(p.x,p.z)-p.y)>.05))this.crossings();
     if(clear) {
+      this.decks=undefined;
       for(const tile of this.tiles.values()) dispose(tile);
       this.tiles.clear();
     }else for(const tile of this.tiles.values()) tile.detail=-1;
   }
   emit(b:Blocks,lot:Lot,detail:number){
     const {home,style,y,road}=lot;
-    if(this.world) {
-      const {lon,lat}=this.world.position(home.x,home.z);
-      buildLocal(b,home,y,style,detail,road,lon,lat);
-    }else build(b,home,y,style,detail,road);
+    const {lon,lat}=this.world?.position(home.x,home.z)??inverse(home.x,home.z);
+    if(monument(b,home,y,lon,lat,detail))return;
+    if(this.world)buildLocal(b,home,y,style,detail,road,lon,lat);
+    else build(b,home,y,style,detail,road);
+    if(detail)entrance(b,home,y,road);
   }
   nearby(x:number,z:number,radius:number) {
     const lots:Lot[]=[];
@@ -75,55 +138,55 @@ export class City extends T.Group {
     const roads=this.roads.query(x-48,z-48,x+side+48,z+side+48);
     const lots:Lot[]=[];
     const footprints=this.buildings.query(x-6,z-6,x+side+6,z+side+6);
-    for (const h of footprints) {
-      if(!owns(i,j,h.x,h.z) || this.offices.omit.has(h.id)) continue;
+    const local=!this.world && !!this.detailMap;
+    b.survey=this.survey;
+    if(detail)b.neighbors=footprints;
+    const places=detail?this.detailMap?.nearby(x+side/2,z+side/2,side*1.4):undefined;
+    const entries=places?.length?entrances(footprints,places):undefined;
+    for (let h of footprints) {
+      if(!owns(i,j,h.x,h.z) || (!this.world&&h.id===687) || this.spans.some(c=>c.omit?.(h))) continue;
       const y=terrain.height(h.x,h.z);
       if(y<=0 && h.height<5) continue;
+      if(this.detailMap)h=this.detailMap.district.style(h);
+      const venue=entries?.get(h.id);
+      const use=venue?.use;
+      if(venue?.hours)h={...h,openLight:Number(openAt(venue.hours,this.clock))};
+      if(use && use!=="landmark" && use!=="park")h={...h,use};
+      if(local && detail && h.wallColor===undefined){
+        const mapped=this.detailMap!.buildings.nearest(h.x,h.z,0);
+        if(mapped?.wallColor!==undefined)h={...h,wallColor:mapped.wallColor};
+      }
       const p=this.world?.position(h.x,h.z);
-      const style=p?localStyle(p.lon,p.lat,h):this.offices.boards.has(h.id)?"highrise":district(h.x,h.z)?.style??"loft";
-      lots.push({home:h,style,y:Math.max(.7,y),road:detail?this.roads.nearest(h.x,h.z,47):undefined});
+      const style=p?localStyle(p.lon,p.lat,h):district(h.x,h.z)?.style??"loft";
+      lots.push({home:h,hours:venue?.hours,style,y:Math.max(.7,y),road:detail?this.roads.nearest(h.x,h.z,47):undefined});
     }
-    for(const s of this.offices.sites) if(s.special && owns(i,j,s.home.x,s.home.z))
-      lots.push({home:s.home,style:"highrise",y:s.ground,road:s.road});
-    for(const lot of lots) {
-      const {home}=lot;
-      const special=home.id<0 && home.id>-10000 ? this.offices.sites[-1000-home.id] : undefined;
-      if(special) this.offices.emit(b,special,detail);
-      else if(detail || home.height>2.6) this.emit(b,lot,detail);
-    }
-    const sites=this.offices.sites.filter(s=>Math.abs(s.x-x-side/2)<side && Math.abs(s.z-z-side/2)<side);
+    for(const lot of lots)if(detail || lot.home.height>2.6)this.emit(b,lot,detail);
     const clear=(x:number,z:number)=>!this.world?.isWater(x,z) &&
-      !footprints.some(h=>x>h.minX-1 && x<h.maxX+1 && z>h.minZ-1 && z<h.maxZ+1 && distanceSquared(h,x,z)<1) &&
-      !sites.some(s=>{
-      const dx=x-s.x,dz=z-s.z,depth=dx*s.nx+dz*s.nz;
-      return depth>=-2 && depth<30 && Math.abs(dx*s.nz-dz*s.nx)<12;
-    });
-    const apple=this.offices.sites.find(s=>s.apple);
-    const gardenLots=lots.filter(l=>l.home.id!==apple?.id);
+      !footprints.some(h=>x>h.minX-1 && x<h.maxX+1 && z>h.minZ-1 && z<h.maxZ+1 && distanceSquared(h,x,z)<1);
     const center=this.world?.position(x+side/2,z+side/2);
     const biome=center && ecology(center.lon,center.lat);
-    gardens(b,x,z,side,terrain,gardenLots,roads,detail,(x,z)=>clear(x,z) &&
-      (!apple || Math.abs(Math.hypot(x-apple.home.x,z-apple.home.z)-205)>35),this.seed,biome,this.world?.landUse);
+    gardens(b,x,z,side,terrain,lots,roads,detail,clear,this.seed,biome,this.world?.landUse);
     const network=new RoadNetwork(roads,this.roads,[x-48,z-48,x+side+48,z+side+48]);
     for (const road of roads) {
       if(!owns(i,j,(road.x1+road.x2)/2,(road.z1+road.z2)/2)) continue;
-      if (apple && Math.hypot((road.x1+road.x2)/2-apple.home.x,(road.z1+road.z2)/2-apple.home.z)<232) continue;
+      if(this.spans.some(c=>c.suppress(road)))continue;
       street(b,road,terrain,detail,signs,this.roads,clear,network,biome);
     }
     const mesh=new T.Mesh(b.geometry(),this.material);
     mesh.castShadow=mesh.receiveShadow=true;
     if(old) dispose(old);
     this.add(mesh,signs);
-    this.tiles.set(k,{mesh,signs,detail,lots});
+    this.decks=undefined;
+    this.tiles.set(k,{mesh,signs,detail,lots,terraces:b.terraces});
   }
   update(x:number,z:number,range:number) {
-    this.offices.update(x,z,range);
     const a=cell(x),b=cell(z);
     const radius=range<4000 ? (range>900 ? 9 : 7) : 0;
     const detail=range<650?2:range<1250?1:0;
     const plan=[a,b,radius,detail].join("/");
     const arriving=!this.tiles.has(key(a,b));
     if(plan!==this.plan) {
+      this.decks=undefined;
       this.plan=plan;
       const keep=new Set<number>();
       this.jobs=[];

@@ -21,9 +21,6 @@ export class Ground implements Terrain {
   private readonly blocks: Int16Array[];
   private readonly cover: Uint8Array[];
   private readonly tiles = new Map<number, Uint8Array>();
-  // Only the San Francisco directory needs to know which roofs have moved.
-  private touched?: Uint32Array;
-  private revision = 0;
   readonly side: number;
   constructor(side: number) {
     this.side = side;
@@ -34,16 +31,6 @@ export class Ground implements Terrain {
    * deletion must disappear even if its delta never reached the page. */
   clearTiles() {
     this.tiles.clear();
-    this.touched?.fill(++this.revision);
-  }
-
-  roofRevision(x: number, z: number, r: number) {
-    const t = this.side / 8;
-    let newest = 0;
-    for (let j = (z - r) >> 3; j <= (z + r) >> 3; j++)
-      for (let i = (x - r) >> 3; i <= (x + r) >> 3; i++)
-        newest = Math.max(newest, this.touched?.[j * t + i] ?? 0);
-    return newest;
   }
 
   take(v: View) {
@@ -54,11 +41,8 @@ export class Ground implements Terrain {
       if (bits & 2) (this.cover[k] ??= new Uint8Array(4096)).set(bytes.subarray(base + 8200, base + 12296));
     }
     const offset = layout({ ...v, side: this.side }).tiles;
-    if (v.civic) this.touched ??= new Uint32Array((this.side / 8) ** 2);
-    if (v.tiles) this.revision++;
     for (let i = 0; i < v.tiles; i++) {
       const base = offset + i * tileBytes, k = words[base / 4]!;
-      if (this.touched) this.touched[k % this.touched.length] = this.revision;
       if (!words[base / 4 + 1]) this.tiles.delete(k);
       else {
         let tile = this.tiles.get(k);

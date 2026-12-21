@@ -6,11 +6,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { firstPolicy } from "../../apps/web/src/island/civic-types.ts";
 import { groundTrack, orbitPeriod } from "../../apps/web/src/island/flight-map.ts";
-import { Ground, structureTop } from "../../apps/web/src/island/ground.ts";
 import { canJump, cityEdition, dawn, playback, precedesYear, readJourney, undo, type Journey } from "../../apps/web/src/island/journal.ts";
 import { Metropolis } from "../../apps/web/src/island/metropolis.ts";
-import { Act, bayOffset, blockBytes, tileBytes, urbanInts, type Kernel, type View } from "../../apps/web/src/island/model.ts";
-import { addressView, offices, officeSites, standing } from "../../apps/web/src/island/offices.ts";
+import { Act, bayOffset, urbanInts, type Kernel, type View } from "../../apps/web/src/island/model.ts";
 
 const binary = new WebAssembly.Module(readFileSync(new URL("../../apps/web/src/island/cities.wasm", import.meta.url)));
 const seed = Number(process.env.DST_SEED ?? 1);
@@ -120,7 +118,8 @@ test("a fresh city uses the new streets, a return or rewind keeps its original s
   assert.equal(cityEdition(3), 2);
   assert.equal(cityEdition(2), 0);
   assert.equal(cityEdition(3, trip), 1);
-  const old = { ...trip, history: undefined };
+  const old = { ...trip };
+  delete old.history;
   assert.equal(cityEdition(3, old), 0);
   const fresh = readJourney(JSON.stringify({ ...trip, streets: 2 }), seed, 10, 3)!;
   assert.equal(cityEdition(3, undo(fresh)), 2);
@@ -129,35 +128,6 @@ test("a fresh city uses the new streets, a return or rewind keeps its original s
   assert.equal(precedesYear(before, fresh), false);
   for (const bad of [{ ...old, streets: 2 }, { ...trip, streets: 3 }, { ...trip, streets: "2" }]) {
     assert.equal(readJourney(JSON.stringify(bad), seed, 10, 3), null);
-  }
-});
-
-test("each recorded address points to a signed structure on both grids", () => {
-  assert.equal(offices.length, 34);
-  for (const shift of [10, 11]) {
-    const w = generate(shift, 2), field = new Ground(2 ** shift);
-    const u = new Int32Array(w.memory.buffer, w.urban!(), urbanInts).slice();
-    for (let batch = 0; batch < 100; batch++) {
-      const blocks = w.pack(640, 9000, 512, 512);
-      const tiles = new Int32Array(w.memory.buffer, w.hit(), 8)[7]!;
-      if (!blocks && !tiles) break;
-      const buffer = w.memory.buffer.slice(w.packed(), w.packed() + blocks * blockBytes + tiles * tileBytes);
-      field.take({ blocks, tiles, buffer, parts: 0, beasts: 0, roof: 0, civic: {} } as View);
-    }
-    const seen = new Set<string>();
-    for (const [i, office] of offices.entries()) {
-      const { x, z } = addressView(i, field, u);
-      const site = officeSites(field, u)[i]!;
-      assert.ok(standing(site) && (site.front || site.flank), office.name + " " + office.address);
-      assert.ok(new URL(office.source).protocol === "https:");
-      const base = Math.floor(field.orbitLevel(x, z));
-      const roof = structureTop(field, Math.floor(x), Math.floor(z), base, 255, 5);
-      assert.ok(roof > base + 3, `${office.address} at ${x},${z} on ${field.side}`);
-      seen.add(x + "/" + z);
-    }
-    assert.equal(seen.size, offices.length);
-    field.clearTiles();
-    assert.ok(officeSites(field, u).every(s => !standing(s) && !s.front && !s.flank));
   }
 });
 

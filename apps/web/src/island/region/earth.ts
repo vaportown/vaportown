@@ -77,7 +77,7 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
         this.positions.setXYZ(i, x, h, z);
         const uv=uvOffset(world?world.position(x,z):inverse(x,z),origin);
         this.map.setXY(i,uv.u,uv.v);
-        if(world){this.cover.setX(i,world.cover(x,z));continue;}
+        if(world){this.cover.setX(i,world.isSea(x,z)?-1:world.cover(x,z));continue;}
         // District lookup is shared across rings and independent of view.
         let value = 0;
         if (h > 0) {
@@ -290,7 +290,7 @@ class Shore {
     this.texture.value.needsUpdate=true;
   }
 }
-function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vector3>,climate:THREE.IUniform<THREE.Vector3>,shore:Shore,chart:Shore,time:THREE.IUniform<number>) {
+function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vector3>,climate:THREE.IUniform<THREE.Vector3>,shore:Shore,chart:Shore,time:THREE.IUniform<number>,tide:THREE.IUniform<number>) {
   const material = new THREE.MeshLambertMaterial();
   material.onBeforeCompile = shader => {
     shader.uniforms.solarDirection=solar;
@@ -302,13 +302,17 @@ function ground(survey: Survey, imagery:Imagery,solar:THREE.IUniform<THREE.Vecto
     shader.uniforms.waterTiles=shore.texture;
     shader.uniforms.waterAnchor=shore.anchor;
     shader.uniforms.waterTime=time;
+    shader.uniforms.tide=tide;
     shader.uniforms.chartTiles=chart.texture;
     shader.uniforms.chartAnchor=chart.anchor;
-    shader.vertexShader = "attribute vec2 atlasUV; varying vec2 vPhoto; attribute float cover; varying vec4 vGround; varying vec3 vSlope;\n" +
+    shader.vertexShader = "uniform float tide; attribute vec2 atlasUV; varying vec2 vPhoto; attribute float cover; varying vec4 vGround; varying vec3 vSlope;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
         #include <begin_vertex>
         vPhoto=atlasUV;
-        vGround = vec4(position, cover);
+        // Move only ocean vertices. Lakes, canals, and the surveyed land
+        // beside them retain their elevations across forecast changes.
+        transformed.y += tide*step(cover,-.5);
+        vGround = vec4(transformed, max(0.,cover));
         vSlope = normal;
       `);
     shader.fragmentShader = "uniform sampler2D photoMap,roofHeights; uniform vec3 roofProjection,photoAnchor,solarDirection; varying vec2 vPhoto; uniform sampler2D waterTiles,chartTiles; uniform vec3 waterAnchor,chartAnchor,climate; uniform float waterTime; varying vec4 vGround; varying vec3 vSlope;\n" +
@@ -430,6 +434,7 @@ function ocean(time: THREE.IUniform<number>, survey: Survey,solar:THREE.IUniform
       shader.vertexShader.replace("#include <begin_vertex>", `
         #include <begin_vertex>
         vSea = position;
+        vSea.y = modelMatrix[3].y;
       `);
     shader.fragmentShader = "uniform vec3 solarDirection; uniform float waveTime; varying vec3 vSea;\n" +
       shader.fragmentShader.replace("#include <color_fragment>", `
@@ -462,6 +467,8 @@ function ocean(time: THREE.IUniform<number>, survey: Survey,solar:THREE.IUniform
 export class Earth extends THREE.Group {
   private readonly rings: Ring[] = [];
   private readonly time = { value: 0 };
+  private readonly tide = { value: 0 };
+  private readonly ocean:THREE.Mesh;
   private readonly urban = new Uint8Array(1921 * 2241);
   private readonly indices = new Map<number, THREE.BufferAttribute>();
 
@@ -478,18 +485,23 @@ export class Earth extends THREE.Group {
   constructor(private readonly terrain: Terrain, roads?: Roads,private world?:WorldMap) {
     super();
     this.survey = new Survey(terrain,this.night,roads);
-    const material = ground(this.survey,this.imagery,this.sun,this.climate,this.shore,this.chart,this.time);
+    const material = ground(this.survey,this.imagery,this.sun,this.climate,this.shore,this.chart,this.time,this.tide);
     for (let spacing = 2.5; spacing <= 5120; spacing *= 2) {
       const ring = new Ring(spacing, material);
       this.rings.push(ring);
       this.add(ring);
     }
-    this.add(ocean(this.time,this.survey,this.sun));
+    this.ocean=ocean(this.time,this.survey,this.sun);
+    this.add(this.ocean);
   }
 
   get overviewReady() { return this.survey.ready; }
 
-  update(x:number,z:number,range:number,sun?:THREE.Vector3,night=0,elapsed=0) {
+  update(x:number,z:number,range:number,sun?:THREE.Vector3,night=0,elapsed=0,tide=0) {
+    this.tide.value=tide;
+    // The Bay uses bathymetry with a separate sea plane. Under streamed
+    // tiles keep that plane below ebb level, out of inland water bodies.
+    this.ocean.position.y=this.world?Math.min(0,tide-.12):tide;
     const origin=this.world?this.world.position(0,0):inverse(0,0);
     if(sun)this.sun.value.copy(sun);
     this.night.value=night;

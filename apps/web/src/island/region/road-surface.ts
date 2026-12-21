@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { BridgeGrades, type BridgeGrade } from "./bridge-grade";
 import type { Road, RoadsSource } from "./roads";
 
 // Coordinates are local metres. TIGER stores quarter-metres, and projecting a
@@ -35,6 +36,7 @@ export interface Join {
   trim:number;
   next?:Station;
   closed?:boolean;
+  landing?:boolean;
   cross?:Road;
 }
 
@@ -57,7 +59,7 @@ function section(j:Join,d:number) {
 // even if opposite sides are loaded at different levels of detail.
 export class RoadPath {
   readonly length:number;
-  constructor(readonly start:Join,readonly end:Join) {
+  constructor(readonly start:Join,readonly end:Join,readonly grade?:BridgeGrade) {
     this.length = start.arm.length-start.cut-end.cut+arc(start)+arc(end);
   }
 
@@ -69,7 +71,26 @@ export class RoadPath {
       p.u *= -1; p.v *= -1;
       return p;
     }
-    return along(this.start.arm,this.start.cut+s-arc(this.start));
+    const p=along(this.start.arm,this.start.cut+s-arc(this.start));
+    const reach=Math.min(14,this.length*.45);
+    if(!this.start.cut && s<reach)p.w+=(this.start.width-p.w)*(1-s/reach);
+    if(!this.end.cut && back<reach)p.w+=(this.end.width-p.w)*(1-back/reach);
+    return p;
+  }
+
+  // Invert the centreline for a car or deck-edge point. On an arc the
+  // radial angle gives the station independently of the lane offset.
+  fraction(x:number,z:number){
+    const distance=(j:Join)=>{
+      const {arm:a,radius,cut,angle}=j,dx=x-a.x,dz=z-a.z;
+      const u=dx*a.u+dz*a.v;
+      if(!radius || u>=cut)return arc(j)+u-cut;
+      const v=dz*a.u-dx*a.v;
+      return arc(j)-radius*Math.atan2(cut-u,radius-Math.sign(angle)*v);
+    };
+    const d=distance(this.start);
+    const s=d<this.length-arc(this.end)?d:this.length-distance(this.end);
+    return Math.min(1,Math.max(0,(s-this.start.trim)/(this.length-this.start.trim-this.end.trim)));
   }
 
   // Always include the exact tangent points, crosswalk edges, and seams.
@@ -213,9 +234,20 @@ function switchbacks(roads:Road[],links:Map<Road,Road[]>) {
 
 export class RoadNetwork {
   private readonly links:Map<Road,Road[]>;
+  private readonly grades:BridgeGrades;
   private readonly nodes = new Map<number,Arm[]>();
   constructor(roads:Road[],private readonly source?:RoadsSource,
     private readonly bounds?:[number,number,number,number]) {
+    const local=source?[]:roads;
+    this.grades=new BridgeGrades((x,z)=>this.arms(x,z).map(a=>a.road),(x,z)=>{
+      const nearby=source?.query(x-18,z-18,x+18,z+18)??local;
+      return nearby.some(r=>{
+        if(r.bridge)return false;
+        const dx=r.x2-r.x1,dz=r.z2-r.z1;
+        const k=Math.min(1,Math.max(0,((x-r.x1)*dx+(z-r.z1)*dz)/(dx*dx+dz*dz||1)));
+        return (x-r.x1-k*dx)**2+(z-r.z1-k*dz)**2<(r.width/2+3.5)**2;
+      });
+    });
     this.links=crossings(roads);
     switchbacks(roads,this.links);
     for(const original of roads) for(const r of this.sections(original)) {
@@ -230,8 +262,8 @@ export class RoadNetwork {
 
   sections(road:Road) {return this.links.get(road) ?? [road];}
 
-  private join(a:Arm):Join {
-    const {x,z} = a, id = nodeKey(x,z), bounds = this.bounds;
+  private arms(x:number,z:number) {
+    const id = nodeKey(x,z), bounds = this.bounds;
     let arms = this.nodes.get(id) ?? [];
     // Midpoint ownership permits a long Census road to end beyond the
     // padded tile. Query that node only, without growing every tile query.
@@ -242,12 +274,18 @@ export class RoadNetwork {
         else if(nodeKey(r.x2,r.z2)===id) arms.push(arm(r,true));
       }
     }
+    return arms;
+  }
+
+  private join(a:Arm):Join {
+    const arms=this.arms(a.x,a.z);
     const join:Join = {arm:a,cut:0,radius:0,angle:0,width:a.w,trim:0};
     let next:Arm|undefined, sweep=Infinity, widest=a.w, count=0;
     for(const p of arms) {
       if(!p.length || (a.road.kind==="path") !== (p.road.kind==="path")) continue;
       const angle = Math.atan2(a.u*p.v-a.v*p.u,a.u*p.u+a.v*p.v);
       if(Math.abs(angle)<.001) continue;
+      if(p.road.bridge!==a.road.bridge)join.landing=true;
       widest = Math.max(widest,p.w);
       const delta = angle<0 ? angle+2*Math.PI : angle;
       if(delta<sweep) {next=p;sweep=delta;}
@@ -257,14 +295,17 @@ export class RoadNetwork {
     if(!next) return {...join,closed:true};
     if(count===1) {
       const angle = (Math.PI-sweep)/2;
-      if(Math.abs(angle)<.00001 && a.w===next.w) return join;
+      if(Math.abs(angle)<.00001){
+        if(a.w===next.w)return join;
+        if(a.road.bridge || next.road.bridge)return {...join,width:(a.w+next.w)/2};
+      }
       const tangent = Math.tan(Math.abs(angle));
       const cut = Math.min(a.length*.48,next.length*.48,Math.max(9,Math.min(32,widest*5*tangent)));
       const radius = cut/Math.max(.00001,tangent);
       // A turn tighter than the inside curb would fold triangles over
       // themselves. Let the junction apron take over in this case.
       if(radius>widest+pavement(widest) && Math.abs(angle)>.00001) {
-        return {arm:a,cut,radius,angle,width:(a.w+next.w)/2,trim:0};
+        return {...join,cut,radius,angle,width:(a.w+next.w)/2};
       }
     }
     const stop = (p:Arm) => {
@@ -281,5 +322,8 @@ export class RoadNetwork {
     return join;
   }
 
-  path(r:Road) {return new RoadPath(this.join(arm(r)),this.join(arm(r,true)));}
+  path(r:Road) {
+    const profile=r.bridge && Math.hypot(r.x2-r.x1,r.z2-r.z1)>.01?this.grades.grade(r):undefined;
+    return new RoadPath(this.join(arm(r)),this.join(arm(r,true)),profile);
+  }
 }

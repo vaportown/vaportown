@@ -710,7 +710,6 @@ function run() {
     }
     if (key === "escape") { choose(-1); facts.open = false; }
     else if (key === "m") byId("atlas").click();
-    else if (key === "c" && life) byId("companies").click();
     else if (key === "e" && fleet) {
       const dist = (r: Ride) => { const p = fleet!.position(r); return Math.hypot(p[0] - cam.x, p[2] - cam.z); };
       const rides: Ride[] = ["truck", "skiff", "glider"];
@@ -832,8 +831,6 @@ function run() {
   }
   const openMap=(expanded || planet || !!city) && !journey && !params.has("view") && params.get("map") !== "workshop";
   if (expanded || planet || (city && !journey)) {
-    byId("company-tools").hidden = false;
-    if(!expanded)byId("companies").hidden=true;
     regionButton.hidden = false;
     regionButton.onclick = openRegion;
     if (openMap) void openRegion();

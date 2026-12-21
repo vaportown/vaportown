@@ -3,7 +3,13 @@
 
 // City and County of San Francisco, DataSF Building Footprints (PDDL).
 // https://data.sf.gov/d/ynuv-fyni • See scripts/island/region/buildings.py.
+export type Use="cafe"|"shop"|"public"|"hotel"|"transit"|"worship"|"museum"|"clinic"|"school"|"theatre";
 export interface Building {
+  openLight?:number;
+  occupancy?:"residential"|"office"|"hotel"|"civic";
+  wallColor?:number;
+  roofColor?:number;
+  use?:Use;
   /** DataSF area_id, plus 200,000 per additional disjoint polygon. */
   id: number;
   /** Bounding box midpoint. A concave building can wrap around this point. */
@@ -26,7 +32,7 @@ const cell = 256, units = 8, stride = 5;
 const tile = (m: number) => Math.floor(m / cell);
 const key = (i: number, j: number) => i + j * 1024;
 
-export function distanceSquared(building: Building, x: number, z: number) {
+export function distanceSquared(building: Pick<Building,"outline"|"holes">, x: number, z: number) {
   let best = Infinity, inside = false;
   function ring(points: number[]) {
     let ax = points[points.length - 2]!, az = points[points.length - 1]!;
@@ -176,3 +182,23 @@ export class Buildings {
 }
 
 export type BuildingsSource = Pick<Buildings, "query" | "nearest">;
+
+// Use one footprint source for rendering, camera clearance, and pedestrian
+// collision. Preserve the city survey wherever a supplemental lot overlaps.
+export function extendSurvey(survey:BuildingsSource,extra:BuildingsSource,inside:(x:number,z:number)=>boolean):BuildingsSource{
+  function query(l:number,t:number,r:number,b:number){
+    const homes=survey.query(l,t,r,b);
+    for(const h of extra.query(l,t,r,b)){
+      if(!inside(h.x,h.z)&&!survey.query(h.minX,h.minZ,h.maxX,h.maxZ).length)homes.push(h);
+    }
+    return homes;
+  }
+  return {query,nearest(x,z,r=45){
+    let nearest:Building|undefined,best=r*r;
+    for(const h of query(x-r,z-r,x+r,z+r)){
+      const d=distanceSquared(h,x,z);
+      if(d<=best){best=d;nearest=h;}
+    }
+    return nearest;
+  }};
+}

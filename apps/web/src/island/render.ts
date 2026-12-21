@@ -3,7 +3,6 @@
 
 import { boxes, boxFloats, mostBoxes } from "./animals";
 import { builders, builderBoxes } from "./builders";
-import { CompanySigns } from "./company-signs";
 import type { Ground } from "./ground";
 import { dawn } from "./journal";
 import { bayOffset, blockBytes, blockSide, day as dayTicks, daylight, layout, partBytes, sea, Stat, tileBytes, Y, type Ray, type V3, type View } from "./model";
@@ -51,8 +50,6 @@ export class Renderer {
   private then = 0;
   private boxData = new Float32Array((mostBoxes + builderBoxes + 2000) * boxFloats);
   private life?: SkyLife;
-  private signProgram?: Program;
-  private signs?: CompanySigns;
   private readonly skyView: Target;
   private readonly shadow: Target;
   private murk = false;
@@ -484,12 +481,6 @@ export class Renderer {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[2]!);
       gl.bufferData(gl.ARRAY_BUFFER, this.boxData.subarray(0, count * boxFloats), gl.STREAM_DRAW);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, count);
-    }
-    if (v.civic && v.urban) {
-      const p = this.signProgram ??= this.compile(glsl.signVertex, glsl.signColor)();
-      eyes(p);
-      this.signs ??= new CompanySigns(gl, p.u("boards"));
-      this.signs.draw(field, v.urban);
     }
     gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
     gl.depthMask(false);

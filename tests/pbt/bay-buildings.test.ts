@@ -150,11 +150,15 @@ test("cruise follows a street over multiple junctions and clears a tower without
   const {control,camera}=rig();
   Object.assign(control,{x:-331,z:876-20*Math.cos(.2),range:20,pitch:.2,yaw:0,y:5});
   control.update(0.016);
-  assert.equal(control.y,5);
+  // Even a stationary atlas arrival must clear the tower on frame one.
+  // The removed office tour used to bypass this check until orbit began.
+  assert.ok(camera.position.y>=223);
+  const arrival=camera.position.clone();
   control.orbiting=true;
   control.update(0);
   assert.ok(camera.position.y>=223);
   const first=camera.position.clone();
+  assert.ok(first.distanceTo(arrival)<.001);
   for (let k=0;k<60;k++) control.update(0);
   assert.ok(camera.position.distanceTo(first)<0.001);
   Object.assign(control,{x:-1100,z:3500,range:130,y:8,cruising:true});

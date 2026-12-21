@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
 import Pbf from "pbf";
+import { entrances, mapColor, useOf } from "../../apps/web/src/island/region/venues.ts";
 import { surfaceColors } from "../../apps/web/src/island/region/stream.ts";
 import { decodeVectorTile, overviewTile, vectorTile } from "../../apps/web/src/island/region/vectors.ts";
 
@@ -42,7 +43,7 @@ function tile(layers: Layers) {
     layer.writeVarintField(15,2);
     layer.writeStringField(1,name);
     layer.writeVarintField(5,4096);
-    const polygon = name !== "transportation" && name !== "transportation_name";
+    const polygon = name !== "poi" && name !== "transportation" && name !== "transportation_name";
     let index = 0;
     for (const {shape,properties,broken} of features) {
       const tags: number[] = [];
@@ -57,7 +58,7 @@ function tile(layers: Layers) {
       }
       layer.writeMessage(2,(_,p) => {
         p.writePackedVarint(2,tags);
-        p.writeVarintField(3,polygon ? 3 : 2);
+        p.writeVarintField(3,name==="poi"?1:polygon ? 3 : 2);
         const geometry: number[] = [];
         const zig = (v:number) => v < 0 ? -2*v-1 : 2*v;
         let u=0,v=0;
@@ -211,4 +212,31 @@ it("retries the tile index after failure and limits requests to the map origin",
   await assert.rejects(overviewTile(14,8192,8192,project,signal));
   await assert.rejects(overviewTile(5,0,0,project,signal));
   assert.equal(tries,2);
+});
+it("keeps mapped colors, excludes bridge outlines, and only links places inside occupied floor plates",async()=>{
+  const place=(x:number,y:number,name:string)=>({properties:{name,class:"shop",subclass:"cafe"},shape:[[[x,y] as Point]]});
+  const {buildings,venues,water,sea}=await decode({
+    poi:[place(128,128,"Courtyard"),place(105,110,"A\u0000\u202eB"),place(4096,3,"Neighbor")],
+    building:[
+      {shape:[rectangle(100,100,65,65),rectangle(120,120,25,25).reverse()],
+        properties:{colour:"#deac01","roof:colour":"#48c"}},
+      {shape:[rectangle(600,400,100,90)],properties:{building:"bridge"}},
+    ],
+    water:[{shape:[rectangle(100,200,240,300)],properties:{class:"ocean"}},
+      {shape:[rectangle(700,120,40,100)],properties:{class:"lake"}}],
+  });
+  assert.equal(buildings.length,1);
+  const home=buildings[0]!;
+  assert.equal(home.wallColor,0xdeac01);
+  assert.equal(home.roofColor,0x4488cc);
+  assert.equal(venues.length,2);
+  assert.equal(entrances(buildings,venues.slice(0,1)).size,0);
+  assert.equal(entrances(buildings,venues).get(home.id)?.name,"AB");
+  assert.equal(venues[1]!.use,"cafe");
+  assert.equal(sea.size,1);
+  assert.equal(sea.has(water[1]!),false);
+  assert.equal(useOf("place_of_worship","church"),"worship");
+  assert.equal(useOf("station","subway"),"transit");
+  assert.equal(useOf("house","private"),undefined);
+  for(const color of ["constructor","red;",null,"#abcd","00ff00",-1])assert.equal(mapColor(color),undefined);
 });
