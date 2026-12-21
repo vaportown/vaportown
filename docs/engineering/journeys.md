@@ -21,6 +21,16 @@ Run the visual check after changing shared UI, navigation, or layout. To check t
 
 `@vaportown/vlint` is pinned to the immutable v0.10.0 release (SHA-256 `ec0b7a8209b86efedf6f808262949e65a1e1aad1827d1804f2b66fd4052ec3c4`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome.
 
+## Paragraph rags
+
+[Good Rag](https://goodrag.design) marks paragraphs whose right edge is uneven or that end on a single word. To check the guides, articles, and marketing pages, run it in front of the loopback build. Replace `PORT` with the port that `serve-cloud-journeys.mjs` prints:
+
+```sh
+npx --no-install good-rag 127.0.0.1:PORT
+```
+
+Open the address it prints, usually `http://localhost:4747`. The button in the corner shows how many paragraphs are marked. Check at 375 px as well as at desktop width, because most marks appear on narrow screens. For example, `/docs/missions` shows 9 marks at 1280 px and 29 at 375 px. `npm run dev` also loads the panel on the routes the dev server renders. The panel only changes the page in your browser, and production builds never include it. To keep a fix, prefer a stylesheet change such as `text-wrap: pretty`, or a shorter sentence. A per-paragraph setting needs the 83 kB Good Rag runtime on the live page.
+
 ## Read Vapor News
 
 Run `npm run news:build` before the site build. With the loopback server and pinned Chromium from above, run `npx --no-install vlint walk read-vapor-news`. The test needs no sign-in, live feed or model. The walk uses the built archive, blocks remote requests and injects malformed data once for the retry.

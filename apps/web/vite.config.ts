@@ -37,10 +37,23 @@ function compactGlslShaders(): Plugin {
   };
 }
 
+// `npm run dev` only: Good Rag (https://goodrag.design) marks poor rags and widows in red
+// on every HTML page the dev server sends. Builds never include it.
+function goodRagInDev(): Plugin {
+  return {
+    name: "vaportown:good-rag-dev",
+    apply: "serve",
+    transformIndexHtml: () => [
+      // The Worker serves the HTML, so point at Vite's resolver rather than a bare import.
+      { tag: "script", attrs: { type: "module", src: "/@id/good-rag/dev" }, injectTo: "body" },
+    ],
+  };
+}
+
 export default defineConfig(async () => {
   await Promise.all([prepareMusic(), prepareBlog()]);
   return {
-    plugins: [compactGlslShaders(), react(), cloudflare(), emitStaticBlogHtmlPlugin()],
+    plugins: [compactGlslShaders(), goodRagInDev(), react(), cloudflare(), emitStaticBlogHtmlPlugin()],
     resolve: {
       dedupe: ["three", "react", "react-dom"],
     },
