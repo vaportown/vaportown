@@ -2,13 +2,20 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as THREE from "three";
+import {Signals} from "./signals";
+import { streetLamps } from "./street-lamps";
+import {VehicleLights,headlight,stoplight} from "./vehicle-lights";
+import {matchDirections} from "./directions";
+import { dimensions, extraParts, maxParts, vehicle, vehicleBody, type Vehicle } from "./vehicles";
+import {caution,type Mobility} from "./mobility";
 import { ParkLife } from "./parks";
 import type { Park } from "./neighborhoods";
 import { People, type Terrace } from "./people";
-import { distanceSquared, type Building, type BuildingsSource } from "./buildings";
+import { distanceSquared, groundDistanceSquared, type Building, type BuildingsSource } from "./buildings";
 import { foot } from "./architecture";
 import { tree } from "./botany";
 import { streetTree } from "./gardens";
+import type { TreeSurvey } from "./tree-survey";
 import { RoadNetwork, nodeKey, pavement, sidewalk, type RoadPath } from "./road-surface";
 import { asphalt, concrete, level, pave, point } from "./road-mesh";
 import { hash } from "./districts";
@@ -17,7 +24,7 @@ import { type Blocks, type Point } from "./mesh";
 import type { Road, RoadsSource as Roads } from "./roads";
 import type { TerrainSource as Terrain } from "./terrain";
 
-const paints = [0xefe9dc,0xb74e37,0x3d5664,0x406773,0x878f99,0xb7c7bd,0xe5b840];
+const paints = [0xefe9dc,0xb74e37,0x3d5664,0x406773,0x878f99,0xb7c7bd,0xe5b840,0x2d3441,0xd7dadb,0x6c826a,0x963b52,0xcedde6];
 const stripe = 0xffdc86;
 const landmark = (r: Road) => r.name === "Bay Bridge" || r.name === "Golden Gate Bridge";
 
@@ -94,7 +101,7 @@ function approach(b: Blocks, r: Road, t: Terrain) {
 }
 
 export function street(b:Blocks,r:Road,t:Terrain,detail:number,signs:THREE.Group,roads?:Roads,
-  clear?:(x:number,z:number)=>boolean, network?:RoadNetwork, biome?:string) {
+  clear?:(x:number,z:number)=>boolean, network?:RoadNetwork, biome?:string, survey?:TreeSurvey) {
   if (!biome && (landmark(r) || approach(b,r,t))) return;
   if (!(Math.hypot(r.x2-r.x1,r.z2-r.z1)>.01) ||
     (!r.bridge && t.height((r.x1+r.x2)/2,(r.z1+r.z2)/2)<0)) return;
@@ -104,15 +111,15 @@ export function street(b:Blocks,r:Road,t:Terrain,detail:number,signs:THREE.Group
     const path=graph.path(link);
     pave(b,t,path,detail);
     if(detail && sidewalk(link) && link.width<=4.2 && clear) {
-      verge(b,path,t,detail,roads,clear,biome);
-    } else furnish(b,path,t,detail,signs,clear,biome);
+      verge(b,path,t,detail,roads,clear,biome,survey);
+    } else furnish(b,path,t,detail,signs,clear,biome,survey);
   }
 }
 
 // On switchbacks the unsmoothed survey line can cross the planting
 // bed. Follow the fitted curb and reject other streets and footpaths.
 function verge(b:Blocks,path:RoadPath,t:Terrain,detail:number,roads:Roads|undefined,
-  clear:(x:number,z:number)=>boolean,biome?:string) {
+  clear:(x:number,z:number)=>boolean,biome?:string,survey?:TreeSurvey) {
   const r=path.start.arm.road;
   const adjacent=roads?.query(r.x1-15,Math.min(r.z1,r.z2)-15,r.x2+15,Math.max(r.z1,r.z2)+15)
     .filter(l=>l.kind!==r.kind || l.name!==r.name) ?? [];
@@ -143,15 +150,16 @@ function verge(b:Blocks,path:RoadPath,t:Terrain,detail:number,roads:Roads|undefi
         b.triangle(a,[x,y+h,z],c,k>.46 && i%3!==0?bloom:ink);
       }
       b.leaves=false;
-      if(k<.074) tree(b,[x,y,z],3.6+lush*2.9,detail,biome,.28,6*k,true);
+      if(k<.074 && !survey?.near(x,z,8)) tree(b,[x,y,z],3.6+lush*2.9,detail,biome,.28,6*k,true);
     }
   }
 }
 
 function furnish(b:Blocks,path:RoadPath,t:Terrain,detail:number,signs:THREE.Group,
-  clear?:(x:number,z:number)=>boolean, biome?:string) {
+  clear?:(x:number,z:number)=>boolean, biome?:string, survey?:TreeSurvey) {
   const r=path.start.arm.road;
   if(!detail || !sidewalk(r) || path.length<24) return;
+  streetLamps(b,path,t,survey?(x,z)=>!survey.near(x,z,2) && (!clear || clear(x,z)):clear);
   const {start,end,length}=path;
   const at=(s:number,side:number,lift=0) => point(r,t,path.at(s),side,lift);
   const w=r.width/2, seed=hash(r.x1,r.z1);
@@ -164,37 +172,48 @@ function furnish(b:Blocks,path:RoadPath,t:Terrain,detail:number,signs:THREE.Grou
   }
   for(let s=12+seed*6;s<length-9;s+=17) {
     if(s<start.trim+6 || s>length-end.trim-6) continue;
-    const k=hash(r.x1+s,r.z1), side=k<.5 ? 1 : -1, {u,v}=path.at(s);
+    const k=hash(r.x1+s,r.z1), side=k<.5 ? 1 : -1;
     const tree=at(s,side*(w+.87),.15);
-    if (k>.18 && (!clear || clear(tree[0],tree[2]))) streetTree(b,tree,k,detail,biome);
-    if (k<.68 && w>=4.4 && s>start.cut+2 && s<length-end.cut-2) {
-      // Take both axle and crossfall slopes from the same paved section.
-      const offset=-side*(w-1.05);
-      const front=at(s+1.32,offset)[1], rear=at(s-1.32,offset)[1];
-      const slope=(at(s,offset+.86)[1]-at(s,offset-.86)[1])/1.72;
-      function body(long:number,wide:number,low:number,high:number,ink:number,roof=1) {
-        function corner(along:number,across:number,h:number):Point {
-          const size=h===high?roof:1;
-          const d=along*long*size/2, c=across*wide*size/2;
-          const [x,,z]=at(s+d,offset+c);
-          return [x,(front+rear)/2 + d*(front-rear)/2.64 + c*slope+h,z];
+    if(k>.18 && !survey?.near(tree[0],tree[2],28) && (!clear || clear(tree[0],tree[2])))
+      streetTree(b,tree,k,detail,biome);
+    if (k<.68 && w>=4.4 && !r.noCars && r.surface!=="unpaved") {
+      const kind=vehicle(hash(r.x1+s,r.z1,43),r.width);
+      const {length:long,axle,width}=dimensions(kind);
+      if(s<=start.cut+long/2 || s>=length-end.cut-long/2)continue;
+      const offset=-side*(w-width*.5-.125);
+      const front=at(s+axle,offset)[1], rear=at(s-axle,offset)[1];
+      const bank=(at(s,offset+width*.5)[1]-at(s,offset-width*.5)[1])/width;
+      const ink=paints[Math.floor(hash(r.x1+s,r.z1,78)*paints.length)]!;
+      const f=path.at(s),cx=f.x-f.v*offset,cz=f.z+f.u*offset;
+      const grade=(front-rear)/(2*axle),direction=r.oneway ?? -side;
+      const local=(a:number,h:number,c:number):Point=>[
+        cx+direction*(f.u*a-f.v*c),(front+rear)/2+h+direction*(grade*a+bank*c),cz+direction*(f.v*a+f.u*c),
+      ];
+      const box=(pos:number,h:number,lateral:number,l:number,height:number,d:number,paint:number)=>{
+        const corner=(along:number,across:number,lift:number)=>
+          local(pos+l*along*.5,h+height*lift*.5,lateral+d*across*.5);
+        const p=corner(-1,-1,-1),q=corner(-1,1,-1),r=corner(1,1,-1),t=corner(1,-1,-1);
+        const P=corner(-1,-1,1),Q=corner(-1,1,1),R=corner(1,1,1),T=corner(1,-1,1);
+        b.quad(P,Q,R,T,paint);
+        b.quad(p,q,Q,P,paint);
+        b.quad(q,r,R,Q,paint);
+        b.quad(r,t,T,R,paint);
+        b.quad(t,p,P,T,paint);
+      };
+      // Parked cars stay in the street mesh. Only the outward face
+      // needs a cap since the inside of each wheel meets the chassis.
+      const wheel=(a:number,h:number,c:number,l:number,height:number,d:number,paint:number)=>{
+        const half=Math.sign(c)*d*.5;
+        const edge=(i:number,depth:number)=>local(a+.5*l*Math.cos(i*Math.PI/4),
+          h+.5*height*Math.sin(i*Math.PI/4),c+depth);
+        const center=local(a,h,c+half);
+        for(let i=0;i<8;i++){
+          const p=edge(i,half),q=edge(i+1,half);
+          b.triangle(p,center,q,paint);
+          if(d>.1)b.quad(p,q,edge(i+1,-half),edge(i,-half),paint);
         }
-        const p=corner(-1,-1,low), q=corner(-1,1,low), r=corner(1,1,low), h=corner(1,-1,low);
-        const P=corner(-1,-1,high), Q=corner(-1,1,high), R=corner(1,1,high), H=corner(1,-1,high);
-        b.quad(P,Q,R,H,ink);
-        b.quad(p,q,Q,P,ink);
-        b.quad(q,r,R,Q,ink);
-        b.quad(r,h,H,R,ink);
-        b.quad(h,p,P,H,ink);
-      }
-      const ink=paints[Math.floor(k*10)]!;
-      body(4.25,1.76,.16,.88,ink,.97);
-      body(2.92,1.64,.88,1.42,0x34404b,.72);
-      body(2.11,1.19,1.42,1.47,ink);
-      for (const d of [-1.32,1.32]) for(const c of [-.81,.81]) {
-        const [a,h,z]=at(s+d,offset+c);
-        b.box(a,h,z,.62,.49,.21,0x202329,u,v);
-      }
+      };
+      vehicleBody(kind,ink,box,detail===2?box:undefined,detail===2?wheel:undefined);
     }
   }
 }
@@ -211,8 +230,15 @@ interface Leg {
   end: number;
 }
 interface Actor {
+  kind?:Vehicle;
+  length?:number;
+  origin?:number;
+  reverse?:boolean;
+  turning?:number;
   leg: Leg;
   previous?: Leg;
+  pace?: number;
+  brakeHold?:number;
   u:number;
   v:number;
   walk: boolean;
@@ -231,35 +257,41 @@ interface Walker extends Actor {
 const pedestrianLimit=384;
 const tile=(x:number)=>Math.floor(x/30);
 const activity=(a:Walker)=>hash(a.seed*131,1,114);
-const footway=(r:Road)=>sidewalk(r) || r.kind==="path" && !r.bridge;
+const footway=(r:Road)=>!r.noWalk && (sidewalk(r) || r.kind==="path" && !r.bridge);
 const offset=(r:Road,w:number,walk:boolean)=>walk ?
   r.kind==="path"?w*.36:w+pavement(w)*.778 :
-  Math.min(2.05,w*.34,Math.max(.18,w-1.82));
-const capacity = 144;
+  Math.min(2.05,w*.34,Math.max(.18,w-1.82),w>=4.4?w-3.25:Infinity);
+const capacity=144,closeCars=36;
 
 export class Traffic extends THREE.Group {
   private readonly parts = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial(),capacity*7);
+    new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial(),capacity*maxParts+closeCars*extraParts);
+  private readonly wheels = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2),new THREE.MeshLambertMaterial(),closeCars*8);
   private readonly lamps = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial(),capacity*4);
+  readonly lights=new VehicleLights(capacity);
   private readonly transform = new THREE.Object3D();
   private readonly color = new THREE.Color();
   private readonly routes = new Map<number, Leg[]>();
   private readonly lanes = new Map<Road, Leg>();
   private actors: Actor[] = [];
   private walkers: Walker[]=[];
-  private people=new People();
+  readonly people=new People();
   private parkLife=new ParkLife();
   parks?:(x:number,z:number,radius:number)=>Park[];
   private restricted:Park[]=[];
   counters:{x:number;z:number;rate:number}[]=[];
   moved(x:number,z:number){return Math.hypot(this.cx-x,this.cz-z)>85;}
   demandChanged(){
-    this.walkers=[];
     this.invalidate();
   }
   private walls=new Map<number,Building[]>();
   deck?:(road:Road,x:number,z:number)=>number|undefined;
+  mobility?:Mobility;
+  directions?:Roads;
+  private clusters:ReturnType<Mobility["controls"]>["clusters"]=[];
+  readonly signals=new Signals();
   hubs?: (x:number,z:number,radius:number)=>readonly {x:number;z:number;use:string;intensity?:number;kind?:string}[];
   private drawRadius2=0;
   private eyeX=0;
@@ -276,10 +308,16 @@ export class Traffic extends THREE.Group {
     this.parts.frustumCulled = false;
     this.parts.castShadow = this.parts.receiveShadow = true;
     this.parts.count = 0;
+    this.wheels.count=0;
+    this.wheels.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.wheels.frustumCulled=false;
+    this.wheels.castShadow=this.wheels.receiveShadow=true;
+    this.parts.add(this.wheels);
     this.lamps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.lamps.frustumCulled = false;
     this.lamps.count = 0;
-    this.add(this.parts,this.lamps,this.people.near,this.people.far);
+    this.lamps.add(this.lights);
+    this.add(this.parts,this.lamps,this.people.near,this.people.far,this.signals);
   }
 
   invalidate(){
@@ -290,24 +328,31 @@ export class Traffic extends THREE.Group {
     this.invalidate();
     this.walkers=[];
     this.people.reset();
+    this.signals.reset();
     this.actors=[];
     this.routes.clear();
     this.lanes.clear();
-    this.parts.count=this.lamps.count=0;
+    this.parts.count=this.lamps.count=this.wheels.count=0;
+    this.lights.begin();
   }
   private refresh(x: number, z: number) {
     this.cx = x;
     this.cz = z;
     this.routes.clear();
     this.lanes.clear();
-    this.actors = this.actors.filter(a => Math.hypot(a.x-x,a.z-z) < 400);
-    this.walkers=this.walkers.filter(a=>(a.x-x)**2+(a.z-z)**2<310**2);
+    this.actors = this.actors.filter(a => Math.hypot(a.x-x,a.z-z) < 500);
+    this.walkers=this.walkers.filter(a=>(a.x-x)**2+(a.z-z)**2<420**2);
     const present=new Set(this.walkers.map(a=>a.seed));
     if(this.walls.size>560)this.walls.clear();
-    const occupied = new Set(this.actors.map(a => nodeKey(a.leg.road.x1,a.leg.road.z1)));
-    const roads = this.roads.query(x-540,z-540,x+540,z+540);
+    const occupied = new Set<number>();
+    for(const actor of this.actors){
+      occupied.add(nodeKey(actor.leg.road.x1,actor.leg.road.z1));
+      if(actor.origin!==undefined)occupied.add(actor.origin);
+    }
+    let roads = this.roads.query(x-540,z-540,x+540,z+540);
+    if(this.directions)roads=roads.map(matchDirections(this.directions.query(x-665,z-665,x+665,z+665)));
     const network = new RoadNetwork(roads,this.roads,[x-540,z-540,x+540,z+540]);
-    const around = roads.flatMap(r=>network.sections(r)).filter(r => footway(r) ?
+    const around = roads.flatMap(r=>network.sections(r)).filter(r => sidewalk(r) || footway(r) ?
       this.terrain.height((r.x1+r.x2)/2,(r.z1+r.z2)/2)>0 :
       r.bridge && (r.kind==="street" || r.kind==="arterial" ||
         r.kind==="motorway" && this.deck?.(r,(r.x1+r.x2)/2,(r.z1+r.z2)/2)!==undefined) && !landmark(r));
@@ -330,6 +375,7 @@ export class Traffic extends THREE.Group {
         if(hub.kind==="dog park")runs.add(k);
       }
     }
+    const retained=this.actors.length;
     const narrow=new Set<number>();
     for (const r of around) {
       const path=network.path(r), {length}=path;
@@ -375,22 +421,39 @@ export class Traffic extends THREE.Group {
           present.add(seed);
         }
       }
-      if(r.kind==="path")continue;
-      if(r.width<=4.2) {narrow.add(a);narrow.add(b);}
+      if(r.kind==="path" || r.noCars)continue;
+      if(r.oneway)this.lanes.set(r,r.oneway===1?forward:backward);
+      else if(r.width<=4.2) {narrow.add(a);narrow.add(b);}
       if (length < 18 || occupied.has(a) || this.actors.length >= capacity ||
           Math.hypot(r.x1-x,r.z1-z) > 380 || (this.actors.length && !r.bridge && hash(r.x1,r.z1,6)<.58)) continue;
-      const k=hash(r.x1,r.z1,4), leg=k<.5?forward:backward;
-      this.actors.push({leg,walk:false,distance:length*hash(r.x1,r.z1,7),speed:5+4*k,
-        ink:paints[Math.floor(k*paints.length)]!,x:leg.x,z:leg.z,u:leg.u,v:leg.v});
+      const k=hash(r.x1,r.z1,4), leg=this.lanes.get(r)??(k<.5?forward:backward);
+      const kind=vehicle(hash(r.x1,r.z1,97),r.width);
+      const body=dimensions(kind).length;
+      const margin=body/2+offset(r,r.width/2,false)+.6;
+      const distance=margin+(length-2*margin)*hash(r.x1,r.z1,7);
+      const center=path.at(leg.forward?distance:length-distance);
+      if(this.actors.some(car=>(car.x-center.x)**2+(car.z-center.z)**2<((body+(car.length??4.34))*.5+2.5)**2))continue;
+      this.actors.push({leg,walk:false,distance,speed:5+4*k,kind,length:body,origin:a,
+        ink:paints[Math.floor(k*paints.length)]!,x:center.x,z:center.z,u:leg.u,v:leg.v});
       occupied.add(a);
     }
-    // Near groups get the detailed batch first after a camera move.
-    this.walkers.sort((a,b)=>(a.x-x)**2+(a.z-z)**2-(b.x-x)**2-(b.z-z)**2);
-    // The source has no direction tags. Choose one consistent downhill
-    // direction between the ends of a tight single-lane chain.
+    // Survey links are recreated on each refresh. Keep the same car and
+    // its queue position, but point it at the matching new directed link.
+    for(let i=0;i<retained;i++){
+      const actor=this.actors[i]!,old=actor.leg;
+      const leg=this.routes.get(nodeKey(old.x,old.z))?.find(l=>l.end===old.end && l.road.kind===old.road.kind);
+      if(leg)actor.leg=leg;
+    }
+    const controls=this.mobility?.controls(x,z,680);
+    this.clusters=controls?.clusters??[];
+    this.signals.refresh(controls?.lights??[],this.routes,this.terrain);
+
+    // On untagged single-lane chains, choose a consistent downhill
+    // direction. Never replace an explicit mapped direction.
     const starts:Leg[]=[];
     for(const node of narrow) {
-      const out=this.routes.get(node)!.filter(l=>l.road.kind!=="path" && l.road.width<=4.2);
+      const out=this.routes.get(node)!.filter(l=>l.road.kind!=="path" && !l.road.noCars &&
+        !l.road.oneway && l.road.width<=4.2);
       if(out.length===1) starts.push(out[0]!);
     }
     starts.sort((a,b)=>this.terrain.height(b.x,b.z)-this.terrain.height(a.x,a.z));
@@ -398,7 +461,8 @@ export class Traffic extends THREE.Group {
       let link:Leg|undefined=start;
       while(link && !this.lanes.has(link.road)) {
         this.lanes.set(link.road,link);
-        link=this.routes.get(link.end)?.find(l=>l.road.kind!=="path" && l.road.width<=4.2 && !this.lanes.has(l.road));
+        link=this.routes.get(link.end)?.find(l=>l.road.kind!=="path" && !l.road.noCars &&
+          l.road.width<=4.2 && !this.lanes.has(l.road));
       }
     }
   }
@@ -410,7 +474,7 @@ export class Traffic extends THREE.Group {
     const out=old.path.at(old.forward?old.length:0);
     for(const option of this.routes.get(old.end) ?? []) {
       if((option.road.kind==="path")!==(old.road.kind==="path") || (walk && !footway(option.road)))continue;
-      if(!walk && this.lanes.has(option.road) && this.lanes.get(option.road)!==option) continue;
+      if(!walk && (option.road.noCars || (this.lanes.has(option.road) && this.lanes.get(option.road)!==option)))continue;
       const entry=option.path.at(option.forward?0:option.length);
       const alignment=(out.u*entry.u+out.v*entry.v)*(old.forward===option.forward?1:-1);
       if(alignment<-.5) continue;
@@ -420,34 +484,95 @@ export class Traffic extends THREE.Group {
     return next;
   }
 
+  // Dead ends occur in residential cul-de-sacs and where a tile has
+  // not arrived yet. Turn only when the whole car can sweep across
+  // the road. On a narrow lane wait at the end until a link opens.
+  private turn(a:Actor,dt:number,margin:number){
+    const {leg,kind}=a;
+    const back=this.routes.get(leg.end)?.find(l=>l.end===nodeKey(leg.x,leg.z) && l.road.kind===leg.road.kind);
+    if(!back || !kind || back.road.oneway || back.road.noCars)return false;
+    const f=leg.path.at(leg.forward?leg.length-margin:margin);
+    const {length,width}=dimensions(kind),r=offset(leg.road,f.w,false);
+    if(f.w<Math.hypot(length/2,r+width/2)+.12 || this.lanes.has(leg.road))return false;
+    a.turning=Math.min(1,(a.turning??0)+dt/(2.1+r));
+    const c=Math.cos(a.turning*Math.PI),s=Math.sin(a.turning*Math.PI);
+    const u=leg.forward?f.u:-f.u,v=leg.forward?f.v:-f.v;
+    a.x=f.x+r*(u*s-v*c);
+    a.z=f.z+r*(v*s+u*c);
+    a.u=u*c+v*s;
+    a.v=v*c-u*s;
+    if(a.turning===1){
+      a.leg=back;
+      a.distance=margin;
+      delete a.previous;
+      delete a.turning;
+    }
+    return true;
+  }
+
   private advance(a:Actor,dt:number) {
     const lane=!a.walk && this.lanes.get(a.leg.road);
-    if(lane && a.leg!==lane) {a.distance=a.leg.length-a.distance;a.leg=lane;}
-    a.distance += a.speed*dt*(a.leg.road.width<=4.2 && !a.walk?.55:1);
+    // Late-arriving direction data applies on entry to the next link.
+    // Turning an occupied car in place would jump it across the median.
+    if(lane && a.leg!==lane && !a.leg.road.oneway) {a.distance=a.leg.length-a.distance;a.leg=lane;}
+    const scale=a.walk?1:(a.leg.road.width<=4.2?.55:a.leg.road.surface==="unpaved"?.72:1)*
+      (a.leg.road.bridge?1:caution(a.x,a.z,this.clusters));
+    let cruise=a.speed;
+    let remaining=Infinity,margin=0;
+    if(!a.walk && a.leg.length-a.distance<32 && (a.turning!==undefined || !this.next(a.leg,false))){
+      margin=Math.min(a.leg.length*.45,(a.length??0)/2+offset(a.leg.road,a.leg.road.width/2,false)+.4);
+      remaining=Math.max(0,a.leg.length-margin-a.distance);
+      cruise=Math.min(cruise,Math.sqrt(1+5*remaining));
+    }
+    const previous=a.pace??a.speed;
+    if(dt>0 || a.pace===undefined)a.pace=this.signals.speed(a,dt,cruise*scale,l=>this.next(l,a.walk));
+    if(!a.walk && dt>0){
+      // Use actual travel, including the last few centimetres allowed by
+      // the queue or road end. A short hold prevents pulse-width flicker.
+      const pace=Math.min(a.pace,remaining/dt);
+      a.brakeHold=pace<.12 || previous-pace>.55*dt?.22:
+        pace>previous+.2*dt?0:Math.max(0,(a.brakeHold??0)-dt);
+    }
+    const step=a.pace*dt;
+    a.distance+=Math.min(step,remaining);
+    if(step>=remaining && this.turn(a,dt,margin))return;
     while (a.distance >= a.leg.length) {
       const next=this.next(a.leg,a.walk);
-      if (!next) return false;
-      a.previous=a.leg;
-      a.distance-=a.leg.length;
-      a.leg=next;
+      if(!next){
+        // Return on the same pavement. Flipping heading alone would
+        // teleport the walker to the sidewalk across the carriageway.
+        const back=a.walk && this.routes.get(a.leg.end)?.find(l=>
+          l.end===nodeKey(a.leg.x,a.leg.z) && l.road.kind===a.leg.road.kind);
+        if(!back){a.distance=a.leg.length;break;}
+        a.reverse=!a.reverse;
+        delete a.previous;
+        a.distance-=a.leg.length;
+        a.leg=back;
+      }else{
+        a.previous=a.leg;
+        a.distance-=a.leg.length;
+        a.leg=next;
+      }
     }
     const {path,length,forward}=a.leg;
     const f=path.at(forward?a.distance:length-a.distance);
     a.u=forward?f.u:-f.u;
     a.v=forward?f.v:-f.v;
-    a.x=f.x-a.v*offset(a.leg.road,f.w,a.walk);
-    a.z=f.z+a.u*offset(a.leg.road,f.w,a.walk);
+    const sideSign=a.reverse?-1:1;
+    const laneOffset=sideSign*offset(a.leg.road,f.w,a.walk);
+    a.x=f.x-a.v*laneOffset;
+    a.z=f.z+a.u*laneOffset;
     // Blend both offset lanes through the unmarked junction, starting
     // and finishing tangent to the painted carriageway.
     const entry=(l:Leg)=>(l.forward?l.path.start:l.path.end).trim;
     const exit=(l:Leg)=>(l.forward?l.path.end:l.path.start).trim;
     const leaving=a.distance<entry(a.leg);
-    if(!leaving && a.distance<=length-exit(a.leg)) return true;
+    if(!leaving && a.distance<=length-exit(a.leg)) return;
     const from=leaving?a.previous:a.leg, to=leaving?a.leg:this.next(a.leg,a.walk);
-    if(!from || !to) return true;
+    if(!from || !to) return;
     const h=exit(from), d=entry(to);
     const t=(h+a.distance-(leaving?0:length))/(h+d), q=1-t;
-    const side=offset(from.road,from.road.width/2,a.walk), other=offset(to.road,to.road.width/2,a.walk);
+    const side=sideSign*offset(from.road,from.road.width/2,a.walk), other=sideSign*offset(to.road,to.road.width/2,a.walk);
     const x=-from.u*h-from.v*side, z=-from.v*h+from.u*side;
     const X=to.u*d-to.v*other, Z=to.v*d+to.u*other;
     const cx=-(from.v*side+to.v*other)*.5, cz=(from.u*side+to.u*other)*.5;
@@ -456,7 +581,6 @@ export class Traffic extends THREE.Group {
     const dx=q*(cx-x)+t*(X-cx), dz=q*(cz-z)+t*(Z-cz);
     const norm=Math.hypot(dx,dz);
     if(norm>.01) {a.u=dx/norm;a.v=dz/norm;}
-    return true;
   }
 
   private carHeight({road,path}:Leg,x:number,z:number){
@@ -468,33 +592,44 @@ export class Traffic extends THREE.Group {
     }
     return level(road,this.terrain,x,z,path);
   }
-  private draw(a: Actor) {
+  private draw(a: Actor,close:boolean) {
     const {u,v}=a, {road}=a.leg;
     const y = this.carHeight(a.leg,a.x,a.z);
     const yaw = -Math.atan2(v,u);
     const slope=(dx:number,dz:number) => (this.carHeight(a.leg,a.x+dx,a.z+dz)
       -this.carHeight(a.leg,a.x-dx,a.z-dz))/(2*Math.hypot(dx,dz));
-    const grade=slope(u*1.31,v*1.31);
+    const kind=a.kind!,{axle,length,width}=dimensions(kind);
+    const braking=(a.brakeHold??0)>0;
+    const grade=slope(u*axle,v*axle);
     const bank=slope(-v*.81,u*.81);
     const pitch=Math.atan(grade), roll=-Math.atan(bank);
-    const box = (along:number,h:number,side:number,w:number,height:number,d:number,ink:number,tilt=0,
-      mesh:THREE.InstancedMesh=this.parts) => {
+    const box = (along:number,h:number,side:number,w:number,height:number,d:number,ink:number,
+      mesh:THREE.InstancedMesh=this.parts,intensity=1) => {
       const i = mesh.count++;
       this.transform.position.set(a.x+u*along-v*side,y+h+grade*along+bank*side,a.z+v*along+u*side);
-      this.transform.rotation.set(roll,yaw,tilt+pitch,"YZX");
+      this.transform.rotation.set(roll,yaw,pitch,"YZX");
       this.transform.scale.set(w,height,d);
       this.transform.updateMatrix();
       mesh.setMatrixAt(i,this.transform.matrix);
-      mesh.setColorAt(i,this.color.setHex(ink));
+      mesh.setColorAt(i,this.color.setHex(ink).multiplyScalar(intensity));
     };
-    box(0,.6,0,4.22,.78,1.75,a.ink);
-    box(-.19,1.21,0,2.48,.47,1.53,0x34404b);
-    box(-.19,1.46,0,2.38,.07,1.46,a.ink);
-    for (const s of [-1,1]) {
-      for(const t of [-1,1]) box(1.31*s,.27,.813*t,.64,.54,.2,0x242627);
-      box(2.13,.62,.58*s,.08,.19,.41,0xffedc7,0,this.lamps);
-      box(-2.13,.62,.58*s,.08,.17,.37,0xd62e19,0,this.lamps);
-    }
+    vehicleBody(kind,a.ink,box,
+      (along,h,side,w,height,d,ink)=>{
+        const front=along>0,sign=front?1:-1;
+        box(along,h,side,w,height,d,!front && braking?stoplight:ink,this.lamps,
+          front?1:braking?2.6:1-.68*this.lights.level);
+        const {x,y,z}=this.transform.position;
+        this.lights.glows.addLens(x+sign*u*.084,y,z+sign*v*.084,sign*u,sign*v,
+          front?1.14:braking?.91:.57,front?headlight:stoplight,front?.8:braking?1.1:.41);
+      },
+      close?(along,h,side,w,height,d,ink)=>box(along,h,side,w,height,d,ink,this.wheels):undefined);
+    if(!this.lights.visible)return;
+    const left=a.leg.length-a.distance-length*.5;
+    const reach=left>13 || this.next(a.leg,false)?13:Math.max(0,left+1);
+    if(reach>1 && !a.turning)this.lights.pools.paint(a.x,y,a.z,u,v,grade,bank,
+      length*.5,reach,width*.33,headlight,.27*Math.min(1,reach/4),
+      s=>this.carHeight(a.leg,a.x+u*s,a.z+v*s));
+    if(braking)this.lights.pools.paint(a.x,y,a.z,u,v,grade,bank,-length*.5,-2.2,width*.33,stoplight,.19);
   }
 
   // Survey widths can put the pavement under a facade. Test nearby
@@ -508,7 +643,7 @@ export class Traffic extends THREE.Group {
       this.walls.set(key,walls);
     }
     for(const b of walls)if(x>b.minX-.3 && x<b.maxX+.3 && z>b.minZ-.3 && z<b.maxZ+.3 &&
-      distanceSquared(b,x,z)<.09)return true;
+      groundDistanceSquared(b,x,z)<.09)return true;
     return false;
   }
 
@@ -523,15 +658,22 @@ export class Traffic extends THREE.Group {
       Math.min(1,road.width/2.6);
     const chat=a.companion==="pair" && room>.8 && crossing>2 &&
       (this.last+64*a.seed)%33<6;
-    const speed=chat?0:a.speed;
-    if(!this.advance(a,chat?0:dt))return false;
+    this.advance(a,chat?0:dt);
+    const speed=chat?0:a.pace??0;
     a.travel+=dt*speed;
-    if((a.x-this.eyeX)**2+(a.z-this.eyeZ)**2>=this.drawRadius2 ||
-      activity(a)<night*.64 || this.indoors(a.x,a.z))return true;
+    if((a.x-this.eyeX)**2+(a.z-this.eyeZ)**2>=this.drawRadius2 || activity(a)<night*.64)return;
+    if(this.indoors(a.x,a.z)){
+      // A bay window may cover the outer reach of the nominal sidewalk.
+      // Keep walking on the remaining pavement when the curb is clear.
+      const shift=(a.reverse?-1:1)*room*.78;
+      const x=a.x+a.v*shift,z=a.z-a.u*shift;
+      if(road.kind==="path" || this.indoors(x,z))return;
+      a.x=x;a.z=z;
+    }
     const curb=road.kind==="path"?0:.15*Math.min(1,Math.max(0,crossing+.5));
     const y=this.carHeight(a.leg,a.x,a.z)+curb;
     const {u,v}=a;
-    const side=-.652*room;
+    const side=(a.reverse?.652:-.652)*room;
     const ahead=a.companion==="dog"?.86+.16*Math.sin(a.travel):-.134;
     const x=a.x+u*ahead-v*side,z=a.z+v*ahead+u*side;
     if(a.companion!=="solo" && room>.66 && !this.indoors(x,z)){
@@ -539,20 +681,20 @@ export class Traffic extends THREE.Group {
       if(a.companion==="dog"){
         if(this.restricted.some(p=>distanceSquared(p,x,z)<.5)){
           this.people.human(a,y,a.seed,a.travel,speed);
-          return true;
+          return;
         }
         this.people.human(a,y,a.seed,a.travel,speed,false,{ahead,across:side,rise:other-y});
-        return true;
+        return;
       }
       this.people.human({x,z,u:chat?-v:u,v:chat?u:v},other,hash(a.seed*283,4),a.travel,speed,chat);
     }
     this.people.human(chat?{x:a.x,z:a.z,u:v,v:-u}:a,y,a.seed,a.travel,speed,chat);
-    return true;
   }
 
   update(x: number, z: number, range: number, seconds: number, night=0,
     terraces:readonly Terrace[]=[],rain=0) {
     this.visible = range < 1300;
+    this.lights.begin(this.visible?night:0);
     if (!this.visible) return;
     if (this.moved(x,z) || seconds >= this.refill || seconds < this.last) {
       this.refresh(x,z);
@@ -562,21 +704,30 @@ export class Traffic extends THREE.Group {
     this.last = seconds;
     this.eyeX=x;
     this.eyeZ=z;
-    this.drawRadius2=range>=740?0:Math.min(345,range*1.35+52)**2;
+    this.drawRadius2=Math.min(345,range*1.75+70)**2;
+    this.signals.update(seconds,this.actors,night);
     this.people.begin(x,z,range,seconds,night,rain);
     if(range<500)this.parkLife.draw(this.people,seconds,night,rain);
     if(this.drawRadius2)this.people.terraces(terraces);
-    this.walkers=this.walkers.filter(a=>this.pedestrian(a,dt,night));
+    // Positions change between network refreshes. Allocate the nearest
+    // walkers first when a full park or terrace is also in view.
+    this.walkers.sort((a,b)=>(a.x-x)**2+(a.z-z)**2-(b.x-x)**2-(b.z-z)**2);
+    for(const a of this.walkers)this.pedestrian(a,dt,night);
     this.people.finish();
-    this.parts.count = this.lamps.count = 0;
-    this.lamps.material.color.setScalar(.47+night*2.55);
-    this.actors = this.actors.filter(a => {
-      if (!this.advance(a,dt)) return false;
-      this.draw(a);
-      return true;
-    });
-    this.lamps.instanceMatrix.needsUpdate = this.parts.instanceMatrix.needsUpdate = true;
-    if(this.lamps.instanceColor) this.lamps.instanceColor.needsUpdate = true;
-    if (this.parts.instanceColor) this.parts.instanceColor.needsUpdate = true;
+    this.parts.count=this.lamps.count=this.wheels.count=0;
+    this.lamps.material.color.setScalar(.47+night*1.54);
+    for(const a of this.actors){
+      this.advance(a,dt);
+      this.draw(a,range<185 && (a.x-x)**2+(a.z-z)**2<112**2 && this.wheels.count<closeCars*8);
+    }
+    this.lights.finish();
+    for(const mesh of [this.parts,this.lamps,this.wheels]){
+      for(const buffer of [mesh.instanceMatrix,mesh.instanceColor]){
+        if(!buffer || !mesh.count)continue;
+        buffer.clearUpdateRanges();
+        buffer.addUpdateRange(0,mesh.count*buffer.itemSize);
+        buffer.needsUpdate=true;
+      }
+    }
   }
 }

@@ -1,51 +1,30 @@
+import { torsoFilter } from "./fitness-muscle-surface";
+import type { Profile } from "./roster";
+import { checkForms } from "./fitness-physique";
+import { loadAsset, parseAsset, type Asset } from "./fitness-data";
 import * as T from "three";
 import { bindShoulders } from "./pose";
 
 // Reads training.bin from scripts/npc-body.mjs: the torso and legs that the
 // clothed source rig omits, plus per-vertex shape offsets for every mesh.
-export type Training = {
-  vertices:number;
-  skin:number;
-  unit:number;
-  blocks:Map<string,ArrayBufferView & ArrayLike<number>>;
-};
-
-const types={Float32Array,Uint16Array,Int16Array,Uint8Array} as const;
+export type Training=Asset;
 
 export function parseTraining(bytes:ArrayBuffer):Training {
-  const view=new DataView(bytes);
-  if(bytes.byteLength<8 || String.fromCharCode(...new Uint8Array(bytes,0,4))!=="NPCB") throw Error("Unexpected body file");
-  const length=view.getUint32(4,true);
-  if(8+length>bytes.byteLength) throw Error("Truncated body file");
-  const header=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,8,length)));
-  if(header.format!=="npc-training-1") throw Error("Unexpected body format");
-  const count=(n:unknown)=>Number.isSafeInteger(n) && (n as number)>=0;
-  if(!count(header.vertices) || !count(header.skin) || !(Number.isFinite(header.unit) && header.unit>0) ||
-    !Array.isArray(header.blocks)) throw Error("Unexpected body header");
-  const start=8+length+(4-length%4)%4;
-  const blocks=new Map<string,ArrayBufferView & ArrayLike<number>>();
-  for(const {name,type,length:size,offset} of header.blocks) {
-    if(typeof name!=="string" || typeof type!=="string" || !Object.hasOwn(types,type) || blocks.has(name))
-      throw Error("Unexpected block");
-    const Kind=types[type as keyof typeof types];
-    if(!count(size) || !count(offset) || offset%Kind.BYTES_PER_ELEMENT) throw Error("Unexpected block range");
-    const at=start+offset;
-    if(at+size*Kind.BYTES_PER_ELEMENT>bytes.byteLength) throw Error("Truncated body file");
-    blocks.set(name,new Kind(bytes,at,size));
-  }
+  const header=parseAsset(bytes,"npc-training-1");
+  const {blocks}=header;
   // Per-vertex blocks must match the vertex counts they describe.
   const sizes:Record<string,number>={position:3,uv:2,skinIndex:4,skinWeight:4,proximity:3,bodyMorph:9};
   for(const [name,k] of Object.entries(sizes))
     if(blocks.get(name)?.length!==header.vertices*k) throw Error("Unexpected "+name+" size");
   if(blocks.get("skinMorph")?.length!==header.skin*9) throw Error("Unexpected skinMorph size");
-  return {vertices:header.vertices,skin:header.skin,unit:header.unit,blocks};
+  checkForms(header);
+  return header;
 }
 
 export async function loadTraining(url="/npc/training.bin") {
-  const response=await fetch(url);
-  if(!response.ok || !response.body) throw Error("Missing body file");
-  const bytes=await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  return parseTraining(bytes);
+  // An earlier training.bin at this URL lacks the regional shape
+  // targets. Revalidate that file before binding the current rig.
+  return parseTraining(await loadAsset(url,"no-cache"));
 }
 
 function block(data:Training,name:string) {
@@ -139,9 +118,86 @@ export function seams(body:T.BufferGeometry,skin:T.BufferGeometry) {
   }
   const skinGroups=[...skinIds.values()].filter(list=>list.length>1);
   const n=new T.Vector3(), m=new T.Vector3(), mean=new T.Vector3(), p=new T.Vector3(), q=new T.Vector3();
+  // Limit collapse at concave folds (knee and axilla) when several
+  // independent sculpts accumulate. Project a signed-area inequality
+  // along its exact three vertex gradients. Rings stay pinned and UV
+  // duplicates receive the same correction. No work during animation.
+  const area=new Float32Array(ix.count);
+  const ab=new T.Vector3(),ac=new T.Vector3(),ga=new T.Vector3(),gb=new T.Vector3(),gc=new T.Vector3();
+  function edges(t:number) {
+    p.fromBufferAttribute(bp,ix.getX(t));
+    ab.fromBufferAttribute(bp,ix.getX(t+1)).sub(p);
+    ac.fromBufferAttribute(bp,ix.getX(t+2)).sub(p);
+  }
+  for(let t=0;t<ix.count;t+=3) {
+    edges(t);
+    n.crossVectors(ab,ac).toArray(area,t);
+  }
+  function shift(id:number,d:T.Vector3,k:number) {
+    if(outside[id]!.length) return;
+    q.fromBufferAttribute(bp,members[id]![0]!).addScaledVector(d,k);
+    for(const i of members[id]!) bp.setXYZ(i,q.x,q.y,q.z);
+  }
+  const relax=torsoFilter(body,canonical,members,near,fade);
+  function preserveAreas(profile:Profile) {
+    relax(profile);
+    for(let pass=0;pass<6;pass++) {
+      let changed=false;
+      for(let t=0;t<ix.count;t+=3) {
+        edges(t);
+        n.fromArray(area,t);
+        const error=.18*n.lengthSq()-n.dot(m.crossVectors(ab,ac));
+        if(error<=1e-15) continue;
+        const a=canonical[ix.getX(t)]!,b=canonical[ix.getX(t+1)]!,c=canonical[ix.getX(t+2)]!;
+        gb.crossVectors(ac,n);
+        gc.crossVectors(n,ab);
+        ga.addVectors(gb,gc).negate();
+        const norm=(outside[a]!.length ? 0 : ga.lengthSq())+(outside[b]!.length ? 0 : gb.lengthSq())+
+          (outside[c]!.length ? 0 : gc.lengthSq());
+        if(norm<1e-22) continue;
+        const scale=error/norm;
+        shift(a,ga,scale);
+        shift(b,gb,scale);
+        shift(c,gc,scale);
+        changed=true;
+      }
+      if(!changed) break;
+    }
+    bp.needsUpdate=true;
+    body.computeVertexNormals();
+  }
+  // Local curvature relaxation under a fitted, padded front. Use the
+  // same displacement on every UV copy and leave the limb rings pinned.
+  // The contact surface changes with support before cutting the lining.
+  const cushion=members.flatMap((list,id)=>{
+    const i=list[0]!,y=bp.getY(i);
+    const gain=fade[i]!*smooth(bp.getZ(i),.08,.142)*smooth(y,1.163,1.213)*(1-smooth(y,1.289,1.334))*
+      (.38+.62*smooth(Math.abs(bp.getX(i)),.012,.061));
+    return gain ? [{id,i,gain,delta:new T.Vector3()}] : [];
+  });
+  function cushionFront(pressure:number) {
+    for(let pass=0;pass<6;pass++) {
+      for(const {id,i,gain,delta} of cushion) {
+        p.fromBufferAttribute(bp,i);
+        delta.setScalar(0);
+        let weight=0;
+        for(const j of near[id]!) {
+          q.fromBufferAttribute(bp,members[j]![0]!).sub(p);
+          const w=1/Math.max(.003,q.length());
+          delta.addScaledVector(q,w);
+          weight+=w;
+        }
+        // Concentrate the strain normal to the front of the torso.
+        delta.x*=.39;
+        delta.y*=.27;
+        delta.multiplyScalar(gain*(.41+.36*pressure)/weight);
+      }
+      for(const {id,delta} of cushion) shift(id,delta,1);
+    }
+  }
   const raw=new Float32Array(members.length), shade=new Float32Array(members.length);
   return {
-    fade,
+    fade,preserveAreas,cushionFront,
     // Average normals across each group after both meshes recompute theirs.
     stitch() {
       const bn=body.getAttribute("normal"), sn=skin.getAttribute("normal");
@@ -233,30 +289,9 @@ export function shapeChannels(data:Training,node:T.Mesh,kind:"skin"|"body"|"foll
   return out;
 }
 
-// Garment layout in bind coordinates (metres, the source rig's rest pose).
-// The waist line matches the split between the suit's top and bottom.
-// Each cover returns 0 to 1, blurred by aa metres at the edges.
+// Split between the two halves of the base suit.
 export const garmentGLSL=`
-  float waistLine(vec3 p) { return p.y-1.025+.14*abs(p.x); }
-  float band(float v,float a,float b,float aa) { return smoothstep(a-aa,a+aa,v)*(1.-smoothstep(b-aa,b+aa,v)); }
-  // Scoop-neck sports bra with a racer back.
-  float braCover(vec3 p,float aa) {
-    float x=abs(p.x), y=p.y;
-    float front=smoothstep(-.03,.03,p.z);
-    float under=1.115+.02*smoothstep(.06,.16,x);
-    float top=mix(1.27+.035*(1.-smoothstep(.0,.05,x)),1.305-.04*(1.-smoothstep(.0,.065,x)),front);
-    float panel=band(y,under,top,aa)*(1.-smoothstep(.19-aa,.19+aa,x));
-    float center=mix(.03+.28*max(0.,y-1.27),.085,front);
-    float strap=(1.-smoothstep(.018-aa,.018+aa,abs(x-center)))*band(y,1.2,1.5,aa);
-    return max(panel,strap);
-  }
-  float braUnderband(vec3 p) { return step(p.y,1.142+.02*smoothstep(.06,.16,abs(p.x))); }
-  // Mid-thigh compression shorts, slightly shorter on the inside leg.
-  float shortsHem(vec3 p) { return .64+.03*(1.-smoothstep(.04,.12,abs(p.x))); }
-  float shortsCover(vec3 p,float aa) {
-    float hem=shortsHem(p);
-    return smoothstep(hem-aa,hem+aa,p.y)*(1.-smoothstep(.005-aa,.005+aa,waistLine(p)));
-  }
+  float waistLine(vec3 p) { return p.y-1.025+.009*smoothstep(.035,.165,abs(p.x)); }
 `;
 
 // Hairline in the source head's rest pose. The head is centred near z=.06;
@@ -264,17 +299,18 @@ export const garmentGLSL=`
 export const hairGLSL=`
   float hairMask(vec3 p) {
     float ax=abs(p.x), zc=p.z-.06;
-    float front=1.737-.022*smoothstep(.035,.06,ax)-.065*smoothstep(.06,.072,ax);
-    float line=mix(mix(1.6,1.65,smoothstep(-.085,-.045,zc)),front,smoothstep(.03,.06,zc));
+    float front=1.741-.017*smoothstep(.014,.054,ax)-.067*smoothstep(.048,.079,ax);
+    front+=.003*sin(92.*p.x)+.0014*sin(251.*p.x);
+    float line=mix(mix(1.604,1.663,smoothstep(-.087,-.026,zc)),front,smoothstep(.03,.06,zc));
     float ear=smoothstep(.082,.085,ax)*(1.-smoothstep(1.695,1.71,p.y))*step(-.07,zc)*step(zc,.045);
-    return smoothstep(line-.003,line+.003,p.y)*(1.-ear);
+    return smoothstep(line-.006,line+.011,p.y)*(1.-ear);
   }
 `;
 
-function hairMask([x,y,z]:[number,number,number]) {
+export function hairMask([x,y,z]:[number,number,number]) {
   const smooth=T.MathUtils.smoothstep, ax=Math.abs(x), zc=z-.06;
-  const front=1.737-.022*smooth(ax,.035,.06)-.065*smooth(ax,.06,.072);
-  const back=1.6+.05*smooth(zc,-.085,-.045);
+  const front=1.741-.017*smooth(ax,.014,.054)-.067*smooth(ax,.048,.079);
+  const back=1.604+.059*smooth(zc,-.087,-.026);
   const line=back+(front-back)*smooth(zc,.03,.06);
   return y>line-.012 && !(ax>.085 && y<1.695 && zc>-.07 && zc<.045);
 }
@@ -301,15 +337,17 @@ export function hairShell(skin:T.SkinnedMesh) {
       ${hairGLSL}\n`+shader.vertexShader.replace("#include <skinning_vertex>",`
       headP=headRest;
       // Push out from the skull centre: split seam vertices move together.
-      transformed+=normalize(headRest-vec3(0.,1.66,.06))*thickness*smoothstep(.0,.6,hairMask(headRest));
+      transformed+=normalize(headRest-vec3(0.,1.66,.06))*thickness*hairMask(headRest-vec3(0.,.018,0.))*(.4+.6*smoothstep(1.67,1.754,headRest.y));
       #include <skinning_vertex>`);
     shader.fragmentShader=`varying vec3 headP; uniform vec3 tint; uniform float thickness;
       ${hairGLSL}\n`+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-      vec3 cell=floor(vec3(headP.x*1400.,headP.y*420.,headP.z*1400.));
+      vec3 cell=floor(vec3(headP.x*2150.,headP.y*1360.,headP.z*2150.));
       float grain=fract(sin(dot(cell,vec3(12.9898,78.233,37.719)))*43758.5453);
-      if(hairMask(headP)<.4+.2*grain) discard;
-      float strand=.5+.5*sin(headP.y*900.+headP.x*240.+grain*2.);
-      diffuseColor.rgb=tint*(.5+.22*grain+.12*strand)*(thickness<.003 ? .85 : 1.);`);
+      float density=hairMask(headP);
+      if(density<.006+.52*grain) discard;
+      float tintGrain=mix(.54,grain,1.-smoothstep(.001,.003,length(fwidth(headP))));
+      diffuseColor.rgb=tint*(.41+.49*tintGrain)*mix(1.5,1.,density)*(thickness<.003 ? .85 : 1.);`)
+      .replace("#include <opaque_fragment>","outgoingLight-=totalSpecular*.72;\n#include <opaque_fragment>");
   };
   const mesh=new T.SkinnedMesh(g,material);
   mesh.name="Short hair";

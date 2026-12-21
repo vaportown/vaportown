@@ -1,6 +1,44 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { segmentField } from "./fitness-layers";
+
+// The lineup replaces these three surfaces. Drop their color maps before
+// decoding the shared rig, keeping the suit's normal map for the jersey.
+export function lineupLoader() {
+  const replaced=new Set(["Human.high-poly","Human.ponytail01","Human.female_casualsuit01"]);
+  return new GLTFLoader().register(parser=>({
+    name:"lineupMaterials",
+    beforeRoot() {
+      for(const material of parser.json.materials??[]) {
+        if(replaced.has(material.name)) delete material.pbrMetallicRoughness?.baseColorTexture;
+      }
+      return null;
+    },
+  }));
+}
+
+export function cloneRig(template:T.Group) {
+  const model=clone(template);
+  let skin:T.SkinnedMesh|undefined;
+  model.traverse(node=>{
+    if(!(node instanceof T.SkinnedMesh)) return;
+    const source=node.geometry;
+    node.geometry=source.clone();
+    node.material=node.material.clone();
+    if(node.material.name==="Human.body") skin=node;
+    // Each face can append targets. Only the imported eye, brow, and
+    // lash deltas are read-only. The skin deltas change at the shoulder.
+    if(/high-poly|eyebrows|eyelashes/.test(node.material.name)) {
+      for(const key of ["position","normal"] as const) {
+        const deltas=source.morphAttributes[key];
+        if(deltas) node.geometry.morphAttributes[key]=deltas.slice();
+      }
+    }
+  });
+  if(!skin) throw Error("Missing skin");
+  return {model,skin};
+}
 
 // Piecewise registration between the atlas centerline and MPFB's bind joints.
 // Atlas coordinates are reference landmarks, not estimates of a person's anatomy.
@@ -32,9 +70,9 @@ export function registration(skeleton:T.Skeleton,side:"Left"|"Right") {
   return {ids,landmarks,map};
 }
 
-export async function loadLegs() {
+export async function loadLegs(signal:AbortSignal) {
   const regions=await Promise.all(["legs","feet"].map(async id=>{
-    const response=await fetch(`/npc/${id}.bin`);
+    const response=await fetch(`/npc/${id}.bin`,{signal});
     if(!response.ok || !response.body) throw Error("Atlas unavailable");
     const data=await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     const {scene}=await new GLTFLoader().parseAsync(data,"");

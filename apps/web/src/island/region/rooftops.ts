@@ -30,7 +30,7 @@ function patch(home:Building,radius:number) {
 }
 
 // Reserve the central aisle for visitors. Beds, seating, shade and rails
-// fit within a square whose corners stay inside the roof's inscribed disk.
+// fit within the roof's inscribed disk.
 export function rooftop(b:Blocks,home:Building,y:number,style:Style,detail:number,radius:number,
   axis:{u:number;v:number},trim:number,region:string){
   if(home.height<4 || home.height>125 || home.parts?.length)return false;
@@ -38,18 +38,26 @@ export function rooftop(b:Blocks,home:Building,y:number,style:Style,detail:numbe
   const kind=roll(303);
   const industrial=style==="loft" && home.height<20;
   const dry=region==="ochre", cold=region==="timber";
-  if(kind>(style==="highrise"?.32:industrial?.79:cold?.48:.76))return false;
+  if(kind>(style==="highrise"?.32:industrial?.79:cold?.48:.63))return false;
   const plot=patch(home,radius);
   if(plot.radius<4.4)return false;
   const {x,z}=plot, {u,v}=axis;
   const r=Math.min(8.4,plot.radius*.65);
+  const workshop=(industrial && kind<.51) || (cold && kind<.26);
+  // Run the promenade parallel to the longest wall. Vary the aspect while
+  // keeping all four deck corners inside the surveyed clearance circle.
+  const garden=kind<(dry?.18:.34);
+  const cafe=!garden && roll(319)<(cold?.22:.46);
+  const ratio=.67+.31*roll(310);
+  const length=workshop?r:Math.min(9,plot.radius*.94/Math.hypot(1,ratio));
+  const depth=workshop?r:length*ratio;
   const {box,at}=frame(b,x,y,z,u,v);
   for(const a of [-1,0,1])for(const d of [-1,0,1]){
-    const [px,,pz]=at(a*r,0,d*r);
+    const [px,,pz]=at(a*length,0,d*depth);
     if(b.occupied(home.id,px,pz))return false;
   }
   const glass=0x78a3a9,steel=0x39494a;
-  if((industrial && kind<.51) || (cold && kind<.26)){
+  if(workshop){
     // Northlights on workshops and glazed ridges in cooler districts.
     const count=industrial?3:2, span=2*r/count;
     const height=Math.min(1.95,span*.47);
@@ -70,74 +78,116 @@ export function rooftop(b:Blocks,home:Building,y:number,style:Style,detail:numbe
     }
     return true;
   }
-  const planted=kind<(dry?.18:.34);
-  const deck=planted?0x6f844a:roll(307)<.53?0xa67652:0xceb399;
-  const rail=roll(311)<.53?0x455450:trim;
-  const canopy=roll(319)<.59;
-  const accent=roll(321)<.5?0xc76d4a:0x4d9799;
-  const span=Math.min(.97,r*.24);
-  const choice=roll(309);
-  const leaves=choice<.33?0x627f3c:choice<.66?0x415e37:0x4b7754;
-  const wood=0x83563b;
-  if(!detail){
-    b.quad(at(-r,.1,-r),at(r,.1,-r),at(r,.1,r),at(-r,.1,r),deck);
+  const span=Math.min(.97,depth*.28);
+  const deck=garden?0xb27b50:cafe?0xe1bd93:0xc1865e;
+  const accent=roll(321)<.4?0xd66447:roll(321)<.75?0x389c99:0xe7b047;
+  const rail=roll(311)<.53?0x475d5c:trim;
+  const wood=0x915639;
+  const aisle=Math.min(2.6,length-1.75,depth-span-.38);
+  if(detail){
+    b.terraces.push({x,z,y:y+.1,u,v,radius:aisle,seed:home.id});
     for(const side of [-1,1]){
-      const p=(a:number,d:number)=>at(side*(r-a),.68,d*r);
-      b.quad(p(.06,-.91),p(span,-.91),p(span,.91),p(.06,.91),leaves);
+      // The long parapet returns between end walls, without overlapping
+      // copings. Both rise above the level of the finished deck.
+      box(side*(length-.06),.1,0,.12,1.06,depth*2,rail);
+      box(0,.1,side*(depth-.06),length*2-.24,1.06,.12,rail);
+      b.quad(at(side*length,0,-depth),at(side*length,0,depth),
+        at(side*length,.1,depth),at(side*length,.1,-depth),wood);
+      b.quad(at(-length,0,side*depth),at(length,0,side*depth),
+        at(length,.1,side*depth),at(-length,.1,side*depth),wood);
     }
-    return true;
   }
-  box(0,0,0,2*r,.1,2*r,deck);
-  const aisle=Math.min(2.6,r-span-.34);
-  b.terraces.push({x,z,y:y+.1,u,v,radius:aisle,seed:home.id});
+  // Adjacent courses share one edge. Merge them at distance.
+  const boards=detail===2?Math.min(16,Math.ceil(depth*3)):1;
+  const board=(i:number)=>depth*(2*i/boards-1);
+  for(let i=0;i<boards;i++){
+    const stain=garden?0xc58c5b:cafe?0xf0cda7:0xcd9266;
+    b.quad(at(-length,.1,board(i)),at(length,.1,board(i)),
+      at(length,.1,board(i+1)),at(-length,.1,board(i+1)),i%2?stain:deck);
+  }
+
+  // One long border and a shorter group of pots keep views open on
+  // sitting decks. Kitchen gardens use the full run for both beds.
+  const choice=roll(309);
+  const leaves=choice<.33?0x678e44:choice<.66?0x467448:0x438065;
+  const blossom=roll(342)<.5?0xf39c78:0xf6cf70;
+  const edge=depth-.18-span*.5;
   for(const side of [-1,1]){
-    // Low masonry parapets and an elevated handrail enclose the deck.
-    box(0,.1,side*r,2*r+.12,.51,.12,rail);
-    box(0,1.08,side*r,2*r+.12,.08,.1,steel);
-    for(const end of [-1,1])box(end*r,.1,side*r,.1,1,.1,steel);
-    const bed=side*(r-span*.5);
-    box(bed,.1,0,span,.56,2*r,wood);
-    box(bed,.66,0,span*.93,.43,1.98*r,leaves);
+    const short=!garden && side===1;
+    const half=(length-.16)*(short?.42:1);
+    const start=short?length-.16-half:0;
+    const p=(a:number,h:number,d:number)=>at(start+a*half,h,side*edge+d*span);
+    if(!detail){
+      b.quad(p(-1,.11,-.5),p(1,.11,-.5),p(1,.11,.5),p(-1,.11,.5),leaves);
+      continue;
+    }
+    box(start,.1,side*edge,2*half,.62,span,wood);
+    b.leaves=true;
+    box(start,.72,side*edge,1.98*half,.46,span*.94,leaves);
     if(detail===2){
-      for(let i=0;i<6;i++){
-        const d=(i-2.5)*r*.315,high=1.16+roll(331+i+side*19)*.64;
-        const p=(a:number,h:number,e:number)=>at(bed+a*span,h,d+e*r);
-        const leaf=i%2?0x8eac54:0x618c47;
-        b.leaves=true;
+      const count=Math.min(7,Math.ceil(half*1.7));
+      for(let i=0;i<count;i++){
+        const a=(2*i+1)/count-1,step=.99/count;
+        const t=roll(355+i+side*12),high=1.36+t*.61;
+        const tip=p(a,high,0);
         for(const end of [-1,1]){
-          b.triangle(p(end*.47,1,-.16),p(end*.47,1,.16),p(0,high,0),leaf);
-          b.triangle(p(-.48,1,end*.16),p(.48,1,end*.16),p(0,high,0),i%3?leaves:0xb3b65c);
+          b.triangle(p(a-step,1.14,end*.44),p(a+step,1.14,end*.44),tip,i%2?0x92b853:0x69983b);
+          b.triangle(p(a+end*step,1.14,-.44),p(a+end*step,1.14,.44),tip,leaves);
         }
-        b.leaves=false;
+        if(t>.72 && !garden){
+          // Two upright petals root below the tip of the leaf cluster.
+          b.leaves=false;
+          for(const end of [-1,1]){
+            b.triangle(p(a,high-.12,0),p(a+end*step*.41,high+.12,-.18),
+              p(a+end*step*.41,high+.12,.18),blossom);
+          }
+          b.leaves=true;
+        }
       }
     }
+    b.leaves=false;
   }
-  const edge=r-span*.5-.08;
-  if(planted){
-    // Raised food beds with an open central promenade.
+  if(!detail)return true;
+  const width=Math.min(2.45,depth-span-.39);
+  if(garden){
     for(const end of [-1,1]){
-      const width=(r-span)*1.63;
-      box(0,.1,end*edge,width,.31,span,wood);
-      for(const j of [-1,1])box(0,.41,end*edge+j*span*.215,width*.91,.29,.31*span,
-        j>0?0x91af59:0x526b42);
+      box(end*(length-.78),.1,0,1.06,.38,width*2,wood);
+      for(const j of [-1,1])box(end*(length-.78)+j*.25,.48,0,.4,.41,width*1.91,
+        j>0?0xa5be58:0x617e38);
+    }
+    if(roll(319)<.62){
+      // A slatted arbour shades one bed. Posts flank the growing rows.
+      const beam=width+.1;
+      for(const side of [-1,1]){
+        box(length-1.23,.1,side*beam,.13,2.31,.13,steel);
+        box(length-1.23,2.41,side*beam,2.12,.14,.13,wood);
+      }
+      for(let i=0;i<6;i++){
+        const a=length-.3-.37*i;
+        b.quad(at(a,2.55,-beam-.1),at(a,2.55,beam+.1),
+          at(a+.19,2.6,beam+.1),at(a+.19,2.6,-beam-.1),trim);
+      }
     }
   }else{
-    // Bench and low table on one side, two loungers facing the view.
-    box(0,.14,edge,2.26,.39,.58,wood);
-    box(0,.52,edge+.22,2.26,.48,.12,accent);
-    box(0,.1,-edge,.14,.73,.14,steel);
-    box(0,.83,-edge,1.34,.09,.68,trim);
-    for(const side of [-1,1])box(side*1.05,.1,-edge,.42,.46,.42,accent);
-  }
-  if(canopy){
-    const height=2.54,width=Math.min(2.54,r-span-.15),depth=Math.min(1.15,r*.36);
-    for(const side of [-1,1]){
-      box(side*width,.1,r-depth,.12,height,.12,steel);
-      box(side*width,height,r-depth,.13,.14,2*depth,wood);
+    // Cedar bench with a coloured backrest facing a bistro table or two
+    // chaise longues. The umbrella is high enough to walk underneath.
+    box(-length+.51,.1,0,.62,.43,width*1.67,wood);
+    box(-length+.27,.53,0,.13,.45,width*1.67,accent);
+    if(cafe){
+      const pole=length-1.29;
+      box(pole,.1,0,.12,2.74,.12,steel);
+      box(pole,.84,0,.88,.09,.94,trim);
+      for(const side of [-1,1])box(pole,.1,side*.95,.43,.43,.45,accent);
+      const rim=(i:number)=>at(pole+1.21*Math.cos(i*Math.PI/4),2.47,1.21*Math.sin(i*Math.PI/4));
+      for(let i=0;i<8;i++)b.triangle(rim(i),rim(i+1),at(pole,2.83,0),i%2?0xfff1d2:accent);
+    }else{
+      for(const side of [-1,1]){
+        const d=side*width*.46;
+        box(length-.88,.1,d,1.32,.28,.66,wood);
+        box(length-.88,.38,d,1.3,.13,.64,accent);
+        box(length-.46,.51,d,.37,.16,.54,0xffe4bc);
+      }
     }
-    const slats=planted?6:1;
-    for(let i=0;i<slats;i++)box(0,height+.14,r-(i+.5)*2*depth/slats,width*2+.15,.09,
-      depth*(planted?1.13:1.98)/slats,planted?wood:accent);
   }
   return true;
 }

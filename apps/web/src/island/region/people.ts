@@ -3,6 +3,8 @@
 
 import * as T from "three";
 import { hash } from "./districts";
+import { ageMix } from "./age-mix";
+import type { Position } from "./places";
 
 export type Terrace={x:number;y:number;z:number;u:number;v:number;radius:number;seed:number};
 export type Pose={x:number;z:number;u:number;v:number};
@@ -15,6 +17,7 @@ const fabric=[0x303a4a,0xc9af90,0x293044,0x344667,0x59403b,0x455c65,0x282328];
 const skins=[0xffd8ad,0xd7976c,0x88503a,0xb67048,0x673c2b,0xf0b483,0xe7aa83];
 const hair=[0x251f22,0x463227,0xa35b32,0x281c19,0xbab4a9,0xd4ae72,0x181820];
 const coats=[0xb16a36,0x302f32,0x603920,0xe4c39a,0x8d7566];
+const details=[0xf1be52,0xd55438,0xe1e9df,0x296166,0xedabb4,0x345685];
 const shoe=0x282933;
 const roll=(seed:number,i:number)=>hash(seed*173,seed*573,i);
 const pick=(inks:number[],seed:number,i:number)=>inks[Math.floor(roll(seed,i)*inks.length)]!;
@@ -40,9 +43,58 @@ function rounded(){
   return new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),6);
 }
 
+// The lathe's U coordinate wraps around the body or sleeve, V follows
+// the joint. Keep repeats integral at the seam and fade the motifs out
+// as each thread group approaches a pixel. No per-outfit textures.
+function tailor(mesh:ReturnType<typeof batch>){
+  const cloth=new T.InstancedBufferAttribute(new Uint8Array(mesh.instanceMatrix.count),1);
+  cloth.setUsage(T.DynamicDrawUsage);
+  mesh.geometry.setAttribute("clothCode",cloth);
+  mesh.material.onBeforeCompile=shader=>{
+    shader.vertexShader="attribute float clothCode; varying vec3 tailoring;\n"+
+      shader.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+        tailoring=vec3(uv,clothCode);`);
+    shader.fragmentShader="varying vec3 tailoring;\n"+
+      shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+        vec2 footprint=max(fwidth(tailoring.xy),vec2(.0001));
+        if(tailoring.z>.5){
+          float cut=mod(tailoring.z,8.);
+          bool sleeve=tailoring.z>7.5;
+          vec2 repeatCount=vec2(sleeve?4.:10.,sleeve?3.:6.);
+          vec2 tile=tailoring.xy*repeatCount;
+          vec2 edge=abs(fract(tile)-.5);
+          vec2 fw=footprint*repeatCount;
+          vec2 band=1.-smoothstep(.105-fw*.5,.105+fw*.5,edge);
+          float dye=dot(diffuseColor.rgb,vec3(.25,.6,.15));
+          vec3 thread=dye>.45 ? vec3(.042,.088,.128) : vec3(.91,.8,.58);
+          float grain=max(fw.x,fw.y),mask=0.;
+          if(cut<1.5){
+            mask=band.y;
+            grain=fw.y;
+          }else if(cut<2.5){
+            mask=.49*(band.x+band.y);
+          }else if(cut<3.5){
+            mask=1.-smoothstep(.152-grain*.5,.152+grain*.5,length(edge));
+          }else if(cut<4.5){
+            mask=.64*(1.-smoothstep(.39-grain*.5,.39+grain*.5,edge.x+edge.y));
+          }
+          float hem=abs(abs(tailoring.y-.5)-.31);
+          float binding=1.-smoothstep(.017-footprint.y*.5,.017+footprint.y*.5,hem);
+          float print=mask*(1.-smoothstep(.22,.62,grain));
+          float seam=binding*(1.-smoothstep(.033,.12,footprint.y));
+          diffuseColor.rgb=mix(diffuseColor.rgb,thread,max(.66*print,.48*seam));
+        }`);
+  };
+  return cloth;
+}
+
 export class People {
   readonly near=batch(rounded(),2600);
-  readonly far=batch(new T.BoxGeometry(1,1,1),4700);
+  private readonly cloth=tailor(this.near);
+  // A street group can be two walkers or one walker plus twelve dog
+  // parts. Allocate for the crowd but upload only populated transforms.
+  readonly far=batch(new T.BoxGeometry(1,1,1),9600);
+  private readonly decks:Terrace[]=[];
   private mesh=this.far;
   private matrix=new T.Matrix4();
   private inks=new Map<number,T.Color>();
@@ -52,6 +104,11 @@ export class People {
   private u=1;
   private v=0;
   private scale=1;
+  private ages=ageMix();
+  setLocation(position:Position){
+    this.ages=ageMix(position);
+  }
+
   private seconds=0;
   private rain=0;
   private night=0;
@@ -67,6 +124,11 @@ export class People {
     this.seconds=seconds;this.rain=rain;this.night=night;
   }
   finish(){
+    if(this.near.count){
+      this.cloth.clearUpdateRanges();
+      this.cloth.addUpdateRange(0,this.near.count);
+      this.cloth.needsUpdate=true;
+    }
     for(const mesh of [this.near,this.far]) {
       if(!mesh.count) continue;
       for(const attr of [mesh.instanceMatrix,mesh.instanceColor!]){
@@ -80,7 +142,7 @@ export class People {
   // Put the local forward and right axes along the path. Write the pose
   // directly to the batch, so the scene graph has no per-person objects.
   private part(forward:number,up:number,right:number,length:number,height:number,width:number,
-    ink:number,tilt=0,spread=0){
+    ink:number,tilt=0,spread=0,cloth=0){
     const {x,y,z,u,v,scale:s,mesh}=this;
     const a=cos(tilt),b=sin(tilt),c=cos(spread),d=sin(spread);
     const l=length*s,h=height*s,w=width*s;
@@ -91,22 +153,29 @@ export class People {
       0,0,0,1);
     let color=this.inks.get(ink);
     if(!color){color=new T.Color(ink);this.inks.set(ink,color);}
+    if(mesh===this.near)this.cloth.setX(mesh.count,cloth);
     mesh.setMatrixAt(mesh.count,this.matrix);
     mesh.setColorAt(mesh.count++,color);
   }
 
-  private link(x:number,y:number,z:number,X:number,Y:number,Z:number,width:number,ink:number){
+  private link(x:number,y:number,z:number,X:number,Y:number,Z:number,width:number,ink:number,cloth=0){
     const dx=X-x,dy=Y-y,dz=Z-z;
     const h=sqrt(dx*dx+dy*dy);
     this.part((x+X)*.5,(y+Y)*.5,(z+Z)*.5,width,sqrt(h*h+dz*dz)+.38*width,width,
-      ink,Math.atan2(dx,dy),Math.atan2(dz,h));
+      ink,Math.atan2(dx,dy),Math.atan2(dz,h),cloth);
   }
 
   private place(p:Pose,y:number,scale:number){
     const squared=(p.x-this.cx)**2+(p.z-this.cz)**2;
-    this.mesh=this.range<128 && squared<100**2 && this.near.count+56<=this.near.instanceMatrix.count
+    if(!Number.isFinite(squared+p.u+p.v+y+scale))return false;
+    // Parks and terraces can draw first. Keep a centre reserve so that
+    // the nearest pedestrians survive even when the outer ring is full.
+    // Downgrade entire figures before running out of joints mid-stride.
+    const nearReserve=squared>42**2?820:0;
+    const farReserve=squared>125**2?1440:squared>52**2?680:0;
+    this.mesh=this.range<128 && squared<100**2 && this.near.count+56+nearReserve<=this.near.instanceMatrix.count
       ?this.near:this.far;
-    if(this.mesh.count+56>this.mesh.instanceMatrix.count)return false;
+    if(this.mesh===this.far && this.far.count+56+farReserve>this.far.instanceMatrix.count)return false;
     this.x=p.x;this.y=y;this.z=p.z;this.u=p.u;this.v=p.v;this.scale=scale;
     return true;
   }
@@ -157,10 +226,16 @@ export class People {
 
   human(p:Pose,y:number,seed:number,travel:number,speed:number,chat=false,
     dog?:{ahead:number;across:number;rise:number},gesture?:Gesture){
-    const height=gesture?.size??(.87+.22*roll(seed,1));
+    // Keep proportions fixed through pauses, changes of pose, and zoom.
+    // Explicit activity poses already set their own reach and scale.
+    const cohort=roll(seed,40);
+    const young=!gesture && cohort<this.ages.youth;
+    const silver=!gesture && cohort>=1-this.ages.older && roll(seed,41)<.77;
+    const height=gesture?.size??(young?.708+.175*roll(seed,1):.87+.22*roll(seed,1));
     if(!this.place(p,y,height))return;
     const close=this.mesh===this.near;
-    const skin=pick(skins,seed,2),coat=gesture?.shirt??pick(shirts,seed,3),pants=pick(fabric,seed,4),top=pick(hair,seed,5);
+    const skin=pick(skins,seed,2),coat=gesture?.shirt??pick(shirts,seed,3),pants=pick(fabric,seed,4);
+    const top=silver?(roll(seed,5)<.5?0x928b85:0xd8d4cc):pick(hair,seed,5);
     const running=speed>1.85;
     const moving=speed>0;
     const cycle=travel/height/(running?1.96:1.35)+roll(seed,6);
@@ -169,25 +244,49 @@ export class People {
     const bob=moving?(.017+.008*Number(running))*cos(phase*2):.006*sin(breathe);
     const jump=gesture?.jack??0;
     const hip=.899+bob-(gesture?.bend??0)+jump*.084;
-    const build=.34+.092*roll(seed,7);
+    const build=.315+.147*roll(seed,7);
     const lean=gesture?.hand ? .09 : running?.105:moving?.032:.014*sin(breathe*.54);
-    const cap=roll(seed,8)<.18;
+    const look=roll(seed,8),cap=look<(running?.44:.16),hat=!running && !gesture && look>.92;
+    const accent=pick(details,seed,35);
+    const layers=roll(seed,36);
+    const scarf=!running && !gesture && layers<.19;
+    const stripe=running || (!gesture && layers>.83);
+    const gear=roll(seed,12);
+    const pack=!gesture && !running && gear<.29;
+    const tote=!gesture && !running && !chat && gear>.84 && this.rain<=.03;
     const shoes=roll(seed,9)<.45?0xeee8dc:shoe;
     const umbrella=!gesture && !chat && !running && !dog && this.rain>.03 && roll(seed,10)<Math.min(.82,.38+this.rain);
-    this.part(lean*.5,hip+.314,0,.277,.616,build,coat,lean*1.7);
+    // A single cut coordinates the torso and upper sleeves. Plain
+    // jerseys retain ribbing at the collar and cuffs.
+    const print=running || gesture || stripe?5:1+Math.floor(roll(seed,38)*5);
+    const loose=!running && !gesture && roll(seed,39)<.29;
+    this.part(lean*.5,hip+(loose?.286:.314),0,loose?.32:.277,loose?.691:.616,
+      build*(loose?1.07:1),coat,lean*1.7,0,print);
     this.part(lean,hip+.722,0,.216,.251,.213,skin);
-    this.part(lean-.017,hip+.821,0,.251,.123,.242,cap?pants:top);
+    this.part(lean-.017,hip+.821,0,hat?.298:.251,hat?.173:.123,hat?.28:.242,
+      hat?0xe9b766:cap?accent:top);
+    if(hat)this.part(lean,hip+.796,0,.502,.052,.496,0xf7d79a);
+    if(scarf)this.part(lean,hip+.576,0,.297,.14,build*.88,accent);
+    if(stripe)this.part(lean*.54,hip+.345,0,.302,.094,build*1.06,accent,lean*1.7);
     if(close){
       this.part(0,hip+.036,0,.265,.219,build*.89,pants);
       this.part(lean,hip+.605,0,.138,.164,.139,skin);
       this.part(lean+.108,hip+.71,0,.054,.063,.047,skin);
       this.part(lean-.094,hip+.719,0,.093,.186,.192,top);
-      if(cap)this.part(lean+.096,hip+.80,0,.207,.032,.22,pants);
-      else if(roll(seed,11)<.34)this.part(lean-.127,hip+.63,0,.126,.29,.225,top,-.09);
-      for(const side of [-1,1])this.part(lean+.101,hip+.745,side*.043,.017,.017,.018,shoe);
+      const style=roll(seed,11);
+      if(cap)this.part(lean+.096,hip+.80,0,.207,.032,.22,accent);
+      else if(!hat && style<.24)this.part(lean-.123,hip+.843,0,.146,.16,.164,top);
+      else if(style<.54)this.part(lean-.127,hip+.63,0,.126,.29,.225,top,-.09);
+      const shades=this.night<.2 && this.rain<.03 && roll(seed,37)<.24;
+      if(shades)this.part(lean+.1,hip+.745,0,.063,.071,.216,0x273949);
+      else for(const side of [-1,1])this.part(lean+.101,hip+.745,side*.043,.017,.017,.018,shoe);
+      if(scarf)this.part(lean*.57+.127,hip+.416,.076,.071,.345,.098,accent,.05);
+      if(running && style>.58)for(const side of [-1,1])
+        this.part(lean-.017,hip+.716,.107*side,.108,.133,.068,accent);
     }
-    if(!gesture && !running && roll(seed,12)<.29){
+    if(pack){
       this.part(lean*.6-.164,hip+.315,0,.157,.396,.306,pants,.06);
+      if(close)this.part(lean*.6-.232,hip+.247,0,.067,.17,.245,accent,.06);
       if(close)for(const side of [-1,1])this.part(lean*.6+.109,hip+.418,.13*side,.04,.317,.046,pants,.38);
     }
     let handX=0,handY=0,handZ=0;
@@ -245,11 +344,19 @@ export class People {
       const wristZ=shoulder+side*(.04+wave*.092);
       if(raised){handX=wristX;handY=wristY;handZ=wristZ;}
       if(close){
-        this.link(lean,hip+.512,shoulder,elbowX,elbowY,shoulder,.132,coat);
-        this.link(elbowX,elbowY,shoulder,wristX,wristY,wristZ,.093,roll(seed,14)<.48?coat:skin);
+        this.link(lean,hip+.512,shoulder,elbowX,elbowY,shoulder,loose?.155:.132,coat,print+8);
+        const long=loose || roll(seed,14)<.48;
+        this.link(elbowX,elbowY,shoulder,wristX,wristY,wristZ,long?.119:.093,
+          long?coat:skin,long?print+8:0);
         this.part(wristX,wristY,wristZ,.092,.114,.084,skin,.32);
         if(phone)this.part(wristX,wristY+.062,wristZ,.028,.145,.087,shoe,.43);
       }else this.link(lean,hip+.5,shoulder,wristX,wristY,wristZ,.113,coat);
+      if(tote && side===1){
+        const out=wristZ+.071;
+        this.part(wristX,wristY-.304,out,.343,.31,.168,accent);
+        if(close)for(const sign of [-1,1])
+          this.link(wristX,wristY,wristZ,wristX+.11*sign,wristY-.18,out,.028,shoe);
+      }
     }
     if(umbrella){
       this.link(handX,handY,handZ,0,2.03,0,.024,shoe);
@@ -260,10 +367,18 @@ export class People {
 
   terraces(plots:readonly Terrace[]){
     let visible=0;
+    // Streaming can change tile insertion order. Prefer nearby roofs
+    // and use the building ID to break distance ties.
+    this.decks.length=0;
+    const d2=(p:Terrace)=>(p.x-this.cx)**2+(p.z-this.cz)**2;
     for(const p of plots){
+      if(d2(p)>280**2 || !Number.isFinite(p.x+p.z+p.y+p.u+p.v+p.seed+p.radius) ||
+        p.radius<1.2 || roll(p.seed,34)<.60*this.night+.32*this.rain)continue;
+      this.decks.push(p);
+    }
+    if(this.decks.length>22)this.decks.sort((a,b)=>d2(a)-d2(b)||a.seed-b.seed);
+    for(const p of this.decks){
       if(visible>=44)break;
-      if(!Number.isFinite(p.x+p.z+p.y+p.u+p.v+p.seed+p.radius) || p.radius<1.2 ||
-        (p.x-this.cx)**2+(p.z-this.cz)**2>280**2 || roll(p.seed,34)<.60*this.night+.32*this.rain) continue;
       const pair=roll(p.seed,32)<.78;
       visible+=pair?2:1;
       for(const sign of pair?[-1,1]:[-1]){

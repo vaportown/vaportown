@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import {stations} from "./light-stations";
+
 export type Position = {lon:number;lat:number};
 export type Destination = Position & {name:string;area:string;range?:number};
 type Entry = Destination & {key:string};
@@ -10,6 +12,7 @@ export const highlights: Destination[] = [
   {name:"Shanghai",area:"Lujiazui · China",lat:31.235,lon:121.502,range:1870},
   {name:"New York",area:"Midtown Manhattan · United States",lat:40.75345,lon:-73.9837,range:1570},
   {name:"San Juan",area:"Old San Juan · Puerto Rico",lat:18.46543,lon:-66.1167,range:310},
+  {name:"Isla Verde Beach",area:"Carolina · Puerto Rico",lat:18.44485,lon:-66.018,range:93},
   {name:"Tokyo",area:"Shinjuku · Japan",lat:35.6913,lon:139.695,range:870},
   {name:"Rio de Janeiro",area:"Copacabana · Brazil",lat:-22.9718,lon:-43.185,range:1180},
   {name:"Cairo",area:"Downtown · Egypt",lat:30.0485,lon:31.2408,range:590},
@@ -22,7 +25,10 @@ export const highlights: Destination[] = [
   {name:"Eiffel Tower",area:"Paris · France",lat:48.85826,lon:2.2945,range:935},
   {name:"Oriental Pearl Tower",area:"Shanghai · China",lat:31.241937,lon:121.495166,range:1280},
   {name:"Melbourne",area:"Bourke Street · Australia",lat:-37.81367,lon:144.9648,range:184},
+  {name:"El Yunque",area:"Luquillo Mountains · Puerto Rico",lat:18.3034,lon:-65.7871,range:174},
+  {name:"Yosemite Valley",area:"Cook’s Meadow · United States",lat:37.7429,lon:-119.5925,range:230},
   {name:"Everest",area:"Himalayas",lat:27.9881,lon:86.925,range:8300},
+  ...stations.map(({name,area,lat,lon})=>({name,area,lat,lon,range:135})),
   {name:"South Pole",area:"Antarctica",lat:-90,lon:0,range:22000},
 ];
 

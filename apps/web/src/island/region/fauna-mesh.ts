@@ -3,7 +3,7 @@
 
 import * as T from "three";
 import type { City } from "./blocks";
-import { community, forage, locationAt, patch, patchSize, wet, type Trail } from "./fauna";
+import { forage, habitatAt, locationAt, patch, patchSize, reptile, wet, winged, type Trail } from "./fauna";
 
 const {sin,cos}=Math;
 const charcoal=0x211e20, cream=0xf0e9d5;
@@ -39,7 +39,7 @@ export class Wildlife extends T.InstancedMesh<T.SphereGeometry,T.MeshLambertMate
     this.count=0;
     this.visible=false;
     if(range>315 || storm>.76 || !Number.isFinite(x+z+range+time+night+tide) ||
-      !city.buildings || !city.roads || !community(locationAt(city,x,z)))return;
+      !city.buildings || !city.roads || !habitatAt(locationAt(city,x,z)))return;
     const column=Math.round(x/patchSize),row=Math.round(z/patchSize),dark=night>.5;
     if(!city.pending && (!city.world || city.world.ready) &&
        (column!==this.column || row!==this.row || dark!==this.dark)){
@@ -60,7 +60,8 @@ export class Wildlife extends T.InstancedMesh<T.SphereGeometry,T.MeshLambertMate
     for(const t of this.sites.values()){
       if(!t || this.count>budget-32)continue;
       const d=Math.hypot(t.x-x,t.z-z);
-      if(d>Math.min(115,1.6*range+29) || (t.kind==="crestedAnole" && d>55))continue;
+      const tiny=reptile(t.kind) || t.kind==="coqui" || winged(t.kind);
+      if(d>Math.min(tiny?55:115,1.6*range+29) || (winged(t.kind) && storm>.3))continue;
       const p=forage(t,time);
       let level=city.terrain.height(p.x,p.z);
       if(!Number.isFinite(level) || t.water!==wet(city,p.x,p.z) || (!city.world && !t.water && level<=tide+.04))continue;
@@ -72,7 +73,13 @@ export class Wildlife extends T.InstancedMesh<T.SphereGeometry,T.MeshLambertMate
       this.model.makeRotationY(-p.angle).setPosition(p.x,level,p.z);
       const look=sin(time*1.8+t.seed*13);
       if(t.kind==="littleEgret" || t.water)this.bird(t,look,p.stride,p.pace);
-      else if(t.kind==="crestedAnole")this.lizard(look,p.stride,p.pace);
+      else if(reptile(t.kind))this.lizard(look,p.stride,p.pace,t.kind==="shadeAnole");
+      else if(winged(t.kind))this.butterfly(t,time,look);
+      else if(t.kind==="coqui")this.frog(p.pace,look);
+      else if(t.kind==="kangaroo")this.kangaroo(p.pace,look);
+      else if(t.kind==="capybara" || t.kind==="agouti")this.rodent(t,look,p.stride,p.pace);
+      else if(t.kind==="muleDeer" || t.kind==="roeDeer" || t.kind==="chital" || t.kind==="impala")
+        this.grazer(t,look,p.stride,p.pace);
       else this.mammal(t,look,p.stride,p.pace);
     }
     this.visible=this.count>0;
@@ -131,8 +138,113 @@ export class Wildlife extends T.InstancedMesh<T.SphereGeometry,T.MeshLambertMate
     }
   }
 
-  private lizard(look:number,stride:number,pace:number){
-    const green=0x776644,sway=.006*pace*sin(stride);
+  private grazer(t:Trail,look:number,stride:number,pace:number){
+    const impala=t.kind==="impala",spotted=t.kind==="chital",mule=t.kind==="muleDeer";
+    const coat=impala?0xbc7140:spotted?0x995028:mule?0x92745a:0xb46535;
+    this.model.scale(this.bodyScale.setScalar((mule?1:t.kind==="roeDeer"?.72:.87)*(.93+t.seed)));
+    const y=.86+.022*pace*cos(2*stride);
+    this.part(coat,0,y,0,.58,.244,.196);
+    this.part(cream,.01,y-.135,0,.4,.136,.161);
+    this.part(cream,-.475,y+.027,0,.13,.162,.126);
+    this.part(impala?charcoal:coat,-.553,y+.026,0,.045,.139,.046,.21);
+    // The neck pivots down to graze during the slow part of the stride.
+    const neck=1.14-2.09*(1-pace)+.08*look;
+    const dx=.62*cos(neck),dy=.62*sin(neck);
+    const hx=.39+dx,hy=y-.02+dy,pitch=neck*.36-.68;
+    this.part(coat,.39+.5*dx,y-.02+.5*dy,0,.34,.129,.116,neck);
+    this.part(coat,hx,hy,0,.199,.107,.089,pitch);
+    this.part(charcoal,hx+.179*cos(pitch),hy+.179*sin(pitch),0,.054,.047,.066,pitch);
+    for(let s=-1;s<=1;s+=2){
+      this.part(charcoal,hx+.03,hy+.021,.083*s,.021,.021,.012);
+      this.part(coat,hx-.088,hy+.113,.069*s,mule?.14:.098,.046,.054,-.89+.23*look*s);
+      if(spotted)for(let k=0;k<4;k++)
+        this.part(cream,(k-1.5)*.152,y+.062+.033*(k%2),s*(.181-.01*Math.abs(k-1.5)),.028,.024,.015);
+      for(let f=-1;f<=1;f+=2){
+        const phase=f*s,step=pace*phase*.234*cos(stride);
+        const lift=.129*Math.max(0,pace*phase*sin(stride));
+        const knee=.37*f+step*.4-.05;
+        this.part(coat,.37*f+step*.2,y-.172,s*.109,.112,.284,.081,.5*step-.09);
+        this.part(coat,knee+step*.3,.222+.5*lift,s*.109,.038,.246-.45*lift,.038,1.57*step);
+        this.part(charcoal,knee+.6*step+.017,lift+.038,s*.109,.068,.049,.054);
+      }
+    }
+  }
+
+  private rodent(t:Trail,look:number,stride:number,pace:number){
+    const capy=t.kind==="capybara",coat=capy?0x99704c:0xb26632;
+    this.model.scale(this.bodyScale.setScalar(capy?1:.48));
+    const y=.369+.024*pace*cos(2*stride),h=y+.105+.043*look;
+    this.part(coat,0,y,0,.451,.248,.223,-.07);
+    this.part(coat,.398,h,0,.219,.167,.15,-.18);
+    this.part(0x604331,.541,h-.062,0,.109,.104,.108);
+    for(let s=-1;s<=1;s+=2){
+      this.part(0x64442d,.317,h+.128,s*.096,.042,.062,.036,.23);
+      this.part(charcoal,.481,h+.039,s*.129,.019,.021,.019);
+      for(let f=-1;f<=1;f+=2){
+        const step=.1*f*s*pace*cos(stride),lift=.07*Math.max(0,f*s*pace*sin(stride));
+        this.part(coat,.276*f+.5*step,.196+lift,s*.121,.07,.177,.066,step*3);
+        this.part(charcoal,.276*f+step+.02,lift+.03,s*.121,.088,.034,.052);
+      }
+    }
+  }
+
+  private kangaroo(pace:number,look:number){
+    const coat=0x917a62,y=.66+.34*pace;
+    this.part(coat,0,y,0,.457,.234,.209,.94);
+    this.part(cream,.155,y-.011,0,.269,.132,.147,1.1);
+    this.part(coat,.216,y+.355,0,.117,.246,.105,.1);
+    this.part(coat,.273,y+.559,0,.165,.097,.089,-.33);
+    this.part(charcoal,.411,y+.501,0,.051,.044,.051);
+    this.part(coat,-.52,y-.364,0,.516,.107,.101,.46-.27*pace);
+    this.part(coat,-1.014,y-.529+.133*pace,0,.318,.052,.051,.084);
+    for(let s=-1;s<=1;s+=2){
+      this.part(coat,.194,y+.673,s*.072,.043,.134,.043,.32+.16*s*look);
+      this.part(charcoal,.319,y+.574,s*.071,.019,.018,.018);
+      this.part(coat,.253,y+.137,s*.135,.047,.162,.047,.36);
+      this.part(coat,-.077,y-.229,s*.126,.176,.276,.121,.31);
+      this.part(coat,-.113,y-.465,s*.122,.064,.229,.058,-.6+.41*pace);
+      this.part(charcoal,-.125+.08*pace,y-.616,s*.121,.173,.045,.048,-.35*pace);
+    }
+  }
+
+  private frog(pace:number,look:number){
+    const y=.017+.054*pace,coat=0x986d41;
+    this.part(coat,0,y,0,.023,.012,.014,.15);
+    this.part(coat,.018,y+.006,0,.015,.009,.016);
+    this.part(0xe5cc8e,.02,y-.002,0,.011,.008+.007*Math.max(0,look),.011);
+    for(let s=-1;s<=1;s+=2){
+      this.part(charcoal,.02,y+.012,s*.012,.004,.004,.004);
+      this.part(coat,-.013-.009*pace,y-.008,s*.014,.015,.007,.006,.42*pace);
+      this.part(coat,.014,y-.009,s*.012,.004,.011,.004,.52);
+    }
+  }
+
+  private butterfly(t:Trail,time:number,look:number){
+    const blue=t.kind==="morpho",zebra=t.kind==="longwing";
+    const ink=blue?0x27a0e5:zebra?0xfde99b:0xe07c39;
+    const y=.91+.16*look+.064*sin(time*4+t.seed*14);
+    const scale=blue?1:zebra?.62:.46;
+    const angle=.48+.84*sin(time*(blue?26:41)+t.seed*23);
+    const c=cos(angle),s=sin(angle);
+    this.part(charcoal,0,y,0,.029*scale,.004*scale,.004*scale);
+    // Rotate the wing centres and their coloured scales around the
+    // thorax together, banking along the local X axis.
+    for(let side=-1;side<=1;side+=2){
+      for(let i=0;i<4;i++){
+        const fore=i<2,mark=i%2===1;
+        const span=scale*(fore?.04:.031),x=scale*(fore?.014:-.018);
+        const length=scale*(fore?.028:.021)*(mark?(zebra?.27:.82):1);
+        const width=span*(mark?.71:1),thickness=scale*(mark?.002:.001);
+        this.partTransform.set(length,0,0,x,0,c*thickness,side*s*width,y+span*s,
+          0,-side*s*thickness,c*width,side*span*c,0,0,0,1).premultiply(this.model);
+        this.setMatrixAt(this.count,this.partTransform);
+        this.setColorAt(this.count++,this.color.setHex(mark?ink:charcoal));
+      }
+    }
+  }
+
+  private lizard(look:number,stride:number,pace:number,shade:boolean){
+    const green=shade?0x70533e:0x776644,sway=.006*pace*sin(stride);
     this.part(green,0,.023,sway,.042,.014,.014);
     this.part(green,.047,.036,.008*look,.024,.013,.012,.2);
     for(let side=-1;side<=1;side+=2){

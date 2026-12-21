@@ -3,6 +3,7 @@
 
 import { Color, MathUtils, Vector3, type DirectionalLight, type HemisphereLight } from "three";
 import type { Position } from "./places";
+import type { LocalWeatherInput } from "@vaportown/seascape/local-weather";
 
 const rad=Math.PI/180,day=86400000;
 const {cos,sin}=Math;
@@ -39,7 +40,8 @@ const low=new Color(0xff9657),high=new Color(0xfff3db),dust=new Color(0xc1afa1);
 const cool=new Color(0x8795ac);
 
 export function lighting(p:Position,time:number,cloud:number,sun:Vector3,
-  direct:DirectionalLight,sky:HemisphereLight,horizon:Color){
+  direct:DirectionalLight,sky:HemisphereLight,horizon:Color,
+  weather?:Pick<LocalWeatherInput,"fogAmount"|"rainAmount"|"snowAmount"|"stormActivity">|null){
   const s=sunAt(p,time,sun).y;
   const day=smooth(s,-.16,.12), glow=1-smooth(Math.abs(s-.018),0,.22);
   horizon.copy(clear).lerp(cloudy,cloud).lerp(navy,1-day).lerp(twilight,glow*(.8-.64*cloud));
@@ -48,5 +50,14 @@ export function lighting(p:Position,time:number,cloud:number,sun:Vector3,
   sky.color.copy(nightSky).lerp(daySky,day);
   sky.groundColor.copy(cool).lerp(dust,day);
   sky.intensity=.38+day*(.82+.57*cloud);
+  if(weather){
+    // Haze removes the most direct light on long paths near the horizon.
+    // The diffuse fill stays legible in fog and darkens under storm clouds.
+    const mist=Math.min(1,weather.fogAmount+.21*weather.rainAmount+.29*weather.snowAmount);
+    direct.intensity*=1-mist*(.94-.31*smooth(s,.01,.63));
+    horizon.lerp(cloudy,mist*day*.81).multiplyScalar(1-day*.28*weather.stormActivity);
+    sky.color.lerp(cloudy,mist*day*.46);
+    sky.intensity*=1-day*(.21*weather.stormActivity+.082*weather.rainAmount);
+  }
   return 1-smooth(s,-.105,.04);
 }
