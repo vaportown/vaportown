@@ -5,8 +5,8 @@ import * as T from "three";
 import { Disaster, physics, step, structure, type Hazard, type Structure } from "./hazards";
 import { ResponseCrews } from "./response";
 import { Blocks, masonry } from "./mesh";
+import type { LocalWeatherInput } from "@vaportown/seascape/local-weather";
 import type { City } from "./blocks";
-import { build } from "./architecture";
 
 const labels={quake:"Earthquake",wildfire:"Wildfire",flood:"Storm surge"};
 const sequence:Hazard[]=["quake","wildfire","flood"];
@@ -24,6 +24,7 @@ export class Events extends T.Group {
   private closed=new Set<number>();
   private request:Hazard|undefined;
   error="";
+  weather:LocalWeatherInput|null=null;
   automatic=true;
   speed=1;
   constructor(private city:City, private seed:number) {
@@ -67,13 +68,13 @@ export class Events extends T.Group {
     if(!choices.length) return false;
     const sites=choices.map(({a})=>a);
     const groundAt=(x:number,z:number)=>city.terrain.height(x,z);
-    this.current=new Disaster(kind,x,z,groundAt,sites,this.seed+this.incident++);
+    this.current=new Disaster(kind,x,z,groundAt,sites,this.seed+this.incident++,this.weather);
     this.effects.visible=true;
     const ids=new Set<number>();
     for(const {lot,a} of choices) {
       const geo=new Blocks(),site=city.offices.sites.find(s=>s.id===a.id && s.special);
       if(site) city.offices.emit(geo,site,2);
-      else build(geo,lot.home,a.y,lot.style,2,lot.road);
+      else city.emit(geo,lot,2);
       const mesh=new T.Mesh(geo.geometry().translate(-a.x,-a.y,-a.z),masonry());
       mesh.position.set(a.x,a.y,a.z);
       mesh.receiveShadow=mesh.castShadow=true;
@@ -101,6 +102,12 @@ export class Events extends T.Group {
     this.bodies.count=0;
     this.effects.visible=false;
     this.next=15;
+  }
+  reset(){
+    if(this.current) this.finish();
+    this.request=undefined;
+    this.error="";
+    this.next=23;
   }
   private renderDamage(c:Disaster) {
     const debris=this.bodies;
@@ -140,6 +147,7 @@ export class Events extends T.Group {
       const local=range<1250;
       if(this.automatic && local) this.next-=dt*this.speed;
       if(!this.request && !(this.automatic && local && this.next<=0)) return;
+      if(this.city.world && this.city.pending>0) return;
       if(this.city.pending>0 && this.city.nearby(x,z,155).length<10) return;
       const manual=!!this.request;
       const ok=this.begin(this.request??sequence[this.incident%sequence.length]!,x,z);

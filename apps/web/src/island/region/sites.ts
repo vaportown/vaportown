@@ -8,9 +8,9 @@ import { project } from "./coordinates";
 import { campuses } from "./campuses";
 import { frontage, foot, rectangle, build } from "./architecture";
 import { Blocks, frame } from "./mesh";
-import type { Terrain } from "./terrain";
-import { distanceSquared, type Buildings } from "./buildings";
-import type { Roads } from "./roads";
+import type { TerrainSource as Terrain } from "./terrain";
+import { distanceSquared, type BuildingsSource as Buildings } from "./buildings";
+import type { RoadsSource as Roads } from "./roads";
 
 export const directory = [...offices,...campuses].map(o => ({
   ...o, ...project(o.lon,o.lat), title:o.name+("status" in o && o.status!=="observed" ? " · "+o.status:""),
@@ -143,8 +143,9 @@ export class Offices extends T.Group {
   readonly sites: Site[]=[];
   readonly omit=new Set<number>([687]);
   readonly boards=new Map<number,T.Group>();
-  constructor(buildings:Buildings,roads:Roads,terrain:Terrain) {
+  constructor(buildings:Buildings,roads:Roads,terrain:Terrain,bay=true) {
     super();
+    if(!bay){this.omit.clear();return;}
     for (const o of directory) {
       const s=locate(o,buildings,roads,terrain);
       this.sites.push(s);

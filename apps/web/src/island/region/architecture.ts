@@ -96,7 +96,7 @@ function rowFront(home:Building) {
 
 // A circle contained in the footprint bounds the penthouse. Concave blocks
 // and open courtyards must never get mechanical equipment hanging in midair.
-function core(home:Building) {
+export function core(home:Building) {
   const p=home.outline,{x,z}=home;
   if (home.holes) return 0;
   let d=Infinity,inside=false;
@@ -107,6 +107,28 @@ function core(home:Building) {
     if ((c>z)!==(c+v>z) && x<a+(z-c)*u/v) inside=!inside;
   }
   return inside ? Math.sqrt(d) : 0;
+}
+
+// Shared extrusion keeps exterior and courtyard walls fixed across detail levels.
+export function shell(b:Blocks,home:Building,base:number,top:number,wall:number,cap:number,
+  stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0) {
+  // Deep plinths keep the uphill and downhill corners seated.
+  const plinth=Math.min(12,.4+.21*Math.max(home.maxX-home.minX,home.maxZ-home.minZ));
+  for(const ring of [p,...(home.holes ?? [])]) {
+    for(let i=0;i<ring.length;i+=2) {
+      const j=(i+2)%ring.length,x1=ring[i]!,z1=ring[i+1]!,x2=ring[j]!,z2=ring[j+1]!;
+      const len=Math.hypot(x2-x1,z2-z1);
+      if(len<.01) continue;
+      const bays=Math.round(len/bayWidth);
+      b.quad([x1,base,z1],[x1,top,z1],[x2,top,z2],[x2,base,z2],wall,bays,stories,0,finish);
+      if(grounded) b.quad([x1,base-plinth,z1],[x1,base,z1],[x2,base,z2],[x2,base-plinth,z2],0x817972);
+    }
+  }
+  const outline=loop(p), holes=home.holes?.map(loop)??[], vertices=outline.concat(...holes);
+  for (const face of ShapeUtils.triangulateShape(outline,holes)) {
+    const a=vertices[face[0]!]!,c=vertices[face[1]!]!,e=vertices[face[2]!]!;
+    b.triangle([a.x,top,a.y],[e.x,top,e.y],[c.x,top,c.y],cap);
+  }
 }
 
 export function build(b:Blocks,home:Building,base:number,style:Style,detail:number,road?:Road) {
@@ -137,24 +159,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
   const stories=row ? 3 : Math.max(1,Math.round(eave/(kind==="loft"?4:3.25)));
   const accent=variant<.3 ? 0x4f6569 : variant<.64 ? 0x794030 : 0x49566b;
   const flat=membranes[Math.floor(variant*membranes.length)]!;
-  // Deep plinths keep the uphill and downhill corners seated.
-  const plinth=Math.min(12,.4+.21*Math.max(home.maxX-home.minX,home.maxZ-home.minZ));
-  for(const ring of [p,...(home.holes ?? [])]) {
-    for(let i=0;i<ring.length;i+=2) {
-      const j=(i+2)%ring.length,x1=ring[i]!,z1=ring[i+1]!,x2=ring[j]!,z2=ring[j+1]!;
-      const len=Math.hypot(x2-x1,z2-z1);
-      if(len<.01) continue;
-      const bays=Math.round(len/(kind==="highrise"?1.65:kind==="loft"?3.7:2.7));
-      b.quad([x1,base,z1],[x1,y-rise,z1],[x2,y-rise,z2],[x2,base,z2],wall,bays,stories);
-      b.quad([x1,base-plinth,z1],[x1,base,z1],[x2,base,z2],[x2,base-plinth,z2],0x817972);
-    }
-  }
-  const outline=loop(p), holes=home.holes?.map(loop)??[], vertices=outline.concat(...holes);
-  const cap=pitched ? roof : flat;
-  for (const face of ShapeUtils.triangulateShape(outline,holes)) {
-    const a=vertices[face[0]!]!,c=vertices[face[1]!]!,e=vertices[face[2]!]!;
-    b.triangle([a.x,y-rise,a.y],[e.x,y-rise,e.y],[c.x,y-rise,c.y],cap);
-  }
+  shell(b,home,base,y-rise,wall,pitched?roof:flat,stories,kind==="highrise"?1.65:kind==="loft"?3.7:2.7,p);
   if(pitched) {
     const l=w*.5+.14, inset=hip ? Math.min(w*.4,d*.33) : 0;
     for(const side of [-1,1]) {

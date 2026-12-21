@@ -51,18 +51,20 @@ function run() {
   };
   let pic: Renderer;
   const small = matchMedia("(pointer: coarse)").matches, shift = shiftOf(location.search, small), side = 2 ** shift;
-  const field = new Ground(side), seed = seedOf(location.search), city = cityId(location.search), key = saveKey(seed, shift, city);
+  const params = new URLSearchParams(location.search);
+  const planet = params.get("map") === "earth" || (params.has("lat") && params.has("lon"));
+  const field = new Ground(side), seed = seedOf(location.search), city = cityId(location.search) || (planet ? 3 : 0);
+  const key = saveKey(seed, shift, city);
   const place = cities[city - 1]?.[0] ?? islands[seed % 8]![0];
   if (city) {
     document.body.classList.add("city");
     document.title = place + " · Vapor World";
-    notice.textContent = "Building " + place;
+    notice.textContent = planet ? "Loading Earth…" : "Building " + place;
     byId("facts").setAttribute("aria-label", place);
     byId("bar").setAttribute("aria-label", "City controls");
     byId("notes-title").textContent = "City controls";
     canvas.setAttribute("aria-label", canvas.getAttribute("aria-label")!.replace("A voxel island with weather and animals", place + " with construction robots"));
   }
-  const params = new URLSearchParams(location.search);
   const saved = () => {
     try { return readJourney(localStorage.getItem(key), seed, shift, city); } catch { return null; }
   };
@@ -111,6 +113,7 @@ function run() {
 
   const visit = (id: number, mode = "", target = city) => {
     const url = new URL(location.href);
+    if(planet) for (const key of ["lat","lon","map"]) url.searchParams.delete(key);
     if (target) url.searchParams.set("city", cities[target - 1]![1]);
     else url.searchParams.delete("city");
     url.searchParams.set("seed", String(id));
@@ -803,6 +806,8 @@ function run() {
     if (loadingRegion) return;
     loadingRegion = regionButton.disabled = true;
     regionButton.textContent = "Loading…";
+    byId<HTMLButtonElement>("to-earth").disabled=true;
+    byId("to-earth").textContent="Loading…";
     try {
       if (!region) {
         const module = await import("./region/region");
@@ -811,13 +816,25 @@ function run() {
       enterRegion = true;
     } catch {
       workshop();
-      toast("Bay Area map unavailable. Choose Bay Area to retry.");
+      toast("Map unavailable. Choose Earth to retry.");
     } finally {
       loadingRegion = regionButton.disabled = false;
-      regionButton.textContent = "Bay Area";
+      regionButton.textContent = "Earth";
+      byId<HTMLButtonElement>("to-earth").disabled=false;
+      byId("to-earth").textContent="Earth";
     }
   }
-  if (expanded) {
+  byId("earth-atlas").onclick = () => {
+    byId<HTMLDialogElement>("chart").close();
+    void openRegion();
+  };
+  if (!city) {
+    byId("to-earth").hidden=false;
+    byId("to-earth").onclick=openRegion;
+  }
+  if (expanded || planet || (city && !journey)) {
+    byId("company-tools").hidden = false;
+    if(!expanded)byId("companies").hidden=true;
     regionButton.hidden = false;
     regionButton.onclick = openRegion;
     if (!journey && !params.has("view") && params.get("map") !== "workshop") void openRegion();
@@ -899,7 +916,7 @@ function run() {
       catch (err) {
         console.error(err);
         workshop();
-        toast("The map stopped drawing. Choose Bay Area to retry.");
+        toast("The map stopped drawing. Choose Earth to retry.");
       }
       requestAnimationFrame(frame);
       return;

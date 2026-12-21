@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
-import { distanceSquared, type Building, type Buildings } from "./buildings";
+import { distanceSquared, type Building, type BuildingsSource as Buildings } from "./buildings";
 import { deckHeight } from "./landmarks";
-import type { Road, Roads } from "./roads";
-import type { Terrain } from "./terrain";
+import type { Road, RoadsSource as Roads } from "./roads";
+import type { TerrainSource as Terrain } from "./terrain";
 
 interface Pointer { x: number; y: number; startX: number; startY: number; orbit: boolean; tap: boolean }
 interface Leg { x: number; z: number; dx: number; dz: number; remaining: number; road: Road }
@@ -53,6 +53,9 @@ export class Controls {
     this.zoom=0;
     this.route=undefined;
   }
+  followTerrain(){
+    this.following=true;
+  }
   get active() { return this.enabled; }
   set active(on: boolean) {
     this.enabled=on;
@@ -71,7 +74,7 @@ export class Controls {
   }
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly camera: T.PerspectiveCamera,
-    private readonly terrain: Pick<Terrain, "height">, private readonly roads: Roads, private readonly buildings: Buildings) {
+    private readonly terrain: Pick<Terrain, "height">, private readonly roads: Roads, private readonly buildings: Buildings, private readonly global=false) {
     const {signal}=this.events;
     const document=canvas.ownerDocument, window=document.defaultView!;
     canvas.style.touchAction="none";
@@ -157,11 +160,15 @@ export class Controls {
       this.pitch+=dy*0.005;
     } else {
       const k=this.scale();
-      this.pan(-dx*k,-dy*k/Math.max(0.24,Math.sin(this.pitch)));
+      this.pan(-dx*k,-dy*k/Math.max(0.24,Math.sin(this.elevation())));
     }
     p.x=x;
     p.y=y;
     this.limit();
+  }
+  private elevation() {
+    const mix=this.global?T.MathUtils.smoothstep(this.range,3300,16000):0;
+    return this.pitch+(1.49-this.pitch)*mix;
   }
   private scale() {
     return 2*this.range*Math.tan(this.camera.fov*Math.PI/360)/Math.max(1,this.canvas.clientHeight);
@@ -172,6 +179,7 @@ export class Controls {
     this.following=true;
   }
   private ground(x: number,z: number) {
+    if(this.global) return Math.max(0,this.terrain.height(x,z));
     return Math.max(0,this.terrain.height(x,z),deckHeight("Golden Gate Bridge",x,z)??0,deckHeight("Bay Bridge",x,z)??0);
   }
   private center(e: PointerEvent) {
@@ -279,18 +287,18 @@ export class Controls {
   private clearance(x: number,z: number) {
     // A chosen office view looks across the street at the first-storey
     // placard. Keep its requested elevation until the user starts moving.
-    if (!this.following && !this.cruising && !this.orbiting) return Math.max(0,this.terrain.height(x,z))+1.5;
+    if (!this.global && !this.following && !this.cruising && !this.orbiting) return Math.max(0,this.terrain.height(x,z))+1.5;
     let floor=this.ground(x,z)+4;
     const margin=this.cruising ? 60 : 12;
     const include=(b: Building)=>{
       if (x<b.minX-margin || z<b.minZ-margin || x>b.maxX+margin || z>b.maxZ+margin) return;
       const d=Math.sqrt(distanceSquared(b,x,z));
       if (d>=margin) return;
-      const height=b.id===687 ? 259 : b.height;
+      const height=!this.global && b.id===687 ? 259 : b.height;
       const t=clamp((margin-d)/(margin-2),0,1);
       floor=Math.max(floor,this.terrain.height(b.x,b.z)+height*t*t*(3-2*t)+4);
     };
-    if (this.base+this.range*Math.sin(this.pitch)<670) {
+    if ((this.global?0:this.base)+this.range*Math.sin(this.elevation())<670) {
       for (const b of this.buildings.query(x-margin,z-margin,x+margin,z+margin)) include(b);
       for (const site of this.sites) include(site.home);
     }
@@ -319,7 +327,7 @@ export class Controls {
     if (this.cruising) this.glide(dt);
     this.limit();
     if (this.following) this.base+=(this.ground(this.x,this.z)+3-this.base)*(1-Math.exp(-dt*6));
-    const {range,yaw,pitch,camera}=this;
+    const {range,yaw,camera}=this, pitch=this.elevation();
     const dx=Math.sin(yaw)*range*Math.cos(pitch), dz=Math.cos(yaw)*range*Math.cos(pitch);
     const dy=Math.sin(pitch)*range;
     const minY=this.clearance(this.x+dx,this.z+dz)-this.base-dy;

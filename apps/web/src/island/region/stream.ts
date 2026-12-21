@@ -1,0 +1,290 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import { tangent } from "./coordinates";
+import { wrap, type Position } from "./places";
+import { overviewTile, vectorTile } from "./vectors";
+import type { Relief } from "./relief";
+import { distanceSquared, type Building, type BuildingsSource } from "./buildings";
+import type { Road, RoadsSource } from "./roads";
+import { foot } from "./architecture";
+
+const rad=Math.PI/180;
+const pixel=256;
+const cell=(x:number)=>Math.floor(x/pixel);
+const key=(i:number,j:number)=>i*8192+j;
+type Extent={minX:number;minZ:number;maxX:number;maxZ:number};
+type Vector=Awaited<ReturnType<typeof vectorTile>>;
+type Address={zoom:number;x:number;y:number;id:string;vector:boolean;wide?:boolean;dist:number};
+export const mercator=(lat:number)=>.5-Math.asinh(Math.tan(Math.max(-85.05112878,Math.min(85.05112878,lat))*rad))/(2*Math.PI);
+
+// Request only the visible neighborhood. Clip rows at the poles, and wrap
+// columns at the date line before computing the cache key.
+export function tilesAt(p:Position,zoom:number,radius:number,vector:boolean) {
+  if(Math.abs(p.lat)>85.05112878) return [];
+  const n=2**zoom, u=n*(.5+wrap(p.lon)/360),v=n*mercator(p.lat);
+  const span=Math.min(1.45,radius*n/(40075017*Math.cos(p.lat*rad)));
+  const list:Address[]=[];
+  for(let i=Math.floor(u-span);i<=Math.floor(u+span);i++)
+    for(let y=Math.max(0,Math.floor(v-span));y<=Math.min(n-1,Math.floor(v+span));y++){
+      const x=(i+n)%n;
+      list.push({zoom,x,y,vector,id:[zoom,x,y].join("/"),dist:Math.hypot(i+.5-u,y+.5-v)});
+    }
+  return list.sort((a,b)=>a.dist-b.dist);
+}
+
+class Index<A> {
+  private buckets=new Map<number,A[]>();
+  private ids=new Set<number>();
+  clear(){this.buckets.clear();this.ids.clear();}
+  add(item:A,b:Extent,id?:number){
+    if(id!==undefined){
+      if(this.ids.has(id)) return;
+      this.ids.add(id);
+    }
+    if(cell(b.maxX)-cell(b.minX)>32 || cell(b.maxZ)-cell(b.minZ)>32) return;
+    for(let i=cell(b.minX);i<=cell(b.maxX);i++) for(let j=cell(b.minZ);j<=cell(b.maxZ);j++){
+      const k=key(i,j),bucket=this.buckets.get(k);
+      if(bucket) bucket.push(item);else this.buckets.set(k,[item]);
+    }
+  }
+  has(x:number,z:number){return this.buckets.has(key(cell(x),cell(z)));}
+  query(left:number,top:number,right:number,bottom:number){
+    const out=new Set<A>();
+    if(!(right>=left && bottom>=top && right-left<=20000 && bottom-top<=20000))return [];
+    for(let i=cell(left);i<=cell(right);i++) for(let j=cell(top);j<=cell(bottom);j++)
+      for(const item of this.buckets.get(key(i,j))??[]) out.add(item);
+    return [...out];
+  }
+}
+
+// Rasterize the actual shorelines once per tile. Inland lakes stay at the
+// surrounding terrain height instead of cutting ravines down to sea level.
+function shoreline(data:Vector, tile:Address, origin:ReturnType<typeof tangent>) {
+  if(!data.water.length) return;
+  const n=2**tile.zoom, dim=512;
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=dim;
+  const ctx=canvas.getContext("2d",{willReadFrequently:true})!;
+  for(const polygon of data.water){
+    ctx.beginPath();
+    for(const ring of polygon){
+      for(let k=0;k<ring.length;k+=2){
+        const p=origin.inverse(ring[k]!,ring[k+1]!);
+        const x=dim*(.5+wrap(p.lon-((tile.x+.5)/n-.5)*360)*n/360);
+        const y=dim*(mercator(p.lat)*n-tile.y);
+        if(!k) ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.closePath();
+    }
+    ctx.fill("evenodd");
+  }
+  const bytes=ctx.getImageData(0,0,dim,dim).data;
+  const mask=new Uint8Array(dim*dim);
+  for(let i=0;i<mask.length;i++) mask[i]=bytes[4*i+3]!>=128?1:0;
+  return mask;
+}
+
+export class WorldMap {
+  private origin=tangent(0,0);
+  private streets=new Index<Road>();
+  private overview=new Map<string,Awaited<ReturnType<typeof overviewTile>>>();
+  private lots=new Index<Building>();
+  private vectors=new Map<number,{mask:Uint8Array|undefined;data:Vector}>();
+  private inflight=new Map<string,AbortController>();
+  private failed=new Map<string,number>();
+  private wanted:Address[]=[];
+  private plan="";
+  private dirty=false;
+  private lastChange=0;
+  private deadline=0;
+  private generation=0;
+  chartSpan=0;
+  chartVersion=0;
+  private water=0;
+  private lastX=NaN;
+  private lastZ=NaN;
+  private alt=0;
+  revision=0;
+  constructor(private relief:Relief){}
+  get pending(){return this.wanted.some(t=>!t.wide && !this.loaded(t)&&!this.failed.has(t.id));}
+  get incomplete(){return this.wanted.some(t=>this.failed.has(t.id));}
+  get ready(){return this.wanted.filter(t=>t.vector && !t.wide).every(t=>this.loaded(t));}
+  retry(){this.failed.clear();this.plan="";}
+  position(x:number,z:number){
+    const p=this.origin.inverse(x,z);
+    p.lon=wrap(p.lon);
+    return p;
+  }
+  stop(){
+    this.generation++;
+    this.inflight.forEach(c=>c.abort());
+    this.inflight.clear();
+    this.wanted=[];
+    this.plan="";
+  }
+  focus(p:Position){
+    this.stop();
+    this.origin=tangent(p.lon,p.lat);
+    this.vectors.clear();
+    this.overview.clear();
+    this.chartVersion++;
+    this.failed.clear();
+    this.streets.clear();
+    this.lots.clear();
+    this.lastX=NaN;
+    this.revision++;
+  }
+  drawWater(context:CanvasRenderingContext2D,west:number,north:number,span:number,wide=false){
+    const k=context.canvas.width/span;
+    context.setTransform(k,0,0,k,-west*k,-north*k);
+    context.clearRect(west,north,span,span);
+    context.fillStyle="blue";
+    const tiles=wide?this.overview.values():Array.from(this.vectors.values(),entry=>entry.data);
+    for(const data of tiles) for(const polygon of data.water){
+      context.beginPath();
+      for(const ring of polygon){
+        context.moveTo(ring[0]!,ring[1]!);
+        for(let i=2;i<ring.length;i+=2) context.lineTo(ring[i]!,ring[i+1]!);
+        context.closePath();
+      }
+      context.fill("evenodd");
+    }
+    if(!wide)return;
+    context.strokeStyle="red";
+    for(const level of [false,true]){
+      context.lineWidth=Math.max(level?17:6,(level?1.55:.75)/k);
+      context.beginPath();
+      for(const tile of this.overview.values()) for(const r of tile.roads){
+        if((r.kind==="arterial"||r.kind==="motorway")!==level)continue;
+        context.moveTo(r.x1,r.z1);context.lineTo(r.x2,r.z2);
+      }
+      context.stroke();
+    }
+  }
+  isWater(x:number,z:number){this.height(x,z);return !!this.water;}
+  private loaded(t:Address){
+    if(t.wide)return this.overview.has(t.id);
+    return t.vector ? this.vectors.has(t.x*16384+t.y):this.relief.has(t.zoom,t.x,t.y);
+  }
+  private async load(t:Address,controller:AbortController){
+    const generation=this.generation;
+    try{
+      const {signal}=controller;
+      if(t.wide){
+        const data=await overviewTile(t.zoom,t.x,t.y,this.origin.project,signal);
+        if(signal.aborted)return;
+        this.overview.set(t.id,data);
+        this.chartVersion++;
+        return;
+      }else if(t.vector){
+        const data=await vectorTile(t.zoom,t.x,t.y,this.origin.project,signal);
+        if(signal.aborted) return;
+        this.vectors.set(t.x*16384+t.y,{data,mask:shoreline(data,t,this.origin)});
+        if(this.vectors.size>20){
+          const needed=new Set(this.wanted.filter(t=>t.vector && !t.wide).map(t=>t.x*16384+t.y));
+          for(const id of this.vectors.keys()) if(!needed.has(id)){this.vectors.delete(id);break;}
+          this.streets.clear();
+          this.lots.clear();
+          for(const entry of this.vectors.values()) this.insert(entry.data);
+        }else this.insert(data);
+      }else await this.relief.load(t.zoom,t.x,t.y,signal);
+      if(signal.aborted) return;
+      this.lastX=NaN;
+      this.failed.delete(t.id);
+      this.dirty=true;
+      this.lastChange=performance.now();
+    }catch{
+      if(generation===this.generation && this.inflight.get(t.id)===controller)
+        this.failed.set(t.id,performance.now()+60000);
+    }finally{
+      if(this.inflight.get(t.id)===controller) this.inflight.delete(t.id);
+    }
+  }
+  get chartReady(){return this.wanted.every(t=>!t.wide||this.loaded(t));}
+  private insert(data:Vector){
+    for(const b of data.buildings) this.lots.add(b,b,b.id);
+    for(const r of data.roads) this.streets.add(r,{minX:r.x1,maxX:r.x2,minZ:Math.min(r.z1,r.z2),maxZ:Math.max(r.z1,r.z2)});
+  }
+  update(x:number,z:number,range:number){
+    const now=performance.now();
+    const zoom=range<4200?12:range<18000?10:range<60000?8:6;
+    const plan=[Math.round(x/300),Math.round(z/300),zoom,range<4200].join("/");
+    if(this.plan!==plan){
+      this.plan=plan;
+      const p=this.position(x,z);
+      const height=tilesAt(p,zoom,Math.max(2450,range*1.3),false);
+      const detail=range<4200?tilesAt(p,14,1970,true):[];
+      const wideZoom=Math.max(6,zoom-1);
+      this.chartSpan=zoom===12?16384:zoom===10?65536:zoom===8?262144:524288;
+      const wide=tilesAt(p,wideZoom,this.chartSpan*.45,true)
+        .map(t=>({...t,wide:true,id:"chart/"+t.id}));
+      this.wanted=[...height.slice(0,1),...detail,...height.slice(1),...wide];
+      for(const id of this.overview.keys()) if(!wide.some(t=>t.id===id)){
+        this.overview.delete(id);
+        this.chartVersion++;
+      }
+      for(const [id,c] of this.inflight) if(!this.wanted.some(t=>t.id===id)){
+        this.inflight.delete(id);c.abort();
+      }
+      for(const id of this.failed.keys()) if(!this.wanted.some(t=>t.id===id)) this.failed.delete(id);
+      this.deadline=now+120;
+    }
+    if(now>=this.deadline) for(const t of this.wanted){
+      if(this.inflight.size>=4) break;
+      if(this.loaded(t) || this.inflight.has(t.id) || now<(this.failed.get(t.id)??0)) continue;
+      this.failed.delete(t.id);
+      const c=new AbortController();
+      this.inflight.set(t.id,c);
+      const timer=setTimeout(()=>c.abort(),12000);
+      void this.load(t,c).finally(()=>clearTimeout(timer));
+    }
+    if(this.dirty && (!this.pending || now-this.lastChange>180)){
+      this.dirty=false;
+      this.revision++;
+    }
+  }
+  readonly buildings:BuildingsSource={
+    query:(l,t,r,b)=>this.lots.query(l,t,r,b).filter(h=>h.minX<=r&&h.maxX>=l&&h.minZ<=b&&h.maxZ>=t),
+    nearest:(x,z,r=45)=>{
+      let near:Building|undefined,best=r*r;
+      for(const h of this.buildings.query(x-r,z-r,x+r,z+r)){
+        const d=distanceSquared(h,x,z);
+        if(d<=best){best=d;near=h;}
+      }
+      return near;
+    }
+  };
+  readonly roads:RoadsSource={
+    query:(l,t,r,b)=>this.streets.query(l,t,r,b).filter(q=>{
+      if(q.x1>r||q.x2<l||Math.min(q.z1,q.z2)>b||Math.max(q.z1,q.z2)<t) return false;
+      if(q.x1===q.x2) return true;
+      const slope=(q.z2-q.z1)/(q.x2-q.x1);
+      const a=q.z1+Math.max(0,l-q.x1)*slope,c=q.z2+Math.min(0,r-q.x2)*slope;
+      return Math.min(a,c)<=b+.001&&Math.max(a,c)>=t-.001;
+    }),
+    nearest:(x,z,r=100)=>{
+      let near:Road|undefined,best=r*r;
+      for(const q of this.roads.query(x-r,z-r,x+r,z+r)){
+        const p=foot(q,x,z),d=(p.x-x)**2+(p.z-z)**2;
+        if(d<=best){best=d;near=q;}
+      }
+      return near;
+    }
+  };
+  height(x:number,z:number){
+    if(x===this.lastX && z===this.lastZ) return this.alt;
+    this.lastX=x;this.lastZ=z;
+    const {lon,lat}=this.position(x,z);
+    const h=this.relief.height(lon,lat);
+    const u=(lon/360+.5)*16384,v=mercator(lat)*16384;
+    const i=Math.floor(u),j=Math.floor(v);
+    const entry=this.vectors.get(i*16384+j);
+    this.water=entry?.mask?.[Math.floor((v-j)*512)*512+Math.floor((u-i)*512)]??0;
+    return this.alt=entry?(this.water?Math.max(.2,h-.24):Math.max(1,h)):h;
+  }
+  cover(x:number,z:number){
+    this.height(x,z);
+    return this.lots.has(x,z)?.78:this.streets.has(x,z)?.24:0;
+  }
+}

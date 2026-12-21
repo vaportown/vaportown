@@ -37,10 +37,13 @@
         </header>
         <button id="atlas" type="button">Atlas <span><span id="place"></span><small id="district"></small></span></button>
         <button id="city-life" aria-haspopup="dialog" hidden>City life <span id="census"></span></button>
-        <button id="to-sf" hidden>Visit San Francisco <span>›</span></button>
+        <div id="earth-entry">
+          <button id="to-sf" hidden>San Francisco</button>
+          <button id="to-earth" hidden>Earth</button>
+        </div>
         <div id="company-tools" hidden>
           <button id="companies" aria-haspopup="dialog" aria-keyshortcuts="C">Companies <span id="sites"></span></button>
-          <button id="to-region" hidden>Bay Area</button>
+          <button id="to-region" hidden>Earth</button>
         </div>
         <button id="worksite" type="button" hidden>
           <span id="skyline"></span>
@@ -278,6 +281,7 @@
         </section>
         <div class="columns">
           <div id="picker">
+            <button id="earth-atlas">Explore Earth</button>
             <h3>Future cities</h3>
             <p>Explore scaled city maps with procedurally generated blocks. In San Francisco, follow a family, guide construction, and launch a station.</p>
             <div id="cities" role="group" aria-label="Cities"></div>
@@ -346,18 +350,32 @@
         <form method="dialog"><button>Close</button></form>
       </dialog>
     </main>
-    <section id="region" aria-label="Bay Area" hidden>
-      <canvas id="panorama" tabindex="0" aria-label="Bay Area in metres. Drag to travel, Shift-drag to orbit, and scroll to zoom. Press Home for the skyline."></canvas>
-      <nav id="region-top" aria-label="Explore the bay">
+    <section id="region" aria-label="Earth" hidden>
+      <canvas id="panorama" tabindex="0" aria-label="Earth in metres. Drag to travel, Shift-drag to orbit, and scroll to zoom. Press Home for the skyline."></canvas>
+      <nav id="region-top" aria-label="Explore Earth">
         <button id="places" aria-haspopup="dialog" aria-keyshortcuts="M">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/><path d="M16.8 6.6 13.3 13.3 7 17l3.4-6.6Z" fill="currentColor"/>
           </svg>
-          <span><small>Bay Area · Atlas</small><strong id="locality">San Francisco</strong></span>
+          <span><small>World atlas</small><strong id="locality">San Francisco</strong></span>
         </button>
+        <button id="globe" aria-pressed="false">Globe</button>
         <button id="firms" aria-haspopup="dialog" aria-keyshortcuts="C">Companies</button>
         <button id="workshop" title="Build, drive, and set city policy in the compact city">Workshop</button>
       </nav>
+      <div id="sky-tools">
+        <button id="weather" aria-haspopup="dialog">Weather</button>
+        <button id="map-status" hidden></button>
+      </div>
+      <div id="earth-tools" hidden>
+        <strong id="position"></strong>
+        <span>Drag to spin · Tap a place to explore</span>
+        <div><button id="drop">Visit center</button><button id="surprise">Surprise me</button></div>
+      </div>
+      <div id="map-sources">
+        <span id="osm" hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span>
+        <button id="credits" aria-haspopup="dialog">Sources</button>
+      </div>
       <div id="scale-legend"><span id="metres"></span><small id="road-label"></small></div>
       <div id="region-camera">
         <button id="zoom-in" aria-label="Zoom in">+</button>
@@ -370,7 +388,7 @@
       </div>
       <div id="region-bottom">
         <button id="incident" hidden></button>
-        <nav aria-label="Bay Area controls">
+        <nav aria-label="Map controls">
           <button id="glide" aria-pressed="false">Cruise</button>
           <button id="circle" aria-pressed="false">Orbit</button>
           <button id="hazards" aria-haspopup="dialog">Events</button>
@@ -379,10 +397,28 @@
         </nav>
       </div>
       <dialog id="gazetteer" aria-labelledby="list-title">
-        <header><h2 id="list-title">Bay Area</h2><button id="list-close">Done</button></header>
+        <header><h2 id="list-title">World atlas</h2><button id="list-close">Done</button></header>
         <input id="find-place" type="search" autocomplete="off" placeholder="Find a place" aria-label="Search destinations" />
         <div id="region-list"></div>
+        <p id="index-state" hidden></p>
         <p id="list-empty" hidden>No results. Try a different name.</p>
+      </dialog>
+      <dialog id="weather-menu" aria-labelledby="weather-title">
+        <header><h2 id="weather-title">Local forecast</h2><button id="weather-close">Done</button></header>
+        <strong id="forecast-status"></strong>
+        <label for="forecast-hour" id="forecast-date"></label>
+        <input id="forecast-hour" type="range" min="0" max="48" value="0" aria-label="Hours ahead" />
+        <button id="weather-current">Return to current weather</button>
+        <p id="forecast-cell"></p>
+        <p>Wind carries smoke and heat. Rain slows the fire and adds to the surge. Disasters are fictional.</p>
+        <p>Forecast adapted from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+      </dialog>
+      <dialog id="source-menu" aria-labelledby="source-title">
+        <header><h2 id="source-title">Map sources</h2><button id="source-close">Done</button></header>
+        <p>Mapped buildings and roads vary by location. Vapor generates facade details, missing heights, and some homes along surveyed streets.</p>
+        <p>Global terrain from <a href="/world-data/relief-credits.txt" target="_blank" rel="noopener">NOAA, Natural Earth, and Mapzen</a>. San Francisco uses USGS terrain, Census roads, and DataSF footprints.</p>
+        <p>Places adapted from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, climate from <a href="https://doi.org/10.1038/s41597-023-02549-6" target="_blank" rel="noopener">Beck et al. (2023)</a>, and forecasts from <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+        <p>For detail outside the Bay Area, your browser requests the tiles in view from OpenFreeMap and Amazon S3. Weather follows the map location.</p>
       </dialog>
       <dialog id="hazard-menu" aria-labelledby="event-title">
         <header><h2 id="event-title">City events</h2><button id="event-close">Done</button></header>
