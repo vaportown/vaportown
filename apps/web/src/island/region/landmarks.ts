@@ -11,7 +11,7 @@ const mix = (a: number, b: number, t: number) => a + (b-a)*t;
 
 // Square-section struts share the indexed tile builder with the rest of the
 // city. Use geometry for cables so their width follows distance and zoom.
-function beam(b: Blocks, a: Point, c: Point, size: number, ink: number) {
+export function beam(b: Blocks, a: Point, c: Point, size: number, ink: number) {
   const axis = new T.Vector3(c[0]-a[0], c[1]-a[1], c[2]-a[2]).normalize();
   const u = Math.abs(axis.y) > 0.99 ? new T.Vector3(1,0,0) : new T.Vector3(0,1,0);
   u.cross(axis).normalize().multiplyScalar(size/2);
@@ -30,11 +30,13 @@ function beam(b: Blocks, a: Point, c: Point, size: number, ink: number) {
 // Arc distance drives the deck, the suspension system and vehicle elevation.
 // Average the tangents at bends to keep adjoining cross sections coincident.
 function alignment(points: [number, number][], elevation: (s: number) => number) {
+  return alignmentMeters(points.map(([lon,lat])=>project(lon,lat)),elevation);
+}
+export function alignmentMeters(points:{x:number;z:number}[], elevation:(s:number)=>number) {
   let length = 0;
-  const line = points.map(([lon,lat], i) => {
-    const { x,z } = project(lon,lat);
-    const p = project(...points[Math.max(i-1,0)]!);
-    const q = project(...points[Math.min(i+1,points.length-1)]!);
+  const line = points.map(({x,z}, i) => {
+    const p = points[Math.max(i-1,0)]!;
+    const q = points[Math.min(i+1,points.length-1)]!;
     length += Math.hypot(x-p.x,z-p.z);
     const d = Math.hypot(q.x-p.x,q.z-p.z);
     return { x,z,s:length,u:(q.x-p.x)/d,v:(q.z-p.z)/d };
@@ -129,7 +131,18 @@ function deck(b: Blocks, path: Span) {
         b.quad(at(s,y+0.055,mix(l,r,f)),at(s+5,elevation(s+5)+0.055,mix(l,r,f)),
           at(s+5,elevation(s+5)+0.055,mix(l,r,f+0.011)),at(s,y+0.055,mix(l,r,f+0.011)),0xe6e5d9);
       }
-      if (red) ribbon(0.745,1,0.13,0xb7a18c);
+      if (red) {
+        ribbon(0.745,1,0.13,0xb7a18c);
+        beam(b,at(s,y+.67,.74*r),at(t,h+.67,.74*R),.32,ink);
+        beam(b,at(s,y+1.51,r),at(t,h+1.51,R),.20,ink);
+        for(let j=0;j<4;j++){
+          const d=mix(s,t,j/4),base=elevation(d);
+          beam(b,at(d,base,r),at(d,base+1.51,r),.18,ink);
+        }
+      }else if(!split){
+        ribbon(0,1,1-depth,0x464b52);
+        ribbon(edge,edge+.015,1.06-depth,0xabaeab);
+      }
       b.quad(at(s,y,r),at(t,h,R),at(t,h-(split ? depth : 1),R),at(s,y-(split ? depth : 1),r),ink);
       beam(b,at(s,y+0.9,r),at(t,h+0.9,R),0.42,ink);
       beam(b,at(s,y-0.2,r),at(s,y+1,r),0.45,ink);

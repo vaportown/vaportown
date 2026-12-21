@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { ShapeUtils, Vector2 } from "three";
+import { roomCode } from "./room-lights";
+import { elevation } from "./facades";
+import { rooftop } from "./rooftops";
 import type { Building } from "./buildings";
 import { hash, type Style } from "./districts";
 import { Blocks, frame, type Point } from "./mesh";
@@ -66,14 +69,14 @@ const palettes = {
 };
 export function design(b:Building,style:Style) {
   const r = hash(b.x,b.z,11), height=b.height;
-  const kind = style==="highrise" || height>32 ? "highrise" : steiner.has(b.id) ? "victorian" : height>12 && style!=="loft" ? "apartment" :
+  const kind:Style = style==="highrise" || height>32 ? "highrise" : steiner.has(b.id) ? "victorian" : height>12 && style!=="loft" ? "apartment" :
     style==="victorian" && r>.84 ? "cottage" : style==="cottage" && r>.75 ? "stucco" :
     style==="stucco" && r>.81 ? "apartment" : style;
   const palette=palettes[kind];
   const wall=steiner.get(b.id) ?? palette[Math.floor(hash(b.x,b.z,2)*palette.length)]!;
   const roofs=kind==="park" || (kind==="stucco" && r<.27) ? tiles : slates;
   const roof=roofs[Math.floor(hash(b.x,b.z,35)*roofs.length)]!;
-  return {kind,wall,trim:r<.74 || steiner.has(b.id) ? 0xf9ebd1:0x374750,roof};
+  return {kind,wall:b.wallColor??wall,trim:r<.74 || steiner.has(b.id) ? 0xf9ebd1:0x374750,roof:b.roofColor??roof};
 }
 function loop(p:number[]) {
   const out:Vector2[]=[];
@@ -111,10 +114,12 @@ export function core(home:Building) {
 
 // Shared extrusion keeps exterior and courtyard walls fixed across detail levels.
 export function shell(b:Blocks,home:Building,base:number,top:number,wall:number,cap:number,
-  stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0,building=home.id) {
+  stories:number,bayWidth:number,p=home.outline,grounded=true,finish=0,owner=home,style:Style="apartment") {
+  const building=owner.id;
   // Deep plinths keep the uphill and downhill corners seated.
   const plinth=Math.min(12,.4+.21*Math.max(home.maxX-home.minX,home.maxZ-home.minZ));
   const lamps=Math.floor(hash(building%65536,Math.floor(building/65536),56)*256);
+  b.paint(home,core(home),roomCode(owner,style,grounded));
   let roofU=1,roofV=0,longest=0;
   for(const ring of [p,...(home.holes ?? [])]) {
     for(let i=0;i<ring.length;i+=2) {
@@ -122,8 +127,10 @@ export function shell(b:Blocks,home:Building,base:number,top:number,wall:number,
       const len=Math.hypot(x2-x1,z2-z1);
       if(len<.01) continue;
       if(len>longest) {longest=len;roofU=(x2-x1)/len;roofV=(z2-z1)/len;}
-      const bays=Math.round(len/bayWidth);
-      b.quad([x1,base,z1],[x1,top,z1],[x2,top,z2],[x2,base,z2],wall,bays,stories,0,finish,lamps);
+      const shared=b.occupied(building,(x1+x2)/2+.78*(z2-z1)/len,(z1+z2)/2-.78*(x2-x1)/len);
+      const mode=elevation(style,building,i,len,shared,ring!==p,finish);
+      const bays=Math.max(1,Math.round(len/(mode===11?4.7:mode===12?5.3:mode===15?3.45:bayWidth)));
+      b.quad([x1,base,z1],[x1,top,z1],[x2,top,z2],[x2,base,z2],wall,bays,stories,0,mode,lamps);
       if(grounded) b.quad([x1,base-plinth,z1],[x1,base,z1],[x2,base,z2],[x2,base-plinth,z2],0x817972);
     }
   }
@@ -161,8 +168,9 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
   const eave=h-rise;
   const stories=row ? 3 : Math.max(1,Math.round(eave/(kind==="loft"?4:3.25)));
   const accent=variant<.3 ? 0x4f6569 : variant<.64 ? 0x794030 : 0x49566b;
-  const flat=membranes[Math.floor(variant*membranes.length)]!;
-  shell(b,home,base,y-rise,wall,pitched?roof:flat,stories,kind==="highrise"?1.65:kind==="loft"?3.7:2.7,p);
+  const flat=home.roofColor??membranes[Math.floor(variant*membranes.length)]!;
+  shell(b,home,base,y-rise,wall,pitched?roof:flat,stories,kind==="highrise"?1.65:kind==="loft"?3.7:2.7,p,true,0,home,kind);
+  const used=!pitched && rooftop(b,home,y,kind,detail,core(home),frontage(home),trim,"bay");
   if(pitched) {
     const l=w*.5+.14, inset=hip ? Math.min(w*.4,d*.33) : 0;
     for(const side of [-1,1]) {
@@ -198,7 +206,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
         b.quad(pt(i,h-.35,1.8),pt(i,h,1.8),pt(i+1,h,1.8),pt(i+1,h-.35,1.8),trim);
       }
     }
-  } else if(kind==="highrise" && h>35) {
+  } else if(!used && kind==="highrise" && h>35) {
     const size=Math.min(core(home),19);
     if (size>3) {
       const levels=r>.7 ? 3 : r>.27 ? 2 : 1;
@@ -212,7 +220,7 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
   } else if(detail && house && w>=4 && d>=6 && !home.holes) {
     // Flat Richmond and Sunset roofs have low side parapets and rooflights.
     box(0,h,-.08,w,.35,.22,wall);
-    if (variant>.33 && core(home)>1.4) {
+    if (!used && variant>.33 && core(home)>1.4) {
       b.box(home.x,y,home.z,1.4,.25,1.9,trim,f.u,f.v);
       b.box(home.x,y+.25,home.z,1.14,.13,1.64,0x67828d,f.u,f.v);
     }
@@ -221,10 +229,10 @@ export function build(b:Blocks,home:Building,base:number,style:Style,detail:numb
         tiles[Math.floor(variant*tiles.length)]!);
     }
   }
-  if(!detail || w<3 || eave<2.7) return;
+  if(!detail || w<3 || eave<2.7 || b.occupied(home.id,f.x+.78*f.v,f.z-.78*f.u)) return;
   box(0,eave-.2,.05,w+.14,.21,.42,trim);
   if(kind==="highrise" || kind==="loft") {
-    if(kind==="loft" && w>12 && d>10 && core(home)>4) {
+    if(!used && kind==="loft" && w>12 && d>10 && core(home)>4) {
       const plant=frame(b,home.x,y,home.z,f.u,f.v);
       plant.box(0,0,0,6,1.5,4,0x888885);
       for (let i=0;i<3;i++) plant.box(i*1.7-1.7,1.5,0,1.4,.42,1.4,0x424d50);

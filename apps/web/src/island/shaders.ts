@@ -874,31 +874,3 @@ void main(){
   // Parts overlap, so each pixel needs the depth of its own surface.
   float z=clamp(deep*dot(d,CD),.6,11999.);gl_FragDepth=(12000./(11999.5))*(1.-.5/z);
 }`;
-/** Entrance plates and rooftop boards share the scene depth, fog, and jitter. */
-export const signVertex = /* glsl */ `#version 300 es
-precision highp float;
-layout(location=0)in vec4 base;layout(location=1)in vec4 board;
-${lens}
-out vec3 at;out vec3 letter;
-void main(){
-  vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1);
-  vec2 axis=(p.x-.5)*board.xy*board.z;
-  float mast=board.w*4.8/board.z;
-  at=base.xyz+vec3(axis.x,p.y*(1.+mast)*board.z/4.8,axis.y);
-  letter=vec3(p.x,(1.-p.y)*(1.+mast),base.w);
-  gl_Position=see(at);
-}`;
-export const signColor = /* glsl */ `#version 300 es
-precision highp float;
-uniform highp sampler2DArray boards;uniform vec3 O;uniform float day;
-in vec3 at;in vec3 letter;layout(location=0)out vec4 color;layout(location=1)out float dist;
-void main(){
-  vec3 q=letter;if(!gl_FrontFacing)q.x=1.-q.x;
-  vec3 ink=texture(boards,q).rgb;
-  if(q.y>1.){
-    if(abs(q.x-.5)>.035)discard;
-    ink=vec3(.21,.24,.25);
-  }
-  color=vec4(ink*ink*(.86+day*.62),1.);
-  dist=length(at-O);
-}`;

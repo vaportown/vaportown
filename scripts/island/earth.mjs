@@ -83,12 +83,21 @@ async function run(width,height) {
     if (name === "Shanghai") assert.ok(counts.tallest>500 && counts.tiers>0,name);
     console.log(width,name,counts);
     assert.ok(await page.locator("#osm").isVisible());
-    if(name==="San Juan") await wait(()=>document.querySelector("#photo-credit").textContent.includes("USGS"));
+    if(name==="San Juan") {
+      await wait(()=>document.querySelector("#photo-credit").textContent.includes("USGS"));
+      const nearby=await page.evaluate(()=>window.island.region.city.world.nearby(0,0,700));
+      assert.ok(nearby.some(v=>v.use==="cafe"));
+      await click("#places");
+      await page.locator("#find-place").fill(nearby.find(v=>v.use==="cafe").name);
+      await page.locator("#region-list small").filter({hasText:"m away"}).first().waitFor();
+      await click("#list-close");
+    }
     await frame(name.toLowerCase());
     await click("#weather");
     await wait(()=>document.querySelector("#weather-menu").open &&
       /°C|unavailable/i.test(document.querySelector("#forecast-status").textContent));
     assert.ok(cells.some(([a,b])=>Math.abs(a-lat)<.15 && Math.abs(b-lon)<.15),name);
+    if(name==="San Juan")await wait(()=>!document.querySelector("#tide-status").hidden);
     const slider = page.locator("#forecast-hour");
     if (await slider.isEnabled() && Number(await slider.getAttribute("max"))>=1) {
       await slider.fill("1");
@@ -172,7 +181,8 @@ async function run(width,height) {
     await choose("San Francisco skyline",/^San Francisco skyline/);
     await wait(()=>!window.island.region.city.world && !window.island.region.city.pending);
     await frame("bay");
-    assert.equal(await page.locator("#osm").isVisible(),false);
+    assert.ok(await page.locator("#osm").isVisible());
+    assert.equal(await page.locator("#firms, #companies").count(),0);
     // A fresh coordinate link must finish loading the Bay survey before
     // the Workshop activates the regional canvas.
     if (!touch) {
@@ -190,12 +200,12 @@ async function run(width,height) {
       await frame("direct");
       await click("#globe");
       await wait(()=>document.body.matches(".globe"));
-      await page.keyboard.press("c");
+      await page.keyboard.press("m");
       await wait(()=>document.querySelector("#gazetteer").open);
-      await page.locator("#find-place").fill("Salesforce");
+      await page.locator("#find-place").fill("San Mateo Bridge");
       await page.locator("#region-list button").first().click();
       await wait(()=>!document.body.matches(".globe") && !document.querySelector("#gazetteer").open);
-      assert.ok(await page.evaluate(()=>window.island.region.controls.range<40));
+      assert.ok(await page.evaluate(()=>window.island.region.controls.range===1700));
     }
     // Earth and the Workshop both offer a random choice. Each button must
     // keep its own action when the player switches between the two maps.

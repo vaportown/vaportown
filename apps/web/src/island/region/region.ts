@@ -2,8 +2,15 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
-import { identity } from "../company-art";
-import { Buildings } from "./buildings";
+import { frontage } from "./architecture";
+import { type Venue } from "./venues";
+import { Footfall } from "./footfall";
+import { surveyCounts,surveySource } from "./counts";
+import { updateRoomLights,venueLight } from "./room-lights";
+import { localClock,openAt } from "./local-time";
+import { Tides } from "./tides";
+import { uvOffset } from "./imagery";
+import { Buildings,extendSurvey } from "./buildings";
 import { Terrain } from "./terrain";
 import { Roads } from "./roads";
 import { Controls } from "./controls";
@@ -22,7 +29,6 @@ import { Weather, cloudShader } from "./weather";
 import { Gazetteer, coordinates, fold, highlights, parsePoint, type Position, type Destination } from "./places";
 import { ecology } from "./vernacular";
 import { project, inverse } from "./coordinates";
-import { approach, type Site } from "./sites";
 
 const node=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E;
 function label(id:string,value:string) {
@@ -35,6 +41,13 @@ const visits=[
   {name:"San Francisco Bay",...project(-122.255,37.656),range:102000,height:0,pitch:1.5,yaw:0},
   {name:"Golden Gate Bridge",...project(-122.4784,37.8199),range:2320,height:82,pitch:.25,yaw:1.06},
   {name:"Bay Bridge",...project(-122.366,37.798),range:1830,height:60,pitch:.24,yaw:-.82},
+  {name:"San Mateo Bridge",...project(-122.233,37.591),range:1700,height:38,pitch:.34,yaw:.68},
+  {name:"Dumbarton Bridge",...project(-122.111,37.517),range:1570,height:24,pitch:.31,yaw:-.7},
+  {name:"Richmond San Rafael Bridge",...project(-122.43,37.934),range:2050,height:54,pitch:.39,yaw:.4},
+  {name:"Carquinez Bridge",...project(-122.226,38.061),range:1300,height:48,pitch:.35,yaw:1.06},
+  {name:"Benicia Martinez Bridge",...project(-122.122,38.039),range:1760,height:50,pitch:.32,yaw:.74},
+  {name:"Mission Bay Dog Park",...project(-122.399161,37.770678),range:62,height:1,pitch:.58,yaw:.78},
+  {name:"Coit Tower",...project(-122.40583,37.8024),range:203,height:24,pitch:.38,yaw:-.62},
   {name:"Painted Ladies",...project(-122.4327,37.77625),range:99,height:6,pitch:.39,yaw:-1.4},
   {name:"Lombard Street",...project(-122.4189,37.80213),range:165,height:4,pitch:1.08,yaw:.12},
   {name:"Transamerica Pyramid",...project(-122.402777,37.795203),range:452,height:115,pitch:.42,yaw:-.7},
@@ -51,6 +64,10 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const loadBay=()=>Promise.all([Terrain.load(),Buildings.load(),Roads.load()] as const);
   const initial=bayFirst?await loadBay():await loadRelief();
   const weather=new Weather();
+  const tides=new Tides();
+  const footfall=new Footfall();
+  let local=localClock({lat:0,lon:0},weather.time),footRevision=-1;
+  let demandTime=-1;
   const canvas=node<HTMLCanvasElement>("panorama");
   const renderer=new T.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:true,powerPreference:"high-performance"});
   const camera=new T.PerspectiveCamera(47,1,.2,20000);
@@ -85,24 +102,38 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   scene.add(sky,ambient,sun,sun.target,weather.rain,flight);
   function environment(data:Awaited<ReturnType<typeof loadBay>>|WorldMap){
     const world=data instanceof WorldMap?data:undefined;
-    const [terrain,buildings,roads]=data instanceof WorldMap?[data,data.buildings,data.roads] as const:data;
+    const [terrain,survey,roads]=data instanceof WorldMap?[data,data.buildings,data.roads] as const:data;
     const earth=new Earth(terrain,world?undefined:roads,world);
-    const city=new City(terrain,buildings,roads,seed,world);
+    const detailMap=world??new WorldMap();
+    const buildings=world?survey:extendSurvey(survey,detailMap.buildings,(x,z)=>!!district(x,z));
+    const city=new City(terrain,buildings,roads,seed,world,{
+      texture:earth.imagery.texture,anchor:earth.imagery.anchor,
+      uv:(x,z)=>uvOffset(detailMap.position(x,z),detailMap.position(0,0)),
+    },detailMap);
     const controls=new Controls(canvas,camera,terrain,roads,buildings,!!world);
     controls.active=false;
-    controls.sites=city.offices.sites;
-    const traffic=new Traffic(roads,terrain);
+    controls.deck=(x,z)=>city.deck(x,z);
+    controls.obstacle=b=>city.obstacle(b);
+    const traffic=new Traffic(roads,terrain,buildings);
+    traffic.parks=(x,z,radius)=>detailMap.parks(x,z,radius);
+    traffic.hubs=(x,z,radius)=>detailMap.nearby(x,z,radius).map(v=>{
+      const intensity=v.hours?Number(openAt(v.hours,local)):
+        v.use==="landmark"||v.use==="park"?(local.hour>=6&&local.hour<=21?1:.12):
+        venueLight(v.use,local.hour,local.weekday);
+      return {...v,intensity};
+    });
+    traffic.deck=(r,x,z)=>city.deck(x,z,r);
     const ground=(x:number,z:number)=>Math.max(0,terrain.height(x,z));
     const group=new T.Group();
     group.add(earth,city,traffic);
     if(!world) group.add(landmarks(ground));
-    return {world,ground,earth,city,traffic,controls,group,roads,buildings};
+    return {world,ground,earth,city,traffic,controls,group,roads,detailMap};
   }
   let bay=Array.isArray(initial)?environment(initial):undefined;
   let relief=Array.isArray(initial)?undefined:initial;
   let abroad=relief?environment(new WorldMap(relief)):undefined;
   let layer=(bay??abroad)!;
-  let {world,ground,earth,city,traffic,controls,group,roads,buildings}=layer;
+  let {world,ground,earth,city,traffic,controls,group,roads,detailMap}=layer;
   scene.add(group);
   let revision=-1,trip=0,loading=false;
   let lastName="",nameX=Infinity,nameZ=Infinity;
@@ -112,7 +143,7 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   let globeReady:Promise<void>|undefined;
   let again:(()=>void)|undefined;
   const status=node<HTMLButtonElement>("map-status");
-  status.onclick=()=>{if(again)again();else world?.retry();};
+  status.onclick=()=>{if(again)again();else detailMap.retry();};
   const message=(text:string,retry?:()=>void)=>{
     again=retry;
     label("map-status",text);
@@ -122,11 +153,11 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   function switchTo(target:typeof layer){
     if(layer===target)return;
     controls.active=false;
-    world?.stop();
+    detailMap.stop();tides.stop();footfall.stop();
     scene.remove(group);
     earth.stop();
     layer=target;
-    ({world,ground,earth,city,traffic,controls,group,roads,buildings}=layer);
+    ({world,ground,earth,city,traffic,controls,group,roads,detailMap}=layer);
     controls.active=opened && !globe.active;
     revision=-1;
     scene.add(group);
@@ -138,11 +169,11 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     node("earth-tools").hidden=!on;
     node("globe").setAttribute("aria-pressed",String(on));
     label("globe",on?(bay || lastName?"Return":"San Francisco"):"Globe");
-    node("osm").hidden=on || !world;
+    node("osm").hidden=on;
     node("photo-credit").hidden=true;
     if(on) {
       earth.stop();
-      world?.stop();
+      detailMap.stop();tides.stop();footfall.stop();
       loadBook();
       weather.feed.stop();
       label("locality","Earth");
@@ -202,6 +233,8 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
       setGlobe(false);
       earth.stop();
       world!.focus(p);
+      traffic.reset();
+      tides.stop();footfall.stop();
       city.refresh(true);
       destination=p;
       lastName=name || book.nearby(p)?.name || coordinates(p);
@@ -219,16 +252,13 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   const dest=node("region-list");
   function jump(x:number,z:number,range:number,y=ground(x,z)+5,yaw=-.55,pitch=.62){
     frameCount=0;
+    demandTime=-1;
     Object.assign(controls,{x,z,range,y,yaw,pitch,orbiting:false,cruising:false});
     if(list.open) list.close();
     canvas.focus({preventScroll:true});
   }
   function visit(place:typeof visits[number]){
     jump(place.x,place.z,place.range,ground(place.x,place.z)+place.height,place.yaw,place.pitch);
-  }
-  function office(s:Site){
-    const {angle,range}=approach(s,buildings,city.offices.omit);
-    jump(s.x,s.z,range,s.ground+4.5,angle,.105);
   }
   function home(){
     if(globe.active || !world) backToBay(()=>visit(visits[0]!));
@@ -255,44 +285,62 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
   node("region-pause").onclick=toggle;
   node("workshop").onclick=exit;
   const rows:HTMLButtonElement[]=[];
-  function row(title:string,sub:string,go:()=>void,icon?:string) {
+  function row(title:string,sub:string,go:()=>void) {
     const button=document.createElement("button");
     const text=document.createElement("span"),caption=document.createElement("small");
     text.append(title);
     caption.textContent=sub;
     text.append(caption);
-    if(icon) button.append(identity(icon));
     button.append(text);
     button.onclick=go;
     rows.push(button);
     dest.append(button);
   }
-  let firms=false;
+  function visitPlace(v:Venue){
+    const home=city.buildings.nearest(v.x,v.z,0)??detailMap.buildings.nearest(v.x,v.z,0);
+    if(home && v.use!=="park" && v.use!=="landmark"){
+      const road=roads.nearest(home.x,home.z,47);
+      if(road){
+        const face=frontage(home,road);
+        const range=Math.min(38,Math.max(15,road.width+8));
+        jump(face.x,face.z,range,ground(home.x,home.z)+3,Math.atan2(face.v,-face.u),.35);
+        return;
+      }
+    }
+    jump(v.x,v.z,86,ground(v.x,v.z)+6);
+  }
   function results(){
     rows.length=0;
     dest.replaceChildren();
     const q=fold(find.value);
     const match=(title:string,sub:string)=>fold(title+" "+sub).includes(q);
-    if(firms) {
-      const sorted=[...city.offices.sites].sort((a,b)=>a.o.name.localeCompare(b.o.name));
-      for(const s of sorted) {
-        const sub=s.o.address+" · "+s.o.area;
-        if(match(s.o.title,sub)) row(s.o.title,sub,()=>office(s),s.o.name);
+    const places=book.find(q);
+    const locationRow=(p:Destination)=>row(p.name,p.area+" · "+coordinates(p),()=>void travel(p,p.range,p.name));
+    const destinations=()=>{
+      for(const p of visits)if(match(p.name,"Bay Area"))
+        row(p.name,"Bay Area",()=>backToBay(()=>visit(p)));
+      for(const p of places)if(highlights.includes(p))locationRow(p);
+    };
+    // Keep typed city searches predictable. On opening the atlas surface
+    // destinations that are within walking distance of the camera first.
+    if(q)destinations();
+    if(!globe.active){
+      const {x,z}=controls;
+      const distance=(p:{x:number;z:number})=>Math.hypot(p.x-x,p.z-z);
+      const nearby=detailMap.nearby(x,z,900).filter(v=>match(v.name,v.kind+" "+v.use));
+      nearby.sort((a,b)=>distance(a)-distance(b)||a.name.localeCompare(b.name));
+      for(const v of nearby.slice(0,q?12:4)){
+        const sub=v.kind+" · "+Math.round(distance(v))+" m away"+
+          (v.hours?(openAt(v.hours,local)?" · Within mapped hours":" · Outside mapped hours"):"");
+        row(v.name,sub,()=>visitPlace(v));
       }
-    }else{
-      for(const p of visits) {
-        const sub="Bay Area";
-        if(match(p.name,sub)) row(p.name,sub,()=>backToBay(()=>visit(p)));
-      }
-      const places=book.find(q);
-      const locationRow=(p:Destination)=>row(p.name,p.area+" · "+coordinates(p),()=>void travel(p,p.range,p.name));
-      for(const p of places) if(highlights.includes(p)) locationRow(p);
-      for(const p of [...districts,...towns].sort((a,b)=>a.name.localeCompare(b.name))) {
-        const sub="inside" in p?"San Francisco":"Bay Area";
-        if(match(p.name,sub)) row(p.name,sub,()=>backToBay(()=>jump(p.x,p.z,p.style==="highrise"?480:205)));
-      }
-      for(const p of places) if(!highlights.includes(p)) locationRow(p);
     }
+    if(!q)destinations();
+    for(const p of [...districts,...towns].sort((a,b)=>a.name.localeCompare(b.name))) {
+      const sub="inside" in p?"San Francisco":"Bay Area";
+      if(match(p.name,sub)) row(p.name,sub,()=>backToBay(()=>jump(p.x,p.z,p.style==="highrise"?480:205)));
+    }
+    for(const p of places) if(!highlights.includes(p)) locationRow(p);
     node("list-empty").hidden=rows.length>0;
     dest.scrollTop=0;
   }
@@ -301,31 +349,28 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     label("index-state","Loading city names…");
     void book.load().then(()=>{
       node("index-state").hidden=true;
-      if(list.open&&!firms&&find.value)results();
+      if(list.open&&find.value)results();
     }).catch(()=>label("index-state","City list unavailable. Enter coordinates or reopen the atlas to retry."));
   }
-  function search(companies:boolean) {
+  function search() {
     if(list.open)return;
-    firms=companies;
     find.value="";
-    label("list-title",companies?"Companies":"World atlas");
-    find.placeholder=companies?"Company, city, or street":"City, landmark, or latitude, longitude";
-    node("index-state").hidden=companies||!!book.entries.length;
-    if(!companies)loadBook();
+    label("list-title","World atlas");
+    find.placeholder=globe.active?"City, landmark, or coordinates":"City, landmark, nearby place, or coordinates";
+    node("index-state").hidden=!!book.entries.length;
+    loadBook();
     results();
     list.showModal();
     if(!matchMedia("(pointer:coarse)").matches) find.focus();
   }
   find.oninput=results;
   find.onkeydown=e=>{if(e.key==="Enter") rows[0]?.click();};
-  node("places").onclick=()=>search(false);
-  node("firms").onclick=()=>world||globe.active?backToBay(()=>{visit(visits[0]!);search(true);}):search(true);
+  node("places").onclick=search;
   node("list-close").onclick=()=>list.close();
   document.addEventListener("keydown",e=>{
     if(!opened || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     const key=e.key.toLowerCase();
-    if(key==="c") node("firms").click();
-    if(key==="m") search(false);
+    if(key==="m") search();
     if(key===" " && !globe.active && e.target===canvas){e.preventDefault();toggle();}
   });
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();exit();});
@@ -336,14 +381,14 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     controls.active=on && !globe.active;
     document.body.classList.toggle("globe",on && globe.active);
     if(!on){
-      trip++;loading=false;message("");earth.stop();world?.stop();weather.feed.stop();globe.suspend();
+      trip++;loading=false;message("");earth.stop();detailMap.stop();tides.stop();footfall.stop();weather.feed.stop();globe.suspend();
       for(const id of ["weather-menu","source-menu"])node<HTMLDialogElement>(id).close();
     }
     document.body.classList.toggle("regional",on);
     node("region").hidden=!on;
     if(on) canvas.focus({preventScroll:true});
   }
-  const retryMap=()=>{world?.retry();message("");};
+  const retryMap=()=>{detailMap.retry();message("");};
   function info() {
     const {x,z,range,cruising,orbiting}=controls;
     label("photo-credit",earth.imagery.credit);
@@ -400,17 +445,35 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
       void travel(p,range).then(()=>Object.assign(controls,{yaw,pitch}));
       return;
     }
+    detailMap.update(x,z,range);
+    if(revision!==detailMap.revision){
+      revision=detailMap.revision;
+      if(world)earth.reset();
+      city.refresh();traffic.invalidate();
+      if(list.open)results();
+    }
     if(world){
-      world.update(x,z,range);
-      if(revision!==world.revision){
-        revision=world.revision;
-        earth.reset();city.refresh();traffic.reset();
-      }
       const kind=ecology(p.lon,p.lat);
       earth.climate.value.set(kind==="arid"?1:kind==="tropical"?-.88:kind==="boreal"?-.32:0,
         kind==="polar"?-350:5400-54*Math.abs(p.lat),1);
     }
     if(!document.hidden)weather.update(p,camera,range,playing()?dt:0);
+    local=localClock(p,weather.time);
+    updateRoomLights(local.hour,local.weekday);
+    city.setTime(local);
+    if(range<1300)footfall.update(p,weather.time);
+    else if(footfall.description)footfall.stop();
+    const slot=local.weekday*1440+Math.floor(local.hour*60);
+    if(footRevision!==footfall.revision||slot!==demandTime||(range<1300&&traffic.moved(x,z))){
+      const obs=footfall.counts.length?footfall.counts:surveyCounts(p,local.hour,local.weekday);
+      traffic.counters=obs.map(o=>({...detailMap.projection(o.lon,o.lat),rate:o.perMinute}))
+        .filter(q=>(x-q.x)**2+(z-q.z)**2<600**2);
+      if(footRevision!==footfall.revision||Math.abs(slot-demandTime)>5)traffic.demandChanged();
+      footRevision=footfall.revision;demandTime=slot;
+      const source=surveySource(p);
+      label("clock-status",local.time+" · "+local.zone.replaceAll("_"," "));
+      label("activity-status",footfall.description || (traffic.counters.length?source:"") || "Pedestrian activity estimated from nearby places and local time");
+    }
     const conditions=weather.current;
     const fog=conditions?.fogAmount??0;
     const night=lighting(p,weather.time,conditions?.cloudCover??.2,direction,sun,ambient,horizon);
@@ -430,12 +493,15 @@ export async function region(seed:number, playing:()=>boolean,toggle:()=>void,ex
     sun.castShadow=range<2500 && direction.y>.02;
     (scene.fog as T.FogExp2).color.copy(horizon);
     (scene.fog as T.FogExp2).density=(1+fog*5)/Math.max(2200,range*2.15);
-    earth.update(x,z,range,direction,night,elapsed);
+    const tide=tides.update(p,weather.time,dt);
+    label("tide-status",tides.description);
+    node("tide-status").hidden=!tides.description;
+    earth.update(x,z,range,direction,night,elapsed,tide);
     city.update(x,z,range);
     updateRoofMap(city,x,z,range,night);
-    traffic.update(x,z,range,elapsed,night);
+    traffic.update(x,z,range,elapsed,night,city.terraces,conditions?.rainAmount??0);
     if(frameCount++%4===0) info();
-    flight.update(x,z,range,elapsed,city,conditions,night);
+    flight.update(x,z,range,elapsed,city,conditions,night,tide);
     renderer.render(scene,camera);
   }
   if(start)await travel(start);

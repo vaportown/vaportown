@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
+import type { Building } from "./buildings";
+import { Neighbors } from "./facades";
 import { buildingSurface, grain, materialFunctions, materialVaryings } from "./building-material";
 import { roadSurface } from "./road-material";
 import { leafSurface } from "./botany";
+import { roomUniforms, roomVertex } from "./room-lights";
 import { roofUniforms } from "./roof-map";
 
 export type Point = [number,number,number];
@@ -16,16 +19,63 @@ function rgb(ink:number) {
 
 // Metre-space facade coordinates. The fragment footprint fades out the
 // mullions, then the panes, before either becomes smaller than a pixel.
-export function masonry() {
+export type RoofSurvey={
+  uv:(x:number,z:number)=>{u:number;v:number};
+  texture:T.IUniform<T.Texture|null>;
+  anchor:T.IUniform<T.Vector3>;
+};
+
+export function masonry(survey?:RoofSurvey) {
   const mat = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  mat.customProgramCacheKey=()=>survey?"survey":"palette";
   mat.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms,roofUniforms,{grain});
-    shader.vertexShader=materialVaryings+"attribute float rows;\n"+shader.vertexShader.replace("#include <uv_vertex>",`
+    if(survey) {
+      shader.uniforms.photoMap=survey.texture;
+      shader.uniforms.photoAnchor=survey.anchor;
+      shader.vertexShader=`
+        attribute vec3 roofSample;
+        uniform sampler2D photoMap;
+        uniform vec3 photoAnchor;
+        varying vec4 roofPaint;
+        `+shader.vertexShader.replace("#include <color_vertex>",`
+        #include <color_vertex>
+        roofPaint=vec4(0.);
+        if(roofSample.z>0. && photoAnchor.z>0.) {
+          vec2 p=(roofSample.xy-photoAnchor.xy)*photoAnchor.z;
+          float edge=min(min(p.x,p.y),min(1.-p.x,1.-p.y));
+          float radius=roofSample.z*photoAnchor.z;
+          if(edge>.001 && radius>.00034) {
+            // Sample the same inscribed patch for every vertex on a building.
+            // Reject unfilled tiles, tree cover, and deep shadows.
+            vec2 d=vec2(min(radius,.0026),0.);
+            vec4 sampleColor=(textureLod(photoMap,p,0.)*2.+textureLod(photoMap,p+d,0.)+
+              textureLod(photoMap,p-d,0.)+textureLod(photoMap,p+d.yx,0.)+textureLod(photoMap,p-d.yx,0.))/6.;
+            vec3 rgb=sampleColor.rgb;
+            float value=dot(rgb,vec3(.25,.6,.15));
+            float weight=smoothstep(.004,.105,edge)*smoothstep(.93,1.,sampleColor.a)*
+              smoothstep(.012,.09,value)*smoothstep(.00034,.0015,radius)*
+              (1.-smoothstep(.006,.056,rgb.g-max(rgb.r,rgb.b)));
+            roofPaint=vec4(clamp(rgb*1.17,.035,.93),weight);
+          }
+        }`);
+      shader.fragmentShader="varying vec4 roofPaint;\n"+shader.fragmentShader.replace("#include <color_fragment>",`
+        #include <color_fragment>
+        if(roofPaint.a>0.) {
+          // Orthophotos mostly see roofs. Let them steer the wall value
+          // slightly while retaining each regional facade material.
+          float amount=finish<-.5?.84:.14;
+          diffuseColor.rgb=mix(diffuseColor.rgb,roofPaint.rgb,amount*roofPaint.a);
+        }`);
+    }
+    Object.assign(shader.uniforms,roofUniforms,roomUniforms,{grain});
+    shader.vertexShader=materialVaryings+roomVertex+"attribute float rows;\n"+shader.vertexShader.replace("#include <uv_vertex>",`
       #include <uv_vertex>
       sitePosition=(modelMatrix*vec4(position,1.)).xyz;
       float code=fract(abs(rows))*16.;
       storeys=uv.x>=0. ? floor(abs(rows)) : rows;
       lampSeed=fract(code)*256.;
+      floorSchedule=lightingSchedule(roomCode);
+      roomType=mod(roomCode,4.);
       finish=rows<0. ? floor(code) : rows<1. ? -1.-rows*2. : 0.;
       faceUV=uv;`);
     shader.fragmentShader=materialVaryings+materialFunctions+shader.fragmentShader.replace("#include <normal_fragment_maps>",`
@@ -39,8 +89,34 @@ export function masonry() {
 
 // One indexed mesh per tile, including detail. A shared material avoids
 // allocating textures or shader programs for individual homes.
+export interface Terrace {
+  x:number; y:number; z:number; u:number; v:number; radius:number; seed:number;
+}
+
 export class Blocks {
+  survey?:RoofSurvey|undefined;
+  private samples:number[]=[];
+  private sampleU=0;
+  private sampleV=0;
+  private roofSpan=0;
+  private wallSpan=0;
+  private lighting=0;
+  private codes:number[]=[];
+  paint(home:Building,radius:number,lighting=0) {
+    this.lighting=lighting;
+    this.wallSpan=this.roofSpan=0;
+    if(!this.survey || radius<1.8)return;
+    const {u,v}=this.survey.uv(home.x,home.z);
+    this.sampleU=u;this.sampleV=v;
+    const span=Math.abs(this.survey.uv(home.x+Math.min(8,radius*.53),home.z).u-u);
+    if(home.roofColor===undefined)this.roofSpan=span;
+    if(home.wallColor===undefined)this.wallSpan=span;
+  }
   leaves=false;
+  readonly terraces:Terrace[]=[];
+  private contacts?:Neighbors;
+  set neighbors(footprints:readonly Building[]){ this.contacts=new Neighbors(footprints); }
+  occupied(owner:number,x:number,z:number){ return this.contacts?.occupied(owner,x,z)??false; }
   private p:number[]=[];
   private c:number[]=[];
   private uv:number[]=[];
@@ -49,9 +125,12 @@ export class Blocks {
   private vertex(p:Point,ink:number,u=-1,v=0,floors=1) {
     if (this.leaves) u=-2;
     const c=rgb(ink);
+    if(this.survey) this.samples.push(this.sampleU,this.sampleV,
+      floors===0 || floors===.5 ? this.roofSpan : u>=0 ? this.wallSpan : 0);
     this.p.push(...p);
     this.c.push(c.r,c.g,c.b);
     this.rows.push(floors);
+    this.codes.push(u>=0 && Math.abs(floors)>=1 ? this.lighting : 0);
     this.uv.push(u,v);
   }
   triangle(a:Point,b:Point,c:Point,ink:number) {
@@ -109,6 +188,8 @@ export class Blocks {
     geo.setAttribute("color",new T.Float32BufferAttribute(this.c,3));
     geo.setAttribute("uv",new T.Float32BufferAttribute(this.uv,2));
     geo.setAttribute("rows",new T.Float32BufferAttribute(this.rows,1));
+    geo.setAttribute("roomCode",new T.Uint16BufferAttribute(this.codes,1));
+    if(this.survey) geo.setAttribute("roofSample",new T.Float32BufferAttribute(this.samples,3));
     geo.setIndex(this.index);
     geo.computeVertexNormals();
     return geo;

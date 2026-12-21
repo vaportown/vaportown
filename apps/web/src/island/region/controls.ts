@@ -28,7 +28,8 @@ export class Controls {
   yaw=0;
   pitch=0.52;
   private orbit=false;
-  sites: readonly {home: Building}[]=[];
+  deck?: (x:number,z:number)=>number|undefined;
+  obstacle?:(building:Building)=>number;
   private base=0;
   private lift=0;
   private following=false;
@@ -179,8 +180,9 @@ export class Controls {
     this.following=true;
   }
   private ground(x: number,z: number) {
-    if(this.global) return Math.max(0,this.terrain.height(x,z));
-    return Math.max(0,this.terrain.height(x,z),deckHeight("Golden Gate Bridge",x,z)??0,deckHeight("Bay Bridge",x,z)??0);
+    const floor=Math.max(0,this.terrain.height(x,z),this.deck?.(x,z)??0);
+    if(this.global)return floor;
+    return Math.max(floor,deckHeight("Golden Gate Bridge",x,z)??0,deckHeight("Bay Bridge",x,z)??0);
   }
   private center(e: PointerEvent) {
     const rect=this.canvas.getBoundingClientRect();
@@ -285,22 +287,18 @@ export class Controls {
   }
 
   private clearance(x: number,z: number) {
-    // A chosen office view looks across the street at the first-storey
-    // placard. Keep its requested elevation until the user starts moving.
-    if (!this.global && !this.following && !this.cruising && !this.orbiting) return Math.max(0,this.terrain.height(x,z))+1.5;
     let floor=this.ground(x,z)+4;
     const margin=this.cruising ? 60 : 12;
     const include=(b: Building)=>{
       if (x<b.minX-margin || z<b.minZ-margin || x>b.maxX+margin || z>b.maxZ+margin) return;
       const d=Math.sqrt(distanceSquared(b,x,z));
       if (d>=margin) return;
-      const height=!this.global && b.id===687 ? 259 : b.height;
+      const height=!this.global && b.id===687 ? 259 : this.obstacle?.(b)??b.height;
       const t=clamp((margin-d)/(margin-2),0,1);
       floor=Math.max(floor,this.terrain.height(b.x,b.z)+height*t*t*(3-2*t)+4);
     };
     if ((this.global?0:this.base)+this.range*Math.sin(this.elevation())<670) {
       for (const b of this.buildings.query(x-margin,z-margin,x+margin,z+margin)) include(b);
-      for (const site of this.sites) include(site.home);
     }
     return floor;
   }

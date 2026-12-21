@@ -17,6 +17,11 @@ export const highlights: Destination[] = [
   {name:"Cape Town",area:"City Bowl · South Africa",lat:-33.9225,lon:18.4208,range:820},
   {name:"Sydney",area:"Circular Quay · Australia",lat:-33.862,lon:151.21,range:880},
   {name:"Reykjavík",area:"Iceland",lat:64.1456,lon:-21.9293,range:400},
+  {name:"Brooklyn Bridge",area:"New York · United States",lat:40.70569,lon:-73.99634,range:1280},
+  {name:"Manhattan Bridge",area:"New York · United States",lat:40.70696,lon:-73.99046,range:1290},
+  {name:"Eiffel Tower",area:"Paris · France",lat:48.85826,lon:2.2945,range:935},
+  {name:"Oriental Pearl Tower",area:"Shanghai · China",lat:31.241937,lon:121.495166,range:1280},
+  {name:"Melbourne",area:"Bourke Street · Australia",lat:-37.81367,lon:144.9648,range:184},
   {name:"Everest",area:"Himalayas",lat:27.9881,lon:86.925,range:8300},
   {name:"South Pole",area:"Antarctica",lat:-90,lon:0,range:22000},
 ];

@@ -119,13 +119,15 @@ test("distant towers keep the same window divisions and finishes as the street v
     bays.add(near.getAttribute("uv").getX(2));
     near.dispose(); far.dispose();
   }
-  assert.deepEqual(finishes,new Set([3,4,5,6]));
+  assert.deepEqual(finishes,new Set([3,4,5,6,11,13]));
   assert.ok(lampSeeds.size>24);
   assert.ok(bays.size>=4);
 
   const blocks=new Blocks();
   build(blocks,rectangle(44,0,0,16,15,60),0,"highrise",2);
   const sf=blocks.geometry();
-  assert.ok(sf.getAttribute("rows").array.every(row=>row>=0));
+  const rows=sf.getAttribute("rows").array;
+  assert.ok(rows.some(row=>row<0));
+  for(const row of rows)if(row<0) assert.ok(finishes.has(Math.floor((-row%1)*16)));
   sf.dispose();
 });

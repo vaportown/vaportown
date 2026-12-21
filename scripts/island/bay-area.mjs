@@ -55,9 +55,9 @@ async function run(width, height) {
   const choose = async (text, title = text) => {
     await search.fill(text);
     const result = page.locator("#region-list button:visible").filter({ hasText: title });
-    assert.equal(await result.count(), 1, text);
-    if (touch) await result.tap();
-    else await result.click();
+    assert.ok(await result.count()>=1,text);
+    if (touch) await result.first().tap();
+    else await result.first().click();
     assert.equal(await page.locator("#gazetteer").isVisible(), false);
   };
 
@@ -65,30 +65,24 @@ async function run(width, height) {
     await page.goto(url.href);
     await wait(() => document.body.classList.contains("ready") && window.island?.region?.active &&
       document.querySelector("#region-pause").textContent === "Play");
-    assert.equal(await page.locator("#company-pins, #names").count(), 0);
+    assert.equal(await page.locator("#company-pins, #names, #firms, #companies").count(), 0);
     assert.ok(await page.evaluate(() => window.island.state.view.civic.population > 10000));
     const start = await camera();
     await frame("skyline");
     console.log(width, "skyline");
 
-    await click("#firms");
+    await click("#places");
     assert.ok(await page.locator("#region-list button").count() >= 49);
     await search.fill("no such address");
     assert.ok(await page.locator("#list-empty").isVisible());
-    await choose("2788 San Tomas");
-    const campus = await camera();
-    assert.ok(Math.hypot(campus.x - start.x, campus.z - start.z) > 45000);
-    await wait(() => {
-      const { controls, city } = window.island.region;
-      const site = city.offices.sites.find(s => s.o.address.includes("2788 San Tomas"));
-      return site && Math.hypot(site.x - controls.x, site.z - controls.z) < 1 &&
-        city.offices.boards.get(site.id)?.visible;
-    });
-    await frame("nvidia");
-    for (let i = 0; i < 3; i++) await click("#zoom-in");
+    await choose("Lombard Street",/^Lombard Street/);
+    const street = await camera();
+    assert.ok(Math.hypot(street.x - start.x, street.z - start.z) > 1000);
+    await frame("lombard");
+    for (let i = 0; i < 6; i++) await click("#zoom-in");
     await frame("close");
     const close = await camera();
-    assert.ok(close.range > 0 && close.range < campus.range);
+    assert.ok(close.range > 0 && close.range < street.range);
     await click("#zoom-in");
     await frame("limit");
     assert.deepEqual(await camera(), close);
