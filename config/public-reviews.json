@@ -87,7 +87,7 @@
     "assessment": "supported",
     "date": "2026-12-21",
     "evidence": "The ClawHub guide tells readers to diff ClawHub's SKILL.md with the copy that vapor-browser skill prints, on the Mac that runs Vapor Browser, and to install that copy on the gateway to stay on their release. On 2026-12-21 the output of vapor-browser skill from Browser 0.13.29 matched the v0.13.29 SKILL.md byte for byte. The pinned v0.12.7 source prints VaporSkillDocument.markdown for the skill command. The 0.13.29 help lists health, profiles, skill, and serve, with --max-tabs and --idle-ttl on serve. The claim's text and sources are unchanged, and its pinned sources still resolve. Profile tab counts and the tab and idle defaults weren't rechecked.",
-    "fingerprint": "0a4eec556f4e226dda4691837bac0373a4e40332f5bbbbc8b5750af457d1f1ac"
+    "fingerprint": "6d98bb9d3bcedd03960e9f8343c0ad4d44148334b6d81c38d99915f51b7d73f7"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -1394,8 +1394,8 @@
   "tools.skills": {
     "assessment": "supported",
     "date": "2026-12-21",
-    "evidence": "On 2026-12-21 npm run seo:listings passed for all seven skills on Skills.sh and ClawHub, and each served SKILL.md matches main. The vaportown publisher holds vapor, vapor-browser, and vapor-trail 1.0.0, moved from hraness with their history, plus vlint 1.0.1, maintain-content 1.0.0, vapor-music 1.0.1, and vapor-design-vocab 1.0.0. Plain clawhub inspect @vaportown/vapor-browser printed owner @vaportown and version 1.0.0, while the latest Browser release is 0.13.31, so ClawHub numbers its own versions. On a Mac with Browser 0.13.29, the guide's diff printed one changed line, and nothing when the v0.13.31 SKILL.md replaced vapor-browser skill. OpenClaw's skills page says ClawHub installs go to the workspace skills directory and documents installing a local skill directory, which the guide links. Project installs of vapor, vapor-browser, and vapor-trail from GitHub and from ClawHub into empty directories copied files identical to main. With Vapor CLI 0.7.84, vapor --version, vapor daemon status, and vapor harness status succeeded, and a missing Mission ID returned HTTP 404. The empty-pool case and an OpenClaw install of a printed copy weren't run. clawhub.ai/vaportown/skills/ra-ui redirects to vlint, and the hraness API records for ra-ui and the three moved skills return 404.",
-    "fingerprint": "e4cf3b32898b8a055102613662c0731bc420568e732e9dec56979c4fc8f33d6c"
+    "evidence": "On 2026-12-21 npm run seo:listings passed for all seven skills on Skills.sh and ClawHub, and each served SKILL.md matches main. The vaportown publisher holds vapor, vapor-browser, and vapor-trail 1.0.0, moved from hraness with their history, plus vlint 1.0.1, maintain-content 1.0.0, vapor-music 1.0.1, and vapor-design-vocab 1.0.0. Plain clawhub inspect @vaportown/vapor-browser printed owner @vaportown and version 1.0.0, while the latest Browser release is 0.13.31, so ClawHub numbers its own versions. On a Mac with Browser 0.13.29, the guide's diff printed one changed line, and nothing when the v0.13.31 SKILL.md replaced vapor-browser skill. OpenClaw's skills page says ClawHub installs go to the workspace skills directory and documents installing a local skill directory with SKILL.md at its root, refreshed by reinstalling, which the guide links. Project installs of vapor, vapor-browser, and vapor-trail from GitHub and from ClawHub into empty directories copied files identical to main. With Vapor CLI 0.7.84, vapor --version, vapor daemon status, and vapor harness status succeeded, and a missing Mission ID returned HTTP 404. The empty-pool case and an OpenClaw install of a printed copy weren't run. clawhub.ai/vaportown/skills/ra-ui redirects to vlint, and the hraness API records for ra-ui and the three moved skills return 404.",
+    "fingerprint": "b4c875d4a8fcd48e982af3efbeb90d8d45516a2c6da39c85d13b11473d6e747c"
   },
   "tools.spec": {
     "assessment": "supported",
