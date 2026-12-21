@@ -119,3 +119,5 @@ export class Roads {
     return best;
   }
 }
+
+export type RoadsSource = Pick<Roads, "query" | "nearest">;

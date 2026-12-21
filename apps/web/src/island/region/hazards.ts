@@ -5,6 +5,7 @@ import R from "@dimforge/rapier3d-compat";
 import type { Lot } from "./blocks";
 import { design, frontage } from "./architecture";
 import { hash } from "./districts";
+import type { LocalWeatherInput } from "@vaportown/seascape/local-weather";
 import type { Incident } from "./response";
 
 export type Hazard = Incident["kind"];
@@ -43,12 +44,16 @@ export class Disaster implements Incident {
   cascades=0;
   rebuilt=0;
   impacts=0;
-  private readonly wind:number;
+  readonly wind:number;
+  private readonly wet:number;
   private readonly pairs:{a:Structure;b:Structure;transfer:number}[]=[];
   constructor(readonly kind:Hazard,readonly x:number,readonly z:number,
-    readonly groundAt:(x:number,z:number)=>number,sites:Structure[],seed:number) {
+    readonly groundAt:(x:number,z:number)=>number,sites:Structure[],seed:number,weather?:LocalWeatherInput|null) {
     this.ground=groundAt(x,z);
-    this.wind=hash(x,z,seed)*Math.PI*2;
+    // Weather reports the bearing the air comes from. +z points south.
+    this.wind=kind==="wildfire" && weather && weather.windSpeedMps>.3 ? (90+weather.windFromDeg)*Math.PI/180 : hash(x,z,seed)*Math.PI*2;
+    this.wet=Math.max(weather?.rainAmount??0,weather?.snowAmount??0);
+    const advection=weather?Math.min(.38,.035*weather.windSpeedMps):.3;
     this.sites=sites;
     this.world.timestep=step;
     const grid=64, span=640, heights=new Float32Array((grid+1)**2);
@@ -70,7 +75,7 @@ export class Disaster implements Incident {
         const gap=Math.max(0,d-.4*(Math.min(a.w,a.d)+Math.min(b.w,b.d)));
         if(gap>32) continue;
         const downwind=(dx*Math.cos(this.wind)+dz*Math.sin(this.wind))/Math.max(1,d);
-        this.pairs.push({a,b,transfer:(.42+.3*downwind)*Math.exp(-.1*gap)});
+        this.pairs.push({a,b,transfer:(.42+advection*downwind)*Math.exp(-.1*gap)*(1-.73*this.wet)});
       }
     }
   }
@@ -128,7 +133,7 @@ export class Disaster implements Incident {
       const vulnerability=(a.timber?1:.7)*(1-.72*(1-attenuation))/(1+a.h*.012);
       a.damage+=step*(load/560000+.021*depth)*vulnerability/a.strength;
     } else if(this.kind==="wildfire") {
-      a.heat=Math.max(0,Math.min(1,a.heat+step*(t>12?-.6:a.heat>.4?.3:-.014)));
+      a.heat=Math.max(0,Math.min(1,a.heat+step*(t>12?-.6:a.heat>.4?.3-.45*this.wet:-.014)));
       a.damage+=step*Math.max(0,a.heat-.34)*(a.timber?.58:.32)/a.strength;
     }
   }
@@ -137,7 +142,7 @@ export class Disaster implements Incident {
     this.time+=step;
     if(this.kind==="flood") {
       const pulse=Math.min(1,this.time/5,(17-this.time)/7);
-      this.water=pulse>0?this.ground-1.6+6.6*pulse:-10;
+      this.water=pulse>0?this.ground-1.6+(6.6+this.wet)*pulse:-10;
     }
     if(this.time<12) for(const {a,b,transfer} of this.pairs) {
       if(a.heat>.5 && b.phase==="standing")

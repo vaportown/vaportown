@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as THREE from "three";
+import type { WorldMap } from "./stream";
 import { density, district } from "./districts";
-import type { Roads } from "./roads";
-import type { Terrain } from "./terrain";
+import type { RoadsSource as Roads } from "./roads";
+import type { TerrainSource as Terrain } from "./terrain";
 
 // Concentric square meshes. Each ring doubles the cell size and only moves
 // by whole groups of eight cells. This keeps samples fixed as the eye moves.
@@ -53,7 +54,9 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
     this.receiveShadow = true;
   }
 
-  move(terrain: Terrain, cx: number, cz: number, index: THREE.BufferAttribute, urban: Uint8Array) {
+  reset(){this.cx=NaN;}
+
+  move(terrain: Terrain, cx: number, cz: number, index: THREE.BufferAttribute, urban: Uint8Array,world?:WorldMap) {
     if (this.cx === cx && this.cz === cz) {
       this.geometry.setIndex(index);
       return;
@@ -66,6 +69,7 @@ class Ring extends THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> {
         const x = cx + col * this.spacing;
         const h = terrain.height(x, z);
         this.positions.setXYZ(i, x, h, z);
+        if(world){this.cover.setX(i,world.cover(x,z));continue;}
         // District lookup is shared across rings and independent of view.
         let value = 0;
         if (h > 0) {
@@ -249,16 +253,47 @@ class Survey {
   }
 }
 
-function ground(survey: Survey) {
+// Sample the street-scale water polygons per fragment. Sampling them only
+// at terrain vertices makes triangular steps along both banks of a river.
+class Shore {
+  constructor(readonly wide=false){}
+  readonly texture={value:null as THREE.CanvasTexture|null};
+  readonly anchor={value:new THREE.Vector3(0,0,0)};
+  private version=-1;
+  update(world:WorldMap,x:number,z:number){
+    const size=this.wide?world.chartSpan:4608,step=size/6;
+    const west=Math.floor(x/step)*step-step*2.5,north=Math.floor(z/step)*step-step*2.5;
+    const version=this.wide?world.chartVersion:world.revision;
+    const p=this.anchor.value;
+    if(this.version===version && p.x===west && p.y===north) return;
+    this.version=version;
+    if(!this.texture.value){
+      const canvas=document.createElement("canvas");
+      canvas.width=canvas.height=2048;
+      this.texture.value=new THREE.CanvasTexture(canvas);
+      this.texture.value.flipY=false;
+    }
+    this.anchor.value.set(west,north,1/size);
+    world.drawWater(this.texture.value.image.getContext("2d")!,west,north,size,this.wide);
+    this.texture.value.needsUpdate=true;
+  }
+}
+function ground(survey: Survey, climate:THREE.IUniform<THREE.Vector3>,shore:Shore,chart:Shore,time:THREE.IUniform<number>) {
   const material = new THREE.MeshLambertMaterial();
   material.onBeforeCompile = shader => {
+    shader.uniforms.climate=climate;
+    shader.uniforms.waterTiles=shore.texture;
+    shader.uniforms.waterAnchor=shore.anchor;
+    shader.uniforms.waterTime=time;
+    shader.uniforms.chartTiles=chart.texture;
+    shader.uniforms.chartAnchor=chart.anchor;
     shader.vertexShader = "attribute float cover; varying vec4 vGround; varying vec3 vSlope;\n" +
       shader.vertexShader.replace("#include <begin_vertex>", `
         #include <begin_vertex>
         vGround = vec4(position, cover);
         vSlope = normal;
       `);
-    shader.fragmentShader = "varying vec4 vGround; varying vec3 vSlope;\n" +
+    shader.fragmentShader = "uniform sampler2D waterTiles,chartTiles; uniform vec3 waterAnchor,chartAnchor,climate; uniform float waterTime; varying vec4 vGround; varying vec3 vSlope;\n" +
       shader.fragmentShader.replace("#include <color_fragment>", `
         vec2 p = vGround.xz;
         float h = vGround.y;
@@ -267,6 +302,8 @@ function ground(survey: Survey) {
           .18 * field(p / 37.) - .48 * vSlope.z - .26 * vSlope.x;
         float gold = smoothstep(.33, .65, .95 - wet + .16 * smoothstep(8000., 50000., p.x));
         vec3 grass = mix(vec3(.078,.175,.093), vec3(.55,.393,.157), gold);
+        grass = mix(grass,vec3(.032,.18,.076)*(.78+wet),max(0.,-climate.x));
+        grass = mix(grass,vec3(.62,.398,.196)*(.81+.36*wet),max(0.,climate.x));
         vec3 rock = vec3(.31,.258,.215);
         vec3 soil = mix(grass, rock, 1. - smoothstep(.62,.88,vSlope.y));
         vec3 shore = mix(vec3(.64,.52,.34),vec3(.215,.275,.127),field(p/320.));
@@ -275,7 +312,7 @@ function ground(survey: Survey) {
         // surveyed corners on Scott, Fulton, Steiner, and Hayes.
         vec2 local = mat2(.9873,.1597,-.1597,.9873) * (p - vec2(-3054.25,2624.75));
         vec2 edge = abs(local) - vec2(139.,97.);
-        float alamo = 1. - smoothstep(-2.,1.,max(edge.x,edge.y));
+        float alamo = (1.-climate.z)*(1. - smoothstep(-2.,1.,max(edge.x,edge.y)));
         float vegetation = .63*field(p/22.)+.37*field(p/9.);
         float yard = smoothstep(.43,.67,vegetation) * (1. - smoothstep(.54,.99,vGround.w));
         vec3 lawn = mix(vec3(.057,.155,.06), vec3(.26,.398,.12),vegetation);
@@ -287,6 +324,25 @@ function ground(survey: Survey) {
         float walk = min(border,abs(local.y-.45*local.x-12.*sin(.028*local.x)));
         float path = (1.-smoothstep(1.,2.2,walk)) * (1.-smoothstep(1.5,7.,length(fwidth(p))));
         land = mix(land,mix(lawn,vec3(.61,.512,.367),path),alamo);
+        float snow = smoothstep(climate.y-160.,climate.y+200.,h+94.*(wet-.5));
+        land = mix(land,vec3(.81,.88,.95),snow*smoothstep(.49,.88,vSlope.y));
+        if(chartAnchor.z>0.){
+          vec2 uv=(p-chartAnchor.xy)*chartAnchor.z;
+          float border=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
+          vec4 survey=texture2D(chartTiles,uv);
+          float transition=waterAnchor.z>0.?smoothstep(1350.,1860.,length(p-cameraPosition.xz)):1.;
+          float alpha=smoothstep(0.,.055,border)*transition*survey.a;
+          land=mix(land,vec3(.025,.164,.199),alpha*survey.b);
+          land=mix(land,vec3(.46,.43,.39),alpha*survey.r);
+        }
+        if(waterAnchor.z>0.){
+          vec2 st=(p-waterAnchor.xy)*waterAnchor.z;
+          float edge=min(min(st.x,st.y),min(1.-st.x,1.-st.y));
+          float water=texture2D(waterTiles,st).a*smoothstep(0.,.04,edge);
+          float ripples=field(p*vec2(.068,.21)+vec2(waterTime*.1,waterTime*.23));
+          vec3 river=mix(vec3(.017,.118,.166),vec3(.037,.219,.236),ripples);
+          land=mix(land,river,smoothstep(.18,.72,water));
+        }
         float detail = 1. - smoothstep(.25,2.,length(fwidth(p)));
         float grain = detail * (field(p / 1.8) - .5);
         diffuseColor.rgb *= land * (.86 + .28 * field(p / 21.) + .14 * grain);
@@ -340,10 +396,14 @@ export class Earth extends THREE.Group {
 
   private readonly survey: Survey;
 
-  constructor(private readonly terrain: Terrain, roads?: Roads) {
+  private shore=new Shore();
+  private chart=new Shore(true);
+  readonly climate={value:new THREE.Vector3(0,4500,0)};
+  reset(){for(const r of this.rings) r.reset();}
+  constructor(private readonly terrain: Terrain, roads?: Roads,private world?:WorldMap) {
     super();
     this.survey = new Survey(terrain,roads);
-    const material = ground(this.survey);
+    const material = ground(this.survey,this.climate,this.shore,this.chart,this.time);
     for (let spacing = 2.5; spacing <= 5120; spacing *= 2) {
       const ring = new Ring(spacing, material);
       this.rings.push(ring);
@@ -356,6 +416,11 @@ export class Earth extends THREE.Group {
 
   update(x: number, z: number, range: number) {
     this.survey.update(range);
+    if(this.world){
+      if(range<4200) this.shore.update(this.world,x,z);
+      else this.shore.anchor.value.set(0,0,0);
+      this.chart.update(this.world,x,z);
+    }
     this.time.value = performance.now() / 1000;
     let solid = true;
     for (const ring of this.rings) {
@@ -373,7 +438,7 @@ export class Earth extends THREE.Group {
         index = topology(dx, dz, solid);
         this.indices.set(key, index);
       }
-      ring.move(this.terrain, cx, cz, index, this.urban);
+      ring.move(this.terrain, cx, cz, index, this.urban,this.world);
       solid = false;
     }
   }

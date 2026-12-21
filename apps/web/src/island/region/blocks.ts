@@ -7,10 +7,12 @@ import { build, foot, frontage, rectangle } from "./architecture";
 import { density, district, town, hash, type Style } from "./districts";
 import { street } from "./streets";
 import { gardens } from "./gardens";
+import { buildLocal, ecology, localStyle } from "./vernacular";
+import type { WorldMap } from "./stream";
 import { Offices } from "./sites";
-import type { Buildings, Building } from "./buildings";
-import type { Road, Roads } from "./roads";
-import type { Terrain } from "./terrain";
+import type { BuildingsSource as Buildings, Building } from "./buildings";
+import type { Road, RoadsSource as Roads } from "./roads";
+import type { TerrainSource as Terrain } from "./terrain";
 
 const side=224;
 const cell=(x:number)=>Math.floor(x/side);
@@ -18,7 +20,7 @@ const key=(i:number,j:number)=>i*2048+j;
 const owns=(i:number,j:number,x:number,z:number)=>cell(x)===i && cell(z)===j;
 export interface Lot { home:Building; style:Style; y:number; road:Road|undefined }
 
-function parcels(roads:Road[],terrain:Terrain,offices:Offices,seed:number) {
+function parcels(roads:Road[],terrain:Terrain,offices:Offices,seed:number,world?:WorldMap) {
   const result:Lot[]=[];
   const used=new Map<number,{x:number;z:number;radius:number}[]>();
   for(const r of roads) {
@@ -26,10 +28,14 @@ function parcels(roads:Road[],terrain:Terrain,offices:Offices,seed:number) {
     const dx=r.x2-r.x1,dz=r.z2-r.z1,len=Math.hypot(dx,dz);
     if (len<23) continue;
     const mx=(r.x1+r.x2)/2,mz=(r.z1+r.z2)/2;
-    if (district(mx,mz)) continue;
-    const place=town(mx,mz);
+    if(world) {
+      // In sparsely mapped residential districts, build infill only where
+      // the survey contains no footprints in the surrounding block.
+      if(!r.name || r.kind!=="street" || world.buildings.query(mx-100,mz-100,mx+100,mz+100).length) continue;
+    }else if (district(mx,mz)) continue;
+    const place=world?{style:"apartment" as const}:town(mx,mz);
     if(!place) continue;
-    const weight=density(mx,mz);
+    const weight=world?.72:density(mx,mz);
     const core=weight>.85 && place.style==="highrise";
     const pitch=core?34:weight>.74?17:22;
     const count=Math.floor((len-8)/pitch);
@@ -40,7 +46,7 @@ function parcels(roads:Road[],terrain:Terrain,offices:Offices,seed:number) {
       const chance=hash(x,z,seed);
       if(chance>weight*1.8 || offices.sites.some(o=>Math.abs(o.home.x-x)<(o.apple?248:54) && Math.abs(o.home.z-z)<(o.apple?248:54))) continue;
       const y=terrain.height(x,z),back=terrain.height(x-v*8,z+u*8);
-      if(y<.6 || back<.6 || Math.abs(back-y)>3.5) continue;
+      if(world?.isWater(x,z) || y<.6 || back<.6 || Math.abs(back-y)>3.5) continue;
       const radius=core?14:7.1;
       if(roads.some(line=>{
         if (line===r || line.kind==="path" || line.kind==="service") return false;
@@ -89,12 +95,27 @@ export class City extends T.Group {
   readonly missing=new Set<number>();
   readonly retrofits=new Set<number>();
   readonly offices:Offices;
-  constructor(readonly terrain:Terrain,readonly buildings:Buildings,readonly roads:Roads,private seed:number) {
+  constructor(readonly terrain:Terrain,readonly buildings:Buildings,readonly roads:Roads,private seed:number,readonly world?:WorldMap) {
     super();
-    this.offices=new Offices(buildings,roads,terrain);
+    this.offices=new Offices(buildings,roads,terrain,!world);
     this.add(this.offices);
   }
-  get pending() {return this.jobs.length;}
+  get pending() {return this.jobs.length+(this.world?.pending?1:0);}
+  refresh(clear=false) {
+    this.plan="";
+    this.jobs=[];
+    if(clear) {
+      for(const tile of this.tiles.values()) dispose(tile);
+      this.tiles.clear();
+    }else for(const tile of this.tiles.values()) tile.detail=-1;
+  }
+  emit(b:Blocks,lot:Lot,detail:number){
+    const {home,style,y,road}=lot;
+    if(this.world) {
+      const {lon,lat}=this.world.position(home.x,home.z);
+      buildLocal(b,home,y,style,detail,road,lon,lat);
+    }else build(b,home,y,style,detail,road);
+  }
   nearby(x:number,z:number,radius:number) {
     const lots:Lot[]=[];
     for (const tile of this.tiles.values()) for(const lot of tile.lots)
@@ -118,19 +139,21 @@ export class City extends T.Group {
         if(!owns(i,j,h.x,h.z) || this.offices.omit.has(h.id)) continue;
         const y=terrain.height(h.x,h.z);
         if(y<=0 && h.height<5) continue;
-        const style=this.offices.boards.has(h.id)?"highrise":district(h.x,h.z)?.style??"loft";
+        const p=this.world?.position(h.x,h.z);
+        const style=p?localStyle(p.lon,p.lat,h):this.offices.boards.has(h.id)?"highrise":district(h.x,h.z)?.style??"loft";
         lots.push({home:h,style,y:Math.max(.7,y),road:detail?this.roads.nearest(h.x,h.z,47):undefined});
       }
-      if (!lots.length || !district(x+side/2,z+side/2))
-        for(const l of parcels(roads,terrain,this.offices,this.seed)) if(owns(i,j,l.home.x,l.home.z)) lots.push(l);
+      if (!lots.length || (!this.world && !district(x+side/2,z+side/2)))
+        for(const l of parcels(roads,terrain,this.offices,this.seed,this.world)) if(owns(i,j,l.home.x,l.home.z)) lots.push(l);
       for(const s of this.offices.sites) if(s.special && owns(i,j,s.home.x,s.home.z))
         lots.push({home:s.home,style:"highrise",y:s.ground,road:s.road});
     }
-    for(const {home,style,y,road} of lots) {
+    for(const lot of lots) {
+      const {home,y,road}=lot;
       if(this.missing.has(home.id)) continue;
       const special=home.id<0 && home.id>-10000 ? this.offices.sites[-1000-home.id] : undefined;
       if(special) this.offices.emit(b,special,detail);
-      else if(detail || home.height>2.6) build(b,home,y,style,detail,road);
+      else if(detail || home.height>2.6) this.emit(b,lot,detail);
       if(this.retrofits.has(home.id) && !special) {
         const f=frontage(home,road), w=f.width;
         if(w<3) continue;
@@ -151,17 +174,18 @@ export class City extends T.Group {
       }
     }
     const sites=this.offices.sites.filter(s=>Math.abs(s.x-x-side/2)<side && Math.abs(s.z-z-side/2)<side);
-    const clear=(x:number,z:number)=>!sites.some(s=>{
+    const clear=(x:number,z:number)=>!this.world?.isWater(x,z) && !sites.some(s=>{
       const dx=x-s.x,dz=z-s.z,depth=dx*s.nx+dz*s.nz;
       return depth>=-2 && depth<30 && Math.abs(dx*s.nz-dz*s.nx)<12;
     });
-    const apple=this.offices.sites.find(s=>s.apple)!;
-    const gardenLots=lots.filter(l=>l.home.id!==apple.id);
+    const apple=this.offices.sites.find(s=>s.apple);
+    const gardenLots=lots.filter(l=>l.home.id!==apple?.id);
+    const center=this.world?.position(x+side/2,z+side/2);
     gardens(b,x,z,side,terrain,gardenLots,roads,detail,(x,z)=>clear(x,z) &&
-      Math.abs(Math.hypot(x-apple.home.x,z-apple.home.z)-205)>35,this.seed);
+      (!apple || Math.abs(Math.hypot(x-apple.home.x,z-apple.home.z)-205)>35),this.seed,center && ecology(center.lon,center.lat));
     for (const road of roads) {
       if(!owns(i,j,(road.x1+road.x2)/2,(road.z1+road.z2)/2)) continue;
-      if (Math.hypot((road.x1+road.x2)/2-apple.home.x,(road.z1+road.z2)/2-apple.home.z)<232) continue;
+      if (apple && Math.hypot((road.x1+road.x2)/2-apple.home.x,(road.z1+road.z2)/2-apple.home.z)<232) continue;
       street(b,road,terrain,detail,signs,this.roads,clear);
     }
     const mesh=new T.Mesh(b.geometry(),this.material);

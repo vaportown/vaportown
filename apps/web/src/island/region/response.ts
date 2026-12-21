@@ -11,6 +11,7 @@ export interface Incident {
   ground: number;
   water: number;
   radius: number;
+  wind?: number;
   groundAt(x: number, z: number): number;
   sites: {
     x: number;
@@ -302,7 +303,7 @@ export class ResponseCrews extends THREE.Group {
       const x = site.x-s.x+cos(a)*3, z = site.z-s.z+sin(a)*3;
       const y = site.y + (fire ? roof : .7);
       const w = Math.sqrt(Math.sin(PI*t)) * (7+9*t) * scale;
-      this.vapor.part(x+t*t*12,y+t*(fire ? 32 : 10),z+t*t*4,w,w*1.25,w,
+      this.vapor.part(x+t*t*13*Math.cos(s.wind??.32),y+t*(fire ? 32 : 10),z+t*t*13*Math.sin(s.wind??.32),w,w*1.25,w,
         fire ? (i%2 ? 0x544950 : 0x403a3d) : 0xb8a388,a);
       if (!fire) continue;
       const height = scale*(7+3*sin(9*s.time+a)+1.7*sin(7*s.time-3*a));

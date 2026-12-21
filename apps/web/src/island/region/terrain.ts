@@ -72,3 +72,5 @@ export class Terrain {
     return coarse + t*t*(3 - 2*t) * (sample(city, this.inset, x, z) - coarse);
   }
 }
+
+export type TerrainSource = Pick<Terrain, "height">;
