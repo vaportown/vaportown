@@ -26,7 +26,13 @@ addEventListener("hashchange", () => {
 
 function run() {
   const canvas = byId<HTMLCanvasElement>("view"), notice = byId("notice"), dial = byId<HTMLCanvasElement>("dial");
+  let region: Awaited<ReturnType<typeof import("./region/region").region>> | undefined;
+  let loadingRegion = false, enterRegion = false;
   const fail = (message: string) => {
+    if (region?.active) {
+      region.activate(false);
+      enterRegion = true;
+    }
     notice.hidden = false;
     notice.textContent = message;
     document.body.classList.remove("ready");
@@ -117,8 +123,6 @@ function run() {
   };
   const checkpoint = key + ".before-year";
   const expanded = cityEdition(city, journey) === 2;
-  let region: Awaited<ReturnType<typeof import("./region/region").region>> | undefined;
-  let loadingRegion = false;
   if (!city) {
     byId("to-sf").hidden = false;
     byId("to-sf").onclick = () => visit(seed, "", 3);
@@ -790,6 +794,7 @@ function run() {
   // ---- frames ----
   const regionButton = byId<HTMLButtonElement>("to-region");
   function workshop() {
+    enterRegion = false;
     region?.activate(false);
     canvas.focus();
     pic.cut();
@@ -803,12 +808,7 @@ function run() {
         const module = await import("./region/region");
         region = await module.region(seed, () => !!rate, () => pace(rate ? 0 : 1), workshop);
       }
-      if (life?.dialog.open || notes.open || atlas.open || fleet?.mounted) return;
-      release();
-      life?.stop();
-      choose(-1);
-      sound.quiet();
-      region.activate(true);
+      enterRegion = true;
     } catch {
       workshop();
       toast("Bay Area map unavailable. Choose Bay Area to retry.");
@@ -881,6 +881,18 @@ function run() {
     const step = Math.min(gap, 60) / 1000, go = want.far * step * 0.9;
     const axis = (plus: string, minus: string) => Number(held.has(plus)) - Number(held.has(minus));
     const v = state.view;
+    // Geography and the worker download concurrently. Switch canvases only
+    // in a frame that can draw a complete city. The Workshop owns #notice.
+    if (enterRegion && region && v && notice.hidden) {
+      enterRegion = false;
+      if (!life?.dialog.open && !notes.open && !atlas.open && !fleet?.mounted) {
+        release();
+        life?.stop();
+        choose(-1);
+        sound.quiet();
+        region.activate(true);
+      }
+    }
     if (region?.active && v) {
       if (state.frames++ % 6 === 0) life?.update(v);
       try { region.frame(step, v); }

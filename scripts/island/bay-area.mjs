@@ -186,7 +186,44 @@ async function run(width, height) {
   }
 }
 
+// A successful map preload must never hide a failed or pending city worker.
+async function startup() {
+  const page = await browser.newPage({viewport:{width:390,height:844}});
+  const city = /\/cities(?:-[\w-]+)?\.wasm$/;
+  let release;
+  const deferred = new Promise(resolve => { release = resolve; });
+  try {
+    await page.route(city, async route => {
+      await deferred;
+      await route.fulfill({ status: 503, body: "" });
+    });
+    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.island?.region, undefined, {timeout:60000});
+    assert.equal(await page.locator("#panorama").isVisible(), false);
+    assert.ok(await page.locator("#notice").isVisible());
+    release();
+    await page.waitForFunction(() => /reload/i.test(document.querySelector("#notice").textContent));
+    assert.ok(await page.locator("#notice").isVisible());
+    assert.equal(await page.locator("#panorama").isVisible(), false);
+    await page.unroute(city);
+    // With the worker ready first, an invalid map must leave the player
+    // in Workshop with an operable retry.
+    await page.route("**/world-data/roads-v1.bin", route => route.fulfill({body:"bad map"}), {times:1});
+    await page.reload();
+    await page.waitForSelector("body.ready #to-region:enabled",{timeout:60000});
+    assert.equal(await page.locator("#panorama").isVisible(),false);
+    await page.click("#to-region");
+    await page.waitForFunction(() => window.island.region?.active && window.island.state.frames > 0,
+      undefined, {timeout:60000});
+    console.log("Worker interruption, damaged map, and retry passed");
+  } finally {
+    release();
+    await page.close();
+  }
+}
+
 try {
+  await startup();
   await run(1280, 800);
   await run(320, 568);
 } finally {
