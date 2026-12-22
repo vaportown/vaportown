@@ -1304,7 +1304,7 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-22",
-    "evidence": "Signed Cumulus 0.18.1 at a2c2a254, with the guide pinned at 1d799a6b, whose README names v0.18.1. The site's example checks passed on this build. cumulus demo flagged cli.platforms at README.md:2 and install.md:4, and the guides matched the rendered example in both formats. Editing the color alone left the /os claim quiet, while removing Linux flagged both passages. The retired essay no longer supplies a tools row.",
+    "evidence": "Signed Cumulus 0.18.1 at a2c2a254, with the guide pinned at 1d799a6b, whose README names v0.18.1. The site's example checks passed on this build. cumulus demo flagged cli.platforms at README.md:2 and install.md:4, and the guides matched the rendered example in both formats. Editing the color alone left the /os claim quiet, while removing Linux flagged both passages.",
     "fingerprint": "dd0acbb60178638648057c6e227039d6fcb24630c0a20f4060794274fb6cf636"
   },
   "tools.cumulus.batch": {
