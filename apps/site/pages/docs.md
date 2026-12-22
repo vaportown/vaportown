@@ -153,7 +153,7 @@ To answer everything yourself, put this in `~/.config/vapor/approvals.json`:
 { "mode": "off" }
 ```
 
-For one session, start it with the option instead:
+It applies to sessions that you start after that. For one session, start it with the option instead:
 
 ```sh
 vapor claude --approvals off
@@ -343,11 +343,17 @@ vapor update
 
 `vapor update --check` only looks, and `vapor update --rollback` goes back to the release before.
 
-To be told about a release instead, set the mode in `~/.config/vapor/config.toml`. Use `"off"` to turn updates off.
+To be told about a release instead, set the mode in `~/.config/vapor/config.toml`. With `"off"`, Vapor looks for releases only when you run `vapor update`.
 
 ```toml
 [update]
 mode = "notify"
+```
+
+The background service reads this file when it starts. Restart it when no session is running:
+
+```sh
+vapor daemon restart
 ```
 
 If you installed Vapor with Homebrew, run the [install script](#install), then `brew uninstall vapor`, and then `vapor daemon install`.
