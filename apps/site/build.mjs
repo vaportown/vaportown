@@ -36,7 +36,7 @@ const plain = (html) => html.replace(/<button\b[\s\S]*?<\/button>|<[^>]+>/g, '')
 
 /** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and one of two screens. */
 export function words({ title, markdown, body }) {
-  if (markdown) return markdown.replace(/ \{#[\w-]+\}$/gm, '').trim();
+  if (markdown) return markdown.replace(/ ?<a id="[^"]*"><\/a>| \{#[\w-]+\}$/gm, '').trim();
   const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|narrow)\b/.test(has));
   const lines = found.map(([, tag, , html]) => {
     if (tag === 'pre') return '```\n' + plain(html).replace(/^\s*\n|\s+$/g, '') + '\n```';

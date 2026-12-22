@@ -9,7 +9,7 @@ const screens = terminals(captures, { ink: '#e6e6e6', paper: '#141414' });
 // In the order of the screen, from top to bottom.
 const PARTS = [
   ['Start an agent from the prompt', 'Pick a Claude, Codex, Antigravity, or OpenCode model and press Enter. The agent gets its own pane, and you stay at the prompt.'],
-  ['Answer the agent that needs you', 'Questions and permission requests wait under the prompt, oldest first. Answer one there, and the next takes its place.'],
+  ['Answer the agent that needs you', 'Questions and requests that need you wait under the prompt, oldest first. Answer one there, and the next takes its place.'],
   ['Find work by what happened in it', 'Search the titles and summaries of everything your agents did. Enter goes to the pane, or opens it again if you closed it.'],
   ['Hand long work to a mission', 'Name @mission in your prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
   ['See when your usage runs out', 'Vapor compares your speed with what is left on each login. You see when you will run out, or how much would expire unused.'],
@@ -20,7 +20,7 @@ const styles = `
 .open h1 { font-size: min(52px, 100cqi / 15.3); margin-bottom: 26px; }
 .two { display: grid; grid-template-columns: minmax(0, 412fr) minmax(0, 508fr); column-gap: 40px; align-items: end; align-items: last baseline; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); }
-#install pre { align-items: center; gap: 10px; padding: 4px 4px 4px 15px; }
+#install pre { align-items: center; gap: 10px; min-height: 48px; padding: 4px 4px 4px 15px; }
 #install code { user-select: all; } #install code::before { content: '$ '; content: '$ ' / ''; color: var(--mark); }
 #install button { margin: 0; min-width: 74px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); } #install button:hover { background: var(--soft); }
 .note { margin-top: 8px; font-size: 13px; color: var(--soft); }

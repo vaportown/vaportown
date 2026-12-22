@@ -21,7 +21,7 @@ html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-
 body { margin: 0; font: 16px/1.6 var(--sans); color: var(--ink); overflow-wrap: break-word; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent); } a:hover { text-decoration-color: currentcolor; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: absolute; left: -9999px; z-index: 2; padding: 6px 10px; background: var(--paper); } .skip:focus { left: 12px; top: 12px; }
 

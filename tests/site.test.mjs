@@ -25,7 +25,7 @@ test('a code sample keeps its blank lines', () => {
 test('llms-full.txt has the text of every listed page and nothing from the others', async () => {
   const text = await file('llms-full.txt');
   for (const page of pages) assert.equal(text.includes(`Source: ${SITE}${page.path}\n`), page.listed !== false, page.path);
-  assert.ok(!/<\/?[a-z]+[ >]/.test(text.replace(/```[\s\S]*?```/g, '')), 'has HTML in it');
+  assert.equal(text.replace(/```[\s\S]*?```|`[^`]*`/g, '').match(/<\/?[a-z][^>]*>/), null, 'has HTML in it');
 });
 
 test('a page written in HTML turns into text', () => {
