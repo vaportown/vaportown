@@ -1,0 +1,22 @@
+
+ [0;38;2;232;93;42m▎[0m Fix the flaky upload test[0;7m [0m
+
+   [0;38;2;136;136;136mClaude  Opus  high[0m                                                [0;38;2;136;136;136m~/src/api[0m
+
+   [0;1mRotate the signing keys[0m                                   [0;38;2;136;136;136mCodex  waiting 4m[0m
+   Run ./scripts/rotate-keys.sh --env staging --dry-run
+   Allow once    Always allow    Reject    Later                          Open
+
+   3 more need you
+
+   9 working[0;38;2;136;136;136m / 3 done[0m
+
+   5 missions active
+
+   Depleted Sat 10pm[0;38;2;136;136;136m, resets Sun 5am[0m
+                                                       [0;38;2;136;136;136mleft  resets      speed[0m
+   Codex        [0;38;2;136;136;136m› [0mteam          ━━━━━━━━━━━[0;38;2;83;83;83m───────[0m      59%  [0;38;2;136;136;136mSun 5am      4%/h[0m
+   Claude       [0;38;2;136;136;136m› [0mwork          ━━━━━━━━[0;38;2;83;83;83m──────────[0m      43%  [0;38;2;136;136;136mMon 1pm      3%/h[0m
+                [0;38;2;136;136;136m  [0mpersonal      ━━━━━━━━━━━━━[0;38;2;83;83;83m─────[0m      71%  [0;38;2;136;136;136mMon 7pm      1%/h[0m
+   Antigravity  [0;38;2;136;136;136m› [0mpersonal      ━━━━━━━━━━━━━━━━[0;38;2;83;83;83m──[0m      87%  [0;38;2;136;136;136mWed 9am      idle[0m
+

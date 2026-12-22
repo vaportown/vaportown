@@ -1,8 +1,53 @@
 ---
 path: /browser
 title: Vapor Browser
-description: This page is being written. Its description says in 110 to 160 characters what a reader finds here before they open the page.
+description: A Mac browser for your coding agents. You sign in to a site once, your agents work in it, and they hand you the window when it asks for a code.
 ---
-# Vapor Browser
+# Let your agents use the sites you sign in to
 
-This page is being written.
+Vapor Browser is a Mac browser for coding agents, separate from your own. You sign in to a site once, and your agents work there. When it asks for a password or a code, they hand you the window.
+
+It works with Claude Code, Codex, Antigravity, and any agent that can run a command. Vapor works without it. If you have both, Vapor uses it to renew your Claude sign-ins before they expire.
+
+## Install it on your Mac {#install}
+
+```sh
+brew install --cask vaportown/tap/vapor-browser
+vapor-browser setup-agents
+```
+
+You need macOS 14 or later on Apple silicon. The second command teaches the agents it finds to use the browser. Add `--dry-run` to see the changes first. The app updates itself while it’s idle.
+
+Without Homebrew, use the [install script](https://github.com/vaportown/vapor-browser#install).
+
+## Sign in once for every agent {#example}
+
+Give the account a name, such as `work`:
+
+```sh
+vapor-browser login work https://console.example.com
+```
+
+A window opens on that site. Sign in, and then choose **Return to agent**. The command prints:
+
+```json
+{
+  "status" : "done",
+  "tabId" : "tab_1",
+  "title" : "Deployments",
+  "url" : "https:\/\/console.example.com\/"
+}
+```
+
+Agents that open a tab with `--profile work` share this sign-in. Another name keeps another account apart. If the site asks for a code later, the agent shows you its tab with a message and waits.
+
+## What Vapor Browser can’t do {#limits}
+
+- **Run Chrome-only sites or Chrome extensions.** It uses WebKit, the engine of Safari. For those, use Playwright or Chrome.
+- **Sign in to Google everywhere.** Google can refuse a browser like this one.
+- **Use a hardware security key** or a passkey from iCloud Keychain.
+- **Stop a page from misleading your agent.** Give each profile only the access that the work needs. Other programs on your Mac can use its sign-ins too.
+
+## Find the rest in the repository {#more}
+
+The [repository](https://github.com/vaportown/vapor-browser) has every command, the MCP setup, and ready-made actions for common sites. The [privacy page](/privacy) lists what the app reports, and how to turn that off.
