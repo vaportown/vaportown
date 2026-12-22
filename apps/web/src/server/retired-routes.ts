@@ -58,7 +58,6 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/docs\/clean-uninstall-and-reset-claude-code-codex-antigravity$/i, to("/docs#remove")],
   [/^\/docs\/faq$/i, to("/docs")],
   [/^\/docs\/telemetry$/i, to("/privacy")],
-  [/^\/docs\/(cloud-relay|remote-and-mobile-coding-agents)$/i, to("/pricing")],
   [/^\/docs\/(vapor-browser|vapor-browser-cli-and-mcp|authenticated-browser-workflows-and-human-handoff|clawhub-and-agent-skills-browser-automation)$/i, to("/browser")],
   [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+|blog\/agent-browsers-and-vapor-browser)$/i, to("/browser")],
   [/^\/(buildlog|updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
