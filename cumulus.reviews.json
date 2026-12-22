@@ -1303,9 +1303,9 @@
   },
   "tools.cumulus": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The retired essay no longer supplies a tools row. Checked the affected examples against Cumulus 0.18.0 at 082eb958 and the unchanged guide. The editorial question probe identifies cli.ask when the active-pass limit is removed and leaves the nearby heading alone.",
-    "fingerprint": "571d9e38b4cc1833bc0a1b60c90e076459b4c698526b6ca7c8ff68ba450693a1"
+    "date": "2026-12-22",
+    "evidence": "Signed Cumulus 0.18.1 at a2c2a254, with the guide pinned at 1d799a6b, whose README names v0.18.1. The site's example checks passed on this build. cumulus demo flagged cli.platforms at README.md:2 and install.md:4, and the guides matched the rendered example in both formats. Editing the color alone left the /os claim quiet, while removing Linux flagged both passages.",
+    "fingerprint": "dd0acbb60178638648057c6e227039d6fcb24630c0a20f4060794274fb6cf636"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1315,9 +1315,9 @@
   },
   "tools.cumulus.cases": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 passed four edits from the five-file ZIP. Removing the pointer caught the color control. Removing the guide marker missed the sentence while both source cases passed. The example tests compared both article formats, explain, candidates, and a missing before value. The guide starts with the same four-case run.",
-    "fingerprint": "ba2f850c2e05d26c20cfd7a01749e6b636fa14cbea6127e8ed8e84656158a536"
+    "date": "2026-12-22",
+    "evidence": "Signed Cumulus 0.18.1 passed the site's example checks on this build. They unpack the five-file ZIP, compare every file with both article formats, and pass 4 of 4 cases. Removing the pointer made the color control fail. Removing the install marker missed the sentence while the two source cases passed, and explain dropped install.md. candidates found the unmarked sentence, and a missing before value exited 2. vaportown's 3,532 cases also passed with this binary.",
+    "fingerprint": "10fce0c62cc6a2b65f34f3f7b9000f011cb4f3afd94ddd2af887326b4526bf2c"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
@@ -1345,9 +1345,9 @@
   },
   "tools.cumulus.install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 at 082eb958, Rust 1.90 minimum. The tap and release digests agree. The verified Apple silicon binary and the tagged source demo returned the same two passages. The Homebrew trial stopped at its build tools check. Exercised the documented fallback and simulated failed downloads and verification in three shells. Linux paths had digest and command checks only.",
-    "fingerprint": "f00672fc873c07e2cb8221bdcae4f03a481b9c5e46afc473c688078b9e6de7e5"
+    "date": "2026-12-22",
+    "evidence": "Cumulus 0.18.1 at a2c2a254, Rust 1.90 minimum. The signed release, the setup manifest at 189e8a8c, and the tap formula from homebrew-tap 133276ed carry the same five digests. The guide pinned at 1d799a6b downloads and verifies v0.18.1. The verified Apple silicon binary and the source-built ./cumulus demo in CI run 50954371071 at a2c2a254 returned the same two passages. Linux paths had digest checks and the tap's brew jobs on macOS and Ubuntu. Homebrew and cargo installs weren't rerun on this Mac.",
+    "fingerprint": "0fb01d2df9133187bfd5386f313c3c42e3a40c5ff9a5650d067725ec5af98510"
   },
   "tools.cumulus.metrics": {
     "assessment": "supported",
