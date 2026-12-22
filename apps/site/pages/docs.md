@@ -79,7 +79,7 @@ You can also type names in the prompt:
 | Type | To use |
 | --- | --- |
 | `@sol` | A model. You get its newest release. |
-| `@max` | An effort level: low, medium, high, xhigh, or max |
+| `@max` | An effort level: low, medium, high, xhigh, or max. Astra adds persistent and ultra. |
 | `@api` | A folder, by its name |
 | `@mission` | Your text as the brief of a [mission](#missions) |
 | `@` | Your last choice |
@@ -171,6 +171,8 @@ The sessions row counts your agents, such as “9 working / 3 done”. Press Ent
 | Right | Show the chapters: each part of the work, with a summary |
 | Enter | Go to the pane, or open a closed session again |
 
+Agents in another terminal are under “Outside Rex”. Agents that you started without Vapor aren’t in the list.
+
 Vapor opens its agents in at most two groups of tabs, and moves nothing else in Rex. To jump between groups, turn on Remote Control in Rex under Settings > General > Client Info.
 
 ### Summaries
@@ -197,7 +199,7 @@ List the Claude sessions that were lost:
 vapor sessions resume
 ```
 
-Add an ID from the list to bring one back, or `--all` for every one. To have Rex do it when it restarts, run this once:
+Add an ID from the list to bring one back, or `--all` for every one. To have Rex bring conversations back when it restarts, run this once:
 
 ```sh
 vapor rex recovery on
@@ -352,7 +354,7 @@ If you installed Vapor with Homebrew, run the [install script](#install), then `
 
 ## Remove Vapor {#remove}
 
-1. Close your Vapor sessions. If you used these two, turn them off, and take the recovery rule out of Rex’s `init.lua`.
+1. Close your Vapor sessions. If you used them, turn off recovery and disconnect OpenRouter. Take the recovery rule out of Rex’s `init.lua` too.
 
    ```sh
    vapor rex recovery off
