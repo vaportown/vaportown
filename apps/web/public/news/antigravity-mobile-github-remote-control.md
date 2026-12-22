@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/antigravity-mobile-github-remote-control
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-21
+- Published: 2026-12-22T04:24:54.296Z
 - Discovery channels: Hacker News
 - Reading time: 2 min
 

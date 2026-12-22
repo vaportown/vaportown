@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/darktable-5-8-mcp-preview-saves-edits
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-21
+- Published: 2026-12-22T04:24:54.296Z
 - Discovery channels: Hacker News
 - Reading time: 2 min
 

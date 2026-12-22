@@ -36,6 +36,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-21",
     "updatedAt": "2026-12-21",
+    "publishedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "ZeroSSL",
     "readingMinutes": 1,
     "channels": [
@@ -56,6 +57,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-21",
     "updatedAt": "2026-12-21",
+    "publishedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "darktable",
     "readingMinutes": 2,
     "channels": [
@@ -84,6 +86,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-21",
     "updatedAt": "2026-12-21",
+    "publishedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Git",
     "readingMinutes": 1,
     "channels": [
@@ -108,6 +111,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-21",
     "updatedAt": "2026-12-21",
+    "publishedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Antigravity Mobile",
     "readingMinutes": 2,
     "channels": [
@@ -180,6 +184,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-21T00:46:58.586Z",
+    "updatedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Naimer Keyboard",
     "readingMinutes": 1,
     "channels": [
@@ -258,6 +263,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-20T00:33:19.488Z",
+    "updatedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Claude Opus",
     "readingMinutes": 1,
     "channels": [
@@ -335,6 +341,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-18",
     "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-19T00:35:15.403Z",
+    "updatedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Immich",
     "readingMinutes": 2,
     "channels": [
@@ -558,6 +565,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-16",
     "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-17T05:18:59.643Z",
+    "updatedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Gemini Live Duplex 1",
     "readingMinutes": 2,
     "channels": [
@@ -983,6 +991,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-22T00:48:45.033Z"],
+  ["/news", "2026-12-22T04:24:54.296Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);
