@@ -52,8 +52,9 @@ export function createCloudflareEmailAdapter(
           await binding.send({
             from: message.fromName ? { email: message.from, name: message.fromName } : message.from,
             to: message.to,
+            ...(message.replyTo ? { replyTo: message.replyTo } : {}),
             subject: message.subject,
-            html: message.html,
+            ...(message.html ? { html: message.html } : {}),
             text: message.text,
           });
           return ok({ messageId });

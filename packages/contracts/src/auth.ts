@@ -165,10 +165,13 @@ export type AuthCommand =
     };
 
 export interface EmailMessage {
-  readonly html: string;
+  /** Left out when the message is only text. */
+  readonly html?: string;
   readonly from: string;
   readonly fromName?: string;
   readonly to: string;
+  /** One address, without a name, for answers that shouldn't go to `from`. */
+  readonly replyTo?: string;
   readonly text: string;
   readonly subject: string;
 }
