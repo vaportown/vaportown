@@ -224,7 +224,7 @@ export class Water {
   ready(run) {
     const gl = this.#gl;
     // Asking for the result too early would hold up the page until the compiler is done.
-    if (this.#parallel && !gl.isContextLost() && !gl.getProgramParameter(this.#program, this.#parallel.COMPLETION_STATUS_KHR)) {
+    if (this.#parallel && gl.getProgramParameter(this.#program, this.#parallel.COMPLETION_STATUS_KHR) === false) {
       return void setTimeout(() => this.ready(run), 40);
     }
     if (!gl.getProgramParameter(this.#program, gl.LINK_STATUS)) return;
@@ -314,7 +314,7 @@ export function ripple(host) {
     const began = performance.now();
     const gap = last && now - last;
     last = now;
-    time += Math.min(gap, 100) * SPEED;
+    time += Math.min(gap, 100) * SPEED; // at the lowest rates the water slows down, and doesn't jump
     draw(now);
     pace.frame(performance.now() - began, gap, wait);
     if (pace.step === STILL) stay();
