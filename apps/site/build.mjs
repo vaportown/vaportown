@@ -3,7 +3,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { marked } from 'marked';
-import { code, escape, layout, SITE } from './layout.mjs';
+import { code, escape, layout, MARK, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
 const slug = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -54,6 +54,7 @@ export async function build(out = join(here, 'dist')) {
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
   await cp(join(here, 'styles.css'), join(out, 'site.css'));
+  await writeFile(join(out, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 84"><rect x="8" y="8" width="84" height="84" rx="20" fill="#141414"/><path fill="#f2f0ec" d="${MARK}"/></svg>\n`);
   await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
 
   const html = new Map();

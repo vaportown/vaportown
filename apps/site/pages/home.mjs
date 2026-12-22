@@ -50,7 +50,7 @@ export default {
   title: 'Vapor: run Claude Code, Codex, and Antigravity from one prompt',
   description: 'A home screen for the Rex terminal. Type a prompt to start a coding agent in its own pane, answer the ones that wait, and see when your usage runs out.',
   full: true,
-  // script: '/ripple/ripple.js', once the lane `ripple` is merged
+  script: '/ripple/ripple.js',
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one prompt</h1>
