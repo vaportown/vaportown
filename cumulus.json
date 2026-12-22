@@ -2793,7 +2793,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.71/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.112/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2818,7 +2818,7 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.49\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.81\""
         },
         {
           "repository": "mac",
@@ -2876,11 +2876,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.49\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.81\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.71\";"
+          "line": "export const MAC_VERSION = \"0.14.112\";"
         },
         {
           "repository": "mac",
@@ -2903,7 +2903,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "public static let pinnedRelease = \"v0.7.49\""
+          "line": "public static let pinnedRelease = \"v0.7.81\""
         },
         {
           "repository": "mac",
@@ -2965,7 +2965,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.71\""
+          "line": "public static let current = \"0.14.112\""
         },
         {
           "repository": "mac",
@@ -7309,11 +7309,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.71\";"
+          "line": "export const MAC_VERSION = \"0.14.112\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_BROWSER_VERSION = \"0.12.12\";"
+          "line": "export const MAC_BROWSER_VERSION = \"0.13.9\";"
         },
         {
           "repository": "mac",
@@ -7346,7 +7346,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.71\""
+          "line": "public static let current = \"0.14.112\""
         }
       ],
       "mentions": [
@@ -7363,7 +7363,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.71 includes Browser 0.12.12",
+        "0.14.112 includes Browser 0.13.9",
         "the Vapor Browser included with the Mac app",
         "The Mac app includes Vapor Browser"
       ],
@@ -9054,12 +9054,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.71\";"
+          "line": "export const MAC_VERSION = \"0.14.112\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.71\""
+          "line": "public static let current = \"0.14.112\""
         },
         {
           "repository": "mac",
@@ -9629,7 +9629,7 @@
           "path": "Sources/VaporApp/ProviderLoginsSection.swift",
           "range": {
             "start": "if available, detailed, account.usage == nil, let openBrowserSettings, store.offersBrowserSetup(for: account) {",
-            "end": "Text(\"Optional for Claude reset checks.\").font(VaporFont.reading(11.5))"
+            "end": "Text(isAntigravity ? \"Required for switching Antigravity logins.\" : \"Optional for Claude reset checks and sign-in renewal.\")"
           }
         },
         {
@@ -11874,14 +11874,14 @@
           "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
             "start": "@ViewBuilder private var attachmentOptions: some View {",
-            "end": "Text(\"Choose a Mac to send this session.\").font(IOSType.caption)"
+            "end": "Text(\"Choose a computer for this session.\").font(IOSType.caption)"
           }
         },
         {
           "repository": "mac",
           "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
-            "start": "IOSIconButton(glyph: .history, label: \"Session history\") { store.showReader(.history) }",
+            "start": "IOSIconButton(glyph: .history, label: \"Session history\") { choose(.reader(.history)) }",
             "end": "IOSIconButton(glyph: .add, label: \"New session\", tint: VaporTheme.accent) { startNewSession() }"
           }
         },
@@ -11981,7 +11981,7 @@
           "path": "Sources/VaporIOS/IOSPoolStore.swift",
           "range": {
             "start": "guard owner.prepareLaunch(revision: revision, confirmedRepeat: confirmedRepeat) else {",
-            "end": "let resp = try await target.dispatchTask(req)"
+            "end": "let resp = try await target.dispatchTask(req, personPrompt: capture == nil && context == nil)"
           }
         },
         {
@@ -13584,6 +13584,40 @@
         {
           "path": ".spec/index.json",
           "pointer": "/statements/session.switch.same-session/text"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SceneConversation.swift",
+          "range": {
+            "start": "flow.append(.init(id: \"reader.inspect\", rect: more, clip: body, style: .button, text: \"History\",",
+            "end": "target: .init(id: \"reader.inspect\", epoch: data.epoch, intent: .inspect, session: data.id)))"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SessionScenePanel.swift",
+          "range": {
+            "start": "if case .inspect = command {",
+            "end": "route?(.history)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SessionScenePanel.swift",
+          "line": "SessionDetailView(task: task, store: store, model: model, showDetails: route == .history)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
+          "range": {
+            "start": "SessionDisclosure(\"Session details\", identifier: \"vapor.session.details\", open: showDetails) {",
+            "end": "SessionBrowserSection { browser(inDetails: true) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
+          "line": "if SessionBrowserPanel.needsSessionSpace(task: task, link: link, tabs: tabs) != inDetails {"
         }
       ],
       "mentions": [
@@ -13592,6 +13626,7 @@
         "Point to an element on your Mac",
         "point to it in Vapor Browser",
         "Your page has two Export buttons",
+        "New browser tab for this session",
         "You can also move with the arrow keys",
         "Make this label easier to read",
         "To refer to the page as a whole",
@@ -13656,8 +13691,8 @@
           "repository": "mac",
           "path": "Sources/VaporIOS/IOSSessionsView.swift",
           "range": {
-            "start": "if #available(iOS 26, *), !store.isPreview, current, activity.needsYou,",
-            "end": "IOSTabLauncher(store: store, host: host, task: task)"
+            "start": "if #available(iOS 26, *), !showingBrowser, !store.isPreview,",
+            "end": ".id(pin)"
           }
         },
         {
@@ -13681,12 +13716,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.49\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.81\";"
         },
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.49\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.81\""
         },
         {
           "repository": "vapor",
@@ -13723,6 +13758,27 @@
         {
           "path": "apps/web/src/server/paired-session-views.ts",
           "line": "sources.entitled(account),"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSSettingsView.swift",
+          "line": "IOSActionRow(title: \"Computers\", chevron: true) { store.navigate(.tab(.hosts)) }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSSessionsView.swift",
+          "range": {
+            "start": ".phoneBrowser(browserPin) {",
+            "end": ".id(browserPin)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/SessionBrowserAttention.swift",
+          "range": {
+            "start": "guard let need = selected.browserNeed, need.shared, need.primary, selected.attention?.kind == .question,",
+            "end": "self.visit = visit"
+          }
         }
       ],
       "targets": [
@@ -13741,6 +13797,7 @@
         "Tap or scroll in one Mac tab",
         "Share a tab with your iPhone",
         "Taps and scrolls travel back to your Mac",
+        "Settings → Computers",
         "Tap the code in the preview",
         "leaves the agent waiting for you",
         "Stop sharing to use a passkey on your Mac",
@@ -15059,7 +15116,7 @@
           "repository": "mac",
           "range": {
             "start": ".task(id: [TelemetryController.shared.needsNotice, store.isPopoverOpen]) {",
-            "end": "if store.state.subscriptionRequired {"
+            "end": "if store.accountPresentation.subscriptionRequired {"
           }
         },
         {
@@ -18400,7 +18457,7 @@
       "maxAgeDays": 120
     },
     "mac.harnesses": {
-      "statement": "In Settings, Logins lists subscriptions and Tools opens Apps, browser tabs, and extensions. Find on this Mac imports local sign-ins. Add login works with an empty or populated list. Add Claude or Codex with an optional nickname and finish sign-in in the browser. Antigravity uses one local sign-in. Manage offers Pause routing or Resume routing and Remove login. Use any Claude login opens the draft with its attachments. Vapor picks an eligible Claude login on send.",
+      "statement": "In Settings, Logins lists subscriptions and Tools opens Apps, browser tabs, and extensions. Find on this Mac imports local sign-ins. Add login works with an empty or populated list. Add Claude or Codex with an optional nickname and finish sign-in in the browser. Antigravity has one active login on the Mac. Add parked saves another email. Switch active login uses Vapor Browser after running Antigravity sessions finish. Manage offers Pause routing or Resume routing and Remove login. Use any Claude login opens the draft with its attachments. Vapor picks an eligible Claude login on send.",
       "sources": [
         {
           "repository": "mac",
@@ -18637,12 +18694,36 @@
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
           "line": "Text(\"Logins\").font(VaporFont.regular(12))"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/ProviderLoginsSection.swift",
+          "range": {
+            "start": "if available, account.provider == .antigravity, target.isLocal,",
+            "end": "glyph: .play, action: { perform(.activateSlot) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "func activateAccountSlot(_ target: AccountActionTarget) async {",
+            "end": "throw VaporClientError.httpError(statusCode: 409, message: response.reason ?? \"Finish active Antigravity sessions before switching.\")"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "func addParkedAntigravity(email rawEmail: String) async -> Bool {",
+            "end": "if currentHost() { errorMessage = \"Update Vapor on this Mac to add another Antigravity login.\" }"
+          }
         }
       ],
       "mentions": [
         "Find on this Mac to import",
         "For another subscription, choose Add login",
-        "Antigravity keeps one login per Mac",
+        "Antigravity keeps one active login per Mac",
         "another Claude or Codex subscription",
         "The Add login form has Claude selected",
         "Pause routing, Resume routing, or Remove login",
@@ -18656,7 +18737,7 @@
         "Use any Claude login",
         "Vapor can find your sign-ins on this Mac"
       ],
-      "review": "Open Logins with zero and several subscriptions. Compare the labels and actions on local and remote hosts. Follow the optional nickname, Sign in button, browser handoff, and single Antigravity login. Inspect Manage and check the Tools tab. Try both rows with two ready Claude logins. Check the draft, attachments, and provider before sending. Compare the guide and both versions of the app page. Use fixture logins only.",
+      "review": "Open Logins with zero and several subscriptions. Compare the labels and actions on local and remote hosts. Follow the optional nickname, Sign in button, browser handoff and first Antigravity login. Save another email and check which login can switch while a session is active and after it ends. Inspect Manage and check the Tools tab. Try both rows with two ready Claude logins. Check the draft, attachments, and provider before sending. Compare the guide and both versions of the app page. Use fixture logins only.",
       "maxAgeDays": 180
     },
     "mac.meters": {
@@ -18755,7 +18836,7 @@
           "path": "Sources/VaporApp/ProviderLoginsSection.swift",
           "range": {
             "start": "if inside { hoveredAccount = account.hostIdentity }",
-            "end": "AccountHoverCard(account: row, title: store.accountTitle(row, at: tick), plan: login?.plan, now: tick,"
+            "end": "AccountHoverCard(account: row, title: store.accountTitle(row, at: tick), plan: timed.plan, now: tick,"
           }
         },
         {
@@ -20196,7 +20277,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_BROWSER_VERSION = \"0.12.12\";"
+          "line": "export const MAC_BROWSER_VERSION = \"0.13.9\";"
         }
       ],
       "targets": [
@@ -20451,6 +20532,62 @@
       "review": "Run both commands from the page with the signed binary and compare both formats. Check the guide bytes, exit codes, and an ambiguous edit. Remove the marker in a copy. Try the article archive and the Mac installation command with the site wrapper, including standard input. Check the interactive result on a phone and desktop.",
       "maxAgeDays": 180
     },
+    "mac.reader": {
+      "statement": "When Chat offers Summary and Latest on a long reply, the reader can move to the summary and back without losing a draft. History opens the session record. Check summaries opens this Mac’s settings when offered. Changes apply to new conversations and preserve saved summaries.",
+      "review": "Follow a long local reply from the current turn to the summary and back while text is selected in the draft. Check History and the conditional action for a turn with no summary. Read the notice about the start time for new conversations and the retained summaries.",
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SceneConversation.swift",
+          "line": "text: \"Summary ↑\", role: .button, label: \"Go to summary\", identifier: \"vapor.reader.toSummary\","
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SceneConversation.swift",
+          "line": "text: \"Latest ↓\", role: .button, label: \"Go to latest\", identifier: \"vapor.reader.toLatest\","
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SceneConversation.swift",
+          "line": "text: \"Check summaries\", maxLines: width < 132 ? 2 : 1, role: .button,"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SceneConversation.swift",
+          "line": "flow.append(.init(id: \"reader.inspect\", rect: more, clip: body, style: .button, text: \"History\","
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SceneConversation.swift",
+          "line": "let notice = \"No summary yet for turn \\(turn).\""
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/Engine/SessionScenePanel.swift",
+          "line": "AutomaticSummarySettings(store: store, sessionProvider: task.provider, reviewingSession: {"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AutomaticSummaryForm.swift",
+          "line": "Text(\"After saving changes, wait one second and start a new conversation. Replies in older conversations won’t get new summaries. Saved summaries stay available.\")"
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporAppTests/Engine/SessionEngineTests.swift",
+          "range": {
+            "start": "func testReturnToTheSummaryAboveALongReplyWithoutChangingTheDraft() throws {",
+            "end": "func testJumpShowsSummaryTextUnderAWrappedTitleInAShortWindow() throws {"
+          }
+        }
+      ],
+      "mentions": [
+        "In Chat, look for",
+        "to the first available summary",
+        "If a turn has no summary yet",
+        "After saving changes, wait one second"
+      ],
+      "maxAgeDays": 60
+    },
     "mac.navigation": {
       "statement": "Command-N focuses the prompt above the session grid. Command-K opens the filter. The footer opens Sessions, Archived, Forum, and Settings. The grid and menu bar can show current activity and the latest turn summary from the local host. Archived includes older session previews from connected hosts.",
       "review": "Match the bundled app core revision to the key map. Trace the shortcuts through the window controller to the composer and filter. Compare the grid and menu bar during a turn. Check the footer, older previews, and the current filter on a connected host. Compare opening the prompt with sending it. Try navigation with text input focused and with a session selected. Compare the HTML and Markdown shortcut tables with the Mac key bindings. Verify the entry for Forum independently of the terminal’s unmodified 3. Keep decorative keycaps out of this review.",
@@ -20459,7 +20596,7 @@
           "repository": "mac",
           "path": "Resources/Builtins/app-core-release.json",
           "pointer": "/source_commit",
-          "equals": "90295b968a874e595e99f0cf4664ae82708d5c19"
+          "equals": "1471ef7e10981be6aab9d851f7313257c1b0d4fb"
         },
         {
           "repository": "vapor",
@@ -20494,7 +20631,7 @@
           "repository": "mac",
           "path": "Sources/VaporMacCore/MainWindowKeys.swift",
           "range": {
-            "start": "let gridKeys = context.pane == .sessions && context.hasSelection && !context.isTyping",
+            "start": "let sessionKeys = context.pane == .sessions && context.hasSelection && !context.isTyping",
             "end": "if key == \",\" { return .showSettings }"
           }
         },
@@ -20633,12 +20770,12 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/TasksView.swift",
+          "path": "Sources/VaporApp/MenuSessionsView.swift",
           "line": "case .working: display.activity ?? \"Working\""
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/TasksView.swift",
+          "path": "Sources/VaporApp/MenuSessionsView.swift",
           "line": "SessionSummaryNote(note: extra, lines: 1)"
         }
       ],
@@ -20714,7 +20851,7 @@
           "path": "Sources/VaporMacCore/SessionModelChoice.swift",
           "range": {
             "start": "/// Named models and Ultra require capability discovery on the Mac that will launch the session.",
-            "end": "self == Self() ? nil : \"Choose a Mac or use Auto with Ultra off.\""
+            "end": "self == Self() ? nil : \"Choose a computer or use Auto with Ultra off.\""
           }
         },
         {
@@ -20746,7 +20883,7 @@
           "path": "Sources/VaporApp/PoolStore.swift",
           "range": {
             "start": "private var dispatchHost: String? {",
-            "end": "gridPresentation.selectedHostId ?? (gridPresentation.hosts.count == 1 ? gridPresentation.hosts[0].hostId : nil)"
+            "end": "return state.selectedHostId ?? (state.hosts.count == 1 ? state.hosts[0].hostId : nil)"
           }
         }
       ],
@@ -25272,7 +25409,7 @@
           "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
           "range": {
             "start": "struct MissionPassHistory: View {",
-            "end": "MissionResult(title: \"Pass result\", text: result).id(result)"
+            "end": ".id(Data(result.utf8))"
           }
         },
         {
@@ -25352,7 +25489,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporUI/VaporFieldDetail.swift",
-          "line": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"New tab\")"
+          "contains": ".disabled(tabs.tabs.isEmpty || (tabs.tabs.count >= 32 && !reading.choosingApp))\n                        .accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"New tab\")"
         },
         {
           "repository": "mac",
@@ -25372,7 +25509,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporUI/ConversationPanelSource.swift",
-          "line": "VaporGlyphIcon(glyph: app.icon, size: 15)"
+          "line": "VaporGlyphIcon(glyph: app.icon, size: 15).accessibilityHidden(true)"
         },
         {
           "repository": "mac",
@@ -25389,7 +25526,7 @@
           "path": "Sources/VaporUI/VaporFieldDetail.swift",
           "range": {
             "start": "private func collapse() {",
-            "end": "@ViewBuilder private func fieldToggle(open: Bool) -> some View {"
+            "end": "@ViewBuilder private func fieldToggle(open: Bool, showTitle: Bool = true) -> some View {"
           }
         },
         {
@@ -25499,7 +25636,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/TasksView.swift",
+          "path": "Sources/VaporApp/MenuSessionsView.swift",
           "contains": "SessionInputControl(editor: store.sessionInputs.editor(mount)"
         },
         {
@@ -25560,7 +25697,7 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/TasksView.swift",
+          "path": "Sources/VaporApp/MenuSessionsView.swift",
           "range": {
             "start": "let action = !task.acceptsSessionInput ? \"Replies…\" : task.state == .working ? \"Queue…\" : \"Reply…\"",
             "end": "store.sessionInputs.expanded = open ? nil : mount"

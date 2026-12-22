@@ -64,6 +64,9 @@ export const MAC_GUIDES: readonly DocPage[] = [
           "Use the Up and Down arrows to select a session. Press Return to read the answer or review a permission request. If the session has a Rex pane, press ⌘⇧R to work in that terminal.",
           // claim[mac.navigation]
           "Check Pinned, Sessions, and Recent for a match. The grid and menu bar show activity such as “Reading files” alongside the latest turn summary when the local host supplies one.",
+          // claim[mac.reader]
+          "In Chat, look for **Summary ↑** below a long reply. It takes you to the first available summary. Choose **Latest ↓** to return to the end without losing your draft. Choose **History** for earlier turns and session details.",
+          "If a turn has no summary yet, choose **Check summaries** when it appears. Review which conversations this Mac can summarize. After saving changes, wait one second and start a new conversation. Older conversations keep their saved summaries.",
           "For older work, choose Archived in the footer. Under Older sessions, choose Show older to read previews from a connected host. Your filter applies to the previews. Only sessions you archived have an Unarchive action.",
         ],
         table: {
@@ -224,7 +227,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
           "For another subscription, choose Add login and select Claude or Codex. You can give the login a name, such as `work`. Choose Sign in and finish in your browser.",
         ],
         callout:
-          "Antigravity keeps one login per Mac. Signing in again with `agy` replaces that login. Choose Find on this Mac to use it in Vapor.",
+          "Antigravity keeps one active login per Mac. After your first sign-in, choose Add login and select AGY (Antigravity). Enter another email address and choose Add parked. To use it, finish any active Antigravity sessions. Open Manage on the parked login and choose Switch active login. Vapor Browser handles the switch.",
       },
       {
         id: "activity-and-settings",

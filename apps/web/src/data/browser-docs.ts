@@ -61,7 +61,7 @@ export const BROWSER_DOC: DocPage = {
       ],
       bullets: [
         // claim[browser.session]
-        "Choose **Open browser**, paste the address, and choose **Open link**. If a tab is listed, choose **Open tab** to check the page. With several tabs, choose the site name first. Private tabs can’t be attached.",
+        "If a tab is listed, choose **Open tab**. With several tabs, choose the site name first. If there’s no tab, choose **History** if shown. Under **Session details**, choose **New browser tab for this session**. Paste the address and choose **Open link**. Private tabs can’t be attached.",
         // claim[browser.session]
         "Once the page loads, choose **Point to element…** in Vapor. Click the button to highlight it without pressing it. You can also move with the arrow keys and press Space to select. The picker skips text fields and embedded frames.",
         // claim[browser.session]
@@ -276,7 +276,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         // claim[browser.phone]
         `Use Vapor Browser ${MAC_BROWSER_VERSION} and the Vapor service ${MAC_CLI_VERSION} on your Mac. In a handoff window for an HTTPS page in a saved profile, choose **iPhone**.`,
         // claim[browser.phone]
-        "On your iPhone, open **Settings → Connected Macs**. Tap **Vapor Browser** under your Mac. The first time, choose **Scan pairing code** and point the camera at your Mac. Tap the code in the preview and confirm it’s you.",
+        "On your iPhone, open **Settings → Computers**. Tap **Vapor Browser** under your Mac. The first time, choose **Scan pairing code** and point the camera at your Mac. Tap the code in the preview and confirm it’s you.",
         // claim[browser.phone]
         "Check the site on your Mac and choose **Share tab**. On your iPhone, tap **Open shared tab** and confirm it’s you. After pairing, you can also open the session in **Needs you**. If its tab is shared, tap the row that names your Mac, such as **Open shared tab on Mac Studio**.",
         // claim[browser.phone]
