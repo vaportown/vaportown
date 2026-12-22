@@ -119,7 +119,7 @@ export const PINNED_CLI_INSTALL = installScript(
   `https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh`,
   `VAPOR_VERSION=v${CLI_VERSION} sh`,
 );
-export const CUMULUS_VERSION = "0.18.1";
+export const CUMULUS_VERSION = "0.18.2";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]
