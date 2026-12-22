@@ -3,19 +3,23 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { marked } from 'marked';
-import { layout, SITE } from './layout.mjs';
+import { code, escape, layout, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
-const out = process.env.OUT ?? join(here, 'dist');
-const problems = [];
 const slug = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** A heading may name its own id: `## Usage {#usage}`. */
-const reader = marked.use({ renderer: { heading({ tokens, depth }) {
-  const text = this.parser.parseInline(tokens); const own = /\s*\{#([\w-]+)\}\s*$/.exec(text);
-  const shown = own ? text.slice(0, own.index) : text;
-  return `<h${depth} id="${own ? own[1] : slug(shown)}">${shown}</h${depth}>\n`;
-} } });
+const reader = marked.use({ renderer: {
+  /** A heading may name its own id: `## Usage {#usage}`. */
+  heading({ tokens, depth }) {
+    const text = this.parser.parseInline(tokens); const own = /\s*\{#([\w-]+)\}\s*$/.exec(text);
+    const shown = own ? text.slice(0, own.index) : text;
+    return `<h${depth} id="${own ? own[1] : slug(shown)}">${shown}</h${depth}>\n`;
+  },
+  /** `text` shows what is on Vapor's screen. Anything else is something to paste. */
+  code({ text, lang }) {
+    return !lang || lang === 'text' ? `<pre><code class="language-text">${escape(text)}</code></pre>\n` : `${code(text, lang)}\n`;
+  },
+} });
 
 async function load(name) {
   const file = join(here, 'pages', name);
@@ -28,37 +32,62 @@ async function load(name) {
   return [{ ...page, listed: page.listed !== 'false', markdown, body: reader.parse(markdown) }];
 }
 
-const pages = (await Promise.all((await readdir(join(here, 'pages'))).filter((n) => /\.(mjs|md)$/.test(n)).sort().map(load))).flat();
-await rm(out, { recursive: true, force: true });
-await mkdir(out, { recursive: true });
-await cp(join(here, 'public'), out, { recursive: true });
-await cp(join(here, 'styles.css'), join(out, 'site.css'));
-await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
+const plain = (html) => html.replace(/<button\b[\s\S]*?<\/button>|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 
-const html = new Map();
-for (const page of pages) {
-  const text = layout(page); html.set(page.path, text);
-  const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, text);
-  if (page.markdown) await writeFile(join(out, `${page.path}.md`), page.markdown.replace(/ \{#[\w-]+\}$/gm, ''));
-  if (page.listed !== false && !(page.description?.length >= 110 && page.description.length <= 160)) problems.push(`${page.path}: the description has ${page.description?.length ?? 0} characters, not 110 to 160`);
+/** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and one of two screens. */
+export function words({ title, markdown, body }) {
+  if (markdown) return markdown.replace(/ \{#[\w-]+\}$/gm, '').trim();
+  const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|narrow)\b/.test(has));
+  const lines = found.map(([, tag, , html]) => {
+    if (tag === 'pre') return '```\n' + plain(html).replace(/^\s*\n|\s+$/g, '') + '\n```';
+    const text = plain(html).replace(/\s+/g, ' ').trim();
+    return tag === 'li' ? `- ${text}` : tag === 'p' ? text : `${'#'.repeat(Number(tag[1]))} ${text}`;
+  });
+  return (/<h1\b/.test(body) ? '' : `# ${title}\n\n`) + lines.join('\n\n');
 }
 
-// Every link on the site must lead somewhere: to a page here, a part of a page, a file, or an address that the Worker answers.
-const files = new Set((await readdir(out, { recursive: true })).map((f) => '/' + f));
-const elsewhere = /^\/(account|device|music|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
-for (const [path, text] of html) {
-  if (text.includes('\u2014')) problems.push(`${path}: has an em dash`);
-  for (const [, to] of text.matchAll(/(?:href|src|action)="([^"]+)"/g)) {
-    const at = new URL(to, SITE + path); if (at.origin !== SITE) continue;
-    const page = html.get(at.pathname);
-    if (page ? at.hash && !page.includes(`id="${at.hash.slice(1)}"`) : !files.has(at.pathname) && !elsewhere.test(at.pathname)) problems.push(`${path}: ${to} leads nowhere`);
+/** Builds every page into `out`. Returns the pages, their HTML by address, and what is wrong with them. */
+export async function build(out = join(here, 'dist')) {
+  const problems = [];
+  const pages = (await Promise.all((await readdir(join(here, 'pages'))).filter((n) => /\.(mjs|md)$/.test(n)).sort().map(load))).flat();
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  await cp(join(here, 'public'), out, { recursive: true });
+  await cp(join(here, 'styles.css'), join(out, 'site.css'));
+  await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
+
+  const html = new Map();
+  for (const page of pages) {
+    const text = layout(page); html.set(page.path, text);
+    const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, text);
+    if (page.markdown) await writeFile(join(out, `${page.path}.md`), `${words(page)}\n`);
+    if (page.listed !== false && !(page.description?.length >= 110 && page.description.length <= 160)) problems.push(`${page.path}: the description has ${page.description?.length ?? 0} characters, not 110 to 160`);
   }
+
+  // Every link on the site must lead somewhere: to a page here, a part of a page, a file, or an address that the Worker answers.
+  const files = new Set((await readdir(out, { recursive: true })).map((f) => '/' + f));
+  const elsewhere = /^\/(account|device|music|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
+  for (const [path, text] of html) {
+    if (text.includes('\u2014')) problems.push(`${path}: has an em dash`);
+    for (const [, to] of text.matchAll(/(?:href|src|action)="([^"]+)"/g)) {
+      const at = new URL(to, SITE + path); if (at.origin !== SITE) continue;
+      const page = html.get(at.pathname);
+      if (page ? at.hash && !page.includes(`id="${at.hash.slice(1)}"`) : !files.has(at.pathname) && !elsewhere.test(at.pathname)) problems.push(`${path}: ${to} leads nowhere`);
+    }
+  }
+
+  const listed = pages.filter((p) => p.listed !== false).sort((a, b) => (a.path === '/' ? -1 : b.path === '/' ? 1 : 0));
+  const summary = listed[0]?.description ?? '';
+  await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(out, 'llms.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `- [${p.title}](${SITE}${p.path}${p.markdown ? '.md' : ''}): ${p.description}`).join('\n')}\n`);
+  await writeFile(join(out, 'llms-full.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `Source: ${SITE}${p.path}\n\n${words(p)}`).join('\n\n---\n\n')}\n`);
+  return { pages, html, problems };
 }
 
-const listed = pages.filter((p) => p.listed !== false);
-await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
-await writeFile(join(out, 'llms.txt'), `# Vapor\n\n> ${pages.find((p) => p.path === '/')?.description ?? ''}\n\n${listed.map((p) => `- [${p.title}](${SITE}${p.path}${p.markdown ? '.md' : ''}): ${p.description}`).join('\n')}\n`);
-console.log(`${pages.length} pages: ${pages.map((p) => p.path).join(' ')}`);
-if (problems.length) { console.error(problems.join('\n')); process.exitCode = 1; }
+if (process.argv[1] === import.meta.filename) {
+  const { pages, problems } = await build(process.env.OUT);
+  console.log(`${pages.length} pages: ${pages.map((p) => p.path).join(' ')}`);
+  if (problems.length) { console.error(problems.join('\n')); process.exitCode = 1; }
+}
