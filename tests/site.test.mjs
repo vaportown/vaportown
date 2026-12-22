@@ -1,20 +1,110 @@
 // Checks the built site. Run: node --test tests/site.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { build, words } from '../apps/site/build.mjs';
 import { layout, SITE } from '../apps/site/layout.mjs';
 
+const source = join(import.meta.dirname, '../apps/site');
 const out = await mkdtemp(join(tmpdir(), 'vapor-site-'));
 after(() => rm(out, { recursive: true, force: true }));
 const { pages, html, problems } = await build(out);
 const file = (name) => readFile(join(out, name), 'utf8');
+const css = await file('site.css');
+const home = html.get('/');
+
+const text = (part) => part.replace(/<(script|style)\b[\s\S]*?<\/\1>|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
+const body = (page) => page.slice(page.indexOf('<body>'));
 
 test('every page builds, every link leads somewhere, and every description fits', () => {
   assert.deepEqual(problems, []);
   for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy']) assert.ok(html.has(path), `${path} is missing`);
+});
+
+test('every page has its own title and description, and one main heading', () => {
+  const seen = new Set();
+  for (const page of pages) {
+    const made = html.get(page.path);
+    const title = text(/<title>(.*)<\/title>/.exec(made)[1]);
+    assert.ok(title.length <= 65, `${page.path}: the title has ${title.length} characters`);
+    assert.equal(made.match(/<h1\b/g)?.length, 1, `${page.path}: one h1`);
+    assert.equal(made.includes('<meta name="robots" content="noindex">'), page.listed === false, page.path);
+    for (const words of page.listed === false ? [title] : [title, page.description]) {
+      assert.ok(!seen.has(words), `${page.path} repeats “${words}”`);
+      seen.add(words);
+    }
+  }
+});
+
+test('a first visit loads less than 200 kB, all of it from this site', async () => {
+  const size = async (path) => (await stat(join(out, path))).size;
+  const fonts = [...css.matchAll(/url\(([^)]+)\)/g)].map(([, url]) => url);
+  assert.equal(fonts.length, 4);
+  for (const [path, made] of html) {
+    const loads = [...made.matchAll(/<(?:script|img|iframe|video|audio|source)\b[^>]*\bsrc="([^"]+)"|<link\b(?![^>]*"canonical")[^>]*\bhref="([^"]+)"|url\(([^)]+)\)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+    const all = [...new Set([...loads, ...fonts])];
+    assert.deepEqual(all.filter((to) => !/^\/(?!\/)/.test(to)), [], `${path} loads something from another host`);
+    const total = Buffer.byteLength(made) + (await Promise.all(all.map(size))).reduce((a, b) => a + b);
+    assert.ok(total < 200_000, `${path} weighs ${total} bytes`);
+  }
+});
+
+test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
+  const light = (hex) => [0.2126, 0.7152, 0.0722].reduce((sum, share, i) => {
+    const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+    return sum + share * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  }, 0);
+  const contrast = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
+  const colors = Object.fromEntries([...css.matchAll(/--(\w+): light-dark\((#\w{6}), (#\w{6})\);/g)].map(([, name, ...both]) => [name, both]));
+  for (const [front, back] of [['ink', 'paper'], ['soft', 'paper'], ['ink', 'field'], ['soft', 'field'], ['paper', 'ink'], ['paper', 'soft'], ['mark', 'field']]) {
+    for (const i of [0, 1]) {
+      const ratio = contrast(colors[front][i], colors[back][i]);
+      assert.ok(ratio >= 4.5, `${front} on ${back} in ${['light', 'dark'][i]}: ${ratio.toFixed(2)}`);
+    }
+  }
+  // Words on the screen. A color that only draws marks or bars may be fainter.
+  const [, ink, paper] = /--ink: (#\w{6}); --field: (#\w{6});/.exec(css);
+  assert.ok(contrast(ink, paper) >= 4.5);
+  for (const [, name, own, fill = paper] of home.matchAll(/\.(t\d+)\{color:(#\w{6})(?:;background:(#\w{6}))?/g)) {
+    if (home.includes(`<span class="${name}">`)) assert.ok(contrast(own, fill) >= 4.5, `${own} on the screen: ${contrast(own, fill).toFixed(2)}`);
+  }
+});
+
+test('every page is complete without JavaScript', () => {
+  for (const [path, made] of html) {
+    for (const [, , inside] of body(made).matchAll(/<(\w+)\b[^>]*\shidden(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)) assert.equal(text(inside).trim(), '', `${path} hides text until a script runs`);
+  }
+  assert.match(css, /@media \(scripting: none\) \{ \[data-copy\] \{ display: none; \} \}/);
+  const [, command] = /<div id="install"><pre><code[^>]*>(.*?)<\/code>/.exec(home);
+  assert.equal(text(command), 'curl -fsSL https://vapor.town/install.sh | sh');
+});
+
+test('every character on a page is in its font', async () => {
+  const lists = {};
+  for (const [, name, list] of (await readFile(join(source, 'fonts.sh'), 'utf8')).matchAll(/^(TEXT|MONO)=['"](.*)['"]$/gm)) {
+    lists[name] = list.replace('$TEXT', 'U+0020-007E').split(',').map((range) => range.slice(2).split('-').map((n) => parseInt(n, 16)));
+  }
+  lists.MONO.push(...lists.TEXT);
+  const missing = (words, list) => [...new Set(words)].filter((c) => c !== '\n' && !list.some(([from, to = from]) => c.codePointAt() >= from && c.codePointAt() <= to));
+  for (const [path, made] of html) {
+    const mono = [];
+    const sans = body(made).replace(/<(pre|code|h[1-3])\b[\s\S]*?<\/\1>/g, (part) => { mono.push(part); return ' '; });
+    assert.deepEqual([missing(text(mono.join('')), lists.MONO), missing(text(sans), lists.TEXT)], [[], []], `${path}: add these to fonts.sh, or use others (monospace, then text)`);
+  }
+});
+
+test('the screens on the home page are the captures, row by row', async () => {
+  const rows = (part) => part.replace(/\x1b\[[\d;]*m/g, '').split('\n').map((row) => row.trimEnd());
+  const shown = [...home.matchAll(/<pre class="screen[^>]*>\n([\s\S]*?)<\/pre>/g)].map(([, inside]) => rows(text(inside)));
+  const captures = await Promise.all(['80', '40'].map((n) => readFile(join(source, 'terminal', `${n}.ansi`), 'utf8')));
+  assert.deepEqual(shown, captures.map(rows));
+});
+
+test('the picture for shared links is there', async () => {
+  const [, path] = new RegExp(`<meta property="og:image" content="${SITE}([^"]+)">`).exec(home);
+  assert.ok((await stat(join(out, path))).size < 300_000);
 });
 
 test('a code sample keeps its blank lines', () => {
@@ -23,11 +113,12 @@ test('a code sample keeps its blank lines', () => {
 });
 
 test('llms-full.txt has the text of every listed page and nothing from the others', async () => {
-  const text = await file('llms-full.txt');
-  for (const page of pages) assert.equal(text.includes(`Source: ${SITE}${page.path}\n`), page.listed !== false, page.path);
-  assert.equal(text.replace(/```[\s\S]*?```|`[^`]*`/g, '').match(/<\/?[a-z][^>]*>/), null, 'has HTML in it');
+  const all = await file('llms-full.txt');
+  for (const page of pages) assert.equal(all.includes(`Source: ${SITE}${page.path}\n`), page.listed !== false, page.path);
+  assert.equal(all.replace(/```[\s\S]*?```|`[^`]*`/g, '').match(/<\/?[a-z][^>]*>/), null, 'has HTML in it');
 });
 
 test('a page written in HTML turns into text', () => {
-  assert.equal(words({ title: 'T', body: '<h1>A &amp; B</h1><p>One <a href="/x">two</a>.</p><pre>a\n\nb</pre><p hidden>no</p><ul><li>c</li></ul>' }), '# A & B\n\nOne two.\n\n```\na\n\nb\n```\n\n- c');
+  const page = '<h1>A &amp; B</h1><p>One <a href="/x">two</a>.</p><pre>\n  a\n\nb<button>Copy</button></pre><pre class="narrow">a</pre><p hidden>no</p><ul><li>c</li></ul>';
+  assert.equal(words({ title: 'T', body: page }), '# A & B\n\nOne two.\n\n```\n  a\n\nb\n```\n\n- c');
 });

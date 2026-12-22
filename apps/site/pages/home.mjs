@@ -16,7 +16,7 @@ const PARTS = [
 ];
 
 const styles = `
-.open { margin-top: -76px; padding: 136px 0 128px; }
+.open { margin-top: -76px; padding: 136px 0 96px; }
 .open h1 { font-size: min(52px, 100cqi / 15.3); margin-bottom: 26px; }
 .two { display: grid; grid-template-columns: minmax(0, 412fr) minmax(0, 508fr); column-gap: 40px; align-items: end; align-items: last baseline; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); }
@@ -42,7 +42,7 @@ const styles = `
 @container (max-width: 338px) {
   #install pre { flex-wrap: wrap; padding: 10px 12px 12px; font-size: min(14px, (100cqi - 27px) / 20.4); } #install code { flex-basis: 100%; } #install button { flex: 1; }
 }
-@media (max-width: 760px) { .open { padding: 108px 0 80px; } .parts section { padding: 18px 0 20px; } }
+@media (max-width: 760px) { .open { padding: 108px 0 68px; } .parts section { padding: 18px 0 20px; } }
 ${screens.css}`;
 
 export default {
