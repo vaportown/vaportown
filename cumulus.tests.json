@@ -385,7 +385,7 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.49\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.81\"",
       "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
         "browser.phone",
@@ -724,7 +724,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.71\";",
+      "before": "export const MAC_VERSION = \"0.14.112\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "browser.commands",
@@ -745,7 +745,7 @@
     },
     "version.mac-browser": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_BROWSER_VERSION = \"0.12.12\";",
+      "before": "export const MAC_BROWSER_VERSION = \"0.13.9\";",
       "after": "export const MAC_BROWSER_VERSION = \"0.9.1\";",
       "expect": [
         "browser.commands",
@@ -757,7 +757,7 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.49\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.81\";",
       "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
         "browser.phone",
@@ -1527,8 +1527,8 @@
     "reset.sign-in": {
       "repository": "mac",
       "path": "Sources/VaporApp/ProviderLoginsSection.swift",
-      "before": "Button(\"Sign in to claude.ai\")",
-      "after": "Button(\"Connect browser\")",
+      "before": "Button(isAntigravity ? \"Sign in to Google\" : \"Sign in to claude.ai\")",
+      "after": "Button(isAntigravity ? \"Sign in to Google\" : \"Connect browser\")",
       "expect": [
         "cli.claude-reset"
       ],
@@ -10811,6 +10811,22 @@
         "browser.install"
       ]
     },
+    "browser.phone-computers": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "Settings → Computers",
+      "after": "Settings → Connected Macs",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-computers-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "id: \"iphone-tab\",",
+      "after": "id: \"iphone-tab\",  ",
+      "expect": []
+    },
     "browser.phone-opt-in": {
       "repository": "browser",
       "path": "Sources/VaporBrowserUI/WindowPhonePasskeys.swift",
@@ -11669,6 +11685,22 @@
       "path": "Sources/VaporApp/InlineAddAccountSection.swift",
       "before": "isSyncHovered ? VaporTheme.ink : VaporTheme.inkMuted",
       "after": "VaporTheme.ink",
+      "expect": []
+    },
+    "mac-setup.active-login": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Antigravity keeps one active login per Mac.",
+      "after": "Antigravity can use two active logins on one Mac.",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.active-login-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "heading: \"Add a login\",",
+      "after": "heading: \"Add a login\",  ",
       "expect": []
     },
     "mac-setup.guide": {
@@ -16330,7 +16362,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.71\"",
+      "before": "public static let current = \"0.14.112\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "browser.commands",
@@ -16349,7 +16381,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"114\"",
+      "before": "static let buildNumber = \"155\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -16928,6 +16960,43 @@
         "mac.navigation"
       ]
     },
+    "mac.map-app-core": {
+      "repository": "mac",
+      "path": "Resources/Builtins/app-core-release.json",
+      "pointer": "/source_commit",
+      "value": "90295b968a874e595e99f0cf4664ae82708d5c19",
+      "expect": [
+        "mac.navigation",
+        "mac.transport"
+      ],
+      "expectBroken": [
+        "mac.navigation"
+      ]
+    },
+    "browser.session-history-details": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/Engine/SessionScenePanel.swift",
+      "before": "showDetails: route == .history",
+      "after": "showDetails: false",
+      "expect": [
+        "browser.session"
+      ],
+      "expectBroken": [
+        "browser.session"
+      ]
+    },
+    "browser.session-empty-tab": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
+      "before": "link: link, tabs: tabs) != inDetails",
+      "after": "link: link, tabs: tabs) == inDetails",
+      "expect": [
+        "browser.session"
+      ],
+      "expectBroken": [
+        "browser.session"
+      ]
+    },
     "mac.map-filter": {
       "path": "specs/ui/workspace.spec.yaml",
       "before": "    \"OpenSearch\": [\"k\"], \"OpenComposer\": [\"n\"],",
@@ -16962,8 +17031,8 @@
     },
     "mac.grid-open": {
       "path": "Sources/VaporMacCore/MainWindowKeys.swift",
-      "before": "            if key == \"r\", gridKeys { return .openSelected }",
-      "after": "            if key == \"s\", gridKeys { return .openSelected }",
+      "before": "            if key == \"r\", sessionKeys { return .openSelected }",
+      "after": "            if key == \"s\", sessionKeys { return .openSelected }",
       "expect": [
         "mac.archive",
         "mac.navigation"
@@ -17086,8 +17155,8 @@
     },
     "mac.model-choice": {
       "path": "Sources/VaporMacCore/SessionModelChoice.swift",
-      "before": "        self == Self() ? nil : \"Choose a Mac or use Auto with Ultra off.\"",
-      "after": "        self != Self() ? nil : \"Choose a Mac or use Auto with Ultra off.\"",
+      "before": "        self == Self() ? nil : \"Choose a computer or use Auto with Ultra off.\"",
+      "after": "        self != Self() ? nil : \"Choose a computer or use Auto with Ultra off.\"",
       "expect": [
         "mac.dispatch",
         "mac.prompts"
@@ -17111,8 +17180,8 @@
     },
     "mac.model-host": {
       "path": "Sources/VaporApp/PoolStore.swift",
-      "before": "        gridPresentation.selectedHostId ?? (gridPresentation.hosts.count == 1 ? gridPresentation.hosts[0].hostId : nil)",
-      "after": "        gridPresentation.selectedHostId ?? (gridPresentation.hosts.count > 1 ? gridPresentation.hosts[0].hostId : nil)",
+      "before": "        return state.selectedHostId ?? (state.hosts.count == 1 ? state.hosts[0].hostId : nil)",
+      "after": "        return state.selectedHostId ?? (state.hosts.count > 1 ? state.hosts[0].hostId : nil)",
       "expect": [
         "mac.dispatch"
       ],
@@ -18275,8 +18344,8 @@
     "mac-prompts.model": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/SessionModelChoice.swift",
-      "before": "self == Self() ? nil : \"Choose a Mac",
-      "after": "self != Self() ? nil : \"Choose a Mac",
+      "before": "self == Self() ? nil : \"Choose a computer",
+      "after": "self != Self() ? nil : \"Choose a computer",
       "expect": [
         "mac.dispatch",
         "mac.prompts"
@@ -20459,8 +20528,8 @@
     },
     "guide.phone-history": {
       "path": "Sources/VaporIOS/IOSSessionsView.swift",
-      "before": "IOSIconButton(glyph: .history, label: \"Session history\") { store.showReader(.history) }",
-      "after": "IOSIconButton(glyph: .add, label: \"Session history\") { store.showReader(.history) }",
+      "before": "IOSIconButton(glyph: .history, label: \"Session history\") { choose(.reader(.history)) }",
+      "after": "IOSIconButton(glyph: .add, label: \"Session history\") { choose(.reader(.history)) }",
       "expect": [
         "ios.context"
       ],
@@ -20534,11 +20603,22 @@
     "mac.session-tabs.open": {
       "repository": "mac",
       "path": "Sources/VaporUI/VaporFieldDetail.swift",
-      "before": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"New tab\")",
-      "after": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"Add page\")",
+      "before": ".disabled(tabs.tabs.isEmpty || (tabs.tabs.count >= 32 && !reading.choosingApp))\n                        .accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"New tab\")",
+      "after": ".disabled(tabs.tabs.isEmpty || (tabs.tabs.count >= 32 && !reading.choosingApp))\n                        .accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"Add page\")",
       "expect": [
         "mac.session-tabs"
+      ],
+      "expectBroken": [
+        "mac.session-tabs"
       ]
+    },
+    "mac.session-tabs.open-phone-control": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporFieldDetail.swift",
+      "before": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"New tab\")\n                            .accessibilityIdentifier(\"vapor.panel.new\")",
+      "after": ".accessibilityLabel(reading.choosingApp ? \"Return to tab\" : \"Add page\")\n                            .accessibilityIdentifier(\"vapor.panel.new\")",
+      "expect": [],
+      "expectBroken": []
     },
     "mac.session-tabs.toggle": {
       "repository": "mac",
@@ -31198,7 +31278,7 @@
       ]
     },
     "reply.menu-editor": {
-      "path": "Sources/VaporApp/TasksView.swift",
+      "path": "Sources/VaporApp/MenuSessionsView.swift",
       "before": "store.sessionInputs.expanded = open ? nil : mount",
       "after": "store.sessionInputs.expanded = nil",
       "expect": [
@@ -32042,6 +32122,66 @@
         "mac.passes"
       ]
     },
+    "mac.reader-jump": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "**Summary ↑**",
+      "after": "**Latest ↑**",
+      "expect": [
+        "mac.reader"
+      ]
+    },
+    "mac.reader-draft": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "without losing your draft",
+      "after": "and discard your draft",
+      "expect": [
+        "mac.reader"
+      ]
+    },
+    "mac.reader-status": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "**Check summaries**",
+      "after": "**Get all summaries**",
+      "expect": [
+        "mac.reader"
+      ]
+    },
+    "mac.reader-age": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "wait one second and start a new conversation",
+      "after": "return to the older conversation to summarize every turn",
+      "expect": [
+        "mac.reader"
+      ]
+    },
+    "mac.reader-button": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/Engine/SceneConversation.swift",
+      "before": "Summary ↑",
+      "after": "Request original",
+      "expect": [
+        "mac.reader"
+      ],
+      "expectBroken": [
+        "mac.reader"
+      ]
+    },
+    "mac.reader-settings": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AutomaticSummaryForm.swift",
+      "before": "Saved summaries stay available.",
+      "after": "Saved summaries disappear.",
+      "expect": [
+        "mac.reader"
+      ],
+      "expectBroken": [
+        "mac.reader"
+      ]
+    },
     "mac.grid-summary": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
@@ -32113,7 +32253,7 @@
     },
     "mac.panel-summary": {
       "repository": "mac",
-      "path": "Sources/VaporApp/TasksView.swift",
+      "path": "Sources/VaporApp/MenuSessionsView.swift",
       "before": "SessionSummaryNote(note: extra, lines: 1)",
       "after": "SessionSummaryNote(note: extra, lines: 2)",
       "expect": [
@@ -32549,15 +32689,116 @@
     },
     "browser.phone-attention": {
       "repository": "mac",
-      "path": "Sources/VaporIOS/IOSSessionsView.swift",
-      "before": "!store.isPreview, current, activity.needsYou,",
-      "after": "!store.isPreview, current,",
+      "path": "Sources/VaporMacCore/SessionBrowserAttention.swift",
+      "before": "guard let need = selected.browserNeed, need.shared, need.primary, selected.attention?.kind == .question,",
+      "after": "guard let need = selected.browserNeed, need.shared, need.primary,",
       "expect": [
         "browser.phone"
       ],
       "expectBroken": [
         "browser.phone"
       ]
+    },
+    "browser.phone-settings": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSSettingsView.swift",
+      "before": "IOSActionRow(title: \"Computers\", chevron: true) { store.navigate(.tab(.hosts)) }",
+      "after": "IOSActionRow(title: \"Connections\", chevron: true) { store.navigate(.tab(.hosts)) }",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-settings-control": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSSettingsView.swift",
+      "before": ".accessibilityIdentifier(\"ios.settings.apps\")",
+      "after": ".accessibilityIdentifier(\"ios.settings.installed\")",
+      "expect": [],
+      "expectBroken": []
+    },
+    "browser.phone-panel": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSSessionsView.swift",
+      "before": "!store.isPreview, let browserPin, let host = store.macChoices.host(task.hostId)",
+      "after": "!store.isPreview, let browserPin, let host = store.macChoices.host(nil)",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": []
+    },
+    "browser.phone-row": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSSessionsView.swift",
+      "before": "let pin = store.browserPin(for: task), let host = store.macChoices.host(task.hostId)",
+      "after": "let pin = store.browserPin(for: task), let host = store.macChoices.host(nil)",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": []
+    },
+    "browser.phone-live-request": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/SessionBrowserAttention.swift",
+      "before": "live.requestId == need.requestId, let host = selected.hostId",
+      "after": "live.requestId != need.requestId, let host = selected.hostId",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": []
+    },
+    "mac-setup.parked": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/InlineAddAccountSection.swift",
+      "before": "Button(\"Add parked\")",
+      "after": "Button(\"Replace active\")",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": []
+    },
+    "mac-setup.switch-active": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
+      "before": "title: \"Switch active login\"",
+      "after": "title: \"Replace login\"",
+      "expect": [
+        "cli.claude-reset",
+        "mac.harnesses"
+      ],
+      "expectBroken": []
+    },
+    "mac-setup.parked-only": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "current.provider == .antigravity, current.exclusiveSlot?.state == .parked else { return }",
+      "after": "current.provider == .antigravity, current.exclusiveSlot?.state == .active else { return }",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": []
+    },
+    "mac-setup.legacy-slot": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "Update Vapor on this Mac to add another Antigravity login.",
+      "after": "Replace the active login on this Mac.",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.slot-control": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "Couldn't resume routing to this harness",
+      "after": "Couldn't resume this login",
+      "expect": [],
+      "expectBroken": []
     },
     "browser.phone-open": {
       "repository": "mac",
@@ -32778,6 +33019,22 @@
       "expectBroken": [
         "browser.session"
       ]
+    },
+    "browser.session-starter": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "New browser tab for this session",
+      "after": "Open browser",
+      "expect": [
+        "browser.session"
+      ]
+    },
+    "browser.session-starter-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/browser-docs.ts",
+      "before": "id: \"point-to-an-element\",",
+      "after": "id: \"point-to-an-element\",  ",
+      "expect": []
     },
     "browser.selection-draft": {
       "kind": "document",

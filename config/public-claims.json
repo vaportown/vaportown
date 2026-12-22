@@ -1695,6 +1695,10 @@
     "cumulus.md",
     "cumulus/index.html"
   ],
+  "mac.reader": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md"
+  ],
   "mac.navigation": [
     "docs/mac-app.md",
     "docs/mac-app/index.html",

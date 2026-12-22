@@ -16,6 +16,9 @@ const folder = process.env.VLINT_WALK_DIR;
 if (folder) await mkdir(folder, { recursive: true });
 
 async function checkpoint(page, width, step, id) {
+  // A full navigation can show the static guide while the reader mounts.
+  // Measure the actual interactive section on arrival and when going back.
+  await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
   await page.locator(id).waitFor({ state: "visible" });
   await assertNoOverflow(page, id);
   await page.waitForFunction(selector => {
@@ -45,6 +48,7 @@ async function readGuide(browser, width, touch) {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
+    page.setDefaultNavigationTimeout(30000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const response = await openInteractivePage(page, guide);
