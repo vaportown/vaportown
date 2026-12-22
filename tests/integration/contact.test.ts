@@ -104,7 +104,10 @@ describe("the contact form's answers", () => {
       assert.equal(contactReady(inbox), false);
     }
     assert.equal(contactReady(undefined), false);
-    assert.equal(contactReady(INBOX), true);
+    // A secret that was pasted with a line break still works.
+    const { post, sent } = openForm(`${INBOX}\n`);
+    assert.equal((await post(FILLED)).status, 200);
+    assert.equal(sent[0]!.to, INBOX);
   });
 
   it("keeps the text when the email service refuses it", async () => {
