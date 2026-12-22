@@ -32142,7 +32142,7 @@
     "guides.cumulus.signed": {
       "repository": "cumulus-guide",
       "path": "README.md",
-      "before": "gh release verify-asset v0.18.0",
+      "before": "gh release verify-asset v0.18.1",
       "after": "gh release verify-asset v0.17.0",
       "expect": [
         "tools.cumulus.install"

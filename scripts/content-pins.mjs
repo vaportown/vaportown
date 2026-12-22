@@ -33,7 +33,7 @@ export function musicTag(url) {
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
   // Editorial changes can ship independently of a binary or a product's spec pin.
-  "cumulus-guide": { branch: "main", commit: "9d66c42a6b2683e6ad307e2f85a55a0d2ef4069c" },
+  "cumulus-guide": { branch: "main", commit: "1d799a6b1016e030ccddb7d98b7cb3d3eb006ab3" },
   "vlint-guide": { branch: "main", commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
   "spec-guide": { branch: "main", commit: "c843d8bf559e13d4ad5714f2a373e717fd7346fc" },
   "vapor-guide": { branch: "main", commit: "dca77253e3c4318d1f61caa1333471a367416939" },

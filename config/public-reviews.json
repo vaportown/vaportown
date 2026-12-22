@@ -1285,9 +1285,9 @@
   },
   "tools.cumulus": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The map and Markdown label link to the original Cumulus request, vp-17, and its initial commit 0997de64. Cumulus 0.18.0 (082eb958) matched the pinned README and the two rendered guides. Removing Linux from /os flagged README.md line 2 and install.md line 4. A color-only edit flagged neither. The comparison rows agree with the linked project documentation.",
-    "fingerprint": "074f14269c60eb0b7510ba3ddf055066f88ce3ba8c58a488ccdc33fd82147012"
+    "date": "2026-12-22",
+    "evidence": "Signed Cumulus 0.18.1 at a2c2a254, with the guide pinned at 1d799a6b, whose README names v0.18.1. The site's example checks passed on this build. cumulus demo flagged cli.platforms at README.md:2 and install.md:4, and the guides matched the rendered example in both formats. Editing the color alone left the /os claim quiet, while removing Linux flagged both passages. The retired essay no longer supplies a tools row.",
+    "fingerprint": "bf1424d983bff972229c2332e54f7252aa3c9027b7dbb59f0f48ad47b271c469"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1328,8 +1328,8 @@
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-22",
-    "evidence": "Cumulus 0.18.1 at a2c2a254, Rust 1.90 minimum. The signed release, the setup manifest at 189e8a8c, and the tap formula from homebrew-tap 133276ed carry the same five digests. The verified Apple silicon binary and the source-built ./cumulus demo in CI run 50954371071 at a2c2a254 returned the same two passages. Linux paths had digest checks and the tap's brew jobs on macOS and Ubuntu. Homebrew and cargo installs weren't rerun on this Mac.",
-    "fingerprint": "84e79af23117fa93612e016314725423cc0932b85dd525a4e224ef0ad6ca3fe1"
+    "evidence": "Cumulus 0.18.1 at a2c2a254, Rust 1.90 minimum. The signed release, the setup manifest at 189e8a8c, and the tap formula from homebrew-tap 133276ed carry the same five digests. The guide pinned at 1d799a6b downloads and verifies v0.18.1. The verified Apple silicon binary and the source-built ./cumulus demo in CI run 50954371071 at a2c2a254 returned the same two passages. Linux paths had digest checks and the tap's brew jobs on macOS and Ubuntu. Homebrew and cargo installs weren't rerun on this Mac.",
+    "fingerprint": "08185c3b63131aefb5c10254a976153eb3cce48e75fc49787018dc07a97bbf20"
   },
   "tools.cumulus.metrics": {
     "assessment": "supported",
