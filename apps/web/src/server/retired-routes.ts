@@ -1,0 +1,104 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+// What vapor.town answers at each address since it shrank from 386 pages to five.
+// `keep` leaves the request to the rest of the Worker, so an address with no file there still gets 404.
+// A redirect goes only to a page that answers the same question. Nothing here copies the request into an answer.
+
+export type Answer =
+  | { readonly kind: "keep" }
+  | { readonly kind: "redirect"; readonly status: 302 | 308; readonly to: string }
+  | { readonly kind: "gone"; readonly status: 404 | 410; readonly page: string };
+
+const KEEP: Answer = { kind: "keep" };
+const to = (address: string, status: 302 | 308 = 308): Answer => ({ kind: "redirect", status, to: address });
+const gone = (page = "/removed"): Answer => ({ kind: "gone", status: 410, page });
+const MISSING: Answer = { kind: "gone", status: 404, page: "/404" };
+
+/** The last release of the Mac app. Installed copies update from GitHub, so only this link is pinned here. */
+const MAC_DMG = "https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg";
+const GITHUB = "https://github.com/vaportown";
+
+/** Pages that another spelling or a trailing slash leads back to. */
+const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/account", "/device"]);
+/** Kept pages with no Markdown copy. */
+const NO_COPY: Readonly<Record<string, string>> = { "/index.md": "/", "/pricing.md": "/pricing" };
+
+// First match wins.
+const RULES: readonly (readonly [RegExp, Answer])[] = [
+  // Kept. These match the exact spelling.
+  [/^\/(docs(\/mac-app)?|pricing|privacy|browser)?$/, KEEP],
+  [/^\/(llms|llms-full)\.txt$/, KEEP],
+  [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
+  [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
+  [/^\/spaces\/?$/, KEEP],
+  [/^\/music(\/.*)?$/, KEEP],
+  [/^\/music-(updates\.json|assets\/.*)$/, KEEP],
+  [/^\/models\/terminal-bench\.json$/, KEEP], // the CLI reads it
+  [/^\/(api|t)\/.*$/, KEEP],
+  [/^\/(studio-icons|examples|og|brand)\/.*$/, KEEP], // other repositories embed these
+  [/^\/(styles|fonts)\/.*$/, KEEP], // the Music pages load these
+  [/^\/(theme\.js|music-loader\.mjs)$/, KEEP],
+  // Moved. From here on, capital letters and a trailing slash don't matter.
+  [/^\/install\.sh$/i, to("https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh", 302)],
+  [/^\/download\/mac\.dmg$/i, to(MAC_DMG, 302)],
+  [/^\/tokenmaxxing$/i, to("https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing", 302)],
+  [/^\/app$/i, to("/docs/mac-app", 302)], // temporary: the Mac app is dropped "for now"
+  [/^\/(harness|router|dispatch|town)$/i, to("/")],
+  [/^\/download$/i, to("/#install")],
+  [/^\/(developers|studio(\/.*)?)$/i, to("/docs")], // a browser keeps #trail through this
+  [/^\/docs\/(getting-started|install-and-update-claude-code-codex-and-antigravity)$/i, to("/docs#install")],
+  [/^\/docs\/openai-codex-cli-install-config-and-pooling$/i, to("/docs#logins")],
+  [/^\/docs\/opencode-and-oh-my-opencode-setup-with-vapor$/i, to("/docs#opencode")],
+  [/^\/docs\/(rex-task-dispatch|pool-and-rex)$/i, to("/docs#sessions")],
+  [/^\/docs\/missions$/i, to("/docs#missions")],
+  [/^\/docs\/(coding-agent-pricing-and-quotas|in-place-rotation|reset-claiming|quota-errors-and-limit-troubleshooting)$/i, to("/docs#usage")],
+  [/^\/forum\/claude-code-429-rate-limit-and-5-hour-window-recovery$/i, to("/docs#usage")],
+  [/^\/docs\/updates$/i, to("/docs#update")],
+  [/^\/docs\/clean-uninstall-and-reset-claude-code-codex-antigravity$/i, to("/docs#remove")],
+  [/^\/docs\/faq$/i, to("/docs")],
+  [/^\/docs\/telemetry$/i, to("/privacy")],
+  [/^\/docs\/(cloud-relay|remote-and-mobile-coding-agents)$/i, to("/pricing")],
+  [/^\/docs\/(vapor-browser|vapor-browser-cli-and-mcp|authenticated-browser-workflows-and-human-handoff|clawhub-and-agent-skills-browser-automation)$/i, to("/browser")],
+  [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+|blog\/agent-browsers-and-vapor-browser)$/i, to("/browser")],
+  [/^\/(buildlog|updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
+  [/^\/(tools\/agent-cost-calculator|blog\/measuring-ai-subscription-subsidies)$/i, to(`${GITHUB}/vapor-trail`)],
+  [/^\/(cumulus|blog\/documentation-drift)$/i, to(`${GITHUB}/cumulus`)],
+  [/^\/vapor-spec$/i, to(`${GITHUB}/vapor-spec`)],
+  [/^\/(vlint|ra)(\/.*)?$/i, to(`${GITHUB}/vlint`)], // not its Pages site, which sends visitors back here
+  [/^\/forum$/i, to(`${GITHUB}/vapor-forum`)],
+  [/^\/world$/i, to("https://npc.ing/earth")],
+  [/^\/(npc|world)(\/.*)?$/i, to("https://npc.ing")],
+  // Removed.
+  [/^\/workflows(\/.*)?$/i, gone("/workflows-ended")],
+  [/^\/(vision|buildlog|news|prompts)\.json$/i, gone()],
+  [/^\/(vocab|news|prompts|vision|templates|directory|forum|tools|models|compare|blog|docs|lab|systems)(\/.*)?$/i, gone()],
+  // The pages that say so, asked for by name.
+  [/^\/(removed|workflows-ended)(\.html)?$/, gone()],
+  [/^\/404(\.html)?$/, MISSING],
+];
+
+/**
+ * The entries of `run_worker_first` in wrangler.jsonc that these rules need, so that no file left in the
+ * assets answers in their place. The Worker's own routes, such as /api/*, need their entries as well.
+ */
+export const WORKER_FIRST: readonly string[] = [
+  "/*.md", "/404*", "/removed*", "/workflows*", "/install.sh", "/download*", "/tokenmaxxing*", "/app", "/app/",
+  "/harness*", "/router*", "/dispatch*", "/town*", "/developers*", "/studio", "/studio/*", "/docs/*", "/forum*",
+  "/browser/*", "/vapor-browser*", "/compare*", "/blog*", "/buildlog*", "/updates*", "/changelog*", "/tools*",
+  "/cumulus*", "/vapor-spec*", "/vlint*", "/ra", "/ra/*", "/world*", "/npc*", "/vocab*", "/news*", "/prompts*",
+  "/vision*", "/templates*", "/directory*", "/models", "/models/", "/models/*", "/lab*", "/systems*",
+];
+
+/** Answers a URL's pathname. A Markdown copy follows the rule of its page. */
+export function retiredAnswer(pathname: string): Answer {
+  // Two slashes at the start, or a backslash, can be read as another host.
+  if (pathname.startsWith("//") || pathname.includes("\\")) return MISSING;
+  const copyless = NO_COPY[pathname];
+  if (copyless) return to(copyless);
+  const page = pathname.replace(/\.md$/i, "");
+  const trimmed = page.replace(/\/+$/, "") || "/";
+  const lower = trimmed.toLowerCase();
+  if (PAGES.has(lower) && lower !== page) return to(lower);
+  return RULES.find(([pattern]) => pattern.test(pattern.ignoreCase ? trimmed : page))?.[1] ?? KEEP;
+}
