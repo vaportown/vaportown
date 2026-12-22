@@ -944,8 +944,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-22",
-    "evidence": "Independent reviewers checked the wording and scope of four new briefs and four updates against 44 originals. The eight articles have the same 51 source and discussion links, labels and review dates in HTML and Markdown. Verified the NewsArticle citations, both RSS feeds, JSON, sitemap and nine previews against the archive. The verifier rejected altered links, dates and public examples. Tested the byline, corrections and related links, a failed load and retry, and the phone and desktop layouts with and without JavaScript. Delaying navigation no longer removes publication or revision dates. The command flags stay intact at narrow widths.",
-    "fingerprint": "fa44b82b5b83dccc1ca30d76b2ecab47e26b495647fa98641a7099322424f59a"
+    "evidence": "Production run 50971520929 confirmed that revision 5371c41d went live on December 22, 2026 at 04:24:54.296 UTC. Checked 169 responses against that build. Independent reviewers matched the four publication times and four revision times to the receipt. The December 21 edition and earlier publication dates stay intact. Verified the visible dates, NewsArticle markup, Markdown, JSON, both RSS feeds and sitemap. Compared all 41 pages and previews, checked the 51 source links and credits, and tested delayed navigation, Back and retry on narrow and wide screens. The verifier rejected 41 altered responses.",
+    "fingerprint": "5a5b94e181f3ae56f4fb321d1fca604d262f03f79f40a42d42855ba5c1ec1827"
   },
   "news.recovery": {
     "assessment": "supported",

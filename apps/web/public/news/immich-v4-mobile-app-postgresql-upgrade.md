@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-19T00:35:15.403Z (Updated 2026-12-22)
+- Published: 2026-12-19T00:35:15.403Z (Updated 2026-12-22T04:24:54.296Z)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 

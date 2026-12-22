@@ -6,12 +6,13 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 00:48:45 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 04:24:54 GMT</lastBuildDate>
     <item>
       <title>ZeroSSL’s January 1 limits won’t apply to ACME renewals yet</title>
       <link>https://vapor.town/news/zerossl-acme-free-plan-certificate-limits</link>
       <guid isPermaLink="true">https://vapor.town/news/zerossl-acme-free-plan-certificate-limits</guid>
-      <dc:date>2026-12-21</dc:date>
+      <pubDate>Tue, 22 Dec 2026 04:24:54 GMT</pubDate>
+      <dc:date>2026-12-22T04:24:54.296Z</dc:date>
       <category>systems-and-verification</category>
       <description>If you automate certificate renewals with ACME, ZeroSSL says your renewals can continue as usual on January 1, 2027. The new limits take effect that day for the web app and REST API.</description>
     </item>
@@ -19,7 +20,8 @@
       <title>A darktable 5.8.0 MCP preview can save edits to your catalog</title>
       <link>https://vapor.town/news/darktable-5-8-mcp-preview-saves-edits</link>
       <guid isPermaLink="true">https://vapor.town/news/darktable-5-8-mcp-preview-saves-edits</guid>
-      <dc:date>2026-12-21</dc:date>
+      <pubDate>Tue, 22 Dec 2026 04:24:54 GMT</pubDate>
+      <dc:date>2026-12-22T04:24:54.296Z</dc:date>
       <category>agents-and-harnesses</category>
       <description>In darktable 5.8.0, an agent that requests a preview with edits can save them to the photo’s history in your catalog. To let an agent inspect an existing catalog without applying edits, start darktable-mcp with --read-only before --core.</description>
     </item>
@@ -27,7 +29,8 @@
       <title>Git 2.98 can speed up small pushes if the server opts in</title>
       <link>https://vapor.town/news/git-2-98-push-fetch-connectivity-check</link>
       <guid isPermaLink="true">https://vapor.town/news/git-2-98-push-fetch-connectivity-check</guid>
-      <dc:date>2026-12-21</dc:date>
+      <pubDate>Tue, 22 Dec 2026 04:24:54 GMT</pubDate>
+      <dc:date>2026-12-22T04:24:54.296Z</dc:date>
       <category>systems-and-verification</category>
       <description>Upgrading Git on your laptop alone won’t turn on Git 2.98’s new check for pushes. The server receiving the push chooses how to check for missing objects. GitHub says it already uses the new automatic mode.</description>
     </item>
@@ -35,7 +38,8 @@
       <title>Antigravity Mobile limits how teams connect to GitHub</title>
       <link>https://vapor.town/news/antigravity-mobile-github-remote-control</link>
       <guid isPermaLink="true">https://vapor.town/news/antigravity-mobile-github-remote-control</guid>
-      <dc:date>2026-12-21</dc:date>
+      <pubDate>Tue, 22 Dec 2026 04:24:54 GMT</pubDate>
+      <dc:date>2026-12-22T04:24:54.296Z</dc:date>
       <category>agents-and-harnesses</category>
       <description>On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.</description>
     </item>

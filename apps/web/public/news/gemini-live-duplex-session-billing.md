@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/gemini-live-duplex-session-billing
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-17T05:18:59.643Z (Updated 2026-12-22)
+- Published: 2026-12-17T05:18:59.643Z (Updated 2026-12-22T04:24:54.296Z)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 
