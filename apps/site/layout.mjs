@@ -26,10 +26,8 @@ export const header = (here) => `<header class="head"><a class="brand" href="/">
 export function layout({ path, title, description, body, styles, script, full = false, listed = true }) {
   const address = SITE + (path === '/' ? '/' : path);
   const name = path === '/' ? title : `${title} · Vapor`;
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+  // Only the head is tidied. A blank line in the body may be part of a code sample.
+  const head = `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(name)}</title>
 <meta name="description" content="${escape(description)}">
@@ -48,16 +46,19 @@ ${listed ? `<link rel="canonical" href="${address}">` : '<meta name="robots" con
 <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 ${styles ? `<style>${styles}</style>` : ''}
-${script ? `<script type="module" src="${script}"></script>` : ''}
+${script ? `<script type="module" src="${script}"></script>` : ''}`.replace(/\n{2,}/g, '\n').trim();
+  return `<!doctype html>
+<html lang="en">
+<head>
+${head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
-${full ? '' : header(path)}
-<main id="main"${full ? '' : ' class="column prose"'}>
+${full ? '' : header(path) + '\n'}<main id="main"${full ? '' : ' class="column prose"'}>
 ${body}
 </main>
 <footer class="foot"><span>Free under FSL-1.1-MIT. Each release becomes MIT after two years.</span><nav aria-label="More">${links(FOOT, path)}</nav></footer>
 </body>
 </html>
-`.replace(/\n{2,}/g, '\n');
+`;
 }
