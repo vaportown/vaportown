@@ -35,6 +35,13 @@ describe("the contact form's answers", () => {
     assert.match(sent[0]!.text, /^Company: not given$/m);
   });
 
+  it("answers to exactly the address that it checked", async () => {
+    const { post, sent } = openForm();
+    // In lower case, the Kelvin sign is a plain k, so the check accepts it. The header must hold the k.
+    assert.equal((await post({ ...FILLED, email: " Ada@\u212aelvin.example " })).status, 200);
+    assert.equal(sent[0]!.replyTo, "ada@kelvin.example");
+  });
+
   it("says what to fix beside each field and keeps the rest", async () => {
     const cases: [Partial<typeof FILLED>, string[]][] = [
       [{ name: "" }, ["name"]],

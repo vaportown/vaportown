@@ -127,8 +127,8 @@ function readFields(form: URLSearchParams): Typed {
     email: line("email"),
     company: line("company"),
     need: line("need"),
-    // Browsers send a line break as two characters and count it as one.
-    message: (form.get("message") ?? "").replace(/\r\n?/g, "\n").replace(/[^\P{Cc}\n\t]/gu, ""),
+    // A browser sends a line break as CR and LF but counts it as one character, so the CR goes too.
+    message: (form.get("message") ?? "").replace(/[^\P{Cc}\n\t]/gu, ""),
   };
 }
 

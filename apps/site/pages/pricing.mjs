@@ -34,7 +34,7 @@ ${line('company', 'Company (optional)', 'autocomplete="organization"')}
 }
 
 /** The part of the page that changes: what happened, then the form with what was typed, or a way to a blank one. */
-const part = (note, typed, wrong = {}) => `<div id="answer"><p id="note" tabindex="-1"${note ? '' : ' hidden'}>${escape(note)}</p>${typed ? form(typed, wrong) : '<p><a href="/api/contact">Start a new message</a></p>'}</div>`;
+const part = (note, typed, wrong = {}) => `<div id="answer"><p id="note" tabindex="-1">${escape(note)}</p>${typed ? form(typed, wrong) : '<p><a href="/api/contact">Start a new message</a></p>'}</div>`;
 
 // Shows the answer without leaving the page. Where this can't run, the browser opens the answer as a page.
 // An answer that lacks the typed text, such as a page from Cloudflare, opens as a page too, so that Back returns to the text.
@@ -50,8 +50,10 @@ addEventListener('submit', async (event) => {
     shown.replaceWith(next);
     (next.querySelector('[autofocus]') ?? next.firstChild).focus();
   } catch {
+    // The marks belong to an earlier answer, and the text may have changed since then.
+    for (const old of form.querySelectorAll('strong')) old.remove();
+    for (const old of form.querySelectorAll('[aria-invalid]')) old.removeAttribute('aria-invalid');
     const note = shown.firstChild;
-    note.hidden = false;
     note.textContent = 'No answer came back, so check your connection and send the message again. Your text is still here.';
     note.focus();
   } finally {
@@ -61,7 +63,7 @@ addEventListener('submit', async (event) => {
 </script>`;
 
 const styles = `
-p { text-wrap: pretty; } #note { color: var(--ink); }
+p { text-wrap: pretty; } #note { color: var(--ink); } #note:empty { display: none; }
 form { --edge: light-dark(#7d7971, #827e75); display: grid; gap: 24px; max-width: 520px; margin-top: 28px; }
 form > div, fieldset { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
 label, legend { font-size: 14px; font-weight: 700; }
@@ -69,13 +71,16 @@ label span { display: block; font-weight: 400; color: var(--soft); }
 fieldset label { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 16px; font-weight: 400; }
 legend { padding: 0; margin-bottom: 4px; }
 form p { margin: 0; font-size: 14px; }
-form strong { font-size: 14px; font-weight: 400; } form strong::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--mark); }
+form strong { font-size: 14px; font-weight: 400; }
+form strong, #note:has(+ form) { display: flex; gap: 8px; }
+form strong::before, #note:has(+ form)::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: calc(0.5lh - 4px); background: var(--mark); }
 input, textarea { margin: 0; font: inherit; color: inherit; accent-color: var(--ink); }
-input:not([type=radio]), textarea { width: 100%; padding: 9px 12px; background: transparent; border: 1px solid var(--edge); border-radius: 8px; }
+input:not([type=radio]), textarea { width: 100%; padding: 9px 12px; background: transparent; border: 1px solid var(--edge); }
+form :is(input:not([type=radio]), textarea, button) { border-radius: 8px; }
 input[aria-invalid], textarea[aria-invalid] { border-color: var(--mark); }
 input[type=radio] { width: 18px; height: 18px; }
 textarea { resize: vertical; }
-button { justify-self: start; padding: 14px 18px; font: 700 14px/1.2 var(--mono); color: var(--paper); background: var(--ink); border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+button { justify-self: start; padding: 14px 18px; font: 700 14px/1.2 var(--mono); color: var(--paper); background: var(--ink); border: 1px solid transparent; cursor: pointer; }
 button:hover, button:disabled { background: var(--soft); }
 .trap { position: absolute; left: -9999px; }`;
 
@@ -90,13 +95,13 @@ export default {
   title: 'Pricing',
   description: 'Vapor is free and source-available. Ask about Enterprise support, or a commercial license to embed or host Vapor for your own customers.',
   styles,
-  body: `<h1>Vapor is free, including at work</h1>
-<p><a href="/#install">Install Vapor</a> without an account or a payment card.</p>
+  body: `<h1>Vapor is free, even at work</h1>
+<p>Vapor is <a href="${REPO}">source-available</a>, and you can <a href="/#install">install it</a> without an account or a payment card.</p>
 <h2 id="license">What the license allows</h2>
-<p>The license, <a href="${REPO}/blob/main/LICENSE">FSL-1.1-MIT</a>, lets you use, change, and share Vapor for any purpose except a competing one. A competing purpose is a commercial product or service for others that replaces Vapor or another product its makers build on it, or does much the same thing.</p>
+<p>The license, <a href="${REPO}/blob/main/LICENSE">FSL-1.1-MIT</a>, lets you use, change, and share Vapor for any purpose except a competing one. Competing means offering Vapor to others in a commercial product or service that replaces it, replaces another product its makers build with it, or does much the same thing.</p>
 <p>Two years after a release is published, you can also use that release under the MIT license.</p>
 <h2 id="contact">Enterprise and commercial licenses</h2>
-<p>Enterprise is help with setup and support for a team. A commercial license covers uses that FSL-1.1-MIT doesn’t, such as embedding or hosting Vapor for your own customers. Ask about either one here.</p>
+<p>Enterprise is help with setup and support for a team. A commercial license covers uses that the free license doesn’t. Ask for one if you want to embed or host Vapor for your own customers.</p>
 ${part('', BLANK)}
 ${script}`,
 };
