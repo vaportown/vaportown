@@ -3,17 +3,23 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { marked } from 'marked';
-import { layout, SITE } from './layout.mjs';
+import { code, escape, layout, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
 const slug = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** A heading may name its own id: `## Usage {#usage}`. */
-const reader = marked.use({ renderer: { heading({ tokens, depth }) {
-  const text = this.parser.parseInline(tokens); const own = /\s*\{#([\w-]+)\}\s*$/.exec(text);
-  const shown = own ? text.slice(0, own.index) : text;
-  return `<h${depth} id="${own ? own[1] : slug(shown)}">${shown}</h${depth}>\n`;
-} } });
+const reader = marked.use({ renderer: {
+  /** A heading may name its own id: `## Usage {#usage}`. */
+  heading({ tokens, depth }) {
+    const text = this.parser.parseInline(tokens); const own = /\s*\{#([\w-]+)\}\s*$/.exec(text);
+    const shown = own ? text.slice(0, own.index) : text;
+    return `<h${depth} id="${own ? own[1] : slug(shown)}">${shown}</h${depth}>\n`;
+  },
+  /** `text` shows what is on Vapor's screen. Anything else is something to paste. */
+  code({ text, lang }) {
+    return !lang || lang === 'text' ? `<pre><code class="language-text">${escape(text)}</code></pre>\n` : `${code(text, lang)}\n`;
+  },
+} });
 
 async function load(name) {
   const file = join(here, 'pages', name);
@@ -26,14 +32,14 @@ async function load(name) {
   return [{ ...page, listed: page.listed !== 'false', markdown, body: reader.parse(markdown) }];
 }
 
-const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+const plain = (html) => html.replace(/<button\b[\s\S]*?<\/button>|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 
-/** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands. */
+/** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and one of two screens. */
 export function words({ title, markdown, body }) {
   if (markdown) return markdown.replace(/ \{#[\w-]+\}$/gm, '').trim();
-  const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|aria-hidden)\b/.test(has));
+  const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|narrow)\b/.test(has));
   const lines = found.map(([, tag, , html]) => {
-    if (tag === 'pre') return '```\n' + plain(html).trim() + '\n```';
+    if (tag === 'pre') return '```\n' + plain(html).replace(/^\s*\n|\s+$/g, '') + '\n```';
     const text = plain(html).replace(/\s+/g, ' ').trim();
     return tag === 'li' ? `- ${text}` : tag === 'p' ? text : `${'#'.repeat(Number(tag[1]))} ${text}`;
   });
