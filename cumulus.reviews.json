@@ -1310,8 +1310,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-22",
-    "evidence": "Signed Cumulus 0.18.1 at a2c2a254, with the guide pinned at 1d799a6b, whose README names v0.18.1. The site's example checks passed on this build. cumulus demo flagged cli.platforms at README.md:2 and install.md:4, and the guides matched the rendered example in both formats. Editing the color alone left the /os claim quiet, while removing Linux flagged both passages.",
-    "fingerprint": "dd0acbb60178638648057c6e227039d6fcb24630c0a20f4060794274fb6cf636"
+    "evidence": "Signed Cumulus 0.18.2 at 6d510c4e, with the guide pinned at 7b3fa9f7, whose README names v0.18.2. The site's example checks passed on this build with the pinned sources. cumulus demo flagged cli.platforms at README.md:2 and install.md:4, and editing the color alone left the /os claim quiet. The linked git grep, lychee and Detail Doc Fixes pages still support their comparison rows.",
+    "fingerprint": "8171567d3da0c1d2863d3e8065bff4387b3120dde9e3c104f8aeb917931a674e"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1322,8 +1322,8 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-22",
-    "evidence": "Signed Cumulus 0.18.1 passed the site's example checks on this build. They unpack the five-file ZIP, compare every file with both article formats, and pass 4 of 4 cases. Removing the pointer made the color control fail. Removing the install marker missed the sentence while the two source cases passed, and explain dropped install.md. candidates found the unmarked sentence, and a missing before value exited 2. vaportown's 3,532 cases also passed with this binary.",
-    "fingerprint": "10fce0c62cc6a2b65f34f3f7b9000f011cb4f3afd94ddd2af887326b4526bf2c"
+    "evidence": "Signed Cumulus 0.18.2 passed the site's example checks on this build. They unpack the five-file ZIP, compare every file with both article formats, and pass 4 of 4 cases. Removing the pointer made the color control fail. Removing the install marker missed the sentence while the two source cases passed, and explain dropped install.md. candidates found the unmarked sentence but not one without the search term, and a missing before value exited 2. vaportown's 3,558 cases also passed with this binary.",
+    "fingerprint": "db34b2bd9462a9573983e813648ac3337147c981e4c1d948bd622c8dde14b6be"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
@@ -1352,20 +1352,20 @@
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-22",
-    "evidence": "Cumulus 0.18.1 at a2c2a254, Rust 1.90 minimum. The signed release, the setup manifest at 189e8a8c, and the tap formula from homebrew-tap 133276ed carry the same five digests. The guide pinned at 1d799a6b downloads and verifies v0.18.1. The verified Apple silicon binary and the source-built ./cumulus demo in CI run 50954371071 at a2c2a254 returned the same two passages. Linux paths had digest checks and the tap's brew jobs on macOS and Ubuntu. Homebrew and cargo installs weren't rerun on this Mac.",
-    "fingerprint": "0fb01d2df9133187bfd5386f313c3c42e3a40c5ff9a5650d067725ec5af98510"
+    "evidence": "Cumulus 0.18.2 at 6d510c4e, Rust 1.90 minimum. The signed release, the setup manifest at 398ed9b9, and the tap formula from homebrew-tap 82e8607d carry the same digests. The guide pinned at 7b3fa9f7 downloads and verifies v0.18.2. ./cumulus demo from a checkout of the tag flagged both passages. The tap's CI ran brew install and brew test on 0.18.2. Linux binaries weren't run on this Mac, and the build wasn't tried with Rust 1.90.",
+    "fingerprint": "c44e6c01b25323f5298a40c38e45dc58ef5a49378af34bb05ef0ad2616297536"
   },
   "tools.cumulus.metrics": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the cli.metrics decision at 082eb958 with the signed 0.18.0 ZIP replay in private scratch state. A zero-correction sample had no rate. The second sample brought the total to eight minutes and one correction. The weekly report counted a miss and cleared back to zero. The setup request leaves metrics off unless already enabled.",
-    "fingerprint": "7443dc2f02deb582af30c8a8bdd275d46196e5465210ddcdcc0fdd0f24487589"
+    "date": "2026-12-22",
+    "evidence": "The cli.metrics decision at 6d510c4e covers the longer lock wait that ships in 0.18.2. Replayed the published steps on a fresh copy of the ZIP with the signed binary and private state. A zero-correction sample had no rate. The second sample brought the total to eight minutes and one correction, or 8.00 minutes per correction. The weekly report counted a miss and cleared back to zero. The setup request leaves metrics alone.",
+    "fingerprint": "601f4a72b34697c0b6e3428627c413c314e069987fd6a9903d72bf832fa69ae5"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "With 0.18.0 and the published line target, changing the adjacent bullet kept both reviewed passages identical. Adding a qualifier on the selected line reopened the review and changed only the README key.",
-    "fingerprint": "98f352a0255c0950c6a432437edcd21eec02afcf3db24c9b3427c4e10e87dfea"
+    "date": "2026-12-22",
+    "evidence": "With signed 0.18.2 and the published line target, changing the adjacent bullet kept both reviewed passages identical. Adding a qualifier on the selected line reopened the review and changed only the README key.",
+    "fingerprint": "daaec8b97e092006db20b2cd585276a6a3c7e2c91781917030dd35c02bff3859"
   },
   "tools.cumulus.probe": {
     "assessment": "supported",

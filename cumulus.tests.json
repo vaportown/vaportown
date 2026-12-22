@@ -5789,8 +5789,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.18.1\"",
-      "after": "CUMULUS_VERSION = \"0.18.2\"",
+      "before": "CUMULUS_VERSION = \"0.18.2\"",
+      "after": "CUMULUS_VERSION = \"0.18.3\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5807,8 +5807,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.18.1\"",
-      "after": "version = \"0.18.2\"",
+      "before": "version = \"0.18.2\"",
+      "after": "version = \"0.18.3\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -12791,7 +12791,7 @@
     },
     "notice.install-action": {
       "path": ".github/workflows/ci.yml",
-      "before": "vaportown/cumulus@189e8a8c128d33f63801bbd6c1b2e3a53f220d80",
+      "before": "vaportown/cumulus@398ed9b9a5a5216069dc0088814b249fd0397d66",
       "after": "vaportown/cumulus@dev",
       "expect": [
         "tools.cumulus.install"
@@ -12799,7 +12799,7 @@
     },
     "notice.install-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "a2c2a25498ecee0b355a11164f9812b3170c0760",
+      "before": "6d510c4e41b3dfa9f37393bf2de758e06527fdf2",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "tools.cumulus.install"
@@ -32282,7 +32282,7 @@
     "guides.cumulus.signed": {
       "repository": "cumulus-guide",
       "path": "README.md",
-      "before": "gh release verify-asset v0.18.1",
+      "before": "gh release verify-asset v0.18.2",
       "after": "gh release verify-asset v0.17.0",
       "expect": [
         "tools.cumulus.install"
