@@ -41,7 +41,7 @@ export const pins = {
   "browser-guide": { branch: "main", commit: "39cc87fbed71333da18579f74be7a0227968fabc" },
   "trail-guide": { branch: "main", commit: "55339d6f57c5027e90c118d2ff12ad7e67a909df" },
   "music-guide": { branch: "main", commit: "957ff9e9be34434205fb8baaf1c52b8fc4cee52a" },
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "a2c2a25498ecee0b355a11164f9812b3170c0760" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
   "cli-spec": { commit: CLI_SPEC_COMMIT },

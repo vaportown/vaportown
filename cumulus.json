@@ -326,7 +326,7 @@
         {
           "repository": "cumulus",
           "path": "packaging/release.sh",
-          "url": "https://github.com/vaportown/cumulus/releases/tag/v0.18.0"
+          "url": "https://github.com/vaportown/cumulus/releases/tag/v0.18.1"
         },
         {
           "repository": "cumulus",
@@ -342,7 +342,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"a2c2a25498ecee0b355a11164f9812b3170c0760\" },"
         },
         {
           "repository": "cumulus-guide",

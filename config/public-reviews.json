@@ -1297,9 +1297,9 @@
   },
   "tools.cumulus.cases": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 passed four edits from the five-file ZIP. Removing the pointer caught the color control. Removing the guide marker missed the sentence while both source cases passed. The example tests compared both article formats, explain, candidates, and a missing before value. The guide starts with the same four-case run.",
-    "fingerprint": "77e4ab4b6a237dcd23b20ceff8bc129e1ca0a6c29210525e84ab27acf9708a66"
+    "date": "2026-12-22",
+    "evidence": "Signed Cumulus 0.18.1 passed the site's example checks on this build. They unpack the five-file ZIP, compare every file with both article formats, and pass 4 of 4 cases. Removing the pointer made the color control fail. Removing the install marker missed the sentence while the two source cases passed, and explain dropped install.md. candidates found the unmarked sentence, and a missing before value exited 2. vaportown's 3,532 cases also passed with this binary.",
+    "fingerprint": "6fd12b726805b97c99cb339624e35e77e2c50e6f4a6fc3721540deaa76e1671e"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
@@ -1327,9 +1327,9 @@
   },
   "tools.cumulus.install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 at 082eb958, Rust 1.90 minimum. The tap and release digests agree. The verified Apple silicon binary and the tagged source demo returned the same two passages. The Homebrew trial stopped at its build tools check. Exercised the documented fallback and simulated failed downloads and verification in three shells. Linux paths had digest and command checks only.",
-    "fingerprint": "d24a35a4e387bbf700f3c7014d5ce00bf50e340147ad2186984ad65610b19e5e"
+    "date": "2026-12-22",
+    "evidence": "Cumulus 0.18.1 at a2c2a254, Rust 1.90 minimum. The signed release, the setup manifest at 189e8a8c, and the tap formula from homebrew-tap 133276ed carry the same five digests. The verified Apple silicon binary and the source-built ./cumulus demo in CI run 50954371071 at a2c2a254 returned the same two passages. Linux paths had digest checks and the tap's brew jobs on macOS and Ubuntu. Homebrew and cargo installs weren't rerun on this Mac.",
+    "fingerprint": "84e79af23117fa93612e016314725423cc0932b85dd525a4e224ef0ad6ca3fe1"
   },
   "tools.cumulus.metrics": {
     "assessment": "supported",
