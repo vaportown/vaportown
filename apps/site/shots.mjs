@@ -14,7 +14,7 @@ const LOOKS = {
 };
 // The card is the top of the home page, without the parts that are too small to read in a chat.
 const CARD = `.page { width: 1072px; } .head { height: 104px; } .brand { font-size: 28px; gap: 14px; } .brand svg { height: 34px; } nav, .two { display: none !important; }
-.open { margin-top: -104px; padding: 142px 0 0; } .open h1 { font-size: 68px; } .open .screen { margin-top: 44px; }`;
+.open { margin-top: -104px; padding: 142px 0 0; } .open h1 { font-size: 68px; } .open figure { margin-top: 44px; }`;
 
 const cache = join(homedir(), process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright');
 const kept = (await readdir(cache)).filter((n) => n.startsWith('chromium_headless_shell-')).sort().at(-1);
