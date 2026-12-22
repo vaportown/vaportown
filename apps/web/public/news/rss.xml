@@ -6,7 +6,39 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 21 Dec 2026 00:46:58 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 00:48:45 GMT</lastBuildDate>
+    <item>
+      <title>ZeroSSL’s January 1 limits won’t apply to ACME renewals yet</title>
+      <link>https://vapor.town/news/zerossl-acme-free-plan-certificate-limits</link>
+      <guid isPermaLink="true">https://vapor.town/news/zerossl-acme-free-plan-certificate-limits</guid>
+      <dc:date>2026-12-21</dc:date>
+      <category>systems-and-verification</category>
+      <description>If you automate certificate renewals with ACME, ZeroSSL says your renewals can continue as usual on January 1, 2027. The new limits take effect that day for the web app and REST API.</description>
+    </item>
+    <item>
+      <title>A darktable 5.8.0 MCP preview can save edits to your catalog</title>
+      <link>https://vapor.town/news/darktable-5-8-mcp-preview-saves-edits</link>
+      <guid isPermaLink="true">https://vapor.town/news/darktable-5-8-mcp-preview-saves-edits</guid>
+      <dc:date>2026-12-21</dc:date>
+      <category>agents-and-harnesses</category>
+      <description>In darktable 5.8.0, an agent that requests a preview with edits can save them to the photo’s history in your catalog. To let an agent inspect an existing catalog without applying edits, start darktable-mcp with --read-only before --core.</description>
+    </item>
+    <item>
+      <title>Git 2.98 can speed up small pushes if the server opts in</title>
+      <link>https://vapor.town/news/git-2-98-push-fetch-connectivity-check</link>
+      <guid isPermaLink="true">https://vapor.town/news/git-2-98-push-fetch-connectivity-check</guid>
+      <dc:date>2026-12-21</dc:date>
+      <category>systems-and-verification</category>
+      <description>Upgrading Git on your laptop alone won’t turn on Git 2.98’s new check for pushes. The server receiving the push chooses how to check for missing objects. GitHub says it already uses the new automatic mode.</description>
+    </item>
+    <item>
+      <title>Antigravity Mobile limits how teams connect to GitHub</title>
+      <link>https://vapor.town/news/antigravity-mobile-github-remote-control</link>
+      <guid isPermaLink="true">https://vapor.town/news/antigravity-mobile-github-remote-control</guid>
+      <dc:date>2026-12-21</dc:date>
+      <category>agents-and-harnesses</category>
+      <description>On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.</description>
+    </item>
     <item>
       <title>A compressed file on macOS can look empty after install -C</title>
       <link>https://vapor.town/news/macos-install-c-compressed-file-appears-empty</link>
@@ -26,13 +58,13 @@
       <description>A passing type check in TypeScript 7.1 doesn’t mean Node can load your .ini file. A content mapper gives the compiler a TypeScript version of the file to check. You still need a Node loader or a bundler plugin to run the app.</description>
     </item>
     <item>
-      <title>Naimer Keyboard now detects one-handed typing on Mac</title>
+      <title>Naimer Keyboard now turns on as soon as you install it</title>
       <link>https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</link>
       <guid isPermaLink="true">https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</guid>
       <pubDate>Mon, 21 Dec 2026 00:46:58 GMT</pubDate>
       <dc:date>2026-12-21T00:46:58.586Z</dc:date>
       <category>serendipity</category>
-      <description>If you type on one side of Naimer Keyboard’s ten-key layout, version 1.0.16 can switch to one-handed typing automatically. Each key then doubles as its mirror. For example, the keyboard can read a J as an F.</description>
+      <description>Naimer Keyboard 1.0.19 turns on as soon as you install it on your Mac. To keep it off at the next login, click the N in the menu bar and choose Off. The N turns gray.</description>
     </item>
     <item>
       <title>Bob 1.0.1 saves texture paths in GLB files for Blender</title>
@@ -53,13 +85,13 @@
       <description>Google’s SpannerCG tutorial uses --store-source, which can upload even untracked source files to Spanner. If you want to share only the code graph, use --no-store-source on both index and sync.</description>
     </item>
     <item>
-      <title>The next Claude Opus will block LLM pretraining research</title>
+      <title>Claude Opus 5.6 blocks LLM pretraining research</title>
       <link>https://vapor.town/news/claude-opus-pretraining-api-fallback</link>
       <guid isPermaLink="true">https://vapor.town/news/claude-opus-pretraining-api-fallback</guid>
       <pubDate>Sun, 20 Dec 2026 00:33:19 GMT</pubDate>
       <dc:date>2026-12-20T00:33:19.488Z</dc:date>
       <category>frontier-evals</category>
-      <description>Anthropic plans to block research on pretraining large language models in the next Claude Opus. Claude apps will automatically switch blocked requests to an earlier model. API developers must opt in to that fallback.</description>
+      <description>If Claude Opus 5.6 blocks a request about pretraining a large language model, Claude apps switch to Opus 5.5 and show a notice. In the API, you have to opt in to fallback. Even an HTTP 200 response can contain a refusal.</description>
     </item>
     <item>
       <title>Meta enables Interests for new Muse users with linked profiles</title>
@@ -80,13 +112,13 @@
       <description>The mote.gs planet demo no longer requires shader-f16. It also cut its storage buffer requirement from 13 to eight per shader stage. If either WebGPU check stopped you, try the demo again.</description>
     </item>
     <item>
-      <title>Immich v4 drops support for the v2 mobile app</title>
+      <title>Immich v4 drops VectorChord 0.3 and the v2 mobile app</title>
       <link>https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade</link>
       <guid isPermaLink="true">https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade</guid>
       <pubDate>Sat, 19 Dec 2026 00:35:15 GMT</pubDate>
       <dc:date>2026-12-19T00:35:15.403Z</dc:date>
       <category>systems-and-verification</category>
-      <description>The Immich v4 app supports only v3 and v4 servers. If your server runs v3, update phones to v4 before upgrading the server. The v4 server no longer supports the v2 app.</description>
+      <description>If you use VectorChord, Immich v4 won’t start with only version 0.3 available. Check that your database offers at least VectorChord 0.4 but less than 2 before upgrading the server. You can postpone the move to PostgreSQL 19.</description>
     </item>
     <item>
       <title>Gemini Helium reads PDFs as images by default</title>
@@ -161,13 +193,13 @@
       <description>If you install Redis Open Source from packages.redis.io, replace the revoked signing key before your next install or update. Redis says the attacker changed no releases, so this incident requires no rollback, version pin, or reinstall.</description>
     </item>
     <item>
-      <title>Paid Gemini Live Duplex 1 sessions bill for silence</title>
+      <title>Gemini Live Duplex 1 cuts the cost of silence on WebRTC</title>
       <link>https://vapor.town/news/gemini-live-duplex-session-billing</link>
       <guid isPermaLink="true">https://vapor.town/news/gemini-live-duplex-session-billing</guid>
       <pubDate>Thu, 17 Dec 2026 05:18:59 GMT</pubDate>
       <dc:date>2026-12-17T05:18:59.643Z</dc:date>
       <category>generative-media-3d</category>
-      <description>Google charges for every second a paid Gemini Live Duplex 1 session stays connected, even when nobody speaks. At $0.09 a minute, 10 minutes of audio alone cost $0.90 before any reasoning charges. The free tier has no session fee.</description>
+      <description>Paid WebSocket sessions on Gemini Live Duplex 1 still cost full price during silence. On paid WebRTC sessions, you can turn on standby to pay $0.02 a minute after a quiet period. The active audio rate is $0.09 a minute.</description>
     </item>
     <item>
       <title>Future Windows releases remove Legacy BIOS boot code</title>

@@ -4,9 +4,475 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-21T00:46:58.586Z"
+    "updatedAt": "2026-12-22T00:48:45.033Z"
   },
   "topics": [
+    {
+      "slug": "zerossl-acme-free-plan-certificate-limits",
+      "title": "ZeroSSL’s January 1 limits won’t apply to ACME renewals yet",
+      "dek": "The new free plan allows three active certificates at a time. ZeroSSL counts wildcards separately.",
+      "seoDescription": "ZeroSSL plans to apply its new certificate limits to ACME late in the first quarter of 2027. See what counts toward the free plan’s three certificates.",
+      "directAnswer": "If you automate certificate renewals with ACME, ZeroSSL says your renewals can continue as usual on January 1, 2027. The new limits take effect that day for the web app and REST API.",
+      "primaryEntity": "ZeroSSL",
+      "entities": [
+        "ZeroSSL",
+        "ACME",
+        "TLS"
+      ],
+      "targetQuery": "zerossl acme",
+      "sourceIds": [
+        "plans"
+      ],
+      "limits": "ZeroSSL plans to start enforcing the limits on ACME late in the first quarter of 2027. It hasn’t given an exact date.",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "active-certificates",
+          "heading": "What counts toward your limit",
+          "paragraphs": [
+            "Count the certificates your account has active at the same time. You don’t need to total up a year’s renewals. In ZeroSSL’s example, a Basic account has 10 active certificates. Revoking two brings the count down to eight.",
+            "The new free plan covers three active certificates and no wildcards. ACME stays free within that allowance. ZeroSSL says it will ask you to move to a paid plan if you go over."
+          ],
+          "sourceIds": [
+            "plans"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "plans",
+          "title": "ZeroSSL’s 2027 plans and ACME rollout",
+          "url": "https://zerossl.com/p/plans-2027",
+          "publisher": "ZeroSSL",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50989538",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-21"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-22"
+      }
+    },
+    {
+      "slug": "darktable-5-8-mcp-preview-saves-edits",
+      "title": "A darktable 5.8.0 MCP preview can save edits to your catalog",
+      "dek": "The release notes describe a disposable copy. In the shipped code, an agent can change an existing photo’s edit history while requesting a preview.",
+      "seoDescription": "The darktable 5.8.0 MCP server can save edits when an agent asks for a preview. Learn when to use --read-only and what a temporary catalog protects.",
+      "directAnswer": "In darktable 5.8.0, an agent that requests a preview with edits can save them to the photo’s history in your catalog. To let an agent inspect an existing catalog without applying edits, start `darktable-mcp` with `--read-only` before `--core`.",
+      "primaryEntity": "darktable",
+      "entities": [
+        "darktable",
+        "darktable 5.8.0",
+        "Model Context Protocol",
+        "darktable-mcp"
+      ],
+      "targetQuery": "darktable mcp",
+      "sourceIds": [
+        "guide",
+        "code",
+        "options"
+      ],
+      "limits": "The `--read-only` flag limits catalog edits. An agent can still write exported image files.",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "what-changed",
+          "heading": "Which previews change the catalog",
+          "paragraphs": [
+            "The release notes describe a temporary duplicate. The developers replaced that design before release. With an existing image ID, both `render` and `image_stats` save an edit list called a `stack` to the image’s history. The edits can also reach its XMP sidecar file.",
+            "If the agent combines a stack with `history_end`, darktable discards later edits from the history. For a file outside the catalog, passing its path instead creates a temporary entry. The server refuses a path that already belongs to the catalog."
+          ],
+          "sourceIds": [
+            "release",
+            "change",
+            "guide",
+            "tools",
+            "code"
+          ]
+        },
+        {
+          "id": "library",
+          "heading": "How to choose a catalog",
+          "paragraphs": [
+            "By default the server uses an in-memory image library. Either `--library` or `--configdir` removes that default. A configuration directory alone can select an existing catalog.",
+            "Close the darktable desktop app before sharing its catalog with the server. If you’re upgrading from 5.6 or earlier, back up the library and configuration first. Your previous version can’t use the upgraded files."
+          ],
+          "sourceIds": [
+            "guide",
+            "options",
+            "release"
+          ]
+        },
+        {
+          "id": "mac-package",
+          "heading": "What ships in the download for Macs with Apple silicon",
+          "paragraphs": [
+            "Vapor News verified the official `darktable-5.8.0-arm64.dmg` against the published checksum and inspected its file list. It includes `darktable-cli` and `mcp_tools.json` but lacks the `darktable-mcp` executable."
+          ],
+          "sourceIds": [
+            "download",
+            "package",
+            "issue"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "guide",
+          "title": "MCP server options, image IDs, and edit history",
+          "url": "https://github.com/darktable-org/darktable/blob/release-5.8.0/src/mcp/README.md",
+          "publisher": "darktable on GitHub",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "code",
+          "title": "How the server saves a stack before rendering, lines 1231 to 1338",
+          "url": "https://github.com/darktable-org/darktable/blob/release-5.8.0/src/mcp/dt_bridge.c",
+          "publisher": "darktable on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "options",
+          "title": "Command-line options and default catalog, lines 62 to 99",
+          "url": "https://github.com/darktable-org/darktable/blob/release-5.8.0/src/mcp/main.c",
+          "publisher": "darktable on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "release",
+          "title": "darktable 5.8.0 release notes",
+          "url": "https://darktable.org/2026/12/darktable-5.8.0-released",
+          "publisher": "darktable",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "change",
+          "title": "Why renders stopped using a temporary duplicate",
+          "url": "https://github.com/darktable-org/darktable/pull/22196",
+          "publisher": "darktable on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "tools",
+          "title": "How history_end interacts with a stack, lines 47 to 101",
+          "url": "https://github.com/darktable-org/darktable/blob/release-5.8.0/data/mcp_tools.json",
+          "publisher": "darktable on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "download",
+          "title": "Official disk image and checksum",
+          "url": "https://github.com/darktable-org/darktable/releases/tag/release-5.8.0",
+          "publisher": "darktable on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "package",
+          "title": "Executables copied into the macOS app, line 228",
+          "url": "https://github.com/darktable-org/darktable/blob/release-5.8.0/packaging/macosx/3_make_hb_darktable_package.sh",
+          "publisher": "darktable on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "issue",
+          "title": "Missing executable in the Apple silicon package",
+          "url": "https://github.com/darktable-org/darktable/issues/23573",
+          "publisher": "darktable issue tracker",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50991037",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-21"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-22"
+      }
+    },
+    {
+      "slug": "git-2-98-push-fetch-connectivity-check",
+      "title": "Git 2.98 can speed up small pushes if the server opts in",
+      "dek": "GitHub already uses the new check. For fetches, you can turn it on in your own repository.",
+      "seoDescription": "Git 2.98 can skip unchanged directories when checking a push or fetch. See which side sets transfer.connectivityCheck and when Git still runs a full check.",
+      "directAnswer": "Upgrading Git on your laptop alone won’t turn on Git 2.98’s new check for pushes. The server receiving the push chooses how to check for missing objects. GitHub says it already uses the new automatic mode.",
+      "primaryEntity": "Git",
+      "entities": [
+        "Git",
+        "GitHub",
+        "Git 2.98"
+      ],
+      "targetQuery": "git 2.98",
+      "sourceIds": [
+        "release",
+        "github",
+        "tests"
+      ],
+      "limits": "Clones, pushes into an empty repository, and fetches that deepen a shallow clone still use the full check.",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "fetches",
+          "heading": "How to try it on a fetch",
+          "paragraphs": [
+            "For a fetch, your local Git does the check. With Git 2.98, run `git config set transfer.connectivityCheck auto` in the repository. Git defaults to `full`.",
+            "In `auto` mode, Git uses the incremental check for up to 1,000 incoming commits by default. Above that cutoff it uses the full check."
+          ],
+          "sourceIds": [
+            "config",
+            "syntax",
+            "github",
+            "tests"
+          ]
+        },
+        {
+          "id": "tradeoff",
+          "heading": "Where it saves work",
+          "paragraphs": [
+            "The incremental check compares each incoming commit’s directory tree with its parents’ trees. Git can skip unchanged directories, which helps when a small patch touches a large repository. Comparing commits one by one can be slower when many commits arrive at once."
+          ],
+          "sourceIds": [
+            "release",
+            "config"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Git 2.98.0 release notes",
+          "url": "https://github.com/git/git/blob/v2.98.0/Documentation/RelNotes/2.98.0.adoc",
+          "publisher": "Git project",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "github",
+          "title": "How GitHub checks incoming pushes",
+          "url": "https://github.blog/open-source/git/highlights-from-git-2-98",
+          "publisher": "GitHub",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "config",
+          "title": "Modes and cutoff for transfer.connectivityCheck",
+          "url": "https://github.com/git/git/blob/v2.98.0/Documentation/config/transfer.adoc",
+          "publisher": "Git project",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "syntax",
+          "title": "How to set a repository option",
+          "url": "https://github.com/git/git/blob/v2.98.0/Documentation/git-config.adoc",
+          "publisher": "Git project",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "tests",
+          "title": "Push and fetch tests in Git 2.98.0, lines 729 to 785",
+          "url": "https://github.com/git/git/blob/v2.98.0/t/t5413-connectivity-check.sh",
+          "publisher": "Git project",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50994523",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-21"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-22"
+      }
+    },
+    {
+      "slug": "antigravity-mobile-github-remote-control",
+      "title": "Antigravity Mobile limits how teams connect to GitHub",
+      "dek": "Google’s hosted agents can’t connect to GitHub with a work login. Eligible teams can use a local checkout through Remote Control.",
+      "seoDescription": "Antigravity Mobile requires a personal account to connect GitHub to Remote Agents. See how eligible work accounts can use a local checkout instead.",
+      "directAnswer": "On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.",
+      "primaryEntity": "Antigravity Mobile",
+      "entities": [
+        "Antigravity Mobile",
+        "Google",
+        "Google Workspace",
+        "GitHub",
+        "Gemini Team"
+      ],
+      "targetQuery": "antigravity mobile",
+      "sourceIds": [
+        "mobile",
+        "cloud",
+        "control"
+      ],
+      "limits": "The apps are available where Antigravity operates, except in the European Economic Area, the UK, Switzerland, and their associated territories.",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-21",
+      "updatedAt": "2026-12-21",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "work-accounts",
+          "heading": "What your administrator needs to enable",
+          "paragraphs": [
+            "Remote Control and hosted agents have separate switches in the Gemini Admin Console. Both are off by default for eligible Gemini Team and Google Workspace pay-as-you-go accounts. Enabling hosted agents lets a job run with your laptop closed. The GitHub restriction still applies.",
+            "Google excludes Gemini Team free trials without another active paid Workspace subscription. Gemini Enterprise accounts can’t use the mobile apps.",
+            "For Remote Control with a work account, the computer needs Antigravity App 2.40.0 or later, or Antigravity CLI 1.5.28 or later. Pair the computer, then choose the repository and branch on your phone."
+          ],
+          "sourceIds": [
+            "control",
+            "cloud",
+            "mobile"
+          ]
+        },
+        {
+          "id": "devices",
+          "heading": "Which devices can run the app",
+          "paragraphs": [
+            "Google released the apps on December 21. Android phones and foldables need Android 14 or later. Android Wi-Fi tablets aren’t supported. On iPhone and iPad, the minimum versions are iOS 26 and iPadOS 26."
+          ],
+          "sourceIds": [
+            "launch",
+            "mobile",
+            "cloud"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "mobile",
+          "title": "Supported devices, accounts, and regions",
+          "url": "https://antigravity.google/docs/mobile/overview",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "cloud",
+          "title": "Remote Agents and GitHub access",
+          "url": "https://antigravity.google/docs/remote-agents",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "control",
+          "title": "How to pair a computer with Remote Control",
+          "url": "https://antigravity.google/docs/remote-control",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "launch",
+          "title": "Google Antigravity on Android and iOS",
+          "url": "https://antigravity.google/blog/antigravity-mobile",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50994007",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-21"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "label": "Check which Antigravity CLI version is running",
+          "href": "/news/google-antigravity-cli-task-log-write-amplification",
+          "reason": "If you use the CLI as your host, version 1.5.31 fixed repeated log rewrites. A session you started before the update can still run the older version."
+        }
+      ],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-22"
+      }
+    },
     {
       "slug": "macos-install-c-compressed-file-appears-empty",
       "title": "A compressed file on macOS can look empty after install -C",
@@ -227,10 +693,10 @@
     },
     {
       "slug": "naimer-keyboard-one-hand-typing-mac",
-      "title": "Naimer Keyboard now detects one-handed typing on Mac",
-      "dek": "On the ten-key layout, J can double as F. Press a key on the other side to switch back.",
-      "seoDescription": "Naimer Keyboard 1.0.16 detects one-handed typing on Mac by default. Learn how to return to two hands or keep switching manually with Shift.",
-      "directAnswer": "If you type on one side of Naimer Keyboard’s ten-key layout, version 1.0.16 can switch to one-handed typing automatically. Each key then doubles as its mirror. For example, the keyboard can read a J as an F.",
+      "title": "Naimer Keyboard now turns on as soon as you install it",
+      "dek": "Version 1.0.19 remembers your choice at login. A gray N in the Mac menu bar means the keyboard is off.",
+      "seoDescription": "Naimer Keyboard 1.0.19 starts on installation. See how to turn it off, control one-handed typing, and stop it from saving new lines on your Mac.",
+      "directAnswer": "Naimer Keyboard 1.0.19 turns on as soon as you install it on your Mac. To keep it off at the next login, click the N in the menu bar and choose Off. The N turns gray.",
       "primaryEntity": "Naimer Keyboard",
       "entities": [
         "Naimer Keyboard",
@@ -239,15 +705,15 @@
       ],
       "targetQuery": "naimer keyboard one handed typing mac",
       "sourceIds": [
-        "release",
-        "layout"
+        "startup",
+        "typing"
       ],
       "limits": "Naimer Keyboard is for English text on Apple silicon Macs running macOS 14 or later with the U.S. or ABC layout.",
       "pillar": "serendipity",
       "isSerendipity": true,
       "publishedAt": "2026-12-20",
       "publishedTime": "2026-12-21T00:46:58.586Z",
-      "updatedAt": "2026-12-20",
+      "updatedAt": "2026-12-22",
       "readingMinutes": 1,
       "channels": [
         "x-feed"
@@ -255,25 +721,26 @@
       "sections": [
         {
           "id": "switch-back",
-          "heading": "How to switch back",
+          "heading": "How to switch between one hand and two",
           "paragraphs": [
-            "Press a key on the other half of the keyboard to return to two hands. To keep switching manually, set `autoHand` to `false` as shown in the release notes, then switch the keyboard off and on. Three quick taps on either Shift key still select that hand."
+            "On the 10-key layout, typing on one side can switch Naimer to one-handed typing automatically. Each key doubles as its mirror, so a J can count as an F. Press a key on the other side to return to two hands.",
+            "To switch manually, set `autoHand` to `false` as shown in the 1.0.16 release notes, then turn Naimer off and on. Three quick taps on either Shift key select that hand."
           ],
           "sourceIds": [
             "release",
-            "typing",
-            "layout"
+            "layout",
+            "typing"
           ]
         },
         {
           "id": "local-counts",
           "heading": "What stays on the Mac",
           "paragraphs": [
-            "Automatic detection is on by default. It saves four counters on your Mac to track runs of keys on one side.",
-            "Naimer needs Accessibility permission to read keystrokes. Its separate learning feature can save lines you finish with Return in a local text file. Other programs you run can read it. To stop saving new lines, run `naimer-keyboard learning off`. That leaves previously saved lines in place."
+            "Naimer needs Accessibility permission to read keystrokes. Automatic hand detection saves four counters on your Mac to track runs of keys on one side.",
+            "The separate learning feature can save lines you finish with Return in a local text file. Other programs you run can read it.",
+            "Run `naimer-keyboard learning off` to stop saving new lines. That leaves previously saved lines in place. Naimer can still use lines from the current session in memory."
           ],
           "sourceIds": [
-            "release",
             "privacy",
             "setup",
             "cli"
@@ -282,6 +749,15 @@
       ],
       "faqs": [],
       "sources": [
+        {
+          "id": "startup",
+          "title": "Naimer Keyboard 1.0.19 and the menu bar switch",
+          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19",
+          "publisher": "Naimer Keyboard on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
         {
           "id": "release",
           "title": "Naimer Keyboard 1.0.16 and the autoHand preference",
@@ -294,7 +770,7 @@
         {
           "id": "layout",
           "title": "How keys mirror each other in one-hand mode",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/README.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/README.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -302,7 +778,7 @@
         {
           "id": "typing",
           "title": "Manual and automatic switching",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/TYPING.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/TYPING.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -310,7 +786,7 @@
         {
           "id": "privacy",
           "title": "What the keyboard reads and stores locally",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/PRIVACY.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/PRIVACY.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -318,7 +794,7 @@
         {
           "id": "setup",
           "title": "Mac requirements and Accessibility permission",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/INSTALL.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/INSTALL.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -326,7 +802,7 @@
         {
           "id": "cli",
           "title": "How the command-line tool handles learning settings",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/scripts/naimer-keyboard",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/scripts/naimer-keyboard",
           "publisher": "Naimer Keyboard on GitHub",
           "channel": "primary",
           "kind": "repository"
@@ -338,7 +814,7 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-21"
+        "sourceCheckedAt": "2026-12-22"
       }
     },
     {
@@ -589,26 +1065,30 @@
     },
     {
       "slug": "claude-opus-pretraining-api-fallback",
-      "title": "The next Claude Opus will block LLM pretraining research",
-      "dek": "The restriction applies even to small models. Claude apps will switch to an earlier model automatically, while API fallback requires opting in.",
-      "seoDescription": "Anthropic plans to block LLM pretraining research in the next Claude Opus. API developers must opt in to switch to an earlier model.",
-      "directAnswer": "Anthropic plans to block research on pretraining large language models in the next Claude Opus. Claude apps will automatically switch blocked requests to an earlier model. API developers must opt in to that fallback.",
+      "title": "Claude Opus 5.6 blocks LLM pretraining research",
+      "dek": "Claude apps switch those requests to Opus 5.5. API developers have to opt in to fallback and still need to check for refusals.",
+      "seoDescription": "Claude Opus 5.6 blocks LLM pretraining research. See how Claude apps switch to Opus 5.5 and which fields tell API clients a request was refused.",
+      "directAnswer": "If Claude Opus 5.6 blocks a request about pretraining a large language model, Claude apps switch to Opus 5.5 and show a notice. In the API, you have to opt in to fallback. Even an HTTP 200 response can contain a refusal.",
       "primaryEntity": "Claude Opus",
       "entities": [
         "Claude Opus",
         "Anthropic",
-        "Claude API"
+        "Claude API",
+        "Claude Opus 5.6",
+        "Claude Sonnet 5.6"
       ],
       "targetQuery": "claude opus",
       "sourceIds": [
-        "policy"
+        "launch",
+        "policy",
+        "reference"
       ],
-      "limits": "Anthropic says the blocks may also catch unrelated work. Its current Message Batches API doesn’t support the `fallbacks` parameter.",
+      "limits": "The Message Batches API doesn’t accept `fallbacks`. With structured outputs or strict tool use, a Messages request can still end in a refusal without a second attempt.",
       "pillar": "frontier-evals",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
-      "updatedAt": "2026-12-19",
+      "updatedAt": "2026-12-22",
       "readingMinutes": 1,
       "channels": [
         "hacker-news"
@@ -616,12 +1096,13 @@
       "sections": [
         {
           "id": "scope",
-          "heading": "Which requests the policy covers",
+          "heading": "Which requests the block covers",
           "paragraphs": [
-            "The policy covers pretraining data, tokenizers, model architectures, optimizers and scaling at every model size. Anthropic says users will see when a block applies.",
-            "Anthropic says most reinforcement learning and kernel work will fall outside the initial blocks. The policy also leaves out work on other types of models, such as fraud detectors."
+            "Anthropic says the block covers pretraining data, tokenizers, architectures, optimizers, and scaling at any model size. It can also catch unrelated work.",
+            "Sonnet 5.6 lacks this classifier. Anthropic says it trained both models to limit what they know about pretraining research."
           ],
           "sourceIds": [
+            "launch",
             "policy"
           ]
         },
@@ -629,17 +1110,28 @@
           "id": "responses",
           "heading": "How to tell which model answered",
           "paragraphs": [
-            "In the current Claude API, a refusal can arrive with HTTP 200. Check `stop_reason` for `refusal` before counting the request as answered.",
-            "In the server-side fallback beta, check the top-level `model` field to see which model answered a non-streaming request. The `usage.iterations` field records each attempt.",
-            "If the model switches midstream, `message_start` still names the original model. Read `to.model` in the `fallback` block to see which model continued."
+            "In the Messages API, enable the server-side fallback beta and set `fallbacks` to `\"default\"` to try the model Anthropic recommends. If the refusal category has no recommendation, the request stays refused.",
+            "Check `stop_reason` for `refusal`. For a response without streaming, the top-level `model` field identifies the model that answered. A `fallback_message` entry in `usage.iterations` shows that a fallback model ran.",
+            "If the model switches partway through a stream, read `to.model` in the last `fallback` block. The initial `message_start` still names the original model."
           ],
           "sourceIds": [
-            "api"
+            "server",
+            "reference",
+            "responses"
           ]
         }
       ],
       "faqs": [],
       "sources": [
+        {
+          "id": "launch",
+          "title": "Claude Opus 5.6 and Sonnet 5.6",
+          "url": "https://anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+          "publisher": "Anthropic",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
         {
           "id": "policy",
           "title": "Expanding our safeguards on AI research",
@@ -650,9 +1142,25 @@
           "publishedAt": "2026-12-18"
         },
         {
-          "id": "api",
-          "title": "Refusals and fallback",
-          "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+          "id": "server",
+          "title": "Server-side fallback",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "reference",
+          "title": "Refusal responses and Message Batches",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "responses",
+          "title": "Which model answered",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses",
           "publisher": "Claude Platform Docs",
           "channel": "primary",
           "kind": "documentation"
@@ -673,7 +1181,7 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-20"
+        "sourceCheckedAt": "2026-12-22"
       }
     },
     {
@@ -927,37 +1435,54 @@
     },
     {
       "slug": "immich-v4-mobile-app-postgresql-upgrade",
-      "title": "Immich v4 drops support for the v2 mobile app",
-      "dek": "If your photo server runs v3, update the phones first. You can move the database to PostgreSQL 19 separately.",
-      "seoDescription": "Immich v4 drops support for v2 mobile apps. Check which phones to update first and when to use the fixed PostgreSQL 19 upgrade image.",
-      "directAnswer": "The Immich v4 app supports only v3 and v4 servers. If your server runs v3, update phones to v4 before upgrading the server. The v4 server no longer supports the v2 app.",
+      "title": "Immich v4 drops VectorChord 0.3 and the v2 mobile app",
+      "dek": "Immich left the extension requirement out of its v4 release notes. You can still postpone the move to PostgreSQL 19.",
+      "seoDescription": "Immich v4 drops VectorChord 0.3 and the v2 mobile app. Check the extension before upgrading the server, even if you stay on your PostgreSQL version.",
+      "directAnswer": "If you use VectorChord, Immich v4 won’t start with only version 0.3 available. Check that your database offers at least VectorChord 0.4 but less than 2 before upgrading the server. You can postpone the move to PostgreSQL 19.",
       "primaryEntity": "Immich",
       "entities": [
         "Immich",
         "PostgreSQL",
-        "Docker Compose"
+        "Docker Compose",
+        "VectorChord"
       ],
       "targetQuery": "immich v4",
       "sourceIds": [
-        "migration",
-        "order"
+        "patch",
+        "standalone",
+        "check",
+        "migration"
       ],
       "limits": "Immich’s upgrade image instructions cover the standard Docker Compose setup. If you manage PostgreSQL separately, follow the upgrade procedure for that deployment.",
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-18",
       "publishedTime": "2026-12-19T00:35:15.403Z",
-      "updatedAt": "2026-12-18",
-      "readingMinutes": 1,
+      "updatedAt": "2026-12-22",
+      "readingMinutes": 2,
       "channels": [
         "hacker-news"
       ],
       "sections": [
         {
+          "id": "order",
+          "heading": "What to update before the server",
+          "paragraphs": [
+            "Immich flagged the missing requirement in the 4.0.1 release notes. With Docker Compose, you can switch to a database image that includes a supported VectorChord version.",
+            "If your server runs v3, update phones to v4 first. The v4 mobile app supports v3 and v4 servers. The v4 server drops support for the v2 app."
+          ],
+          "sourceIds": [
+            "patch",
+            "standalone",
+            "migration",
+            "order"
+          ]
+        },
+        {
           "id": "database",
           "heading": "When to upgrade PostgreSQL",
           "paragraphs": [
-            "Immich 4.0.0 makes PostgreSQL 19 the default. The database upgrade is optional, but PostgreSQL 14 reached the end of support on November 12, 2026.",
+            "Immich 4.0.0 makes PostgreSQL 19 the default. If you still use PostgreSQL 14, its support ended on November 12, 2026.",
             "Before upgrading, back up both the Immich database and your photos and videos. A database backup alone leaves out the media files."
           ],
           "sourceIds": [
@@ -983,6 +1508,31 @@
       ],
       "faqs": [],
       "sources": [
+        {
+          "id": "patch",
+          "title": "Immich v4.0.1 and the VectorChord requirement",
+          "url": "https://github.com/immich-app/immich/releases/tag/v4.0.1",
+          "publisher": "Immich on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "standalone",
+          "title": "VectorChord versions and manual updates",
+          "url": "https://docs.immich.app/administration/postgres-standalone",
+          "publisher": "Immich",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "check",
+          "title": "How Immich checks available and installed versions, lines 69 to 104",
+          "url": "https://github.com/immich-app/immich/blob/v4.0.1/server/src/services/database.service.ts",
+          "publisher": "Immich on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
         {
           "id": "migration",
           "title": "Migrating to v4",
@@ -1059,7 +1609,7 @@
         "draftedBy": "Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-19"
+        "sourceCheckedAt": "2026-12-22"
       }
     },
     {
@@ -1999,10 +2549,10 @@
     },
     {
       "slug": "gemini-live-duplex-session-billing",
-      "title": "Paid Gemini Live Duplex 1 sessions bill for silence",
-      "dek": "Ten minutes of audio cost $0.90 on the paid tier. Ending or detaching the session stops the clock.",
-      "seoDescription": "Gemini Live Duplex 1 charges for connected time on the paid tier. See what 10 minutes cost, when billing stops, and how Gemini Live 1 differs.",
-      "directAnswer": "Google charges for every second a paid Gemini Live Duplex 1 session stays connected, even when nobody speaks. At $0.09 a minute, 10 minutes of audio alone cost $0.90 before any reasoning charges. The free tier has no session fee.",
+      "title": "Gemini Live Duplex 1 cuts the cost of silence on WebRTC",
+      "dek": "Standby costs $0.02 per minute on the paid tier. You have to turn it on, and WebSocket sessions still pay the full rate.",
+      "seoDescription": "Gemini Live Duplex 1 offers WebRTC standby for $0.02 a minute. See when the lower rate starts, what wakes a session, and how to stop session charges.",
+      "directAnswer": "Paid WebSocket sessions on Gemini Live Duplex 1 still cost full price during silence. On paid WebRTC sessions, you can turn on standby to pay $0.02 a minute after a quiet period. The active audio rate is $0.09 a minute.",
       "sourceIds": [
         "duplex"
       ],
@@ -2010,7 +2560,7 @@
       "pillar": "generative-media-3d",
       "isSerendipity": false,
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-17",
+      "updatedAt": "2026-12-22",
       "readingMinutes": 2,
       "channels": [
         "hacker-news"
@@ -2026,15 +2576,14 @@
       "sections": [
         {
           "id": "duplex-billing-and-keepalive",
-          "heading": "When the clock stops",
+          "heading": "When the lower rate starts",
           "paragraphs": [
-            "Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16. Duplex 1 can listen and speak at the same time. End the session with `interaction.complete` or detach with `interaction.disconnect` to stop session charges. Google lists a $0.02 per minute standby rate as a future option.",
-            "On WebRTC, Google charges for at least 15 seconds per `interaction.id` if the session ends without a conversation. WebSocket sessions use whole seconds with no minimum. To keep a direct WebSocket connection open, send silent audio every 100 to 500 milliseconds. The session clock keeps running.",
-            "On the paid tier, Google bills background reasoning and tool calls separately. A million text input tokens cost $1.50, or $0.075 for implicitly cached input. A million output tokens cost $7.50."
+            "Set `idle_timeout_seconds` under `generation_config.audio_config.standby_config` to a value from 5 to 60 seconds. After that much quiet, the session sends `media.standby`. Speech or input from your app wakes it and triggers `media.active`.",
+            "Without standby, 10 minutes of audio alone cost $0.90 on the paid tier, even in silence. Google bills background reasoning and tool calls separately. The free tier has no session fee.",
+            "End the session with `interaction.complete` or detach with `interaction.disconnect` to stop session charges. If a WebRTC session ends without a conversation, Google charges at least 15 seconds per `interaction.id`. WebSocket sessions have no minimum."
           ],
           "sourceIds": [
-            "duplex",
-            "release"
+            "duplex"
           ]
         },
         {
@@ -2076,7 +2625,7 @@
           [
             "Paid billing",
             "Per token, 95% off cached input",
-            "$0.09/min audio ($0.105 with video) plus thinking tokens"
+            "Active audio $0.09/min, with video $0.105/min. WebRTC standby $0.02/min. Thinking tokens cost extra."
           ],
           [
             "Session timeout",
@@ -2133,10 +2682,9 @@
         "author": "Vapor News",
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
-        "reviewer": "an independent Antigravity agent",
-        "sourceCheckedAt": "2026-12-17"
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-22"
       },
-      "updatedTime": "2026-12-17T12:48:01.480Z",
       "publishedTime": "2026-12-17T05:18:59.643Z"
     },
     {

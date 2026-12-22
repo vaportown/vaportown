@@ -229,9 +229,10 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
     } else if (cleanPath.startsWith("/news/")) {
       const slug = cleanPath.slice("/news/".length);
       void import("../data/news-nav").then(({ NEWS_NAV_ITEMS, newsArticleMeta }) => {
+        if (cancelled) return;
         const brief = NEWS_NAV_ITEMS.find((item) => item.slug === slug);
         if (brief) {
-          commitMeta(newsArticleMeta(brief));
+          applyDocumentMeta(newsArticleMeta(brief));
         } else {
           commitMeta({
             title: "Brief not found · Vapor",

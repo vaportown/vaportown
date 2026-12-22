@@ -943,9 +943,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "The successful deployment in run 50702994900 confirms December 21 at 00:46:58.586 UTC for four new briefs and two revisions. Its receipt and 153 production reads match the first archive at 8f591533. Independent reviewers checked the six revised records against the receipt and their earlier sources. The December 20 edition date, older publication times, correction, copy, credits and links stay intact. Verified the visible dates, NewsArticle metadata, Markdown, both RSS feeds, sitemap, and all seven sharing images. Checked the phone and desktop views with and without JavaScript and tested a failed load and retry.",
-    "fingerprint": "ecf8f4bb58132a51155d446a5b2398968b34dd6cd68543ce0859a2ffb6c6e0a4"
+    "date": "2026-12-22",
+    "evidence": "Independent reviewers checked the wording and scope of four new briefs and four updates against 44 originals. The eight articles have the same 51 source and discussion links, labels and review dates in HTML and Markdown. Verified the NewsArticle citations, both RSS feeds, JSON, sitemap and nine previews against the archive. The verifier rejected altered links, dates and public examples. Tested the byline, corrections and related links, a failed load and retry, and the phone and desktop layouts with and without JavaScript. Delaying navigation no longer removes publication or revision dates. The command flags stay intact at narrow widths.",
+    "fingerprint": "fa44b82b5b83dccc1ca30d76b2ecab47e26b495647fa98641a7099322424f59a"
   },
   "news.recovery": {
     "assessment": "supported",

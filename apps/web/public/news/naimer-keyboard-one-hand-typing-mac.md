@@ -1,32 +1,36 @@
-# Naimer Keyboard now detects one-handed typing on Mac
+# Naimer Keyboard now turns on as soon as you install it
 
-> On the ten-key layout, J can double as F. Press a key on the other side to switch back.
+> Version 1.0.19 remembers your choice at login. A gray N in the Mac menu bar means the keyboard is off.
 
 - Canonical URL: https://vapor.town/news/naimer-keyboard-one-hand-typing-mac
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-21T00:46:58.586Z
+- Published: 2026-12-21T00:46:58.586Z (Updated 2026-12-22)
 - Discovery channels: X feed
 - Reading time: 1 min
 
 ---
 
-If you type on one side of Naimer Keyboard’s ten-key layout, version 1.0.16 can switch to one-handed typing automatically. Each key then doubles as its mirror. For example, the keyboard can read a J as an F.
+Naimer Keyboard 1.0.19 turns on as soon as you install it on your Mac. To keep it off at the next login, click the N in the menu bar and choose Off. The N turns gray.
 
-[Naimer Keyboard on GitHub release](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/README.md)
+[Naimer Keyboard 1.0.19 and the menu bar switch](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19) · [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/TYPING.md)
 
-## How to switch back
+## How to switch between one hand and two
 
-Press a key on the other half of the keyboard to return to two hands. To keep switching manually, set `autoHand` to `false` as shown in the release notes, then switch the keyboard off and on. Three quick taps on either Shift key still select that hand.
+On the 10-key layout, typing on one side can switch Naimer to one-handed typing automatically. Each key doubles as its mirror, so a J can count as an F. Press a key on the other side to return to two hands.
 
-[Naimer Keyboard on GitHub release](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/README.md) · [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/TYPING.md)
+To switch manually, set `autoHand` to `false` as shown in the 1.0.16 release notes, then turn Naimer off and on. Three quick taps on either Shift key select that hand.
+
+[Naimer Keyboard 1.0.16 and the autoHand preference](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/README.md) · [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/TYPING.md)
 
 ## What stays on the Mac
 
-Automatic detection is on by default. It saves four counters on your Mac to track runs of keys on one side.
+Naimer needs Accessibility permission to read keystrokes. Automatic hand detection saves four counters on your Mac to track runs of keys on one side.
 
-Naimer needs Accessibility permission to read keystrokes. Its separate learning feature can save lines you finish with Return in a local text file. Other programs you run can read it. To stop saving new lines, run `naimer-keyboard learning off`. That leaves previously saved lines in place.
+The separate learning feature can save lines you finish with Return in a local text file. Other programs you run can read it.
 
-[Naimer Keyboard on GitHub release](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/INSTALL.md) · [Naimer Keyboard on GitHub repository](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/scripts/naimer-keyboard)
+Run `naimer-keyboard learning off` to stop saving new lines. That leaves previously saved lines in place. Naimer can still use lines from the current session in memory.
+
+[What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/INSTALL.md) · [Naimer Keyboard on GitHub repository](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/scripts/naimer-keyboard)
 
 ## Limits
 
@@ -34,13 +38,14 @@ Naimer Keyboard is for English text on Apple silicon Macs running macOS 14 or la
 
 ## Primary sources
 
+- [Naimer Keyboard 1.0.19 and the menu bar switch](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19) · Naimer Keyboard on GitHub · 2026-12-21
 - [Naimer Keyboard 1.0.16 and the autoHand preference](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · Naimer Keyboard on GitHub · 2026-12-20
-- [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/README.md) · Naimer Keyboard
-- [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/TYPING.md) · Naimer Keyboard
-- [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/PRIVACY.md) · Naimer Keyboard
-- [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/INSTALL.md) · Naimer Keyboard
-- [How the command-line tool handles learning settings](https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/scripts/naimer-keyboard) · Naimer Keyboard on GitHub
+- [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/README.md) · Naimer Keyboard
+- [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/TYPING.md) · Naimer Keyboard
+- [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/PRIVACY.md) · Naimer Keyboard
+- [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/INSTALL.md) · Naimer Keyboard
+- [How the command-line tool handles learning settings](https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/scripts/naimer-keyboard) · Naimer Keyboard on GitHub
 
 ---
 
-Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-21.
+Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-22.

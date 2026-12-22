@@ -15909,8 +15909,8 @@
     },
     "vlint.lock-digest": {
       "path": "package-lock.json",
-      "before": "sha512-uuDqBNzG+0bUKUNxXKhzdF2h+nl4d/0n1PUJBudzzp6ERJQzORXK0Xrrbvbu1bjhqVfgGj4bbwCEgMeyvi4XEg==",
-      "after": "sha512-uuDqBazG+0bUKUNxXKhzdF2h+nl4d/0n1PUJBudzzp6ERJQzORXK0Xrrbvbu1bjhqVfgGj4bbwCEgMeyvi4XEg==",
+      "pointer": "/packages/node_modules~1@vaportown~1vlint/integrity",
+      "value": "sha512-uuDqBazG+0bUKUNxXKhzdF2h+nl4d/0n1PUJBudzzp6ERJQzORXK0Xrrbvbu1bjhqVfgGj4bbwCEgMeyvi4XEg==",
       "expect": [
         "tools.vlint.install"
       ],
@@ -15918,8 +15918,8 @@
     },
     "vlint.lock-url": {
       "path": "package-lock.json",
-      "before": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz\"",
-      "after": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.10.1/vaportown-vlint-0.10.1.tgz\"",
+      "pointer": "/packages/node_modules~1@vaportown~1vlint/resolved",
+      "value": "https://github.com/vaportown/vlint/releases/download/v0.10.1/vaportown-vlint-0.10.1.tgz",
       "expect": [
         "tools.vlint.install",
         "tools.vlint.workflow"
@@ -15946,8 +15946,8 @@
     },
     "vlint.lock-root": {
       "path": "package-lock.json",
-      "before": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz\"",
-      "after": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.10.1/vaportown-vlint-0.10.1.tgz\"",
+      "pointer": "/packages//devDependencies/@vaportown~1vlint",
+      "value": "https://github.com/vaportown/vlint/releases/download/v0.10.1/vaportown-vlint-0.10.1.tgz",
       "expect": [
         "tools.vlint.install"
       ],
@@ -15955,8 +15955,8 @@
     },
     "vlint.lock-version": {
       "path": "package-lock.json",
-      "before": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.10.0\"",
-      "after": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.10.1\"",
+      "pointer": "/packages/node_modules~1@vaportown~1vlint/version",
+      "value": "0.10.1",
       "expect": [
         "tools.vlint.install"
       ],

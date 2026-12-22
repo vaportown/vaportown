@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-21T00:46:58.586Z
+- Updated: 2026-12-22T00:48:45.033Z
 
 ---
 
@@ -21,6 +21,30 @@ XTE Industries LLC publishes Vapor News. Include the story URL and a link to the
 
 ## Latest stories
 
+### [ZeroSSL’s January 1 limits won’t apply to ACME renewals yet](https://vapor.town/news/zerossl-acme-free-plan-certificate-limits)
+
+2026-12-21 edition · Engineering · [Markdown](https://vapor.town/news/zerossl-acme-free-plan-certificate-limits.md)
+
+The new free plan allows three active certificates at a time. ZeroSSL counts wildcards separately.
+
+### [A darktable 5.8.0 MCP preview can save edits to your catalog](https://vapor.town/news/darktable-5-8-mcp-preview-saves-edits)
+
+2026-12-21 edition · AI agents · [Markdown](https://vapor.town/news/darktable-5-8-mcp-preview-saves-edits.md)
+
+The release notes describe a disposable copy. In the shipped code, an agent can change an existing photo’s edit history while requesting a preview.
+
+### [Git 2.98 can speed up small pushes if the server opts in](https://vapor.town/news/git-2-98-push-fetch-connectivity-check)
+
+2026-12-21 edition · Engineering · [Markdown](https://vapor.town/news/git-2-98-push-fetch-connectivity-check.md)
+
+GitHub already uses the new check. For fetches, you can turn it on in your own repository.
+
+### [Antigravity Mobile limits how teams connect to GitHub](https://vapor.town/news/antigravity-mobile-github-remote-control)
+
+2026-12-21 edition · AI agents · [Markdown](https://vapor.town/news/antigravity-mobile-github-remote-control.md)
+
+Google’s hosted agents can’t connect to GitHub with a work login. Eligible teams can use a local checkout through Remote Control.
+
 ### [A compressed file on macOS can look empty after install -C](https://vapor.town/news/macos-install-c-compressed-file-appears-empty)
 
 2026-12-20 edition · Engineering · [Markdown](https://vapor.town/news/macos-install-c-compressed-file-appears-empty.md)
@@ -33,11 +57,11 @@ Astral hit the bug while updating a certificate bundle. A second run can hide th
 
 An .ini import can pass the compiler and fail when the app starts. Colin McDonnell’s example uses the same code for both steps.
 
-### [Naimer Keyboard now detects one-handed typing on Mac](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac)
+### [Naimer Keyboard now turns on as soon as you install it](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac)
 
 2026-12-20 edition · Research · [Markdown](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac.md)
 
-On the ten-key layout, J can double as F. Press a key on the other side to switch back.
+Version 1.0.19 remembers your choice at login. A gray N in the Mac menu bar means the keyboard is off.
 
 ### [Bob 1.0.1 saves texture paths in GLB files for Blender](https://vapor.town/news/bob-blender-glb-texture-paths)
 
@@ -51,11 +75,11 @@ You can leave the .pipe file behind for photo textures. Keep it if you want Blen
 
 The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.
 
-### [The next Claude Opus will block LLM pretraining research](https://vapor.town/news/claude-opus-pretraining-api-fallback)
+### [Claude Opus 5.6 blocks LLM pretraining research](https://vapor.town/news/claude-opus-pretraining-api-fallback)
 
 2026-12-19 edition · Benchmarks · [Markdown](https://vapor.town/news/claude-opus-pretraining-api-fallback.md)
 
-The restriction applies even to small models. Claude apps will switch to an earlier model automatically, while API fallback requires opting in.
+Claude apps switch those requests to Opus 5.5. API developers have to opt in to fallback and still need to check for refusals.
 
 ### [Meta enables Interests for new Muse users with linked profiles](https://vapor.town/news/meta-muse-interests-connector)
 
@@ -69,11 +93,11 @@ Facebook and Instagram can receive a summary of your interests. You can review i
 
 The planet demo now fits WebGPU’s default eight storage buffers per shader stage. A reported GTX 1080 Ti test covered an earlier version of the fix.
 
-### [Immich v4 drops support for the v2 mobile app](https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade)
+### [Immich v4 drops VectorChord 0.3 and the v2 mobile app](https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade)
 
 2026-12-18 edition · Engineering · [Markdown](https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade.md)
 
-If your photo server runs v3, update the phones first. You can move the database to PostgreSQL 19 separately.
+Immich left the extension requirement out of its v4 release notes. You can still postpone the move to PostgreSQL 19.
 
 ### [Gemini Helium reads PDFs as images by default](https://vapor.town/news/gemini-helium-pdf-text-extraction)
 
@@ -123,11 +147,11 @@ Offering either model as a service can require a separate license at any revenue
 
 Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.
 
-### [Paid Gemini Live Duplex 1 sessions bill for silence](https://vapor.town/news/gemini-live-duplex-session-billing)
+### [Gemini Live Duplex 1 cuts the cost of silence on WebRTC](https://vapor.town/news/gemini-live-duplex-session-billing)
 
 2026-12-16 edition · Media & 3D · [Markdown](https://vapor.town/news/gemini-live-duplex-session-billing.md)
 
-Ten minutes of audio cost $0.90 on the paid tier. Ending or detaching the session stops the clock.
+Standby costs $0.02 per minute on the paid tier. You have to turn it on, and WebSocket sessions still pay the full rate.
 
 ### [Future Windows releases remove Legacy BIOS boot code](https://vapor.town/news/windows-legacy-bios-boot-removal)
 
