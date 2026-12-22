@@ -9,10 +9,10 @@ const screens = terminals(captures, { ink: '#e6e6e6', paper: '#141414' });
 // In the order of the screen, from top to bottom.
 const PARTS = [
   ['Start an agent from the prompt', 'Pick a Claude, Codex, Antigravity, or OpenCode model and press Enter. The agent gets its own pane, and you stay at the prompt.'],
-  ['Answer the agent that needs you', 'Questions and requests that need you wait under the prompt, oldest first. Answer one there, and the next takes its place.'],
+  ['Answer the agent that needs you', 'The oldest question or permission request is under the prompt. Answer it there, and the next one takes its place.'],
   ['Find work by what happened in it', 'Search the titles and summaries of everything your agents did. Enter goes to the pane, or opens it again if you closed it.'],
-  ['Hand long work to a mission', 'Name @mission in your prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
-  ['See when your usage runs out', 'Vapor compares your speed with what is left on each login. You see when you will run out, or how much would expire unused.'],
+  ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
+  ['See when your usage runs out', 'Vapor compares your speed with what is left on each subscription. You see when you will run out, or how much would expire unused.'],
 ];
 
 const styles = `

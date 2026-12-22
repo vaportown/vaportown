@@ -8,7 +8,7 @@
   color-scheme: light dark;
   --paper: light-dark(#f3f2ee, #141413);
   --ink: light-dark(#171614, #f2f0ec);
-  --soft: light-dark(#55524c, #b2aea5);
+  --soft: light-dark(#4e4b45, #b2aea5); /* 7 to 1 also over the ripple */
   --line: light-dark(#dcdad3, #33312d);
   --field: light-dark(#fbfaf7, #1b1b19); /* something to type, or to type into */
   --mark: light-dark(#c2461a, #e57b4e); /* the prompt mark, and nothing else */
