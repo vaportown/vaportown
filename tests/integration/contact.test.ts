@@ -120,7 +120,9 @@ describe("the contact form's answers", () => {
   it("keeps the text when the email service refuses it", async () => {
     const { post, sent, state } = openForm();
     state.refuse = true;
-    const answer = await readAnswer(await post(FILLED));
+    const response = await post(FILLED);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const answer = await readAnswer(response);
     assert.equal(answer.status, 503);
     assert.equal(answer.title, "Not sent · Vapor");
     assert.equal(answer.note, "Your message wasn’t sent because the email service didn’t accept it, but your text is still here, so try again in a few minutes.");
