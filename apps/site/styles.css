@@ -1,47 +1,62 @@
 /* Every page. A page that needs more brings its own rules in `styles`. */
-@font-face { font-family: Mono; font-weight: 400; font-display: swap; src: url(/fonts/OpenMonoNerd-Regular-latin.woff2) format('woff2'); }
-@font-face { font-family: Mono; font-weight: 700; font-display: swap; src: url(/fonts/OpenMonoNerd-Bold-latin.woff2) format('woff2'); }
-@font-face { font-family: Sans; font-weight: 400; font-display: swap; src: url(/fonts/IBMPlexSans-Regular-Latin1.woff2) format('woff2'); }
-@font-face { font-family: Sans; font-weight: 700; font-display: swap; src: url(/fonts/IBMPlexSans-Bold-Latin1.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 400; font-display: swap; src: url(/fonts/mono-1.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 700; font-display: swap; src: url(/fonts/mono-bold-1.woff2) format('woff2'); }
+@font-face { font-family: Sans; font-weight: 400; font-display: swap; src: url(/fonts/sans-1.woff2) format('woff2'); }
+@font-face { font-family: Sans; font-weight: 700; font-display: swap; src: url(/fonts/sans-bold-1.woff2) format('woff2'); }
 
 :root {
   color-scheme: light dark;
   --paper: light-dark(#f3f2ee, #141413);
   --ink: light-dark(#171614, #f2f0ec);
-  --soft: light-dark(#4e4b45, #b2aea5);
+  --soft: light-dark(#55524c, #b2aea5);
   --line: light-dark(#dcdad3, #33312d);
-  --mark: light-dark(#c2461a, #e57b4e); /* the prompt mark. Never for text */
-  --screen: #141414; --screen-ink: #f2f2f0; --screen-soft: #9b9b96; --screen-line: light-dark(transparent, #33312d);
+  --field: light-dark(#fbfaf7, #1b1b19); /* something to type, or to type into */
+  --mark: light-dark(#c2461a, #e57b4e); /* the prompt mark, and nothing else */
   --mono: Mono, ui-monospace, Menlo, monospace;
   --sans: Sans, system-ui, sans-serif;
-  --column: 680px;
-  --gutter: 24px;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
 body { margin: 0; font: 16px/1.6 var(--sans); color: var(--ink); overflow-wrap: break-word; }
-a { color: inherit; text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
-.skip { position: absolute; left: -9999px; } .skip:focus { left: var(--gutter); top: 12px; z-index: 2; background: var(--paper); padding: 6px 10px; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent); } a:hover { text-decoration-color: currentcolor; }
+:focus-visible { outline: 2px solid currentcolor; outline-offset: 3px; border-radius: 2px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: -9999px; z-index: 2; padding: 6px 10px; background: var(--paper); } .skip:focus { left: 12px; top: 12px; }
 
-.head { display: flex; justify-content: space-between; align-items: center; gap: 24px; height: 64px; padding: 0 var(--gutter); font-size: 14px; }
-.brand { font: 700 16px/1 var(--mono); text-decoration: none; }
-nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-nav a { color: var(--soft); text-decoration: none; padding: 6px 0; } nav a:hover, nav a[aria-current] { color: var(--ink); }
-.column { width: 100%; max-width: calc(var(--column) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: 96px; padding: 20px var(--gutter) 28px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); align-items: center; }
+/* One width for the whole site: the header, every page, and the footer start at the same edge. */
+.page { width: min(960px, 100% - 48px); margin: 0 auto; container-type: inline-size; }
+nav { display: flex; flex-wrap: wrap; gap: 0 28px; color: var(--soft); }
+nav a { padding: 8px 0; text-decoration: none; } nav a:hover, nav a[aria-current] { color: var(--ink); }
+.head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; height: 76px; font-size: 15px; }
+.brand { display: flex; align-items: center; gap: 9px; font: 400 18px/1 var(--mono); letter-spacing: -.03em; text-decoration: none; } .brand svg { height: 21px; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 32px; margin-top: 96px; padding: 18px 0 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); } .foot nav { column-gap: 22px; }
 
-h1, h2, h3 { font-family: var(--mono); font-weight: 700; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(29px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035em; }
-h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.02em; }
-h3 { font-size: 16px; line-height: 1.4; }
+h1, h2, h3 { margin: 0; font: 400 40px/1.12 var(--mono); letter-spacing: -.04em; text-wrap: balance; }
+h2 { font-size: 21px; line-height: 1.4; letter-spacing: -.025em; }
+h3 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; }
 
-.prose { padding-top: 56px; }
-.prose > * { margin: 0 0 16px; } .prose > h1 { margin-bottom: 20px; } .prose > h2 { margin: 64px 0 12px; } .prose > h3 { margin: 32px 0 8px; }
-.prose p, .prose li { color: var(--soft); max-width: 64ch; } .prose strong { color: var(--ink); }
-.prose ul, .prose ol { padding-left: 20px; } .prose li { margin: 4px 0; }
-code { font: .92em var(--mono); color: var(--ink); }
-pre { font: 14px/22px var(--mono); background: var(--screen); color: var(--screen-ink); border: 1px solid var(--screen-line); border-radius: 12px; padding: 14px 18px; overflow-x: auto; }
-pre code { font: inherit; color: inherit; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; } th { text-align: left; font-weight: 700; } td, th { border-bottom: 1px solid var(--line); padding: 9px 16px 9px 0; vertical-align: top; } td:last-child, th:last-child { padding-right: 0; }
-@media (max-width: 620px) { .prose { padding-top: 32px; } .prose > h2 { margin-top: 48px; } }
+/* What someone types is a light field with a Copy button. What Vapor shows is dark, as in its terminal. */
+code { font: .92em var(--mono); }
+pre { display: flex; align-items: start; gap: 12px; margin: 0; padding: 12px 16px; font: 14px/22px var(--mono); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
+pre code { flex: 1; min-width: 0; overflow-x: auto; font: inherit; }
+pre button { flex: none; margin: -5px -9px -5px 0; padding: 5px 9px; font: 13px/22px var(--sans); color: var(--soft); background: none; border: 0; border-radius: 6px; cursor: pointer; } pre button:hover { color: var(--ink); }
+.screen, pre:has(.language-text) { --line: light-dark(#141414, #33312d); color: #e6e6e6; background: #141414; font-variant-ligatures: none; }
+
+/* A page of text. */
+.prose { padding-top: 52px; }
+.prose > * { max-width: 680px; margin: 0 0 16px; }
+.prose > h1 { margin-bottom: 20px; } .prose > h1 + p { font-size: 17px; }
+.prose > h2 { margin: 56px 0 10px; padding-top: 22px; border-top: 1px solid var(--line); } .prose > h3 { margin: 32px 0 6px; }
+.prose p, .prose li { color: var(--soft); } .prose strong, .prose code, .prose p a, .prose li a { color: var(--ink); } .prose pre:has(.language-text) code { color: inherit; }
+.prose ul, .prose ol { padding-left: 20px; } .prose li { margin: 6px 0; } .prose li::marker { color: var(--soft); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-align: left; font-weight: 400; color: var(--soft); } td, th { padding: 9px 20px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; } td:last-child, th:last-child { padding-right: 0; }
+
+@media (max-width: 760px) {
+  .page { width: calc(100% - 40px); }
+  .foot { margin-top: 64px; }
+  h1 { font-size: 29px; line-height: 1.18; }
+  .prose { padding-top: 32px; } .prose > h2 { margin-top: 44px; padding-top: 18px; }
+}
+@media (max-width: 620px) { .prose pre button { display: none; } }
