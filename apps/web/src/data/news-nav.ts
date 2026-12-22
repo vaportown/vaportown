@@ -27,6 +27,101 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "zerossl-acme-free-plan-certificate-limits",
+    "title": "ZeroSSL’s January 1 limits won’t apply to ACME renewals yet",
+    "dek": "The new free plan allows three active certificates at a time. ZeroSSL counts wildcards separately.",
+    "seoDescription": "ZeroSSL plans to apply its new certificate limits to ACME late in the first quarter of 2027. See what counts toward the free plan’s three certificates.",
+    "directAnswer": "If you automate certificate renewals with ACME, ZeroSSL says your renewals can continue as usual on January 1, 2027. The new limits take effect that day for the web app and REST API.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-21",
+    "updatedAt": "2026-12-21",
+    "primaryEntity": "ZeroSSL",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://zerossl.com/p/plans-2027"
+    ]
+  },
+  {
+    "slug": "darktable-5-8-mcp-preview-saves-edits",
+    "title": "A darktable 5.8.0 MCP preview can save edits to your catalog",
+    "dek": "The release notes describe a disposable copy. In the shipped code, an agent can change an existing photo’s edit history while requesting a preview.",
+    "seoDescription": "The darktable 5.8.0 MCP server can save edits when an agent asks for a preview. Learn when to use --read-only and what a temporary catalog protects.",
+    "directAnswer": "In darktable 5.8.0, an agent that requests a preview with edits can save them to the photo’s history in your catalog. To let an agent inspect an existing catalog without applying edits, start `darktable-mcp` with `--read-only` before `--core`.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-21",
+    "updatedAt": "2026-12-21",
+    "primaryEntity": "darktable",
+    "readingMinutes": 2,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/darktable-org/darktable/blob/release-5.8.0/src/mcp/README.md",
+      "https://github.com/darktable-org/darktable/blob/release-5.8.0/src/mcp/dt_bridge.c",
+      "https://github.com/darktable-org/darktable/blob/release-5.8.0/src/mcp/main.c",
+      "https://darktable.org/2026/12/darktable-5.8.0-released",
+      "https://github.com/darktable-org/darktable/pull/22196",
+      "https://github.com/darktable-org/darktable/blob/release-5.8.0/data/mcp_tools.json",
+      "https://github.com/darktable-org/darktable/releases/tag/release-5.8.0",
+      "https://github.com/darktable-org/darktable/blob/release-5.8.0/packaging/macosx/3_make_hb_darktable_package.sh",
+      "https://github.com/darktable-org/darktable/issues/23573"
+    ]
+  },
+  {
+    "slug": "git-2-98-push-fetch-connectivity-check",
+    "title": "Git 2.98 can speed up small pushes if the server opts in",
+    "dek": "GitHub already uses the new check. For fetches, you can turn it on in your own repository.",
+    "seoDescription": "Git 2.98 can skip unchanged directories when checking a push or fetch. See which side sets transfer.connectivityCheck and when Git still runs a full check.",
+    "directAnswer": "Upgrading Git on your laptop alone won’t turn on Git 2.98’s new check for pushes. The server receiving the push chooses how to check for missing objects. GitHub says it already uses the new automatic mode.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-21",
+    "updatedAt": "2026-12-21",
+    "primaryEntity": "Git",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/git/git/blob/v2.98.0/Documentation/RelNotes/2.98.0.adoc",
+      "https://github.blog/open-source/git/highlights-from-git-2-98",
+      "https://github.com/git/git/blob/v2.98.0/Documentation/config/transfer.adoc",
+      "https://github.com/git/git/blob/v2.98.0/Documentation/git-config.adoc",
+      "https://github.com/git/git/blob/v2.98.0/t/t5413-connectivity-check.sh"
+    ]
+  },
+  {
+    "slug": "antigravity-mobile-github-remote-control",
+    "title": "Antigravity Mobile limits how teams connect to GitHub",
+    "dek": "Google’s hosted agents can’t connect to GitHub with a work login. Eligible teams can use a local checkout through Remote Control.",
+    "seoDescription": "Antigravity Mobile requires a personal account to connect GitHub to Remote Agents. See how eligible work accounts can use a local checkout instead.",
+    "directAnswer": "On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-21",
+    "updatedAt": "2026-12-21",
+    "primaryEntity": "Antigravity Mobile",
+    "readingMinutes": 2,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://antigravity.google/docs/mobile/overview",
+      "https://antigravity.google/docs/remote-agents",
+      "https://antigravity.google/docs/remote-control",
+      "https://antigravity.google/blog/antigravity-mobile"
+    ]
+  },
+  {
     "slug": "macos-install-c-compressed-file-appears-empty",
     "title": "A compressed file on macOS can look empty after install -C",
     "dek": "Astral hit the bug while updating a certificate bundle. A second run can hide the problem by replacing the file.",
@@ -76,14 +171,14 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "naimer-keyboard-one-hand-typing-mac",
-    "title": "Naimer Keyboard now detects one-handed typing on Mac",
-    "dek": "On the ten-key layout, J can double as F. Press a key on the other side to switch back.",
-    "seoDescription": "Naimer Keyboard 1.0.16 detects one-handed typing on Mac by default. Learn how to return to two hands or keep switching manually with Shift.",
-    "directAnswer": "If you type on one side of Naimer Keyboard’s ten-key layout, version 1.0.16 can switch to one-handed typing automatically. Each key then doubles as its mirror. For example, the keyboard can read a J as an F.",
+    "title": "Naimer Keyboard now turns on as soon as you install it",
+    "dek": "Version 1.0.19 remembers your choice at login. A gray N in the Mac menu bar means the keyboard is off.",
+    "seoDescription": "Naimer Keyboard 1.0.19 starts on installation. See how to turn it off, control one-handed typing, and stop it from saving new lines on your Mac.",
+    "directAnswer": "Naimer Keyboard 1.0.19 turns on as soon as you install it on your Mac. To keep it off at the next login, click the N in the menu bar and choose Off. The N turns gray.",
     "pillar": "serendipity",
     "isSerendipity": true,
     "publishedAt": "2026-12-20",
-    "updatedAt": "2026-12-20",
+    "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-21T00:46:58.586Z",
     "primaryEntity": "Naimer Keyboard",
     "readingMinutes": 1,
@@ -92,12 +187,13 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ],
     "faqs": [],
     "citationUrls": [
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19",
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/README.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/TYPING.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/PRIVACY.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/docs/INSTALL.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.16/scripts/naimer-keyboard"
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/README.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/TYPING.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/PRIVACY.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/INSTALL.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/scripts/naimer-keyboard"
     ]
   },
   {
@@ -153,14 +249,14 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "claude-opus-pretraining-api-fallback",
-    "title": "The next Claude Opus will block LLM pretraining research",
-    "dek": "The restriction applies even to small models. Claude apps will switch to an earlier model automatically, while API fallback requires opting in.",
-    "seoDescription": "Anthropic plans to block LLM pretraining research in the next Claude Opus. API developers must opt in to switch to an earlier model.",
-    "directAnswer": "Anthropic plans to block research on pretraining large language models in the next Claude Opus. Claude apps will automatically switch blocked requests to an earlier model. API developers must opt in to that fallback.",
+    "title": "Claude Opus 5.6 blocks LLM pretraining research",
+    "dek": "Claude apps switch those requests to Opus 5.5. API developers have to opt in to fallback and still need to check for refusals.",
+    "seoDescription": "Claude Opus 5.6 blocks LLM pretraining research. See how Claude apps switch to Opus 5.5 and which fields tell API clients a request was refused.",
+    "directAnswer": "If Claude Opus 5.6 blocks a request about pretraining a large language model, Claude apps switch to Opus 5.5 and show a notice. In the API, you have to opt in to fallback. Even an HTTP 200 response can contain a refusal.",
     "pillar": "frontier-evals",
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
-    "updatedAt": "2026-12-19",
+    "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "Claude Opus",
     "readingMinutes": 1,
@@ -169,8 +265,11 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ],
     "faqs": [],
     "citationUrls": [
+      "https://anthropic.com/claude-opus-5-6-and-sonnet-5-6",
       "https://anthropic.com/news/expanding-safeguards-ai-research",
-      "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+      "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback",
+      "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses",
+      "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses"
     ]
   },
   {
@@ -227,22 +326,25 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "immich-v4-mobile-app-postgresql-upgrade",
-    "title": "Immich v4 drops support for the v2 mobile app",
-    "dek": "If your photo server runs v3, update the phones first. You can move the database to PostgreSQL 19 separately.",
-    "seoDescription": "Immich v4 drops support for v2 mobile apps. Check which phones to update first and when to use the fixed PostgreSQL 19 upgrade image.",
-    "directAnswer": "The Immich v4 app supports only v3 and v4 servers. If your server runs v3, update phones to v4 before upgrading the server. The v4 server no longer supports the v2 app.",
+    "title": "Immich v4 drops VectorChord 0.3 and the v2 mobile app",
+    "dek": "Immich left the extension requirement out of its v4 release notes. You can still postpone the move to PostgreSQL 19.",
+    "seoDescription": "Immich v4 drops VectorChord 0.3 and the v2 mobile app. Check the extension before upgrading the server, even if you stay on your PostgreSQL version.",
+    "directAnswer": "If you use VectorChord, Immich v4 won’t start with only version 0.3 available. Check that your database offers at least VectorChord 0.4 but less than 2 before upgrading the server. You can postpone the move to PostgreSQL 19.",
     "pillar": "systems-and-verification",
     "isSerendipity": false,
     "publishedAt": "2026-12-18",
-    "updatedAt": "2026-12-18",
+    "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-19T00:35:15.403Z",
     "primaryEntity": "Immich",
-    "readingMinutes": 1,
+    "readingMinutes": 2,
     "channels": [
       "hacker-news"
     ],
     "faqs": [],
     "citationUrls": [
+      "https://github.com/immich-app/immich/releases/tag/v4.0.1",
+      "https://docs.immich.app/administration/postgres-standalone",
+      "https://github.com/immich-app/immich/blob/v4.0.1/server/src/services/database.service.ts",
       "https://immich.app/blog/v4-migration",
       "https://github.com/immich-app/immich/releases/tag/v4.0.0",
       "https://docs.immich.app/install/upgrading",
@@ -447,16 +549,15 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "gemini-live-duplex-session-billing",
-    "title": "Paid Gemini Live Duplex 1 sessions bill for silence",
-    "dek": "Ten minutes of audio cost $0.90 on the paid tier. Ending or detaching the session stops the clock.",
-    "seoDescription": "Gemini Live Duplex 1 charges for connected time on the paid tier. See what 10 minutes cost, when billing stops, and how Gemini Live 1 differs.",
-    "directAnswer": "Google charges for every second a paid Gemini Live Duplex 1 session stays connected, even when nobody speaks. At $0.09 a minute, 10 minutes of audio alone cost $0.90 before any reasoning charges. The free tier has no session fee.",
+    "title": "Gemini Live Duplex 1 cuts the cost of silence on WebRTC",
+    "dek": "Standby costs $0.02 per minute on the paid tier. You have to turn it on, and WebSocket sessions still pay the full rate.",
+    "seoDescription": "Gemini Live Duplex 1 offers WebRTC standby for $0.02 a minute. See when the lower rate starts, what wakes a session, and how to stop session charges.",
+    "directAnswer": "Paid WebSocket sessions on Gemini Live Duplex 1 still cost full price during silence. On paid WebRTC sessions, you can turn on standby to pay $0.02 a minute after a quiet period. The active audio rate is $0.09 a minute.",
     "pillar": "generative-media-3d",
     "isSerendipity": false,
     "publishedAt": "2026-12-16",
-    "updatedAt": "2026-12-17",
+    "updatedAt": "2026-12-22",
     "publishedTime": "2026-12-17T05:18:59.643Z",
-    "updatedTime": "2026-12-17T12:48:01.480Z",
     "primaryEntity": "Gemini Live Duplex 1",
     "readingMinutes": 2,
     "channels": [
@@ -882,6 +983,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-21T00:46:58.586Z"],
+  ["/news", "2026-12-22T00:48:45.033Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

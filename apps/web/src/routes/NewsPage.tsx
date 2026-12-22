@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { harnessText } from "../components/HarnessText";
+import { withInlineCode as renderInlineCode } from "../components/InlineCode";
 import { classifyProseColumns } from "../lib/table-columns";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
@@ -25,18 +26,6 @@ import { NewsByline } from "../components/NewsByline";
 import { newsArticleMeta } from "../data/news-article-meta";
 import newsCaptureUrl from "../data/news.generated.json?url";
 import "../styles/news.css";
-
-function renderInlineCode(text: string): ReactNode {
-  if (!text.includes("`")) return harnessText(text);
-  const parts = text.split(/(`[^`]+`)/g);
-  return parts.map((part, idx) =>
-    part.startsWith("`") && part.endsWith("`") && part.length >= 2 ? (
-      <code key={idx}>{part.slice(1, -1)}</code>
-    ) : (
-      harnessText(part)
-    ),
-  );
-}
 
 let cachedNews: NewsDataset | null = null;
 let pendingNews: Promise<NewsDataset> | null = null;
