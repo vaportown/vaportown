@@ -2,7 +2,7 @@
 path: /docs
 title: Docs
 description: Install Vapor, start coding agents from one screen in Rex, answer them, find their work again, and see how much of each subscription is left.
-styles: .prose > ul:first-of-type { columns: 2; max-width: 420px; list-style: none; padding: 0; } .prose > ul:first-of-type li { margin: 0; } .prose > ul:first-of-type a { display: inline-block; padding: 4px 0; } td:first-child { min-width: 104px; } .prose li pre { margin: 10px 0 14px; }
+styles: .prose > ul:first-of-type { columns: 2; max-width: 420px; list-style: none; padding: 0; } .prose > ul:first-of-type li { margin: 0; } .prose > ul:first-of-type a { display: inline-block; padding: 4px 0; } td:first-child { min-width: 104px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #logins ~ table, #logins ~ table tbody, #logins ~ table tr, #logins ~ table td { display: block; } #logins ~ table thead { display: none; } #logins ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #logins ~ table tr:first-child { border-top: 1px solid var(--line); } #logins ~ table td { border: 0; padding: 0; } #logins ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # Docs
 
@@ -61,8 +61,7 @@ Describe the work and press Enter. The line under the prompt names the client, m
 
 ```text
 Fix the flaky upload test
-
-Claude  Opus  high                 ~/src/api
+Claude  Opus  high       ~/src/api
 ```
 
 The agent starts in its own pane while you stay here. The line says “Started. Enter opens it.” and then shows your default again. Until you save another, that is Claude’s Opus at high effort, in the folder you used last.
@@ -130,9 +129,10 @@ A click or a tap works on everything too. If Vapor restarts, your unsent prompt 
 When an agent needs you, its request appears under the prompt with the answers it accepts:
 
 ```text
-Rotate the signing keys       Codex  waiting 4m
-Run ./scripts/rotate-keys.sh --env staging --dry-run
-[Allow once]  Always allow  Reject  Later   Open
+Rotate the signing keys   Codex  4m
+Run ./scripts/rotate-keys.sh
+[Allow once]  Always allow  Reject
+Later                         Open
 ```
 
 1. Press Down to reach the request.
@@ -178,7 +178,9 @@ Vapor opens its agents in at most two groups of tabs, and moves nothing else in 
 Vapor asks once whether it may write summaries. Claude Sonnet writes them on your Claude login, and they count against that subscription up to a daily limit. To change your answer later, use one of these:
 
 ```sh
-vapor history auto-summaries on --source all --daily-fuel 20 --turn-fuel 2
+vapor history auto-summaries on \
+  --source all --daily-fuel 20 \
+  --turn-fuel 2
 ```
 
 ```sh
@@ -208,7 +210,7 @@ Add the rule that it prints to Rex’s `init.lua`, and then run `rex config relo
 A mission is work that goes on until you stop it. Write the brief, name `@mission`, and press Enter:
 
 ```text
-@mission keep the test suite green and fix failures the day they appear
+@mission keep the tests green
 ```
 
 A chat opens, and a manager takes over. It picks models, starts sessions, checks their work, and tries another way when one fails. To change anything, say it in the chat, such as “check every day at 9” or “stop after the release”.
@@ -222,7 +224,7 @@ vapor mission list
 ```
 
 ```sh
-vapor mission pause "Keep the test suite green"
+vapor mission pause "Keep the tests green"
 ```
 
 Closing the chat’s pane in Rex archives the mission after about a minute.
@@ -250,7 +252,7 @@ What Vapor does with your usage:
 - **It keeps a tenth for missions.** While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 - **It claims Codex resets.** If Codex has a saved reset for an empty login, Vapor uses it. A free reset from Claude waits for you.
 
-To see what your sessions would cost at API prices, read them in once and then ask:
+To see what your sessions would cost at API prices, read them in and then ask:
 
 ```sh
 vapor trail sync
@@ -303,7 +305,7 @@ A local model needs tool support and room for at least 16,384 tokens of context.
 
 ## Fix a problem {#trouble}
 
-Start with this. It checks the service, Rex, and your logins:
+Start with this. It checks the service, your logins, Rex, and Vapor Browser:
 
 ```sh
 vapor doctor
@@ -313,10 +315,15 @@ vapor doctor
 | --- | --- |
 | `command not found: vapor` | Add the folder to your PATH, as in [Install](#install). |
 | Vapor can’t reach its service | Run `vapor daemon restart`. |
-| Linux has no systemd | Run `vapord --state ~/.config/vapor/pool.json` in a pane that stays open. |
 | A login asks you to sign in | Press Enter on it, or run `vapor harness login <id>`. |
 | An update made things worse | Run `vapor update --rollback`. |
 | A session is missing | Press Ctrl+F and type a word from its title. After a crash, run `vapor sessions resume`. |
+
+On Linux without systemd, run the service yourself in a pane that stays open:
+
+```sh
+vapord --state ~/.config/vapor/pool.json
+```
 
 Vapor sends usage data and crash reports, and tells you before the first time. The [privacy page](/privacy) lists what they contain. To turn them off:
 
@@ -334,7 +341,7 @@ vapor update
 
 `vapor update --check` only looks, and `vapor update --rollback` goes back to the release before.
 
-To be told about a release instead, or to turn updates off, set the mode to `"notify"` or `"off"` in `~/.config/vapor/config.toml`:
+To be told about a release instead, set the mode in `~/.config/vapor/config.toml`. Use `"off"` to turn updates off.
 
 ```toml
 [update]
@@ -361,8 +368,13 @@ If you installed Vapor with Homebrew, run the [install script](#install), then `
 3. Delete the programs and what they stored. This keeps Vapor Browser.
 
    ```sh
-   find ~/.local/bin -type l -lname "*/.local/share/vapor/*" -delete
-   rm -rf ~/.local/share/vapor ~/.local/share/vapor-opencode ~/.local/state/vapor ~/.cache/vapor
+   find ~/.local/bin -type l \
+     -lname "*/share/vapor/*" \
+     -delete
+   rm -rf ~/.local/share/vapor
+   rm -rf ~/.local/share/vapor-opencode
+   rm -rf ~/.local/state/vapor
+   rm -rf ~/.cache/vapor
    ```
 
 4. Delete the settings. **This folder also holds the logins you added with Vapor and their conversations.**

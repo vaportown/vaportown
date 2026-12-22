@@ -3,10 +3,11 @@ path: /docs/mac-app
 title: The Mac and iPhone apps
 description: The Vapor apps for Mac and iPhone are paused. Their last release stays available, and Vapor runs in the terminal. Here is how to move.
 listed: false
+styles: .prose li pre { margin: 10px 0 14px; } @media (max-width: 620px) { .prose pre { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # The Mac and iPhone apps
 
-We paused both apps. The last Mac release stays [on GitHub](https://github.com/vaportown/vapor-mac/releases/latest), and it gets no more updates. Vapor runs in your terminal, in [Rex](https://www.superlogical.com/rex), and gets every update there.
+We paused both apps. The last Mac release stays [on GitHub](https://github.com/vaportown/vapor-mac/releases/latest). New work on Vapor goes into the terminal, where it runs in [Rex](https://www.superlogical.com/rex).
 
 Your sessions, missions, logins, and history belong to the `vapor` command and its background service. They are already there when you open Vapor in a terminal.
 
@@ -36,13 +37,13 @@ You can keep the app beside it for as long as you like.
    readlink "$(command -v vapor-browser)"
    ```
 
-3. If the answer contains `Vapor.app`, install [Vapor Browser](/browser) on its own first. **Deleting the app would otherwise break that command.** Vapor uses it to renew Claude sign-ins, claim resets, and switch Antigravity logins.
+3. If the answer contains `Vapor.app`, install [Vapor Browser](/browser) on its own first. **Deleting the app would otherwise break the command.** Vapor uses it to renew Claude sign-ins, claim resets, and switch Antigravity logins. Your sign-ins should carry over. If a site asks again, sign in once more.
 
-4. Copy any prompt that you wrote in the app and didn’t send.
+4. Copy any prompt that you wrote in the app and didn’t send. Read your meeting notes too, if you made any.
 
-Then move the app to the Trash. Leave the folder `~/Library/Application Support/Vapor` in place, because Vapor Browser can keep your sign-ins there.
+Then move the app to the Trash. Leave the folder `~/Library/Application Support/Vapor` in place. The app’s own data is there, and it finds it again if you reinstall.
 
-Pins, colors, and the order of your sidebar stay behind in the app.
+Pins, colors, and the order of your sidebar don’t move to the terminal.
 
 ## The iPhone app
 
