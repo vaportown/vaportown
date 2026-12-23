@@ -25,9 +25,9 @@ const line = ({ title, hue }, i) => `<div class="who w${i + 1}">${title}</div><d
 const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue}"><i style="--left:${left}%"></i><b>${name}</b><span>${said}</span></div>`;
 
 export const layers = `<figure class="layers">
-<figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents, and each works in its own pane with Vapor around it. Each uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
+<figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents and says when your logins run out: “Depleted Sat 10pm, resets Mon 1pm”. Each agent works in its own pane with Vapor around it, and uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
 <div class="say s1"><h2>You get one screen</h2><p>Start agents, answer the one that waits, and see how long your usage lasts.</p></div>
-<div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">All logins last until Sat 10pm</span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  max</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
+<div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Depleted Sat 10pm<i>, resets Mon 1pm</i></span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  max</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
 <div class="say s2"><h2>Each agent gets a pane</h2><p>Claude Code stays Claude Code. Open its pane whenever you want to work with it yourself.</p></div>
 <div class="rex r2" aria-hidden="true">${dots}<div class="four">${AGENTS.map(pane).join('')}</div></div>
 <div class="say s3"><h2>Your logins work as one</h2><p>Claude personal is used up, so its agent goes on with Claude work.</p></div>
@@ -114,6 +114,8 @@ export const styles = `
   .line .on { left: 15px; right: 0; top: 46px; height: 28px; border-width: 0 0 3px 3px; border-radius: 0 0 0 9px; }
   .pool .act { grid-column: 3; grid-row: 7; padding: 4px 0 0 12px; line-height: 18px; }
 }
+/* Below 330 pixels, the reset has no room beside the forecast. */
+@container (max-width: 289px) { .usage i { display: none; } }
 @container (min-width: 700px) and (max-width: 1215px) { .tile { padding-right: 12px; } }
 @container (max-width: 1215px) { .tile b, .who { max-width: 16ch; } .name { max-width: calc(16ch + 28px); } }
 @container (max-width: 313px) { .r2 .four { grid-template-columns: 1fr; } .pane:nth-child(3) { margin-bottom: 8px; } .tile span { flex: 1 0 100%; } }
