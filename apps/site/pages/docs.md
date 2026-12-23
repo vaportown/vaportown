@@ -341,7 +341,7 @@ If you installed Vapor with Homebrew, `vapor update` prints the command that rep
 
 1. Finish or archive your missions, and close your sessions. Copy anything that you need from `~/.local/state/vapor/worktrees`, where missions keep work that isn’t merged.
 
-2. If you connected OpenRouter, disconnect it. Take Vapor’s lines out of Rex’s `init.lua`, such as the ones for Cmd+J.
+2. Take Vapor’s lines out of Rex’s `init.lua`, such as the ones for Cmd+J. If you connected OpenRouter, disconnect it.
 
    ```sh
    vapor opencode logout
