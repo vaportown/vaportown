@@ -113,7 +113,7 @@ export const styles = `
   .line .on { left: 16px; right: 0; top: 46px; height: 15px; border-width: 0 0 2px 2px; border-radius: 0 0 0 8px; }
   .pool .act { grid-column: 3; grid-row: 7; padding: 4px 0 0 12px; line-height: 18px; }
 }
-@container (max-width: 1215px) { .r2 .name, .tile b { max-width: calc(16ch + 28px); } }
+@container (max-width: 1215px) { .tile b, .who { max-width: 16ch; } .name { max-width: calc(16ch + 28px); } }
 @container (max-width: 313px) { .r2 .four { grid-template-columns: 1fr; } .pane:nth-child(3) { margin-bottom: 8px; } .tile span { flex: 1 0 100%; } }
 
 /* The one movement. It starts a moment earlier: the first login has a little left, and its line runs straight down. */
