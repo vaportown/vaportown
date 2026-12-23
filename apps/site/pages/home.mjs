@@ -37,7 +37,7 @@ figure { margin: 48px 0 0; }
 .say { margin-bottom: 28px; align-items: last baseline; } .say h2 { font-size: 30px; line-height: 1.2; letter-spacing: -.035em; } .say p { font-size: 17px; line-height: 1.5; color: var(--soft); text-wrap: balance; }
 ${marks}${names}${paneStyles}${dayStyles}${dayMoves}${paneSmaller}${daySmaller}
 .rest { align-items: start; padding-top: 22px; border-top: 1px solid var(--line); } .rest p { color: var(--soft); text-wrap: balance; } .rest b { color: var(--ink); }
-@container (max-width: 1179px) { .tell figure { margin-bottom: 56px; } .say { margin-bottom: 24px; } .say h2 { font-size: 26px; } .say p { font-size: 16px; } }
+@container (max-width: 1199px) { .tell figure { margin-bottom: 56px; } .say { margin-bottom: 24px; } .say h2 { font-size: 26px; } .say p { font-size: 16px; } }
 @container (max-width: 860px) { .open .two { display: block; } #install { max-width: 508px; margin-top: 22px; } }
 @container (max-width: 620px) {
   .open h1 { font-size: calc(100cqi / 12.45); line-height: 1.16; margin-bottom: 18px; }

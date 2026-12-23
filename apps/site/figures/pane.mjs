@@ -60,7 +60,7 @@ export const paneStyles = `
 
 /** The same picture with less room: the notes take two lines, and on a phone Vapor's screen keeps its list only. */
 export const paneSmaller = `
-@container (max-width: 1179px) {
+@container (max-width: 1199px) {
   .bar { height: 36px; } .panes { grid-template-columns: repeat(3, minmax(0, 1fr)) 290px; } .main { grid-template-columns: minmax(0, 1fr) 204px; padding: 14px 10px 14px 20px; } .sum { margin-bottom: 11px; } .does { padding-block: 4px; }
   .client { padding-block: 4px; } .client.first { padding-top: 10px; } .client.last { padding-bottom: 12px; } .extra { display: none; } .foot-of, .foot-of + .does { padding-top: 12px; }
   .more { padding: 12px 13px; } .more .client { margin: 8px 0; padding-block: 6px; }
