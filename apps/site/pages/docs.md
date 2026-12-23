@@ -336,7 +336,7 @@ Vapor installs signed releases by itself, in the background, and your sessions g
 vapor update
 ```
 
-`vapor update --check` only looks, and `vapor update --rollback` goes back to the release before. If you use Vapor 0.7, read [what 0.8 changes](/docs/mac-app) first.
+`vapor update --check` only looks. `vapor update --rollback` goes back to the release before and stays there until your next `vapor update`. If you use Vapor 0.7, read [what 0.8 changes](/docs/mac-app) first.
 
 To be told about a release instead, set the mode in `~/.config/vapor/config.toml`. With `"off"`, Vapor looks for releases only when you run `vapor update`.
 
