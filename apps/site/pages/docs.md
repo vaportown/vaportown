@@ -229,7 +229,9 @@ If Vapor can’t claim a reset or renew a sign-in, it asks you.
 
 Fixed rules allow ordinary work in the project, such as running its tests. A model on one of your logins reviews the rest. It can allow a request once, but never reject one. What it doesn’t allow comes to you, and so does every request about money, secrets, or a large deletion.
 
-Vapor also turns on the automatic review of Claude Code, Codex, and Antigravity, unless you start them with your own permission options. To get every request of a single session, start it like this:
+Vapor also turns on the automatic review of Claude Code, Codex, and Antigravity, unless you start them with your own permission options. An open session keeps that review after you turn `approve-permissions` off.
+
+To get every request of a single session, start it like this:
 
 ```sh
 vapor claude --approvals off
