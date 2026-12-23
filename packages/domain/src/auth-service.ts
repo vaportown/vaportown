@@ -24,7 +24,7 @@ import {
   type UserRecord,
   type WebAuthnCryptoPort,
 } from "@vaportown/contracts";
-import { isValidEmail, normalizeEmail } from "./auth-machine.js";
+import { isValidEmail, normalizeEmail } from "./email-address.js";
 import { renderMagicLinkEmail } from "./email-templates.js";
 import {
   WEBAUTHN_SUPPORTED_ALGORITHMS,

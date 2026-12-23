@@ -24,6 +24,7 @@ import {
 import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, type EnterpriseAction } from "@vaportown/contracts";
 import { SITE } from "../../site/layout.mjs";
 import { contactReady, createContactLimiter, handleContact } from "./server/contact";
+import { PAGE_HEADERS } from "./server/page-headers";
 import { enterpriseReady, type EnterpriseEnv } from "./server/enterprise";
 import { retiredAnswer } from "./server/retired-routes";
 import type {
@@ -144,16 +145,6 @@ export function isMirrorHost(hostname: string): boolean {
   return MIRROR_HOSTS.has(hostname.toLowerCase());
 }
 
-/**
- * What every page carries. Cloudflare adds its analytics script to HTML unless the page says `no-transform`,
- * and /privacy says that there is none.
- */
-const PAGE_HEADERS = {
-  "cache-control": "no-cache, no-transform",
-  "strict-transport-security": "max-age=31536000; includeSubDomains",
-  "x-content-type-options": "nosniff",
-  "referrer-policy": "strict-origin-when-cross-origin",
-} as const;
 /** Published text, and what each file is. `/*.md` also covers the Markdown files packaged with the Music player. */
 const TEXT_FILES: readonly (readonly [RegExp, string])[] = [
   [/\.md$/, "text/markdown"],

@@ -26,6 +26,7 @@ import { buildDeployWranglerConfig } from './deploy-config.mjs';
 import { verifyHealth } from './deploy-health.mjs';
 import { builtNews } from './indexnow.mjs';
 import { liveRelayBuild, relayBuild, relayUpdateDelay } from './relay-build.mjs';
+import { isValidEmail } from '../packages/domain/src/email-address.ts';
 import { createHash } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -171,7 +172,8 @@ function readDeployEnv() {
   if (enterpriseBookingUrl && !/^https:\/\/calendar\.app\.google\/[a-zA-Z0-9_-]{8,128}$/.test(enterpriseBookingUrl)) {
     errors.push('ENTERPRISE_BOOKING_URL must be a Google Calendar booking short link');
   }
-  if (contactInbox && !EMAIL_RE.test(contactInbox)) errors.push('CONTACT_INBOX must be one email address');
+  // Without it the form on /pricing can't send, so a deploy stops here, before it changes anything.
+  if (!isValidEmail(contactInbox)) errors.push('CONTACT_INBOX must be one email address');
   if (!token) errors.push('CLOUDFLARE_API_TOKEN is required');
   if (!accountId || !HEX32_RE.test(accountId)) {
     errors.push('CLOUDFLARE_ACCOUNT_ID must be a 32-hex Cloudflare account ID');
@@ -244,7 +246,7 @@ function readDeployEnv() {
       ...(stripeSecretKey ? { STRIPE_SECRET_KEY: stripeSecretKey } : {}),
       ...(stripeWebhookSecret ? { STRIPE_WEBHOOK_SECRET: stripeWebhookSecret } : {}),
       ...(enterpriseBookingUrl ? { ENTERPRISE_BOOKING_URL: enterpriseBookingUrl } : {}),
-      ...(contactInbox ? { CONTACT_INBOX: contactInbox } : {}),
+      CONTACT_INBOX: contactInbox,
       ...(apnsKeyP8 ? { APNS_KEY_P8: apnsKeyP8 } : {}),
       ...(cfD1ApiToken ? { CF_D1_API_TOKEN: cfD1ApiToken } : {}),
       ...(githubReleasesToken ? { GITHUB_RELEASES_TOKEN: githubReleasesToken } : {}),
@@ -464,7 +466,7 @@ async function runDeploy(args) {
     console.log(`Verifying health at ${env.appOrigin}/api/health...`);
     receipt.health = await verifyHealth(env.appOrigin, targetSha, {
       requireBooking: Boolean(env.secrets.ENTERPRISE_BOOKING_URL),
-      requireContact: Boolean(env.secrets.CONTACT_INBOX),
+      requireContact: true,
     });
     receipt.status = 'ok';
     receipt.completedAt = new Date().toISOString();

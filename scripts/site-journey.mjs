@@ -111,6 +111,10 @@ const journeys = {
     await page.getByLabel("Your email address").fill("ada@example.test");
     await page.getByRole("button", { name: "Email me a link" }).click();
     await page.getByRole("link", { name: "Open the link of this local run" }).click();
+    // The link in an email can open in a browser that knows nothing of a pairing. It leads here, and pairing is one step on.
+    await page.getByRole("link", { name: "Pair a device" }).click();
+    await page.getByRole("button", { name: "Approve for ada@example.test" }).waitFor();
+    await page.goBack();
     const erase = page.getByRole("button", { name: "Delete the account" });
     await erase.waitFor();
     assert.ok(await erase.isDisabled(), "Nobody deletes an account with one press.");

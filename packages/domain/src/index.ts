@@ -4,6 +4,7 @@
 export * from "./auth-machine.js";
 export * from "./auth-service.js";
 export * from "./webauthn.js";
+export * from "./email-address.js";
 export * from "./email-templates.js";
 export * from "./enterprise.js";
 export * from "./hlc.js";

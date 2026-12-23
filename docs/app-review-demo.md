@@ -2,6 +2,8 @@
 
 Apple's App Review signs in to Vapor for iOS without an inbox or a Mac. With two settings in place, one email address can sign in on vapor.town with a review code, gets Vapor Pro from configuration, and sees an always-online demo Mac in the relay. With either setting missing, the review-code route rejects every attempt and nothing else changes.
 
+The route `/api/auth/review-code` works, but no page of the site has a form for the code. Before a build goes to App Review, restore `apps/web/src/components/ReviewCodeSignIn.tsx` from commit `9e53b8de`, show it on `/device` and `/auth`, and deploy. Everything below describes the site with that form.
+
 | Setting | Kind | Value |
 | --- | --- | --- |
 | `APP_REVIEW_EMAIL` | Plain variable | The one address the review code signs in, for example `app-review@vapor.town` |

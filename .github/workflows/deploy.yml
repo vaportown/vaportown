@@ -70,6 +70,7 @@ jobs:
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           CF_CUSTOM_DOMAIN: ${{ vars.CF_CUSTOM_DOMAIN }}
           CF_MIRROR_DOMAINS: ${{ vars.CF_MIRROR_DOMAINS }}
+          CONTACT_INBOX: ${{ secrets.CONTACT_INBOX }}
         run: node scripts/deploy.mjs --preflight
       - name: Prepare recovery receipt
         env:
@@ -81,6 +82,7 @@ jobs:
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           CF_CUSTOM_DOMAIN: ${{ vars.CF_CUSTOM_DOMAIN }}
           CF_MIRROR_DOMAINS: ${{ vars.CF_MIRROR_DOMAINS }}
+          CONTACT_INBOX: ${{ secrets.CONTACT_INBOX }}
           GH_TOKEN: ${{ github.token }}
         run: node scripts/deploy.mjs --prepare --sha "$SOURCE_SHA" --receipt "$RUNNER_TEMP/recovery.json"
       - name: Upload recovery receipt before mutation
