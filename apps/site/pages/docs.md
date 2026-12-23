@@ -63,7 +63,7 @@ Claude  Opus  high       /src/api
 
 The agent starts in its own pane, and you stay at the prompt. While the line says “Enter opens it”, press Enter to go there.
 
-At first, the line names Claude’s Opus at high effort, or the first model of a client that you have. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
+At first, the line names Claude’s Opus, or the first model of a client that you have. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
 ### Choose the model, effort, and folder
 
@@ -92,7 +92,7 @@ One letter is enough for most models: `@s` is Sol. Other text after `@`, such as
 | Antigravity | Neon, Carbon, Helium |
 | OpenCode | DeepSeek, Kimi, Mistral, or a local model |
 
-Vapor starts the model you chose, never another. If that model is used up, the line says when it returns, and Enter starts nothing.
+A new session starts with the model you chose, never another. If that model is used up, the line says when it returns, and Enter starts nothing.
 
 ### Start one in this pane
 
@@ -141,7 +141,7 @@ Later moves the request to the end of the queue. Open goes to the agent’s pane
 
 A long command or a change to files shows its answers after you have seen all of it. If the request changed, or someone answered first, Vapor sends nothing and says so.
 
-You see fewer requests than your agents make, because [Vapor allows the routine ones](#automatic).
+You see fewer requests than your agents make, because [Vapor allows the routine ones](#reviews).
 
 ## Sessions {#sessions}
 
@@ -171,7 +171,7 @@ A mission is work that goes on until you stop it. Write the brief, name `@missio
 @mission keep the tests green
 ```
 
-A chat opens, and a manager takes over. It picks models, starts sessions, and checks their work. In a Git repository, each session gets its own branch. To change anything, say it in the chat, such as “check every day at 9” or “stop after the release”.
+A chat opens, and a manager takes over. It picks models, starts sessions, and checks their work. In a Git repository, each session gets its own branch, and is told to merge nothing unless your brief or the repository’s rules ask for it. To change anything, say it in the chat, such as “check every day at 9” or “stop after the release”.
 
 A mission’s questions join the others under your prompt, and the rest of its work goes on while you decide.
 
@@ -205,7 +205,7 @@ vapor trail fuel
 
 ## What Vapor does by itself {#automatic}
 
-All of this is on until you turn it off. Press Enter on “Settings” under your logins, or name the setting:
+All of this is on until you turn it off. Open “Settings” under Usage, or name the setting:
 
 ```sh
 vapor settings claim-resets off
@@ -216,7 +216,7 @@ vapor settings claim-resets off
 | Setting | What Vapor does |
 | --- | --- |
 | `claim-resets` | Uses a free reset right before a limit stops you or the offer ends. For Claude, this needs a Mac with [Vapor Browser](/browser). |
-| `approve-permissions` | Allows [routine requests](#reviews). |
+| `approve-permissions` | Allows [routine requests](#reviews), and says yes when a client asks whether you trust the session’s folder. |
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
 | `other-clients` | Moves it to another client if no login of its own client has room. |
@@ -227,9 +227,9 @@ If Vapor can’t claim a reset or renew a sign-in, it asks you.
 
 ### Routine requests {#reviews}
 
-Fixed rules allow ordinary work in the project, such as running its tests. A model on one of your logins reviews the rest. It can allow a request once, but never reject one. What it doesn’t allow comes to you, and so does every request about money, secrets, or a large deletion.
+Fixed rules allow ordinary work in the project, such as running its tests. A model on one of your logins reviews the rest. **It can allow pushes, deploys, and publishing that fit the task**, but it never rejects a request. What it doesn’t allow comes to you, and so do payments, secrets, and large deletions that Vapor recognizes.
 
-Vapor also turns on the automatic review of Claude Code, Codex, and Antigravity, unless you start them with your own permission options. An open session keeps that review after you turn `approve-permissions` off.
+Vapor also turns on each client’s own review, unless you pass permission options of your own. That review can allow requests that Vapor never sees, and an open session keeps it after you turn `approve-permissions` off.
 
 To get every request of a single session, start it like this:
 
@@ -251,9 +251,11 @@ vapor harness login claude
 
 It opens the client’s own sign-in. Antigravity keeps one login at a time on a computer, and the command says so before it replaces one.
 
+Each Claude or Codex login that you add has its own folder in `~/.config/vapor/profiles`. Your settings in `~/.claude` or `~/.codex`, such as permission rules and hooks, don’t apply there.
+
 | Command | What it does |
 | --- | --- |
-| `vapor harness ls` | List your logins and their IDs |
+| `vapor harness ls` | List your logins, their IDs, and their folders |
 | `vapor harness login <id>` | Sign in again |
 | `vapor harness hold <id>` | Start nothing new on it until `vapor harness unhold <id>` |
 | `vapor harness claim-reset <id>` | Use a free reset that Codex or Claude offers |
@@ -277,7 +279,7 @@ After that, OpenCode has its own row on the board. When you start one there, ope
 | --- | --- |
 | `vapor opencode login` | Connect OpenRouter |
 | `vapor opencode models` | List the models you can use |
-| `vapor opencode budget 5` | Spend at most $5 a week, counted from Monday 00:00 UTC |
+| `vapor opencode budget 5` | Stop at about $5 a week, counted from Monday 00:00 UTC |
 | `vapor opencode usage` | Show what you spent |
 | `vapor opencode --local` | Use a local model |
 
@@ -296,7 +298,7 @@ vapor doctor
 | `command not found: vapor` | Add the line that the install script printed to your shell’s settings, and open a new pane. |
 | A login asks you to sign in | Press Enter on it, or run `vapor harness login <id>`. |
 | An update made things worse | Run `vapor update --rollback`. |
-| A session is missing | Press Ctrl+F and type a word from its title. After a crash, run `vapor sessions resume`. |
+| A session is missing | Press Ctrl+F and type a word from its title. After a crash, `vapor sessions resume` lists the Claude sessions that you can open again. |
 
 On Linux without systemd, run the service yourself in a pane that stays open:
 
@@ -312,7 +314,7 @@ vapor telemetry disable
 
 ## Update {#update}
 
-Vapor installs signed releases by itself, in the background, and your sessions go on. To update at once, run:
+Vapor installs signed releases by itself, in the background, and your sessions go on. It does the same for Codex and Antigravity if their own installers put them on this computer. To update Vapor at once, run:
 
 ```sh
 vapor update
@@ -339,7 +341,7 @@ If you installed Vapor with Homebrew, `vapor update` prints the command that rep
 
 1. Finish or archive your missions, and close your sessions. Copy anything that you need from `~/.local/state/vapor/worktrees`, where missions keep work that isn’t merged.
 
-2. If you connected OpenRouter, disconnect it. If you added the Cmd+J key or the recovery rule, take those lines out of Rex’s `init.lua`.
+2. If you connected OpenRouter, disconnect it. Take Vapor’s lines out of Rex’s `init.lua`, such as the ones for Cmd+J.
 
    ```sh
    vapor opencode logout
@@ -351,7 +353,7 @@ If you installed Vapor with Homebrew, `vapor update` prints the command that rep
    vapor daemon uninstall
    ```
 
-4. Delete the programs and what they stored. This keeps Vapor Browser.
+4. Delete the programs and what they stored. This keeps Vapor Browser. If you use Vapor Trail on its own, leave out its two lines.
 
    ```sh
    find ~/.local/bin -type l \
@@ -359,8 +361,10 @@ If you installed Vapor with Homebrew, `vapor update` prints the command that rep
      -delete
    rm -rf ~/.local/share/vapor
    rm -rf ~/.local/share/vapor-opencode
+   rm -rf ~/.local/share/vapor-trail
    rm -rf ~/.local/state/vapor
    rm -rf ~/.cache/vapor
+   rm -rf ~/.cache/vapor-trail
    rm -f ~/Library/Logs/vapord.log
    ```
 
@@ -370,7 +374,7 @@ If you installed Vapor with Homebrew, `vapor update` prints the command that rep
    rm -rf ~/.config/vapor
    ```
 
-Your clients and the sign-ins you made without Vapor stay as they are.
+Your clients and the sign-ins you made without Vapor stay as they are. On a Mac, Claude’s sign-ins for the logins you added stay in the keychain.
 
 ## For agents {#agents}
 

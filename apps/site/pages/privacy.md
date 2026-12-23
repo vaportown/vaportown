@@ -16,7 +16,7 @@ This also deletes unsent reports. [Vapor Browser](/browser) follows the same set
 
 ## What the reports contain {#telemetry}
 
-Vapor sends nothing before it shows a notice.
+Vapor shows a notice before the first report.
 
 | Report | Contents |
 | --- | --- |
@@ -33,14 +33,14 @@ vapor.town drops your IP address and passes the rest to PostHog, an analytics se
 
 ## What a model on your logins reads {#models}
 
-Some of Vapor’s work needs a model. It runs on one of your own logins, so the text goes to that login’s AI provider. For reviews, follow-ups, and summaries, Vapor first removes what looks like a password, key, or token, which can miss one.
+Some of Vapor’s work needs a model. It runs on one of your own logins, so it counts against that login’s limits, and the text goes to its AI provider. For reviews, follow-ups, and summaries, Vapor first removes what looks like a password, key, or token, which can miss one.
 
 | For | The model reads |
 | --- | --- |
 | Reviews | A permission request, with your prompt, the folder, and the last lines on the agent’s screen. |
 | Follow-ups | Your prompts and the agent’s last answers, when it stops. |
 | Summaries | Your prompts and your agents’ final answers. |
-| Missions | The brief, the log, the workers’ last answers, and what they committed. Claude Code can also open the mission’s files. |
+| Missions | The brief, the log, the workers’ last answers, what they committed, and the titles and status of your other work. Claude Code can also open the mission’s files. |
 
 You start a mission yourself. The others are on, and the first run lists them before Vapor writes a summary. To turn them off later:
 
@@ -57,8 +57,9 @@ vapor settings summarize-sessions off
 | Prompts and files | To the AI provider of the agent that works on them. At a usage limit, your conversation can move to another of your logins, even at another provider. To keep it at one, run `vapor settings other-clients off`. |
 | Usage | To each login’s provider. Vapor asks it how much is left, and can claim a free reset. |
 | OpenCode | To OpenRouter and the company that runs the model. A local model stays on your computer. |
-| Pull requests | To GitHub, when you ask Vapor to land one. |
+| Pull requests | To GitHub. After an agent pushes one, Vapor follows its checks there. |
 | Updates | To vapor.town every 12 to 24 hours: the version, your system and chip, and how you installed Vapor. No ID. The download comes from GitHub. [Turn this off](/docs#update) separately. |
+| Model prices | From models.dev. The request says nothing about you or your work. |
 
 ## What this website records {#website}
 
@@ -72,4 +73,4 @@ vapor settings summarize-sessions off
 
 The Mac app, the iPhone test build, sync, and the relay work until they are switched off. The Mac app follows the setting above, and the iPhone build asks first. The relay carries status and usage, and prompts and titles only if you turned that on. Sync stores the records you approved.
 
-<span id="retention"></span>An account holds your email address, passkeys, devices, and plan. vapor.town counts sign-ins, new devices, and plan changes, whatever your setting. [Deleting it](/account) ends a paid plan without a refund, and removes your devices and synced data. Stripe keeps payment records.
+<span id="retention"></span>An account holds your email address, passkeys, devices, and plan. vapor.town reports sign-ins, new devices, and plan changes to PostHog with your account ID, whatever your setting. [Deleting it](/account) ends a paid plan without a refund, and removes your devices and synced data. Stripe keeps payment records.

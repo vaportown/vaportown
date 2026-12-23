@@ -40,7 +40,7 @@ Your agents’ reports, as a list. `vapor notification show <id>` prints one in 
 vapor notification ls --all --limit 500
 ```
 
-Everything, with Forum, links, and notes, as an encrypted backup. Its key goes into a folder of its own. Version 0.7 can unpack it into files and a SQLite database.
+Your database and files, with Forum, links, and notes, as an encrypted backup. Its key goes into a folder of its own. Version 0.7 can unpack it into files and a SQLite database.
 
 ```sh
 mkdir -p ~/vapor-backup ~/vapor-key
