@@ -7,8 +7,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { parseFragment } from "parse5";
 import { elements, text } from "../support/html.ts";
-import { loadBlogBundle } from "../../apps/web/blog/build.mjs";
-import { renderLandingRouteHtml } from "../../apps/web/blog/landing-prerender.mjs";
+import { newsText } from "../../apps/web/blog/news-text.mjs";
 import { newsBookmarks } from "../../apps/web/src/lib/news-bookmarks.ts";
 import { compileNewsDataset, formatNewsProvenanceNote, isNewsDataset, newsCitations, newsPublicationDates, newsSourceGroups } from "@vaportown/domain";
 import { verifyNewsArticle, verifyNewsPublication, verifyNewsSitemap } from "../../scripts/content-news.mjs";
@@ -23,14 +22,13 @@ const review = {
 const note = formatNewsProvenanceNote(review);
 const heading = "<h2>Primary sources</h2>";
 
-it("keeps both bookmark formats on the same static heading for every article", async () => {
-  const bundle = await loadBlogBundle();
+it("keeps both bookmark formats on the same static heading for every article", () => {
   const load = (file: string) => JSON.parse(readFileSync(file, "utf8"));
   const { dataset, files } = newsFiles(load("news/config.json"), load("news/topics.json"));
   for (const topic of dataset.topics) {
     const path = "/news/" + topic.slug;
     const markdown = files.get(path.slice(1) + ".md");
-    const rendered = parseFragment(renderLandingRouteHtml(path, bundle, markdown));
+    const rendered = parseFragment(newsText(markdown, topic));
     const headings = elements(rendered, "h2");
     const expected = newsBookmarks(topic);
     assert.equal(headings.length, expected.length, path);
@@ -48,10 +46,8 @@ it("keeps both bookmark formats on the same static heading for every article", a
     }
     for (const { id } of topic.sections) assert.ok(seen.has(id), path + "#" + id);
     assert.ok(seen.has("sources") && seen.has("primary-sources"));
-    assert.throws(() => renderLandingRouteHtml(path, bundle, markdown.replace("\n## ", "\n## Wrong ")),
-      /Unexpected Markdown section/);
-    assert.throws(() => renderLandingRouteHtml(path, bundle, markdown.replace("\n## ", "\n### ")),
-      /section bookmarks/);
+    assert.throws(() => newsText(markdown.replace("\n## ", "\n## Wrong "), topic), /Unexpected Markdown section/);
+    assert.throws(() => newsText(markdown.replace(/\n## (?![\s\S]*\n## )/, "\n### "), topic), /section bookmarks/);
   }
 });
 

@@ -62,6 +62,11 @@ it("keeps delayed session replies from linking a signed-out visit to a previous 
   nav.globalPrivacyControl = true;
   assert.deepEqual(await visit(), []);
   nav.globalPrivacyControl = false;
+  for (const path of ["/news", "/news/a-story"]) {
+    tab.location = new URL(path, "https://vapor.town");
+    assert.deepEqual(await visit(), [], path);
+  }
+  tab.location = new URL("https://vapor.town/docs/faq");
   assert.equal(reads.length, 0);
 
   for (const seed of parseSeeds(24)) {

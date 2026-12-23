@@ -40,7 +40,7 @@ async function open(phone, recover = false, path = "/news", { javaScriptEnabled 
       errors.push("Requested a social widget while reading the story");
     }
     if (url.origin !== origin) return route.abort();
-    if (readingFont && url.pathname.startsWith("/fonts/IBMPlexSans-")) await readingFont;
+    if (readingFont && url.pathname.startsWith("/fonts/sans-")) await readingFont;
     if (recover && /\/news\.generated-.*\.json$/.test(url.pathname)) {
       if (!requests++) return route.fulfill({ json: { ...data, topics: [{ ...lead, post: { url: "invalid" } }] } });
       return route.fulfill({ json: data });
@@ -67,7 +67,7 @@ async function staticBookmark(page, id) {
       if (top < innerHeight) return {
         top,
         atEnd: scrollY + innerHeight >= document.documentElement.scrollHeight - 1,
-        fontReady: document.fonts.check('16px "IBM Plex Sans"'),
+        fontReady: document.fonts.check('16px Sans'),
       };
     }, id);
     if (position) return position;

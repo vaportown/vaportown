@@ -4,11 +4,11 @@
 import assert from "node:assert/strict";
 import { inspectPage } from "@vaportown/vlint";
 
-// The initial article and its interactive version share headings and links.
-// Wait for that article to leave before measuring controls or counting cards.
+// The static text of a page and its interactive version share headings and links.
+// Wait for that text to leave before measuring controls or counting cards.
 export async function openInteractivePage(page, url) {
   const response = await page.goto(url);
-  await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
+  await page.locator("[data-static]").waitFor({ state: "detached" });
   return response;
 }
 
