@@ -67,7 +67,8 @@ async function staticBookmark(page, id) {
       if (top < innerHeight) return {
         top,
         atEnd: scrollY + innerHeight >= document.documentElement.scrollHeight - 1,
-        fontReady: document.fonts.check('16px Sans'),
+        // `fonts.check` says yes to a family that Linux knows by the same name.
+        fontReady: [...document.fonts].some(font => font.family === "Sans" && font.weight === "400" && font.status === "loaded"),
       };
     }, id);
     if (position) return position;
@@ -216,7 +217,7 @@ try {
   const before = await staticBookmark(plain, section.id).finally(font.resolve);
   await checkBookmark(plain, section);
   const after = await staticBookmark(plain, section.id);
-  assert.ok(!before.fontReady && after.fontReady, "Load the reading font after the fragment scroll");
+  assert.deepEqual([before.fontReady, after.fontReady], [false, true], "Load the reading font after the fragment scroll");
   // Near the end of a short page the browser cannot always align the heading.
   if (!before.atEnd && !after.atEnd) {
     assert.ok(Math.abs(after.top - before.top) < 2, `Late font moved #${section.id} from ${before.top} to ${after.top}`);

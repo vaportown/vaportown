@@ -2410,8 +2410,11 @@
         "agy usage --json"
       ],
       "maxAgeDays": 180,
-      "mentions": [
-        "convert it with FFmpeg and run Whisper locally"
+      "targets": [
+        {
+          "path": "news/EDITORIAL.md",
+          "quote": "convert it with FFmpeg and run Whisper locally"
+        }
       ]
     },
     "news.schedule": {
@@ -2544,9 +2547,15 @@
         "news.refresh"
       ],
       "maxAgeDays": 180,
-      "mentions": [
-        "git worktree add -b chore/news-",
-        "vapor mission checkpoint --json-stdin"
+      "targets": [
+        {
+          "path": "news/EDITORIAL.md",
+          "quote": "git worktree add -b chore/news-"
+        },
+        {
+          "path": "news/EDITORIAL.md",
+          "quote": "vapor mission checkpoint --json-stdin"
+        }
       ]
     },
     "news.research": {

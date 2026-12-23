@@ -139,7 +139,7 @@ function buildStudioPageHtml(playerTemplate, studio, catalog) {
   );
   html = html.replace(
     '<link rel="alternate" type="text/markdown" title="Vapor Music agent skill (Markdown)" href="/music/skill.md" />',
-    `<link rel="alternate" type="text/markdown" title="${escapeXml(studio.title)} (Markdown)" href="${escapeXml(studio.mdPath)}" />\n    <link rel="alternate" type="application/atom+xml" title="Vapor Engineering Blog (Atom)" href="/blog/atom.xml" />`,
+    `<link rel="alternate" type="text/markdown" title="${escapeXml(studio.title)} (Markdown)" href="${escapeXml(studio.mdPath)}" />`,
   );
   html = html.replaceAll(
     'content="Vapor Music · Write, play, and share a score"',

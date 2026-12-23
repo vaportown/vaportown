@@ -8,14 +8,14 @@
 .app form { display: grid; gap: 10px; max-width: 420px; }
 .app label { font-weight: 700; font-size: 14px; }
 .app input { width: 100%; padding: 9px 12px; font: 16px/1.5 var(--sans); color: var(--ink); background: var(--field); border: 1px solid light-dark(#7d7971, #827e75); border-radius: 8px; }
-.app button { justify-self: start; padding: 11px 16px; font: 700 14px/1.2 var(--mono); color: var(--paper); background: var(--ink); border: 1px solid var(--ink); border-radius: 8px; cursor: pointer; }
+.app button { justify-self: start; overflow-wrap: anywhere; padding: 11px 16px; font: 700 14px/1.2 var(--mono); color: var(--paper); background: var(--ink); border: 1px solid var(--ink); border-radius: 8px; cursor: pointer; }
 .app button.plain { color: var(--ink); background: none; border-color: var(--line); }
 .app button:disabled { opacity: .55; cursor: default; }
 .app .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .app input.code { font-family: var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .app .said { position: sticky; bottom: 0; background: var(--paper); }
 .app .said p { padding: 12px 0; }
-.app .said p:empty { display: none; }
+.app .said p:empty { padding: 0; }
 .app :is([role=status], [role=alert]) { color: var(--ink); }
 .app p[role=alert]::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .6em; background: var(--mark); }
 .app .rows { padding: 0; list-style: none; }

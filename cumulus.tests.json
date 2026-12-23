@@ -2554,7 +2554,9 @@
       "expect": [
         "news.schedule"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "news.schedule"
+      ]
     },
     "news.schedule-status": {
       "path": "scripts/missions-editorial.mjs",
@@ -2685,7 +2687,9 @@
       "expect": [
         "news.schedule"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "news.schedule"
+      ]
     },
     "news.schedule-key": {
       "repository": "vapor",
@@ -3214,8 +3218,8 @@
     },
     "news.seed-control": {
       "path": "scripts/news-seo.mjs",
-      "before": "{ href: \"/harness\", label: \"Vapor CLI session router\", topics: [\"claude code\", \"codex\", \"antigravity\", \"quota\", \"harness\", \"pty\", \"worktree\", \"land\"] },",
-      "after": "{ href: \"/harness\", label: \"Vapor CLI session router\", topics: [\"claude code\", \"codex\", \"antigravity\", \"quota\", \"harness\", \"pty\", \"worktree\", \"land\"] }, // unrelated",
+      "before": "{ href: \"/browser\", label: \"Vapor Browser WebKit profiles\", topics: [\"browser\", \"webkit\", \"passkey\", \"2fa\", \"playwright\", \"mcp\", \"automation\", \"login\"] },",
+      "after": "{ href: \"/browser\", label: \"Vapor Browser WebKit profiles\", topics: [\"browser\", \"webkit\", \"passkey\", \"2fa\", \"playwright\", \"mcp\", \"automation\", \"login\"] }, // unrelated",
       "expect": [],
       "expectBroken": []
     },

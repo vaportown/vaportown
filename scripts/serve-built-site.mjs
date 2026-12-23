@@ -4,6 +4,7 @@
 // Serves the built site in workerd, as Cloudflare does. Everything stays on this computer: the database and the files
 // start empty, a message from the contact form ends up in the log, and stopping the server deletes all of it.
 // Run: npm run build && node scripts/serve-built-site.mjs [port]
+// With a command, it stops after the command: node scripts/serve-built-site.mjs -- npx --no-install vlint check
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -25,7 +26,7 @@ async function freePort() {
   return port;
 }
 
-/** `log()` is what the Worker wrote so far. `messages()` reads the messages that the contact form has sent. */
+/** `log()` is what the Worker wrote so far. `messages(count)` waits for that many messages of the contact form and reads them. */
 export async function serveBuiltSite({ port, vars = {} } = {}) {
   port ??= await freePort();
   const origin = `http://127.0.0.1:${port}`;
@@ -67,6 +68,7 @@ export async function serveBuiltSite({ port, vars = {} } = {}) {
   try {
     const [code] = await run("d1", "execute", "DB", "--local", "--file", file("schema.sql")).ended;
     if (code !== 0) throw new Error("The local database was not created.");
+    log = "";
     server = run("dev", "--ip", "127.0.0.1", "--port", String(port), "--show-interactive-dev-session", "false");
     for (let tries = 0; ; tries += 1) {
       const up = await fetch(`${origin}/api/health`).then((answer) => answer.ok, () => false);
@@ -78,13 +80,26 @@ export async function serveBuiltSite({ port, vars = {} } = {}) {
     await stop();
     throw new Error(`${error.message}\n${log}`, { cause: error });
   }
-  const messages = async () => Promise.all([...log.matchAll(/called with MessageBuilder:\n([^]*?)\n\nText: (\S+)/g)]
-    .map(async ([, headers, path]) => `${headers}\n\n${await readFile(path, "utf8")}`));
+  const messages = async (count = 0) => {
+    const sent = () => [...log.matchAll(/called with MessageBuilder:\n([^]*?)\n\nText: (\S+)/g)];
+    for (let tries = 0; sent().length < count && tries < 50; tries += 1) await sleep(100); // the log arrives after the answer
+    return Promise.all(sent().map(async ([, headers, path]) => `${headers}\n\n${await readFile(path, "utf8")}`));
+  };
   return { origin, log: () => log, messages, stop };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const site = await serveBuiltSite({ port: process.argv[2] ? Number(process.argv[2]) : undefined });
+  const [first, ...command] = process.argv.slice(2);
+  const site = await serveBuiltSite({ port: first && first !== "--" ? Number(first) : undefined });
   console.log(site.origin);
+  if (command.length) {
+    const child = spawn(command[0], command.slice(1), { stdio: "inherit", env: { ...process.env, VAPOR_URL: site.origin } });
+    for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
+    const [code] = await once(child, "exit").catch((error) => [console.error(error.message) ?? 1]);
+    const answered = /^\[wrangler:info\] [A-Z]+ \S+ [23]\d\d /;
+    if (code !== 0) console.error(site.log().split("\n").filter((line) => !answered.test(line)).join("\n"));
+    await site.stop();
+    process.exit(code ?? 1);
+  }
   for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => site.stop().then(() => process.exit(0)));
 }
