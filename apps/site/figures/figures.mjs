@@ -58,9 +58,9 @@ export const styles = `
 .fig figure { margin-top: 28px; }
 .fig figure div { min-width: 0; } .fig i, .fig em { font-style: normal; } .fig b { font-weight: 400; }
 .fig figure, .fig code { font: 13px/20px var(--mono); }
-.title { display: flex; align-items: baseline; text-wrap: balance; } .title i { flex: none; width: 8px; height: 8px; margin-right: 10px; border-radius: 9px; background: var(--ink); } .title em { margin-left: auto; padding-left: 1ch; white-space: nowrap; font-family: var(--sans); color: var(--soft); }
+.title { display: flex; align-items: baseline; text-wrap: balance; } .title i { flex: none; width: 8px; height: 8px; margin-right: 10px; border-radius: 9px; background: var(--ink); } .title em { margin-left: auto; padding-left: 1ch; white-space: nowrap; font-family: var(--sans); line-height: 1; color: var(--soft); }
 .done i { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); } .you i { border-radius: 1px; background: var(--red); rotate: 45deg; } .title.you em { color: var(--red); }
-.uses, .with { color: var(--soft); } .uses b { margin-right: 1ch; color: var(--ink); }
+.uses, .with { color: var(--soft); } .uses b { color: var(--ink); } .uses span { margin-left: 2ch; }
 .did { display: flex; gap: 7px; min-height: 36px; padding: 9px 4px 7px; font-family: var(--sans); line-height: 18px; color: var(--soft); } .did svg, .name svg { flex: none; width: 12px; height: 14px; fill: currentcolor; } .did svg { margin-top: 2px; } .did span { text-wrap: balance; }
 .pane { display: flex; flex-direction: column; padding: 0 8px; background: var(--blue); border-radius: 8px; } .pane .title { min-height: 36px; padding: 8px 4px; }
 .client { background: var(--mine); border-radius: 5px; }
@@ -73,7 +73,7 @@ export const styles = `
 .ask { margin-top: 8px; padding: 10px 12px; color: var(--soft); background: var(--mine); border-radius: 5px; } .ask::before { content: ''; float: left; width: 3px; height: 20px; margin-right: 8px; background: var(--mark); }
 .list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: 6px 0; }
 .row { position: relative; padding: 6px 12px; border-radius: 5px; } .row > * + * { padding-left: 18px; }
-.answers { display: flex; gap: 2ch; margin-top: 4px; white-space: nowrap; color: var(--soft); } .answers b { margin-left: -1ch; padding: 0 1ch; color: var(--mine); background: var(--ink); border-radius: 3px; }
+.answers { display: flex; justify-content: space-between; gap: 1ch; max-width: calc(32ch + 18px); margin-top: 4px; white-space: nowrap; color: var(--soft); } .answers b { margin-left: -1ch; padding: 0 1ch; color: var(--mine); background: var(--ink); border-radius: 3px; }
 .usage { display: flex; justify-content: space-between; padding: 0 12px; } .usage em { font-family: var(--sans); color: var(--soft); }
 .panes { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; padding: 0 8px 8px; }
 .panes .client { flex: 1; display: flex; flex-direction: column; padding: 10px 12px; } .panes .uses b { font-weight: 700; } .panes .says { display: flex; margin: 4px 0 10px; text-wrap: balance; } .panes .says i { flex: none; width: 2ch; } .says b { white-space: nowrap; }
@@ -97,22 +97,25 @@ export const styles = `
 }
 @container (max-width: 1000px) { .fig { padding-top: 64px; } .panes .title em { display: none; } }
 @container (max-width: 860px) {
-  .screens { grid-template-columns: 3fr 4fr; gap: 16px; } .panes .title span { max-width: 14ch; }
+  .screens { grid-template-columns: 5fr 6fr; gap: 12px; } .row, .ask, .usage { padding-inline: 10px; } .panes .title span { max-width: 14ch; }
   .logins { grid-template-columns: 30cqi 1fr 56cqi; }
 }
 /* On a phone, one Rex window holds all five, and the drawing of the logins gets two lines a row. */
 @container (max-width: 680px) {
   .fig { padding-top: 46px; } .fig h2 { font-size: 22px; } .fig h2 + p { margin-top: 6px; } .fig figure { margin-top: 18px; }
   .screens { display: block; background: var(--rex); border: 1px solid var(--line); border-radius: 14px; } .rex { background: none; border: 0; } .rex + .rex .bar, .row .with, .type { display: none; } .bar { height: 34px; }
-  .list { padding: 6px 0 2px; } .row { padding: 5px 12px; }
+  .list { padding: 6px 0 2px; } .row { padding-block: 5px; }
   .panes .pane, .agents .pane { padding: 0 6px; } .pane .title { padding: 7px 3px; } .panes .title i { margin-right: 8px; } .panes .client { padding: 7px 8px; } .panes .says { margin: 0; } .panes .did { min-height: 32px; padding: 7px 4px; } .panes { grid-auto-rows: auto; }
   .logins { grid-template-columns: 37.5cqi 1fr 52cqi; row-gap: 8px; } .pool { display: contents; } .all { box-sizing: content-box; padding: 8px; background: var(--blue); border-radius: 12px; } .pool .did { grid-column: 1 / -1; padding: 8px 12px; background: var(--blue); border-radius: 12px; }
   .agents .title { padding: 5px 6px; line-height: 17px; } .agents .client { margin-bottom: 6px; padding: 2px 6px; }
   .login { grid-template-columns: 1fr; align-content: center; padding: 0 10px 3px; line-height: 17px; overflow: hidden; position: relative; } .login .says { grid-column: 1; text-align: left; font-size: 12px; } .left { position: absolute; inset: auto 0 0; height: 4px; border-radius: 0; } .left i { border-radius: 0; }
 }
 @container (max-width: 480px) { .uses span { display: none; } }
-@container (max-width: 340px) { .fig .logins, .panes, .panes code { font-size: 12px; } .fig p span { display: inline; } }
-@container (max-width: 300px) { .vapor { font-size: 12px; } .answers { gap: 1ch; } .panes { grid-template-columns: 1fr; } .panes .title { min-height: 0; padding: 5px 3px; } .panes .title span { max-width: none; } .panes .did { min-height: 0; padding: 5px 4px; } }
+@container (max-width: 340px) { .fig .logins, .panes, .panes code { font-size: 12px; } .fig p span { display: inline; } .panes .client { padding-inline: 6px; } }
+@container (max-width: 318px) {
+  .fig { padding-top: 38px; } .vapor { font-size: 12px; } .panes { grid-template-columns: 1fr; } .panes .title { min-height: 0; padding: 5px 3px; } .panes .title span { max-width: none; } .panes .did { min-height: 0; padding: 5px 4px; }
+  .logins { grid-template-columns: 38cqi 1fr 50cqi; } .agents .pane { padding: 0 4px; } .agents .title { padding-inline: 2px; } .agents .client { padding-inline: 4px; } .all { padding: 8px 5px; } .login { padding-inline: 8px; } .lines { width: calc(100% + 5px); }
+}
 `;
 
 // Runs once, when the drawing comes into view: the first login empties, and its line moves to the next one.
