@@ -18,15 +18,13 @@ function form(typed, wrong) {
   const state = (name) => (wrong[name] ? ` aria-invalid="true" aria-describedby="${name}-fix"` : '');
   const line = (name, label, kind) => `<div><label for="${name}">${label}</label>${fix(name)}<input id="${name}" name="${name}" value="${escape(typed[name])}" maxlength="${LIMITS[name]}" ${kind}${state(name)}${focus(name)}></div>`;
   const choices = Object.entries(NEEDS).map(([value, words], i) => `<label><input type="radio" name="need" value="${value}" required${typed.need === value ? ' checked' : ''}${i ? '' : focus('need')}>${words}</label>`);
-  // The layout removes empty lines from the page, and a browser drops the first line break in a text area.
-  // Written this way, the message comes back as it was typed.
-  const message = '\n' + escape(typed.message).replaceAll('\n', '&#10;');
+  // A browser drops the first line break in a text area, so the message starts after one of its own.
   return `<form method="post" action="/api/contact">
 ${line('name', 'Name', 'autocomplete="name" required')}
 ${line('email', 'Work email', 'type="email" autocomplete="email" required')}
 ${line('company', 'Company (optional)', 'autocomplete="organization"')}
 <fieldset role="radiogroup"${state('need')}><legend>What do you need?</legend>${fix('need')}${choices.join('')}</fieldset>
-<div><label for="message">Message <span>Say how many people would use Vapor, or what you want to build with it.</span></label>${fix('message')}<textarea id="message" name="message" rows="7" maxlength="${LIMITS.message}" required${state('message')}${focus('message')}>${message}</textarea></div>
+<div><label for="message">Message <span>Say how many people would use Vapor, or what you want to build with it.</span></label>${fix('message')}<textarea id="message" name="message" rows="7" maxlength="${LIMITS.message}" required${state('message')}${focus('message')}>\n${escape(typed.message)}</textarea></div>
 <div class="trap" aria-hidden="true"><label>Leave this field empty <input name="subject" tabindex="-1" autocomplete="off"></label></div>
 <button>Send message</button>
 <p>This site sends your message as one email and keeps no copy. <a href="/privacy">Privacy</a></p>
