@@ -6,7 +6,43 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 04:24:54 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 08:46:29 GMT</lastBuildDate>
+    <item>
+      <title>Nu HTML Checker patches the flaw behind the W3C breach</title>
+      <link>https://vapor.town/news/w3c-validator-nu-html-checker-security-update</link>
+      <guid isPermaLink="true">https://vapor.town/news/w3c-validator-nu-html-checker-security-update</guid>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
+      <category>systems-and-verification</category>
+      <description>Running Nu HTML Checker from the command line with schemas you choose falls outside this warning. If you run the web service or let users supply schema URLs to a wrapper, upgrade to 26.12.22.</description>
+    </item>
+    <item>
+      <title>Claude 5.6 can return HTTP 200 when a schema check fails</title>
+      <link>https://vapor.town/news/claude-5-6-structured-outputs-schema-enforcement-failed</link>
+      <guid isPermaLink="true">https://vapor.town/news/claude-5-6-structured-outputs-schema-enforcement-failed</guid>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
+      <category>agents-and-harnesses</category>
+      <description>Claude Opus 5.6 and Sonnet 5.6 can return HTTP 200 with stop_reason set to schema_enforcement_failed. Discard the entire response, including any earlier tool calls. Leave it out of the conversation history.</description>
+    </item>
+    <item>
+      <title>OpenWrt 25.12.7 fixes a web server flaw reachable on the LAN</title>
+      <link>https://vapor.town/news/openwrt-25-12-7-uhttpd-upgrade-settings</link>
+      <guid isPermaLink="true">https://vapor.town/news/openwrt-25-12-7-uhttpd-upgrade-settings</guid>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
+      <category>systems-and-verification</category>
+      <description>OpenWrt’s default firewall blocks internet access to the router’s web server. Anyone who can reach it from the local network could still trigger a critical flaw without signing in. OpenWrt 25.12.7 fixes it.</description>
+    </item>
+    <item>
+      <title>Aurora Silicon urges a GNOME update even on fresh installs</title>
+      <link>https://vapor.town/news/aurora-silicon-linux-beta-gnome-update</link>
+      <guid isPermaLink="true">https://vapor.town/news/aurora-silicon-linux-beta-gnome-update</guid>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
+      <category>serendipity</category>
+      <description>On Aurora Silicon’s Linux beta, install the GNOME security update even on a fresh Beta 3 installation. This warning excludes KDE, Omarchy, and Minimal installations without GNOME.</description>
+    </item>
     <item>
       <title>ZeroSSL’s January 1 limits won’t apply to ACME renewals yet</title>
       <link>https://vapor.town/news/zerossl-acme-free-plan-certificate-limits</link>
@@ -41,7 +77,7 @@
       <pubDate>Tue, 22 Dec 2026 04:24:54 GMT</pubDate>
       <dc:date>2026-12-22T04:24:54.296Z</dc:date>
       <category>agents-and-harnesses</category>
-      <description>On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.</description>
+      <description>On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. With an eligible work account, use Remote Control to work on a local checkout from your phone or tablet. Your computer must stay awake and online.</description>
     </item>
     <item>
       <title>A compressed file on macOS can look empty after install -C</title>
@@ -62,13 +98,13 @@
       <description>A passing type check in TypeScript 7.1 doesn’t mean Node can load your .ini file. A content mapper gives the compiler a TypeScript version of the file to check. You still need a Node loader or a bundler plugin to run the app.</description>
     </item>
     <item>
-      <title>Naimer Keyboard now turns on as soon as you install it</title>
+      <title>Naimer Keyboard can save names you type with learning on</title>
       <link>https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</link>
       <guid isPermaLink="true">https://vapor.town/news/naimer-keyboard-one-hand-typing-mac</guid>
       <pubDate>Mon, 21 Dec 2026 00:46:58 GMT</pubDate>
       <dc:date>2026-12-21T00:46:58.586Z</dc:date>
       <category>serendipity</category>
-      <description>Naimer Keyboard 1.0.19 turns on as soon as you install it on your Mac. To keep it off at the next login, click the N in the menu bar and choose Off. The N turns gray.</description>
+      <description>Naimer Keyboard works without Contacts access. If you allow it, Naimer keeps contact names in memory. The separate learning feature can save names you type in a text file on your Mac.</description>
     </item>
     <item>
       <title>Bob 1.0.1 saves texture paths in GLB files for Blender</title>
@@ -98,13 +134,13 @@
       <description>If Claude Opus 5.6 blocks a request about pretraining a large language model, Claude apps switch to Opus 5.5 and show a notice. In the API, you have to opt in to fallback. Even an HTTP 200 response can contain a refusal.</description>
     </item>
     <item>
-      <title>Meta enables Interests for new Muse users with linked profiles</title>
+      <title>Muse sets a December 22 cutoff for sharing interests by default</title>
       <link>https://vapor.town/news/meta-muse-interests-connector</link>
       <guid isPermaLink="true">https://vapor.town/news/meta-muse-interests-connector</guid>
       <pubDate>Sun, 20 Dec 2026 00:33:19 GMT</pubDate>
       <dc:date>2026-12-20T00:33:19.488Z</dc:date>
       <category>agents-and-harnesses</category>
-      <description>As Meta rolls out Interests, the connector is on by default for new Muse users with other profiles in the same Meta Account. To stop sharing, open Interests in Muse Settings and disconnect it.</description>
+      <description>Outside the European Region, Muse users who signed up before December 22, 2026, have to opt in to share an interests summary. Where available, Interests is on by default for new users with other profiles in the same Meta Account.</description>
     </item>
     <item>
       <title>mote.gs drops its shader-f16 check and uses fewer WebGPU buffers</title>
@@ -188,13 +224,13 @@
       <description>Mistral’s official products let you use the Nano and Flash previews without a separate commercial license. You and your affiliates can also use the models or derivatives temporarily, solely to test, evaluate, or benchmark them internally. No third party may have access during those tests.</description>
     </item>
     <item>
-      <title>Redis finds no tampering in releases after December breach</title>
+      <title>Redis Cloud blocks password guesses after December breach</title>
       <link>https://vapor.town/news/redis-linux-package-signing-key-rotation</link>
       <guid isPermaLink="true">https://vapor.town/news/redis-linux-package-signing-key-rotation</guid>
       <pubDate>Thu, 17 Dec 2026 05:18:59 GMT</pubDate>
       <dc:date>2026-12-17T05:18:59.643Z</dc:date>
       <category>systems-and-verification</category>
-      <description>If you install Redis Open Source from packages.redis.io, replace the revoked signing key before your next install or update. Redis says the attacker changed no releases, so this incident requires no rollback, version pin, or reinstall.</description>
+      <description>Redis Cloud keeps the owner’s login local when they enable SAML single sign-on. If you still sign in locally, use a unique password and enable multi-factor authentication. Redis says it blocked automated password guesses on December 21.</description>
     </item>
     <item>
       <title>Gemini Live Duplex 1 cuts the cost of silence on WebRTC</title>

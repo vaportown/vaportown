@@ -1,18 +1,18 @@
 # Claude Opus 5.6 blocks LLM pretraining research
 
-> Claude apps switch those requests to Opus 5.5. API developers have to opt in to fallback and still need to check for refusals.
+> Claude apps switch those requests to Opus 5.5. In the API, even if you opt in to fallback, a request to resume a paused turn won’t switch models.
 
 - Canonical URL: https://vapor.town/news/claude-opus-pretraining-api-fallback
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-20T00:33:19.488Z (Updated 2026-12-22T04:24:54.296Z)
+- Published: 2026-12-20T00:33:19.488Z (Updated 2026-12-23T02:25:41.364Z)
 - Discovery channels: Hacker News
-- Reading time: 1 min
+- Reading time: 2 min
 
 ---
 
 If Claude Opus 5.6 blocks a request about pretraining a large language model, Claude apps switch to Opus 5.5 and show a notice. In the API, you have to opt in to fallback. Even an HTTP 200 response can contain a refusal.
 
-[Anthropic release](https://anthropic.com/claude-opus-5-6-and-sonnet-5-6) · [Anthropic report](https://anthropic.com/news/expanding-safeguards-ai-research) · [Refusal responses and Message Batches](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses)
+[Anthropic release](https://anthropic.com/claude-opus-5-6-and-sonnet-5-6) · [Anthropic report](https://anthropic.com/news/expanding-safeguards-ai-research) · [Refusal responses and Message Batches](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses) · [Refusals when a paused turn resumes](https://platform.claude.com/docs/en/build-with-claude/resumption-refusals)
 
 ## Which requests the block covers
 
@@ -32,6 +32,14 @@ If the model switches partway through a stream, read `to.model` in the last `fal
 
 [Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback) · [Refusal responses and Message Batches](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses) · [Which model answered](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses)
 
+## What happens when you resume a turn
+
+In the Resumable Messages beta, keep `model` and `fallbacks` the same when you resume. Whichever model paused continues the turn, even if it was the fallback model.
+
+If Claude refuses when you resume after `max_tokens` or a server timeout, start the turn again. The resuming request can’t switch models. After `pause_turn`, you may be able to retry on a different model.
+
+[Claude Platform Docs release](https://platform.claude.com/docs/en/release-notes/overview) · [Refusals when a paused turn resumes](https://platform.claude.com/docs/en/build-with-claude/resumption-refusals)
+
 ## Limits
 
 The Message Batches API doesn’t accept `fallbacks`. With structured outputs or strict tool use, a Messages request can still end in a refusal without a second attempt.
@@ -43,6 +51,8 @@ The Message Batches API doesn’t accept `fallbacks`. With structured outputs or
 - [Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback) · Claude Platform Docs
 - [Refusal responses and Message Batches](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses) · Claude Platform Docs
 - [Which model answered](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses) · Claude Platform Docs
+- [December 22 release of Resumable Messages in beta](https://platform.claude.com/docs/en/release-notes/overview) · Claude Platform Docs
+- [Refusals when a paused turn resumes](https://platform.claude.com/docs/en/build-with-claude/resumption-refusals) · Claude Platform Docs
 
 ## Discussion and episodes
 
@@ -50,4 +60,4 @@ The Message Batches API doesn’t accept `fallbacks`. With structured outputs or
 
 ---
 
-Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-22.
+Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-23.

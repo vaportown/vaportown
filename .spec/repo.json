@@ -96,10 +96,11 @@
     {"name": "task", "path": "apps/web/public/news.json", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
     {"name": "task", "path": "apps/web/public/news.md", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
     {"name": "task", "path": "apps/web/public/news/**", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
-    {"name": "account", "path": "news/topics.json", "reason": "external news briefs discuss GitHub Sponsors, Stripe Connect and Meta accounts outside Vapor, a sense the glossary keeps"},
-    {"name": "account", "path": "apps/web/src/data/news.generated.json", "reason": "compiled from news/topics.json; discusses GitHub Sponsors, Stripe Connect and Meta accounts outside Vapor, a sense the glossary keeps"},
-    {"name": "account", "path": "apps/web/src/data/news-nav.ts", "reason": "The generated Muse summary names the Meta Account that links the profiles sharing Interests. The glossary keeps this use for accounts outside Vapor."},
-    {"name": "account", "path": "apps/web/public/news.json", "reason": "compiled from news/topics.json; discusses GitHub Sponsors, Stripe Connect and Meta accounts outside Vapor, a sense the glossary keeps"},
-    {"name": "account", "path": "apps/web/public/news/**", "reason": "compiled from news/topics.json; discusses GitHub Sponsors, Stripe Connect and Meta accounts outside Vapor, a sense the glossary keeps"}
+    {"name": "account", "path": "news/topics.json", "reason": "News reports on accounts outside Vapor, including W3C, Google, Meta, Redis Cloud, GitHub Sponsors and Stripe Connect. The glossary keeps this meaning."},
+    {"name": "account", "path": "apps/web/src/data/news.generated.json", "reason": "This file repeats the external accounts in news/topics.json, including W3C, Google, Meta and Redis Cloud. The glossary keeps this meaning."},
+    {"name": "account", "path": "apps/web/src/data/news-nav.ts", "reason": "The generated summaries refer to W3C, Google, Meta and Redis Cloud accounts outside Vapor. The glossary keeps this meaning."},
+    {"name": "account", "path": "apps/web/public/news.json", "reason": "This file repeats the external accounts in news/topics.json, including W3C, Google, Meta and Redis Cloud. The glossary keeps this meaning."},
+    {"name": "account", "path": "apps/web/public/news.md", "reason": "The generated News index refers to W3C users, the Nu HTML Checker service account and the Redis Cloud login used to set up SAML. The glossary keeps accounts outside Vapor."},
+    {"name": "account", "path": "apps/web/public/news/**", "reason": "This file repeats the external accounts in news/topics.json, including W3C, Google, Meta and Redis Cloud. The glossary keeps this meaning."}
   ]
 }

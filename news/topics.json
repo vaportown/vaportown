@@ -4,9 +4,482 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-22T04:24:54.296Z"
+    "updatedAt": "2026-12-23T08:46:29.855Z"
   },
   "topics": [
+    {
+      "slug": "w3c-validator-nu-html-checker-security-update",
+      "title": "Nu HTML Checker patches the flaw behind the W3C breach",
+      "dek": "W3C reset all account passwords. If you ran a public checker, the maintainers say to replace any credentials its account could read.",
+      "seoDescription": "The W3C validator breach led to a password reset. See which Nu HTML Checker installations need the 26.12.22 fix and when to rotate credentials.",
+      "directAnswer": "Running Nu HTML Checker from the command line with schemas you choose falls outside this warning. If you run the web service or let users supply schema URLs to a wrapper, upgrade to 26.12.22.",
+      "primaryEntity": "Nu HTML Checker",
+      "entities": [
+        "Nu HTML Checker",
+        "W3C",
+        "W3C validator",
+        "vnu"
+      ],
+      "targetQuery": "w3c validator",
+      "sourceIds": [
+        "advisory",
+        "incident"
+      ],
+      "limits": "With this update, the command-line option `--schema` no longer accepts Schematron schemas.",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
+      "updatedAt": "2026-12-22",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "exposed-servers",
+          "heading": "What to check on an exposed server",
+          "paragraphs": [
+            "Anyone who could reach a vulnerable service could read files accessible to the checker’s account. If untrusted users could reach yours, treat the server as potentially compromised. Replace every credential that account could read.",
+            "Look for unexpected schema URLs in the access logs. Most logs omit POST request bodies, so finding nothing can’t rule out a breach."
+          ],
+          "sourceIds": [
+            "advisory"
+          ]
+        },
+        {
+          "id": "w3c-accounts",
+          "heading": "Where to change your password",
+          "paragraphs": [
+            "W3C says an attacker broke in through its HTML validator on December 19 and copied the directory containing password hashes. W3C reset all account passwords. Use its account recovery page to set a new one and change the password anywhere else you used it.",
+            "W3C’s December 22 status update still listed the HTML validator as offline. W3C also suspended its other validators, including the CSS service, as a precaution."
+          ],
+          "sourceIds": [
+            "incident",
+            "recovery",
+            "status"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "advisory",
+          "title": "Nu HTML Checker 26.12.22 security advisory",
+          "url": "https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr",
+          "publisher": "Nu HTML Checker on GitHub",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-22"
+        },
+        {
+          "id": "incident",
+          "title": "What the attacker accessed and what to change",
+          "url": "https://w3.org/blog/2026/security-incident-of-19-20-december-2026",
+          "publisher": "W3C",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "recovery",
+          "title": "Recover your W3C account",
+          "url": "https://w3.org/account/recover",
+          "publisher": "W3C",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "status",
+          "title": "Validator service status",
+          "url": "https://status.w3.org/incidents/rldclvrkyfxb",
+          "publisher": "W3C Status",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-22"
+        },
+        {
+          "id": "hn",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publisher": "Hacker News",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=51009012",
+          "publishedAt": "2026-12-22"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-23"
+      }
+    },
+    {
+      "slug": "claude-5-6-structured-outputs-schema-enforcement-failed",
+      "title": "Claude 5.6 can return HTTP 200 when a schema check fails",
+      "dek": "A failed response can still contain earlier tool calls. Check the stop reason before you run any of them, even if the batch result says it succeeded.",
+      "seoDescription": "Claude Opus 5.6 and Sonnet 5.6 can return HTTP 200 with a schema failure. Check the stop reason before parsing JSON or running a strict tool call.",
+      "directAnswer": "Claude Opus 5.6 and Sonnet 5.6 can return HTTP 200 with `stop_reason` set to `schema_enforcement_failed`. Discard the entire response, including any earlier tool calls. Leave it out of the conversation history.",
+      "primaryEntity": "Claude structured outputs",
+      "entities": [
+        "Claude structured outputs",
+        "Claude Opus 5.6",
+        "Claude Sonnet 5.6",
+        "Anthropic",
+        "Structured Outputs v2"
+      ],
+      "targetQuery": "claude structured outputs",
+      "sourceIds": [
+        "release",
+        "failure"
+      ],
+      "limits": "Amazon Bedrock returns HTTP 400 for this failure or ends the stream with an error. A streaming error may omit the reason.",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
+      "updatedAt": "2026-12-22",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "streaming",
+          "heading": "When to run a tool",
+          "paragraphs": [
+            "Structured Outputs v2 changes both JSON responses and strict tool calls. JSON can be incomplete or missing. A batch result can say `succeeded` even when the message failed the schema check.",
+            "On a stream, read the stop reason in `message_delta`. Wait for `message_stop` and a stop reason of `tool_use` before running client tools. Even a tool call whose block closed earlier can belong to a failed response."
+          ],
+          "sourceIds": [
+            "release",
+            "failure",
+            "strict"
+          ]
+        },
+        {
+          "id": "retry",
+          "heading": "What a retry can repeat",
+          "paragraphs": [
+            "Server tools may already have run and can run again on a retry. Anthropic bills for the failed response. If you use message threads, start a new one without the failed response.",
+            "If the next attempt fails too, compare the prompt with the schema. For example, if the input lacks a required value, route it to a person instead of retrying it again."
+          ],
+          "sourceIds": [
+            "failure",
+            "later"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Structured Outputs v2 on Opus and Sonnet 5.6",
+          "url": "https://claude.com/changelog/structured-outputs-v2",
+          "publisher": "Anthropic",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "failure",
+          "title": "How to handle a schema failure",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "strict",
+          "title": "When a streamed tool call is safe to run",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "later",
+          "title": "Model selection and billing for structured outputs",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publisher": "Hacker News",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=51000342",
+          "publishedAt": "2026-12-22"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "label": "Check for a refusal in a successful Claude API response",
+          "href": "/news/claude-opus-pretraining-api-fallback",
+          "reason": "An HTTP 200 response can also contain a `refusal`. With structured outputs, the API can skip a fallback even if you enabled it."
+        }
+      ],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-23"
+      }
+    },
+    {
+      "slug": "openwrt-25-12-7-uhttpd-upgrade-settings",
+      "title": "OpenWrt 25.12.7 fixes a web server flaw reachable on the LAN",
+      "dek": "Some routers will lose their settings on the way to the fixed version. The firmware doing the upgrade determines whether you need to restore a backup.",
+      "seoDescription": "OpenWrt 25.12.7 patches a critical uhttpd flaw. Check which routers lose settings during the upgrade and when you need to restore a backup.",
+      "directAnswer": "OpenWrt’s default firewall blocks internet access to the router’s web server. Anyone who can reach it from the local network could still trigger a critical flaw without signing in. OpenWrt 25.12.7 fixes it.",
+      "primaryEntity": "OpenWrt",
+      "entities": [
+        "OpenWrt",
+        "OpenWrt 25.12.7",
+        "uhttpd",
+        "LuCI"
+      ],
+      "targetQuery": "openwrt 25.12.7",
+      "sourceIds": [
+        "advisory",
+        "release"
+      ],
+      "limits": "OpenWrt 24.10 reached end of life in September 2026. OpenWrt doesn’t support a direct upgrade from 23.05 or earlier to 25.12.",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
+      "updatedAt": "2026-12-22",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "settings",
+          "heading": "When the upgrade loses settings",
+          "paragraphs": [
+            "On `bcm53xx` routers with NAND flash running 24.10 through 25.12.5, back up your configuration before upgrading and restore it afterward. Version 25.12.6 fixed the problem, but the firmware already on the router does the flashing.",
+            "Check the device notes before you upgrade. The Meraki MX60 needs a boot setting changed first. On a Freescale P2020RDB running 25.12.5 or earlier, the configuration can’t migrate. Upgrade without keeping any settings."
+          ],
+          "sourceIds": [
+            "release",
+            "change"
+          ]
+        },
+        {
+          "id": "exposure",
+          "heading": "Which installations need the fix",
+          "paragraphs": [
+            "The flaw affects older versions of `uhttpd-mod-ubus`, which connects the web server to the system bus that LuCI uses. The reporter demonstrated that a visitor could run commands as root on one build of OpenWrt 25.12.6.",
+            "OpenWrt recommends installing the firmware upgrade and all available package updates. Version 25.12 is the only stable series the project supports."
+          ],
+          "sourceIds": [
+            "advisory",
+            "release",
+            "support"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "advisory",
+          "title": "Affected uhttpd versions and network access",
+          "url": "https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv",
+          "publisher": "OpenWrt on GitHub",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-13"
+        },
+        {
+          "id": "release",
+          "title": "OpenWrt 25.12.7 fixes and device upgrade instructions",
+          "url": "https://github.com/openwrt/openwrt/releases/tag/v25.12.7",
+          "publisher": "OpenWrt on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-21"
+        },
+        {
+          "id": "change",
+          "title": "Fix for lost settings on bcm53xx NAND devices",
+          "url": "https://github.com/openwrt/openwrt/commit/67b18c1eccd9092555468f3e87d32a4ad9c5d911",
+          "publisher": "OpenWrt on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "support",
+          "title": "Which stable releases receive security fixes",
+          "url": "https://lists.openwrt.org/pipermail/openwrt-announce/2026-December/000091.html",
+          "publisher": "OpenWrt",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-08"
+        },
+        {
+          "id": "hn",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publisher": "Hacker News",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=51006467",
+          "publishedAt": "2026-12-22"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-23"
+      }
+    },
+    {
+      "slug": "aurora-silicon-linux-beta-gnome-update",
+      "title": "Aurora Silicon urges a GNOME update even on fresh installs",
+      "dek": "The Linux beta runs alongside macOS. The updates also change how Macs sleep with a USB drive in use, but some docks still put open files at risk.",
+      "seoDescription": "Aurora Silicon recommends updating GNOME even after a fresh Beta 3 install. See when to eject USB drives before putting your Mac to sleep.",
+      "directAnswer": "On Aurora Silicon’s Linux beta, install the GNOME security update even on a fresh Beta 3 installation. This warning excludes KDE, Omarchy, and Minimal installations without GNOME.",
+      "primaryEntity": "Aurora Silicon",
+      "entities": [
+        "Aurora Silicon",
+        "Apple silicon",
+        "Linux",
+        "GNOME",
+        "Aurora Installer"
+      ],
+      "targetQuery": "aurora silicon",
+      "sourceIds": [
+        "release",
+        "launch",
+        "kernel"
+      ],
+      "limits": "Aurora tested the sleep change on an M4 MacBook Air and M4 Pro MacBook Pro. M1 and M2 Macs remain untested.",
+      "pillar": "serendipity",
+      "isSerendipity": true,
+      "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T08:46:29.855Z",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "sections": [
+        {
+          "id": "existing-installs",
+          "heading": "When to eject a drive",
+          "paragraphs": [
+            "On most Macs, deep sleep can disconnect USB drives and damage open files. Eject them before sleep until you install the December 23 updates and restart.",
+            "Afterward, expect light sleep when deep sleep would disconnect a USB drive in use. Always eject drives on Thunderbolt or USB4 docks before sleep.",
+            "On a MacBook Pro with M5 Pro or M5 Max, Aurora advises saving your work, unplugging the Thunderbolt dock, and waiting 10 seconds before closing the lid. One 14-inch M5 Pro restarted during deep sleep. Another didn’t. Aurora hasn’t seen this on M5 Max."
+          ],
+          "sourceIds": [
+            "release",
+            "kernel"
+          ]
+        },
+        {
+          "id": "headphones",
+          "heading": "When to use the headphone jack again",
+          "paragraphs": [
+            "Fedora 44 and 45 received the GNOME security update. Fedora users need 45 for the headphone fix.",
+            "After installing the fix, restart once, even on fresh installs or if the speakers work again. Until then, avoid the jack. Manually selecting headphones during playback can end a GNOME session."
+          ],
+          "sourceIds": [
+            "release",
+            "audio"
+          ]
+        },
+        {
+          "id": "hardware",
+          "heading": "Check your Mac before installing",
+          "paragraphs": [
+            "Aurora’s December 23 notes warned against installing Beta 3 on M3 Ultra and M5 Ultra Mac Studios. M5 Ultra kept restarting. Aurora based its M3 Ultra warning on code inspection. You can still choose macOS in startup options.",
+            "Aurora also warned against installing on the M6 iMac and M5 Pro Mac mini. It paused KDE installs on M4 MacBook Airs because the Mac can restart as the login screen appears.",
+            "You need macOS 27.2 or later. Check the latest release notes and hardware validation board. Back up first."
+          ],
+          "sourceIds": [
+            "release",
+            "board",
+            "launch"
+          ]
+        }
+      ],
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Beta 3 security update and advice on docks and headphones",
+          "url": "https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3",
+          "publisher": "Aurora Silicon on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-22"
+        },
+        {
+          "id": "launch",
+          "title": "Aurora’s public Linux beta for Apple silicon",
+          "url": "https://aurorasilicon.org/blog/aurora-beta",
+          "publisher": "Aurora Silicon",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-22"
+        },
+        {
+          "id": "board",
+          "title": "Hardware tests by Mac model",
+          "url": "https://github.com/aurora-silicon/hardware-validation",
+          "publisher": "Aurora Silicon on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "kernel",
+          "title": "How the kernel chooses a sleep mode for USB storage",
+          "url": "https://github.com/aurora-silicon/linux/pull/7566",
+          "publisher": "Aurora Silicon on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "audio",
+          "title": "Why the headphone fix needs a restart",
+          "url": "https://github.com/aurora-silicon/alarm-aurora/pull/981",
+          "publisher": "Aurora Silicon on GitHub",
+          "channel": "primary",
+          "kind": "repository",
+          "publishedAt": "2026-12-23"
+        },
+        {
+          "id": "hn",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publisher": "Hacker News",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=51006486",
+          "publishedAt": "2026-12-22"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-23"
+      }
+    },
     {
       "slug": "zerossl-acme-free-plan-certificate-limits",
       "title": "ZeroSSL’s January 1 limits won’t apply to ACME renewals yet",
@@ -364,7 +837,7 @@
       "title": "Antigravity Mobile limits how teams connect to GitHub",
       "dek": "Google’s hosted agents can’t connect to GitHub with a work login. Eligible teams can use a local checkout through Remote Control.",
       "seoDescription": "Antigravity Mobile requires a personal account to connect GitHub to Remote Agents. See how eligible work accounts can use a local checkout instead.",
-      "directAnswer": "On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.",
+      "directAnswer": "On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. With an eligible work account, use Remote Control to work on a local checkout from your phone or tablet. Your computer must stay awake and online.",
       "primaryEntity": "Antigravity Mobile",
       "entities": [
         "Antigravity Mobile",
@@ -384,8 +857,9 @@
       "isSerendipity": false,
       "publishedAt": "2026-12-21",
       "publishedTime": "2026-12-22T04:24:54.296Z",
-      "updatedAt": "2026-12-21",
-      "readingMinutes": 2,
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
+      "readingMinutes": 1,
       "channels": [
         "hacker-news"
       ],
@@ -396,7 +870,7 @@
           "paragraphs": [
             "Remote Control and hosted agents have separate switches in the Gemini Admin Console. Both are off by default for eligible Gemini Team and Google Workspace pay-as-you-go accounts. Enabling hosted agents lets a job run with your laptop closed. The GitHub restriction still applies.",
             "Google excludes Gemini Team free trials without another active paid Workspace subscription. Gemini Enterprise accounts can’t use the mobile apps.",
-            "For Remote Control with a work account, the computer needs Antigravity App 2.40.0 or later, or Antigravity CLI 1.5.28 or later. Pair the computer, then choose the repository and branch on your phone."
+            "For Remote Control with a work account, the computer needs Antigravity App 2.40.0 or later, or Antigravity CLI 1.5.28 or later. Pair the computer, then choose the repository and branch in the mobile app."
           ],
           "sourceIds": [
             "control",
@@ -408,12 +882,12 @@
           "id": "devices",
           "heading": "Which devices can run the app",
           "paragraphs": [
-            "Google released the apps on December 21. Android phones and foldables need Android 14 or later. Android Wi-Fi tablets aren’t supported. On iPhone and iPad, the minimum versions are iOS 26 and iPadOS 26."
+            "Google now lists Android tablets alongside phones and foldables. All three need Android 14 or later. Google released the mobile apps on December 21. On iPhone and iPad, the minimum versions are iOS 26 and iPadOS 26."
           ],
           "sourceIds": [
-            "launch",
             "mobile",
-            "cloud"
+            "install",
+            "launch"
           ]
         }
       ],
@@ -453,6 +927,14 @@
           "publishedAt": "2026-12-21"
         },
         {
+          "id": "install",
+          "title": "Antigravity Mobile installation requirements",
+          "url": "https://antigravity.google/docs/mobile/getting-started",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
           "id": "hn",
           "title": "Reader discussion",
           "url": "https://news.ycombinator.com/item?id=50994007",
@@ -474,7 +956,7 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-22"
+        "sourceCheckedAt": "2026-12-23"
       }
     },
     {
@@ -697,10 +1179,10 @@
     },
     {
       "slug": "naimer-keyboard-one-hand-typing-mac",
-      "title": "Naimer Keyboard now turns on as soon as you install it",
-      "dek": "Version 1.0.19 remembers your choice at login. A gray N in the Mac menu bar means the keyboard is off.",
-      "seoDescription": "Naimer Keyboard 1.0.19 starts on installation. See how to turn it off, control one-handed typing, and stop it from saving new lines on your Mac.",
-      "directAnswer": "Naimer Keyboard 1.0.19 turns on as soon as you install it on your Mac. To keep it off at the next login, click the N in the menu bar and choose Off. The N turns gray.",
+      "title": "Naimer Keyboard can save names you type with learning on",
+      "dek": "You can decline Contacts access and keep typing. A separate setting controls whether Naimer saves lines that include a name.",
+      "seoDescription": "Naimer Keyboard keeps contact names in memory, but learning can save the names you type in a text file. See how to control both settings on your Mac.",
+      "directAnswer": "Naimer Keyboard works without Contacts access. If you allow it, Naimer keeps contact names in memory. The separate learning feature can save names you type in a text file on your Mac.",
       "primaryEntity": "Naimer Keyboard",
       "entities": [
         "Naimer Keyboard",
@@ -709,29 +1191,50 @@
       ],
       "targetQuery": "naimer keyboard one handed typing mac",
       "sourceIds": [
-        "startup",
-        "typing"
+        "names",
+        "privacy",
+        "setup"
       ],
       "limits": "Naimer Keyboard is for English text on Apple silicon Macs running macOS 14 or later with the U.S. or ABC layout.",
       "pillar": "serendipity",
       "isSerendipity": true,
       "publishedAt": "2026-12-20",
       "publishedTime": "2026-12-21T00:46:58.586Z",
-      "updatedAt": "2026-12-22",
-      "updatedTime": "2026-12-22T04:24:54.296Z",
-      "readingMinutes": 1,
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T08:46:29.855Z",
+      "readingMinutes": 2,
       "channels": [
         "x-feed"
       ],
       "sections": [
         {
+          "id": "contacts",
+          "heading": "When Naimer uses contact names",
+          "paragraphs": [
+            "With permission, Naimer 1.0.28 can check first names, last names, and nicknames with three letters or more, down from four.",
+            "Version 1.0.27 fixed two errors that could replace a contact name with another word.",
+            "In 1.0.28, check names before sending lines longer than 50 words or 400 characters. A rare substitution can last until the next space, or to the end of the line if Naimer split two words typed together near the start.",
+            "To revoke access, open System Settings, choose Privacy & Security, then Contacts, and turn off Naimer Keyboard."
+          ],
+          "sourceIds": [
+            "names",
+            "typing",
+            "fix",
+            "short-names",
+            "privacy",
+            "setup"
+          ]
+        },
+        {
           "id": "switch-back",
           "heading": "How to switch between one hand and two",
           "paragraphs": [
-            "On the 10-key layout, typing on one side can switch Naimer to one-handed typing automatically. Each key doubles as its mirror, so a J can count as an F. Press a key on the other side to return to two hands.",
+            "Naimer starts when installed. Choose Off under the menu bar N to keep it off at login.",
+            "On the 10-key layout, typing on one side can trigger temporary one-handed mode. Naimer skips contact names in this mode. Press a key on the other side to switch back.",
             "To switch manually, set `autoHand` to `false` as shown in the 1.0.16 release notes, then turn Naimer off and on. Three quick taps on either Shift key select that hand."
           ],
           "sourceIds": [
+            "startup",
             "release",
             "layout",
             "typing"
@@ -741,9 +1244,9 @@
           "id": "local-counts",
           "heading": "What stays on the Mac",
           "paragraphs": [
-            "Naimer needs Accessibility permission to read keystrokes. Automatic hand detection saves four counters on your Mac to track runs of keys on one side.",
-            "The separate learning feature can save lines you finish with Return in a local text file. Other programs you run can read it.",
-            "Run `naimer-keyboard learning off` to stop saving new lines. That leaves previously saved lines in place. Naimer can still use lines from the current session in memory."
+            "Naimer needs Accessibility permission to read keystrokes.",
+            "With learning on, Naimer can save lines you finish with Return in a local text file. Other programs you run can read it.",
+            "Run `naimer-keyboard learning off` to stop saving new lines. Earlier files remain. Naimer can still use the current session’s lines in memory."
           ],
           "sourceIds": [
             "privacy",
@@ -775,7 +1278,7 @@
         {
           "id": "layout",
           "title": "How keys mirror each other in one-hand mode",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/README.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/README.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -783,7 +1286,7 @@
         {
           "id": "typing",
           "title": "Manual and automatic switching",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/TYPING.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/TYPING.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -791,7 +1294,7 @@
         {
           "id": "privacy",
           "title": "What the keyboard reads and stores locally",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/PRIVACY.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -799,7 +1302,7 @@
         {
           "id": "setup",
           "title": "Mac requirements and Accessibility permission",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/INSTALL.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -807,10 +1310,37 @@
         {
           "id": "cli",
           "title": "How the command-line tool handles learning settings",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/scripts/naimer-keyboard",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/scripts/naimer-keyboard",
           "publisher": "Naimer Keyboard on GitHub",
           "channel": "primary",
           "kind": "repository"
+        },
+        {
+          "id": "names",
+          "title": "Optional Contacts access in Naimer Keyboard 1.0.21",
+          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21",
+          "publisher": "Naimer Keyboard on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-22"
+        },
+        {
+          "id": "fix",
+          "title": "Two contact name fixes in Naimer Keyboard 1.0.27",
+          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.27",
+          "publisher": "Naimer Keyboard on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-23"
+        },
+        {
+          "id": "short-names",
+          "title": "Three-letter names and long lines in Naimer Keyboard 1.0.28",
+          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.28",
+          "publisher": "Naimer Keyboard on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-23"
         }
       ],
       "relatedLinks": [],
@@ -819,7 +1349,7 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-22"
+        "sourceCheckedAt": "2026-12-23"
       }
     },
     {
@@ -933,7 +1463,7 @@
     {
       "slug": "spannercg-store-source-untracked-files",
       "title": "Google’s SpannerCG tutorial can upload untracked source files",
-      "dek": "The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.",
+      "dek": "Even with source uploads off, two repositories with similar names can end up using the same database in SpannerCG v0.1.19.",
       "seoDescription": "Google’s SpannerCG tutorial enables source uploads, including untracked files. See which flag keeps file contents out of the code graph.",
       "directAnswer": "Google’s SpannerCG tutorial uses `--store-source`, which can upload even untracked source files to Spanner. If you want to share only the code graph, use `--no-store-source` on both `index` and `sync`.",
       "primaryEntity": "SpannerCG",
@@ -945,42 +1475,51 @@
       "targetQuery": "spannercg",
       "sourceIds": [
         "tutorial",
-        "cli"
+        "cli",
+        "options",
+        "report"
       ],
       "limits": "The flag controls new uploads. Don’t rely on it to erase files you’ve already sent to Spanner.",
       "pillar": "agents-and-harnesses",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
-      "updatedAt": "2026-12-19",
-      "readingMinutes": 1,
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
+      "readingMinutes": 2,
       "channels": [
         "hacker-news"
       ],
       "sections": [
         {
+          "id": "settings",
+          "heading": "Check the destination before publishing a second repository",
+          "paragraphs": [
+            "After `spannercg setup`, an interactive `index` on an unbound repository proposes a database. Compare it with the Graph database line in `spannercg status --repo NAME` for the first repository. If they match, decline the prompt. The new index stays local.",
+            "SpannerCG v0.1.19 lowercases the repository ID, replaces characters such as slashes with dashes, and cuts the name to 30 characters including `cg-`. Both `acme/customer-notifications-api` and `acme/customer-notifications-web` become `cg-acme-customer-notifications`.",
+            "An explicit database setting or an existing registry entry can change the destination.",
+            "One Spanner Omni user reported losing a graph. A second developer said both repositories showed `healthy`, but a query for the first returned a symbol from the second. We reproduced the name collision. We couldn’t confirm data loss."
+          ],
+          "sourceIds": [
+            "cli",
+            "options",
+            "resolve",
+            "status",
+            "report"
+          ]
+        },
+        {
           "id": "storage",
           "heading": "What a coding agent can read",
           "paragraphs": [
-            "SpannerCG parses your repository locally. With source storage off, remote agents can still see symbol signatures, file names, line numbers and which functions call each other.",
-            "With storage on, agents can read snippets without cloning the repository. Even an untracked YAML file can go to Spanner if it’s part of the index and Git doesn’t ignore it."
+            "With source storage off, remote agents still see signatures, file names, line numbers, and which functions call each other. With it on, even untracked YAML can go to Spanner if it’s in the index and Git doesn’t ignore it.",
+            "Source storage defaults to off. Answering yes to storing source saves `storeSource: true` in `spannercg.json`. The `SPANNERCG_STORE_SOURCE` environment variable overrides that file. A command-line flag overrides both."
           ],
           "sourceIds": [
             "announcement",
             "tutorial",
             "cli",
-            "upload"
-          ]
-        },
-        {
-          "id": "settings",
-          "heading": "Check what the indexer saved",
-          "paragraphs": [
-            "SpannerCG v0.1.19 leaves source storage off by default. If `index` asks whether to store source code, answering yes saves `storeSource: true` in `spannercg.json`.",
-            "The `SPANNERCG_STORE_SOURCE` environment variable overrides that file. An explicit command-line flag takes precedence over both."
-          ],
-          "sourceIds": [
-            "cli",
+            "upload",
             "options"
           ]
         },
@@ -988,8 +1527,7 @@
           "id": "local",
           "heading": "How long the local setup lasts",
           "paragraphs": [
-            "Google’s announcement mentions 90 days. For personal, noncommercial testing, the tutorial’s single Spanner Omni Developer server with four or fewer virtual CPUs never expires.",
-            "Without a license key, deployments above either limit lose write access 90 days after creation, even if you started small. You can still query the data."
+            "For personal, noncommercial testing, the tutorial’s single Spanner Omni Developer server with four or fewer virtual CPUs never expires. Without a license key, deployments above either limit lose write access 90 days after creation. You can still query the data."
           ],
           "sourceIds": [
             "announcement",
@@ -1050,6 +1588,31 @@
           "kind": "documentation"
         },
         {
+          "id": "resolve",
+          "title": "How SpannerCG v0.1.19 selects the destination",
+          "url": "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/attach-resolver.ts",
+          "publisher": "SpannerCG on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "status",
+          "title": "Database details in the v0.1.19 status command",
+          "url": "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/portal/text-status.ts",
+          "publisher": "SpannerCG on GitHub",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "report",
+          "title": "Two reports of a database name collision",
+          "url": "https://github.com/cloudspannerecosystem/spannercg/issues/46",
+          "publisher": "SpannerCG on GitHub",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-22"
+        },
+        {
           "id": "hn",
           "title": "Reader discussion",
           "url": "https://news.ycombinator.com/item?id=50967147",
@@ -1065,13 +1628,13 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-20"
+        "sourceCheckedAt": "2026-12-23"
       }
     },
     {
       "slug": "claude-opus-pretraining-api-fallback",
       "title": "Claude Opus 5.6 blocks LLM pretraining research",
-      "dek": "Claude apps switch those requests to Opus 5.5. API developers have to opt in to fallback and still need to check for refusals.",
+      "dek": "Claude apps switch those requests to Opus 5.5. In the API, even if you opt in to fallback, a request to resume a paused turn won’t switch models.",
       "seoDescription": "Claude Opus 5.6 blocks LLM pretraining research. See how Claude apps switch to Opus 5.5 and which fields tell API clients a request was refused.",
       "directAnswer": "If Claude Opus 5.6 blocks a request about pretraining a large language model, Claude apps switch to Opus 5.5 and show a notice. In the API, you have to opt in to fallback. Even an HTTP 200 response can contain a refusal.",
       "primaryEntity": "Claude Opus",
@@ -1086,16 +1649,17 @@
       "sourceIds": [
         "launch",
         "policy",
-        "reference"
+        "reference",
+        "resume"
       ],
       "limits": "The Message Batches API doesn’t accept `fallbacks`. With structured outputs or strict tool use, a Messages request can still end in a refusal without a second attempt.",
       "pillar": "frontier-evals",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
-      "updatedAt": "2026-12-22",
-      "updatedTime": "2026-12-22T04:24:54.296Z",
-      "readingMinutes": 1,
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
+      "readingMinutes": 2,
       "channels": [
         "hacker-news"
       ],
@@ -1124,6 +1688,18 @@
             "server",
             "reference",
             "responses"
+          ]
+        },
+        {
+          "id": "resumption",
+          "heading": "What happens when you resume a turn",
+          "paragraphs": [
+            "In the Resumable Messages beta, keep `model` and `fallbacks` the same when you resume. Whichever model paused continues the turn, even if it was the fallback model.",
+            "If Claude refuses when you resume after `max_tokens` or a server timeout, start the turn again. The resuming request can’t switch models. After `pause_turn`, you may be able to retry on a different model."
+          ],
+          "sourceIds": [
+            "beta",
+            "resume"
           ]
         }
       ],
@@ -1172,6 +1748,22 @@
           "kind": "documentation"
         },
         {
+          "id": "beta",
+          "title": "December 22 release of Resumable Messages in beta",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "release"
+        },
+        {
+          "id": "resume",
+          "title": "Refusals when a paused turn resumes",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/resumption-refusals",
+          "publisher": "Claude Platform Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
           "id": "hn",
           "title": "Reader discussion",
           "url": "https://news.ycombinator.com/item?id=50960304",
@@ -1187,15 +1779,15 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-22"
+        "sourceCheckedAt": "2026-12-23"
       }
     },
     {
       "slug": "meta-muse-interests-connector",
-      "title": "Meta enables Interests for new Muse users with linked profiles",
-      "dek": "Facebook and Instagram can receive a summary of your interests. You can review it in Muse, remove an entry or stop sharing.",
-      "seoDescription": "Meta enables Interests by default for new Muse users with linked profiles. See what the connector shares and how to edit the summary or stop sharing.",
-      "directAnswer": "As Meta rolls out Interests, the connector is on by default for new Muse users with other profiles in the same Meta Account. To stop sharing, open Interests in Muse Settings and disconnect it.",
+      "title": "Muse sets a December 22 cutoff for sharing interests by default",
+      "dek": "If you signed up earlier, Meta says you have to opt in under its general policy. The European Region has separate terms.",
+      "seoDescription": "Meta’s Muse privacy policy now says who gets Interests by default outside the European Region. See what goes into the file and how to stop sharing it.",
+      "directAnswer": "Outside the European Region, Muse users who signed up before December 22, 2026, have to opt in to share an interests summary. Where available, Interests is on by default for new users with other profiles in the same Meta Account.",
       "primaryEntity": "Meta Muse",
       "entities": [
         "Meta Muse",
@@ -1206,15 +1798,17 @@
       ],
       "targetQuery": "muse interests connector",
       "sourceIds": [
-        "interests",
-        "settings"
+        "privacy",
+        "europe",
+        "interests"
       ],
-      "limits": "Meta plans to offer Interests in most regions. It says it won’t use the summary to personalize ads before March 31.",
+      "limits": "The separate European policy gives no December 22 cutoff. Under the general policy, March 31, 2027, is the earliest Meta says it will use the summary to personalize ads.",
       "pillar": "agents-and-harnesses",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
-      "updatedAt": "2026-12-19",
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 1,
       "channels": [
         "tbpn"
@@ -1224,19 +1818,20 @@
           "id": "shared-interests",
           "heading": "What Facebook and Instagram can see",
           "paragraphs": [
-            "Muse uses your conversations to summarize interests and shopping preferences. The connector shares only that summary. Meta says asking Muse about hiking could lead to more trail videos in your Reels.",
+            "Muse can record purchases, conversations about shopping, and searches in the Muse browser in a summary called `Interests.md`. Meta says a search for hiking gear could influence the Reels you see on Facebook or Instagram.",
             "Open Connectors in Muse Settings and select Interests to see the summary. You can ask Muse to remove an entry. You can also set rules for what the connector may share."
           ],
           "sourceIds": [
             "interests",
-            "settings"
+            "settings",
+            "privacy"
           ]
         },
         {
           "id": "history",
           "heading": "What happens when you disconnect",
           "paragraphs": [
-            "Disconnecting stops future exchanges through the connector. Meta’s privacy policies say data that Muse used for previous tasks may remain in its memory and your conversation history."
+            "Disconnect Interests in Settings to stop sharing the file. Meta says Muse can still share other information with profiles in the same Meta Account. Data used for earlier tasks can remain in Muse’s memory and your conversation history."
           ],
           "sourceIds": [
             "privacy",
@@ -1295,13 +1890,13 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-20"
+        "sourceCheckedAt": "2026-12-23"
       }
     },
     {
       "slug": "mote-gs-webgpu-storage-buffers",
       "title": "mote.gs drops its shader-f16 check and uses fewer WebGPU buffers",
-      "dek": "The planet demo now fits WebGPU’s default eight storage buffers per shader stage. A reported GTX 1080 Ti test covered an earlier version of the fix.",
+      "dek": "The developer measured shorter GPU frame times and lower memory use on an RTX 3080. The WebGPU demo still requires 64-bit atomics.",
       "seoDescription": "The mote.gs demo drops its WebGPU shader-f16 check and cuts storage buffer use from 13 to eight per shader stage. See what the GTX 1080 Ti test covers.",
       "directAnswer": "The mote.gs planet demo no longer requires `shader-f16`. It also cut its storage buffer requirement from 13 to eight per shader stage. If either WebGPU check stopped you, try the demo again.",
       "primaryEntity": "mote.gs",
@@ -1314,15 +1909,18 @@
       "sourceIds": [
         "project",
         "log",
-        "demo"
+        "demo",
+        "performance",
+        "gpu"
       ],
-      "limits": "The project requires desktop Chrome or Edge 157 or newer and a compatible graphics card. Firefox, Safari and phones can’t run the demo yet.",
+      "limits": "The project requires desktop Chrome or Edge 157 or newer and a compatible graphics card. Firefox, Safari, and phones can’t run the demo yet.",
       "pillar": "generative-media-3d",
       "isSerendipity": false,
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
-      "updatedAt": "2026-12-19",
-      "readingMinutes": 1,
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
+      "readingMinutes": 2,
       "channels": [
         "x-feed"
       ],
@@ -1347,6 +1945,18 @@
           ]
         },
         {
+          "id": "flight",
+          "heading": "What changed on the RTX 3080",
+          "paragraphs": [
+            "In the developer’s 20-second flights at 12 meters above the ground and 60 meters per second, median GPU time per frame fell from 15.1 to 6.9 milliseconds. The test compared the December 22 changes with commit `30d4bf3` in Chrome 159 at 2560 × 1440.",
+            "At that resolution, the developer reports the card held 4.33 GB of data, down from 5.13 GB. Those figures don’t establish how much memory another card needs."
+          ],
+          "sourceIds": [
+            "performance",
+            "flights"
+          ]
+        },
+        {
           "id": "requirements",
           "heading": "What your graphics card still needs",
           "paragraphs": [
@@ -1366,7 +1976,7 @@
         {
           "id": "project",
           "title": "How mote.gs renders terrain and which GPUs it supports",
-          "url": "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/README.md",
+          "url": "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/README.md",
           "publisher": "3merillon on GitHub",
           "channel": "primary",
           "kind": "repository"
@@ -1374,7 +1984,7 @@
         {
           "id": "gpu",
           "title": "WebGPU features and limits at startup",
-          "url": "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/gpu/device.ts",
+          "url": "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/src/gpu/device.ts",
           "publisher": "3merillon on GitHub",
           "channel": "primary",
           "kind": "repository"
@@ -1424,10 +2034,26 @@
         {
           "id": "startup",
           "title": "How the demo sizes terrain storage",
-          "url": "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/main.ts",
+          "url": "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/src/main.ts",
           "publisher": "3merillon on GitHub",
           "channel": "primary",
           "kind": "repository"
+        },
+        {
+          "id": "performance",
+          "title": "December 22 frame times and memory use",
+          "url": "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/docs/performance-pass.md",
+          "publisher": "mote on GitHub",
+          "channel": "primary",
+          "kind": "benchmark"
+        },
+        {
+          "id": "flights",
+          "title": "Flight conditions and timing method",
+          "url": "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/docs/log.md",
+          "publisher": "mote on GitHub",
+          "channel": "primary",
+          "kind": "benchmark"
         }
       ],
       "relatedLinks": [],
@@ -1436,7 +2062,7 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-20"
+        "sourceCheckedAt": "2026-12-23"
       }
     },
     {
@@ -2441,20 +3067,21 @@
     },
     {
       "slug": "redis-linux-package-signing-key-rotation",
-      "title": "Redis finds no tampering in releases after December breach",
-      "dek": "Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.",
-      "seoDescription": "Redis says its releases need no rollback, including Redis Cloud Terraform provider 2.21.0. Replace the signing key before using packages.redis.io.",
-      "directAnswer": "If you install Redis Open Source from `packages.redis.io`, replace the revoked signing key before your next install or update. Redis says the attacker changed no releases, so this incident requires no rollback, version pin, or reinstall.",
+      "title": "Redis Cloud blocks password guesses after December breach",
+      "dek": "When you enable SAML, your login stays local by default. Check MFA on that account. If you use packages.redis.io, replace the revoked key.",
+      "seoDescription": "Redis Cloud blocked automated password guesses. Check MFA on the account used to set up SAML and replace the revoked key if you use packages.redis.io.",
+      "directAnswer": "Redis Cloud keeps the owner’s login local when they enable SAML single sign-on. If you still sign in locally, use a unique password and enable multi-factor authentication. Redis says it blocked automated password guesses on December 21.",
       "sourceIds": [
         "incident",
-        "apt",
-        "rpm"
+        "saml",
+        "mfa"
       ],
       "targetQuery": "redis packages.redis.io signing key replacement",
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-16",
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 2,
       "channels": [
         "hacker-news"
@@ -2463,28 +3090,32 @@
       "entities": [
         "Redis",
         "Redis Open Source",
-        "GitHub Actions",
-        "AWS KMS",
+        "Redis Cloud",
+        "SAML",
+        "MFA",
         "Redis Cloud Terraform provider"
       ],
       "sections": [
         {
-          "id": "what-redis-verified",
-          "heading": "What Redis verified",
+          "id": "what-the-intrusion-exposed",
+          "heading": "Which logins to check",
           "paragraphs": [
-            "On December 17, Redis completed its review of software releases, including the official container images and client libraries. It also finished checking version 2.21.0 of the Redis Cloud Terraform provider, which it published during the incident.",
-            "Redis says it rebuilt all 13 provider binaries from the tagged source. Each matched the corresponding published file byte for byte."
+            "In its December 22 update, Redis reported no evidence that the guesses gave anyone access to a customer account. Separately, Redis restricted access gained with credentials exposed in the breach.",
+            "The owner can convert that login to SAML. Check any local backup logins, too. Owners can require multi-factor authentication for local users. For SAML users, set that requirement at the identity provider.",
+            "The attacker used stolen GitHub tokens to expose credentials in internal repositories. Redis had already notified the owners of 26 entry-level databases sold through third parties after an attacker stole 8.4 MB of backups."
           ],
           "sourceIds": [
-            "incident"
+            "incident",
+            "saml",
+            "mfa"
           ]
         },
         {
           "id": "replace-the-revoked-key",
           "heading": "What to replace on APT and RPM hosts",
           "paragraphs": [
-            "Remove the compromised key with ID `5F4349D6BF53AA0C`. Removing it leaves installed packages running. Redis now uses separate APT and RPM keys in AWS Key Management Service (AWS KMS), keeping them outside GitHub Actions.",
-            "On Debian and Ubuntu, follow the APT instructions to install the new key and verify its fingerprint. In scripts and Dockerfiles, replace `packages.redis.io/gpg` with `packages.redis.io/keys/deb`.",
+            "If you use `packages.redis.io`, replace key `5F4349D6BF53AA0C` before your next install or update. Removing it leaves installed packages running.",
+            "On Debian and Ubuntu, follow the APT instructions to replace the key and verify its fingerprint. In scripts and Dockerfiles, replace `packages.redis.io/gpg` with `packages.redis.io/keys/deb`.",
             "On Rocky Linux and AlmaLinux, remove `gpg-pubkey-bf53aa0c`. Verify the fingerprint of the key from `packages.redis.io/keys/rpm` before importing it and update the repository’s `gpgkey` URL."
           ],
           "sourceIds": [
@@ -2494,11 +3125,10 @@
           ]
         },
         {
-          "id": "what-the-intrusion-exposed",
-          "heading": "What the intrusion exposed",
+          "id": "what-redis-verified",
+          "heading": "What Redis verified",
           "paragraphs": [
-            "Redis said an attacker accessed a service that manages test results on December 13 and read stored credentials. On December 14, the attacker used stolen GitHub tokens to add malicious workflows. They exposed credentials in internal repositories. GitHub held the workflows in Redis Search, RedisJSON, and Redis Time Series for approval. None of those ran.",
-            "Redis also confirmed the theft of 8.4 MB of backups from 26 entry-level databases purchased through third-party services. Redis contacted the affected owners and said the exposure was confined to that tier."
+            "Redis found no tampering in the releases it reviewed. It rebuilt all 13 binaries for Redis Cloud Terraform provider 2.21.0 from the tagged source. Each matched the published file byte for byte. Redis says there’s no need to roll back, pin versions, or reinstall."
           ],
           "sourceIds": [
             "incident"
@@ -2534,6 +3164,22 @@
           "kind": "documentation"
         },
         {
+          "id": "saml",
+          "title": "Local accounts after SAML activation",
+          "url": "https://redis.io/docs/latest/operate/rc/security/access-control/saml-sso",
+          "publisher": "Redis Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "mfa",
+          "title": "Enforce multi-factor authentication in Redis Cloud",
+          "url": "https://redis.io/docs/latest/operate/rc/security/access-control/multi-factor-authentication",
+          "publisher": "Redis Docs",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
           "id": "hn",
           "title": "Reader discussion",
           "url": "https://news.ycombinator.com/item?id=50923985",
@@ -2549,10 +3195,9 @@
         "draftedBy": "Gemini 4 Neon and Codex",
         "reviewerType": "AI review",
         "reviewer": "an independent Codex agent",
-        "sourceCheckedAt": "2026-12-18"
+        "sourceCheckedAt": "2026-12-23"
       },
-      "publishedTime": "2026-12-17T05:18:59.643Z",
-      "updatedTime": "2026-12-18T00:06:18.083Z"
+      "publishedTime": "2026-12-17T05:18:59.643Z"
     },
     {
       "slug": "gemini-live-duplex-session-billing",
