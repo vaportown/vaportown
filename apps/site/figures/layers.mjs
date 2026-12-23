@@ -101,7 +101,7 @@ export const styles = `
 @container (max-width: 699px) {
   .layers { --in: 9px; --edge: 13px; --side: 4px; }
   .say { margin: 36px 0 14px; } .s1 { margin-top: 0; }
-  .home { grid-template-columns: minmax(0, 1fr); } .usage { order: 1; padding: 7px var(--edge) 11px; white-space: pre-wrap; text-wrap: balance; }
+  .home { grid-template-columns: minmax(0, 1fr); } .usage { order: 1; padding: 7px var(--edge) 11px; white-space: pre-wrap; text-wrap: balance; } .ask span { order: -1; }
   .r1 .four { grid-template-columns: 1fr; } .r2 .four { grid-template-columns: 1fr 1fr; column-gap: 8px; } .pane:nth-child(-n+2) { margin-bottom: 8px; } .pane::before { display: none; }
   .tile { grid-row: auto; display: flex; flex-wrap: wrap; justify-content: space-between; padding: 5px var(--edge) 5px calc(var(--edge) + 18px); border-radius: 0; } .tile em { flex: 1 0 100%; } .r1 .tile b { max-width: none; } .tile .mark { top: 11px; }
   .pool { grid-template: repeat(6, 44px) auto / minmax(0, 1fr) 40px minmax(0, 1.32fr); row-gap: 6px; padding: 10px 10px 11px 0; }

@@ -10,8 +10,8 @@ const files = ['light', 'dark'].map((theme) => new URL(`../terminal/54-${theme}.
 const capture = files.every((file) => existsSync(file)) && terminals([files.map((file) => readFileSync(file, 'utf8'))]);
 
 const ANSWERS = [
-  ['Why Rex', '<a href="https://www.superlogical.com/rex">Rex</a> is a terminal for Mac, iPhone, and iPad from the makers of Ghostty. Vapor needs it to open a pane for each agent and bring it forward. Agents keep running when you disconnect.'],
-  ['When a subscription runs out', 'The same conversation goes on with your next login. If Codex has to take over from Claude Code, it gets your request and recent turns. With one login, work resumes after the reset.'],
+  ['Why Rex', '<a href="https://www.superlogical.com/rex">Rex</a> is a terminal for Mac, iPhone, and iPad. Vapor needs it to open a pane for each agent and bring it forward. Agents keep running when you disconnect, and open on another device.'],
+  ['When a subscription runs out', 'Claude Code goes on with the same conversation on your next login. When Codex or Antigravity takes over, it gets your request and recent turns. With one login, work resumes after the reset.'],
   ['What Vapor approves', 'Vapor allows <a href="/docs#reviews">routine requests</a> by itself, including pushes and deploys. Money, secrets, and large deletions wait for you.'],
   ['Missions for long work', 'Add @mission to a prompt. A manager starts agents, checks their work, and tries another way when one fails, until you stop it.'],
 ];
