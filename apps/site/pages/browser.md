@@ -2,6 +2,7 @@
 path: /browser
 title: Vapor Browser
 description: A Mac browser for your coding agents. You sign in to a site once, your agents work in it, and they hand you the window when it asks for a code.
+styles: .prose p code { white-space: nowrap; } @media (max-width: 620px) { .prose pre { white-space: pre-wrap; } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # Let your agents use the sites you sign in to
 
@@ -13,29 +14,34 @@ It works with Claude Code, Codex, Antigravity, and any agent that can run a comm
 
 ```sh
 brew install --cask vaportown/tap/vapor-browser
+```
+
+You need macOS 14 or later on Apple silicon. Without Homebrew, use the [install script](https://github.com/vaportown/vapor-browser#install). The app updates itself while it’s idle.
+
+Then teach your agents to use it:
+
+```sh
 vapor-browser setup-agents
 ```
 
-You need macOS 14 or later on Apple silicon. The second command teaches the agents it finds to use the browser. Add `--dry-run` to see the changes first. The app updates itself while it’s idle.
-
-Without Homebrew, use the [install script](https://github.com/vaportown/vapor-browser#install).
+This adds a skill and a few rules to the settings of the agents it finds. Add `--dry-run` to see the changes first.
 
 ## Sign in once for every agent {#example}
 
 Give the account a name, such as `work`:
 
 ```sh
-vapor-browser login work https://console.example.com
+vapor-browser login work https://example.com
 ```
 
 A window opens on that site. Sign in, and then choose **Return to agent**. The command prints:
 
-```json
+```text
 {
   "status" : "done",
   "tabId" : "tab_1",
   "title" : "Deployments",
-  "url" : "https:\/\/console.example.com\/"
+  "url" : "https:\/\/example.com\/"
 }
 ```
 
