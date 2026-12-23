@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { code } from '../layout.mjs';
 import { terminals } from '../terminal.mjs';
 
-const captures = await Promise.all(['80', '40'].map((columns) => readFile(new URL(`../terminal/${columns}.ansi`, import.meta.url), 'utf8')));
-const screens = terminals(captures, { ink: '#e6e6e6', paper: '#141414' });
+const capture = (columns, theme) => readFile(new URL(`../terminal/${columns}-${theme}.ansi`, import.meta.url), 'utf8');
+const screens = terminals(await Promise.all([40, 80, 150].map((columns) => Promise.all([capture(columns, 'light'), capture(columns, 'dark')]))));
 
 // In the order of the screen, from top to bottom.
 const PARTS = [
@@ -25,8 +25,14 @@ const styles = `
 #install button { margin: 0; min-width: 74px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); } #install button:hover { background: var(--soft); }
 .note { margin-top: 8px; font-size: 13px; color: var(--soft); }
 figure { margin: 48px 0 0; }
-.open .screen { display: block; padding: 14px 36px; border-radius: 12px; font-size: calc((100cqi - 74px) / 48); line-height: 1.5; overflow: hidden; }
-.open .narrow { display: none; }
+.open .screen { display: none; padding: 14px 36px; border-radius: 12px; overflow: hidden; }
+.screen span { padding-bottom: 1px; } /* Rows end between two pixels. Without this, a line shows through a tinted block. */
+.open .middle { display: block; font-size: calc((100cqi - 74px) / 48); line-height: 1.5; }
+@container (min-width: 1130px) {
+  .open h1 { font-size: 64px; }
+  .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 560px; }
+  .open .middle { display: none; } .open .large { display: block; padding: 16px 24px; font-size: calc((100cqi - 50px) / 90); line-height: 1.25; }
+}
 .parts section { align-items: start; padding: 22px 0 24px; border-top: 1px solid var(--line); } .parts h2 { font-size: 17px; line-height: 1.5; letter-spacing: -.02em; } .parts p { color: var(--soft); }
 @container (max-width: 860px) {
   .open .two { display: block; } #install { max-width: 508px; margin-top: 22px; }
@@ -35,7 +41,7 @@ figure { margin: 48px 0 0; }
   .open h1 { font-size: calc(100cqi / 12.45); line-height: 1.16; margin-bottom: 18px; }
   .two { display: block; } .parts p { margin-top: 4px; }
   figure { margin-top: 36px; }
-  .open .screen { display: none; padding: 4px 8px; font-size: min(16px, (100cqi - 18px) / 24); line-height: 1.45; } .open .narrow { display: block; }
+  .open .middle { display: none; } .open .small { display: block; padding: 14px 8px; font-size: min(16px, (100cqi - 18px) / 24); line-height: 1.45; }
 }
 /* The command takes two lines on a phone: the longer one has 34 characters of .6em. */
 @container (max-width: 480px) {
@@ -59,9 +65,8 @@ export default {
 <div class="two"><p class="sub">Vapor is one screen for all your coding agents. Each one works in its own terminal pane. You see which ones need an answer, and when your usage will run out.</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}
 <p class="note">Needs <a href="https://www.superlogical.com/rex/">Rex</a>, on an Apple silicon Mac or Linux. Free and source-available.</p></div></div>
-<figure aria-label="Vapor’s screen in Rex, with made-up work">
-<pre class="screen">${screens.html[0]}</pre>
-<pre class="screen narrow">${screens.html[1]}</pre>
+<figure role="img" aria-label="Vapor’s screen in Rex with made-up work: the prompt, a request and its answers, and how much of each subscription is left">
+${['small', 'middle', 'large'].map((size, i) => `<pre class="screen ${size}">${screens.html[i]}</pre>`).join('\n')}
 </figure>
 </div></section>
 <div class="page parts">

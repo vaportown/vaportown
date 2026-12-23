@@ -1,0 +1,28 @@
+[0m                                        
+[0;38;2;232;93;42m▎[0m Fix the flaky upload test[0;7m [0m            
+[0m                                        
+[0m  [0;38;2;107;107;109mClaude[0m  [0;38;2;107;107;109mOpus[0m  [0;38;2;107;107;109mhigh[0m                [0;38;2;107;107;109mapi[0m 
+[0m                                        
+[0m  Rotate the signing keys            [0;38;2;107;107;109m4m[0m 
+[0m  Run ./scripts/rotate-keys.sh --env    
+[0m      staging --dry-run                 
+[0m                                        
+[0m  Allow once    Reject    Later    Open 
+[0m                                        
+[0m  3 more need you                       
+[0m                                        
+[0m  9 working / 3 done                    
+[0m                                        
+[0m  5 missions active                     
+[0m                                        
+[0m  Depleted Sat 10pm, resets Sun 5am     
+[0m                                        
+[0m  Codex team       59%[0;38;2;107;107;109m Sun 5am     [0m4%/h 
+[0m  Claude work      43%[0;38;2;107;107;109m Mon 1pm     [0m3%/h 
+[0m  Claude person…   71%[0;38;2;107;107;109m Mon 7pm    [0m<1%/h 
+[0m  Antigravity w… [0;38;2;107;107;109m  87% Wed 9am   parked[0m 
+[0m                                        
+[0m [0;38;2;107;107;109m Add a login… [0m                         
+[0m                                        
+[0m [0;38;2;107;107;109m At a limit: switch client [0m            
+[0m                                        [0m
