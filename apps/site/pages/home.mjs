@@ -9,10 +9,11 @@ const screens = terminals(await Promise.all([40, 80, 150].map((columns) => Promi
 // In the order of the screen, from top to bottom.
 const PARTS = [
   ['Start an agent from the prompt', 'Pick a Claude, Codex, Antigravity, or OpenCode model and press Enter. The agent gets its own pane, and you stay at the prompt.'],
-  ['Answer the agent that needs you', 'Questions and permission requests line up under your prompt. Answer one, and the next takes its place. Vapor allows the routine ones by itself.'],
+  ['Answer the agent that needs you', 'Questions and permission requests line up under your prompt. Answer one, and the next takes its place.'],
   ['Find work by what happened in it', 'Search your agents’ work by title or summary. Enter goes to the pane, or opens it again if you closed it.'],
   ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
   ['See when your usage runs out', 'One line says when your subscriptions will be empty, or how much would expire unused. New agents start on the one that resets first.'],
+  ['Choose what Vapor does by itself', 'It claims free resets, allows routine requests, continues unfinished work, switches logins at a limit, and summarizes sessions. You can turn each off.'],
 ];
 
 const styles = `
