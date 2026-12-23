@@ -53,7 +53,7 @@ If a session stops, [identify the limit](https://vapor.town/docs/quota-errors-an
 
 ## Explore the examples
 
-- **What did the review cost?** [Price the calls](https://vapor.town/tools/agent-cost-calculator) with and without cached input. Compare the result with [weekly usage limits](https://vapor.town/blog/subscription-yield-measured-locally).
+- **What did the review cost?** [Price the calls](https://vapor.town/tools/agent-cost-calculator) with and without cached input. Compare the result with [weekly usage limits on AI Charts](https://aicharts.io/subscriptions).
 
 - **Which tool should own the session?** [Above the harness](https://vapor.town/blog/above-the-harness) follows a duplicate order through a retry. Choose a [specification tool](https://vapor.town/blog/spec-driven-development-tools) to describe the rule or a [tracing tool](https://vapor.town/blog/agent-tracing-tools) to investigate a failure.
 

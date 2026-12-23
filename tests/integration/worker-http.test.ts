@@ -135,6 +135,26 @@ it("canonicalizes page names and serves the ocean page only for missing document
     assert.equal(await head.text(), "");
   }
 
+  for (const [from, to] of [
+    ["/blog/subscription-yield-measured-locally", "https://aicharts.io/subscriptions"],
+    ["/blog/subscription-yield-measured-locally/", "https://aicharts.io/subscriptions"],
+    ["/blog/subscription-yield-measured-locally.md", "https://aicharts.io/subscriptions"],
+    ["/models/claude-code-usage-limits-max-and-ultra", "https://aicharts.io/subscriptions/claude"],
+    ["/models/claude-code-usage-limits-max-and-ultra.md", "https://aicharts.io/subscriptions/claude"],
+    ["/models/codex-usage-limits-chatgpt-pro", "https://aicharts.io/subscriptions/codex"],
+    ["/models/antigravity-quota-google-ai-ultra", "https://aicharts.io/subscriptions/antigravity"],
+    ["/examples/harness-windows.json", "https://aicharts.io/api/subscriptions"],
+    ["/examples/subscription-usage.json", "https://aicharts.io/api/subscriptions"],
+  ]) {
+    const redirect = await worker.fetch(new Request(origin + from), env);
+    assert.equal(redirect.status, 308, from);
+    assert.equal(redirect.headers.get("location"), to, from);
+    const head = await worker.fetch(new Request(origin + from, { method: "HEAD" }), env);
+    assert.equal(head.status, 308, "HEAD " + from);
+    assert.equal(head.headers.get("location"), to, "HEAD " + from);
+    assert.equal(await head.text(), "");
+  }
+
   for (const path of ["/Missing-Page", "/docs/absent", "/News/Absent-Slug", "/404"]) {
     const page = await worker.fetch(new Request(origin + path), env);
     assert.equal(page.status, 404);
@@ -655,7 +675,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "| `held` | `held` or `limited` |", "`--until`",
           "| `at limit` | `limited` or `ready` |", "| `signed out` | `signed_out` |"],
         ["/blog/agent-tracing-tools", "The retry cost 1.96 fuel", "standalone Trail 0.6.7",
-          "Trail 0.6.6 in [Vapor 0.7.26]", "/blog/subscription-yield-measured-locally#rate-check",
+          "Trail 0.6.6 in [Vapor 0.7.26]", "https://aicharts.io/subscriptions",
           "/examples/approval-wait.json", 'export TRAIL_DB="$work/wait.sqlite3"', 'vapor trail record-approvals < "$work/wait.json"',
           "vapor trail session-waits --session checkout-review", "person_wait_seconds_observed",
           "answered_after_escalation", "withdrawn_after_escalation", "unknown_waits",
@@ -668,9 +688,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "vapor health --session SESSION_ID --json", "judge_ms", "/blog/agent-tracing-tools#approval-health"],
         ["/tools/agent-transcript-markdown-scrubber", "Claude Code and Codex transcript scrubber",
           "~/.claude/projects/", "codex resume", "Plain text", "No excerpt for 1 record"],
-        ["/blog/subscription-yield-measured-locally", "gemini-4-neon-xhigh", '`"microfuel":null`',
-          "$514 × 30 ÷ 7", "$2,203 over 30 days", "$257 lower", "Vapor 0.7.29",
-          "$0.0045", "$0.006", "`vapor trail status --json`", "`2026-12-06`", "`2026-12-13`"],
         ["/blog/cross-platform-rust", "vapor.exe", "vapord.exe", "qualify_session_reader.rs#L65-L107",
           "without an interactive console", "signed file exchange", "rex.exe", "/usr/bin/env"],
         ["/blog/multi-forge-pr-shepherd-and-btw-messaging", "vcr_replays_all_ten_forge_families_offline",

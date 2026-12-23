@@ -3,7 +3,7 @@
 
 import { AGENT_RATE_MODELS, type AgentRateModel } from "./tools/rates";
 import { TRAIL_CHECK, TRAIL_MONTH, HANDOFF_SUMMARY } from "./product";
-import { MODEL_DOWNLOADS, MODEL_GUIDES, MODEL_NAV_ITEMS, PRICING_VERIFIED_DATE, SUBSCRIPTION_GUIDES, guideForPricing, subscriptionGuideForPricing, type ModelNavItem } from "./model-nav";
+import { MODEL_DOWNLOADS, MODEL_GUIDES, MODEL_NAV_ITEMS, PRICING_VERIFIED_DATE, guideForPricing, type ModelNavItem } from "./model-nav";
 import {
   CODING_MODELS,
   COMPARISON_SNAPSHOT_DATE,
@@ -354,7 +354,7 @@ export function formatModelsIndexMarkdown(origin = "https://vapor.town"): string
     "",
     "## What a weekly limit covered, by provider",
     "",
-    ...SUBSCRIPTION_GUIDES.map(guide => `- [${guide.title}](${base}${guide.path})`),
+    "- [Live coding subscription benchmarks on aicharts](https://aicharts.io/subscriptions)",
     "",
     ...MODEL_DECISION_PATTERNS.flatMap((pattern) => {
       const href = pattern.linkHref.startsWith("/") ? `${base}${pattern.linkHref}` : pattern.linkHref;
@@ -403,7 +403,6 @@ export function formatModelPageMarkdown(
 ): string {
   const base = origin.replace(/\/+$/, "");
   const choice = guideForPricing(page.slug);
-  const measured = subscriptionGuideForPricing(page.slug);
   const lines: string[] = [
     `# ${page.title}`,
     "",
@@ -419,7 +418,6 @@ export function formatModelPageMarkdown(
     page.summary,
     "",
     ...(choice ? [`[${choice.title}](${base}${choice.path})`, ""] : []),
-    ...(measured ? [`[${measured.title}](${base}${measured.path})`, ""] : []),
     page.sources.map(([label, href]) => `[${label}](${href})`).join(" · "),
     "",
     "## Plan fees and API prices",

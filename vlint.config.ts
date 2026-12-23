@@ -321,14 +321,6 @@ export default defineConfig({
     "command-search": overlayState(".ui-command-modal", page =>
       page.getByRole("button", { name: "Open command palette", exact: true }).click()),
     "keyboard-shortcuts": overlayState(".ui-shortcuts-modal", page => page.keyboard.press("?")),
-    "blog-weekly-limits": {
-      url: "/blog/subscription-yield-measured-locally",
-      ready: "#weekly-meter input",
-      expect: async (page) => {
-        await assertNoOverflow(page, "Weekly limits");
-        await assertDenseTable(page);
-      },
-    },
     workflows: {
       url: "/workflows",
       ready: ".wf-attempt",

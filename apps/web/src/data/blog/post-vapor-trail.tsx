@@ -152,7 +152,7 @@ ${TRAIL_FEE_EXAMPLE}
 
 Suppose November’s calls add up to 80,000 fuel. That’s $800 at the selected rates, or four times the fee. Did you save $600? Only if you would have bought those same calls at those prices. Did the provider subsidize you by $600? You’d need its costs to answer that question.
 
-For a weekly meter, [compare two readings](/blog/subscription-yield-measured-locally#measure-your-own) within a single reset period. Report the coverage alongside that ratio. Missing rates, work on another device, unassigned calls, and a billing cycle that starts midmonth all change what it means. Trail’s month is a UTC calendar month.`,
+For a weekly meter, [compare two readings](https://aicharts.io/subscriptions#weekly-meter) within a single reset period. Report the coverage alongside that ratio. Missing rates, work on another device, unassigned calls, and a billing cycle that starts midmonth all change what it means. Trail’s month is a UTC calendar month.`,
   },
   {
     id: "six-architectures",

@@ -732,7 +732,6 @@ try {
     "/tools/agent-cost-calculator",
     "/blog/measuring-ai-subscription-subsidies",
     "/blog/claude-code-pricing-and-real-session-costs",
-    "/blog/subscription-yield-measured-locally",
   ]);
   for (const route of [
     "/tools",

@@ -1684,16 +1684,6 @@
           "image": "05-post-browsers.png"
         },
         {
-          "action": "Jump to a section in the subscription field report. Change the interval, simulate a reset, and compare a complete Fable meter.",
-          "expect": "The short Google interval scales by 23.81 for a full meter. A reset hides the estimate. The Fable example restores it using the whole meter.",
-          "image": "weekly-meter.png"
-        },
-        {
-          "action": "Open and dismiss the section list at 320 px. Jump to a heading and repeat the calculation. Read the article with JavaScript off.",
-          "expect": "The heading sits below the site navigation. The inputs fit. Empty and zero give different results. The arithmetic and aggregate data link work without a script.",
-          "image": "weekly-meter-phone.png"
-        },
-        {
           "action": "Visit an unknown essay URL (/blog/no-such-essay), follow Vapor home and Blog, and inspect the index and selected essays on a 320px phone.",
           "expect": "Unknown slugs return 404 with a link home. On a 320px phone margin notes stack below their paragraphs and each essay fits the screen.",
           "image": "06-blog-phone.png"
@@ -1734,10 +1724,6 @@
         "apps/web/src/worker.ts",
         "apps/web/src/data/blog/ReadingPage.tsx",
         "scripts/blog-journey.mjs",
-        "apps/web/src/data/blog/post-subscription-yields.tsx",
-        "apps/web/src/data/blog/subscription-study.ts",
-        "apps/web/src/data/blog/weekly-meter.ts",
-        "apps/web/src/components/blog/SubscriptionMeter.tsx",
         "apps/web/src/styles/vapor.css",
         "scripts/navigation-assertions.mjs"
       ]

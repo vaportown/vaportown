@@ -54,7 +54,7 @@ Use the Trail companion bundled with the [Vapor CLI](/download). On macOS or Lin
 
 The status report covers four priced calls and one reported tool failure. The last command selects the retry.
 
-The retry cost 1.96 fuel with [standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) and the copies bundled with Vapor [0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), [0.7.28](https://github.com/vaportown/vapor/releases/tag/v0.7.28), and 0.7.29. Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same result. A different model name can [leave a call unpriced](/blog/subscription-yield-measured-locally#rate-check).
+The retry cost 1.96 fuel with [standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) and the copies bundled with Vapor [0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), [0.7.28](https://github.com/vaportown/vapor/releases/tag/v0.7.28), and 0.7.29. Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same result. A different model name can [leave a call unpriced](https://aicharts.io/subscriptions).
 
 To check that amount, combine the retry’s two calls and use Trail’s [December 6 price table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) for Claude Opus 5.5.
 
