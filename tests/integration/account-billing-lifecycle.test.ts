@@ -620,7 +620,7 @@ describe("annual plans, trials, server events and account deletion", () => {
       assert.equal(status["active"], false);
       assert.equal(status["trialEligible"], false, "an old copy of the account page offers a trial when this is true");
       assert.equal(t.sessions.size, 0);
-      assert.deepEqual(t.calls.filter((c) => c.url.includes("stripe.com") && (c.method !== "GET" || !c.url.includes("/v1/prices/"))), []);
+      assert.deepEqual(t.calls.filter((c) => c.url.startsWith("https://api.stripe.com/") && (c.method !== "GET" || !c.url.includes("/v1/prices/"))), []);
     } finally { t.db.close(); }
   });
 

@@ -6,7 +6,7 @@ import { marked } from 'marked';
 import { code, escape, layout, MARK, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
-const slug = (text) => text.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (html) => plain(html).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const reader = marked.use({ renderer: {
   /** A heading may name its own id: `## Usage {#usage}`. */
@@ -32,7 +32,13 @@ async function load(name) {
   return [{ ...page, listed: page.listed !== 'false', markdown, body: reader.parse(markdown) }];
 }
 
-const plain = (html) => html.replace(/<button\b[\s\S]*?<\/button>|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+/** The text of HTML that this site wrote, without its `tags`. A `<` in our text is always `&lt;`, so one that is left over comes from a broken tag. */
+export function plain(html, tags = /<button\b[\s\S]*?<\/button>|<[^>]+>/) {
+  const text = html.split(tags).join('');
+  const left = text.indexOf('<');
+  if (left >= 0) throw new Error(`This tag is broken: ${text.slice(left, left + 60)}`);
+  return text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
+}
 
 /** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and the middle one of its screens. */
 export function words({ title, markdown, body }) {

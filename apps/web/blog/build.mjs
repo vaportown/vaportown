@@ -23,7 +23,7 @@ async function write(path, html) {
 }
 
 const shell = await readFile(join(out, "shell.html"), "utf8");
-const assets = shell.match(/<script\b[^>]*><\/script>|<link\b[^>]*>/g);
+const assets = shell.match(/<script\b[^>]*><\/script\b[^>]*>|<link\b[^>]*>/g);
 if (!assets?.some((tag) => tag.startsWith("<script"))) throw new Error("Vite left no script in shell.html");
 await rm(join(out, "shell.html"));
 

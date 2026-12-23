@@ -4,7 +4,7 @@ import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { build, words } from '../apps/site/build.mjs';
+import { build, plain, words } from '../apps/site/build.mjs';
 import { layout, SITE } from '../apps/site/layout.mjs';
 
 const source = join(import.meta.dirname, '../apps/site');
@@ -15,7 +15,7 @@ const file = (name) => readFile(join(out, name), 'utf8');
 const css = await file('site.css');
 const home = html.get('/');
 
-const text = (part) => part.replace(/<(script|style)\b[\s\S]*?<\/\1>|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&amp;/g, '&');
+const text = (part) => plain(part, /<(?:script|style)\b[\s\S]*?<\/(?:script|style)>|<[^>]+>/);
 const body = (page) => page.slice(page.indexOf('<body>'));
 
 test('every page builds, every link leads somewhere, and every description fits', () => {

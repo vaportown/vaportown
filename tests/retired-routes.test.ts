@@ -145,7 +145,7 @@ describe("old addresses", () => {
   });
 
   it("runs the Worker first wherever it answers instead of a file", () => {
-    const entries = WORKER_FIRST.map((entry) => new RegExp(`^${entry.replace(/[.]/g, "\\.").replace(/\*/g, ".*")}$`));
+    const entries = WORKER_FIRST.map((entry) => new RegExp(`^${entry.split("*").map((part) => part.replace(/[\\^$.+?()[\]{}|]/g, "\\$&")).join(".*")}$`));
     for (const address of [...addresses, ...Object.keys(IN_USE), "/404", "/removed", "/workflows-ended"]) {
       const path = new URL(address, origin).pathname;
       if (answer(address).kind !== "keep") assert.ok(entries.some((entry) => entry.test(path)), address);
