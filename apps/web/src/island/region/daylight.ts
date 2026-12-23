@@ -3,7 +3,7 @@
 
 import { Color, MathUtils, Vector3, type DirectionalLight, type HemisphereLight } from "three";
 import type { Position } from "./places";
-import type { LocalWeatherInput } from "@vaportown/seascape/local-weather";
+import type { LocalWeatherInput } from "../local-weather";
 
 const rad=Math.PI/180,day=86400000;
 const {cos,sin}=Math;

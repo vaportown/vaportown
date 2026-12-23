@@ -3,7 +3,7 @@
 
 import * as T from "three";
 import { localTemperatureAt, localWeatherAt, parseLocalWeather, snapToWeatherGrid,
-  type LocalWeatherPayload, type LocalWeatherInput } from "@vaportown/seascape/local-weather";
+  type LocalWeatherPayload, type LocalWeatherInput } from "../local-weather";
 import type { Position } from "./places";
 import { nextDaylight, sunAt } from "./daylight";
 import { pavingAt, pavingWeather, waterWeather, weatherForScene } from "./weather-surface";

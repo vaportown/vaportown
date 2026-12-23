@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { Vector2, Vector3, Vector4 } from "three";
-import type { LocalWeatherInput, LocalWeatherPayload } from "@vaportown/seascape/local-weather";
+import type { LocalWeatherInput, LocalWeatherPayload } from "../local-weather";
 import { sunAt } from "./daylight";
 
 // One forecast cell supplies the whole view. Share the same uniforms with

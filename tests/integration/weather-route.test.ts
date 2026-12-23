@@ -17,7 +17,7 @@ import {
   localWeatherAt,
   parseLocalWeather,
   snapToWeatherGrid,
-} from "../../packages/mockups/src/webgl/local-weather.ts";
+} from "../../apps/web/src/island/local-weather.ts";
 
 // A provider answer in MET Norway's Locationforecast shape, with made-up values.
 const START = Date.UTC(2026, 11, 5, 16);

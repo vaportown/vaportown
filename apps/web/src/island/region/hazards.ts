@@ -5,7 +5,7 @@ import R from "@dimforge/rapier3d-compat";
 import type { Lot } from "./blocks";
 import { design, frontage } from "./architecture";
 import { hash } from "./districts";
-import type { LocalWeatherInput } from "@vaportown/seascape/local-weather";
+import type { LocalWeatherInput } from "../local-weather";
 import type { Incident } from "./response";
 
 export type Hazard = Incident["kind"];

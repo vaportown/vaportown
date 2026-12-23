@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import fc from "fast-check";
 import { Color, DirectionalLight, HemisphereLight, Vector3 } from "three";
-import { parseLocalWeather } from "@vaportown/seascape/local-weather";
+import { parseLocalWeather } from "../../apps/web/src/island/local-weather.ts";
 import { lighting } from "../../apps/web/src/island/region/daylight.ts";
 import { particleOffset } from "../../apps/web/src/island/region/weather.ts";
 import { weatherForScene, pavingAt } from "../../apps/web/src/island/region/weather-surface.ts";
