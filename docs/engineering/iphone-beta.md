@@ -1,6 +1,6 @@
 # Review iPhone beta requests
 
-Signing in returns the visitor to the request page. Only **Request iPhone beta access** records a choice. Any signed-in user can ask for a place, regardless of plan. The dated receipt confirms that Vapor saved the request. The site sends no invitation and reserves no place.
+The site takes no new requests. Someone who asked for a place sees the date of the request on [their account page](https://vapor.town/account) and can take it back there. The site sends no invitation and reserves no place.
 
 ## Review pending requests privately
 
@@ -20,8 +20,8 @@ Before inviting anyone, recheck that the same user ID, request time and address 
 
 ## Recovery and compatibility
 
-A duplicate request keeps the original time. A withdrawal names that time so an older tab cannot remove a later request. After an interruption, use **Check request status** before trying again. **Withdraw request** and profile deletion remove the D1 record. Withdrawing cannot recall an email already sent.
+A withdrawal names the time of the request, so an older tab cannot remove a later one. Withdrawing a request and deleting the account both remove the D1 record. Neither can recall an email already sent.
 
-The deployment applies `0009_iphone_beta.sql` before publishing the Worker. It adds an empty table with a foreign key to `users`. Leave it in place if a Worker rollback is needed. The foreign key cascades deletion even with an earlier Worker. An older sign-in handler can ignore the new return intent without enrolling anyone.
+The deployment applies `0009_iphone_beta.sql` before publishing the Worker. It adds an empty table with a foreign key to `users`. Leave it in place if a Worker rollback is needed. The foreign key cascades deletion even with an earlier Worker.
 
-Replay the browser flow using [the journey instructions](../../AGENTS.md) with synthetic sessions. The storage and HTTP tests use temporary SQLite databases. No production changes or real testers are needed for verification.
+The storage and HTTP tests use temporary SQLite databases. No production changes or real testers are needed for verification.

@@ -75,7 +75,7 @@ For a release of Vapor or Vapor Music, list the claims that cite it. For a notic
 
 ```sh
 npm run --silent content:review -- references --in music --registry-only
-npm run --silent content:review -- references https://vapor.town/music --summary
+npm run --silent content:review -- references https://strudel.cc/learn/mini-notation/ --summary
 ```
 
 A match ignores the part of an address after `#`. A miss exits 1, and a lookup error exits 2. Read the source and try the behavior before recording a decision.

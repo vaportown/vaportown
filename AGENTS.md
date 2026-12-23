@@ -64,7 +64,7 @@ For a provider notice, run `npm run content:review -- references URL --summary`.
 
 ## Before pushing
 
-Run `npm run build` and `npm run test:built` for a change to any page. For an opening or a share description, also run `node --import tsx --test tests/pbt/harness-names-pbt.test.ts tests/pbt/seo-metadata-pbt.test.ts`.
+For a change to any page, run `npm run test:site`, then `npm run build` and `npm run test:built`. For an opening or a share description, also run `node --import tsx --test tests/pbt/harness-names-pbt.test.ts tests/pbt/seo-metadata-pbt.test.ts`.
 
 Use the names and behavior in the [Vapor spec](https://github.com/vaportown/vapor-spec). Cite each statement you implement or verify with its marker. Keep a clone of the spec beside this checkout and run the pinned check.
 

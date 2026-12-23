@@ -12,6 +12,8 @@ wrangler.deploy.jsonc
 specs/lean/.lake/
 specs/tla/states/
 .DS_Store
+
+# The retired buildlog left private working files in some checkouts. They never go into this public repository.
 buildlog/.transcripts.local.json
 buildlog/.trail-local.sqlite*
 buildlog/.trail-*/

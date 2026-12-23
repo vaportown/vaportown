@@ -20,5 +20,3 @@ Vapor prioritizes **harvest-now-decrypt-later (HNDL)** confidentiality threats f
 - **Release signing agility:** `vapor-update` supports algorithm-tagged hybrid verification (`Ed25519` + FIPS 204 `ML-DSA-65`).
 - **At-rest encryption & hashing:** Local sealing (`AudioSeal`, journals, caches), token hashing, and content addressing use 256-bit `AES-256-GCM`, `SHA-256`, `HKDF-SHA-256`, `HMAC-SHA-256`, and `BLAKE2b-512`.
 - **Upstream-gated boundaries:** WebAuthn/FIDO2 passkeys (`ES256`/`RS256`), Apple APNs JWTs (`ES256`), Sparkle 2 appcasts (`Ed25519`), and Apple Developer ID notarization follow their respective upstream standards with explicit COSE/algorithm identifiers persisted for clean migration.
-
-See `/docs/post-quantum-security` on `vapor.town` for the full Cryptographic Bill of Materials (CBOM) and live verification commands.

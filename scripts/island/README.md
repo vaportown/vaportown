@@ -80,7 +80,7 @@ One Rust test and one site test play the same scene and compare it with [digest.
 sh scripts/island/test.sh --ignored --nocapture crowd
 ```
 
-To walk the page, build the site, start `node scripts/serve-cloud-journeys.mjs`, and set `VAPOR_URL` to the address it prints. Set `OUT_DIR` to a temporary directory to save screenshots, and `GPU=metal` on a Mac to use its graphics card.
+To walk the page, build the site and start `python3 -m http.server 4173 --bind 127.0.0.1 --directory apps/web/dist/client`. The site’s Worker would send you to [npc.ing](https://npc.ing/earth), which shows the published world. Set `OUT_DIR` to a temporary directory to save screenshots, and `GPU=metal` on a Mac to use its graphics card.
 
 ```sh
 node scripts/island/walk.mjs
