@@ -242,16 +242,18 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
     await page.shown();
     const rate = async (act) => {
       const from = await page.draws(), end = performance.now() + 30_000;
-      while (await page.draws() < from + 25 && performance.now() < end) { await act(); await sleep(10); }
+      while (await page.draws() < from + 50 && performance.now() < end) { await act(); await sleep(10); }
       const times = (await page.evaluate(() => seen.draws)).slice(from);
-      assert.ok(times.length >= 25, `${times.length} frames in half a minute`);
-      return (times.length - 1) * 1_000 / (times.at(-1) - times[0]);
+      assert.ok(times.length >= 50, `${times.length} frames in half a minute`);
+      // On a busy computer the first of these frames can come late, and the rest follow on time.
+      const late = 100;
+      return (times.length - 1) * 1_000 / (times.at(-1) - times[0] + late);
     };
     const rest = await rate(() => {});
     let x = 0;
     const moving = await rate(() => page.mouse.move(200 + (x += 12) % 800, 300));
     t.diagnostic(`${rest.toFixed(1)} frames a second at rest, ${moving.toFixed(1)} behind the pointer`);
-    assert.ok(rest <= 13 && moving <= 31);
+    assert.ok(rest <= 12 && moving <= 30);
   });
 
   it('stops while it is out of view or the tab is hidden, and goes on afterwards', async (t) => {

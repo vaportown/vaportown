@@ -307,10 +307,13 @@ export function ripple(host) {
   // A timer asks for a frame only when one is due. The display would offer many more than the water needs.
   const next = (spent) => {
     const wait = STEPS[pace.step][wake.active ? 1 : 0];
-    timer = setTimeout(() => (frame = requestAnimationFrame((now) => tick(now, wait))), wait - spent);
+    timer = setTimeout(() => ask(wait), wait - spent);
   };
+  const ask = (wait) => (frame = requestAnimationFrame((now) => tick(now, wait)));
 
   const tick = (now, wait) => {
+    // After a pause a browser can hand out the frame that has just passed. Drawing in it would raise the rate.
+    if (last && now - last < wait) return ask(wait);
     const began = performance.now();
     const gap = last && now - last;
     last = now;
