@@ -2253,7 +2253,11 @@
         },
         {
           "path": "scripts/content-review.mjs",
-          "line": ".filter((name) => /\\.(html|md)$/.test(name) || expected.has(name) || name === \"news.json\" || name === \"news/feed.xml\" || name === \"news/rss.xml\")"
+          "line": ".filter((name) => /\\.(html|md)$/.test(name) || expected.has(name) || otherText.includes(name))"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "const otherText = [\"llms.txt\", \"llms-full.txt\", \"news.json\", \"news/feed.xml\", \"news/rss.xml\"];"
         },
         {
           "path": "scripts/content-review.mjs",

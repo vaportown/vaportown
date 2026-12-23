@@ -607,9 +607,7 @@ export default {
       if (documentPath.endsWith(".md")) {
         headers.set("content-type", "text/markdown; charset=utf-8");
         headers.set("access-control-allow-origin", "*");
-        if (documentPath !== "/music/skill.md") {
-          headers.set("content-signal", CONTENT_SIGNAL);
-        }
+        headers.set("content-signal", CONTENT_SIGNAL);
         if (negotiatedMusicMd) headers.set("vary", "Accept");
       } else if (studioRoute) {
         headers.append("vary", "Accept");

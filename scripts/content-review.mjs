@@ -229,6 +229,8 @@ export function reviewPath(document) {
   return document.replace(/^(music-assets\/\d+\.\d+\.\d+)-[a-f0-9]{16}\//, "$1/") + ".txt";
 }
 
+const otherText = ["llms.txt", "llms-full.txt", "news.json", "news/feed.xml", "news/rss.xml"];
+
 export function stagePublicText(build, out, config, required, visitSource) {
   const files = new Map();
   const alternates = new Map();
@@ -236,7 +238,7 @@ export function stagePublicText(build, out, config, required, visitSource) {
   const names = readdirSync(build, { recursive: true, withFileTypes: true })
     .filter((item) => item.isFile())
     .map((item) => relative(build, join(item.parentPath, item.name)))
-    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name) || name === "news.json" || name === "news/feed.xml" || name === "news/rss.xml")
+    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name) || otherText.includes(name))
     .sort();
   assert.ok(names.includes("index.html"), "Run npm run build before reviewing the site.");
   for (const name of names) {

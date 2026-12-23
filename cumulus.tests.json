@@ -2869,8 +2869,8 @@
     },
     "news.mirror": {
       "path": "scripts/content-review.mjs",
-      "before": "name === \"news/feed.xml\"",
-      "after": "name === \"news/other.xml\"",
+      "before": "\"news/feed.xml\", \"news/rss.xml\"]",
+      "after": "\"news/other.xml\", \"news/rss.xml\"]",
       "expect": [
         "news.provenance"
       ],
@@ -3164,8 +3164,8 @@
     },
     "news.rss-review": {
       "path": "scripts/content-review.mjs",
-      "before": "name === \"news/rss.xml\"",
-      "after": "false",
+      "before": "\"news/rss.xml\"];",
+      "after": "\"news/other.xml\"];",
       "expect": [
         "news.provenance"
       ],
