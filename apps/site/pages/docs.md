@@ -188,16 +188,16 @@ Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts 
 
 ## Usage <a id="trail"></a> {#usage}
 
-One line says what to expect from your subscriptions. It is an estimate from your last two days of use.
+The heading says for each client when its logins will be empty, or how much they have left, such as “Codex ~Sat 11am · Antigravity 87%”. If all your logins are of one client, it shows the forecast below. Otherwise the forecast for all of them stands beside a curve of the days ahead, in a pane with room for it. It is an estimate from your last two days of use.
 
-| The line | What it means |
+| The forecast | What it means |
 | --- | --- |
 | On pace, resets Mon 7pm | What is left lasts until the reset. |
 | Depleted Sat 10pm, resets Mon 1pm | At this speed, every login is empty on Saturday at 10pm. |
 | 40% expires Mon 1pm | At this speed, that share of a full week goes unused. |
 | Empty, resets in 44m | Nothing is left. Sessions wait for the first login with room. |
 
-Under it, each login shows what is left, when it resets, and its speed over the last three hours. A new session starts on the one that resets first, so less expires unused. If all are empty, sessions wait, and each goes on by itself when a login has room.
+Each login has a row: three letters of its address, what is left, how long that lasts, when it resets, and its speed over the last three hours. “next” marks the one that takes over. Move to a row, and the last line of the screen names the login in full. A new session starts on the one that resets first, so less expires unused. If all are empty, sessions wait, and each goes on by itself when a login has room.
 
 While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 
@@ -221,7 +221,7 @@ vapor settings claim-resets off
 | Setting | What Vapor does |
 | --- | --- |
 | `claim-resets` | Uses a free reset when a limit stops you. For Claude, it does so right before the limit or before the offer ends, and needs a Mac with [Vapor Browser](/browser). |
-| `approve-permissions` | Allows [routine requests](#reviews), and says yes when a client asks whether you trust the session’s folder. |
+| `approve-permissions` | Allows [routine requests](#reviews), and says yes when a client asks whether you trust the session’s folder. For a whole repository, it does so only if one of that client’s logins trusts it. |
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
 | `other-clients` | Moves it to another client if no login of its own client has room. |
