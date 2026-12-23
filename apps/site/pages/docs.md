@@ -82,7 +82,7 @@ You can also type names in the prompt:
 | --- | --- |
 | `@sol` | A model, in the newest release that your login offers |
 | `@max` | An effort level, such as low, high, or max. The list shows what a model has. |
-| `@ultra` | Ultra, on top of xhigh or max. The client splits a large task among agents, and uses your limits faster. |
+| `@ultra` | Ultra, on top of xhigh or max. The client can share large work among several agents, and it uses your limits faster. |
 | `@api` | A folder, by its name |
 | `@mission` | Your text as the brief of a [mission](#missions) |
 | `@` | One of your last choices |
