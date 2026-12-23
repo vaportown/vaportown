@@ -26,21 +26,43 @@ Vapor sends nothing before it shows a notice.
 | Updates | What a check found, and the versions before and after. |
 | Crashes | The function, file, and line in Vapor or a library. A message only if it’s fixed in the code. |
 | Your setup | The versions of Vapor and your system, the chip, and how you installed Vapor. |
-| An ID | A random one for this computer, or your vapor.town account’s if you signed in. |
+| An ID | A random one for this computer. |
 | Never sent | Prompts, answers, terminal text, your file and project names, email addresses, passwords, and keys. |
 
 vapor.town drops your IP address and passes the rest to PostHog, an analytics service in the US. The source lists [every field](https://github.com/vaportown/vapor/blob/main/crates/vapor-telemetry/src/event.rs). Start a command with `VAPOR_TELEMETRY_DEBUG=1` to read its report instead of sending it.
+
+## What a model on your logins reads {#models}
+
+Some of Vapor’s work needs a model. It runs on one of your own logins, so the text goes to that login’s AI provider. For reviews, follow-ups, and summaries, Vapor first removes what looks like a password, key, or token, which can miss one.
+
+| For | The model reads |
+| --- | --- |
+| Reviews | A permission request, with your prompt, the folder, and the last lines on the agent’s screen. |
+| Follow-ups | Your prompts and the agent’s last answers, when it stops. |
+| Summaries | Your prompts and your agents’ final answers. Only if you said yes. |
+| Missions | The brief, the log, the workers’ last answers, and what they committed. Claude Code can also open the mission’s files. |
+
+Reviews and follow-ups are on at first. To turn both off, put this in `~/.config/vapor/approvals.json`:
+
+```json
+{ "mode": "off" }
+```
+
+To keep the reviews and turn off the follow-ups, write `{ "auto_followup": false }` there instead. To stop the summaries:
+
+```sh
+vapor history auto-summaries off
+```
 
 ## What else leaves your computer {#else}
 
 | What | Where |
 | --- | --- |
 | Prompts and files | To the AI provider of the agent that works on them. At a usage limit, your conversation can move to another of your logins, even at another provider. |
-| Reviews | To one of your models, even at another provider: permission requests and finished answers, with your prompts. [Turn this off](/docs#answers). |
-| Summaries | To one of your models: your conversations, if you allow it. |
-| Missions | To one of your models: the mission’s folder, and what its agents did. |
-| Pull requests | To GitHub, when you ask Vapor to land one. Updates come from there. |
-| Update checks | To vapor.town every 12 to 24 hours: the version, your system and chip, and how you installed Vapor. No ID. [Turn these off](/docs#update) separately. |
+| Usage | To each login’s provider. Vapor asks it how much is left, and can claim a free reset. |
+| OpenCode | To OpenRouter and the company that runs the model. A local model stays on your computer. |
+| Pull requests | To GitHub, when you ask Vapor to land one. |
+| Updates | To vapor.town every 12 to 24 hours: the version, your system and chip, and how you installed Vapor. No ID. The download comes from GitHub. [Turn this off](/docs#update) separately. |
 
 ## What this website records {#website}
 

@@ -1,33 +1,78 @@
 ---
 path: /docs/mac-app
-title: The Mac and iPhone apps
-description: The Vapor apps for Mac and iPhone are paused. Their last release stays available, and Vapor runs in the terminal. Here is how to move.
+title: Coming from Vapor 0.7
+description: What Vapor 0.8 leaves out, what to use instead of the Mac and iPhone apps, how to keep a copy of your files, and how to stay on 0.7.
 listed: false
-styles: .prose li pre { margin: 10px 0 14px; } @media (max-width: 620px) { .prose pre { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
+styles: .prose li pre { margin: 10px 0 14px; } td:first-child { width: 220px; } @media (max-width: 620px) { .prose pre { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } table, tbody, tr, td { display: block; } thead { display: none; } tr { padding: 10px 0; border-bottom: 1px solid var(--line); } tr:first-child { border-top: 1px solid var(--line); } td { border: 0; padding: 0; } td:first-child { width: auto; } td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
-# The Mac and iPhone apps
+# Coming from Vapor 0.7
 
-We paused both apps. The last Mac release stays [on GitHub](https://github.com/vaportown/vapor-mac/releases/latest). New work on Vapor goes into the terminal, where it runs in [Rex](https://www.superlogical.com/rex).
+Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The Mac and iPhone apps are gone, and so is everything that ran only in them. Your sessions, logins, and missions are there when you type `vapor`.
 
-Your sessions, missions, logins, and history belong to the `vapor` command and its background service. They are already there when you open Vapor in a terminal.
+## What is gone {#gone}
 
-## Move from the Mac app
+| In 0.7 | In 0.8 |
+| --- | --- |
+| Mac app | Run `vapor` in a Rex pane. |
+| iPhone app | Open your computer in [Rex for iOS](https://www.superlogical.com/rex/docs/what-is-rex), and run `vapor` there. |
+| Forum and reports | An agent’s result is its last message. It can ask you a question at any time. |
+| Workflows and triggers | A [mission](/docs#missions) works until you stop it, and can look again every day. |
+| Automatic choice of model | Pick the model on the [board](/docs#prompt), or type its name. |
+| Search in old prompts and pictures | Search covers titles and summaries. |
+| Sync, sharing, Links, Files, notes, voice input, and plugins | Nothing takes their place. |
 
-1. If you don’t have the `vapor` command, run the install script.
+## Keep a copy {#export}
 
-   ```sh
-   curl -fsSL https://vapor.town/install.sh | sh
-   ```
+Version 0.8 deletes nothing, but it can’t show what is gone. Make your copies with 0.7, before you update.
 
-2. Open a pane in Rex and start Vapor. The [docs](/docs) show the screen and its keys.
+Your files, as a folder that you can read:
 
-   ```sh
-   vapor
-   ```
+```sh
+vapor files export --to ~/vapor-export
+```
 
-The update also replaces the background service that the app talks to, so most of the app’s buttons stop working. Delete the app when you’re ready.
+Your agents’ reports, as a list. `vapor notification show <id>` prints one in full.
 
-## Before you delete the Mac app
+```sh
+vapor notification ls --all --limit 500
+```
+
+Everything, with Forum, links, and notes, as an encrypted backup. Its key goes into a folder of its own. Version 0.7 can unpack it into files and a SQLite database.
+
+```sh
+mkdir -p ~/vapor-backup ~/vapor-key
+vapor backup create \
+  --to ~/vapor-backup/vapor.backup \
+  --key-file ~/vapor-key/vapor.key
+```
+
+## Stay on 0.7 {#stay}
+
+Vapor updates itself. To stay on 0.7, set the mode in `~/.config/vapor/config.toml`:
+
+```toml
+[update]
+mode = "notify"
+```
+
+Then close your sessions and restart the service, which reads this file when it starts.
+
+```sh
+vapor daemon restart
+```
+
+## Go back to 0.7 {#back}
+
+```sh
+vapor update --rollback
+vapor daemon restart --force
+```
+
+Your data stays in place. Your missions are paused, and 0.7 doesn’t show the ones that you made in 0.8.
+
+## Before you delete the Mac app {#mac-app}
+
+After the update, most of the app’s buttons fail. Don’t press **Update daemon** or **Start Service** there.
 
 1. In the app’s settings, turn off the switch that opens it at login.
 
@@ -37,14 +82,8 @@ The update also replaces the background service that the app talks to, so most o
    readlink "$(command -v vapor-browser)"
    ```
 
-3. If the answer contains `Vapor.app`, install [Vapor Browser](/browser) on its own first. **Deleting the app would otherwise break the command.** Vapor uses it to renew Claude sign-ins, claim resets, and switch Antigravity logins. Your sign-ins should carry over. If a site asks again, sign in once more.
+3. If the answer contains `Vapor.app`, install [Vapor Browser](/browser) on its own first. **Deleting the app would otherwise break the command**, and Vapor uses it to renew Claude sign-ins and claim resets.
 
-4. Copy any prompt that you wrote in the app and didn’t send. Read your meeting notes too, if you made any.
+4. Copy the prompts that you wrote in the app and didn’t send, and your meeting notes.
 
-Then move the app to the Trash. Leave the folder `~/Library/Application Support/Vapor` in place. The app’s own data is there, and it finds it again if you reinstall.
-
-Pins, colors, and the order of your sidebar don’t move to the terminal.
-
-## The iPhone app
-
-The app has no replacement on the phone. Your computer keeps your sessions, and you find them in Vapor there.
+Then move the app to the Trash. Leave the folder `~/Library/Application Support/Vapor` in place, because the app finds its data there if you install it again. Pins, colors, and the order of the sidebar don’t move to the terminal. The last release of the app stays [on GitHub](https://github.com/vaportown/vapor-mac/releases/latest).

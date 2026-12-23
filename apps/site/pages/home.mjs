@@ -9,10 +9,10 @@ const screens = terminals(captures, { ink: '#e6e6e6', paper: '#141414' });
 // In the order of the screen, from top to bottom.
 const PARTS = [
   ['Start an agent from the prompt', 'Pick a Claude, Codex, Antigravity, or OpenCode model and press Enter. The agent gets its own pane, and you stay at the prompt.'],
-  ['Answer the agent that needs you', 'The oldest question or permission request is under the prompt. Answer it there, and the next one takes its place.'],
-  ['Find work by what happened in it', 'Search the titles and summaries of everything your agents did. Enter goes to the pane, or opens it again if you closed it.'],
+  ['Answer the agent that needs you', 'Questions and permission requests line up under your prompt. Answer one there, and the next takes its place.'],
+  ['Find work by what happened in it', 'Search your agents’ work by title or summary. Enter goes to the pane, or opens it again if you closed it.'],
   ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
-  ['See when your usage runs out', 'Vapor compares your speed with what is left on each subscription. You see when you will run out, or how much would expire unused.'],
+  ['See when your usage runs out', 'One line says when your subscriptions will run out, or how much would expire unused. At a limit, the work goes on with another one that has room.'],
 ];
 
 const styles = `
@@ -50,13 +50,13 @@ ${screens.css}`;
 export default {
   path: '/',
   title: 'Vapor: run Claude Code, Codex, and Antigravity from one prompt',
-  description: 'A home screen for the Rex terminal. Type a prompt to start a coding agent in its own pane, answer the ones that wait, and see when your usage runs out.',
+  description: 'One screen for all your coding agents. Type a prompt to start one in its own terminal pane, answer the ones that wait, and see when your usage runs out.',
   full: true,
   script: '/ripple/ripple.js',
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one prompt</h1>
-<div class="two"><p class="sub">Vapor is a home screen for the Rex terminal. It starts each agent in its own pane, shows which ones need an answer, and says when your usage will run out.</p>
+<div class="two"><p class="sub">Vapor is one screen for all your coding agents. Each one works in its own terminal pane. You see which ones need an answer, and when your usage will run out.</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}
 <p class="note">Needs <a href="https://www.superlogical.com/rex/">Rex</a>, on an Apple silicon Mac or Linux. Free and source-available.</p></div></div>
 <figure aria-label="Vapor’s screen in Rex, with made-up work">

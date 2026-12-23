@@ -28,7 +28,7 @@ This adds a skill and a few rules to the settings of the agents it finds. Add `-
 
 ## Sign in once for every agent {#example}
 
-Give the account a name, such as `work`:
+Give the sign-in a name, such as `work`:
 
 ```sh
 vapor-browser login work https://example.com
@@ -45,7 +45,7 @@ A window opens on that site. Sign in, and then choose **Return to agent**. The c
 }
 ```
 
-Agents that open a tab with `--profile work` share this sign-in. Another name keeps another account apart. If the site asks for a code later, the agent shows you its tab with a message and waits.
+Agents that open a tab with `--profile work` share this sign-in. Another name keeps another sign-in apart. If the site asks for a code later, the agent shows you its tab with a message and waits.
 
 ## What Vapor Browser can’t do {#limits}
 

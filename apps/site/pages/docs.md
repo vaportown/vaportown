@@ -15,6 +15,7 @@ Vapor is one terminal screen that runs in [Rex](https://www.superlogical.com/rex
 - [Sessions](#sessions)
 - [Missions](#missions)
 - [Usage](#usage)
+- [What Vapor does by itself](#automatic)
 - [Logins](#logins)
 - [OpenCode](#opencode)
 - [Fix a problem](#trouble)
@@ -27,7 +28,7 @@ You need:
 
 - A Mac with Apple silicon, or Linux on x86-64 or ARM64.
 - [Rex](https://www.superlogical.com/rex/docs/installation). On Linux it runs as a server, and you open it from Rex on another device.
-- A client, which is the program that runs an agent: Claude Code, Codex, Antigravity, or OpenCode. Run it once and sign in.
+- A client, which is the program that runs an agent: Claude Code, Codex, Antigravity, or OpenCode.
 
 Then:
 
@@ -37,15 +38,17 @@ Then:
    curl -fsSL https://vapor.town/install.sh | sh
    ```
 
-2. Open a pane in the first tab of Rex and start Vapor.
+2. Open a pane in Rex and start Vapor. Its screen gets a group of tabs of its own.
 
    ```sh
    vapor
    ```
 
-3. Press Enter on the button that adds the logins Vapor found. This starts a small background service, which runs while you are logged in to the computer.
+3. Press Enter to add the logins it found, or pick a client to sign in to. This starts a small background service, which runs while you are logged in to the computer.
 
 4. Type a prompt and press Enter.
+
+Vapor also asks whether it may write [summaries](#summaries), and whether Cmd+J should open it from anywhere in Rex. Read [what it does by itself](#automatic) before you start.
 
 If your shell can’t find `vapor`, add this line to its settings file, such as `~/.zshrc`, and open a new pane:
 
@@ -61,10 +64,12 @@ Describe the work and press Enter. The line under the prompt names the client, m
 
 ```text
 Fix the flaky upload test
-Claude  Opus  high       ~/src/api
+Claude  Opus  high       /src/api
 ```
 
-The agent starts in its own pane while you stay here. The line says “Started. Enter opens it.” and then shows your default again. Until you save another, that is Claude’s Opus at high effort, in the folder you used last.
+The agent starts in its own pane while you stay here. The line says “Started. Enter opens it.” and then shows your default again.
+
+Until you save another default, that is Claude’s Opus at high effort, or the first model of a client that you have. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
 ### Choose the model, effort, and folder
 
@@ -78,8 +83,8 @@ You can also type names in the prompt:
 
 | Type | To use |
 | --- | --- |
-| `@sol` | A model. You get its newest release. |
-| `@max` | An effort level: low, medium, high, xhigh, or max. Astra adds persistent and ultra. |
+| `@sol` | A model, in the newest release that your login offers |
+| `@max` | An effort level, such as low, high, or max. The board shows what a model has. |
 | `@api` | A folder, by its name |
 | `@mission` | Your text as the brief of a [mission](#missions) |
 | `@` | Your last choice |
@@ -93,7 +98,7 @@ One letter is enough for most models: `@s` is Sol. Other text after `@`, such as
 | Antigravity | Neon, Carbon, Helium |
 | OpenCode | DeepSeek, Kimi, Mistral, or a local model |
 
-Vapor runs the model you chose and never swaps it for another. If that model is used up, the line says when it returns, and Enter starts nothing.
+Vapor starts the model you chose, never another. If that model is used up, the line says when it returns, and Enter starts nothing.
 
 ### Start one in this pane
 
@@ -111,7 +116,7 @@ vapor claude --model opus
 | --- | --- |
 | Enter | Start an agent, send an answer, or open a row |
 | Shift+Enter | Add a line. Alt+Enter and Ctrl+J do the same. |
-| Tab | Open the board. On a question, go to the next answer. |
+| Tab | Open the board. On a request, go to the next answer. |
 | Shift+Tab | Raise the effort one level |
 | Up, Down | Move between rows |
 | Left, Right | Change the model or the answer |
@@ -122,42 +127,31 @@ vapor claude --model opus
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+C | Clear the prompt. On an empty prompt, press it twice to quit. |
 
-A click or a tap works on everything too. If Vapor restarts, your unsent prompt comes back. With Vapor in the first tab of Rex, Cmd+1 returns to it.
+You can also click or tap everything. If Vapor restarts, your unsent prompt comes back.
+
+If you said yes to Cmd+J, it opens Vapor from any pane in Rex. To add it later, run `vapor rex key` and put the lines it prints into Rex’s `init.lua`.
 
 ## Answer an agent {#answers}
 
-When an agent needs you, its request appears under the prompt with the answers it accepts:
+When an agent needs you, its request appears under the prompt with the answers you can send:
 
 ```text
-Rotate the signing keys   Codex  4m
-Run ./scripts/rotate-keys.sh
-[Allow once]  Always allow  Reject
-Later                         Open
+Rotate the signing keys            4m
+Run ./scripts/rotate-keys.sh --env
+    staging --dry-run
+
+Allow once    Reject    Later    Open
 ```
 
 1. Press Down to reach the request.
 2. Press Left or Right to pick an answer.
 3. Press Enter to send it.
 
-Later moves the request to the end of the queue. Open goes to the agent’s pane, which is also where you handle sign-ins, errors, and prompts that Vapor can’t read.
+Later moves the request to the end of the queue. Open goes to the agent’s pane, which is also where you handle sign-ins, errors, and prompts that Vapor can’t read. If more than one agent waits, “3 more need you” opens the whole list.
 
 A long command or a change to files shows its answers after you have seen all of it. If the request changed, or someone answered first, Vapor sends nothing and says so.
 
-### Requests that Vapor answers for you
-
-Vapor allows routine permission requests by itself, once each. A model reviews the rest, on another of your logins if one is ready, and anything it doesn’t allow comes to you. Vapor also starts Claude Code, Codex, and Antigravity with their own automatic review on. An agent that stops before the work is done can get a follow-up from Vapor.
-
-To turn all of this off, put this in `~/.config/vapor/approvals.json`:
-
-```json
-{ "mode": "off" }
-```
-
-It applies to sessions that you start after that. A client’s own settings can still allow some requests. For one session, start it with the option instead:
-
-```sh
-vapor claude --approvals off
-```
+You see fewer requests than your agents make, because [Vapor allows the routine ones](#automatic).
 
 ## Sessions {#sessions}
 
@@ -171,41 +165,11 @@ The sessions row counts your agents, such as “9 working / 3 done”. Press Ent
 | Right | Show the chapters: each part of the work, with a summary |
 | Enter | Go to the pane, or open a closed session again |
 
-Agents in another terminal are under “Outside Rex”. Agents that you started without Vapor aren’t in the list.
+Agents in another terminal are under “Outside Rex”. Agents that you started without Vapor aren’t in the list. After Rex restarts, Vapor offers to open the sessions that ended with it.
 
-Vapor opens its agents in at most two groups of tabs, and moves nothing else in Rex. To jump between groups, turn on Remote Control in Rex under Settings > General > Client Info.
+In a window of 100 columns or more, the request or session you point at opens in full at the right. From 150 columns, your sessions stay in view next to it.
 
-### Summaries
-
-Vapor asks once whether it may write summaries. Claude Sonnet writes them on your Claude login, and they count against that subscription up to a daily limit. To change your answer later, use one of these:
-
-```sh
-vapor history auto-summaries on \
-  --source all --daily-fuel 20 \
-  --turn-fuel 2
-```
-
-```sh
-vapor history auto-summaries off
-```
-
-One fuel is one cent at API prices. With summaries off, search covers titles.
-
-### After a crash or a restart
-
-List the Claude sessions that were lost:
-
-```sh
-vapor sessions resume
-```
-
-Add an ID from the list to bring one back, or `--all` for every one. To have Rex bring conversations back when it restarts, run this once:
-
-```sh
-vapor rex recovery on
-```
-
-Add the rule that it prints to Rex’s `init.lua`, and then run `rex config reload`. It covers sessions that you start after that.
+Vapor uses at most three groups of tabs in Rex: one for its screen, one for sessions, and one for missions. It moves nothing else. To let it switch between groups, turn on Remote Control in Rex under Settings > General > Client Info.
 
 ## Missions {#missions}
 
@@ -215,9 +179,9 @@ A mission is work that goes on until you stop it. Write the brief, name `@missio
 @mission keep the tests green
 ```
 
-A chat opens, and a manager takes over. It picks models, starts sessions, checks their work, and tries another way when one fails. To change anything, say it in the chat, such as “check every day at 9” or “stop after the release”.
+A chat opens, and a manager takes over. It picks models, starts sessions, and checks their work. In a Git repository, each session gets its own branch. To change anything, say it in the chat, such as “check every day at 9” or “stop after the release”.
 
-A mission’s questions join the others under your prompt. The rest of its work goes on while you decide.
+A mission’s questions join the others under your prompt, and the rest of its work goes on while you decide.
 
 Press Enter on the missions row to see each brief, its sessions, and its log. From there you can pause, resume, archive, or reopen a mission. The same works in a terminal, with the ID or the title:
 
@@ -229,7 +193,7 @@ vapor mission list
 vapor mission pause "Keep the tests green"
 ```
 
-Closing the chat’s pane in Rex archives the mission after about a minute.
+If you close the chat’s pane, Vapor archives the mission a minute later. If you close the whole Missions group in Rex, its missions pause, and Vapor asks whether to resume them.
 
 Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts it to sleep, and the work waits until you open it.
 
@@ -241,24 +205,76 @@ One line says what to expect from your subscriptions. It is an estimate from you
 | --- | --- |
 | On pace, resets Mon 7pm | What is left lasts until the reset. |
 | Depleted Sat 10pm, resets Mon 1pm | At this speed, every login is empty on Saturday at 10pm. |
-| Speed up: 30% expires Mon 1pm | You will lose that much unused at the reset. |
+| Speed up: 40% expires Mon 1pm | You will lose that much unused at the reset. |
 | Empty, resets in 44m | Nothing is left. Sessions wait for the first login with room. |
 
 Under it, each login shows what is left, when it resets, and its speed over the last three hours.
 
-What Vapor does with your usage:
+A new session starts on the login that resets first, so less expires unused. If every login is empty, sessions wait, and each goes on by itself when a login has room.
 
-- **It uses the login that resets first.** A new session starts there, so less expires unused.
-- **It moves a session at its limit.** The session goes on in the same pane with another login of that client, or with another client if none has room. The agent gets a summary of what happened so far. Text you typed and didn’t send stays.
-- **It waits when every login is empty.** The session moves when another login has room.
-- **It keeps a tenth for missions.** While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
-- **It claims Codex resets.** If Codex has a saved reset for an empty login, Vapor uses it. A free reset from Claude waits for you.
+While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 
 To see what your sessions would cost at API prices, read them in and then ask:
 
 ```sh
 vapor trail sync
 vapor trail fuel
+```
+
+## What Vapor does by itself {#automatic}
+
+Five things happen without a question each time.
+
+### It allows routine requests {#reviews}
+
+Vapor allows routine permission requests, once each. A model on one of your logins reviews the others. It can allow a request but never reject one. What it doesn’t allow comes to you, and so does every request about money, secrets, or a large deletion.
+
+It also turns on the automatic review of Claude Code, Codex, and Antigravity, unless you start them with your own permission options.
+
+To turn this off, put this in `~/.config/vapor/approvals.json`. It applies to sessions that you start after that, and a client’s own settings can still allow some requests.
+
+```json
+{ "mode": "off" }
+```
+
+For a single session, use the option:
+
+```sh
+vapor claude --approvals off
+```
+
+### It continues unfinished work {#followups}
+
+An agent that stops before the work is done can get a follow-up from Vapor, at most five in a row. The setting above turns this off, too. To turn off only the follow-ups, write this instead:
+
+```json
+{ "auto_followup": false }
+```
+
+### It moves work at a usage limit {#limits}
+
+The session goes on in the same pane with another login of that client, or with another client if none has room. The agent gets a summary of what happened so far. Text that you typed and didn’t send stays.
+
+To have sessions wait for their own client instead, press Enter on “At a limit: switch client” under your logins.
+
+### It claims free resets {#resets}
+
+Vapor uses a saved reset from Codex when a login is empty. On a Mac with [Vapor Browser](/browser), it also claims Claude’s free resets before you run out or the offer ends. If it can’t, it asks you.
+
+### It summarizes your sessions {#summaries}
+
+Vapor asks once whether it may write summaries. Claude Sonnet writes them on your Claude login, for at most 20 cents a day at API prices. They count against that subscription. With summaries off, search covers titles.
+
+To change your answer later, use one of these. One fuel is one cent at API prices.
+
+```sh
+vapor history auto-summaries on \
+  --source all --daily-fuel 20 \
+  --turn-fuel 2
+```
+
+```sh
+vapor history auto-summaries off
 ```
 
 ## Logins {#logins}
@@ -269,7 +285,7 @@ A login is one subscription set up on this computer. Commands call it a harness.
 vapor harness login claude
 ```
 
-It opens the client’s own sign-in and names the login after its account. Antigravity keeps one login at a time on a computer, and the command says so before it replaces one.
+It opens the client’s own sign-in. Antigravity keeps one login at a time on a computer, and the command says so before it replaces one.
 
 | Command | What it does |
 | --- | --- |
@@ -293,7 +309,7 @@ Set it up and start it with one command:
 vapor opencode
 ```
 
-After that, OpenCode has its own row on the board. Its sessions have a title but no summary, and they don’t move at a limit.
+After that, OpenCode has its own row on the board. When you start one there, open its pane to check the model and folder, and confirm the start. Its permission requests stay in that pane, and it doesn’t move at a limit.
 
 | Command | What it does |
 | --- | --- |
@@ -307,7 +323,7 @@ A local model needs tool support and room for at least 16,384 tokens of context.
 
 ## Fix a problem {#trouble}
 
-Start with this. It checks the service, your logins, Rex, and Vapor Browser:
+Start with this. It checks the service, Rex, your logins, and your permission settings, and it names the fix for each problem:
 
 ```sh
 vapor doctor
@@ -316,7 +332,6 @@ vapor doctor
 | What you see | What to do |
 | --- | --- |
 | `command not found: vapor` | Add the folder to your PATH, as in [Install](#install). |
-| Vapor can’t reach its service | Run `vapor daemon restart`. |
 | A login asks you to sign in | Press Enter on it, or run `vapor harness login <id>`. |
 | An update made things worse | Run `vapor update --rollback`. |
 | A session is missing | Press Ctrl+F and type a word from its title. After a crash, run `vapor sessions resume`. |
@@ -335,13 +350,13 @@ vapor telemetry disable
 
 ## Update {#update}
 
-Vapor installs signed releases by itself, in the background. To update at once, run:
+Vapor installs signed releases by itself, in the background, and your sessions go on. To update at once, run:
 
 ```sh
 vapor update
 ```
 
-`vapor update --check` only looks, and `vapor update --rollback` goes back to the release before.
+`vapor update --check` only looks, and `vapor update --rollback` goes back to the release before. If you use Vapor 0.7, read [what 0.8 changes](/docs/mac-app) first.
 
 To be told about a release instead, set the mode in `~/.config/vapor/config.toml`. With `"off"`, Vapor looks for releases only when you run `vapor update`.
 
@@ -350,30 +365,31 @@ To be told about a release instead, set the mode in `~/.config/vapor/config.toml
 mode = "notify"
 ```
 
-The background service reads this file when it starts. Restart it when no session is running:
+Then restart the service, which reads this file when it starts. Your sessions go on.
 
 ```sh
 vapor daemon restart
 ```
 
-If you installed Vapor with Homebrew, run the [install script](#install), then `brew uninstall vapor`, and then `vapor daemon install`.
+If you installed Vapor with Homebrew, `vapor update` prints the command that replaces that copy.
 
 ## Remove Vapor {#remove}
 
-1. Close your Vapor sessions. If you used them, turn off recovery and disconnect OpenRouter. Take the recovery rule out of Rex’s `init.lua` too.
+1. Finish or archive your missions, and close your sessions. Copy anything that you need from `~/.local/state/vapor/worktrees`, where missions keep work that isn’t merged.
+
+2. If you connected OpenRouter, disconnect it. If you added the Cmd+J key or the recovery rule, take those lines out of Rex’s `init.lua`.
 
    ```sh
-   vapor rex recovery off
    vapor opencode logout
    ```
 
-2. Remove the background service.
+3. Remove the background service.
 
    ```sh
    vapor daemon uninstall
    ```
 
-3. Delete the programs and what they stored. This keeps Vapor Browser.
+4. Delete the programs and what they stored. This keeps Vapor Browser.
 
    ```sh
    find ~/.local/bin -type l \
@@ -383,9 +399,10 @@ If you installed Vapor with Homebrew, run the [install script](#install), then `
    rm -rf ~/.local/share/vapor-opencode
    rm -rf ~/.local/state/vapor
    rm -rf ~/.cache/vapor
+   rm -f ~/Library/Logs/vapord.log
    ```
 
-4. Delete the settings. **This folder also holds the logins you added with Vapor and their conversations.**
+5. Delete the settings. **This folder also holds the logins you added with Vapor and their conversations.**
 
    ```sh
    rm -rf ~/.config/vapor
