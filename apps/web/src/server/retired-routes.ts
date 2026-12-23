@@ -27,7 +27,7 @@ const NO_COPY: Readonly<Record<string, string>> = { "/index.md": "/", "/pricing.
 // First match wins.
 const RULES: readonly (readonly [RegExp, Answer])[] = [
   // Kept. These match the exact spelling.
-  [/^\/(docs(\/mac-app)?|pricing|privacy|browser)?$/, KEEP],
+  [/^\/(docs(\/mac-app(\.html)?)?|pricing|privacy|browser)?$/, KEEP],
   [/^\/(llms|llms-full)\.txt$/, KEEP],
   [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
   [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
