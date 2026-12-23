@@ -15,7 +15,7 @@
     "build": "npm --workspace @vaportown/web run build",
     "content:review": "node --import tsx scripts/content-review.mjs",
     "content:leads": "node --import tsx scripts/content-leads.mjs",
-    "content:verify": "node --import tsx scripts/verify-content.mjs",
+    "content:verify": "node --import tsx scripts/verify-content.mjs && node --import tsx --test tests/content-review.test.ts",
     "typecheck": "tsc -b",
     "test:npc": "node --import tsx apps/web/npc/sweep.mts && node scripts/npc-browser.mjs",
     "test:unit": "node --import tsx --test packages/*/test/*.test.ts",
