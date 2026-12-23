@@ -38,7 +38,7 @@ Then:
    curl -fsSL https://vapor.town/install.sh | sh
    ```
 
-2. Open a pane in Rex and start Vapor. Its screen gets a group of tabs of its own.
+2. Start Vapor in any terminal. Its screen opens in Rex, in a group of tabs of its own.
 
    ```sh
    vapor
@@ -46,7 +46,7 @@ Then:
 
 3. Press Enter to add the logins it found, or pick a client to sign in to. This starts a small background service, which runs while you are logged in to the computer.
 
-4. Vapor lists [what it does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
+4. Vapor lists how strong a model it starts with, and [what it does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
 
 5. Type a prompt and press Enter.
 
@@ -54,20 +54,23 @@ Vapor also asks whether Cmd+J should open it from any pane.
 
 ## Start an agent {#prompt}
 
-Describe the work and press Enter. The line under the prompt names the client, model, effort, and folder that Enter will use:
+Describe the work and press Enter. The heading above the prompt says what Enter will use: the client, model, and effort, and then the login, with what it has left and how long that lasts. The folder stands below:
 
 ```text
+Claude · Opus · max     ann 62% ~2d
 Fix the flaky upload test
-Claude  Opus  high       /src/api
+~/src/api
 ```
 
-The agent starts in its own pane, and you stay at the prompt. While the line says “Enter opens it”, press Enter to go there.
+The agent starts in its own pane, and you stay at the prompt. When a line below the prompt says “Started”, press Enter to go there.
 
-At first, the line names Claude’s Opus, or a model of another client if you don’t use Claude. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
+At first, the heading names the strongest model of a client that you have, at its highest effort. If you use Claude, that is Opus at max. To start at medium effort, run `vapor settings model-quality balanced`.
+
+The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
 ### Choose the model, effort, and folder
 
-Press Tab to open a board with every client, model, and effort level. Move with the arrow keys, and press Enter to start. Ctrl+S makes a choice your default.
+Press Tab for a list of every client, model, and effort level. Move with the arrow keys, and press Enter to start. Ctrl+S makes a choice your default.
 
 You can also type names in the prompt:
 
@@ -78,21 +81,22 @@ You can also type names in the prompt:
 | Type | To use |
 | --- | --- |
 | `@sol` | A model, in the newest release that your login offers |
-| `@max` | An effort level, such as low, high, or max. The board shows what a model has. |
+| `@max` | An effort level, such as low, high, or max. The list shows what a model has. |
+| `@ultra` | Ultra, on top of xhigh or max. The client splits a large task among agents, and uses your limits faster. |
 | `@api` | A folder, by its name |
 | `@mission` | Your text as the brief of a [mission](#missions) |
-| `@` | Your last choice |
+| `@` | One of your last choices |
 
 One letter is enough for most models: `@s` is Sol. Other text after `@`, such as `@src/main.rs`, stays in the prompt.
 
 | Client | Models |
 | --- | --- |
-| Claude Code | Opus, Fable, Sonnet |
-| Codex | Sol, Astra, Terra |
+| Claude Code | Opus, Sonnet, Fable |
+| Codex | Astra, Sol, Terra |
 | Antigravity | Neon, Carbon, Helium |
 | OpenCode | DeepSeek, Kimi, Mistral, or a local model |
 
-A new session starts with the model you chose, never another. If that model is used up, the line says when it returns, and Enter starts nothing.
+A new session starts with the model you chose, never another. If only an older release of it or a lower effort has room, Vapor starts that and says so. If the model is used up, the heading says when it returns, and Enter starts nothing.
 
 ### Start one in this pane
 
@@ -102,7 +106,7 @@ To run a client in the pane you are in, name it. Anything after the name goes to
 vapor claude --model opus
 ```
 
-`vapor codex` works the same way, and so does `vapor agy` for Antigravity.
+`vapor codex` works the same way, and so does `vapor agy` for Antigravity. In a terminal outside Rex, the session opens as a new tab in Rex. Add `--here` to keep it where you are.
 
 ## Keys {#keys}
 
@@ -110,8 +114,9 @@ vapor claude --model opus
 | --- | --- |
 | Enter | Start an agent, send an answer, or open a row |
 | Shift+Enter | Add a line. Alt+Enter and Ctrl+J do the same. |
-| Tab | Open the board. On a request, go to the next answer. |
+| Tab | Open or close the list of models. On a request, go to the next answer. |
 | Shift+Tab | Raise the effort one level |
+| Up | On an empty prompt, bring back an earlier one |
 | Arrow keys | Move between rows, and change the model or the answer |
 | Esc | Close what is open, or go back to the prompt |
 | Ctrl+F | Find a session |
@@ -128,16 +133,16 @@ If you said yes to Cmd+J, it opens Vapor from any pane in Rex. To add it later, 
 When an agent needs you, its request appears under the prompt with the answers you can send:
 
 ```text
-◆ Rotate the signing keys          4m
-Run ./scripts/rotate-keys.sh --env
-    staging --dry-run
+! Rotate the signing keys    coa · 4m
+  Run ./scripts/rotate-keys.sh --env
+      staging --dry-run
 
-Allow once    Reject    Later    Open
+  Allow once   Reject   Later   Open
 ```
 
 Press Down to reach the request, Left or Right to pick an answer, and Enter to send it.
 
-Later moves the request to the end of the queue. Open goes to the agent’s pane, which is also where you handle sign-ins, errors, and prompts that Vapor can’t read. If more than one agent waits, “3 more need you” opens the whole list.
+Later, or the letter L, moves the request behind the others. Open goes to the agent’s pane, which is also where you handle sign-ins, errors, and prompts that Vapor can’t read. The heading counts everything that waits, such as “Needs you · 4”. Down leads from one request to the next.
 
 A long command or a change to files shows its answers after you have seen all of it. If the request changed, or someone answered first, Vapor sends nothing and says so.
 
@@ -145,17 +150,17 @@ You see fewer requests than your agents make, because [Vapor allows the routine 
 
 ## Sessions {#sessions}
 
-The sessions row counts your agents, such as “9 working / 3 done”. Press Enter on it to open the list, which follows the order of your tabs in Rex.
+Your sessions stand in the order of their tabs in Rex. The heading counts them, such as “9 working · 3 done”.
 
 | In the list | What it does |
 | --- | --- |
-| Letters | Search titles and summaries |
+| Ctrl+F or / | Search titles and summaries |
 | Tab | Show all, working, done, or closed sessions |
 | Shift+Tab | Sort by Rex’s order or by last update |
 | Right | Show the chapters: each part of the work, with a summary |
 | Enter | Go to the pane, or open a closed session again |
 
-Agents in another terminal are under “Outside Rex”. Agents that you started without Vapor aren’t in the list. After Rex restarts, Vapor offers to open the sessions that ended with it.
+Sessions in another terminal are under “Outside Rex”. Agents that you started without Vapor aren’t in the list. After Rex restarts, Vapor offers to open the sessions that ended with it.
 
 In a window of 100 columns or more, the request or session you point at opens in full at the right. From 150 columns, your sessions stay in view next to it.
 
@@ -175,7 +180,7 @@ A chat opens, and a manager takes over. It picks models, starts sessions, and ch
 
 A mission’s questions join the others under your prompt, and the rest of its work goes on while you decide.
 
-Press Enter on the missions row to see each brief, its sessions, and its log. From there you can pause, resume, archive, or reopen a mission. `vapor mission --help` lists the commands that do the same.
+Each mission has a row that says what it does, or when Vapor looks at it next. Press Enter on it to open the chat. Press Right to see the brief, the sessions, and the log, and to pause, resume, or archive the mission. `vapor mission --help` lists the commands that do the same.
 
 If you close the chat’s pane, Vapor archives the mission a minute later. If you close the whole Missions group in Rex, its missions pause, and Vapor asks whether to resume them.
 
@@ -219,9 +224,15 @@ vapor settings claim-resets off
 | `approve-permissions` | Allows [routine requests](#reviews), and says yes when a client asks whether you trust the session’s folder. |
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
-| `other-clients` | Moves it to another client if no login of its own client has room, unless you reopened the session. |
-| `summarize-sessions` | Has Claude Sonnet write titles and chapters on your Claude login, for at most 20 cents a day at API prices. Off, search covers titles. |
-| `renew-sign-ins` | Renews a Claude sign-in in its last three days, on a Mac with [Vapor Browser](/browser). |
+| `other-clients` | Moves it to another client if no login of its own client has room. |
+| `summarize-sessions` | Has Claude write titles and chapters, for at most 20 cents a day at API prices. If no Claude login can, Codex or Antigravity does, once you accept that on the screen. Off, search covers titles. |
+| `renew-sign-ins` | Renews a Claude sign-in about a week before it ends, on a Mac with [Vapor Browser](/browser). |
+
+New sessions start with each client’s strongest model at its highest effort. To make your limits last longer, start them at medium effort:
+
+```sh
+vapor settings model-quality balanced
+```
 
 If Vapor can’t claim a reset or renew a sign-in, it asks you.
 
@@ -239,7 +250,9 @@ vapor claude --approvals off
 
 ### At a usage limit {#limits}
 
-The session goes on in the same pane. The next agent gets your request, the latest messages, and the end of the old screen. Text that you typed and didn’t send stays.
+The session goes on in the same pane. Claude Code opens the same conversation on your next Claude login. If that fails, and on every other switch, a new conversation starts, and the agent gets your request, the latest messages, and the end of the old screen. If you type during a switch, Vapor cancels it and leaves your text where it is.
+
+A session in plan mode or a read-only sandbox stays there on every login and client, and its requests wait for you.
 
 ## Logins {#logins}
 
@@ -273,7 +286,7 @@ Set it up and start it with one command:
 vapor opencode
 ```
 
-After that, OpenCode has its own row on the board. When you start one there, open its pane to check the model and folder, and confirm the start. Its permission requests stay in that pane, and it doesn’t move at a limit.
+After that, OpenCode has its own row in the list of models. A `$` marks the ones you pay for. When you start one there, open its pane to check the model and folder, and confirm the start. Its permission requests stay in that pane, and it doesn’t move at a limit.
 
 | Command | What it does |
 | --- | --- |

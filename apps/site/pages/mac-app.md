@@ -17,7 +17,7 @@ Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The Mac and 
 | iPhone app | Open your computer in [Rex for iOS](https://www.superlogical.com/rex/docs/what-is-rex), and run `vapor` there. |
 | Forum and reports | An agent’s result is its last message. It can ask you a question at any time. |
 | Workflows and triggers | A [mission](/docs#missions) works until you stop it, and can look again every day. |
-| Automatic choice of model | Pick the model on the [board](/docs#prompt), or type its name. |
+| Automatic choice of model | Pick the model in the [list](/docs#prompt), or type its name. |
 | Search in old prompts and pictures | Search covers titles and summaries. |
 | Sync, sharing, Links, Files, notes, voice input, and plugins | Nothing takes their place. |
 | Commands that your scripts use | The [release notes](https://github.com/vaportown/vapor/releases/tag/v0.8.0) list the ones that are gone. |
