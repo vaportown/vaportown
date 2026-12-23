@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import fc from "fast-check";
 // @ts-expect-error The engine's text-score entry is plain JavaScript.
@@ -79,6 +80,14 @@ test("a second tempo edit replaces the first without changing the notes", () => 
       assert.deepEqual(performance(score), performance(original));
     },
   ), { numRuns: 45 });
+});
+
+test("First Light in the guide keeps its four bars and their notes at 90 BPM", () => {
+  const guide = readFileSync(new URL("../../apps/web/music/open/docs.mjs", import.meta.url), "utf8");
+  const score = /'(v19\.First-Light\/tempo=118\/[^']+)'/.exec(guide)![1]!;
+  const places = (s: string) => notes(s).map(({ pitch, beat, lane }) => [pitch, beat, lane]);
+  assert.equal(check(score).performance.sections[0].bars, 4);
+  assert.deepEqual(places(score.replace("tempo=118", "tempo=90")), places(score));
 });
 
 test("each lesson opens one distinct, editable, finite score and includes it in Markdown", () => {

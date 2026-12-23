@@ -647,8 +647,8 @@
       "maxAgeDays": 180
     },
     "music.first-light": {
-      "statement": "First Light plays 146 events in four bars at 118 and 128 BPM. Switching from ~house to ~deep at 118 adds 20 drum hits. The bass and piano parts keep their event counts. In the guide a listener can play an edit or the original. Changing examples keeps each draft on the page until reload.",
-      "review": "Check every First Light URL in the two articles and comparison against its Markdown twin. Run Vapor Music check and count the events by part in the installed engine. Compare 118, 120, and 128 BPM, then change only the drum pattern at 118. Check the edit and share controls. Repeat the guide example at 118 and 90 BPM. Run the seeded command twice. Edit the tempo and play both versions. Switch to a blank draft in another example, return to each draft, and reload.",
+      "statement": "In the guide, First Light plays four bars of electric piano, bass, and drums. At 90 BPM the notes land in the same places in each bar. A listener can play an edit or the original. Changing examples keeps each draft on the page until reload.",
+      "review": "Play the guide example at 118 and 90 BPM and compare the notes in the installed engine. Check the edit and share controls. Play the edit and the original. Switch to a blank draft in another example, return to each draft, and reload.",
       "sources": [
         {
           "path": "apps/web/package.json",
@@ -720,28 +720,12 @@
       ],
       "mentions": [
         "v19.First-Light/tempo=",
-        "Play First Light at",
-        "Hear First Light with",
-        "Both contain 146 note events",
-        "The number of drum events rises",
-        "Play a four-bar score and watch the roll",
-        "For a timing experiment, count four beats",
-        "First Light: 8.1 s",
-        "| ~house |",
-        "| ~deep |",
-        "Changing the pattern added 20 drum hits",
-        "The MIDI note numbers are 60",
-        "Play a four-bar score, learn the notes",
         "Change tempo=118 to tempo=90",
         "Change <code>tempo=118</code> to <code>tempo=90</code>",
-        "Both versions have the same 146 note events",
-        "new --style hyperpop --seed 9",
-        "Play this version with a different drum pattern",
         "This tab keeps each draft until you reload the guide"
       ],
       "terms": [
-        "First Light",
-        "146 note events"
+        "First Light"
       ],
       "maxAgeDays": 180
     },
@@ -3139,7 +3123,7 @@
     },
     "music.comparison": {
       "statement": "The Courtyard examples use the same melody, bass pitches, and attack times in Vapor Music and Strudel. Both can play an edit and render audio. The host passes a score and a revision to one and a pattern program to the other.",
-      "review": "Compare notes, octave numbers, elapsed seconds, and bar three before and after the edit. Run the pinned packages in Chromium and inspect the two WAV files. Read Strudel’s guides and package manifests for embedding, arrange, queryArc, MIDI, and licensing. Check the other choices against their own examples.",
+      "review": "Compare notes, octave numbers, elapsed seconds, and bar three before and after the edit. Run the pinned packages in Chromium and inspect the two WAV files. Read Strudel’s guides and package manifests for embedding, arrange, queryArc, MIDI, and licensing.",
       "sources": [
         {
           "path": "apps/web/package.json",
