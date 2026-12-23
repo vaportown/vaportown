@@ -24,7 +24,7 @@ const line = ({ title, hue }, i) => `<div class="who w${i + 1}">${title}</div><d
 const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue}"><i style="--left:${left}%"></i><b>${name}</b><span>${said}</span></div>`;
 
 export const layers = `<figure class="layers">
-<figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents, and each works in its own pane with Vapor around it: two of Claude Code, one of Codex that needs an answer, and one of Antigravity. Below are six logins. Claude personal is used up, so its agent goes on with Claude work.</figcaption>
+<figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents, and each works in its own pane with Vapor around it. Each uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
 <div class="say s1"><h2>You get one screen</h2><p>Start an agent from the prompt, answer the one that waits, and see when your usage runs out.</p></div>
 <div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Depleted Sat 10pm, resets Sun 5am</span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  high</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
 <div class="say s2"><h2>Each agent gets a pane</h2><p>Claude Code stays Claude Code. Vapor allows routine requests, continues unfinished work, and writes summaries. You can turn each off.</p></div>
