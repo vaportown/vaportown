@@ -3,30 +3,31 @@ import { code } from '../layout.mjs';
 import { layers, styles as layerStyles } from '../figures/layers.mjs';
 
 const ANSWERS = [
-  ['What it approves', 'Vapor allows routine requests, including pushes and deploys. Money, secrets, and large deletions wait for you, and so does anything it can’t judge.'],
-  ['When a subscription runs out', 'The agent goes on with your next login. If it has to change to another client, that one gets your request and the recent turns. With one subscription, it waits for the reset and then continues.'],
+  ['What Vapor approves', 'A fixed rule, or a model on one of your logins, allows routine requests, including pushes and deploys. Money, secrets, and large deletions wait for you.'],
+  ['When a subscription runs out', 'The agent goes on with your next login, in the same conversation. If another client has to take over, it gets your request and the recent turns. With one subscription, it waits for the reset and then goes on.'],
   ['Missions for long work', 'Add @mission to a prompt. A manager starts agents, checks their work, and tries another way when one fails, until you stop it.'],
-  ['A switch for each', 'Approvals, follow-ups, login changes, free resets, and summaries can each be turned off. Vapor asks at setup, and <code>vapor settings</code> changes it later.'],
+  ['You can turn it off', 'Approvals, follow-ups, login changes, free resets, and summaries each have a switch. Vapor asks once at setup, and <code>vapor settings</code> changes them later.'],
 ];
 
 const styles = `
-.open { margin-top: -76px; padding: 118px 0 72px; }
+.open { margin-top: -76px; padding: 110px 0 64px; }
 .open h1 { font-size: min(52px, 100cqi / 15.3); margin-bottom: 26px; }
-.two { display: grid; grid-template-columns: minmax(0, 412fr) minmax(0, 508fr); column-gap: 40px; align-items: end; }
+.two { display: grid; grid-template-columns: minmax(0, 412fr) minmax(0, 508fr); column-gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); }
 #install pre { align-items: center; gap: 10px; min-height: 48px; margin: 8px 0; padding: 4px 4px 4px 15px; } #install:target pre { border-color: var(--ink); }
 #install code { user-select: all; } #install code::before { content: '$ '; content: '$ ' / ''; color: var(--mark); }
 #install button { margin: 0; min-width: 74px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); } #install button:hover { background: var(--soft); }
 .note { font-size: 13px; line-height: 1.5; color: var(--soft); }
 .layers { margin: 40px 0 0; }
-.answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 40px; margin-bottom: 96px; }
+.answers { display: grid; }
 .answers div { padding-top: 16px; border-top: 1px solid var(--line); } .answers h2 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; }
 .answers p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); }
 @container (min-width: 1130px) {
-  .open h1 { font-size: calc(100cqi / 30.9); margin-bottom: 22px; white-space: nowrap; }
-  .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 620px; }
+  .open h1 { font-size: calc(100cqi / 31.2); margin-bottom: 18px; white-space: nowrap; }
+  .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 700px; } .layers { margin-top: 36px; }
 }
-@container (max-width: 1129px) { .answers { grid-template-columns: 1fr 1fr; row-gap: 32px; } }
+@container (min-width: 940px) { .answers { grid-template-columns: var(--say) repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 939px) { .answers { grid-template-columns: 1fr 1fr; gap: 32px 40px; } }
 @container (max-width: 860px) {
   .two { display: block; } .get { max-width: 508px; margin-top: 22px; }
 }
@@ -56,10 +57,10 @@ export default {
 <div class="two"><p class="sub">Vapor starts each agent in its own pane of the Rex terminal and shows you which ones need an answer. When a subscription runs out, the work goes on with the next.</p>
 <div class="get"><p class="note">First install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a>, the terminal that Vapor runs in. Then:</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}</div>
-<p class="note">For Apple silicon, or Linux with Rex as a server you open from a Mac.</p></div></div>
+<p class="note">For Macs with Apple silicon, and for Linux servers that you open from a Mac.</p></div></div>
 ${layers}
 </div></section>
-<section class="page answers">
+<section class="page"><div class="answers">
 ${ANSWERS.map(([name, said]) => `<div><h2>${name}</h2><p>${said}</p></div>`).join('\n')}
-</section>`,
+</div></section>`,
 };
