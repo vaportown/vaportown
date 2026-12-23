@@ -1,8 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { createRootRoute, createRoute, createRouter, Outlet, useRouterState } from "@tanstack/react-router";
-import { Suspense, useEffect, useLayoutEffect, type ComponentType } from "react";
+import { createRootRoute, createRoute, createRouter, Outlet, useRouterState, type RouteComponent } from "@tanstack/react-router";
+import { Suspense, useEffect, useLayoutEffect } from "react";
 import { trackPageView } from "./lib/analytics";
 import { showPage } from "./lib/initial-page";
 import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
@@ -25,7 +25,7 @@ function Root() {
 }
 
 const root = createRootRoute({ component: Root });
-const route = <const Path extends string>(path: Path, component: ComponentType) =>
+const route = <const Path extends string>(path: Path, component: RouteComponent) =>
   createRoute({ getParentRoute: () => root, path, component });
 
 const news = () => import("./routes/NewsPage");

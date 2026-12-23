@@ -6,13 +6,11 @@
  * forwards, and every property it keeps on each event. Anything not listed
  * here is dropped at the edge, before PostHog sees it.
  *
- * This table is also the source for the event list on /privacy and in the
- * telemetry docs, so the published list and the enforced list cannot drift.
  * Add a client by adding an entry to TELEMETRY_CLIENTS; add an event by adding
- * it to that client's `events`. Pure data: no I/O, safe in the browser bundle.
+ * it to that client's `events`. /privacy says in words what the clients send.
+ * Pure data: no I/O, safe in the browser bundle.
  */
 
-import { BENCHMARK_ACTIONS, CALCULATOR_MODELS, COMPARISON_MODELS, PLACEMENTS, SNAPSHOT } from "./aicharts";
 import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer } from "./site-attribution";
 
 export { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer };
@@ -53,7 +51,7 @@ export type TelemetryPropRule =
   | { readonly kind: "exception_list" };
 
 export interface TelemetryEventSpec {
-  /** What the event means, in one sentence, for /privacy and the docs. */
+  /** What the event means, in one sentence. */
   readonly summary: string;
   readonly props: Readonly<Record<string, TelemetryPropRule>>;
 }
@@ -225,22 +223,6 @@ const WEB_CLIENT: TelemetryClient = {
       summary: "The page reloaded once to recover from a stale chunk.",
       props: { reason: { kind: "text", max: 128 }, asset_url: WEB_URL },
     },
-    landing_stage_loaded: {
-      summary: "The home page reports the scene type, renderer, load time, cloud formation, and scene hour. The weather match is false.",
-      props: {
-        stage_type: NAME,
-        load_ms: MS,
-        webgl_renderer: { kind: "text", max: 120 },
-        weather_matched: BOOL,
-        cloud_formation: NAME,
-        hour_local: { kind: "number", min: 0, max: 24 },
-      },
-    },
-    landing_stage_error: {
-      summary: "The home page's 3D scene could not start.",
-      props: { stage_type: NAME, reason: NAME },
-    },
-    webgl_context_lost: { summary: "The browser dropped the 3D scene's graphics context.", props: { stage_type: NAME } },
     page_load_vitals: {
       summary: "Page load timings from the browser's Navigation Timing, Paint Timing, LCP, and CLS APIs.",
       props: {
@@ -254,47 +236,10 @@ const WEB_CLIENT: TelemetryClient = {
         nav_type: enumOf("navigate", "reload", "back_forward", "prerender"),
       },
     },
-    aicharts_action: {
-      summary: "A link from aicharts opened matching models, a reader changed a workload, or a launch command copied successfully. Each event uses a fresh anonymous ID and omits entered values and copied text.",
-      props: {
-        action: enumOf(...BENCHMARK_ACTIONS),
-        placement: enumOf(...PLACEMENTS),
-        model: enumOf(...new Set([...CALCULATOR_MODELS, ...COMPARISON_MODELS])),
-        other_model: enumOf(...COMPARISON_MODELS),
-        layout: enumOf("narrow", "wide"),
-        snapshot: enumOf(SNAPSHOT),
-      },
-    },
-    install_command_copied: {
-      summary: "Some Copy buttons report the command’s target and language after a successful copy. They omit the copied text.",
-      props: {
-        install_target: NAME,
-        lang: NAME,
-      },
-    },
-    download_cta_clicked: {
-      summary: "A download or install call-to-action link was clicked: its placement and destination target.",
-      props: {
-        cta_location: NAME,
-        cta_target: NAME,
-      },
-    },
   },
 };
 
 export const TELEMETRY_CLIENTS: readonly TelemetryClient[] = [NATIVE_CLIENT, WEB_CLIENT];
-
-/** Events vapor.town records itself, about your account, keyed by the Vapor user id. */
-export const SERVER_TELEMETRY_EVENTS: readonly { readonly event: string; readonly summary: string }[] = [
-  { event: "account_created", summary: "A Vapor account was created." },
-  { event: "auth_signed_in", summary: "A sign-in completed, and whether it used a magic link, a passkey, or an app review code." },
-  { event: "trial_started", summary: "A Vapor Pro trial started." },
-  { event: "subscription_activated", summary: "A Vapor Pro subscription started, monthly or yearly." },
-  { event: "subscription_past_due", summary: "A Vapor Pro payment failed." },
-  { event: "subscription_canceled", summary: "A Vapor Pro subscription ended." },
-  { event: "account_deleted", summary: "A Vapor account was deleted." },
-  { event: "device_paired", summary: "A device was paired. Vapor records the kind as mac, ios, cli, linux, host, or other." },
-];
 
 /** Properties the proxy adds itself. */
 export const PROXY_ADDED_PROPS = ["$geoip_disable"] as const;
@@ -308,8 +253,5 @@ export function telemetryClientForApp(app: unknown): TelemetryClient | undefined
 export function allowedProps(client: TelemetryClient, event: string): ReadonlySet<string> | undefined {
   if (!Object.hasOwn(client.events, event)) return undefined;
   const spec = client.events[event]!;
-  if (event === "aicharts_action") {
-    return new Set(["app", "site_id", "$lib", "$process_person_profile", ...Object.keys(spec.props)]);
-  }
   return new Set([...Object.keys(client.common), ...Object.keys(spec.props)]);
 }

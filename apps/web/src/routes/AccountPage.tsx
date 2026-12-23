@@ -39,7 +39,7 @@ export async function read<T>(path: string, signal?: AbortSignal, headers?: Reco
   const timeout = AbortSignal.timeout(12_000);
   try {
     const response = await fetch(path, {
-      credentials: "same-origin", cache: "no-store", headers, signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      credentials: "same-origin", cache: "no-store", headers: headers ?? {}, signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     return response.ok ? await response.json() as T : undefined;
   } catch {

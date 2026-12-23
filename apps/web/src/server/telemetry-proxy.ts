@@ -278,7 +278,6 @@ export function sanitizeEvent(raw: unknown, nowMs: number = Date.now()): Sanitiz
   if (!isClientDistinctId(distinctRaw) || !distinctIdFitsClient(client.id, distinctRaw)) return null;
   const distinctId = distinctRaw;
   const identified = USER_ID_RE.test(distinctId);
-  if (event === "aicharts_action" && identified) return null;
 
   const properties: Record<string, JsonValue> = {};
   for (const name of allowed) {

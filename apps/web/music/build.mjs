@@ -37,7 +37,7 @@ async function loadMusicRoutesModule() {
     stdin: {
       contents: [
         "export * from '../src/music-studio-catalog.ts';",
-        "export { SETUP } from '../src/data/guide-setup.ts';",
+        "export { default as SETUP } from '../src/data/tool-guides.json';",
         "export { markedHarnessText } from '../src/lib/harness-names.ts';",
         "export { classifyProseColumns } from '../src/lib/table-columns.ts';",
       ].join("\n"),
