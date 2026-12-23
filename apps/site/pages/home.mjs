@@ -10,10 +10,10 @@ const files = ['light', 'dark'].map((theme) => new URL(`../terminal/54-${theme}.
 const capture = files.every((file) => existsSync(file)) && terminals([files.map((file) => readFileSync(file, 'utf8'))]);
 
 const ANSWERS = [
-  ['What Vapor approves', 'A fixed rule, or a model on one of your logins, allows routine requests, including pushes and deploys. Money, secrets, and large deletions wait for you. One switch leaves every request to you.'],
-  ['When a subscription runs out', 'The agent goes on with your next login, in the same conversation. If another client has to take over, it gets your request and the recent turns. With one subscription, it waits for the reset and then goes on.'],
+  ['Why Rex', '<a href="https://www.superlogical.com/rex">Rex</a> is a terminal for Mac, iPhone, and iPad from the makers of Ghostty. Vapor needs it to open a pane for each agent and bring it forward. Agents keep running when you disconnect.'],
+  ['When a subscription runs out', 'The same conversation goes on with your next login. If Codex has to take over from Claude Code, it gets your request and recent turns. With one login, work resumes after the reset.'],
+  ['What Vapor approves', 'Vapor allows <a href="/docs#reviews">routine requests</a> by itself, including pushes and deploys. Money, secrets, and large deletions wait for you.'],
   ['Missions for long work', 'Add @mission to a prompt. A manager starts agents, checks their work, and tries another way when one fails, until you stop it.'],
-  ['You can turn it off', 'Follow-ups, login changes, free resets, and summaries have a switch too. Vapor asks once at setup, and <code>vapor settings</code> changes them later.'],
 ];
 
 const styles = `
@@ -28,7 +28,7 @@ const styles = `
 .layers { margin: 40px 0 0; }
 .answers { display: grid; }
 .answers div { padding-top: 16px; border-top: 1px solid var(--line); } .answers h2 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; }
-.answers p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); text-wrap: pretty; } .answers code { white-space: nowrap; }
+.answers p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); text-wrap: pretty; } .switches { margin-top: 28px; }
 @container (min-width: 1130px) {
   .open h1 { font-size: calc(100cqi / 30.8); margin-bottom: 18px; white-space: nowrap; text-rendering: geometricPrecision; }
   .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 700px; } .layers { margin-top: 36px; }
@@ -70,13 +70,14 @@ export default {
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one screen</h1>
 <div class="two"><p class="sub">Vapor starts each agent in its own pane of the Rex terminal and shows you which ones need an answer. When a subscription runs out, the work goes on with the next.</p>
-<div class="get"><p class="note">First install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a>, the terminal that Vapor runs in. Then:</p>
+<div class="get"><p class="note">First install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a>. Then, on a Mac with Apple silicon or a Linux server:</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}</div>
-<p class="note">For Macs with Apple silicon, and for Linux servers that you open from a Mac.</p></div></div>
+<p class="note">Setup finds Claude Code, Codex, and Antigravity, or helps you install one.</p></div></div>
 ${layers}
 </div></section>
 <section class="page"><div class="answers${capture ? ' shown' : ''}">
 ${ANSWERS.map(([name, said]) => `<div><h2>${name}</h2><p>${said}</p></div>`).join('\n')}${capture ? `
 <figure class="capture" role="img" aria-label="Vapor’s screen in Rex, with made-up work"><pre class="screen">${capture.html[0]}</pre></figure>` : ''}
-</div></section>`,
+</div>
+<p class="note switches">Approvals, follow-ups, login changes, free resets, and summaries each have <a href="/docs#automatic">a switch</a>. Vapor asks once at setup.</p></section>`,
 };
