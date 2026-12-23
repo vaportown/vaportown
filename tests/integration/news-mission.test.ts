@@ -96,7 +96,7 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
 it("applies only the intended Mission, preserves unrelated fields and diagnoses an abandoned reservation", t => {
   const { home, before, calls, read, write, run } = fixture(t);
   const originalMissions = read();
-  for (const target of ["vision", "vaportown-vision", "buildlog"]) {
+  for (const target of ["vision", "vaportown-vision", "prompts", "buildlog", "vaportown-buildlog"]) {
     const rejected = run("setup", "--only", target, "--cwd", home);
     assert.notEqual(rejected.status, 0);
     assert.match(rejected.stderr, /No matching editorial Mission/);

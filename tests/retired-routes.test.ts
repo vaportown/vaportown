@@ -56,7 +56,6 @@ const IN_USE: Record<string, string> = {
   "/developers": "308 /docs",
   "/studio": "308 /docs",
   "/harness": "308 /",
-  "/buildlog": "308 https://github.com/vaportown/vapor/releases",
   "/cumulus": "308 https://github.com/vaportown/cumulus",
   "/vlint": "308 https://github.com/vaportown/vlint",
   "/vlint/": "308 https://github.com/vaportown/vlint",
@@ -76,6 +75,9 @@ const IN_USE: Record<string, string> = {
   "/docs/opencode-and-oh-my-opencode-setup-with-vapor": "308 /docs#opencode",
   "/workflows/review-a-change?rev=1": "410",
   "/models?model=a&vs=b": "410",
+  "/buildlog": "410",
+  "/buildlog/index.html": "410",
+  "/updates": "308 https://github.com/vaportown/vapor/releases",
   "/vision": "410",
   "/vision.md": "410",
   "/vision.json": "410",
@@ -109,7 +111,7 @@ describe("old addresses", () => {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 68, redirect: 58, gone: 260 });
+    assert.deepEqual(pages, { keep: 68, redirect: 57, gone: 261 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {
