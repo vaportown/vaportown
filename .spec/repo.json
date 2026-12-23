@@ -53,20 +53,6 @@
     {"name": "account", "path": ".github/workflows/deploy.yml", "reason": "the Cloudflare account, a sense the glossary keeps"},
     {"name": "account", "path": ".github/workflows/search-registration.yml", "reason": "the Google Cloud service account and project, a sense the glossary keeps"},
     {"name": "account", "path": ".github/workflows/search-lift.yml", "reason": "the Google Cloud service account and project, a sense the glossary keeps"},
-    {"name": "task", "path": "apps/web/music/**", "reason": "the music box's own title-naming job, unrelated to sessions"},
-    {"name": "task", "path": "apps/web/blog/news-cards.mjs", "reason": "The original Antigravity CLI task log article slug is the key for its illustration. It identifies an external file, independent of Vapor sessions."},
-    {"name": "task", "path": "apps/web/src/data/news-card-alt.ts", "reason": "The description is keyed by the published Antigravity CLI task log article slug. Changing the slug would break the link."},
-    {"name": "task", "path": "news/topics.json", "reason": "external benchmark and research briefs report third-party evaluation tasks (such as OSWorld and Mind2Web tasks), unrelated to Vapor sessions"},
-    {"name": "task", "path": "apps/web/src/data/news.generated.json", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
-    {"name": "task", "path": "apps/web/src/data/news-nav.ts", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
-    {"name": "task", "path": "apps/web/public/news.json", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
-    {"name": "task", "path": "apps/web/public/news.md", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
-    {"name": "task", "path": "apps/web/public/news/**", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
-    {"name": "account", "path": "news/topics.json", "reason": "News reports on accounts outside Vapor, including W3C, Google, Meta, Redis Cloud, GitHub Sponsors and Stripe Connect. The glossary keeps this meaning."},
-    {"name": "account", "path": "apps/web/src/data/news.generated.json", "reason": "This file repeats the external accounts in news/topics.json, including W3C, Google, Meta and Redis Cloud. The glossary keeps this meaning."},
-    {"name": "account", "path": "apps/web/src/data/news-nav.ts", "reason": "The generated summaries refer to W3C, Google, Meta and Redis Cloud accounts outside Vapor. The glossary keeps this meaning."},
-    {"name": "account", "path": "apps/web/public/news.json", "reason": "This file repeats the external accounts in news/topics.json, including W3C, Google, Meta and Redis Cloud. The glossary keeps this meaning."},
-    {"name": "account", "path": "apps/web/public/news.md", "reason": "The generated News index refers to W3C users, the Nu HTML Checker service account and the Redis Cloud login used to set up SAML. The glossary keeps accounts outside Vapor."},
-    {"name": "account", "path": "apps/web/public/news/**", "reason": "This file repeats the external accounts in news/topics.json, including W3C, Google, Meta and Redis Cloud. The glossary keeps this meaning."}
+    {"name": "task", "path": "apps/web/music/**", "reason": "the music box's own title-naming job, unrelated to sessions"}
   ]
 }

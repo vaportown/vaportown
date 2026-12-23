@@ -1,9 +1,8 @@
 /* Copyright 2026 XTE Industries LLC */
 /* SPDX-License-Identifier: FSL-1.1-MIT */
 
-/* The pages that need an app, and News without its script. Everything else comes from site.css. */
+/* The pages that need an app. Everything else comes from site.css. */
 [data-bare] :is(.head, .foot) { display: none; }
-.vn-text table { display: block; overflow-x: auto; }
 
 .app form { display: grid; gap: 10px; max-width: 420px; }
 .app label { font-weight: 700; font-size: 14px; }

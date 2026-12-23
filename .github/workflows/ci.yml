@@ -68,7 +68,7 @@ jobs:
             echo "formal=true" >> "$GITHUB_OUTPUT"
           fi
           DIFF="$(git diff --name-only "$BASE" "$HEAD")"
-          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/(site|web)/|packages/|news/|vlint\.|scripts/(navigation-assertions|news-journey|site-journey|music-transfer|serve-built-site)\.mjs$|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
+          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/(site|web)/|packages/|vlint\.|scripts/(navigation-assertions|site-journey|music-transfer|serve-built-site)\.mjs$|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -180,8 +180,6 @@ jobs:
         run: npx --no-install playwright-core install chromium
       - name: Install Vapor, send a message, and sign in
         run: node scripts/serve-built-site.mjs -- node scripts/site-journey.mjs
-      - name: Read Vapor News
-        run: VLINT_WALK_DIR="$PICTURES/news" node scripts/serve-built-site.mjs -- node scripts/news-journey.mjs
       - name: Verify app downloads and private collection recovery
         run: VLINT_WALK_DIR="$PICTURES/spaces" npm run test:spaces
       - name: Watch the water on the home page

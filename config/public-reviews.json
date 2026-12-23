@@ -173,12 +173,6 @@
     "evidence": "Vapor Music 2.17.0 at 957ff9e. The mix edit suite covered stereo repeats and cuts across render sizes. The dual-deck checker accepted 13 captured traces and rejected guard mutations.",
     "fingerprint": "13f228847bca0add8b35447cdaf41b80a5986880408a528c52c1ab5230205bd4"
   },
-  "news.provenance": {
-    "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The 44 stories keep the words, sources, and dates of main. Only the frame, the menu, and the punctuation around the byline changed. The News check passed on the new build and noticed each of 100 altered copies: links in HTML and Markdown, reviewers, citations, dates, bylines, pictures, the JSON feed, both RSS addresses, the sitemap, and cards. The feeds equal the live ones except for the local origin. The walk read-vapor-news searched the archive and read stories, their documents, and section bookmarks on narrow and wide screens (GitHub run 51369911902).",
-    "fingerprint": "13e34bcd260ec4f0d8d9584dddecdd6bc251b537127891624ac3c6334b01e8a4"
-  },
   "site.app-recovery": {
     "assessment": "supported",
     "date": "2026-12-23",

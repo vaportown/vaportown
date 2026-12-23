@@ -14,4 +14,3 @@ export * from "./session-views.js";
 export * from "./browser-view.js";
 export * from "./portable-app.js";
 export * from "./spaces.js";
-export * from "./news.js";

@@ -32,10 +32,8 @@ export const pins = {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "957ff9e9be34434205fb8baaf1c52b8fc4cee52a",
   },
-  // The News schedule is a promise about how this release wakes a Mission.
-  vapor: { tag: "v0.7.44", commit: "05fb627e9205c6ab5ae740d18a87c9f583998531" },
 };
-export const sourceRepos = { "music-guide": "vapor-music", music: "vapor-music", vapor: "vapor" };
+export const sourceRepos = { "music-guide": "vapor-music", music: "vapor-music" };
 const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
 export function verifyRelease({ commit, tag, version }) {

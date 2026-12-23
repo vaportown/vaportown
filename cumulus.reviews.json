@@ -173,30 +173,6 @@
     "evidence": "Reran tests/pbt/music-scenes-pbt.test.ts on vapor-music 2.15.1; the roll test and the last-beat test passed, and the skill and language guide carried the build2, chop6, brake, and cut wording. By hand at 120 BPM, into:build2 on a four-bar scene added 28 snare hits from 4.0 to 7.94 seconds of the 8 seconds. On a one-bar piano with hall and echo sends rendered at 12 kHz, the piano stem and the shared returns matched the unedited take for all 18,000 frames before the last beat on both channels under each edit. With chop6, the 800 frames compared in each of six consecutive 1,000-frame slices equaled the first slice; with brake, frame 21,000 held the unedited frame 20,250 and the stems were zero after the beat ended. With cut, the stems first differed at frame 20,977 and were exactly zero from frame 21,000, and the mastered mix stayed below 0.000001 after frame 22,000 where the unedited mix peaked at 0.46 on the left and 0.30 on the right.",
     "fingerprint": "98c08b46a93d44d579bc94d6e9e6d9d7b590aafc204e2af80b6d49697b2d905c"
   },
-  "news.provenance": {
-    "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The 44 stories keep the words, sources, and dates of main. Only the frame, the menu, and the punctuation around the byline changed. The News check passed on the new build and noticed each of 100 altered copies: links in HTML and Markdown, reviewers, citations, dates, bylines, pictures, the JSON feed, both RSS addresses, the sitemap, and cards. The feeds equal the live ones except for the local origin. The walk read-vapor-news searched the archive and read stories, their documents, and section bookmarks on narrow and wide screens (GitHub run 51369911902).",
-    "fingerprint": "3ba7c70173ede494a3215da138b8769a7dad05f6ece9014364341ca15126ded2"
-  },
-  "news.recovery": {
-    "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The program that collects and recovers News equals main; the watched guide passages lost only the commands of deleted pages. The quota tests finish a private proposal during an outage without granting a review or repeating the collection, and the archive stays unchanged (GitHub run 51369844486).",
-    "fingerprint": "021b0c1c73112449b060a62d2fa9c827eb8eb09d41c229912fcdefd10e336cb6"
-  },
-  "news.research": {
-    "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared product, release and action seeds with the public documents and the live market response. Exact matches retained estimates. Absent terms stayed unknown. PBT and seeded tests distinguished another country, a zero, and a missing estimate. Verified a News-filtered Web snapshot, page totals, separate provisional dates, and inspection results. Synthetic tests covered quiet days, failed requests, duplicate checks, and both inspection milestones. Only the private state directory holds the results.",
-    "fingerprint": "624f339719b550a4a4a1cc3e82ab3167325906a984d98cb1a3aee7db74b2db65"
-  },
-  "news.schedule": {
-    "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The buildlog Mission left scripts/missions-editorial.mjs. The interval, wake, status, and setup of the News Mission are unchanged. All six tests in news-mission.test.ts pass with a recording substitute for vapor. next news prints 1798069500, which is 23:45 UTC on December 23, 2026.",
-    "fingerprint": "a7a76c7ea6a1f8cb154e3a5e0a1c21f224ed0f78d857797e1c433c3d91ee7be1"
-  },
   "site.app-recovery": {
     "assessment": "supported",
     "date": "2026-12-23",

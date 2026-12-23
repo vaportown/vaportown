@@ -12,11 +12,8 @@
 //   full         true when the body sets its own widths. Otherwise it sits in the text column
 //   listed       false keeps the page out of the site map and asks search engines to skip it
 //
-// The Worker's own pages, News and the pages behind a sign-in, use the same frame and may add:
+// The pages behind a sign-in use the same frame and may add:
 //
-//   tab          the whole tab title, where ' · Vapor' would be wrong
-//   type         what a shared link says the page is: 'article' for a News story
-//   image        the address of the picture in a shared link
 //   more         HTML at the end of the head
 //
 // Keep this file free of Node's modules, because the Worker uses it too.
@@ -53,9 +50,9 @@ const FOOT = [['Docs', '/docs'], ['Vapor Browser', '/browser'], ['Enterprise', '
 const AHREFS = '<meta name="ahrefs-site-verification" content="0b2f1724647b28877981e5fc6c95941684105959e8d6a489d5a1b71fb3656b2c">';
 const links = (list, here) => list.map(([name, to]) => `<a href="${to}"${to === here ? ' aria-current="page"' : ''}>${name}</a>`).join('\n');
 
-export function layout({ path, title, description, body, styles, script, full = false, listed = true, tab, type = 'website', image = '/og/vapor.jpg', more = '' }) {
+export function layout({ path, title, description, body, styles, script, full = false, listed = true, more = '' }) {
   const address = SITE + path;
-  const name = tab ?? (path === '/' ? title : `${title} · Vapor`);
+  const name = path === '/' ? title : `${title} · Vapor`;
   // Only the head is tidied. A blank line in the body may be part of a code sample.
   const head = `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,8 +65,8 @@ ${listed ? `<link rel="canonical" href="${address}">` : '<meta name="robots" con
 <meta property="og:title" content="${escape(name)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${address}">
-<meta property="og:type" content="${type}">
-<meta property="og:image" content="${SITE}${image}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="${SITE}/og/vapor.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/mono-1.woff2" as="font" type="font/woff2" crossorigin>

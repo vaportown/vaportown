@@ -2,43 +2,26 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { createRootRoute, createRoute, createRouter, Outlet, useRouterState, type RouteComponent } from "@tanstack/react-router";
-import { Suspense, useEffect, useLayoutEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { trackPageView } from "./lib/analytics";
-import { showPage } from "./lib/initial-page";
 import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
-
-// The first page replaces the static text once it has something to show.
-function FirstPage() {
-  useLayoutEffect(showPage, []);
-  return null;
-}
 
 function Root() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => trackPageView(pathname), [pathname]);
-  return (
-    <Suspense fallback={null}>
-      <Outlet />
-      <FirstPage />
-    </Suspense>
-  );
+  return <Suspense fallback={null}><Outlet /></Suspense>;
 }
 
 const root = createRootRoute({ component: Root });
 const route = <const Path extends string>(path: Path, component: RouteComponent) =>
   createRoute({ getParentRoute: () => root, path, component });
 
-const news = () => import("./routes/NewsPage");
-const NewsIndex = lazyWithRetry(async () => ({ default: (await news()).NewsIndexPage }), "NewsIndexPage");
-const NewsStory = lazyWithRetry(async () => ({ default: (await news()).NewsTopicPage }), "NewsTopicPage");
 const Account = lazyWithRetry(async () => ({ default: (await import("./routes/AccountPage")).AccountPage }), "AccountPage");
 const Auth = lazyWithRetry(async () => ({ default: (await import("./routes/AuthPage")).AuthPage }), "AuthPage");
 const Device = lazyWithRetry(async () => ({ default: (await import("./routes/DevicePage")).DevicePage }), "DevicePage");
 
 export const router = createRouter({
   routeTree: root.addChildren([
-    route("/news", NewsIndex),
-    route("/news/$slug", NewsStory),
     route("/account", Account),
     route("/auth", Auth),
     route("/auth/verify", Auth),

@@ -26,11 +26,11 @@ const MUSIC_STUDIO_PATHS = [
 ].map((slug) => `/music/${slug}`);
 
 const STATIC_SITE_PATHS = new Set([
-  "/", "/account", "/app", "/auth", "/auth/verify", "/browser", "/device", "/docs", "/news", "/pricing", "/privacy",
+  "/", "/account", "/app", "/auth", "/auth/verify", "/browser", "/device", "/docs", "/pricing", "/privacy",
   "/music", "/music/docs", "/music/transfer", "/music/legacy", ...MUSIC_STUDIO_PATHS,
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
-const SLUG_PREFIXES = ["/docs/", "/news/"];
+const SLUG_PREFIXES = ["/docs/"];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**

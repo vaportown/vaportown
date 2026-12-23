@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// What vapor.town answers at each address since it shrank from 386 pages to five and News.
+// What vapor.town answers at each address since it shrank from 386 pages to five.
 // `keep` leaves the request to the rest of the Worker, so an address with no file there still gets 404.
 // A redirect goes only to a page that answers the same question. Nothing here copies the request into an answer.
 
@@ -32,7 +32,6 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
   [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
   [/^\/spaces\/?$/, KEEP],
-  [/^\/news(\.json|\/.*)?$/, KEEP], // published every day
   [/^\/music(\/.*)?$/, KEEP],
   [/^\/music-(updates\.json|assets\/.*)$/, KEEP],
   [/^\/models\/terminal-bench\.json$/, KEEP], // the CLI reads it
@@ -71,8 +70,8 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/(npc|world)(\/.*)?$/i, to("https://npc.ing")],
   // Removed.
   [/^\/workflows(\/.*)?$/i, gone("/workflows-ended")],
-  [/^\/(vision|buildlog|prompts)\.json$/i, gone()],
-  [/^\/(vocab|prompts|vision|templates|directory|forum|tools|models|compare|blog|docs|lab|systems)(\/.*)?$/i, gone()],
+  [/^\/(vision|buildlog|prompts|news)\.json$/i, gone()],
+  [/^\/(vocab|prompts|vision|templates|directory|forum|tools|models|compare|blog|docs|lab|systems|news)(\/.*)?$/i, gone()],
   // The pages that say so, asked for by name.
   [/^\/(removed|workflows-ended)(\.html)?$/, gone()],
   [/^\/404(\.html)?$/, MISSING],

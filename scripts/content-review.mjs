@@ -80,8 +80,6 @@ export function extractHtml(html, onMarkdown) {
   return lines;
 }
 
-// The site exports HTML fragments as CDATA in RSS and Atom. Parse the XML
-// first so escaped markup and split CDATA sections resolve to the same text.
 function fields(xml, tags, emit) {
   const parser = new SaxesParser();
   let current;
@@ -99,15 +97,6 @@ function fields(xml, tags, emit) {
   parser.write(xml).close();
 }
 
-function feed(xml) {
-  const lines = [];
-  fields(xml, ["title", "subtitle", "description", "summary", "content:encoded", "content"], (name, text) => {
-    if (name === "content:encoded" || name === "content") lines.push(...extractHtml(text));
-    else lines.push(text);
-  });
-  return lines;
-}
-
 export function sitemapFiles(xml, build) {
   const names = new Set();
   fields(xml, ["loc"], (_, text) => {
@@ -115,7 +104,7 @@ export function sitemapFiles(xml, build) {
     assert.equal(url.origin, "https://vapor.town");
     assert.ok(!url.search && !url.hash && !url.username && !url.password, "Unexpected sitemap URL");
     const path = url.pathname.slice(1);
-    // A small page is one file. News and Music have a folder for each address.
+    // A small page is one file. Music has a folder for each address.
     names.add(/\.(?:html|md|xml|txt)$/.test(path) ? path
       : existsSync(join(build, path + ".html")) ? path + ".html" : join(path, "index.html"));
   });
@@ -123,25 +112,11 @@ export function sitemapFiles(xml, build) {
   return names;
 }
 
-// newsFiles writes one field or list member per line. Keep the list name
-// beside each value so a platform in an entity list doesn't look like the
-// standalone line in the Cumulus example. Preserve the feed's line numbers.
-function* newsFields(lines) {
-  let list = "";
-  for (const [index, line] of lines.entries()) {
-    const field = line.trim();
-    if (field.endsWith('": [')) list = field.slice(0, -3);
-    else if (field === "{" || field.startsWith("]")) list = "";
-    else if (field.startsWith('"')) yield [index, list ? list + "[] " + field : field];
-  }
-}
-
 export function passages(document, source, onMarkdown) {
   const lines = document.endsWith(".html") ? extractHtml(source, onMarkdown)
-    : document.endsWith(".xml") ? feed(source) : source.split(/\r?\n/);
+    : source.split(/\r?\n/);
   const result = [];
-  const fields = document === "news.json" ? newsFields(lines) : lines.entries();
-  for (const [index, raw] of fields) {
+  for (const [index, raw] of lines.entries()) {
     // Cumulus also recognizes the Unicode next-line and record separators.
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;
@@ -229,7 +204,7 @@ export function reviewPath(document) {
   return document.replace(/^(music-assets\/\d+\.\d+\.\d+)-[a-f0-9]{16}\//, "$1/") + ".txt";
 }
 
-const otherText = ["llms.txt", "llms-full.txt", "news.json", "news/feed.xml", "news/rss.xml"];
+const otherText = ["llms.txt", "llms-full.txt"];
 
 export function stagePublicText(build, out, config, required, visitSource) {
   const files = new Map();
@@ -384,8 +359,6 @@ export async function review(binary, repos) {
   const bindings = Object.entries(repos).flatMap(([name, dir]) => ["--repo", name + "=" + dir]);
   process.stdout.write(run(root, "test", ...bindings));
   run(root, "check", "--require-reviews", "--summary", ...bindings);
-  const { verifyNews } = await import("./content-news.mjs");
-  verifyNews(root, build);
   verifyMusicExamples(build, repos.music);
   const temp = mkdtempSync(join(dist, "cumulus-"));
   try {
@@ -532,13 +505,13 @@ Run --both record-batch DIRECTORY to get both proposed review files in a new dir
 npm run content:review -- --pinned test
 npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates
 npm run --silent content:review -- --candidate coverage --against ../previous --candidates --json
-npm run --silent content:review -- probe news/topics.json --stdin --json
+npm run --silent content:review -- probe apps/web/spaces/index.html --stdin --json
 npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json
 npm run content:review -- references https://strudel.cc/learn/mini-notation/ --summary
 npm run content:review -- references --in music --registry-only
 npm run --silent content:review -- --published references --graph --json
 npm run content:review -- --pinned --candidate check --summary
-npm run content:review -- --pinned --candidate explain news.provenance
+npm run content:review -- --pinned --candidate explain site.app-recovery
 npm run --silent content:review -- --pinned --published prepare
 
 Use cumulus --help for query arguments. Read the evidence before recording a decision.`;

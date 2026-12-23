@@ -13,9 +13,9 @@ const paid = {
   "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
 };
 
-/** A page counts as ready when its own heading stands there and the static copy of an app page has left. */
+/** A page counts as ready when its own heading stands there. */
 const pages = (states: Record<string, string | StateSpec>): Config["states"] => Object.fromEntries(
-  Object.entries(states).map(([name, state]) => [name, { ready: "main:not(:has([data-static])) h1", ...(typeof state === "string" ? { url: state } : state) }]),
+  Object.entries(states).map(([name, state]) => [name, { ready: "main h1", ...(typeof state === "string" ? { url: state } : state) }]),
 );
 
 export default defineConfig({
@@ -31,8 +31,6 @@ export default defineConfig({
     "not-found": { url: "/no-such-page", status: 404 },
     removed: { url: "/compare/an-old-page", status: 410 },
     "workflows-ended": { url: "/workflows", status: 410 },
-    news: "/news",
-    "news-story": "/news/gravity-linux-m4-macs-vulkan-1-4",
     account: "/account",
     "account-paid": { url: "/account", ready: ".rows", world: { replies: paid } },
     auth: "/auth",
@@ -42,8 +40,6 @@ export default defineConfig({
     "home-plain": { url: "/", javascript: false, ready: "main h1" },
     "docs-plain": { url: "/docs", javascript: false, ready: "main h1" },
     "pricing-plain": { url: "/pricing", javascript: false, ready: "main h1" },
-    "news-plain": { url: "/news", javascript: false, ready: "main h1" },
-    "news-story-plain": { url: "/news/gravity-linux-m4-macs-vulkan-1-4", javascript: false, ready: "main h1" },
-    music: { url: "/music", ready: "main h1" },
+    music: "/music",
   }),
 });

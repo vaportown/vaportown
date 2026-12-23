@@ -146,13 +146,6 @@
   "site.app-recovery": [
     "spaces/index.html"
   ],
-  "news.provenance": [
-    "news/index.html",
-    "news.md",
-    "news.json",
-    "news/rss.xml",
-    "news/feed.xml"
-  ],
   "music.library": [
     "music/index.html",
     "music/docs/index.html"

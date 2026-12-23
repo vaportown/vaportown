@@ -14,7 +14,7 @@ const fixed = [
   ["account-deletion-dst", "music-dj-session", "paired-notifications"],
   ["browser-view", "music-hook", "paired-session-views"],
   ["enterprise-booking-dst", "music-library", "relay-model"],
-  ["iphone-beta", "news-posts", "relay-dst"],
+  ["iphone-beta", "relay-dst"],
 ].map(group => group.map(name => name + ".test.ts"));
 
 export function plan(files: string[], shard: string | undefined, groups = fixed) {
