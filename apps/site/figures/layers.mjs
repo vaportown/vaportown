@@ -1,8 +1,8 @@
 // The picture on the home page: your screen, your agents, and your logins, one above the other.
 //
 // Each agent has a column: its row on the screen, its pane, and the login that it uses. Gray lines join them in the gaps.
-// The first login is used up, so one line bends to the next login, and only that line has a color. On a phone the layers
-// are three steps, and the lines run from left to right. Everything on the pale tint is Vapor, and Vapor is the only bold
+// The first login is used up, so one line bends and joins the line to the next login, and only that line has a color. On a
+// phone the layers are three steps, and the lines run from left to right. Everything on the pale tint is Vapor, and Vapor is the only bold
 // word. The white boxes are what you know.
 
 const AGENTS = [
@@ -70,7 +70,7 @@ export const styles = `
 .login { position: relative; z-index: 0; padding: 7px 0 7px var(--edge); border-radius: 4px; overflow: hidden; background: var(--box); line-height: 19px; } .login b, .login span { display: block; }
 .login i { position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--left); background: color-mix(in srgb, var(--hue) 26%, transparent); }
 .line { position: relative; } .line i { position: absolute; border: 0 solid var(--hue); } .line span { position: absolute; line-height: 17px; }
-.l1::before, .l1::after { background: var(--hue); } .l1::after { content: ''; position: absolute; } .turn, .on, .l1::after { clip-path: inset(-3px); }
+.l1 { z-index: 1; } .l1::before, .l1::after { background: var(--hue); } .l1::after { content: ''; position: absolute; } .turn, .on, .l1::after { clip-path: inset(-3px); }
 
 /* Columns: the screen and the panes share one window, and the lines run down. */
 @container (min-width: 700px) {
@@ -81,8 +81,8 @@ export const styles = `
   .line::before { top: 0; bottom: 0; } .l1::before { width: 3px; clip-path: inset(-3px -3px calc(100% - 30px)); }
   .line .old { left: calc(var(--edge) + 3px); top: 42px; bottom: 0; border-left: 2px dashed var(--soft); opacity: .5; }
   .line .turn { left: calc(var(--edge) + 3px); top: 18px; width: 50%; height: 24px; border-width: 0 0 3px 3px; border-radius: 0 0 0 10px; }
-  .line .on { left: calc(var(--edge) + 50%); right: calc(8px - var(--gap) - var(--edge)); top: 39px; height: 14px; border-width: 3px 3px 0 0; border-radius: 0 10px 0 0; }
-  .l1::after { right: calc(8px - var(--gap) - var(--edge)); top: 52px; bottom: 0; width: 3px; }
+  .line .on { left: calc(var(--edge) + 50%); right: calc(-6px - var(--gap) - var(--edge)); top: 39px; height: 14px; border-width: 3px 3px 0 0; border-radius: 0 10px 0 0; }
+  .l1::after { right: calc(-6px - var(--gap) - var(--edge)); top: 52px; bottom: 0; width: 3px; }
   .line span { left: calc(var(--edge) + 18px); top: 49px; }
   .login { grid-row: 2; } .g2 { grid-column: 2; } .g3, .g4 { grid-column: 3; } .g5, .g6 { grid-column: 4; } .g4, .g6 { grid-row: 3; }
   .pool .act { grid-row: 3; grid-column: 1 / 3; align-self: center; padding: 0 var(--edge); }
@@ -111,7 +111,7 @@ export const styles = `
   .line::before { left: 0; right: 0; top: 21px; width: auto; height: 2px; } .l1::before { height: 3px; clip-path: inset(-3px calc(100% - 10px) -3px -3px); } .l1::after, .line span { display: none; }
   .line .old { left: 20px; right: 0; top: 21px; border-top: 2px dashed var(--soft); opacity: .5; }
   .line .turn { left: 0; width: 18px; top: 21px; height: 27px; border-width: 3px 3px 0 0; border-radius: 0 9px 0 0; }
-  .line .on { left: 15px; right: 0; top: 46px; height: 15px; border-width: 0 0 3px 3px; border-radius: 0 0 0 9px; }
+  .line .on { left: 15px; right: 0; top: 46px; height: 28px; border-width: 0 0 3px 3px; border-radius: 0 0 0 9px; }
   .pool .act { grid-column: 3; grid-row: 7; padding: 4px 0 0 12px; line-height: 18px; }
 }
 @container (min-width: 700px) and (max-width: 1215px) { .tile { padding-right: 12px; } }
