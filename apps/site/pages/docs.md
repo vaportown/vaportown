@@ -46,7 +46,7 @@ Then:
 
 3. Press Enter to add the logins it found, or pick a client to sign in to. This starts a small background service, which runs while you are logged in to the computer.
 
-4. Vapor lists how strong a model it starts with, and [what it does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
+4. Choose the model quality, and read [what Vapor does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
 
 5. Type a prompt and press Enter.
 
@@ -64,7 +64,7 @@ Fix the flaky upload test
 
 The agent starts in its own pane, and you stay at the prompt. When a line below the prompt says “Started”, press Enter to go there.
 
-At first, the heading names the strongest model of a client that you have, at its highest effort. If you use Claude, that is Opus at max. You can [change that to medium](#automatic) for every client.
+At first, the heading names the strongest model of a client that you have, at its highest effort. If you use Claude, that is Opus at max. The [model quality](#automatic) “Balanced” changes that to medium.
 
 The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
@@ -228,7 +228,7 @@ vapor settings claim-resets off
 | `summarize-sessions` | Has Claude write titles and chapters, for at most 20 cents a day at API prices. If no Claude login can, Codex or Antigravity does, once you accept that on the screen. Off, search covers titles. |
 | `renew-sign-ins` | Renews a Claude sign-in about a week before it ends, on a Mac with [Vapor Browser](/browser). |
 
-New sessions start with each client’s strongest model at its highest effort. To make your limits last longer, start them at medium effort:
+Model quality is “Best” at first: new sessions start with each client’s strongest model at its highest effort. To make your limits last longer, change it to “Balanced”, which starts them at medium effort:
 
 ```sh
 vapor settings model-quality balanced
