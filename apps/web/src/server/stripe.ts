@@ -782,7 +782,6 @@ export async function getOrCreateCheckout(opts: {
     const history = await emailHadStripeSubscription({ secretKey: opts.secretKey, email: opts.email, fetchImpl: opts.fetchImpl });
     if (history.ok) {
       trial = !history.hadSubscription;
-      rememberTrialHistory(await emailKey(opts.email), history.hadSubscription, opts.nowMs);
     } else {
       // Never block a payment on the trial check: without a known history, check out with no trial.
       console.warn(JSON.stringify({ event: "stripe_trial_history_unavailable", status: history.error.status }));
