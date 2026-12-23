@@ -63,7 +63,7 @@ Claude  Opus  high       /src/api
 
 The agent starts in its own pane, and you stay at the prompt. While the line says “Enter opens it”, press Enter to go there.
 
-At first, the line names Claude’s Opus, or the first model of a client that you have. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
+At first, the line names Claude’s Opus, or a model of another client if you don’t use Claude. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
 ### Choose the model, effort, and folder
 
@@ -85,7 +85,7 @@ You can also type names in the prompt:
 
 One letter is enough for most models: `@s` is Sol. Other text after `@`, such as `@src/main.rs`, stays in the prompt.
 
-| Client | Models, default first |
+| Client | Models |
 | --- | --- |
 | Claude Code | Opus, Fable, Sonnet |
 | Codex | Sol, Astra, Terra |
@@ -219,7 +219,7 @@ vapor settings claim-resets off
 | `approve-permissions` | Allows [routine requests](#reviews), and says yes when a client asks whether you trust the session’s folder. |
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
-| `other-clients` | Moves it to another client if no login of its own client has room. |
+| `other-clients` | Moves it to another client if no login of its own client has room, unless you reopened the session. |
 | `summarize-sessions` | Has Claude Sonnet write titles and chapters on your Claude login, for at most 20 cents a day at API prices. Off, search covers titles. |
 | `renew-sign-ins` | Renews a Claude sign-in in its last three days, on a Mac with [Vapor Browser](/browser). |
 
