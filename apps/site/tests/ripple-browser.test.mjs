@@ -196,7 +196,8 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
         const picture = (await page.screenshot({ fullPage: true })).toString('base64');
         const shown = await page.evaluate(reread, { lines, picture });
         for (const [i, line] of lines.entries()) {
-          if (line === worst) assert.ok(Math.abs(shown[i] - line.least) < 0.15, `${shown[i]} on the page, ${line.least} in the scan`);
+          // The scan also reads the pixels around a line, so it is up to 0.17 stricter. A page without water is off by 0.59 or more.
+          if (line === worst) assert.ok(Math.abs(shown[i] - line.least) < 0.3, `${shown[i]} on the page, ${line.least} in the scan`);
           all.push({ ...line, width, least: Math.min(line.least, shown[i]) });
         }
         assert.deepEqual(page.problems, []);
