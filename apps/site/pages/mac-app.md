@@ -20,7 +20,7 @@ Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The Mac and 
 | Automatic choice of model | Pick the model in the [list](/docs#prompt), or type its name. |
 | Search in old prompts and pictures | Search covers titles and summaries. |
 | Sync, sharing, Links, Files, notes, voice input, and plugins | Nothing takes their place. |
-| Commands that your scripts use | The [release notes](https://github.com/vaportown/vapor/releases/tag/v0.8.0) list the ones that are gone. |
+| Commands that your scripts use | An old command says what to use instead, or that it is gone. The [changelog](https://github.com/vaportown/vapor/blob/v0.8.0/CHANGELOG.md#what-is-gone) says what left. |
 
 ## Before you update {#export}
 

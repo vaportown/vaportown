@@ -57,20 +57,20 @@ Vapor also asks whether Cmd+J should open it from any pane.
 Describe the work and press Enter. The heading above the prompt says what Enter will use: the client, model, and effort, and then the login, with what it has left and how long that lasts. The folder stands below:
 
 ```text
-Claude · Opus · max     ann 62% ~2d
+Claude · Opus 5.6 · max  ann 62% ~2d
 Fix the flaky upload test
 ~/src/api
 ```
 
 The agent starts in its own pane, and you stay at the prompt. When a line below the prompt says “Started”, press Enter to go there.
 
-At first, the heading names the strongest model of a client that you have, at its highest effort. If you use Claude, that is Opus at max. To start at medium effort, run `vapor settings model-quality balanced`.
+At first, the heading names the strongest model of a client that you have, at its highest effort. If you use Claude, that is Opus at max. You can [change that to medium](#automatic) for every client.
 
 The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
 ### Choose the model, effort, and folder
 
-Press Tab for a list of every client, model, and effort level. Move with the arrow keys, and press Enter to start. Ctrl+S makes a choice your default.
+Press Tab for a list of every client, model, and effort level. Move with the arrow keys, and press Enter to start. A choice counts for one start, and Ctrl+S makes it your default.
 
 You can also type names in the prompt:
 
@@ -87,7 +87,7 @@ You can also type names in the prompt:
 | `@mission` | Your text as the brief of a [mission](#missions) |
 | `@` | One of your last choices |
 
-One letter is enough for most models: `@s` is Sol. Other text after `@`, such as `@src/main.rs`, stays in the prompt.
+One letter and Tab are enough for most models: `@s` is Sol. Other text after `@`, such as `@src/main.rs`, stays in the prompt.
 
 | Client | Models |
 | --- | --- |
@@ -100,7 +100,7 @@ A new session starts with the model you chose, never another. If only an older r
 
 ### Start one in this pane
 
-To run a client in the pane you are in, name it. Anything after the name goes to the client:
+To run a client in the pane you are in, name it. The client’s own options go after the name:
 
 ```sh
 vapor claude --model opus
@@ -115,12 +115,12 @@ vapor claude --model opus
 | Enter | Start an agent, send an answer, or open a row |
 | Shift+Enter | Add a line. Alt+Enter and Ctrl+J do the same. |
 | Tab | Open or close the list of models. On a request, go to the next answer. |
-| Shift+Tab | Raise the effort one level |
+| Shift+Tab | Raise the effort one level. After the highest, it starts over. |
 | Up | On an empty prompt, bring back an earlier one |
 | Arrow keys | Move between rows, and change the model or the answer |
 | Esc | Close what is open, or go back to the prompt |
 | Ctrl+F | Find a session |
-| Ctrl+G | Write the prompt in `$EDITOR` |
+| Ctrl+G | Write the prompt in `$VISUAL` or `$EDITOR` |
 | Ctrl+S | Make this choice the default |
 | Ctrl+C | Clear the prompt. On an empty prompt, press it twice to quit. |
 
@@ -142,7 +142,7 @@ When an agent needs you, its request appears under the prompt with the answers y
 
 Press Down to reach the request, Left or Right to pick an answer, and Enter to send it.
 
-Later, or the letter L, moves the request behind the others. Open goes to the agent’s pane, which is also where you handle sign-ins, errors, and prompts that Vapor can’t read. The heading counts everything that waits, such as “Needs you · 4”. Down leads from one request to the next.
+Later, or the letter L, moves the request behind the others. Open goes to the agent’s pane, which is also where you handle errors and prompts that Vapor can’t read. A sign-in has an answer that opens it. The heading counts everything that waits, such as “Needs you · 4”. Down leads from one request to the next.
 
 A long command or a change to files shows its answers after you have seen all of it. If the request changed, or someone answered first, Vapor sends nothing and says so.
 
@@ -176,7 +176,7 @@ A mission is work that goes on until you stop it. Write the brief, name `@missio
 @mission keep the tests green
 ```
 
-A chat opens, and a manager takes over. It picks models, starts sessions, and checks their work. In a Git repository, each session gets its own branch, and is told to merge nothing unless your brief or the repository’s rules ask for it. To change anything, say it in the chat, such as “check every day at 9” or “stop after the release”.
+A chat opens, and a manager takes over. It picks models, starts sessions, and checks their work. In a Git repository, each session gets its own branch. The manager is told to merge nothing unless your brief or the repository’s rules ask for it. To change anything, say it in the chat, such as “check every day at 9” or “stop after the release”.
 
 A mission’s questions join the others under your prompt, and the rest of its work goes on while you decide.
 
@@ -210,7 +210,7 @@ vapor trail fuel
 
 ## What Vapor does by itself {#automatic}
 
-All of this is on until you turn it off. Open “Settings” under Usage, or name the setting:
+All of this is on until you turn it off. Only summaries wait until you press Enter on “Keep these”. To change something, open “Settings” under Usage, or name the setting:
 
 ```sh
 vapor settings claim-resets off
@@ -220,7 +220,7 @@ vapor settings claim-resets off
 
 | Setting | What Vapor does |
 | --- | --- |
-| `claim-resets` | Uses a free reset right before a limit stops you or the offer ends. For Claude, this needs a Mac with [Vapor Browser](/browser). |
+| `claim-resets` | Uses a free reset when a limit stops you. For Claude, it does so right before the limit or before the offer ends, and needs a Mac with [Vapor Browser](/browser). |
 | `approve-permissions` | Allows [routine requests](#reviews), and says yes when a client asks whether you trust the session’s folder. |
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
@@ -264,7 +264,7 @@ vapor harness login claude
 
 It opens the client’s own sign-in. Antigravity keeps one login at a time on a computer, and the command says so before it replaces one.
 
-Each Claude or Codex login that you add has its own folder in `~/.config/vapor/profiles`. Your settings in `~/.claude` or `~/.codex`, such as permission rules and hooks, don’t apply there.
+Each Claude or Codex login that you add has its own folder in `~/.config/vapor/profiles`. It uses the instructions and tools of your first login, such as permission rules, hooks, and skills. If a login has instructions of its own, Vapor asks before it replaces them.
 
 | Command | What it does |
 | --- | --- |
@@ -291,7 +291,7 @@ After that, OpenCode has its own row in the list of models. A `$` marks the ones
 | Command | What it does |
 | --- | --- |
 | `vapor opencode login` | Connect OpenRouter |
-| `vapor opencode models` | List the models you can use |
+| `vapor opencode models` | List suggested models. Add `--all` for every one you can use. |
 | `vapor opencode budget 5` | Stop at about $5 a week, counted from Monday 00:00 UTC |
 | `vapor opencode usage` | Show what you spent |
 | `vapor opencode --local` | Use a local model |
