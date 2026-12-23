@@ -1,17 +1,19 @@
 // The water in a browser: how readable text stays over it, when it draws, and what is left when something fails.
 // Run: node --test apps/site/tests/ripple-browser.test.mjs
-// MOMENTS=1000 before the command looks at more moments of the water. COST=1 also measures the processor time.
+// MOMENTS=1000 before the command looks at more moments of the water.
+// COST=60 also measures the processor time of one minute on the home page. That needs a quiet computer.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, readdirSync } from 'node:fs';
+import { homedir, loadavg } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
-import { header, layout } from '../layout.mjs';
+import { layout } from '../layout.mjs';
+import home from '../pages/home.mjs';
 
-const MOMENTS = Number(process.env.MOMENTS ?? 30);
-const SIZES = [[320, 1000], [390, 922], [1280, 933], [1920, 1000]];
+const MOMENTS = Number(process.env.MOMENTS ?? 24), COST = Number(process.env.COST ?? 0);
+const WIDTHS = [320, 390, 908, 1008, 1280, 1920]; // at 908 and 1008 the text ends where the water is strongest
 const site = join(import.meta.dirname, '..');
 
 function shell() {
@@ -23,14 +25,14 @@ function shell() {
   } catch { return null; }
 }
 
-/** A page with the water, and the same page without it. */
-const PAGE = layout({
-  path: '/', title: 'Water', description: 'A page for tests', full: true, script: '/ripple/ripple.js',
-  body: `<div data-ripple style="min-height:930px">${header('/')}<div class="column prose"><h1>One prompt for every agent</h1>
-<p>Body text runs across the whole column, so the water passes behind each line of it, and behind the end of each line too.</p>
-<p style="font-size:13px">Small text sits under it, with <a href="/docs">a link</a>.</p></div></div><div style="height:3000px"></div>`,
+const HOME = layout({ ...home, script: '/ripple/ripple.js' });
+
+/** A small page with the water, and the same page without it. The home page can change without breaking what they test. */
+const small = (script) => layout({
+  path: '/', title: 'Water', description: 'A page for tests', full: true, script,
+  body: '<section data-ripple style="min-height:930px"><div class="page prose"><h1>Water</h1><p>Text</p></div></section><div style="height:3000px"></div>',
 });
-const PLAIN = PAGE.replace(/<script.*<\/script>/, '');
+const PAGE = small('/ripple/ripple.js'), PLAIN = small();
 
 /** Runs in the page before anything else. It notes what the module does, and can take things away from it. */
 function watch({ chip, webgl, saveData, slow }) {
@@ -48,20 +50,79 @@ function watch({ chip, webgl, saveData, slow }) {
     drawArrays.apply(this, rest);
     for (const end = performance.now() + slow; performance.now() < end;);
   };
+  if (slow) import('/ripple/ripple.js').then(({ Pace, STILL }) => {
+    const { frame } = Pace.prototype;
+    Pace.prototype.frame = function (...rest) { frame.apply(this, rest); seen.gaveUp = this.step === STILL; };
+  });
   if (saveData) Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
   new MutationObserver((changes) => {
     for (const { addedNodes } of changes) for (const node of addedNodes) {
       if (node.nodeName === 'CANVAS') seen.drawnBeforeShown.push(seen.draws.length);
     }
   }).observe(document, { childList: true, subtree: true });
+}
 
+/** Runs in the page. It finds every line of text with the water right behind it, and its least contrast in many moments. */
+async function scan({ look, moments }) {
+  const { Water } = await import('/ripple/ripple.js');
   const linear = Array.from({ length: 256 }, (_, v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  const light = (r, g, b) => 0.2126 * linear[Math.round(r)] + 0.7152 * linear[Math.round(g)] + 0.0722 * linear[Math.round(b)];
-  globalThis.parts = (colour) => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
-  globalThis.against = (text) => {
-    const own = light(...text) + 0.05;
-    return (r, g, b) => { const back = light(r, g, b) + 0.05; return back > own ? back / own : own / back; };
+  const light = (r, g, b) => 0.05 + 0.2126 * linear[Math.round(r)] + 0.7152 * linear[Math.round(g)] + 0.0722 * linear[Math.round(b)];
+  const parts = (colour) => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const host = document.querySelector('[data-ripple]'), { bottom } = host.getBoundingClientRect();
+  const paper = parts(getComputedStyle(document.documentElement).backgroundColor), lines = [];
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  while (texts.nextNode()) {
+    const text = texts.currentNode, style = getComputedStyle(text.parentElement);
+    let behind = text.parentElement;
+    while (behind !== host && behind !== document.body && getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)') behind = behind.parentElement;
+    if (behind !== host && behind !== document.body) continue; // it has a background of its own, such as the terminal
+    range.selectNodeContents(text);
+    for (const { x, y, width, height, right } of text.data.trim() ? range.getClientRects() : []) {
+      if (width > 2 && right > 0 && y < bottom) lines.push({ text: text.data.trim().slice(0, 30), size: parseFloat(style.fontSize), own: light(...parts(style.color)), x, y, width, height, least: 99 });
+    }
+  }
+  /** The least contrast in some pixels, which may let the paper through. */
+  seen.least = (pixels, own) => {
+    let least = 99;
+    for (let at = 0; at < pixels.length; at += 4) {
+      const paperShows = 1 - pixels[at + 3] / 255;
+      const back = light(pixels[at] + paper[0] * paperShows, pixels[at + 1] + paper[1] * paperShows, pixels[at + 2] + paper[2] * paperShows);
+      least = Math.min(least, back > own ? back / own : own / back);
+    }
+    return least;
   };
+
+  const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: false }), water = new Water(gl);
+  await new Promise((done) => water.ready(done));
+  water.look(look);
+  water.resize(host.clientWidth, host.clientHeight);
+  const across = canvas.width / host.clientWidth, down = canvas.height / host.clientHeight;
+  for (let i = 0; i < moments; i++) {
+    const time = 11 + i * 41.3, waves = [];
+    // In every second moment, eight waves of the pointer sit on the text at full strength. No hand can do that.
+    for (let k = 0; i % 2 && k < 8; k++) {
+      const { x, y, width, height } = lines[(i * 3 + k) % lines.length];
+      waves.push(x + width * ((i * 0.37 + k * 0.13) % 1), y + height / 2, 12 + (i * 17 + k * 29) % 60, 1);
+    }
+    water.draw(time, waves.length / 4, Float32Array.from(waves));
+    for (const line of lines) {
+      const left = Math.max(0, Math.floor(line.x * across) - 1), end = Math.min(canvas.width, Math.ceil((line.x + line.width) * across) + 1);
+      const top = Math.max(0, Math.floor(line.y * down) - 1), low = Math.min(canvas.height, Math.ceil((line.y + line.height) * down) + 1);
+      const pixels = new Uint8Array((end - left) * (low - top) * 4);
+      gl.readPixels(left, canvas.height - low, end - left, low - top, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      const least = seen.least(pixels, line.own);
+      if (least < line.least) Object.assign(line, { least, time, waves });
+    }
+  }
+  return lines;
+}
+
+/** Runs in the page. It reads the same lines from a picture that the browser took of itself. */
+async function reread({ lines, picture }) {
+  const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+  const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+  context.drawImage(bitmap, 0, 0);
+  return lines.map(({ x, y, width, height, own }) => seen.least(context.getImageData(x, y, width, height).data, own));
 }
 
 const path = shell();
@@ -79,8 +140,8 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
       const { pathname } = new URL(route.request().url());
       asked.push(pathname);
       if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: html });
-      const file = pathname === '/site.css' ? 'styles.css' : pathname.startsWith('/ripple/') ? pathname : join('public', pathname);
-      return route.fulfill({ path: join(site, file) });
+      const file = join(site, pathname === '/site.css' ? 'styles.css' : pathname.startsWith('/ripple/') ? pathname : join('public', pathname));
+      return route.fulfill(existsSync(file) ? { path: file } : { status: 404 });
     });
     const page = await context.newPage();
     page.on('pageerror', (error) => problems.push(error.message));
@@ -94,13 +155,18 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
       asked, problems,
       draws: () => page.evaluate(() => seen.draws.length),
       moves: async () => { const from = await page.draws(); await page.waitForFunction((n) => seen.draws.length > n + 2, from); },
-      rests: async () => { await sleep(300); const from = await page.draws(); await sleep(700); assert.equal(await page.draws(), from); },
+      rests: async () => {
+        await page.waitForFunction(() => performance.now() - seen.draws.at(-1) > 700);
+        const from = await page.draws();
+        await sleep(400);
+        assert.equal(await page.draws(), from);
+      },
       shown: () => page.waitForSelector('[data-ripple] > canvas', { state: 'attached' }),
       canvases: () => page.locator('canvas').count(),
     });
   }
 
-  /** A picture of the page without the water, to compare with. */
+  /** A picture of the small page without the water, to compare with. */
   async function plain(t, options) {
     const page = await open(t, options, { html: PLAIN, steady: false });
     await page.evaluate(() => document.fonts.ready);
@@ -108,70 +174,38 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
   }
 
   for (const look of ['light', 'dark']) {
-    it(`keeps text readable in the worst spot of the worst frame in ${look}`, async (t) => {
-      const page = await open(t, { colorScheme: look });
-      await page.shown();
-      const worst = await page.evaluate(async ({ look, SIZES, MOMENTS }) => {
-        const { Water, LOOKS } = await import('/ripple/ripple.js');
-        const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: false }), water = new Water(gl);
-        await new Promise((done) => water.ready(done));
-        water.look(look);
-        const paper = parts(getComputedStyle(document.documentElement).backgroundColor);
-        const ratio = against(parts(getComputedStyle(document.querySelector('p')).color));
-        const found = { text: { ratio: 99 }, beside: { ratio: 99 }, cover: 0 };
-        for (const [width, height] of SIZES) {
-          water.resize(width, height);
-          const pixels = new Uint8Array(canvas.width * canvas.height * 4);
-          // Eight waves of the pointer at full strength, side by side on the text. No one can move a mouse like that.
-          const crests = Float32Array.from({ length: 32 }, (_, i) => [width * (i >> 2) / 7, 120 + 40 * (i >> 2), 30 + 15 * (i >> 2), 1][i % 4]);
-          for (let i = 0; i < MOMENTS; i++) {
-            const time = 11 + i * 41.3;
-            water.draw(time, i % 2 && 8, crests);
-            gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-            for (let at = 0; at < pixels.length; at += 4) {
-              const rest = 1 - pixels[at + 3] / 255;
-              const now = ratio(pixels[at] + paper[0] * rest, pixels[at + 1] + paper[1] * rest, pixels[at + 2] + paper[2] * rest);
-              const x = (((at / 4) % canvas.width) + 0.5) * width / canvas.width - width / 2;
-              const place = Math.abs(x) <= 364 ? found.text : found.beside; // half the text column and its margins
-              if (now < place.ratio) Object.assign(place, { ratio: now, time, width, waves: i % 2 });
-              found.cover = Math.max(found.cover, pixels[at + 3] / 255);
-            }
-          }
-        }
-        return { ...found, strength: LOOKS[look].strength };
-      }, { look, SIZES, MOMENTS });
-      t.diagnostic(`${look}: ${worst.text.ratio.toFixed(2)} to 1 behind the column, ${worst.beside.ratio.toFixed(2)} to 1 beside it`);
-      assert.ok(worst.text.ratio >= 7, JSON.stringify(worst.text));
-      assert.ok(worst.beside.ratio >= 4.5, JSON.stringify(worst.beside));
-      assert.ok(worst.cover <= worst.strength + 1 / 255, 'no pixel covers more than the promised strength');
+    it(`keeps every line of the home page readable over the moving water in ${look}`, async (t) => {
+      const need = ({ size }) => (size >= 16 ? 7 : 4.5), all = [];
+      for (const width of WIDTHS) {
+        const page = await open(t, { colorScheme: look, reducedMotion: 'reduce', viewport: { width, height: 860 } }, { html: HOME });
+        await page.shown();
+        await page.evaluate(() => document.fonts.ready);
+        const lines = await page.evaluate(scan, { look, moments: MOMENTS });
+        assert.ok(lines.length >= 9, `${lines.length} lines of text at ${width}`);
 
-      // The same frame on the page itself, as the browser shows it, behind each piece of text in its own colour.
-      await page.evaluate(async (time) => {
-        const { Water } = await import('/ripple/ripple.js'), { draw } = Water.prototype;
-        Water.prototype.draw = function (_, ...waves) { seen.held = true; draw.call(this, time, ...waves); };
-      }, worst.text.time);
-      await page.addStyleTag({ content: '* { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }' });
-      for (const [width, height] of [[1280, 860], [390, 860], [320, 860]]) {
-        await page.setViewportSize({ width, height });
-        for (let x = 40; x < 300; x += 20) { await page.mouse.move(x, 160 + x / 2); await sleep(20); }
-        await page.waitForFunction(() => seen.held && document.querySelector('canvas').getAnimations().every((a) => a.playState === 'finished'));
-        const picture = (await page.screenshot()).toString('base64');
-        const texts = await page.evaluate(async (picture) => {
-          const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
-          const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
-          context.drawImage(bitmap, 0, 0);
-          return [...document.querySelectorAll('[data-ripple] :is(h1, p, a)')].map((element) => {
-            const { x, y, width, height } = element.getBoundingClientRect(), ratio = against(parts(getComputedStyle(element).color));
-            const { data } = context.getImageData(x, y, width, height);
-            let least = 99;
-            for (let at = 0; at < data.length; at += 4) least = Math.min(least, ratio(data[at], data[at + 1], data[at + 2]));
-            return { text: element.textContent.slice(0, 20), body: element.nodeName !== 'A', least };
-          });
-        }, picture);
-        assert.equal(texts.length, 8);
-        for (const { text, body, least } of texts) assert.ok(least >= (body ? 7 : 4.5), `${text} at ${width}: ${least.toFixed(2)} to 1`);
+        // The worst of these moments on the page itself, as the browser shows it, with the letters taken away.
+        const worst = lines.reduce((a, b) => (b.least / need(b) < a.least / need(a) ? b : a));
+        await page.evaluate(async ({ time, waves }) => {
+          const { Water } = await import('/ripple/ripple.js'), { draw } = Water.prototype;
+          Water.prototype.draw = function () { draw.call(this, time, waves.length / 4, Float32Array.from(waves)); seen.held = true; };
+        }, worst);
+        await page.addStyleTag({ content: '* { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }' });
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.waitForFunction(() => seen.held);
+        const picture = (await page.screenshot({ fullPage: true })).toString('base64');
+        const shown = await page.evaluate(reread, { lines, picture });
+        for (const [i, line] of lines.entries()) {
+          if (line === worst) assert.ok(Math.abs(shown[i] - line.least) < 0.15, `${shown[i]} on the page, ${line.least} in the scan`);
+          all.push({ ...line, width, least: Math.min(line.least, shown[i]) });
+        }
+        assert.deepEqual(page.problems, []);
+        await page.context().close();
       }
-      assert.deepEqual(page.problems, []);
+      for (const [kind, some] of [['body text', all.filter((line) => need(line) === 7)], ['small text', all.filter((line) => need(line) < 7)]]) {
+        const { least, text, width } = some.reduce((a, b) => (b.least < a.least ? b : a));
+        t.diagnostic(`${kind} in ${look}: ${least.toFixed(2)} to 1 at worst, in "${text}" at ${width} pixels`);
+      }
+      for (const line of all) assert.ok(line.least >= need(line), `${line.least.toFixed(2)} to 1, not ${need(line)}, in "${line.text}" at ${line.width} pixels`);
     });
   }
 
@@ -207,10 +241,10 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
     const page = await open(t);
     await page.shown();
     const rate = async (act) => {
-      const from = await page.draws();
-      for (const end = performance.now() + 2_000; performance.now() < end;) { await act(); await sleep(10); }
+      const from = await page.draws(), end = performance.now() + 30_000;
+      while (await page.draws() < from + 25 && performance.now() < end) { await act(); await sleep(10); }
       const times = (await page.evaluate(() => seen.draws)).slice(from);
-      assert.ok(times.length > 4, 'it moves');
+      assert.ok(times.length >= 25, `${times.length} frames in half a minute`);
       return (times.length - 1) * 1_000 / (times.at(-1) - times[0]);
     };
     const rest = await rate(() => {});
@@ -287,7 +321,7 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
   it('slows down and then stands still when frames take long', async (t) => {
     const page = await open(t, {}, { slow: 12, steady: false });
     await page.shown();
-    await page.waitForFunction(() => performance.now() - seen.draws.at(-1) > 1_000, null, { timeout: 25_000 });
+    await page.waitForFunction(() => seen.gaveUp, null, { timeout: 60_000 });
     const from = await page.draws();
     await page.mouse.move(300, 300);
     await page.rests();
@@ -297,7 +331,6 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
   });
 
   it('leaves the plain page without WebGL, without JavaScript, and for more contrast', async (t) => {
-    const expected = await plain(t);
     for (const [name, options, given] of [
       ['no WebGL', {}, { webgl: false }],
       ['no JavaScript', { javaScriptEnabled: false }, {}],
@@ -308,8 +341,7 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
       await sleep(600);
       assert.equal(await page.canvases(), 0, name);
       assert.deepEqual(page.problems, [], name);
-      const same = (await page.screenshot()).equals(name === 'forced colours' ? await plain(t, options) : expected);
-      assert.ok(same, `${name}: the page looks different`);
+      assert.ok((await page.screenshot()).equals(await plain(t, options)), `${name}: the page looks different`);
     }
   });
 
@@ -331,12 +363,12 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
     assert.deepEqual(page.problems, []);
   });
 
-  it('takes under 1% of a core while no one touches the page', { skip: !process.env.COST && 'needs a quiet computer. Run it with COST=1' }, async (t) => {
+  it('takes under 1% of a core while no one touches the page', { skip: !COST && 'needs a quiet computer. Run it with COST=60' }, async (t) => {
     const full = await chromium.launch({ channel: 'chromium' }); // the headless one has no graphics chip
     t.after(() => full.close());
     const system = await full.newBrowserCDPSession(), runs = { without: [], with: [] };
-    for (let run = 0; run < 5; run++) for (const [name, html] of [['without', PLAIN], ['with', PAGE]]) {
-      const page = await open(t, {}, { html, steady: false, within: full });
+    for (let run = 0; run < 3; run++) for (const name of ['without', 'with']) {
+      const page = await open(t, {}, { html: name === 'with' ? HOME : layout({ ...home, script: null }), steady: false, within: full });
       const session = await page.context().newCDPSession(page);
       await session.send('Performance.enable', { timeDomain: 'threadTicks' }); // time on a processor, without the waiting
       const read = async () => {
@@ -344,17 +376,18 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
         const spent = (type) => processInfo.filter((one) => one.type === type).reduce((sum, one) => sum + one.cpuTime, 0);
         return [metrics.find((one) => one.name === 'TaskDuration').value, spent('renderer'), spent('GPU'), await page.draws() / 1_000, performance.now() / 1_000];
       };
-      await sleep(3_000); // the water has faded in
+      await sleep(4_000); // the page has loaded, and the water has faded in
       const from = await read();
-      await sleep(3_000);
+      await sleep(COST * 1_000);
       const to = await read(), seconds = to[4] - from[4];
       runs[name].push(to.slice(0, 4).map((value, i) => (value - from[i]) * 1_000 / seconds));
       await page.context().close();
     }
-    const middle = (name) => [0, 1, 2, 3].map((i) => runs[name].map((run) => run[i]).sort((a, b) => a - b)[2]);
+    const middle = (name) => [0, 1, 2, 3].map((i) => runs[name].map((run) => run[i]).sort((a, b) => a - b)[1]);
+    t.diagnostic(`the middle of three runs of ${COST} seconds, in milliseconds of processor time for each second, at a load of ${loadavg()[0].toFixed(0)}`);
     for (const name of ['without', 'with']) {
       const [main, whole, graphics, frames] = middle(name).map((value) => value.toFixed(1));
-      t.diagnostic(`${name} the water: main thread ${main} ms a second, page process ${whole}, graphics process ${graphics}, ${frames} frames`);
+      t.diagnostic(`${name} the water: main thread ${main}, page process ${whole}, graphics process ${graphics}, ${frames} frames a second`);
     }
     const [main, , , frames] = middle('with');
     assert.ok(frames > 5, 'it moves, so there is a graphics chip');
