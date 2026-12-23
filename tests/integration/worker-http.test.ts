@@ -231,16 +231,22 @@ describe("services", () => {
   it("sends a message from the form on the pricing page", async () => {
     const sent: { to: string; replyTo?: string }[] = [];
     const SEND_EMAIL = { async send(message: never) { sent.push(message); } } as never;
-    const form = { name: "A. Person", email: "person@example.test", team: "10 to 49", need: "sso", message: "We would like to try it." };
+    const form = { name: "A. Person", email: "person@example.test", company: "", need: "team", message: "We would like to try it." };
     const post = (env: Partial<WorkerEnv>) => ask("/api/contact", {
       method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", origin: ORIGIN }, body: new URLSearchParams(form),
     }, env);
     const off = await post({ SEND_EMAIL });
     assert.equal(off.status, 503, "without an inbox the form says so");
+    assert.equal(sent.length, 0);
     const response = await post({ SEND_EMAIL, CONTACT_INBOX: "inbox@example.test" });
-    assert.ok([200, 422].includes(response.status), "the choices of the form can change");
-    assert.equal(response.headers.get("cache-control"), "no-store, no-transform");
-    assert.equal(sent.length, response.status === 200 ? 1 : 0);
+    assert.equal(response.status, 200);
+    assert.deepEqual(sent.map(({ to, replyTo }) => ({ to, replyTo })), [{ to: "inbox@example.test", replyTo: form.email }]);
+    for (const answer of [off, response]) {
+      assert.equal(answer.headers.get("cache-control"), "no-store, no-transform");
+      assert.equal(answer.headers.get("strict-transport-security"), "max-age=31536000; includeSubDomains");
+      assert.equal(answer.headers.get("x-content-type-options"), "nosniff");
+      assert.equal(answer.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+    }
     assert.equal((await ask("/api/contact")).status, 303);
   });
 

@@ -12,6 +12,7 @@
 import type { ClockPort, EmailPort } from "@vaportown/contracts";
 import { isValidEmail, normalizeEmail } from "@vaportown/domain";
 import { LIMITS, NEEDS, answer, type Field, type Typed } from "../../../site/pages/pricing.mjs";
+import { PAGE_HEADERS } from "./page-headers";
 import { clientRateKey, createFixedWindowLimiter } from "./request-guards";
 
 export interface ContactNeeds {
@@ -97,7 +98,8 @@ export async function handleContact(request: Request, needs: ContactNeeds): Prom
 }
 
 function page(status: number, content: Parameters<typeof answer>[0]): Response {
-  return new Response(answer(content), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, no-transform" } });
+  // The page can hold what someone typed, so no cache may keep it.
+  return new Response(answer(content), { status, headers: { ...PAGE_HEADERS, "content-type": "text/html; charset=utf-8", "cache-control": "no-store, no-transform" } });
 }
 
 /** The body as text, or null once it is larger than MAX_BYTES. */

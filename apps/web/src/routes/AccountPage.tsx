@@ -243,6 +243,7 @@ export function AccountPage() {
               ))}
             </ul>
           )}
+          <p><a href="/device">Pair a device</a></p>
 
           {askedAtMs !== null && (
             <>

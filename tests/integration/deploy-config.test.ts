@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -257,6 +258,23 @@ it("a deployment with an inbox for the contact form fails when the live Worker c
     assert.equal((await check(inbox)).commitSha, sha);
     assert.equal(sends, 0);
   } finally { db.close(); }
+});
+
+it("stops before it changes anything when the contact form has no inbox to send to", () => {
+  // Without the other settings the script never gets as far as Cloudflare.
+  const complaints = (CONTACT_INBOX: string) => {
+    const run = spawnSync(process.execPath, ["scripts/deploy.mjs", "--preflight"], { encoding: "utf8", timeout: 20_000, env: { PATH: process.env["PATH"], CONTACT_INBOX } });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /CLOUDFLARE_API_TOKEN is required/);
+    return run.stderr;
+  };
+  for (const wrong of ["", "inbox", "<inbox@example.test>", "inbox@example.test,other@example.test"]) {
+    assert.match(complaints(wrong), /CONTACT_INBOX must be one email address/, wrong);
+  }
+  assert.doesNotMatch(complaints("inbox@example.test"), /CONTACT_INBOX/);
+  const steps = readFileSync(".github/workflows/deploy.yml", "utf8").split("\n      - name: ").filter((step) => step.includes("node scripts/deploy.mjs"));
+  assert.equal(steps.length, 3);
+  for (const step of steps) assert.match(step, /\n          CONTACT_INBOX: \$\{\{ secrets\.CONTACT_INBOX \}\}\n/, "every mode checks the settings");
 });
 
 it("one more deploy stops the plugin publisher", () => {
