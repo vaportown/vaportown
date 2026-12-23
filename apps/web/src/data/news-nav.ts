@@ -27,6 +27,98 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "w3c-validator-nu-html-checker-security-update",
+    "title": "Nu HTML Checker patches the flaw behind the W3C breach",
+    "dek": "W3C reset all account passwords. If you ran a public checker, the maintainers say to replace any credentials its account could read.",
+    "seoDescription": "The W3C validator breach led to a password reset. See which Nu HTML Checker installations need the 26.12.22 fix and when to rotate credentials.",
+    "directAnswer": "Running Nu HTML Checker from the command line with schemas you choose falls outside this warning. If you run the web service or let users supply schema URLs to a wrapper, upgrade to 26.12.22.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "primaryEntity": "Nu HTML Checker",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr",
+      "https://w3.org/blog/2026/security-incident-of-19-20-december-2026",
+      "https://w3.org/account/recover",
+      "https://status.w3.org/incidents/rldclvrkyfxb"
+    ]
+  },
+  {
+    "slug": "claude-5-6-structured-outputs-schema-enforcement-failed",
+    "title": "Claude 5.6 can return HTTP 200 when a schema check fails",
+    "dek": "A failed response can still contain earlier tool calls. Check the stop reason before you run any of them, even if the batch result says it succeeded.",
+    "seoDescription": "Claude Opus 5.6 and Sonnet 5.6 can return HTTP 200 with a schema failure. Check the stop reason before parsing JSON or running a strict tool call.",
+    "directAnswer": "Claude Opus 5.6 and Sonnet 5.6 can return HTTP 200 with `stop_reason` set to `schema_enforcement_failed`. Discard the entire response, including any earlier tool calls. Leave it out of the conversation history.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "primaryEntity": "Claude structured outputs",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://claude.com/changelog/structured-outputs-v2",
+      "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/output-that-never-matches",
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+      "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models"
+    ]
+  },
+  {
+    "slug": "openwrt-25-12-7-uhttpd-upgrade-settings",
+    "title": "OpenWrt 25.12.7 fixes a web server flaw reachable on the LAN",
+    "dek": "Some routers will lose their settings on the way to the fixed version. The firmware doing the upgrade determines whether you need to restore a backup.",
+    "seoDescription": "OpenWrt 25.12.7 patches a critical uhttpd flaw. Check which routers lose settings during the upgrade and when you need to restore a backup.",
+    "directAnswer": "OpenWrt’s default firewall blocks internet access to the router’s web server. Anyone who can reach it from the local network could still trigger a critical flaw without signing in. OpenWrt 25.12.7 fixes it.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "primaryEntity": "OpenWrt",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/openwrt/uhttpd/security/advisories/GHSA-788h-w5m4-j5xv",
+      "https://github.com/openwrt/openwrt/releases/tag/v25.12.7",
+      "https://github.com/openwrt/openwrt/commit/67b18c1eccd9092555468f3e87d32a4ad9c5d911",
+      "https://lists.openwrt.org/pipermail/openwrt-announce/2026-December/000091.html"
+    ]
+  },
+  {
+    "slug": "aurora-silicon-linux-beta-gnome-update",
+    "title": "Aurora Silicon urges a GNOME update even on fresh installs",
+    "dek": "The Linux beta runs alongside macOS. The updates also change how Macs sleep with a USB drive in use, but some docks still put open files at risk.",
+    "seoDescription": "Aurora Silicon recommends updating GNOME even after a fresh Beta 3 install. See when to eject USB drives before putting your Mac to sleep.",
+    "directAnswer": "If you use GNOME on Aurora Silicon’s Linux beta, install the security update even on a fresh Beta 3 installation. The warning excludes KDE, Omarchy, and Minimal setups without GNOME.",
+    "pillar": "serendipity",
+    "isSerendipity": true,
+    "publishedAt": "2026-12-22",
+    "updatedAt": "2026-12-22",
+    "primaryEntity": "Aurora Silicon",
+    "readingMinutes": 2,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3",
+      "https://aurorasilicon.org/blog/aurora-beta",
+      "https://github.com/aurora-silicon/hardware-validation",
+      "https://github.com/aurora-silicon/linux/pull/7566"
+    ]
+  },
+  {
     "slug": "zerossl-acme-free-plan-certificate-limits",
     "title": "ZeroSSL’s January 1 limits won’t apply to ACME renewals yet",
     "dek": "The new free plan allows three active certificates at a time. ZeroSSL counts wildcards separately.",
@@ -106,14 +198,14 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "title": "Antigravity Mobile limits how teams connect to GitHub",
     "dek": "Google’s hosted agents can’t connect to GitHub with a work login. Eligible teams can use a local checkout through Remote Control.",
     "seoDescription": "Antigravity Mobile requires a personal account to connect GitHub to Remote Agents. See how eligible work accounts can use a local checkout instead.",
-    "directAnswer": "On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.",
+    "directAnswer": "On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. With an eligible work account, use Remote Control to work on a local checkout from your phone or tablet. Your computer must stay awake and online.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-21",
-    "updatedAt": "2026-12-21",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Antigravity Mobile",
-    "readingMinutes": 2,
+    "readingMinutes": 1,
     "channels": [
       "hacker-news"
     ],
@@ -122,7 +214,8 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
       "https://antigravity.google/docs/mobile/overview",
       "https://antigravity.google/docs/remote-agents",
       "https://antigravity.google/docs/remote-control",
-      "https://antigravity.google/blog/antigravity-mobile"
+      "https://antigravity.google/blog/antigravity-mobile",
+      "https://antigravity.google/docs/mobile/getting-started"
     ]
   },
   {
@@ -175,18 +268,17 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "naimer-keyboard-one-hand-typing-mac",
-    "title": "Naimer Keyboard now turns on as soon as you install it",
-    "dek": "Version 1.0.19 remembers your choice at login. A gray N in the Mac menu bar means the keyboard is off.",
-    "seoDescription": "Naimer Keyboard 1.0.19 starts on installation. See how to turn it off, control one-handed typing, and stop it from saving new lines on your Mac.",
-    "directAnswer": "Naimer Keyboard 1.0.19 turns on as soon as you install it on your Mac. To keep it off at the next login, click the N in the menu bar and choose Off. The N turns gray.",
+    "title": "Naimer Keyboard can save names you type with learning on",
+    "dek": "You can decline Contacts access and keep typing. A separate setting controls whether Naimer saves lines that include a name.",
+    "seoDescription": "Naimer Keyboard keeps contact names in memory, but learning can save the names you type in a text file. See how to control both settings on your Mac.",
+    "directAnswer": "Naimer Keyboard works without Contacts access. If you allow it, Naimer keeps contact names in memory. The separate learning feature can save names you type in a text file on your Mac.",
     "pillar": "serendipity",
     "isSerendipity": true,
     "publishedAt": "2026-12-20",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-21T00:46:58.586Z",
-    "updatedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Naimer Keyboard",
-    "readingMinutes": 1,
+    "readingMinutes": 2,
     "channels": [
       "x-feed"
     ],
@@ -194,11 +286,13 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "citationUrls": [
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19",
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/README.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/TYPING.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/PRIVACY.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/docs/INSTALL.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.19/scripts/naimer-keyboard"
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/README.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard",
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21",
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25"
     ]
   },
   {
@@ -229,16 +323,16 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
     "slug": "spannercg-store-source-untracked-files",
     "title": "Google’s SpannerCG tutorial can upload untracked source files",
-    "dek": "The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.",
+    "dek": "Even with source uploads off, two repositories with similar names can end up using the same database in SpannerCG v0.1.19.",
     "seoDescription": "Google’s SpannerCG tutorial enables source uploads, including untracked files. See which flag keeps file contents out of the code graph.",
     "directAnswer": "Google’s SpannerCG tutorial uses `--store-source`, which can upload even untracked source files to Spanner. If you want to share only the code graph, use `--no-store-source` on both `index` and `sync`.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
-    "updatedAt": "2026-12-19",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "SpannerCG",
-    "readingMinutes": 1,
+    "readingMinutes": 2,
     "channels": [
       "hacker-news"
     ],
@@ -249,23 +343,25 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
       "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/bin/codegraph.ts",
       "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/spanner-config.ts",
       "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/spanner-push.ts",
-      "https://docs.cloud.google.com/spanner-omni/editions-overview"
+      "https://docs.cloud.google.com/spanner-omni/editions-overview",
+      "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/db/attach-resolver.ts",
+      "https://github.com/cloudspannerecosystem/spannercg/blob/v0.1.19/src/portal/text-status.ts",
+      "https://github.com/cloudspannerecosystem/spannercg/issues/46"
     ]
   },
   {
     "slug": "claude-opus-pretraining-api-fallback",
     "title": "Claude Opus 5.6 blocks LLM pretraining research",
-    "dek": "Claude apps switch those requests to Opus 5.5. API developers have to opt in to fallback and still need to check for refusals.",
+    "dek": "Claude apps switch those requests to Opus 5.5. In the API, even if you opt in to fallback, a request to resume a paused turn won’t switch models.",
     "seoDescription": "Claude Opus 5.6 blocks LLM pretraining research. See how Claude apps switch to Opus 5.5 and which fields tell API clients a request was refused.",
     "directAnswer": "If Claude Opus 5.6 blocks a request about pretraining a large language model, Claude apps switch to Opus 5.5 and show a notice. In the API, you have to opt in to fallback. Even an HTTP 200 response can contain a refusal.",
     "pillar": "frontier-evals",
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
-    "updatedTime": "2026-12-22T04:24:54.296Z",
     "primaryEntity": "Claude Opus",
-    "readingMinutes": 1,
+    "readingMinutes": 2,
     "channels": [
       "hacker-news"
     ],
@@ -275,19 +371,21 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
       "https://anthropic.com/news/expanding-safeguards-ai-research",
       "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback",
       "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses",
-      "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses"
+      "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses",
+      "https://platform.claude.com/docs/en/release-notes/overview",
+      "https://platform.claude.com/docs/en/build-with-claude/resumption-refusals"
     ]
   },
   {
     "slug": "meta-muse-interests-connector",
-    "title": "Meta enables Interests for new Muse users with linked profiles",
-    "dek": "Facebook and Instagram can receive a summary of your interests. You can review it in Muse, remove an entry or stop sharing.",
-    "seoDescription": "Meta enables Interests by default for new Muse users with linked profiles. See what the connector shares and how to edit the summary or stop sharing.",
-    "directAnswer": "As Meta rolls out Interests, the connector is on by default for new Muse users with other profiles in the same Meta Account. To stop sharing, open Interests in Muse Settings and disconnect it.",
+    "title": "Muse sets a December 22 cutoff for sharing interests by default",
+    "dek": "If you signed up earlier, Meta says you have to opt in under its general policy. The European Region has separate terms.",
+    "seoDescription": "Meta’s Muse privacy policy now says who gets Interests by default outside the European Region. See what goes into the file and how to stop sharing it.",
+    "directAnswer": "Outside the European Region, Muse users who signed up before December 22, 2026, have to opt in to share an interests summary. Where available, Interests is on by default for new users with other profiles in the same Meta Account.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
-    "updatedAt": "2026-12-19",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "Meta Muse",
     "readingMinutes": 1,
@@ -305,29 +403,31 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
     "slug": "mote-gs-webgpu-storage-buffers",
     "title": "mote.gs drops its shader-f16 check and uses fewer WebGPU buffers",
-    "dek": "The planet demo now fits WebGPU’s default eight storage buffers per shader stage. A reported GTX 1080 Ti test covered an earlier version of the fix.",
+    "dek": "The developer measured shorter GPU frame times and lower memory use on an RTX 3080. The WebGPU demo still requires 64-bit atomics.",
     "seoDescription": "The mote.gs demo drops its WebGPU shader-f16 check and cuts storage buffer use from 13 to eight per shader stage. See what the GTX 1080 Ti test covers.",
     "directAnswer": "The mote.gs planet demo no longer requires `shader-f16`. It also cut its storage buffer requirement from 13 to eight per shader stage. If either WebGPU check stopped you, try the demo again.",
     "pillar": "generative-media-3d",
     "isSerendipity": false,
     "publishedAt": "2026-12-19",
-    "updatedAt": "2026-12-19",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
     "primaryEntity": "mote.gs",
-    "readingMinutes": 1,
+    "readingMinutes": 2,
     "channels": [
       "x-feed"
     ],
     "faqs": [],
     "citationUrls": [
-      "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/README.md",
-      "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/gpu/device.ts",
+      "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/README.md",
+      "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/src/gpu/device.ts",
       "https://mote.gs/",
       "https://github.com/3merillon/mote/pull/1",
       "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/docs/log.md",
       "https://github.com/3merillon/mote/commit/c0f0807ae263a54abff1e5b329e09b172d4ab2b6",
       "https://mote.gs/?room=1",
-      "https://github.com/3merillon/mote/blob/c0f0807ae263a54abff1e5b329e09b172d4ab2b6/src/main.ts"
+      "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/src/main.ts",
+      "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/docs/performance-pass.md",
+      "https://github.com/3merillon/mote/blob/874911a89ce10bebf8ec249afe9793b22275d2b8/docs/log.md"
     ]
   },
   {
@@ -532,16 +632,15 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "redis-linux-package-signing-key-rotation",
-    "title": "Redis finds no tampering in releases after December breach",
-    "dek": "Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.",
-    "seoDescription": "Redis says its releases need no rollback, including Redis Cloud Terraform provider 2.21.0. Replace the signing key before using packages.redis.io.",
-    "directAnswer": "If you install Redis Open Source from `packages.redis.io`, replace the revoked signing key before your next install or update. Redis says the attacker changed no releases, so this incident requires no rollback, version pin, or reinstall.",
+    "title": "Redis Cloud blocks password guesses after December breach",
+    "dek": "When you enable SAML, your login stays local by default. Check MFA on that account. If you use packages.redis.io, replace the revoked key.",
+    "seoDescription": "Redis Cloud blocked automated password guesses. Check MFA on the account used to set up SAML and replace the revoked key if you use packages.redis.io.",
+    "directAnswer": "Redis Cloud keeps the owner’s login local when they enable SAML single sign-on. If you still sign in locally, use a unique password and enable multi-factor authentication. Redis says it blocked automated password guesses on December 21.",
     "pillar": "systems-and-verification",
     "isSerendipity": false,
     "publishedAt": "2026-12-16",
-    "updatedAt": "2026-12-18",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-17T05:18:59.643Z",
-    "updatedTime": "2026-12-18T00:06:18.083Z",
     "primaryEntity": "Redis",
     "readingMinutes": 2,
     "channels": [
@@ -551,7 +650,9 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "citationUrls": [
       "https://redis.io/blog/security-incident-redis-development-systems-122026",
       "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt",
-      "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm"
+      "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm",
+      "https://redis.io/docs/latest/operate/rc/security/access-control/saml-sso",
+      "https://redis.io/docs/latest/operate/rc/security/access-control/multi-factor-authentication"
     ]
   },
   {
@@ -991,6 +1092,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-22T04:24:54.296Z"],
+  ["/news", "2026-12-23T01:43:20.408Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

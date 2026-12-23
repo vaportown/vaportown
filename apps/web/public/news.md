@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-22T04:24:54.296Z
+- Updated: 2026-12-23T01:43:20.408Z
 
 ---
 
@@ -20,6 +20,30 @@ XTE Industries LLC publishes Vapor News. Include the story URL and a link to the
 [Request a correction on GitHub](https://github.com/vaportown/vaportown/issues/new?title=News%20correction)
 
 ## Latest stories
+
+### [Nu HTML Checker patches the flaw behind the W3C breach](https://vapor.town/news/w3c-validator-nu-html-checker-security-update)
+
+2026-12-22 edition · Engineering · [Markdown](https://vapor.town/news/w3c-validator-nu-html-checker-security-update.md)
+
+W3C reset all account passwords. If you ran a public checker, the maintainers say to replace any credentials its account could read.
+
+### [Claude 5.6 can return HTTP 200 when a schema check fails](https://vapor.town/news/claude-5-6-structured-outputs-schema-enforcement-failed)
+
+2026-12-22 edition · AI agents · [Markdown](https://vapor.town/news/claude-5-6-structured-outputs-schema-enforcement-failed.md)
+
+A failed response can still contain earlier tool calls. Check the stop reason before you run any of them, even if the batch result says it succeeded.
+
+### [OpenWrt 25.12.7 fixes a web server flaw reachable on the LAN](https://vapor.town/news/openwrt-25-12-7-uhttpd-upgrade-settings)
+
+2026-12-22 edition · Engineering · [Markdown](https://vapor.town/news/openwrt-25-12-7-uhttpd-upgrade-settings.md)
+
+Some routers will lose their settings on the way to the fixed version. The firmware doing the upgrade determines whether you need to restore a backup.
+
+### [Aurora Silicon urges a GNOME update even on fresh installs](https://vapor.town/news/aurora-silicon-linux-beta-gnome-update)
+
+2026-12-22 edition · Research · [Markdown](https://vapor.town/news/aurora-silicon-linux-beta-gnome-update.md)
+
+The Linux beta runs alongside macOS. The updates also change how Macs sleep with a USB drive in use, but some docks still put open files at risk.
 
 ### [ZeroSSL’s January 1 limits won’t apply to ACME renewals yet](https://vapor.town/news/zerossl-acme-free-plan-certificate-limits)
 
@@ -57,11 +81,11 @@ Astral hit the bug while updating a certificate bundle. A second run can hide th
 
 An .ini import can pass the compiler and fail when the app starts. Colin McDonnell’s example uses the same code for both steps.
 
-### [Naimer Keyboard now turns on as soon as you install it](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac)
+### [Naimer Keyboard can save names you type with learning on](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac)
 
 2026-12-20 edition · Research · [Markdown](https://vapor.town/news/naimer-keyboard-one-hand-typing-mac.md)
 
-Version 1.0.19 remembers your choice at login. A gray N in the Mac menu bar means the keyboard is off.
+You can decline Contacts access and keep typing. A separate setting controls whether Naimer saves lines that include a name.
 
 ### [Bob 1.0.1 saves texture paths in GLB files for Blender](https://vapor.town/news/bob-blender-glb-texture-paths)
 
@@ -73,25 +97,25 @@ You can leave the .pipe file behind for photo textures. Keep it if you want Blen
 
 2026-12-19 edition · AI agents · [Markdown](https://vapor.town/news/spannercg-store-source-untracked-files.md)
 
-The indexer parses code locally. One flag in the tutorial also sends file contents to Spanner so remote agents can read snippets.
+Even with source uploads off, two repositories with similar names can end up using the same database in SpannerCG v0.1.19.
 
 ### [Claude Opus 5.6 blocks LLM pretraining research](https://vapor.town/news/claude-opus-pretraining-api-fallback)
 
 2026-12-19 edition · Benchmarks · [Markdown](https://vapor.town/news/claude-opus-pretraining-api-fallback.md)
 
-Claude apps switch those requests to Opus 5.5. API developers have to opt in to fallback and still need to check for refusals.
+Claude apps switch those requests to Opus 5.5. In the API, even if you opt in to fallback, a request to resume a paused turn won’t switch models.
 
-### [Meta enables Interests for new Muse users with linked profiles](https://vapor.town/news/meta-muse-interests-connector)
+### [Muse sets a December 22 cutoff for sharing interests by default](https://vapor.town/news/meta-muse-interests-connector)
 
 2026-12-19 edition · AI agents · [Markdown](https://vapor.town/news/meta-muse-interests-connector.md)
 
-Facebook and Instagram can receive a summary of your interests. You can review it in Muse, remove an entry or stop sharing.
+If you signed up earlier, Meta says you have to opt in under its general policy. The European Region has separate terms.
 
 ### [mote.gs drops its shader-f16 check and uses fewer WebGPU buffers](https://vapor.town/news/mote-gs-webgpu-storage-buffers)
 
 2026-12-19 edition · Media & 3D · [Markdown](https://vapor.town/news/mote-gs-webgpu-storage-buffers.md)
 
-The planet demo now fits WebGPU’s default eight storage buffers per shader stage. A reported GTX 1080 Ti test covered an earlier version of the fix.
+The developer measured shorter GPU frame times and lower memory use on an RTX 3080. The WebGPU demo still requires 64-bit atomics.
 
 ### [Immich v4 drops VectorChord 0.3 and the v2 mobile app](https://vapor.town/news/immich-v4-mobile-app-postgresql-upgrade)
 
@@ -141,11 +165,11 @@ In the first release candidate, run go fix before raising the language version i
 
 Offering either model as a service can require a separate license at any revenue. Temporary internal tests have an exception.
 
-### [Redis finds no tampering in releases after December breach](https://vapor.town/news/redis-linux-package-signing-key-rotation)
+### [Redis Cloud blocks password guesses after December breach](https://vapor.town/news/redis-linux-package-signing-key-rotation)
 
 2026-12-16 edition · Engineering · [Markdown](https://vapor.town/news/redis-linux-package-signing-key-rotation.md)
 
-Redis matched all 13 Terraform provider binaries to its rebuilds. Linux package users still need to replace the revoked key for packages.redis.io.
+When you enable SAML, your login stays local by default. Check MFA on that account. If you use packages.redis.io, replace the revoked key.
 
 ### [Gemini Live Duplex 1 cuts the cost of silence on WebRTC](https://vapor.town/news/gemini-live-duplex-session-billing)
 

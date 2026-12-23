@@ -4,13 +4,13 @@
 
 - Canonical URL: https://vapor.town/news/antigravity-mobile-github-remote-control
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-22T04:24:54.296Z
+- Published: 2026-12-22T04:24:54.296Z (Updated 2026-12-23)
 - Discovery channels: Hacker News
-- Reading time: 2 min
+- Reading time: 1 min
 
 ---
 
-On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. If you use an eligible work account, Remote Control lets you work on a local checkout from your phone. Your computer must stay awake and online.
+On Antigravity Mobile, only personal Google Accounts can connect GitHub repositories to Google’s hosted Remote Agents. With an eligible work account, use Remote Control to work on a local checkout from your phone or tablet. Your computer must stay awake and online.
 
 [Supported devices, accounts, and regions](https://antigravity.google/docs/mobile/overview) · [Remote Agents and GitHub access](https://antigravity.google/docs/remote-agents) · [How to pair a computer with Remote Control](https://antigravity.google/docs/remote-control)
 
@@ -20,15 +20,15 @@ Remote Control and hosted agents have separate switches in the Gemini Admin Cons
 
 Google excludes Gemini Team free trials without another active paid Workspace subscription. Gemini Enterprise accounts can’t use the mobile apps.
 
-For Remote Control with a work account, the computer needs Antigravity App 2.40.0 or later, or Antigravity CLI 1.5.28 or later. Pair the computer, then choose the repository and branch on your phone.
+For Remote Control with a work account, the computer needs Antigravity App 2.40.0 or later, or Antigravity CLI 1.5.28 or later. Pair the computer, then choose the repository and branch in the mobile app.
 
 [Supported devices, accounts, and regions](https://antigravity.google/docs/mobile/overview) · [Remote Agents and GitHub access](https://antigravity.google/docs/remote-agents) · [How to pair a computer with Remote Control](https://antigravity.google/docs/remote-control)
 
 ## Which devices can run the app
 
-Google released the apps on December 21. Android phones and foldables need Android 14 or later. Android Wi-Fi tablets aren’t supported. On iPhone and iPad, the minimum versions are iOS 26 and iPadOS 26.
+Google now lists Android tablets alongside phones and foldables. All three need Android 14 or later. Google released the mobile apps on December 21. On iPhone and iPad, the minimum versions are iOS 26 and iPadOS 26.
 
-[Supported devices, accounts, and regions](https://antigravity.google/docs/mobile/overview) · [Remote Agents and GitHub access](https://antigravity.google/docs/remote-agents) · [Google release](https://antigravity.google/blog/antigravity-mobile)
+[Supported devices, accounts, and regions](https://antigravity.google/docs/mobile/overview) · [Google release](https://antigravity.google/blog/antigravity-mobile) · [Antigravity Mobile installation requirements](https://antigravity.google/docs/mobile/getting-started)
 
 ## Limits
 
@@ -44,6 +44,7 @@ The apps are available where Antigravity operates, except in the European Econom
 - [Remote Agents and GitHub access](https://antigravity.google/docs/remote-agents) · Google
 - [How to pair a computer with Remote Control](https://antigravity.google/docs/remote-control) · Google
 - [Google Antigravity on Android and iOS](https://antigravity.google/blog/antigravity-mobile) · Google · 2026-12-21
+- [Antigravity Mobile installation requirements](https://antigravity.google/docs/mobile/getting-started) · Google
 
 ## Discussion and episodes
 
@@ -51,4 +52,4 @@ The apps are available where Antigravity operates, except in the European Econom
 
 ---
 
-Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-22.
+Vapor News drafted this brief with Gemini 4 Neon and Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-23.
