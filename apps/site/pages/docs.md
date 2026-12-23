@@ -2,11 +2,11 @@
 path: /docs
 title: Docs
 description: Install Vapor, start coding agents from one screen in Rex, answer them, find their work again, and see how much of each subscription is left.
-styles: .prose > ul:first-of-type { columns: 2; max-width: 420px; list-style: none; padding: 0; } .prose > ul:first-of-type li { margin: 0; } .prose > ul:first-of-type a { display: inline-block; padding: 4px 0; } td:first-child { min-width: 104px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #logins ~ table, #logins ~ table tbody, #logins ~ table tr, #logins ~ table td { display: block; } #logins ~ table thead { display: none; } #logins ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #logins ~ table tr:first-child { border-top: 1px solid var(--line); } #logins ~ table td { border: 0; padding: 0; } #logins ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
+styles: .prose > ul:first-of-type { columns: 2; max-width: 420px; list-style: none; padding: 0; } .prose > ul:first-of-type li { margin: 0; } .prose > ul:first-of-type a { display: inline-block; padding: 4px 0; } td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #logins ~ table, #logins ~ table tbody, #logins ~ table tr, #logins ~ table td { display: block; } #logins ~ table thead { display: none; } #logins ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #logins ~ table tr:first-child { border-top: 1px solid var(--line); } #logins ~ table td { border: 0; padding: 0; } #logins ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # Docs
 
-Vapor is one terminal screen that runs in [Rex](https://www.superlogical.com/rex). Type what you want done, and a coding agent starts in its own pane. From the same screen you answer agents, find their work again, and see how much of each subscription is left.
+Vapor is one screen in [Rex](https://www.superlogical.com/rex), a terminal. Type what you want done, and a coding agent starts in its own pane. From the same screen you answer agents, find their work again, and see how much of each subscription is left.
 
 - [Install](#install)
 - [Start an agent](#prompt)
@@ -48,15 +48,7 @@ Then:
 
 4. Type a prompt and press Enter.
 
-Vapor also asks whether it may write [summaries](#summaries), and whether Cmd+J should open it from anywhere in Rex. Read [what it does by itself](#automatic) before you start.
-
-If your shell can’t find `vapor`, add this line to its settings file, such as `~/.zshrc`, and open a new pane:
-
-```sh
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Rex calls a group of tabs a session. On this page, a session is one conversation with an agent.
+Vapor also asks whether it may write [summaries](#summaries), and whether Cmd+J should open it from any pane. Before you start, read [what it does by itself](#automatic).
 
 ## Start an agent {#prompt}
 
@@ -67,13 +59,13 @@ Fix the flaky upload test
 Claude  Opus  high       /src/api
 ```
 
-The agent starts in its own pane while you stay here. The line says “Started. Enter opens it.” and then shows your default again.
+The agent starts in its own pane, and you stay at the prompt. While the line says “Enter opens it”, press Enter to go there.
 
-Until you save another default, that is Claude’s Opus at high effort, or the first model of a client that you have. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
+At first, the line names Claude’s Opus at high effort, or the first model of a client that you have. The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
 ### Choose the model, effort, and folder
 
-Press Tab to open a board with every client, model, and effort level. Move with the arrow keys and press Enter to start. Press Tab again for your last choice, or Ctrl+S to make a choice your default.
+Press Tab to open a board with every client, model, and effort level. Move with the arrow keys, and press Enter to start. Ctrl+S makes a choice your default.
 
 You can also type names in the prompt:
 
@@ -108,7 +100,7 @@ To run a client in the pane you are in, name it. Anything after the name goes to
 vapor claude --model opus
 ```
 
-`vapor codex` and `vapor agy` work the same way. The second one starts Antigravity.
+`vapor codex` works the same way, and so does `vapor agy` for Antigravity.
 
 ## Keys {#keys}
 
@@ -118,13 +110,11 @@ vapor claude --model opus
 | Shift+Enter | Add a line. Alt+Enter and Ctrl+J do the same. |
 | Tab | Open the board. On a request, go to the next answer. |
 | Shift+Tab | Raise the effort one level |
-| Up, Down | Move between rows |
-| Left, Right | Change the model or the answer |
+| Arrow keys | Move between rows, and change the model or the answer |
 | Esc | Close what is open, or go back to the prompt |
 | Ctrl+F | Find a session |
 | Ctrl+G | Write the prompt in `$EDITOR` |
 | Ctrl+S | Make this choice the default |
-| Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+C | Clear the prompt. On an empty prompt, press it twice to quit. |
 
 You can also click or tap everything. If Vapor restarts, your unsent prompt comes back.
@@ -143,9 +133,7 @@ Run ./scripts/rotate-keys.sh --env
 Allow once    Reject    Later    Open
 ```
 
-1. Press Down to reach the request.
-2. Press Left or Right to pick an answer.
-3. Press Enter to send it.
+Press Down to reach the request, Left or Right to pick an answer, and Enter to send it.
 
 Later moves the request to the end of the queue. Open goes to the agent’s pane, which is also where you handle sign-ins, errors, and prompts that Vapor can’t read. If more than one agent waits, “3 more need you” opens the whole list.
 
@@ -169,7 +157,9 @@ Agents in another terminal are under “Outside Rex”. Agents that you started 
 
 In a window of 100 columns or more, the request or session you point at opens in full at the right. From 150 columns, your sessions stay in view next to it.
 
-Vapor uses at most three groups of tabs in Rex: one for its screen, one for sessions, and one for missions. It moves nothing else. To let it switch between groups, turn on Remote Control in Rex under Settings > General > Client Info.
+Vapor uses at most three groups of tabs in Rex: one for its screen, one for sessions, and one for missions. It moves nothing else. Rex calls such a group a session, but on this page a session is one conversation with an agent.
+
+To let it switch between groups, turn on Remote Control in Rex under Settings > General > Client Info.
 
 ## Missions {#missions}
 
@@ -183,15 +173,7 @@ A chat opens, and a manager takes over. It picks models, starts sessions, and ch
 
 A mission’s questions join the others under your prompt, and the rest of its work goes on while you decide.
 
-Press Enter on the missions row to see each brief, its sessions, and its log. From there you can pause, resume, archive, or reopen a mission. The same works in a terminal, with the ID or the title:
-
-```sh
-vapor mission list
-```
-
-```sh
-vapor mission pause "Keep the tests green"
-```
+Press Enter on the missions row to see each brief, its sessions, and its log. From there you can pause, resume, archive, or reopen a mission. `vapor mission --help` lists the commands that do the same.
 
 If you close the chat’s pane, Vapor archives the mission a minute later. If you close the whole Missions group in Rex, its missions pause, and Vapor asks whether to resume them.
 
@@ -208,9 +190,7 @@ One line says what to expect from your subscriptions. It is an estimate from you
 | Speed up: 40% expires Mon 1pm | You will lose that much unused at the reset. |
 | Empty, resets in 44m | Nothing is left. Sessions wait for the first login with room. |
 
-Under it, each login shows what is left, when it resets, and its speed over the last three hours.
-
-A new session starts on the login that resets first, so less expires unused. If every login is empty, sessions wait, and each goes on by itself when a login has room.
+Under it, each login shows what is left, when it resets, and its speed over the last three hours. A new session starts on the one that resets first, so less expires unused. If all are empty, sessions wait, and each goes on by itself when a login has room.
 
 While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 
@@ -227,7 +207,7 @@ Five things happen without a question each time.
 
 ### It allows routine requests {#reviews}
 
-Vapor allows routine permission requests, once each. A model on one of your logins reviews the others. It can allow a request but never reject one. What it doesn’t allow comes to you, and so does every request about money, secrets, or a large deletion.
+Fixed rules allow ordinary work in the project, such as running its tests. A model on one of your logins reviews the rest. It can allow a request once, but never reject one. What it doesn’t allow comes to you, and so does every request about money, secrets, or a large deletion.
 
 It also turns on the automatic review of Claude Code, Codex, and Antigravity, unless you start them with your own permission options.
 
@@ -253,7 +233,7 @@ An agent that stops before the work is done can get a follow-up from Vapor, at m
 
 ### It moves work at a usage limit {#limits}
 
-The session goes on in the same pane with another login of that client, or with another client if none has room. The agent gets a summary of what happened so far. Text that you typed and didn’t send stays.
+A session at its limit goes on in the same pane with another login of that client, or with another client if none has room. That agent gets your request, the latest messages, and the end of the old screen. Text that you typed and didn’t send stays.
 
 To have sessions wait for their own client instead, press Enter on “At a limit: switch client” under your logins.
 
@@ -331,7 +311,7 @@ vapor doctor
 
 | What you see | What to do |
 | --- | --- |
-| `command not found: vapor` | Add the folder to your PATH, as in [Install](#install). |
+| `command not found: vapor` | Add the line that the install script printed to your shell’s settings, and open a new pane. |
 | A login asks you to sign in | Press Enter on it, or run `vapor harness login <id>`. |
 | An update made things worse | Run `vapor update --rollback`. |
 | A session is missing | Press Ctrl+F and type a word from its title. After a crash, run `vapor sessions resume`. |

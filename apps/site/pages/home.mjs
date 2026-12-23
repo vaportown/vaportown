@@ -9,10 +9,10 @@ const screens = terminals(await Promise.all([40, 80, 150].map((columns) => Promi
 // In the order of the screen, from top to bottom.
 const PARTS = [
   ['Start an agent from the prompt', 'Pick a Claude, Codex, Antigravity, or OpenCode model and press Enter. The agent gets its own pane, and you stay at the prompt.'],
-  ['Answer the agent that needs you', 'Questions and permission requests line up under your prompt. Answer one there, and the next takes its place.'],
+  ['Answer the agent that needs you', 'Questions and permission requests line up under your prompt. Answer one, and the next takes its place. Vapor allows the routine ones by itself.'],
   ['Find work by what happened in it', 'Search your agents’ work by title or summary. Enter goes to the pane, or opens it again if you closed it.'],
   ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
-  ['See when your usage runs out', 'One line says when your subscriptions will run out, or how much would expire unused. At a limit, the work goes on with another one that has room.'],
+  ['See when your usage runs out', 'One line says when your subscriptions will be empty, or how much would expire unused. New agents start on the one that resets first.'],
 ];
 
 const styles = `
@@ -62,9 +62,9 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one prompt</h1>
-<div class="two"><p class="sub">Vapor is one screen for all your coding agents. Each one works in its own terminal pane. You see which ones need an answer, and when your usage will run out.</p>
+<div class="two"><p class="sub">Vapor is one screen for all your coding agents. You see which ones wait for you, and answer from there. When one subscription runs out, the work goes on with the next.</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}
-<p class="note">Needs <a href="https://www.superlogical.com/rex/">Rex</a>, on an Apple silicon Mac or Linux. Free and source-available.</p></div></div>
+<p class="note">Free, source-available. Needs the <a href="https://www.superlogical.com/rex/">Rex</a> terminal on Apple silicon or Linux.</p></div></div>
 <figure role="img" aria-label="Vapor’s screen in Rex with made-up work: the prompt, a request and its answers, and how much of each subscription is left">
 ${['small', 'middle', 'large'].map((size, i) => `<pre class="screen ${size}">${screens.html[i]}</pre>`).join('\n')}
 </figure>
