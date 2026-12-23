@@ -1,6 +1,13 @@
 // The home page: what Vapor is, one picture of it, and four short answers. Owner: the lane `home`.
+import { existsSync, readFileSync } from 'node:fs';
 import { code } from '../layout.mjs';
 import { layers, styles as layerStyles } from '../figures/layers.mjs';
+import { terminals } from '../terminal.mjs';
+
+// The place for one capture of Vapor's screen, 54 columns and at most 32 rows. It is beside the answers as soon as
+// terminal/ has 54-light.ansi and 54-dark.ansi. Without them, the page has no trace of it.
+const files = ['light', 'dark'].map((theme) => new URL(`../terminal/54-${theme}.ansi`, import.meta.url));
+const capture = files.every((file) => existsSync(file)) && terminals([files.map((file) => readFileSync(file, 'utf8'))]);
 
 const ANSWERS = [
   ['What Vapor approves', 'A fixed rule, or a model on one of your logins, allows routine requests, including pushes and deploys. Money, secrets, and large deletions wait for you. One switch leaves every request to you.'],
@@ -43,7 +50,14 @@ const styles = `
   #install pre { flex-wrap: wrap; padding: 10px 12px 12px; font-size: min(14px, (100cqi - 27px) / 20.4); } #install code { flex-basis: 100%; } #install button { flex: 1; }
 }
 @media (max-width: 760px) { .open { padding: 108px 0 56px; } }
-${layerStyles}`;
+${layerStyles}${capture ? `
+.capture { margin: 0; } .capture .screen { display: block; padding: 14px 20px; border-radius: 12px; line-height: 20px; overflow: hidden; }
+.screen span { padding-bottom: 1px; } /* Rows end between two pixels. Without this, a line shows through a tinted block. */
+@container (min-width: 1130px) { .shown { grid-template-columns: 1fr 1fr auto; } .capture { grid-area: 1 / 3 / 3; } }
+@container (min-width: 940px) and (max-width: 1129px) { .shown { grid-template-columns: minmax(0, 1fr) auto; } .capture { grid-area: 1 / 2 / 5; } .capture .screen { font-size: 13px; } }
+@container (max-width: 939px) { .capture { grid-column: 1 / -1; justify-self: start; } }
+@container (max-width: 620px) { .capture .screen { padding: 12px; font-size: calc((100cqi - 26px) / 32.4); line-height: 1.45; } }
+${capture.css}` : ''}`;
 
 export default {
   path: '/',
@@ -60,7 +74,8 @@ export default {
 <p class="note">For Macs with Apple silicon, and for Linux servers that you open from a Mac.</p></div></div>
 ${layers}
 </div></section>
-<section class="page"><div class="answers">
-${ANSWERS.map(([name, said]) => `<div><h2>${name}</h2><p>${said}</p></div>`).join('\n')}
+<section class="page"><div class="answers${capture ? ' shown' : ''}">
+${ANSWERS.map(([name, said]) => `<div><h2>${name}</h2><p>${said}</p></div>`).join('\n')}${capture ? `
+<figure class="capture" role="img" aria-label="Vapor’s screen in Rex, with made-up work"><pre class="screen">${capture.html[0]}</pre></figure>` : ''}
 </div></section>`,
 };
