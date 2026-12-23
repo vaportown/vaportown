@@ -63,7 +63,7 @@ export const daySmaller = `
   .day { --full: 32px; --row: 82px; --lanes: 5px; padding: 10px 10px 6px; border-radius: 10px; } .hours { display: block; position: relative; } .clock { position: absolute; inset: 2px 0 0; font-size: 12px; } .clock span:first-child { display: none; }
   .login { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 20px var(--full); row-gap: 20px; align-content: end; } .login.idle { --row: 58px; row-gap: 1px; } .login:last-child { --row: 32px; grid-template-rows: 20px; } .login:last-child .track { display: none; }
   .called, .says { height: 20px; padding: 0; font-size: 14px; line-height: 20px; white-space: nowrap; } .says { grid-column: 2; grid-row: 1; } .track { grid-column: 1 / -1; grid-row: 2; } .called span { display: none; }
-  .tag, .tag.deed { left: min(var(--x), 100% - 168px); font-size: 12.5px; } .tag.early { left: 0; } .tag.deed { left: max(var(--x), 176px); } .same { left: calc(var(--x) + 23px); right: 0; font-size: 12px; line-height: 14px; } .end { gap: 7px; font-size: 13px; }
+  .tag, .tag.deed { left: min(var(--x), 100% - 168px); font-size: 12.5px; } .tag.early { left: 0; } .tag.deed { left: max(var(--x), 176px); } .same { left: calc(var(--x) + 23px); right: 3px; font-size: 12px; line-height: 14px; } .end { gap: 7px; font-size: 13px; }
 }
 @container (max-width: 310px) { .day { padding-inline: 8px; } .same b { display: none; } .tag { font-size: 12px; letter-spacing: -.06em; } .tag.deed { left: 158px; letter-spacing: -.02em; } }`;
 
