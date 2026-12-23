@@ -110,6 +110,8 @@ vapor claude --model opus
 
 `vapor codex` works the same way, and so does `vapor agy` for Antigravity. In a terminal outside Rex, the session opens as a new tab in Rex. Add `--here` to keep it where you are.
 
+`vapor claude --continue` opens the last conversation in this folder, whichever login has it.
+
 ## Keys {#keys}
 
 | Key | What it does |
@@ -240,7 +242,7 @@ If Vapor can’t claim a reset or renew a sign-in, it asks you.
 
 ### Routine requests {#reviews}
 
-Fixed rules allow ordinary work in the project, such as running its tests. A model on one of your logins reviews the rest. **It can allow pushes, deploys, and publishing that fit the task**, but it never rejects a request. What it doesn’t allow comes to you, and so do payments, secrets, and large deletions that Vapor recognizes.
+Fixed rules allow ordinary work in the project, such as changes to its files. A model on one of your logins reviews the rest. **It can allow pushes, deploys, and publishing that fit the task**, but it never rejects a request. What it doesn’t allow comes to you. So do payments, secrets, large deletions, and force pushes to a branch such as `main`, if Vapor recognizes them.
 
 Vapor also turns on each client’s own review, unless you pass permission options of your own. That review can allow requests that Vapor never sees, and an open session keeps it after you turn `approve-permissions` off.
 
@@ -249,6 +251,8 @@ To get every request of a single session, start it like this:
 ```sh
 vapor claude --approvals off
 ```
+
+In that session, Vapor also doesn’t tell the agent to finish work that it left undone.
 
 ### At a usage limit {#limits}
 
