@@ -1,6 +1,6 @@
 // The home page: what Vapor is, one picture of it, and four short answers. Owner: the lane `home`.
 import { existsSync, readFileSync } from 'node:fs';
-import { code } from '../layout.mjs';
+import { code, PUBLISHER, WEBSITE } from '../layout.mjs';
 import { layers, styles as layerStyles } from '../figures/layers.mjs';
 import { terminals } from '../terminal.mjs';
 
@@ -66,6 +66,7 @@ export default {
   description: 'Vapor starts each coding agent in its own terminal pane, shows which ones need an answer, and moves the work to your next subscription when one runs out.',
   full: true,
   script: '/ripple/ripple.js',
+  facts: [PUBLISHER, WEBSITE],
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one screen</h1>

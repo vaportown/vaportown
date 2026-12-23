@@ -7,7 +7,7 @@ import { appendFile, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises
 import { dirname, join } from "node:path";
 import { newsLlmsSection } from "@vaportown/domain";
 import { build as buildSite } from "../../site/build.mjs";
-import { escape, layout, SITE } from "../../site/layout.mjs";
+import { escape, layout, PUBLISHER, SITE, WEBSITE } from "../../site/layout.mjs";
 import { NEWS_HUB_META, newsArticleMeta } from "../src/data/news-article-meta.ts";
 import { NEWS_NAV_ITEMS, NEWS_SITEMAP } from "../src/data/news-nav.ts";
 import { musicLlmsSection, musicSitemapPaths } from "../src/music-route.ts";
@@ -45,38 +45,33 @@ await account("device", "Pair a device", "Approve a computer or a phone that run
   '<script>if (new URLSearchParams(location.search).get("client") === "ios") document.documentElement.dataset.bare = ""</script>');
 
 const words = (text) => text.replace(/`([^`]+)`/g, "$1");
-const publisher = {
-  "@type": "Organization", "@id": `${SITE}/#organization`, name: "Vapor", url: SITE,
-  logo: { "@type": "ImageObject", url: `${SITE}/brand/vapor-mark-tile.svg` }, sameAs: ["https://github.com/vaportown"],
-};
+const publisher = { "@id": PUBLISHER["@id"] };
 const crumbs = (...items) => ({
   "@type": "BreadcrumbList",
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })),
 });
-function news(meta, graph, text) {
-  const { title, description, canonicalPath: path, ogType: type, ogImage: image, ogAlt, publishedAt, modifiedAt } = meta;
+function news(meta, facts, text) {
+  const { title, description, canonicalPath: path, ogType: type, ogImage: image, ogAlt: imageAlt, publishedAt, modifiedAt } = meta;
   const property = (name, value) => `<meta property="${name}" content="${escape(value)}">`;
   const twitter = (name, value) => `<meta name="twitter:${name}" content="${escape(value)}">`;
   const more = [
     `<link rel="alternate" type="text/markdown" href="${meta.markdownHref}">`,
     '<link rel="alternate" type="application/rss+xml" title="Vapor News" href="/news/rss.xml">',
-    property("og:site_name", "Vapor"), property("og:image:width", "1200"), property("og:image:height", "630"), property("og:image:alt", ogAlt),
-    twitter("title", title), twitter("description", description), twitter("image", SITE + image), twitter("image:alt", ogAlt),
+    twitter("title", title), twitter("description", description), twitter("image", SITE + image), twitter("image:alt", imageAlt),
     publishedAt && property("article:published_time", publishedAt), modifiedAt && property("article:modified_time", modifiedAt),
-    `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll("<", "\\u003c")}</script>`,
   ];
-  return write(`${path.slice(1)}/index.html`, app({ path, tab: title, title, description, type, image, more: more.filter(Boolean).join("\n") }, text));
+  return write(`${path.slice(1)}/index.html`, app({ path, tab: title, title, description, type, image, imageAlt, facts, more: more.filter(Boolean).join("\n") }, text));
 }
 
 const { topics } = JSON.parse(await read("news.json"));
 await writeNewsCards(out, topics);
 await news(NEWS_HUB_META, [
-  publisher,
-  { "@type": "WebSite", "@id": `${SITE}/#website`, name: "Vapor", url: SITE, publisher: { "@id": publisher["@id"] } },
+  PUBLISHER,
+  WEBSITE,
   crumbs(["Vapor", "/"], ["News", "/news"]),
   {
     "@type": "WebPage", "@id": `${SITE}/news#webpage`, name: NEWS_HUB_META.title, description: NEWS_HUB_META.description,
-    url: `${SITE}/news`, isPartOf: { "@id": `${SITE}/#website` }, publisher: { "@id": publisher["@id"] }, inLanguage: "en-US",
+    url: `${SITE}/news`, isPartOf: { "@id": WEBSITE["@id"] }, publisher, inLanguage: "en-US",
   },
 ], newsText(await read("news.md")));
 for (const item of NEWS_NAV_ITEMS) {
@@ -87,13 +82,13 @@ for (const item of NEWS_NAV_ITEMS) {
     "@type": "NewsArticle", "@id": `${url}#article`, headline: words(item.title), description: words(item.seoDescription),
     articleSection: item.pillar, datePublished: meta.publishedAt, dateModified: meta.modifiedAt, citation: item.citationUrls,
     url, image: SITE + meta.ogImage, author: { "@type": "Organization", name: "Vapor News", url: `${SITE}/news#reporting` },
-    publisher: { "@id": publisher["@id"] }, mainEntityOfPage: url, isAccessibleForFree: true, inLanguage: "en-US",
+    publisher, mainEntityOfPage: url, isAccessibleForFree: true, inLanguage: "en-US",
   };
   const questions = item.faqs.length > 0 && {
     "@type": "FAQPage",
     mainEntity: item.faqs.map((f) => ({ "@type": "Question", name: words(f.question), acceptedAnswer: { "@type": "Answer", text: words(f.answer) } })),
   };
-  await news(meta, [publisher, crumbs(["Vapor", "/"], ["News", "/news"], [item.title, meta.canonicalPath]), article, questions].filter(Boolean),
+  await news(meta, [PUBLISHER, crumbs(["Vapor", "/"], ["News", "/news"], [item.title, meta.canonicalPath]), article, questions].filter(Boolean),
     newsText(await read(`news/${item.slug}.md`), topic));
 }
 

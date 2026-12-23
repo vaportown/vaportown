@@ -111,9 +111,20 @@ test('a screen on the home page is one of the captures, row by row', async () =>
   }
 });
 
-test('the picture for shared links is there', async () => {
+test('the picture for shared links is there, in the size that every page names', async () => {
   const [, path] = new RegExp(`<meta property="og:image" content="${SITE}([^"]+)">`).exec(home);
-  assert.ok((await stat(join(out, path))).size < 300_000);
+  const picture = await readFile(join(out, path));
+  assert.ok(picture.length < 300_000);
+  const frame = picture.indexOf(Buffer.from([0xff, 0xc0])); // where a JPEG says its height and width
+  assert.deepEqual([picture.readUInt16BE(frame + 7), picture.readUInt16BE(frame + 5)], [1200, 630]);
+  for (const [address, made] of html) for (const [name, says] of [['site_name', 'Vapor'], ['image:width', '1200'], ['image:height', '630']]) {
+    assert.ok(made.includes(`<meta property="og:${name}" content="${says}">`), `${address}: ${name}`);
+  }
+});
+
+test('the home page tells search engines the name of the site', () => {
+  const { '@graph': facts } = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(home)[1]);
+  assert.deepEqual(facts.map((one) => [one['@type'], one.name, one.url]), [['Organization', 'Vapor', SITE], ['WebSite', 'Vapor', SITE]]);
 });
 
 test('a code sample keeps its blank lines', () => {

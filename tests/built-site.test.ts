@@ -10,7 +10,7 @@ import { parse } from "parse5";
 import { retiredAnswer } from "../apps/web/src/server/retired-routes.ts";
 import { serveBuiltSite } from "../scripts/serve-built-site.mjs";
 import { attribute, readAnswer } from "./support/contact.ts";
-import { elements, type Node } from "./support/html.ts";
+import { elements, text, type Node } from "./support/html.ts";
 
 const SITE = "https://vapor.town";
 const files = readdirSync("apps/web/dist/client", { recursive: true, encoding: "utf8" });
@@ -154,6 +154,20 @@ it("lists only pages that answer at the listed address and name it as their own"
     const canonical = elements(parse(await answer.text()), "link").find((node) => attribute(node, "rel") === "canonical");
     assert.equal(attribute(canonical, "href"), address);
     assert.equal(answer.headers.get("x-robots-tag"), null, address);
+  });
+});
+
+it("says once in every head what a shared link shows, and tells search engines who publishes the site", async () => {
+  // Music has frames of its own.
+  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|pricing|privacy|news)/.test(path)), async (path) => {
+    const page = parse(await (await ask(path)).text());
+    const named = elements(page, "meta").map((node) => attribute(node, "property")).filter((name) => name?.startsWith("og:"));
+    assert.deepEqual(named.sort(), ["og:description", "og:image", "og:image:alt", "og:image:height", "og:image:width", "og:site_name", "og:title", "og:type", "og:url"], path);
+    if (path !== "/" && !path.startsWith("/news")) return;
+    const [facts, ...more] = elements(page, "script").filter((node) => attribute(node, "type") === "application/ld+json");
+    assert.equal(more.length, 0, path);
+    const { "@graph": graph } = JSON.parse(text(facts!)) as { "@graph": Record<string, unknown>[] };
+    assert.equal(graph.find((one) => one["@type"] === "Organization")?.["@id"], `${SITE}/#organization`, path);
   });
 });
 

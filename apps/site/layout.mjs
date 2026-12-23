@@ -10,19 +10,28 @@
 //   styles       optional CSS that only this page needs. It is placed in the page itself
 //   script       optional address of one module script
 //   full         true when the body sets its own widths. Otherwise it sits in the text column
+//   facts        optional list of schema.org objects that tell search engines what the page is
 //   listed       false keeps the page out of the site map and asks search engines to skip it
 //
 // The Worker's own pages, News and the pages behind a sign-in, use the same frame and may add:
 //
 //   tab          the whole tab title, where ' · Vapor' would be wrong
 //   type         what a shared link says the page is: 'article' for a News story
-//   image        the address of the picture in a shared link
+//   image        the address of the picture in a shared link, 1200 by 630 pixels
+//   imageAlt     what that picture shows
 //   more         HTML at the end of the head
 //
 // Keep this file free of Node's modules, because the Worker uses it too.
 
 export const SITE = 'https://vapor.town';
 export const REPO = 'https://github.com/vaportown/vapor';
+
+// Whose site this is, for search engines. Google writes the name of WEBSITE above every result.
+export const PUBLISHER = {
+  '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Vapor', url: SITE,
+  logo: { '@type': 'ImageObject', url: `${SITE}/brand/vapor-mark-tile.svg` }, sameAs: ['https://github.com/vaportown'],
+};
+export const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'Vapor', url: SITE, publisher: { '@id': PUBLISHER['@id'] } };
 
 export const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -51,9 +60,11 @@ const NAV = [['Docs', '/docs'], ['GitHub', REPO], ['Install', '/#install']];
 const FOOT = [['Docs', '/docs'], ['Vapor Browser', '/browser'], ['Enterprise', '/pricing#contact'], ['Privacy', '/privacy']];
 // Shows Ahrefs, which reports how people find the site, that the site is ours.
 const AHREFS = '<meta name="ahrefs-site-verification" content="0b2f1724647b28877981e5fc6c95941684105959e8d6a489d5a1b71fb3656b2c">';
+// What og/vapor.jpg shows. shots.mjs makes it from the home page.
+const CARD = 'Vapor’s screen in the Rex terminal lists four agents, and one of them needs an answer.';
 const links = (list, here) => list.map(([name, to]) => `<a href="${to}"${to === here ? ' aria-current="page"' : ''}>${name}</a>`).join('\n');
 
-export function layout({ path, title, description, body, styles, script, full = false, listed = true, tab, type = 'website', image = '/og/vapor.jpg', more = '' }) {
+export function layout({ path, title, description, body, styles, script, full = false, listed = true, tab, type = 'website', image = '/og/vapor.jpg', imageAlt = CARD, facts, more = '' }) {
   const address = SITE + path;
   const name = tab ?? (path === '/' ? title : `${title} · Vapor`);
   // Only the head is tidied. A blank line in the body may be part of a code sample.
@@ -65,11 +76,15 @@ ${listed ? `<link rel="canonical" href="${address}">` : '<meta name="robots" con
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Vapor">
 <meta property="og:title" content="${escape(name)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${address}">
 <meta property="og:type" content="${type}">
 <meta property="og:image" content="${SITE}${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${escape(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/mono-1.woff2" as="font" type="font/woff2" crossorigin>
@@ -78,6 +93,7 @@ ${listed ? `<link rel="canonical" href="${address}">` : '<meta name="robots" con
 ${styles ? `<style>${styles}</style>` : ''}
 ${script ? `<script type="module" src="${script}"></script>` : ''}
 ${path === '/' ? AHREFS : ''}
+${facts ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }).replaceAll('<', '\\u003c')}</script>` : ''}
 ${more}`.replace(/\n{2,}/g, '\n').trim();
   return `<!doctype html>
 <html lang="en">
