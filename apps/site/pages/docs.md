@@ -272,6 +272,8 @@ It opens the client’s own sign-in. Antigravity keeps one login at a time on a 
 
 Each Claude or Codex login that you add has its own folder in `~/.config/vapor/profiles`. It uses the instructions and tools of your first login, such as permission rules, hooks, and skills. If a login has instructions of its own, Vapor asks before it replaces them.
 
+Your login pays for a Claude Code session, even if your shell has `ANTHROPIC_API_KEY` set. The commands that the agent runs get the key. If you set `ANTHROPIC_BASE_URL` to another service or use a cloud provider, Vapor changes nothing.
+
 | Command | What it does |
 | --- | --- |
 | `vapor harness ls` | List your logins, their IDs, and their folders |
