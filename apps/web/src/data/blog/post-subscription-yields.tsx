@@ -167,7 +167,7 @@ From November 5 to December 13, 2026, [Vapor Trail](https://github.com/vaportown
 
 We applied [December 13 standard text prices](${usageStudy.rates}) to fresh input, cache reads, cache writes, and output, including higher rates for long requests where applicable. We call the result the **API equivalent**. You can compare it with your subscription fee. To estimate savings, count only the calls you would have paid for individually.
 
-[Download the aggregate readings (JSON)](/examples/subscription-usage.json) to repeat the calculations. The file contains the published totals, without transcripts or individual calls. We don’t have a count of calls matched to these windows. The [Vapor buildlog](/buildlog) covers a separate selection of conversations and code changes.`,
+[Download the aggregate readings (JSON)](/examples/subscription-usage.json) to repeat the calculations. The file contains the published totals, without transcripts or individual calls. We don’t have a count of calls matched to these windows.`,
     },
     {
       id: "claude-ultra-and-fable-cap",

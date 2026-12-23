@@ -239,9 +239,7 @@
   ],
   "mac.launcher": [
     "docs/mac-app.md",
-    "docs/mac-app/index.html",
-    "buildlog.md",
-    "buildlog/index.html"
+    "docs/mac-app/index.html"
   ],
   "trail.install": [
     "docs/mac-mini-always-on-coding-agent-host.md",
@@ -276,8 +274,6 @@
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "blog/measuring-ai-subscription-subsidies.md",
     "blog/claude-code-pricing-and-real-session-costs.md",
-    "buildlog.md",
-    "buildlog/index.html",
     "blog/subscription-yield-measured-locally.md",
     "blog/subscription-yield-measured-locally/index.html"
   ],

@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * Provision, inspect, and signal the standing Vapor Missions that construct
- * and maintain vapor.town/buildlog and vapor.town/news on vapord.
+ * Provision, inspect, and signal the standing Vapor Mission that constructs
+ * and maintains vapor.town/news on vapord.
  *
  * Usage:
  *   node scripts/missions-editorial.mjs status
  *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>] [--only <mission-id>] [--update-only]
- *   node scripts/missions-editorial.mjs next <news|buildlog>
- *   node scripts/missions-editorial.mjs signal <buildlog|news> [event-id]
+ *   node scripts/missions-editorial.mjs next news
+ *   node scripts/missions-editorial.mjs signal news [event-id]
  */
 
 import { execFileSync } from "node:child_process";
@@ -21,11 +21,10 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const BUILDLOG_MISSION_PATH = resolve(ROOT, "buildlog/mission.json");
 const NEWS_MISSION_PATH = resolve(ROOT, "news/mission.json");
 
 function loadMissionSpecs() {
-  const specs = [JSON.parse(readFileSync(BUILDLOG_MISSION_PATH, "utf8"))];
+  const specs = [];
   if (existsSync(NEWS_MISSION_PATH)) {
     specs.push(JSON.parse(readFileSync(NEWS_MISSION_PATH, "utf8")));
   }
@@ -89,30 +88,10 @@ function eventWake(spec) {
   return { kind: "event", key: spec.wakeEventKey };
 }
 
-function buildlogRules(spec, targetCwd, stages) {
-  return [
-    "Keep the main checkout at " + targetCwd + " untouched. Fetch origin main, create a fresh worktree based on origin/main, install pinned dependencies, and read AGENTS.md and buildlog/EDITORIAL.md there. " +
-      "Verify owner approval for the sources and reporting period before reading local records. Respect the fixed prompt archive. Keep private records out of the worktree. " +
-      "If there is nothing to publish, checkpoint without opening a pull request. For approved updates, open a pull request, follow the project's review and landing requirements, and remove the clean task worktree when done.",
-    spec.summary,
-    "Follow the editorial playbook in `buildlog/EDITORIAL.md`.",
-    stages,
-    spec.forumEscalation,
-    'For each checkpoint, first state the outcome and any blocker in one short sentence. Put supporting evidence below it. Use goals for source coverage, attribution, and publication. ' +
-      'Mark only verified steps done. Give the next open goal a specific action. Use work_class "routine" for a counts-only check, "complex" for reconciliation, and "taste" for chapter selection or writing. ' +
-      'Keep "taste" for the next full pass. When waiting on a Forum question, keep its ID in next_wake. Otherwise ' +
-      (spec.dailyUtc
-        ? "save the interval object printed by `npm run --silent missions:editorial -- next buildlog` for next_wake: the next " +
-          spec.dailyUtc + " UTC, never a time relative to when the pass finished. Keep the daily interval after a quiet day or an error."
-        : "set next_wake to " + JSON.stringify(eventWake(spec)) + "."),
-  ].join("\n\n");
-}
-
 function buildInstructions(spec, targetCwd) {
   const stageLines = spec.stages
     .map(({ step, verification, command }) => `${step}\n${verification}\n\`${command}\``)
     .join("\n\n");
-  if (spec.missionId === "vaportown-buildlog") return buildlogRules(spec, targetCwd, stageLines);
   const workspaceRule = [
     "Leave the main checkout at " + targetCwd + " untouched. Fetch origin main and use a fresh sibling worktree based on origin/main next to vapor-spec.",
     "Install the pinned dependencies there. Read AGENTS.md and news/EDITORIAL.md before the reporting pass.",
@@ -123,7 +102,7 @@ function buildInstructions(spec, targetCwd) {
   return [
     `${workspaceRule}${spec.summary}`,
     "",
-    "Follow the editorial playbook in the repository (`buildlog/EDITORIAL.md` for `/buildlog` and `news/EDITORIAL.md` for `/news`).",
+    "Follow the editorial playbook in the repository (`news/EDITORIAL.md` for `/news`).",
     stageLines,
     "",
     spec.forumEscalation,
@@ -267,8 +246,7 @@ function cmdSetup(args) {
     const current = byId.get(spec.missionId);
     if (!current && args.includes("--update-only")) throw new Error("Missing Mission. Update-only setup cannot create one.");
     if (current?.active_run_id) {
-      const name = spec.missionId === "vaportown-news" ? "News" : "Buildlog";
-      throw new Error(`Wait for the active ${name} pass to finish before setup.`);
+      throw new Error("Wait for the active News pass to finish before setup.");
     }
     if (waitingForReply(current?.brief?.wake)) throw new Error(`Wait for a reply to ${spec.missionId} before setup.`);
     if (current?.status === "ended") throw new Error(`${spec.missionId} has ended.`);
@@ -306,7 +284,7 @@ function cmdSignal(args) {
     (s) => s.missionId === target || s.targetRoute === `/${target}` || s.missionId === `vaportown-${target}`,
   );
   if (!spec) {
-    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: buildlog | news`);
+    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: news`);
     process.exit(1);
   }
   if (spec.everySeconds) {
@@ -327,9 +305,9 @@ switch (subcommand) {
     cmdSetup(rest);
     break;
   case "next":
-    if (rest[0] !== "news" && rest[0] !== "buildlog") throw new Error("Expected next news or next buildlog.");
+    if (rest[0] !== "news") throw new Error("Expected next news.");
     console.log(JSON.stringify(dailyWake(JSON.parse(
-      readFileSync(rest[0] === "news" ? NEWS_MISSION_PATH : BUILDLOG_MISSION_PATH, "utf8"),
+      readFileSync(NEWS_MISSION_PATH, "utf8"),
     ))));
     break;
   case "signal":

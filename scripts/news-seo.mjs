@@ -462,8 +462,6 @@ export function loadVaporSiteInventory() {
     { href: "/compare", label: "Compare coding agent routers & workspaces", topics: ["compare", "opencode", "cursor", "workspace", "router"] },
     { href: "/developers", label: "Cumulus, vapor-spec, and vlint developer tools", topics: ["verification", "spec", "documentation", "visual lint", "tla+", "lean 4"] },
     { href: "/music", label: "Vapor Music browser synthesizer & sequencer", topics: ["audio", "music", "sequencer", "webgl", "web audio", "synthesis"] },
-    { href: "/buildlog", label: "Vapor multi-repo engineering buildlog", topics: ["velocity", "commits", "fuel", "trail", "swarm"] },
-    { href: "/prompts", label: "The prompts that built Vapor", topics: ["prompts", "prompting", "buildlog"] },
   ];
 }
 

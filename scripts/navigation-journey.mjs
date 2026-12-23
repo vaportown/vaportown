@@ -694,13 +694,14 @@ async function recovery(page) {
   assert.equal(mixedCase.headers().location, `${origin}/music?mix=AbC`);
   await page.goto(`${origin}/Docs/Getting-Started`);
   await page.waitForURL(`${origin}/docs/getting-started`);
-  for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/buildlog"], ["/changelog", "/buildlog"], ["/town", "/lab/town"]]) {
+  for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/blog"], ["/changelog", "/blog"], ["/town", "/lab/town"]]) {
     await page.goto(`${origin}${path}`);
     await page.waitForURL(`${origin}${destination}`);
   }
-  await page.goto(`${origin}/vision`);
-  await page.waitForURL(`${origin}/prompts`);
-  await page.getByRole("heading", { level: 1, name: "The prompts that built Vapor" }).waitFor();
+  for (const retired of ["/vision", "/buildlog", "/prompts"]) {
+    const res = await page.request.get(`${origin}${retired}`, { maxRedirects: 0 });
+    assert.equal(res.status(), 410, retired);
+  }
   await page.goto(`${origin}/lab`);
   await page.getByRole("heading", { level: 1, name: "Unlisted experiments for Vapor visual craft" }).waitFor();
   await page.getByRole("link", { name: "Open Icons Lab" }).click();

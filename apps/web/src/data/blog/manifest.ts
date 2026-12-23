@@ -283,8 +283,6 @@ export function suiteLlmsSection(origin: string): string {
     `- [vlint Visual Linter](${base}/vlint.md): Open-source Chromium visual linter (MIT) checking rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and painted WCAG contrast rules without baseline screenshots.`,
     `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with prompt text excluded from the index by default.`,
     `- [Compare Vapor](${base}/compare.md): Choose a tool for handling limits, routing API calls, managing worktrees, working remotely, or reviewing a session.`,
-    `- [Building Vapor (Buildlog)](${base}/buildlog.md): Find the commits, pull requests, prompts, and token counts behind a day’s work.`,
-    `- [The prompts that built Vapor](${base}/prompts.md): Read excerpts from the first ten days of prompts and follow the links to related commits.`,
     `- [Plans and Pricing](${base}/pricing.md): Free local Missions and subscription switching on macOS and Linux. Vapor Pro ($10/mo) connects hosts and paired devices over Cloud Relay.`,
     `- [Download and Install](${base}/download.md): Installers for Apple silicon macOS 14+, Linux x86_64 and ARM64, Vapor Browser, and Vapor Trail.`,
     `- [Full LLM Reference](${base}/llms-full.txt): Single-file Markdown bundle of all Vapor product specs, documentation guides, and engineering essays.`,

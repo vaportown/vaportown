@@ -59,8 +59,6 @@ If a session stops, [identify the limit](https://vapor.town/docs/quota-errors-an
 
 - **Can you hear a change in the score?** Play [four piano notes](https://vapor.town/music/piano-roll) separately and together in [Vapor Music](https://vapor.town/music). See [how the notes fit in a link](https://vapor.town/blog/music-sequencer-in-a-url).
 
-- **How did Vapor get here?** Read the [first ten days of prompts](https://vapor.town/prompts) or follow a day in the [buildlog](https://vapor.town/buildlog).
-
 ## Read the site from a terminal
 
 Request a guide as Markdown. The first lines give its title, summary, and canonical address.

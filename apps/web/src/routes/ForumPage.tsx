@@ -114,9 +114,6 @@ export function ForumPage() {
           </div>
           <div className="cta-row">
             <Link to="/docs/$slug" params={{ slug: "missions" }} className="btn btn-primary">Read the Missions guide</Link>
-            <Link to="/prompts" hash="prompt-vp-07" className="sl-link" style={{ alignSelf: "center", marginLeft: 6 }}>
-              Read the original Forum prompt →
-            </Link>
           </div>
         </div>
       </section>

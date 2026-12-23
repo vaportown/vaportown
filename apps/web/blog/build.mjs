@@ -439,26 +439,6 @@ function buildRouteJsonLd(routePath, meta, bundle) {
     };
   }
 
-  if (routePath === "/buildlog" || routePath === "/prompts") {
-    return {
-      "@context": "https://schema.org",
-      "@graph": [
-        org,
-        breadcrumbs,
-        {
-          "@type": "TechArticle",
-          headline: crumbName,
-          description: meta.description,
-          url: fullUrl,
-          image: meta.imageUrl,
-          author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-          publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-          mainEntityOfPage: fullUrl,
-        },
-      ],
-    };
-  }
-
   if (routePath === "/blog") {
     return {
       "@context": "https://schema.org",
@@ -1327,10 +1307,6 @@ export async function prepareBlog() {
       "/directory.md",
       "/download",
       "/download.md",
-      "/buildlog",
-      "/buildlog.md",
-      "/prompts",
-      "/prompts.md",
       ...NEWS_SITEMAP.keys(),
       "/blog.md",
       ...blogSitemapPaths(),
@@ -1397,9 +1373,6 @@ export async function prepareBlog() {
     ].join("\n\n"),
     ["## Agent setup prompts", ...prompts].join("\n\n"),
     ...marketingDocs.map((m) => withoutPrompts(m.content)),
-    ...(existsSync(path.join(publicDir, "prompts.md"))
-      ? [(await readFile(path.join(publicDir, "prompts.md"), "utf8")).trim()]
-      : []),
     ...(existsSync(path.join(publicDir, "news.md"))
       ? [(await readFile(path.join(publicDir, "news.md"), "utf8")).trim()]
       : []),
@@ -1476,11 +1449,6 @@ export function emitStaticBlogHtmlPlugin() {
             : path.join(distClientDir, routePath.replace(/^\/+/, ""), "index.html");
         await mkdir(path.dirname(targetPath), { recursive: true });
         let html = injectHeadMetadata(baseHtml, meta);
-        if (routePath === "/prompts") {
-          // A late font swap can shift a bookmarked date by several lines
-          // across the long archive, especially on a script-free phone.
-          html = html.replace("<head>", '<head>\n    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>');
-        }
         let landingBody = renderLandingRouteHtml(routePath, bundle);
         // For public pages without a custom reading view, use the exact download
         // shipped with this build. Skip account pages and interactive labs.
@@ -1530,7 +1498,7 @@ export function emitStaticBlogHtmlPlugin() {
           description: entry.description,
           canonicalUrl,
           markdownHref: entry.markdownHref,
-          ogType: entry.path === "/buildlog" || entry.path === "/prompts" ? "article" : "website",
+          ogType: "website",
           imageUrl,
           videoUrl: entry.path.startsWith("/vocab") || entry.path === "/news" ? undefined : videoUrl,
           imageAlt: entry.ogAlt,

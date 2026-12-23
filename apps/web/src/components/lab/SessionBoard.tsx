@@ -32,8 +32,8 @@ function About({ edition, chapters }: { edition: Edition | undefined; chapters: 
         <>
           <h3>Reading the replay</h3>
           <p>At 14:45 on December 15, 2026 (UTC−4), 94 sessions had reported 735 merged pull requests.
-            This replay includes the sessions we could match to public changes in the <a href="/buildlog#day-2026-12-15">buildlog</a>.
-            A new chapter begins when a session’s work moves to a different buildlog chapter.</p>
+            This replay includes the sessions we could match to public pull requests across Vapor repositories.
+            A new chapter begins when a session’s work moves to a different milestone chapter.</p>
           <p>Last activity is the most recent prompt or report we saw. Recent uses this time.
             Chapters follow merge order. A report can arrive well after a merge.</p>
           <p>In progress means the latest recorded turn spans that moment. Follow-up means a newer request came after the last merge.
@@ -275,9 +275,8 @@ export function SessionBoard({ replay, initial, edition }: { replay: Replay; ini
           </div>
         </div>
         <div className="ss-foot">
-          <span data-type="reading">{edition?.footer ?? "Public buildlog replay · Moves and forks reset on reload."}</span>
+          <span data-type="reading">{edition?.footer ?? "Public session replay · Moves and forks reset on reload."}</span>
           {changed && <button type="button" className="ss-link" onClick={() => setPanel("reset")}>Reset replay</button>}
-          {!edition && <a href="/buildlog#day-2026-12-15">Open the buildlog ↗</a>}
         </div>
       </div>
       {panel === "about" && <Sheet label="How it works" close={() => setPanel(undefined)}>

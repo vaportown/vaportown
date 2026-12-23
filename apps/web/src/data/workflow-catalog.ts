@@ -26,7 +26,7 @@ export const useCases = {
   "editorial-missions": {
     label: "Project guide", action: "Check the files", link: "Trace a publishing decision",
     rule: "Compare what shipped with what the owner asked for. Ask the owner when the evidence leaves a choice.",
-    boundary: "Try the file checks in a copy of this website. The buildlog and News Missions require separate setup.",
+    boundary: "Try the file checks in a copy of this website. The News Mission requires separate setup.",
   },
 } as const;
 

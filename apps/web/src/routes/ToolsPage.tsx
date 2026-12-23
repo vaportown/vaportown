@@ -1291,7 +1291,7 @@ export function ToolsIndexPage() {
         </div>
         <nav className="vt-further" aria-label="Related pages">
           <Link to="/compare">Stack comparisons</Link>
-          <Link to="/buildlog">32-hour Buildlog receipts</Link>
+          <Link to="/models">Model pricing &amp; limits</Link>
         </nav>
       </div>
     </section>

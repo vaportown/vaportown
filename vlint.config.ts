@@ -271,12 +271,6 @@ export default defineConfig({
       url: "/vlint/docs/findings",
       expect: (page) => assertGuide(page, "vlint-doc"),
     },
-    buildlog: { url: "/buildlog", ready: "#velocity h1" },
-    prompts: {
-      url: "/prompts",
-      ready: "#prompt-search",
-      expect: page => assertNoOverflow(page, "prompts"),
-    },
     music: "/music",
     lab: { url: "/lab", ready: ".lab-index-grid .lab-exp-card" },
     "lab-sessions": {

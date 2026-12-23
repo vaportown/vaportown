@@ -37,7 +37,7 @@ test("Getting started links each product to its next step without a Studio direc
   const guide = DOC_PAGES.find(page => page.slug === "getting-started")!;
   const choices = guide.sections.filter(section => ["what-vapor-does", "related-tools"].includes(section.id));
   const copy = choices.flatMap(section => [...(section.bullets ?? []), ...(section.paragraphs ?? [])]).join("\n");
-  for (const url of ["/app", "/app#ios", "/harness", "/browser", "/forum", "/music", "/developers", "/prompts", "/blog/measuring-ai-subscription-subsidies"]) {
+  for (const url of ["/app", "/app#ios", "/harness", "/browser", "/forum", "/music", "/developers", "/blog/measuring-ai-subscription-subsidies"]) {
     assert.ok(copy.includes("](" + url + ")"), url);
   }
   assert.match(copy, /iOS test build/);

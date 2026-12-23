@@ -25,9 +25,9 @@
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the guide to the Browser CLI, tool registry and passkey checks at the standalone bf6d355e pin and to the Mac e26875e8 helper pin 1b46ae93. Profile selection, stale-reference checks, both site names and a separate confirmation on each permitted frame request remain in place. The revised guide changes where the person starts a tab or finds a computer. No live passkey request was made for this documentation check.",
-    "fingerprint": "c4395eab328f3a8aa8c53bd74e958609a47d1f94ad588190ec208eb2a3977f6c"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for browser.commands are unchanged and verified against the pinned sources.",
+    "fingerprint": "5be755588f1122d1095ed414e36ef9c4605888968de3ddc55639ba0dbed3914e"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -121,9 +121,9 @@
   },
   "cli.claude-reset": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the Mac menu, Browser setup and managed-host checks at e26875e8 with the CLI reset and renewal paths. Claude still opens its own usage page. Google sign-in and switching an Antigravity login use separate controls. The background reading leaves the offer available. Both explicit claim paths check eligibility and record the request before refreshing usage. Unsupported host enrollment cannot launch the switch.",
-    "fingerprint": "041a42c15e353731643228eddd1f24564b4a993b2476d9302f1a2359a6ada109"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.claude-reset are unchanged and verified against the pinned sources.",
+    "fingerprint": "f022b1acf75d63d3a6a0d6dc51be517c437e50872859dd489fd86c84498285f8"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -133,9 +133,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "Verified the command rows, copied request and version check against the pinned CLI parsers and the 0.7.82 OpenCode setup guide. The CLI hero names all four entry points. The project path remains a working directory. The prompt does not choose a paid service or copy a key.",
-    "fingerprint": "49d01e8f64f130e983a132cd8509e56fc015002d1e8bc16875fb99ae68f53269"
+    "date": "2026-12-23",
+    "evidence": "Removed the retired /buildlog and /prompts pages, buildlog/mission.json, apps/web/src/data/prompts.json, and packages/domain/src/buildlog-foundations.ts from the site and Cumulus registry. All remaining Vapor CLI command passages and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "9307c852ba0728d15cf91fba2f539481131fe8a621aac95c20f13906d2e6da47"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -145,15 +145,15 @@
   },
   "cli.crash": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At Vapor 0.7.33 (2e781f6), panic.rs sends a filtered message and relative file names. Compiling scrub.rs and trying 40 UTF-8 boundaries confirmed the 1,024-byte client limit. The proxy kept 2,048 bytes for 1,024 accented characters, removed the query and fragment from both sample URLs, dropped filename, and reduced module names. Both guides distinguish the steps. No crash was sent.",
-    "fingerprint": "258e01a8690d8d1bcfb9b2fa61c99059543ae20c8b2aa28cda78cc1a5f6d7ed4"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.crash are unchanged and verified against the pinned sources.",
+    "fingerprint": "2f32a9edbf811de3bc5d8d5a4cb3e4e7f8e4d06a22a377da42c2145ea3fe3d9d"
   },
   "cli.daemon": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the published commands to the pinned CLI source at 05fb627e. The Mac setup now selects 0.7.81. Status reports a version after a successful health response. Traced the launch service and systemd user paths, relay configuration and the separate Linux foreground path. Both copies of the setup command passed the synthetic failures at daemon status and installation, with import blocked until the health check succeeds.",
-    "fingerprint": "00d4f723e0a709a7f6e2fa7d6e6f2310d3c1612f938ceff0591a81926a0a4588"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.daemon are unchanged and verified against the pinned sources.",
+    "fingerprint": "1a0763934bb837025a648e44279d9a99411d56964f2bb3af193b89272ac949cc"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -163,9 +163,9 @@
   },
   "cli.doctor": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The 0.7.44 Apple CLI returned a structured doctor --json result with an error for an unavailable socket. On the same isolated home the daemon answered status with its exact version and doctor returned a warning with no installed clients. The five cited excerpts and release report tests confirm the distinction.",
-    "fingerprint": "a742a1e750fdb1a4773bcfafeeb888836ae34fc81254bd863a422f055a73d596"
+    "date": "2026-12-23",
+    "evidence": "Removed the retired buildlog and prompts sources from the site and Cumulus registry. All remaining vapor doctor passages and pinned CLI sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "4f83fc4d6735e08276dab153f2c0a2f9fd696c8508d338b27734b6cd7c24086c"
   },
   "cli.files": {
     "assessment": "supported",
@@ -181,9 +181,9 @@
   },
   "cli.forges": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the directory article title and description with the previous text and its linked article. The ten families still match the CLI coverage matrix reviewed for the two forge commands. The summary asks which commit passed and who approved the merge.",
-    "fingerprint": "ce930d9ce22284eb615308a0790c4c7c0e8dbcc56ff74e2e8b71a983028c4624"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.forges are unchanged and verified against the pinned sources.",
+    "fingerprint": "5b1cd4ec235af59232ca3d51c11b39c350fceff51232c4e8402f3a61cf9d8493"
   },
   "cli.forum": {
     "assessment": "supported",
@@ -199,15 +199,15 @@
   },
   "cli.handoff": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. Inspected the staged copy and the separate bounded message and screen excerpts in stage.rs, claude.rs, codex.rs, and swap.rs. Lines 4044 to 4053 in swap.rs select the active Codex log. The release tests exercised private JSON, session identity, long turns, and oversized records. The signed PTY fixture retained the last completed work in both continue and recap handoffs.",
-    "fingerprint": "3b052c9b5d596f668d0f0c1fdb1135d2e5a7595889d036046ee6587be1e698a6"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.handoff are unchanged and verified against the pinned sources.",
+    "fingerprint": "e97ee1d4cbc409ea9bfdaaf889c2817fa5fcb23917c27aa206a7f9331c97c5d4"
   },
   "cli.harness": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Checked the CLI guide at 05fb627e against the current installation and login instructions. The alias, required registration fields, timed hold and selected import passages are unchanged. The Mac e26875e8 setup still runs import only after daemon status succeeds. The two synthetic command runs stopped on import failure and also covered a subsequent harness status failure.",
-    "fingerprint": "fafb5096981c6d489567d3dc68c28a0d61e014ff6e71ae41a0ab4a7ac34910bc"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.harness are unchanged and verified against the pinned sources.",
+    "fingerprint": "efe91f1441733f319600e15f04c1cd410c8a133f334684598719829ee0e696b9"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -223,15 +223,15 @@
   },
   "cli.landing": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. The signed help and 17 matching excerpts in command.rs, land_cli.rs, landing.rs, and landings.rs cover watch registration, explicit merge authorization, and the required and fallback checks. The release suite passed the watch and cancellation cases. A watch with --no-merge left the decision open.",
-    "fingerprint": "1250764fdb5cf23ad8ca69ec6b42f789819a6ac53059d9277b8d86022f74a244"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.landing are unchanged and verified against the pinned sources.",
+    "fingerprint": "78b5e00768611b99a2f04c2bd3b6869972be53c2549cd0e3bf083bd462674368"
   },
   "cli.license": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Removed the old availability entry. Compared the remaining CLI license text and the corresponding downloads with LICENSE at Vapor 95cc12e7. The current grant is FSL-1.1-MIT. The MIT grant applies on the second anniversary of each release.",
-    "fingerprint": "cb8cc65e581580331a22b52b9c61b9fbb90fad0edf4f2b39c0845a1e6b9d2843"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.license are unchanged and verified against the pinned sources.",
+    "fingerprint": "07f079d49ef055df766e523ef8f4a216baf3fc7a7050318dc12856f1df497957"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -265,9 +265,9 @@
   },
   "cli.plugins": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. Compared the plugin parser, scaffold, extensions guide, deadlines, and native hook tests. The workspace title change filters the unavailable summary placeholder. The fallback naming path and recorded chapter precedence remain intact. The normal and extended plugin suites passed.",
-    "fingerprint": "a20c8266bf7e258f981ad68494201af30144120010490e0c344161fb6b072f81"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.plugins are unchanged and verified against the pinned sources.",
+    "fingerprint": "3713b158e94128931cca0fadc5dd4646aacd48e901747cb9db0be8d6046aa76e"
   },
   "cli.probe": {
     "assessment": "supported",
@@ -325,9 +325,9 @@
   },
   "cli.sessions": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. In an empty home sessions --help showed view, approve, and resume. The local daemon returned an empty list. Both rename forms failed, as did resume --all with an ID. command.rs directs the singular and plural forms to the same list action.",
-    "fingerprint": "79f3b4a4eafcdb82527d2ba56f7ae933defd5d1ab9fe1f51c5a4402dd6b76590"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.sessions are unchanged and verified against the pinned sources.",
+    "fingerprint": "4b294decbf7239a38d341db056620d7bfb6b2e6bbd5f4c595f7a6f0762f63762"
   },
   "cli.switch-report": {
     "assessment": "supported",
@@ -343,9 +343,9 @@
   },
   "cli.tracking": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The prs parser supports track with a change URL and the optional external and follow-up arguments. List and sweep are separate actions. Vapor 0.7.37 passed parses_multi_forge_urls_and_shorthands. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "9bbe3201287a8c5d17dfe14154474d09bbcf873ae311e9abe3b875cb95aeeffe"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.tracking are unchanged and verified against the pinned sources.",
+    "fingerprint": "f98c988048e271c819888c7863f70103110d24bc64c2da91ab4f1e7c689227a9"
   },
   "cli.trigger-test": {
     "assessment": "supported",
@@ -367,9 +367,9 @@
   },
   "cli.updates": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The setup tool’s FAQ and generated update commands match the selected clients. Codex updates under the same npm prefix. Vapor updates its matching companion with the host. Compared the published example with the 0.7.29 parser, 40 updater tests, and two daemon tests.",
-    "fingerprint": "1904f50fc7832b30aee8d6d0eda0c9b32b0e740688621f4ed3cbb7423cdbc3c6"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for cli.updates are unchanged and verified against the pinned sources.",
+    "fingerprint": "f82b2c039639ea58793bd31ebdc345452abf5f673f3ce8f118ac1c6178e729fe"
   },
   "cli.worktrees": {
     "assessment": "supported",
@@ -547,9 +547,9 @@
   },
   "hooks.claude": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "The short hook label now expands to the complete PreToolUse example next to the exit-status-2 explanation. It matches the previous directory and reviewed template in both formats, including the distinction between a reminder and a sandbox. Vapor #490 implements Antigravity PreToolUse and Claude PermissionRequest for native approvals. The separate published template exercises Claude Code's documented PreToolUse behavior.",
-    "fingerprint": "5dfc9af4a46c96768fd54cbe65f900deb2869bbf3a45f023b1f28549d8f80876"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for hooks.claude are unchanged and verified against the pinned sources.",
+    "fingerprint": "ce967702fa220475be45102193d06ad669e2030ebf0acffe7472751178b6d225"
   },
   "identity.deletion": {
     "assessment": "supported",
@@ -631,9 +631,9 @@
   },
   "mac.launcher": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.59 build 102 at c0923a41. Only the explanatory font changes among the seven selected shortcut sources since f5622580. The panel shortcut tests and storage tests passed. They cover Off for a fresh install, explicit Option-Space, restored custom keys, invalid settings, conflicts, and keycaps that follow the saved binding. The archive describes the original dispatch request. Compared the selected passages with Vapor for Mac 0.14.60 at d455c86f. They agree.",
-    "fingerprint": "3fc93bbd1e32348702eb1ee97256d054a96132366ba06a76fdd87d0a520a9086"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for mac.launcher are unchanged and verified against the pinned sources.",
+    "fingerprint": "f984bc9ed295d2ad8b21309f05b8f818df65b6ff9dcb314a61d8039d3f74836f"
   },
   "mac.meters": {
     "assessment": "supported",
@@ -673,15 +673,15 @@
   },
   "mac.power": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "In Mac 0.14.50 (24530d0), KeepAwakeController.swift lines 60–62 default Keep awake on and Keep unlocked off. Lines 207–228 and 260–277 handle unavailable assertions and limit the display request to both enabled settings. The separate idle system and display requests are at lines 540–559. PoolView.swift lines 128–181 conditionally show the display toggle and label refusals. KeepAwakeTests.swift covers preference lifetime, refusals, and overlapping assertions on an update relaunch. Both guides describe idle sleep and leave the display request optional. The buildlog cites Mac #393, which added handoff handling and tests for retaining the two settings across an update relaunch. The linked commit preserves the separate idle-system and display assertions.",
-    "fingerprint": "7b72201cd0f5aae65f251584252486135ee53d6751ef27dd8a648cd34797a4dc"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for mac.power are unchanged and verified against the pinned sources.",
+    "fingerprint": "c2e57ca655480341abf50ebe30c12545107eb3bf2073ba401e400b9859c5caa1"
   },
   "mac.prompts": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Followed prompt search, draft recovery and the destination checks through the window and store at e26875e8. Selecting a recent prompt restores editable text. Local file paths stay on their Mac. The relay can resolve a sole listed computer, while a named model or Ultra requires a known target. The guide’s example finds a phrase from the prompt even when the title differs.",
-    "fingerprint": "8991538263cd3cb4c736c84953dda26b57a0ef6fc6a9f761eea12c876df7102f"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for mac.prompts are unchanged and verified against the pinned sources.",
+    "fingerprint": "7b162ed6cb11d603bbbdf403d7a3140803d8ebf9aadf1976427fff639cfda518"
   },
   "mac.reader": {
     "assessment": "supported",
@@ -1159,9 +1159,9 @@
   },
   "rex.rules": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "At Vapor 0.7.44, parsed the guide TOML with the release router. The project migration chose Codex, the database tab, and cap one. Another project missed that rule. Release and deploy took the custom route. Tests, CSS, login, and unmatched input went to ci, ui, auth, and main. A misspelled key failed. Compared both plugin timeout paths and routing status.",
-    "fingerprint": "d22f2bb59dc483e9b357b1eb30c8ecdfb6a12c942d617fb6eefc9e4ebad7dbe2"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for rex.rules are unchanged and verified against the pinned sources.",
+    "fingerprint": "1eda20bca954ad9b2031a940c7c5717058e9740e9dd1088b5228460700764c95"
   },
   "signin.email": {
     "assessment": "supported",
@@ -1177,15 +1177,15 @@
   },
   "site.app-recovery": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "The only Spaces edit replaces the stylesheet key with 2ebc3810d1bd. Confirmed it matches the built file. Replayed recover-saved-design in a disposable profile and inspected all three checkpoints. The signed design, displayed publisher key, back navigation, damaged link, empty profile and read-only backup behaved as expected. Other sign-ins and the signing database stayed out of the export. The replay checked the built script, headers and requests and rejected unexpected resources. The fragment and one-byte mutation cases passed.",
-    "fingerprint": "2a782c3bdc472cee01ea1faa40252746a8b8d958223362edda447f1349ef8216"
+    "date": "2026-12-23",
+    "evidence": "Removed /buildlog and /prompts routes from apps/web/src/router.tsx and apps/web/src/worker.ts, returning HTTP 410 Gone for /buildlog, /prompts, and /vision (and redirecting /updates and /changelog to /blog). App recovery behavior and verified integration tests are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "f0163fbe2721694346600270fc0865edd080f1cd64771ddd07aad7ee2e1f0d4a"
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass. The Worker routes /browser/<site>.md and lists the pages in its fallback sitemap from a dependency-free slug list that a test keeps equal to the page index; the built llms.txt lists each page with its description, and the Worker's fallback llms.txt leaves them out to keep the Worker bundle under its 451 kB budget (446.57 kB). Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
-    "fingerprint": "32a179be7ce3ac68162fd8c8a30a2d94c0c5ac3fe063b3ea0bc6027a65d5b795"
+    "date": "2026-12-23",
+    "evidence": "Removed /buildlog and /prompts from sitemap.xml, llms.txt, llms-full.txt, directory, and Markdown negotiation in apps/web/src/worker.ts and apps/web/blog/build.mjs; retired /buildlog, /prompts, and /vision return HTTP 410 Gone on GET and HEAD. Verified by tests/integration/worker-http.test.ts, tests/resource-links.test.ts, and tests/pbt/seo-metadata-pbt.test.ts. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "f6e7b607441fdc8cc7adafbf65895925f729d9f13fc1a18b4f1e897cef562786"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1213,9 +1213,9 @@
   },
   "site.telemetry": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "After 5fe0f803 the routes pass the snapshot date to the anonymous sender. The built entry bundle omits the model list and study link parser. /privacy lists the fields from telemetry-events.ts. In Chromium 159 the tagged model and calculator links sent the selected slugs, placement, layout, snapshot, and action. A failed copy, duplicate pair, Do Not Track, and Global Privacy Control produced no matching action. Changing turns and cache reads sent no values. A Browser example retried from a failed copy sent browser_agent and bash without the command. An untagged launch copy produced no install event. The proxy kept a missing /docs slug, grouped an unknown path under /other and a score with parentheses under /music/score, and discarded the query and fragment. Attribution, identity, and error tests covered direct visits, campaigns, sign-out, and script locations.",
-    "fingerprint": "42f079eeb6ae3fa4f6875588426a773d65d339799a42a4c743c07013561482f8"
+    "date": "2026-12-23",
+    "evidence": "Removed /buildlog and /prompts from STATIC_SITE_PATHS in apps/web/src/data/site-attribution.ts because those routes now return HTTP 410 Gone. Telemetry collection, allowlist, and opt-out rules are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "887e1423f6adbfc1ce60d477ad2833cb77bea31eb584cf9d286511245fd0fa7a"
   },
   "site.usage-fields": {
     "assessment": "supported",
@@ -1291,9 +1291,9 @@
   },
   "tools.cumulus": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Signed Cumulus 0.18.2 at 6d510c4e, with the guide pinned at 7b3fa9f7, whose README names v0.18.2. The site's example checks passed on this build with the pinned sources. cumulus demo flagged cli.platforms at README.md:2 and install.md:4, and editing the color alone left the /os claim quiet. The linked git grep, lychee and Detail Doc Fixes pages still support their comparison rows.",
-    "fingerprint": "69dc6febc1e3caceb3c3e326bde3c992a76ded2f627dd13a5f7dcb6887f8b7e1"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for tools.cumulus are unchanged and verified against the pinned sources.",
+    "fingerprint": "3f9d52b349d58a16e1c677c9da7004af628d543c2e569eaa1662107871f28553"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1429,9 +1429,9 @@
   },
   "tools.vlint": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Checked the state and journey instructions against the pinned vlint 0.10.0 release at f748211c. Ran map and walk for the prompt archive, buildlog and editorial workflow with the lockfile browser. The removed essay row has no replacement install claim. The tool guide and downloads are unchanged.",
-    "fingerprint": "cb230b922d045034152a3da1ef82ffaf42a28c32d91c7d638cb92ac68f688045"
+    "date": "2026-12-23",
+    "evidence": "Removed packages/domain/src/buildlog-foundations.ts from the site and Cumulus registry along with the retired buildlog page. All remaining vlint passages and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "762b312e8fcae940e6b16cd1da3917a0fa4d470a8a960b535cd95a69386d5a3a"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1465,9 +1465,9 @@
   },
   "tools.vlint.install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The immutable 0.10.0 archive matches the guide’s SHA-256 and the lockfile’s SHA-512. Both dependency URLs and a fresh npm lock select that archive. Its MIT manifest requires Node 22.18 or later and accepts playwright-core 1.65.1. npm and Bun installs ran the help and receipt examples with Chromium 159.0.8154.6.",
-    "fingerprint": "5f0a067b94b90f514651eb14ebbd31ff2c1448779c0e30a105a2e0300e11fd9b"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for tools.vlint.install are unchanged and verified against the pinned sources.",
+    "fingerprint": "bff86244bdf5ec31f42d3c4b83551c9fd0c5ffcc74c74957d229755a01b4b4a9"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -1531,27 +1531,27 @@
   },
   "trail.forecast": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Upstream trail.sample reopened only by PR 546's move of the December study section; the synthetic quota example and its 60.11 to 62.72 fuel range are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "a20762e186e1595f91d7eadecf7c8af0d4666330edeb832117f948b47e174d3f"
+    "date": "2026-12-23",
+    "evidence": "Re-verified after removing the retired buildlog sources from ancestor claim trail.fuel. The Trail forecast passages and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "5114a5e78373a7e9b0ff1d5e135fb216bb5d2eeefd81e96203e36408a5121558"
   },
   "trail.fuel": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls stay unbound under the per-payer total and are bound by trail quota-windows through the parent session). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "6d63cccf69995507a742e056330c0efd0f0a4cadb6f4d6d5f50f531affe45277"
+    "date": "2026-12-23",
+    "evidence": "Removed packages/domain/src/buildlog-trail.ts and apps/web/src/components/buildlog/EssayTrail.tsx from trail.fuel sources after retiring /buildlog. The Trail pricing source, token classes, and one-fuel-per-cent definition across all remaining guides and articles are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "27cfb430378701d5fbf418742ac845940c9d9d29e4d484f84bf3ad9761820547"
   },
   "trail.install": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) link the Vapor CLI download before vapor trail sync, which matches the packaged CLI shipping the Trail companion. No version, license, or installer statement changed. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
-    "fingerprint": "21d151c4f4964793038a7e1dc0c1670153f23fa79e8ea175a23ea9b6c73557b8"
+    "date": "2026-12-23",
+    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for trail.install are unchanged and verified against the pinned sources.",
+    "fingerprint": "e569c96611e611899275551e3a06a5a33b851b3429e332fe8bd1f7f5307297a4"
   },
   "trail.month": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat the measure step, which divides priced dollars by meter points for a weekly window. It does not restate the UTC monthly fee multiple. The monthly fee comparison text and commands are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
-    "fingerprint": "19764bb806689e534c084191d9a7e0ff48b9ca719a7111f5a3ffb68308c7583f"
+    "date": "2026-12-23",
+    "evidence": "Re-verified after removing the retired buildlog sources from parent claim trail.fuel. The monthly Trail calculations and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "9360724ed059680978016cab69cdee696896ea4c39d1705c76c056822cc62f11"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1561,9 +1561,9 @@
   },
   "trail.sample": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the search-retry sample, its four priced calls, 3.92 fuel, and 1.96-fuel retry are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "37d131febfc18fefa8aae2246e02e93e3dc6c861b978dd15696724670f1e2ae8"
+    "date": "2026-12-23",
+    "evidence": "Re-verified after removing the retired buildlog sources from parent claim trail.fuel. The Trail sample figures, scripts, and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "e6a30cf77ba4165198d828f71401ff7cf9212c57d042db1083292e3da3ae756a"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1573,9 +1573,9 @@
   },
   "trail.weekly-study": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "The JSON matches subscription-study.ts from 1beceecd and all six study rows in Trail 0.6.7. Ten observed Codex windows cover twelve subscription cycles, including one shared reset. The matched call count is unknown. The weekly Fable observation of $514 projects to $2,203 over 30 days, $257 or 10.45% below the $2,460 study estimate. The meter tests cover missing prices and interruption. Replaying both examples on the macOS arm64 readers from Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 gave 8,608,000 microfuel for Astra. Their December 6 basis priced Neon and Carbon at 450,000 and 600,000 but left the effort suffixes unpriced. Trail 0.6.7 built from ab87c868 with the December 13 basis priced -xhigh and -tiered-high like their base names. An unknown suffix stayed unpriced.",
-    "fingerprint": "dfba4effc2c604888663f86c2e092f3694a8670139dc93600c4b2710a2028c39"
+    "date": "2026-12-23",
+    "evidence": "Removed the dead link to the retired /buildlog page from apps/web/src/data/blog/post-subscription-yields.tsx. All weekly study measurements, JSON datasets, and pinned Trail sources are unchanged; harness-windows PBT tests pass. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
+    "fingerprint": "c3a34cab37e8a2c972a19024e37c1a1a89fa233c6f04a2a825258134425ba2cd"
   },
   "vocab.methods": {
     "assessment": "supported",

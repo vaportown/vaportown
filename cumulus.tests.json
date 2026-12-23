@@ -2673,15 +2673,6 @@
         "vocab.picker"
       ]
     },
-    "tools.method": {
-      "kind": "document",
-      "path": "packages/domain/src/buildlog-foundations.ts",
-      "before": "vlint check and vlint walk to inspect",
-      "after": "vlint fix and vlint walk to inspect",
-      "expect": [
-        "tools.vlint"
-      ]
-    },
     "reset.remote-target": {
       "repository": "mac",
       "path": "Sources/VaporApp/ProviderLoginsSection.swift",
@@ -10335,55 +10326,6 @@
       "expect": [
         "cli.trigger-test"
       ],
-      "expectBroken": []
-    },
-    "buildlog.unit": {
-      "path": "packages/domain/src/buildlog-trail.ts",
-      "before": "One fuel equals one cent",
-      "after": "One fuel equals ten cents",
-      "expect": [
-        "trail.forecast",
-        "trail.fuel",
-        "trail.month",
-        "trail.sample"
-      ],
-      "expectBroken": [
-        "trail.fuel"
-      ]
-    },
-    "buildlog.divisor": {
-      "path": "packages/domain/src/buildlog-trail.ts",
-      "before": "microfuel / 1_000_000",
-      "after": "microfuel / 1_000",
-      "expect": [
-        "trail.forecast",
-        "trail.fuel",
-        "trail.month",
-        "trail.sample"
-      ],
-      "expectBroken": [
-        "trail.fuel"
-      ]
-    },
-    "buildlog.hydrated-unit": {
-      "path": "apps/web/src/components/buildlog/EssayTrail.tsx",
-      "before": "<p>{BUILDLOG_FUEL_UNIT}</p>",
-      "after": "<p>One fuel equals ten cents.</p>",
-      "expect": [
-        "trail.forecast",
-        "trail.fuel",
-        "trail.month",
-        "trail.sample"
-      ],
-      "expectBroken": [
-        "trail.fuel"
-      ]
-    },
-    "buildlog.group-label": {
-      "path": "packages/domain/src/buildlog-trail.ts",
-      "before": "const other = makeGroup(\"Other captured work\");",
-      "after": "const other = makeGroup(\"Other work\");",
-      "expect": [],
       "expectBroken": []
     },
     "weather.client-cell": {
@@ -29642,8 +29584,8 @@
     },
     "news.schedule-cursor-control": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "Verify owner approval for the sources and reporting period",
-      "after": "Confirm permission to use each source in the reporting period",
+      "before": "// Fall back to current checkout root.",
+      "after": "// Fall back to checkout root.",
       "expect": [],
       "expectBroken": []
     },
@@ -29761,10 +29703,10 @@
         "news.provenance"
       ]
     },
-    "news.article-prompts-control": {
+    "news.article-directory-control": {
       "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "case \"/prompts\":",
-      "after": "case \"/prompts-summary\":",
+      "before": "case \"/directory\":",
+      "after": "case \"/directory-summary\":",
       "expect": []
     },
     "news.article-metadata": {

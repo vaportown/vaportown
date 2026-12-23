@@ -1090,20 +1090,6 @@ it("separates the phone attachment limits from the browser output limits", () =>
   }));
 });
 
-it("keeps the buildlog fuel unit independent of capture totals and the price snapshot", () => {
-  const doc = "buildlog.md";
-  const read = (name: string) => readFileSync("apps/web/public/" + name, "utf8");
-  const { events, trail } = JSON.parse(read("buildlog.json")).operator;
-  const receipts: { calls: number; pricedCalls: number }[] = trail.receipts;
-  const tally = (key: "calls" | "pricedCalls") => receipts.reduce((n, r) => n + r[key], 0);
-  const source = read(doc);
-  const expected = `Trail matched ${receipts.length} of ${events.length} reviewed turns. ` +
-    `The matched receipts contain ${tally("calls")} model usage records and ${tally("pricedCalls")} have a reference price.`;
-  const lines = passages(doc, source).map(({ text }: { text: string }) => text);
-  assert.ok(lines.some((line: string) => line.includes(expected) && line.includes(trail.basis)));
-  assert.ok(lines.includes("One fuel equals one cent of standard API token usage."));
-});
-
 it("watches every planner fee without treating a vendor price row as a planner example", () => {
   const { claims } = JSON.parse(readFileSync("cumulus.json", "utf8"));
   const mentions: string[] = claims["pricing.planner"].mentions;
@@ -1128,8 +1114,6 @@ it("keeps shared platform names, browser setup, and rule names out of unrelated 
     ["blog/agent-browsers-and-vapor-browser", "npx playwright-core install chromium", "tools.vlint.install"],
     ["vocab/uneven-gutter", "uneven-gutter", "tools.vlint.geometry"],
     ["vocab/defects/horizontal-overflow", "Eliminate horizontal overflow at 390px", "tools.vlint.receipt"],
-    ["buildlog", "Worker usage follows Antigravity launch receipts", "cli.receipt"],
-    ["buildlog", "Trail matched 7 of 9 reviewed turns. One fuel equals one cent.", "trail.fuel"],
     ["compare/antigravity-vs-claude-code", "A /browser request with a URL and viewport", "tools.vlint.requests"],
   ] as const) {
     for (const suffix of [".md", "/index.html"]) {

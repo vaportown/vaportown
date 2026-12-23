@@ -133,9 +133,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "Verified the command rows, copied request and version check against the pinned CLI parsers and the 0.7.82 OpenCode setup guide. The CLI hero names all four entry points. The project path remains a working directory. The prompt does not choose a paid service or copy a key.",
-    "fingerprint": "4fd478f69e12366b324da715a14a12cbde5e89af1b28e9b744ad3d3f0218e3a6"
+    "date": "2026-12-23",
+    "evidence": "Removed the retired /buildlog and /prompts pages, buildlog/mission.json, apps/web/src/data/prompts.json, and packages/domain/src/buildlog-foundations.ts from the site and Cumulus registry. All remaining Vapor CLI command passages and pinned sources are unchanged.",
+    "fingerprint": "b993407af5bac2fd46cbaf84a5298ffa44af3f59c48b1f4c1d947952451424b6"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -163,9 +163,9 @@
   },
   "cli.doctor": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 passed the doctor parser, report and JSON tests. In a disposable home doctor --json returned zero while recording a daemon error. A failing Rex probe produced a warning. The isolated running service reported ok. The guide asks the reader to check readiness.",
-    "fingerprint": "df06e477ef719874d3a69ee44fddb52bac59c74d2dcc76eab4df605731e8c35a"
+    "date": "2026-12-23",
+    "evidence": "Removed the retired buildlog and prompts sources from the site and Cumulus registry. All remaining vapor doctor passages and pinned CLI sources are unchanged.",
+    "fingerprint": "878c05ecd8f3d1ee51c02a8fa32202523e1366a72f595488d40cead2c8500c8e"
   },
   "cli.files": {
     "assessment": "supported",
@@ -241,9 +241,9 @@
   },
   "cli.missions": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "PR 544 changes the buildlog Mission from the buildlog.refresh event to a daily interval at 11:30 UTC (buildlog/mission.json everySeconds 86400, dailyUtc 11:30, brief --every 86400) and updates workflow-editorial.ts and buildlog/EDITORIAL.md to say so. Checked against vapor mission create --every and the live Mission (rev 16, interval 86400 s, next run 11:30 UTC). Fuel allowance, estimate, and Forum wake text unchanged.",
-    "fingerprint": "60572807226275631f998e86d11f95543babc26c494228cc83c5d88e1ccd8607"
+    "date": "2026-12-23",
+    "evidence": "Removed buildlog/mission.json and updated apps/web/src/data/workflow-editorial.ts to reference news/mission.json and npm run news:check instead of the retired buildlog and prompts checks. All Vapor Mission behavior, CLI commands, and pinned sources are unchanged.",
+    "fingerprint": "177b39ac156f5e7f90b2ae0574cfb4999e71bc789e1d234f97761178e2d87779"
   },
   "cli.opencode": {
     "assessment": "supported",
@@ -967,9 +967,9 @@
   },
   "news.schedule": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "PR 544 adds next buildlog to scripts/missions-editorial.mjs and names the active-pass error by Mission ID. next news still reads news/mission.json and prints the 23:45 UTC daily interval; the News wake, signal, and status paths are unchanged (tests/integration/news-mission.test.ts passes).",
-    "fingerprint": "0bcbd232a25915eef0bf1e23ceaf42e5de9783150995fe5767cdab87b4299f53"
+    "date": "2026-12-23",
+    "evidence": "Removed buildlog/mission.json and buildlog subcommands from scripts/missions-editorial.mjs after retiring /buildlog. The News Mission schedule (news/mission.json, 23:45 UTC daily interval, next news, setup, signal, and status) is unchanged and verified by tests/integration/news-mission.test.ts.",
+    "fingerprint": "61dc01cbb8dd2602533449ae922d71366da16272d98e0b25262841b0e2a71361"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -1195,15 +1195,15 @@
   },
   "site.app-recovery": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "The only Spaces edit replaces the stylesheet key with 2ebc3810d1bd. Confirmed it matches the built file. Replayed recover-saved-design in a disposable profile and inspected all three checkpoints. The signed design, displayed publisher key, back navigation, damaged link, empty profile and read-only backup behaved as expected. Other sign-ins and the signing database stayed out of the export. The replay checked the built script, headers and requests and rejected unexpected resources. The fragment and one-byte mutation cases passed.",
-    "fingerprint": "c978a70109ef21a98e350a3b684899a33cf8a69d226c6277c694d20c030b390c"
+    "date": "2026-12-23",
+    "evidence": "Removed /buildlog and /prompts routes from apps/web/src/router.tsx and apps/web/src/worker.ts, returning HTTP 410 Gone for /buildlog, /prompts, and /vision (and redirecting /updates and /changelog to /blog). App recovery behavior and verified integration tests are unchanged.",
+    "fingerprint": "c083e8d10767ca698c4de34e66b37c64061b578f89dbb2c1de0f501a50adaae1"
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "The build now writes the 13 /browser/<site>.md downloads, adds their HTML and Markdown paths to sitemap.xml, adds a Direct mode sites section to llms.txt, and appends the pages to llms-full.txt. The Worker's fallback sitemap and llms.txt include the same paths, and it serves /browser/<site>.md and Markdown negotiation for those routes. Integration tests (441) and the fresh build pass. The Worker routes /browser/<site>.md and lists the pages in its fallback sitemap from a dependency-free slug list that a test keeps equal to the page index; the built llms.txt lists each page with its description, and the Worker's fallback llms.txt leaves them out to keep the Worker bundle under its 451 kB budget (446.57 kB). Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
-    "fingerprint": "ef8059e1d989bf04f4a9b56aa2447087b6673e208732955d9138a18bf992e4df"
+    "date": "2026-12-23",
+    "evidence": "Removed /buildlog and /prompts from sitemap.xml, llms.txt, llms-full.txt, directory, and Markdown negotiation in apps/web/src/worker.ts and apps/web/blog/build.mjs; retired /buildlog, /prompts, and /vision return HTTP 410 Gone on GET and HEAD. Verified by tests/integration/worker-http.test.ts, tests/resource-links.test.ts, and tests/pbt/seo-metadata-pbt.test.ts.",
+    "fingerprint": "1e84a2f061669b7b0d5df4642a567461d837ae62fadb2306062299735e36a15b"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1231,9 +1231,9 @@
   },
   "site.telemetry": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "After 5fe0f803 the routes pass the snapshot date to the anonymous sender. The built entry bundle omits the model list and study link parser. /privacy lists the fields from telemetry-events.ts. In Chromium 159 the tagged model and calculator links sent the selected slugs, placement, layout, snapshot, and action. A failed copy, duplicate pair, Do Not Track, and Global Privacy Control produced no matching action. Changing turns and cache reads sent no values. A Browser example retried from a failed copy sent browser_agent and bash without the command. An untagged launch copy produced no install event. The proxy kept a missing /docs slug, grouped an unknown path under /other and a score with parentheses under /music/score, and discarded the query and fragment. Attribution, identity, and error tests covered direct visits, campaigns, sign-out, and script locations.",
-    "fingerprint": "2f8383201105a3c0e85d04da41d085516f3c036d9bceccc9899348e81ceb709e"
+    "date": "2026-12-23",
+    "evidence": "Removed /buildlog and /prompts from STATIC_SITE_PATHS in apps/web/src/data/site-attribution.ts because those routes now return HTTP 410 Gone. Telemetry collection, allowlist, and opt-out rules are unchanged.",
+    "fingerprint": "d8d9a85a49e051264aec017d640e131534582c9092b92ddf3098c6510651da01"
   },
   "site.usage-fields": {
     "assessment": "supported",
@@ -1447,9 +1447,9 @@
   },
   "tools.vlint": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Checked the state and journey instructions against the pinned vlint 0.10.0 release at f748211c. Ran map and walk for the prompt archive, buildlog and editorial workflow with the lockfile browser. The removed essay row has no replacement install claim. The tool guide and downloads are unchanged.",
-    "fingerprint": "c4aea63ef9a2ea1571daf6c74d22d8201691c10b11c33edaaafc6be8196a80c2"
+    "date": "2026-12-23",
+    "evidence": "Removed packages/domain/src/buildlog-foundations.ts from the site and Cumulus registry along with the retired buildlog page. All remaining vlint passages and pinned sources are unchanged.",
+    "fingerprint": "2cb74bbc3cc21a78180e8a095768275ed316b7621b4aebf64995871aadf3fc68"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1549,15 +1549,15 @@
   },
   "trail.forecast": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Upstream trail.sample reopened only by PR 546's move of the December study section; the synthetic quota example and its 60.11 to 62.72 fuel range are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "7da889f705aadaa5ddc985a7bf743ea110e1f6e5e82ca8501a6e5d7b30cf1036"
+    "date": "2026-12-23",
+    "evidence": "Re-verified after removing the retired buildlog sources from ancestor claim trail.fuel. The Trail forecast passages and pinned sources are unchanged.",
+    "fingerprint": "bab96a1e53b76c30575141459f5e3d9e239ba61ede9ebd671a28b6acc6fc10a5"
   },
   "trail.fuel": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "PR 546 moves the December study into its own section of post-subscription-yields.tsx (opening, measurement scope, and benchmark rows kept word for word; figures still come from the unchanged subscription-study.ts) and adds per-harness tables and a comparison section. The new Codex paragraph says the December Codex figures came from trail fuel per provider login, which counts a call only when its own session has a billing window; verified on a copy of the Trail index on 2026-12-20 (subagent calls stay unbound under the per-payer total and are bound by trail quota-windows through the parent session). Token classes, the one-fuel-per-cent rate, and unpriced calls are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "b37a2b623215c05d38d1ad00bacd683b72ab850c8be2ff6279856f61cf967fce"
+    "date": "2026-12-23",
+    "evidence": "Removed packages/domain/src/buildlog-trail.ts and apps/web/src/components/buildlog/EssayTrail.tsx from trail.fuel sources after retiring /buildlog. The Trail pricing source, token classes, and one-fuel-per-cent definition across all remaining guides and articles are unchanged.",
+    "fingerprint": "fcc09ed71d774aedcc7f6aa864642d3b95f230dbd7f4ac23e923d6f6123db51d"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1567,9 +1567,9 @@
   },
   "trail.month": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat the measure step, which divides priced dollars by meter points for a weekly window. It does not restate the UTC monthly fee multiple. The monthly fee comparison text and commands are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
-    "fingerprint": "71f319c2b14bc4c18cf1b689f2e050ff128d3a14f33e21819a84f57d85ba64e8"
+    "date": "2026-12-23",
+    "evidence": "Re-verified after removing the retired buildlog sources from parent claim trail.fuel. The monthly Trail calculations and pinned sources are unchanged.",
+    "fingerprint": "494c88a1812687cbc05fada62504f84d52965772683a1cc829495447d6202d0c"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1579,9 +1579,9 @@
   },
   "trail.sample": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Upstream trail.fuel reopened only by PR 546's move of the December study section; the search-retry sample, its four priced calls, 3.92 fuel, and 1.96-fuel retry are unchanged. Built pages: the same text renders in the article page, its Markdown copy, blog.md, and the Atom and RSS feeds, where the pinned article now leads the list.",
-    "fingerprint": "cd005a2787656ce92ce0efbe9a3fdd9b8e84e92c7d6ed80171dfc2bfafa0de65"
+    "date": "2026-12-23",
+    "evidence": "Re-verified after removing the retired buildlog sources from parent claim trail.fuel. The Trail sample figures, scripts, and pinned sources are unchanged.",
+    "fingerprint": "9ef10296080933055684ca89e7b46e92284ea8978e0183c094ddc46216278a13"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1591,9 +1591,9 @@
   },
   "trail.weekly-study": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "The JSON matches subscription-study.ts from 1beceecd and all six study rows in Trail 0.6.7. Ten observed Codex windows cover twelve subscription cycles, including one shared reset. The matched call count is unknown. The weekly Fable observation of $514 projects to $2,203 over 30 days, $257 or 10.45% below the $2,460 study estimate. The meter tests cover missing prices and interruption. Replaying both examples on the macOS arm64 readers from Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 gave 8,608,000 microfuel for Astra. Their December 6 basis priced Neon and Carbon at 450,000 and 600,000 but left the effort suffixes unpriced. Trail 0.6.7 built from ab87c868 with the December 13 basis priced -xhigh and -tiered-high like their base names. An unknown suffix stayed unpriced.",
-    "fingerprint": "2b7f371b458a025ff3c2abec6b444ddb6e68f5463ecedbfad8137495fdf987e2"
+    "date": "2026-12-23",
+    "evidence": "Removed the dead link to the retired /buildlog page from apps/web/src/data/blog/post-subscription-yields.tsx. All weekly study measurements, JSON datasets, and pinned Trail sources are unchanged; harness-windows PBT tests pass.",
+    "fingerprint": "1610614843acd90e6b31047c5c51d29600108e95041e8f0417b30e67b21185c0"
   },
   "vocab.methods": {
     "assessment": "supported",

@@ -25,21 +25,7 @@ it("anchors each daily wake to the next 23:45 UTC, including late checkpoints an
   }
 });
 
-it("anchors the buildlog's daily wake to the next 11:30 UTC", () => {
-  for (const [input, output] of [
-    ["2026-12-19T11:29:59Z", "2026-12-19T11:30:00Z"],
-    ["2026-12-19T11:30:00Z", "2026-12-20T11:30:00Z"],
-    ["2026-12-31T23:58:00Z", "2027-01-01T11:30:00Z"],
-  ] as const) {
-    const clock = "data:text/javascript,Date.now=()=>" + Date.parse(input);
-    const run = spawnSync(process.execPath, ["--import", clock, script, "next", "buildlog"],
-      { encoding: "utf8", timeout: 6000, env: { ...process.env, TZ: "America/Puerto_Rico" } });
-    assert.equal(run.status, 0, run.stderr);
-    assert.deepEqual(JSON.parse(run.stdout), { kind: "interval", every_secs: 86400, next_at_secs: Date.parse(output) / 1000 });
-  }
-});
-
-function fixture(t: TestContext, target: "news" | "buildlog") {
+function fixture(t: TestContext, target: "news") {
   const home = mkdtempSync(join(tmpdir(), "news-mission-"));
   t.after(() => rmSync(home, { force: true, recursive: true }));
   // Restrict PATH to the recording substitute and Node itself. This test
@@ -110,7 +96,7 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
 it("applies only the intended Mission, preserves unrelated fields and diagnoses an abandoned reservation", t => {
   const { home, before, calls, read, write, run } = fixture(t, "news");
   const originalMissions = read();
-  for (const target of ["vision", "vaportown-vision", "prompts"]) {
+  for (const target of ["vision", "vaportown-vision", "prompts", "buildlog", "vaportown-buildlog"]) {
     const rejected = run("setup", "--only", target, "--cwd", home);
     assert.notEqual(rejected.status, 0);
     assert.match(rejected.stderr, /No matching editorial Mission/);
@@ -199,57 +185,10 @@ it("applies only the intended Mission, preserves unrelated fields and diagnoses 
   assert.deepEqual(read(), occupied);
 });
 
-it("finds Buildlog after the first page and checks its brief, daily wake, and current pass", t => {
-  const { home, before, calls, read, write, run } = fixture(t, "buildlog");
-  const data = read();
-  data.page = { host: data.host, missions: [], next_cursor: "earlier" };
-  data.missions.push({
-    id: data.target, status: "paused", revision: 4,
-    brief: { cwd: home, instructions: "private notes", note: "preserve", wake: { kind: "interval", every_secs: 43200 } },
-  });
-  write(data);
-  const drift = run("status");
-  assert.equal(drift.status, 2, drift.stdout);
-  assert.match(drift.stderr, /brief differs.*schedule differs/);
-  assert.doesNotMatch(drift.stdout + drift.stderr, /private notes/);
-  assert.deepEqual(read(), data);
-  const setup = ["setup", "--only", "buildlog", "--cwd", home, "--update-only"];
-  const repaired = run(...setup);
-  // A daily Mission left paused never runs, so setup reports it after the update.
-  assert.equal(repaired.status, 2, repaired.stderr);
-  assert.match(repaired.stderr, /Needs attention: inactive/);
-  const updated = read();
-  const live = updated.missions[0];
-  assert.equal(live.revision, 5);
-  assert.equal(live.status, "paused");
-  assert.equal(live.brief.note, "preserve");
-  // Regression: an event-only wake left the buildlog idle for days with nothing sending the event.
-  assert.deepEqual(live.brief.wake, { kind: "interval", every_secs: 86400, next_at_secs: Date.parse("2026-12-16T11:30:00Z") / 1000 });
-  for (const phrase of ["fresh worktree", "owner approval", "fixed prompt archive", "buildlog:check", "next_wake", "next buildlog", "11:30 UTC"]) {
-    assert.ok(live.brief.instructions.includes(phrase), phrase);
-  }
-  live.status = "active";
-  write(updated);
-  assert.match(run(...setup).stdout, /unchanged/);
-  assert.equal(run("status").status, 0);
-  live.brief.wake = { kind: "event", key: "buildlog.refresh" };
-  write(updated);
-  assert.match(run("status").stderr, /schedule differs/);
-  live.active_run_id = "reserved";
-  updated.passes = [{ id: "reserved", state: "checkpointed", started_at_secs: Date.parse(before) / 1000 - 5400 }];
-  write(updated);
-  assert.match(run("status").stderr, /holds reservation/);
-  assert.match(run(...setup).stderr, /active Buildlog pass/);
-  assert.deepEqual(read(), updated);
-  const captured = readFileSync(calls, "utf8").trim().split("\n").map(line => JSON.parse(line));
-  assert.ok(captured.every(call => !["resume", "signal", "wake", "grant", "create"].includes(call[1])));
-  assert.equal(captured.filter(call => call[1] === "command").length, 1);
-});
-
 it("refuses stale setup, repeated cursors, and inventory pages from another host", t => {
-  const { home, read, write, run } = fixture(t, "buildlog");
+  const { home, read, write, run } = fixture(t, "news");
   const data = read();
-  const setup = ["setup", "--only", "buildlog", "--cwd", home, "--update-only"];
+  const setup = ["setup", "--only", "news", "--cwd", home, "--update-only"];
   data.missions.push({ id: data.target, revision: 6, status: "paused", brief: { cwd: home } });
   data.page = { host: "other", missions: [], next_cursor: "earlier" };
   write(data);
@@ -268,7 +207,7 @@ it("refuses stale setup, repeated cursors, and inventory pages from another host
 });
 
 it("reads large inventory pages and keeps subprocess and parse failures private", t => {
-  const { read, write, run } = fixture(t, "buildlog");
+  const { read, write, run } = fixture(t, "news");
   const data = read();
   data.page = { host: data.host, missions: [], next_cursor: "earlier" };
   const goal = { title: "A".repeat(59), done: false };
