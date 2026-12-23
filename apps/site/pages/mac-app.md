@@ -25,7 +25,7 @@ Your sessions, missions, logins, and history belong to the `vapor` command and i
    vapor
    ```
 
-You can keep the app beside it for as long as you like.
+The update also replaces the background service that the app talks to, so most of the app’s buttons stop working. Delete the app when you’re ready.
 
 ## Before you delete the Mac app
 
