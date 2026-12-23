@@ -7,12 +7,12 @@ import { globSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import postcss from "postcss";
-import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 const root = new URL("../../../", import.meta.url);
 const sharedSheet = "apps/web/public/styles/vapor-foundation.css";
 const fontDirectory = "apps/web/public/fonts/";
 const glyphDirectory = "apps/web/music/musicbox/";
+const fontFamily = '"OpenMono Nerd", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace';
 const generated = [
   "**/node_modules/**", "**/dist/**", "**/.wrangler/**",
   "apps/web/public/music/**", "apps/web/public/music-assets/**",
@@ -37,7 +37,7 @@ function checkFoundation(css: string, path: string): string[] {
     const face = declaration.parent;
     let allowed = true;
     if (prop === "--font-mono") {
-      allowed = path === sharedSheet && value === VAPOR_FONT_FAMILY;
+      allowed = path === sharedSheet && value === fontFamily;
     } else if (prop === "--font-reading") {
       allowed = path === sharedSheet && value === '"IBM Plex Sans", system-ui, sans-serif';
     } else if (prop === "--font-ui" || prop === "--font-code") {
@@ -126,7 +126,7 @@ test("every HTML entry loads the shared foundation and all local faces resolve",
   for (const path of documents) {
     assert.match(read(path).toString(), /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/styles\/vapor-foundation\.css\?v=[0-9a-f]{12}")[^>]*>/, path);
   }
-  assert.equal(postcss.list.comma(VAPOR_FONT_FAMILY)[0], '"OpenMono Nerd"');
+  assert.equal(postcss.list.comma(fontFamily)[0], '"OpenMono Nerd"');
   const sources: string[] = [];
   const readingFaces: string[] = [];
   const rangesByFace = new Map<string, Array<[number, number]>>();

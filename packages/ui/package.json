@@ -11,10 +11,6 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./typography": {
-      "types": "./src/typography.ts",
-      "default": "./src/typography.ts"
-    },
     "./search-select": {
       "types": "./src/search-select.ts",
       "default": "./src/search-select.ts"
