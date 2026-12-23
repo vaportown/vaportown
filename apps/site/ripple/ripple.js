@@ -379,9 +379,12 @@ if (globalThis.document && PerformanceObserver.supportedEntryTypes.includes('pai
   new PerformanceObserver((list, observer) => {
     if (!list.getEntriesByName('first-contentful-paint').length) return;
     observer.disconnect();
-    (globalThis.requestIdleCallback ?? setTimeout)(() => {
+    const start = () => {
       const host = document.querySelector('[data-ripple]');
       if (host) ripple(host);
-    });
+    };
+    // Without a limit, Chromium sometimes doesn't call back on a page that stands still until something moves.
+    if (globalThis.requestIdleCallback) requestIdleCallback(start, { timeout: 1000 });
+    else setTimeout(start);
   }).observe({ type: 'paint', buffered: true });
 }

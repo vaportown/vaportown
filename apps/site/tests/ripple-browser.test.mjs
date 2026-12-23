@@ -35,7 +35,7 @@ const small = (script) => layout({
 const PAGE = small('/ripple/ripple.js'), PLAIN = small();
 
 /** Runs in the page before anything else. It notes what the module does, and can take things away from it. */
-function watch({ chip, webgl, saveData, slow }) {
+function watch({ chip, webgl, saveData, slow, quiet }) {
   const seen = (globalThis.seen = { draws: [], drawnBeforeShown: [] });
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, options) {
@@ -55,6 +55,7 @@ function watch({ chip, webgl, saveData, slow }) {
     Pace.prototype.frame = function (...rest) { frame.apply(this, rest); seen.gaveUp = this.step === STILL; };
   });
   if (saveData) Object.defineProperty(navigator, 'connection', { value: { saveData: true } });
+  if (!quiet) globalThis.requestIdleCallback = (run, { timeout } = {}) => timeout && setTimeout(run, timeout);
   new MutationObserver((changes) => {
     for (const { addedNodes } of changes) for (const node of addedNodes) {
       if (node.nodeName === 'CANVAS') seen.drawnBeforeShown.push(seen.draws.length);
@@ -132,7 +133,7 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
   after(() => browser?.close());
 
   /** Opens the page. Every request is answered from this folder, so nothing leaves the computer. */
-  async function open(t, options = {}, { chip = true, webgl = true, saveData = false, slow = 0, html = PAGE, steady = true, within = browser } = {}) {
+  async function open(t, options = {}, { chip = true, webgl = true, saveData = false, slow = 0, quiet = true, html = PAGE, steady = true, within = browser } = {}) {
     const context = await within.newContext({ viewport: { width: 1280, height: 860 }, ...options });
     t.after(() => context.close());
     const asked = [], problems = [];
@@ -145,7 +146,7 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
     });
     const page = await context.newPage();
     page.on('pageerror', (error) => problems.push(error.message));
-    await page.addInitScript(watch, { chip, webgl, saveData, slow });
+    await page.addInitScript(watch, { chip, webgl, saveData, slow, quiet });
     await page.goto('http://water.test/');
     // A busy computer delays frames, and the module would slow down for that. Only one test is about it.
     if (steady && options.javaScriptEnabled !== false) {
@@ -235,6 +236,11 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
     assert.equal(await page.canvases(), 1);
     assert.deepEqual(page.asked.filter((name) => !/^\/(fonts\/.*|site\.css|favicon.*)?$/.test(name)), ['/ripple/ripple.js']);
     assert.deepEqual(page.problems, []);
+  });
+
+  it('starts without a quiet moment as well', async (t) => {
+    const page = await open(t, {}, { quiet: false });
+    await page.shown();
   });
 
   it('draws at most 30 frames a second, also behind a moving pointer', async (t) => {
