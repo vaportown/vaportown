@@ -9,13 +9,13 @@ const screens = terminals(await Promise.all([40, 80, 150].map((columns) => Promi
 
 // What the figures don't show.
 const PARTS = [
-  ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It starts agents and checks their work until you stop it.'],
-  ['Find work by what happened in it', 'Search the titles and summaries of all your agents. Enter goes to the pane, or opens it again if you closed it.'],
-  ['Turn off what you don’t want', 'Allowing requests, finishing work, claiming resets, switching logins, and writing summaries are settings, one for each.'],
+  ['Hand long work to a mission', 'Add @mission to a prompt. A manager starts agents and checks their work until you stop it.'],
+  ['Find work by what happened in it', 'Search all titles and summaries. Enter goes to the pane, or opens it again.'],
+  ['Turn off what you don’t want', 'Each thing Vapor does by itself is a setting.'],
 ];
 
 const styles = `
-.open { margin-top: -76px; padding: 136px 0 96px; }
+.open { margin-top: -76px; padding: 136px 0 56px; }
 .open h1 { font-size: min(52px, 100cqi / 15.3); margin-bottom: 26px; }
 .two { display: grid; grid-template-columns: minmax(0, 412fr) minmax(0, 508fr); column-gap: 40px; align-items: end; align-items: last baseline; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); }
@@ -32,7 +32,7 @@ figure { margin: 48px 0 0; }
   .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 560px; }
   .open .middle { display: none; } .open .large { display: block; padding: 16px 24px; font-size: calc((100cqi - 50px) / 90); line-height: 1.25; }
 }
-.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 88px; } .parts section { padding-top: 20px; border-top: 1px solid var(--line); } .parts h2 { font-size: 17px; line-height: 1.5; letter-spacing: -.02em; } .parts p { margin-top: 4px; color: var(--soft); }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 72px; } .parts section { padding-top: 18px; border-top: 1px solid var(--line); } .parts h2 { font-size: 17px; line-height: 1.5; letter-spacing: -.02em; } .parts p { margin-top: 4px; color: var(--soft); }
 @container (max-width: 860px) {
   .open .two { display: block; } #install { max-width: 508px; margin-top: 22px; }
 }
@@ -49,8 +49,8 @@ figure { margin: 48px 0 0; }
 @container (max-width: 338px) {
   #install pre { flex-wrap: wrap; padding: 10px 12px 12px; font-size: min(14px, (100cqi - 27px) / 20.4); } #install code { flex-basis: 100%; } #install button { flex: 1; }
 }
-@media (max-width: 900px) { .parts { display: block; margin-top: 64px; } .parts section { padding: 16px 0 18px; } }
-@media (max-width: 760px) { .open { padding: 108px 0 68px; } }
+@media (max-width: 900px) { .parts { gap: 0 24px; margin-top: 56px; } }
+@media (max-width: 760px) { .open { padding: 108px 0 32px; } .parts { display: block; margin-top: 36px; } .parts section { padding: 12px 0 14px; } .parts p { margin-top: 0; } }
 ${screens.css}${drawn}`;
 
 export default {
@@ -62,7 +62,7 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one prompt</h1>
-<div class="two"><p class="sub">Vapor is one screen in the Rex terminal for all your coding agents. You see which ones wait for you, and answer from there. When one subscription runs out, the work goes on with the next.</p>
+<div class="two"><p class="sub">Vapor is one screen in the Rex terminal for all your coding agents. Answer the ones that wait for you. When a subscription runs out, the work goes on with the next.</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}
 <p class="note">Free, source-available. Needs the <a href="https://www.superlogical.com/rex/">Rex</a> terminal on Apple silicon or Linux.</p></div></div>
 <figure role="img" aria-label="Vapor’s screen in Rex with made-up work: the prompt, a request and its answers, and how much of each subscription is left">
