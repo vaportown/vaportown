@@ -57,18 +57,24 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
     return sum + share * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   }, 0);
   const contrast = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
-  const colors = Object.fromEntries([...css.matchAll(/--(\w+): light-dark\((#\w{6}), (#\w{6})\);/g)].map(([, name, ...both]) => [name, both]));
+  const colorsOf = (rule) => Object.fromEntries([...rule.exec(css)[0].matchAll(/--(\w+): light-dark\((#\w{6}), (#\w{6})\);/g)].map(([, name, ...both]) => [name, both]));
+  const colors = colorsOf(/^:root \{[^}]*\}/m), screen = colorsOf(/^\.screen[^{]*\{[^}]*\}/m);
   for (const [front, back] of [['ink', 'paper'], ['soft', 'paper'], ['ink', 'field'], ['soft', 'field'], ['paper', 'ink'], ['paper', 'soft'], ['mark', 'field']]) {
     for (const i of [0, 1]) {
       const ratio = contrast(colors[front][i], colors[back][i]);
       assert.ok(ratio >= 4.5, `${front} on ${back} in ${['light', 'dark'][i]}: ${ratio.toFixed(2)}`);
     }
   }
-  // Words on the screen. A color that only draws marks or bars may be fainter.
-  const [, ink, paper] = /--ink: (#\w{6}); --field: (#\w{6});/.exec(css);
-  assert.ok(contrast(ink, paper) >= 4.5);
-  for (const [, name, own, fill = paper] of home.matchAll(/\.(t\d+)\{color:(#\w{6})(?:;background:(#\w{6}))?/g)) {
-    if (home.includes(`<span class="${name}">`)) assert.ok(contrast(own, fill) >= 4.5, `${own} on the screen: ${contrast(own, fill).toFixed(2)}`);
+  // Words on the screen. A color that draws only marks or bars may be fainter.
+  const [[, rules]] = home.matchAll(/((?:\.t\d+\{[^}]+\})+)/g);
+  const worded = new Set([...home.matchAll(/<span class="(t\d+)">([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
+  for (const [, name, rule] of ['.t{}', ...rules.match(/\.t\d+\{[^}]+\}/g)].map((one) => /\.(t\d*)\{(.*)\}/.exec(one))) {
+    if (name !== 't' && !worded.has(name)) continue;
+    const own = Object.fromEntries([...rule.matchAll(/(color|background):light-dark\((#\w{6}),(#\w{6})\)/g)].map(([, what, ...both]) => [what, both]));
+    for (const i of [0, 1]) {
+      const [front, back] = [(own.color ?? screen.ink)[i], (own.background ?? screen.field)[i]];
+      assert.ok(contrast(front, back) >= 4.5, `${front} on ${back} on the screen: ${contrast(front, back).toFixed(2)}`);
+    }
   }
 });
 
@@ -96,10 +102,12 @@ test('every character on a page is in its font', async () => {
 });
 
 test('the screens on the home page are the captures, row by row', async () => {
-  const rows = (part) => part.replace(/\x1b\[[\d;]*m/g, '').split('\n').map((row) => row.trimEnd());
-  const shown = [...home.matchAll(/<pre class="screen[^>]*>\n([\s\S]*?)<\/pre>/g)].map(([, inside]) => rows(text(inside)));
-  const captures = await Promise.all(['80', '40'].map((n) => readFile(join(source, 'terminal', `${n}.ansi`), 'utf8')));
-  assert.deepEqual(shown, captures.map(rows));
+  const rows = (part) => part.replace(/\x1b\[[\d;]*m/g, '').replace(/ +$/gm, '').replace(/^\n+|\n+$/g, '').split('\n');
+  const shown = [...home.matchAll(/<pre class="screen[^>]*>([\s\S]*?)<\/pre>/g)].map(([, inside]) => rows(text(inside)));
+  for (const theme of ['light', 'dark']) {
+    const captures = await Promise.all([40, 80, 150].map((columns) => readFile(join(source, 'terminal', `${columns}-${theme}.ansi`), 'utf8')));
+    assert.deepEqual(shown, captures.map(rows), theme);
+  }
 });
 
 test('the picture for shared links is there', async () => {
@@ -119,6 +127,6 @@ test('llms-full.txt has the text of every listed page and nothing from the other
 });
 
 test('a page written in HTML turns into text', () => {
-  const page = '<h1>A &amp; B</h1><p>One <a href="/x">two</a>.</p><pre>\n  a\n\nb<button>Copy</button></pre><pre class="narrow">a</pre><p hidden>no</p><ul><li>c</li></ul>';
+  const page = '<h1>A &amp; B</h1><p>One <a href="/x">two</a>.</p><pre>\n  a\n\nb<button>Copy</button></pre><pre class="small">a</pre><p hidden>no</p><ul><li>c</li></ul>';
   assert.equal(words({ title: 'T', body: page }), '# A & B\n\nOne two.\n\n```\n  a\n\nb\n```\n\n- c');
 });

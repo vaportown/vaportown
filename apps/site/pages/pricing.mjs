@@ -94,7 +94,7 @@ export default {
   description: 'Vapor is free and source-available. Ask about Enterprise support, or a commercial license to embed or host Vapor for your own customers.',
   styles,
   body: `<h1>Vapor is free, even at work</h1>
-<p>Vapor is <a href="${REPO}">source-available</a>, and you can <a href="/#install">install it</a> without an account or a payment card.</p>
+<p>Vapor is <a href="${REPO}">source-available</a>, and you can <a href="/#install">install it</a> without a sign-up or a payment card. The subscriptions that your agents use cost extra.</p>
 <h2 id="license">What the license allows</h2>
 <p>The license, <a href="${REPO}/blob/main/LICENSE">FSL-1.1-MIT</a>, lets you use, change, and share Vapor for any purpose except a competing one. Competing means offering Vapor to others in a commercial product or service that replaces it, replaces another product its makers build with it, or does much the same thing.</p>
 <p>Two years after a release is published, you can also use that release under the MIT license.</p>

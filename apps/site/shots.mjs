@@ -1,17 +1,17 @@
 // Takes pictures of built pages, in shots/. Run: node apps/site/shots.mjs / /docs
-// Name a look to get only that one: node apps/site/shots.mjs / phone still
+// Name looks to get only those: node apps/site/shots.mjs / phone-dark large
 // Make the picture for shared links, public/og/vapor.jpg: node apps/site/shots.mjs card
 import { chromium } from 'playwright-core';
 import { mkdir, readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { pinnedChromiumLaunchOptions } from '../../scripts/buildlog-browser.cjs';
 import { serve } from './serve.mjs';
 
-const LOOKS = {
-  wide: { width: 1280 }, dark: { width: 1280, colorScheme: 'dark' },
-  phone: { width: 390 }, 'phone-dark': { width: 390, colorScheme: 'dark' }, small: { width: 320 },
-  still: { width: 1280, reducedMotion: 'reduce' }, plain: { width: 1280, javaScriptEnabled: false },
-};
+const LOOKS = { small: { width: 320 }, still: { width: 1280, reducedMotion: 'reduce' }, plain: { width: 1280, javaScriptEnabled: false } };
+for (const [name, width] of Object.entries({ phone: 390, tablet: 768, laptop: 1280, large: 1728 })) {
+  LOOKS[name] = { width }; LOOKS[`${name}-dark`] = { width, colorScheme: 'dark' };
+}
 // The card is the top of the home page, without the parts that are too small to read in a chat.
 const CARD = `.page { width: 1072px; } .head { height: 104px; } .brand { font-size: 28px; gap: 14px; } .brand svg { height: 34px; } nav, .two { display: none !important; }
 .open { margin-top: -104px; padding: 142px 0 0; } .open h1 { font-size: 68px; } .open figure { margin-top: 44px; }`;
@@ -19,7 +19,8 @@ const CARD = `.page { width: 1072px; } .head { height: 104px; } .brand { font-si
 const cache = join(homedir(), process.platform === 'darwin' ? 'Library/Caches/ms-playwright' : '.cache/ms-playwright');
 const kept = (await readdir(cache)).filter((n) => n.startsWith('chromium_headless_shell-')).sort().at(-1);
 const inside = (await readdir(join(cache, kept))).find((n) => n.startsWith('chrome-headless-shell'));
-const browser = await chromium.launch({ executablePath: join(cache, kept, inside, 'chrome-headless-shell') });
+const browser = await chromium.launch({ ...pinnedChromiumLaunchOptions(), executablePath: join(cache, kept, inside, 'chrome-headless-shell') });
+console.log(kept, browser.version());
 const site = await serve(); const out = join(import.meta.dirname, 'shots'); await mkdir(out, { recursive: true });
 
 async function shot(path, name, { width, ...look }) {
@@ -42,5 +43,5 @@ async function card() {
 const args = process.argv.slice(2);
 const paths = args.filter((a) => a.startsWith('/')), looks = args.filter((a) => LOOKS[a]);
 if (args.includes('card')) await card();
-else for (const path of paths.length ? paths : ['/']) await Promise.all((looks.length ? looks : Object.keys(LOOKS).slice(0, 5)).map((name) => shot(path, name, LOOKS[name])));
+else for (const path of paths.length ? paths : ['/']) for (const name of looks.length ? looks : ['phone', 'phone-dark', 'laptop', 'laptop-dark']) await shot(path, name, LOOKS[name]);
 await browser.close(); site.stop();

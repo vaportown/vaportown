@@ -34,10 +34,10 @@ async function load(name) {
 
 const plain = (html) => html.replace(/<button\b[\s\S]*?<\/button>|<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 
-/** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and one of two screens. */
+/** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and the middle one of its screens. */
 export function words({ title, markdown, body }) {
   if (markdown) return markdown.replace(/ ?<(a|span) id="[^"]*"><\/\1>| \{#[\w-]+\}$/gm, '').trim();
-  const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|narrow)\b/.test(has));
+  const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|small|large)\b/.test(has));
   const lines = found.map(([, tag, , html]) => {
     if (tag === 'pre') return '```\n' + plain(html).replace(/^\s*\n|\s+$/g, '') + '\n```';
     const text = plain(html).replace(/\s+/g, ' ').trim();
