@@ -145,15 +145,15 @@ A long command or a change to files shows its answers after you have seen all of
 
 ### Requests that Vapor answers for you
 
-Vapor allows routine permission requests by itself, once each. A model on another of your logins reviews the rest, and anything it doesn’t allow comes to you. An agent that stops before the work is done can also get a follow-up from Vapor.
+Vapor allows routine permission requests by itself, once each. A model reviews the rest, on another of your logins if one is ready, and anything it doesn’t allow comes to you. Vapor also starts Claude Code, Codex, and Antigravity with their own automatic review on. An agent that stops before the work is done can get a follow-up from Vapor.
 
-To answer everything yourself, put this in `~/.config/vapor/approvals.json`:
+To turn all of this off, put this in `~/.config/vapor/approvals.json`:
 
 ```json
 { "mode": "off" }
 ```
 
-It applies to sessions that you start after that. For one session, start it with the option instead:
+It applies to sessions that you start after that. A client’s own settings can still allow some requests. For one session, start it with the option instead:
 
 ```sh
 vapor claude --approvals off
@@ -242,15 +242,15 @@ One line says what to expect from your subscriptions. It is an estimate from you
 | On pace, resets Mon 7pm | What is left lasts until the reset. |
 | Depleted Sat 10pm, resets Mon 1pm | At this speed, every login is empty on Saturday at 10pm. |
 | Speed up: 30% expires Mon 1pm | You will lose that much unused at the reset. |
-| Empty, resets in 44m | Nothing is left. Sessions wait and then go on. |
+| Empty, resets in 44m | Nothing is left. Sessions wait for the first login with room. |
 
 Under it, each login shows what is left, when it resets, and its speed over the last three hours.
 
 What Vapor does with your usage:
 
 - **It uses the login that resets first.** A new session starts there, so less expires unused.
-- **It moves a session at its limit.** The conversation goes on in the same pane with another login of that client that has room. Text you typed and didn’t send stays.
-- **It waits when every login is empty.** Sessions go on by themselves at the first reset.
+- **It moves a session at its limit.** The session goes on in the same pane with another login of that client, or with another client if none has room. The agent gets a summary of what happened so far. Text you typed and didn’t send stays.
+- **It waits when every login is empty.** The session moves when another login has room.
 - **It keeps a tenth for missions.** While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 - **It claims Codex resets.** If Codex has a saved reset for an empty login, Vapor uses it. A free reset from Claude waits for you.
 
