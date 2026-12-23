@@ -16,7 +16,7 @@ This also deletes unsent reports. [Vapor Browser](/browser) follows the same set
 
 ## What the reports contain {#telemetry}
 
-Vapor shows a notice first, and sends nothing before that.
+Vapor sends nothing before it shows a notice.
 
 | Report | Contents |
 | --- | --- |
@@ -24,7 +24,7 @@ Vapor shows a notice first, and sends nothing before that.
 | Agents | Which one started, or moved to another login. |
 | Activity | The first run, and a daily count while Vapor runs. |
 | Updates | What a check found, and the versions before and after. |
-| Crashes | The function, file, and line in Vapor or a library. A message only if it’s fixed text in the code. |
+| Crashes | The function, file, and line in Vapor or a library. A message only if it’s fixed in the code. |
 | Your setup | The versions of Vapor and your system, the chip, and how you installed Vapor. |
 | An ID | A random one for this computer, or your vapor.town account’s if you signed in. |
 | Never sent | Prompts, answers, terminal text, your file and project names, email addresses, passwords, and keys. |
@@ -33,21 +33,22 @@ vapor.town drops your IP address and passes the rest to PostHog, an analytics se
 
 ## What else leaves your computer {#else}
 
-| What | Where it goes |
+| What | Where |
 | --- | --- |
-| Prompts and files | To the AI provider of the agent you start, through your own login. |
-| Reviews | To a model on one of your logins: permission requests and finished answers, with your prompts. That can be another provider. [Turn this off](/docs#answers). |
-| Summaries | To a model on one of your logins: your conversations, if you allow it. |
+| Prompts and files | To the AI provider of the agent that works on them. At a usage limit, your conversation can move to another login. |
+| Reviews | To one of your models, even at another provider: permission requests and finished answers, with your prompts. [Turn this off](/docs#answers). |
+| Summaries | To one of your models: your conversations, if you allow it. |
+| Missions | To one of your models: the mission’s folder, and what its agents did. |
 | Pull requests | To GitHub, when you ask Vapor to land one. Updates come from there too. |
-| Update checks | To vapor.town every 12 to 24 hours: the version, your system and chip, and how you installed Vapor. No ID. They run with reports off too. [Stop them](/docs#update). |
+| Update checks | To vapor.town every 12 to 24 hours: the version, your system and chip, and how you installed Vapor. No ID. [Turn these off](/docs#update) separately. |
 
 ## What this website records {#website}
 
-| Where | What it records |
+| Where | What |
 | --- | --- |
-| Pages | No cookies and no tracking script. Cloudflare hosts the site and handles each request. |
+| Pages | No cookies or tracking scripts. Cloudflare hosts the site and handles each request. |
 | Contact form | Your message goes out as one email. The site keeps no copy. |
-| Account pages | Visits, load times, copied commands, and errors, with your account ID once you sign in. Do Not Track or Global Privacy Control in your browser stops this. |
+| Account pages | Visits, load times, copied commands, and errors, with your account ID once you sign in. Do Not Track or Global Privacy Control stops this. |
 
 ## Earlier apps and vapor.town accounts {#account}
 
