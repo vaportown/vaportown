@@ -216,11 +216,9 @@ describe("App Review demo account", () => {
       assert.equal(otherStatus["plan"], "free");
       assert.equal(otherStatus["active"], false);
 
-      for (const path of ["/api/billing/checkout", "/api/billing/portal"]) {
-        const res = await h.request(path, { method: "POST", headers: { cookie: reviewCookie }, body: "{}" });
-        assert.equal(res.status, 409);
-        assert.equal(((await res.json()) as { error: { code: string } }).error.code, "BILLING_NOT_AVAILABLE");
-      }
+      const portal = await h.request("/api/billing/portal", { method: "POST", headers: { cookie: reviewCookie }, body: "{}" });
+      assert.equal(portal.status, 409);
+      assert.equal(((await portal.json()) as { error: { code: string } }).error.code, "BILLING_NOT_AVAILABLE");
 
       const { poll } = await h.pair(reviewCookie);
       assert.deepEqual(poll["subscription"], { active: true, plan: "pro", status: "active" });

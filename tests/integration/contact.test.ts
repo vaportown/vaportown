@@ -121,7 +121,7 @@ describe("the contact form's answers", () => {
     const { post, sent, state } = openForm();
     state.refuse = true;
     const response = await post(FILLED);
-    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("cache-control"), "no-store, no-transform");
     const answer = await readAnswer(response);
     assert.equal(answer.status, 503);
     assert.equal(answer.title, "Not sent · Vapor");

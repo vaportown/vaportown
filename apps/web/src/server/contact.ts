@@ -97,7 +97,7 @@ export async function handleContact(request: Request, needs: ContactNeeds): Prom
 }
 
 function page(status: number, content: Parameters<typeof answer>[0]): Response {
-  return new Response(answer(content), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  return new Response(answer(content), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store, no-transform" } });
 }
 
 /** The body as text, or null once it is larger than MAX_BYTES. */

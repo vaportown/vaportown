@@ -9,7 +9,7 @@ import { it } from "node:test";
 import { unstable_readConfig } from "wrangler";
 import { buildDeployWranglerConfig } from "../../scripts/deploy-config.mjs";
 import { verifyHealth } from "../../scripts/deploy-health.mjs";
-import { DEVELOPER_TOOLS } from "../../apps/web/src/data/developer-tools.ts";
+import { WORKER_FIRST } from "../../apps/web/src/server/retired-routes.ts";
 import worker from "../../apps/web/src/worker.ts";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
 
@@ -33,59 +33,18 @@ it("enables reviewed questions, one-time decisions and session input only for th
   }
 });
 
-it("sends World bookmarks to Earth before serving assets and leaves character links local", async () => {
-  const routes = buildDeployWranglerConfig(base, env, sha).assets.run_worker_first;
-  const ASSETS = { fetch: async () => new Response("static") };
-  for (const path of ["/world", "/world/", "/world/index.html"]) {
-    assert.ok(routes.includes(path));
-    for (const method of ["GET", "HEAD"]) {
-      for (const suffix of ["", "?model=other", "?city=san-francisco&seed=42", "?lat=18.44&lon=-66.02&tag=a%2Bb&tag=b+c#sunset"]) {
-        const response = await worker.fetch(new Request(env.appOrigin + path + suffix, { method }), { ASSETS });
-        assert.equal(response.status, 308);
-        assert.equal(response.headers.get("location"), "https://npc.ing/earth" + suffix);
-      }
-      for (const query of ["?model=scan", "?seed=42&model=%73can&tag=a%2Bb&tag=b+c"]) {
-        const response = await worker.fetch(new Request(env.appOrigin + path + query, { method }), { ASSETS });
-        assert.equal(response.status, 308);
-        assert.equal(response.headers.get("location"), env.appOrigin + "/world/characters/" + query);
-      }
-    }
+it("asks the Worker before the files for every address that needs its headers or its answer", () => {
+  const rules: string[] = buildDeployWranglerConfig(base, env, sha).assets.run_worker_first;
+  assert.ok(rules.length <= 100, "Cloudflare refuses a longer list");
+  for (const rule of WORKER_FIRST) assert.ok(rules.includes(rule), rule);
+  const matches = (path: string) => rules.some((rule) => new URLPattern({ pathname: rule }).test({ pathname: path }));
+  for (const path of ["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/news", "/news/a-story", "/account", "/device", "/auth", "/auth/verify",
+    "/music", "/music/play/", "/spaces/", "/api/contact", "/t/batch", "/og/vapor-music.mp4", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/docs.md", "/news/a-story.md"]) {
+    assert.ok(matches(path), path);
   }
-  const character = await worker.fetch(new Request(env.appOrigin + "/world/characters/?model=scan"), { ASSETS });
-  assert.equal(await character.text(), "static");
-  const write = await worker.fetch(new Request(env.appOrigin + "/world", { method: "POST" }), { ASSETS });
-  assert.equal(write.headers.get("location"), null);
-});
-
-it("negotiates the guide, crawler tool, and developer pages before static assets can redirect them", async () => {
-  const routes = buildDeployWranglerConfig(base, env, sha).assets.run_worker_first;
-  assert.ok(Array.isArray(routes));
-  // A Worker route wildcard can span path separators. Asset exceptions win.
-  const matches = (path: string, rule: string) => new URLPattern({ pathname: rule }).test({ pathname: path });
-  const ASSETS = {
-    async fetch(input: RequestInfo | URL) {
-      const path = new URL(input instanceof Request ? input.url : input).pathname;
-      return new Response(path, { headers: { "content-type": path.endsWith(".md") ? "text/markdown" : "text/html" } });
-    },
-  };
-  for (const page of [
-    "/docs/getting-started",
-    "/tools/llms-txt-and-ai-crawler-validator",
-    "/developers",
-    ...DEVELOPER_TOOLS.map((tool) => tool.href),
-  ]) {
-    for (const path of [page, `${page}.md`]) {
-      assert.ok(routes.some((rule) => !rule.startsWith("!") && matches(path, rule)), `Missing run_worker_first route for ${path}`);
-      assert.ok(!routes.some((rule) => rule.startsWith("!") && matches(path, rule.slice(1))), `Assets bypass the Worker for ${path}`);
-    }
-    for (const accept of ["text/html", "text/markdown"]) {
-      const response = await worker.fetch(new Request(env.appOrigin + page, { headers: { accept } }), { ASSETS });
-      assert.equal(response.status, 200, page);
-      assert.equal(response.headers.get("vary"), "Accept");
-      assert.equal(response.headers.get("content-type")?.split(";")[0], accept);
-      if (accept === "text/html") assert.ok(response.headers.get("link")?.includes(`<${page}.md>; rel="alternate"; type="text/markdown"`));
-      assert.equal(await response.text(), accept === "text/html" ? `${page}/` : `${page}.md`);
-    }
+  // These files go out directly, with the headers in public/_headers.
+  for (const path of ["/site.css", "/ripple/ripple.js", "/fonts/a.woff2", "/assets/index-a.js", "/og/vapor.jpg", "/studio-icons/vapor.svg", "/examples/receipt/", "/favicon.svg"]) {
+    assert.equal(matches(path), false, path);
   }
 });
 
@@ -234,12 +193,13 @@ it("production config forwards the annual price and PostHog project id only when
 it("the deploy workflow passes billing and PostHog settings from the right GitHub store", () => {
   const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
   const script = readFileSync("scripts/deploy.mjs", "utf8");
-  for (const [name, store] of [["STRIPE_PRICE_ID", "vars"], ["STRIPE_PRICE_ID_ANNUAL", "vars"], ["POSTHOG_PROJECT_ID", "vars"], ["POSTHOG_PERSONAL_API_KEY", "secrets"], ["STRIPE_SECRET_KEY", "secrets"], ["ENTERPRISE_BOOKING_URL", "secrets"]]) {
+  for (const [name, store] of [["STRIPE_PRICE_ID", "vars"], ["STRIPE_PRICE_ID_ANNUAL", "vars"], ["POSTHOG_PROJECT_ID", "vars"], ["POSTHOG_PERSONAL_API_KEY", "secrets"], ["STRIPE_SECRET_KEY", "secrets"], ["ENTERPRISE_BOOKING_URL", "secrets"], ["CONTACT_INBOX", "secrets"]]) {
     assert.match(workflow, new RegExp(`\\n\\s+${name}: \\$\\{\\{ ${store}\\.${name} \\}\\}\\n`), `${name} comes from ${store}`);
     assert.match(script, new RegExp(`process\\.env\\.${name}\\?`), `deploy.mjs reads ${name}`);
   }
   assert.match(script, /POSTHOG_PERSONAL_API_KEY: posthogPersonalApiKey/, "the personal API key is forwarded in the secrets bundle");
   assert.match(script, /ENTERPRISE_BOOKING_URL: enterpriseBookingUrl/);
+  assert.match(script, /CONTACT_INBOX: contactInbox/);
 });
 
 it("checks the private calendar binding at deployment without sending mail or exposing its URL", async () => {
@@ -262,7 +222,7 @@ it("checks the private calendar binding at deployment without sending mail or ex
         assert.deepEqual(health, {
           status: "ok", service: "vaportown", commitSha: sha,
           auth: { mode: "live", emailBindingReady: true },
-          enterpriseBookingReady: value === url,
+          enterpriseBookingReady: value === url, contactReady: false,
         });
         return res;
       },
@@ -272,4 +232,36 @@ it("checks the private calendar binding at deployment without sending mail or ex
     assert.equal((await check(url)).commitSha, sha);
     assert.equal(sends, 0);
   } finally { db.close(); }
+});
+
+it("a deployment with an inbox for the contact form fails when the live Worker can't use it", async () => {
+  const inbox = "inbox@example.test";
+  const deployed = buildDeployWranglerConfig(base, { ...env, secrets: { CONTACT_INBOX: inbox } }, sha);
+  assert.deepEqual(deployed, buildDeployWranglerConfig(base, env, sha), "the inbox can't get into the public settings");
+  const { db, d1 } = createSqliteD1Shim();
+  let sends = 0;
+  try {
+    const check = (value?: string) => verifyHealth(env.appOrigin, sha, {
+      requireContact: true, maxAttempts: 1,
+      fetchImpl: async (healthUrl: string) => {
+        const res = await worker.fetch(new Request(healthUrl), {
+          DB: d1, AUTH_MODE: "live", COMMIT_SHA: sha, EMAIL_FROM: env.emailFrom, CONTACT_INBOX: value,
+          USER_POOL_DO: { idFromName: (id) => id, get() { throw new Error("Health must not call a live account"); } },
+          SEND_EMAIL: { async send() { sends++; } },
+        });
+        assert.equal((await res.clone().text()).includes("example.test"), false, "health never names the inbox");
+        return res;
+      },
+    });
+    for (const wrong of [undefined, "", "no address"]) await assert.rejects(check(wrong), /contact form can send/);
+    assert.equal((await check(inbox)).commitSha, sha);
+    assert.equal(sends, 0);
+  } finally { db.close(); }
+});
+
+it("one more deploy stops the plugin publisher", () => {
+  const publisher = JSON.parse(readFileSync("apps/registry/wrangler.jsonc", "utf8"));
+  assert.deepEqual(publisher.triggers, { crons: [] }, "an empty list takes the schedule away, a missing one leaves it");
+  assert.equal("r2_buckets" in publisher, false, "it can't write to the published files");
+  assert.match(readFileSync(".github/workflows/deploy.yml", "utf8"), /wrangler deploy --config apps\/registry\/wrangler\.jsonc/);
 });

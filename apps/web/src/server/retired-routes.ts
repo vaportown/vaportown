@@ -87,7 +87,7 @@ export const WORKER_FIRST: readonly string[] = [
   "/harness*", "/router*", "/dispatch*", "/town*", "/developers*", "/studio", "/studio/*", "/docs/*", "/forum*",
   "/browser/*", "/vapor-browser*", "/compare*", "/blog*", "/buildlog*", "/updates*", "/changelog*", "/tools*",
   "/cumulus*", "/vapor-spec*", "/vlint*", "/ra", "/ra/*", "/world*", "/npc*", "/vocab*", "/news*", "/prompts*",
-  "/vision*", "/templates*", "/directory*", "/models", "/models/", "/models/*", "/lab*", "/systems*",
+  "/vision*", "/templates*", "/directory*", "/models", "/models/*", "/lab*", "/systems*",
 ];
 
 /** Answers a URL's pathname. A Markdown copy follows the rule of its page. */

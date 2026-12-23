@@ -27,7 +27,7 @@ const assets = shell.match(/<script\b[^>]*><\/script>|<link\b[^>]*>/g);
 if (!assets?.some((tag) => tag.startsWith("<script"))) throw new Error("Vite left no script in shell.html");
 await rm(join(out, "shell.html"));
 
-const { pages, problems } = await buildSite();
+const { problems } = await buildSite();
 if (problems.length) throw new Error(problems.join("\n"));
 await cp(join(import.meta.dirname, "../../site/dist"), out, { recursive: true });
 
@@ -106,7 +106,3 @@ await appendFile(join(out, "llms.txt"), `\n${musicLlmsSection(SITE)}\n${newsLlms
 
 // vlint and Cumulus show this example to their users. As a .txt in public, no tool here reads it as a page of ours.
 await write("examples/receipt/index.html", await read("examples/receipt.html.txt"));
-
-// Without no-transform, Cloudflare adds its analytics script to a page, and /privacy promises that there is none.
-// The other pages pass through the Worker, which sets the header itself.
-await appendFile(join(out, "_headers"), pages.filter(({ path }) => path !== "/").map(({ path }) => `\n${path}\n  Cache-Control: no-cache, no-transform\n`).join(""));

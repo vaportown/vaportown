@@ -51,6 +51,9 @@ export async function verifyHealth(appOrigin, sourceSha, options = {}) {
         retryDelay = Math.min(30_000, 2500 * 2 ** (attempt - 1));
       }
       const metadata = validateDeploymentHealth(payload, sourceSha);
+      if (options.requireContact && payload.contactReady !== true) {
+        throw new Error('Health response does not confirm that the contact form can send');
+      }
       if (options.requireBooking && payload.enterpriseBookingReady !== true) {
         throw new Error('Health response does not confirm Enterprise booking readiness');
       }

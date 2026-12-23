@@ -735,54 +735,6 @@ export async function emailHadStripeSubscription(opts: {
   return { ok: true, hadSubscription: false };
 }
 
-const TRIAL_HISTORY_TTL_MS = 10 * 60 * 1000;
-const TRIAL_HISTORY_MAX_ENTRIES = 1000;
-/** Keyed by a SHA-256 of the lowercased email, so no address sits in memory. */
-const trialHistoryCache = new Map<string, { readonly hadSubscription: boolean; readonly expiresAtMs: number }>();
-
-/** Tests only. */
-export function resetTrialHistoryCache(): void {
-  trialHistoryCache.clear();
-}
-
-async function emailKey(email: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email.trim().toLowerCase()));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function rememberTrialHistory(key: string, hadSubscription: boolean, nowMs: number): void {
-  trialHistoryCache.delete(key);
-  if (trialHistoryCache.size >= TRIAL_HISTORY_MAX_ENTRIES) trialHistoryCache.delete(trialHistoryCache.keys().next().value!);
-  trialHistoryCache.set(key, { hadSubscription, expiresAtMs: nowMs + TRIAL_HISTORY_TTL_MS });
-}
-
-/**
- * Stripe subscription history for an email, as used by account status: cached
- * per isolate and bounded by `timeoutMs`. Answers null when Stripe is slow or
- * failing, which callers must read as "no trial".
- */
-export async function cachedEmailTrialHistory(opts: {
-  readonly secretKey: string;
-  readonly email: string;
-  readonly nowMs: number;
-  readonly timeoutMs: number;
-  readonly fetchImpl?: typeof fetch | undefined;
-  readonly waitUntil?: ((promise: Promise<unknown>) => void) | undefined;
-}): Promise<boolean | null> {
-  const key = await emailKey(opts.email);
-  const cached = trialHistoryCache.get(key);
-  if (cached && cached.expiresAtMs > opts.nowMs) return cached.hadSubscription;
-  const pending = emailHadStripeSubscription(opts).then((res) => {
-    if (!res.ok) return null;
-    rememberTrialHistory(key, res.hadSubscription, opts.nowMs);
-    return res.hadSubscription;
-  }, () => null);
-  opts.waitUntil?.(pending);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<null>((resolveTimeout) => { timer = setTimeout(() => resolveTimeout(null), opts.timeoutMs); });
-  return Promise.race([pending, timeout]).finally(() => clearTimeout(timer));
-}
-
 /** Called only inside the account DO's serialized operation queue. */
 export async function getOrCreateCheckout(opts: {
   readonly secretKey: string; readonly priceIds: VaporPriceIds; readonly plan: BillingPlanId; readonly accountId: string; readonly email: string;
