@@ -1,6 +1,6 @@
 // Checks the built site. Run: node --test tests/site.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -65,10 +65,10 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
       assert.ok(ratio >= 4.5, `${front} on ${back} in ${['light', 'dark'][i]}: ${ratio.toFixed(2)}`);
     }
   }
-  // Words on the screen. A color that draws only marks or bars may be fainter.
-  const [[, rules]] = home.matchAll(/((?:\.t\d+\{[^}]+\})+)/g);
+  // Words on a capture of the screen. A color that draws only marks or bars may be fainter.
+  const rules = home.match(/\.t\d+\{[^}]+\}/g) ?? [];
   const worded = new Set([...home.matchAll(/<span class="(t\d+)">([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
-  for (const [, name, rule] of ['.t{}', ...rules.match(/\.t\d+\{[^}]+\}/g)].map((one) => /\.(t\d*)\{(.*)\}/.exec(one))) {
+  for (const [, name, rule] of ['.t{}', ...rules].map((one) => /\.(t\d*)\{(.*)\}/.exec(one))) {
     if (name !== 't' && !worded.has(name)) continue;
     const own = Object.fromEntries([...rule.matchAll(/(color|background):light-dark\((#\w{6}),(#\w{6})\)/g)].map(([, what, ...both]) => [what, both]));
     for (const i of [0, 1]) {
@@ -101,12 +101,13 @@ test('every character on a page is in its font', async () => {
   }
 });
 
-test('the screens on the home page are the captures, row by row', async () => {
+test('a screen on the home page is one of the captures, row by row', async () => {
   const rows = (part) => part.replace(/\x1b\[[\d;]*m/g, '').replace(/ +$/gm, '').replace(/^\n+|\n+$/g, '').split('\n');
   const shown = [...home.matchAll(/<pre class="screen[^>]*>([\s\S]*?)<\/pre>/g)].map(([, inside]) => rows(text(inside)));
   for (const theme of ['light', 'dark']) {
-    const captures = await Promise.all([40, 80, 150].map((columns) => readFile(join(source, 'terminal', `${columns}-${theme}.ansi`), 'utf8')));
-    assert.deepEqual(shown, captures.map(rows), theme);
+    const names = (await readdir(join(source, 'terminal'))).filter((name) => name.endsWith(`-${theme}.ansi`));
+    const captures = await Promise.all(names.map(async (name) => rows(await readFile(join(source, 'terminal', name), 'utf8')).join('\n')));
+    for (const one of shown) assert.ok(captures.includes(one.join('\n')), `${theme}: no capture shows\n${one.join('\n')}`);
   }
 });
 

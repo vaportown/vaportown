@@ -13,7 +13,7 @@ const styles = `
 .open { margin-top: -76px; padding: 110px 0 64px; }
 .open h1 { font-size: min(52px, 100cqi / 15.3); margin-bottom: 26px; }
 .two { display: grid; grid-template-columns: minmax(0, 412fr) minmax(0, 508fr); column-gap: 40px; align-items: center; }
-.sub { font-size: 17px; line-height: 1.5; color: var(--soft); }
+.sub { font-size: 17px; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
 #install pre { align-items: center; gap: 10px; min-height: 48px; margin: 8px 0; padding: 4px 4px 4px 15px; } #install:target pre { border-color: var(--ink); }
 #install code { user-select: all; } #install code::before { content: '$ '; content: '$ ' / ''; color: var(--mark); }
 #install button { margin: 0; min-width: 74px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); } #install button:hover { background: var(--soft); }
@@ -21,9 +21,9 @@ const styles = `
 .layers { margin: 40px 0 0; }
 .answers { display: grid; }
 .answers div { padding-top: 16px; border-top: 1px solid var(--line); } .answers h2 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; }
-.answers p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); }
+.answers p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); text-wrap: pretty; } .answers code { white-space: nowrap; }
 @container (min-width: 1130px) {
-  .open h1 { font-size: calc(100cqi / 31.2); margin-bottom: 18px; white-space: nowrap; }
+  .open h1 { font-size: calc(100cqi / 30.8); margin-bottom: 18px; white-space: nowrap; text-rendering: geometricPrecision; }
   .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 700px; } .layers { margin-top: 36px; }
 }
 @container (min-width: 940px) { .answers { grid-template-columns: var(--say) repeat(3, minmax(0, 1fr)); } }

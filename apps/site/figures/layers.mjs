@@ -18,7 +18,7 @@ const LOGINS = [
 
 const kind = ({ hue, state }) => `${hue} ${state.replace(' ', '-')}`;
 const dots = '<div class="dots"><i></i><i></i><i></i><b>Rex</b> terminal</div>';
-const tile = (one) => `<div class="tile ${kind(one)}"><i class="mark"></i><b>${one.title}</b><span>${one.state}</span>${one.state === 'needs you' ? '<em><u>Allow once</u> Reject</em>' : ''}</div>`;
+const tile = (one) => `<div class="tile ${kind(one)}"><i class="mark"></i><b>${one.title}</b><span>${one.state}</span>${one.state === 'needs you' ? '<em><u>Allow once</u>Reject</em>' : ''}</div>`;
 const pane = (one) => `<div class="pane ${kind(one)}"><i class="mark"></i><b class="name">${one.title}</b><code><b>${one.client}</b> <span>${one.model}</span><br>${one.lines.join('<br>')}</code><div class="act"><strong>Vapor</strong> ${one.act}</div></div>`;
 const line = ({ title, hue }, i) => `<div class="who w${i + 1}">${title}</div><div class="line l${i + 1} ${hue}">${i ? '' : '<i class="old"></i><i class="turn"></i><i class="on"></i><span>Same conversation, <br>same model</span>'}</div>`;
 const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue}"><i style="--left:${left}%"></i><b>${name}</b><span>${said}</span></div>`;
@@ -58,14 +58,14 @@ export const styles = `
 .ask i { display: inline-block; width: .6em; height: 1.25em; margin-left: 1px; vertical-align: -.28em; background: var(--ink); }
 .four { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
 .tile, .pane { position: relative; display: grid; grid-template: subgrid / minmax(0, 1fr); grid-row: span 3; } .tile b, .name, .who { text-wrap: balance; }
-.tile { padding: 8px 6px 11px calc(var(--edge) + 18px); border-radius: 8px; } .tile em { margin: 2px -12px 2px 0; color: var(--soft); white-space: nowrap; } .tile u { margin-right: 6px; padding: 3px 7px; border-radius: 4px; text-decoration: none; color: var(--field); background: var(--ink); } .tile.needs-you { background: var(--ask); } .tile.needs-you span { color: var(--red); }
+.tile { padding: 8px 6px 11px calc(var(--edge) + 18px); border-radius: 8px; } .tile em { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 2px -12px 2px 0; color: var(--soft); } .tile u { padding: 0 7px; border-radius: 4px; text-decoration: none; color: var(--field); background: var(--ink); } .tile.needs-you { background: var(--ask); } .tile.needs-you span { color: var(--red); }
 .mark { position: absolute; z-index: 2; left: var(--edge); top: 14px; width: 8px; height: 8px; border-radius: 8px; background: var(--ink); } .done .mark { background: var(--vapor); border: 1.5px solid var(--ink); } .needs-you .mark { border-radius: 1px; background: var(--red); transform: rotate(45deg); }
 .tile::after, .pane::before, .line::before { content: ''; position: absolute; z-index: 1; left: calc(var(--edge) + 3px); width: 2px; background: var(--hue); }
 .tile::after { top: 18px; bottom: 0; } .pane::before { top: calc(-1 * var(--over)); height: calc(var(--over) + 18px); }
-.pane { padding: 8px var(--side); } .name { padding-left: calc(var(--edge) + 18px - var(--side)); } .act { padding-left: calc(var(--edge) - var(--side)); }
+.pane { padding: 8px var(--side); } .name { padding-left: calc(var(--edge) + 18px - var(--side)); } .act { padding-left: calc(var(--edge) - var(--side)); text-wrap: balance; }
 .layers code { display: block; margin: 8px 0; padding: 8px 0 11px calc(var(--edge) - var(--side)); border-radius: 4px; overflow: hidden; background: var(--box); font-size: inherit; line-height: 21px; white-space: nowrap; }
 .layers .needs-you code { background: var(--ask); } .layers code b { color: color-mix(in srgb, var(--hue) 68%, var(--ink)); }
-.pool { position: relative; display: grid; align-self: start; } .pool::before { content: ''; position: absolute; } .pool .act { position: relative; text-wrap: balance; }
+.pool { position: relative; display: grid; align-self: start; } .pool::before { content: ''; position: absolute; } .pool .act { position: relative; }
 .login { position: relative; z-index: 0; padding: 7px 0 7px var(--edge); border-radius: 4px; overflow: hidden; background: var(--box); line-height: 19px; } .login b, .login span { display: block; }
 .login i { position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--left); background: color-mix(in srgb, var(--hue) 26%, transparent); }
 .line { position: relative; z-index: 1; } .line i { position: absolute; border: 0 solid var(--hue); } .line span { position: absolute; line-height: 17px; }
