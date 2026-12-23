@@ -5,10 +5,10 @@
 // left to right. Everything on the pale tint is Vapor, and Vapor is the only bold word. The white boxes are what you know.
 
 const AGENTS = [
-  { title: 'Fix the upload test', state: 'working', hue: 'claude', client: 'Claude Code', model: 'Opus', lines: ['● Edit(upload.ts)', '● Bash(npm test)'], act: 'kept it going' },
+  { title: 'Fix the upload test', state: 'working', hue: 'claude', client: 'Claude Code', model: 'Opus', lines: ['Two of three fixed.', '› Finish the last one'], act: 'kept it going' },
   { title: 'Speed up the search page', state: 'working', hue: 'claude', client: 'Claude Code', model: 'Opus', lines: ['● Edit(search.ts)', '● Bash(npm test)'], act: 'allowed the test' },
-  { title: 'Rotate the signing keys', state: 'needs you', hue: 'codex', client: 'Codex', model: 'Astra', lines: ['Run this command?', '$ rotate-keys.sh'], act: 'asks you first' },
-  { title: 'Write the release notes', state: 'done', hue: 'antigravity', client: 'Antigravity', model: 'Neon', lines: ['Wrote notes.md:', 'nine fixes.'], act: 'summed it up' },
+  { title: 'Rotate the signing keys', state: 'needs you', hue: 'codex', client: 'Codex', model: 'Astra', lines: ['Run this command?', '$ rotate-keys.sh'], act: 'leaves secrets to you' },
+  { title: 'Write the release notes', state: 'done', hue: 'antigravity', client: 'Antigravity', model: 'Neon', lines: ['Wrote notes.md:', 'nine fixes.'], act: 'wrote the summary' },
 ];
 const LOGINS = [
   ['claude', 'Claude personal', 0, 'Used up until Thu'], ['claude', 'Claude work', 62, '62% left'],
@@ -18,19 +18,19 @@ const LOGINS = [
 
 const kind = ({ hue, state }) => `${hue} ${state.replace(' ', '-')}`;
 const dots = '<div class="dots"><i></i><i></i><i></i><b>Rex</b> terminal</div>';
-const tile = (one) => `<div class="tile ${kind(one)}"><i class="mark"></i><b>${one.title}</b><span>${one.state}</span>${one.state === 'needs you' ? '<em>Allow once   Reject</em>' : ''}</div>`;
+const tile = (one) => `<div class="tile ${kind(one)}"><i class="mark"></i><b>${one.title}</b><span>${one.state}</span>${one.state === 'needs you' ? '<em><u>Allow once</u> Reject</em>' : ''}</div>`;
 const pane = (one) => `<div class="pane ${kind(one)}"><i class="mark"></i><b class="name">${one.title}</b><code><b>${one.client}</b> <span>${one.model}</span><br>${one.lines.join('<br>')}</code><div class="act"><strong>Vapor</strong> ${one.act}</div></div>`;
 const line = ({ title, hue }, i) => `<div class="who w${i + 1}">${title}</div><div class="line l${i + 1} ${hue}">${i ? '' : '<i class="old"></i><i class="turn"></i><i class="on"></i><span>Same conversation, <br>same model</span>'}</div>`;
 const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue}"><i style="--left:${left}%"></i><b>${name}</b><span>${said}</span></div>`;
 
 export const layers = `<figure class="layers">
 <figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents, and each works in its own pane with Vapor around it. Each uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
-<div class="say s1"><h2>You get one screen</h2><p>Start an agent from the prompt, answer the one that waits, and see when your usage runs out.</p></div>
-<div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Depleted Sat 10pm, resets Sun 5am</span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  high</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
-<div class="say s2"><h2>Each agent gets a pane</h2><p>Claude Code stays Claude Code. Vapor allows routine requests, continues unfinished work, and writes summaries. You can turn each off.</p></div>
+<div class="say s1"><h2>You get one screen</h2><p>Start agents, answer the one that waits, and see how long your usage lasts.</p></div>
+<div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Lasts until Sat 10pm</span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  high</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
+<div class="say s2"><h2>Each agent gets a pane</h2><p>Claude Code stays Claude Code. Open its pane whenever you want to work with it yourself.</p></div>
 <div class="rex r2" aria-hidden="true">${dots}<div class="four">${AGENTS.map(pane).join('')}</div></div>
-<div class="say s3"><h2>Your logins work as one</h2><p>When a subscription runs out, the conversation goes on with the next. If all your Claude logins are empty, Codex or Antigravity takes over.</p></div>
-<div class="pool" aria-hidden="true">${AGENTS.map(line).join('')}${LOGINS.map(login).join('')}<div class="act"><strong>Vapor</strong> uses the login that resets first, claims free resets, and moves on at a limit.</div></div>
+<div class="say s3"><h2>Your logins work as one</h2><p>Claude personal is used up, so its agent goes on with Claude work.</p></div>
+<div class="pool" aria-hidden="true">${AGENTS.map(line).join('')}${LOGINS.map(login).join('')}<div class="act"><strong>Vapor</strong> uses the login that resets first and claims free resets.</div></div>
 </figure>
 <script>
 if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -45,20 +45,20 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
 export const styles = `
 .layers { --vapor: light-dark(#dde7e8, #22302f); --box: light-dark(#ffffff, #141414); --red: light-dark(#bd292b, #e98384); --ask: light-dark(#fae7e4, #382324);
   --claude: light-dark(#b8732c, #d9a266); --codex: light-dark(#4767b8, #8ea9ec); --antigravity: light-dark(#7f5ab5, #b99be4);
-  --in: 13px; --gap: 12px; --over: 28px; --turn: 94px; --edge: 16px; --side: 6px; display: grid; font-size: 12px; line-height: 20px; }
+  --in: 13px; --gap: 12px; --over: 24px; --turn: 90px; --edge: 16px; --side: 6px; display: grid; font-size: 12px; line-height: 20px; }
 .claude { --hue: var(--claude); } .codex { --hue: var(--codex); } .antigravity { --hue: var(--antigravity); }
 .layers b, .layers i, .layers em { font-weight: 400; font-style: normal; } .layers strong { font-family: var(--sans); color: var(--ink); }
 .layers span, .dots, .ask, .act { color: var(--soft); }
 .say h2 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; } .say p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); }
 .rex { min-width: 0; padding: 0 var(--in) var(--in); border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
-.dots { display: flex; align-items: center; height: 36px; } .dots i { width: 9px; height: 9px; margin-right: 6px; border-radius: 9px; background: var(--line); } .dots b { margin: 0 .3em 0 5px; color: var(--ink); }
+.dots { display: flex; align-items: center; height: 34px; } .dots i { width: 9px; height: 9px; margin-right: 6px; border-radius: 9px; background: var(--line); } .dots b { margin: 0 .3em 0 5px; color: var(--ink); }
 .home, .pane, .pool::before { background: var(--vapor); border-radius: 8px; } .home, .name, .who, .layers code { font-family: var(--mono); }
 .home { display: grid; grid-template-columns: 1fr auto; padding-top: 11px; } .home > strong, .usage { padding: 0 var(--edge); }
 .ask { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 20px; margin: 7px var(--edge); padding-left: 15px; box-shadow: inset 3px 0 var(--mark); white-space: pre; } .ask b { color: var(--ink); }
 .ask i { display: inline-block; width: .6em; height: 1.25em; margin-left: 1px; vertical-align: -.28em; background: var(--ink); }
 .four { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
 .tile, .pane { position: relative; display: grid; grid-template: subgrid / minmax(0, 1fr); grid-row: span 3; } .tile b, .name, .who { text-wrap: balance; }
-.tile { padding: 8px 6px 11px calc(var(--edge) + 18px); border-radius: 8px; } .tile em { white-space: pre-wrap; } .tile.needs-you { background: var(--ask); } .tile.needs-you span { color: var(--red); }
+.tile { padding: 8px 6px 11px calc(var(--edge) + 18px); border-radius: 8px; } .tile em { margin-top: 2px; color: var(--soft); } .tile u { margin-right: 8px; padding: 3px 8px; border-radius: 4px; text-decoration: none; color: var(--field); background: var(--ink); } .tile.needs-you { background: var(--ask); } .tile.needs-you span { color: var(--red); }
 .mark { position: absolute; z-index: 2; left: var(--edge); top: 14px; width: 8px; height: 8px; border-radius: 8px; background: var(--ink); } .done .mark { background: var(--vapor); border: 1.5px solid var(--ink); } .needs-you .mark { border-radius: 1px; background: var(--red); transform: rotate(45deg); }
 .tile::after, .pane::before, .line::before { content: ''; position: absolute; z-index: 1; left: calc(var(--edge) + 3px); width: 2px; background: var(--hue); }
 .tile::after { top: 18px; bottom: 0; } .pane::before { top: calc(-1 * var(--over)); height: calc(var(--over) + 18px); }
@@ -93,7 +93,7 @@ export const styles = `
   .layers { grid-template-columns: 220px minmax(0, 1fr); column-gap: 32px; } .say { grid-column: 1; } .rex, .pool { grid-column: 2; } .s1, .r1 { grid-row: 1; } .s2, .r2 { grid-row: 2; } .s3, .pool { grid-row: 3; }
   .s1 { padding-top: 45px; } .s2 { padding-top: calc(var(--over) + 5px); } .s3 { padding-top: calc(var(--turn) + 11px); }
 }
-@container (min-width: 1216px) { .layers { --turn: 82px; grid-template-columns: 260px minmax(0, 1fr); column-gap: 40px; } .line br { display: none; } }
+@container (min-width: 1216px) { .layers { --turn: 78px; grid-template-columns: 260px minmax(0, 1fr); column-gap: 40px; } .line br { display: none; } }
 @container (min-width: 1310px) { .layers { grid-template-columns: 290px minmax(0, 1fr); column-gap: 46px; font-size: 13px; } }
 
 /* A phone: three steps. In the last one the lines run from the agent on the left to its login on the right. */
