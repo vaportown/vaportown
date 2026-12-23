@@ -4,7 +4,7 @@ import { code } from '../layout.mjs';
 import { terminals } from '../terminal.mjs';
 import { day, dayMoves, dayScript, daySmaller, dayStyles } from '../figures/day.mjs';
 import { pane, paneSmaller, paneStyles } from '../figures/pane.mjs';
-import { hues, marks } from '../figures/work.mjs';
+import { hues, marks, names } from '../figures/work.mjs';
 
 const capture = (columns, theme) => readFile(new URL(`../terminal/${columns}-${theme}.ansi`, import.meta.url), 'utf8');
 const screens = terminals(await Promise.all([40, 80, 150].map((columns) => Promise.all([capture(columns, 'light'), capture(columns, 'dark')]))));
@@ -33,18 +33,16 @@ figure { margin: 48px 0 0; }
   .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 560px; }
   .open .middle { display: none; } .open .large { display: block; padding: 16px 24px; font-size: calc((100cqi - 50px) / 90); line-height: 1.25; }
 }
-.tell { ${hues} --tint: light-dark(#e6e3da, #2a2925); --own: light-dark(#ffffff, #0f0f0e); --asks: light-dark(#d63031, #dc4f50); padding-bottom: 84px; }
-.say { margin-bottom: 30px; align-items: last baseline; } .say h2 { font-size: 30px; line-height: 1.2; letter-spacing: -.035em; } .say p { font-size: 17px; line-height: 1.5; color: var(--soft); }
-${marks}${paneStyles}${dayStyles}${dayMoves}${paneSmaller}${daySmaller}
-.rest { align-items: start; padding-top: 22px; border-top: 1px solid var(--line); } .rest p { color: var(--soft); } .rest b { color: var(--ink); }
-@container (max-width: 860px) {
-  .open .two { display: block; } #install { max-width: 508px; margin-top: 22px; }
-  .tell { padding-bottom: 60px; } .say { margin-bottom: 24px; } .say h2 { font-size: 26px; } .say p { font-size: 16px; }
-}
+.tell { ${hues} --tint: light-dark(#e6e3da, #2a2925); --own: light-dark(#ffffff, #0f0f0e); --asks: light-dark(#d63031, #dc4f50); } .tell figure { margin: 0 0 72px; }
+.say { margin-bottom: 28px; align-items: last baseline; } .say h2 { font-size: 30px; line-height: 1.2; letter-spacing: -.035em; } .say p { font-size: 17px; line-height: 1.5; color: var(--soft); text-wrap: balance; }
+${marks}${names}${paneStyles}${dayStyles}${dayMoves}${paneSmaller}${daySmaller}
+.rest { align-items: start; padding-top: 22px; border-top: 1px solid var(--line); } .rest p { color: var(--soft); text-wrap: balance; } .rest b { color: var(--ink); }
+@container (max-width: 1129px) { .tell figure { margin-bottom: 56px; } .say { margin-bottom: 24px; } .say h2 { font-size: 26px; } .say p { font-size: 16px; } }
+@container (max-width: 860px) { .open .two { display: block; } #install { max-width: 508px; margin-top: 22px; } }
 @container (max-width: 620px) {
   .open h1 { font-size: calc(100cqi / 12.45); line-height: 1.16; margin-bottom: 18px; }
-  .two { display: block; } .tell { padding-bottom: 48px; } .say { margin-bottom: 18px; } .say h2 { font-size: 24px; } .say p { margin-top: 8px; }
-  .rest { padding-top: 18px; } .rest p + p { margin-top: 12px; }
+  .two { display: block; } .say { margin-bottom: 18px; } .say h2 { font-size: 24px; } .say p { margin-top: 8px; }
+  .rest { padding-top: 18px; } .rest p { font-size: 15px; line-height: 22px; } .rest p + p { margin-top: 10px; }
   figure { margin-top: 36px; }
   .open .middle { display: none; } .open .small { display: block; padding: 14px 8px; font-size: min(16px, (100cqi - 18px) / 24); line-height: 1.45; }
 }
@@ -55,6 +53,7 @@ ${marks}${paneStyles}${dayStyles}${dayMoves}${paneSmaller}${daySmaller}
 @container (max-width: 338px) {
   #install pre { flex-wrap: wrap; padding: 10px 12px 12px; font-size: min(14px, (100cqi - 27px) / 20.4); } #install code { flex-basis: 100%; } #install button { flex: 1; }
 }
+@media (max-width: 1180px) { .open { padding-bottom: 80px; } }
 @media (max-width: 760px) { .open { padding: 108px 0 68px; } }
 ${screens.css}`;
 
@@ -76,7 +75,7 @@ ${['small', 'middle', 'large'].map((size, i) => `<pre class="screen ${size}">${s
 </div></section>
 <section class="page tell"><div class="two say"><h2>Vapor wraps the agents you already use</h2><p>Claude Code stays Claude Code, in a pane of the Rex terminal. One screen lists all your agents.</p></div>
 ${pane}</section>
-<section class="page tell"><div class="two say"><h2>All your subscriptions work as one</h2><p>When one runs out, its agents go on with the next. If no login of their client has room, another client takes over.</p></div>
+<section class="page tell"><div class="two say"><h2>All your subscriptions work as one</h2><p>When one runs out, its agents go on with the next, or with another client if none is left.</p></div>
 ${day}
 ${dayScript}</section>
 <div class="page"><div class="two rest">
