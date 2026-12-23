@@ -3,10 +3,10 @@ import { code } from '../layout.mjs';
 import { layers, styles as layerStyles } from '../figures/layers.mjs';
 
 const ANSWERS = [
-  ['What Vapor approves', 'A fixed rule, or a model on one of your logins, allows routine requests, including pushes and deploys. Money, secrets, and large deletions wait for you.'],
+  ['What Vapor approves', 'A fixed rule, or a model on one of your logins, allows routine requests, including pushes and deploys. Money, secrets, and large deletions wait for you. One switch leaves every request to you.'],
   ['When a subscription runs out', 'The agent goes on with your next login, in the same conversation. If another client has to take over, it gets your request and the recent turns. With one subscription, it waits for the reset and then goes on.'],
   ['Missions for long work', 'Add @mission to a prompt. A manager starts agents, checks their work, and tries another way when one fails, until you stop it.'],
-  ['You can turn it off', 'Approvals, follow-ups, login changes, free resets, and summaries each have a switch. Vapor asks once at setup, and <code>vapor settings</code> changes them later.'],
+  ['You can turn it off', 'Follow-ups, login changes, free resets, and summaries have a switch too. Vapor asks once at setup, and <code>vapor settings</code> changes them later.'],
 ];
 
 const styles = `

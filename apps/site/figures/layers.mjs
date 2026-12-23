@@ -1,8 +1,9 @@
 // The picture on the home page: your screen, your agents, and your logins, one above the other.
 //
-// Each agent has a column, and its line runs from the screen through its pane to the login that it uses. The first login
-// is used up, so the first line is the only one that bends. On a phone the layers are three steps, and the lines run from
-// left to right. Everything on the pale tint is Vapor, and Vapor is the only bold word. The white boxes are what you know.
+// Each agent has a column: its row on the screen, its pane, and the login that it uses. Gray lines join them in the gaps.
+// The first login is used up, so one line bends to the next login, and only that line has a color. On a phone the layers
+// are three steps, and the lines run from left to right. Everything on the pale tint is Vapor, and Vapor is the only bold
+// word. The white boxes are what you know.
 
 const AGENTS = [
   { title: 'Fix the upload test', state: 'working', hue: 'claude', client: 'Claude Code', model: 'Opus', lines: ['Two of three pass', '› Fix the third'], act: 'kept it going' },
@@ -26,7 +27,7 @@ const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue
 export const layers = `<figure class="layers">
 <figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents, and each works in its own pane with Vapor around it. Each uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
 <div class="say s1"><h2>You get one screen</h2><p>Start agents, answer the one that waits, and see how long your usage lasts.</p></div>
-<div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Usage lasts until Sat 10pm</span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  max</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
+<div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">All logins last until Sat 10pm</span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  max</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
 <div class="say s2"><h2>Each agent gets a pane</h2><p>Claude Code stays Claude Code. Open its pane whenever you want to work with it yourself.</p></div>
 <div class="rex r2" aria-hidden="true">${dots}<div class="four">${AGENTS.map(pane).join('')}</div></div>
 <div class="say s3"><h2>Your logins work as one</h2><p>Claude personal is used up, so its agent goes on with Claude work.</p></div>
@@ -59,17 +60,17 @@ export const styles = `
 .four { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); }
 .tile, .pane { position: relative; display: grid; grid-template: subgrid / minmax(0, 1fr); grid-row: span 3; } .tile b, .name, .who { text-wrap: balance; }
 .tile { padding: 8px 6px 11px calc(var(--edge) + 18px); border-radius: 8px; } .tile em { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 2px -12px 2px 0; color: var(--soft); } .tile u { padding: 0 7px; border-radius: 4px; text-decoration: none; color: var(--field); background: var(--ink); } .tile.needs-you { background: var(--ask); } .tile.needs-you span { color: var(--red); }
-.mark { position: absolute; z-index: 2; left: var(--edge); top: 14px; width: 8px; height: 8px; border-radius: 8px; background: var(--ink); } .done .mark { background: var(--vapor); border: 1.5px solid var(--ink); } .needs-you .mark { border-radius: 1px; background: var(--red); transform: rotate(45deg); }
-.tile::after, .pane::before, .line::before { content: ''; position: absolute; z-index: 1; left: calc(var(--edge) + 3px); width: 2px; background: var(--hue); }
-.tile::after { top: 18px; bottom: 0; } .pane::before { top: calc(-1 * var(--over)); height: calc(var(--over) + 18px); }
+.mark { position: absolute; left: var(--edge); top: 14px; width: 8px; height: 8px; border-radius: 8px; background: var(--ink); } .done .mark { background: var(--vapor); border: 1.5px solid var(--ink); } .needs-you .mark { border-radius: 1px; background: var(--red); transform: rotate(45deg); }
+.pane::before, .line::before { content: ''; position: absolute; left: calc(var(--edge) + 3px); width: 2px; background: var(--line); }
+.pane::before { top: calc(-1 * var(--over)); height: var(--over); }
 .pane { padding: 8px var(--side); } .name { padding-left: calc(var(--edge) + 18px - var(--side)); } .act { padding-left: calc(var(--edge) - var(--side)); text-wrap: balance; }
 .layers code { display: block; margin: 8px 0; padding: 8px 0 11px calc(var(--edge) - var(--side)); border-radius: 4px; overflow: hidden; background: var(--box); font-size: inherit; line-height: 21px; white-space: nowrap; }
 .layers .needs-you code { background: var(--ask); } .layers code b { color: color-mix(in srgb, var(--hue) 68%, var(--ink)); }
 .pool { position: relative; display: grid; align-self: start; } .pool::before { content: ''; position: absolute; } .pool .act { position: relative; }
 .login { position: relative; z-index: 0; padding: 7px 0 7px var(--edge); border-radius: 4px; overflow: hidden; background: var(--box); line-height: 19px; } .login b, .login span { display: block; }
 .login i { position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--left); background: color-mix(in srgb, var(--hue) 26%, transparent); }
-.line { position: relative; z-index: 1; } .line i { position: absolute; border: 0 solid var(--hue); } .line span { position: absolute; line-height: 17px; }
-.l1::after { content: ''; position: absolute; background: var(--hue); } .turn, .on, .l1::after { clip-path: inset(-2px); }
+.line { position: relative; } .line i { position: absolute; border: 0 solid var(--hue); } .line span { position: absolute; line-height: 17px; }
+.l1::before, .l1::after { background: var(--hue); } .l1::after { content: ''; position: absolute; } .turn, .on, .l1::after { clip-path: inset(-3px); }
 
 /* Columns: the screen and the panes share one window, and the lines run down. */
 @container (min-width: 700px) {
@@ -77,11 +78,11 @@ export const styles = `
   .pool { grid-template: calc(var(--in) + var(--turn)) auto auto / repeat(4, minmax(0, 1fr)); gap: 8px var(--gap); margin-top: calc(-1 * var(--in)); padding: 0 calc(var(--in) + 1px) var(--in); }
   .pool::before { inset: var(--turn) 0 0; border-radius: 12px; }
   .line { grid-row: 1; margin-bottom: -8px; } .l2 { grid-column: 2; } .l3 { grid-column: 3; } .l4 { grid-column: 4; }
-  .line::before { top: 0; bottom: 0; } .l1::before { clip-path: inset(-2px -2px calc(100% - 34px)); }
-  .line .old { left: calc(var(--edge) + 3px); top: 43px; bottom: 0; border-left: 2px dashed var(--soft); opacity: .6; }
-  .line .turn { left: calc(var(--edge) + 3px); top: 20px; width: 50%; height: 24px; border-width: 0 0 2px 2px; border-radius: 0 0 0 9px; }
-  .line .on { left: calc(var(--edge) + 50%); right: calc(5px - var(--gap) - var(--edge)); top: 42px; height: 12px; border-width: 2px 2px 0 0; border-radius: 0 9px 0 0; }
-  .l1::after { right: calc(5px - var(--gap) - var(--edge)); top: 53px; bottom: 0; width: 2px; }
+  .line::before { top: 0; bottom: 0; } .l1::before { width: 3px; clip-path: inset(-3px -3px calc(100% - 30px)); }
+  .line .old { left: calc(var(--edge) + 3px); top: 42px; bottom: 0; border-left: 2px dashed var(--soft); opacity: .5; }
+  .line .turn { left: calc(var(--edge) + 3px); top: 18px; width: 50%; height: 24px; border-width: 0 0 3px 3px; border-radius: 0 0 0 10px; }
+  .line .on { left: calc(var(--edge) + 50%); right: calc(8px - var(--gap) - var(--edge)); top: 39px; height: 14px; border-width: 3px 3px 0 0; border-radius: 0 10px 0 0; }
+  .l1::after { right: calc(8px - var(--gap) - var(--edge)); top: 52px; bottom: 0; width: 3px; }
   .line span { left: calc(var(--edge) + 18px); top: 49px; }
   .login { grid-row: 2; } .g2 { grid-column: 2; } .g3, .g4 { grid-column: 3; } .g5, .g6 { grid-column: 4; } .g4, .g6 { grid-row: 3; }
   .pool .act { grid-row: 3; grid-column: 1 / 3; align-self: center; padding: 0 var(--edge); }
@@ -101,16 +102,16 @@ export const styles = `
   .layers { --in: 9px; --edge: 13px; --side: 4px; }
   .say { margin: 36px 0 14px; } .s1 { margin-top: 0; }
   .home { grid-template-columns: minmax(0, 1fr); } .usage { order: 1; padding: 7px var(--edge) 11px; white-space: pre-wrap; text-wrap: balance; }
-  .r1 .four { grid-template-columns: 1fr; } .r2 .four { grid-template-columns: 1fr 1fr; column-gap: 8px; } .pane:nth-child(-n+2) { margin-bottom: 8px; } .tile::after, .pane::before { display: none; }
+  .r1 .four { grid-template-columns: 1fr; } .r2 .four { grid-template-columns: 1fr 1fr; column-gap: 8px; } .pane:nth-child(-n+2) { margin-bottom: 8px; } .pane::before { display: none; }
   .tile { grid-row: auto; display: flex; flex-wrap: wrap; justify-content: space-between; padding: 5px var(--edge) 5px calc(var(--edge) + 18px); border-radius: 0; } .tile em { flex: 1 0 100%; } .r1 .tile b { max-width: none; } .tile .mark { top: 11px; }
   .pool { grid-template: repeat(6, 44px) auto / minmax(0, 1fr) 40px minmax(0, 1.32fr); row-gap: 6px; padding: 10px 10px 11px 0; }
   .pool::before { inset: 0 0 0 calc((100% - 50px) / 2.32 + 30px); border-radius: 12px; }
   .who { grid-column: 1; align-self: center; line-height: 17px; } .line { grid-column: 2; } .login { grid-column: 3; padding: 5px 0 0 12px; line-height: 17px; }
   .w1, .l1, .g1 { grid-row: 1; } .w2, .l2, .g2 { grid-row: 2; } .w3, .l3, .g3 { grid-row: 3; } .g4 { grid-row: 4; } .w4, .l4, .g5 { grid-row: 5; } .g6 { grid-row: 6; }
-  .line::before { left: 0; right: 0; top: 21px; width: auto; height: 2px; } .l1::before { clip-path: inset(-2px calc(100% - 10px) -2px -2px); } .l1::after, .line span { display: none; }
-  .line .old { left: 19px; right: 0; top: 21px; border-top: 2px dashed var(--soft); opacity: .6; }
-  .line .turn { left: 0; width: 18px; top: 21px; height: 27px; border-width: 2px 2px 0 0; border-radius: 0 8px 0 0; }
-  .line .on { left: 16px; right: 0; top: 46px; height: 15px; border-width: 0 0 2px 2px; border-radius: 0 0 0 8px; }
+  .line::before { left: 0; right: 0; top: 21px; width: auto; height: 2px; } .l1::before { height: 3px; clip-path: inset(-3px calc(100% - 10px) -3px -3px); } .l1::after, .line span { display: none; }
+  .line .old { left: 20px; right: 0; top: 21px; border-top: 2px dashed var(--soft); opacity: .5; }
+  .line .turn { left: 0; width: 18px; top: 21px; height: 27px; border-width: 3px 3px 0 0; border-radius: 0 9px 0 0; }
+  .line .on { left: 15px; right: 0; top: 46px; height: 15px; border-width: 0 0 3px 3px; border-radius: 0 0 0 9px; }
   .pool .act { grid-column: 3; grid-row: 7; padding: 4px 0 0 12px; line-height: 18px; }
 }
 @container (min-width: 700px) and (max-width: 1215px) { .tile { padding-right: 12px; } }
@@ -121,7 +122,7 @@ export const styles = `
 @media screen and (prefers-reduced-motion: no-preference) {
   .g1 *, .l1 *, .l1::before, .l1::after { transition: width .9s .3s ease-in, opacity .3s ease-out, clip-path .3s linear; }
   .g1 span, .old, .l1::before { transition-delay: 1.1s; } .turn { transition-delay: 1.4s; } .on { transition-delay: 1.7s; } .l1::after { transition-delay: 2s; } .l1 span { transition-delay: 2.2s; }
-  .before .g1 i { width: 24%; } .before .g1 span, .before .l1 * { opacity: 0; } .before .l1::before { clip-path: inset(-2px); }
-  .before .turn, .before .on { clip-path: inset(-2px 100% -2px -2px); } .before .l1::after { clip-path: inset(-2px -2px 100%); }
+  .before .g1 i { width: 24%; } .before .g1 span, .before .l1 * { opacity: 0; } .before .l1::before { clip-path: inset(-3px); }
+  .before .turn, .before .on { clip-path: inset(-3px 100% -3px -3px); } .before .l1::after { clip-path: inset(-3px -3px 100%); }
 }
 `;
