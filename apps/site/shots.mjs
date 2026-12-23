@@ -13,7 +13,7 @@ for (const [name, width] of Object.entries({ phone: 390, tablet: 768, laptop: 12
   LOOKS[name] = { width }; LOOKS[`${name}-dark`] = { width, colorScheme: 'dark' };
 }
 // The card is the headline and Vapor's screen, a third larger. The rest of the home page is too small to read in a chat.
-const CARD = `.page { width: 1072px; } .head { height: 104px; } .brand { font-size: 28px; gap: 14px; } .brand svg { height: 34px; } nav, .two, .say, .r2, .pool, .answers { display: none !important; }
+const CARD = `.page { width: 1072px; } .head { height: 104px; } .brand { font-size: 28px; gap: 14px; } .brand svg { height: 34px; } nav, .two, .say, .r2, .pool, .answers, .switches { display: none !important; }
 .open { margin-top: -104px; padding: 118px 0 0; } .open h1 { font-size: 68px; } .open figure { grid-template-columns: 1fr; margin-top: 33px; zoom: 1.32; }
 .open .r1 { grid-column: 1; padding-bottom: var(--in); border-bottom: 1px solid var(--line); border-radius: 12px; }`;
 
