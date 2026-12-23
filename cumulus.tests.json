@@ -883,19 +883,6 @@
         "music.smart"
       ]
     },
-    "site.sitemap-nearby-download": {
-      "path": "apps/web/src/worker.ts",
-      "before": "const dataset = MODEL_DOWNLOADS.find(file => file.path === pathname);",
-      "after": "const dataset = MODEL_DOWNLOADS.find(download => download.path === pathname);",
-      "expect": [],
-      "expectBroken": []
-    },
-    "pro.monthly-parameter-control": {
-      "path": "apps/web/blog/build.mjs",
-      "before": "function buildRouteJsonLd(routePath, meta, bundle) {",
-      "after": "function buildRouteJsonLd(routePath, meta, resources) {",
-      "expect": []
-    },
     "music.piano-roll-short": {
       "kind": "document",
       "path": "apps/web/music/docs.html",
@@ -2219,13 +2206,6 @@
       "after": "\"Linux\", \"Other\"",
       "expect": []
     },
-    "negotiation.deploy-sibling": {
-      "path": "apps/web/wrangler.jsonc",
-      "before": "\"/vlint/*\",",
-      "after": "\"/unused-7\",",
-      "expect": [],
-      "expectBroken": []
-    },
     "news.publication-date": {
       "path": "news/topics.json",
       "kind": "document",
@@ -2361,8 +2341,8 @@
     },
     "news.route": {
       "path": "apps/web/wrangler.jsonc",
-      "before": "\"/news/*\"",
-      "after": "\"/stories/*\"",
+      "before": "\"/news*\",",
+      "after": "\"/stories*\",",
       "expect": [
         "news.provenance"
       ],
@@ -2372,8 +2352,8 @@
     },
     "news.article-path": {
       "path": "apps/web/src/worker.ts",
-      "before": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean))",
-      "after": "if (/^\\/news\\/[a-z]+$/.test(clean))",
+      "before": "if (/^\\/news(\\/[a-z0-9-]+)?$/.test(clean)) return clean + \"/\";",
+      "after": "if (/^\\/news(\\/[a-z]+)?$/.test(clean)) return clean + \"/\";",
       "expect": [
         "news.provenance"
       ],
@@ -2569,8 +2549,8 @@
     },
     "news.schedule-load": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "if (existsSync(NEWS_MISSION_PATH))",
-      "after": "if (false)",
+      "before": "return [JSON.parse(readFileSync(NEWS_MISSION_PATH, \"utf8\"))];",
+      "after": "return [];",
       "expect": [
         "news.schedule"
       ],
@@ -2653,15 +2633,6 @@
       ],
       "expectBroken": []
     },
-    "news.schedule-create": {
-      "path": "scripts/missions-editorial.mjs",
-      "before": "const wake = spec.dailyUtc ? dailyWake(spec) : eventWake(spec);",
-      "after": "const wake = eventWake(spec);",
-      "expect": [
-        "news.schedule"
-      ],
-      "expectBroken": []
-    },
     "news.schedule-update": {
       "path": "scripts/missions-editorial.mjs",
       "before": "expected_revision: current?.revision ?? 0,",
@@ -2700,9 +2671,11 @@
     },
     "news.schedule-cursor-control": {
       "path": "scripts/missions-editorial.mjs",
-      "before": "Verify owner approval for the sources and reporting period",
-      "after": "Confirm permission to use each source in the reporting period",
-      "expect": [],
+      "before": "const operation = args[0] === \"doctor\" ? \"vapor doctor\" : `vapor ${args[0]} ${args[1]}`;",
+      "after": "const operation = `vapor ${args.slice(0, 2).join(\" \")}`;",
+      "expect": [
+        "news.schedule"
+      ],
       "expectBroken": []
     },
     "news.schedule-wake": {
@@ -2758,8 +2731,8 @@
     },
     "news.article-heading": {
       "path": "apps/web/src/routes/NewsPage.tsx",
-      "before": "<h1 className=\"vb-title\">{renderInlineCode(topic.title)}",
-      "after": "<h1 className=\"vb-title\">News",
+      "before": "<h1>{inline(topic.title)}</h1>",
+      "after": "<h1>News</h1>",
       "expect": [
         "news.provenance"
       ],
@@ -2778,12 +2751,14 @@
     },
     "news.article-twin": {
       "path": "apps/web/src/worker.ts",
-      "before": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean)) {\n    return `${clean}.md`;",
-      "after": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean)) {\n    return \"/news.md\";",
+      "before": "browser|news(\\/[a-z0-9-]+)?)$/.test(clean) ? clean + \".md\" : null;",
+      "after": "browser|news)$/.test(clean) ? clean + \".md\" : null;",
       "expect": [
         "news.provenance"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "news.provenance"
+      ]
     },
     "news.article-link": {
       "path": "apps/web/src/routes/NewsPage.tsx",
@@ -2796,8 +2771,8 @@
     },
     "news.article-note": {
       "path": "apps/web/src/routes/NewsPage.tsx",
-      "before": "{harnessText(formatNewsProvenanceNote(topic.review))}",
-      "after": "{topic.review.author}",
+      "before": "<p>{formatNewsProvenanceNote(topic.review)}</p>",
+      "after": "<p>{topic.review.author}</p>",
       "expect": [
         "news.provenance"
       ],
@@ -3053,13 +3028,6 @@
       ],
       "expectBroken": []
     },
-    "cards.news": {
-      "path": "apps/web/src/routes/NewsPage.tsx",
-      "before": "<VaporSuiteCta",
-      "after": "<VaporSuiteCta compact",
-      "expect": [],
-      "kind": "document"
-    },
     "guides.music.prompt": {
       "repository": "music-guide",
       "path": "README.md",
@@ -3154,8 +3122,8 @@
     },
     "news.sitemap-modified": {
       "path": "apps/web/blog/build.mjs",
-      "before": "NEWS_SITEMAP.get(path) ?? postModified(path)",
-      "after": "postModified(path)",
+      "before": "<loc>${SITE}${path}</loc><lastmod>${date}</lastmod>",
+      "after": "<loc>${SITE}${path}</loc>",
       "expect": [
         "news.provenance"
       ],

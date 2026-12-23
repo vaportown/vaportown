@@ -55,7 +55,7 @@ describe('consolidated SEO automation suite', () => {
       targets.find((t: { url: string }) => t.url === 'https://aicharts.io/gpt-subsidy'),
       {
         url: 'https://aicharts.io/gpt-subsidy',
-        redirect: 'https://vapor.town/blog/measuring-ai-subscription-subsidies',
+        redirect: 'https://github.com/vaportown/vapor-trail',
       },
     );
   });

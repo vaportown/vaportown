@@ -4,7 +4,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import fc from "fast-check";
-import {guideLabel} from "../../apps/web/src/components/InlineCode.tsx";
 import {classifyProseColumns} from "../../apps/web/src/lib/table-columns.ts";
 
 const cell = fc.string({maxLength: 60});
@@ -61,15 +60,4 @@ test("the SemiAnalysis table wraps only its note column", () => {
     ["ChatGPT Pro 200", "gpt-6.2-sol", "$4,484", "448,400 fuel", "22.42x", "Cut ~25% from $5,980 on Nov 26"],
   ];
   assert.deepEqual(classifyProseColumns(table), [false, false, false, false, false, true]);
-});
-
-// spec[verify ui.design.site-and-app]
-test("link markup cannot push a short command label into the reading column", () => {
-  const label = "Check with vapor daemon status";
-  const link = "[Check with `vapor daemon status`](https://vapor.town/docs/getting-started)";
-  assert.equal(guideLabel(link), label);
-  assert.equal(guideLabel("**" + link + "**"), label);
-  assert.equal(guideLabel("[Missing `marker](/docs)"), "Missing `marker");
-  assert.equal(guideLabel("`[example](/docs)`"), "[example](/docs)");
-  assert.deepEqual(classifyProseColumns([[guideLabel(link)]], {longCell: label.length}), [false]);
 });

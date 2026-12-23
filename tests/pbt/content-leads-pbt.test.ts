@@ -85,16 +85,16 @@ it("filters watched siblings before grouping and reports a document with no lead
   assert.throws(() => collectLeads(rows, { route: "/absent" }), /route/i);
 });
 
-it("separates history, aliases, reference material, and syndication from current product copy", () => {
-  const docs = ["index.md", "index.html", "templates/check.md", "docs/start.md", "blog/old.md", "buildlog.md",
-    "blog/feed.xml", "llms-full.txt", "ra/docs/skill.md", "vlint/docs/skill.md", "vocab/tag.md"];
+it("separates aliases, reference material, and syndication from current copy", () => {
+  const docs = ["index.html", "docs.md", "docs.html", "news/story/index.html", "news/rss.xml", "llms-full.txt",
+    "music/legacy/index.html", "music-assets/2/skill.md", "404.html"];
   const rows = docs.map((doc, i) => row(doc, i + 1, "Vapor 1.2.3"));
   const report = collectLeads(rows);
   assert.deepEqual(report.groups.map(g => g.scope), ["current"]);
   assert.equal(report.groups[0].locations.length, 4);
-  assert.equal(collectLeads(rows, { all: true }).groups.length, 5);
-  assert.equal(collectLeads(rows, { route: "/blog/old" }).groups[0].scope, "history");
-  assert.equal(collectLeads(rows, { route: "/" }).groups[0].locations.length, 2);
+  assert.equal(collectLeads(rows, { all: true }).groups.length, 4);
+  assert.equal(collectLeads(rows, { route: "/music/legacy" }).groups[0].scope, "alias");
+  assert.equal(collectLeads(rows, { route: "/docs" }).groups[0].locations.length, 2);
   assert.equal(collectLeads(rows, { route: "/llms-full.txt" }).groups[0].scope, "feed");
 });
 
