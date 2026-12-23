@@ -7,7 +7,7 @@
 /** The water's colours. `strength` is the most it covers of the page, so text keeps 7 to 1 over every colour here. */
 export const LOOKS = {
   light: { strength: 0.5, body: [205, 228, 242], sky: [163, 240, 255], sun: [255, 225, 125], glow: [255, 255, 255] },
-  // The glow is brighter than the rest and keeps 4.5 to 1. It stays in the side margins, where no body text is.
+  // The glow is brighter than the rest and keeps 4.5 to 1. It stays right of the text, over 440 pixels from the middle.
   dark: { strength: 0.39, body: [2, 4, 8], sky: [14, 56, 78], sun: [73, 50, 21], glow: [170, 118, 52] },
 };
 
@@ -192,7 +192,7 @@ void main() {
   float bright = min(1., max(warm * 1.4, max(large * .62, small * .72) * cool));
   bright *= .35 + .65 * smoothstep(30., 150., p.y); // fewer glints behind the navigation
   vec3 light = mix(sky, sun, smoothstep(.08, .4, warm));
-  light = mix(light, glow, smoothstep(.6, 1.4, warm) * mix(1., smoothstep(400., 560., abs(x)), dark));
+  light = mix(light, glow, smoothstep(.6, 1.4, warm) * mix(1., smoothstep(440., 580., x), dark));
 
   float wash = (.08 + .5 * edge) * (.25 + .35 * smoothstep(.2, .9, swell) + .5 * smoothstep(.2, .85, streak) + .25 * grain);
   wash += .12 * w;
@@ -224,7 +224,7 @@ export class Water {
   ready(run) {
     const gl = this.#gl;
     // Asking for the result too early would hold up the page until the compiler is done.
-    if (this.#parallel && !gl.isContextLost() && !gl.getProgramParameter(this.#program, this.#parallel.COMPLETION_STATUS_KHR)) {
+    if (this.#parallel && gl.getProgramParameter(this.#program, this.#parallel.COMPLETION_STATUS_KHR) === false) {
       return void setTimeout(() => this.ready(run), 40);
     }
     if (!gl.getProgramParameter(this.#program, gl.LINK_STATUS)) return;
@@ -314,7 +314,7 @@ export function ripple(host) {
     const began = performance.now();
     const gap = last && now - last;
     last = now;
-    time += Math.min(gap, 100) * SPEED;
+    time += Math.min(gap, 100) * SPEED; // at the lowest rates the water slows down, and doesn't jump
     draw(now);
     pace.frame(performance.now() - began, gap, wait);
     if (pace.step === STILL) stay();
