@@ -532,7 +532,7 @@ npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-
 npm run --silent content:review -- --candidate coverage --against ../previous --candidates --json
 npm run --silent content:review -- probe news/topics.json --stdin --json
 npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json
-npm run content:review -- references https://vapor.town/music --summary
+npm run content:review -- references https://strudel.cc/learn/mini-notation/ --summary
 npm run content:review -- references --in music --registry-only
 npm run --silent content:review -- --published references --graph --json
 npm run content:review -- --pinned --candidate check --summary
