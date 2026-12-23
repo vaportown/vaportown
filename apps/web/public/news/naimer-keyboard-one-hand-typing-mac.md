@@ -12,19 +12,19 @@
 
 Naimer Keyboard works without Contacts access. If you allow it, Naimer keeps contact names in memory. The separate learning feature can save names you type in a text file on your Mac.
 
-[What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md) · [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21)
+[What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md) · [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21)
 
 ## When Naimer uses contact names
 
-Since 1.0.21, Naimer can check first names, last names, and nicknames of four letters or more.
+With permission, Naimer 1.0.28 can check first names, last names, and nicknames with three letters or more, down from four.
 
-Naimer 1.0.25 fixed a browser bug that could replace a contact name after the first word.
+Version 1.0.27 fixed two errors that could replace a contact name with another word.
 
-In 1.0.26, check names before sending. A rare error affects browser fields immediately after a space or very long lines. Chat history must load after the first key, and two keys in an earlier word must nearly coincide. The wrong word stays until the next keystroke.
+In 1.0.28, check names before sending lines longer than 50 words or 400 characters. A rare substitution can last until the next space, or to the end of the line if Naimer split two words typed together near the start.
 
 To revoke access, open System Settings, choose Privacy & Security, then Contacts, and turn off Naimer Keyboard.
 
-[Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md) · [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md) · [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21) · [Contact names in browser fields in Naimer Keyboard 1.0.25](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25) · [Contact names at the end of a line in Naimer Keyboard 1.0.26](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26)
+[Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/TYPING.md) · [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md) · [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21) · [Two contact name fixes in Naimer Keyboard 1.0.27](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.27) · [Three-letter names and long lines in Naimer Keyboard 1.0.28](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.28)
 
 ## How to switch between one hand and two
 
@@ -34,7 +34,7 @@ On the 10-key layout, typing on one side can trigger temporary one-handed mode. 
 
 To switch manually, set `autoHand` to `false` as shown in the 1.0.16 release notes, then turn Naimer off and on. Three quick taps on either Shift key select that hand.
 
-[Naimer Keyboard 1.0.19 and the menu bar switch](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19) · [Naimer Keyboard 1.0.16 and the autoHand preference](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/README.md) · [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md)
+[Naimer Keyboard 1.0.19 and the menu bar switch](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19) · [Naimer Keyboard 1.0.16 and the autoHand preference](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/README.md) · [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/TYPING.md)
 
 ## What stays on the Mac
 
@@ -44,7 +44,7 @@ With learning on, Naimer can save lines you finish with Return in a local text f
 
 Run `naimer-keyboard learning off` to stop saving new lines. Earlier files remain. Naimer can still use the current session’s lines in memory.
 
-[What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md) · [Naimer Keyboard on GitHub repository](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard)
+[What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md) · [Naimer Keyboard on GitHub repository](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/scripts/naimer-keyboard)
 
 ## Limits
 
@@ -54,14 +54,14 @@ Naimer Keyboard is for English text on Apple silicon Macs running macOS 14 or la
 
 - [Naimer Keyboard 1.0.19 and the menu bar switch](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19) · Naimer Keyboard on GitHub · 2026-12-21
 - [Naimer Keyboard 1.0.16 and the autoHand preference](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16) · Naimer Keyboard on GitHub · 2026-12-20
-- [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/README.md) · Naimer Keyboard
-- [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md) · Naimer Keyboard
-- [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md) · Naimer Keyboard
-- [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md) · Naimer Keyboard
-- [How the command-line tool handles learning settings](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard) · Naimer Keyboard on GitHub
+- [How keys mirror each other in one-hand mode](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/README.md) · Naimer Keyboard
+- [Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/TYPING.md) · Naimer Keyboard
+- [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md) · Naimer Keyboard
+- [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md) · Naimer Keyboard
+- [How the command-line tool handles learning settings](https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/scripts/naimer-keyboard) · Naimer Keyboard on GitHub
 - [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21) · Naimer Keyboard on GitHub · 2026-12-22
-- [Contact names in browser fields in Naimer Keyboard 1.0.25](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25) · Naimer Keyboard on GitHub · 2026-12-23
-- [Contact names at the end of a line in Naimer Keyboard 1.0.26](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26) · Naimer Keyboard on GitHub · 2026-12-23
+- [Two contact name fixes in Naimer Keyboard 1.0.27](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.27) · Naimer Keyboard on GitHub · 2026-12-23
+- [Three-letter names and long lines in Naimer Keyboard 1.0.28](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.28) · Naimer Keyboard on GitHub · 2026-12-23
 
 ---
 

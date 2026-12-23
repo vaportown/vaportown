@@ -103,7 +103,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "title": "Aurora Silicon urges a GNOME update even on fresh installs",
     "dek": "The Linux beta runs alongside macOS. The updates also change how Macs sleep with a USB drive in use, but some docks still put open files at risk.",
     "seoDescription": "Aurora Silicon recommends updating GNOME even after a fresh Beta 3 install. See when to eject USB drives before putting your Mac to sleep.",
-    "directAnswer": "If you use GNOME on Aurora Silicon’s Linux beta, install the security update even on a fresh Beta 3 installation. The warning excludes KDE, Omarchy, and Minimal setups without GNOME.",
+    "directAnswer": "On Aurora Silicon’s Linux beta, install the GNOME security update even on a fresh Beta 3 installation. This warning excludes KDE, Omarchy, and Minimal installations without GNOME.",
     "pillar": "serendipity",
     "isSerendipity": true,
     "publishedAt": "2026-12-22",
@@ -292,14 +292,14 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "citationUrls": [
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19",
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/README.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/README.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/TYPING.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/scripts/naimer-keyboard",
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21",
-      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25",
-      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26"
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.27",
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.28"
     ]
   },
   {
@@ -1104,6 +1104,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-23T04:03:51.459Z"],
+  ["/news", "2026-12-23T07:42:44.566Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

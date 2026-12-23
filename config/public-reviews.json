@@ -950,8 +950,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Production run 51227699563 confirmed the first edition at 02:25:41.364 UTC on December 23, 2026. Verified four publication times and six revision times. Two later edits have a revision date pending deployment. Checked Fedora 44 and 45 against Aurora’s separate GNOME and headphone instructions and verified the restart requirement against the package change. Checked the remaining contact name error against Naimer Keyboard 1.0.26. Independent review covered 67 primary citations. Verified all 76 citations, four public examples, both bookmarks, 84 article views, 64 rejected responses, both changed previews and the dates in HTML, Markdown, JSON, RSS and the sitemap.",
-    "fingerprint": "ce00984837dc175dd9d1444c6eecbc4633c9f9e2554e63767d2da3d523eea7d0"
+    "evidence": "Production run 51227699563 confirmed the edition at 02:25:41.364 UTC on December 23, 2026. Verified four publication times and six revision times. Two later revisions have a date pending deployment. Checked Aurora’s December 23 installer warnings, the M5 Ultra restart and the M3 Ultra code inspection. Distinguished the pause on KDE installations from the withdrawn advice to delay Fedora KDE updates. Verified the GNOME and USB exceptions, Fedora 44 and 45 coverage, and the headphone restart requirement. Checked the two Naimer Keyboard 1.0.27 fixes, the three-letter threshold in 1.0.28, and the long-line exception against the tagged sources. Independent review covered 67 primary citations. Verified all 76 citations, four examples, three bookmarks, 84 article views, 64 rejected responses, both changed previews, and the dates in HTML, Markdown, JSON, RSS, and the sitemap.",
+    "fingerprint": "7647559a841eaf89e996ef69e5c35c26b986a218d8ec6d3aac30c80442ca7822"
   },
   "plans.auth": {
     "assessment": "supported",

@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-23T04:03:51.459Z"
+    "updatedAt": "2026-12-23T07:42:44.566Z"
   },
   "topics": [
     {
@@ -349,7 +349,7 @@
       "title": "Aurora Silicon urges a GNOME update even on fresh installs",
       "dek": "The Linux beta runs alongside macOS. The updates also change how Macs sleep with a USB drive in use, but some docks still put open files at risk.",
       "seoDescription": "Aurora Silicon recommends updating GNOME even after a fresh Beta 3 install. See when to eject USB drives before putting your Mac to sleep.",
-      "directAnswer": "If you use GNOME on Aurora Silicon’s Linux beta, install the security update even on a fresh Beta 3 installation. The warning excludes KDE, Omarchy, and Minimal setups without GNOME.",
+      "directAnswer": "On Aurora Silicon’s Linux beta, install the GNOME security update even on a fresh Beta 3 installation. This warning excludes KDE, Omarchy, and Minimal installations without GNOME.",
       "primaryEntity": "Aurora Silicon",
       "entities": [
         "Aurora Silicon",
@@ -364,7 +364,7 @@
         "launch",
         "kernel"
       ],
-      "limits": "Aurora tested the sleep change on an M4 MacBook Air and an M4 Pro MacBook Pro. The team hasn’t verified it on M1 or M2 Macs.",
+      "limits": "Aurora tested the sleep change on an M4 MacBook Air and M4 Pro MacBook Pro. M1 and M2 Macs remain untested.",
       "pillar": "serendipity",
       "isSerendipity": true,
       "publishedAt": "2026-12-22",
@@ -379,8 +379,8 @@
           "id": "existing-installs",
           "heading": "When to eject a drive",
           "paragraphs": [
-            "On most Macs, deep sleep can disconnect a USB drive and damage open files. Until you install the December 23 updates and restart, eject the drive before your Mac sleeps.",
-            "After the updates, the Mac should switch to light sleep if deep sleep would disconnect a USB drive in use. If the drive connects through a Thunderbolt or USB4 dock, eject it before sleep even after the update.",
+            "On most Macs, deep sleep can disconnect USB drives and damage open files. Eject them before sleep until you install the December 23 updates and restart.",
+            "Afterward, expect light sleep when deep sleep would disconnect a USB drive in use. Always eject drives on Thunderbolt or USB4 docks before sleep.",
             "On a MacBook Pro with M5 Pro or M5 Max, Aurora advises saving your work, unplugging the Thunderbolt dock, and waiting 10 seconds before closing the lid. One 14-inch M5 Pro restarted during deep sleep. Another didn’t. Aurora hasn’t seen this on M5 Max."
           ],
           "sourceIds": [
@@ -392,8 +392,8 @@
           "id": "headphones",
           "heading": "When to use the headphone jack again",
           "paragraphs": [
-            "On Fedora 44, upgrade to Fedora 45 for the headphone fix. Both versions received the GNOME security update.",
-            "After installing the fix, restart your Mac once, even on a fresh installation or if the speakers already work again. Until then, avoid the headphone jack. Manually switching to it during playback can end a GNOME session."
+            "Fedora 44 and 45 received the GNOME security update. Fedora users need 45 for the headphone fix.",
+            "After installing the fix, restart once, even on fresh installs or if the speakers work again. Until then, avoid the jack. Manually selecting headphones during playback can end a GNOME session."
           ],
           "sourceIds": [
             "release",
@@ -404,13 +404,14 @@
           "id": "hardware",
           "heading": "Check your Mac before installing",
           "paragraphs": [
-            "The public beta runs alongside macOS and requires macOS 27.2 or later. Check your exact Mac on Aurora’s hardware validation board and back up before installing. A missing result means nobody has reported a test on that model.",
-            "If you already run Aurora, update your packages and restart once. You can keep your existing installation."
+            "Aurora’s December 23 notes warned against installing Beta 3 on M3 Ultra and M5 Ultra Mac Studios. M5 Ultra kept restarting. Aurora based its M3 Ultra warning on code inspection. You can still choose macOS in startup options.",
+            "Aurora also warned against installing on the M6 iMac and M5 Pro Mac mini. It paused KDE installs on M4 MacBook Airs because the Mac can restart as the login screen appears.",
+            "You need macOS 27.2 or later. Check the latest release notes and hardware validation board. Back up first."
           ],
           "sourceIds": [
-            "launch",
+            "release",
             "board",
-            "release"
+            "launch"
           ]
         }
       ],
@@ -1208,16 +1209,16 @@
           "id": "contacts",
           "heading": "When Naimer uses contact names",
           "paragraphs": [
-            "Since 1.0.21, Naimer can check first names, last names, and nicknames of four letters or more.",
-            "Naimer 1.0.25 fixed a browser bug that could replace a contact name after the first word.",
-            "In 1.0.26, check names before sending. A rare error affects browser fields immediately after a space or very long lines. Chat history must load after the first key, and two keys in an earlier word must nearly coincide. The wrong word stays until the next keystroke.",
+            "With permission, Naimer 1.0.28 can check first names, last names, and nicknames with three letters or more, down from four.",
+            "Version 1.0.27 fixed two errors that could replace a contact name with another word.",
+            "In 1.0.28, check names before sending lines longer than 50 words or 400 characters. A rare substitution can last until the next space, or to the end of the line if Naimer split two words typed together near the start.",
             "To revoke access, open System Settings, choose Privacy & Security, then Contacts, and turn off Naimer Keyboard."
           ],
           "sourceIds": [
             "names",
             "typing",
             "fix",
-            "last-key",
+            "short-names",
             "privacy",
             "setup"
           ]
@@ -1275,7 +1276,7 @@
         {
           "id": "layout",
           "title": "How keys mirror each other in one-hand mode",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/README.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/README.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -1283,7 +1284,7 @@
         {
           "id": "typing",
           "title": "Manual and automatic switching",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/TYPING.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -1291,7 +1292,7 @@
         {
           "id": "privacy",
           "title": "What the keyboard reads and stores locally",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -1299,7 +1300,7 @@
         {
           "id": "setup",
           "title": "Mac requirements and Accessibility permission",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md",
           "publisher": "Naimer Keyboard",
           "channel": "primary",
           "kind": "documentation"
@@ -1307,7 +1308,7 @@
         {
           "id": "cli",
           "title": "How the command-line tool handles learning settings",
-          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard",
+          "url": "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/scripts/naimer-keyboard",
           "publisher": "Naimer Keyboard on GitHub",
           "channel": "primary",
           "kind": "repository"
@@ -1323,17 +1324,17 @@
         },
         {
           "id": "fix",
-          "title": "Contact names in browser fields in Naimer Keyboard 1.0.25",
-          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25",
+          "title": "Two contact name fixes in Naimer Keyboard 1.0.27",
+          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.27",
           "publisher": "Naimer Keyboard on GitHub",
           "channel": "primary",
           "kind": "release",
           "publishedAt": "2026-12-23"
         },
         {
-          "id": "last-key",
-          "title": "Contact names at the end of a line in Naimer Keyboard 1.0.26",
-          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26",
+          "id": "short-names",
+          "title": "Three-letter names and long lines in Naimer Keyboard 1.0.28",
+          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.28",
           "publisher": "Naimer Keyboard on GitHub",
           "channel": "primary",
           "kind": "release",
