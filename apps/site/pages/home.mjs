@@ -24,7 +24,7 @@ const styles = `
 #install pre { align-items: center; gap: 10px; min-height: 48px; margin: 8px 0; padding: 4px 4px 4px 15px; } #install:target pre { border-color: var(--ink); }
 #install code { user-select: all; } #install code::before { content: '$ '; content: '$ ' / ''; color: var(--mark); }
 #install button { margin: 0; min-width: 74px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); } #install button:hover { background: var(--soft); }
-.note { font-size: 13px; line-height: 1.5; color: var(--soft); }
+.note { font-size: 13px; line-height: 1.5; color: var(--soft); } .get .note { text-wrap: balance; }
 .layers { margin: 40px 0 0; }
 .answers { display: grid; }
 .answers div { padding-top: 16px; border-top: 1px solid var(--line); } .answers h2 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; }
@@ -70,7 +70,7 @@ export default {
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one screen</h1>
 <div class="two"><p class="sub">Vapor starts each agent in its own pane of the Rex terminal and shows you which ones need an answer. When a subscription runs out, the work goes on with the next.</p>
-<div class="get"><p class="note">First install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a>. Then, on a Mac with Apple silicon or a Linux server:</p>
+<div class="get"><p class="note">First install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a>, the terminal from the makers of Ghostty. Then, on a Mac with Apple silicon or a Linux server:</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}</div>
 <p class="note">Setup finds Claude Code, Codex, and Antigravity, or helps you install one.</p></div></div>
 ${layers}
