@@ -37,9 +37,9 @@ Some of Vapor’s work needs a model. It runs on one of your own logins, so it c
 
 | For | The model reads |
 | --- | --- |
-| Reviews | A permission request, with your prompt, the folder, and the last lines on the agent’s screen. |
-| Follow-ups | Your prompts and the agent’s last answers, when it stops. |
-| Summaries | Your prompts and your agents’ final answers. |
+| Reviews | A permission request, with your prompt, the folder, the branch, and the last lines on the agent’s screen. |
+| Follow-ups | Your prompts, the folder, and the agent’s last answers, or the end of its screen, when it stops. |
+| Summaries | Your prompts, the names of attachments, and your agents’ final answers. Claude reads them. If no Claude login can, Codex or Antigravity does, once you accept that on the screen. |
 | Missions | The brief, the log, the workers’ last answers, what they committed, and the titles and status of your other work. Claude Code can also open the mission’s files. |
 
 You start a mission yourself. The others are on, and the first run lists them before Vapor writes a summary. To turn them off later:
