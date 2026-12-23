@@ -53,8 +53,9 @@ const styles = `
 ${layerStyles}${capture ? `
 .capture { margin: 0; } .capture .screen { display: block; padding: 14px 20px; border-radius: 12px; line-height: 20px; overflow: hidden; }
 .screen span { padding-bottom: 1px; } /* Rows end between two pixels. Without this, a line shows through a tinted block. */
-@container (min-width: 1130px) { .shown { grid-template-columns: 1fr 1fr auto; } .capture { grid-area: 1 / 3 / 3; } }
-@container (min-width: 940px) and (max-width: 1129px) { .shown { grid-template-columns: minmax(0, 1fr) auto; } .capture { grid-area: 1 / 2 / 5; } .capture .screen { font-size: 13px; } }
+@container (min-width: 940px) { .shown { grid-template-columns: minmax(0, 1fr) auto; } .capture { grid-area: 1 / 2 / 5; } }
+@container (min-width: 940px) and (max-width: 1215px) { .capture .screen { font-size: 13px; } }
+@container (min-width: 1216px) { .shown div { display: grid; grid-template-columns: var(--say) minmax(0, 1fr); align-content: start; column-gap: inherit; } .shown p { margin: 0; } }
 @container (max-width: 939px) { .capture { grid-column: 1 / -1; justify-self: start; } }
 @container (max-width: 620px) { .capture .screen { padding: 12px; font-size: calc((100cqi - 26px) / 32.4); line-height: 1.45; } }
 ${capture.css}` : ''}`;
