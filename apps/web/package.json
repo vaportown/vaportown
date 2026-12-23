@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run build && vite preview --port 5173 --strictPort",
+    "dev": "npm run build && node ../../scripts/serve-built-site.mjs 5173",
     "build": "vite build && node --import tsx blog/build.mjs",
     "typecheck": "tsc --noEmit"
   },

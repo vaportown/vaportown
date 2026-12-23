@@ -11,7 +11,7 @@
  * Pure data: no I/O, safe in the browser bundle.
  */
 
-import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer } from "./site-attribution";
+import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer } from "../data/site-attribution";
 
 export { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer };
 
@@ -51,8 +51,6 @@ export type TelemetryPropRule =
   | { readonly kind: "exception_list" };
 
 export interface TelemetryEventSpec {
-  /** What the event means, in one sentence. */
-  readonly summary: string;
   readonly props: Readonly<Record<string, TelemetryPropRule>>;
 }
 
@@ -108,35 +106,30 @@ const NATIVE_CLIENT: TelemetryClient = {
     $lib_version: VERSION,
   },
   events: {
-    install_first_run: { summary: "The first run of a new installation, after the notice is shown.", props: {} },
-    app_daily_active: { summary: "At most once per UTC day per app per installation.", props: {} },
+    install_first_run: { props: {} },
+    app_daily_active: { props: {} },
     command_run: {
-      summary: "A CLI subcommand finished: its name, how it ended, and a coarse duration.",
       props: {
         command: NAME,
         exit_class: enumOf("ok", "user_error", "error", "panic"),
         duration_bucket: enumOf("<1s", "1-10s", "10-60s", ">60s"),
       },
     },
-    feature_used: { summary: "A named feature was used.", props: { feature: NAME } },
+    feature_used: { props: { feature: NAME } },
     update_checked: {
-      summary: "An update check finished.",
       props: { result: enumOf("current", "available", "blocked", "error") },
     },
     update_applied: {
-      summary: "An update was installed.",
       props: { from_version: VERSION, to_version: VERSION, method: NAME },
     },
-    session_started: { summary: "Vapor started a session with a harness.", props: { harness: HARNESS } },
-    rotation_performed: { summary: "Vapor moved a session to another harness at a limit.", props: { harness: HARNESS } },
-    account_signed_in: { summary: "This installation signed in to a vapor.town account.", props: {} },
-    account_signed_out: { summary: "This installation signed out of its vapor.town account.", props: {} },
+    session_started: { props: { harness: HARNESS } },
+    rotation_performed: { props: { harness: HARNESS } },
+    account_signed_in: { props: {} },
+    account_signed_out: { props: {} },
     $identify: {
-      summary: "Can link earlier events from this installation to your user ID after you sign in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
-      summary: "A crash: its type, a message only when it is a constant in Vapor's source, and stack frames without paths on your machine.",
       props: {
         $exception_list: { kind: "exception_list" },
         $exception_fingerprint: { kind: "hash" },
@@ -145,7 +138,6 @@ const NATIVE_CLIENT: TelemetryClient = {
       },
     },
     $feature_flag_called: {
-      summary: "Accepted for SDK compatibility. Vapor serves no remote feature flags.",
       props: { $feature_flag: NAME, $feature_flag_response: BOOL },
     },
   },
@@ -187,13 +179,11 @@ const WEB_CLIENT: TelemetryClient = {
     $device_type: enumOf(...DEVICE_TYPES),
   },
   events: {
-    $pageview: { summary: "The page URL omits the query string. Campaign tags can appear in separate fields.", props: {} },
+    $pageview: { props: {} },
     $identify: {
-      summary: "Links a browser tab to your vapor.town account ID when you sign in.",
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
-      summary: "A script error on the site: type, scrubbed message, and stack.",
       props: {
         $exception_type: { kind: "text", max: 128 },
         $exception_message: { kind: "text", max: 1024 },
@@ -211,7 +201,6 @@ const WEB_CLIENT: TelemetryClient = {
       },
     },
     chunk_load_error: {
-      summary: "A script chunk failed to load after a deployment.",
       props: {
         source: { kind: "text", max: 128 },
         chunk_name: { kind: "text", max: 128 },
@@ -220,11 +209,9 @@ const WEB_CLIENT: TelemetryClient = {
       },
     },
     chunk_load_recovery_reload: {
-      summary: "The page reloaded once to recover from a stale chunk.",
       props: { reason: { kind: "text", max: 128 }, asset_url: WEB_URL },
     },
     page_load_vitals: {
-      summary: "Page load timings from the browser's Navigation Timing, Paint Timing, LCP, and CLS APIs.",
       props: {
         ttfb_ms: MS,
         dom_content_loaded_ms: MS,

@@ -7,7 +7,7 @@
  *
  * - `POST /t/batch` (aliases `/t/batch/`, `/t/e`, `/t/i/v0/e` for PostHog SDKs):
  *   keeps only allowlisted events and, on each, only its allowlisted
- *   properties (../data/telemetry-events.ts); deletes `$ip`; sets
+ *   properties (./telemetry-events.ts); deletes `$ip`; sets
  *   `$geoip_disable`; injects the project key; and forwards to PostHog without
  *   the caller's IP address, cookies, or user agent. Always answers 200
  *   `{status:1}` at once: forwarding runs after the response (waitUntil).
@@ -27,7 +27,7 @@ import {
   telemetryClientForApp,
   telemetryReferrer,
   type TelemetryPropRule,
-} from "../data/telemetry-events";
+} from "./telemetry-events";
 
 export const POSTHOG_BATCH_URL = "https://us.i.posthog.com/batch/";
 export const MAX_BODY_BYTES = 256 * 1024;

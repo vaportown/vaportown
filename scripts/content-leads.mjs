@@ -5,17 +5,16 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { resolveVlintDocSlug } from "../apps/web/src/data/vlint-nav.ts";
 
-const scopes = ["current", "history", "alias", "feed", "reference"];
+const scopes = ["current", "alias", "feed", "reference"];
 const priorities = ["high", "medium", "low"];
 const usage = `npm run content:leads -- [--candidate [--pinned]] [--json] [--route <path>] [--limit N] [--all]
 
 Look for unwatched passages in the last verified index. Use --candidate to read
 the latest build. Add --pinned to compare it with the exact source revisions.
-Use --all to include history, aliases, feeds, and reference material.
+Use --all to include aliases, feeds, and reference material.
 
-npm run --silent content:leads -- --candidate --pinned --route /docs/cloud-relay --json`;
+npm run --silent content:leads -- --candidate --pinned --route /news --json`;
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 export function parseOptions(args) {
@@ -53,10 +52,8 @@ export function routeOf(doc) {
 export function scopeOf(doc) {
   if (doc === "news.json" || /\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
   const route = routeOf(doc);
-  if (/^\/(?:blog|buildlog|prompts)(?:\/|$)|^\/forum\//.test(route)) return "history";
-  const slug = /^\/vlint\/docs\/([^/]+)$/.exec(route)?.[1];
-  if (/^\/(?:ra|music\/legacy)(?:\/|$)/.test(route) || (slug && resolveVlintDocSlug(slug) !== slug)) return "alias";
-  if (/^\/(?:vocab|music-assets|fonts|lab|404)(?:\/|$)/.test(route)) return "reference";
+  if (/^\/music\/legacy(?:\/|$)/.test(route)) return "alias";
+  if (/^\/(?:music-assets|fonts|404)(?:\/|$)/.test(route)) return "reference";
   return "current";
 }
 

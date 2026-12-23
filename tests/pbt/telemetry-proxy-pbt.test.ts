@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { TELEMETRY_CLIENTS, type TelemetryPropRule } from "../../apps/web/src/data/telemetry-events.ts";
+import { TELEMETRY_CLIENTS, type TelemetryPropRule } from "../../apps/web/src/server/telemetry-events.ts";
 import {
   MAX_EVENTS,
   type SanitizedEvent,

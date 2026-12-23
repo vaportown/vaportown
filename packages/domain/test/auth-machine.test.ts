@@ -17,7 +17,6 @@ import {
   type AuthStorePort,
   type ClockPort,
   type CryptoPort,
-  type DocPage,
   type EmailMessage,
   type EmailPort,
   type MagicLinkRecord,
@@ -25,7 +24,6 @@ import {
   type Result,
   type RngPort,
   type SessionRecord,
-  type SiteMeta,
   type UserRecord,
 } from "@vaportown/contracts";
 import {
@@ -34,10 +32,7 @@ import {
   createEmptyAuthState,
   isValidEmail,
   normalizeEmail,
-  renderDocMarkdown,
-  renderLlmsTxt,
   renderMagicLinkEmail,
-  renderSitemapXml,
   stepAuthMachine,
 } from "../src/index.js";
 
@@ -658,7 +653,7 @@ describe("createAuthService", () => {
   });
 });
 
-describe("email templates & docs renderers", () => {
+describe("email templates", () => {
   it("renders magic-link email in Swiss editorial palette with HTML escaping", () => {
     const msg = renderMagicLinkEmail({
       to: "alice@example.com",
@@ -675,68 +670,5 @@ describe("email templates & docs renderers", () => {
     assert.equal(msg.html.includes("<script>"), false);
     assert.ok(msg.html.includes("&lt;script&gt;"));
     assert.ok(msg.text.includes("https://vaportown.dev/auth/verify?token=abc"));
-  });
-
-  it("renders doc markdown, llms.txt, and sitemap.xml", () => {
-    const site: SiteMeta = {
-      name: "VaporTown",
-      domain: "vaportown.dev",
-      url: "https://vaportown.dev",
-      repoUrl: "https://github.com/vaportown/vaportown",
-      tagline: "Verified passwordless auth.",
-      description: "Clean-room magic link and passkey authentication.",
-      licenseLabel: "MIT",
-    };
-
-    const page: DocPage = {
-      slug: "auth-protocol",
-      path: "/docs/auth-protocol",
-      mdPath: "/docs/auth-protocol.md",
-      navLabel: "Auth Protocol",
-      group: "Architecture",
-      title: "Authentication Protocol",
-      description: "Pure state machine for magic links and passkeys.",
-      eyebrow: "Architecture",
-      sections: [
-        {
-          id: "overview",
-          heading: "State Machine",
-          paragraphs: ["All transitions are pure and deterministic."],
-          bullets: ["Single-use magic links", "Monotonic passkey counters"],
-          table: {
-            headers: ["Command", "Effect"],
-            rows: [["IssueMagicLink", "Creates hashed token"]],
-          },
-          terminal: {
-            title: "Run tests",
-            commands: ["npm run test:all"],
-          },
-          callout: "Verified via PBT, DST, TLA+, and Lean 4.",
-        },
-      ],
-    };
-
-    const md = renderDocMarkdown(page, site);
-    assert.ok(md.startsWith("# Authentication Protocol\n"));
-    assert.ok(md.includes("## State Machine"));
-    assert.ok(md.includes("| Command | Effect |"));
-    assert.ok(md.includes("```sh\n# Run tests\nnpm run test:all\n```"));
-    assert.ok(md.includes("> **Note:** Verified via PBT, DST, TLA+, and Lean 4."));
-
-    const llms = renderLlmsTxt([page], site);
-    assert.ok(llms.includes("# VaporTown"));
-    assert.ok(llms.includes("## Architecture"));
-    assert.ok(llms.includes("https://vaportown.dev/docs/auth-protocol.md"));
-
-    const sitemap = renderSitemapXml([page], site, ["/", "/login", "/docs/auth-protocol"]);
-    assert.ok(sitemap.includes('<?xml version="1.0" encoding="UTF-8"?>'));
-    assert.ok(sitemap.includes("<loc>https://vaportown.dev/</loc>"));
-    assert.ok(sitemap.includes("<loc>https://vaportown.dev/docs/auth-protocol</loc>"));
-    assert.ok(sitemap.includes("<loc>https://vaportown.dev/docs/auth-protocol.md</loc>"));
-    // Deduplicated
-    assert.equal(
-      sitemap.match(/<loc>https:\/\/vaportown\.dev\/docs\/auth-protocol<\/loc>/g)?.length,
-      1,
-    );
   });
 });

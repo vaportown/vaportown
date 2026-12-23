@@ -1,77 +1,46 @@
 ---
 name: vapor
-description: Check which subscriptions Vapor can use on a Mac or Linux host, start Claude Code, Codex, or Antigravity, diagnose a quota stop, or inspect a Mission. Use when the person asks about the Vapor CLI or an agent session running through Vapor.
+description: Start Claude Code, Codex, or Antigravity through Vapor on a Mac or Linux computer, find out why a session waits, check which logins have room, or read a mission. Use when the person asks about the vapor command or an agent session that it runs.
 ---
 
-# Run a coding session through Vapor
+# Run coding agents through Vapor
 
-Work on the machine that runs the session. Check the installed CLI and local service before proposing a change.
-
-```sh
-vapor --version
-vapor daemon status
-vapor harness status
-```
-
-Read the health line for the service and the number of ready harnesses. A harness is one subscription configured on this host. The service can be online with zero harnesses. A ready count alone cannot confirm that a provider will accept a sign-in.
-
-If the CLI is missing or the service is offline, follow [host setup](https://vapor.town/docs/getting-started). Check whether the person runs the service in a terminal before recommending a service install.
-
-## Find a subscription
-
-Run `vapor harness ls` to match an ID to the requested provider. Use `vapor harness health` to check whether the pool’s fuel reserve is blocking Mission passes. Even with `missions admitted: yes`, a pass needs an eligible harness and model. Report the relevant status without copying private paths or login details.
-
-If a sign-in is missing, ask the person to sign in with the provider on this host. When they want to register local sign-ins, run the import once and check the result.
+[Vapor](https://vapor.town) starts coding agents in a terminal called Rex, and runs each one on a login that has room. Work on the computer that runs the sessions, and look before you change anything.
 
 ```sh
-vapor harness import
-vapor harness status
+vapor doctor
+vapor harness ls
 ```
 
-If the import finds nothing, check which machine and operating system user run the service. To add another Claude Code or Codex subscription, use a separate profile as described in the [setup guide](https://vapor.town/docs/getting-started).
+`vapor doctor` checks the background service, Rex, the logins, and the permission settings, and it names the fix for each problem. A login is one subscription set up on this computer. Commands call it a harness.
 
-## Start one session
+If the command is missing, show the person the [install steps](https://vapor.town/docs#install) and let them decide.
 
-Choose the client the person requested. A default launch can approve a folder and ask the client to review permission prompts automatically. Check the [launch settings](https://vapor.town/docs/coding-agent-sandboxing-and-permissions) before starting work. Preserve any stricter settings the person uses.
+## Start a session
 
-For a supervised session, run one of these examples in an interactive terminal in the project directory. The first two flags leave folder approval to the person and turn off Vapor’s automatic permission review.
-
-**Claude Code**
+Start the client that the person named, in the project’s folder. Anything after the name goes to the client:
 
 ```sh
-vapor claude --no-auto-approve --approvals off --permission-mode default
+vapor claude --model opus
 ```
 
-**Codex**
+`vapor codex` works the same way, and so does `vapor agy` for Antigravity.
 
-```sh
-vapor codex --no-auto-approve --approvals off --sandbox workspace-write --ask-for-approval on-request
-```
+Vapor allows routine permission requests and sends a follow-up to an agent that stops early. If the person wants to answer every request, add `--approvals off`. The docs list [everything that Vapor does by itself](https://vapor.town/docs#automatic).
 
-**Antigravity**
+## Find out why a session waits
 
-```sh
-vapor agy --no-auto-approve --approvals off --sandbox
-```
+A session at its limit goes on with another login, or waits for the first one with room. `vapor harness ls` shows whether each login is ready. Check whether the agent went on before you send anything again.
 
-At a supported Claude Code, Codex, or Antigravity limit, Vapor can start a fresh session in the same pane if another eligible subscription is available. The [handoff](https://vapor.town/docs/in-place-rotation) can include recent messages and terminal output. Check whether the replacement started working before resending anything. In Antigravity, run `agy usage` in another terminal to compare the Gemini and Claude allowances. Check the [Opus retry conditions](https://vapor.town/docs/quota-errors-and-limit-troubleshooting#one-turn-on-opus) before sending another prompt.
+Two fixes belong to the person:
 
-## Investigate a stop
+- `vapor harness login <id>` opens a client’s sign-in. Never type a password for them.
+- `vapor harness claim-reset <id>` uses up a free reset. Ask first.
 
-Check which provider, model, and time window the warning names. Compare the five-hour and weekly readings in `vapor tui`. If a provider displays 30% remaining, record 70% used for that meter.
+## Read a mission
 
-A reset request can spend an earned reset. Before requesting one, confirm the harness ID and the person’s decision to use it. Follow the [reset guide](https://vapor.town/docs/reset-claiming) for that provider. If the person wants to know when the allowance returns, report the timer.
+A mission is work that goes on until the person stops it. `vapor mission list` shows the active ones, and `vapor mission show <id>` shows a brief and its log. Pause, change, or archive a mission only when the person asks for it.
 
-## Inspect a Mission
+## Look something up
 
-A Mission gives an agent a reason to return to a project. Run `vapor mission list` on the host. For a matching ID, read `vapor mission show <id>` and report the next condition for work to start. If the ID is missing, check the selected host. Leave the schedule and fuel allowance unchanged unless the person asks to change them.
-
-## Look up a command
-
-Use [the guide index](https://vapor.town/llms.txt) to find the relevant guide and compare it with the installed version. You can read a guide as Markdown.
-
-```sh
-curl -fsS -H 'Accept: text/markdown' https://vapor.town/docs/getting-started
-```
-
-For a measurement, start with the [calculators](https://vapor.town/tools). For a choice between approaches, use the [comparisons](https://vapor.town/compare).
+In a session that Vapor started, `vapor guide` prints a reference for agents. The [docs](https://vapor.town/docs.md) are one page of Markdown.

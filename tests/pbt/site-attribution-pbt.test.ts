@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import { UTM_KEYS, landingAttribution, userAgentProperties } from "../../apps/web/src/lib/attribution.ts";
-import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, normalizeSitePath, telemetryReferrer } from "../../apps/web/src/data/telemetry-events.ts";
+import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, normalizeSitePath, telemetryReferrer } from "../../apps/web/src/server/telemetry-events.ts";
 import { maskMusicPaths } from "../../apps/web/src/data/site-attribution.ts";
 import { scrubText } from "../../apps/web/src/server/telemetry-proxy.ts";
 import { MUSIC_STUDIO_SLUGS, musicSitemapPaths } from "../../apps/web/src/music-route.ts";

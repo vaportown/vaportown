@@ -59,7 +59,7 @@
     {"name": "account", "path": "packages/db/src/schema/**", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "packages/domain/src/auth-*.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "packages/domain/test/auth-*.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
-    {"name": "account", "path": "apps/web/src/data/telemetry-events.ts", "reason": "telemetry event names (account_signed_in, account_created, and the rest) are wire names fixed by the cross-repository telemetry contract, and the vapor.town account is a sense the glossary keeps"},
+    {"name": "account", "path": "apps/web/src/server/telemetry-events.ts", "reason": "telemetry event names (account_signed_in, account_created, and the rest) are wire names fixed by the cross-repository telemetry contract, and the vapor.town account is a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/data/privacy.ts", "reason": "the privacy page describes the vapor.town account and quotes telemetry wire names such as account_signed_out; the vapor.town account is a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/data/enterprise.ts", "reason": "The sign-in steps and /account route refer to the vapor.town identity that holds a subscription, a sense the glossary keeps."},
     {"name": "account", "path": "apps/web/src/server/billing-store.ts", "reason": "the vapor.town account, a sense the glossary keeps"},

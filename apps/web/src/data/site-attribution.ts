@@ -2,7 +2,7 @@
  * The site-analytics rules both the browser and the proxy apply: the browser,
  * OS and device names the site sends, the campaign tags it keeps, the routes
  * it publishes, and how a referrer is reduced. Kept apart from
- * ./telemetry-events, the proxy's full allowlist, so the client bundle carries
+ * ../server/telemetry-events, the proxy's full allowlist, so the client bundle carries
  * only these.
  */
 

@@ -3,33 +3,28 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * Provision, inspect, and signal the standing Vapor Missions that construct
- * and maintain vapor.town/buildlog and vapor.town/news on vapord.
+ * Provision, inspect, and signal the standing Vapor Mission that maintains
+ * vapor.town/news on vapord.
  *
  * Usage:
  *   node scripts/missions-editorial.mjs status
  *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>] [--only <mission-id>] [--update-only]
- *   node scripts/missions-editorial.mjs next <news|buildlog>
- *   node scripts/missions-editorial.mjs signal <buildlog|news> [event-id]
+ *   node scripts/missions-editorial.mjs next news
+ *   node scripts/missions-editorial.mjs signal news
  */
 
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const BUILDLOG_MISSION_PATH = resolve(ROOT, "buildlog/mission.json");
 const NEWS_MISSION_PATH = resolve(ROOT, "news/mission.json");
 
 function loadMissionSpecs() {
-  const specs = [JSON.parse(readFileSync(BUILDLOG_MISSION_PATH, "utf8"))];
-  if (existsSync(NEWS_MISSION_PATH)) {
-    specs.push(JSON.parse(readFileSync(NEWS_MISSION_PATH, "utf8")));
-  }
-  return specs;
+  return [JSON.parse(readFileSync(NEWS_MISSION_PATH, "utf8"))];
 }
 
 function runVapor(args, stdinText) {
@@ -50,7 +45,7 @@ function runVapor(args, stdinText) {
     const hint = args[1] === "command" ? " Check status for a revision conflict before retrying." : "";
     throw new Error(`${operation} failed.${hint}`);
   }
-  if (args[1] === "wake" || args[1] === "signal") return;
+  if (args[1] === "wake") return;
   try {
     return JSON.parse(raw);
   } catch {
@@ -84,35 +79,10 @@ function waitingForReply(wake) {
   return wake?.kind === "question" || (wake?.kind === "event" && wake.key?.startsWith("vapor.request.v1/"));
 }
 
-function eventWake(spec) {
-  if (!spec.wakeEventKey) throw new Error("The Mission needs an event key.");
-  return { kind: "event", key: spec.wakeEventKey };
-}
-
-function buildlogRules(spec, targetCwd, stages) {
-  return [
-    "Keep the main checkout at " + targetCwd + " untouched. Fetch origin main, create a fresh worktree based on origin/main, install pinned dependencies, and read AGENTS.md and buildlog/EDITORIAL.md there. " +
-      "Verify owner approval for the sources and reporting period before reading local records. Respect the fixed prompt archive. Keep private records out of the worktree. " +
-      "If there is nothing to publish, checkpoint without opening a pull request. For approved updates, open a pull request, follow the project's review and landing requirements, and remove the clean task worktree when done.",
-    spec.summary,
-    "Follow the editorial playbook in `buildlog/EDITORIAL.md`.",
-    stages,
-    spec.forumEscalation,
-    'For each checkpoint, first state the outcome and any blocker in one short sentence. Put supporting evidence below it. Use goals for source coverage, attribution, and publication. ' +
-      'Mark only verified steps done. Give the next open goal a specific action. Use work_class "routine" for a counts-only check, "complex" for reconciliation, and "taste" for chapter selection or writing. ' +
-      'Keep "taste" for the next full pass. When waiting on a Forum question, keep its ID in next_wake. Otherwise ' +
-      (spec.dailyUtc
-        ? "save the interval object printed by `npm run --silent missions:editorial -- next buildlog` for next_wake: the next " +
-          spec.dailyUtc + " UTC, never a time relative to when the pass finished. Keep the daily interval after a quiet day or an error."
-        : "set next_wake to " + JSON.stringify(eventWake(spec)) + "."),
-  ].join("\n\n");
-}
-
 function buildInstructions(spec, targetCwd) {
   const stageLines = spec.stages
     .map(({ step, verification, command }) => `${step}\n${verification}\n\`${command}\``)
     .join("\n\n");
-  if (spec.missionId === "vaportown-buildlog") return buildlogRules(spec, targetCwd, stageLines);
   const workspaceRule = [
     "Leave the main checkout at " + targetCwd + " untouched. Fetch origin main and use a fresh sibling worktree based on origin/main next to vapor-spec.",
     "Install the pinned dependencies there. Read AGENTS.md and news/EDITORIAL.md before the reporting pass.",
@@ -123,7 +93,7 @@ function buildInstructions(spec, targetCwd) {
   return [
     `${workspaceRule}${spec.summary}`,
     "",
-    "Follow the editorial playbook in the repository (`buildlog/EDITORIAL.md` for `/buildlog` and `news/EDITORIAL.md` for `/news`).",
+    "Follow the editorial playbook in the repository (`news/EDITORIAL.md` for `/news`).",
     stageLines,
     "",
     spec.forumEscalation,
@@ -208,19 +178,15 @@ function cmdStatus(specs = loadMissionSpecs()) {
       `  [${live.status}] ${spec.missionId} (${spec.targetRoute}) · rev=${live.revision} · class=${live.brief?.work_class} · balance=${balanceFuel} fuel · wake=${wakeDesc} · next=${next}`,
     );
     const issues = [];
-    if (live.status !== "active" && (spec.dailyUtc || live.status !== "paused")) issues.push("inactive");
+    if (live.status !== "active") issues.push("inactive");
     const expected = editorialBrief(spec, live.brief?.cwd);
     if (!live.brief?.cwd || Object.entries(expected).some(([k, value]) => live.brief[k] !== value)) {
       issues.push("brief differs from this checkout (compare with origin/main)");
     }
     if (!waiting) {
-      if (spec.dailyUtc) {
-        if (wake?.kind !== "interval" || wake.every_secs !== spec.everySeconds ||
-            next.slice(11, 19) !== spec.dailyUtc + ":00") issues.push("schedule differs");
-        if (!live.active_run_id && Date.now() > due + 15 * 60_000) issues.push("wake overdue");
-      } else if (!isDeepStrictEqual(wake, eventWake(spec))) {
-        issues.push("schedule differs");
-      }
+      if (wake?.kind !== "interval" || wake.every_secs !== spec.everySeconds ||
+          next.slice(11, 19) !== spec.dailyUtc + ":00") issues.push("schedule differs");
+      if (!live.active_run_id && Date.now() > due + 15 * 60_000) issues.push("wake overdue");
     }
     if (live.active_run_id) inspectPass(live, issues);
     if (issues.length) {
@@ -266,17 +232,14 @@ function cmdSetup(args) {
   for (const spec of specs) {
     const current = byId.get(spec.missionId);
     if (!current && args.includes("--update-only")) throw new Error("Missing Mission. Update-only setup cannot create one.");
-    if (current?.active_run_id) {
-      const name = spec.missionId === "vaportown-news" ? "News" : "Buildlog";
-      throw new Error(`Wait for the active ${name} pass to finish before setup.`);
-    }
+    if (current?.active_run_id) throw new Error("Wait for the active News pass to finish before setup.");
     if (waitingForReply(current?.brief?.wake)) throw new Error(`Wait for a reply to ${spec.missionId} before setup.`);
     if (current?.status === "ended") throw new Error(`${spec.missionId} has ended.`);
   }
   for (const spec of specs) {
     const current = byId.get(spec.missionId);
     const fields = editorialBrief(spec, targetCwd);
-    const wake = spec.dailyUtc ? dailyWake(spec) : eventWake(spec);
+    const wake = dailyWake(spec);
     const brief = { ...current?.brief, ...fields, wake };
     if (isDeepStrictEqual(current?.brief, brief)) {
       console.log(`  [unchanged] ${spec.missionId}`);
@@ -300,22 +263,16 @@ function cmdSetup(args) {
 
 function cmdSignal(args) {
   const target = args[0];
-  const eventId = args[1] ?? `manual-${new Date().toISOString().slice(0, 16)}`;
   const specs = loadMissionSpecs();
   const spec = specs.find(
     (s) => s.missionId === target || s.targetRoute === `/${target}` || s.missionId === `vaportown-${target}`,
   );
   if (!spec) {
-    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: buildlog | news`);
+    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: news`);
     process.exit(1);
   }
-  if (spec.everySeconds) {
-    runVapor(["mission", "wake", spec.missionId]);
-    console.log(`Woke periodic mission ${spec.missionId} (every ${spec.everySeconds}s).`);
-  } else {
-    runVapor(["mission", "signal", spec.missionId, spec.wakeEventKey, eventId]);
-    console.log(`Signaled ${spec.missionId} (${spec.wakeEventKey} = ${eventId}).`);
-  }
+  runVapor(["mission", "wake", spec.missionId]);
+  console.log(`Woke periodic mission ${spec.missionId} (every ${spec.everySeconds}s).`);
 }
 
 const [, , subcommand = "status", ...rest] = process.argv;
@@ -327,10 +284,8 @@ switch (subcommand) {
     cmdSetup(rest);
     break;
   case "next":
-    if (rest[0] !== "news" && rest[0] !== "buildlog") throw new Error("Expected next news or next buildlog.");
-    console.log(JSON.stringify(dailyWake(JSON.parse(
-      readFileSync(rest[0] === "news" ? NEWS_MISSION_PATH : BUILDLOG_MISSION_PATH, "utf8"),
-    ))));
+    if (rest[0] !== "news") throw new Error("Expected next news.");
+    console.log(JSON.stringify(dailyWake(loadMissionSpecs()[0])));
     break;
   case "signal":
     cmdSignal(rest);

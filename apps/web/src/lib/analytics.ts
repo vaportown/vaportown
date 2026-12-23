@@ -6,7 +6,7 @@
  *
  * - No third-party runtime dependencies: events go by sendBeacon/fetch to the
  *   site's own telemetry proxy (`/t/batch`), which keeps only allowlisted
- *   events and properties (see ../data/telemetry-events.ts), drops the IP
+ *   events and properties (see ../server/telemetry-events.ts), drops the IP
  *   address, and adds the project key. The browser never talks to PostHog.
  * - Only activates when the Worker's `/api/analytics/config` reports `enabled: true`.
  * - Sends nothing when Do Not Track or Global Privacy Control is on.

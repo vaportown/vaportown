@@ -7,7 +7,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { CUMULUS_VERSION } from "../apps/web/src/data/product.ts";
+
+// scripts/content-pins.mjs has the commit of this release.
+export const CUMULUS_VERSION = "0.18.2";
 
 const run = promisify(execFile);
 

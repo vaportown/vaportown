@@ -15,25 +15,11 @@
       "types": "./src/typography.ts",
       "default": "./src/typography.ts"
     },
-    "./SearchSelect": "./src/SearchSelect.tsx",
-    "./CommandMenu": {
-      "types": "./src/CommandMenu.tsx",
-      "default": "./src/CommandMenu.tsx"
-    },
-    "./ShortcutCheatsheet": {
-      "types": "./src/ShortcutCheatsheet.tsx",
-      "default": "./src/ShortcutCheatsheet.tsx"
-    },
     "./search-select": {
       "types": "./src/search-select.ts",
       "default": "./src/search-select.ts"
     },
     "./search-select.css": "./src/styles/search-select.css",
-    "./primitives.css": "./src/styles/primitives.css",
     "./styles.css": "./src/styles/ui.css"
-  },
-  "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
   }
 }

@@ -63,8 +63,10 @@ function checkFoundation(css: string, path: string): string[] {
 }
 
 // spec[verify ui.design.site-and-app]
-test("site styles share the foundation palette, spacing, and reading and UI typefaces", () => {
-  const paths = files("apps/web/**/*.css", "packages/*/src/**/*.css");
+test("the Music, spaces, and npc styles share the foundation palette, spacing, and typefaces", () => {
+  // News and the account pages use the sheet of apps/site instead.
+  const paths = files("apps/web/**/*.css", "packages/*/src/**/*.css")
+    .filter(path => !/^apps\/web\/src\/styles\/(app|news)\.css$/.test(path));
   assert.ok(paths.includes(sharedSheet));
   const published = new Set<string>();
   sheet.walkRules(":root", rule => { rule.walkDecls(decl => { published.add(decl.prop); }); });
@@ -86,23 +88,9 @@ test("site styles share the foundation palette, spacing, and reading and UI type
   assert.equal(checkFoundation(":root { --font-reading: serif }", "drift.css").length, 1);
   assert.equal(checkFoundation('p { font-family: "IBM Plex Sans" }', "drift.css").length, 1);
   assert.equal(checkFoundation("button { font-family: system-ui }", "drift.css").length, 1);
-  assert.equal(checkFoundation(".bh-site { font-family: Arial, sans-serif }", "apps/web/src/components/browser-sign-in.css").length, 1);
+  assert.equal(checkFoundation(".bh-site { font-family: Arial, sans-serif }", "apps/web/src/spaces/recovery.css").length, 1);
   assert.equal(checkFoundation(".dark { --paper: navy }", "drift.css").length, 1);
   assert.equal(checkFoundation("header { --radius-action: 999px }", "drift.css").length, 1);
-});
-
-// spec[verify ui.design.site-and-app]
-test("inline React styles leave the family to the semantic role", () => {
-  // Two glossary demonstrations deliberately switch fonts to show reflow and numeral widths.
-  // SVG presentation attributes and canvas contexts use their own drawing APIs.
-  const demonstrations = new Set([
-    "apps/web/src/components/vocab/LayoutExamples.tsx",
-    "apps/web/src/components/vocab/SurfaceExamples.tsx",
-  ]);
-  const paths = files("apps/web/src/**/*.tsx", "packages/*/src/**/*.tsx");
-  assert.ok(paths.includes("packages/mockups/src/stages/StageWebGL.tsx"));
-  assert.deepEqual(paths.filter(path => !demonstrations.has(path) &&
-    /\bfont(?:Family)?\s*:\s*["'\x60]/.test(read(path).toString())), []);
 });
 
 // spec[verify ui.design.site-and-app]
@@ -132,8 +120,9 @@ test("the Music score and its fallback textarea both use code type", () => {
 });
 
 test("every HTML entry loads the shared foundation and all local faces resolve", () => {
-  const documents = files("apps/web/**/*.html");
-  assert.ok(documents.includes("apps/web/index.html"));
+  // shell.html is the frame of News and the account pages, which load /site.css.
+  const documents = files("apps/web/**/*.html").filter(path => path !== "apps/web/shell.html");
+  assert.ok(documents.includes("apps/web/music/landing.html"));
   for (const path of documents) {
     assert.match(read(path).toString(), /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/styles\/vapor-foundation\.css\?v=[0-9a-f]{12}")[^>]*>/, path);
   }

@@ -12,7 +12,6 @@ import {
   APPEARANCE_PALETTES,
   APPEARANCE_STORAGE_KEY,
   DEFAULT_APPEARANCE,
-  formatAppearanceLabel,
   parseStoredAppearance,
   resolveAppearanceMode,
 } from "../src/appearance.js";
@@ -81,24 +80,11 @@ test("appearance storage parsing accepts valid preferences and rejects malformed
   }
 });
 
-test("appearance resolution and labels stay consistent", () => {
+test("the system setting decides only when a person chose no mode", () => {
   assert.equal(resolveAppearanceMode("light", true), "light");
   assert.equal(resolveAppearanceMode("dark", false), "dark");
   assert.equal(resolveAppearanceMode("system", true), "dark");
   assert.equal(resolveAppearanceMode("system", false), "light");
-
-  assert.equal(
-    formatAppearanceLabel({ palette: "paper", mode: "system" }),
-    "Appearance: Paper, System",
-  );
-  assert.equal(
-    formatAppearanceLabel({ palette: "rose-pine", mode: "dark" }),
-    "Appearance: Rosé Pine, Dark",
-  );
-  assert.equal(
-    formatAppearanceLabel({ palette: "tokyo-night", mode: "light" }),
-    "Appearance: Tokyo Night, Light",
-  );
 });
 
 test("pre-paint theme.js matches shared storage key and palette theme-color pairs", () => {
@@ -224,73 +210,4 @@ test("apps/web/src components do not reference undefined --vapor-* CSS variables
     [],
     `Found undefined --vapor-* CSS custom properties (use canonical tokens like --accent, --accent-ink, --rule, --muted, --surface-sub, --font-mono):\n${violations.join("\n")}`,
   );
-});
-
-test("CodeBlock languages, markdown fences, and raw <pre> usage in apps/web/src all resolve in highlighter.ts", async () => {
-  const { isSupportedLang, normalizeLang, highlightToHtmlAsync } = await import(
-    "../../../apps/web/src/lib/highlighter.ts"
-  );
-  assert.equal(normalizeLang("javascript"), "javascript");
-  assert.equal(normalizeLang("mjs"), "javascript");
-  assert.equal(normalizeLang("glsl"), "glsl");
-  assert.equal(normalizeLang("wgsl"), "wgsl");
-  assert.equal(normalizeLang("xml"), "xml");
-  assert.equal(normalizeLang("plist"), "xml");
-  assert.equal(normalizeLang("c"), "c");
-  assert.equal(normalizeLang("tsx"), "tsx");
-
-  const jsHtml = await highlightToHtmlAsync("export const x = 42;", "mjs");
-  assert.ok(jsHtml.includes("color:"), "Expected highlighted tokens for mjs");
-  const glslHtml = await highlightToHtmlAsync("float h = sin(t);", "glsl");
-  assert.ok(glslHtml.includes("color:"), "Expected highlighted tokens for glsl");
-  const xmlHtml = await highlightToHtmlAsync("<dict><key>Label</key><string>vapor</string></dict>", "xml");
-  assert.ok(xmlHtml.includes("color:"), "Expected highlighted tokens for xml");
-  const cHtml = await highlightToHtmlAsync("static int ok(const char *s) { return s != 0; }", "c");
-  assert.ok(cHtml.includes("color:"), "Expected highlighted tokens for c");
-
-  const srcRoot = fileURLToPath(new URL("apps/web/src", root));
-  const rawPreAllowlist = new Set([
-    "apps/web/src/components/TerminalFrame.tsx",
-    "apps/web/src/routes/BrowserPage.tsx",
-    "apps/web/src/lib/highlighter.ts",
-  ]);
-  const nonShikiFences = new Set(["vapor-diagram", "diagram"]);
-  const violations: string[] = [];
-
-  const walk = (dir: string) => {
-    for (const entry of readdirSync(dir)) {
-      const full = path.join(dir, entry);
-      if (statSync(full).isDirectory()) {
-        walk(full);
-      } else if (/\.(ts|tsx)$/.test(entry)) {
-        const rel = path.relative(fileURLToPath(root), full);
-        const text = readFileSync(full, "utf8");
-        for (const m of text.matchAll(/<CodeBlock\b[\s\S]*?\blang="([^"]+)"/g)) {
-          const lang = m[1]!;
-          if (!isSupportedLang(lang)) {
-            violations.push(`${rel}: unsupported CodeBlock lang="${lang}"`);
-          }
-        }
-        for (const m of text.matchAll(/(?:\\`\\`\\`|```)([A-Za-z0-9_+.-]+)/g)) {
-          const lang = m[1]!.trim().toLowerCase();
-          if (!nonShikiFences.has(lang) && !isSupportedLang(lang)) {
-            violations.push(`${rel}: unsupported markdown fence language "${lang}"`);
-          }
-        }
-        if (rel.startsWith("apps/web/src/data/")) {
-          for (const m of text.matchAll(/\b(?:lang|language):\s*"([^"]+)"/g)) {
-            const lang = m[1]!;
-            if (!isSupportedLang(lang)) {
-              violations.push(`${rel}: unsupported data code language "${lang}"`);
-            }
-          }
-        }
-        if (!rawPreAllowlist.has(rel) && /<pre[\s>]/i.test(text)) {
-          violations.push(`${rel}: raw <pre> bypasses <CodeBlock> syntax highlighting`);
-        }
-      }
-    }
-  };
-  walk(srcRoot);
-  assert.deepEqual(violations, []);
 });
