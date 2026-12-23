@@ -3,7 +3,7 @@
 [0m                                                                                
 [0m   [0;38;2;107;107;109mClaude[0m  [0;38;2;107;107;109mOpus[0m  [0;38;2;107;107;109mhigh[0m                                                 [0;38;2;107;107;109m/src/api[0m  
 [0m                                                                                
-[0m   Rotate the signing keys                                   [0;38;2;107;107;109mCodex  waiting 4m[0m  
+[0m   [0;38;2;214;48;49m◆[0m Rotate the signing keys                                 [0;38;2;107;107;109mCodex  waiting 4m[0m  
 [0m   Run ./scripts/rotate-keys.sh --env staging --dry-run                         
 [0m   Allow once    Reject    Later                                          Open  
 [0m                                                                                

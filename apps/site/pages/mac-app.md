@@ -20,10 +20,13 @@ Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The Mac and 
 | Automatic choice of model | Pick the model on the [board](/docs#prompt), or type its name. |
 | Search in old prompts and pictures | Search covers titles and summaries. |
 | Sync, sharing, Links, Files, notes, voice input, and plugins | Nothing takes their place. |
+| Commands that your scripts use | The [release notes](https://github.com/vaportown/vapor/releases/tag/v0.8.0) list the ones that are gone. |
 
-## Keep a copy {#export}
+## Before you update {#export}
 
-Version 0.8 deletes nothing, but it can’t show what is gone. Make your copies with 0.7, before you update.
+Answer your agents’ open questions, because the update can cut them off.
+
+Version 0.8 deletes nothing, but it can’t show what is gone. If you want a copy, make it with 0.7.
 
 Your files, as a folder that you can read:
 
@@ -68,7 +71,7 @@ vapor update --rollback
 vapor daemon restart --force
 ```
 
-Your data stays in place. Your missions are paused, and 0.7 doesn’t show the ones that you made in 0.8.
+Your data stays in place, and Vapor stays on 0.7 until you run `vapor update`. Your missions are paused, and 0.7 doesn’t show the ones that you made in 0.8.
 
 ## Before you delete the Mac app {#mac-app}
 
