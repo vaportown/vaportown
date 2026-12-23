@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-23T02:25:41.364Z"
+    "updatedAt": "2026-12-23T04:03:51.459Z"
   },
   "topics": [
     {
@@ -369,7 +369,7 @@
       "isSerendipity": true,
       "publishedAt": "2026-12-22",
       "publishedTime": "2026-12-23T02:25:41.364Z",
-      "updatedAt": "2026-12-22",
+      "updatedAt": "2026-12-23",
       "readingMinutes": 2,
       "channels": [
         "hacker-news"
@@ -390,12 +390,14 @@
         },
         {
           "id": "headphones",
-          "heading": "Which headphones to use",
+          "heading": "When to use the headphone jack again",
           "paragraphs": [
-            "Aurora recommends USB or Bluetooth headphones until it fixes a problem with the headphone jack. On a MacBook Neo running Fedora, using the jack could leave the speakers silent even after a restart. Switching to headphones manually during playback could crash GNOME and cost you unsaved work."
+            "On Fedora 44, upgrade to Fedora 45 for the headphone fix. Both versions received the GNOME security update.",
+            "After installing the fix, restart your Mac once, even on a fresh installation or if the speakers already work again. Until then, avoid the headphone jack. Manually switching to it during playback can end a GNOME session."
           ],
           "sourceIds": [
-            "release"
+            "release",
+            "audio"
           ]
         },
         {
@@ -416,7 +418,7 @@
       "sources": [
         {
           "id": "release",
-          "title": "Beta 3 security update, dock, and headphone warnings",
+          "title": "Beta 3 security update and advice on docks and headphones",
           "url": "https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3",
           "publisher": "Aurora Silicon on GitHub",
           "channel": "primary",
@@ -447,6 +449,15 @@
           "publisher": "Aurora Silicon on GitHub",
           "channel": "primary",
           "kind": "repository"
+        },
+        {
+          "id": "audio",
+          "title": "Why the headphone fix needs a restart",
+          "url": "https://github.com/aurora-silicon/alarm-aurora/pull/981",
+          "publisher": "Aurora Silicon on GitHub",
+          "channel": "primary",
+          "kind": "repository",
+          "publishedAt": "2026-12-23"
         },
         {
           "id": "hn",
@@ -1188,7 +1199,6 @@
       "publishedAt": "2026-12-20",
       "publishedTime": "2026-12-21T00:46:58.586Z",
       "updatedAt": "2026-12-23",
-      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 2,
       "channels": [
         "x-feed"
@@ -1199,14 +1209,15 @@
           "heading": "When Naimer uses contact names",
           "paragraphs": [
             "Since 1.0.21, Naimer can check first names, last names, and nicknames of four letters or more.",
-            "If you allow Contacts access, update to 1.0.25. It fixes a bug that could turn a name into another word after the first word in a browser field.",
-            "Some web forms accept each word when you press Space. If you type two contact names in a row and enter the first quickly, the second gets no spelling help from Contacts.",
+            "Naimer 1.0.25 fixed a browser bug that could replace a contact name after the first word.",
+            "In 1.0.26, check names before sending. A rare error affects browser fields immediately after a space or very long lines. Chat history must load after the first key, and two keys in an earlier word must nearly coincide. The wrong word stays until the next keystroke.",
             "To revoke access, open System Settings, choose Privacy & Security, then Contacts, and turn off Naimer Keyboard."
           ],
           "sourceIds": [
             "names",
             "typing",
             "fix",
+            "last-key",
             "privacy",
             "setup"
           ]
@@ -1314,6 +1325,15 @@
           "id": "fix",
           "title": "Contact names in browser fields in Naimer Keyboard 1.0.25",
           "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25",
+          "publisher": "Naimer Keyboard on GitHub",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-23"
+        },
+        {
+          "id": "last-key",
+          "title": "Contact names at the end of a line in Naimer Keyboard 1.0.26",
+          "url": "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26",
           "publisher": "Naimer Keyboard on GitHub",
           "channel": "primary",
           "kind": "release",

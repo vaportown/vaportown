@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/aurora-silicon-linux-beta-gnome-update
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-23T02:25:41.364Z
+- Published: 2026-12-23T02:25:41.364Z (Updated 2026-12-23)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 
@@ -24,11 +24,13 @@ On a MacBook Pro with M5 Pro or M5 Max, Aurora advises saving your work, unplugg
 
 [Aurora Silicon on GitHub release](https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3) · [How the kernel chooses a sleep mode for USB storage](https://github.com/aurora-silicon/linux/pull/7566)
 
-## Which headphones to use
+## When to use the headphone jack again
 
-Aurora recommends USB or Bluetooth headphones until it fixes a problem with the headphone jack. On a MacBook Neo running Fedora, using the jack could leave the speakers silent even after a restart. Switching to headphones manually during playback could crash GNOME and cost you unsaved work.
+On Fedora 44, upgrade to Fedora 45 for the headphone fix. Both versions received the GNOME security update.
 
-[Aurora Silicon on GitHub release](https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3)
+After installing the fix, restart your Mac once, even on a fresh installation or if the speakers already work again. Until then, avoid the headphone jack. Manually switching to it during playback can end a GNOME session.
+
+[Aurora Silicon on GitHub release](https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3) · [Why the headphone fix needs a restart](https://github.com/aurora-silicon/alarm-aurora/pull/981)
 
 ## Check your Mac before installing
 
@@ -44,10 +46,11 @@ Aurora tested the sleep change on an M4 MacBook Air and an M4 Pro MacBook Pro. T
 
 ## Primary sources
 
-- [Beta 3 security update, dock, and headphone warnings](https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3) · Aurora Silicon on GitHub · 2026-12-22
+- [Beta 3 security update and advice on docks and headphones](https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3) · Aurora Silicon on GitHub · 2026-12-22
 - [Aurora’s public Linux beta for Apple silicon](https://aurorasilicon.org/blog/aurora-beta) · Aurora Silicon · 2026-12-22
 - [Hardware tests by Mac model](https://github.com/aurora-silicon/hardware-validation) · Aurora Silicon on GitHub
 - [How the kernel chooses a sleep mode for USB storage](https://github.com/aurora-silicon/linux/pull/7566) · Aurora Silicon on GitHub
+- [Why the headphone fix needs a restart](https://github.com/aurora-silicon/alarm-aurora/pull/981) · Aurora Silicon on GitHub · 2026-12-23
 
 ## Discussion and episodes
 

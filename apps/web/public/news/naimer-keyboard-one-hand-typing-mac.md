@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/naimer-keyboard-one-hand-typing-mac
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-21T00:46:58.586Z (Updated 2026-12-23T02:25:41.364Z)
+- Published: 2026-12-21T00:46:58.586Z (Updated 2026-12-23)
 - Discovery channels: X feed
 - Reading time: 2 min
 
@@ -18,13 +18,13 @@ Naimer Keyboard works without Contacts access. If you allow it, Naimer keeps con
 
 Since 1.0.21, Naimer can check first names, last names, and nicknames of four letters or more.
 
-If you allow Contacts access, update to 1.0.25. It fixes a bug that could turn a name into another word after the first word in a browser field.
+Naimer 1.0.25 fixed a browser bug that could replace a contact name after the first word.
 
-Some web forms accept each word when you press Space. If you type two contact names in a row and enter the first quickly, the second gets no spelling help from Contacts.
+In 1.0.26, check names before sending. A rare error affects browser fields immediately after a space or very long lines. Chat history must load after the first key, and two keys in an earlier word must nearly coincide. The wrong word stays until the next keystroke.
 
 To revoke access, open System Settings, choose Privacy & Security, then Contacts, and turn off Naimer Keyboard.
 
-[Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md) · [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md) · [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21) · [Contact names in browser fields in Naimer Keyboard 1.0.25](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25)
+[Manual and automatic switching](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md) · [What the keyboard reads and stores locally](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md) · [Mac requirements and Accessibility permission](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md) · [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21) · [Contact names in browser fields in Naimer Keyboard 1.0.25](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25) · [Contact names at the end of a line in Naimer Keyboard 1.0.26](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26)
 
 ## How to switch between one hand and two
 
@@ -61,6 +61,7 @@ Naimer Keyboard is for English text on Apple silicon Macs running macOS 14 or la
 - [How the command-line tool handles learning settings](https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard) · Naimer Keyboard on GitHub
 - [Optional Contacts access in Naimer Keyboard 1.0.21](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21) · Naimer Keyboard on GitHub · 2026-12-22
 - [Contact names in browser fields in Naimer Keyboard 1.0.25](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25) · Naimer Keyboard on GitHub · 2026-12-23
+- [Contact names at the end of a line in Naimer Keyboard 1.0.26](https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26) · Naimer Keyboard on GitHub · 2026-12-23
 
 ---
 

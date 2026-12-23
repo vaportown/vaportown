@@ -107,7 +107,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "pillar": "serendipity",
     "isSerendipity": true,
     "publishedAt": "2026-12-22",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Aurora Silicon",
     "readingMinutes": 2,
@@ -119,7 +119,8 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
       "https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3",
       "https://aurorasilicon.org/blog/aurora-beta",
       "https://github.com/aurora-silicon/hardware-validation",
-      "https://github.com/aurora-silicon/linux/pull/7566"
+      "https://github.com/aurora-silicon/linux/pull/7566",
+      "https://github.com/aurora-silicon/alarm-aurora/pull/981"
     ]
   },
   {
@@ -282,7 +283,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-21T00:46:58.586Z",
-    "updatedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Naimer Keyboard",
     "readingMinutes": 2,
     "channels": [
@@ -298,7 +298,8 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
       "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md",
       "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard",
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21",
-      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25"
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25",
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.26"
     ]
   },
   {
@@ -1103,6 +1104,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-23T02:25:41.364Z"],
+  ["/news", "2026-12-23T04:03:51.459Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

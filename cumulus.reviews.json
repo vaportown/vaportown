@@ -950,8 +950,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Production run 51227699563 confirmed that revision bff78c0d went live on December 23, 2026 at 02:25:41.364 UTC. Verified 185 responses against that release. Independent reviewers checked the four publication times and seven revision times against the receipt. The December 22 edition and earlier publication dates stay intact. Compared all 45 HTML pages and previews, checked all 74 citations and confirmed the four public examples. Verified article metadata, visible dates, Markdown, JSON, both RSS feeds and the sitemap. Tested delayed navigation, Back and retry on narrow and wide screens. The verifier rejected 64 altered responses.",
-    "fingerprint": "7bd3971c3f793ce96046be8f4a2203fdf251523b29cb21a6082dce27869a23d0"
+    "evidence": "Production run 51227699563 confirmed the first edition at 02:25:41.364 UTC on December 23, 2026. Verified four publication times and six revision times. Two later edits have a revision date pending deployment. Checked Fedora 44 and 45 against Aurora’s separate GNOME and headphone instructions and verified the restart requirement against the package change. Checked the remaining contact name error against Naimer Keyboard 1.0.26. Independent review covered 67 primary citations. Verified all 76 citations, four public examples, both bookmarks, 84 article views, 64 rejected responses, both changed previews and the dates in HTML, Markdown, JSON, RSS and the sitemap.",
+    "fingerprint": "a89bf3ab01229192eec779bc40666cb7a5da9c107680f3a28aa1cd0d5be1775c"
   },
   "news.recovery": {
     "assessment": "supported",
