@@ -87,7 +87,9 @@ You can also type names in the prompt:
 | `@mission` | Your text as the brief of a [mission](#missions) |
 | `@` | One of your last choices |
 
-One letter and Tab are enough for most models: `@s` is Sol. Other text after `@`, such as `@src/main.rs`, stays in the prompt.
+One letter and Tab are enough for most models: `@s` is Sol. The list also finds files in the folder. A file, such as `@src/main.rs`, stays in the prompt as its path, and so does any other text after `@`.
+
+A `/` at the start of the prompt lists commands: `/model`, `/effort`, `/mission`, `/resume`, `/default`, `/editor`, and `/clear`. Any other word after it goes to the client, so `/review` works as it does there.
 
 | Client | Models |
 | --- | --- |
