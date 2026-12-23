@@ -39,19 +39,19 @@ vapor.town drops your IP address and passes the rest to PostHog, an analytics se
 | Reviews | To one of your models, even at another provider: permission requests and finished answers, with your prompts. [Turn this off](/docs#answers). |
 | Summaries | To one of your models: your conversations, if you allow it. |
 | Missions | To one of your models: the mission’s folder, and what its agents did. |
-| Pull requests | To GitHub, when you ask Vapor to land one. Updates come from there too. |
+| Pull requests | To GitHub, when you ask Vapor to land one. Updates come from there. |
 | Update checks | To vapor.town every 12 to 24 hours: the version, your system and chip, and how you installed Vapor. No ID. [Turn these off](/docs#update) separately. |
 
 ## What this website records {#website}
 
 | Where | What |
 | --- | --- |
-| Pages | No cookies or tracking scripts. Cloudflare hosts the site and handles each request. |
+| Pages | No cookies or tracking scripts. Cloudflare hosts the site and handles requests. |
 | Contact form | Your message goes out as one email. The site keeps no copy. |
-| Account pages | Visits, load times, copied commands, and errors, with your account ID once you sign in. Do Not Track or Global Privacy Control stops this. |
+| Account pages | Visits, the site you came from, your browser and system, load times, copied commands, and errors, with your account ID once you sign in. Do Not Track or Global Privacy Control stops this. |
 
 ## Earlier apps and vapor.town accounts {#account}
 
-The Mac app, the iPhone test build, sync, and the relay all work until they are switched off. The Mac app follows the setting above, and the iPhone build asks you first. The relay carries status and usage, and prompts and titles only if you turned that on. Sync stores the records you approved.
+The Mac app, the iPhone test build, sync, and the relay work until they are switched off. The Mac app follows the setting above, and the iPhone build asks first. The relay carries status and usage, and prompts and titles only if you turned that on. Sync stores the records you approved.
 
-<span id="retention"></span>An account holds your email address, passkeys, devices, and plan. vapor.town counts its sign-ins, new devices, and plan changes, whatever your setting. When you [delete it](/account), a paid plan ends without a refund, and your devices and synced data are removed. Stripe keeps its payment records.
+<span id="retention"></span>An account holds your email address, passkeys, devices, and plan. vapor.town counts sign-ins, new devices, and plan changes, whatever your setting. [Deleting it](/account) ends a paid plan without a refund, and removes your devices and synced data. Stripe keeps payment records.
