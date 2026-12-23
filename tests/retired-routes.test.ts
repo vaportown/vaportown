@@ -28,18 +28,13 @@ function statusOf(address: string): number {
   return fileAt(new URL(address, origin).pathname) ? 200 : 404;
 }
 
-// Parts of the new site that other lanes are still writing. Each check turns strict by itself once its page lands.
-const DOCS_IDS = ["install", "logins", "opencode", "sessions", "missions", "usage", "trail", "update", "remove"];
-const docs = readFileSync(join(out, "docs.html"), "utf8");
-const docsPending = docs.includes("This page is being written");
-const pending = (path: string) => path === "/docs/mac-app" && !fileAt(path);
 /** Kept addresses that something other than apps/site serves. */
 const SERVED_ELSEWHERE = /^\/((music|news)(\/|-|\.md$|$)|llms-full\.txt$|robots\.txt$)/;
 
 /** Every place a redirect may lead. A new one needs the person's approval, then a line here. */
 const APPROVED = new Set([
   "/", "/#install", "/docs", "/pricing", "/privacy", "/browser", "/docs/mac-app",
-  ...DOCS_IDS.map((id) => `/docs#${id}`),
+  ...["install", "logins", "opencode", "sessions", "missions", "usage", "update", "remove"].map((id) => `/docs#${id}`),
   "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
   "https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
   "https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing",
@@ -56,7 +51,6 @@ const IN_USE: Record<string, string> = {
   "/developers": "308 /docs",
   "/studio": "308 /docs",
   "/harness": "308 /",
-  "/buildlog": "308 https://github.com/vaportown/vapor/releases",
   "/cumulus": "308 https://github.com/vaportown/cumulus",
   "/vlint": "308 https://github.com/vaportown/vlint",
   "/vlint/": "308 https://github.com/vaportown/vlint",
@@ -76,6 +70,9 @@ const IN_USE: Record<string, string> = {
   "/docs/opencode-and-oh-my-opencode-setup-with-vapor": "308 /docs#opencode",
   "/workflows/review-a-change?rev=1": "410",
   "/models?model=a&vs=b": "410",
+  "/buildlog": "410",
+  "/buildlog/index.html": "410",
+  "/updates": "308 https://github.com/vaportown/vapor/releases",
   "/vision": "410",
   "/vision.md": "410",
   "/vision.json": "410",
@@ -105,11 +102,11 @@ describe("old addresses", () => {
       const kind = result.kind === "keep" ? "keep" : String(result.status);
       assert.notEqual(kind, "404", address);
       if (!address.endsWith(".md")) pages[result.kind] = (pages[result.kind] ?? 0) + 1;
-      if (result.kind === "keep" && !SERVED_ELSEWHERE.test(address) && !pending(address.replace(/\.md$/, ""))) {
+      if (result.kind === "keep" && !SERVED_ELSEWHERE.test(address)) {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 68, redirect: 58, gone: 260 });
+    assert.deepEqual(pages, { keep: 68, redirect: 57, gone: 261 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {
@@ -126,16 +123,13 @@ describe("old addresses", () => {
       const target = new URL(result.to, origin);
       if (target.origin !== origin) continue;
       assert.equal(answer(target.pathname).kind, "keep", `${address} leads to another redirect or a removed page`);
-      if (pending(target.pathname)) continue;
       const file = fileAt(target.pathname);
       assert.ok(file, `${address} leads to ${result.to}, which is not built`);
       const id = target.hash.slice(1);
-      if (!id) continue;
-      if (target.pathname === "/docs" && docsPending) assert.ok(DOCS_IDS.includes(id), result.to);
-      else assert.ok(readFileSync(file, "utf8").includes(`id="${id}"`), `${result.to} has no such part`);
+      if (id) assert.ok(readFileSync(file, "utf8").includes(`id="${id}"`), `${result.to} has no such part`);
     }
     // /studio#trail keeps its part through the redirect, so /docs needs it too.
-    if (!docsPending) assert.ok(docs.includes('id="trail"'));
+    assert.ok(readFileSync(join(out, "docs.html"), "utf8").includes('id="trail"'));
   });
 
   it("keeps the answer at every address that software uses", () => {

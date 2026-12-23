@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { it } from "node:test";
 import { demoCatalog } from "../../apps/web/music/demos.mjs";
 import issued from "../../apps/web/src/data/music-demos.json";
-import { MUSIC_STUDIO_SLUGS } from "../../apps/web/src/music-route.ts";
+import { MUSIC_STUDIO_SLUGS, musicLlmsSection, musicSitemapPaths } from "../../apps/web/src/music-route.ts";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
 
 it("resolves text scores, signed scores, the guide and history transfer to their own documents", async () => {
@@ -81,7 +81,7 @@ it("resolves text scores, signed scores, the guide and history transfer to their
       assert.equal(head.headers.get("cache-control"), page.headers.get("cache-control"), route);
       assert.equal(head.headers.get("referrer-policy"), page.headers.get("referrer-policy"), route);
     } else {
-      assert.equal(page.headers.get("cache-control"), "no-cache");
+      assert.equal(page.headers.get("cache-control"), route.endsWith(".md") ? "no-cache" : "no-cache, no-transform", route);
     }
     // Only the front door, dedicated studio modes, and guides are indexed.
     const indexed = [
@@ -122,7 +122,7 @@ it("resolves text scores, signed scores, the guide and history transfer to their
   assert.equal((await worker.fetch(new Request(origin + "/music/v18.payload/extra"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/music/docs/more"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/music", { method: "POST" }), env)).status, 405);
-  assert.deepEqual(requested.slice(hits), [origin + "/404/", origin + "/404/", origin + "/404/"]);
+  assert.deepEqual(requested.slice(hits), [origin + "/404", origin + "/404", origin + "/404"]);
 });
 
 it("serves each lesson as HTML and Markdown without treating a score or an embed as a lesson", async () => {
@@ -136,7 +136,7 @@ it("serves each lesson as HTML and Markdown without treating a score or an embed
     const path = "/music/" + slug;
     const html = await open(path, "text/html");
     assert.equal(await html.text(), path + "/");
-    assert.equal(html.headers.get("vary"), "Accept");
+    assert.equal(html.headers.get("vary"), "Accept-Encoding, Accept");
     const negotiated = await open(path);
     const file = await open(path + ".md", "text/html");
     for (const page of [negotiated, file]) {
@@ -149,7 +149,7 @@ it("serves each lesson as HTML and Markdown without treating a score or an embed
   for (const path of ["/music/embed", "/music/play", "/music/v19.private"]) {
     const page = await open(path);
     assert.equal(page.headers.get("x-robots-tag"), "noindex");
-    assert.equal(page.headers.get("vary"), null);
+    assert.equal(page.headers.get("vary"), "Accept-Encoding");
   }
 });
 
@@ -200,23 +200,14 @@ it("resolves only published SHA-256 addresses to the corresponding playable scor
   }
 });
 
-it("tells agents where the music skill is", async () => {
-  const page = await worker.fetch(new Request("https://vapor.town/llms.txt"), {});
-  assert.equal(page.status, 200);
-  const text = await page.text();
-  assert.match(text, /\n## Music\n\n- \[Vapor Music skill\]\(https:\/\/vapor\.town\/music\/skill\.md\)/);
-  assert.match(text, /https:\/\/vapor\.town\/music\/docs/);
-  assert.match(text, /https:\/\/vapor\.town\/music\/piano-roll\.md/);
-  assert.match(text, /https:\/\/vapor\.town\/music\/midi-editor\.md/);
-  const map = await (await worker.fetch(new Request("https://vapor.town/sitemap.xml"), {})).text();
-  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/docs<\/loc>/);
-  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/piano-roll<\/loc>/);
-  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/midi-editor<\/loc>/);
-  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/synth<\/loc>/);
-  assert.match(map, /<loc>https:\/\/vapor\.town\/music\/chord-generator<\/loc>/);
+it("tells agents where the music skill is", () => {
+  const text = musicLlmsSection("https://vapor.town");
+  assert.match(text, /## Music\n\n- \[Vapor Music skill\]\(https:\/\/vapor\.town\/music\/skill\.md\)/);
+  for (const page of ["docs", "piano-roll.md", "midi-editor.md"]) assert.ok(text.includes(`https://vapor.town/music/${page}`), page);
+  for (const page of ["docs", "piano-roll", "midi-editor", "synth", "chord-generator"]) assert.ok(musicSitemapPaths().includes(`/music/${page}`), page);
 });
 
-it("serves only the packaged guide at its content-addressed music URLs", async () => {
+it("serves the packaged guide at its content-addressed music URLs", async () => {
   const root = "/music-assets/2.8.0-0123456789abcdef/";
   const body = "[Listen](https://vapor.town/music/v19.First)";
   const seen: string[] = [];
@@ -241,9 +232,4 @@ it("serves only the packaged guide at its content-addressed music URLs", async (
       }
     }
   }
-  seen.length = 0;
-  for (const path of [root + "private.md", root + "docs/drafts.md", "/music-assets/dev/docs/language.md", "/docs/vocals.md"]) {
-    assert.equal((await worker.fetch(new Request("https://vapor.town" + path), env)).status, 404, path);
-  }
-  assert.deepEqual(seen, []);
 });

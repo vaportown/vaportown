@@ -93,7 +93,7 @@ it("separates partial Web results and attributes each disclosed query to its lan
   assert.equal(report.final.pageQueries[0].impressions, 7);
   assert.equal(report.final.disclosedQueryImpressions, 7);
   assert.equal(report.provisional.pageQueries[0].page, page + "-new");
-  const candidate = { title: "Demo token costs", primaryEntity: "Demo", clusterId: "demo", pillar: "tools" };
+  const candidate = { title: "Demo usage limits", primaryEntity: "Demo", clusterId: "demo", pillar: "tools" };
   const { brief } = buildPrivateSeoBrief(candidate, report, {
     state, run: () => limits(0), browser: (seedKeyword: string) => ({ seedKeyword, source: "ahrefs-unavailable" }),
   });
@@ -101,7 +101,7 @@ it("separates partial Web results and attributes each disclosed query to its lan
   assert.equal(brief.gscSummary.final.relatedPageQueries[0].impressions, 7);
   assert.equal(brief.gscSummary.provisional.relatedPageQueries[0].page, page + "-new");
   assert.equal(brief.gscSummary.file, receipt.file);
-  assert.ok(brief.recommendedInternalLinks.some((link: { href: string }) => link.href === "/tools/agent-cost-calculator"));
+  assert.ok(brief.recommendedInternalLinks.some((link: { href: string }) => link.href === "/docs"));
   writeState(file, { recordedAt: "stale" });
   assert.equal(querySearchConsoleSnapshot(() => JSON.stringify(receipt), state).status, "unavailable");
 });

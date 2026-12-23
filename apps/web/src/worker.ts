@@ -1,8 +1,6 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { applyWorkflowFilters, workflowCatalogMarkdown } from "./data/workflow-catalog";
-import { FACETS, SYSTEM_PATHS, WORKFLOWS, workflowPath, systemsLlmsSection } from "./data/system-nav";
 import {
   PASSKEY_ROUTES,
   allowPasskeyRequest,
@@ -24,7 +22,11 @@ import {
   type R2BucketLike,
 } from "@vaportown/adapters";
 import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, type EnterpriseAction } from "@vaportown/contracts";
+import { SITE } from "../../site/layout.mjs";
+import { contactReady, createContactLimiter, handleContact } from "./server/contact";
+import { PAGE_HEADERS } from "./server/page-headers";
 import { enterpriseReady, type EnterpriseEnv } from "./server/enterprise";
+import { retiredAnswer } from "./server/retired-routes";
 import type {
   AuthErrorCode,
   AuthStorePort,
@@ -33,71 +35,14 @@ import type {
   RngPort,
   UserRecord,
 } from "@vaportown/contracts";
-import {
-  createAuthService,
-  enterpriseStatus,
-  renderLlmsTxt,
-  vocabLlmsSection,
-  renderSitemapXml,
-} from "@vaportown/domain";
-import {
-  BLOG_NAV_ITEMS,
-  blogLlmsSection,
-  blogSitemapPaths,
-  suiteLlmsSection,
-} from "./data/blog/manifest";
-import {
-  COMPARE_NAV_ITEMS,
-  compareLlmsSection,
-  compareSitemapPaths,
-} from "./data/compare-nav";
-import { BROWSER_SITE_SLUGS, browserSitesSitemapPaths } from "./data/browser-site-slugs";
-import { DOC_NAV_ITEMS, SITE_META } from "./data/doc-nav";
-import { MAC_DMG_URL } from "./data/product";
-import {
-  VLINT_NAV_ITEMS,
-  getVlintNavItemBySlug,
-  vlintLlmsSection,
-  vlintSitemapPaths,
-  renderVlintStandaloneLlmsTxt,
-} from "./data/vlint-nav";
-import {
-  FORUM_NAV_ITEMS,
-  forumLlmsSection,
-  forumSitemapPaths,
-} from "./data/forum-nav";
-import {
-  MODEL_DOWNLOADS,
-  MODEL_LINKS,
-  SUBSCRIPTION_GUIDES,
-  modelLastModified,
-  modelsLlmsSection,
-  modelsSitemapPaths,
-} from "./data/model-nav";
-import {
-  TEMPLATE_NAV_ITEMS,
-  templatesLlmsSection,
-  templatesSitemapPaths,
-} from "./data/template-nav";
-import {
-  TOOL_NAV_ITEMS,
-  toolsLlmsSection,
-  toolsSitemapPaths,
-} from "./data/tool-nav";
-import {
-  getMusicStudioRoute,
-  isIndexedMusicRoute,
-  musicDocument,
-  musicLlmsSection,
-  musicSitemapPaths,
-} from "./music-route";
+import { createAuthService, enterpriseStatus } from "@vaportown/domain";
+import { getMusicStudioRoute, isIndexedMusicRoute, musicDocument } from "./music-route";
 import {
   createD1BillingStore,
   createInMemoryBillingStore,
   graceEndsAtMs,
   isDeviceTokenLive,
   isEntitled,
-  isTrialEligible,
   shouldRefreshLastSeen,
   toPublicDeviceView,
   type BillingDeviceStore,
@@ -114,7 +59,6 @@ import {
   getStripeEventAccountId,
   BILLING_STATUS_PRICE_TIMEOUT_MS,
   listBillingPlans,
-  cachedEmailTrialHistory,
   verifyStripeWebhookSignature,
   type StripeWebhookEvent,
 } from "./server/stripe";
@@ -158,6 +102,8 @@ export interface WorkerEnv extends TelemetryRoutesEnv, EnterpriseEnv {
   readonly CF_ACCOUNT_ID?: string;
   readonly CF_D1_API_TOKEN?: string;
   readonly APP_ORIGIN?: string;
+  /** Where the contact form's messages go. A secret, because this repository is public. */
+  readonly CONTACT_INBOX?: string;
   readonly AUTH_MODE?: string;
   readonly COMMIT_SHA?: string;
   readonly POSTHOG_TOKEN?: string;
@@ -193,87 +139,41 @@ const DEVICE_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const USER_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const APNS_TOKEN_RE = /^[0-9a-fA-F]{32,256}$/;
 const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
-const SITEMAP_LASTMOD = "2026-12-11";
-const TOKENMAXXING_DECK_URL =
-  "https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing";
 const MIRROR_HOSTS = new Set(["vaportown.co"]);
 
 export function isMirrorHost(hostname: string): boolean {
   return MIRROR_HOSTS.has(hostname.toLowerCase());
 }
 
-const MARKETING_MD_ROUTES = new Set([
-  ...SYSTEM_PATHS,
-  "/harness",
-  "/app",
-  "/browser",
-  "/developers",
-  "/cumulus",
-  "/vapor-spec",
-  "/vlint",
-  "/compare",
-  "/tools",
-  "/models",
-  "/templates",
-  "/directory",
-  "/forum",
-  "/pricing",
-  "/privacy",
-  "/download",
-  "/buildlog",
-  "/prompts",
-  "/blog",
-  "/news",
-]);
-const ROOT_MD_FILES = new Set([
-  ...SYSTEM_PATHS.map((path) => path + ".md"),
-  "/index.md",
-  "/fonts/NERD-FONTS.md",
-  "/harness.md",
-  "/app.md",
-  "/browser.md",
-  "/developers.md",
-  "/cumulus.md",
-  "/vapor-spec.md",
-  "/vlint.md",
-  "/compare.md",
-  "/tools.md",
-  "/models.md",
-  "/templates.md",
-  "/directory.md",
-  "/forum.md",
-  "/pricing.md",
-  "/privacy.md",
-  "/download.md",
-  "/blog.md",
-  "/news.md",
-  "/buildlog.md",
-  "/prompts.md",
-]);
-const PRERENDERED_NOINDEX_ROUTES = new Set([
-  "/auth",
-  "/auth/verify",
-  "/account",
-  "/device",
-  "/lab",
-  "/lab/icons",
-  "/lab/ripple",
-  "/lab/nanite",
-  "/lab/sessions",
-  "/lab/town",
-]);
+/** Published text, and what each file is. `/*.md` also covers the Markdown files packaged with the Music player. */
+const TEXT_FILES: readonly (readonly [RegExp, string])[] = [
+  [/\.md$/, "text/markdown"],
+  [/^\/llms(-full)?\.txt$/, "text/plain"],
+  [/^\/sitemap\.xml$/, "application/xml"],
+  [/^\/news\/(rss|feed)\.xml$/, "application/rss+xml"],
+  [/^\/models\/terminal-bench\.json$/, "application/json"], // the CLI reads it
+];
+const contactLimiter = createContactLimiter();
+const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|fonts|music-assets)(?:\/|$)/i;
 
-// These client routes have no prerendered document.
-const SPA_SHELL_PATHS = new Set(["/changelog", "/dispatch", "/router", "/town", "/updates", "/vapor-browser"]);
-// The worker handles /*.md before static assets. Only admit Markdown from the
-// same immutable directory as the player modules built by music/build.mjs.
-const MUSIC_MARKDOWN_ASSET = /^\/music-assets\/\d+\.\d+\.\d+-[a-f0-9]{16}\/(?:docs\/(?:language|composing|vocals|stems|reference|dj|media)|skill\/SKILL|THIRD_PARTY)\.md$/;
-const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|music-assets)(?:\/|$)/i;
+/** The spelling that the asset server answers without a redirect. A News page is a folder, and an auth page is a file. */
+function pageFile(pathname: string): string {
+  const clean = pathname.replace(/\/+$/, "");
+  if (/^\/news(\/[a-z0-9-]+)?$/.test(clean)) return clean + "/";
+  return /^\/auth(\/verify)?$/.test(clean) ? clean : pathname;
+}
 
+/** The page's Markdown copy, for a program that asks for one. */
+function markdownCopy(pathname: string): string | null {
+  const clean = pathname.replace(/\/+$/, "");
+  return /^\/(docs(\/mac-app)?|privacy|browser|news(\/[a-z0-9-]+)?)$/.test(clean) ? clean + ".md" : null;
+}
+
+/** The lowercase address of a page that someone typed with capital letters. */
 async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<string | null> {
   const { pathname } = url;
   const lowercase = pathname.toLowerCase();
-  if (lowercase === pathname || PROTOCOL_OR_ASSET_PATH.test(pathname) || ROOT_MD_FILES.has(pathname)) return null;
+  if (lowercase === pathname || PROTOCOL_OR_ASSET_PATH.test(pathname)) return null;
 
   if (lowercase === "/music" || lowercase.startsWith("/music/")) {
     // Score paths contain case-sensitive notes, scene names, and signed payloads.
@@ -287,16 +187,7 @@ async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<stri
   }
 
   if (!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.(?:md|txt|xml))?\/?$/.test(lowercase)) return null;
-  const clean = lowercase.replace(/\/$/, "");
-  if (SPA_SHELL_PATHS.has(clean) || PRERENDERED_NOINDEX_ROUTES.has(clean) ||
-    (!clean.startsWith("/news/") && resolveMarkdownTwin(clean)) ||
-    /^\/systems(?:\/|\.md$|$)/.test(clean) || ["/robots.txt", "/vlint/llms.txt"].includes(clean)) {
-    return lowercase;
-  }
-
-  // Prerendered pages and published text documents also register as assets.
-  const candidate = clean.includes(".") ? clean : clean + "/";
-  const asset = await assets?.fetch(new URL(candidate, url.origin), { method: "HEAD" });
+  const asset = await assets?.fetch(new URL(pageFile(lowercase), url.origin), { method: "HEAD" });
   return asset?.ok ? lowercase : null;
 }
 
@@ -307,14 +198,26 @@ function isPageRequest(request: Request, pathname: string): boolean {
       !pathname.split("/").filter(Boolean).at(-1)?.includes("."));
 }
 
-async function servePageNotFound(url: URL, method: string, assets?: AssetsBinding): Promise<Response> {
-  const page = await assets?.fetch(new URL("/404/", url.origin), { method });
-  const headers = new Headers(page?.ok ? page.headers : undefined);
-  headers.set("content-type", "text/html; charset=utf-8");
-  headers.set("cache-control", "no-cache, must-revalidate");
-  headers.set("x-robots-tag", "noindex");
-  const fallback = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Page not found | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css?v=2ebc3810d1bd"><main><h1>404 · Page not found</h1><a href="/">Vapor home</a></main></html>';
-  return new Response(method === "HEAD" ? null : page?.ok ? page.body : fallback, { status: 404, headers });
+/** A page for an address with nothing behind it: /404, /removed, or /workflows-ended. */
+async function serveNotice(path: string, status: 404 | 410, url: URL, method: string, assets?: AssetsBinding): Promise<Response> {
+  const page = await assets?.fetch(new URL(path, url.origin));
+  const fallback = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Nothing here · Vapor</title><p>There is nothing at this address. <a href="/">Go to the home page</a>.</p></html>';
+  return new Response(method === "HEAD" ? null : page?.ok ? page.body : fallback, {
+    status,
+    headers: { ...PAGE_HEADERS, "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" },
+  });
+}
+
+/**
+ * Cloudflare doesn't compress a page that says `no-transform`, so the Worker asks its runtime to. The header
+ * `accept-encoding` holds Cloudflare's own value here, and only `clientAcceptEncoding` tells what the visitor takes.
+ */
+function compress(request: Request, headers: Headers): void {
+  headers.append("vary", "Accept-Encoding");
+  const { cf } = request as Request & { readonly cf?: { readonly clientAcceptEncoding?: string } };
+  if (!/\bgzip\b/.test(cf?.clientAcceptEncoding ?? "")) return;
+  headers.set("content-encoding", "gzip");
+  headers.delete("content-length");
 }
 
 function prefersMarkdown(request: Request): boolean {
@@ -345,60 +248,6 @@ function prefersMarkdown(request: Request): boolean {
   return mdQ > 0 && mdQ >= effectiveHtmlQ;
 }
 
-function resolveMarkdownTwin(pathname: string): string | null {
-  const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (clean === "/") return "/index.md";
-  if (MARKETING_MD_ROUTES.has(clean)) return `${clean}.md`;
-  if (clean === "/vlint/docs") return "/vlint/docs/quickstart.md";
-  if (clean.startsWith("/vlint/docs/")) {
-    const slug = clean.slice("/vlint/docs/".length);
-    const doc = getVlintNavItemBySlug(slug);
-    return doc ? doc.mdPath : null;
-  }
-  if (clean === "/docs") return "/docs/getting-started.md";
-  if (clean.startsWith("/docs/")) {
-    const slug = clean.slice("/docs/".length);
-    return DOC_NAV_ITEMS.some((d) => d.slug === slug) ? `/docs/${slug}.md` : null;
-  }
-  if (clean.startsWith("/blog/")) {
-    const slug = clean.slice("/blog/".length);
-    return BLOG_NAV_ITEMS.some((p) => p.slug === slug) ? `/blog/${slug}.md` : null;
-  }
-  if (clean.startsWith("/browser/")) {
-    const slug = clean.slice("/browser/".length);
-    return BROWSER_SITE_SLUGS.includes(slug) ? `/browser/${slug}.md` : null;
-  }
-  if (clean.startsWith("/compare/")) {
-    const slug = clean.slice("/compare/".length);
-    return COMPARE_NAV_ITEMS.some((c) => c.slug === slug) ? `/compare/${slug}.md` : null;
-  }
-  if (clean.startsWith("/tools/")) {
-    const slug = clean.slice("/tools/".length);
-    return TOOL_NAV_ITEMS.some((t) => t.slug === slug) ? `/tools/${slug}.md` : null;
-  }
-  if (clean.startsWith("/models/")) {
-    const slug = clean.slice("/models/".length);
-    return MODEL_LINKS.some((m) => m.slug === slug) ? `/models/${slug}.md` : null;
-  }
-  if (clean.startsWith("/templates/")) {
-    const slug = clean.slice("/templates/".length);
-    return TEMPLATE_NAV_ITEMS.some((t) => t.slug === slug) ? `/templates/${slug}.md` : null;
-  }
-  if (clean.startsWith("/forum/")) {
-    const slug = clean.slice("/forum/".length);
-    return FORUM_NAV_ITEMS.some((f) => f.slug === slug) ? `/forum/${slug}.md` : null;
-  }
-  if (clean === "/vocab") return "/vocab.md";
-  if (clean === "/vocab/skill") return "/vocab/skill.md";
-  if (/^\/vocab(?:\/(?:compare|defects))?\/[a-z0-9-]+$/.test(clean)) {
-    return `${clean}.md`;
-  }
-  if (/^\/news\/[a-z0-9-]+$/.test(clean)) {
-    return `${clean}.md`;
-  }
-  return null;
-}
-
 function renderRobotsTxt(origin: string): string {
   const base = origin.replace(/\/+$/, "");
   const agents = [
@@ -422,7 +271,7 @@ function renderRobotsTxt(origin: string): string {
     "",
     ...agents.map(
       (ua) =>
-        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nAllow: /api/trail/badge.svg\nAllow: /api/agents-md/badge.svg\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\nDisallow: /lab\n`,
+        `User-agent: ${ua}\n${ua === "*" ? `Content-Signal: ${CONTENT_SIGNAL}\n` : ""}Allow: /\nAllow: /api/trail/badge.svg\nAllow: /api/agents-md/badge.svg\nDisallow: /api/\nDisallow: /auth\nDisallow: /account\nDisallow: /device\n`,
     ),
     `Sitemap: ${base}/sitemap.xml`,
     "",
@@ -657,6 +506,7 @@ export default {
     const { pathname } = url;
     const method = request.method.toUpperCase();
     const isRead = method === "GET" || method === "HEAD";
+    const notFound = () => serveNotice("/404", 404, url, method, env.ASSETS);
     // Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.
     if (pathname === "/api/spaces") return jsonResponse({ ok: false, error: "disabled" }, 404);
     if (isRead) {
@@ -665,57 +515,22 @@ export default {
       }
       if (pathname === "/spaces/") {
         const page = await env.ASSETS?.fetch(new URL("/spaces/", url), { method });
-        if (!page?.ok) return servePageNotFound(url, method, env.ASSETS);
+        if (!page?.ok) return notFound();
         const headers = new Headers(page.headers);
-        headers.set("cache-control", "no-store");
+        headers.set("cache-control", "no-store, no-transform");
         headers.set("referrer-policy", "no-referrer");
         headers.set("x-content-type-options", "nosniff");
         headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         return new Response(page.body, { headers });
       }
-      if (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") {
-        if (url.searchParams.get("model") === "scan") {
-          url.pathname = "/world/characters/";
-          return Response.redirect(url, 308);
-        }
-        return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
+      const retired = retiredAnswer(pathname);
+      if (retired.kind === "redirect") {
+        const target = new URL(retired.to, url);
+        if (!target.search) target.search = url.search; // a place on Earth that someone saved, for example
+        // An hour, so that a visitor's browser forgets the redirect soon after someone takes it back.
+        return new Response(null, { status: retired.status, headers: { location: target.href, "cache-control": "public, max-age=3600" } });
       }
-      // Keep bookmarks to the public excerpts and the original machine-readable links.
-      if (/^\/vision(?:\/index\.html|\/|\.md|\.json)?$/i.test(pathname)) {
-        const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
-        url.pathname = /\.json$/i.test(pathname) ? "/prompts.json" : markdown ? "/prompts.md" : "/prompts";
-        url.searchParams.delete("borrowed");
-        url.searchParams.delete("closed");
-        return new Response(null, { status: 308, headers: { Location: url.href, Vary: "Accept" } });
-      }
-      // Studio bookmarks open the product choices in Getting started, including Markdown readers.
-      if (/^\/studio(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
-        const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
-        url.pathname = markdown ? "/docs/getting-started.md" : "/docs/getting-started";
-        return new Response(null, { status: 308, headers: { Location: url.href, Vary: "Accept" } });
-      }
-      if (pathname === "/install.sh") {
-        return Response.redirect(
-          "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
-          302,
-        );
-      }
-      if (pathname === "/download/mac.dmg") {
-        return Response.redirect(MAC_DMG_URL, 302);
-      }
-      if (/^\/tokenmaxxing\/?$/i.test(pathname)) {
-        return Response.redirect(TOKENMAXXING_DECK_URL, 302);
-      }
-      if (pathname === "/404" || pathname === "/404/" || pathname === "/404.html") {
-        return servePageNotFound(url, method, env.ASSETS);
-      }
-      if (/^\/ra(?:\/|\.md$|$)/i.test(pathname)) {
-        const target = pathname.toLowerCase().replace(/^\/ra/, "/vlint").replace(/\/+$/, "");
-        const guide = /^\/vlint\/docs\/([a-z0-9-]+)(\.md)?$/.exec(target);
-        const doc = guide && getVlintNavItemBySlug(guide[1]!);
-        url.pathname = doc ? (guide[2] ? doc.mdPath : doc.path) : target;
-        return Response.redirect(url, 308);
-      }
+      if (retired.kind === "gone") return serveNotice(retired.page, retired.status, url, method, env.ASSETS);
       const canonicalPath = await canonicalPagePath(url, env.ASSETS);
       if (canonicalPath) {
         url.pathname = canonicalPath;
@@ -724,39 +539,7 @@ export default {
     }
 
     const isHttps = url.protocol === "https:";
-    const siteForOrigin = {
-      ...SITE_META,
-      url: mirrorHost ? SITE_META.url : env.APP_ORIGIN?.trim() || url.origin,
-    };
-
-    const documentPath = pathname.replace(/\/+$/, "");
-    if (documentPath === "/systems" || documentPath === "/systems.md" || documentPath.startsWith("/systems/")) {
-      return new Response(method === "HEAD" ? null : "This library has retired. Browse /workflows.", {
-        status: 410, headers: { "content-type": "text/plain; charset=utf-8" },
-      });
-    }
-    if (documentPath.startsWith("/workflows/") || documentPath === "/workflows" || documentPath === "/workflows.md") {
-      if (method !== "HEAD" && method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-      const known = SYSTEM_PATHS.some(path => path === documentPath || path + ".md" === documentPath);
-      const item = WORKFLOWS.find(entry => workflowPath(entry) === documentPath.replace(/\.md$/, ""));
-      const revision = url.searchParams.get("rev");
-      if (!known) return servePageNotFound(url, method, env.ASSETS);
-      if (revision !== null && revision !== item?.revision) {
-        return new Response(method === "HEAD" ? null :
-          `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workflow unavailable | Vapor</title><link rel="stylesheet" href="/styles/vapor-foundation.css?v=2ebc3810d1bd"><main><h1>Workflow unavailable</h1><p>This workflow revision is unavailable.</p><a href="/workflows">Browse Workflows</a></main></html>`,
-          { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
-      }
-      if (item && documentPath === workflowPath(item) && url.searchParams.get("view") === "embed") {
-        if (!env.ASSETS) return new Response(null, { status: 503 });
-        const asset = await env.ASSETS.fetch(new URL(documentPath + "/diagram.txt", url.origin));
-        if (!asset.ok || !asset.headers.get("content-type")?.startsWith("text/plain")) return new Response(null, { status: 503 });
-        return new Response(method === "HEAD" ? null : asset.body, { headers: {
-          "content-type": "text/html; charset=utf-8", "cache-control": "no-cache, no-transform",
-          "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'",
-          "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex",
-        } });
-      }
-    }
+    const site = mirrorHost ? SITE : env.APP_ORIGIN?.trim() || url.origin;
 
     if (pathname === "/music" || pathname.startsWith("/music/")) {
       if (method !== "GET" && method !== "HEAD") {
@@ -782,7 +565,7 @@ export default {
       const documentPath = negotiatedMusicMd ? studioRoute.mdPath : musicDocument(pathname, url.searchParams);
       if (!documentPath) {
         return isPageRequest(request, pathname)
-          ? servePageNotFound(url, method, env.ASSETS)
+          ? notFound()
           : new Response(method === "HEAD" ? null : "Not found", { status: 404 });
       }
       if (!env.ASSETS) return new Response("Music assets unavailable", { status: 503 });
@@ -790,10 +573,12 @@ export default {
       const page = await env.ASSETS.fetch(new URL(documentPath, url.origin));
       const headers = new Headers(page.headers);
       const embedded = documentPath === "/music/embed/";
-      // A player URL may contain a score or a prompt. Prevent the edge from
-      // injecting analytics and keep the URL out of subsequent Referer headers.
+      // A player URL may contain a score or a prompt. Keep it out of subsequent Referer headers.
       const player = documentPath === "/music/play/" || documentPath === "/music/legacy/";
-      headers.set("cache-control", transfer || embedded || player ? "no-cache, no-transform" : "no-cache");
+      if (documentPath.endsWith("/")) {
+        for (const [name, value] of Object.entries(PAGE_HEADERS)) headers.set(name, value);
+        compress(request, headers);
+      } else headers.set("cache-control", "no-cache");
       if (embedded || player) headers.set("referrer-policy", "no-referrer");
       if (embedded) {
         // A read-only player for third-party pages. The score arrives in the fragment.
@@ -808,17 +593,15 @@ export default {
         headers.set("x-robots-tag", "noindex");
       } else if (mirrorHost) {
         const canonicalMusicPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-        headers.append("link", `<${SITE_META.url}${canonicalMusicPath}>; rel="canonical"`);
+        headers.append("link", `<${SITE}${canonicalMusicPath}>; rel="canonical"`);
       }
       if (documentPath.endsWith(".md")) {
         headers.set("content-type", "text/markdown; charset=utf-8");
         headers.set("access-control-allow-origin", "*");
-        if (documentPath !== "/music/skill.md") {
-          headers.set("content-signal", CONTENT_SIGNAL);
-        }
+        headers.set("content-signal", CONTENT_SIGNAL);
         if (negotiatedMusicMd) headers.set("vary", "Accept");
       } else if (studioRoute) {
-        headers.set("vary", "Accept");
+        headers.append("vary", "Accept");
         headers.set("content-signal", CONTENT_SIGNAL);
         headers.append("link", `<${studioRoute.mdPath}>; rel="alternate"; type="text/markdown"`);
       }
@@ -828,6 +611,17 @@ export default {
     // Telemetry proxy (/t/*) and update check (/api/update/check).
     const telemetryOrUpdate = await routeTelemetryAndUpdates(request, env, ctx);
     if (telemetryOrUpdate) return telemetryOrUpdate;
+
+    if (pathname === "/api/contact") {
+      const { authMode, emailFrom } = resolveRuntimeConfig(env, url);
+      return handleContact(request, {
+        email: createCloudflareEmailAdapter(env.SEND_EMAIL, authMode),
+        from: emailFrom,
+        inbox: env.CONTACT_INBOX,
+        limiter: contactLimiter,
+        clock: env.__clock ?? createSystemClock(),
+      });
+    }
 
     if (pathname === "/api/trail/badge.svg") {
       return handleTrailBadgeRequest(request);
@@ -849,10 +643,11 @@ export default {
         ...(env.RELAY_BUILD ? { relayBuild: env.RELAY_BUILD } : {}),
         auth: { mode: authMode, emailBindingReady },
         enterpriseBookingReady: Boolean(env.USER_POOL_DO && enterpriseReady(env)),
+        contactReady: emailBindingReady && contactReady(env.CONTACT_INBOX),
       }, healthy ? 200 : 503);
     }
 
-    // The 404 page requests a forecast for the visitor's grid cell.
+    // The island asks for a forecast for the visitor's grid cell.
     if (pathname === "/api/weather") {
       const edgeCache = (globalThis as { caches?: { default?: WeatherCacheLike } }).caches?.default;
       return handleWeatherRequest(request, {
@@ -882,9 +677,9 @@ export default {
       );
     }
 
-    // 2. Machine-Readable Docs, Crawl Policy, & Markdown Content Negotiation
-    if (pathname === "/robots.txt" && (method === "GET" || method === "HEAD")) {
-      const robots = renderRobotsTxt(siteForOrigin.url);
+    // 2. Text for search engines and agents
+    if (pathname === "/robots.txt" && isRead) {
+      const robots = renderRobotsTxt(site);
       return new Response(method === "HEAD" ? null : robots, {
         status: 200,
         headers: {
@@ -895,256 +690,36 @@ export default {
       });
     }
 
-    if (pathname === "/vlint/llms.txt" && (method === "GET" || method === "HEAD")) {
-      const body = renderVlintStandaloneLlmsTxt(siteForOrigin.url);
-      return new Response(method === "HEAD" ? null : body, {
-        status: 200,
-        headers: {
-          "content-type": "text/plain; charset=utf-8",
-          "cache-control": "public, max-age=300",
-          "content-signal": CONTENT_SIGNAL,
-          "access-control-allow-origin": "*",
-        },
-      });
-    }
-
-    if (pathname === "/vocab/llms.txt" && (method === "GET" || method === "HEAD")) {
-      if (!env.ASSETS) return new Response("Assets unavailable\n", { status: 503 });
-      const assetRes = await env.ASSETS.fetch(new URL("/vocab/llms.txt", url.origin));
-      if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
-      let text = await assetRes.text();
-      if (siteForOrigin.url !== SITE_META.url) {
-        text = text.replaceAll(SITE_META.url, siteForOrigin.url);
-      }
-      return new Response(method === "HEAD" ? null : text, {
-        status: 200,
-        headers: {
-          "content-type": "text/plain; charset=utf-8",
-          "cache-control": "public, max-age=300",
-          "content-signal": CONTENT_SIGNAL,
-          "access-control-allow-origin": "*",
-        },
-      });
-    }
-
-    if (isRead && (pathname === "/llms.txt" || pathname === "/llms-full.txt")) {
-      const headers = new Headers({
-        "content-type": "text/plain; charset=utf-8",
-        "cache-control": "public, max-age=300",
-        "content-signal": CONTENT_SIGNAL,
-      });
-      if (pathname === "/llms-full.txt") headers.set("access-control-allow-origin", "*");
-      if (mirrorHost) headers.append("link", `<${SITE_META.url}${pathname}>; rel="canonical"`);
-
-      // The build includes the vocabulary catalog and counts reviewed by Cumulus.
-      // A missing published file must stay visible as an error.
-      if (env.ASSETS) {
-        const asset = await env.ASSETS.fetch(new URL(pathname, url.origin), { method });
-        if (!asset.ok) {
-          const missing = asset.status === 404;
-          return new Response(method === "HEAD" ? null : missing ? "Not Found\n" : "Assets unavailable\n", {
-            status: missing ? 404 : 503,
-          });
-        }
-        if (method === "HEAD") return new Response(null, { headers });
-        if (siteForOrigin.url === SITE_META.url) return new Response(asset.body, { headers });
-        const text = (await asset.text()).replaceAll(SITE_META.url, siteForOrigin.url);
-        return new Response(text, { headers });
-      }
-
-      // A standalone Worker can list the navigation links without bundling the catalog.
-      if (pathname === "/llms-full.txt") return new Response(method === "HEAD" ? null : "Assets unavailable\n", { status: 503 });
-      if (method === "HEAD") return new Response(null, { headers });
-      const body = [
-        renderLlmsTxt(DOC_NAV_ITEMS, siteForOrigin).trimEnd(),
-        "",
-        suiteLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        vlintLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        vocabLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        toolsLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        modelsLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        systemsLlmsSection(siteForOrigin.url),
-        "",
-        templatesLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        compareLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        forumLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        blogLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-        musicLlmsSection(siteForOrigin.url).trimEnd(),
-        "",
-      ].join("\n");
-      return new Response(body, { headers });
-    }
-
-    if (isRead && pathname === "/sitemap.xml") {
-      if (env.ASSETS) {
-        const assetRes = await env.ASSETS.fetch(new URL("/sitemap.xml", url.origin));
-        if (assetRes.ok) {
-          let xml = await assetRes.text();
-          if (xml.includes("<urlset")) {
-            if (siteForOrigin.url !== SITE_META.url) {
-              xml = xml.replaceAll(SITE_META.url, siteForOrigin.url);
-            }
-            return new Response(method === "HEAD" ? null : xml, {
-              status: 200,
-              headers: {
-                "content-type": "application/xml; charset=utf-8",
-                "cache-control": "no-cache",
-              },
-            });
-          }
-        }
-      }
-      return new Response(
-        method === "HEAD" ? null : renderSitemapXml(
-          DOC_NAV_ITEMS,
-          siteForOrigin,
-          [
-            "/",
-            "/index.md",
-            "/pricing",
-            "/pricing.md",
-            "/privacy",
-            "/privacy.md",
-            "/harness",
-            "/harness.md",
-            "/app",
-            "/app.md",
-            "/forum",
-            "/forum.md",
-            ...forumSitemapPaths(),
-            ...musicSitemapPaths(),
-            "/browser",
-            "/browser.md",
-            ...browserSitesSitemapPaths(),
-            "/developers", "/developers.md", "/cumulus", "/cumulus.md", "/vapor-spec", "/vapor-spec.md",
-            ...vlintSitemapPaths(),
-            "/vocab",
-            "/vocab.md",
-            "/vocab/skill",
-            "/vocab/skill.md",
-            "/vocab/llms.txt",
-            "/compare",
-            "/compare.md",
-            ...compareSitemapPaths(),
-            ...toolsSitemapPaths(),
-            ...modelsSitemapPaths(),
-            ...SYSTEM_PATHS,
-            ...templatesSitemapPaths(),
-            "/directory",
-            "/directory.md",
-            "/download",
-            "/download.md",
-            "/buildlog",
-            "/buildlog.md",
-            "/prompts",
-            "/prompts.md",
-            "/news",
-            "/blog.md",
-            ...blogSitemapPaths(),
-            "/llms.txt",
-            "/llms-full.txt",
-          ],
-          SITEMAP_LASTMOD,
-          // The article and measured-limit dates live in the built sitemap. Omit a
-          // date when only the hub or the page is known.
-          path => path === "/news" || SUBSCRIPTION_GUIDES.some(guide => guide.path === path) ? "" : modelLastModified(path),
-        ),
-        {
-          status: 200,
-          headers: {
-            "content-type": "application/xml; charset=utf-8",
-            "cache-control": "no-store",
-          },
-        },
-      );
-    }
-
-    const dataset = MODEL_DOWNLOADS.find(file => file.path === pathname);
-    if (dataset && (method === "GET" || method === "HEAD")) {
-      if (!env.ASSETS) return new Response("Dataset unavailable\n", { status: 503 });
-      const asset = await env.ASSETS.fetch(new URL(pathname, url.origin));
-      if (!asset.ok) return new Response("Not Found\n", { status: 404 });
-      return new Response(method === "HEAD" ? null : asset.body, {
-        headers: {
-          "content-type": dataset.type + "; charset=utf-8",
-          "cache-control": "public, max-age=300",
-          "access-control-allow-origin": "*",
-          "content-signal": CONTENT_SIGNAL,
-          "x-content-type-options": "nosniff",
-          "link": `<${SITE_META.url}${dataset.path}>; rel="canonical"`,
-        },
-      });
-    }
-
-    const serveMarkdownAsset = async (
-      assetPath: string,
-      negotiated: boolean,
-    ): Promise<Response> => {
-      if (!env.ASSETS) {
-        return new Response("Markdown assets unavailable\n", { status: 503 });
-      }
-      const assetRes = await env.ASSETS.fetch(new URL(assetPath, url.origin));
-      if (!assetRes.ok) {
-        return new Response("Not Found\n", {
-          status: 404,
+    const serveText = async (path: string, type: string, negotiated = false): Promise<Response> => {
+      const asset = await env.ASSETS?.fetch(new URL(path, url.origin));
+      if (!asset?.ok) {
+        const missing = asset?.status === 404;
+        return new Response(method === "HEAD" ? null : missing ? "Not Found\n" : "Assets unavailable\n", {
+          status: missing ? 404 : 503,
           headers: { "content-type": "text/plain; charset=utf-8" },
         });
       }
-      let text = assetPath === "/workflows.md" && FACETS.some(([field]) => url.searchParams.has(field))
-        ? workflowCatalogMarkdown(url.searchParams) : await assetRes.text();
-      const packaged = MUSIC_MARKDOWN_ASSET.test(assetPath);
-      if (!packaged && siteForOrigin.url !== SITE_META.url) {
-        text = text.replaceAll(SITE_META.url, siteForOrigin.url);
-      }
+      // The Music player's own files carry their hash in the address, so their bytes never change.
+      const packaged = path.startsWith("/music-assets/");
+      const published = await asset.text();
+      const text = packaged ? published : published.replaceAll(SITE, site);
       const headers = new Headers({
-        "content-type": "text/markdown; charset=utf-8",
-        "cache-control": packaged ? "public, max-age=31536000, immutable" : "public, max-age=300",
+        "content-type": `${type}; charset=utf-8`,
+        "cache-control": packaged ? "public, max-age=31536000, immutable" : path === "/sitemap.xml" ? "no-cache" : "public, max-age=300",
         "access-control-allow-origin": "*",
         "content-signal": CONTENT_SIGNAL,
-        "x-markdown-tokens": String(Math.max(1, Math.ceil(text.length / 4))),
+        "x-content-type-options": "nosniff",
       });
+      const page = path.replace(/\.md$/, "");
+      if (page === path || markdownCopy(page)) headers.set("link", `<${SITE}${page}>; rel="canonical"`);
+      if (type === "text/markdown") headers.set("x-markdown-tokens", String(Math.max(1, Math.ceil(text.length / 4))));
       if (negotiated) headers.set("vary", "Accept");
-      const systemPath = SYSTEM_PATHS.find((path) => path + ".md" === assetPath);
-      const modelPath = assetPath === "/models.md" ? "/models" : MODEL_LINKS.find(item => item.mdPath === assetPath)?.path;
-      const newsPath = /^\/news(?:\/[a-z0-9-]+)?\.md$/.test(assetPath) ? assetPath.slice(0, -3) : undefined;
-      const canonical = systemPath ?? modelPath ?? newsPath ?? (mirrorHost ? assetPath : undefined);
-      if (canonical) headers.append("link", `<${SITE_META.url}${canonical}>; rel="canonical"`);
-      return new Response(method === "HEAD" ? null : text, { status: 200, headers });
+      return new Response(method === "HEAD" ? null : text, { headers });
     };
-
-    if (
-      /^\/(?:blog|news)\/(?:rss|feed|atom)\.xml$/.test(pathname) &&
-      (method === "GET" || method === "HEAD")
-    ) {
-      if (!env.ASSETS) return new Response("Feed assets unavailable\n", { status: 503 });
-      const assetRes = await env.ASSETS.fetch(new URL(pathname, url.origin));
-      if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
-      const contentType =
-        pathname.endsWith("/atom.xml")
-          ? "application/atom+xml; charset=utf-8"
-          : "application/rss+xml; charset=utf-8";
-      const feedHeaders = new Headers({
-        "content-type": contentType,
-        "cache-control": "public, max-age=300",
-        "access-control-allow-origin": "*",
-      });
-      if (mirrorHost) {
-        feedHeaders.append("link", `<${SITE_META.url}${pathname}>; rel="canonical"`);
-      }
-      return new Response(method === "HEAD" ? null : assetRes.body, {
-        status: 200,
-        headers: feedHeaders,
-      });
-    }
+    const textType = isRead ? TEXT_FILES.find(([file]) => file.test(pathname))?.[1] : undefined;
+    if (textType) return serveText(pathname, textType);
+    const copy = isRead ? markdownCopy(pathname) : null;
+    if (copy && prefersMarkdown(request)) return serveText(copy, "text/markdown", true);
 
     if (
       pathname.startsWith("/og/") &&
@@ -1165,58 +740,6 @@ export default {
         status: ranged.status,
         headers: mediaHeaders,
       });
-    }
-
-    if (pathname.endsWith(".md") && (method === "GET" || method === "HEAD")) {
-      let validMd = ROOT_MD_FILES.has(pathname) || MUSIC_MARKDOWN_ASSET.test(pathname);
-      if (!validMd && pathname.startsWith("/blog/")) {
-        const slug = pathname.slice("/blog/".length, -".md".length);
-        validMd = BLOG_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/vlint/docs/")) {
-        const slug = pathname.slice("/vlint/docs/".length, -".md".length);
-        validMd = VLINT_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/docs/")) {
-        const slug = pathname.slice("/docs/".length, -".md".length);
-        validMd = DOC_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/browser/")) {
-        const slug = pathname.slice("/browser/".length, -".md".length);
-        validMd = BROWSER_SITE_SLUGS.includes(slug);
-      } else if (!validMd && pathname.startsWith("/compare/")) {
-        const slug = pathname.slice("/compare/".length, -".md".length);
-        validMd = COMPARE_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/tools/")) {
-        const slug = pathname.slice("/tools/".length, -".md".length);
-        validMd = TOOL_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/models/")) {
-        const slug = pathname.slice("/models/".length, -".md".length);
-        validMd = MODEL_LINKS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/templates/")) {
-        const slug = pathname.slice("/templates/".length, -".md".length);
-        validMd = TEMPLATE_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (!validMd && pathname.startsWith("/forum/")) {
-        const slug = pathname.slice("/forum/".length, -".md".length);
-        validMd = FORUM_NAV_ITEMS.some((item) => item.slug === slug);
-      } else if (
-        !validMd &&
-        (pathname === "/vocab.md" ||
-          /^\/vocab(?:\/(?:compare|defects))?\/[a-z0-9-]+\.md$/.test(pathname) ||
-          /^\/news\/[a-z0-9-]+\.md$/.test(pathname))
-      ) {
-        validMd = true;
-      }
-      if (!validMd) {
-        return new Response("Not Found\n", {
-          status: 404,
-          headers: { "content-type": "text/plain; charset=utf-8" },
-        });
-      }
-      return serveMarkdownAsset(pathname, false);
-    }
-
-    const mdTwin =
-      (method === "GET" || method === "HEAD") ? resolveMarkdownTwin(pathname) : null;
-    if (mdTwin && prefersMarkdown(request)) {
-      return serveMarkdownAsset(mdTwin, true);
     }
 
     // Shared runtime services for /api/* routes
@@ -1745,20 +1268,10 @@ export default {
         const plan = entitled ? "pro" : "free";
         const secretKey = env.STRIPE_SECRET_KEY?.trim();
         const configured = Boolean(secretKey && priceIds);
-        // Never block account status on Stripe: both lookups answer from their
-        // caches after one short wait, in parallel.
+        // Never block account status on Stripe: the lookup answers from its cache after one short wait.
         const waitUntil = ctx ? (p: Promise<unknown>) => ctx.waitUntil(p) : undefined;
-        const email = actor.user?.email;
-        // Same rule as checkout: no trial for an email that already subscribed
-        // (for example under a deleted account). Unknown in time means no trial.
-        const [plans, hadSubscription] = await Promise.all([
-          listBillingPlans({ secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil }),
-          configured && secretKey && email && !reviewAccount && isTrialEligible(sub)
-            ? cachedEmailTrialHistory({ secretKey, email, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil })
-            : Promise.resolve(true),
-        ]);
+        const plans = await listBillingPlans({ secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil });
         const monthly = plans.find((p) => p.id === "monthly");
-        const trialEligible = hadSubscription === false;
 
         return jsonResponse({
           plan,
@@ -1769,7 +1282,7 @@ export default {
           // Kept for older clients; derived from the Stripe monthly price.
           priceMonthlyUsd: monthly && monthly.currency === "usd" ? monthly.amountCents / 100 : null,
           configured,
-          trialEligible,
+          trialEligible: false, // older apps offer a free month where this is true
           trialEndsAtMs: status === "trialing" ? (sub?.trialEndsAtMs ?? null) : null,
           interval: sub?.billingInterval ?? null,
           graceEndsAtMs: graceEndsAtMs(sub),
@@ -1778,49 +1291,7 @@ export default {
       }
 
       if (pathname === "/api/billing/checkout" && method === "POST") {
-        const user = await getSessionUser();
-        if (!user) {
-          return jsonResponse(
-            { ok: false, error: { code: "UNAUTHORIZED", message: "Sign in to subscribe." } },
-            401,
-          );
-        }
-
-        if (isAppReviewEmail(appReview, user.email)) return reviewAccountBilling();
-
-        const secretKey = env.STRIPE_SECRET_KEY?.trim();
-        if (!secretKey || !priceIds) {
-          return jsonResponse(
-            {
-              ok: false,
-              error: {
-                code: "BILLING_NOT_CONFIGURED",
-                message: "Stripe billing is not configured on this environment.",
-              },
-            },
-            503,
-          );
-        }
-
-        const checkoutBody = await parseJsonObject(request);
-        const requestedPlan = checkoutBody?.["plan"] ?? "monthly";
-        if (requestedPlan !== "monthly" && requestedPlan !== "annual") {
-          return jsonResponse({ ok: false, error: { code: "INVALID_PLAN", message: "plan must be monthly or annual." } }, 400);
-        }
-        if (requestedPlan === "annual" && !priceIds.annual) {
-          return jsonResponse({ ok: false, error: { code: "PLAN_UNAVAILABLE", message: "The annual plan is not available." } }, 400);
-        }
-        if (!env.USER_POOL_DO) return jsonResponse({ ok: false, error: { code: "RELAY_UNAVAILABLE" } }, 503);
-        const stub = env.USER_POOL_DO.get(env.USER_POOL_DO.idFromName(user.id));
-        return stub.fetch(new Request("https://relay.internal/internal/checkout", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "x-vapor-account-id": user.id,
-            "x-vapor-app-origin": config.appOrigin,
-          },
-          body: JSON.stringify({ email: user.email, plan: requestedPlan }),
-        }));
+        return jsonResponse({ ok: false, error: { code: "NOT_FOR_SALE", message: "Vapor Pro isn’t sold any more." } }, 410);
       }
 
       if (pathname === "/api/billing/portal" && method === "POST") {
@@ -2356,66 +1827,29 @@ export default {
       return stub.fetch(forwarded);
     }
 
-    // 7. Static Assets + SPA Fallback (resolve prerendered folder indexes directly to avoid 307 trailing-slash redirects)
-    if (env.ASSETS) {
-      const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-      const isHashedAsset = pathname.startsWith("/assets/");
-      const isNoindexHtml = PRERENDERED_NOINDEX_ROUTES.has(cleanPath);
-      const isPrerenderedHtml =
-        (method === "GET" || method === "HEAD") &&
-        (mdTwin !== null || isNoindexHtml);
-      const assetTarget = isPrerenderedHtml
-        ? new URL(cleanPath === "/" ? "/" : `${cleanPath}/`, url.origin)
-        : isRead && SPA_SHELL_PATHS.has(cleanPath) ? new URL("/", url.origin) : request;
-      const assetRes = await env.ASSETS.fetch(assetTarget);
-      if (isRead && assetRes.status === 404 && isPageRequest(request, pathname)) {
-        return servePageNotFound(url, method, env.ASSETS);
-      }
-      const contentType = assetRes.headers.get("content-type") ?? "";
-      // Never serve an HTML SPA fallback for a missing hashed JS/CSS chunk — return a clean uncached 404.
-      if (isHashedAsset && (!assetRes.ok || contentType.includes("text/html"))) {
-        return new Response("Asset Not Found", {
-          status: 404,
-          headers: {
-            "content-type": "text/plain; charset=utf-8",
-            "cache-control": "no-store",
-          },
-        });
-      }
-      const isHtml = contentType.includes("text/html");
-      if (!mdTwin && !isNoindexHtml && !isHtml) return assetRes;
-      const headers = new Headers(assetRes.headers);
-      if (isHtml) {
-        // Always revalidate HTML shells so deploys never serve stale index.html pointing at replaced chunk hashes.
-        headers.set("cache-control", "no-cache, must-revalidate");
-      }
-      if (mdTwin) {
-        headers.set("vary", "Accept");
-        headers.set("content-signal", CONTENT_SIGNAL);
-        headers.append("link", `<${mdTwin}>; rel="alternate"; type="text/markdown"`);
-      }
-      if (isNoindexHtml) {
-        headers.set("x-robots-tag", "noindex, nofollow");
-      } else if (mirrorHost && isHtml && (method === "GET" || method === "HEAD")) {
-        const canonicalPath = cleanPath === "/docs" ? "/docs/getting-started"
-          : cleanPath === "/vlint/docs" ? "/vlint/docs/quickstart" : cleanPath;
-        headers.append("link", `<${SITE_META.url}${canonicalPath}>; rel="canonical"`);
-      }
-      if (cleanPath === "/workflows" && isHtml && FACETS.some(([field]) => url.searchParams.has(field))) {
-        headers.delete("content-length");
-        headers.delete("content-encoding");
-        headers.delete("etag");
-        const html = method === "HEAD" ? null : applyWorkflowFilters(await assetRes.text(), url.searchParams);
-        return new Response(html, { status: assetRes.status, headers });
-      }
-      return new Response(method === "HEAD" ? null : assetRes.body, {
-        status: assetRes.status,
-        headers,
+    // 7. Pages and other files
+    const file = pageFile(pathname);
+    const asset = await env.ASSETS?.fetch(file === pathname || !isRead ? request : new Request(new URL(file, url), request));
+    if (!asset || asset.status === 404) {
+      if (isRead && isPageRequest(request, pathname)) return notFound();
+      // Never cached: a program file missing here can be one that the next deploy brings.
+      return new Response(method === "HEAD" ? null : "Not Found", {
+        status: 404,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
       });
     }
-
-    if (isRead && isPageRequest(request, pathname)) return servePageNotFound(url, method);
-    return new Response(method === "HEAD" ? null : "Not Found", { status: 404 });
+    if (!asset.headers.get("content-type")?.includes("text/html")) return asset;
+    const headers = new Headers(asset.headers);
+    for (const [name, value] of Object.entries(PAGE_HEADERS)) headers.set(name, value);
+    compress(request, headers);
+    if (copy) {
+      headers.append("vary", "Accept");
+      headers.set("content-signal", CONTENT_SIGNAL);
+      headers.append("link", `<${copy}>; rel="alternate"; type="text/markdown"`);
+    }
+    if (/^\/(auth|account|device)(\/|$)/.test(pathname)) headers.set("x-robots-tag", "noindex, nofollow");
+    else if (mirrorHost) headers.append("link", `<${SITE}${pathname.replace(/\/+$/, "") || "/"}>; rel="canonical"`);
+    return new Response(method === "HEAD" ? null : asset.body, { status: asset.status, headers });
   },
 
   async scheduled(controller: { readonly cron: string; readonly scheduledTime: number }, env: WorkerEnv): Promise<void> {

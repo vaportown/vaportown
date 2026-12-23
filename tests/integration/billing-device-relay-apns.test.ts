@@ -205,7 +205,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
         cancelAtPeriodEnd: false,
         priceMonthlyUsd: 10,
         configured: true,
-        trialEligible: true,
+        trialEligible: false,
         trialEndsAtMs: null,
         interval: null,
         graceEndsAtMs: null,
@@ -219,20 +219,17 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       await worker.fetch(new Request("https://vapor.town/api/billing/status", { headers: { cookie } }), env);
       assert.equal(allStripeCalls.length, priceReads);
 
-      const badPlan = await worker.fetch(new Request("https://vapor.town/api/billing/checkout", {
-        method: "POST", headers: { cookie, origin: "https://vapor.town", "content-type": "application/json" }, body: JSON.stringify({ plan: "weekly" }),
+      // The site sells nothing. This checkout was opened before the sale stopped.
+      const refused = await worker.fetch(new Request("https://vapor.town/api/billing/checkout", {
+        method: "POST", headers: { cookie, origin: "https://vapor.town", "content-type": "application/json" }, body: "{}",
       }), env);
-      assert.equal(badPlan.status, 400);
-
+      assert.equal(refused.status, 410);
+      assert.equal(stripeCalls.length, 0);
+      const openCheckout = () => env.USER_POOL_DO!.get(env.USER_POOL_DO!.idFromName(userId)).fetch(new Request("https://relay.internal/internal/checkout", {
+        method: "POST", headers: { "content-type": "application/json", "x-vapor-account-id": userId }, body: JSON.stringify({ email: "pro@vapor.town", plan: "monthly" }),
+      }));
       // Create checkout session -> creates customer + checkout session
-      const checkout1 = await worker.fetch(
-        new Request("https://vapor.town/api/billing/checkout", {
-          method: "POST",
-          headers: { cookie, "content-type": "application/json", origin: "https://vapor.town" },
-          body: "{}",
-        }),
-        env,
-      );
+      const checkout1 = await openCheckout();
       assert.equal(checkout1.status, 200);
       const checkoutBody = (await checkout1.json()) as { ok: boolean; url: string };
       assert.equal(checkoutBody.ok, true);
@@ -248,14 +245,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(checkoutParams.get("metadata[plan]"), "monthly");
 
       // Second checkout reuses existing customer
-      const checkout2 = await worker.fetch(
-        new Request("https://vapor.town/api/billing/checkout", {
-          method: "POST",
-          headers: { cookie, "content-type": "application/json", origin: "https://vapor.town" },
-          body: "{}",
-        }),
-        env,
-      );
+      const checkout2 = await openCheckout();
       assert.equal(checkout2.status, 200);
       assert.equal(stripeCalls.length, 3); // no second /v1/customers call
 
@@ -409,7 +399,6 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(status5.status, "active");
       assert.equal(status5.graceEndsAtMs, null);
       assert.equal(status5.interval, "month");
-      // An account that has subscribed before never gets another trial.
       assert.equal(status5.trialEligible, false);
 
       // customer.subscription.deleted -> canceled (inactive)

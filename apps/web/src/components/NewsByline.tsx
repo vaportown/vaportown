@@ -3,16 +3,9 @@
 
 import type { NewsTopic } from "@vaportown/contracts";
 import { newsPublicationDates } from "@vaportown/domain";
+import { newsTime } from "../lib/news-time";
 
-const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
-function Stamp({ value }: { value: string }) {
-  return (
-    <time dateTime={value}>
-      {day.format(new Date(value))}{value.length > 10 ? " at " + value.slice(11, 16) + " UTC" : ""}
-    </time>
-  );
-}
+const Stamp = ({ value }: { value: string }) => <time dateTime={value}>{newsTime(value)}</time>;
 
 export function NewsByline({ topic }: { topic: NewsTopic }) {
   const { published, modified } = newsPublicationDates(topic);

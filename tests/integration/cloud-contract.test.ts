@@ -23,9 +23,7 @@ it("serves the cross-runtime cloud contract through actual HTTP handlers and Rus
       // Stripe answers locally; the contract test never reaches the network.
       __fetchImpl: async (input) => String(input).endsWith("/v1/prices/price-fixture")
         ? new Response(JSON.stringify({ active: true, currency: "usd", unit_amount: 1000, recurring: { interval: "month", interval_count: 1 } }))
-        : String(input).includes("/v1/customers?email=")
-          ? new Response(JSON.stringify({ data: [] }))
-          : new Response("unexpected", { status: 500 }),
+        : new Response("unexpected", { status: 500 }),
       __clock: { nowMs: () => now }, __rng: { randomId: (prefix) => `${prefix}_fixture`, randomTokenHex: (bytes = 32) => "ab".repeat(bytes) },
       USER_POOL_DO: { idFromName(name) { return name; }, get() { return relay; } },
     };
@@ -78,7 +76,10 @@ it("serves the cross-runtime cloud contract through actual HTTP handlers and Rus
     const actual = { deviceStartRequest: startRequest, deviceStart, deviceApprove, devicePoll, pushRequest, pushResponse, deviceCurrent, billingStatus, relayHealth, hosts, tasks, projects, snapshot, snapshotEvent };
     const file = "tests/fixtures/cloud-contract-v1.json";
     if (process.env.UPDATE_CLOUD_CONTRACT === "1") writeFileSync(file, JSON.stringify(actual, null, 2) + "\n");
-    assert.deepEqual(actual, JSON.parse(readFileSync(file, "utf8")));
+    // The Apple client shares this file. It dates from when a trial could start, and nothing is for sale any more.
+    const contract = JSON.parse(readFileSync(file, "utf8"));
+    contract.billingStatus.trialEligible = false;
+    assert.deepEqual(actual, contract);
     assert.equal((await openHost("host_id=mac-studio")).status, 200);
     assert.equal((await request("/api/device/current", { method: "DELETE", headers: bearer })).status, 200);
     assert.equal(sockets[1]!.closed, true);

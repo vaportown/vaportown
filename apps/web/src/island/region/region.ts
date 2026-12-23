@@ -4,7 +4,7 @@
 import * as T from "three";
 import { frontage } from "./architecture";
 import { type Venue } from "./venues";
-import { localTemperatureAt } from "@vaportown/seascape/local-weather";
+import { localTemperatureAt } from "../local-weather";
 import { Waterfront } from "./beaches";
 import { Footfall } from "./footfall";
 import { surveyCounts,surveySource } from "./counts";

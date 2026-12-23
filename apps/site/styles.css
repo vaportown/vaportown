@@ -18,7 +18,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
-body { margin: 0; font: 16px/1.6 var(--sans); color: var(--ink); overflow-wrap: break-word; }
+body { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; font: 16px/1.6 var(--sans); color: var(--ink); overflow-wrap: break-word; }
+main { flex: 1 0 auto; }
 p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent); } a:hover { text-decoration-color: currentcolor; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }

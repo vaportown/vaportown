@@ -2,7 +2,7 @@
  * The site-analytics rules both the browser and the proxy apply: the browser,
  * OS and device names the site sends, the campaign tags it keeps, the routes
  * it publishes, and how a referrer is reduced. Kept apart from
- * ./telemetry-events, the proxy's full allowlist, so the client bundle carries
+ * ../server/telemetry-events, the proxy's full allowlist, so the client bundle carries
  * only these.
  */
 
@@ -26,18 +26,11 @@ const MUSIC_STUDIO_PATHS = [
 ].map((slug) => `/music/${slug}`);
 
 const STATIC_SITE_PATHS = new Set([
-  "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
-  "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
-  "/lab/nanite", "/lab/ripple", "/lab/sessions", "/lab/town", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
-  "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/prompts", "/vocab", "/workflows",
-  "/music", "/music/docs", "/music/transfer", "/music/legacy",
-  ...MUSIC_STUDIO_PATHS,
+  "/", "/account", "/app", "/auth", "/auth/verify", "/browser", "/device", "/docs", "/news", "/pricing", "/privacy",
+  "/music", "/music/docs", "/music/transfer", "/music/legacy", ...MUSIC_STUDIO_PATHS,
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
-const SLUG_PREFIXES = [
-  "/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/",
-  "/vocab/", "/vocab/compare/", "/vocab/defects/", "/workflows/",
-];
+const SLUG_PREFIXES = ["/docs/", "/news/"];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**

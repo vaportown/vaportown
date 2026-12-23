@@ -12,12 +12,6 @@ export interface MusicStudioFaq {
   readonly answer: string;
 }
 
-const ESSAYS = {
-  score: ["How a score fits in a URL", "/blog/music-sequencer-in-a-url"],
-  audio: ["How a browser schedules notes", "/blog/web-audio-sequencer"],
-  synth: ["How a synthesizer changes the sound of one note", "/blog/electronic-music-synthesis"],
-} as const;
-
 interface StudioDetail {
   readonly h1: string;
   readonly initialScore: string;
@@ -26,7 +20,6 @@ interface StudioDetail {
   readonly highlights: readonly [string, string, string];
   readonly faqs: readonly MusicStudioFaq[];
   readonly next: MusicStudioMode;
-  readonly essay: keyof typeof ESSAYS;
   readonly reference?: readonly [label: string, url: string];
 }
 
@@ -71,7 +64,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "piano-chords",
-    essay: "audio",
   },
   "midi-editor": {
     h1: "Edit a score and export a MIDI file",
@@ -97,7 +89,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "piano-roll",
-    essay: "score",
     reference: ["What a standard MIDI file contains", "https://midi.org/about-midi-part-4midi-files"],
   },
   synth: {
@@ -124,7 +115,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "piano-roll",
-    essay: "synth",
   },
   "chord-generator": {
     h1: "Chord progression generator for piano",
@@ -150,7 +140,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "common-chord-progressions",
-    essay: "score",
   },
   "circle-of-fifths": {
     h1: "Hear neighboring keys on the circle of fifths",
@@ -176,7 +165,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "piano-scales",
-    essay: "score",
     reference: ["How the key signatures change around the circle", "https://musictheory.pugetsound.edu/mt21c/MajorKeySignatures.html"],
   },
   "tap-tempo": {
@@ -203,7 +191,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "808-drum-machine",
-    essay: "audio",
   },
   "808-drum-machine": {
     h1: "Program an 808 drum beat in eight steps",
@@ -229,7 +216,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "tap-tempo",
-    essay: "audio",
   },
   "minor-pentatonic-scale": {
     h1: "Build a minor pentatonic scale from any note",
@@ -255,7 +241,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "a-minor-pentatonic-scale",
-    essay: "score",
     reference: ["Berklee’s pentatonic scale exercise", "https://pulse.berklee.edu/content/public/pub_unit_assets/lessons/lesson1_banded/The_Pentatonic_Scale.pdf"],
   },
   "a-minor-pentatonic-scale": {
@@ -282,7 +267,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "e-minor-pentatonic-scale",
-    essay: "score",
     reference: ["Berklee’s pentatonic scale exercise", "https://pulse.berklee.edu/content/public/pub_unit_assets/lessons/lesson1_banded/The_Pentatonic_Scale.pdf"],
   },
   "e-minor-pentatonic-scale": {
@@ -309,7 +293,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "a-minor-pentatonic-scale",
-    essay: "score",
     reference: ["E minor pentatonic on guitar, with the same five note names", "https://www.fender.com/articles/scales/e-minor-pentatonic-scale"],
   },
   "major-pentatonic-scale": {
@@ -336,7 +319,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "piano-scales",
-    essay: "score",
     reference: ["Berklee’s pentatonic scale exercise", "https://pulse.berklee.edu/content/public/pub_unit_assets/lessons/lesson1_banded/The_Pentatonic_Scale.pdf"],
   },
   "dorian-scale": {
@@ -363,7 +345,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "minor-pentatonic-scale",
-    essay: "score",
     reference: ["How the diatonic modes differ", "https://online.berklee.edu/takenote/music-modes-major-and-minor/"],
   },
   "piano-scales": {
@@ -390,7 +371,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "circle-of-fifths",
-    essay: "audio",
     reference: ["The three forms of minor scales", "https://musictheory.pugetsound.edu/mt21c/MinorScales.html"],
   },
   "common-chord-progressions": {
@@ -417,7 +397,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "sad-chord-progressions",
-    essay: "score",
     reference: ["Four-chord patterns and their rotations", "https://openmusictheory.github.io/popRockHarmony-sscp.html"],
   },
   "piano-chords": {
@@ -444,7 +423,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "jazz-chord-progressions",
-    essay: "score",
     reference: ["Triads and seventh chords", "https://openmusictheory.github.io/triads.html"],
   },
   "sad-chord-progressions": {
@@ -471,7 +449,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "common-chord-progressions",
-    essay: "audio",
   },
   "jazz-chord-progressions": {
     h1: "Hear the inside notes of a jazz ii–V–I",
@@ -497,7 +474,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "piano-chords",
-    essay: "score",
     reference: ["How the thirds and sevenths move in a ii–V–I", "https://online.berklee.edu/takenote/voice-leading-for-guitar/"],
   },
   "royal-road-chord-progression": {
@@ -524,7 +500,6 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
       },
     ],
     next: "common-chord-progressions",
-    essay: "score",
     reference: ["A Royal Road variation with seventh chords (PDF)", "https://j-sounds.com/resources/files/progressions-en.pdf"],
   },
 };
@@ -546,7 +521,6 @@ export function studioLinks(studio: MusicStudioRouteSpec): readonly (readonly [s
   const next = STUDIO_DETAILS[studio.next];
   return [
     [next.h1, `/music/${studio.next}`],
-    ESSAYS[studio.essay],
     ["How to write a score", "/music/docs"],
     ...(studio.reference ? [studio.reference] : []),
   ];

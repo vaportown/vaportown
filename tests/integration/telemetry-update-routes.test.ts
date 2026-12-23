@@ -288,17 +288,15 @@ describe("update check through the Worker", () => {
   });
 
   // spec[verify vapor-pro.ios.us-link-switch]
-  it("offers the storefront-aware account link only to supported iOS builds, with no manifest", async () => {
+  it("tells every iOS build to hide the link to buy a plan, since there is none to buy", async () => {
     const h = env(ok);
     const read = async (version: string, product = "vapor-ios") =>
       (await (await check(`product=${product}&version=${version}&os=ios&install=appstore`, h.env)).json()) as Record<string, unknown>;
-    for (const version of ["", "garbage", "0.14.23", "0.14.24-beta.1", "1.0.0<script>", "0.014.024", "9999999999.1.0"]) {
+    for (const version of ["", "garbage", "0.14.23", "0.14.24-beta.1", "0.14.24", "0.15.0", "1.0.0<script>", "0.014.024", "9999999999.1.0"]) {
       assert.equal((await read(version)).iosPurchaseLinkEnabled, false, version);
     }
     const ios = await read("0.14.24");
-    assert.equal(ios.iosPurchaseLinkEnabled, true);
     assert.equal(ios.minSupported, null);
-    assert.equal((await read("0.15.0")).iosPurchaseLinkEnabled, true);
     assert.equal((await read("0.15.0", "vapor-mac")).iosPurchaseLinkEnabled, undefined);
     const latest = ios.latest as { notesUrl: string; manifestUrl: string | null; appcastUrl?: string };
     assert.match(latest.notesUrl, /vaportown\/vapor-mac\/releases/);

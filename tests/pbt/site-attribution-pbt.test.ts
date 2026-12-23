@@ -5,12 +5,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import { UTM_KEYS, landingAttribution, userAgentProperties } from "../../apps/web/src/lib/attribution.ts";
-import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, normalizeSitePath, telemetryReferrer } from "../../apps/web/src/data/telemetry-events.ts";
+import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, normalizeSitePath, telemetryReferrer } from "../../apps/web/src/server/telemetry-events.ts";
 import { maskMusicPaths } from "../../apps/web/src/data/site-attribution.ts";
 import { scrubText } from "../../apps/web/src/server/telemetry-proxy.ts";
 import { MUSIC_STUDIO_SLUGS, musicSitemapPaths } from "../../apps/web/src/music-route.ts";
-import { SYSTEM_PATHS } from "../../apps/web/src/data/system-nav.ts";
-import { vocabSitemapPaths } from "../../apps/web/src/data/vocab/index.ts";
 
 const CHROME_MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
@@ -24,14 +22,6 @@ const ANDROID_TABLET =
 const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 
 describe("site landing attribution", () => {
-  it("keeps the Lab session page without search terms, fragments or individual session paths", () => {
-    const path = "/lab/sessions";
-    const query = "?search=an-example&utm_source=example#chapter";
-    assert.equal(normalizeSitePath(path + query), path);
-    assert.equal(telemetryReferrer("https://vapor.town" + path + query), "https://vapor.town" + path);
-    assert.equal(normalizeSitePath(path + "/individual-session"), "/other");
-  });
-
   it("keeps only the origin of another site, never its path, query or fragment", () => {
     const a = landingAttribution("https://vapor.town/", "https://hraness.com/products/vapor?email=a@b.c#x");
     assert.equal(a.$referrer, "https://hraness.com");
@@ -46,10 +36,9 @@ describe("site landing attribution", () => {
     assert.equal(telemetryReferrer("https://vaportown.co/auth/verify/secret"), "https://vaportown.co/other");
   });
 
-  it("keeps published vocab, workflow, and music lesson routes while collapsing unlisted scores and nested unknowns", () => {
+  it("keeps the pages, News stories, and Music lessons, and folds everything else into one name", () => {
     const published = [
-      ...vocabSitemapPaths().filter((p) => !p.endsWith(".md") && !p.endsWith(".txt")),
-      ...SYSTEM_PATHS,
+      "/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/account", "/device", "/auth/verify", "/news", "/news/a-story",
       ...musicSitemapPaths().filter((p) => !p.endsWith(".md")),
     ];
     for (const route of published) {
@@ -69,7 +58,7 @@ describe("site landing attribution", () => {
     for (const unlisted of ["/music/my-private-score", "/music/v19.abc.def", "/music/piano-roll/extra"]) {
       assert.equal(normalizeSitePath(unlisted), "/music/score", unlisted);
     }
-    for (const unknown of ["/vocab/compare/a/b", "/vocab/defects/a/b", "/vocab/Private_Slug", "/workflows/a/b", "/systems/legacy"]) {
+    for (const unknown of ["/news/a/b", "/news/Private_Slug", "/docs/a/b", "/vocab/toast", "/systems/legacy"]) {
       assert.equal(normalizeSitePath(unknown), "/other", unknown);
     }
   });

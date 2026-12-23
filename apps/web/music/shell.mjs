@@ -45,7 +45,7 @@ export const footer = `<footer class="sl-footer-wrap">
           <a href="/music/docs">Music guide</a>
           <a href="/music/skill.md">Agent skill</a>
           <a href="${repo}">GitHub ↗</a>
-          <a href="/docs/getting-started">Vapor docs</a>
+          <a href="/docs">Vapor docs</a>
           <a href="/privacy">Privacy</a>
         </nav>
       </div>

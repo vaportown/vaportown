@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import * as T from "three";
-import type { LocalWeatherInput } from "@vaportown/seascape/local-weather";
+import type { LocalWeatherInput } from "../local-weather";
 import type { City } from "./blocks";
 import { hash } from "./districts";
 import { community, locationAt, wet } from "./fauna";

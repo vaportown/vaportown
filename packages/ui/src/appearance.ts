@@ -1,8 +1,6 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useCallback, useEffect, useState } from "react";
-
 export const APPEARANCE_STORAGE_KEY = "vapor-design-palette-v1";
 const APPEARANCE_EVENT = "vapor:appearance-change";
 
@@ -38,12 +36,6 @@ const PALETTE_MAP = new Map<string, (typeof APPEARANCE_PALETTES)[number]>(
   APPEARANCE_PALETTES.map((item) => [item.id, item]),
 );
 
-const MODE_LABELS: Readonly<Record<AppearanceMode, string>> = {
-  light: "Light",
-  dark: "Dark",
-  system: "System",
-};
-
 export function isAppearancePalette(value: unknown): value is AppearancePalette {
   return typeof value === "string" && PALETTE_MAP.has(value);
 }
@@ -74,11 +66,6 @@ export function resolveAppearanceMode(
 ): ResolvedAppearanceMode {
   if (mode === "system") return systemPrefersDark ? "dark" : "light";
   return mode;
-}
-
-export function formatAppearanceLabel(pref: AppearancePreference): string {
-  const paletteLabel = PALETTE_MAP.get(pref.palette)?.label ?? "Paper";
-  return `Appearance: ${paletteLabel}, ${MODE_LABELS[pref.mode]}`;
 }
 
 export function readSystemPrefersDark(): boolean {
@@ -136,81 +123,4 @@ export function setAppearancePreference(next: AppearancePreference): void {
   }
   applyAppearanceToDocument(next);
   window.dispatchEvent(new CustomEvent<AppearancePreference>(APPEARANCE_EVENT, { detail: next }));
-}
-
-export function useAppearance() {
-  const [preference, setPreferenceState] = useState<AppearancePreference>(readStoredAppearance);
-  const [systemDark, setSystemDark] = useState<boolean>(readSystemPrefersDark);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const syncAll = () => {
-      const next = readStoredAppearance();
-      const dark = media.matches;
-      setPreferenceState(next);
-      setSystemDark(dark);
-      applyAppearanceToDocument(next, dark);
-    };
-
-    const onMediaChange = (event: MediaQueryListEvent) => {
-      setSystemDark(event.matches);
-      applyAppearanceToDocument(readStoredAppearance(), event.matches);
-    };
-
-    const onCustom = (event: Event) => {
-      const detail = (event as CustomEvent<AppearancePreference>).detail;
-      if (detail && isAppearancePalette(detail.palette) && isAppearanceMode(detail.mode)) {
-        setPreferenceState(detail);
-      } else {
-        syncAll();
-      }
-    };
-
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== APPEARANCE_STORAGE_KEY && event.key !== null) return;
-      syncAll();
-    };
-
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) syncAll();
-    };
-
-    syncAll();
-    media.addEventListener("change", onMediaChange);
-    window.addEventListener(APPEARANCE_EVENT, onCustom);
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("pageshow", onPageShow);
-    return () => {
-      media.removeEventListener("change", onMediaChange);
-      window.removeEventListener(APPEARANCE_EVENT, onCustom);
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("pageshow", onPageShow);
-    };
-  }, []);
-
-  const setPalette = useCallback((palette: AppearancePalette) => {
-    const current = readStoredAppearance();
-    const next: AppearancePreference = { palette, mode: current.mode };
-    setPreferenceState(next);
-    setAppearancePreference(next);
-  }, []);
-
-  const setMode = useCallback((mode: AppearanceMode) => {
-    const current = readStoredAppearance();
-    const next: AppearancePreference = { palette: current.palette, mode };
-    setPreferenceState(next);
-    setAppearancePreference(next);
-  }, []);
-
-  const resolvedMode = resolveAppearanceMode(preference.mode, systemDark);
-  const label = formatAppearanceLabel(preference);
-
-  return {
-    palette: preference.palette,
-    mode: preference.mode,
-    resolvedMode,
-    label,
-    setPalette,
-    setMode,
-  };
 }

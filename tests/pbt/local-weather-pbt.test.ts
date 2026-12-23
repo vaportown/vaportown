@@ -17,8 +17,9 @@ import {
   snowAmountFor,
   type LocalWeatherHour,
   type LocalWeatherPayload,
-} from "../../packages/mockups/src/webgl/local-weather.ts";
-import { MS_PER_HOUR } from "../../packages/mockups/src/webgl/seascape-sim.ts";
+} from "../../apps/web/src/island/local-weather.ts";
+
+const MS_PER_HOUR = 3_600_000;
 
 const uniform = (min: number, max: number): fc.Arbitrary<number> =>
   fc.noBias(fc.integer({ min: 0, max: 2 ** 31 - 1 })).map((n) => min + (n / (2 ** 31 - 1)) * (max - min));

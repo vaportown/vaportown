@@ -93,7 +93,6 @@
           <p><a href="/music/common-chord-progressions">Start a four-chord loop halfway through</a>, then compare the endings in <a href="/music/sad-chord-progressions">two minor-key phrases</a>. Follow a single note through the <a href="/music/royal-road-chord-progression">Royal Road progression</a> or a <a href="/music/jazz-chord-progressions">jazz ii–V–I</a>. Use the <a href="/music/chord-generator">chord generator</a> to try another order.</p>
           <h3>What changes when the notes stay put?</h3>
           <p><a href="/music/tap-tempo">Tap a tempo</a> and <a href="/music/808-drum-machine">move a kick drum</a>. Change the <a href="/music/synth">synthesizer sound</a> on a single A. To arrange the notes in another program, <a href="/music/midi-editor">save a MIDI file</a>.</p>
-          <p>Building a sequencer? Read how Vapor Music <a href="/blog/music-sequencer-in-a-url">encodes a score</a>, <a href="/blog/web-audio-sequencer">schedules each beat</a>, and <a href="/blog/electronic-music-synthesis">synthesizes a note</a>.</p>
         </section>
         <section id="hooks">
           <h2>Synth hooks and breaks</h2>
@@ -159,7 +158,7 @@
           <h3>Compare takes while you play</h3>
           <p>For a first session, follow the <a href="__DESKTOP_GUIDE__#ask-for-a-take">Blue Atlas walkthrough for this release</a>.</p>
           <p>In the <a href="#desktop">desktop app</a>, loop a phrase and select the bass. In <strong>Agent</strong>, ask for a change you can hear, like “Let the kick play alone on beat one.” Choose <strong>Review</strong> and open <strong>Edit more parts</strong> to include the kick. Check the bars.</p>
-          <p>For a session inside the editor, <a href="/docs/getting-started">install Vapor</a> and configure your subscription. To use another session, choose <strong>Copy request</strong> and paste the JSON reply into Studio.</p>
+          <p>For a session inside the editor, <a href="/docs#install">install Vapor</a> and configure your subscription. To use another session, choose <strong>Copy request</strong> and paste the JSON reply into Studio.</p>
           <p>Move a bass note while the agent works. Choose <strong>Hear B</strong>, then <strong>Review B</strong>. Pick the bass from A and the kick from B. Choose <strong>Selection</strong> to hear them together and <strong>Keep selection</strong> to save the edit. Use <strong>New request</strong> to move to another phrase.</p>
           <p>When a take changes one part in two or more places, choose <strong>Pick bars</strong> or press <strong>R</strong> outside the terminal to pick A or B for each row. Bars joined by a tie or glide stay in one row. Choose <strong>Selection</strong> to hear your picks. With playback paused, it starts at the earliest bar you picked from B. Choose <strong>Score text</strong> to compare the written notes, or <strong>Restore previous selection</strong> to get back your picks after Studio rejects a combination.</p>
           <p>For a different sound, select a whole scene and choose <strong>Sound only</strong> in the review. Try <a href="#composing-try-another-sound">moving a guitar farther into the room</a> without changing the notes.</p>
@@ -191,7 +190,7 @@ Return a playable link.</code></pre>
         <section id="dj">
           <h2>Direct a live DJ set</h2>
           <h3>Plan a queue on desktop</h3>
-          <p>Open <strong>DJ set</strong> and choose <strong>Play set</strong>. Choose <strong>Pin next</strong> to keep a track at the front of the queue. Describe a direction, choose an agent, and select <strong>Review request</strong>. With <a href="/docs/getting-started">Vapor</a> and a configured subscription, start a session to let the agent replace unpinned tracks as you listen. You can also choose <strong>Copy request</strong> and bring back a queue from another session.</p>
+          <p>Open <strong>DJ set</strong> and choose <strong>Play set</strong>. Choose <strong>Pin next</strong> to keep a track at the front of the queue. Describe a direction, choose an agent, and select <strong>Review request</strong>. With <a href="/docs#install">Vapor</a> and a configured subscription, start a session to let the agent replace unpinned tracks as you listen. You can also choose <strong>Copy request</strong> and bring back a queue from another session.</p>
           <p>Mark a bar with <strong>More like this</strong> or <strong>Less like this</strong>. Ask for another pass in the terminal. For example, “Keep the bass pattern from the bar I marked. Give the horns eight bars off.” The mark records the track and bar. In a blend, echo, or cut, it follows the track with the higher fader. In a drum pickup, it stays with the outgoing track. A mark does not send a message by itself. It leaves the wording of the request to you.</p>
           <p>The agent can use the queue, clock, pins, skips, and marks in <code>deck.json</code> to suggest three tracks. See the <a href="https://github.com/vaportown/vapor-music/blob/v__MUSIC_VERSION__/docs/dj.md#send-a-set-from-a-script">instructions for replying to the set</a>.</p>
           <div class="snippet-heading" data-type="ui"><span>Read the deck · Shell</span><button type="button" data-copy="live-deck" hidden>Copy</button></div>
@@ -286,7 +285,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory node_modules/vapor-musi
           </div>
           <p>We tested this melody in Chromium with <a href="https://github.com/vaportown/vapor-music/releases/tag/v__MUSIC_VERSION__">Vapor Music __MUSIC_VERSION__</a> and <a href="https://www.npmjs.com/package/@strudel/web/v/1.4.0">@strudel/web 1.4.0</a>. Both played the four bars, accepted the higher phrase, and rendered WAV audio. The tests cover this passage and these versions.</p>
           <p>If your application already owns every event and needs a clock for synths and effects, consider <a href="https://tonejs.github.io/guides/basics/transport/">Tone.js Transport</a>.</p>
-          <p>Choosing a tool for writing or performing music? <a href="/compare/vapor-music-vs-strudel-and-sonic-pi">Compare six ways to edit the next bar</a>, including Sonic Pi and BeepBox.</p>
         </section>
         <div id="pages">__GUIDE_PAGES__</div>
         <noscript><p><a href="__MUSIC_BASE__/docs/language.md">Read the score language in Markdown</a> or <a href="__MUSIC_BASE__/docs/reference.md">look up an instrument or effect</a>.</p></noscript>

@@ -6,15 +6,15 @@
  *
  * - No third-party runtime dependencies: events go by sendBeacon/fetch to the
  *   site's own telemetry proxy (`/t/batch`), which keeps only allowlisted
- *   events and properties (see ../data/telemetry-events.ts), drops the IP
+ *   events and properties (see ../server/telemetry-events.ts), drops the IP
  *   address, and adds the project key. The browser never talks to PostHog.
  * - Only activates when the Worker's `/api/analytics/config` reports `enabled: true`.
  * - Sends nothing when Do Not Track or Global Privacy Control is on.
  * - Anonymous visitors get a per-tab random id (sessionStorage, no cookies) and
  *   no person profile. When you are signed in, events use your opaque Vapor
  *   user id only (never an email) and build a person profile.
- * - Captures `$exception` events, chunk load errors, landing-stage health, and
- *   Navigation Timing page-load vitals.
+ * - Captures `$exception` events, chunk load errors, and Navigation Timing
+ *   page-load vitals.
  * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer`
  *   (a vapor.town route, or another site's origin only) and `$referring_domain`,
  *   the landing page's utm_source, utm_medium and utm_campaign, browser, OS and
@@ -22,7 +22,6 @@
  *   The user agent string is never sent; the proxy filters bots by the request header.
  */
 
-import type { BenchmarkAction, Landing, SNAPSHOT } from "../data/aicharts";
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
 import { maskMusicPaths, normalizeSitePath } from "../data/site-attribution";
 
@@ -33,15 +32,10 @@ interface AnalyticsConfig {
 
 export type AnalyticsEventName =
   | "chunk_load_recovery_reload"
-  | "webgl_context_lost"
   | "chunk_load_error"
-  | "landing_stage_error"
   | "$exception"
-  | "landing_stage_loaded"
   | "$pageview"
-  | "page_load_vitals"
-  | "install_command_copied"
-  | "download_cta_clicked";
+  | "page_load_vitals";
 
 type PropValue = string | number | boolean | null | undefined;
 
@@ -268,7 +262,8 @@ function startVisit(linkAnonymous: boolean): void {
 }
 
 async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
-  if (typeof window === "undefined" || isDoNotTrackEnabled()) return DISABLED;
+  // /privacy promises that only the account pages measure anything, and News runs the same code.
+  if (typeof window === "undefined" || isDoNotTrackEnabled() || window.location.pathname.startsWith("/news")) return DISABLED;
   if (!configPromise) {
     configPromise = fetch("/api/analytics/config", { credentials: "same-origin" })
       .then(async (res) => {
@@ -368,36 +363,6 @@ export async function trackEvent(
     timestamp: new Date().toISOString(),
   });
   await send(batch);
-}
-
-// Use neither the ordinary tab identity nor its page context for this handoff.
-// The receiving site only needs aggregate counts for each public selection.
-export async function trackBenchmarkAction(
-  action: BenchmarkAction,
-  landing: Landing,
-  snapshot: typeof SNAPSHOT,
-): Promise<void> {
-  if (suspended || typeof window === "undefined") return;
-  const epoch = identityEpoch;
-  const cfg = await loadAnalyticsConfig();
-  if (!cfg.enabled || epoch !== identityEpoch || suspended || isDoNotTrackEnabled()) return;
-  const properties = {
-    app: "vaportown-web", $lib: "vaportown-web", site_id: "vaportown", $process_person_profile: false,
-    action, placement: landing.placement, model: landing.model, other_model: landing.other,
-    layout: window.innerWidth <= 700 ? "narrow" : "wide", snapshot,
-  };
-  const event = {
-    event: "aicharts_action", distinct_id: randomAnonId(), uuid: newUuid(), properties,
-    timestamp: new Date().toISOString(),
-  };
-  try {
-    await fetch(TELEMETRY_ENDPOINT, {
-      method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true,
-      headers: { "content-type": "application/json" }, body: JSON.stringify({ batch: [event] }),
-    });
-  } catch {
-    // A refused telemetry request must leave the calculation and copy action intact.
-  }
 }
 
 export function trackPageView(pathname: string): void {

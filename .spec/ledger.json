@@ -1,10 +1,11 @@
 {
   "names": {
-    "account": 130,
-    "task": 69
+    "account": 23,
+    "task": 3
   },
   "verified": [
     "app.definition.portable",
+    "app.music.project",
     "app.revision.proposal",
     "app.revision.signed",
     "app.revision.update",
@@ -32,10 +33,6 @@
     "vapor-pro.enforce.server",
     "vapor-pro.hosted.required",
     "vapor-pro.ios.us-link-switch",
-    "vapor-pro.plans.monthly-annual",
-    "vapor-pro.price.from-billing",
-    "workflow.diagram",
-    "workflow.example",
-    "workflow.library"
+    "vapor-pro.price.from-billing"
   ]
 }

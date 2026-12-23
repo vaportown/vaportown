@@ -10,7 +10,17 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'parse5';
-import { AGENT_SKILLS } from '../apps/web/src/data/agent-skills.ts';
+
+// Each skill is listed on skills.sh and on ClawHub. The check compares the copy on ClawHub with the skill on main.
+const AGENT_SKILLS = [
+  { repo: 'vapor-browser', name: 'vapor-browser' },
+  { repo: 'vaportown', name: 'vapor' },
+  { repo: 'vapor-trail', name: 'vapor-trail' },
+  { repo: 'vlint', name: 'vlint' },
+  { repo: 'cumulus', name: 'maintain-content' },
+  { repo: 'vapor-music', name: 'vapor-music', folder: 'skill' },
+  { repo: 'vaportown', name: 'vapor-design-vocab' },
+];
 
 const SKILLS_SH_ORIGIN = 'https://www.skills.sh';
 const CLAWHUB_ORIGIN = 'https://clawhub.ai';
@@ -180,8 +190,15 @@ async function main(args) {
     await readFile(new URL('../config/seo-targets.json', import.meta.url), 'utf8'),
   );
   const results = await verifyAllListings({
-    skillsSh: AGENT_SKILLS.map((skill) => skill.path),
-    clawhub: [...AGENT_SKILLS.flatMap((skill) => skill.clawhub || []), ...config.listings.clawhub],
+    skillsSh: AGENT_SKILLS.map(({ repo, name }) => `vaportown/${repo}/${name}`),
+    clawhub: [
+      ...AGENT_SKILLS.map(({ repo, name, folder = `skills/${name}` }) => ({
+        owner: 'vaportown',
+        slug: name,
+        sourceUrl: `https://raw.githubusercontent.com/vaportown/${repo}/main/${folder}/SKILL.md`,
+      })),
+      ...config.listings.clawhub,
+    ],
     mcpRegistry: config.listings.mcpRegistry,
   });
   if (asJson) {

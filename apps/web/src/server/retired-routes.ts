@@ -61,7 +61,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/docs\/telemetry$/i, to("/privacy")],
   [/^\/docs\/(vapor-browser|vapor-browser-cli-and-mcp|authenticated-browser-workflows-and-human-handoff|clawhub-and-agent-skills-browser-automation)$/i, to("/browser")],
   [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+|blog\/agent-browsers-and-vapor-browser)$/i, to("/browser")],
-  [/^\/(buildlog|updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
+  [/^\/(updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
   [/^\/(tools\/agent-cost-calculator|blog\/measuring-ai-subscription-subsidies)$/i, to(`${GITHUB}/vapor-trail`)],
   [/^\/(cumulus|blog\/documentation-drift)$/i, to(`${GITHUB}/cumulus`)],
   [/^\/vapor-spec$/i, to(`${GITHUB}/vapor-spec`)],
@@ -72,7 +72,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   // Removed.
   [/^\/workflows(\/.*)?$/i, gone("/workflows-ended")],
   [/^\/(vision|buildlog|prompts)\.json$/i, gone()],
-  [/^\/(vocab|prompts|vision|templates|directory|forum|tools|models|compare|blog|docs|lab|systems)(\/.*)?$/i, gone()],
+  [/^\/(vocab|buildlog|prompts|vision|templates|directory|forum|tools|models|compare|blog|docs|lab|systems)(\/.*)?$/i, gone()],
   // The pages that say so, asked for by name.
   [/^\/(removed|workflows-ended)(\.html)?$/, gone()],
   [/^\/404(\.html)?$/, MISSING],
@@ -87,7 +87,7 @@ export const WORKER_FIRST: readonly string[] = [
   "/harness*", "/router*", "/dispatch*", "/town*", "/developers*", "/studio", "/studio/*", "/docs/*", "/forum*",
   "/browser/*", "/vapor-browser*", "/compare*", "/blog*", "/buildlog*", "/updates*", "/changelog*", "/tools*",
   "/cumulus*", "/vapor-spec*", "/vlint*", "/ra", "/ra/*", "/world*", "/npc*", "/vocab*", "/news*", "/prompts*",
-  "/vision*", "/templates*", "/directory*", "/models", "/models/", "/models/*", "/lab*", "/systems*",
+  "/vision*", "/templates*", "/directory*", "/models", "/models/*", "/lab*", "/systems*",
 ];
 
 /** Answers a URL's pathname. A Markdown copy follows the rule of its page. */

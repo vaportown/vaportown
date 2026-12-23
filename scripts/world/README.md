@@ -23,10 +23,10 @@ Use the Node version in [`.node-version`](../../.node-version). The model and We
 ```sh
 npm ci --ignore-scripts
 npm run build
-node scripts/serve-cloud-journeys.mjs
+python3 -m http.server 4173 --bind 127.0.0.1 --directory apps/web/dist/client
 ```
 
-Open the printed loopback address followed by `/world/characters/`. In another terminal at the site root, set `VAPOR_URL` to the printed address. The walkthrough uses a synthetic clipboard. Set `OUT_DIR` to a temporary directory to save screenshots.
+Open [the page on this computer](http://127.0.0.1:4173/world/characters/). The site’s Worker would send you to [npc.ing](https://npc.ing) instead. Run the walkthrough in another terminal at the site root. The walkthrough uses a synthetic clipboard. Set `OUT_DIR` to a temporary directory to save screenshots.
 
 ```sh
 node --import tsx --test tests/pbt/world.test.ts tests/dst/world.test.ts

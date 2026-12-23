@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * GET /api/weather returns an hourly forecast for the 404 page's ocean.
- * packages/seascape/src/local-weather.ts checks the response.
+ * GET /api/weather returns an hourly forecast for the island.
+ * apps/web/src/island/local-weather.ts checks the response.
  *
  * Place: `?lat=&lon=` when the visitor chose to share a position (the browser
  * snaps it to the grid first), otherwise the approximate position Cloudflare
