@@ -36,7 +36,7 @@ vapor-browser login work https://example.com
 
 A window opens on that site. Sign in, and then choose **Return to agent**. The command prints:
 
-```json
+```text
 {
   "status" : "done",
   "tabId" : "tab_1",
