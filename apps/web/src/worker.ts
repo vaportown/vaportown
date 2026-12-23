@@ -21,7 +21,7 @@ import {
   createWebRng,
   type R2BucketLike,
 } from "@vaportown/adapters";
-import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, type EnterpriseAction } from "@vaportown/contracts";
+import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, trimSlashes, type EnterpriseAction } from "@vaportown/contracts";
 import { SITE } from "../../site/layout.mjs";
 import { contactReady, createContactLimiter, handleContact } from "./server/contact";
 import { PAGE_HEADERS } from "./server/page-headers";
@@ -158,14 +158,14 @@ const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|fonts|music-assets)(?:\/|$)/i
 
 /** The spelling that the asset server answers without a redirect. A News page is a folder, and an auth page is a file. */
 function pageFile(pathname: string): string {
-  const clean = pathname.replace(/\/+$/, "");
+  const clean = trimSlashes(pathname);
   if (/^\/news(\/[a-z0-9-]+)?$/.test(clean)) return clean + "/";
   return /^\/auth(\/verify)?$/.test(clean) ? clean : pathname;
 }
 
 /** The page's Markdown copy, for a program that asks for one. */
 function markdownCopy(pathname: string): string | null {
-  const clean = pathname.replace(/\/+$/, "");
+  const clean = trimSlashes(pathname);
   return /^\/(docs(\/mac-app)?|privacy|browser|news(\/[a-z0-9-]+)?)$/.test(clean) ? clean + ".md" : null;
 }
 
@@ -249,7 +249,7 @@ function prefersMarkdown(request: Request): boolean {
 }
 
 function renderRobotsTxt(origin: string): string {
-  const base = origin.replace(/\/+$/, "");
+  const base = trimSlashes(origin);
   const agents = [
     "*",
     "GPTBot",
@@ -477,7 +477,7 @@ export default {
     const nativeSpaces = url.pathname === "/api/native/spaces";
     if (nativeSpaces) {
       const live = env.AUTH_MODE === "live" || env.AUTH_MODE === "production";
-      if (url.origin !== env.APP_ORIGIN?.trim().replace(/\/+$/, "") || isMirrorHost(url.hostname)
+      if (url.origin !== trimSlashes(env.APP_ORIGIN?.trim() ?? "") || isMirrorHost(url.hostname)
         || url.hostname.startsWith("www.") || (live ? url.protocol !== "https:" : !isLoopbackOrigin(url.origin))) {
         return spacesUnavailable();
       }
@@ -592,7 +592,7 @@ export default {
       if (!indexedMusic) {
         headers.set("x-robots-tag", "noindex");
       } else if (mirrorHost) {
-        const canonicalMusicPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+        const canonicalMusicPath = pathname.length > 1 ? trimSlashes(pathname) : pathname;
         headers.append("link", `<${SITE}${canonicalMusicPath}>; rel="canonical"`);
       }
       if (documentPath.endsWith(".md")) {
@@ -658,7 +658,7 @@ export default {
     }
 
     if (pathname === "/api/analytics/config" && method === "GET") {
-      const origin = env.APP_ORIGIN?.trim().replace(/\/+$/, "") ?? "";
+      const origin = trimSlashes(env.APP_ORIGIN?.trim() ?? "");
       const token = env.POSTHOG_TOKEN?.trim() ?? "";
       const isProductionHost =
         origin === "https://vapor.town" && (url.hostname === "vapor.town" || mirrorHost);
@@ -889,7 +889,7 @@ export default {
           error: {
             code: "SUBSCRIPTION_REQUIRED",
             message,
-            upgradeUrl: `${origin.replace(/\/+$/, "")}/pricing`,
+            upgradeUrl: `${trimSlashes(origin)}/pricing`,
             // Clients on app stores decide by storefront whether to show upgradeUrl.
             storefrontSafe: true,
           },
@@ -1550,7 +1550,7 @@ export default {
           expiresAtMs,
         });
 
-        const origin = config.appOrigin.replace(/\/+$/, "");
+        const origin = trimSlashes(config.appOrigin);
         return jsonResponse({
           ok: true,
           deviceCode,
@@ -1848,7 +1848,7 @@ export default {
       headers.append("link", `<${copy}>; rel="alternate"; type="text/markdown"`);
     }
     if (/^\/(auth|account|device)(\/|$)/.test(pathname)) headers.set("x-robots-tag", "noindex, nofollow");
-    else if (mirrorHost) headers.append("link", `<${SITE}${pathname.replace(/\/+$/, "") || "/"}>; rel="canonical"`);
+    else if (mirrorHost) headers.append("link", `<${SITE}${trimSlashes(pathname) || "/"}>; rel="canonical"`);
     return new Response(method === "HEAD" ? null : asset.body, { status: asset.status, headers });
   },
 

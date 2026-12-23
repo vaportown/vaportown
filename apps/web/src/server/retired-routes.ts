@@ -5,6 +5,8 @@
 // `keep` leaves the request to the rest of the Worker, so an address with no file there still gets 404.
 // A redirect goes only to a page that answers the same question. Nothing here copies the request into an answer.
 
+import { trimSlashes } from "@vaportown/contracts";
+
 export type Answer =
   | { readonly kind: "keep" }
   | { readonly kind: "redirect"; readonly status: 302 | 308; readonly to: string }
@@ -97,7 +99,7 @@ export function retiredAnswer(pathname: string): Answer {
   const copyless = NO_COPY[pathname];
   if (copyless) return to(copyless);
   const page = pathname.replace(/\.md$/i, "");
-  const trimmed = page.replace(/\/+$/, "") || "/";
+  const trimmed = trimSlashes(page) || "/";
   const lower = trimmed.toLowerCase();
   if (PAGES.has(lower) && lower !== page) return to(lower);
   return RULES.find(([pattern]) => pattern.test(pattern.ignoreCase ? trimmed : page))?.[1] ?? KEEP;

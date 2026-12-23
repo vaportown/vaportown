@@ -5,6 +5,7 @@ import {
   DEFAULT_AUTH_POLICY,
   err,
   ok,
+  trimSlashes,
   type AccountId,
   type AuthError,
   type AuthPolicy,
@@ -208,7 +209,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
       await store.insertMagicLink(record);
 
-      const baseOrigin = config.appOrigin.replace(/\/+$/, "");
+      const baseOrigin = trimSlashes(config.appOrigin);
       const verifyUrl = `${baseOrigin}/auth/verify?token=${encodeURIComponent(rawToken)}`;
       const message = renderMagicLinkEmail({
         enterprise: intent === "enterprise",

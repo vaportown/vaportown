@@ -5,6 +5,7 @@
  * ../server/telemetry-events, the proxy's full allowlist, so the client bundle carries
  * only these.
  */
+import { trimSlashes } from "@vaportown/contracts";
 
 /** posthog-js browser names the site sends (apps/web/src/lib/attribution.ts). */
 export const BROWSER_NAMES = [
@@ -38,7 +39,7 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
  * under `/music/score` and other unknown paths under `/other`.
  */
 export function normalizeSitePath(pathname: string): string {
-  const bare = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const bare = trimSlashes(pathname.split(/[?#]/)[0] ?? "/") || "/";
   const path = /^\/music(?:\/|$)/i.test(bare) ? bare.toLowerCase() : bare;
   if (STATIC_SITE_PATHS.has(path)) return path;
   if (path.startsWith("/music/")) return "/music/score";

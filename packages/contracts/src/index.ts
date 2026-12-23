@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+export * from "./address.js";
 export * from "./auth.js";
 export * from "./enterprise.js";
 export * from "./iphone-beta.js";

@@ -125,6 +125,17 @@ describe("pages", () => {
     }
   });
 
+  it("answers an address of 16 KB at once", async () => {
+    // An expression that starts over at each slash took a second for the first of these.
+    for (const [start, repeated] of [["/a", "/"], ["/music/a", "/"], ["/", "a/"], ["/", "a-"], ["/", "-"], ["/", "."], ["/", "%2F"]] as const) {
+      const from = performance.now();
+      const response = await ask(start + repeated.repeat(16_000 / repeated.length) + "b");
+      const took = performance.now() - from;
+      assert.equal(response.status, 404, start + repeated);
+      assert.ok(took < 400, `${start}${repeated}${repeated}… took ${Math.round(took)} ms`);
+    }
+  });
+
   it("leads capital letters to the page, and leaves scores, protocols, and files alone", async () => {
     for (const [from, to] of [
       ["/MUSIC?mix=AbC", "/music?mix=AbC"],
