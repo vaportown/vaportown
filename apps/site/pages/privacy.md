@@ -35,7 +35,7 @@ vapor.town drops your IP address and passes the rest to PostHog, an analytics se
 
 | What | Where |
 | --- | --- |
-| Prompts and files | To the AI provider of the agent that works on them. At a usage limit, your conversation can move to another login. |
+| Prompts and files | To the AI provider of the agent that works on them. At a usage limit, your conversation can move to another of your logins, even at another provider. |
 | Reviews | To one of your models, even at another provider: permission requests and finished answers, with your prompts. [Turn this off](/docs#answers). |
 | Summaries | To one of your models: your conversations, if you allow it. |
 | Missions | To one of your models: the mission’s folder, and what its agents did. |
