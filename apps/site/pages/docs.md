@@ -187,7 +187,7 @@ One line says what to expect from your subscriptions. It is an estimate from you
 | --- | --- |
 | On pace, resets Mon 7pm | What is left lasts until the reset. |
 | Depleted Sat 10pm, resets Mon 1pm | At this speed, every login is empty on Saturday at 10pm. |
-| Speed up: 40% expires Mon 1pm | You will lose that much unused at the reset. |
+| 40% expires Mon 1pm | At this speed, that share of a full week goes unused. |
 | Empty, resets in 44m | Nothing is left. Sessions wait for the first login with room. |
 
 Under it, each login shows what is left, when it resets, and its speed over the last three hours. A new session starts on the one that resets first, so less expires unused. If all are empty, sessions wait, and each goes on by itself when a login has room.
