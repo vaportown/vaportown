@@ -123,6 +123,6 @@ export const styles = `
   .g1 *, .l1 *, .l1::before, .l1::after { transition: width .9s .3s ease-in, opacity .3s ease-out, clip-path .3s linear; }
   .g1 span, .old, .l1::before { transition-delay: 1.1s; } .turn { transition-delay: 1.4s; } .on { transition-delay: 1.7s; } .l1::after { transition-delay: 2s; } .l1 span { transition-delay: 2.2s; }
   .before .g1 i { width: 24%; } .before .g1 span, .before .l1 * { opacity: 0; } .before .l1::before { clip-path: inset(-3px); }
-  .before .turn, .before .on { clip-path: inset(-3px 100% -3px -3px); } .before .l1::after { clip-path: inset(-3px -3px 100%); }
+  .before .turn, .before .on { clip-path: inset(-3px 100% -3px 0); } .before .l1::after { clip-path: inset(0 -3px 100%); }
 }
 `;
