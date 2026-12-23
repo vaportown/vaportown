@@ -176,8 +176,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "The 44 stories keep the words, sources, and dates of main. Only the frame, the menu, and the punctuation around the byline changed. The News check passed on the new build and noticed each of 100 altered copies: links in HTML and Markdown, reviewers, citations, dates, bylines, pictures, the JSON feed, both RSS addresses, the sitemap, and cards. The feeds equal the live ones except for the local origin. The walk read-vapor-news searched the archive and read stories, their documents, and section bookmarks on narrow and wide screens (GitHub run 51369911902).",
-    "fingerprint": "3ba7c70173ede494a3215da138b8769a7dad05f6ece9014364341ca15126ded2"
+    "evidence": "The stories, sources, dates, and story reviews are those of main. The frame now writes the site name, the size of the picture, and the publisher that News wrote before. Two builds, one from each side of that change, have the same body on all 45 News pages and the same head elements in another order, with the structured data parsed. The Markdown, the feeds, the cards, and the sitemap are the same bytes. The News check passed on the new build and noticed each of 160 altered copies: links in HTML and Markdown, citations, dates, authors, pictures, headlines, reviewers, bylines, the feeds, and the sitemap (GitHub run 51415487360). The News journey read, searched, and followed stories in a browser (GitHub run 51414679941).",
+    "fingerprint": "f3a806772a7234264130286436aed6a5a7bcd9fde353658fcb84ca65c8c794a4"
   },
   "news.recovery": {
     "assessment": "supported",
