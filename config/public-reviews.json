@@ -7,39 +7,39 @@
   },
   "music.chord-lesson": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. Chromium opened C, G, Am, and F at 112 BPM with a chord every four beats. Substituting Em for G produced audio and the MIDI download matched the new score. The release composer tests exercised seeded prompts.",
-    "fingerprint": "0b642fae137c6d1181715337021213e4d7a132718143649e658aefb2f00500c3"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The lesson and the composer are unchanged. The lesson properties passed in GitHub run 51369844486, and the walk listen-to-vapor-music opened and played the lessons on narrow and wide screens (GitHub run 51369911902). The review of December 19 checked the four chords and the prompts on the same release.",
+    "fingerprint": "761af5636699ccbba2b598f0700c6ffc2ec1d5b596fb2a077145a6ce9476937f"
   },
   "music.cli": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples compared the source with the installed files, reproduced both skill downloads, and replayed check, inspect, club, lofi, and submission retries. The browser DJ journey copied Night Bus at 120 BPM with the active session ID.",
-    "fingerprint": "32ab394c389c65f65f07a0abc8c47b3dacd86f7b03f4743cc1aa06488bbf6fe1"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. verifyMusicExamples passed on the new build. It compared the installed files with the pinned source, reproduced both skill downloads, and replayed check, inspect, club, lofi, and submission retries. The walk mix-a-dj-set copied the brief of the playing session and submitted a compatible score (GitHub run 51369911902).",
+    "fingerprint": "0ee9a37303b7de9cafb9ba7a8b8310a2cb73bd7a17984fc05ea8170407557806"
   },
   "music.coedit": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The release project and live revision tests covered a new bass edit during a pending request, a drum selection, a sound change, stale replies, and undo. The desktop jobs passed on Mac, Linux, and Windows.",
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. In the watched passage only the address of the setup guide changed. The Studio, its protocol, and the release tests are those of the last review. The walk listen-to-vapor-music opened Score, completed a part, reopened the draft, and played the edit on the new build (GitHub run 51369911902).",
     "fingerprint": "4f27a19ef0c8d3b0e55756be989a7c023fd5b704f033ed20448bdb6d4a4b0a51"
   },
   "music.comparison": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site Music examples matched the Courtyard tempo, melody, bass, and edit to the linked pattern. The guide journey replayed the Vapor Music edit in Chromium. The comparison examples and the upstream player and mixer match the previous release. The change updates the package address.",
-    "fingerprint": "6685dad350d7b478bc17e56952cd2db038a5d29c2e43d362f3fd854ad2685d03"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. verifyMusicExamples compared the Courtyard tempo, melody, bass, and edit with the linked pattern on the new build. The guide walk replayed the edit in the browser (GitHub run 51369911902). The page that compared other choices left the site, so its sentence left the instruction.",
+    "fingerprint": "7aaf119ed108cebbf9a16d5045092f208c7218bab92dfad77310d238923ad487"
   },
   "music.desktop": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing page links to the desktop 0.4.5 guide, agent setup, Apple silicon disk image, and Linux x64 archive. Both linked release asset digests matched the published SHA256SUMS. The browser journey verified the update feed and played the highlife passage without installing the app.",
-    "fingerprint": "55e8b083ddd570cd6ec07642db3840437b6226901c3b95d368afd31e2cf09750"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The Music page links the disk image and the archive of desktop 0.4.5, the newest desktop release on December 23, 2026. Both digests that GitHub reports equal the published SHA256SUMS. Its guide links open the desktop section, which links the installation notes and the walkthrough at the desktop-v0.4.5 tag; that file has both headings. The listening walk played in the browser without the app (GitHub run 51369911902).",
+    "fingerprint": "7182bea1ba31d516d1bc01396a56c29cb444a9a64b8e070ecd5db321cb922bf6"
   },
   "music.embed": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The Music browser journey played the guide iframe and custom element, edited bar-level takes, and compared the revision after stale and accepted changes.",
-    "fingerprint": "c8b13b04dd973dc0e1249ac9bdef05237d7f36999d753a0d2bdc49fd9543d333"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The guide walk played the iframe and the custom element on the new build, edited bar three with the revision of a snapshot, and saw a stale revision refused (GitHub run 51369911902). The Music page and the embedded player keep their headers in the route tests (GitHub run 51369844486).",
+    "fingerprint": "fa102d9b40eb57e29282a5f8a6c24363ed68785ee684099e948a081cb6364219"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -49,9 +49,9 @@
   },
   "music.first-light": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The content properties counted 88 drum, 16 bass, and 42 piano events at 118, 120, and 128 BPM. Deep added 20 drum hits with the other counts unchanged. The guide journey played and restored the two drafts.",
-    "fingerprint": "eb2ac4ae04e11baa70820aa69b6b20684963542595b4c9781cea518b610faa60"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The statement describes the guide, because the article about First Light left the site. The installed engine plays 146 events (88 drums, 16 bass, 42 piano) in four bars at 118 BPM. A new test finds the same pitches, beats, and parts at 90 BPM. The guide walk played the edit and the original at 90 BPM, kept both drafts across examples, and restored the start after a reload (GitHub run 51369911902).",
+    "fingerprint": "2faedb29cd95e79d773d530e9a0f5ed52ef06f8ed59baa543bcb50b5845d3deb"
   },
   "music.form": {
     "assessment": "supported",
@@ -67,9 +67,9 @@
   },
   "music.lessons": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The Music browser journey opened the guide and lesson scores at narrow and wide sizes. The site route suite verified published lesson identities and their routes.",
-    "fingerprint": "c6b08d42c4bfaee628fcc3c05f0f609d62fc8c8c0670ca3361fae38519691cdc"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The new site changes three links to the setup guide and two paragraphs about deleted articles in the Music guide, and no Music promise. The lesson properties passed in GitHub run 51369844486: 18 distinct finite scores, each in its Markdown, 12 pairs on the circle of fifths, and the piano roll with one and three periods. The walk listen-to-vapor-music opened the lessons from 320 to 1440 px (GitHub run 51369911902).",
+    "fingerprint": "4fc6ae951c2b6883f33fc48afd78377fd4a4ffd1dc3628f360eb31c34c732c38"
   },
   "music.library": {
     "assessment": "supported",
@@ -79,14 +79,14 @@
   },
   "music.midi-editor": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The lesson test found pitches 60, 64, 67, and 72. At 320 px in Chromium the editor opened on load, changing C5 to B4 ended on 71, and the downloaded MIDI matched the edited performance. With scripts disabled the instructions remained readable.",
-    "fingerprint": "04e92db3c22d684e554a7df1590ffcd90fc45085369923b3a66d6733e2a9722e"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The lesson and the editor are unchanged. The properties found pitches 60, 64, 67, and 72, and 71 after C5 became B4 (GitHub run 51369844486). The walk opened the exercise at 320 px and read its instructions with scripting disabled (GitHub run 51369911902).",
+    "fingerprint": "5c70b0925d1e6f3af764d5017ca3ef24a453ca44ed38d2292c9cb1bbcb677d1b"
   },
   "music.queue": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples asked the installed CLI for a club queue and a deck replacement, verified the queue revision, and excluded reserved styles. The release DJ traces passed the model.",
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. verifyMusicExamples planned a club queue of four and replaced the unpinned tracks of a deck on the new build. The reply raised the revision by one and left out the reserved styles. The walk mix-a-dj-set ran the scheduled mix, requested and cancelled a track from a second tab, and moved the session between tabs (GitHub run 51369911902).",
     "fingerprint": "0a7f6a3dfd4812ccde8784788e66d657c2fec7bd6935e281e0e79b985d8b1011"
   },
   "music.recordings": {
@@ -97,9 +97,9 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "The change to the shared copy button is limited to the setup prompt option. The Vapor Music references still point to the guide and skill assets checked against 2.17.0 at 957ff9e. The reference does not pass the setup option or use the homepage CSS selectors.",
-    "fingerprint": "f1218957c0932e64c31d069a9f852836f9fe05fa431910add4652419b6859f1a"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. On the new build verifyMusicExamples followed both fallback links and compared the served guides and skill downloads with the release. The guide walk read the page at 320 px with scripting disabled and found its 52 reference styles (GitHub run 51369911902).",
+    "fingerprint": "97fb353b54fd18247921ed02068b44413e2dcddebb132a864c75d47915bff632"
   },
   "music.rooms": {
     "assessment": "supported",
@@ -109,9 +109,9 @@
   },
   "music.samples": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples rendered a synthetic one-sided recording and two slices, verified the WAV and sample hashes, and rejected the modified sample without writing another take.",
-    "fingerprint": "930dc1824c6df03a496ee15efa6bc2bd73269e8ace71fb19fba14c114e087927"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. verifyMusicExamples ran the documented pack, check, and render commands on the new build’s recipe. Both parts used the one-sided test recording, the hashes matched, a second render was refused, and a changed WAV failed the check.",
+    "fingerprint": "b6f6674584ffbedbdcba27359cbf29993a20ab6caf1a62e92de4630bed93daed"
   },
   "music.score-files": {
     "assessment": "supported",
@@ -121,9 +121,9 @@
   },
   "music.sharing": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "The browser journey passed on the 2.15.0 build in muted Chromium. After applying Short Walk and renaming the title in the editor without playing it, Save MIDI downloaded unplayed-take.mid with an MThd header, while the address and Copy link kept the playing Short-Walk score. Composing from 'rainy night, rhodes and brushes' and choosing Share copied a link whose path equaled the score and carried no prompt parameter. Opening a lesson with ?prompt=slow%20jazz and sharing removed the prompt from the address. The route test for music paths passed.",
-    "fingerprint": "7b9153546cc81e3903ff11e3fb9530b3ac2609438f14f68e9d1ce01ffedf831a"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The player and its sharing code are unchanged. The walk listen-to-vapor-music renamed and shared a score, saved the unplayed text as MIDI, and opened a lesson with a prompt in its address; sharing removed the prompt and kept the score (GitHub run 51369911902). The Music route tests passed in GitHub run 51369844486.",
+    "fingerprint": "32b089b3d9fec2e1cf79797d30e5e6532accb48f6871258302c623b819edcf72"
   },
   "music.smart": {
     "assessment": "supported",
@@ -139,33 +139,33 @@
   },
   "music.synth-lesson": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The lesson tests preserved both A4 notes on changing the oscillator. In Chromium at 390 px the sine and sawtooth notes start four beats apart. Changing the sawtooth to a square left the pitch and timing intact and produced a playable phrase and a WAV file.",
-    "fingerprint": "163f795020a214fb03dc0850e72faaa1c0441a05bdc79ffa541807ffbc5a5db1"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The lesson is unchanged. The properties kept both A4 notes with a square and a sine in place of the sawtooth (GitHub run 51369844486). The walk listen-to-vapor-music opened and played the lessons on narrow and wide screens (GitHub run 51369911902).",
+    "fingerprint": "0fca1b333bf5c7bec05e993535f4b0316facb21ef6df81b333b4f6ebba7eb144"
   },
   "music.tempo": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared measureTaps against integer rounding for all 89,972 interval-count and elapsed-time pairs through eight intervals. The 2,500 ms case counted and 2,501 restarted. The lesson tests covered the 112.5 and 240 readings, the upper bound of 200, and a second edit. Replayed the player including keyboard and button input with the unchanged tempo code.",
-    "fingerprint": "231f0e337f14d4f21fecbc7c5e0cff2959ba1f33dd387358f794a27faccfbb6f"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The tap counter and its source are unchanged. The properties for pauses, eight intervals, and rounding passed in GitHub run 51369844486. The browser walk tapped the button and the T key: 120 after 100, 112.5 rounded to 113, and a measured 240.0 with the score at 200 (GitHub run 51369911902).",
+    "fingerprint": "926215a3d94e183c213798f7637c195664e6962f3e0d0de065cf6522ee4783a7"
   },
   "music.tempo-beat": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The lesson tests measured 112.5 BPM and rounded the score to 113. The Chromium replay exercised the tap button and keyboard at 100, 120, and 113 BPM and displayed 240 BPM with the score capped at 200.",
-    "fingerprint": "1ce0f7afb77413d6dbd9304ee125a1a89a2bb885dedf8aa66648489696910c2e"
+    "date": "2026-12-23",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The lesson is unchanged. The tempo properties passed in GitHub run 51369844486. The walk tapped 120 BPM on this exercise with the button, and 113 with the keyboard (GitHub run 51369911902). The review of December 19 counted the hits on the same release.",
+    "fingerprint": "0fa269a5c245eb7ed050ca4e03ffd3569b3ec1e89ab6e484c7e2731537cd4f91"
   },
   "music.transfer": {
     "assessment": "supported",
-    "date": "2026-12-18",
-    "evidence": "Replayed verifyMusicTransfer in a fresh browser context against a new production build. The fixture waits for confirmation, preserves unrelated scores, handles repeated imports, and rejects a damaged signature without network access. The Worker route tests confirmed the transfer page keeps no-transform and its same-origin script and no-connection policy when the player receives its own response headers.",
-    "fingerprint": "00e5eda08a1e543e23f7275a13408eab3763ce5cd263db14815d7425e456d518"
+    "date": "2026-12-23",
+    "evidence": "The transfer page and its code are unchanged. verifyMusicTransfer passed on the new build in a fresh context (GitHub run 51369844486): nothing changes before confirmation, a repeated revision keeps one entry, unrelated scores stay, and a damaged signature is refused. The page made no request during the import. The route tests confirm the policy without connections.",
+    "fingerprint": "2b397fa848e7594092119c2322ae5ca1526a580192d4052b098a41df79cb31b3"
   },
   "music.transfer.guides": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The builder grouped the three radio labels in one passage. At 390 and 1440 px in Chrome for Testing 159.0.8154.6, the first option filled an empty guide, the second replaced a supplied value, and the third updated history alone. A setting absent from the file survived all three imports.",
-    "fingerprint": "0dfdd9bbc846a4b4b1ef4e75e8d3b2f94d8d51e5ec9bc5c0d5be500ebb8966e6"
+    "date": "2026-12-23",
+    "evidence": "The transfer page and its code are unchanged. verifyMusicTransfer passed on the new build (GitHub run 51369844486). After each file the option for empty guides is checked. It kept style 3 and filled density 2, replacement applied style 1 and kept atmosphere 4, and history only changed no guide.",
+    "fingerprint": "a9709a04660ca24288f22bb0a0d6a967c298ef66751f04117390fa0074b18f00"
   },
   "music.transitions": {
     "assessment": "supported",
@@ -176,13 +176,13 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Production run 51289790309 confirmed that the Aurora and Naimer revisions went live on December 23, 2026 at 08:46:29.855 UTC. Matched the receipt to the deployed commit and 185 live responses. Both articles keep their first publication times. Independent reviewers checked the two revision times against the receipt and retained the approved text and sources. Verified all 44 sets of dates in HTML, Markdown, JSON, RSS and the sitemap. The four rendered review passages were the two bylines before and after the edit. RSS publication dates and all 45 preview images stayed the same. Checked 76 citations, four public examples, 84 article views and three bookmarks on narrow and wide screens. All 64 altered responses failed verification.",
-    "fingerprint": "959a1c963fbddb755ed83b67c3997c98b7376b55849e4d5d851f8d39044268d8"
+    "evidence": "The 44 stories keep the words, sources, and dates of main. Only the frame, the menu, and the punctuation around the byline changed. The News check passed on the new build and noticed each of 100 altered copies: links in HTML and Markdown, reviewers, citations, dates, bylines, pictures, the JSON feed, both RSS addresses, the sitemap, and cards. The feeds equal the live ones except for the local origin. The walk read-vapor-news searched the archive and read stories, their documents, and section bookmarks on narrow and wide screens (GitHub run 51369911902).",
+    "fingerprint": "13e34bcd260ec4f0d8d9584dddecdd6bc251b537127891624ac3c6334b01e8a4"
   },
   "site.app-recovery": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "The only Spaces edit replaces the stylesheet key with 2ebc3810d1bd. Confirmed it matches the built file. Replayed recover-saved-design in a disposable profile and inspected all three checkpoints. The signed design, displayed publisher key, back navigation, damaged link, empty profile and read-only backup behaved as expected. Other sign-ins and the signing database stayed out of the export. The replay checked the built script, headers and requests and rejected unexpected resources. The fragment and one-byte mutation cases passed.",
-    "fingerprint": "2a782c3bdc472cee01ea1faa40252746a8b8d958223362edda447f1349ef8216"
+    "date": "2026-12-23",
+    "evidence": "The recovery page keeps its script and gets the headers of the new Worker: no-store, no-transform, and no analytics script. npm run test:spaces passed in GitHub run 51369844486 (signed files, isolated recovery, empty storage, and read-only backups). The walk recover-saved-design opened a signed design at 320 px, an empty profile, and a saved collection (GitHub run 51369911902).",
+    "fingerprint": "553993ffa868889b4d96ba4162e434bebd95b99bc73b0d44ecaa8533e0911a8f"
   }
 }
