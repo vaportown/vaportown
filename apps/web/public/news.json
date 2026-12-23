@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News, and X for leads. We open the original documents and link them beside the claims they support. A second AI agent checks each brief against those sources. A separate review covers the publication changes. Each article names its drafting and review tools.",
-    "updatedAt": "2026-12-23T01:43:20.408Z"
+    "updatedAt": "2026-12-23T02:25:41.364Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -267,6 +267,7 @@
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
       "updatedAt": "2026-12-22",
       "readingMinutes": 1,
       "channels": [
@@ -377,6 +378,7 @@
       "pillar": "agents-and-harnesses",
       "isSerendipity": false,
       "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
       "updatedAt": "2026-12-22",
       "readingMinutes": 1,
       "channels": [
@@ -491,6 +493,7 @@
       "pillar": "systems-and-verification",
       "isSerendipity": false,
       "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
       "updatedAt": "2026-12-22",
       "readingMinutes": 1,
       "channels": [
@@ -603,6 +606,7 @@
       "pillar": "serendipity",
       "isSerendipity": true,
       "publishedAt": "2026-12-22",
+      "publishedTime": "2026-12-23T02:25:41.364Z",
       "updatedAt": "2026-12-22",
       "readingMinutes": 2,
       "channels": [
@@ -1079,6 +1083,7 @@
       "publishedAt": "2026-12-21",
       "publishedTime": "2026-12-22T04:24:54.296Z",
       "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 1,
       "channels": [
         "hacker-news"
@@ -1421,6 +1426,7 @@
       "publishedAt": "2026-12-20",
       "publishedTime": "2026-12-21T00:46:58.586Z",
       "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 2,
       "channels": [
         "x-feed"
@@ -1694,6 +1700,7 @@
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 2,
       "channels": [
         "hacker-news"
@@ -1866,6 +1873,7 @@
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 2,
       "channels": [
         "hacker-news"
@@ -2015,6 +2023,7 @@
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 1,
       "channels": [
         "tbpn"
@@ -2125,6 +2134,7 @@
       "publishedAt": "2026-12-19",
       "publishedTime": "2026-12-20T00:33:19.488Z",
       "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 2,
       "channels": [
         "x-feed"
@@ -3286,6 +3296,7 @@
       "isSerendipity": false,
       "publishedAt": "2026-12-16",
       "updatedAt": "2026-12-23",
+      "updatedTime": "2026-12-23T02:25:41.364Z",
       "readingMinutes": 2,
       "channels": [
         "hacker-news"

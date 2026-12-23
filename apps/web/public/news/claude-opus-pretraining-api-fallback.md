@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/claude-opus-pretraining-api-fallback
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-20T00:33:19.488Z (Updated 2026-12-23)
+- Published: 2026-12-20T00:33:19.488Z (Updated 2026-12-23T02:25:41.364Z)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 

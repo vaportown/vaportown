@@ -6,12 +6,13 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 01:43:20 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 02:25:41 GMT</lastBuildDate>
     <item>
       <title>Nu HTML Checker patches the flaw behind the W3C breach</title>
       <link>https://vapor.town/news/w3c-validator-nu-html-checker-security-update</link>
       <guid isPermaLink="true">https://vapor.town/news/w3c-validator-nu-html-checker-security-update</guid>
-      <dc:date>2026-12-22</dc:date>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
       <category>systems-and-verification</category>
       <description>Running Nu HTML Checker from the command line with schemas you choose falls outside this warning. If you run the web service or let users supply schema URLs to a wrapper, upgrade to 26.12.22.</description>
     </item>
@@ -19,7 +20,8 @@
       <title>Claude 5.6 can return HTTP 200 when a schema check fails</title>
       <link>https://vapor.town/news/claude-5-6-structured-outputs-schema-enforcement-failed</link>
       <guid isPermaLink="true">https://vapor.town/news/claude-5-6-structured-outputs-schema-enforcement-failed</guid>
-      <dc:date>2026-12-22</dc:date>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
       <category>agents-and-harnesses</category>
       <description>Claude Opus 5.6 and Sonnet 5.6 can return HTTP 200 with stop_reason set to schema_enforcement_failed. Discard the entire response, including any earlier tool calls. Leave it out of the conversation history.</description>
     </item>
@@ -27,7 +29,8 @@
       <title>OpenWrt 25.12.7 fixes a web server flaw reachable on the LAN</title>
       <link>https://vapor.town/news/openwrt-25-12-7-uhttpd-upgrade-settings</link>
       <guid isPermaLink="true">https://vapor.town/news/openwrt-25-12-7-uhttpd-upgrade-settings</guid>
-      <dc:date>2026-12-22</dc:date>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
       <category>systems-and-verification</category>
       <description>OpenWrt’s default firewall blocks internet access to the router’s web server. Anyone who can reach it from the local network could still trigger a critical flaw without signing in. OpenWrt 25.12.7 fixes it.</description>
     </item>
@@ -35,7 +38,8 @@
       <title>Aurora Silicon urges a GNOME update even on fresh installs</title>
       <link>https://vapor.town/news/aurora-silicon-linux-beta-gnome-update</link>
       <guid isPermaLink="true">https://vapor.town/news/aurora-silicon-linux-beta-gnome-update</guid>
-      <dc:date>2026-12-22</dc:date>
+      <pubDate>Wed, 23 Dec 2026 02:25:41 GMT</pubDate>
+      <dc:date>2026-12-23T02:25:41.364Z</dc:date>
       <category>serendipity</category>
       <description>If you use GNOME on Aurora Silicon’s Linux beta, install the security update even on a fresh Beta 3 installation. The warning excludes KDE, Omarchy, and Minimal setups without GNOME.</description>
     </item>

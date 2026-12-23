@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/claude-5-6-structured-outputs-schema-enforcement-failed
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-22
+- Published: 2026-12-23T02:25:41.364Z
 - Discovery channels: Hacker News
 - Reading time: 1 min
 

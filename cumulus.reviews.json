@@ -950,8 +950,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Independent reviewers checked four new briefs and seven updates against 65 primary sources. Verified who needs the Nu HTML Checker patch, when Claude can return an unusable response with HTTP 200, which OpenWrt upgrades lose settings and why Aurora still recommends ejecting some drives before sleep. Rechecked Naimer 1.0.25 and the latest SpannerCG reports. Matched all 74 citations and credits in the changed articles, confirmed four public examples and checked the HTML, Markdown, JSON, RSS, sitemap dates and 45 previews. Tested delayed navigation, Back and retry on narrow and wide screens. The verifier rejected 64 altered responses.",
-    "fingerprint": "862a81dad3a7b2fcee6fd8871e8a132c8c3a6f851a4e98cb32df79e11667a207"
+    "evidence": "Production run 51227699563 confirmed that revision bff78c0d went live on December 23, 2026 at 02:25:41.364 UTC. Verified 185 responses against that release. Independent reviewers checked the four publication times and seven revision times against the receipt. The December 22 edition and earlier publication dates stay intact. Compared all 45 HTML pages and previews, checked all 74 citations and confirmed the four public examples. Verified article metadata, visible dates, Markdown, JSON, both RSS feeds and the sitemap. Tested delayed navigation, Back and retry on narrow and wide screens. The verifier rejected 64 altered responses.",
+    "fingerprint": "7bd3971c3f793ce96046be8f4a2203fdf251523b29cb21a6082dce27869a23d0"
   },
   "news.recovery": {
     "assessment": "supported",
