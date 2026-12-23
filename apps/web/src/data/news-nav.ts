@@ -109,6 +109,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-22",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-23T02:25:41.364Z",
+    "updatedTime": "2026-12-23T08:46:29.855Z",
     "primaryEntity": "Aurora Silicon",
     "readingMinutes": 2,
     "channels": [
@@ -283,6 +284,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-20",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-21T00:46:58.586Z",
+    "updatedTime": "2026-12-23T08:46:29.855Z",
     "primaryEntity": "Naimer Keyboard",
     "readingMinutes": 2,
     "channels": [
@@ -1104,6 +1106,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-23T07:42:44.566Z"],
+  ["/news", "2026-12-23T08:46:29.855Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);

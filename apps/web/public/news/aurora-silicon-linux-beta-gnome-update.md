@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/aurora-silicon-linux-beta-gnome-update
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-23T02:25:41.364Z (Updated 2026-12-23)
+- Published: 2026-12-23T02:25:41.364Z (Updated 2026-12-23T08:46:29.855Z)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 
