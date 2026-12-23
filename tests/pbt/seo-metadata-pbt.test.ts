@@ -280,8 +280,6 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/forum",
       "/pricing",
       "/download",
-      "/buildlog",
-      "/prompts",
       "/blog",
       "/news",
       "/tools",
@@ -529,7 +527,6 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/templates",
           "/templates/typescript-nextjs-and-react",
           "/directory",
-          "/prompts",
           "/news",
         ),
         fc.integer({ min: 0, max: 10 }),
@@ -789,16 +786,6 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...DOC_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_LINKS, ...TOOL_NAV_ITEMS]) {
       assert.ok(get("directory").includes(`href="${entry.path}"`), entry.path);
     }
-    const buildlog = get("buildlog");
-    assert.ok(buildlog.includes('href="/prompts"'), "The buildlog links to the prompts before the app loads");
-    const prompts = get("prompts");
-    assert.ok(prompts.includes('id="prompt-vp-03"') && prompts.includes('id="prompt-vp-19"'));
-    const dates = [...prompts.matchAll(/href="\/buildlog#(day-[\d-]+)"/g)].map(match => match[1]);
-    const recent = JSON.parse(readFileSync(path.join(ROOT, "apps/web/src/data/prompt-activity.generated.json"), "utf8"));
-    assert.equal(new Set(dates).size, 10 + recent.days.length);
-    for (const { date } of recent.days) assert.ok(dates.includes("day-" + date), date);
-    for (const id of dates) assert.ok(buildlog.includes('id="' + id + '"'), "Missing buildlog target " + id);
-    assert.ok(!prompts.includes('id="prompt-search"'), "Search needs JavaScript");
     assert.ok(get("blog/documentation-drift").includes("platforms.json"));
     assert.ok(get("docs/coding-agent-pricing-and-quotas").includes('id="plans-compared"'));
     assert.ok(get("blog/claude-code-pricing-and-real-session-costs").includes('id="workload-cost-anatomy"'));

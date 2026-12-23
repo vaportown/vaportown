@@ -363,8 +363,6 @@ export function verifyWatchScope(rows) {
         text.includes("playwright-core install") && !text.includes("vlint")) exclude("tools.vlint.install");
     if (document.startsWith("vocab/") && !text.includes("report.html")) exclude("tools.vlint.geometry");
     if (document.startsWith("vocab/") && !text.includes("receipt")) exclude("tools.vlint.receipt");
-    if ((document === "buildlog.md" || document === "buildlog/index.html") &&
-        text.startsWith("Trail matched ")) exclude("trail.fuel");
     if (text.includes("Antigravity launch receipts")) exclude("cli.receipt");
     if (text.includes("/browser request") && !text.includes("vlint")) exclude("tools.vlint.requests");
   }

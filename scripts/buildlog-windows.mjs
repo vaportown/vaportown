@@ -7,7 +7,7 @@
 // letters they map to stay in private state outside the repository. Only the
 // letters reach the committed dataset.
 
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -20,7 +20,24 @@ import {
   parseHarnessWindowsDataset,
   parseTrailQuotaWindows,
 } from "../packages/domain/src/harness-windows.ts";
-import { resolveTrailCommand } from "./buildlog-trail.mjs";
+
+function resolveTrailCommand(explicitBin, { env = process.env } = {}) {
+  if (explicitBin && typeof explicitBin === "object" && typeof explicitBin.command === "string") {
+    return { command: explicitBin.command, argsPrefix: explicitBin.argsPrefix ?? [] };
+  }
+  if (typeof explicitBin === "string" && explicitBin.length > 0) {
+    return { command: explicitBin, argsPrefix: [] };
+  }
+  for (const [command, argsPrefix] of [["vapor", ["trail"]], ["vapor-trail", []]]) {
+    try {
+      execFileSync(command, [...argsPrefix, "--version"], { env, stdio: "ignore" });
+      return { command, argsPrefix };
+    } catch {
+      // Try next candidate.
+    }
+  }
+  return { command: "trail", argsPrefix: [] };
+}
 
 export const HARNESS_WINDOWS_PATH = "apps/web/src/data/blog/harness-windows.json";
 // Re-read two weeks before the newest published window so open windows close.

@@ -26,10 +26,10 @@ const MUSIC_STUDIO_PATHS = [
 ].map((slug) => `/music/${slug}`);
 
 const STATIC_SITE_PATHS = new Set([
-  "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
+  "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/changelog", "/compare",
   "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
   "/lab/nanite", "/lab/ripple", "/lab/sessions", "/lab/town", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
-  "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/prompts", "/vocab", "/workflows",
+  "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vocab", "/workflows",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",
   ...MUSIC_STUDIO_PATHS,
 ]);

@@ -220,8 +220,6 @@ const MARKETING_MD_ROUTES = new Set([
   "/pricing",
   "/privacy",
   "/download",
-  "/buildlog",
-  "/prompts",
   "/blog",
   "/news",
 ]);
@@ -247,8 +245,6 @@ const ROOT_MD_FILES = new Set([
   "/download.md",
   "/blog.md",
   "/news.md",
-  "/buildlog.md",
-  "/prompts.md",
 ]);
 const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/auth",
@@ -659,6 +655,12 @@ export default {
     const isRead = method === "GET" || method === "HEAD";
     // Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.
     if (pathname === "/api/spaces") return jsonResponse({ ok: false, error: "disabled" }, 404);
+    if (/^\/(?:buildlog|prompts|vision)(?:\/index\.html|\/|\.md|\.json)?$/i.test(pathname)) {
+      return new Response(method === "HEAD" ? null : "This page has retired. Browse /blog.", {
+        status: 410,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
     if (isRead) {
       if (pathname === "/spaces" || pathname === "/spaces/index.html") {
         return Response.redirect(new URL("/spaces/", url), 308);
@@ -679,14 +681,6 @@ export default {
           return Response.redirect(url, 308);
         }
         return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
-      }
-      // Keep bookmarks to the public excerpts and the original machine-readable links.
-      if (/^\/vision(?:\/index\.html|\/|\.md|\.json)?$/i.test(pathname)) {
-        const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
-        url.pathname = /\.json$/i.test(pathname) ? "/prompts.json" : markdown ? "/prompts.md" : "/prompts";
-        url.searchParams.delete("borrowed");
-        url.searchParams.delete("closed");
-        return new Response(null, { status: 308, headers: { Location: url.href, Vary: "Accept" } });
       }
       // Studio bookmarks open the product choices in Getting started, including Markdown readers.
       if (/^\/studio(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
@@ -1043,10 +1037,6 @@ export default {
             "/directory.md",
             "/download",
             "/download.md",
-            "/buildlog",
-            "/buildlog.md",
-            "/prompts",
-            "/prompts.md",
             "/news",
             "/blog.md",
             ...blogSitemapPaths(),

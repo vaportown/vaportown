@@ -41,9 +41,6 @@ const runsByPath = new Map([
     ['a[href="https://api-docs.deepseek.com/quick_start/pricing"]', "ui"],
   ]],
   ["/workflows/review-a-change", [[".wf-map-label h2", "ui"], [".wf-map-label span", "reading"]]],
-  ["/prompts", [[".pa-detail h2", "ui"], [".pa-detail blockquote", "reading"],
-    [".pa-method dd", "reading"], [".pa-day p", "ui"], [".pa-log blockquote", "reading"],
-    ["#prompt-activity p", "reading"], ["#prompt-activity .pa-meta", "ui"]]],
   ["/vapor-spec", [[".spec-trace figcaption", "ui"], [".spec-trace code", "code"], [".spec-trace li p", "reading"]]],
   ["/vlint", [[".dev-example figcaption", "reading"], [".dev-example output", "reading"], [".guide-links a", "ui"]]],
   ["/vocab/tooltip", [[".vv-term-summary", "reading"], [".vv-anatomy-chip", "reading"], [".vv-anatomy-chip strong", "ui"]]],
@@ -172,7 +169,7 @@ export async function verifySiteTypography(page, origin) {
     ["/compare/cline-windsurf-and-copilot-cli-vs-terminal-agents", ".doc-table.cmp-table"],
     ["/models", ".vt-model-picker .ui-select-trigger"],
     ["/models/deepseek-coding-models-api-pricing", ".doc-table.cmp-table"],
-    ["/buildlog", ".bv-day-card"], ["/prompts", ".pa-page blockquote"], ["/blog", ".vb-title"],
+    ["/blog", ".vb-title"],
     ["/news", ".vn-story"], ["/directory", ".directory-short"], ["/workflows", ".wf-head"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
     ["/account", "h1"], ["/account?enterprise=1", "#account-email"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],
@@ -195,7 +192,7 @@ export async function verifySiteTypography(page, origin) {
   try {
     const mobile = await reader.newPage();
     for (const path of [
-      "/", "/download", "/pricing", "/prompts", "/directory", "/vapor-spec",
+      "/", "/download", "/pricing", "/directory", "/vapor-spec",
       "/models/deepseek-coding-models-api-pricing", "/blog/above-the-harness", "/harness",
       "/compare/cline-windsurf-and-copilot-cli-vs-terminal-agents",
       "/docs/cli-skills-and-mcp-setup", "/docs/clawhub-and-agent-skills-browser-automation", "/privacy",

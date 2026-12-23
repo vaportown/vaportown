@@ -93,7 +93,7 @@ export function LabIndexPage() {
               </div>
               <div>
                 <h2>Session map</h2>
-                <p>Explore 94 sessions from the buildlog. Find related work, compare it by time or branch from an earlier chapter.</p>
+                <p>Explore 94 recorded sessions. Find related work, compare it by time or branch from an earlier chapter.</p>
               </div>
               <Link to="/lab/sessions" className="btn btn-primary">Open Sessions Lab <NerdGlyph name="arrowRight" size="sm" /></Link>
             </article>

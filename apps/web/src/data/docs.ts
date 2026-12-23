@@ -69,7 +69,6 @@ export const DOC_PAGES: readonly DocPage[] = [
           "See how much a session used with [Vapor Trail](/blog/measuring-ai-subscription-subsidies).",
           "[Open Vapor Music](/music) to write a melody and share it as a link.",
           "Explore [developer tools](/developers) for testing interfaces and keeping docs up to date.",
-          "Read [the prompts that built Vapor](/prompts).",
         ],
       },
       {

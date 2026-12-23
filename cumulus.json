@@ -10,10 +10,6 @@
     "apps/web/src/lib/vapor-diagrams/catalog.ts",
     "README.md",
     "skills/vapor/SKILL.md",
-    "apps/web/src/data/prompts.json",
-    "apps/web/src/data/prompt-topics.json",
-    "apps/web/src/components/prompts/*.tsx",
-    "buildlog/mission.json",
     "apps/web/music/docs.html",
     "apps/web/src/data/blog/post-*.tsx",
     "apps/web/src/routes/*Page.tsx",
@@ -28,7 +24,6 @@
     "apps/web/src/data/vocab/design-interaction.ts",
     "apps/web/src/data/vocab/design-comparisons.ts",
     "apps/web/src/data/vocab/design-motion.ts",
-    "packages/domain/src/buildlog-foundations.ts",
     "apps/web/src/routes/VocabPages.tsx",
     "apps/web/src/routes/DeveloperPages.tsx",
     "apps/web/spaces/index.html",
@@ -3533,18 +3528,6 @@
             "start": "pub(crate) fn report_fuel(microfuel: i128) -> f64 {",
             "end": "py::round_to(scaled, 6)"
           }
-        },
-        {
-          "path": "packages/domain/src/buildlog-trail.ts",
-          "line": "export const BUILDLOG_FUEL_UNIT = \"One fuel equals one cent of standard API token usage.\";"
-        },
-        {
-          "path": "packages/domain/src/buildlog-trail.ts",
-          "contains": "microfuel / 1_000_000"
-        },
-        {
-          "path": "apps/web/src/components/buildlog/EssayTrail.tsx",
-          "line": "<p>{BUILDLOG_FUEL_UNIT}</p>"
         }
       ],
       "mentions": [
@@ -25272,7 +25255,7 @@
           "path": "scripts/missions-editorial.mjs",
           "range": {
             "start": "function runVapor(args, stdinText) {",
-            "end": "function buildlogRules(spec, targetCwd, stages) {"
+            "end": "function buildInstructions(spec, targetCwd) {"
           }
         },
         {

@@ -215,25 +215,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/download.md",
   },
-  "/buildlog": {
-    path: "/buildlog",
-    title: "Building Vapor · Engineering activity by day and project",
-    description:
-      "Compare token counts, changed lines, and merged pull requests across Vapor projects. Inspect daily totals and the distribution of work by hour.",
-    ogImage: "/og/vapor-buildlog.png",
-    ogVideo: "/og/vapor-buildlog.mp4",
-    ogAlt: "How we measure the work behind Vapor. Compare token counts, code changes, and pull requests.",
-    markdownHref: "/buildlog.md",
-  },
-  "/prompts": {
-    path: "/prompts",
-    title: "The prompts that built Vapor · The first ten days",
-    description:
-      "Read the first ten days of coding agent prompts behind Vapor, follow excerpts to related commits, and see recent daily prompt counts.",
-    ogImage: "/og/vapor-prompts.png",
-    ogAlt: "The prompts that built Vapor, December 4–13, 2026.",
-    markdownHref: "/prompts.md",
-  },
   "/blog": {
     path: "/blog",
     title: "Engineering blog · Vapor",
@@ -329,7 +310,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/lab/sessions",
     title: "Session map · Vapor Lab",
     description:
-      "Explore 94 sessions from the public buildlog by topic or time. Open the latest change or try a fork from an earlier chapter.",
+      "Explore 94 recorded Vapor sessions by topic or time. Open the latest change or try a fork from an earlier chapter.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab session map",
     noindex: true,

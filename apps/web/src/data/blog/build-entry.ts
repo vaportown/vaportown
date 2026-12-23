@@ -32,7 +32,6 @@ import { CHOICE_GUIDES, formatChoiceMarkdown } from "../model-guides";
 export { reviewNote } from "./provenance";
 export { portableMarkdown } from "../../lib/portable-markdown";
 export { ReadingPage } from "./ReadingPage";
-export { PromptsPage } from "../../routes/PromptsPage";
 export { DirectoryPage } from "../../routes/DirectoryPage";
 export { DownloadPage } from "../../routes/DownloadPage";
 export { PRODUCT_COMPARISONS } from "../product-comparisons";

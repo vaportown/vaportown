@@ -5,7 +5,6 @@
 import { harnessText } from "../../components/HarnessText";
 import { isNewsDataset, renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import news from "../news.generated.json";
-import { promptDayLink } from "../prompt-day-links";
 import { newsBookmarks } from "../../lib/news-bookmarks";
 import { NewsByline } from "../../components/NewsByline";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
@@ -56,18 +55,7 @@ function downloadArticle(path: string, markdown: string) {
   const header = /^# ([^\n]+)\n\n(?:> ([^\n]+)\n\n)?/.exec(source);
   if (!header?.[1]) throw new Error("Missing download title for " + path);
   let body = source.slice(header[0].length);
-  if (path === "/buildlog") {
-    // Keep the archive on the same origin in previews and on the mirror.
-    body = body.replace("](https://vapor.town/prompts)", "](/prompts)");
-    // A link to a day should land on the same date with or without the interactive charts.
-    const headings = new Map<string, string>();
-    body = body.replace(/^### (Day \d+ \((\d{4}-\d{2}-\d{2})\))$/gm, (line, title, date) => {
-      headings.set(title, "day-" + date);
-      const excerpts = promptDayLink(date);
-      return excerpts ? line + "\n\n[" + excerpts.label + "](" + excerpts.href + ")" : line;
-    });
-    return { title: header[1], description: header[2], body, headings };
-  } else if (path === "/vocab" || path.startsWith("/vocab/")) {
+  if (path === "/vocab" || path.startsWith("/vocab/")) {
     // Keep the reader in the HTML glossary. Only the downloaded copy
     // needs a link back to its own interactive example.
     body = body.replace(/ · \[Interactive example\]\(https:\/\/vapor\.town\/vocab\/[a-z0-9/-]+\)/g, "")

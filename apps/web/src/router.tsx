@@ -19,14 +19,6 @@ const AuthPage = lazyWithRetry(
   () => import("./routes/AuthPage").then((m) => ({ default: m.AuthPage })),
   "AuthPage",
 );
-const BuildlogPage = lazyWithRetry(
-  () => import("./routes/BuildlogPage").then((m) => ({ default: m.BuildlogPage })),
-  "BuildlogPage",
-);
-const PromptsPage = lazyWithRetry(
-  () => import("./routes/PromptsPage").then((m) => ({ default: m.PromptsPage })),
-  "PromptsPage",
-);
 const NewsIndexPage = lazyWithRetry(
   () => import("./routes/NewsPage").then((m) => ({ default: m.NewsIndexPage })),
   "NewsIndexPage",
@@ -411,30 +403,15 @@ const updatesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/updates",
   beforeLoad: () => {
-    throw redirect({ to: "/buildlog", replace: true });
+    throw redirect({ to: "/blog", replace: true });
   },
-});
-
-const legacyVisionRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/vision",
-  beforeLoad: ({ location }) => {
-    const hash = location.hash.replace(/^#/, "");
-    throw redirect({ to: "/prompts", ...(hash ? { hash } : {}), replace: true });
-  },
-});
-
-const promptsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/prompts",
-  component: PromptsPage,
 });
 
 const changelogRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/changelog",
   beforeLoad: () => {
-    throw redirect({ to: "/buildlog", replace: true });
+    throw redirect({ to: "/blog", replace: true });
   },
 });
 
@@ -442,12 +419,6 @@ const downloadRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/download",
   component: DownloadPage,
-});
-
-const buildlogRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/buildlog",
-  component: BuildlogPage,
 });
 
 const blogIndexRoute = createRoute({
@@ -700,10 +671,7 @@ const routeTree = rootRoute.addChildren([
   blogSlugRoute,
   newsIndexRoute,
   newsSlugRoute,
-  buildlogRoute,
   updatesRoute,
-  promptsRoute,
-  legacyVisionRoute,
   changelogRoute,
   downloadRoute,
   pricingRoute,

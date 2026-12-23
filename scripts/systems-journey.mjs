@@ -483,7 +483,7 @@ try {
         });
       }
       await page.goto(origin + "/workflows?purpose=Publishing");
-      await page.getByRole("link", {name: "Check the buildlog against the prompts", exact: true}).click();
+      await page.getByRole("link", {name: "Check published copy against source records", exact: true}).click();
       const checks = page.getByRole("heading", { name: "Check the public files" });
       await checks.waitFor();
       await page.getByRole("heading", { name: "Inspect a configured host" }).waitFor();
@@ -496,7 +496,7 @@ try {
       await checkHighlighting(page, 3);
       const examples = await page.locator("pre code").allTextContents();
       assert.deepEqual(examples.map(code => code.trim()), [
-        "npm run buildlog:check\nnpm run prompts:check",
+        "npm run news:check",
         'vapor ask --forum "Did you mean any phone or the iPhone in the test?"',
         "npm run missions:editorial -- status",
       ]);

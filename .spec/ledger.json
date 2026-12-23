@@ -1,10 +1,12 @@
 {
   "names": {
-    "account": 130,
-    "task": 69
+    "account": 124,
+    "task": 63
   },
   "verified": [
     "app.definition.portable",
+    "app.music.project",
+    "app.panel.vocabulary",
     "app.revision.proposal",
     "app.revision.signed",
     "app.revision.update",

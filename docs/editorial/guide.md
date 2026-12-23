@@ -111,7 +111,7 @@ Write the question a table answers. If one column asks how much a plan costs and
 
 Open the built page at phone, tablet, and desktop sizes. Check the width of the column inside the page, including sidebars and margin notes. Read a row aloud from the narrowest view. Each value needs its own heading when the row stacks. Keep words, prices, signs, and percentages intact. Never shrink the type or hide a column to make it fit.
 
-Run the [reading journeys](../engineering/journeys.md#buildlog-articles-and-tools) and inspect the captures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
+Run the [reading journeys](../engineering/journeys.md#articles-and-tools) and inspect the captures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
 
 Copy a command from the narrowest view and compare it with the one you ran. A wrapped line can look like a second command. Keep both hyphens with the option name. Use a shell code block for commands the reader will run. Inspect longer prompts and source examples on a phone. A continuation line should be distinguishable from a new command, and copying should preserve indentation.
 

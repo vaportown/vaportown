@@ -105,12 +105,6 @@ it("canonicalizes page names and serves the ocean page only for missing document
     ["/Studio/", "/docs/getting-started"],
     ["/studio/index.html", "/docs/getting-started"],
     ["/studio.md", "/docs/getting-started.md"],
-    ["/vision?borrowed=1&closed=2&from=bookmark", "/prompts?from=bookmark"],
-    ["/vision/", "/prompts"],
-    ["/Vision/index.html", "/prompts"],
-    ["/vision.md", "/prompts.md"],
-    ["/vision.json", "/prompts.json"],
-    ["/PrOmPtS", "/prompts"],
     ["/VoCaB/CuRsOr", "/vocab/cursor"],
     ["/NeWs", "/news"],
     ["/NeWs/GpT-6-3-AsTrA-LaUnCh", "/news/gpt-6-3-astra-launch"],
@@ -126,12 +120,19 @@ it("canonicalizes page names and serves the ocean page only for missing document
   const savedGuide = await worker.fetch(new Request(origin + "/studio", { method: "HEAD", headers: { Accept: "text/markdown" } }), env);
   assert.equal(savedGuide.headers.get("location"), origin + "/docs/getting-started.md");
   assert.equal(await savedGuide.text(), "");
-  for (const path of ["/vision", "/vision.json"]) {
-    const response = await worker.fetch(new Request(origin + path, { method: "HEAD", headers: { Accept: "text/markdown" } }), env);
-    assert.equal(response.status, 308);
-    assert.equal(response.headers.get("location"), origin + (path.endsWith(".json") ? "/prompts.json" : "/prompts.md"));
-    assert.equal(response.headers.get("vary"), "Accept");
-    assert.equal(await response.text(), "");
+  for (const path of [
+    "/buildlog", "/buildlog/", "/Buildlog/index.html", "/buildlog.md", "/buildlog.json",
+    "/prompts", "/prompts/", "/PrOmPtS", "/prompts/index.html", "/prompts.md", "/prompts.json",
+    "/vision", "/vision/", "/Vision/index.html", "/vision.md", "/vision.json", "/vision?borrowed=1&closed=2",
+  ]) {
+    const response = await worker.fetch(new Request(origin + path), env);
+    assert.equal(response.status, 410, path);
+    assert.equal(response.headers.get("location"), null, path);
+    assert.match(await response.text(), /Browse \/blog/);
+    const head = await worker.fetch(new Request(origin + path, { method: "HEAD", headers: { Accept: "text/markdown" } }), env);
+    assert.equal(head.status, 410, "HEAD " + path);
+    assert.equal(head.headers.get("location"), null, "HEAD " + path);
+    assert.equal(await head.text(), "");
   }
 
   for (const path of ["/Missing-Page", "/docs/absent", "/News/Absent-Slug", "/404"]) {
@@ -340,7 +341,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         assert.equal(md.status, 200);
         assert.match(md.headers.get("content-type") ?? "", /text\/markdown/);
         const body = await md.text();
-        assert.match(body, /guide after each release|review a change|compare items in a batch|check the buildlog against the prompts/i);
+        assert.match(body, /guide after each release|review a change|compare items in a batch|check published copy against source records/i);
         if (path === "/workflows") assert.ok(body.includes(WORK.workflow));
         assert.ok(!sitemapXml.includes(`<loc>https://vapor.town${path}.md</loc>`));
         assert.equal(md.headers.get("link"), `<https://vapor.town${path}>; rel="canonical"`);
@@ -375,6 +376,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.doesNotMatch(sitemapXml, /<loc>https:\/\/vapor\.town\/studio(?:\.md)?<\/loc>/);
+      assert.doesNotMatch(sitemapXml, /<loc>https:\/\/vapor\.town\/(?:buildlog|prompts|vision)(?:<|\/|\.)/);
       for (const route of ["/developers", "/cumulus", "/vapor-spec", "/vlint"]) {
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}</loc>`));
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}.md</loc>`));

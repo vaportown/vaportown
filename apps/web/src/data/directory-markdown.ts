@@ -92,18 +92,6 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     summary: "Download the Mac app or install the CLI on macOS or Linux.",
   },
   {
-    path: "/buildlog",
-    mdPath: "/buildlog.md",
-    label: "Vapor build log",
-    summary: "Compare daily token counts, code changes, and pull requests across projects.",
-  },
-  {
-    path: "/prompts",
-    mdPath: "/prompts.md",
-    label: "The prompts that built Vapor",
-    summary: "Read excerpts from the first ten days and follow each to a related commit.",
-  },
-  {
     path: "/news",
     mdPath: "/news.md",
     label: "Vapor News",

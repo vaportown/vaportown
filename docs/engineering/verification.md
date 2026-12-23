@@ -20,6 +20,6 @@ Reserve Lean 4 for small, stable algebraic, monetary, or security rules. Use `np
 
 ## Editorial commands
 
-Run `npm run buildlog:check` and `npm run prompts:check` on the public files. After editing a source, regenerate its files with `npm run buildlog:build` or `npm run prompts:build` and check again. Read the [buildlog procedure](../../buildlog/EDITORIAL.md) before a refresh. Only the buildlog sync needs access to local records.
+Run `npm run news:check` on the public News files. After editing a source, regenerate its files with `npm run news:build` and check again. Read the [News procedure](../../news/EDITORIAL.md) before a refresh.
 
-Use `npm run missions:editorial -- status` to inspect the buildlog and News briefs on a configured host. The [setup procedure](../../buildlog/EDITORIAL.md#inspect-an-editorial-mission) can change both briefs. It is separate from building or verifying the public pages.
+Use `npm run missions:editorial -- status` to inspect the News brief on a configured host. It is separate from building or verifying the public pages.
