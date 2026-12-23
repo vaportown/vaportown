@@ -11,7 +11,7 @@ const steps = [
   [ran('npm test upload', '1 failed, 41 passed'), 'Allows routine requests'],
   [ran('rm <span class="whole">-r fixtures</span>', '214 files deleted'), 'Asks you about the rest'],
   ['<div class="did">The upload test passes.</div>', '', 'extra'],
-  ['<div class="ask">&gt; Vapor <span class="whole">follow-up:</span> <span class="whole">run all tests.</span></div>', 'Continues unfinished work'],
+  ['<div class="ask"><span class="whole">&gt; Vapor follow-up:</span> <span class="whole">run all tests.</span></div>', 'Continues unfinished work'],
   [ran('npm test', 'Running…')],
 ];
 const does = (words = '', more = '') => `<div class="does ${more}">${words}</div>`;
@@ -28,7 +28,7 @@ ${steps.map(([line, words, more = ''], i) => `<div class="client ${i === steps.l
 </div>
 ${others.map((one) => `<div class="pane more"><div class="title">${mark(one.state)}<b>${one.title}</b></div><div class="client"><b>${one.client}</b> <span>${one.model}</span><div class="doing">${one.doing}</div></div>${login(one)}</div>`).join('\n')}
 <div class="pane all">${named('Vapor’s screen')}
-<div class="prompt">Add a dark mode</div><div class="enter">Enter <span class="whole">starts an agent</span> in a new pane</div>
+<div class="prompt">Add a dark mode</div><div class="enter">Enter <span class="whole">starts an agent</span> <span class="whole">in a new pane</span></div>
 <div class="need"><div class="row">${mark('asks')}<b>${others[0].title}</b></div><div class="wants">Run rotate-keys.sh</div><div class="answers"><span>Allow once</span><span>Reject</span><span>Later</span></div></div>
 <div class="list">${sessions.map((one) => `<div class="row">${mark(one.state)}<b>${one.title}</b><span>${one.word}</span></div>`).join('')}</div>
 <div class="mission"><div class="row"><b>Mission: ship version 2.4</b></div><div class="wants">Its manager started two agents.</div></div>
@@ -60,7 +60,7 @@ export const paneStyles = `
 
 /** The same picture with less room: the notes take two lines, and on a phone Vapor's screen keeps its list only. */
 export const paneSmaller = `
-@container (max-width: 1129px) {
+@container (max-width: 1179px) {
   .bar { height: 36px; } .panes { grid-template-columns: repeat(3, minmax(0, 1fr)) 290px; } .main { grid-template-columns: minmax(0, 1fr) 204px; padding: 14px 10px 14px 20px; } .sum { margin-bottom: 11px; } .does { padding-block: 4px; }
   .client { padding-block: 4px; } .client.first { padding-top: 10px; } .client.last { padding-bottom: 12px; } .extra { display: none; } .foot-of, .foot-of + .does { padding-top: 12px; }
   .more { padding: 12px 13px; } .more .client { margin: 8px 0; padding-block: 6px; }

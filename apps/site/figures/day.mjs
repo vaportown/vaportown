@@ -53,7 +53,7 @@ export const dayStyles = `
 .hop::before, .hop::after { content: ''; position: absolute; box-sizing: border-box; height: calc(50% + .5px); width: 16px; border: solid var(--hue); } .hop::before { left: -3px; width: 19px; top: 0; border-width: 4px 4px 0 0; border-top-right-radius: 12px; } .hop::after { right: 0; bottom: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 12px; }`;
 
 export const daySmaller = `
-@container (max-width: 1129px) {
+@container (max-width: 1179px) {
   .day { --full: 42px; --row: 66px; padding: 14px 16px 10px; } .login.idle { --row: 46px; } .hours, .login { grid-template-columns: 128px minmax(0, 1fr) 154px; } .called span { max-width: 100px; line-height: 17px; } .says { padding-left: 14px; }
 }
 @container (max-width: 860px) {
