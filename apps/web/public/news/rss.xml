@@ -6,7 +6,7 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 07:42:44 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 08:46:29 GMT</lastBuildDate>
     <item>
       <title>Nu HTML Checker patches the flaw behind the W3C breach</title>
       <link>https://vapor.town/news/w3c-validator-nu-html-checker-security-update</link>

@@ -950,8 +950,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Production run 51227699563 confirmed the edition at 02:25:41.364 UTC on December 23, 2026. Verified four publication times and six revision times. Two later revisions have a date pending deployment. Checked Aurora’s December 23 installer warnings, the M5 Ultra restart and the M3 Ultra code inspection. Distinguished the pause on KDE installations from the withdrawn advice to delay Fedora KDE updates. Verified the GNOME and USB exceptions, Fedora 44 and 45 coverage, and the headphone restart requirement. Checked the two Naimer Keyboard 1.0.27 fixes, the three-letter threshold in 1.0.28, and the long-line exception against the tagged sources. Independent review covered 67 primary citations. Verified all 76 citations, four examples, three bookmarks, 84 article views, 64 rejected responses, both changed previews, and the dates in HTML, Markdown, JSON, RSS, and the sitemap.",
-    "fingerprint": "030c982f6a00f4b06a3957b1bbcba3243cfe45bfe72488dd88dcf2ddcfd41f05"
+    "evidence": "Production run 51289790309 confirmed that the Aurora and Naimer revisions went live on December 23, 2026 at 08:46:29.855 UTC. Matched the receipt to the deployed commit and 185 live responses. Both articles keep their first publication times. Independent reviewers checked the two revision times against the receipt and retained the approved text and sources. Verified all 44 sets of dates in HTML, Markdown, JSON, RSS and the sitemap. The four rendered review passages were the two bylines before and after the edit. RSS publication dates and all 45 preview images stayed the same. Checked 76 citations, four public examples, 84 article views and three bookmarks on narrow and wide screens. All 64 altered responses failed verification.",
+    "fingerprint": "0bd5bdec645b0787310a7d0ad29a17ea32fc725815ba5d6d1f35d064551ba66a"
   },
   "news.recovery": {
     "assessment": "supported",
