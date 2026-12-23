@@ -71,7 +71,7 @@ vapor update --rollback
 vapor daemon restart --force
 ```
 
-Your data stays in place. Your missions are paused, and 0.7 doesn’t show the ones that you made in 0.8.
+Your data stays in place, and Vapor stays on 0.7 until you run `vapor update`. Your missions are paused, and 0.7 doesn’t show the ones that you made in 0.8.
 
 ## Before you delete the Mac app {#mac-app}
 
