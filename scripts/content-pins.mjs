@@ -36,7 +36,7 @@ export const pins = {
   vapor: { tag: "v0.7.44", commit: "05fb627e9205c6ab5ae740d18a87c9f583998531" },
 };
 export const sourceRepos = { "music-guide": "vapor-music", music: "vapor-music", vapor: "vapor" };
-export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
+const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
 export function verifyRelease({ commit, tag, version }) {
   assert.match(commit, /^[0-9a-f]{40}$/);
@@ -55,12 +55,8 @@ const git = (cwd, ...args) => run("git", ["-c", "http.followRedirects=false", ..
   },
 });
 
-export function literalSourcePath(file) {
-  return typeof file === "string" && (/^\w[\w.-]*(?:\/\w[\w.-]*)*$/.test(file)
-    || /^(?:\w[\w.-]*\/)*\w+(?:\+\w+)+\.swift$/.test(file)
-    || file === ".spec/index.json" || file === ".spec/lock.json"
-    || /^\.github\/workflows\/\w[\w.-]*\.ya?ml$/.test(file));
-}
+// No option, glob, hidden file, or parent folder.
+const literalSourcePath = (file) => /^\w[\w.-]*(?:\/\w[\w.-]*)*$/.test(file);
 
 const sourcePathBudget = 16 * 1024;
 // A regular blob in ls-tree -z has a six-digit mode, type, full SHA-1,
@@ -95,38 +91,26 @@ export function verifyReviewNames(claims = registry.claims, cases = read("cumulu
   }
 }
 
-export async function checkout(dir, alias, pin, claims = registry.claims) {
+export async function checkout(dir, alias, { tag, commit }, claims = registry.claims) {
   const files = sourceFiles(alias, claims);
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  if (tag !== undefined) assert.match(tag, releaseTag);
   const path = join(dir, alias);
+  const ref = tag === undefined ? commit : "refs/tags/" + tag;
   await git(dir, "init", "--quiet", "--template=", path);
   await git(path, "remote", "add", "origin", "https://github.com/vaportown/" + sourceRepos[alias] + ".git");
   await git(path, "sparse-checkout", "set", "--no-cone", "--", ...files.map((name) => "/" + name));
-
-  // A changed guide compares both revisions twice, first as text and then
-  // with Cumulus. Reuse verified commits from this sparse checkout only.
-  const verified = new Set();
-  async function select({ tag, commit }) {
-    assert.match(commit, /^[0-9a-f]{40}$/);
-    if (tag === undefined && verified.has(commit)) {
-      await git(path, "checkout", "--quiet", "--detach", commit);
-      return;
-    }
-    if (tag !== undefined) assert.match(tag, releaseTag);
-    const ref = tag === undefined ? commit : "refs/tags/" + tag;
-    await git(path, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", ref);
-    const actual = (await git(path, "rev-parse", "FETCH_HEAD^{commit}")).stdout.trim();
-    assert.equal(actual, commit, alias + ": unexpected source for " + ref);
-    const entries = (await git(path, "ls-tree", "-z", commit, "--", ...files)).stdout;
-    assert.ok(Buffer.byteLength(entries) <= sourcePathBudget, alias + " exceeds the Git tree output budget of 16 KiB");
-    for (const entry of entries.split("\0").filter(Boolean)) {
-      assert.match(entry, /^100(?:644|755) blob [0-9a-f]{40}\t/);
-      assert.ok(files.includes(entry.split("\t")[1]));
-    }
-    await git(path, "checkout", "--quiet", "--detach", commit);
-    verified.add(commit);
+  await git(path, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", ref);
+  const actual = (await git(path, "rev-parse", "FETCH_HEAD^{commit}")).stdout.trim();
+  assert.equal(actual, commit, alias + ": unexpected source for " + ref);
+  const entries = (await git(path, "ls-tree", "-z", commit, "--", ...files)).stdout;
+  assert.ok(Buffer.byteLength(entries) <= sourcePathBudget, alias + " exceeds the Git tree output budget of 16 KiB");
+  for (const entry of entries.split("\0").filter(Boolean)) {
+    assert.match(entry, /^100(?:644|755) blob [0-9a-f]{40}\t/);
+    assert.ok(files.includes(entry.split("\t")[1]));
   }
-  await select(pin);
-  return { path, select };
+  await git(path, "checkout", "--quiet", "--detach", commit);
+  return path;
 }
 
 // Wait for every checkout to settle before removing the shared directory.
@@ -138,10 +122,7 @@ export async function withPinnedSources(binary, handle, selectedAlias) {
   const version = await verifyPinnedBinary(binary);
   const dir = mkdtempSync(join(tmpdir(), "vapor-content-"));
   try {
-    const jobs = await Promise.allSettled(sources.map(async ([alias, pin]) => {
-      const { path } = await checkout(dir, alias, pin);
-      return [alias, path];
-    }));
+    const jobs = await Promise.allSettled(sources.map(async ([alias, pin]) => [alias, await checkout(dir, alias, pin)]));
     const repos = Object.fromEntries(jobs.map((job) => {
       if (job.status === "rejected") throw job.reason;
       return job.value;

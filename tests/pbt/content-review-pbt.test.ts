@@ -10,7 +10,9 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, previewRows, passages, serialize, sitemapFiles, verifyPublishedRegistry } from "../../scripts/content-review.mjs";
 import { CUMULUS_VERSION } from "../../scripts/content-binary.mjs";
-import { cumulusRelease, verifyRelease, verifyReviewNames } from "../../scripts/content-pins.mjs";
+import {
+  checkout, cumulusRelease, musicTag, pins, registry, sourceFiles, sourceRepos, verifyRelease, verifyReviewNames,
+} from "../../scripts/content-pins.mjs";
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
 import { musicReferences } from "../../scripts/content-music.mjs";
 
@@ -321,6 +323,36 @@ it("preserves inert examples, line addresses, and single-passage contexts throug
       assert.ok(row.text.trim());
     }
   }));
+});
+
+it("fetches only literal paths of a fixed commit, within the path budget", async () => {
+  assert.deepEqual(Object.keys(pins).sort(), Object.keys(sourceRepos).sort());
+  for (const alias of Object.keys(pins)) assert.ok(sourceFiles(alias, registry.claims).length);
+  const claims = (paths: string[]) => ({
+    guide: { sources: paths.map((path) => ({ repository: "music", path })) },
+    other: { sources: [{ repository: "vapor", path: "unrelated.rs" }] },
+  });
+  for (const path of ["../root", "a/../b", "*", "a/[0]", ".git/config", "a/.git", "-option", "x//y", "/a", "a/", "a b", "a\n", ""]) {
+    await assert.rejects(checkout("unused", "music", pins.music, claims([path])), /literal source path/, path);
+  }
+  for (const pin of [{ commit: "main" }, { commit: "--help" }, { commit: "a".repeat(39) }, ...["main", "v1.2.3-rc1", "v1.2.3^{}", "v1.2.3\n"].map((tag) => ({ ...pins.music, tag }))]) {
+    await assert.rejects(checkout("unused", "music", pin, claims(["README.md"])), { code: "ERR_ASSERTION" }, JSON.stringify(pin));
+  }
+  assert.throws(() => sourceFiles("toString", registry.claims), /Unknown source repository/);
+  fc.assert(fc.property(fc.array(fc.integer({ min: 1, max: 240 }), { minLength: 1, maxLength: 180 }), (widths) => {
+    const paths = widths.map((width, i) => `src/${i}/${"a".repeat(width)}`);
+    const tree = paths.map((path) => `100755 blob ${"f".repeat(40)}\t${path}\0`).join("");
+    if (tree.length <= 16 * 1024) assert.deepEqual(sourceFiles("music", claims([...paths, ...paths])), paths);
+    else assert.throws(() => sourceFiles("music", claims(paths)), /path budget/);
+  }));
+});
+
+it("takes the Music release from the address of the installed package", () => {
+  const url = "https://github.com/vaportown/vapor-music/releases/download/v2.9.1/vapor-music-2.9.1.tgz";
+  assert.equal(musicTag(url), "v2.9.1");
+  for (const bad of [url.replace("vapor-music/", "other/"), url.replace("/v2.", "/v3."), url + "?query", url + "\n"]) {
+    assert.throws(() => musicTag(bad), /Vapor Music release/);
+  }
 });
 
 it("accepts only the signed release and commit of the Cumulus that CI installs", () => {
