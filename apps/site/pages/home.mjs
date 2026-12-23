@@ -2,18 +2,17 @@
 import { readFile } from 'node:fs/promises';
 import { code } from '../layout.mjs';
 import { terminals } from '../terminal.mjs';
+import { day, dayMoves, dayScript, daySmaller, dayStyles } from '../figures/day.mjs';
+import { pane, paneSmaller, paneStyles } from '../figures/pane.mjs';
+import { hues, marks } from '../figures/work.mjs';
 
 const capture = (columns, theme) => readFile(new URL(`../terminal/${columns}-${theme}.ansi`, import.meta.url), 'utf8');
 const screens = terminals(await Promise.all([40, 80, 150].map((columns) => Promise.all([capture(columns, 'light'), capture(columns, 'dark')]))));
 
-// In the order of the screen, from top to bottom.
-const PARTS = [
-  ['Start an agent from the prompt', 'Pick a Claude, Codex, Antigravity, or OpenCode model and press Enter. The agent gets its own pane, and you stay at the prompt.'],
-  ['Answer the agent that needs you', 'Questions and permission requests line up under your prompt. Answer one, and the next takes its place.'],
-  ['Find work by what happened in it', 'Search your agents’ work by title or summary. Enter goes to the pane, or opens it again if you closed it.'],
-  ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
-  ['See when your usage runs out', 'One line says when your subscriptions will be empty, or how much would expire unused. New agents start on the one that resets first.'],
-  ['Choose what Vapor does by itself', 'It claims free resets, allows routine requests, continues unfinished work, switches logins at a limit, and summarizes sessions. You can turn each off.'],
+// What the figures don't say.
+const REST = [
+  '<b>Give long work to a mission.</b> Add @mission to a prompt, and a manager starts agents and checks their work until it is done.',
+  '<b>Turn off what you don’t want.</b> Approvals, follow-ups, summaries, switches, and free resets each have a setting.',
 ];
 
 const styles = `
@@ -34,13 +33,18 @@ figure { margin: 48px 0 0; }
   .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 560px; }
   .open .middle { display: none; } .open .large { display: block; padding: 16px 24px; font-size: calc((100cqi - 50px) / 90); line-height: 1.25; }
 }
-.parts section { align-items: start; padding: 22px 0 24px; border-top: 1px solid var(--line); } .parts h2 { font-size: 17px; line-height: 1.5; letter-spacing: -.02em; } .parts p { color: var(--soft); }
+.tell { ${hues} --tint: light-dark(#e6e3da, #2a2925); --own: light-dark(#ffffff, #0f0f0e); --asks: light-dark(#d63031, #dc4f50); padding-bottom: 84px; }
+.say { margin-bottom: 30px; align-items: last baseline; } .say h2 { font-size: 30px; line-height: 1.2; letter-spacing: -.035em; } .say p { font-size: 17px; line-height: 1.5; color: var(--soft); }
+${marks}${paneStyles}${dayStyles}${dayMoves}${paneSmaller}${daySmaller}
+.rest { align-items: start; padding-top: 22px; border-top: 1px solid var(--line); } .rest p { color: var(--soft); } .rest b { color: var(--ink); }
 @container (max-width: 860px) {
   .open .two { display: block; } #install { max-width: 508px; margin-top: 22px; }
+  .tell { padding-bottom: 60px; } .say { margin-bottom: 24px; } .say h2 { font-size: 26px; } .say p { font-size: 16px; }
 }
 @container (max-width: 620px) {
   .open h1 { font-size: calc(100cqi / 12.45); line-height: 1.16; margin-bottom: 18px; }
-  .two { display: block; } .parts p { margin-top: 4px; }
+  .two { display: block; } .tell { padding-bottom: 48px; } .say { margin-bottom: 18px; } .say h2 { font-size: 24px; } .say p { margin-top: 8px; }
+  .rest { padding-top: 18px; } .rest p + p { margin-top: 12px; }
   figure { margin-top: 36px; }
   .open .middle { display: none; } .open .small { display: block; padding: 14px 8px; font-size: min(16px, (100cqi - 18px) / 24); line-height: 1.45; }
 }
@@ -51,7 +55,7 @@ figure { margin: 48px 0 0; }
 @container (max-width: 338px) {
   #install pre { flex-wrap: wrap; padding: 10px 12px 12px; font-size: min(14px, (100cqi - 27px) / 20.4); } #install code { flex-basis: 100%; } #install button { flex: 1; }
 }
-@media (max-width: 760px) { .open { padding: 108px 0 68px; } .parts section { padding: 18px 0 20px; } }
+@media (max-width: 760px) { .open { padding: 108px 0 68px; } }
 ${screens.css}`;
 
 export default {
@@ -70,7 +74,12 @@ export default {
 ${['small', 'middle', 'large'].map((size, i) => `<pre class="screen ${size}">${screens.html[i]}</pre>`).join('\n')}
 </figure>
 </div></section>
-<div class="page parts">
-${PARTS.map(([title, text]) => `<section class="two"><h2>${title}</h2><p>${text}</p></section>`).join('\n')}
-</div>`,
+<section class="page tell"><div class="two say"><h2>Vapor wraps the agents you already use</h2><p>Claude Code stays Claude Code, in a pane of the Rex terminal. One screen lists all your agents.</p></div>
+${pane}</section>
+<section class="page tell"><div class="two say"><h2>All your subscriptions work as one</h2><p>When one runs out, its agents go on with the next. If no login of their client has room, another client takes over.</p></div>
+${day}
+${dayScript}</section>
+<div class="page"><div class="two rest">
+${REST.map((text) => `<p>${text}</p>`).join('\n')}
+</div></div>`,
 };
