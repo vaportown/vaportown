@@ -20,6 +20,8 @@ export type TelemetryPropRule =
   | { readonly kind: "enum"; readonly values: readonly string[] }
   /** A short lowercase name such as a subcommand or feature: [a-z0-9_-]{1,32}. Never free text. */
   | { readonly kind: "name" }
+  /** A command and at most one subcommand from the program's own list, such as `harness add`. Never an argument. */
+  | { readonly kind: "command" }
   /** A build identifier: [0-9A-Za-z.+-]{1,40}. */
   | { readonly kind: "build" }
   /** A version such as 0.8.0 or 0.8.0-beta.1. */
@@ -110,7 +112,7 @@ const NATIVE_CLIENT: TelemetryClient = {
     app_daily_active: { props: {} },
     command_run: {
       props: {
-        command: NAME,
+        command: { kind: "command" },
         exit_class: enumOf("ok", "user_error", "error", "panic"),
         duration_bucket: enumOf("<1s", "1-10s", "10-60s", ">60s"),
       },

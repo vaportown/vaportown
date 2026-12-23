@@ -316,6 +316,15 @@ describe("telemetry proxy sanitizer", () => {
   it("rejects names with dots, colons, or capitals", () => {
     for (const bad of ["pool.import", "a:b", "Pool", "x".repeat(33), ""]) assert.equal(sanitizeValue({ kind: "name" }, bad), undefined, bad);
     assert.equal(sanitizeValue({ kind: "name" }, "pool_import-2"), "pool_import-2");
+    for (const bad of ["harness  ls", "harness ls all", " harness", "harness ", "harness Ana", "harness /src", "harness\nls", "x".repeat(33) + " ls"]) {
+      assert.equal(sanitizeValue({ kind: "command" }, bad), undefined, bad);
+    }
+    for (const command of ["doctor", "harness claim-reset"]) {
+      const event = sanitizeEvent({
+        event: "command_run", distinct_id: "123e4567-e89b-42d3-a456-426614174000", properties: { app: "vapor-cli", command },
+      }, 0);
+      assert.equal(event?.properties.command, command);
+    }
     assert.equal(sanitizeValue({ kind: "build" }, "0.8.0+abc.1"), "0.8.0+abc.1");
   });
 
