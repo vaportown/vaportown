@@ -2,18 +2,16 @@
 import { readFile } from 'node:fs/promises';
 import { code } from '../layout.mjs';
 import { terminals } from '../terminal.mjs';
+import { figures, styles as drawn } from '../figures/figures.mjs';
 
 const capture = (columns, theme) => readFile(new URL(`../terminal/${columns}-${theme}.ansi`, import.meta.url), 'utf8');
 const screens = terminals(await Promise.all([40, 80, 150].map((columns) => Promise.all([capture(columns, 'light'), capture(columns, 'dark')]))));
 
-// In the order of the screen, from top to bottom.
+// What the figures don't show.
 const PARTS = [
-  ['Start an agent from the prompt', 'Pick a Claude, Codex, Antigravity, or OpenCode model and press Enter. The agent gets its own pane, and you stay at the prompt.'],
-  ['Answer the agent that needs you', 'Questions and permission requests line up under your prompt. Answer one, and the next takes its place.'],
-  ['Find work by what happened in it', 'Search your agents’ work by title or summary. Enter goes to the pane, or opens it again if you closed it.'],
-  ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It picks models, starts agents, and checks their work until you stop it.'],
-  ['See when your usage runs out', 'One line says when your subscriptions will be empty, or how much would expire unused. New agents start on the one that resets first.'],
-  ['Choose what Vapor does by itself', 'It claims free resets, allows routine requests, continues unfinished work, switches logins at a limit, and summarizes sessions. You can turn each off.'],
+  ['Hand long work to a mission', 'Add @mission to a prompt, and a manager takes over. It starts agents and checks their work until you stop it.'],
+  ['Find work by what happened in it', 'Search the titles and summaries of all your agents. Enter goes to the pane, or opens it again if you closed it.'],
+  ['Turn off what you don’t want', 'Allowing requests, finishing work, claiming resets, switching logins, and writing summaries are settings, one for each.'],
 ];
 
 const styles = `
@@ -34,13 +32,13 @@ figure { margin: 48px 0 0; }
   .two { grid-template-columns: minmax(0, 1fr) 508px; } .sub { max-width: 560px; }
   .open .middle { display: none; } .open .large { display: block; padding: 16px 24px; font-size: calc((100cqi - 50px) / 90); line-height: 1.25; }
 }
-.parts section { align-items: start; padding: 22px 0 24px; border-top: 1px solid var(--line); } .parts h2 { font-size: 17px; line-height: 1.5; letter-spacing: -.02em; } .parts p { color: var(--soft); }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 88px; } .parts section { padding-top: 20px; border-top: 1px solid var(--line); } .parts h2 { font-size: 17px; line-height: 1.5; letter-spacing: -.02em; } .parts p { margin-top: 4px; color: var(--soft); }
 @container (max-width: 860px) {
   .open .two { display: block; } #install { max-width: 508px; margin-top: 22px; }
 }
 @container (max-width: 620px) {
   .open h1 { font-size: calc(100cqi / 12.45); line-height: 1.16; margin-bottom: 18px; }
-  .two { display: block; } .parts p { margin-top: 4px; }
+  .two { display: block; }
   figure { margin-top: 36px; }
   .open .middle { display: none; } .open .small { display: block; padding: 14px 8px; font-size: min(16px, (100cqi - 18px) / 24); line-height: 1.45; }
 }
@@ -51,8 +49,9 @@ figure { margin: 48px 0 0; }
 @container (max-width: 338px) {
   #install pre { flex-wrap: wrap; padding: 10px 12px 12px; font-size: min(14px, (100cqi - 27px) / 20.4); } #install code { flex-basis: 100%; } #install button { flex: 1; }
 }
-@media (max-width: 760px) { .open { padding: 108px 0 68px; } .parts section { padding: 18px 0 20px; } }
-${screens.css}`;
+@media (max-width: 900px) { .parts { display: block; margin-top: 64px; } .parts section { padding: 16px 0 18px; } }
+@media (max-width: 760px) { .open { padding: 108px 0 68px; } }
+${screens.css}${drawn}`;
 
 export default {
   path: '/',
@@ -63,14 +62,17 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, and Antigravity from one prompt</h1>
-<div class="two"><p class="sub">Vapor is one screen for all your coding agents. You see which ones wait for you, and answer from there. When one subscription runs out, the work goes on with the next.</p>
+<div class="two"><p class="sub">Vapor is one screen in the Rex terminal for all your coding agents. You see which ones wait for you, and answer from there. When one subscription runs out, the work goes on with the next.</p>
 <div id="install">${code('curl -fsSL https://vapor.town/install.sh | sh')}
 <p class="note">Free, source-available. Needs the <a href="https://www.superlogical.com/rex/">Rex</a> terminal on Apple silicon or Linux.</p></div></div>
 <figure role="img" aria-label="Vapor’s screen in Rex with made-up work: the prompt, a request and its answers, and how much of each subscription is left">
 ${['small', 'middle', 'large'].map((size, i) => `<pre class="screen ${size}">${screens.html[i]}</pre>`).join('\n')}
 </figure>
 </div></section>
+<div class="page">
+${figures}
+</div>
 <div class="page parts">
-${PARTS.map(([title, text]) => `<section class="two"><h2>${title}</h2><p>${text}</p></section>`).join('\n')}
+${PARTS.map(([title, text]) => `<section><h2>${title}</h2><p>${text}</p></section>`).join('\n')}
 </div>`,
 };
