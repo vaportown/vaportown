@@ -126,7 +126,7 @@ If you said yes to Cmd+J, it opens Vapor from any pane in Rex. To add it later, 
 When an agent needs you, its request appears under the prompt with the answers you can send:
 
 ```text
-Rotate the signing keys            4m
+◆ Rotate the signing keys          4m
 Run ./scripts/rotate-keys.sh --env
     staging --dry-run
 
