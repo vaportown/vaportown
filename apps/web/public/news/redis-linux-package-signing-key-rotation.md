@@ -4,7 +4,7 @@
 
 - Canonical URL: https://vapor.town/news/redis-linux-package-signing-key-rotation
 - By [Vapor News](https://vapor.town/news#reporting)
-- Published: 2026-12-17T05:18:59.643Z (Updated 2026-12-23)
+- Published: 2026-12-17T05:18:59.643Z (Updated 2026-12-23T02:25:41.364Z)
 - Discovery channels: Hacker News
 - Reading time: 2 min
 

@@ -36,6 +36,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-22",
     "updatedAt": "2026-12-22",
+    "publishedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Nu HTML Checker",
     "readingMinutes": 1,
     "channels": [
@@ -59,6 +60,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-22",
     "updatedAt": "2026-12-22",
+    "publishedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Claude structured outputs",
     "readingMinutes": 1,
     "channels": [
@@ -82,6 +84,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "isSerendipity": false,
     "publishedAt": "2026-12-22",
     "updatedAt": "2026-12-22",
+    "publishedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "OpenWrt",
     "readingMinutes": 1,
     "channels": [
@@ -100,11 +103,12 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "title": "Aurora Silicon urges a GNOME update even on fresh installs",
     "dek": "The Linux beta runs alongside macOS. The updates also change how Macs sleep with a USB drive in use, but some docks still put open files at risk.",
     "seoDescription": "Aurora Silicon recommends updating GNOME even after a fresh Beta 3 install. See when to eject USB drives before putting your Mac to sleep.",
-    "directAnswer": "If you use GNOME on Aurora Silicon’s Linux beta, install the security update even on a fresh Beta 3 installation. The warning excludes KDE, Omarchy, and Minimal setups without GNOME.",
+    "directAnswer": "On Aurora Silicon’s Linux beta, install the GNOME security update even on a fresh Beta 3 installation. This warning excludes KDE, Omarchy, and Minimal installations without GNOME.",
     "pillar": "serendipity",
     "isSerendipity": true,
     "publishedAt": "2026-12-22",
-    "updatedAt": "2026-12-22",
+    "updatedAt": "2026-12-23",
+    "publishedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Aurora Silicon",
     "readingMinutes": 2,
     "channels": [
@@ -115,7 +119,8 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
       "https://github.com/aurora-silicon/aurora-installer/releases/tag/v0.2.0-beta.3",
       "https://aurorasilicon.org/blog/aurora-beta",
       "https://github.com/aurora-silicon/hardware-validation",
-      "https://github.com/aurora-silicon/linux/pull/7566"
+      "https://github.com/aurora-silicon/linux/pull/7566",
+      "https://github.com/aurora-silicon/alarm-aurora/pull/981"
     ]
   },
   {
@@ -204,6 +209,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-21",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-22T04:24:54.296Z",
+    "updatedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Antigravity Mobile",
     "readingMinutes": 1,
     "channels": [
@@ -286,13 +292,14 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "citationUrls": [
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.19",
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.16",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/README.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/TYPING.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/PRIVACY.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/docs/INSTALL.md",
-      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.25/scripts/naimer-keyboard",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/README.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/TYPING.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/PRIVACY.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/docs/INSTALL.md",
+      "https://github.com/jackn11/naimer-keyboard/blob/v1.0.28/scripts/naimer-keyboard",
       "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.21",
-      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.25"
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.27",
+      "https://github.com/jackn11/naimer-keyboard/releases/tag/v1.0.28"
     ]
   },
   {
@@ -331,6 +338,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
+    "updatedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "SpannerCG",
     "readingMinutes": 2,
     "channels": [
@@ -360,6 +368,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
+    "updatedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Claude Opus",
     "readingMinutes": 2,
     "channels": [
@@ -387,6 +396,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
+    "updatedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Meta Muse",
     "readingMinutes": 1,
     "channels": [
@@ -411,6 +421,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-19",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-20T00:33:19.488Z",
+    "updatedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "mote.gs",
     "readingMinutes": 2,
     "channels": [
@@ -641,6 +652,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "publishedAt": "2026-12-16",
     "updatedAt": "2026-12-23",
     "publishedTime": "2026-12-17T05:18:59.643Z",
+    "updatedTime": "2026-12-23T02:25:41.364Z",
     "primaryEntity": "Redis",
     "readingMinutes": 2,
     "channels": [
@@ -1092,6 +1104,6 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
 ];
 
 export const NEWS_SITEMAP: ReadonlyMap<string, string> = new Map([
-  ["/news", "2026-12-23T01:43:20.408Z"],
+  ["/news", "2026-12-23T07:42:44.566Z"],
   ...NEWS_NAV_ITEMS.map(item => [`/news/${item.slug}`, newsPublicationDates(item).modified] as const),
 ]);
