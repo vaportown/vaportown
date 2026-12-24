@@ -98,8 +98,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-24",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing notice and style affect the asset directory. The site parser found both fallback links in 2.17.0-8f688b25ee62c276. All six published Markdown guides matched the pinned source byte for byte.",
-    "fingerprint": "322f29cff186865f13f5026f0565e70482eb53cadd37a750490dd10ba5ab6249"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing notice and style affect the asset directory. The site parser found both fallback links in 2.17.0-19a51399ed880ec6 with the locked Three.js 0.187.0. All six published Markdown guides matched the pinned source byte for byte.",
+    "fingerprint": "3ba864c04de8d8f46f7e7c33c625d0589c6a261c225f82a19d06e9cf87ca327b"
   },
   "music.rooms": {
     "assessment": "supported",
