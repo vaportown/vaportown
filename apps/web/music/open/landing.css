@@ -4,6 +4,11 @@
 body { line-height: 1.5; }
 main button, dialog button { display: flex; align-items: center; }
 main a:not(.btn):hover, .start a, .follow a, .paths p a { text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--accent); }
+.successor {
+  margin: 0 0 28px; padding: 14px 18px; border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+  border-radius: var(--radius); background: var(--surface-sub); text-wrap: pretty;
+}
+.successor a { text-decoration: underline; text-underline-offset: .25em; }
 .hero-grid { margin-block: 0; grid-template-columns: 1fr 1fr; gap: clamp(18px, 5vw, 76px); }
 .hero-grid > div { min-width: 0; grid-column: auto; }
 .hero-claim { display: flex; align-items: center; gap: .2em; }

@@ -97,9 +97,9 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. On the new build verifyMusicExamples followed both fallback links and compared the served guides and skill downloads with the release. The guide walk read the page at 320 px with scripting disabled and found its 52 reference styles (GitHub run 51369911902).",
-    "fingerprint": "97fb353b54fd18247921ed02068b44413e2dcddebb132a864c75d47915bff632"
+    "date": "2026-12-24",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing notice and style affect the asset directory. The site parser found both fallback links in 2.17.0-8f688b25ee62c276. All six published Markdown guides matched the pinned source byte for byte.",
+    "fingerprint": "322f29cff186865f13f5026f0565e70482eb53cadd37a750490dd10ba5ab6249"
   },
   "music.rooms": {
     "assessment": "supported",
