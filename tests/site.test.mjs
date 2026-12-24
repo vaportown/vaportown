@@ -1,9 +1,13 @@
 // Checks the built site. Run: node --test tests/site.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { gzipSync } from 'node:zlib';
+import { parse } from 'parse5';
+import { elements, text as contents } from './support/html.ts';
+import { file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
 import { build, plain, words } from '../apps/site/build.mjs';
 import { layout, SITE } from '../apps/site/layout.mjs';
 
@@ -101,13 +105,47 @@ test('every character on a page is in its font', async () => {
   }
 });
 
-test('a screen on the home page is one of the captures, row by row', async () => {
-  const rows = (part) => part.replace(/\x1b\[[\d;]*m/g, '').replace(/ +$/gm, '').replace(/^\n+|\n+$/g, '').split('\n');
-  const shown = [...home.matchAll(/<pre class="screen[^>]*>([\s\S]*?)<\/pre>/g)].map(([, inside]) => rows(text(inside)));
-  for (const theme of ['light', 'dark']) {
-    const names = (await readdir(join(source, 'terminal'))).filter((name) => name.endsWith(`-${theme}.ansi`));
-    const captures = await Promise.all(names.map(async (name) => rows(await readFile(join(source, 'terminal', name), 'utf8')).join('\n')));
-    for (const one of shown) assert.ok(captures.includes(one.join('\n')), `${theme}: no capture shows\n${one.join('\n')}`);
+test('the home page and story script fit their compressed budgets', async () => {
+  assert.ok(gzipSync(home).length <= 60_000);
+  assert.ok(gzipSync(await file('story.js')).length <= 6_000);
+});
+
+const attr = (node, name) => node.attrs.find(a => a.name === name)?.value;
+const steps = elements(parse(home), 'section').filter(step => attr(step, 'class') === 'step');
+
+test('each story step opens with a caption and a named figure before scripts run', () => {
+  assert.deepEqual(steps.map(step => attr(step, 'id')), Object.keys(views));
+  for (const step of steps) {
+    const name = attr(step, 'id');
+    const [caption, figure] = step.childNodes.filter(node => node.tagName);
+    assert.ok(contents(elements(caption, 'h2')[0]).trim(), name);
+    assert.ok(contents(elements(caption, 'p')[0]).trim(), name);
+    assert.equal(figure.tagName, 'figure', name);
+    assert.ok(attr(figure, 'aria-label')?.trim(), name);
+    assert.equal(attr(elements(figure, 'div')[0], 'aria-hidden'), 'true', name);
+  }
+});
+
+test('both sizes of every story screen match their own light and dark captures, row by row', async () => {
+  const rows = (part, width) => {
+    const lines = part.replace(/\x1b\[[\d;]*m/g, '').replace(/\n$/, '').split('\n');
+    for (const line of lines) assert.ok([...line].length <= width, `Wider than ${width} cells: ${line}`);
+    return lines.map(line => line.trimEnd());
+  };
+  for (const step of steps) {
+    const name = attr(step, 'id');
+    const screens = elements(step, 'pre');
+    assert.deepEqual(screens.map(screen => attr(screen, 'class')), ['screen small', 'screen'], name);
+    for (const [i, width] of widths.entries()) {
+      const shown = rows(contents(screens[i]), width);
+      assert.equal(elements(screens[i], 'span').length, height, name);
+      assert.equal(shown.length, height, name);
+      for (const theme of themes) {
+        const path = capture(name, width, theme);
+        const original = rows(await readFile(path, 'utf8'), width);
+        assert.deepEqual(shown, original, path.pathname);
+      }
+    }
   }
 });
 

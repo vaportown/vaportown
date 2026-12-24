@@ -72,6 +72,9 @@ const answers = [
 const install = code('curl -fsSL https://vapor.town/install.sh | sh');
 
 const styles = `
+.brand, nav a { min-height: 44px; }
+nav a { display: grid; place-items: center; min-width: 44px; }
+.head nav { column-gap: 20px; }
 .open { margin-top: -76px; padding: 110px 0 56px; }
 .open h1 { font-size: min(52px, 100cqi / 15.3); margin-bottom: 26px; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
@@ -84,6 +87,8 @@ const styles = `
 .get button { margin: 0; min-width: 74px; min-height: 44px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); }
 .get button:hover { background: var(--soft); }
 .note { font-size: 13px; line-height: 1.5; color: var(--soft); text-wrap: balance; }
+.note a { position: relative; }
+.note a::after { content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 44px; height: 44px; }
 
 .story { position: relative; display: grid; gap: 80px; --size: min(15px, (71cqi - 36px) / 60); }
 .step { display: grid; grid-template-columns: minmax(0, 1fr) 71%; align-items: center; gap: 4%; }
@@ -93,7 +98,9 @@ const styles = `
 .bar { display: flex; align-items: center; height: 34px; padding: 0 16px; color: var(--soft); font: 13px/1 var(--mono); }
 .bar span { padding-right: 12px; margin-right: 12px; border-right: 1px solid var(--line); color: var(--ink); }
 .bar time { margin-left: auto; }
-.window .screen { display: block; padding: 14px 16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; font-size: var(--size); line-height: 1.4; }
+/* Keep selection edges on whole pixels, including at fractional font sizes. */
+.window, .window .screen { line-height: 1.4; line-height: round(1.4em, 1px); }
+.window .screen { display: block; padding: 14px 16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; font-size: var(--size); }
 .window .small { display: none; }
 .screen .entry { display: inline-block; vertical-align: top; height: 1lh; }
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -108,7 +115,7 @@ const styles = `
   .step:not(:last-of-type) { padding-bottom: 40px; }
   #prompt .caption { align-self: start; padding-top: 50px; }
   /* The title bar, borders, and padding take 65px. */
-  .window { font-size: var(--size); line-height: 1.4; height: calc(${height}lh + 65px); }
+  .window { font-size: var(--size); height: calc(${height}lh + 65px); }
   .stage { position: absolute; inset: 0 0 0 auto; width: 71%; }
   .stage .window { position: sticky; top: calc(50vh - ${height / 2}lh - 32.5px); }
   /* Only the shared window frees the captions from the height of a screen.
@@ -148,22 +155,28 @@ const styles = `
   .bar { padding: 0 12px; }
   .summary, .again { margin-top: 64px; }
 }
+@container (min-width: 660px) and (max-width: 799px) {
+  .step { width: 100%; grid-template-columns: minmax(0, 1fr) 410px; gap: 32px; }
+}
 @container (max-width: 620px) {
   .open h1 { font-size: calc(100cqi / 12.45); line-height: 1.16; margin-bottom: 18px; }
   .answers { grid-template-columns: 1fr; row-gap: 24px; }
 }
-@container (max-width: 480px) {
+@container (max-width: 501px) {
   .get pre { font-size: clamp(12.5px, (100cqi - 94px) / 20.4, 14px); }
-  .get code { white-space: normal; }
-  .get button { min-width: 62px; padding: 8px; }
+  .get code { white-space: normal; text-wrap: pretty; }
+  .get button { width: 62px; min-width: 0; padding: 8px 2px; }
+}
+@container (max-width: 349px) {
+  .get pre { gap: 4px; padding-left: 8px; margin-inline: max(-12px, (100cqi - 350px) / 2); }
 }
 @container (max-width: 329px) {
   .window { margin-inline: calc((100cqi - 330px) / 2); }
   .window .small { font-size: 12.5px; }
-  .get pre { gap: 4px; padding-left: 8px; margin-inline: -10px; }
 }
 @media (max-width: 760px) { .open { padding: 100px 0 40px; } }
 @media (max-width: 339px) {
+  .head nav, .foot nav { column-gap: 12px; }
   .window { margin-inline: -18px; }
   .window .small { padding-inline: 6px; }
 }

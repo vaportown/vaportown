@@ -61,7 +61,7 @@ const FOOT = [['Docs', '/docs'], ['Vapor Browser', '/browser'], ['Enterprise', '
 // Shows Ahrefs, which reports how people find the site, that the site is ours.
 const AHREFS = '<meta name="ahrefs-site-verification" content="0b2f1724647b28877981e5fc6c95941684105959e8d6a489d5a1b71fb3656b2c">';
 // What og/vapor.jpg shows. shots.mjs makes it from the home page.
-const CARD = 'Vapor’s screen in the Rex terminal lists four agents, and one of them needs an answer.';
+const CARD = 'The Vapor screen in Rex asks whether to allow a dry run of the key rotation script.';
 const links = (list, here) => list.map(([name, to]) => `<a href="${to}"${to === here ? ' aria-current="page"' : ''}>${name}</a>`).join('\n');
 
 export function layout({ path, title, description, body, styles, script, full = false, listed = true, tab, type = 'website', image = '/og/vapor.jpg', imageAlt = CARD, facts, more = '' }) {
