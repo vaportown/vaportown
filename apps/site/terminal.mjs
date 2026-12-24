@@ -26,28 +26,40 @@ function* runs(capture, theme) {
   }
 }
 
-/**
- * Screens as HTML for inside a `pre`, and one set of classes for all of them. Each screen is a light and a
- * dark capture of the same text. The empty rows at its ends are left out, because the `pre` has a margin.
- */
+// One node per row, with real line breaks for Find and copy. A color run can span
+// several lines, so split it before adding markup. Only letters in the captured
+// prompt get a typing effect. Its following cell is Vapor’s own cursor.
 export function terminals(screens) {
   const names = new Map();
-  const html = screens.map((captures) => {
+  const html = screens.map(({ captures, focus, prompt }) => {
     const [light, dark] = captures.map((capture, theme) => [...runs(capture, theme)]);
-    if (light.map((run) => run.text).join('\x1b') !== dark.map((run) => run.text).join('\x1b')) throw new Error('The light and the dark capture don’t show the same screen');
-    const rows = light.map(({ text, ink, paper, bold }, i) => {
-      if (bold !== dark[i].bold) throw new Error('Bold differs between themes');
+    if (light.length !== dark.length) throw new Error('Different numbers of runs between themes');
+    const lines = [''];
+    light.forEach(({ text, ink, paper, bold }, i) => {
+      if (text !== dark[i].text || bold !== dark[i].bold) throw new Error('Different text or weight between themes');
       const rules = [];
       if (bold) rules.push('font-weight:700');
       if (text.trim() && ink + dark[i].ink !== INK.join('')) rules.push(`color:light-dark(${ink},${dark[i].ink})`);
       if (paper + dark[i].paper !== PAPER.join('')) rules.push(`background:light-dark(${paper},${dark[i].paper})`);
-      if (!rules.length) return escape(text);
       const css = rules.join(';');
-      if (!names.has(css)) names.set(css, `t${names.size}`);
-      return `<span class="${names.get(css)}">${escape(text)}</span>`;
+      if (css && !names.has(css)) names.set(css, `t${names.size}`);
+      text.split('\n').forEach((chunk, line) => {
+        if (line) lines.push('');
+        if (!chunk) return;
+        const content = escape(chunk);
+        lines[lines.length - 1] += css ? `<span class="${names.get(css)}">${content}</span>` : content;
+      });
     });
-    // A browser drops the first line break in a `pre`. This one takes that place.
-    return '\n' + rows.join('').replace(/ +$/gm, '').replace(/^\n+|\n+$/g, '');
+    if (lines.at(-1) === '') lines.pop();
+    if (prompt) {
+      const phrase = escape(prompt);
+      if (!lines[1].includes(phrase)) throw new Error('Missing prompt on the second row');
+      lines[1] = lines[1].replace(phrase, `<span class="entry">${phrase}</span>`);
+    }
+    return lines.map((line, i) => {
+      const lit = focus.some(([first, last]) => i + 1 >= first && i + 1 <= last);
+      return `<span${lit ? ' class="lit"' : ''}>${line.trimEnd()}</span>`;
+    }).join('\n');
   });
   return { html, css: [...names].map(([css, name]) => `.${name}{${css}}`).join('') };
 }

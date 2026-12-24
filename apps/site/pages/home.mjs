@@ -2,38 +2,50 @@ import { readFileSync } from 'node:fs';
 import { code, escape, PUBLISHER, WEBSITE } from '../layout.mjs';
 import { layers, styles as layerStyles } from '../figures/layers.mjs';
 import { terminals } from '../terminal.mjs';
-import { file, widths, themes } from '../terminal/capture.mjs';
+import { file, height, examplePrompt, widths, themes } from '../terminal/capture.mjs';
 
 // The clock belongs to the example day. Everything inside the terminal comes from Vapor.
+// Focus ranges count rows from one. The phone often wraps a choice onto another row.
 const story = [
-  { view: 'prompt', time: '9:02', title: 'Say what you want', // [prompt.choice] [prompt.start]
+  { view: 'prompt', focus: [[[1, 2]], [[1, 2]]],
+    time: '9:02', title: 'Say what you want', // [prompt.choice] [prompt.start]
     caption: 'Press Enter to start Claude Code in its own pane. Your prompt is ready for the next job.',
     alt: '“Fix the flaky upload test” is ready to send to Opus 5.6 at max effort.' },
-  { view: 'models', time: '9:03', title: 'Pick a model', // [prompt.models]
+  { view: 'models', focus: [[[3, 19]], [[3, 10]]],
+    time: '9:03', title: 'Pick a model', // [prompt.models]
     caption: 'Tab opens the list. Pick a model for this job or press Ctrl+S to make it your default.',
     alt: 'The model list is open with Claude selected and effort set to max.' },
-  { view: 'request', time: '9:05', title: 'Answer an agent', // [queue.first] [queue.answer-once]
+  { view: 'request', focus: [[[3, 8]], [[3, 7]]],
+    time: '9:05', title: 'Answer an agent', // [queue.first] [queue.answer-once]
     caption: 'Codex wants to test a key change. You can approve the dry run without switching panes.',
     alt: 'Codex requests a dry run of the key rotation script. The choices are Allow once, Reject, Later, and Open.' },
-  { view: 'sessions', time: '9:14', title: 'See who’s still working', // [sessions.count] [sessions.live] [sessions.search]
+  { view: 'sessions', focus: [[[3, 7], [16, 17]], [[3, 7], [16, 17]]],
+    time: '9:14', title: 'See who’s still working', // [sessions.count] [sessions.live] [sessions.search]
     caption: 'The release notes are done. Claude Code is still editing the upload test. Press Ctrl+F to find a session.',
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
-  { view: 'chapters', time: '10:31', title: 'Catch up on a session', // [sessions.chapters]
+  { view: 'chapters', focus: [[[4, 8], [26, 26]], [[4, 15], [26, 26]]],
+    time: '10:31', title: 'Catch up on a session', // [sessions.chapters]
     caption: 'Press Right to read the chapter summaries. Here, the upload retries before the lock clears.',
     alt: 'Four chapters trace the upload bug from setting up the branch to fixing the race.' },
-  { view: 'usage', time: '11:20', title: 'See how long a login will last', // [usage.line] [usage.login]
+  { view: 'usage', focus: [[[10, 13], [21, 24]], [[1, 3], [12, 19]]],
+    time: '11:20', title: 'See how long a login will last', // [usage.line] [usage.login]
     caption: 'At this pace, Claude B will run out on Friday. Its weekly limit resets on Monday.',
     alt: 'Claude B has 43% left for the week and 62% left for the five-hour limit.' },
-  { view: 'mission', time: '13:40', title: 'Give ongoing work to a mission', // [prompt.names] [missions.list] [missions.recover]
+  { view: 'mission', focus: [[[3, 10], [16, 20]], [[3, 15]]],
+    time: '13:40', title: 'Give ongoing work to a mission', // [prompt.names] [missions.list] [missions.recover]
     caption: 'Add <code>@mission</code> to your prompt. A manager starts agents and checks their work until you stop it.',
     alt: 'The mission to keep the test suite green has two agents fixing screen tests. It checks again in 20 minutes.' },
-  { view: 'defaults', time: '15:20', title: 'Choose what runs by itself', // [settings.first-run] [settings.now]
+  { view: 'defaults', focus: [[[5, 21]], [[8, 15]]],
+    time: '15:20', title: 'Choose what runs by itself', // [settings.first-run] [settings.now]
     caption: 'Vapor asks at setup. You can change <a href="/docs#automatic">these settings</a> later, even while agents work.',
     alt: 'Vapor defaults include switches for routine approvals, login changes, and session summaries.' },
 ];
 
-const frames = terminals(story.flatMap(({ view }) => widths.map(width =>
-  themes.map(theme => readFileSync(file(view, width, theme), 'utf8')))));
+const frames = terminals(story.flatMap(({ view, focus }) => widths.map((width, i) => ({
+  captures: themes.map(theme => readFileSync(file(view, width, theme), 'utf8')),
+  focus: focus[i],
+  prompt: view === 'prompt' && examplePrompt,
+}))));
 
 function step({ view, time, title, caption, alt }, index) {
   const [small, large] = frames.html.slice(index * widths.length, (index + 1) * widths.length);
@@ -72,7 +84,7 @@ const styles = `
 .get button:hover { background: var(--soft); }
 .note { font-size: 13px; line-height: 1.5; color: var(--soft); text-wrap: balance; }
 
-.story { display: grid; gap: 80px; }
+.story { position: relative; display: grid; gap: 80px; --size: min(15px, (71cqi - 36px) / 60); }
 .step { display: grid; grid-template-columns: minmax(0, 1fr) 71%; align-items: center; gap: 4%; }
 .caption h2, .summary h2, .again h2 { font-size: clamp(23px, 2.25cqi, 31px); line-height: 1.2; letter-spacing: -.035em; }
 .caption p { max-width: 36ch; margin-top: 12px; color: var(--soft); }
@@ -80,9 +92,28 @@ const styles = `
 .bar { display: flex; align-items: center; height: 34px; padding: 0 16px; color: var(--soft); font: 13px/1 var(--mono); }
 .bar span { padding-right: 12px; margin-right: 12px; border-right: 1px solid var(--line); color: var(--ink); }
 .bar time { margin-left: auto; }
-.window .screen { display: block; padding: 14px 16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; font-size: min(15px, (71cqi - 36px) / 60); line-height: 1.4; }
+.window .screen { display: block; padding: 14px 16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; font-size: var(--size); line-height: 1.4; }
 .window .small { display: none; }
-.window .screen span { padding-bottom: 1px; }
+.screen > span > span { padding-bottom: 1px; }
+.screen .entry, .entry + span { display: inline-block; vertical-align: top; height: 1lh; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Only soften the primary ink. The terminal's secondary colors already sit near 4.5:1. */
+  .guided .screen > span:not(.lit) { color: light-dark(#626264, #969696); }
+}
+@container (min-width: 1130px) {
+  .story { gap: 0; }
+  @media (min-height: 660px) { .story { --pin: 1; } }
+  .step:not(:first-child) { padding-top: 40px; }
+  .step:not(:last-of-type) { padding-bottom: 40px; }
+  #prompt .caption { align-self: start; padding-top: 50px; }
+  /* The title bar, borders, and padding take 65px. Reserve the same space
+     before and after the shared window takes over. */
+  .window { font-size: var(--size); line-height: 1.4; height: calc(${height}lh + 65px); }
+  .stage { position: absolute; inset: 0 0 0 auto; width: 71%; }
+  .stage .window { position: sticky; top: calc(50vh - ${height / 2}lh - 32.5px); }
+  .guided:has(.stage) .step .window { background: none; border-color: transparent; }
+  .step .window > [hidden="until-found"] { display: block !important; content-visibility: hidden; }
+}
 .summary { margin-top: 96px; }
 .layers { margin: 36px 0 44px; }
 .answers { display: grid; grid-template-columns: var(--say) repeat(3, minmax(0, 1fr)); }
@@ -152,6 +183,7 @@ export default {
 </div></section>
 <div class="page">
 <div class="story">${story.map(step).join('\n')}</div>
+<script type="module" src="/story.js"></script>
 <section class="summary"><h2>How it fits together</h2>
 ${layers}
 <div class="answers">

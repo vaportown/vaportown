@@ -3,7 +3,8 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
-const prompt = ['--state', 'quiet', '--type', 'Fix the flaky upload test'];
+export const examplePrompt = 'Fix the flaky upload test';
+const prompt = ['--state', 'quiet', '--type', examplePrompt];
 const answered = ['--state', 'answered'];
 export const views = {
   prompt: [...prompt, '--point', 'clb ━'],
