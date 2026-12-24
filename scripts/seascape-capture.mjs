@@ -5,36 +5,24 @@
 /**
  * Captures the 3D seascape at chosen moments for visual review.
  *
- * Each shot holds the island at one hour of the reference day (first-quarter
- * moon), with a sea state and a sky preset, lets the scene run for a moment so
- * birds, cloth and water settle, and writes a PNG of the showcase.
+ * Each shot selects the lab lighting preset for an hour, a sea state,
+ * and a cloud formation, then waits for the matching frame.
  *
  *   node scripts/seascape-capture.mjs --out=DIR [--shots=SPECS] [--width=1440]
  *     [--height=900] [--dpr=1] [--clip=x,y,w,h] [--wait=1200] [--software-webgl]
  *     [--habitat-days=N] [--journal] [--touch] [--town]
- *     [--place=LAT,LON,UTC_OFFSET_MINUTES] [--date=YYYY-MM-DD] [--weather=KIND|FILE]
  *
  * SPECS is a comma-separated list of name@hour[:sea[:sky]], for example
- *   --shots=sunset@19.68:moderate:clear,fog@7.2:calm:fog
- * or name@+DAYS/hour to move the lunar phase, for example full@+7/3.5.
- * A shot whose name starts with "flash" holds a lightning stroke for the picture.
- * Without --shots it captures the six presets plus fog and storm.
- * --habitat-days=N seeds the browser's habitat record as a visitor who has come
- * by on N earlier days, so the island's accumulated things show; --journal
- * opens the island journal before each shot; --touch emulates a phone;
- * --town takes the closer view of Vapor Town.
- * --place gives the island a real place (use a made-up one), so the Sun and
- * Moon are that latitude's on --date (default: the reference day); --weather
- * adds a forecast for it, either a JSON file in the /api/weather shape or one
- * of clear, cloud, fog, drizzle, rain, downpour, sleet, snow, blizzard,
- * thunder. A forecast only shows under the "auto" sky, so name it in the shot:
- *   --place=60,25,120 --date=2026-12-21 --weather=snow --shots=snow@14.2:calm:auto
+ *   --shots=sunset@19.68:moderate:clear,dawn@7.2:calm:stratocumulus
+ * Use --touch for a phone. The desk is on /lab. Use --town, --journal,
+ * or --habitat-days=N for the island on /lab/town.
  * Serves apps/web/dist/client itself unless VAPOR_URL names a running server.
  */
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { moodFromClockHour } from "../packages/mockups/src/webgl/seascape-sim.ts";
 import { openBrowser } from "@vaportown/vlint";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -51,8 +39,7 @@ const MIME_TYPES = {
 };
 
 /** The showcase sits below the fold and starts only once it is on screen. */
-async function revealShowcase(page, timeout) {
-  const stage = page.getByRole("region", { name: "Vapor 3D workstation showcase", exact: true });
+async function revealShowcase(page, stage, timeout) {
   await stage.waitFor({ state: "attached", timeout });
   // Sections above load lazily and can move the stage: wait for their placeholders to go.
   await page.waitForFunction(
@@ -91,49 +78,10 @@ const dpr = Number(arg("dpr", softwareWebGL ? "0.5" : "1"));
 const waitMs = Number(arg("wait", "1200"));
 const habitatDays = Number(arg("habitat-days", "0"));
 const openJournal = process.argv.includes("--journal");
-const townView = process.argv.includes("--town");
+const townView = process.argv.includes("--town") || openJournal || habitatDays > 0;
 const touch = process.argv.includes("--touch");
-const placeArg = arg("place", "");
-const place = placeArg
-  ? (() => {
-      const [latitudeDeg, longitudeDeg, utcOffsetMinutes = 0] = placeArg.split(",").map(Number);
-      assert.ok(Number.isFinite(latitudeDeg) && Number.isFinite(longitudeDeg), "--place needs LAT,LON[,OFFSET]");
-      return { latitudeDeg, longitudeDeg, utcOffsetMinutes };
-    })()
-  : null;
-const dateArg = arg("date", "");
-const dayMs = dateArg ? Date.parse(`${dateArg}T00:00:00Z`) : null;
-assert.ok(dayMs === null || Number.isFinite(dayMs), "--date must be YYYY-MM-DD");
-const weatherArg = arg("weather", "");
-assert.ok(!weatherArg || place, "--weather needs --place");
-
-// Hourly conditions for the named kinds, in the /api/weather shape.
-const WEATHER_KINDS = {
-  clear: { cloud: 0.05 },
-  cloud: { cloud: 0.8 },
-  fog: { cloud: 0.7, fog: 0.9, wind: 1.5 },
-  drizzle: { cloud: 0.95, rain: 0.2, wind: 3 },
-  rain: { cloud: 1, rain: 2.4, wind: 6 },
-  downpour: { cloud: 1, rain: 11, wind: 11 },
-  sleet: { cloud: 1, rain: 0.8, snow: 0.6, wind: 5, temp: 1 },
-  snow: { cloud: 1, snow: 0.9, wind: 2.5, temp: -3 },
-  blizzard: { cloud: 1, snow: 3.5, wind: 13, temp: -8 },
-  thunder: { cloud: 1, rain: 6, wind: 9, thunder: 0.9 },
-};
-async function forecastFor(startUtcMs) {
-  if (!weatherArg) return null;
-  const kind = WEATHER_KINDS[weatherArg];
-  if (!kind) return JSON.parse(await readFile(resolve(weatherArg), "utf8"));
-  const hour = { cloud: 0, fog: 0, rain: 0, snow: 0, wind: 4, windFrom: 250, thunder: 0, temp: 9, ...kind };
-  return {
-    v: 1,
-    source: "capture",
-    attribution: "Synthetic forecast for a capture",
-    licenseUrl: "",
-    cell: { lat: place.latitudeDeg, lon: place.longitudeDeg },
-    precise: false,
-    hours: Array.from({ length: 60 }, (_, i) => ({ t: startUtcMs + (i - 6) * 3_600_000, ...hour })),
-  };
+for (const name of ["place", "weather", "date"]) {
+  assert.ok(!arg(name, ""), `The lab uses fixed lighting presets and cannot apply --${name}.`);
 }
 
 const clipArg = arg("clip", "");
@@ -145,21 +93,24 @@ const clip = clipArg
   : null;
 
 const DEFAULT_SHOTS =
-  "dawn@6.15:calm:clear,noon@13.15:moderate:clear,sunset@19.95:moderate:clear," +
-  "dusk@20.68:calm:clear,moon@2.33:moderate:clear,stars@1.4:calm:clear," +
-  "fog@7.2:calm:fog,storm@21.4:fresh:storm";
+  "dawn@6.15:calm:clear,noon@13.15:moderate:clear,gold@18.5:calm:clear," +
+  "sunset@19.95:moderate:stratocumulus,night@2.33:calm:clear,clouds@7.2:fresh:stratocumulus";
 
-const REFERENCE_WORLD_DAY_MS = Date.UTC(2026, 6, 23);
 const shots = arg("shots", DEFAULT_SHOTS)
   .split(",")
-  .filter(Boolean)
   .map((spec) => {
     const [name, rest = ""] = spec.split("@");
     const [when = "12", sea = "moderate", sky = "clear"] = rest.split(":");
-    const dayMatch = /^\+(\d+(?:\.\d+)?)\/(.+)$/.exec(when);
-    const days = dayMatch ? Number(dayMatch[1]) : 0;
-    const hour = Number(dayMatch ? dayMatch[2] : when);
-    return { name, hour, days, sea, sky };
+    const hour = Number(when);
+    assert.ok(/^[\w-]+$/.test(name) && Number.isFinite(hour), `Invalid shot: ${spec}`);
+    assert.ok(["calm", "moderate", "fresh"].includes(sea), `Unknown sea state: ${sea}`);
+    assert.ok(["clear", "cumulus", "stratocumulus"].includes(sky), `Unknown cloud preset: ${sky}`);
+    return {
+      name, hour, sea, sky,
+      mood: moodFromClockHour(hour),
+      cloud: sky === "clear" ? "cumulus" : sky,
+      waves: townView ? sea : { calm: "calm", moderate: "breezy", fresh: "rough" }[sea],
+    };
   });
 
 const timeoutMs = softwareWebGL ? 90_000 : 45_000;
@@ -253,17 +204,22 @@ try {
     }
   });
 
-  await page.goto(origin);
-  await revealShowcase(page, timeoutMs);
+  await page.goto(origin + (townView ? "/lab/town" : "/lab#seascape"));
+  const showcase = page.getByRole("region", {
+    name: townView ? "Vapor Town 3D coastal settlement" : "Vapor 3D workstation showcase",
+    exact: true,
+  });
+  await revealShowcase(page, showcase, timeoutMs);
   try {
     await page.waitForFunction(
-      () => {
-        const c = document.querySelector(
-          'canvas[aria-label^="3D MacBook Air terminal mockup"]',
-        );
-        return c?.closest("[aria-busy]")?.getAttribute("aria-busy") === "false";
+      (town) => {
+        const c = document.querySelector(town
+          ? 'canvas[aria-label="Vapor Town procedural 3D coastal town"]'
+          : 'canvas[aria-label^="3D MacBook Air terminal mockup"]');
+        const set = town ? window.__VAPOR_SEASCAPE_SET__ : window.__VAPOR_SEASIDE_SET__;
+        return c?.closest("[aria-busy]")?.getAttribute("aria-busy") === "false" && !!set;
       },
-      undefined,
+      townView,
       { timeout: timeoutMs },
     );
   } catch (error) {
@@ -272,56 +228,28 @@ try {
     throw error;
   }
 
-  const showcase = page.getByRole("region", {
-    name: "Vapor 3D workstation showcase",
-    exact: true,
-  });
   await mkdir(outDir, { recursive: true });
 
   if (openJournal) {
     await showcase.getByRole("button", { name: /^Island journal/ }).click();
   }
 
-  if (townView) {
-    await page.waitForFunction(() => window.__VAPOR_SEASCAPE_DEBUG__?.town?.() !== null, null, {
-      timeout: timeoutMs,
-    });
-    await page.evaluate(() => window.__VAPOR_SEASCAPE_DEBUG__.setSpyglass(true));
-  }
-
   const report = [];
   for (const shot of shots) {
-    const shotDayMs = (dayMs ?? REFERENCE_WORLD_DAY_MS) + shot.days * 86_400_000;
-    const shotWorldMs = shotDayMs + shot.hour * 3_600_000;
-    const forecast = place
-      ? await forecastFor(shotWorldMs - place.utcOffsetMinutes * 60_000)
-      : null;
-    const telemetry = await page.evaluate(
-      async ({ cfg, settleMs, where, weather, worldMs, moved }) => {
-        window.__VAPOR_SEASCAPE_SET__(cfg.hour, cfg.sea, cfg.sky);
-        if (where) window.__VAPOR_SEASCAPE_DEBUG__.setSurroundings(where, weather);
-        if (moved) window.__VAPOR_SEASCAPE_DEBUG__.setWorldMs(worldMs, true);
-        await new Promise((r) => setTimeout(r, settleMs));
-        for (let i = 0; i < 4; i++) {
-          await new Promise((r) => requestAnimationFrame(r));
-        }
-        // A shot whose name starts with "flash" holds a lightning stroke.
-        window.__VAPOR_SEASCAPE_DEBUG__.holdLightning(cfg.name.startsWith("flash") ? 0.9 : null, -0.45);
-        for (let i = 0; i < 3; i++) {
-          await new Promise((r) => requestAnimationFrame(r));
-        }
-        const telemetry = window.__VAPOR_SEASCAPE_TELEMETRY__ ?? null;
-        return telemetry && { ...telemetry, town: window.__VAPOR_SEASCAPE_DEBUG__.town?.() ?? null };
-      },
-      {
-        cfg: shot,
-        settleMs: waitMs,
-        where: place,
-        weather: forecast,
-        worldMs: shotWorldMs,
-        moved: shot.days > 0 || dayMs !== null,
-      },
-    );
+    const settings = { ...shot, town: townView };
+    await page.evaluate(({ town, mood, waves, cloud }) => {
+      if (town) window.__VAPOR_SEASCAPE_SET__(mood, waves, cloud);
+      else window.__VAPOR_SEASIDE_SET__(mood, cloud, waves);
+    }, settings);
+    await page.waitForFunction(({ town, mood, waves, cloud }) => {
+      const frame = town ? window.__VAPOR_SEASCAPE_TELEMETRY__ : window.__VAPOR_SEASIDE_TELEMETRY__;
+      return frame?.moodId === mood && frame.cloudPreset === cloud &&
+        (town || frame.seaLabel.toLowerCase() === waves);
+    }, settings, { timeout: timeoutMs });
+    await page.waitForTimeout(waitMs);
+    const telemetry = await page.evaluate((town) => town
+      ? { ...window.__VAPOR_SEASCAPE_TELEMETRY__, town: window.__VAPOR_SEASCAPE_DEBUG__.town() }
+      : window.__VAPOR_SEASIDE_TELEMETRY__, townView);
     report.push({ ...shot, telemetry });
     const file = join(outDir, `${shot.name}.png`);
     if (clip) {
@@ -349,9 +277,8 @@ try {
   for (const r of report) {
     const t = r.telemetry;
     console.log(
-      `${r.name.padEnd(14)} ${t?.formattedClock ?? "--:--"} ${String(t?.phaseLabel ?? "").padEnd(18)} ` +
-        `${String(t?.weatherLabel ?? "").padEnd(16)} sun ${t?.sunElevationDeg ?? "?"}° ` +
-        `frame ${t?.emaFrameMs ?? "?"}ms calls ${t?.drawCalls ?? "?"} tris ${t?.triangles ?? "?"}` +
+      `${r.name.padEnd(14)} ${t.moodId} ${t.cloudPreset} ${t.seaLabel ?? r.sea} ` +
+        `sun ${t.solarElevation ?? t.sunElevationDeg}°` +
         (t?.town
           ? ` · town ${t.town.outdoors}/${t.town.villagers} out, ${t.town.boatsOut} boats, ` +
             `${t.town.lampsLit} lamps, ${t.town.windowsLit} lit houses` +

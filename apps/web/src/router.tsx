@@ -297,6 +297,8 @@ const indexRoute = createRoute({
         throw redirect({ to: "/browser", replace: true });
       case "field":
         throw redirect({ to: "/forum", replace: true });
+      case "seascape":
+        throw redirect({ to: "/lab", hash, replace: true });
       case "mission-introduction":
         throw redirect({ to: "/docs/$slug", params: { slug: "missions" }, replace: true });
       case "pr-shepherd":

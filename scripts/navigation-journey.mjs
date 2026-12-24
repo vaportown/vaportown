@@ -698,7 +698,7 @@ async function recovery(page) {
     ["/app", "/download"], ["/app#ios", "/download#iphone"],
     ["/dispatch", "/download"], ["/dispatch#routing", "/docs/rex-task-dispatch"],
     ["/#menu", "/#rex-prompt"], ["/#limits", "/harness#limits"], ["/#ios", "/download#iphone"],
-    ["/#browser", "/browser"], ["/#price", "/pricing"],
+    ["/#browser", "/browser"], ["/#price", "/pricing"], ["/#seascape", "/lab#seascape"],
     ["/router", "/harness"], ["/router#install", "/harness#install"],
     ["/updates", "/blog"], ["/changelog", "/blog"], ["/town", "/lab/town"],
   ]) {
