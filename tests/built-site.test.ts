@@ -60,7 +60,8 @@ it("answers every old address with its page, one redirect, or a page that says i
   assert.equal(oldAddresses.length, 703);
   const seen = { keep: 0, redirect: 0, gone: 0 };
   const targets = new Set<string>();
-  await each(oldAddresses, async (address) => {
+  const movedFiles = ["/examples/harness-windows.json", "/examples/subscription-usage.json"];
+  await each([...oldAddresses, ...movedFiles], async (address) => {
     const url = new URL(address, site.origin);
     const expected = retiredAnswer(url.pathname);
     const { status, headers, body } = await both(address);

@@ -20,6 +20,8 @@ const MISSING: Answer = { kind: "gone", status: 404, page: "/404" };
 /** The last release of the Mac app. Installed copies update from GitHub, so only this link is pinned here. */
 const MAC_DMG = "https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg";
 const GITHUB = "https://github.com/vaportown";
+/** The home of the subscription benchmarks. */
+const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
 
 /** Pages that another spelling or a trailing slash leads back to. */
 const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/account", "/device"]);
@@ -28,6 +30,8 @@ const NO_COPY: Readonly<Record<string, string>> = { "/index.md": "/", "/pricing.
 
 // First match wins.
 const RULES: readonly (readonly [RegExp, Answer])[] = [
+  // Moved out of a folder that stays.
+  [/^\/examples\/(harness-windows|subscription-usage)\.json$/, to("https://aicharts.io/api/subscriptions")],
   // Kept. These match the exact spelling.
   [/^\/(docs(\/mac-app(\.html)?)?|pricing|privacy|browser)?$/, KEEP],
   [/^\/(llms|llms-full)\.txt$/, KEEP],
@@ -65,6 +69,10 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+|blog\/agent-browsers-and-vapor-browser)$/i, to("/browser")],
   [/^\/(updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
   [/^\/(tools\/agent-cost-calculator|blog\/measuring-ai-subscription-subsidies)$/i, to(`${GITHUB}/vapor-trail`)],
+  [/^\/blog\/subscription-yield-measured-locally(\/index\.html)?$/i, to(SUBSCRIPTIONS)],
+  [/^\/models\/claude-code-usage-limits-max-and-ultra(\/index\.html)?$/i, to(`${SUBSCRIPTIONS}/claude`)],
+  [/^\/models\/codex-usage-limits-chatgpt-pro(\/index\.html)?$/i, to(`${SUBSCRIPTIONS}/codex`)],
+  [/^\/models\/antigravity-quota-google-ai-ultra(\/index\.html)?$/i, to(`${SUBSCRIPTIONS}/antigravity`)],
   [/^\/(cumulus|blog\/documentation-drift)$/i, to(`${GITHUB}/cumulus`)],
   [/^\/vapor-spec$/i, to(`${GITHUB}/vapor-spec`)],
   [/^\/(vlint|ra)(\/.*)?$/i, to(`${GITHUB}/vlint`)], // not its Pages site, which sends visitors back here
@@ -90,6 +98,7 @@ export const WORKER_FIRST: readonly string[] = [
   "/browser/*", "/vapor-browser*", "/compare*", "/blog*", "/buildlog*", "/updates*", "/changelog*", "/tools*",
   "/cumulus*", "/vapor-spec*", "/vlint*", "/ra", "/ra/*", "/world*", "/npc*", "/vocab*", "/news*", "/prompts*",
   "/vision*", "/templates*", "/directory*", "/models", "/models/*", "/lab*", "/systems*",
+  "/examples/harness-windows.json", "/examples/subscription-usage.json",
 ];
 
 /** Answers a URL's pathname. A Markdown copy follows the rule of its page. */

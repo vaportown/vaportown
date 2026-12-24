@@ -40,6 +40,8 @@ const APPROVED = new Set([
   "https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing",
   ...["vapor/releases", "vapor-trail", "cumulus", "vapor-spec", "vlint", "vapor-forum"].map((repo) => `https://github.com/vaportown/${repo}`),
   "https://npc.ing", "https://npc.ing/earth",
+  ...["", "/claude", "/codex", "/antigravity"].map((page) => `https://aicharts.io/subscriptions${page}`),
+  "https://aicharts.io/api/subscriptions",
 ]);
 
 /** Addresses installed software and READMEs open, with the answer each keeps. */
@@ -59,6 +61,15 @@ const IN_USE: Record<string, string> = {
   "/tools/agent-cost-calculator": "308 https://github.com/vaportown/vapor-trail",
   "/blog/measuring-ai-subscription-subsidies": "308 https://github.com/vaportown/vapor-trail",
   "/blog/documentation-drift": "308 https://github.com/vaportown/cumulus",
+  // The subscription benchmarks, in every spelling that the site answered when they moved.
+  ...Object.fromEntries(Object.entries({
+    "/blog/subscription-yield-measured-locally": "https://aicharts.io/subscriptions",
+    "/models/claude-code-usage-limits-max-and-ultra": "https://aicharts.io/subscriptions/claude",
+    "/models/codex-usage-limits-chatgpt-pro": "https://aicharts.io/subscriptions/codex",
+    "/models/antigravity-quota-google-ai-ultra": "https://aicharts.io/subscriptions/antigravity",
+  }).flatMap(([page, home]) => ["", "/", ".md", "/index.html"].map((ending) => [page + ending, `308 ${home}`]))),
+  "/examples/harness-windows.json": "308 https://aicharts.io/api/subscriptions",
+  "/examples/subscription-usage.json": "308 https://aicharts.io/api/subscriptions",
   "/docs/getting-started": "308 /docs#install",
   "/docs/reset-claiming": "308 /docs#usage",
   "/docs/in-place-rotation": "308 /docs#usage",
@@ -106,7 +117,7 @@ describe("old addresses", () => {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 68, redirect: 57, gone: 261 });
+    assert.deepEqual(pages, { keep: 68, redirect: 61, gone: 257 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {

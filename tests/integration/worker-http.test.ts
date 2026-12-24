@@ -113,6 +113,15 @@ describe("pages", () => {
       ["/tools", 410, null], ["/docs/absent", 410, null], ["/workflows/check-a-guide", 410, null],
       ["/router", 308, "/"], ["/app?ref=x", 302, "/docs/mac-app?ref=x"], ["/download?ref=x", 308, "/?ref=x#install"], ["/Docs/", 308, "/docs"],
       ["/world?city=san-francisco&seed=42", 308, "https://npc.ing/earth?city=san-francisco&seed=42"],
+      ["/blog/subscription-yield-measured-locally", 308, "https://aicharts.io/subscriptions"],
+      ["/blog/subscription-yield-measured-locally/", 308, "https://aicharts.io/subscriptions"],
+      ["/blog/subscription-yield-measured-locally.md", 308, "https://aicharts.io/subscriptions"],
+      ["/models/claude-code-usage-limits-max-and-ultra", 308, "https://aicharts.io/subscriptions/claude"],
+      ["/models/claude-code-usage-limits-max-and-ultra.md", 308, "https://aicharts.io/subscriptions/claude"],
+      ["/models/codex-usage-limits-chatgpt-pro", 308, "https://aicharts.io/subscriptions/codex"],
+      ["/models/antigravity-quota-google-ai-ultra", 308, "https://aicharts.io/subscriptions/antigravity"],
+      ["/examples/harness-windows.json", 308, "https://aicharts.io/api/subscriptions"],
+      ["/examples/subscription-usage.json", 308, "https://aicharts.io/api/subscriptions"],
     ] as const) {
       for (const method of ["GET", "HEAD"]) {
         const response = await ask(from, { method });

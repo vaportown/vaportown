@@ -71,7 +71,9 @@
       "/models",
       "/models/*",
       "/lab*",
-      "/systems*"
+      "/systems*",
+      "/examples/harness-windows.json",
+      "/examples/subscription-usage.json"
     ]
   },
   "vars": {
