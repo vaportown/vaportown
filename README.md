@@ -41,11 +41,11 @@ On macOS or Linux, open your project folder in a separate terminal and run `vapo
 
 ## Try a review from start to finish
 
-- **Choose where to run it.** Use [your terminal](https://vapor.town/harness) or [Vapor for Mac](https://vapor.town/app). For [Rex panes](https://vapor.town/docs/rex-task-dispatch), try your [`routing.toml` dispatch rules](https://vapor.town/tools/routing-toml-simulator) in the simulator.
+- **Choose where to run it.** Use [your terminal](https://vapor.town/harness) or [Vapor for Mac](https://vapor.town/docs/mac-app). For Rex panes, try your [`routing.toml` dispatch rules](https://vapor.town/tools/routing-toml-simulator) in the simulator.
 
 - **Check what the agent saw.** Open the same page as a signed-in tester and a visitor in [Vapor Browser](https://vapor.town/browser). Choose between [a vlint journey and a screenshot comparison](https://vapor.town/compare/user-journey-verification-vs-visual-regression).
 
-- **Return after a build.** Give an agent a [Mission](https://vapor.town/docs/missions) to revisit the project. [Answer a Mission question on iPhone](https://vapor.town/app#ios) with Vapor Pro and the iOS test build.
+- **Return after a build.** Give an agent a [Mission](https://vapor.town/docs/missions) to revisit the project. [Answer a Mission question on iPhone](https://vapor.town/download#iphone) with Vapor Pro and the iOS test build.
 
 - **Review the result.** A second push can replace the revision that passed. See [which of ten Git forges let Vapor request the merge](https://vapor.town/blog/multi-forge-pr-shepherd-and-btw-messaging).
 

@@ -453,7 +453,7 @@ export function querySearchConsoleSnapshot(run = runCmd, state = STATE_DIR) {
 export function loadVaporSiteInventory() {
   return [
     { href: "/harness", label: "Vapor CLI session router", topics: ["claude code", "codex", "antigravity", "quota", "harness", "pty", "worktree", "land"] },
-    { href: "/app", label: "Vapor for Mac & Missions", topics: ["mission", "macos", "menu bar", "fuel", "iphone", "background agent"] },
+    { href: "/docs/mac-app", label: "Vapor for Mac", topics: ["mission", "macos", "menu bar", "fuel", "iphone", "background agent"] },
     { href: "/browser", label: "Vapor Browser WebKit profiles", topics: ["browser", "webkit", "passkey", "2fa", "playwright", "mcp", "automation", "login"] },
     { href: "/docs/coding-agent-pricing-and-quotas", label: "Coding agent pricing and quotas", topics: ["skydive", "allowance", "usage limits", "quotas", "quota"] },
     { href: "/models", label: "Model pricing & prompt caching rates", topics: ["pricing", "token", "cache", "claude", "gemini", "gpt", "deepseek", "cost"] },

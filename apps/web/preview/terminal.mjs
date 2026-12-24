@@ -37,11 +37,7 @@ export function terminals(screens) {
   const html = screens.map(({ captures, focus, prompt }) => {
     const [light, dark] = captures.map((capture, theme) => [...runs(capture, theme)]);
     if (light.length !== dark.length) throw new Error('Different numbers of runs between themes');
-    // In the 100-column view, the preview starts after 54 cells and a two-cell gap.
-    // Count cells before escaping any characters or inserting the color spans.
-    const split = focus.some(([, , pane]) => pane) ? 56 : Infinity;
-    const lines = [['', '']];
-    let column = 0;
+    const lines = [''];
     light.forEach(({ text, ink, paper, bold }, i) => {
       if (text !== dark[i].text || bold !== dark[i].bold) throw new Error('Different text or weight between themes');
       const rules = [];
@@ -55,30 +51,20 @@ export function terminals(screens) {
       if (css && !names.has(css)) names.set(css, `t${names.size}`);
       const paint = part => css && part ? `<span class="${names.get(css)}">${escape(part)}</span>` : escape(part);
       text.split('\n').forEach((chunk, line) => {
-        if (line) {
-          lines.push(['', '']);
-          column = 0;
-        }
-        if (!chunk) return;
-        const cut = Math.max(0, split - column);
-        lines.at(-1)[0] += paint(chunk.slice(0, cut));
-        lines.at(-1)[1] += paint(chunk.slice(cut));
-        column += chunk.length;
+        if (line) lines.push('');
+        lines[lines.length - 1] += paint(chunk);
       });
     });
-    if (!lines.at(-1).join('')) lines.pop();
+    if (!lines.at(-1)) lines.pop();
     if (prompt) {
       const phrase = escape(prompt);
-      if (!lines[1][0].includes(phrase)) throw new Error('Missing prompt on the second row');
-      lines[1][0] = lines[1][0].replace(phrase, `<span class="entry">${phrase}</span>`);
+      if (!lines[1].includes(phrase)) throw new Error('Missing prompt on the second row');
+      lines[1] = lines[1].replace(phrase, `<span class="entry">${phrase}</span>`);
     }
-    return lines.map(([left, right], i) => {
-      function highlight(part, side) {
-        const lit = focus.some(([first, last, pane]) => i + 1 >= first && i + 1 <= last && (!pane || pane === side));
-        return lit && part ? `<span class="lit">${part}</span>` : part;
-      }
-      right = right.trimEnd();
-      return `<span>${highlight(right ? left : left.trimEnd(), 'left')}${highlight(right, 'right')}</span>`;
+    return lines.map((row, i) => {
+      const lit = focus.some(([first, last]) => i + 1 >= first && i + 1 <= last);
+      const content = row.trimEnd();
+      return `<span>${lit && content ? `<span class="lit">${content}</span>` : content}</span>`;
     }).join('\n');
   });
   return { html, css: [...names].map(([css, name]) => `.rex-preview .${name}{${css}}`).join('') };

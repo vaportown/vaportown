@@ -12,6 +12,7 @@
       "types": "./src/entry-2d.ts",
       "default": "./src/entry-2d.ts"
     },
+    "./rex-titlebar": "./src/surfaces/RexTitlebar.tsx",
     "./mac-window": "./src/surfaces/MacWindowChrome.tsx",
     "./macos-artwork": "./src/webgl/mac-desktop-artwork.ts",
     "./macos-chrome": "./src/macos-chrome.ts",

@@ -231,7 +231,7 @@ async function assertHeaderLayout(page) {
 async function desktopDocs(page, size) {
   activeState = `docs-${size.width}`;
   await page.setViewportSize(size);
-  await openInteractivePage(page, `${origin}/app`);
+  await openInteractivePage(page, `${origin}/download`);
   await assertHeaderLayout(page);
   // spec[ref ui.design.site-and-app]
   const download = page.getByRole("banner").getByRole("button", { name: "Download", exact: true });
@@ -694,7 +694,14 @@ async function recovery(page) {
   assert.equal(mixedCase.headers().location, `${origin}/music?mix=AbC`);
   await page.goto(`${origin}/Docs/Getting-Started`);
   await page.waitForURL(`${origin}/docs/getting-started`);
-  for (const [path, destination] of [["/dispatch", "/app"], ["/dispatch#routing", "/app#routing"], ["/router", "/harness"], ["/router#install", "/harness#install"], ["/updates", "/blog"], ["/changelog", "/blog"], ["/town", "/lab/town"]]) {
+  for (const [path, destination] of [
+    ["/app", "/download"], ["/app#ios", "/download#iphone"],
+    ["/dispatch", "/download"], ["/dispatch#routing", "/docs/rex-task-dispatch"],
+    ["/#menu", "/#rex-prompt"], ["/#limits", "/harness#limits"], ["/#ios", "/download#iphone"],
+    ["/#browser", "/browser"], ["/#price", "/pricing"], ["/#seascape", "/lab#seascape"],
+    ["/router", "/harness"], ["/router#install", "/harness#install"],
+    ["/updates", "/blog"], ["/changelog", "/blog"], ["/town", "/lab/town"],
+  ]) {
     await page.goto(`${origin}${path}`);
     await page.waitForURL(`${origin}${destination}`);
   }
@@ -797,7 +804,7 @@ async function coastalDemo(page) {
   activeState = "coastal-demo";
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(origin);
+  await page.goto(origin + "/lab#coastal-demo");
   const demo = page.locator(".ps-coastal-demo");
   const play = demo.getByRole("button", { name: "Play demo" });
   await play.waitFor();
@@ -1033,7 +1040,7 @@ async function mockupOrbit(page) {
   activeState = "mockup-orbit";
   const graphicsWait = { timeout: canvasReadyBudget };
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(origin + "/#seascape");
+  await page.goto(origin + "/lab#seascape");
   const showcase = page.getByRole("region", { name: "Vapor 3D workstation showcase", exact: true });
   // Let the bookmark reveal the stage on a cold visit. A manual scroll
   // here would hide a broken anchor or layout shift in the tour above it.
@@ -1054,7 +1061,7 @@ async function mockupOrbit(page) {
   const seasideBar = showcase.getByRole("group", { name: "Seaside atmosphere", exact: true });
   await seasideBar.waitFor(graphicsWait);
   assert.equal(await showcase.getByText(/Apple Metal/i).count(), 0,
-    "Homepage seaside stage must not display an Apple Metal technical badge.");
+    "Lab seaside stage must not display an Apple Metal technical badge.");
   await inspect(page, seasideBar, "desktop-seaside-atmosphere-hud");
   await page.waitForFunction(() => Boolean(window.__VAPOR_SEASIDE_TELEMETRY__?.moodId), undefined, graphicsWait);
 
@@ -1087,7 +1094,7 @@ async function mockupOrbit(page) {
   await page.keyboard.press("Escape");
   await seasideSkyPanel.waitFor({ state: "hidden" });
 
-  // Always-on drag orbit and page-wheel pass-through on the homepage seaside MacBook.
+  // Always-on drag orbit and page-wheel pass-through on the lab seaside MacBook.
   const initialBounds = await canvas.boundingBox();
   assert.ok(initialBounds, "Orbit needs the real rendered canvas.");
   await page.mouse.click(initialBounds.x + initialBounds.width / 2, initialBounds.y + initialBounds.height / 2);
@@ -1105,7 +1112,7 @@ async function mockupOrbit(page) {
   await page.mouse.wheel(0, 240);
   await page.waitForFunction(before => scrollY > before, start, graphicsWait);
 
-  // Responsive homepage checks (901x640 tablet + 390x844 phone).
+  // Responsive lab checks (901x640 tablet + 390x844 phone).
   await page.setViewportSize({ width: 901, height: 640 });
   await revealShowcase(showcase, graphicsWait);
   await page.waitForFunction(() => {
@@ -1130,11 +1137,11 @@ async function mockupOrbit(page) {
     return style?.pointerEvents === "auto" && style?.cursor === "grab" && style?.touchAction === "none";
   }, undefined, graphicsWait);
 
-  // Homepage seaside stage must stay clean with no Visit Vapor Town link.
+  // Lab seaside stage must stay clean with no Visit Vapor Town link.
   assert.equal(
     await showcase.getByRole("link", { name: /Vapor Town/i }).count(),
     0,
-    "Homepage seaside stage must not render a Visit Vapor Town link.",
+    "Lab seaside stage must not render a Visit Vapor Town link.",
   );
 
   // Navigate to /lab/town (unlisted laptop-free procedural settlement experiment).
@@ -1451,7 +1458,7 @@ try {
       await freshBrowser(activeState);
       page = await freshPage(true, true);
       await page.setViewportSize({ width: 1440, height: 1000 });
-      await page.goto(origin);
+      await page.goto(origin + "/lab");
       assert.ok(await page.evaluate(() => matchMedia("(pointer: coarse)").matches));
       const graphicsWait = { timeout: canvasReadyBudget };
       const coarseShowcase = page.getByRole("region", { name: "Vapor 3D workstation showcase", exact: true });

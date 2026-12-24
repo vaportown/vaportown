@@ -8,9 +8,6 @@ import news from "../news.generated.json";
 import { newsBookmarks } from "../../lib/news-bookmarks";
 import { NewsByline } from "../../components/NewsByline";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
-import { SETUP } from "../guide-setup";
-import { MAC_SECTIONS, MAC_TITLE } from "../mac";
-import { PRODUCT_COMPARISONS } from "../product-comparisons";
 import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, VLINT_SECTIONS, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
 import { COMPARE_INDEX_TITLE, COMPARISON_GROUPS } from "../compare-groups";
@@ -70,7 +67,7 @@ function downloadArticle(path: string, markdown: string) {
     }
   } else if (path.startsWith("/browser/")) {
     body = afterHeader(body, "\n---\n");
-  } else if (["/app", "/news"].includes(path) || path.startsWith("/news/")) {
+  } else if (path === "/news" || path.startsWith("/news/")) {
     body = afterHeader(body, "\n---\n");
     if (path.startsWith("/news/")) {
       const date = /^- Published: (\d{4}-\d{2}-\d{2})/m.exec(source)?.[1];
@@ -103,19 +100,14 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
     body: renderVlintSections(guide),
     headings: vlintHeadingIds(guide),
   };
-  if (path === "/app" || path === "/vlint") {
-    // Keep the public fragments usable on the reading page and after the app loads.
-    const titles = { "/app": MAC_TITLE, "/vlint": VLINT_TITLE };
-    const sections = path === "/app"
-      ? { ...MAC_SECTIONS, "ask-your-agent": SETUP.mac.title, compare: PRODUCT_COMPARISONS["/app"].heading }
-      : VLINT_SECTIONS;
+  if (path === "/vlint") {
     const source = buildMarketingMarkdownDocs(SITE_META.url).find((item) => item.routePath === path);
     if (!source) throw new Error("Missing Markdown for " + path);
     return {
-      title: titles[path],
-      description: path === "/vlint" ? VLINT_OVERVIEW.description : ROUTE_PAGE_META[path]!.description,
+      title: VLINT_TITLE,
+      description: VLINT_OVERVIEW.description,
       body: afterHeader(source.content, "\n---\n").replaceAll("](" + SITE_META.url + "/", "](/"),
-      headings: new Map(Object.entries(sections).map(([id, heading]) => [heading, id])),
+      headings: new Map(Object.entries(VLINT_SECTIONS).map(([id, heading]) => [heading, id])),
     };
   }
   const post = posts.find((item) => "/blog/" + item.slug === path);

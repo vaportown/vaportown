@@ -31,7 +31,6 @@ const runsByPath = new Map([
   ]],
   ["/", [[".hero-sub", "reading"], [".home-install-mac p", "reading"], [".home-install-mac .btn", "reading"],
     [".home-text-action", "reading"], [".home-install summary", "reading"]]],
-  ["/app", [[".hero-claim", "ui"], [".section-lead", "reading"], [".home-install-mac p", "ui"]]],
   ["/directory", [[".directory-full", "ui"], [".directory-summary", "reading"], [".directory-summary a", "ui"]]],
   ["/download", [["#mac > p", "ui"], ["#mac .dl-guide p", "reading"],
     ["#cli > p", "ui"], ["#cli .dl-guide p", "reading"]]],
@@ -63,7 +62,7 @@ async function checkExamples(page, examples) {
   }
 }
 
-// The focused handoff walk also checks these samples on the homepage.
+// The focused handoff walk also checks these samples on /browser.
 export async function checkSignInTypography(page) {
   await checkExamples(page, [
     [".bh-signin .bh-login button", "ui"], [".bh-signin .bh-login p", "reading"],
@@ -164,7 +163,7 @@ async function checkRoleBoundaries(page) {
 export async function verifySiteTypography(page, origin) {
   const routes = new Map([
     ["/docs", ".docs-nav-list"], ["/harness", ".hero-claim"],
-    ["/app", ".hero-claim"], ["/forum", ".hero-claim"],
+    ["/forum", ".hero-claim"],
     ["/browser", ".browser-intro h1"], ["/download", "h1"], ["/compare", "h1"],
     ["/compare/cline-windsurf-and-copilot-cli-vs-terminal-agents", ".doc-table.cmp-table"],
     ["/models", ".vt-model-picker .ui-select-trigger"],
@@ -317,7 +316,7 @@ export async function verifySiteTypography(page, origin) {
       });
       assert.deepEqual(codeFaces, ["serif", "serif", "serif"]);
     }
-    if (["/", "/app", "/docs", "/blog", "/news"].includes(path)) {
+    if (["/", "/docs", "/blog", "/news"].includes(path)) {
       assert.ok(result.paragraphs, `${path} must contain visible prose.`);
     }
     if (result.paragraphs) assert.ok(result.readingLoaded, `${path} must render prose with the bundled IBM Plex Sans.`);

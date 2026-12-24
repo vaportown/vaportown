@@ -506,13 +506,13 @@
       "start": "Serve a fresh build on loopback and set VAPOR_URL. Use the synthetic clipboard without running commands.",
       "steps": [
         {
-          "action": "Read the four client names at the top of the homepage.",
+          "action": "Read the four client names beside the stable installer.",
           "expect": "All four clients appear in one sentence. OpenCode has its own mark. The CLI link, prompt preview and copy button use the same proportional face.",
           "image": "home-clients.png"
         },
         {
           "action": "Find OpenCode from the homepage with the keyboard.",
-          "expect": "The app guides include Ollama and OpenRouter.",
+          "expect": "The resources include OpenCode with Ollama and OpenRouter.",
           "image": "home-guide.png"
         },
         {
@@ -718,9 +718,9 @@
           "image": "phone-returned.png"
         },
         {
-          "action": "At 390 px, repeat the sign-in, cancellation and return on the homepage.",
-          "expect": "The same email and deployment appear. The demo stays on the homepage.",
-          "image": "home-returned.png"
+          "action": "At 390 px, repeat sign-in, cancellation, and return on /browser.",
+          "expect": "The same email and deployment appear. The demo stays on /browser.",
+          "image": "compact-returned.png"
         }
       ],
       "run": [
@@ -734,7 +734,6 @@
         "apps/web/src/components/browser-sign-in.css",
         "apps/web/src/components/browser-handoff.css",
         "apps/web/src/routes/BrowserPage.tsx",
-        "apps/web/src/routes/HomePage.tsx",
         "scripts/navigation-assertions.mjs",
         "scripts/browser-handoff-journey.mjs",
         "scripts/sign-in-journey.mjs",
@@ -742,16 +741,16 @@
       ]
     },
     "discover-vapor-routing": {
-      "title": "Find the right Vapor app, follow a checkout fix and return a Browser tab",
+      "title": "Follow an upload fix in Rex and choose a Vapor download",
       "start": "Build with npm run build and serve the result on a loopback origin. Set VAPOR_URL to that origin. npm ci and npx --no-install playwright-core install chromium provision the pinned runner.",
       "steps": [
         {
-          "action": "Switch between the Mac and CLI tabs, copy the command from Search, and explore the homepage.",
-          "expect": "The Mac link downloads the disk image. The CLI tab and Search copy one installer command. Platform plans match the reading view.",
+          "action": "Scroll through the Rex preview, switch install tabs, and copy the CLI command from Search.",
+          "expect": "Eight views use the same title bar. The Mac link downloads a disk image. The CLI tab and Search copy one installer command.",
           "image": "00-home.png"
         },
         {
-          "action": "Send a prompt in the Mac tour and open Fix mobile checkout.",
+          "action": "In the lab, send a prompt in the Mac mockup and open Fix mobile checkout.",
           "expect": "The desktop and menu bar show the same session in progress. Both images have text alternatives and twice their declared dimensions.",
           "image": "00-mac-session.png"
         },
@@ -771,7 +770,7 @@
           "image": "00-ios-reply.png"
         },
         {
-          "action": "Follow Read the Missions guide and open an old /app#missions bookmark.",
+          "action": "Follow Missions and open an old /app#missions bookmark.",
           "expect": "Both routes open /docs/missions. Back skips the retired bookmark. The guide and its Markdown explain the Mission, Workflow, session, and trail."
         },
         {
@@ -780,9 +779,9 @@
           "image": "01-cli.png"
         },
         {
-          "action": "Visit the Mac app page and send the sample reply from its iPhone demo with Keep as project decision selected.",
-          "expect": "The Mac shows the fix in progress. Replay resets the switch. The app guide, Rex setup, iPhone pairing, and comparison links are available.",
-          "image": "02-mac-app.png"
+          "action": "Follow All downloads and compare the Mac and iPhone options.",
+          "expect": "The Mac guide, Rex setup, iPhone pairing, and comparison links are available.",
+          "image": "02-download.png"
         },
         {
           "action": "Open the dispatch and routing guide, visit an unknown address, and follow Vapor home.",
@@ -815,9 +814,9 @@
           "image": "05-cli-phone.png"
         },
         {
-          "action": "On the Mac app page, inspect the desktop and menu bar captures and reply in the iPhone demo.",
+          "action": "In the lab, inspect the desktop and menu bar mockups and reply on iPhone.",
           "expect": "Each view fits the small screen. Closing a capture restores focus and the iPhone accepts a reply.",
-          "image": "06-mac-app-phone.png"
+          "image": "06-lab-phone.png"
         },
         {
           "action": "Open the paired iPhone on a 320 px screen and switch from Sessions to Logins and back.",
@@ -825,8 +824,8 @@
           "image": "06-iphone-sessions.png"
         },
         {
-          "action": "Use the phone layout to switch install tabs, follow a session, and try the Browser demo.",
-          "expect": "Both demos start paused with reduced motion. The installer, demo steps, and phone controls fit the column.",
+          "action": "Read the Rex preview and switch install tabs on a phone.",
+          "expect": "Each caption has a 40-column terminal. All 18 rows fit without horizontal scrolling.",
           "image": "07-home-phone.png"
         },
         {
@@ -895,7 +894,7 @@
         },
         {
           "action": "Revisit all six download bookmarks, then jump to CLI on a 320px phone.",
-          "expect": "Each bookmark reveals its heading and any folded instructions. The iPhone beta request and demo have distinct destinations. Windows links to the SSH guide.",
+          "expect": "Each bookmark reveals its heading and any folded instructions. The iPhone beta request and pairing guide have distinct destinations. Windows links to the SSH guide.",
           "image": "download-320.png"
         },
         {
@@ -904,7 +903,7 @@
           "image": "download-retry.png"
         },
         {
-          "action": "Open the free request from Download and from the iPhone demo. Then follow the Windows link.",
+          "action": "Open the free request from Download and from an old iPhone bookmark. Then follow the Windows link.",
           "expect": "Both routes reach sign-in without submitting a request or contacting billing. The Windows path opens the SSH guide at the right section.",
           "image": "download-iphone.png"
         },
@@ -926,9 +925,8 @@
       "sources": [
         "apps/web/src/routes/HomePage.tsx",
         "apps/web/src/routes/HarnessPage.tsx",
-        "apps/web/src/routes/AppPage.tsx",
-        "apps/web/src/routes/app-page.css",
         "apps/web/src/components/HomeContent.tsx",
+        "apps/web/src/components/TerminalFrame.tsx",
         "apps/web/src/components/BrowserContent.tsx",
         "apps/web/src/components/CliContent.tsx",
         "apps/web/src/components/HomeInstall.tsx",
@@ -973,7 +971,6 @@
         "apps/web/public/product/tour/ios-tab-stopped.webp",
         "apps/web/src/data/vlint-docs.ts",
         "apps/web/public/examples/receipt.html.txt",
-        "apps/web/src/data/mac.ts",
         "apps/web/src/routes/ForumPage.tsx",
         "apps/web/src/routes/BrowserPage.tsx",
         "apps/web/src/routes/browser-page.css",
@@ -1006,7 +1003,14 @@
         "apps/web/src/lib/resilient-lazy.tsx",
         "scripts/navigation-assertions.mjs",
         "scripts/browser-handoff-journey.mjs",
-        "scripts/landing-journey.mjs"
+        "scripts/landing-journey.mjs",
+        "apps/web/src/routes/LabIndexPage.tsx",
+        "apps/web/preview/rex-preview.css",
+        "apps/web/preview/story.mjs",
+        "apps/web/preview/terminal.mjs",
+        "apps/web/src/components/follow-story.mjs",
+        "packages/mockups/src/surfaces/RexTitlebar.tsx",
+        "packages/mockups/src/styles/rex-titlebar.css"
       ]
     },
     "enterprise-booking": {
@@ -1014,7 +1018,7 @@
       "start": "Serve the built site with scripts/serve-cloud-journeys.mjs and pass VAPOR_JOURNEY_URL. The browser uses synthetic sign-in, Stripe, and delivery responses.",
       "steps": [
         {
-          "action": "Follow See pricing from the 320 px homepage, then choose Enterprise.",
+          "action": "Follow Pricing from the 320 px homepage, then choose Enterprise.",
           "expect": "Booking requires Pro. The call link leads to the booking page.",
           "image": "00-home.png"
         },
@@ -1466,7 +1470,7 @@
         },
         {
           "action": "Repeat navigation, Search, shortcuts and keyboard recovery on a 320px touch phone, then recover an unknown guide and retired routes.",
-          "expect": "Labels, descriptions and arbitrary queries wrap visibly without overflow, keyboard focus stays usable, and recovery reaches the real guide, App, CLI, Buildlog or homepage.",
+          "expect": "Labels, descriptions and arbitrary queries wrap visibly without overflow, keyboard focus stays usable, and recovery reaches the guide, downloads, CLI, lab, or homepage.",
           "image": "05-narrow-navigation.png"
         },
         {
@@ -1490,7 +1494,7 @@
           "image": "not-found-phone.png"
         },
         {
-          "action": "Open /#seascape with reduced motion enabled. Open the sky controls, click halfway along Twilight, press Right, choose Volcanic and enter Ocean view.",
+          "action": "Open /lab#seascape with reduced motion enabled. Open the sky controls, click halfway along Twilight, press Right, choose Volcanic and enter Ocean view.",
           "expect": "The sky starts at Golden Hour. Halfway through five minutes of twilight the slider reaches Blue Hour. Right advances one step. The time holds as the atmosphere changes and the desk disappears.",
           "image": "06a-ocean-twilight.png"
         },

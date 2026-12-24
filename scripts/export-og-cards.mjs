@@ -179,7 +179,7 @@ const CARDS = [
     file: "vapor-app.png",
     eyebrow: "Vapor for Mac",
     ...MAC_SHARE_CARD,
-    pathLabel: "vapor.town/app",
+    pathLabel: "vapor.town/docs/mac-app",
     footerRight: "Apple silicon, macOS 14+",
   },
   {

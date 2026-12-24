@@ -4,7 +4,6 @@
 import assert from "node:assert/strict";
 import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION, REPOS } from "../apps/web/src/data/product.ts";
 import guides from "../apps/web/src/data/tool-guides.json" with { type: "json" };
-import { MAC_TITLE } from "../apps/web/src/data/mac.ts";
 import { PRODUCT_COMPARISONS } from "../apps/web/src/data/product-comparisons.ts";
 import { TOUR } from "../apps/web/src/data/tour.ts";
 import { verifyBrowserHandoff } from "./browser-handoff-journey.mjs";
@@ -13,7 +12,7 @@ import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
 import { assertNoOverflow, checkOutline, openInteractivePage } from "./navigation-assertions.mjs";
 
-const productGuides = { "/app": guides.mac, "/browser": guides.browser, "/harness": guides.vapor };
+const productGuides = { "/download": guides.mac, "/browser": guides.browser, "/harness": guides.vapor };
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site’s origin.");
 const origin = new URL(base).origin;
@@ -46,7 +45,7 @@ async function roundedMenuBars(page) {
 }
 
 const routeTitles = new Map([
-  ["/", HOME.title], ["/harness", CLI.title], ["/app", MAC_TITLE],
+  ["/", HOME.title], ["/harness", CLI.title],
   ["/browser", BROWSER.title], ["/download", DOWNLOAD.title],
 ]);
 
@@ -82,11 +81,7 @@ async function checkReadingPages(context, viewport) {
       // The local worker rewrites the public origin in every Markdown URL.
       const raw = (await markdown.text()).replaceAll(origin, "https://vapor.town");
       if (path !== "/harness") {
-        // The Mac reading page renders Markdown, so its download is a text link.
-        if (path === "/app") {
-          const link = main.getByRole("link", { name: "Download Vapor for Mac" });
-          assert.equal(await link.getAttribute("href"), MAC_DMG_URL);
-        } else await checkMacDownload(main);
+        await checkMacDownload(main);
         assert.ok(raw.includes(MAC_DMG_URL), url);
       }
       if (["/", "/download", "/harness"].includes(path)) {
@@ -96,9 +91,9 @@ async function checkReadingPages(context, viewport) {
           assert.doesNotMatch(version, /cargo install|vapor daemon install|harness import|service setup guide/i);
         }
       }
-      if (path === "/" || path === "/download") assert.ok(text.includes(HOME.planned), path);
+      if (path === "/download") assert.ok(text.includes(HOME.planned), path);
       const shared = [];
-      if (path === "/download" || path === "/app") {
+      if (path === "/download") {
         shared.push(DOWNLOAD.beta);
         const request = main.getByRole("link", { name: DOWNLOAD.betaLabel });
         const href = new URL(await request.getAttribute("href"), origin);
@@ -109,13 +104,12 @@ async function checkReadingPages(context, viewport) {
         shared.push(DOWNLOAD.mac, DOWNLOAD.cli, DOWNLOAD.cliHosts, DOWNLOAD.local, DOWNLOAD.hosting);
         for (const id of ["browser", "trail"]) assert.ok(await main.locator("#" + id).evaluate(el => el.open));
       }
-      if (path === "/" || path === "/harness") shared.push(TOUR.terminal, TOUR.rotation, TOUR.retry);
-      if (path === "/" || path === "/browser") {
+      if (path === "/harness") shared.push(TOUR.terminal, TOUR.rotation, TOUR.retry);
+      if (path === "/browser") {
         shared.push(TOUR.browserDemo, TOUR.browserPhone, TOUR.sharedTab);
         assert.ok(raw.includes("[Pair your iPhone](https://vapor.town/docs/vapor-browser#iphone-tab)"), url);
       }
-      if (path === "/" || path === "/app") shared.push(TOUR.dispatch, TOUR.sessions, TOUR.phone);
-      if (path === "/app") shared.push(TOUR.answer, TOUR.usage);
+      if (path === "/") shared.push(HOME.preview.label, HOME.preview.summary);
       if (path in PRODUCT_COMPARISONS) {
         const comparison = PRODUCT_COMPARISONS[path];
         assert.ok(raw.includes("```text\n" + productGuides[path].prompt + "\n```"), path);
@@ -133,12 +127,12 @@ async function checkReadingPages(context, viewport) {
         assert.ok(raw.includes(phrase), url + ": " + phrase);
       }
       if (path === "/") {
-        for (const href of ["/app", "/app#ios", "/harness", "/browser", "/forum", "/docs/missions", "/harness#forges", "/compare"]) {
+        for (const href of ["/download", "/harness", "/browser", "/forum", "/docs/missions", "/harness#forges", "/compare"]) {
           assert.ok(await main.locator('a[href="' + href + '"]').count(), href);
         }
         assert.ok(raw.includes("/docs/missions.md"), url);
         assert.doesNotMatch(raw, /\/app#missions/);
-        await checkImage(main.locator('#menu img[src$="/desktop-draft.webp"]'), "desktop-draft");
+        await checkRexPreview(page);
       }
       if (path === "/harness") await checkImage(main.locator('img[src$="/kitty-transfer-desktop.webp"]'), "kitty-transfer-desktop");
       await fits(page);
@@ -189,25 +183,12 @@ async function checkBookmarks(context, viewport) {
       }, await heading.elementHandle());
       if (id === "browser" || id === "trail") await target.getByRole("button", { name: "Copy prompt" }).waitFor();
     }
-    await openInteractivePage(page, origin + "/#menu");
-    await page.locator("#workstation-demo").waitFor();
-    await page.getByRole("tablist", { name: "App tour" }).waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    assert.ok(await page.locator("#tour-title").evaluate(el => {
+    await openInteractivePage(page, origin + "/#rex-chapters");
+    const heading = page.locator("#rex-chapters h2");
+    await page.waitForFunction(el => {
       const rect = el.getBoundingClientRect();
-      return rect.top >= document.querySelector("header").getBoundingClientRect().bottom
-        && rect.bottom < innerHeight && el.contains(document.elementFromPoint(rect.left + 1, rect.top + 1));
-    }), "Opening the tour bookmark must leave the heading in view as the hero loads.");
-
-    for (const [id, device] of [["ios", "iPhone"], ["resets", "Terminal"], ["tour", "Mac app"]]) {
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-      await openInteractivePage(page, origin + "/#" + id);
-      const tab = await checkTabs(page.getByRole("tablist", { name: "App tour" }), device);
-      await page.waitForFunction(el => {
-        const rect = el.getBoundingClientRect();
-        return rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom < innerHeight;
-      }, await tab.elementHandle());
-    }
+      return rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom < innerHeight;
+    }, await heading.elementHandle());
 
     // Hold the two lazy chunks until the browser has positioned the bookmark.
     // A warm cache can otherwise hide a phone-sized layout shift.
@@ -229,9 +210,8 @@ async function checkBookmarks(context, viewport) {
       return rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom < innerHeight;
     }), "Late browser demos must leave the installation instructions in view.");
     await openInteractivePage(page, origin + "/app#ios");
-    const phone = page.locator("#ios .tour-phone");
-    await button(phone, "Open Fix mobile checkout").waitFor();
-    await checkImage(phone.locator("img"), "ios-sessions");
+    await page.waitForURL("**/download#iphone");
+    await checkBeta(page.locator("#iphone"));
     await openInteractivePage(page, origin + "/browser#teach");
     await page.getByRole("region", { name: "Workflow recording example" }).waitFor();
     assert.ok(await page.locator("#teach details").evaluate(el => el.open));
@@ -322,7 +302,7 @@ async function checkBeta(scope) {
   assert.ok((await scope.innerText()).includes(DOWNLOAD.beta));
 }
 
-async function checkBetaDestination(page, viaDemo) {
+async function checkBetaDestination(page, viaBookmark) {
   const requests = [];
   const observe = request => {
     const { pathname } = new URL(request.url());
@@ -335,14 +315,10 @@ async function checkBetaDestination(page, viaDemo) {
     json: { authenticated: false, authMode: "live", user: null, session: null, passkeys: [] },
   }));
   try {
-    await page.locator('main a[href="#iphone"]').click();
+    if (viaBookmark) await openInteractivePage(page, origin + "/app#ios");
+    else await page.locator('main a[href="#iphone"]').click();
     await page.waitForURL("**/download#iphone");
-    if (viaDemo) {
-      await page.locator('#iphone a[href="/app#ios"]').click();
-      await page.waitForURL("**/app#ios");
-      await page.locator("main:not([data-prerendered-route]) #ios .tour-phone").first().waitFor();
-    }
-    const section = page.locator(viaDemo ? "#ios" : "#iphone");
+    const section = page.locator("#iphone");
     await section.getByRole("link", { name: "Request iPhone beta access" }).press("Enter");
     await page.waitForURL(url => url.pathname === "/account" && url.search === "?ios=1");
     await page.getByRole("heading", { level: 1, name: "Request iPhone beta access" }).waitFor();
@@ -350,7 +326,7 @@ async function checkBetaDestination(page, viaDemo) {
     assert.match(await page.locator("main").innerText(), /Testing is free/);
     assert.deepEqual(requests, [], "Opening the request must not submit anything or start billing.");
     await fits(page);
-    if (viaDemo) await checkpoint(page, "download-iphone.png");
+    if (viaBookmark) await checkpoint(page, "download-iphone.png");
   } finally {
     page.off("request", observe);
     await page.unroute("**/api/auth/session");
@@ -372,7 +348,7 @@ async function checkDownload(page) {
   assert.ok((await page.locator("#windows").innerText()).includes(HOME.planned));
   assert.match(await page.locator("#windows").innerText(), /connect over SSH/);
   assert.equal(await page.locator("#windows").getByRole("button").count(), 0);
-  await page.locator('#iphone a[href="/app#ios"]').waitFor();
+  await page.locator('#iphone a[href="/docs/remote-and-mobile-coding-agents"]').waitFor();
   await page.locator('main a[href="/pricing#cloud-relay"]').waitFor();
   await checkpoint(page, narrow ? "download-320.png" : "download-1440.png");
 
@@ -441,8 +417,10 @@ async function checkImage(image, name, retina = false) {
 }
 
 async function checkComparisons(page, path) {
-  await page.locator("details#ask-your-agent").waitFor();
-  await checkSetupRequest(page, page.locator("main"), productGuides[path]);
+  if (path !== "/download") {
+    await page.locator("details#ask-your-agent").waitFor();
+    await checkSetupRequest(page, page.locator("main"), productGuides[path]);
+  }
 
   const { heading, questions, link, href } = PRODUCT_COMPARISONS[path];
   const section = page.locator("#compare");
@@ -562,7 +540,7 @@ async function checkTerminalTour(page) {
 async function checkTimedPlayback(page) {
   const start = Date.now();
   await page.clock.install({ time: new Date(start) });
-  await openInteractivePage(page, origin + "/#limits");
+  await openInteractivePage(page, origin + "/lab#limits");
   const center = target => target.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const advance = async target => {
     await page.clock.fastForward(7000);
@@ -604,6 +582,9 @@ async function checkTimedPlayback(page) {
   await action("Replay").waitFor();
   if (output) await page.screenshot({ path: join(output, "phone-retry.png") });
 
+  // Let the next route render before advancing its sign-in example.
+  await page.clock.resume();
+  await openInteractivePage(page, origin + "/browser");
   const demo = page.getByRole("region", { name: "Browser handoff example" });
   await center(demo);
   await button(demo, "Continue").press("Space");
@@ -620,7 +601,7 @@ async function checkTimedPlayback(page) {
   if (output) await page.screenshot({ path: join(output, "phone-sign-in-result.png") });
 }
 
-async function checkMacTour(page, wideHome) {
+async function checkMacTour(page, captureDesktop) {
   const stage = page.locator(".tour-mac");
   const controls = page.getByRole("group", { name: "Mac views" });
   const compact = page.viewportSize().width === 320;
@@ -652,8 +633,8 @@ async function checkMacTour(page, wideHome) {
       const target = await select(surface);
       await checkImage(target.locator("img"), surface + "-" + shot, true);
     }
-    if (wideHome && shot === "started") await capture(stage, "00-mac-session.png");
-    if (wideHome && shot === "usage") await capture(stage, "00-mac-usage.png");
+    if (captureDesktop && shot === "started") await capture(stage, "00-mac-session.png");
+    if (captureDesktop && shot === "usage") await capture(stage, "00-mac-usage.png");
     await fits(page);
   }
   for (const label of ["Desktop window", "Menu bar panel"]) {
@@ -682,8 +663,8 @@ async function checkPhoneTour(page, tabs) {
   const keep = phone.getByRole("switch", { name: "Keep as project decision" });
   await button(phone, "Open Fix mobile checkout").waitFor();
   await screen("sessions");
-  if (tabs) assert.ok((await page.getByRole("tabpanel", { name: "iPhone" }).innerText()).includes(TOUR.phone));
-  if (!tabs && compact) await capture(stage, "06-iphone-sessions.png");
+  assert.ok((await page.getByRole("tabpanel", { name: "iPhone" }).innerText()).includes(TOUR.phone));
+  if (compact) await capture(stage, "06-iphone-sessions.png");
   assert.equal(await stage.locator(".tour-preview:visible").count(), compact ? 0 : 2);
   if (!compact) await button(stage, "Preview Logins").click();
   else await button(phone, "Open Logins").click();
@@ -696,7 +677,7 @@ async function checkPhoneTour(page, tabs) {
   assert.equal(await caption.innerText(), TOUR.answer);
   const open = button(phone, "Answer in Mission");
   assert.ok(await open.evaluate(el => document.activeElement === el));
-  if (tabs && !compact) await capture(stage, "00-ios-question.png");
+  if (!compact) await capture(stage, "00-ios-question.png");
   await button(phone, "Back").click();
   await screen("sessions");
   await button(controls, "Open the question").click();
@@ -716,7 +697,7 @@ async function checkPhoneTour(page, tabs) {
   await screen("sent");
   assert.equal(await receipt.innerText(), custom);
   assert.equal(await phone.locator(".ios-receipt").count(), 1);
-  if (tabs && !compact) await capture(stage, "00-ios-reply.png");
+  if (!compact) await capture(stage, "00-ios-reply.png");
 
   // A personal reply must never show the result of the sample answer on the Mac.
   async function viewMac(shot) {
@@ -727,19 +708,15 @@ async function checkPhoneTour(page, tabs) {
         const top = document.getElementById("tour").getBoundingClientRect().top;
         return top >= 0 && top < window.innerHeight / 2;
       });
-    } else if (tabs) {
+    } else {
       await tabs.getByRole("tab", { name: "iPhone" }).press("ArrowRight");
     }
-    if (tabs) {
-      const mac = await checkTabs(tabs, "Mac app");
-      assert.ok(await mac.evaluate(el => el === document.activeElement));
-    }
+    const mac = await checkTabs(tabs, "Mac app");
+    assert.ok(await mac.evaluate(el => el === document.activeElement));
     const desktop = page.locator(".tour-mac .tour-desktop img");
     await checkImage(desktop, "desktop-" + shot, true);
-    if (tabs) {
-      await tabs.getByRole("tab", { name: "Mac app" }).press("End");
-      await checkTabs(tabs, "iPhone");
-    }
+    await tabs.getByRole("tab", { name: "Mac app" }).press("End");
+    await checkTabs(tabs, "iPhone");
     await screen("sent");
   }
   await viewMac("reply");
@@ -791,21 +768,34 @@ async function checkSessionTour(page) {
   await checkTabs(tabs, "Mac app");
 }
 
-async function checkAppPage(page) {
-  await checkMacTour(page, false);
-  assert.equal(await page.locator("#install article").count(), 3);
-  assert.match(await page.locator("#routing").innerText(), /Rex on macOS 15 or later/);
-  assert.ok((await page.locator("#install").innerText()).includes(TOUR.usage));
-  await page.locator('#install a[href="/docs/mac-app"]').waitFor();
-  await page.locator('#install a[href="/docs/rex-task-dispatch"]').waitFor();
-  const phoneTour = page.locator("#ios");
-  await checkBeta(phoneTour);
-  assert.ok((await phoneTour.innerText()).includes(TOUR.phone));
-  assert.equal(await phoneTour.getByRole("link", { name: "Pair an iPhone" }).getAttribute("href"),
-    "/docs/remote-and-mobile-coding-agents");
-  await phoneTour.locator('a[href="/pricing#cloud-relay"]').waitFor();
-  await checkPhoneTour(page);
-  await checkComparisons(page, "/app");
+async function checkRexPreview(page) {
+  const preview = page.locator(".rex-preview");
+  const steps = preview.locator(".step");
+  assert.equal(await steps.count(), 8);
+  assert.equal(await page.locator('a[href^="/app"], #seascape, .session-tour, .ps-coastal-demo').count(), 0);
+  await page.evaluate(() => document.fonts.ready);
+  const pinned = await preview.locator(".stage").count() > 0;
+  const cols = page.viewportSize().width <= 320 ? 40 : 84;
+  for (const step of await steps.all()) {
+    if (pinned) {
+      await step.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForFunction(el => {
+        const frame = document.querySelector(".rex-preview .stage");
+        return frame.querySelector("time").textContent === el.querySelector("time").textContent &&
+          frame.querySelector("pre").textContent === el.querySelector("pre:not(.small)").textContent;
+      }, await step.elementHandle());
+    }
+    const frame = pinned ? preview.locator(".stage") : step;
+    const lights = frame.locator(".mk-window-light");
+    assert.deepEqual(await lights.evaluateAll(els => els.map(el => el.dataset.action)), ["close", "minimize", "zoom"]);
+    assert.ok(await lights.first().isVisible());
+    assert.equal(await frame.locator(".mk-rex-tab[data-active] .mk-rex-tab-label").innerText(), "Vapor");
+    const screen = frame.locator("pre:visible");
+    assert.ok(await screen.evaluate(el => el.scrollWidth <= el.clientWidth));
+    const rows = (await screen.textContent()).split("\n");
+    assert.equal(rows.length, 18);
+    assert.equal(Math.max(...rows.map(row => [...row].length)), cols);
+  }
 }
 
 async function copyTerminal(page, frame, button = "Copy") {
@@ -918,7 +908,7 @@ try {
   await openInteractivePage(page, origin);
   await page.getByRole("heading", { level: 1, name: HOME.title }).waitFor();
   const hero = page.locator(".hero-panel");
-  assert.ok((await page.locator("#price").innerText()).includes(HOME.planned));
+  await checkRexPreview(page);
   assert.ok((await hero.innerText()).includes(HOME.terms));
   assert.ok(!(await hero.innerText()).includes(HOME.planned));
   assert.equal(await hero.locator('a[href="/prompts"], a[href="/app"]').count(), 0);
@@ -931,27 +921,25 @@ try {
   await page.getByRole("dialog", { name: "Command Palette" }).waitFor({ state: "hidden" });
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), CLI_QUICK_SETUP);
 
-  const demo = page.locator(".ps-coastal-demo");
-  assert.deepEqual(await page.locator("main section.panel").evaluateAll(panels =>
-    panels.map(panel => panel.id)), ["stable", "menu", "browser", "price", "pieces"]);
   await page.getByRole("link", { name: "Get stable downloads" }).click();
   await page.waitForURL("**/#stable");
-  assert.equal(await page.locator(".rex-preview .step").count(), 8);
+  await fits(page);
+  await checkpoint(page, "00-home.png");
+  await hero.locator('a[href="/browser"]').press("Enter");
+  await page.waitForURL("**/browser");
+  await page.getByRole("heading", { level: 1, name: BROWSER.title }).waitFor();
+
+  await openInteractivePage(page, origin + "/lab#coastal-demo");
+  const demo = page.locator(".ps-coastal-demo");
   for (const [label, step] of [["Dispatch", "dispatch"], ["Verify", "verify"], ["Resume", "resume"],
     ["Inspect", "inspect"], ["Review", "done"], ["Sign in", "handoff"]]) {
     await button(demo, label).click();
     await demo.and(page.locator('[data-step="' + step + '"]')).waitFor();
   }
   await demo.getByRole("img", { name: /iPhone notification asking you to sign in/ }).waitFor();
-  await fits(page);
-  await checkpoint(page, "00-home.png");
-  await hero.getByRole("link", { name: /See how it works/ }).press("Enter");
-  await page.waitForURL("**/#menu");
+  await openInteractivePage(page, origin + "/lab#menu");
   await checkSessionTour(page);
-  await verifyBrowserHandoff(page);
-  await page.locator('#browser a[href="/browser"]').press("Enter");
-  await page.waitForURL("**/browser");
-  await page.getByRole("heading", { level: 1, name: BROWSER.title }).waitFor();
+  await roundedMenuBars(page);
   await openInteractivePage(page, origin);
 
   const onePrompt = "A Mission is a unit of work with one or more sessions.";
@@ -961,7 +949,7 @@ try {
   assert.ok(markdownForum.includes(forum));
   assert.match(markdownForum, /published examples/);
   assert.match(markdownForum, /`vapor search Lantern`/);
-  const discussion = page.locator("#field").getByRole("link", { name: "See a project discussion" });
+  const discussion = hero.locator('a[href="/forum"]');
   assert.equal(await discussion.getAttribute("href"), "/forum");
   await discussion.press("Enter");
   await page.waitForURL("**/forum");
@@ -973,9 +961,7 @@ try {
   await page.getByRole("link", { name: "Troubleshooting examples" }).press("Enter");
   assert.match(await page.locator("#published-threads").innerText(), /published examples.*on your host/s);
   await openInteractivePage(page, origin);
-  await page.locator("#mission-introduction").waitFor();
-
-  const missions = page.locator("#mission-introduction a");
+  const missions = hero.locator('a[href="/docs/missions"]');
   assert.equal(await missions.getAttribute("href"), "/docs/missions");
   assert.equal(await page.locator('a[href="/app#missions"]').count(), 0);
   await missions.press("Enter");
@@ -1061,16 +1047,14 @@ try {
   await checkpoint(page, "01-cli.png");
 
   await openInteractivePage(page, origin);
-  await page.locator('[aria-label="App guides"] a[href="/app"]').press("Enter");
-  await page.waitForURL("**/app");
+  await hero.locator('a[href="/download"]').press("Enter");
+  await page.waitForURL("**/download");
   await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
-  await page.getByRole("heading", { level: 1, name: MAC_TITLE }).waitFor();
-  await checkMacDownload(page.locator("main"));
-  await roundedMenuBars(page);
-  await checkAppPage(page);
+  await checkMacDownload(page.locator("#mac"));
+  await checkComparisons(page, "/download");
   await fits(page);
-  await checkpoint(page, "02-mac-app.png");
-  await page.locator('#install a[href="/docs/rex-task-dispatch"]').press("Enter");
+  await checkpoint(page, "02-download.png");
+  await page.locator('#mac a[href="/docs/rex-task-dispatch"]').press("Enter");
 
   await page.waitForURL("**/docs/rex-task-dispatch");
   await page.getByRole("heading", { name: /^Routing rules and capability hooks/ }).waitFor();
@@ -1180,7 +1164,7 @@ try {
   await fits(page);
   const guideLinks = page.locator("#what-vapor-does, #related-tools");
   assert.equal(await page.locator('a[href="/studio"]').count(), 0);
-  for (const href of ["/app", "/app#ios", "/harness", "/browser", "/music", "/developers", "/forum", "/blog/measuring-ai-subscription-subsidies"]) {
+  for (const href of ["/docs/mac-app", "/download#iphone", "/harness", "/browser", "/music", "/developers", "/forum", "/blog/measuring-ai-subscription-subsidies"]) {
     assert.ok(await guideLinks.locator(`a[href="${href}"]`).count(), href);
   }
   await checkpoint(page, "getting-started-products.png");
@@ -1593,10 +1577,11 @@ try {
     await openInteractivePage(page, origin + path);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
-    if (path === "/") await checkSessionTour(page);
+    if (path === "/") await checkRexPreview(page);
     if (path === "/") await checkInstaller(page);
     if (path === "/download") {
       await checkDownload(page);
+      await checkComparisons(page, "/download");
       await checkBetaDestination(page, true);
       await openInteractivePage(page, origin + "/download#windows");
       await page.locator("#windows a").press("Enter");
@@ -1672,15 +1657,11 @@ try {
       await checkpoint(page, "05-cli-phone.png");
     }
 
-    if (path === "/app") {
-      await checkAppPage(page);
-      await checkpoint(page, "06-mac-app-phone.png");
-    }
     if (path === "/") {
-      await verifyBrowserHandoff(page);
-      await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
-      await fits(page);
       await checkpoint(page, "07-home-phone.png");
+      await openInteractivePage(page, origin + "/lab#menu");
+      await checkSessionTour(page);
+      await checkpoint(page, "06-lab-phone.png");
     }
     if (path === "/browser") {
       await page.locator("#agents summary").press("Enter");

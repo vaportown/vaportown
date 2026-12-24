@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { Suspense } from "react";
+import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "@vaportown/ui";
 import { LabNav } from "../components/lab/LabNav";
@@ -12,6 +14,16 @@ import {
 import { CARRIED_FORWARD_ICON_REFS } from "../lib/studio-icons";
 import "../styles/lab.css";
 import "../styles/studio.css";
+
+const CoastalDemo = lazyWithRetry(
+  () => import("@vaportown/mockups/CoastalDemo").then(m => ({ default: m.CoastalDemo })),
+  "CoastalDemo",
+);
+
+const SessionTour = lazyWithRetry(
+  () => import("../components/SessionTour").then(m => ({ default: m.SessionTour })),
+  "SessionTour",
+);
 
 function LeonidaSunsetPreview() {
   return (
@@ -313,6 +325,25 @@ export function LabIndexPage() {
               </div>
             </article>
           </div>
+        </div>
+      </section>
+      <section className="panel t-paper" id="menu" aria-labelledby="tour-title">
+        <div className="panel-inner">
+          <h2 className="section-title" id="tour-title">Session mockups</h2>
+          <StageErrorBoundary name="SessionTour" fallback={<p>Session mockups unavailable.</p>}>
+            <Suspense fallback={<div data-route-placeholder aria-hidden="true" />}>
+              <SessionTour />
+            </Suspense>
+          </StageErrorBoundary>
+        </div>
+      </section>
+      <section id="coastal-demo" className="panel t-dark" aria-label="Coastal demo">
+        <div className="panel-inner">
+          <StageErrorBoundary name="CoastalDemo" fallback={<p>Coastal demo unavailable.</p>}>
+            <Suspense fallback={<div className="ps-coastal-placeholder" data-route-placeholder aria-hidden="true" />}>
+              <CoastalDemo />
+            </Suspense>
+          </StageErrorBoundary>
         </div>
       </section>
     </>

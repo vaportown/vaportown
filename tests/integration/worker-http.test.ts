@@ -394,7 +394,21 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(unknownSystem.status, 410);
       assert.equal(unknownSystem.headers.get("location"), null);
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
-      assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
+      assert.doesNotMatch(sitemapXml, /<loc>https:\/\/vapor\.town\/app(?:\.md)?<\/loc>/);
+      for (const [path, method, accept, to] of [
+        ["/app", "GET", "text/html", "/download"],
+        ["/app/", "HEAD", "text/html", "/download"],
+        ["/app/index.html", "GET", "text/html", "/download"],
+        ["/app.md", "GET", "*/*", "/download.md"],
+        ["/app", "GET", "text/markdown", "/download.md"],
+        ["/app", "GET", "text/html, text/markdown;q=0.2", "/download"],
+      ] as const) {
+        const result = await worker.fetch(new Request("https://vapor.town" + path + "?ref=docs",
+          { method, headers: { accept } }), env);
+        assert.equal(result.status, 308, path);
+        assert.equal(result.headers.get("location"), "https://vapor.town" + to + "?ref=docs", path);
+        assert.match(result.headers.get("vary") ?? "", /accept/i);
+      }
       assert.doesNotMatch(sitemapXml, /<loc>https:\/\/vapor\.town\/studio(?:\.md)?<\/loc>/);
       assert.doesNotMatch(sitemapXml, /<loc>https:\/\/vapor\.town\/(?:buildlog|prompts|vision)(?:<|\/|\.)/);
       for (const route of ["/developers", "/cumulus", "/vapor-spec", "/vlint"]) {
@@ -582,8 +596,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
-        ["/", HOME.title, HOME.preview.label, HOME.preview.url, CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
-          "Mac app and menu bar", TOUR.prompt, TOUR.browserDemo, TOUR.sharedTab, "iOS test build", "Check again after a release", "Keep a project decision"],
+        ["/", HOME.title, HOME.preview.label, HOME.preview.url, CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.terms,
+          "All downloads", "Check again after a release", "Keep a project decision"],
         ["/forum", WORK.field, "**Your answer**", "**Answer**",
           "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision",
           "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
@@ -637,9 +651,6 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "](https://vapor.town/account)", "](https://vapor.town/pricing#licensing)",
           "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
-        ["/app", macDmgRes.headers.get("location")!, TOUR.prompt, TOUR.answer, "desktop", "menu bar", "Reading files", "Opening checkout on iPhone.", "Open a session", "iOS test build", "Vapor Pro",
-          "](https://vapor.town/pricing#cloud-relay)", "[Request iPhone beta access](https://vapor.town/account?ios=1)",
-          "https://vapor.town/docs/mac-app#check-launch", "](https://vapor.town/docs/mac-app#reply)"],
         ["/pricing", "switch subscriptions in the same pane", "Cloud Relay", "Discuss licensing](https://vapor.town/account?enterprise=1)", "Booking requires Vapor Pro."],
         ["/compare", "Find out what happened during a run"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
@@ -728,8 +739,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         const body = await negotiated.text();
         if (routePath === "/") assert.ok(!body.includes(WORK.workflow));
         if (routePath === "/" || routePath === "/browser") assert.doesNotMatch(body, /PostHog/);
-        if (routePath === "/app") assert.doesNotMatch(body, /Tools\*\* for Apps/);
-        if (routePath === "/app" || routePath === "/docs/mac-app" || routePath === "/docs/cloud-relay") {
+        if (routePath === "/docs/mac-app" || routePath === "/docs/cloud-relay") {
           assert.doesNotMatch(body, /Sync harnesses|Add harness|Import from Mac|Remove harness|Choose (?:\*\*)?Pool(?:\*\*)? to check quota/);
         }
         for (const snippet of expectedSnippets) {
@@ -747,10 +757,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           assert.match(body, /several Macs connected, choose a Mac before requesting a specific model or Ultra/);
           assert.match(body, /Settings, then General, and find Shortcut\. Choose Option-Space, record a shortcut, or use the menu bar alone/);
         }
-        if (["/", "/app", "/harness", "/download", "/browser", "/pricing", "/docs/mac-app"].includes(routePath)) {
+        if (["/", "/harness", "/download", "/browser", "/pricing", "/docs/mac-app"].includes(routePath)) {
           assert.doesNotMatch(body, /⌘⇧V|\/studio\b|Fernhill/);
         }
-        if (["/", "/app", "/harness", "/docs/mac-app", "/docs/getting-started", "/docs/reset-claiming", "/docs/faq"].includes(routePath)) {
+        if (["/", "/harness", "/docs/mac-app", "/docs/getting-started", "/docs/reset-claiming", "/docs/faq"].includes(routePath)) {
           assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab|click the paperclip|iPhone button reads Claim Reset|Open Harnesses in Settings|choose Harnesses|Reset countdown|At the top of Settings|Reply from a paired iPhone/, routePath);
         }
       }

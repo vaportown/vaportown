@@ -27,7 +27,6 @@ export const PRERENDERED_LANDING_ROUTES = new Set([
   "/download",
   "/browser",
   "/pricing",
-  "/app",
   "/vlint",
 ]);
 
@@ -70,7 +69,7 @@ function renderPricing(REPOS) {
         ? markedHarnessText(esc(part)) : `<a class="sl-link" href="${esc(part.href)}">${esc(part.label)}</a>`).join("");
       return `<li><strong>${esc(title)}.</strong> ${text}</li>`;
     }),
-    `</ul><a href="/app" class="sl-link">See Mac and iOS apps</a></section></div></details></div>`,
+    `</ul><a href="/download" class="sl-link">See downloads</a></section></div></details></div>`,
     `<div class="pricing-services">`,
     `<article id="enterprise"><h2>Vapor Enterprise</h2><p class="plan-price" data-type="ui">${esc(ENTERPRISE_PRICE)}</p>`,
     `<p>Vapor creator <a class="sl-link" href="${esc(ENTERPRISE_BEN)}">Ben Guo</a> ${esc(ENTERPRISE_SUPPORT)}</p>`,
@@ -83,7 +82,7 @@ function renderPricing(REPOS) {
     `<div class="pricing-booking"><a class="btn" href="${esc(BOOKING_PATH)}">${esc(COMMERCIAL_LICENSING.action)}</a><p class="plan-note">${esc(BOOKING_REQUIREMENT)}</p></div></article></div>`,
     renderLinksNav("Pricing links", [
       ["Download", "/download"],
-      ["Vapor for Mac", "/app"],
+      ["Mac app guide", "/docs/mac-app"],
       ["Vapor CLI", "/harness"],
       ["Vapor Browser", "/browser"],
       ["Privacy", "/privacy"],
@@ -101,7 +100,7 @@ export function renderLandingRouteHtml(routePath, bundle, download) {
   const { REPOS } = bundle;
   if (
     download !== undefined ||
-    ["/app", "/privacy", "/vlint"].includes(routePath) ||
+    ["/privacy", "/vlint"].includes(routePath) ||
     /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) ||
     /^\/docs\/[^/]+$/.test(routePath) ||
     /^\/vlint\/docs(?:\/[^/]+)?$/.test(routePath)

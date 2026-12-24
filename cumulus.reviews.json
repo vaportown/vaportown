@@ -1,15 +1,15 @@
 {
   "access.iphone-beta": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The Mac and Download links reach the same free request form as Pricing. Opening the request through all three paths reached sign-in without sending a request or starting billing. Synthetic sessions covered a lost response, withdrawal, a new request, a switched user and profile deletion. The request stores an ID and time. The receipt and privacy notice describe an invitation by email with no guarantee or public download.",
-    "fingerprint": "28730e7774e1d5914f0ed73891d47f099b92618d3c2b6eb82271ef33ccb9c66a"
+    "date": "2026-12-24",
+    "evidence": "DownloadPage and download.md each link once to the free iPhone beta request. The retired phone demo is absent. The old bookmark reaches the same form as Download and the synthetic browser verified no automatic submission.",
+    "fingerprint": "daa101721bd44bf772d58150e5384e2b714426f9c2cfa93f7c620eab0f3e3a61"
   },
   "apple.requirements": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "The card still names Apple silicon and macOS 14 or later. Checked its prose and download destination against the 0.14.71 release and prior signed asset receipt at d67f4dba. The Universal app includes a Browser helper that requires arm64. The tab and actions changed typography only.",
-    "fingerprint": "25878e1ed9c11db10ab5648c1bf99f0d15103394c0f07fec04c3292dd6aa21ac"
+    "date": "2026-12-24",
+    "evidence": "The stable Mac link on the home and download pages and their Markdown identifies Apple silicon, macOS 14+, and Vapor 0.14.112. Opening a pane in the menu bar retains the separate macOS 15 requirement.",
+    "fingerprint": "8c309a5af791f9136b1e507983c0412648d324ac2bc2491bb953e76dd908707f"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -25,9 +25,9 @@
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the guide to the Browser CLI, tool registry and passkey checks at the standalone bf6d355e pin and to the Mac e26875e8 helper pin 1b46ae93. Profile selection, stale-reference checks, both site names and a separate confirmation on each permitted frame request remain in place. The revised guide changes where the person starts a tab or finds a computer. No live passkey request was made for this documentation check.",
-    "fingerprint": "50bf8a07f1cd483f7ad55b2fb2c50941c4cd15bc8cfa2a61a5f7b1af293f7ac7"
+    "date": "2026-12-24",
+    "evidence": "The standalone command examples on /browser and the Browser guide match the prior build. The link from Download enters the standalone installation section. Removing the duplicate demo changes no command.",
+    "fingerprint": "8f21aff6e171cddb82ca8dd2baa892b577c3ace5a3972b81d9f05db7f021cc2b"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -43,9 +43,9 @@
   },
   "browser.install": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "The 13 new /browser/<site> pages repeat the standalone install line curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh and say Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Both match the pinned Browser README Install section. The pages say the installer adds a skill for the agents it finds, which matches the README note about agent rules. Re-recorded after merging main; the claim's text and sources are unchanged by the merge.",
-    "fingerprint": "8357f81ca6c3fb840b21e9cabf6eb578e34a6d5fe6f9c39d6202785837fafb09"
+    "date": "2026-12-24",
+    "evidence": "The Download page and its Markdown retain the standalone Browser link, separate setup request, and bundled option. The included tools section opens from #browser.",
+    "fingerprint": "bdcd8ba6953c06e27608f9c29798371259238f1524740ffff91fe79d8e082d31"
   },
   "browser.output": {
     "assessment": "supported",
@@ -55,15 +55,15 @@
   },
   "browser.phone": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Checked Mac e26875e8, embedded Browser 1b46ae93 and the 0.7.81 host setup. The iPhone guide now follows Settings → Computers. Both launch paths require a matching live host, login, session and request. Traced confirmation, stop and return through the paired tab controls. Controls use the relay and screen updates can arrive locally. The isolated guide journey passed the sign-in handoff. No physical device sign-in was used.",
-    "fingerprint": "a715778f38ead4f113ca73ca504436b7dfe2459b69c70425690ffaa2c0dc3278"
+    "date": "2026-12-24",
+    "evidence": "The shared-tab explanation and iPhone pairing guide remain on /browser. The retired home example has been removed. Browser sign-in replay and the script-free page check both passed.",
+    "fingerprint": "96583770daf7fab09c00f80986b6d225122acafe6730e23094631693c47038c6"
   },
   "browser.session": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Followed the History action into the expanded session details at e26875e8. An existing tab and a request have their own controls. With neither, New browser tab for this session is inside Session details. Verified Open link against the bundled helper at 1b46ae93. The selection, confirmation, draft attachment and stale-target checks remain in the pinned sources. Checked the route in both rendered editions.",
-    "fingerprint": "78e3bda186d99da1fd7cef3c4360c7df994a281139c2d528eb456899fc69bb13"
+    "date": "2026-12-24",
+    "evidence": "Compared the Browser session instructions and element-selection guide with the previous build. The example belongs to the Browser page. Download describes installation only.",
+    "fingerprint": "fe1dd15c475f7cdafcaa993c6c7f39e0f963ddcea9bcdb32fa888192d6719767"
   },
   "browser.site-pages": {
     "assessment": "supported",
@@ -187,9 +187,9 @@
   },
   "cli.forum": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "The Mac version reference now resolves to e26875e8. Compared its Forum navigation, replies and Mission answer confirmation with the question and receipt checks and the terminal key map at 05fb627e. Key 3 still opens the read-only list. The issuing host owns a timed claim. A saved phone answer remains pending until that host confirms the matching question. The version change preserves those distinctions.",
-    "fingerprint": "bf016382727acf22bded7f520993cb1697d7b71ab3c7a5617504ff7426f02f71"
+    "date": "2026-12-24",
+    "evidence": "Forum and the Missions guide describe the separate choice to keep a project decision. Verified both direct links from the home page and the reply instructions in the guide. Removed the checkout example from the public tour.",
+    "fingerprint": "3017e12c349ca83408749567e13078dea2ef0c0616d8d92258ab5747f5966f73"
   },
   "cli.graphics": {
     "assessment": "supported",
@@ -223,15 +223,15 @@
   },
   "cli.landing": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. The signed help and 17 matching excerpts in command.rs, land_cli.rs, landing.rs, and landings.rs cover watch registration, explicit merge authorization, and the required and fallback checks. The release suite passed the watch and cancellation cases. A watch with --no-merge left the decision open.",
-    "fingerprint": "a23efbfc2fe1e9223b117a250d1e804a9b4689eb94b1741d80c317008428082b"
+    "date": "2026-12-24",
+    "evidence": "The home link targets /harness#forges. The CLI table, supported providers, manual approval, and failure examples are unchanged. The Markdown link targets the same section.",
+    "fingerprint": "31bf36cf59cac3b8cfc6a71f4c5cdc3a558f4ebdc8c12125c202e3f7a14a551b"
   },
   "cli.license": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Removed the old availability entry. Compared the remaining CLI license text and the corresponding downloads with LICENSE at Vapor 95cc12e7. The current grant is FSL-1.1-MIT. The MIT grant applies on the second anniversary of each release.",
-    "fingerprint": "10bced4ac01e00dc59973d1b3ba458d4fcae63cf6c2718cb9ba300190744d576"
+    "date": "2026-12-24",
+    "evidence": "Both home formats link to vaportown/vapor and identify FSL-1.1-MIT. Compared the label with the license at the pinned Vapor revision.",
+    "fingerprint": "6e0ca48742b3305d5a161e818e5c95f15c9aaec2722e75a08e224ed0ebef52cb"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -253,9 +253,9 @@
   },
   "cli.platforms": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "At CLI pin 05fb627e both test-install-target.py and test-install-release-choice.py passed. Checked Apple silicon, Linux ARM64 and Linux x86-64 in the installer and release jobs. GNU checks SQLite and glibc 2.39, falling back to musl when necessary. Incompatible explicit targets fail. The 157-character description appears five times on the rebuilt CLI page, including the platform watch phrase. The 20 name and metadata tests pass.",
-    "fingerprint": "353e56c980e165639e67b63127d89cc25894d565aec042d8726313e354dc006d"
+    "date": "2026-12-24",
+    "evidence": "The stable installer describes the Mac and CLI separately. Compared the Apple silicon and Linux targets in DownloadPage and download.md. The preview links to GitHub releases.",
+    "fingerprint": "8f6063f022230060d47b35e87f7865dd15f3b594a107db01a822576d5f16258e"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -283,9 +283,9 @@
   },
   "cli.quick-install": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "Replayed the Mac and CLI tabs, prompt copy and clipboard denial with a synthetic clipboard. The CLI command and production installer URL are unchanged. The installer proof covers empty, failed and interrupted downloads, stdin preservation and forwarding --open in sh, Bash and Zsh. The updated hero retains both the guided path and the direct install.",
-    "fingerprint": "8129053c9990428aadb63718251ff03124d3fa0113d5eb40dacb7cf7c7ef77cc"
+    "date": "2026-12-24",
+    "evidence": "Compared the shared CLI_QUICK_SETUP and both stable installers. The shell guards the fetched script before running it with --open. The keyboard and copy tests exercise the same command.",
+    "fingerprint": "3452fb784fbd1afcd7721d6b319401f259c334b6ad97716b818149fbd5516ab7"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -559,9 +559,9 @@
   },
   "ios.access": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Vapor for Mac 0.14.63 at 9b55dc31. The TestFlight script selects internal groups. On December 17 the US App Store lookup returned no match for the iOS bundle. The App and Download pages describe access to a test build. The Cloud Relay instructions require pairing and Pro separately. Compared device sign-in, the host picker, Sessions labels, and Logins meters against IOSPoolStore, IOSSessionsView, and the shared label and quota formatters. The five SessionRowAction cases in run 49975285580 include directing a terminal request to its device without offering a permission grant.",
-    "fingerprint": "970c22b594a5b024d2f5394375e74a6be06f441212a09bcc1710d2c6a2da316b"
+    "date": "2026-12-24",
+    "evidence": "The getting started guide points to /download#iphone. The download instructions preserve the paired host, test build, and Pro requirements for remote access, alongside a free beta request.",
+    "fingerprint": "823b57e7de28687fc2dd4231f15b3733faf233f6e5a31ce13a8fd003ce234016"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -601,15 +601,15 @@
   },
   "mac.browser": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Verified Mac 0.14.112 build 155 at e26875e8. The ZIP embeds Browser 0.13.9 build 69 from 1b46ae93. All 589 entries inside the helper matched the admitted archive by path, type, file contents and link destination. Nine Sparkle link modes differed. The window shortcut map still binds Command-Shift-B to Browser. The standalone catalog uses its own release.",
-    "fingerprint": "413d647943bae54683ab69c47f6a9f3ba1c881836de658f7434360fcc367d607"
+    "date": "2026-12-24",
+    "evidence": "The shared Mac instructions still distinguish the included Browser from the standalone installer. The helper pin and version in the Mac guide agree with the prior build.",
+    "fingerprint": "3df21fc3c9271a64830e04f63e615f24a3dd26bda8f7bdb20cdd5be2c56871d3"
   },
   "mac.dispatch": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Checked PoolStore and SessionModelChoice at e26875e8 against the guide. A text prompt using Auto with Ultra off can let the relay select a Mac. The selected computer or the sole available computer supplies the explicit destination. With several computers, choosing a specific model or Ultra still requires a selection. Local file and disconnected routes retain separate checks.",
-    "fingerprint": "049c54fe449732bb81eea99c31fd7b1417c44477a205ffd12cb3d61984b21d7b"
+    "date": "2026-12-24",
+    "evidence": "The Mac and Rex guides keep the local pane requirements and destination rules. Download links to both and gives the macOS 15 requirement separately from the disk image.",
+    "fingerprint": "d1f45fb8b5b8419e7e2bc3f9ae04a1c76736a2c48dc0c21bd77d9721292bded1"
   },
   "mac.energy": {
     "assessment": "supported",
@@ -619,15 +619,15 @@
   },
   "mac.harnesses": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the rendered Logins and Tools instructions with Mac e26875e8 and the new-host setup. The first Antigravity login is active. Add login → AGY (Antigravity) → Add parked saves an additional email on a capable local host. Manage offers Switch active login for a parked login and waits for active Antigravity sessions to finish. The Claude and Codex sign-in, local import, pause and removal controls retain their separate actions.",
-    "fingerprint": "bc1c5db00811cd21cb834df406824b84729a1b2ccad22308f547e5fa6cf95d19"
+    "date": "2026-12-24",
+    "evidence": "The retired app tour was removed. The guide on /docs/mac-app retains the sign-in and login management instructions. Compared the released settings passages with the preceding build.",
+    "fingerprint": "b96750f0ef737e39c401ab2540d49b7ca5576eca2dd362b3366c6dc665fe37ec"
   },
   "mac.install": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Verified signed Mac 0.14.112 build 155 at e26875e8, the disk image, ZIP, appcast and checksums. Compared the Apple silicon and macOS 14 requirements and the two installer entry points. The host setup pins 0.7.81, preserves a matching newer pair and starts a service only for a new host. Both copies of the setup command passed all seven synthetic paths, including an interrupted download and failures before import. The sign-in step supports the import in the setup command. Installing the app alone does not need a provider login.",
-    "fingerprint": "c5a47e14c7c21c5c41aa15600216f0246401114bd0ced85af7f2a82fe5043208"
+    "date": "2026-12-24",
+    "evidence": "HomeInstall and DownloadPage share the 0.14.112 disk image and setup request. Verified the link in prerendered HTML and Markdown and a simulated download. The old URL redirects to /download.",
+    "fingerprint": "5ee80e371e85d2663fe254df6a33edf7e6cf8824bdc9ab72ba1e0ba6c92bb8a7"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -643,9 +643,9 @@
   },
   "mac.navigation": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the Mac e26875e8 App Core manifest and key route with the window controller, prompt and filter. The grid and MenuSessionsView still show activity separately from the local summary. The archive offers older previews without an Unarchive action for a preview alone. Replayed the rendered session lookup and recovery guidance at 320 and 1280 pixels and inspected the synthetic Mac frames from 50999052346.",
-    "fingerprint": "49f14ea59f05caff8d40ca8387bfd5fd69d0a94e4755e553283eaf8d7b64013c"
+    "date": "2026-12-24",
+    "evidence": "Getting started links to /docs/mac-app. The guide retains the grid, menu bar, and keyboard steps. The stable Mac installer and the usage comparison point to current destinations.",
+    "fingerprint": "4c009fbc9fb298a6564c38e3b9ed7ffd4ea2c74a996f8d4102bfa9f29b2054a4"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -661,9 +661,9 @@
   },
   "mac.passes": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the Mac grid, Archived and pass history at e26875e8 with the wide and compact examples. New Mission exposes the trigger and fuel allowance. MissionPassRow can show a checkpoint or a fuel stop in addition to an ordinary pass result. Session still opens the linked conversation and ended Missions remain available in Archived.",
-    "fingerprint": "9d97922f080eccca8da96f044431b61a2f1f58304ea64ff27dad5a4867aa8206"
+    "date": "2026-12-24",
+    "evidence": "The Missions guide keeps pass history under Sessions, the New Mission action, fuel, and trigger. Checked the link from the homepage and the old Missions bookmark against that guide.",
+    "fingerprint": "94adcc0b7eb2b2d4b57bd93155653d704d3fc4cc3ecebb1f83fa59ce7c5db54b"
   },
   "mac.plan": {
     "assessment": "supported",
@@ -697,15 +697,15 @@
   },
   "mac.session-input": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Verified the default local connection, host capability and update notice in DaemonFeatures, PoolStore and MenuSessionsView at e26875e8. The menu rechecks the active offer and opens the editor. Reply, Queue, receipt lookup and cancellation remain separate actions. A changed session invalidates the prior input. Relay and Mission pass exclusions and the separate approval scope remain in force.",
-    "fingerprint": "178928276f57d6ba360b380ab15964c823710f4f4aaf991e99e8ad785ef8564f"
+    "date": "2026-12-24",
+    "evidence": "The Mac guide preserves the local connection and host version conditions for Reply and Queue, along with the remote exceptions. The retired app page contributes no instructions.",
+    "fingerprint": "1752d14b7485eaf9d5537802ab8083f83bc32b1287f8213345f30cc43c20792e"
   },
   "mac.session-tabs": {
     "assessment": "supported",
-    "date": "2026-12-22",
-    "evidence": "Compared the Links picker, pin and collapsed panel with the Mac key handler at e26875e8. The Mac New tab action uses Command-J and checks the available host apps. Links needs links-v1. An unavailable app and an empty search still have separate states. A collapsed tab can keep its own title. Replayed the session apps guide, including the return navigation, on the rebuilt site.",
-    "fingerprint": "cc1a51a03dbd8039c72ad9d85419f7bc45c2b0e6114577a9016bd5c40648c9e9"
+    "date": "2026-12-24",
+    "evidence": "Compared the session and project decision instructions on /docs/mac-app and /forum. Removing the home card leaves these steps unchanged.",
+    "fingerprint": "7dafd9b4c77d92cef0a5fbe527c140a1e6c27c3a67cabbcd7c1386aa79ce7f53"
   },
   "mac.telemetry": {
     "assessment": "supported",
@@ -949,9 +949,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed subscriptionLastModified from the sitemap callback in apps/web/blog/build.mjs after moving subscription benchmarking pages to https://aicharts.io/subscriptions. All news provenance sources, feeds, and last-modified logic are unchanged.",
-    "fingerprint": "9f8fd5fa6aa5d39413542937f5eb9ca07d6c04c7a7d3c8269df655d4feab63d3"
+    "date": "2026-12-24",
+    "evidence": "ReadingPage handles the news collection and article paths after removal of the app branch. Compared the generated news passages with the preceding build and checked the dates and citations through the metadata tests.",
+    "fingerprint": "fe439088ca9ab2da6fde06018044b60382eb0093416cc24b40ccb39bac336581"
   },
   "news.recovery": {
     "assessment": "supported",
@@ -979,9 +979,9 @@
   },
   "platform.plans": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "Compared the homepage with the recorded platform inventory at bafa013e. The hero still distinguishes the Mac app from the CLI on Linux. The plans for Windows and Linux desktop and Android mobile moved to the free offer below. They remain plans, with no new download link or claim that an app already ships.",
-    "fingerprint": "f7fb41902a7e6efab6c21ad957e613e01af18a9751ddbb76b942495aa5200ab8"
+    "date": "2026-12-24",
+    "evidence": "Plans for Windows, Linux, and Android are on Download and its Markdown. The platform sentences stay separate from the present Mac and Linux installer targets.",
+    "fingerprint": "d526a908436e5c969ce29b4544c962e6a1f4855390a89a813e6263fa87ec1209"
   },
   "pool.cooldown": {
     "assessment": "supported",
@@ -1111,9 +1111,9 @@
   },
   "pro.local": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Compared the free offer in the home page structured data, the pricing card, static HTML, and Markdown. One computer costs $0. Provider subscriptions are separate. Download offers the app and CLI before sign-in. The billing and pairing replays require a verified user and Pro for pairing. Compared the price label and plan benefits with and without scripts at 320 pixels.",
-    "fingerprint": "1cbb959066bdfdf5aa75cb8c980a863713b57cb7f2570d5877375a1ad6a1ffa1"
+    "date": "2026-12-24",
+    "evidence": "Home and Download retain the free local option. Download specifies one computer and separate AI costs. The Pricing link remains available in both home formats.",
+    "fingerprint": "c5ccd3bf67b1975d4862e0de7d12dd843128320de1fc972e097d75725db494c3"
   },
   "pro.monthly": {
     "assessment": "supported",
@@ -1123,9 +1123,9 @@
   },
   "pro.sync": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Pricing and Download explain how Pro helps pay for hosted access and sync of supported records. The Worker verifies the device. UserPoolDO checks the plan before opening storage or forwarding paired requests. Unpaid push, pull, quota and blob operations returned 402. A paired first pull on Pro returned an empty result without provisioning storage. Active and trial subscriptions qualify. Late renewals get seven days of grace. App Review uses a separate configured exception.",
-    "fingerprint": "de04f86895023f4edd8d504ea11b9c3018eb422fcf69306ebd691e0c9d59d555"
+    "date": "2026-12-24",
+    "evidence": "Download and Pricing describe Cloud Relay hosting, paired computers, and supported records. The obsolete secondary pitch was removed. The billing and relay implementation did not change.",
+    "fingerprint": "47563d2991a6c8f2880dcc3790302f1e317429ae7bfb1e4b88d44e7f1286432f"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -1165,15 +1165,15 @@
   },
   "rex.placement": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Compared 0.14.52 at bafdeb75 and 0.7.39 at 95cc12e7. The app needs Apple silicon and macOS 14. A Mac pane launch through Rex needs macOS 15. All 24 dispatch unit tests passed, including four panes, a smaller cap, free space before reuse, an exited program, and a fifth launch. Direct dispatch, the terminal list, and a configured rule have separate examples.",
-    "fingerprint": "e0b537ec86bebb9fdb2e95470ac0387fb43669f35c82b0beb7d4ffc2abfd02dd"
+    "date": "2026-12-24",
+    "evidence": "The download page and its Markdown link to the Rex dispatch guide. The guide retains the routing and launch receipt checks. Verified that the stable Mac instructions require Rex on macOS 15 for menu bar panes.",
+    "fingerprint": "60ec23bcf5f7a0c32ed95ed4d6156b56697235a50a89e59baab730155f08e3c8"
   },
   "rex.rules": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "At Vapor 0.7.44, parsed the guide TOML with the release router. The project migration chose Codex, the database tab, and cap one. Another project missed that rule. Release and deploy took the custom route. Tests, CSS, login, and unmatched input went to ci, ui, auth, and main. A misspelled key failed. Compared both plugin timeout paths and routing status.",
-    "fingerprint": "fdc30578b1c6b5956d8ef7c7b5fe2212164b8af9b9a73550e9bb0a25d78ca6eb"
+    "date": "2026-12-24",
+    "evidence": "The README links directly to the Mac guide and routing simulator. Checked the Rex guide and launch receipt example from Download. The routing formats, rule order, and simulator behavior are unchanged.",
+    "fingerprint": "5a6ac09c0147c5e9b7d1bc2ff139e52e1bc754ef2b8912165968a4d6c0e05817"
   },
   "signin.email": {
     "assessment": "supported",
@@ -1195,9 +1195,9 @@
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed SUBSCRIPTION_GUIDES from apps/web/src/worker.ts and apps/web/blog/build.mjs sitemap and llms generation, adding HTTP 308 redirects to https://aicharts.io/subscriptions* and https://aicharts.io/api/subscriptions. All remaining discovery files (/llms.txt, /llms-full.txt, /sitemap.xml, robots.txt) and response headers are unchanged.",
-    "fingerprint": "9d1c64b97b0f9d3d1fa5ef4cabe3d70af66c97b0614d3593fa749de49d923338"
+    "date": "2026-12-24",
+    "evidence": "Checked the generated directory, sitemap, both LLM indexes, and Worker fallback. The former app page is absent. GET and HEAD send old HTML and Markdown readers to the corresponding download format.",
+    "fingerprint": "d27670e403a0dccd233f0a99180603b97f0ee4cca7dd0b71731a3668aaab0f08"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1555,9 +1555,9 @@
   },
   "trail.install": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed retired post-subscription-yields.tsx and subscription limit guide pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail install instructions and pinned sources are unchanged.",
-    "fingerprint": "ec31e45d7bfb2832644a1d3e2f194ee78df1061f271963591298e3f419b7d14a"
+    "date": "2026-12-24",
+    "evidence": "The CLI column and Trail details on Download distinguish the bundled tool and standalone installation. The Markdown and HTML retain the same setup request and repository link.",
+    "fingerprint": "26832a88172c69f4c8ede45325ba6d6064b65f0e4fc2d6e949272289d9b05966"
   },
   "trail.month": {
     "assessment": "supported",
@@ -1615,15 +1615,15 @@
   },
   "work.field": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Compared the original Forum request and the later decision about a public forum with glossary.md and decision 1310 at bafa013e. The requests are dated and the later conversation is labeled. The current guide still separates a shared procedure from project records.",
-    "fingerprint": "c95576148ed132844209fd143821b09eaccbce8089d597535eb7b3559a89c67b"
+    "date": "2026-12-24",
+    "evidence": "The homepage links to Forum. The project decision instructions remain in the Forum and Missions guides and distinguish a saved decision from an ordinary answer.",
+    "fingerprint": "62a24664110ccec76623258b6e9e8f3153ede7d64e8faae46f93c1f2ad55068e"
   },
   "work.missions": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Spec bafa013e glossary.md lines 108, 144, 339, and 347 and behaviour/missions-and-sessions.md lines 3–17 distinguish the goal, sessions, trail, and reusable Workflow. The app tour begins with a session. The Missions guide covers the trigger and one-session example. On desktop and at 320 pixels the old /app#missions bookmark reached that guide. Checked the Markdown and reading views for the product and guide.",
-    "fingerprint": "b6f65139e5729cea913651e25e97526ffa2a8d094deb06653f0dbdf94b6ded64"
+    "date": "2026-12-24",
+    "evidence": "The eight-step preview introduces the mission prompt and a manager checking two tests. The homepage and legacy bookmark lead to /docs/missions, with the stable definition, scheduling, and fuel instructions.",
+    "fingerprint": "52960951513848916e139d508fdbb8846cf59fd3f0911c1f30ee6adeebb1a8b5"
   },
   "workflow.batch": {
     "assessment": "supported",

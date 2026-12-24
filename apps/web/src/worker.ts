@@ -204,7 +204,6 @@ export function isMirrorHost(hostname: string): boolean {
 const MARKETING_MD_ROUTES = new Set([
   ...SYSTEM_PATHS,
   "/harness",
-  "/app",
   "/browser",
   "/developers",
   "/cumulus",
@@ -227,7 +226,6 @@ const ROOT_MD_FILES = new Set([
   "/index.md",
   "/fonts/NERD-FONTS.md",
   "/harness.md",
-  "/app.md",
   "/browser.md",
   "/developers.md",
   "/cumulus.md",
@@ -652,6 +650,10 @@ export default {
     const { pathname } = url;
     const method = request.method.toUpperCase();
     const isRead = method === "GET" || method === "HEAD";
+    if (isRead && /^\/app(?:\/(?:index\.html)?|\.md)?$/.test(pathname)) {
+      url.pathname = pathname === "/app.md" || prefersMarkdown(request) ? "/download.md" : "/download";
+      return new Response(null, { status: 308, headers: { location: url.href, vary: "Accept" } });
+    }
     // Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.
     if (pathname === "/api/spaces") return jsonResponse({ ok: false, error: "disabled" }, 404);
     if (/^\/(?:buildlog|prompts|vision)(?:\/index\.html|\/|\.md|\.json)?$/i.test(pathname)) {
@@ -1025,8 +1027,6 @@ export default {
             "/privacy.md",
             "/harness",
             "/harness.md",
-            "/app",
-            "/app.md",
             "/forum",
             "/forum.md",
             ...forumSitemapPaths(),

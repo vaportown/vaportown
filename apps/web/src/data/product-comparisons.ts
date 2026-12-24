@@ -4,7 +4,7 @@
 // Each product has one decision to explain. Keep the page, the version
 // without scripts, and the downloadable Markdown on the same examples.
 export const PRODUCT_COMPARISONS = {
-  "/app": {
+  "/download": {
     heading: "Compare Mac and iPhone apps",
     questions: [
       {

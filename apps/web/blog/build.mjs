@@ -11,7 +11,7 @@ import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 import { writeNewsCards } from "./news-cards.mjs";
-import { previewHtml } from "../preview/story.mjs";
+import { preview } from "../preview/story.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -65,7 +65,7 @@ export async function loadBlogBundle() {
   const entry = path.join(webRoot, "src", "data", "blog", "build-entry.ts");
   const bundled = await build({
     entryPoints: [entry],
-    define: { __VAPOR_PREVIEW_HTML__: JSON.stringify(previewHtml) },
+    define: { __VAPOR_PREVIEW__: JSON.stringify(preview) },
     bundle: true,
     platform: "node",
     format: "cjs",
@@ -389,7 +389,7 @@ function buildRouteJsonLd(routePath, meta, bundle) {
     };
   }
 
-  if (routePath === "/harness" || routePath === "/app" || routePath === "/browser") {
+  if (routePath === "/harness" || routePath === "/browser") {
     const alternatives = bundle.PRODUCT_COMPARISONS[routePath];
     const appSpec =
       routePath === "/harness"
@@ -398,17 +398,11 @@ function buildRouteJsonLd(routePath, meta, bundle) {
             os: "macOS 14+ (Apple silicon), Linux (x86_64, ARM64)",
             repo: "https://github.com/vaportown/vapor",
           }
-        : routePath === "/app"
-          ? {
-              name: "Vapor for Mac and iOS",
-              os: "macOS 14+ (Apple silicon), iOS",
-              repo: "https://github.com/vaportown/vapor-mac",
-            }
-          : {
-              name: "Vapor Browser",
-              os: "macOS 14+ (Apple silicon)",
-              repo: "https://github.com/vaportown/vapor-browser",
-            };
+        : {
+            name: "Vapor Browser",
+            os: "macOS 14+ (Apple silicon)",
+            repo: "https://github.com/vaportown/vapor-browser",
+          };
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -1235,8 +1229,6 @@ export async function prepareBlog() {
       "/privacy.md",
       "/harness",
       "/harness.md",
-      "/app",
-      "/app.md",
       "/forum",
       "/forum.md",
       ...forumSitemapPaths(),
@@ -1269,9 +1261,11 @@ export async function prepareBlog() {
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
-  // An earlier build may have left this generated page in Vite's public directory.
-  // Let the Worker redirect both HTML and Markdown requests to Getting started.
-  await rm(path.join(publicDir, "studio.md"), { force: true });
+  // Remove retired generated pages before Vite copies public. The Worker
+  // redirects the old HTML and Markdown addresses to their replacements.
+  for (const file of ["studio.md", "app.md"]) {
+    await rm(path.join(publicDir, file), { force: true });
+  }
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url).map((doc) => ({
     ...doc, content: download(doc.routePath, doc.content),
   }));
@@ -1501,7 +1495,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           imageUrl: docImg,
           videoUrl: docVideo,
-          imageAlt: doc.slug === "mac-app" ? ROUTE_PAGE_META["/app"].ogAlt : `${doc.title} documentation guide on Vapor`,
+          imageAlt: doc.slug === "mac-app" ? bundle.MAC_SHARE_CARD_ALT : `${doc.title} documentation guide on Vapor`,
           noindex: false,
           jsonLd: buildDocJsonLd(doc, docImg),
         });

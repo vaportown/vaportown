@@ -37,7 +37,7 @@ test("Getting started links each product to its next step without a Studio direc
   const guide = DOC_PAGES.find(page => page.slug === "getting-started")!;
   const choices = guide.sections.filter(section => ["what-vapor-does", "related-tools"].includes(section.id));
   const copy = choices.flatMap(section => [...(section.bullets ?? []), ...(section.paragraphs ?? [])]).join("\n");
-  for (const url of ["/app", "/app#ios", "/harness", "/browser", "/forum", "/music", "/developers", "/blog/measuring-ai-subscription-subsidies"]) {
+  for (const url of ["/docs/mac-app", "/download#iphone", "/harness", "/browser", "/forum", "/music", "/developers", "/blog/measuring-ai-subscription-subsidies"]) {
     assert.ok(copy.includes("](" + url + ")"), url);
   }
   assert.match(copy, /iOS test build/);
@@ -311,23 +311,23 @@ test("the setup guides explain opening Vapor before using the menu bar", async (
   }
 });
 
-test("the homepage offers a disk image and one CLI command before the app overviews", async () => {
+test("the Rex preview leads to the stable disk image and CLI without a second tour", async () => {
   const html = renderLandingRouteHtml("/", await loadBlogBundle());
   const md = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/");
   assert.ok(html && md);
   const page = parseFragment(html);
   const sections = elements(page, "section");
   const ids = sections.map(section => section.attrs.find(a => a.name === "id")?.value);
-  assert.deepEqual(ids, [undefined, "stable", "menu", "browser", "price", "pieces"]);
+  assert.deepEqual(ids, [undefined, "stable"]);
   const [preview, stable] = sections;
   assert.ok(text(preview!).includes(HOME.preview.label));
   assert.deepEqual(elements(preview!, "a").map(link => link.attrs.find(a => a.name === "href")?.value),
     [HOME.preview.url, "#stable"]);
-  for (const id of ["mission-introduction", "field"]) {
-    assert.ok(elements(sections.at(-1)!, "article").some(el => el.attrs.some(a => a.name === "id" && a.value === id)));
-  }
-  const overview = md.content.indexOf("/app)");
-  assert.ok(overview > 0 && overview < md.content.indexOf("## More ways to work"));
+  assert.ok(!("/app" in ROUTE_PAGE_META));
+  assert.ok(!buildMarketingMarkdownDocs(origin).some(doc => doc.routePath === "/app"));
+  assert.doesNotMatch(html + md.content, /\/app\b|\/product\/tour\/|seascape|desktop-draft/);
+  assert.deepEqual(elements(preview!, "figure").map(el => el.attrs.find(a => a.name === "class")?.value),
+    Array(8).fill("window"));
   const markdown = parseFragment(marked.parse(md.content, { async: false }));
   for (const view of [stable!, markdown]) {
     const urls = elements(view, "a").map(link => link.attrs.find(a => a.name === "href")?.value);
@@ -337,8 +337,6 @@ test("the homepage offers a disk image and one CLI command before the app overvi
     ]);
     assert.doesNotMatch(text(view), /Install in Terminal|Install via terminal|service setup guide|All releases/);
   }
-  assert.ok(text(markdown).includes(HOME.planned));
-  assert.ok(text(sections[ids.indexOf("price")]!).includes(HOME.planned));
   for (const view of [preview!, stable!]) {
     assert.ok(!text(view).includes(HOME.planned));
     assert.doesNotMatch(text(view), /See the Mac app|manifesto|Cargo/);
@@ -394,10 +392,10 @@ test("the download page has working downloads and device links without scripts",
   for (const view of [page, parseFragment(marked.parse(md.content, { async: false }))]) {
     const links = elements(view, "a").map(a => a.attrs.find(attr => attr.name === "href")?.value);
     assert.equal(links.filter(url => url === MAC_DMG_URL).length, 1);
-    for (const href of ["/browser#install", REPOS.trail + "#install", "/app#ios", "/docs/remote-and-mobile-coding-agents#ssh-and-tmux"]) {
+    for (const href of ["/browser#install", REPOS.trail + "#install", "/docs/remote-and-mobile-coding-agents", "/docs/remote-and-mobile-coding-agents#ssh-and-tmux"]) {
       assert.ok(links.some(url => url?.endsWith(href)), href);
     }
-    assert.deepEqual(elements(view, "h2").map(text), ["Vapor for Mac", "Vapor CLI", "iPhone beta", "Windows", "Included tools"]);
+    assert.deepEqual(elements(view, "h2").map(text), ["Vapor for Mac", "Vapor CLI", "iPhone beta", "Windows", "Included tools", PRODUCT_COMPARISONS["/download"].heading]);
     for (const phrase of [DOWNLOAD.local, DOWNLOAD.hosting, DOWNLOAD.cliHosts, DOWNLOAD.cli, DOWNLOAD.mac, DOWNLOAD.phone]) {
       assert.ok(text(view).includes(phrase), phrase);
     }
@@ -415,27 +413,26 @@ test("the download page has working downloads and device links without scripts",
   assert.equal(elements(page, "button").length, 0, "Copy requires JavaScript");
 });
 
-test("the Mac and download reading views separate the free iPhone request from using Cloud Relay", async () => {
+test("the download reading views separate the free iPhone request from using Cloud Relay", async () => {
   const bundle = await loadBlogBundle();
   const docs = buildMarketingMarkdownDocs(origin);
-  for (const route of ["/download", "/app"]) {
-    const html = renderLandingRouteHtml(route, bundle);
-    const md = docs.find(doc => doc.routePath === route);
-    assert.ok(html && md);
-    for (const document of [html, marked.parse(md.content, { async: false })]) {
-      const root = parseFragment(document);
-      const requests = elements(root, "a").filter(a => text(a) === "Request iPhone beta access");
-      assert.equal(requests.length, 1, route);
-      const href = requests[0]!.attrs.find(attr => attr.name === "href")?.value;
-      assert.ok(href && new URL(href, origin).href === origin + "/account?ios=1", route);
-      const pricing = elements(root, "a").find(a => text(a).startsWith("Cloud Relay pricing"));
-      const pricingHref = pricing?.attrs.find(attr => attr.name === "href")?.value;
-      assert.ok(pricingHref && new URL(pricingHref, origin).href === origin + "/pricing#cloud-relay", route);
-      assert.ok(text(root).includes(DOWNLOAD.beta), route);
-      assert.match(text(root), /free on any plan/);
-      assert.match(text(root), /Vapor Pro/);
-      assert.match(text(root), /iOS test build/);
-    }
+  const route = "/download";
+  const html = renderLandingRouteHtml(route, bundle);
+  const md = docs.find(doc => doc.routePath === route);
+  assert.ok(html && md);
+  for (const document of [html, marked.parse(md.content, { async: false })]) {
+    const root = parseFragment(document);
+    const requests = elements(root, "a").filter(a => text(a) === "Request iPhone beta access");
+    assert.equal(requests.length, 1, route);
+    const href = requests[0]!.attrs.find(attr => attr.name === "href")?.value;
+    assert.ok(href && new URL(href, origin).href === origin + "/account?ios=1", route);
+    const pricing = elements(root, "a").find(a => text(a).startsWith("Cloud Relay pricing"));
+    const pricingHref = pricing?.attrs.find(attr => attr.name === "href")?.value;
+    assert.ok(pricingHref && new URL(pricingHref, origin).href === origin + "/pricing#cloud-relay", route);
+    assert.ok(text(root).includes(DOWNLOAD.beta), route);
+    assert.match(text(root), /free on any plan/);
+    assert.match(text(root), /Vapor Pro/);
+    assert.match(text(root), /iOS test build/);
   }
 });
 

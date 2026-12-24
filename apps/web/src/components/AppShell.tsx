@@ -48,7 +48,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
   const navigate = useNavigate();
   const toast = useToast();
   const footerContent = useRef<HTMLDivElement>(null);
-  const showCoastalWorld = pathname === "/";
+  const showCoastalWorld = pathname === "/lab";
 
   const [cmdOpen, setCmdOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -337,13 +337,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         onTrigger: () => go("/harness"),
       },
       {
-        id: "go-app",
-        keys: "g a",
-        label: "Go to the app",
-        group: "Navigation",
-        onTrigger: () => go("/app"),
-      },
-      {
         id: "go-browser",
         keys: "g w",
         label: "Go to Vapor Browser",
@@ -464,12 +457,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         }
         onBrandClick={() => go("/")}
         links={[
-          {
-            id: "nav-app",
-            label: "App",
-            href: "/app",
-            active: pathname === "/app",
-          },
           {
             id: "nav-cli",
             label: "CLI",
