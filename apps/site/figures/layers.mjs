@@ -26,22 +26,13 @@ const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue
 
 export const layers = `<figure class="layers">
 <figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents and says when your logins run out: “Depleted Sat 10pm, resets Mon 1pm”. Each agent works in its own pane with Vapor around it, and uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
-<div class="say s1"><h2>You get one screen</h2><p>Start agents, answer the one that waits, and see how long your usage lasts.</p></div>
+<div class="say s1"><h3>You get one screen</h3><p>Start agents, answer the one that waits, and see how long your usage lasts.</p></div>
 <div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Depleted Sat 10pm<i>, resets Mon 1pm</i></span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  max</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
-<div class="say s2"><h2>Each agent gets a pane</h2><p>Claude Code stays Claude Code. Open its pane whenever you want to work with it yourself.</p></div>
+<div class="say s2"><h3>Each agent gets a pane</h3><p>Claude Code stays Claude Code. Open its pane whenever you want to work with it yourself.</p></div>
 <div class="rex r2" aria-hidden="true">${dots}<div class="four">${AGENTS.map(pane).join('')}</div></div>
-<div class="say s3"><h2>Your logins work as one</h2><p>Claude personal is used up, so its agent goes on with Claude work.</p></div>
+<div class="say s3"><h3>Your logins work as one</h3><p>Claude personal is used up, so its agent goes on with Claude work.</p></div>
 <div class="pool" aria-hidden="true">${AGENTS.map(line).join('')}${LOGINS.map(login).join('')}<div class="act"><strong>Vapor</strong> uses the login that resets first, and claims a free reset when your plan offers one.</div></div>
-</figure>
-<script>
-if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const pool = document.querySelector('.pool');
-  pool.classList.add('before');
-  new IntersectionObserver(([foot], watch) => {
-    if (foot.isIntersecting) { watch.disconnect(); pool.classList.remove('before'); }
-  }, { rootMargin: '0px 0px -40px' }).observe(pool.lastElementChild);
-}
-</script>`;
+</figure>`;
 
 export const styles = `
 .layers { --vapor: light-dark(#dde7e8, #22302f); --box: light-dark(#ffffff, #141414); --red: light-dark(#bd292b, #e98384); --ask: light-dark(#fae7e4, #382324);
@@ -50,7 +41,7 @@ export const styles = `
 .claude { --hue: var(--claude); } .codex { --hue: var(--codex); } .antigravity { --hue: var(--antigravity); }
 .layers b, .layers i, .layers em { font-weight: 400; font-style: normal; } .layers strong { font-family: var(--sans); color: var(--ink); }
 .layers span, .dots, .ask, .act { color: var(--soft); }
-.say h2 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; } .say p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); }
+.say h3 { font-size: 16px; line-height: 1.5; letter-spacing: -.02em; } .say p { margin-top: 4px; font-size: 15px; line-height: 1.55; color: var(--soft); }
 .rex { min-width: 0; padding: 0 var(--in) var(--in); border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
 .dots { display: flex; align-items: center; height: 32px; } .dots i { width: 9px; height: 9px; margin-right: 6px; border-radius: 9px; background: var(--line); } .dots b { margin: 0 .3em 0 5px; color: var(--ink); }
 .home, .pane, .pool::before { background: var(--vapor); border-radius: 8px; } .home, .name, .who, .layers code { font-family: var(--mono); }
@@ -119,12 +110,4 @@ export const styles = `
 @container (min-width: 700px) and (max-width: 1215px) { .tile { padding-right: 12px; } }
 @container (max-width: 1215px) { .tile b, .who { max-width: 16ch; } .name { max-width: calc(16ch + 28px); } }
 @container (max-width: 313px) { .r2 .four { grid-template-columns: 1fr; } .pane:nth-child(3) { margin-bottom: 8px; } .tile span { flex: 1 0 100%; } }
-
-/* The one movement. It starts a moment earlier: the first login has a little left, and its line runs straight down. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .g1 *, .l1 *, .l1::before, .l1::after { transition: width .9s .3s ease-in, opacity .3s ease-out, clip-path .3s linear; }
-  .g1 span, .old, .l1::before { transition-delay: 1.1s; } .turn { transition-delay: 1.4s; } .on { transition-delay: 1.7s; } .l1::after { transition-delay: 2s; } .l1 span { transition-delay: 2.2s; }
-  .before .g1 i { width: 24%; } .before .g1 span, .before .l1 * { opacity: 0; } .before .l1::before { clip-path: inset(-3px); }
-  .before .turn, .before .on { clip-path: inset(-3px 100% -3px 0); } .before .l1::after { clip-path: inset(0 -3px 100%); }
-}
 `;

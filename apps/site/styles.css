@@ -1,6 +1,6 @@
 /* Every page. A page that needs more brings its own rules in `styles`. */
-@font-face { font-family: Mono; font-weight: 400; font-display: swap; src: url(/fonts/mono-1.woff2) format('woff2'); }
-@font-face { font-family: Mono; font-weight: 700; font-display: swap; src: url(/fonts/mono-bold-1.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 400; font-display: swap; src: url(/fonts/mono-2.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 700; font-display: swap; src: url(/fonts/mono-bold-2.woff2) format('woff2'); }
 @font-face { font-family: Sans; font-weight: 400; font-display: swap; src: url(/fonts/sans-1.woff2) format('woff2'); }
 @font-face { font-family: Sans; font-weight: 700; font-display: swap; src: url(/fonts/sans-bold-1.woff2) format('woff2'); }
 

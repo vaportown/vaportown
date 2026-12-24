@@ -87,7 +87,7 @@ ${listed ? `<link rel="canonical" href="${address}">` : '<meta name="robots" con
 <meta property="og:image:alt" content="${escape(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/mono-1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/mono-2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sans-1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 ${styles ? `<style>${styles}</style>` : ''}
