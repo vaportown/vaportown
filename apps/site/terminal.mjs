@@ -34,31 +34,48 @@ export function terminals(screens) {
   const html = screens.map(({ captures, focus, prompt }) => {
     const [light, dark] = captures.map((capture, theme) => [...runs(capture, theme)]);
     if (light.length !== dark.length) throw new Error('Different numbers of runs between themes');
-    const lines = [''];
+    // In the 100-column view, the preview starts after 54 cells and a two-cell gap.
+    // Count cells before escaping any characters or inserting the color spans.
+    const split = focus.some(([, , pane]) => pane) ? 56 : Infinity;
+    const lines = [['', '']];
+    let column = 0;
     light.forEach(({ text, ink, paper, bold }, i) => {
       if (text !== dark[i].text || bold !== dark[i].bold) throw new Error('Different text or weight between themes');
       const rules = [];
       if (bold) rules.push('font-weight:700');
       if (text.trim() && ink + dark[i].ink !== INK.join('')) rules.push(`color:light-dark(${ink},${dark[i].ink})`);
-      if (paper + dark[i].paper !== PAPER.join('')) rules.push(`background:light-dark(${paper},${dark[i].paper})`);
+      if (paper + dark[i].paper !== PAPER.join('')) {
+        // Fill the line box so adjacent rows of a selection meet.
+        rules.push(`background:light-dark(${paper},${dark[i].paper})`, 'display:inline-block;vertical-align:top;height:1lh');
+      }
       const css = rules.join(';');
       if (css && !names.has(css)) names.set(css, `t${names.size}`);
+      const paint = part => css && part ? `<span class="${names.get(css)}">${escape(part)}</span>` : escape(part);
       text.split('\n').forEach((chunk, line) => {
-        if (line) lines.push('');
+        if (line) {
+          lines.push(['', '']);
+          column = 0;
+        }
         if (!chunk) return;
-        const content = escape(chunk);
-        lines[lines.length - 1] += css ? `<span class="${names.get(css)}">${content}</span>` : content;
+        const cut = Math.max(0, split - column);
+        lines.at(-1)[0] += paint(chunk.slice(0, cut));
+        lines.at(-1)[1] += paint(chunk.slice(cut));
+        column += chunk.length;
       });
     });
-    if (lines.at(-1) === '') lines.pop();
+    if (!lines.at(-1).join('')) lines.pop();
     if (prompt) {
       const phrase = escape(prompt);
-      if (!lines[1].includes(phrase)) throw new Error('Missing prompt on the second row');
-      lines[1] = lines[1].replace(phrase, `<span class="entry">${phrase}</span>`);
+      if (!lines[1][0].includes(phrase)) throw new Error('Missing prompt on the second row');
+      lines[1][0] = lines[1][0].replace(phrase, `<span class="entry">${phrase}</span>`);
     }
-    return lines.map((line, i) => {
-      const lit = focus.some(([first, last]) => i + 1 >= first && i + 1 <= last);
-      return `<span${lit ? ' class="lit"' : ''}>${line.trimEnd()}</span>`;
+    return lines.map(([left, right], i) => {
+      function highlight(part, side) {
+        const lit = focus.some(([first, last, pane]) => i + 1 >= first && i + 1 <= last && (!pane || pane === side));
+        return lit && part ? `<span class="lit">${part}</span>` : part;
+      }
+      right = right.trimEnd();
+      return `<span>${highlight(right ? left : left.trimEnd(), 'left')}${highlight(right, 'right')}</span>`;
     }).join('\n');
   });
   return { html, css: [...names].map(([css, name]) => `.${name}{${css}}`).join('') };

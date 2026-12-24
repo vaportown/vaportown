@@ -13,7 +13,8 @@ export const views = {
   sessions: [...answered, '--keys', 'ctrl+f'],
   chapters: [...answered, '--tap', 'Fix the flaky', '--keys', 'right down'],
   usage: [...answered, '--tap', '@claude-b'],
-  mission: [...answered, '--tap', '5 active', '--keys', 'home down right'],
+  // Right opens the details on a phone. The wide preview already shows them.
+  mission: width => [...answered, '--tap', '5 active', '--keys', width === 40 ? 'home down right' : 'home down'],
   defaults: ['--state', 'defaults', '--keys', 'up up'],
 };
 
@@ -24,8 +25,9 @@ export const file = (name, width, theme) => new URL(`./${name}-${width}-${theme}
 
 if (process.argv[1] === import.meta.filename) {
   const captures = new Map();
-  for (const [name, args] of Object.entries(views)) {
+  for (const [name, view] of Object.entries(views)) {
     for (const width of widths) {
+      const args = typeof view === 'function' ? view(width) : view;
       for (const theme of themes) {
         const command = ['--color', `--${theme}`, '--width', String(width), '--height', String(height), ...args];
         const frame = execFileSync(process.argv[2] ?? 'look', command, { encoding: 'utf8' });

@@ -24,13 +24,14 @@ const pane = (one) => `<div class="pane ${kind(one)}"><i class="mark"></i><b cla
 const line = ({ title, hue }, i) => `<div class="who w${i + 1}">${title}</div><div class="line l${i + 1} ${hue}">${i ? '' : '<i class="old"></i><i class="turn"></i><i class="on"></i><span>Same conversation, <br>same model</span>'}</div>`;
 const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue}"><i style="--left:${left}%"></i><b>${name}</b><span>${said}</span></div>`;
 
+// [sessions.open] [prompt.start] [limit.switch] [limit.wait]
 export const layers = `<figure class="layers">
 <figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents and says when your logins run out: “Depleted Sat 10pm, resets Mon 1pm”. Each agent works in its own pane with Vapor around it, and uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
-<div class="say s1"><h3>You get one screen</h3><p>Start agents, answer the one that waits, and see how long your usage lasts.</p></div>
+<div class="say s1"><h3>One screen in Rex</h3><p>Press Enter on a session to open its pane.</p></div>
 <div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Depleted Sat 10pm<i>, resets Mon 1pm</i></span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  max</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
-<div class="say s2"><h3>Each agent gets a pane</h3><p>Claude Code stays Claude Code. Open its pane whenever you want to work with it yourself.</p></div>
+<div class="say s2"><h3>Each agent gets a pane</h3><p>Type directly to one agent while the others work.</p></div>
 <div class="rex r2" aria-hidden="true">${dots}<div class="four">${AGENTS.map(pane).join('')}</div></div>
-<div class="say s3"><h3>Your logins work as one</h3><p>Claude personal is used up, so its agent goes on with Claude work.</p></div>
+<div class="say s3"><h3>Your next login</h3><p>When Claude personal runs out, Claude work takes over. If all logins are empty, the session waits.</p></div>
 <div class="pool" aria-hidden="true">${AGENTS.map(line).join('')}${LOGINS.map(login).join('')}<div class="act"><strong>Vapor</strong> uses the login that resets first, and claims a free reset when your plan offers one.</div></div>
 </figure>`;
 
