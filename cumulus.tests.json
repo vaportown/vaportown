@@ -29397,8 +29397,8 @@
     },
     "news.article-reader": {
       "path": "apps/web/src/data/blog/ReadingPage.tsx",
-      "before": "[\"/app\", \"/news\"].includes(path) || path.startsWith(\"/news/\")",
-      "after": "[\"/app\", \"/news\"].includes(path)",
+      "before": "path === \"/news\" || path.startsWith(\"/news/\")",
+      "after": "path === \"/news\"",
       "expect": [
         "news.provenance"
       ],
@@ -30538,7 +30538,7 @@
     "access.static-control": {
       "kind": "document",
       "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "See Mac and iOS apps</a>",
+      "before": "See downloads</a>",
       "after": "See the apps</a>",
       "expect": []
     },
@@ -31098,11 +31098,12 @@
     },
     "plans.home": {
       "kind": "document",
-      "path": "apps/web/src/components/HomeContent.tsx",
-      "before": "{HOME.planned}",
-      "after": "Available everywhere",
+      "path": "apps/web/src/data/product.ts",
+      "before": "The CLI also runs on Linux.",
+      "after": "The CLI requires a Mac.",
       "expect": [
-        "platform.plans"
+        "cli.platforms",
+        "pro.local"
       ]
     },
     "plans.download": {
@@ -31213,11 +31214,12 @@
     },
     "download.beta-demo": {
       "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "href={IPHONE_BETA_PATH}",
-      "after": "href=\"/pricing\"",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "lets you answer project questions away from your desk.",
+      "after": "works without an invitation.",
       "expect": [
-        "access.iphone-beta"
+        "ios.access",
+        "browser.phone"
       ]
     },
     "download.beta-markdown": {
@@ -31282,11 +31284,12 @@
     },
     "home.app-route": {
       "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "<MacDownload location=\"app_hero\" />",
-      "after": "<OtherDownload />",
+      "path": "apps/web/src/data/product.ts",
+      "before": "also requires Rex on macOS 15 or later.",
+      "after": "does not require Rex.",
       "expect": [
-        "mac.install"
+        "mac.dispatch",
+        "rex.placement"
       ]
     },
     "home.macos-twin": {
@@ -31543,11 +31546,10 @@
     },
     "tour.mac-app": {
       "kind": "document",
-      "path": "apps/web/src/data/mac.ts",
-      "before": "see who needs an answer",
-      "after": "stop an active session",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Check on a question from the menu bar.",
+      "after": "Approve every permission in the menu bar.",
       "expect": [
-        "mac.dispatch",
         "mac.navigation"
       ]
     },
@@ -31562,23 +31564,22 @@
     },
     "tour.agent": {
       "kind": "document",
-      "path": "apps/web/src/components/HomeContent.tsx",
-      "before": "like a new release that might affect",
-      "after": "at a fixed time that might break",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "and see when it will return.",
+      "after": "and view every other project.",
       "expect": [
-        "work.missions",
-        "mac.passes"
+        "mac.passes",
+        "cli.forum"
       ]
     },
     "tour.decisions": {
       "kind": "document",
-      "path": "apps/web/src/components/HomeContent.tsx",
-      "before": "where the Pay button belongs",
-      "after": "a different project",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "select Keep as project decision before you choose Send answer.",
+      "after": "send a reply.",
       "expect": [
-        "work.field",
         "cli.forum",
-        "mac.session-tabs"
+        "mac.passes"
       ]
     },
     "guide.launcher": {

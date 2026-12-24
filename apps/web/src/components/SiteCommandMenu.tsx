@@ -34,15 +34,6 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
       onSelect: () => go("/harness"),
     },
     {
-      id: "cmd-app",
-      label: "Vapor for Mac (/app)",
-      description: "Send a prompt from the menu bar or open a session on your desktop.",
-      group: "Pages",
-      shortcut: "g a",
-      keywords: ["mac", "ios", "iphone", "menu bar", "app", "dispatch", "rex", "routing.toml", "vapor.app"],
-      onSelect: () => go("/app"),
-    },
-    {
       id: "cmd-forum",
       label: "Vapor Forum (/forum)",
       description: "Read project threads, check task claims, and keep a decision",

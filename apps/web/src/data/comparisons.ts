@@ -1295,7 +1295,7 @@ vapor trail status`,
         ["Happy", "https://github.com/slopus/happy", "A mobile or web client paired with a local session", "The remote coding conversation", "You need to control your session from Android."],
         ["T3 Code", "https://github.com/pingdotgg/t3code", "A thread on a server", "The thread and its change history", "You want a different agent to take the next turn in the thread."],
         ["Paseo", "https://github.com/getpaseo/paseo", "A daemon managing workspaces and agents", "Terminals, conversations, and diffs", "You want an agent to delegate work to another agent in a separate worktree."],
-        ["Vapor", "/app", "A host with configured subscriptions", "Sessions, project questions, and Mission results", "You want a new session in the same pane after an eligible quota limit."],
+        ["Vapor", "/download", "A host with configured subscriptions", "Sessions, project questions, and Mission results", "You want a new session in the same pane after an eligible quota limit."],
       ],
     },
     sections: [

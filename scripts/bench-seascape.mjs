@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * The default sweep holds the real homepage still for reproducible frames.
+ * The default sweep pauses the lab scene for reproducible frames.
  * On a GPU, add --motion to time live playback and verify pause and resume.
  * Browser frame intervals describe page responsiveness. Read the stage's own
  * telemetry for submitted FPS, backend, tier and optional GPU timestamps.
@@ -146,7 +146,7 @@ try {
   });
 
   const navStart = performance.now();
-  await page.goto(origin);
+  await page.goto(origin + "/lab");
   await revealShowcase(page, timeoutMs);
 
   await page.waitForFunction(
@@ -210,7 +210,7 @@ try {
   if (forceWebGL) assert.equal(frameStats.telemetry?.backend, "webgl2");
   async function capture(name) {
     const sky = await page.evaluate(() => window.__VAPOR_SEASIDE_TELEMETRY__);
-    assert.ok(sky?.backend, "Expecting the rendered homepage seascape.");
+    assert.ok(sky?.backend, "Expecting the rendered lab seascape.");
     phaseCaptures.push({ name, ...sky });
     if (outDir) {
       await showcase.screenshot({

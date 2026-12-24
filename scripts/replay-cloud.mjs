@@ -306,8 +306,8 @@ try {
   } else if (booking) {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(base);
-    const homePlans = page.locator('#price');
-    const pricing = homePlans.getByRole('link', { name: /See pricing/ });
+    const homePlans = page.locator('nav[aria-label="Resources"]');
+    const pricing = homePlans.getByRole('link', { name: "Pricing", exact: true });
     assert.equal(await pricing.getAttribute('href'), '/pricing');
     await pricing.focus();
     await homePlans.screenshot({ path: join(output, '00-home.png'), animations: 'disabled' });

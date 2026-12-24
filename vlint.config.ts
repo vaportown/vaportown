@@ -166,7 +166,6 @@ export default defineConfig({
     },
     browser: "/browser",
     harness: "/harness",
-    app: "/app",
     developers: {
       url: "/developers",
       ready: ".dev-row .code-copy",

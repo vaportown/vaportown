@@ -131,7 +131,8 @@
     "blog/multi-forge-pr-shepherd-and-btw-messaging.md",
     "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html",
     "compare/adversarial-agent-review-vs-ai-code-review-bots.md",
-    "compare/adversarial-agent-review-vs-ai-code-review-bots/index.html"
+    "compare/adversarial-agent-review-vs-ai-code-review-bots/index.html",
+    "index.md"
   ],
   "cli.tracking": [
     "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html",
@@ -216,7 +217,6 @@
     "llms-full.txt"
   ],
   "mac.install": [
-    "app.md",
     "blog/always-on-agent-harnesses-market-map.md",
     "compare/claude-code-ui-wrappers-vs-vapor.md",
     "compare/claude-code-ui-wrappers-vs-vapor/index.html",
@@ -234,7 +234,6 @@
     "download/index.html",
     "index.html",
     "index.md",
-    "app/index.html",
     "llms-full.txt"
   ],
   "mac.launcher": [
@@ -271,7 +270,8 @@
     "models/claude-team-and-enterprise-coding.md",
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "blog/measuring-ai-subscription-subsidies.md",
-    "blog/claude-code-pricing-and-real-session-costs.md"
+    "blog/claude-code-pricing-and-real-session-costs.md",
+    "index.html"
   ],
   "trail.privacy": [
     "docs/coding-agent-pricing-and-quotas.md",
@@ -315,8 +315,6 @@
     "auth/index.html"
   ],
   "access.iphone-beta": [
-    "app.md",
-    "app/index.html",
     "download.md",
     "download/index.html",
     "pricing.md",
@@ -402,8 +400,6 @@
     "blog/rex-and-the-layer-above-the-harness/index.html",
     "docs/in-place-rotation/index.html",
     "docs/getting-started/index.html",
-    "index.html",
-    "index.md",
     "pricing/index.html",
     "pricing.md",
     "compare/antigravity-vs-cursor.md",
@@ -661,10 +657,6 @@
     "llms-full.txt",
     "docs/remote-and-mobile-coding-agents/index.html",
     "docs/remote-and-mobile-coding-agents.md",
-    "index.html",
-    "index.md",
-    "app/index.html",
-    "app.md",
     "pricing/index.html",
     "pricing.md"
   ],
@@ -812,7 +804,10 @@
     "docs/vapor-browser/index.html",
     "index.html",
     "docs/getting-started/index.html",
-    "docs/getting-started.md"
+    "docs/getting-started.md",
+    "download.md",
+    "download/index.html",
+    "index.md"
   ],
   "clients.cowork": [
     "compare/claude-agent-teams-and-cowork-vs-vapor.md",
@@ -913,8 +908,7 @@
     "docs/missions/index.html",
     "workflows/index.html",
     "workflows.md",
-    "index.md",
-    "index.html"
+    "index.md"
   ],
   "work.field": [
     "forum.md",
@@ -924,7 +918,6 @@
     "docs/missions/index.html",
     "docs/plugins.md",
     "docs/plugins/index.html",
-    "index.html",
     "index.md"
   ],
   "rex.panel": [
@@ -933,8 +926,6 @@
     "llms-full.txt"
   ],
   "rex.placement": [
-    "app.md",
-    "app/index.html",
     "docs/getting-started.md",
     "docs/getting-started/index.html",
     "docs/git-worktrees-for-coding-agents.md",
@@ -949,9 +940,7 @@
     "docs/rex-task-dispatch.md",
     "docs/rex-task-dispatch/index.html",
     "download.md",
-    "download/index.html",
-    "index.html",
-    "index.md"
+    "download/index.html"
   ],
   "rex.rules": [
     "docs/rex-task-dispatch.md",
@@ -995,8 +984,6 @@
   "ios.access": [
     "blog/cross-platform-rust.md",
     "blog/cross-platform-rust/index.html",
-    "app.md",
-    "app/index.html",
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",
     "llms-full.txt",
@@ -1017,9 +1004,7 @@
     "docs/reset-claiming/index.html",
     "docs/reset-claiming.md",
     "browser.md",
-    "browser/index.html",
-    "index.html",
-    "index.md"
+    "browser/index.html"
   ],
   "relay.storage": [
     "docs/cloud-relay.md",
@@ -1032,8 +1017,6 @@
   "relay.alerts": [
     "browser.md",
     "browser/index.html",
-    "index.md",
-    "index.html",
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",
     "privacy.md",
@@ -1130,9 +1113,7 @@
     "docs/vapor-browser.md",
     "docs/vapor-browser/index.html",
     "browser.md",
-    "browser/index.html",
-    "index.html",
-    "index.md"
+    "browser/index.html"
   ],
   "browser.handoff": [
     "docs/vapor-browser.md",
@@ -1146,9 +1127,7 @@
     "blog/agent-browsers-and-vapor-browser.md",
     "blog/agent-browsers-and-vapor-browser/index.html",
     "browser.md",
-    "browser/index.html",
-    "index.html",
-    "index.md"
+    "browser/index.html"
   ],
   "tools.scrubber": [
     "tools/agent-transcript-markdown-scrubber.md",
@@ -1234,8 +1213,6 @@
     "docs/getting-started/index.html",
     "docs/coding-agent-outage-and-cross-vendor-failover.md",
     "docs/coding-agent-outage-and-cross-vendor-failover/index.html",
-    "index.html",
-    "index.md",
     "harness/index.html",
     "harness.md",
     "pricing/index.html",
@@ -1521,15 +1498,11 @@
     "docs/getting-started/index.html",
     "docs/index.html",
     "docs/mac-app.md",
-    "docs/mac-app/index.html",
-    "app/index.html",
-    "app.md"
+    "docs/mac-app/index.html"
   ],
   "mac.meters": [
     "docs/mac-app.md",
-    "docs/mac-app/index.html",
-    "app.md",
-    "app/index.html"
+    "docs/mac-app/index.html"
   ],
   "mac.notifications": [
     "docs/mac-app.md",
@@ -1574,8 +1547,8 @@
     "compare.md",
     "compare/index.html",
     "llms-full.txt",
-    "app.md",
-    "app/index.html"
+    "download.md",
+    "download/index.html"
   ],
   "clients.agent-browser": [
     "blog/agent-browsers-and-vapor-browser.md",
@@ -1678,19 +1651,11 @@
   ],
   "mac.navigation": [
     "docs/mac-app.md",
-    "docs/mac-app/index.html",
-    "index.html",
-    "index.md",
-    "app/index.html",
-    "app.md"
+    "docs/mac-app/index.html"
   ],
   "mac.dispatch": [
     "docs/mac-app.md",
-    "docs/mac-app/index.html",
-    "index.html",
-    "index.md",
-    "app/index.html",
-    "app.md"
+    "docs/mac-app/index.html"
   ],
   "mac.attachments": [
     "docs/mac-app.md",
@@ -1734,9 +1699,7 @@
   ],
   "mac.session-input": [
     "docs/mac-app/index.html",
-    "docs/mac-app.md",
-    "app.md",
-    "app/index.html"
+    "docs/mac-app.md"
   ],
   "mac.session-tabs": [
     "docs/mac-app/index.html",
@@ -1753,8 +1716,8 @@
     "blog/above-the-harness.md",
     "docs/remote-and-mobile-coding-agents/index.html",
     "docs/remote-and-mobile-coding-agents.md",
-    "app.md",
-    "app/index.html"
+    "download.md",
+    "download/index.html"
   ],
   "mac.energy": [
     "docs/mac-mini-always-on-coding-agent-host.md",
@@ -1985,9 +1948,7 @@
   ],
   "platform.plans": [
     "download.md",
-    "download/index.html",
-    "index.html",
-    "index.md"
+    "download/index.html"
   ],
   "clients.chrome-profiles": [
     "browser.md",
@@ -2002,8 +1963,6 @@
     "harness/index.html"
   ],
   "cli.graphics": [
-    "index.md",
-    "index.html",
     "harness.md",
     "harness/index.html"
   ],

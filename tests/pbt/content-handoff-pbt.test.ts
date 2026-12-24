@@ -35,12 +35,12 @@ test("the Mac guide names the apps where the reader needs them and explains the 
   assert.doesNotMatch(page.navLabel, /Field/);
 });
 
-test("both pages distinguish two-step verification from returning an open tab", () => {
-  for (const route of ["/", "/browser"]) {
-    const text = marketing.find(entry => entry.routePath === route)!.content;
-    assert.match(text, /sample sign-in and two-step verification.+deployments.+Return to agent\. The tab stays open\./);
-    assert.doesNotMatch(text, /sample Google Sheets|Choose Work|Night Ferry|choose a ride|Send the moon/i);
-  }
+test("the homepage links to the browser handoff without repeating its sign-in demo", () => {
+  const home = marketing.find(entry => entry.routePath === "/")!.content;
+  assert.match(home, /\[Vapor Browser\]\(https:\/\/vapor\.town\/browser\)/);
+  assert.doesNotMatch(home, /sample sign-in/);
+  assert.match(browser, /sample sign-in and two-step verification.+deployments.+Return to agent\. The tab stays/);
+  assert.doesNotMatch(browser, /sample Google Sheets|Choose Work|Night Ferry|choose a ride|Send the moon/i);
   assert.match(browser, /Sign in and return the tab/);
   assert.match(browser, /Check the site and account before/);
   assert.match(browser, /interactive example.+\/browser#teach/);
@@ -80,7 +80,7 @@ test("marketing links to the Mac disk image and keeps manual setup in the host g
     const preview = marked.lexer(page).find(b => b.type === "code" && b.lang === "text" && b.text.includes(guard));
     return preview ? page.replace(preview.raw, () => preview.raw.replace(guard, "")) : page;
   }
-  for (const route of ["/", "/app", "/browser", "/download", "/docs/getting-started"]) {
+  for (const route of ["/", "/browser", "/download", "/docs/getting-started"]) {
     const page = marketing.find(entry => entry.routePath === route)?.content
       ?? renderDocMarkdown(DOC_PAGES.find(entry => entry.path === route)!, SITE_META);
     assert.equal(page.split(MAC_DMG_URL).length, 2, route);

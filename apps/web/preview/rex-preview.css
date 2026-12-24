@@ -5,22 +5,21 @@
   --ink: var(--ink-light);
   --soft: var(--ink-light-muted);
   --line: light-dark(#dcdad3, #33312d);
-  --field: light-dark(#fbfaf7, #1b1b19);
   --mark: light-dark(#a33914, #ff9766);
   background: radial-gradient(ellipse 75% 460px at 85% 0, color-mix(in srgb, var(--mark) 6%, transparent), transparent), var(--ground);
   color: var(--ink);
-  padding: clamp(32px, 3.5vw, 62px) 0 88px;
+  padding: clamp(22px, 2.4vw, 40px) 0 54px;
   .rex-page { width: min(960px, 100% - 48px); margin: auto; container-type: inline-size; }
-  @media (min-width: 1180px) { .rex-page { width: min(1372px, 100% - 48px); } }
-  .rex-intro { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-bottom: clamp(36px, 4vw, 58px); }
+  @media (min-width: 1180px) { .rex-page { width: min(1140px, 100% - 48px); } }
+  .rex-intro { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-bottom: clamp(22px, 2vw, 30px); }
   .rex-label { font: 14px/1.5 var(--font-role); color: var(--mark); }
   .rex-label::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; margin-right: .65em; background: currentColor; }
   h1, h2 { margin: 0; font: 400 26px/1.2 var(--font-role); color: var(--ink); text-wrap: balance; }
-  h1 { font-size: clamp(23px, 4.7cqi, 58px); letter-spacing: -.045em; margin: 14px 0 18px; }
+  h1 { font-size: clamp(23px, 4.5cqi, 50px); letter-spacing: -.045em; margin: 12px 0 16px; }
   p { font-size: 16px; line-height: 1.55; margin: 0; color: var(--soft); text-wrap: pretty; }
   .rex-intro p { font-size: clamp(17px, 1.6cqi, 21px); max-width: 58ch; }
-  .rex-options { display: flex; gap: 6px; flex-direction: column; }
-  .rex-options a { display: flex; justify-content: space-between; gap: 22px; align-items: center; min-height: 46px; padding: 0 18px; font-size: 16px; color: var(--ink); text-decoration: none; white-space: nowrap; border-radius: 8px; }
+  .rex-options { display: flex; gap: 6px; align-items: center; }
+  .rex-options a { display: flex; justify-content: center; gap: 10px; align-items: center; min-height: 46px; padding: 0 14px; font-size: 15px; color: var(--ink); text-decoration: none; white-space: nowrap; border-radius: 8px; }
   .rex-options a:first-child { color: var(--ground); background: var(--ink); }
   .rex-options a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .rex-options a:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
@@ -30,8 +29,16 @@
     .rex-options { flex-flow: row wrap; }
     .rex-options a { gap: 8px; font-size: 15px; padding-inline: 12px; }
   }
-  @container (max-width: 350px) {
-    .rex-options { flex-direction: column; }
+  @container (max-width: 425px) {
+    .rex-options a { min-height: 42px; font-size: 13px; gap: 6px; padding-inline: 8px; }
+  }
+  @container (max-width: 335px) {
+    .rex-options { gap: 0; }
+    .rex-options a { font-size: 12px; gap: 5px; padding-inline: 6px; }
+  }
+  @container (max-width: 295px) {
+    .rex-options { margin-inline: -6px; }
+    .rex-options a span { display: none; }
   }
   @container (max-width: 659px) {
     .rex-label, h1, .rex-intro { max-width: 410px; margin-inline: auto; }
@@ -52,17 +59,29 @@
     border: 1px solid var(--line);
   }
 
-  .story { position: relative; display: grid; gap: 80px; --size: min(15px, (71cqi - 36px) / 60); }
+  .story { position: relative; display: grid; gap: 54px; --size: min(15px, (71cqi - 36px) / 50.4); }
   .step { display: grid; grid-template-columns: minmax(0, 1fr) 71%; align-items: center; gap: 4%; }
   .caption h2 { font-size: clamp(23px, 2.25cqi, 31px); line-height: 1.2; letter-spacing: -.035em; }
   .caption p { max-width: 36ch; margin-top: 12px; color: var(--soft); text-wrap: pretty; }
-  .window { margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
-  .bar { display: flex; align-items: center; height: 34px; padding: 0 16px; color: var(--soft); font: 13px/1 var(--font-role); }
-  .bar span { padding-right: 12px; margin-right: 12px; border-right: 1px solid var(--line); color: var(--ink); }
-  .bar time { margin-left: auto; }
+  .window {
+    margin: 0;
+    min-width: 0;
+    --mk-chrome-bg: light-dark(#ecece8, #1e1f22);
+    --mk-rex-divider: light-dark(#dadad6, #323338);
+    --mk-rex-tab-active-bg: light-dark(#fff, #35363b);
+    --mk-fg: var(--ink);
+    --mk-muted: light-dark(#656569, #aeafb8);
+    background: var(--mk-chrome-bg);
+    border: 1px solid light-dark(#0003, #fff3);
+    border-radius: 14px;
+    box-shadow: 0 2px 4px #0001, 0 14px 34px -12px light-dark(#28231b40, #000a);
+  }
+  .mk-rex-titlebar { pointer-events: none; }
+  .mk-rex-tab[data-active="true"] { border-color: light-dark(#0f172a1a, #fff2); }
+  .mk-rex-titlebar time { color: var(--mk-muted); font: 12px/1 var(--font-role); margin-right: 8px; }
   /* Keep selection edges on whole pixels, including at fractional font sizes. */
   .window, .window .screen { line-height: 1.4; line-height: round(1.4em, 1px); }
-  .window .screen { display: block; padding: 14px 16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; font-size: var(--size); }
+  .window .screen { display: block; padding: 12px 16px; border: 0; border-radius: 0 0 13px 13px; font-size: var(--size); }
   .window .small { display: none; }
   .screen .entry { display: inline-block; vertical-align: top; height: 1lh; }
   @media screen and (prefers-reduced-motion: no-preference) {
@@ -72,33 +91,37 @@
   }
   @container (min-width: 1130px) {
     .story { gap: 0; }
-    @media (min-height: 660px) { .story { --pin: 1; } }
-    .step:not(:first-of-type) { padding-top: 40px; }
+    @media (min-height: 560px) { .story { --pin: 1; } }
+    .step:not(:first-of-type) { padding-top: 32px; }
     .step:not(:last-of-type) { padding-bottom: 40px; }
-    #rex-prompt .caption { align-self: start; padding-top: 50px; }
-    /* The title bar, borders, and padding take 65px. */
-    .window { font-size: var(--size); height: calc(26lh + 65px); }
+    #rex-prompt .caption { align-self: start; padding-top: 38px; }
+    /* 40px of title bar, two borders, and 24px of padding. */
+    .window { font-size: var(--size); height: calc(18lh + 66px); }
     .stage { position: absolute; inset: 0 0 0 auto; width: 71%; }
-    .stage .window { position: sticky; top: calc(50vh - 13lh - 32.5px); }
+    .stage .window { position: sticky; top: calc(50vh - 9lh - 33px); }
     /* Only the shared window frees the captions from the height of a screen.
        Keep the active caption near the middle, with the next one in reach. */
-    .story:has(.stage) .step { min-height: clamp(370px, 55vh, 640px); }
-    .story:has(.stage) .step .window { height: auto; background: none; border: 0; }
+    .story:has(.stage) .step { min-height: clamp(300px, 45vh, 500px); }
+    .story:has(.stage) .step .window { height: auto; box-shadow: none; background: none; border: 0; }
     .step:has([hidden="until-found"]) .caption :is(h2, p) { color: light-dark(#6b6862, #a29f97); }
     .step .window > [hidden="until-found"] { display: block !important; content-visibility: hidden; }
   }
   @container (max-width: 1129px) {
     .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .caption p { max-width: 60ch; }
-    .window .screen { font-size: min(15px, (100cqi - 36px) / 60); }
+    .window .screen { font-size: min(15px, (100cqi - 36px) / 50.4); }
   }
   @container (max-width: 799px) {
-    .story { gap: 56px; }
+    .story { gap: 42px; }
     .step { width: min(100%, 410px); margin: auto; }
     .caption p { margin-top: 8px; }
     .window .screen { display: none; }
     .window .small { display: block; padding: 12px; font-size: min(16px, (100cqi - 28px) / 24); }
-    .bar { padding: 0 12px; }
+    .mk-rex-titlebar { padding-inline: 10px; gap: 4px; }
+    .mk-rex-tab:not([data-active]), .mk-rex-tb-cmd { display: none; }
+    .mk-rex-titlebar-left { gap: 6px; }
+    .mk-rex-titlebar-right { gap: 0; }
+    .mk-rex-titlebar time { margin-right: 3px; }
   }
   @container (min-width: 660px) and (max-width: 799px) {
     .step { width: 100%; grid-template-columns: minmax(0, 1fr) 410px; gap: 32px; }

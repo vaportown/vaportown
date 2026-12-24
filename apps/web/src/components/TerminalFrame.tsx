@@ -1,10 +1,33 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { RexTitlebar } from "@vaportown/mockups/rex-titlebar";
 import { harnessText } from "./HarnessText";
 import type { ReactNode } from "react";
 import { wrapShell } from "../lib/shell-wrap";
 import { CodeCopyButton } from "./CodeCopyButton";
+
+const tabs = [
+  { id: "vapor", label: "Vapor", active: true, osc7501: "idle" },
+  { id: "api", label: "api", osc7501: "working" },
+  { id: "tests", label: "tests", osc7501: "working" },
+] as const;
+
+type Capture = (typeof import("../../preview/story.mjs").preview.steps)[number];
+
+// These rows carry Vapor's own colors. Only the build-time ANSI renderer
+// supplies HTML, with the captured terminal text escaped before styling.
+export function TerminalCapture({ step }: { readonly step: Capture }) {
+  return (
+    <figure className="window" aria-label={step.alt}>
+      <div aria-hidden="true">
+        <RexTitlebar tabs={tabs} time={step.time} />
+        <pre className="screen small" dangerouslySetInnerHTML={{ __html: step.small }} />
+        <pre className="screen" dangerouslySetInnerHTML={{ __html: step.large }} />
+      </div>
+    </figure>
+  );
+}
 
 export interface TerminalFrameProps {
   readonly title: string;

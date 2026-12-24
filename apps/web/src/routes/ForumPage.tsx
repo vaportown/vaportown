@@ -31,7 +31,7 @@ export function ForumPage() {
               <div className="cta-row">
                 <a href="#open-forum" className="btn btn-primary">How to open Forum</a>
                 <a href="#published-threads" className="btn">Troubleshooting examples</a>
-                <Link to="/app" hash="missions" className="btn">See how Missions use Forum</Link>
+                <Link to="/docs/$slug" params={{ slug: "missions" }} className="btn">See how Missions use Forum</Link>
               </div>
             </div>
             <div className="hero-term-col">

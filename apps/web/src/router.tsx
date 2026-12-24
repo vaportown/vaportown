@@ -10,6 +10,7 @@ import {
   redirect,
   useRouterState,
 } from "@tanstack/react-router";
+import { REX_GUIDE } from "./data/doc-nav";
 import { showPage } from "./lib/initial-page";
 import { AppShell } from "./components/AppShell";
 import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
@@ -160,10 +161,6 @@ const VocabRouterView = lazyWithRetry(
   () => import("./routes/VocabPages").then((m) => ({ default: m.VocabRouterView })),
   "VocabRouterView",
 );
-const AppPage = lazyWithRetry(
-  () => import("./routes/AppPage").then((m) => ({ default: m.AppPage })),
-  "AppPage",
-);
 const DownloadPage = lazyWithRetry(
   () => import("./routes/DownloadPage").then((m) => ({ default: m.DownloadPage })),
   "DownloadPage",
@@ -217,10 +214,10 @@ function RouteScroll() {
     } catch {
       // A literal percent sign can also be part of an element ID.
     }
-    // The device selectors mount after the home section. On a cold visit,
+    // The device selectors mount after the lab section. On a cold visit,
     // keep the requested fragment for SessionTour and scroll to its heading.
     const target = document.getElementById(id) ??
-      (pathname === "/" && ["ios", "resets", "tour"].includes(id) ? document.getElementById("menu") : null);
+      (pathname === "/lab" && ["ios", "limits", "resets", "tour"].includes(id) ? document.getElementById("menu") : null);
     if (!target) return;
     // The workflow inspector focuses the requested step and keeps the graph
     // in view. A second jump here would scroll the graph off the page.
@@ -236,21 +233,28 @@ function RouteScroll() {
     // once the preceding placeholders have gone, unless the reader moved on.
     const pending = Array.from(document.querySelectorAll("[data-route-placeholder]"))
       .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
-    if (!pending.length) return;
+    // The lab's device mockups can reflow once more when their fonts load.
+    const labScene = pathname === "/lab" && id === "seascape";
+    if (!pending.length && !labScene) return;
     const controller = new AbortController();
     const stop = () => {
       observer.disconnect();
       controller.abort();
     };
-    const observer = new MutationObserver(() => {
+    const align = async () => {
       if (pending.some(node => node.isConnected)) return;
+      observer.disconnect();
+      if (labScene) await document.fonts.ready;
+      if (controller.signal.aborted) return;
       stop();
       if (target.isConnected) target.scrollIntoView({ block: "start", behavior: "instant" });
-    });
+    };
+    const observer = new MutationObserver(align);
     for (const node of pending) observer.observe(node.parentElement!, { childList: true });
     for (const type of ["wheel", "pointerdown", "touchstart", "keydown"]) {
       window.addEventListener(type, stop, { passive: true, signal: controller.signal });
     }
+    if (!pending.length) void align();
     return stop;
   }, [pathname, hash]);
   return null;
@@ -275,6 +279,30 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  beforeLoad: ({ location }) => {
+    // Old tour and guide bookmarks should still land on the relevant example.
+    const hash = location.hash.replace(/^#/, "");
+    switch (hash) {
+      case "menu":
+      case "tour":
+        throw redirect({ to: "/", hash: "rex-prompt", replace: true });
+      case "resets":
+      case "limits":
+        throw redirect({ to: "/harness", hash, replace: true });
+      case "ios":
+        throw redirect({ to: "/download", hash: "iphone", replace: true });
+      case "price":
+        throw redirect({ to: "/pricing", replace: true });
+      case "browser":
+        throw redirect({ to: "/browser", replace: true });
+      case "field":
+        throw redirect({ to: "/forum", replace: true });
+      case "mission-introduction":
+        throw redirect({ to: "/docs/$slug", params: { slug: "missions" }, replace: true });
+      case "pr-shepherd":
+        throw redirect({ to: "/harness", hash: "forges", replace: true });
+    }
+  },
   component: HomePage,
 });
 
@@ -382,24 +410,31 @@ const forumSlugRoute = createRoute({
   },
 });
 
+// Fragments do not reach the Worker. Handle old bookmarks after a 308
+// to /download as well as links opened by a running single-page session.
+function legacyAppLink({ pathname, hash }: { pathname: string; hash: string }) {
+  const target = hash.replace(/^#/, "");
+  if (target === "missions" || target === "routing") {
+    const slug = target === "missions" ? "missions" : REX_GUIDE.slug;
+    throw redirect({ to: "/docs/$slug", params: { slug }, replace: true });
+  }
+  const anchor = target === "ios" ? "iphone"
+    : ["tour", "install", "ask-your-agent"].includes(target) ? "mac" : target;
+  if (pathname !== "/download" || target !== anchor) {
+    throw redirect({ to: "/download", hash: anchor, search: true, replace: true });
+  }
+}
+
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/app",
-  beforeLoad: ({ location }) => {
-    if (location.hash === "missions") {
-      throw redirect({ to: "/docs/$slug", params: { slug: "missions" }, replace: true });
-    }
-  },
-  component: AppPage,
+  beforeLoad: ({ location }) => legacyAppLink(location),
 });
 
 const dispatchRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/dispatch",
-  beforeLoad: ({ location }) => {
-    const hash = location.hash.replace(/^#/, "");
-    throw redirect({ to: "/app", ...(hash ? { hash } : {}), replace: true });
-  },
+  beforeLoad: ({ location }) => legacyAppLink(location),
 });
 
 const updatesRoute = createRoute({
@@ -421,6 +456,7 @@ const changelogRoute = createRoute({
 const downloadRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/download",
+  beforeLoad: ({ location }) => legacyAppLink(location),
   component: DownloadPage,
 });
 

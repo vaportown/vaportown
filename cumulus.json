@@ -3070,11 +3070,6 @@
           "quote": "vapor-mac/v${MAC_VERSION}/scripts/install.sh"
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "Apple silicon, macOS 14+",
-          "context": "line"
-        },
-        {
           "path": "apps/web/src/components/HomeInstall.tsx",
           "quote": "Apple silicon, macOS 14+",
           "context": "line"
@@ -9229,11 +9224,6 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/HomeContent.tsx",
-          "quote": "Save your answer in Forum",
-          "context": "line"
-        },
-        {
           "path": "apps/web/src/components/PhoneTour.tsx",
           "quote": "Keep as project decision",
           "context": "line"
@@ -9246,6 +9236,11 @@
         {
           "path": "apps/web/src/components/PhoneTour.tsx",
           "quote": "setDraft(sampleAnswer);",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "To reuse the answer in other sessions",
           "context": "line"
         }
       ]
@@ -12423,13 +12418,8 @@
       "maxAgeDays": 30,
       "targets": [
         {
-          "path": "apps/web/src/components/HomeContent.tsx",
-          "quote": "Vapor Pro connects your computers",
-          "context": "line"
-        },
-        {
           "path": "apps/web/src/data/docs.ts",
-          "quote": "[Vapor for iPhone](/app#ios)",
+          "quote": "[Vapor for iPhone](/download#iphone)",
           "context": "line"
         },
         {
@@ -12440,6 +12430,11 @@
         {
           "path": "apps/web/src/data/product-comparisons.ts",
           "quote": "With Vapor Pro, the iPhone test build",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "The iOS test build uses Vapor Pro",
           "context": "line"
         }
       ]
@@ -18332,11 +18327,6 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/HomeContent.tsx",
-          "quote": "Start for free on your computer",
-          "context": "line"
-        },
-        {
           "path": "apps/web/src/routes/PricingPage.tsx",
           "quote": "Free on one computer",
           "context": "line"
@@ -18349,6 +18339,11 @@
         {
           "path": "apps/web/src/data/plan-features.ts",
           "quote": "You pay your AI provider",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "Use Vapor for free on one computer",
           "context": "line"
         }
       ]
@@ -20695,18 +20690,13 @@
       ],
       "targets": [
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "Open a session to see its latest message",
-          "context": "line"
-        },
-        {
-          "path": "apps/web/src/data/mac.ts",
-          "quote": "Send a prompt from the desktop",
-          "context": "line"
-        },
-        {
           "path": "apps/web/src/data/product-comparisons.ts",
           "quote": "Use CodexBar to check usage",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "shows all your sessions in one window",
           "context": "line"
         }
       ]
@@ -20786,13 +20776,8 @@
       ],
       "targets": [
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "Starting a session from the Mac app",
-          "context": "line"
-        },
-        {
-          "path": "apps/web/src/data/mac.ts",
-          "quote": "Send a prompt from the desktop",
+          "path": "apps/web/src/data/product.ts",
+          "quote": "Opening a pane from the menu bar",
           "context": "line"
         }
       ]
@@ -24900,7 +24885,7 @@
         },
         {
           "path": "apps/web/src/data/blog/ReadingPage.tsx",
-          "line": "} else if ([\"/app\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
+          "line": "} else if (path === \"/news\" || path.startsWith(\"/news/\")) {"
         },
         {
           "path": "apps/web/blog/build.mjs",
@@ -25327,8 +25312,8 @@
       ],
       "targets": [
         {
-          "path": "apps/web/src/components/HomeContent.tsx",
-          "quote": "Give a Mission a reason to return",
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "Select a Mission in the grid to read its pass history",
           "context": "line"
         }
       ],

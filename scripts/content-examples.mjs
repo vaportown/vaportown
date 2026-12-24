@@ -738,7 +738,7 @@ export function verifySetupPrompts(build) {
   const reference = read("llms-full.txt");
   const pages = {
     vapor: ["index", "harness", "download", "docs/getting-started", "docs/install-and-update-claude-code-codex-and-antigravity", "docs/missions"],
-    mac: ["index", "app", "download", "docs/mac-app", "docs/getting-started", "docs/mac-mini-always-on-coding-agent-host"],
+    mac: ["index", "download", "docs/mac-app", "docs/getting-started", "docs/mac-mini-always-on-coding-agent-host"],
     browser: ["browser", "download", "docs/vapor-browser"],
     trail: ["download", "docs/coding-agent-pricing-and-quotas"],
     music: ["music/docs"],

@@ -192,7 +192,7 @@ it("describes the visible links and review dates in the public catalogs", () => 
 });
 
 it("associates each repository with the application's source code", () => {
-  for (const [path, repo] of Object.entries({ app: "vapor-mac", harness: "vapor", browser: "vapor-browser", vlint: "vlint" })) {
+  for (const [path, repo] of Object.entries({ harness: "vapor", browser: "vapor-browser", vlint: "vlint" })) {
     const software = structured(html(path), "SoftwareApplication");
     assert.equal(software.codeRepository, undefined);
     assert.deepEqual(software.isBasedOn, { "@type": "SoftwareSourceCode", codeRepository: "https://github.com/vaportown/" + repo });

@@ -82,21 +82,19 @@ async function follow(browser, phone) {
     const icon = hero.locator('img[src="/marks/opencode.svg"]');
     await icon.evaluate(node => node.decode());
     assert.ok(await icon.isVisible());
+    await hero.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await checkpoint(page, phone ? "home-phone" : "home-clients", hero);
     if (phone) {
       const response = await openInteractivePage(page, origin + "/harness#opencode");
       assert.ok((await response.text()).includes('href="' + guide + '"'));
     }
-    const link = page.locator(phone ? "#opencode a" : 'nav[aria-label="App guides"] a').filter({ hasText: "OpenCode" });
+    const link = page.locator(phone ? "#opencode a" : 'nav[aria-label="Resources"] a').filter({ hasText: "OpenCode" });
     assert.equal(await link.getAttribute("href"), guide);
     if (phone) {
       assert.match(await page.locator("#opencode").innerText(), /macOS or Linux[\s\S]*outside the subscription pool[\s\S]*vapor opencode status --json/);
       await checkpoint(page, "cli-phone", page.locator("#opencode h3"));
       await link.tap();
     } else {
-      // Both previews frame the guide link. Wait for them before positioning the screenshot.
-      await page.locator("#menu [data-route-placeholder], #browser [data-route-placeholder]").first()
-        .waitFor({ state: "detached" });
       await link.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
       await link.focus();
       await checkpoint(page, "home-guide", link);

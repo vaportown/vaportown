@@ -52,14 +52,14 @@ async function visit(path, width) {
     await page.locator(".bt-calendar").waitFor();
     await select("On your Mac");
     await exerciseHandoff(page, demo, async name => {
-      const shot = path === "/" ? "home" : width === 320 ? "phone" : "mac";
+      const shot = width === 390 ? "compact" : width === 320 ? "phone" : "mac";
       const clipped = await demo.evaluate(root => [root, ...root.querySelectorAll("*")]
         .filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1).map(el => el.className || el.tagName));
       assert.deepEqual(clipped, [], "The Browser controls must fit at " + width + " px on " + name + ": " + clipped.join(", "));
       if (name === "verify") {
         assert.equal(await demo.locator(".bh-digits span").first().evaluate(el => getComputedStyle(el).animationName), "none");
       }
-      if (output && (path !== "/" || name === "returned")) {
+      if (output && (width !== 390 || name === "returned")) {
         await demo.screenshot({
           path: join(output, shot + "-" + name + ".png"),
           animations: "disabled", style: ".ui-sticky-header-rail { visibility: hidden }",
@@ -77,7 +77,7 @@ async function visit(path, width) {
 try {
   await visit("/browser", 1320);
   await visit("/browser", 320);
-  await visit("/", 390);
+  await visit("/browser", 390);
 } finally {
   await owned.close();
 }

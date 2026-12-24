@@ -37,6 +37,7 @@ export { DownloadPage } from "../../routes/DownloadPage";
 export { PRODUCT_COMPARISONS } from "../product-comparisons";
 export { CliContent } from "../../components/CliContent";
 export { BrowserContent } from "../../components/BrowserContent";
+export { MAC_SHARE_CARD_ALT } from "../route-meta";
 export { HomeContent } from "../../components/HomeContent";
 export { ForgeTable } from "../../components/ForgeTable";
 export { VaporSpecPage } from "../../routes/VaporSpecPage";

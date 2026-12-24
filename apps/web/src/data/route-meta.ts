@@ -57,16 +57,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: `Vapor CLI. ${CLI_SHARE_CARD.subtitle}`,
     markdownHref: "/harness.md",
   },
-  "/app": {
-    path: "/app",
-    title: "Vapor for Mac · See all your coding sessions",
-    description:
-      "Start a session from the menu bar, follow progress in the Mac app, and answer a question on iPhone with Vapor Pro and the iOS test build.",
-    ogImage: "/og/vapor-app.png",
-    ogVideo: "/og/vapor-app.mp4",
-    ogAlt: MAC_SHARE_CARD_ALT,
-    markdownHref: "/app.md",
-  },
   "/browser": {
     path: "/browser",
     title: "Vapor Browser · A separate browser for your coding agents",

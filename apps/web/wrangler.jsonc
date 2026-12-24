@@ -25,6 +25,7 @@
       "/",
       "/harness",
       "/app",
+      "/app/*",
       "/browser",
       "/browser/*",
       "/developers",

@@ -23,9 +23,9 @@ const args = process.argv.slice(2);
 const review = args.includes("--review");
 const paths = args.filter(arg => arg.startsWith("/"));
 
-const SHOT_PAGES = ["/", "/app", "/browser"];
+const SHOT_PAGES = ["/lab", "/harness", "/browser"];
 const REVIEW_PAGES = [
-  "/", "/app", "/harness", "/forum", "/browser", "/compare", "/download", "/pricing",
+  "/", "/harness", "/forum", "/browser", "/compare", "/download", "/pricing",
   "/docs/getting-started", "/docs/mac-app", "/docs/vapor-browser", "/docs/reset-claiming",
 ];
 
@@ -110,7 +110,7 @@ try {
       await scrollThrough(page);
       await capture(page);
       // The app tour mounts only the selected device. Visit every panel,
-      // keeping one copy when Home and the app page share a figure.
+      // keeping one copy of each figure.
       const tour = page.locator(".session-tour");
       for (const tab of await tour.getByRole("tab").all()) {
         if (await tab.getAttribute("aria-selected") === "true") continue;

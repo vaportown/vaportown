@@ -25,12 +25,6 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     summary: "Run a coding session, assign a Mission, and review the result in Forum.",
   },
   {
-    path: "/app",
-    mdPath: "/app.md",
-    label: "Vapor for Mac and iOS",
-    summary: "Start a session on your Mac. Follow it on iPhone with Vapor Pro and access to the iOS test build.",
-  },
-  {
     path: "/harness",
     mdPath: "/harness.md",
     label: "Vapor CLI",

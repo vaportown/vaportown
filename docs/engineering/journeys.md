@@ -188,9 +188,9 @@ A label should tell someone whether a control takes an action, changes a view, o
 
 ## Seascape and device artwork
 
-For the homepage desk and ocean, run `npx --no-install vlint map navigate-vapor-town`. Serve a fresh build and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk navigate-vapor-town`. Inspect the ocean, desktop and phone checkpoints. The walk starts with reduced motion. Check that the slider selects blue hour, a change of atmosphere preserves the time, and Escape from Ocean view restores the desk and keyboard focus. In the separate `/lab/town` experiment, the walk also checks sky and sea controls, the journal, orbit and recovery from a lost WebGL context. Use `node scripts/navigation-journey.mjs --section=orbit` against the same server for a focused replay.
+For the desk and ocean on `/lab`, run `npx --no-install vlint map navigate-vapor-town`. Serve a fresh build and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk navigate-vapor-town`. Inspect the ocean, desktop and phone checkpoints. The walk starts with reduced motion. Check that the slider selects blue hour, a change of atmosphere preserves the time, and Escape from Ocean view restores the desk and keyboard focus. In the separate `/lab/town` experiment, the walk also checks sky and sea controls, the journal, orbit and recovery from a lost WebGL context. Use `node scripts/navigation-journey.mjs --section=orbit` against the same server for a focused replay.
 
-Run `OUT_DIR=/tmp/seascape-bench npm run bench:seascape` for the homepage lighting presets and six [twilight atmospheres](twilight.md). Inspect the PNGs and `bench-report.json`. Use `-- --motion` with a GPU to check live playback, pause and resume. Use `-- --software-webgl` for the slower fallback. The pinned headless browser uses synthetic data. No sign-in or dedicated runner is required.
+Run `OUT_DIR=/tmp/seascape-bench npm run bench:seascape` for the lighting presets on `/lab` and six [twilight atmospheres](twilight.md). Inspect the PNGs and `bench-report.json`. Use `-- --motion` with a GPU to check live playback, pause and resume. Use `-- --software-webgl` for the slower fallback. The pinned headless browser uses synthetic data. No sign-in or dedicated runner is required.
 
 The following notes describe the island simulation.
 

@@ -26,7 +26,7 @@ import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
 import { DOWNLOAD } from "../../apps/web/src/data/product.ts";
 import { PRODUCT_COMPARISONS } from "../../apps/web/src/data/product-comparisons.ts";
 import { TOUR } from "../../apps/web/src/data/tour.ts";
-import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
+import { MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { MUSIC_STUDIO_CATALOG } from "../../apps/web/src/music-studio-catalog.ts";
@@ -270,7 +270,6 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     const indexableRoutes = [
       "/",
       "/harness",
-      "/app",
       "/browser",
       "/cumulus",
       "/vapor-spec",
@@ -325,8 +324,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const ogTitles = html.match(/<meta property="og:title"/g) ?? [];
       assert.equal(ogTitles.length, 1, `Expected 1 og:title tag on ${route}`);
       assert.match(html, /<meta property="og:image" content="https:\/\/vapor\.town\/og\/[^"]+\.png" \/>/);
-      if (route === "/app" || route === "/docs/mac-app") {
-        const card = ROUTE_PAGE_META["/app"]!;
+      if (route === "/docs/mac-app") {
+        const card = { ogImage: "/og/vapor-app.png", ogAlt: MAC_SHARE_CARD_ALT };
         assert.ok(html.includes(`property="og:image" content="https://vapor.town${card.ogImage}"`));
         assert.ok(html.includes(`property="og:image:alt" content="${card.ogAlt}"`));
         assert.ok(html.includes(`name="twitter:image:alt" content="${card.ogAlt}"`));
@@ -335,7 +334,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(ldMatch, `Missing JSON-LD script on ${route}`);
       const parsed = JSON.parse(ldMatch[1]!);
       assert.equal(parsed["@context"], "https://schema.org");
-      if (route === "/app" || route === "/harness" || route === "/browser") {
+      if (route === "/harness" || route === "/browser") {
         const { questions, href } = PRODUCT_COMPARISONS[route];
         const citations = questions.map(item => item.url);
         const graph = parsed["@graph"] as Record<string, unknown>[];
@@ -1281,14 +1280,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         mustInclude: ['href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"',
           'Vapor 0.8 preview', 'href="#stable"', 'id="stable"', 'id="rex-prompt"', 'id="rex-chapters"',
           'id="rex-defaults"', 'Fix the flaky upload test',
-          'id="mission-introduction"', 'id="field"', HOME.planned, 'href="/forum"', 'id="menu"', 'id="browser"',
-          TOUR.prompt, TOUR.browserDemo, MAC_DMG_URL, "https://vapor.town/install.sh"],
-      },
-      {
-        route: "/app",
-        heading: "See all your sessions on Mac",
-        mustInclude: ['id="ask-your-agent"', SETUP.mac.prompt, 'id="tour"', 'id="ios"', 'id="routing"', 'id="install"', 'href="/docs/mac-app#check-launch"',
-          'href="/docs/remote-and-mobile-coding-agents.md"', TOUR.prompt, TOUR.answer, "iOS test build", "macOS 15", "menu bar", MAC_DMG_URL],
+          'href="/docs/missions"', 'href="/forum"', 'href="/browser"', SETUP.mac.prompt, MAC_DMG_URL, "https://vapor.town/install.sh"],
       },
       {
         route: "/vlint",
@@ -1360,14 +1352,26 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const root = parseFragment(fragment);
       const content = text(root);
       if (spec.route === "/") {
+        assert.doesNotMatch(fragment, /href="\/app\b|\/product\/tour\//);
+        for (const frame of elements(root, "figure").filter(f => f.attrs.some(a => a.value === "window"))) {
+          const lights = elements(frame, "span").find(el => el.attrs.some(a => a.value === "mk-window-lights"));
+          assert.ok(lights);
+          assert.deepEqual(lights.childNodes.flatMap(node => elements(node, "span")).flatMap(s =>
+            s.attrs.filter(a => a.name === "data-action").map(a => a.value)), ["close", "minimize", "zoom"]);
+          assert.equal(elements(frame, "button").length, 0);
+        }
         const captures = elements(root, "pre");
         for (const size of ["screen small", "screen"]) {
           const frames = captures.filter(pre => pre.attrs.some(a => a.name === "class" && a.value === size));
           assert.equal(frames.length, 8, size);
-          for (const frame of frames) assert.equal(text(frame).split("\n").length, 26, size);
+          for (const frame of frames) {
+            const rows = text(frame).split("\n");
+            assert.equal(rows.length, 18, size);
+            assert.equal(Math.max(...rows.map(row => [...row].length)), size === "screen" ? 84 : 40);
+          }
         }
       }
-      if (spec.route === "/" || spec.route === "/harness") {
+      if (spec.route === "/harness") {
         const preview = elements(root, "img").find(img =>
           img.attrs.some(attr => attr.name === "src" && attr.value.startsWith("/product/tour/")));
         assert.ok(preview, spec.route);
