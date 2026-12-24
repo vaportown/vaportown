@@ -9093,7 +9093,7 @@
     "cli.opencode-hero-title": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "Run your swarm.",
+      "before": "Run Claude Code, Codex, and Antigravity from one screen",
       "after": "Follow your swarm.",
       "expect": []
     },
@@ -31239,7 +31239,7 @@
     "plans.control": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "title: \"Run your swarm.\"",
+      "before": "title: \"Run Claude Code, Codex, and Antigravity from one screen\"",
       "after": "title: \"Run a session.\"",
       "expect": []
     },

@@ -1296,6 +1296,14 @@ async function panelReflections(page, colorScheme) {
   await page.evaluate(() => document.fonts.ready);
   const water = page.locator('.hero-panel canvas[data-seascape-wave="1"]');
   await water.waitFor({ timeout: canvasReadyBudget });
+  await page.getByRole("link", { name: "Get stable downloads" }).click();
+  await page.waitForURL("**/#stable");
+  // Only visible surfaces get a draw. Let the scroll and the first frame
+  // finish before stopping the clock to sample the panel.
+  await page.waitForFunction(() => {
+    const rect = document.querySelector("#stable")?.getBoundingClientRect();
+    return rect && rect.top < 220 && rect.bottom > 220 && window.heroUsesWebGL !== undefined;
+  }, undefined, { timeout: canvasReadyBudget });
   // Let the lazy backdrop mount before stopping the clock.
   await page.clock.pauseAt(new Date(start + 120_000));
   await page.clock.runFor(64);

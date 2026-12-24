@@ -13,8 +13,11 @@ import {
 import { showPage } from "./lib/initial-page";
 import { AppShell } from "./components/AppShell";
 import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
-import { HomePage } from "./routes/HomePage";
 
+const HomePage = lazyWithRetry(
+  () => import("./routes/HomePage").then((m) => ({ default: m.HomePage })),
+  "HomePage",
+);
 const AuthPage = lazyWithRetry(
   () => import("./routes/AuthPage").then((m) => ({ default: m.AuthPage })),
   "AuthPage",

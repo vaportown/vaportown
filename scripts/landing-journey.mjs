@@ -933,7 +933,10 @@ try {
 
   const demo = page.locator(".ps-coastal-demo");
   assert.deepEqual(await page.locator("main section.panel").evaluateAll(panels =>
-    panels.map(panel => panel.id || panel.classList.contains("hero-panel") && "hero")), ["hero", "menu", "browser", "price", "pieces"]);
+    panels.map(panel => panel.id)), ["stable", "menu", "browser", "price", "pieces"]);
+  await page.getByRole("link", { name: "Get stable downloads" }).click();
+  await page.waitForURL("**/#stable");
+  assert.equal(await page.locator(".rex-preview .step").count(), 8);
   for (const [label, step] of [["Dispatch", "dispatch"], ["Verify", "verify"], ["Resume", "resume"],
     ["Inspect", "inspect"], ["Review", "done"], ["Sign in", "handoff"]]) {
     await button(demo, label).click();
@@ -1102,7 +1105,7 @@ try {
   await checkpoint(page, "03-recovery.png");
   await page.getByRole("link", { name: "Vapor home", exact: true }).click();
   await page.waitForURL(`${origin}/`);
-  await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
+  await page.getByRole("heading", { level: 1, name: HOME.title }).waitFor();
 
   // The browser page and the comparison page.
   await openInteractivePage(page, `${origin}/browser`);

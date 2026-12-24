@@ -582,7 +582,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
-        ["/", "Run your swarm.", CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
+        ["/", HOME.title, HOME.preview.label, HOME.preview.url, CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
           "Mac app and menu bar", TOUR.prompt, TOUR.browserDemo, TOUR.sharedTab, "iOS test build", "Check again after a release", "Keep a project decision"],
         ["/forum", WORK.field, "**Your answer**", "**Answer**",
           "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision",

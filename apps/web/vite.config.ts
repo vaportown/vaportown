@@ -7,6 +7,7 @@ import react from "@vitejs/plugin-react";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { emitStaticBlogHtmlPlugin, prepareBlog } from "./blog/build.mjs";
 import { prepareMusic } from "./music/build.mjs";
+import { previewHtml } from "./preview/story.mjs";
 
 /**
  * Strips comments (whole-line and trailing) and leading indentation inside @vaportown/mockups
@@ -40,6 +41,7 @@ function compactGlslShaders(): Plugin {
 export default defineConfig(async () => {
   await Promise.all([prepareMusic(), prepareBlog()]);
   return {
+    define: { __VAPOR_PREVIEW_HTML__: JSON.stringify(previewHtml) },
     plugins: [compactGlslShaders(), react(), cloudflare(), emitStaticBlogHtmlPlugin()],
     resolve: {
       dedupe: ["three", "react", "react-dom"],

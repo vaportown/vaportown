@@ -39,7 +39,7 @@ export const DEFAULT_SHARE_CARD_ALT =
 export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
     path: "/",
-    title: "Vapor · Run your swarm.",
+    title: "Vapor · Run Claude Code, Codex, and Antigravity from one screen",
     description:
       "Vapor can choose an available subscription for Claude Code, Codex, or Antigravity. Run OpenCode locally with Ollama or pay through OpenRouter in the CLI.",
     ogImage: "/og/vapor-default.png",

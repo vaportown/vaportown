@@ -119,6 +119,10 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           `## ${HOME.title}`,
           "",
+          `**${HOME.preview.label}** · ${HOME.preview.summary} [${HOME.preview.action}](${HOME.preview.url})`,
+          "",
+          `## ${HOME.preview.stable}`,
+          "",
           HOME.terms + " " + HOME.planned,
           "",
           mac,
