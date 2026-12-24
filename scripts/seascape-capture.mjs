@@ -232,6 +232,12 @@ try {
 
   if (openJournal) {
     await showcase.getByRole("button", { name: /^Island journal/ }).click();
+    const journal = showcase.getByRole("region", { name: "Island journal", exact: true });
+    await journal.waitFor({ timeout: timeoutMs });
+    const box = await journal.boundingBox();
+    const canvas = await showcase.locator("canvas[aria-label]").first().boundingBox();
+    assert.ok(box && canvas && box.x >= canvas.x && box.x + box.width <= canvas.x + canvas.width,
+      "The journal must fit inside the town scene.");
   }
 
   const report = [];

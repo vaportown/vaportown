@@ -2835,7 +2835,7 @@ export function StageWebGL({
                   position: "absolute",
                   left: 0,
                   bottom: "calc(100% + 8px)",
-                  width: "min(340px, calc(100vw - 28px))",
+                  width: "min(340px, 100%)",
                   boxSizing: "border-box",
                   padding: "10px 12px",
                   borderRadius: "12px",
