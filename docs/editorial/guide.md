@@ -103,7 +103,7 @@ Describe the decision before the method. Someone whose coding session stopped ne
 - Explain how you counted overlapping groups, duplicate calls, shared resets, and missing prices. An average of three subscriptions is one observation. An unpriced request has an unknown cost.
 - Put readings, projections, and outside benchmarks in separate groups. Name the unit of comparison, work one calculation from the original inputs, and round once at the end. Show what happens when an assumption changes. A difference across two dates alone cannot establish the cause.
 - Publish the smallest inputs that let someone repeat the arithmetic. Leave out transcripts, machine identifiers, and billing details. Cite the rate date, source revision, and version you ran. Record any difference between that build and the public download. Keep the calculation and inputs available without JavaScript.
-- In the [weekly usage study](../../apps/web/src/data/blog/post-subscription-yields.tsx), change the cost of the next few percentage points. The result should change. A reset between readings should remove the estimate. Document corrections where a reader would use the affected number.
+- In a [weekly usage study](https://aicharts.io/subscriptions), change the cost of the next few percentage points. The result should change. A reset between readings should remove the estimate. Document corrections where a reader would use the affected number.
 
 ### Design tables for the space they have
 

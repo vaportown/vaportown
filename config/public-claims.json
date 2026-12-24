@@ -254,8 +254,6 @@
     "blog/claude-code-pricing-and-real-session-costs.md",
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "blog/agent-tracing-tools.md",
-    "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html",
     "docs/coding-agent-pricing-and-quotas.md",
     "docs/coding-agent-pricing-and-quotas/index.html",
     "download/index.html",
@@ -273,9 +271,7 @@
     "models/claude-team-and-enterprise-coding.md",
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "blog/measuring-ai-subscription-subsidies.md",
-    "blog/claude-code-pricing-and-real-session-costs.md",
-    "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html"
+    "blog/claude-code-pricing-and-real-session-costs.md"
   ],
   "trail.privacy": [
     "docs/coding-agent-pricing-and-quotas.md",
@@ -285,9 +281,7 @@
     "privacy.md",
     "privacy/index.html",
     "blog/agent-tracing-tools.md",
-    "blog/agent-tracing-tools/index.html",
-    "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html"
+    "blog/agent-tracing-tools/index.html"
   ],
   "trail.approvals": [
     "docs/coding-agent-pricing-and-quotas.md",
@@ -298,7 +292,6 @@
     "privacy/index.html",
     "docs/faq.md",
     "docs/claude-code-auto-mode-and-permission-guardrails.md",
-    "blog/subscription-yield-measured-locally.md",
     "docs/claude-code-auto-mode-and-permission-guardrails/index.html",
     "llms-full.txt"
   ],
@@ -358,8 +351,6 @@
     "blog/agent-tracing-tools.md",
     "blog/always-on-agent-harnesses-market-map.md",
     "compare/antigravity-vs-cursor/index.html",
-    "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html",
     "docs/quota-errors-and-limit-troubleshooting/index.html",
     "blog/claude-code-pricing-and-real-session-costs/index.html",
     "blog/measuring-ai-subscription-subsidies/index.html",
@@ -1437,9 +1428,7 @@
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html",
     "tools/agent-cost-calculator.md",
-    "tools/agent-cost-calculator/index.html",
-    "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html"
+    "tools/agent-cost-calculator/index.html"
   ],
   "cli.plugin-test": [
     "docs/plugins.md",
@@ -1621,15 +1610,7 @@
     "docs/llms-txt-guide/index.html",
     "llms-full.txt"
   ],
-  "pricing.weekly-limits": [
-    "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html"
-  ],
   "trail.weekly-study": [
-    "blog/atom.xml",
-    "blog/rss.xml",
-    "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html",
     "docs/coding-agent-pricing-and-quotas.md",
     "docs/coding-agent-pricing-and-quotas/index.html",
     "tools/agent-cost-calculator.md",

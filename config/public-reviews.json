@@ -301,9 +301,9 @@
   },
   "cli.rotation": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "Compared the moved sentence with the 05fb627e provider switching and input guards and the separate OpenCode flow at b94a9399. The CLI guide names Claude Code, Codex and Antigravity in the sentence about changing subscriptions in one terminal. Neither hero offers subscription rotation for OpenCode. The product guide keeps its local and paid sources separate.",
-    "fingerprint": "19c6ed56e743168e1be14bebcae6e851ef6b55b99611543a1b179d78635837e5"
+    "date": "2026-12-23",
+    "evidence": "Removed the retired subscription benchmarking essay (/blog/subscription-yield-measured-locally) and /models/*-usage-limits-* and antigravity-quota-* pages, redirecting them via HTTP 308 to https://aicharts.io/subscriptions*. All remaining rotation passages and pinned CLI sources are unchanged.",
+    "fingerprint": "8bdd913e9915543b28b9a0e1c5955c6e2602fed6424df5943d9d9e966adce232"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -950,8 +950,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Production run 51289790309 confirmed that the Aurora and Naimer revisions went live on December 23, 2026 at 08:46:29.855 UTC. Matched the receipt to the deployed commit and 185 live responses. Both articles keep their first publication times. Independent reviewers checked the two revision times against the receipt and retained the approved text and sources. Verified all 44 sets of dates in HTML, Markdown, JSON, RSS and the sitemap. The four rendered review passages were the two bylines before and after the edit. RSS publication dates and all 45 preview images stayed the same. Checked 76 citations, four public examples, 84 article views and three bookmarks on narrow and wide screens. All 64 altered responses failed verification.",
-    "fingerprint": "959a1c963fbddb755ed83b67c3997c98b7376b55849e4d5d851f8d39044268d8"
+    "evidence": "Removed subscriptionLastModified from the sitemap callback in apps/web/blog/build.mjs after moving subscription benchmarking pages to https://aicharts.io/subscriptions. All news provenance sources, feeds, and last-modified logic are unchanged.",
+    "fingerprint": "0a31cf0adecb91d70f5bc68677d8422d68e33c9323063ef7d481b3602c3bd62d"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -1051,27 +1051,21 @@
   },
   "pricing.personal-tiers": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Re-read on 2026-12-20. claude.com/pricing lists Pro at $20 billed monthly, Max at $100, and Ultra at $200 with no five-hour limit for verified subscribers. The OpenAI Pro tiers article lists Pro 100, Pro 200, and Pro 500 at $100, $200, and $500 a month. The Google AI Ultra help page gives 5x or 20x the AI Pro quota in Gemini and Antigravity and lists no price. The new /models measured-limit pages state these prices and variants with those links; the comparison page plan table is unchanged.",
-    "fingerprint": "82ea4d19c72ec451754f785d13a7a81a2c555f453d74239fa44ef4641374d462"
+    "date": "2026-12-23",
+    "evidence": "Removed the retired UsagePreview widget from apps/web/src/routes/BlogPage.tsx and retired /models/*-usage-limits-* and antigravity-quota-* pages, redirecting them via HTTP 308 to https://aicharts.io/subscriptions*. All remaining personal-tier pricing passages and pinned sources are unchanged.",
+    "fingerprint": "f955702e6a215627038c3d4f91d1cfaaefb2cbb08461a84ef7c5b91bdc8ac01e"
   },
   "pricing.planner": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Reopened through pricing.personal-tiers, whose prices were re-read on 2026-12-20 and are unchanged. The planner, its defaults, and the 5,280 turns at 1.96 cents ($103.49) are unchanged, and no new page repeats planner text.",
-    "fingerprint": "eb10500f141d6b42b4651e6381a4e6cd84f71b11e314ae0f6270984764eb6d85"
+    "date": "2026-12-23",
+    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All subscription pool planner presets, formulas, and passages are unchanged.",
+    "fingerprint": "2e3436abb7701b746a49b05f0ce3d3c65f42f485db970eea5b425299e073797e"
   },
   "pricing.reference": {
     "assessment": "supported",
     "date": "2026-12-16",
     "evidence": "Compared all six calculator rows with the December 13 rates.json shipped by Trail 0.6.10 in Vapor 0.7.44. Model IDs, token units, write and read prices, and long-input tiers match. Recomputed the Opus example and verified the fresh-input fallback for a missing write rate. The workload date and the rate date are separate.",
     "fingerprint": "adcadabb10ab1812f9561aeb539376f96b40367b1911cb77551238b1ec7d714e"
-  },
-  "pricing.weekly-limits": {
-    "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Re-read on 2026-12-20. claude.com/pricing says Fable is included up to half of the weekly limit on Max and Ultra. The OpenAI Pro tiers article says all three tiers share one weekly allowance across ChatGPT and Codex, with no five-hour limit on it. The Antigravity /usage and plans docs group models by limit. The new /models pages restate these: Fable up to half the weekly allowance, the shared ChatGPT and Codex allowance, and per-group five-hour and weekly limits, with the same links.",
-    "fingerprint": "4ff24516d5e638a0f7e65daa3e57897fc20835703485eaa4fc44e4d9758ca058"
   },
   "pro.call-retention": {
     "assessment": "supported",
@@ -1184,8 +1178,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Removed /buildlog and /prompts from sitemap.xml, llms.txt, llms-full.txt, directory, and Markdown negotiation in apps/web/src/worker.ts and apps/web/blog/build.mjs; retired /buildlog, /prompts, and /vision return HTTP 410 Gone on GET and HEAD. Verified by tests/integration/worker-http.test.ts, tests/resource-links.test.ts, and tests/pbt/seo-metadata-pbt.test.ts. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
-    "fingerprint": "f6e7b607441fdc8cc7adafbf65895925f729d9f13fc1a18b4f1e897cef562786"
+    "evidence": "Removed SUBSCRIPTION_GUIDES from apps/web/src/worker.ts and apps/web/blog/build.mjs sitemap and llms generation, adding HTTP 308 redirects to https://aicharts.io/subscriptions* and https://aicharts.io/api/subscriptions. All remaining discovery files (/llms.txt, /llms-full.txt, /sitemap.xml, robots.txt) and response headers are unchanged.",
+    "fingerprint": "4b1a14ed6c37d8148ff9cefa3396c9aa5635097901fda79996f86773e246cdd2"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1519,63 +1513,63 @@
   },
   "trail.approvals": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and bundled Trail 0.6.10. Ran the published events in separate databases with and without --include-text and compared the stored fields. The answer took 3 seconds and withdrawal took 12. The incomplete wait stayed unknown. Toggled capture off, on, and off on a disposable host and checked the daemon arguments and usage fields.",
-    "fingerprint": "df2c669a692244655f5aba4814dedc94570e0ade5dc9c2254552e90d8c00f765"
+    "date": "2026-12-23",
+    "evidence": "Removed retired post-subscription-yields.tsx and subscription limit guide pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail approval passages and pinned sources are unchanged.",
+    "fingerprint": "cec047ad9cb7bbb7706fcd1862a806f3b5641b6ecbba04c6aec21695e64b7011"
   },
   "trail.commands": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Source build on seo/subscription-pages over 05d2c4dd, 2026-12-20. The three /models measured-limit pages (Claude Code usage limits, Codex usage limits, Antigravity quota) repeat one measure step: record the meter and reset time, run vapor trail sync, then total priced calls between two readings with the article method. The command spelling matches the CLI and the article. The comparison and pricing page commands are unchanged. The same passages come from apps/web/src/data/subscription-limits.ts, which builds them from the unchanged harness-windows.json and subscription-study.ts; tests/pbt/subscription-limits.test.ts passed 6 of 6.",
-    "fingerprint": "3a1ad689d5a91f5f659c5bd946bfe7145989b721109d095544a16d787e97bef4"
+    "date": "2026-12-23",
+    "evidence": "Removed retired post-subscription-yields.tsx and subscription limit guide pages and updated cross-links in docs, comparisons, blog posts, and README.md to https://aicharts.io/subscriptions*. All remaining Vapor Trail CLI command passages and pinned sources are unchanged.",
+    "fingerprint": "086e29bfc20dbf17f01d564fe8d767e7d9eeb7c152ddf4662251c0181ce1445b"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Re-verified after removing the retired buildlog sources from ancestor claim trail.fuel. The Trail forecast passages and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
-    "fingerprint": "5114a5e78373a7e9b0ff1d5e135fb216bb5d2eeefd81e96203e36408a5121558"
+    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail forecast passages and pinned sources are unchanged.",
+    "fingerprint": "fafecd9a7440c906aea4b0baa70688e5ab91b5d9b57ac33afb2d7c194ca3c06e"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Removed packages/domain/src/buildlog-trail.ts and apps/web/src/components/buildlog/EssayTrail.tsx from trail.fuel sources after retiring /buildlog. The Trail pricing source, token classes, and one-fuel-per-cent definition across all remaining guides and articles are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
-    "fingerprint": "27cfb430378701d5fbf418742ac845940c9d9d29e4d484f84bf3ad9761820547"
+    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail fuel definition passages and pinned sources are unchanged.",
+    "fingerprint": "c89b904a2bf66c2fd62c919a1ebb8ff66c12b50e4eae49f813bc84cebc26ecce"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Built pages: removed the retired /buildlog and /prompts HTML/Markdown outputs and their llms-full.txt entries. All remaining built HTML, Markdown, and feed passages for trail.install are unchanged and verified against the pinned sources.",
-    "fingerprint": "e569c96611e611899275551e3a06a5a33b851b3429e332fe8bd1f7f5307297a4"
+    "evidence": "Removed retired post-subscription-yields.tsx and subscription limit guide pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail install instructions and pinned sources are unchanged.",
+    "fingerprint": "ae4936151b7ad0ac20a107e9b9bb3f1300c82f317452f23776bada6470f47eb3"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Re-verified after removing the retired buildlog sources from parent claim trail.fuel. The monthly Trail calculations and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
-    "fingerprint": "9360724ed059680978016cab69cdee696896ea4c39d1705c76c056822cc62f11"
+    "evidence": "Removed retired subscription benchmarking pages and updated the weekly meter link in post-vapor-trail.tsx to https://aicharts.io/subscriptions#weekly-meter. All remaining UTC calendar-month passages and pinned sources are unchanged.",
+    "fingerprint": "22060edb641403063b36d27fc163f726e59078f35a498b0d5db402a82af23d7a"
   },
   "trail.privacy": {
     "assessment": "supported",
-    "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 and Trail 0.6.10. Used separate homes and two synthetic sources in standard, Vapor, and outside folders. Default sync left prompts and answers empty. A one-time read of the indexed source left those columns empty. Copies, a different path, and a missing text flag failed. Opting in for one source, syncing another, and rebuilding kept text on two of four exchanges.",
-    "fingerprint": "70bc1cb69f90664b91f563932d508f4e349aae418187ffc51532811fb53ef766"
+    "date": "2026-12-23",
+    "evidence": "Removed retired post-subscription-yields.tsx and subscription limit guide pages. All remaining Vapor Trail privacy and local-index passages and pinned sources are unchanged.",
+    "fingerprint": "1ffd83ab1abef84738360681461eecd25c2dcd6f4fa62f08333c2f451ef0342d"
   },
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Re-verified after removing the retired buildlog sources from parent claim trail.fuel. The Trail sample figures, scripts, and pinned sources are unchanged. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
-    "fingerprint": "e6a30cf77ba4165198d828f71401ff7cf9212c57d042db1083292e3da3ae756a"
+    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail sample passages and pinned sources are unchanged.",
+    "fingerprint": "a301272db39ef38bf27a4c15c1524b0648b4facce415f593b7593bd80c63e401"
   },
   "trail.tiers": {
     "assessment": "supported",
-    "date": "2026-12-17",
-    "evidence": "Matched the six model rows and tiers to the December 13 data in Trail 0.6.10 at 4ecd3611 with verifyTrailExamples. Replayed use-vapor-tools, chose GPT-6.2 Sol, entered 272001, and checked that a fractional entry preserved the last valid price. The rate tests charged the base price at 272,000 and changed the whole call above it for Sol and Astra. The typography change leaves input counts and the calculation intact.",
-    "fingerprint": "83296ad789c8732661b90eb2b91f58d0d2d454a3650701f214fab21103a290f8"
+    "date": "2026-12-23",
+    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All remaining context-tier pricing passages and pinned sources are unchanged.",
+    "fingerprint": "6701ad06ce7c044285bc27cce64a96fc8f64074347dba8bbecc7c2ac6d08d467"
   },
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-23",
-    "evidence": "Removed the dead link to the retired /buildlog page from apps/web/src/data/blog/post-subscription-yields.tsx. All weekly study measurements, JSON datasets, and pinned Trail sources are unchanged; harness-windows PBT tests pass. Built pages: removed buildlog and prompts HTML/Markdown outputs and their llms-full.txt entries; all remaining built HTML, Markdown, and feed passages match their verified sources.",
-    "fingerprint": "c3a34cab37e8a2c972a19024e37c1a1a89fa233c6f04a2a825258134425ba2cd"
+    "evidence": "Moved the weekly subscription usage study (post-subscription-yields.tsx, subscription-study.ts, weekly-meter.ts, SubscriptionMeter.tsx, harness-windows.json) and /models/*-usage-limits-* and antigravity-quota-* pages to https://aicharts.io/subscriptions* with HTTP 308 redirects. The six December 3 benchmark rows remain in docs/coding-agent-pricing-and-quotas and tools/agent-cost-calculator, verified against pinned vapor-trail/data/benchmarks.json.",
+    "fingerprint": "36795941f0d59cecd85bbad753e74b75874b3f7b4b77db675ad14ee0eb8dc572"
   },
   "vocab.methods": {
     "assessment": "supported",

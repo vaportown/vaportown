@@ -125,44 +125,7 @@ export const MODEL_NAV_ITEMS: readonly ModelNavItem[] = [
   ),
 ];
 
-// One page per provider. Each answers whether a plan covers the reader's work,
-// with the measured windows from the subscription study filled in at build time.
-export const SUBSCRIPTION_GUIDES = [
-  {
-    ...modelItem(
-      "claude-code-usage-limits-max-and-ultra", "Claude Code usage limits", "Subscription limits",
-      "Claude Code usage limits: is Max or Ultra worth it?",
-      "A full weekly meter on two $200 Ultra subscriptions covered $514 and $2,076 of Claude Code calls at API prices. See which limit filled first and check yours.",
-    ),
-    provider: "Claude",
-  },
-  {
-    ...modelItem(
-      "codex-usage-limits-chatgpt-pro", "Codex usage limits", "Subscription limits",
-      "Codex usage limits: is ChatGPT Pro worth it?",
-      "In December, a full weekly Codex meter on ChatGPT Pro covered $1,118 to $2,882 of calls at API prices. Compare Pro 100 with Pro 200 and what the totals omit.",
-    ),
-    provider: "Codex",
-  },
-  {
-    ...modelItem(
-      "antigravity-quota-google-ai-ultra", "Antigravity quota", "Subscription limits",
-      "Antigravity quota on Google AI Ultra: what a percentage point costs",
-      "Read Antigravity weekly quota by model group. A point cost $3.36 to $20.01 at API prices in our readings, so one short reading can swing a projection.",
-    ),
-    provider: "Antigravity",
-  },
-] as const;
-
-export const MODEL_LINKS = [...MODEL_GUIDES, ...MODEL_NAV_ITEMS, ...SUBSCRIPTION_GUIDES];
-
-const PROVIDER_BY_CATEGORY: Record<string, string> = { Anthropic: "Claude", OpenAI: "Codex", Google: "Antigravity" };
-
-/** The measured subscription page for a pricing page's provider, if any. */
-export function subscriptionGuideForPricing(slug: string) {
-  const category = MODEL_NAV_ITEMS.find(page => page.slug === slug)?.category ?? "";
-  return SUBSCRIPTION_GUIDES.find(guide => guide.provider === PROVIDER_BY_CATEGORY[category]);
-}
+export const MODEL_LINKS = [...MODEL_GUIDES, ...MODEL_NAV_ITEMS];
 
 export function guideForPricing(slug: string) {
   const item = MODEL_NAV_ITEMS.find(page => page.slug === slug);
@@ -177,8 +140,7 @@ export function modelsLlmsSection(origin: string): string {
     "",
     `- [Compare coding models](${base}/models.md) by Terminal-Bench pass rate and cost, then copy the launch command.`,
     `- Download the results and sources in ${MODEL_DOWNLOADS.map(file => `[${file.label}](${base}${file.path})`).join(" or ")}.`,
-    `- [Weekly subscription windows (JSON)](${base}/examples/harness-windows.json): Claude Code, Codex, and Antigravity weekly meter readings with the API price of the calls tied to each harness, refreshed by each buildlog run.`,
-    `- [December 2026 subscription usage study (JSON)](${base}/examples/subscription-usage.json): Published totals behind the measured subscription pages.`,
+    `- [Live coding subscription benchmarks on aicharts](https://aicharts.io/subscriptions) ([JSON API](https://aicharts.io/api/subscriptions)): Claude Code, Codex, and Antigravity weekly usage allowances vs. SemiAnalysis estimates.`,
   ];
   for (const item of MODEL_LINKS) {
     lines.push(`- [${item.title}](${base}${item.mdPath}): ${item.description}`);

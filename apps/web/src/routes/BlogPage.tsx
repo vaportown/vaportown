@@ -6,9 +6,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { PageOutline } from "../components/PageOutline";
-import { SUBSCRIPTION_YIELDS_ARTICLE } from "../data/blog/manifest";
-import { usageStudy } from "../data/blog/subscription-study";
-import { usd } from "../data/blog/weekly-meter";
 import { VaporPlume } from "../components/VaporMark";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { readNext } from "../data/blog/read-next";
@@ -48,27 +45,6 @@ const publicationDate = new Intl.DateTimeFormat("en-US", {
 
 function PublicationDate({ date }: { readonly date: string }) {
   return <time dateTime={date}>{publicationDate.format(new Date(date))}</time>;
-}
-
-function UsagePreview() {
-  const { dates, mixed, fable } = usageStudy.claude;
-  return (
-    <figure className="essay-meters">
-      <figcaption>Overall weekly usage at each limit</figcaption>
-      {[
-        { label: "At the Fable limit", used: fable.overallEnd, amount: fable.apiUsd },
-        { label: "At the overall limit", used: mixed.end, amount: mixed.apiUsd },
-      ].map(({ label, used, amount }) => (
-        <div key={label} className="essay-meter">
-          <span>{label}</span>
-          <strong>{used}%</strong>
-          <span className="essay-track" aria-hidden="true"><span style={{ width: used + "%" }} /></span>
-          <span>{usd(amount)} at API rates</span>
-        </div>
-      ))}
-      <small>{harnessText("Claude Ultra ·")} {dates}</small>
-    </figure>
-  );
 }
 
 export function BlogIndexView({ posts }: BlogIndexViewProps) {
@@ -147,7 +123,6 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
                   </h2>
                   <p>{harnessText(post.dek)}</p>
                 </div>
-                {lead && post.slug === SUBSCRIPTION_YIELDS_ARTICLE.slug && <UsagePreview />}
                 <div className="essay-links">
                   {lead && (
                     <BlogRouteLink className="reading-link" to="/blog/$slug" params={{ slug: post.slug }}>

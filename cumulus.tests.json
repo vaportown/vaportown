@@ -100,7 +100,9 @@
       "path": "apps/web/src/data/browser-site-actions.json",
       "before": "    \"commit\": \"39cc87fbed71333da18579f74be7a0227968fabc\",",
       "after": "    \"commit\": \"0000000000000000000000000000000000000000\",",
-      "expect": ["browser.site-pages"]
+      "expect": [
+        "browser.site-pages"
+      ]
     },
     "clients.usage-model-choice": {
       "kind": "document",
@@ -13878,79 +13880,6 @@
         "tools.crawler.policy"
       ]
     },
-    "weekly.fable-terms": {
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
-      "after": "https://support.claude.com/en/",
-      "expect": [
-        "pricing.weekly-limits"
-      ],
-      "expectBroken": [
-        "pricing.weekly-limits"
-      ]
-    },
-    "weekly.fable-share": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "spend up to half their weekly allowance on Fable",
-      "after": "spend the entire weekly allowance on Fable",
-      "expect": [
-        "pricing.weekly-limits",
-        "trail.weekly-study"
-      ]
-    },
-    "weekly.pro-policy": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "a gradual rollout of shared ChatGPT and Codex usage",
-      "after": "a simultaneous rollout of shared ChatGPT and Codex usage",
-      "expect": [
-        "pricing.weekly-limits"
-      ]
-    },
-    "weekly.release": {
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7",
-      "after": "https://github.com/vaportown/vapor-trail/releases/tag/v0.6.6",
-      "expect": [
-        "trail.weekly-study"
-      ],
-      "expectBroken": [
-        "trail.weekly-study"
-      ]
-    },
-    "weekly.share": {
-      "path": "apps/web/src/data/blog/subscription-study.ts",
-      "before": "end: 4.28, apiUsd: 82.96",
-      "after": "end: 4.29, apiUsd: 82.96",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "weekly.scale": {
-      "path": "apps/web/src/data/blog/weekly-meter.ts",
-      "before": "return weeklyUsd * 30 / 7;",
-      "after": "return weeklyUsd * 31 / 7;",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "weekly.partial": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "ten windows covering twelve subscription cycles",
-      "after": "ten windows covering thirteen subscription cycles",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "weekly.unrelated": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "The December 2026 study",
-      "after": "What the sample covers",
-      "expect": []
-    },
     "readme.skill-list": {
       "kind": "document",
       "path": "README.md",
@@ -14120,37 +14049,6 @@
       "expect": [
         "cli.harness",
         "cli.missions"
-      ]
-    },
-    "weekly.bundle": {
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "https://github.com/vaportown/vapor/releases/tag/v0.7.27",
-      "after": "https://github.com/vaportown/vapor/releases/tag/v0.7.25",
-      "expect": [
-        "trail.weekly-study"
-      ],
-      "expectBroken": [
-        "trail.weekly-study"
-      ]
-    },
-    "weekly.missing-price": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "Count it as unpriced",
-      "after": "Count it as free",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "weekly.dates": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "2026-12-06",
-      "after": "2026-12-01",
-      "expect": [
-        "trail.install",
-        "trail.weekly-study",
-        "trail.commands"
       ]
     },
     "launch.held": {
@@ -16103,16 +16001,6 @@
       ],
       "kind": "document"
     },
-    "privacy.sync-note": {
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "default sync leaves out prompts and final answers for new exchanges",
-      "after": "default sync leaves out prompts and final answers for new exchanges in one folder",
-      "expect": [
-        "trail.approvals",
-        "trail.privacy"
-      ],
-      "kind": "document"
-    },
     "privacy.index-note": {
       "path": "apps/web/src/data/blog/manifest.ts",
       "before": "prompt text excluded from the index by default",
@@ -16141,63 +16029,6 @@
         "trail.fuel",
         "trail.month",
         "trail.sample",
-        "trail.weekly-study"
-      ]
-    },
-    "study.summary": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "two subscriptions to the same plan",
-      "after": "two subscriptions to different plans",
-      "expect": [
-        "pricing.weekly-limits",
-        "trail.weekly-study"
-      ]
-    },
-    "study.totals": {
-      "path": "apps/web/src/data/blog/subscription-study.ts",
-      "before": "apiUsd: 514, feeUsd: 200",
-      "after": "apiUsd: 541, feeUsd: 200",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "study.mixed-total": {
-      "path": "apps/web/src/data/blog/subscription-study.ts",
-      "before": "apiUsd: 2076, feeUsd: 200",
-      "after": "apiUsd: 2706, feeUsd: 200",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "study.featured-meter": {
-      "path": "apps/web/src/routes/BlogPage.tsx",
-      "before": "used: fable.overallEnd, amount: fable.apiUsd",
-      "after": "used: fable.end, amount: fable.apiUsd",
-      "expect": [
-        "trail.weekly-study"
-      ],
-      "expectBroken": [
-        "trail.weekly-study"
-      ]
-    },
-    "study.featured-cost": {
-      "path": "apps/web/src/routes/BlogPage.tsx",
-      "before": "used: mixed.end, amount: mixed.apiUsd",
-      "after": "used: mixed.end, amount: fable.apiUsd",
-      "expect": [
-        "trail.weekly-study"
-      ],
-      "expectBroken": [
-        "trail.weekly-study"
-      ]
-    },
-    "study.featured-heading": {
-      "kind": "document",
-      "path": "apps/web/src/routes/BlogPage.tsx",
-      "before": "Overall weekly usage at each limit",
-      "after": "Weekly allowance remaining",
-      "expect": [
         "trail.weekly-study"
       ]
     },
@@ -18618,17 +18449,6 @@
       "repository": "mac",
       "expectBroken": []
     },
-    "weekly.bundle-current": {
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "https://github.com/vaportown/vapor/releases/tag/v0.7.28",
-      "after": "https://github.com/vaportown/vapor/releases/tag/v0.7.25",
-      "expect": [
-        "trail.weekly-study"
-      ],
-      "expectBroken": [
-        "trail.weekly-study"
-      ]
-    },
     "trail.await-answer": {
       "repository": "vapor",
       "path": "crates/vapor/src/swap/health.rs",
@@ -18700,22 +18520,6 @@
       "path": "apps/web/src/data/blog/post-traces.tsx",
       "before": "How long did the agent wait for approval?",
       "after": "How long did approval take?",
-      "expect": []
-    },
-    "weekly.release-measurement": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "Count it as unpriced.",
-      "after": "Count it as free.",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "control.release-measurement": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "Check the rate date when a model goes unpriced",
-      "after": "Why was a model left unpriced?",
       "expect": []
     },
     "trail.report-limit": {
@@ -19909,40 +19713,6 @@
       "expect": [],
       "expectBroken": []
     },
-    "semi.match": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "Repeating the same work every week",
-      "after": "Measuring one month",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "semi.usage": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "check how many calls Trail priced and list the quota meters",
-      "after": "trust the lifetime total",
-      "expect": [
-        "trail.commands"
-      ]
-    },
-    "semi.price": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "With [Vapor 0.7.29]",
-      "after": "With [Vapor 0.7.30]",
-      "expect": [
-        "trail.weekly-study"
-      ]
-    },
-    "semi.heading": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "label: \"Measure usage for one subscription\"",
-      "after": "label: \"Read one limit\"",
-      "expect": []
-    },
     "trace.count": {
       "kind": "document",
       "path": "apps/web/src/data/blog/post-traces.tsx",
@@ -20072,16 +19842,6 @@
         "trail.install"
       ]
     },
-    "payer.study": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "${TRAIL_FEE_EXAMPLE}",
-      "after": "${TRAIL_CHECK}",
-      "expect": [
-        "trail.commands",
-        "trail.install"
-      ]
-    },
     "payer.trail": {
       "kind": "document",
       "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
@@ -20193,16 +19953,6 @@
         "trail.install"
       ]
     },
-    "payer.study-lookup": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "${TRAIL_PAYER_LOOKUP}",
-      "after": "${TRAIL_CHECK}",
-      "expect": [
-        "trail.commands",
-        "trail.install"
-      ]
-    },
     "payer.trail-lookup": {
       "kind": "document",
       "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
@@ -20247,17 +19997,6 @@
       ],
       "expectBroken": [
         "spec.windows"
-      ]
-    },
-    "usage.rates": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "Which prices did Trail use",
-      "after": "Which month did you use",
-      "expect": [
-        "trail.commands",
-        "trail.install",
-        "trail.weekly-study"
       ]
     },
     "payer.meters": {
@@ -20329,15 +20068,6 @@
         "trail.commands"
       ]
     },
-    "payer.choice": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "${TRAIL_PAYER_STEP}",
-      "after": "Skip the lookup",
-      "expect": [
-        "trail.commands"
-      ]
-    },
     "payer.rounded": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
@@ -20357,15 +20087,6 @@
         "trail.month"
       ]
     },
-    "payer.zero": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "too small to display",
-      "after": "wrong for your plan",
-      "expect": [
-        "trail.month"
-      ]
-    },
     "payer.lookup": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
@@ -20382,24 +20103,6 @@
       "after": "This payer has no calls",
       "expect": [
         "trail.commands"
-      ]
-    },
-    "usage.month-end": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "If your billing cycle starts midmonth, skip this command",
-      "after": "use any calendar month.",
-      "expect": [
-        "trail.month"
-      ]
-    },
-    "usage.interval": {
-      "kind": "document",
-      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "Start over if the meter resets or you change quota groups.",
-      "after": "Add readings across two resets.",
-      "expect": [
-        "trail.month"
       ]
     },
     "usage.replay": {
@@ -33466,16 +33169,22 @@
     },
     "news.sitemap-outage": {
       "path": "apps/web/src/worker.ts",
-      "before": "path => path === \"/news\" || SUBSCRIPTION_GUIDES.some(guide => guide.path === path) ? \"\" : modelLastModified(path),",
+      "before": "path => path === \"/news\" ? \"\" : modelLastModified(path),",
       "after": "modelLastModified,",
-      "expect": ["site.discovery"],
-      "expectBroken": ["site.discovery"]
+      "expect": [
+        "site.discovery"
+      ],
+      "expectBroken": [
+        "site.discovery"
+      ]
     },
     "news.markdown-canonical": {
       "path": "apps/web/src/worker.ts",
       "before": "systemPath ?? modelPath ?? newsPath ?? (mirrorHost ? assetPath : undefined)",
       "after": "systemPath ?? modelPath ?? (mirrorHost ? assetPath : undefined)",
-      "expect": ["site.discovery"]
+      "expect": [
+        "site.discovery"
+      ]
     },
     "news.sitemap-modified": {
       "path": "apps/web/blog/build.mjs",
@@ -33493,15 +33202,21 @@
       "path": "scripts/news-live.mjs",
       "before": "assert.deepEqual(built, news,",
       "after": "assert.deepEqual(built, built,",
-      "expect": ["news.provenance"],
-      "expectBroken": ["news.provenance"]
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": [
+        "news.provenance"
+      ]
     },
     "news.live-instructions": {
       "path": "news/EDITORIAL.md",
       "kind": "document",
       "before": "Never republish to retry verification.",
       "after": "Publish another copy to retry verification.",
-      "expect": ["news.provenance"]
+      "expect": [
+        "news.provenance"
+      ]
     },
     "news.live-control": {
       "path": "news/EDITORIAL.md",

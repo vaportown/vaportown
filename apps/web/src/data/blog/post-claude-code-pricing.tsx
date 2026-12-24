@@ -114,7 +114,7 @@ ${TRAIL_FEE_EXAMPLE}
 
 One unit of fuel represents one US cent at reference rates. Our call uses 8.3 units. If Trail can’t attribute calls to that payer, the estimate leaves out part of the work. Resolve the gap before using the result to choose a plan.
 
-Return to the migration. If your review finished on time, you have a price comparison. If a limit interrupted it, you also have a specific question to ask of the next plan. Would it have let you finish the rollback review that day? Check [which weekly limit you reached](/blog/subscription-yield-measured-locally#claude-ultra-and-fable-cap).`,
+Return to the migration. If your review finished on time, you have a price comparison. If a limit interrupted it, you also have a specific question to ask of the next plan. Would it have let you finish the rollback review that day? Check [which weekly limit you reached](https://aicharts.io/subscriptions/claude).`,
     },
     {
       id: "faq",

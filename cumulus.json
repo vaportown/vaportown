@@ -12739,7 +12739,7 @@
           "path": "apps/web/src/worker.ts",
           "range": {
             "start": "if (isRead && pathname === \"/sitemap.xml\") {",
-            "end": "path => path === \"/news\" || SUBSCRIPTION_GUIDES.some(guide => guide.path === path) ? \"\" : modelLastModified(path),"
+            "end": "path => path === \"/news\" ? \"\" : modelLastModified(path),"
           }
         },
         {
@@ -19868,118 +19868,14 @@
         "tools.crawler.agents"
       ]
     },
-    "pricing.weekly-limits": {
-      "statement": "Fable has a weekly share on eligible Claude plans. ChatGPT and Codex can draw on a shared allowance. Antigravity groups models by limit.",
-      "review": "Read each provider’s terms. Check the Fable share and model eligibility, Pro plan names and rollout dates, and how Antigravity displays remaining quota and reset times. Keep historical labels with their measured dates. Distinguish the allowance from the API value.",
-      "maxAgeDays": 30,
-      "sources": [
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
-          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-          "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits",
-          "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://antigravity.google/docs/cli/commands/usage/",
-          "url": "https://antigravity.google/docs/cli/commands/usage/"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://support.google.com/googleone/answer/16286513?hl=en",
-          "url": "https://support.google.com/googleone/answer/16286513?hl=en"
-        }
-      ],
-      "mentions": [
-        "Anthropic’s Fable terms",
-        "OpenAI lists the $100 tier",
-        "shared ChatGPT and Codex usage",
-        "Models in a group share",
-        "weekly meter for all models",
-        "We have no separate result for GPT-6.2 Sol",
-        "The original report calls the $100 plan"
-      ]
-    },
     "trail.weekly-study": {
       "statement": "The December 13 field report uses completed Claude and Codex meters, partial Google readings, and separate December 3 model estimates. Both receipt examples name their rate snapshots.",
       "review": "Compare the JSON download with the first edition. Count the shared reset once. Run the meter tests, replay both receipts with the bundled reader and dated source build, and test an interruption and a missing price. Compare the article with the six benchmark rows. Retain the rate date alongside the binary version. Treat the raw call count matched to weekly windows as unknown unless a new aggregate records it. Compare the reported basis from the named downloads and the dated source. With the same token counts, check each effort suffix, both base names, and an unknown suffix. Recalculate the dollar gap and percent difference for Fable alone using the study as the denominator. Separate a weekly observation from the projection and the study estimate.",
       "sources": [
         {
-          "path": "apps/web/src/data/blog/subscription-study.ts",
-          "url": "https://github.com/vaportown/vaportown/blob/9506aaa66e99d825ac7466f0fce758b1eb33f020/apps/web/src/data/blog/post-subscription-yields.tsx"
-        },
-        {
-          "path": "apps/web/src/data/blog/weekly-meter.ts"
-        },
-        {
-          "path": "apps/web/src/components/blog/SubscriptionMeter.tsx"
-        },
-        {
-          "path": "apps/web/src/routes/BlogPage.tsx",
-          "contains": "used: fable.overallEnd, amount: fable.apiUsd"
-        },
-        {
-          "path": "apps/web/src/routes/BlogPage.tsx",
-          "contains": "used: mixed.end, amount: mixed.apiUsd"
-        },
-        {
-          "path": "apps/web/src/data/blog/subscription-study.ts",
-          "contains": "ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/data/rates.json",
-          "url": "https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/data/rates.json"
-        },
-        {
-          "path": "apps/web/src/data/blog/subscription-study.ts",
-          "contains": "SemiAnalysis_/status/",
-          "url": "https://x.com/SemiAnalysis_/status/2128294227326926985"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "developers.openai.com/api/docs/models/gpt-6.2-astra",
-          "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra"
-        },
-        {
           "repository": "trail",
           "path": "src/cli.rs",
           "line": "\"Price one model worker result from standard input without saving it\","
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs",
-          "url": "https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x",
-          "url": "https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.26",
-          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.26"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7",
-          "url": "https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7"
-        },
-        {
-          "path": "apps/web/src/data/blog/subscription-study.ts",
-          "contains": "https://github.com/vaportown/vapor-trail/blob/v0.6.7/data/benchmarks.json",
-          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.7/data/benchmarks.json"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.27",
-          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.27"
         },
         {
           "repository": "trail",
@@ -20009,16 +19905,6 @@
             "start": "\"| Plan | Model | Monthly fee in study | Estimated monthly API value |\",",
             "end": "(p) => `| ${p.plan} | ${p.model} | $${p.fee} | $${p.api.toLocaleString(\"en-US\")} |`,"
           }
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.28",
-          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.28"
-        },
-        {
-          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.29",
-          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.29"
         }
       ],
       "mentions": [
@@ -25062,7 +24948,7 @@
         },
         {
           "path": "apps/web/blog/build.mjs",
-          "line": "(path) => NEWS_SITEMAP.get(path) ?? postModified(path) ?? subscriptionLastModified(path) ?? modelLastModified(path),"
+          "line": "(path) => NEWS_SITEMAP.get(path) ?? postModified(path) ?? modelLastModified(path),"
         },
         {
           "path": "apps/web/src/components/NewsByline.tsx"

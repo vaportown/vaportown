@@ -15,7 +15,8 @@ const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 
-const fieldReport = "/blog/subscription-yield-measured-locally";
+const archiveSearchTarget = "/blog/multi-forge-pr-shepherd-and-btw-messaging";
+const archiveSearchQuery = "10 Git   FORGES";
 
 async function inspectVerificationDiagrams(page) {
   const diagrams = page.locator(".md-diagram svg");
@@ -50,13 +51,6 @@ async function inspectArchive(page) {
   const search = page.getByRole("searchbox", { name: "Search essays" });
   const posts = page.locator(".vb-index-list h2 a");
   const total = await posts.count();
-  const lead = page.locator(".essay-lead");
-  if (await posts.first().getAttribute("href") === fieldReport) {
-    const readings = await lead.locator(".essay-track").evaluateAll(tracks => tracks.map(track =>
-      Math.round(100 * track.firstElementChild.getBoundingClientRect().width / track.getBoundingClientRect().width)));
-    assert.deepEqual(readings, [51, 100]);
-    assert.equal(await lead.getByRole("link", { name: "Read essay" }).getAttribute("href"), fieldReport);
-  }
   assert.ok(await search.evaluate(async input => {
     await document.fonts.ready;
     const ctx = document.createElement("canvas").getContext("2d");
@@ -69,13 +63,13 @@ async function inspectArchive(page) {
   await page.getByRole("button", { name: "Clear search" }).click();
   assert.equal(await posts.count(), total);
   assert.ok(await search.evaluate(el => document.activeElement === el));
-  await search.pressSequentially("Claude Ultra   FABLE");
-  const match = page.locator(`.vb-index-list h2 a[href="${fieldReport}"]`);
+  await search.pressSequentially(archiveSearchQuery);
+  const match = page.locator(`.vb-index-list h2 a[href="${archiveSearchTarget}"]`);
   await match.click();
   await page.locator(".essay-post").waitFor();
   await page.goBack();
   await search.waitFor();
-  assert.equal(await search.inputValue(), "Claude Ultra   FABLE");
+  assert.equal(await search.inputValue(), archiveSearchQuery);
   const matches = await posts.count();
   assert.ok(matches > 0 && matches < total);
 
@@ -88,68 +82,11 @@ async function inspectArchive(page) {
   await expectQuery("", total);
   await search.fill("zzz[no matches]");
   await page.goBack();
-  await expectQuery("Claude Ultra   FABLE", matches);
+  await expectQuery(archiveSearchQuery, matches);
   await page.goForward();
   await expectQuery("zzz[no matches]", 0);
   await search.fill("");
   assert.equal(await posts.count(), total);
-}
-
-async function inspectWeeklyMeter(page, image) {
-  await openInteractivePage(page, origin + fieldReport);
-  await page.locator(".vb-prose").waitFor();
-  await page.evaluate(() => document.fonts.ready);
-  assert.ok(await page.locator(".vb-prose p").first().evaluate(node =>
-    node.getBoundingClientRect().top < innerHeight - 75), "The article opening is below the first screen");
-  await checkOutline(page);
-  const meter = page.locator("#weekly-meter");
-  await meter.waitFor();
-  const feedback = meter.getByRole("status");
-  const values = () => feedback.locator("dd").allTextContents();
-  const observed = ["$19.75", "$1,975.24", "$8,465.31", "42.3×"];
-  assert.deepEqual(await values(), observed);
-  assert.match(await feedback.innerText(), /23.81/);
-  if (output) {
-    // A sticky header otherwise covers controls in a capture taller than the viewport.
-    const box = await meter.boundingBox();
-    assert.ok(box);
-    const offset = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
-    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    await page.screenshot({ path: join(output, image), fullPage: true, animations: "disabled",
-      clip: { ...box, x: box.x + offset.x, y: box.y + offset.y }, scale: "css" });
-  }
-  await meter.evaluate(el => el.scrollIntoView({ block: "start", behavior: "instant" }));
-  await assertReadableOverlay(meter);
-  await meter.evaluate(el => el.scrollIntoView({ block: "end", behavior: "instant" }));
-  await assertReadableOverlay(meter);
-  const cost = meter.getByLabel("API total ($)");
-  const end = meter.getByLabel("End (%)");
-  await end.fill("8.48");
-  await cost.fill("124.44");
-  assert.equal((await values())[2], "$6,348.98");
-  await meter.getByRole("checkbox").check();
-  assert.deepEqual(await values(), []);
-  assert.match(await feedback.innerText(), /same weekly window/);
-  await meter.getByRole("button", { name: "Claude Fable" }).click();
-  assert.deepEqual(await values(), ["$5.14", "$514.00", "$2,202.86", "11.0×"]);
-  await end.fill("0");
-  assert.deepEqual(await values(), []);
-  assert.equal(await end.getAttribute("aria-invalid"), "true");
-  await end.fill("100");
-  await cost.fill("");
-  assert.deepEqual(await values(), []);
-  await cost.fill("0");
-  assert.equal((await values())[2], "$0.00");
-  await end.fill("0.01");
-  await cost.fill("135.76");
-  assert.equal((await values())[2], "$5,818,285.71");
-  assert.ok(await feedback.locator("dd").evaluateAll(entries =>
-    entries.every(d => d.scrollWidth <= d.clientWidth + 1 &&
-      d.offsetHeight < parseFloat(getComputedStyle(d).lineHeight) * 1.5)), "A projected price split across lines");
-  await assertNoOverflow(page, "long weekly estimate");
-  await meter.getByRole("button", { name: "Google Dec 12–13" }).click();
-  assert.deepEqual(await values(), observed);
-  await assertNoOverflow(page, "weekly meter " + image);
 }
 
 async function checkpoint(page, name, continuation) {
@@ -475,15 +412,6 @@ try {
   assert.match(await page.locator("main").innerText(), /B ranks first in both runs/);
   await assertNoOverflow(page, "Cross-platform launch example");
 
-  await inspectWeeklyMeter(page, "weekly-meter.png");
-  await assertDenseTable(page);
-  const studyResponse = await context.request.get(origin + "/examples/subscription-usage.json");
-  assert.ok(studyResponse.ok());
-  const study = await studyResponse.json();
-  assert.equal(study.google.primary[1].apiUsd, 82.96);
-  assert.equal(study.benchmark.rows.length, 6);
-  assert.equal(study.claude.fable.overallEnd, 51);
-
   // 6. Verify machine-readable Markdown twins (/blog/<slug>.md), RSS (/blog/rss.xml), and /llms.txt.
   for (const [slug, expectedHeading] of [
     [
@@ -529,19 +457,8 @@ try {
   assert.match(rssText, /<rss version="2\.0"/);
   assert.ok(rssText.includes("measuring-ai-subscription-subsidies"));
 
-  // A feed reader cannot resolve a fragment or site path against the article.
-  const reportMd = await page.request.get(origin + fieldReport + ".md");
-  assert.equal(reportMd.status(), 200);
-  const exported = await reportMd.text();
-  const destinations = ["/examples/subscription-usage.json"];
-  for (const id of ["claude-ultra-and-fable-cap", "codex-cache-multiplier", "antigravity-dual-buckets"]) {
-    assert.equal(await page.locator("#" + id).count(), 1, id);
-    destinations.push(fieldReport + "#" + id);
-  }
-  for (const path of destinations) assert.ok(exported.includes("](" + origin + path + ")"), path);
   for (const feed of ["rss", "feed", "atom"]) {
     const xml = feed === "rss" ? rssText : await (await page.request.get(origin + "/blog/" + feed + ".xml")).text();
-    for (const path of destinations) assert.ok(xml.includes('href="https://vapor.town' + path + '"'), feed + path);
     assert.doesNotMatch(xml, /href="[#/]/);
   }
 
@@ -635,7 +552,6 @@ try {
   await page.getByRole("heading", { level: 1 }).waitFor();
   await assertNoOverflow(page, "/blog 320px phone");
   await inspectArchive(page);
-  await inspectWeeklyMeter(page, "weekly-meter-phone.png");
 
   await openInteractivePage(page, origin + drift);
   await page.locator('.vb-prose p a[href="/cumulus"]').waitFor();
@@ -676,12 +592,6 @@ try {
     await article.goto(origin + "/blog/formal-verification-and-testing");
     await inspectVerificationDiagrams(article);
     await assertNoOverflow(article, "Verification diagrams without JavaScript");
-    await article.goto(origin + fieldReport);
-    const report = await article.locator(".reading-page").innerText();
-    assert.ok(report.includes("$514") && report.includes("23.81") && report.includes("$6,349"));
-    await article.locator('.reading-page a[href="/examples/subscription-usage.json"]').waitFor();
-    assert.equal(await article.locator("#weekly-meter").isVisible(), false);
-    await assertNoOverflow(article, "weekly meter without JavaScript");
     await article.goto(origin + "/blog/agent-tracing-tools");
     await inspectApprovalCommands(article);
     await article.goto(origin + "/blog/above-the-harness");

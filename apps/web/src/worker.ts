@@ -69,7 +69,6 @@ import {
 import {
   MODEL_DOWNLOADS,
   MODEL_LINKS,
-  SUBSCRIPTION_GUIDES,
   modelLastModified,
   modelsLlmsSection,
   modelsSitemapPaths,
@@ -682,6 +681,22 @@ export default {
         }
         return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
       }
+      // Subscription benchmarking moved to aicharts.io/subscriptions.
+      if (/^\/blog\/subscription-yield-measured-locally(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
+        return Response.redirect("https://aicharts.io/subscriptions", 308);
+      }
+      if (/^\/models\/claude-code-usage-limits-max-and-ultra(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
+        return Response.redirect("https://aicharts.io/subscriptions/claude", 308);
+      }
+      if (/^\/models\/codex-usage-limits-chatgpt-pro(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
+        return Response.redirect("https://aicharts.io/subscriptions/codex", 308);
+      }
+      if (/^\/models\/antigravity-quota-google-ai-ultra(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
+        return Response.redirect("https://aicharts.io/subscriptions/antigravity", 308);
+      }
+      if (pathname === "/examples/harness-windows.json" || pathname === "/examples/subscription-usage.json") {
+        return Response.redirect("https://aicharts.io/api/subscriptions", 308);
+      }
       // Studio bookmarks open the product choices in Getting started, including Markdown readers.
       if (/^\/studio(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
         const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
@@ -1044,9 +1059,7 @@ export default {
             "/llms-full.txt",
           ],
           SITEMAP_LASTMOD,
-          // The article and measured-limit dates live in the built sitemap. Omit a
-          // date when only the hub or the page is known.
-          path => path === "/news" || SUBSCRIPTION_GUIDES.some(guide => guide.path === path) ? "" : modelLastModified(path),
+          path => path === "/news" ? "" : modelLastModified(path),
         ),
         {
           status: 200,
