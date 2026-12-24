@@ -853,9 +853,9 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-21",
-    "evidence": "The change to the shared copy button is limited to the setup prompt option. The Vapor Music references still point to the guide and skill assets checked against 2.17.0 at 957ff9e. The reference does not pass the setup option or use the homepage CSS selectors.",
-    "fingerprint": "f1218957c0932e64c31d069a9f852836f9fe05fa431910add4652419b6859f1a"
+    "date": "2026-12-24",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing notice and its style changed the asset digest. On the new build, the site's fallback parser found both links in the 2.17.0 folder. All six served Markdown guides match the release byte for byte. WebKit at 375 pixels with scripting disabled opened both links.",
+    "fingerprint": "b47b748d441b4b8918dabf63f3385a885b5213a7a52e9467108f676800535291"
   },
   "music.rooms": {
     "assessment": "supported",
