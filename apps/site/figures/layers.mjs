@@ -26,7 +26,7 @@ const login = ([hue, name, left, said], i) => `<div class="login g${i + 1} ${hue
 
 // [sessions.open] [prompt.start] [limit.switch] [limit.wait]
 export const layers = `<figure class="layers">
-<figcaption class="unseen">In the Rex terminal, Vapor’s screen lists four agents and says when your logins run out: “Depleted Sat 10pm, resets Mon 1pm”. Each agent works in its own pane with Vapor around it, and uses one of six logins: Claude personal is used up, so its agent goes on with Claude work.</figcaption>
+<figcaption class="unseen">Vapor lists four agents in Rex and shows when each login will run out and reset. Each agent works in its own pane. When Claude personal runs out, its agent continues with Claude work. OpenCode bills per use.</figcaption>
 <div class="say s1"><h3>One screen in Rex</h3><p>Press Enter on a session to open its pane.</p></div>
 <div class="rex r1" aria-hidden="true">${dots}<div class="home"><strong>Vapor</strong><span class="usage">Depleted Sat 10pm<i>, resets Mon 1pm</i></span><div class="ask"><b>Add a dark theme to the docs<i></i></b><span>Claude  Opus  max</span></div><div class="four">${AGENTS.map(tile).join('')}</div></div></div>
 <div class="say s2"><h3>Each agent gets a pane</h3><p>Type directly to one agent while the others work.</p></div>

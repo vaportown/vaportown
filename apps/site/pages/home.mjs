@@ -9,12 +9,12 @@ import { file, height, examplePrompt, widths, themes } from '../terminal/capture
 // terminal. On wide screens the preview can show a different part of the work.
 const story = [
   { view: 'prompt', focus: [[[1, 2]], [[1, 2, 'left']]],
-    time: '9:02', title: 'Say what you want', // [prompt.choice] [prompt.start]
-    caption: 'Press Enter to start Claude Code in its own pane. You stay at the prompt.',
+    time: '9:02', title: 'Say what you want', // [prompt.models]
+    caption: 'Describe the work. Press Tab to see the models and what each login has left.',
     alt: '“Fix the flaky upload test” is ready to send to Opus 5.6 at max effort.' },
   { view: 'models', focus: [[[3, 19]], [[3, 10, 'left']]],
-    time: '9:03', title: 'Pick a model', // [prompt.models]
-    caption: 'Press Tab to choose a model for one job. Ctrl+S makes it your default.',
+    time: '9:03', title: 'Pick a model', // [prompt.choice] [prompt.start]
+    caption: 'Choose high effort and press Enter to start Claude Code in its own pane.',
     alt: 'The model list is open with Claude selected and effort set to max.' },
   { view: 'request', focus: [[[3, 8]], [[3, 7, 'left'], [5, 10, 'right']]],
     time: '9:05', title: 'Answer an agent', // [queue.first] [queue.answer-once]
@@ -22,7 +22,7 @@ const story = [
     alt: 'Codex requests a dry run of the key rotation script. The choices are Allow once, Reject, Later, and Open.' },
   { view: 'sessions', focus: [[[3, 7], [16, 17]], [[3, 7, 'left'], [16, 17, 'left'], [5, 7, 'right']]],
     time: '9:14', title: 'See who’s working', // [sessions.count] [sessions.live] [sessions.search]
-    caption: 'Claude Code is still editing the upload test. Press Ctrl+F to find a session.',
+    caption: 'Claude Code is editing the upload test. Press Ctrl+F to find a session.',
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
   { view: 'chapters', focus: [[[4, 8], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
     time: '10:31', title: 'Read the chapters', // [sessions.chapters]
