@@ -139,7 +139,14 @@ export const CLAIM_RESET_NOTE = "Request a banked Codex reset or an eligible Cla
 export const ROTATION_CHECK = "Vapor checks that the replacement is ready before stopping the original session. If the original resumes work, Vapor cancels the switch.";
 
 export const HOME = {
-  title: "Run your swarm.",
+  title: "Run Claude Code, Codex, and Antigravity from one screen",
+  preview: {
+    label: "Vapor 0.8 preview",
+    summary: "Vapor runs in the Rex terminal and shows which agents need you. Follow a flaky upload test from the first prompt to the fix.",
+    action: "See prereleases",
+    url: "https://github.com/vaportown/vapor/releases",
+    stable: "Install the stable release",
+  },
   summary: "Work with Claude Code, Codex, Antigravity, and OpenCode side by side.",
   terms: "Free Mac app and CLI. The CLI also runs on Linux.",
   // spec[ref platform.tier.one-table]

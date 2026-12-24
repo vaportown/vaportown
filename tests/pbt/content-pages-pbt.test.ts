@@ -318,14 +318,18 @@ test("the homepage offers a disk image and one CLI command before the app overvi
   const page = parseFragment(html);
   const sections = elements(page, "section");
   const ids = sections.map(section => section.attrs.find(a => a.name === "id")?.value);
-  assert.deepEqual(ids.slice(1), ["menu", "browser", "price", "pieces"]);
+  assert.deepEqual(ids, [undefined, "stable", "menu", "browser", "price", "pieces"]);
+  const [preview, stable] = sections;
+  assert.ok(text(preview!).includes(HOME.preview.label));
+  assert.deepEqual(elements(preview!, "a").map(link => link.attrs.find(a => a.name === "href")?.value),
+    [HOME.preview.url, "#stable"]);
   for (const id of ["mission-introduction", "field"]) {
     assert.ok(elements(sections.at(-1)!, "article").some(el => el.attrs.some(a => a.name === "id" && a.value === id)));
   }
   const overview = md.content.indexOf("/app)");
   assert.ok(overview > 0 && overview < md.content.indexOf("## More ways to work"));
   const markdown = parseFragment(marked.parse(md.content, { async: false }));
-  for (const view of [sections[0]!, markdown]) {
+  for (const view of [stable!, markdown]) {
     const urls = elements(view, "a").map(link => link.attrs.find(a => a.name === "href")?.value);
     assert.equal(urls.filter(url => url === MAC_DMG_URL).length, 1);
     assert.deepEqual(elements(view, "pre").map(node => text(elements(node, "code")[0]!).trim()), [
@@ -335,8 +339,10 @@ test("the homepage offers a disk image and one CLI command before the app overvi
   }
   assert.ok(text(markdown).includes(HOME.planned));
   assert.ok(text(sections[ids.indexOf("price")]!).includes(HOME.planned));
-  assert.ok(!text(sections[0]!).includes(HOME.planned));
-  assert.doesNotMatch(text(sections[0]!), /See the Mac app|manifesto|Cargo/);
+  for (const view of [preview!, stable!]) {
+    assert.ok(!text(view).includes(HOME.planned));
+    assert.doesNotMatch(text(view), /See the Mac app|manifesto|Cargo/);
+  }
 });
 
 test("each product comparison links the same answers and sources in script-free HTML and Markdown", async () => {

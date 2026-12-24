@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { HOME } from "../apps/web/src/data/product.ts";
 import { openBrowser } from "@vaportown/vlint";
 import browserArchive from "../apps/web/src/data/browser-archive.json" with { type: "json" };
 import { openInteractivePage, assertNoOverflow, assertReadableOverlay } from "./navigation-assertions.mjs";
@@ -126,7 +127,7 @@ try {
     await page.getByRole("heading", { level: 1, name: "404 Page not found", exact: true }).waitFor();
     await page.getByRole("link", { name: "Vapor home", exact: true }).click();
     await page.locator("main:not([data-prerendered-route])")
-      .getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
+      .getByRole("heading", { level: 1, name: HOME.title }).waitFor();
     await page.evaluate((path) => {
       history.pushState({}, "", path);
       dispatchEvent(new PopStateEvent("popstate", { state: history.state }));

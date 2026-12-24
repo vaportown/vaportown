@@ -11,6 +11,7 @@ import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 import { writeNewsCards } from "./news-cards.mjs";
+import { previewHtml } from "../preview/story.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -64,6 +65,7 @@ export async function loadBlogBundle() {
   const entry = path.join(webRoot, "src", "data", "blog", "build-entry.ts");
   const bundled = await build({
     entryPoints: [entry],
+    define: { __VAPOR_PREVIEW_HTML__: JSON.stringify(previewHtml) },
     bundle: true,
     platform: "node",
     format: "cjs",

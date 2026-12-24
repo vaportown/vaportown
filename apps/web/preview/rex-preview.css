@@ -1,0 +1,114 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+.rex-preview {
+  --ground: light-dark(var(--paper), var(--code-surface));
+  --ink: var(--ink-light);
+  --soft: var(--ink-light-muted);
+  --line: light-dark(#dcdad3, #33312d);
+  --field: light-dark(#fbfaf7, #1b1b19);
+  --mark: light-dark(#a33914, #ff9766);
+  background: radial-gradient(ellipse 75% 460px at 85% 0, color-mix(in srgb, var(--mark) 6%, transparent), transparent), var(--ground);
+  color: var(--ink);
+  padding: clamp(32px, 3.5vw, 62px) 0 88px;
+  .rex-page { width: min(960px, 100% - 48px); margin: auto; container-type: inline-size; }
+  @media (min-width: 1180px) { .rex-page { width: min(1372px, 100% - 48px); } }
+  .rex-intro { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-bottom: clamp(36px, 4vw, 58px); }
+  .rex-label { font: 14px/1.5 var(--font-role); color: var(--mark); }
+  .rex-label::before { content: ""; display: inline-block; width: .55em; height: .55em; border-radius: 50%; margin-right: .65em; background: currentColor; }
+  h1, h2 { margin: 0; font: 400 26px/1.2 var(--font-role); color: var(--ink); text-wrap: balance; }
+  h1 { font-size: clamp(23px, 4.7cqi, 58px); letter-spacing: -.045em; margin: 14px 0 18px; }
+  p { font-size: 16px; line-height: 1.55; margin: 0; color: var(--soft); text-wrap: pretty; }
+  .rex-intro p { font-size: clamp(17px, 1.6cqi, 21px); max-width: 58ch; }
+  .rex-options { display: flex; gap: 6px; flex-direction: column; }
+  .rex-options a { display: flex; justify-content: space-between; gap: 22px; align-items: center; min-height: 46px; padding: 0 18px; font-size: 16px; color: var(--ink); text-decoration: none; white-space: nowrap; border-radius: 8px; }
+  .rex-options a:first-child { color: var(--ground); background: var(--ink); }
+  .rex-options a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .rex-options a:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  .rex-options a span { font-family: var(--font-role); }
+  @container (max-width: 799px) {
+    .rex-intro { display: grid; gap: 18px; max-width: 600px; margin-inline: auto; }
+    .rex-options { flex-flow: row wrap; }
+    .rex-options a { gap: 8px; font-size: 15px; padding-inline: 12px; }
+  }
+  @container (max-width: 350px) {
+    .rex-options { flex-direction: column; }
+  }
+  @container (max-width: 659px) {
+    .rex-label, h1, .rex-intro { max-width: 410px; margin-inline: auto; }
+    h1 { font-size: clamp(23px, 7.5cqi, 32px); }
+  }
+  .screen {
+    --ink: light-dark(#1c1c1e, #e6e6e6);
+    margin: 0;
+    font: 14px/1.4 var(--font-role);
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+    text-align: left;
+    text-rendering: geometricPrecision;
+    white-space: pre;
+    overflow: auto;
+    color: var(--ink);
+    background: light-dark(#fff, #141414);
+    border: 1px solid var(--line);
+  }
+
+  .story { position: relative; display: grid; gap: 80px; --size: min(15px, (71cqi - 36px) / 60); }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr) 71%; align-items: center; gap: 4%; }
+  .caption h2 { font-size: clamp(23px, 2.25cqi, 31px); line-height: 1.2; letter-spacing: -.035em; }
+  .caption p { max-width: 36ch; margin-top: 12px; color: var(--soft); text-wrap: pretty; }
+  .window { margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+  .bar { display: flex; align-items: center; height: 34px; padding: 0 16px; color: var(--soft); font: 13px/1 var(--font-role); }
+  .bar span { padding-right: 12px; margin-right: 12px; border-right: 1px solid var(--line); color: var(--ink); }
+  .bar time { margin-left: auto; }
+  /* Keep selection edges on whole pixels, including at fractional font sizes. */
+  .window, .window .screen { line-height: 1.4; line-height: round(1.4em, 1px); }
+  .window .screen { display: block; padding: 14px 16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; font-size: var(--size); }
+  .window .small { display: none; }
+  .screen .entry { display: inline-block; vertical-align: top; height: 1lh; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* Only soften the primary ink. The terminal's secondary colors already sit near 4.5:1. */
+    .guided .screen { color: light-dark(#626264, #969696); }
+    .guided .screen .lit { color: var(--ink); }
+  }
+  @container (min-width: 1130px) {
+    .story { gap: 0; }
+    @media (min-height: 660px) { .story { --pin: 1; } }
+    .step:not(:first-of-type) { padding-top: 40px; }
+    .step:not(:last-of-type) { padding-bottom: 40px; }
+    #rex-prompt .caption { align-self: start; padding-top: 50px; }
+    /* The title bar, borders, and padding take 65px. */
+    .window { font-size: var(--size); height: calc(26lh + 65px); }
+    .stage { position: absolute; inset: 0 0 0 auto; width: 71%; }
+    .stage .window { position: sticky; top: calc(50vh - 13lh - 32.5px); }
+    /* Only the shared window frees the captions from the height of a screen.
+       Keep the active caption near the middle, with the next one in reach. */
+    .story:has(.stage) .step { min-height: clamp(370px, 55vh, 640px); }
+    .story:has(.stage) .step .window { height: auto; background: none; border: 0; }
+    .step:has([hidden="until-found"]) .caption :is(h2, p) { color: light-dark(#6b6862, #a29f97); }
+    .step .window > [hidden="until-found"] { display: block !important; content-visibility: hidden; }
+  }
+  @container (max-width: 1129px) {
+    .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .caption p { max-width: 60ch; }
+    .window .screen { font-size: min(15px, (100cqi - 36px) / 60); }
+  }
+  @container (max-width: 799px) {
+    .story { gap: 56px; }
+    .step { width: min(100%, 410px); margin: auto; }
+    .caption p { margin-top: 8px; }
+    .window .screen { display: none; }
+    .window .small { display: block; padding: 12px; font-size: min(16px, (100cqi - 28px) / 24); }
+    .bar { padding: 0 12px; }
+  }
+  @container (min-width: 660px) and (max-width: 799px) {
+    .step { width: 100%; grid-template-columns: minmax(0, 1fr) 410px; gap: 32px; }
+  }
+  @container (max-width: 329px) {
+    .window { margin-inline: calc((100cqi - 330px) / 2); }
+    .window .small { font-size: 12.5px; }
+  }
+  @media (max-width: 339px) {
+    .window { margin-inline: -18px; }
+    .window .small { padding-inline: 6px; font-size: min(12.5px, (100cqi + 20px) / 24); }
+  }
+}

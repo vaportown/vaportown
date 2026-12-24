@@ -1525,15 +1525,15 @@
   },
   "trail.forecast": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail forecast passages and pinned sources are unchanged.",
-    "fingerprint": "fafecd9a7440c906aea4b0baa70688e5ab91b5d9b57ac33afb2d7c194ca3c06e"
+    "date": "2026-12-24",
+    "evidence": "The homepage preview uses a separate login example. Ran quota-window.mjs in an isolated home with the Vapor 0.8.4 candidate. The six sample intervals gave 60.11 to 62.72 fuel and returned yes, unknown, and no for requests of 60, 61, and 64 fuel.",
+    "fingerprint": "52c14fd590831376a437ea77136fdf40270fe83be8e962cef2472a143370b602"
   },
   "trail.fuel": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail fuel definition passages and pinned sources are unchanged.",
-    "fingerprint": "c89b904a2bf66c2fd62c919a1ebb8ff66c12b50e4eae49f813bc84cebc26ecce"
+    "date": "2026-12-24",
+    "evidence": "Both Missions captures on the homepage say one fuel is one US cent at API prices. Verified the four token classes, SCALE of 1000000, and cost times 100 in Vapor Trail 4ecd3611 src/pricing.rs. verifyTrailExamples matched the rates and tiers in the site build.",
+    "fingerprint": "7f1d67a4e545cd1df921eba724092a1307e9d7391de49062f93a364b3178d3cd"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1543,9 +1543,9 @@
   },
   "trail.month": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed retired subscription benchmarking pages and updated the weekly meter link in post-vapor-trail.tsx to https://aicharts.io/subscriptions#weekly-meter. All remaining UTC calendar-month passages and pinned sources are unchanged.",
-    "fingerprint": "22060edb641403063b36d27fc163f726e59078f35a498b0d5db402a82af23d7a"
+    "date": "2026-12-24",
+    "evidence": "The Missions captures show seven days and a cumulative total. They make no monthly comparison. The monthly comparison in Vapor Trail 4ecd3611 requires a payer and month, and rounds priced fuel divided by 100 times the monthly fee to three places. verifyTrailExamples checked the commands and payer choice.",
+    "fingerprint": "9983a624645cf87a8e290716544307c9bbceae3a0f91953e2187989f882b0132"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1555,9 +1555,9 @@
   },
   "trail.sample": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed retired subscription benchmarking pages and updated cross-links to https://aicharts.io/subscriptions. All remaining Vapor Trail sample passages and pinned sources are unchanged.",
-    "fingerprint": "a301272db39ef38bf27a4c15c1524b0648b4facce415f593b7593bd80c63e401"
+    "date": "2026-12-24",
+    "evidence": "The homepage adds only the definition of fuel. Applied the 4ecd3611 rates per million of 4, 0.2, 5, and 20 to the four calls in search-retry.jsonl. The two exchanges cost 1.96 fuel each, 3.92 in all. The fixture and figures are unchanged.",
+    "fingerprint": "8099e9a74172a12efffc89e81b674d245b36c62770addd8257d780432f5cd04e"
   },
   "trail.tiers": {
     "assessment": "supported",

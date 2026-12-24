@@ -2,12 +2,39 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { harnessText } from "./HarnessText";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { followStory } from "./follow-story.mjs";
 import { NerdGlyph } from "@vaportown/ui";
 import { OPENCODE_GUIDE } from "../data/doc-nav";
 import { BROWSER, HOME, OPENCODE, REPOS } from "../data/product";
 import { TOUR } from "../data/tour";
 import { HomeInstall } from "./HomeInstall";
+
+// Both builds read the same checked-in terminal captures. No runtime input enters this markup.
+declare const __VAPOR_PREVIEW_HTML__: string;
+
+function RexPreview() {
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (root.current) return followStory(root.current);
+  }, []);
+  return (
+    <section className="rex-preview" aria-labelledby="preview-heading">
+      <div className="rex-page">
+        <div className="rex-label">{HOME.preview.label}</div>
+        <h1 id="preview-heading">{harnessText(HOME.title)}</h1>
+        <div className="rex-intro">
+          <p>{HOME.preview.summary}</p>
+          <div className="rex-options">
+            <a href={HOME.preview.url}>{HOME.preview.action} <span aria-hidden="true">↗</span></a>
+            <a href="#stable">Get stable downloads <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div ref={root} className="story" dangerouslySetInnerHTML={{ __html: __VAPOR_PREVIEW_HTML__ }} />
+      </div>
+    </section>
+  );
+}
 
 interface HomeSlots {
   readonly overview?: ReactNode;
@@ -20,12 +47,13 @@ interface HomeSlots {
 export function HomeContent({ overview, tour, browser }: HomeSlots) {
   return (
     <>
-      <section className="panel t-dark hero-panel">
+      <RexPreview />
+      <section className="panel t-dark hero-panel" id="stable">
         <div className="panel-inner">
           <div className="hero-grid home-grid">
             <div className="hero-claim-col">
               <div className="eyebrow-quiet">Vapor for Mac and CLI</div>
-              <h1 className="hero-claim">{HOME.title}</h1>
+              <h2 className="hero-claim">{HOME.preview.stable}</h2>
               <p className="hero-sub">{harnessText(HOME.summary)}</p>
             </div>
             <div className="hero-term-col">

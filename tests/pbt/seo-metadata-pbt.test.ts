@@ -1277,8 +1277,10 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }> = [
       {
         route: "/",
-        heading: "Run your swarm.",
+        heading: HOME.title,
         mustInclude: ['href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"',
+          'Vapor 0.8 preview', 'href="#stable"', 'id="stable"', 'id="rex-prompt"', 'id="rex-chapters"',
+          'id="rex-defaults"', 'Fix the flaky upload test',
           'id="mission-introduction"', 'id="field"', HOME.planned, 'href="/forum"', 'id="menu"', 'id="browser"',
           TOUR.prompt, TOUR.browserDemo, MAC_DMG_URL, "https://vapor.town/install.sh"],
       },
@@ -1352,11 +1354,19 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(fragment && fragment.length > 400, `Expected non-empty prerendered HTML for ${spec.route}`);
       const h1s = fragment.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g) ?? [];
       assert.equal(h1s.length, 1, `Expected exactly 1 <h1> in prerendered ${spec.route}, got ${h1s.length}`);
-      assert.ok(h1s[0]!.includes(spec.heading), `Expected heading "${spec.heading}" on ${spec.route}`);
+      assert.ok(text(parseFragment(h1s[0]!)).includes(spec.heading), `Expected heading "${spec.heading}" on ${spec.route}`);
       assert.ok(!fragment.includes("\u2014"), `Em dash in prerendered HTML for ${spec.route}`);
       // Read the command across syntax and wrapping spans, including without JavaScript.
       const root = parseFragment(fragment);
       const content = text(root);
+      if (spec.route === "/") {
+        const captures = elements(root, "pre");
+        for (const size of ["screen small", "screen"]) {
+          const frames = captures.filter(pre => pre.attrs.some(a => a.name === "class" && a.value === size));
+          assert.equal(frames.length, 8, size);
+          for (const frame of frames) assert.equal(text(frame).split("\n").length, 26, size);
+        }
+      }
       if (spec.route === "/" || spec.route === "/harness") {
         const preview = elements(root, "img").find(img =>
           img.attrs.some(attr => attr.name === "src" && attr.value.startsWith("/product/tour/")));

@@ -1292,7 +1292,9 @@ async function panelReflections(page, colorScheme) {
       return draw.call(this, source, ...args);
     };
   });
-  await page.goto(origin);
+  // The shader puts the sunlit pool near document y=245. Forum uses the
+  // shared hero at the top of the page. Home starts with the terminal tour.
+  await page.goto(origin + "/forum");
   await page.evaluate(() => document.fonts.ready);
   const water = page.locator('.hero-panel canvas[data-seascape-wave="1"]');
   await water.waitFor({ timeout: canvasReadyBudget });
