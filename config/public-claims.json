@@ -1227,10 +1227,6 @@
     "privacy.md",
     "privacy/index.html"
   ],
-  "site.weather": [
-    "privacy.md",
-    "privacy/index.html"
-  ],
   "cli.host-status": [
     "docs/pool-and-rex.md",
     "docs/pool-and-rex/index.html"
