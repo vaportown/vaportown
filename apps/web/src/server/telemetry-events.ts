@@ -11,9 +11,31 @@
  * Pure data: no I/O, safe in the browser bundle.
  */
 
-import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer } from "../data/site-attribution";
+import {
+  BROWSER_NAMES,
+  DEVICE_TYPES,
+  OS_NAMES,
+  SITE_HOSTS,
+  SITE_SURFACES,
+  UTM_KEYS,
+  UTM_VALUE_RE,
+  normalizeSitePath,
+  surfaceForPath,
+  telemetryReferrer,
+} from "../data/site-attribution";
 
-export { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer };
+export {
+  BROWSER_NAMES,
+  DEVICE_TYPES,
+  OS_NAMES,
+  SITE_HOSTS,
+  SITE_SURFACES,
+  UTM_KEYS,
+  UTM_VALUE_RE,
+  normalizeSitePath,
+  surfaceForPath,
+  telemetryReferrer,
+};
 
 /** How one property value is checked. A value that fails its rule is dropped. */
 export type TelemetryPropRule =
@@ -50,7 +72,7 @@ export type TelemetryPropRule =
   /** A campaign tag: [A-Za-z0-9._ +-]{1,64}. */
   | { readonly kind: "utm" }
   /** Structured `$exception_list`: types, scrubbed messages, and module/function frames only. */
-  | { readonly kind: "exception_list" };
+  | { readonly kind: "exception_list"; readonly allowSiteFilename?: boolean };
 
 export interface TelemetryEventSpec {
   readonly props: Readonly<Record<string, TelemetryPropRule>>;
@@ -162,6 +184,7 @@ const WEB_CLIENT: TelemetryClient = {
     $lib: enumOf("vaportown-web"),
     $process_person_profile: BOOL,
     site_id: enumOf("vaportown"),
+    surface: enumOf(...SITE_SURFACES),
     commit_sha: BUILD,
     viewport_w: { kind: "int", min: 0, max: 10_000 },
     viewport_h: { kind: "int", min: 0, max: 10_000 },
@@ -187,6 +210,7 @@ const WEB_CLIENT: TelemetryClient = {
     },
     $exception: {
       props: {
+        $exception_list: { kind: "exception_list", allowSiteFilename: true },
         $exception_type: { kind: "text", max: 128 },
         $exception_message: { kind: "text", max: 1024 },
         $exception_stack_trace_raw: { kind: "text", max: 2400 },

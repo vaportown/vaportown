@@ -135,7 +135,9 @@ function siteAddress(url: URL, inStack: boolean): string | undefined {
   if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
   if (!SITE_HOSTS.has(url.hostname) || url.username || url.password) return undefined;
   // Keep source locations in script errors, including their line and column.
-  const asset = inStack ? /^\/assets\/[A-Za-z0-9._-]{1,120}(?::\d{1,9}){0,2}$/ : /^\/assets\/[A-Za-z0-9._-]{1,120}$/;
+  const asset = inStack
+    ? /^\/(?:assets\/[A-Za-z0-9._-]{1,120}|theme\.js)(?::\d{1,9}){0,2}$/
+    : /^\/(?:assets\/[A-Za-z0-9._-]{1,120}|theme\.js)$/;
   return url.origin + (asset.test(url.pathname) ? url.pathname : normalizeSitePath(url.pathname));
 }
 
@@ -157,7 +159,7 @@ function scrubbedString(value: unknown, max: number): string | undefined {
   return typeof value === "string" ? scrubText(value, max) : undefined;
 }
 
-function sanitizeExceptionList(value: unknown): JsonValue | undefined {
+function sanitizeExceptionList(value: unknown, allowSiteFilename = false): JsonValue | undefined {
   if (!Array.isArray(value)) return undefined;
   const out: JsonValue[] = [];
   for (const raw of value.slice(0, MAX_EXCEPTIONS)) {
@@ -184,9 +186,16 @@ function sanitizeExceptionList(value: unknown): JsonValue | undefined {
         const moduleRaw = typeof rawFrame.module === "string" ? rawFrame.module.split(/[\\/]/).pop()?.replace(/^~/, "") : undefined;
         const module = moduleRaw ? scrubbedString(moduleRaw, 256) : undefined;
         if (module !== undefined) frame.module = module;
+        if (allowSiteFilename && typeof rawFrame.filename === "string") {
+          const filename = sanitizeSiteUrl(rawFrame.filename);
+          if (filename !== undefined) frame.filename = filename;
+        }
         const fn = scrubbedString(rawFrame.function, 256);
         if (fn !== undefined) frame.function = fn;
         if (Number.isInteger(rawFrame.lineno) && (rawFrame.lineno as number) >= 0) frame.lineno = rawFrame.lineno as number;
+        if (Number.isInteger(rawFrame.colno) && (rawFrame.colno as number) >= 0 && (rawFrame.colno as number) <= 10_000_000) {
+          frame.colno = rawFrame.colno as number;
+        }
         if (typeof rawFrame.in_app === "boolean") frame.in_app = rawFrame.in_app;
         // Apple crash frames (Vapor for Mac and iOS): the offset in the binary and the
         // binary's build UUID, for symbolication. Neither holds personal data.
@@ -260,7 +269,7 @@ export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValu
     case "utm":
       return typeof value === "string" && UTM_VALUE_RE.test(value) ? value : undefined;
     case "exception_list":
-      return sanitizeExceptionList(value);
+      return sanitizeExceptionList(value, rule.allowSiteFilename === true);
   }
 }
 
@@ -417,12 +426,21 @@ export async function sendToPostHog(
   events: readonly SanitizedEvent[],
 ): Promise<boolean> {
   if (events.length === 0) return true;
-  const response = await fetchImpl(POSTHOG_BATCH_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json", "user-agent": "vapor.town telemetry proxy" },
-    body: JSON.stringify({ api_key: token.trim(), historical_migration: false, batch: events }),
-  });
-  return response.ok;
+  try {
+    const response = await fetchImpl(POSTHOG_BATCH_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", "user-agent": "vapor.town telemetry proxy" },
+      body: JSON.stringify({ api_key: token.trim(), historical_migration: false, batch: events }),
+    });
+    if (!response.ok) {
+      console.warn(JSON.stringify({ level: "warn", scope: "telemetry-proxy", msg: "posthog_upstream_error", status: response.status, count: events.length }));
+    }
+    return response.ok;
+  } catch (error) {
+    const errorType = error instanceof Error ? error.name : "Error";
+    console.warn(JSON.stringify({ level: "warn", scope: "telemetry-proxy", msg: "posthog_network_error", errorType, count: events.length }));
+    return false;
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -15,7 +15,7 @@ export default defineConfig(async () => {
   return {
     plugins: [react(), cloudflare()],
     resolve: {
-      dedupe: ["three", "react", "react-dom"],
+      dedupe: ["react", "react-dom"],
     },
     // The Worker ships as one ES module. Compress it independently of browser chunks.
     environments: {
@@ -25,11 +25,6 @@ export default defineConfig(async () => {
             input: {
               index: page("./shell.html"),
               spaces: page("./spaces/index.html"),
-              npc: page("./npc/index.html"),
-              atlas: page("./npc/atlas/index.html"),
-              fitness: page("./npc/fitness/index.html"),
-              world: page("./world/index.html"),
-              characters: page("./world/characters/index.html"),
             },
           },
         },

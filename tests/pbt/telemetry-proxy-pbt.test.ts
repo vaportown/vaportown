@@ -86,7 +86,7 @@ describe("telemetry proxy sanitizer", () => {
       ["native.session_started", "harness"],
       ["native.rotation_performed", "harness"],
       ["native.$feature_flag_called", "$feature_flag $feature_flag_response"],
-      ["web", "$current_url $pathname $host site_id commit_sha viewport_w viewport_h online $session_id " +
+      ["web", "$current_url $pathname $host site_id surface commit_sha viewport_w viewport_h online $session_id " +
         "$referrer $referring_domain utm_source utm_medium utm_campaign $browser $browser_version $os $os_version $device_type"],
       ["web.page_load_vitals", "ttfb_ms dom_content_loaded_ms load_ms fcp_ms lcp_ms cls transfer_kb nav_type"],
     ]);
@@ -111,7 +111,8 @@ describe("telemetry proxy sanitizer", () => {
         ]);
         if (event === "$identify") approved.add("$anon_distinct_id");
         for (const [key, rule] of Object.entries({ ...common, ...spec.props })) {
-          assert.ok(rule.kind !== "text" && rule.kind !== "exception_list", `${scope}.${key} takes free text`);
+          assert.notEqual(rule.kind, "text", `Unexpected free-text rule on usage event ${scope}.${key}`);
+          assert.notEqual(rule.kind, "exception_list", `Unexpected exception_list rule on usage event ${scope}.${key}`);
         }
         for (const app of apps) {
           const allowed = forwardablePropsFor(app, event);
@@ -363,15 +364,21 @@ describe("update check versions", () => {
 });
 
 describe("site analytics client", () => {
-  it("opts out under Do Not Track or Global Privacy Control", async () => {
+  it("opts out under Do Not Track, Global Privacy Control, or WebDriver", async () => {
     const { isOptedOut } = await import("../../apps/web/src/lib/analytics.ts");
     fc.assert(
-      fc.property(fc.option(fc.constantFrom("1", "0", "unspecified"), { nil: undefined }), fc.option(fc.boolean(), { nil: undefined }), (dnt, gpc) => {
-        const nav: { doNotTrack?: string; globalPrivacyControl?: boolean } = {};
-        if (dnt !== undefined) nav.doNotTrack = dnt;
-        if (gpc !== undefined) nav.globalPrivacyControl = gpc;
-        assert.equal(isOptedOut(nav), dnt === "1" || gpc === true);
-      }),
+      fc.property(
+        fc.option(fc.constantFrom("1", "0", "unspecified"), { nil: undefined }),
+        fc.option(fc.boolean(), { nil: undefined }),
+        fc.option(fc.boolean(), { nil: undefined }),
+        (dnt, gpc, webdriver) => {
+          const nav: { doNotTrack?: string; globalPrivacyControl?: boolean; webdriver?: boolean } = {};
+          if (dnt !== undefined) nav.doNotTrack = dnt;
+          if (gpc !== undefined) nav.globalPrivacyControl = gpc;
+          if (webdriver !== undefined) nav.webdriver = webdriver;
+          assert.equal(isOptedOut(nav), dnt === "1" || gpc === true || webdriver === true);
+        },
+      ),
     );
     assert.equal(isOptedOut(undefined), true);
   });

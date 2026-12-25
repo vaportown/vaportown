@@ -9,12 +9,12 @@
  *   events and properties (see ../server/telemetry-events.ts), drops the IP
  *   address, and adds the project key. The browser never talks to PostHog.
  * - Only activates when the Worker's `/api/analytics/config` reports `enabled: true`.
- * - Sends nothing when Do Not Track or Global Privacy Control is on.
+ * - Sends nothing when Do Not Track, Global Privacy Control, or WebDriver automation is on.
  * - Anonymous visitors get a per-tab random id (sessionStorage, no cookies) and
  *   no person profile. When you are signed in, events use your opaque Vapor
  *   user id only (never an email) and build a person profile.
- * - Captures `$exception` events, chunk load errors, and Navigation Timing
- *   page-load vitals.
+ * - Captures `$exception` events (with structured `$exception_list` frames),
+ *   chunk load errors, and Navigation Timing page-load vitals.
  * - Sends posthog-js's standard web properties (./attribution.ts): `$referrer`
  *   (a vapor.town route, or another site's origin only) and `$referring_domain`,
  *   the landing page's utm_source, utm_medium and utm_campaign, browser, OS and
@@ -23,7 +23,7 @@
  */
 
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
-import { maskMusicPaths, normalizeSitePath } from "../data/site-attribution";
+import { SITE_HOSTS, maskMusicPaths, normalizeSitePath, surfaceForPath } from "../data/site-attribution";
 
 interface AnalyticsConfig {
   readonly enabled: boolean;
@@ -37,13 +37,37 @@ export type AnalyticsEventName =
   | "$pageview"
   | "page_load_vitals";
 
-type PropValue = string | number | boolean | null | undefined;
+export interface WebExceptionFrame {
+  readonly filename?: string;
+  readonly module?: string;
+  readonly function?: string;
+  readonly lineno?: number;
+  readonly colno?: number;
+  readonly in_app: boolean;
+  readonly platform: "web";
+}
+
+export interface WebExceptionEntry {
+  readonly type: string;
+  readonly value: string;
+  readonly mechanism: {
+    readonly handled: boolean;
+    readonly type: string;
+  };
+  readonly stacktrace?: {
+    readonly type: "raw";
+    readonly frames: readonly WebExceptionFrame[];
+  };
+}
+
+type PropValue = string | number | boolean | null | undefined | readonly WebExceptionEntry[];
 
 const IDENTITY_KEY = "vt_analytics_identity";
 const IDENTITY_TTL_MS = 5 * 60 * 1000;
 const USER_ID_RE = /^acct_[0-9a-f]{32}$/;
 const TELEMETRY_ENDPOINT = "/t/batch";
 const MAX_ERRORS_PER_SESSION = 20;
+const MAX_STACK_FRAMES = 40;
 const DISABLED: AnalyticsConfig = { enabled: false, commitSha: "dev" };
 
 /** A UUIDv7, the `$session_id` format PostHog's web analytics reads. */
@@ -180,10 +204,25 @@ let observabilityInstalled = false;
 let reportedErrors = 0;
 const seenErrorKeys = new Set<string>();
 
-/** Do Not Track or Global Privacy Control: either one turns analytics off. */
-export function isOptedOut(nav: { doNotTrack?: string | null; globalPrivacyControl?: boolean } | undefined): boolean {
+/** Reset module-level state between isolated unit tests. */
+export function resetAnalyticsStateForTests(): void {
+  retirePageIdentity();
+  pendingReset = false;
+  suspended = false;
+  pageContext = undefined;
+  configPromise = null;
+  lastTrackedPath = null;
+  observabilityInstalled = false;
+  reportedErrors = 0;
+  seenErrorKeys.clear();
+}
+
+/** Do Not Track, Global Privacy Control, or WebDriver automation turns analytics off. */
+export function isOptedOut(
+  nav: { doNotTrack?: string | null; globalPrivacyControl?: boolean; webdriver?: boolean } | undefined,
+): boolean {
   if (!nav) return true;
-  return nav.doNotTrack === "1" || nav.globalPrivacyControl === true;
+  return nav.doNotTrack === "1" || nav.globalPrivacyControl === true || nav.webdriver === true;
 }
 
 function isDoNotTrackEnabled(): boolean {
@@ -279,10 +318,14 @@ async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
   return configPromise;
 }
 
-function cleanProperties(raw: Record<string, PropValue>): Record<string, string | number | boolean> {
-  const out: Record<string, string | number | boolean> = {};
+function cleanProperties(
+  raw: Record<string, PropValue>,
+): Record<string, string | number | boolean | readonly WebExceptionEntry[]> {
+  const out: Record<string, string | number | boolean | readonly WebExceptionEntry[]> = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (v !== undefined && v !== null) out[k] = typeof v === "string" ? maskMusicPaths(v) : v;
+    if (v !== undefined && v !== null) {
+      out[k] = typeof v === "string" ? maskMusicPaths(v) : v;
+    }
   }
   return out;
 }
@@ -354,6 +397,7 @@ export async function trackEvent(
       $session_id: persistent ? visit : undefined,
       ...getPageContext(),
       site_id: "vaportown",
+      surface: surfaceForPath(path),
       commit_sha: cfg.commitSha,
       viewport_w: typeof window !== "undefined" ? window.innerWidth : 0,
       viewport_h: typeof window !== "undefined" ? window.innerHeight : 0,
@@ -368,7 +412,10 @@ export async function trackEvent(
 export function trackPageView(pathname: string): void {
   if (pathname === lastTrackedPath) return;
   lastTrackedPath = pathname;
-  void trackEvent("$pageview", { $pathname: reportablePath(pathname) });
+  void trackEvent("$pageview", {
+    $pathname: reportablePath(pathname),
+    surface: surfaceForPath(pathname),
+  });
 }
 
 export function isChunkLoadErrorMessage(message: string): boolean {
@@ -380,7 +427,7 @@ export function isChunkLoadErrorMessage(message: string): boolean {
 export function extractAssetUrl(message: string): string | undefined {
   const full = message.match(/https?:\/\/[^\s'"]+\.(?:js|mjs|css)(?:\?[^\s'"]*)?/i);
   if (full) return full[0];
-  const rel = message.match(/\/assets\/[^\s'"]+\.(?:js|mjs|css)(?:\?[^\s'"]*)?/i);
+  const rel = message.match(/\/(?:assets\/[^\s'"]+\.(?:js|mjs|css)|theme\.js)(?:\?[^\s'"]*)?/i);
   return rel?.[0];
 }
 
@@ -413,12 +460,151 @@ export function shouldReportResourceError(
     return false;
   }
   if (parsed.origin !== pageOrigin) return false;
-  return parsed.pathname.startsWith("/assets/");
+  return parsed.pathname.startsWith("/assets/") || parsed.pathname === "/theme.js";
+}
+
+function normalizeMechanismType(source: string): string {
+  const clean = source
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 32);
+  return clean || "onerror";
+}
+
+function scrubFrameLocation(
+  rawUrl: string,
+  pageOrigin?: string,
+): { readonly filename?: string; readonly module?: string; readonly inApp: boolean } {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return { inApp: false };
+  try {
+    const parsed = new URL(trimmed, pageOrigin && /^https?:\/\//i.test(pageOrigin) ? pageOrigin : "https://vapor.town");
+    const isHttp = parsed.protocol === "https:" || parsed.protocol === "http:";
+    const isSiteHost = isHttp && (SITE_HOSTS.has(parsed.hostname.toLowerCase()) || (pageOrigin !== undefined && parsed.origin === pageOrigin));
+    const base = parsed.pathname.split("/").filter(Boolean).pop();
+    const safeModule = base ? base.slice(0, 128) : undefined;
+    if (isSiteHost) {
+      const isScript = /^\/(?:assets\/[A-Za-z0-9._-]{1,120}|theme\.js)$/.test(parsed.pathname);
+      const safePath = isScript ? parsed.pathname : normalizeSitePath(parsed.pathname);
+      const filename = SITE_HOSTS.has(parsed.hostname.toLowerCase()) ? `${parsed.origin}${safePath}` : safePath;
+      return { filename, ...(safeModule ? { module: safeModule } : {}), inApp: true };
+    }
+    return { ...(safeModule ? { module: safeModule } : {}), inApp: false };
+  } catch {
+    const bare = trimmed.split(/[?#]/)[0] ?? "";
+    const base = bare.split(/[\\/]/).filter(Boolean).pop();
+    return { ...(base ? { module: base.slice(0, 128) } : {}), inApp: false };
+  }
+}
+
+const V8_FRAME_RE = /^\s*at\s+(?:async\s+)?(?:(.+?)\s+\()?(.*?):(\d+):(\d+)\)?\s*$/;
+const SAFARI_FIREFOX_FRAME_RE = /^\s*([^@]*)@(.*?):(\d+):(\d+)\s*$/;
+const BARE_URL_FRAME_RE = /^\s*((?:https?:\/\/|\/)[^\s:]+(?::\d+)?(?:\/[^\s:]*)?):(\d+):(\d+)\s*$/;
+
+/** Parse V8/Chrome and Safari/Firefox JS stack traces into PostHog `$exception_list` frames. */
+export function parseWebStackFrames(
+  stack: string,
+  pageOrigin?: string,
+  fallback?: { readonly filename?: string; readonly lineno?: number; readonly colno?: number },
+): WebExceptionFrame[] {
+  const frames: WebExceptionFrame[] = [];
+  if (stack) {
+    for (const rawLine of stack.split("\n")) {
+      if (frames.length >= MAX_STACK_FRAMES) break;
+      const line = rawLine.trim();
+      if (!line) continue;
+      let fn: string | undefined;
+      let rawUrl: string | undefined;
+      let lineno: number | undefined;
+      let colno: number | undefined;
+
+      const v8 = V8_FRAME_RE.exec(line);
+      if (v8) {
+        fn = v8[1]?.trim() || undefined;
+        rawUrl = v8[2]?.trim();
+        lineno = Number.parseInt(v8[3]!, 10);
+        colno = Number.parseInt(v8[4]!, 10);
+      } else {
+        const sf = SAFARI_FIREFOX_FRAME_RE.exec(line);
+        if (sf) {
+          fn = sf[1]?.trim() || undefined;
+          rawUrl = sf[2]?.trim();
+          lineno = Number.parseInt(sf[3]!, 10);
+          colno = Number.parseInt(sf[4]!, 10);
+        } else {
+          const bare = BARE_URL_FRAME_RE.exec(line);
+          if (bare) {
+            rawUrl = bare[1]?.trim();
+            lineno = Number.parseInt(bare[2]!, 10);
+            colno = Number.parseInt(bare[3]!, 10);
+          }
+        }
+      }
+      if (!rawUrl || rawUrl === "<anonymous>" || rawUrl === "native") continue;
+      const loc = scrubFrameLocation(rawUrl, pageOrigin);
+      const frame: WebExceptionFrame = {
+        ...(loc.filename ? { filename: loc.filename } : {}),
+        ...(loc.module ? { module: loc.module } : {}),
+        ...(fn ? { function: fn.slice(0, 200) } : {}),
+        ...(lineno !== undefined && Number.isInteger(lineno) && lineno >= 0 ? { lineno } : {}),
+        ...(colno !== undefined && Number.isInteger(colno) && colno >= 0 ? { colno } : {}),
+        in_app: loc.inApp,
+        platform: "web",
+      };
+      frames.push(frame);
+    }
+  }
+  if (frames.length === 0 && fallback?.filename) {
+    const loc = scrubFrameLocation(fallback.filename, pageOrigin);
+    frames.push({
+      ...(loc.filename ? { filename: loc.filename } : {}),
+      ...(loc.module ? { module: loc.module } : {}),
+      ...(Number.isInteger(fallback.lineno) && fallback.lineno! >= 0 ? { lineno: fallback.lineno } : {}),
+      ...(Number.isInteger(fallback.colno) && fallback.colno! >= 0 ? { colno: fallback.colno } : {}),
+      in_app: loc.inApp,
+      platform: "web",
+    });
+  }
+  // PostHog / Sentry raw stacktraces list oldest frame first, innermost frame last.
+  return frames.reverse();
+}
+
+export function buildWebExceptionList(
+  typeName: string,
+  message: string,
+  stack: string,
+  options: {
+    readonly source: string;
+    readonly handled: boolean;
+    readonly pageOrigin?: string;
+    readonly filename?: string;
+    readonly lineno?: number;
+    readonly colno?: number;
+  },
+): WebExceptionEntry[] {
+  const frames = parseWebStackFrames(stack, options.pageOrigin, {
+    ...(options.filename ? { filename: options.filename } : {}),
+    ...(options.lineno !== undefined ? { lineno: options.lineno } : {}),
+    ...(options.colno !== undefined ? { colno: options.colno } : {}),
+  });
+  return [
+    {
+      type: typeName.slice(0, 128),
+      value: maskMusicPaths(message).slice(0, 1024),
+      mechanism: {
+        handled: options.handled,
+        type: normalizeMechanismType(options.source),
+      },
+      ...(frames.length > 0 ? { stacktrace: { type: "raw", frames } } : {}),
+    },
+  ];
 }
 
 /**
- * Reports an exception to PostHog (`$exception` + `chunk_load_error` when relevant)
- * with deduplication and per-session rate limiting so bursty failures never flood quota.
+ * Reports an exception to PostHog (`$exception` with structured `$exception_list`
+ * + `chunk_load_error` when relevant) with deduplication and per-session rate
+ * limiting so bursty failures never flood quota.
  */
 export function captureException(
   error: unknown,
@@ -443,12 +629,25 @@ export function captureException(
 
   const isChunk = isChunkLoadErrorMessage(message);
   const assetUrl = extractAssetUrl(message);
+  const handled = context.handled ?? true;
+  const extraFilename = typeof context.extra?.filename === "string" ? context.extra.filename : undefined;
+  const extraLineno = typeof context.extra?.lineno === "number" ? context.extra.lineno : undefined;
+  const extraColno = typeof context.extra?.colno === "number" ? context.extra.colno : undefined;
+  const exceptionList = buildWebExceptionList(typeName, message, stack, {
+    source: context.source,
+    handled,
+    pageOrigin: window.location.origin,
+    ...(extraFilename ? { filename: extraFilename } : {}),
+    ...(extraLineno !== undefined ? { lineno: extraLineno } : {}),
+    ...(extraColno !== undefined ? { colno: extraColno } : {}),
+  });
 
   void trackEvent("$exception", {
+    $exception_list: exceptionList,
     $exception_type: typeName,
     $exception_message: message,
     $exception_stack_trace_raw: stack || undefined,
-    $exception_handled: context.handled ?? true,
+    $exception_handled: handled,
     $exception_source: context.source,
     is_chunk_error: isChunk,
     asset_url: assetUrl,
@@ -560,7 +759,9 @@ export function installObservability(): void {
         return;
       }
 
-      const err = event.error ?? new Error(event.message || "Window error");
+      // Preserve null/undefined event.error as a plain string so captureException
+      // uses event.filename/lineno/colno instead of a synthetic stack in analytics.ts.
+      const err = event.error ?? (event.message || "Window error");
       captureException(err, {
         source: "window.error",
         handled: false,
