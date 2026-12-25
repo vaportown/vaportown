@@ -12,7 +12,7 @@ const story = [
     time: '9:02', title: 'Say what you want', // [prompt.models]
     caption: 'Describe the work. Press Tab to see the models and what each login has left.',
     alt: '“Fix the flaky upload test” is ready to send to Opus 5.6 at max effort.' },
-  { view: 'models', focus: [[[3, 19]], [[3, 10, 'left']]],
+  { view: 'models', focus: [[[3, 19]], [[3, 11, 'left']]],
     time: '9:03', title: 'Pick a model', // [prompt.choice] [prompt.start]
     caption: 'Choose high effort and press Enter to start Claude Code in its own pane.',
     alt: 'The model list is open with Claude selected and effort set to max.' },
@@ -24,7 +24,7 @@ const story = [
     time: '9:14', title: 'See who’s working', // [sessions.count] [sessions.live] [sessions.search]
     caption: 'Claude Code is editing the upload test. Press Ctrl+F to find a session.',
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
-  { view: 'chapters', focus: [[[4, 8], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
+  { view: 'chapters', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
     time: '10:31', title: 'Read the chapters', // [sessions.chapters]
     caption: 'Press Right for a summary. The upload retries before the lock clears.',
     alt: 'Four chapters trace the upload bug from setting up the branch to fixing the race.' },
@@ -185,15 +185,15 @@ ${frames.css}`;
 
 export default {
   path: '/',
-  title: 'Vapor: run Claude Code, Codex, and Antigravity from one screen',
-  description: 'Vapor starts each coding agent in its own terminal pane, shows which ones need an answer, and moves the work to your next subscription when one runs out.',
+  title: 'Vapor: Claude Code, Codex, Antigravity, and OpenCode',
+  description: 'Run Claude Code, Codex, Antigravity, and OpenCode from one Rex screen. Answer agents, track subscriptions, and keep work going across limits.',
   full: true,
   script: '/ripple/ripple.js',
   facts: [PUBLISHER, WEBSITE],
   styles,
   body: `<section class="open" data-ripple><div class="page">
-<h1>Run Claude Code, Codex, and Antigravity from one screen</h1>
-<div class="two"><p class="sub">Vapor runs in the Rex terminal and shows which agents need you. When a subscription runs out, work continues on your next login.</p>
+<h1>Run Claude Code, Codex, Antigravity, and OpenCode</h1>
+<div class="two"><p class="sub">One screen in the Rex terminal shows which agents need you. When a subscription runs out, work continues on your next login.</p>
 <div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> first. Then run this on an Apple silicon Mac or a Linux server.</p>
 <div id="install">${install}</div>
 </div></div>

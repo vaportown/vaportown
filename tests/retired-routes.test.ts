@@ -49,6 +49,7 @@ const IN_USE: Record<string, string> = {
   "/install.sh": "302 https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
   "/download/mac.dmg": "302 https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
   "/app": "302 /docs/mac-app",
+  "/app/index.html": "302 /docs/mac-app",
   "/download": "308 /#install",
   "/developers": "308 /docs",
   "/studio": "308 /docs",

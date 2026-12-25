@@ -50,7 +50,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/install\.sh$/i, to("https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh", 302)],
   [/^\/download\/mac\.dmg$/i, to(MAC_DMG, 302)],
   [/^\/tokenmaxxing$/i, to("https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing", 302)],
-  [/^\/app$/i, to("/docs/mac-app", 302)], // temporary: the Mac app is dropped "for now"
+  [/^\/app(\/index\.html)?$/i, to("/docs/mac-app", 302)], // temporary: the Mac app is dropped "for now"
   [/^\/(harness|router|dispatch|town)$/i, to("/")],
   [/^\/download$/i, to("/#install")],
   [/^\/(developers|studio(\/.*)?)$/i, to("/docs")], // a browser keeps #trail through this
@@ -93,7 +93,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
  * assets answers in their place. The Worker's own routes, such as /api/*, need their entries as well.
  */
 export const WORKER_FIRST: readonly string[] = [
-  "/*.md", "/404*", "/removed*", "/workflows*", "/install.sh", "/download*", "/tokenmaxxing*", "/app", "/app/",
+  "/*.md", "/404*", "/removed*", "/workflows*", "/install.sh", "/download*", "/tokenmaxxing*", "/app", "/app/", "/app/index.html",
   "/harness*", "/router*", "/dispatch*", "/town*", "/developers*", "/studio", "/studio/*", "/docs/*", "/forum*",
   "/browser/*", "/vapor-browser*", "/compare*", "/blog*", "/buildlog*", "/updates*", "/changelog*", "/tools*",
   "/cumulus*", "/vapor-spec*", "/vlint*", "/ra", "/ra/*", "/world*", "/npc*", "/vocab*", "/news*", "/prompts*",

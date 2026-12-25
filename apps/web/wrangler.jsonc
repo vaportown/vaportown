@@ -38,6 +38,7 @@
       "/tokenmaxxing*",
       "/app",
       "/app/",
+      "/app/index.html",
       "/harness*",
       "/router*",
       "/dispatch*",

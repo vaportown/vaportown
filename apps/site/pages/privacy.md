@@ -56,7 +56,7 @@ vapor settings summarize-sessions off
 | --- | --- |
 | Prompts and files | To the AI provider of the agent that works on them. At a usage limit, your conversation can move to another of your logins, even at another provider. To keep it at one, run `vapor settings other-clients off`. |
 | Usage | To each login’s provider. Vapor asks it how much is left, and can claim a free reset. |
-| OpenCode | To OpenRouter and the company that runs the model. A local model stays on your computer. |
+| OpenCode | To OpenRouter and the company that runs the model. Zero Data Retention is on by default (pass `--no-zdr` to allow other hosts), though OpenRouter’s safety checks apply. Model search also reads coding benchmarks from aicharts.io without sending prompts or account data. A local model stays on your computer. |
 | Pull requests | To GitHub. After an agent pushes one, Vapor follows its checks there. |
 | Updates | To vapor.town every 12 to 24 hours: the version, your system and chip, and how you installed Vapor. No ID. The download comes from GitHub. [Turn this off](/docs#update) separately. |
 | Model prices | From models.dev. The request says nothing about you or your work. |

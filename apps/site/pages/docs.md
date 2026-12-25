@@ -96,7 +96,7 @@ A `/` at the start of the prompt lists commands: `/model`, `/effort`, `/mission`
 | Claude Code | Opus, Sonnet, Fable |
 | Codex | Astra, Sol, Terra |
 | Antigravity | Neon, Carbon, Helium |
-| OpenCode | DeepSeek, Kimi, Mistral, or a local model |
+| OpenCode | DeepSeek, Kimi, GLM, Mistral, OpenRouter search, or a local model |
 
 A new session starts with the model you chose, never another. If only an older release of it or a lower effort has room, Vapor starts that and says so. If the model is used up, the heading says when it returns, and Enter starts nothing. Your default is different: when it has no room, the heading names an equal model that has some, and the prompt says why, unless `switch-logins` is off.
 
@@ -296,15 +296,26 @@ Set it up and start it with one command:
 vapor opencode
 ```
 
-After that, OpenCode has its own row in the list of models. A `$` marks the ones you pay for. When you start one there, open its pane to check the model and folder, and confirm the start. Its permission requests stay in that pane, and it doesn’t move at a limit.
+After that, OpenCode has its own row in the list of models. A `$` marks the ones you pay for, and **Search OpenRouter** opens interactive search across OpenRouter models. When you start one there, open its pane to check the model, price ceiling, and folder, and confirm the start. Curated OpenCode models start in `--auto` mode by default, honoring Vapor’s approval and continuation settings. Other OpenRouter models ask for approval in OpenCode unless you pass `--auto`. OpenCode sessions don’t move at a subscription limit.
+
+OpenRouter requests enable Zero Data Retention by default so upstream providers are asked not to retain prompts (OpenRouter’s safety checks apply). Pass `--no-zdr` to allow other hosts, or use `--local` to keep prompts on your computer.
 
 | Command | What it does |
 | --- | --- |
 | `vapor opencode login` | Connect OpenRouter |
-| `vapor opencode models` | List suggested models. Add `--all` for every one you can use. |
+| `vapor opencode models` | List suggested models: DeepSeek V4.1 Flash, GLM 5.3 Flash, Mistral 5 Flash, Qwen4 35B A3B, Kimi K3, GLM 5.4, MiMo V2.6 Pro, Inkling, MiniMax M3, and Kimi K3.1 Pro |
+| `vapor opencode models [query]` | Search OpenRouter models with default ZDR, active-traffic, coding-benchmark, and price filters |
+| `vapor opencode models --all` | Show all eligible OpenRouter models without default traffic or price filters |
 | `vapor opencode budget 5` | Stop at about $5 a week, counted from Monday 00:00 UTC |
 | `vapor opencode usage` | Show what you spent |
-| `vapor opencode --local` | Use a local model |
+| `vapor opencode --local` | Use a local Ollama model |
+
+Narrow or widen `vapor opencode models` with optional flags:
+
+```sh
+vapor opencode models glm --max-price 5 --min-bench 40
+vapor opencode models --open-weight --no-zdr
+```
 
 A local model needs tool support and room for at least 16,384 tokens of context.
 

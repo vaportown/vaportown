@@ -8,7 +8,7 @@ styles: .prose p code { white-space: nowrap; } @media (max-width: 620px) { .pros
 
 Vapor Browser is a Mac browser for coding agents, separate from your own. You sign in to a site once, and your agents work there. When it asks for a password or a code, they hand you the window.
 
-It works with Claude Code, Codex, Antigravity, and any agent that can run a command. Vapor works without it. If you have both, Vapor uses it to renew your Claude sign-ins before they expire.
+It works with Claude Code, Codex, Antigravity, OpenCode, and any agent that can run a command. Vapor works without it. If you have both, Vapor uses it to renew your Claude sign-ins before they expire.
 
 ## Install it on your Mac {#install}
 

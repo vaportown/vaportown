@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://vapor.town"><img alt="Vapor’s home page: Run Claude Code, Codex, and Antigravity from one screen" src="apps/site/public/og/vapor.jpg" width="100%" /></a>
+  <a href="https://vapor.town"><img alt="Vapor’s home page: Run Claude Code, Codex, Antigravity, and OpenCode" src="apps/site/public/og/vapor.jpg" width="100%" /></a>
 </p>
 
 # vapor.town
