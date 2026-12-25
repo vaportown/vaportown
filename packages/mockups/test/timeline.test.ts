@@ -132,12 +132,12 @@ describe("timeline helpers", () => {
 });
 
 describe("SCENARIOS", () => {
-  it("exposes the four scenarios and falls back to DEFAULT_SCENARIO_ID", () => {
-    assert.equal(SCENARIOS.length, 4);
+  it("exposes the three scenarios and falls back to DEFAULT_SCENARIO_ID", () => {
+    assert.equal(SCENARIOS.length, 3);
     assert.equal(DEFAULT_SCENARIO_ID, "in-place-rotation");
     assert.deepEqual(
       SCENARIOS.map((s) => s.id),
-      ["in-place-rotation", "codex-reset-claim", "multi-agent-fleet", "coastal-handoff"],
+      ["in-place-rotation", "codex-reset-claim", "multi-agent-fleet"],
     );
     assert.equal(getScenarioById("codex-reset-claim").durationMs, 10000);
     assert.equal(getScenarioById("unknown").id, DEFAULT_SCENARIO_ID);

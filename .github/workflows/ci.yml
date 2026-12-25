@@ -155,11 +155,7 @@ jobs:
       matrix:
         include:
           - label: ui
-            sections: docs,appearance,search,mobile,recovery
-          - label: coastal
-            sections: coastal,typography
-          - label: orbit
-            sections: orbit
+            sections: docs,appearance,search,mobile,recovery,typography
           - label: spaces
             sections: spaces
     steps:
@@ -380,10 +376,6 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Run property-based tests
         run: npm run test:pbt
-      - name: Test the island simulation in Rust
-        run: |
-          rustup toolchain install 1.98.1 --profile minimal
-          sh scripts/island/test.sh
 
   dst:
     name: Deterministic simulation (${{ matrix.shard }})

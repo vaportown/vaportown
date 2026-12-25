@@ -1,7 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { startNotFoundOcean } from "./lib/not-found-ocean";
+import { installObjectHasOwnPolyfill } from "./lib/object-has-own-polyfill";
+import { installObservability, trackPageView } from "./lib/analytics";
 
-const ocean = document.querySelector<HTMLDivElement>(".not-found-ocean");
-if (ocean) startNotFoundOcean(ocean);
+installObjectHasOwnPolyfill();
+installObservability();
+trackPageView("/404");

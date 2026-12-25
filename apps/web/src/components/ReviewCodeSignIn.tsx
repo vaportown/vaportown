@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { NerdGlyph } from "./NerdGlyph";
+import { trackEvent } from "../lib/analytics";
 
 interface ReviewCodeResponse {
   readonly ok?: boolean;
@@ -46,12 +47,14 @@ export function ReviewCodeSignIn({
       });
       const data = (await res.json().catch(() => ({}))) as ReviewCodeResponse;
       if (!res.ok || !data.ok) {
+        void trackEvent("auth_flow_failed", { method: "review_code", reason: `http_${res.status}` });
         setError(data.error?.message ?? "That email and review code do not match.");
         return;
       }
       setCode("");
       await onSignedIn();
     } catch {
+      void trackEvent("auth_flow_failed", { method: "review_code", reason: "network_error" });
       setError("Network error while checking the review code.");
     } finally {
       setBusy(false);

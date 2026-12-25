@@ -264,7 +264,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/lab",
     title: "Vapor Lab · Internal design experiments",
     description:
-      "Internal unlisted design lab for Vapor visual experiments covering native app icons, material finishes, and physical water rendering.",
+      "Internal unlisted design lab for Vapor visual experiments covering native app icons, material finishes, and session maps.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab internal experiment index",
     noindex: true,
@@ -278,24 +278,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Vapor Lab native app icon workbench",
     noindex: true,
   },
-  "/lab/ripple": {
-    path: "/lab/ripple",
-    title: "Leonida Ocean & 3D Cloud Lab · Vapor Lab",
-    description:
-      "Internal hyperreal ocean workbench combining WebGPU Metal compute FFT waves, Nanite 3D volumetric cloud bricks, bathymetry textures, and bioluminescence.",
-    ogImage: "/og/vapor-default.png",
-    ogAlt: "Vapor Lab Leonida ocean, 3D clouds, and bathymetry workbench",
-    noindex: true,
-  },
-  "/lab/nanite": {
-    path: "/lab/nanite",
-    title: "Nanite Voxel & WebGPU Metal Lab · Vapor Lab",
-    description:
-      "Internal WebGPU Apple Metal workbench exploring Nanite-inspired 4x4x4 64-bit sparse voxel brickmaps, GPU-driven LOD culling, and compute visibility buffers.",
-    ogImage: "/og/vapor-default.png",
-    ogAlt: "Vapor Lab WebGPU Metal Nanite sparse voxel brickmap workbench",
-    noindex: true,
-  },
   "/lab/sessions": {
     path: "/lab/sessions",
     title: "Session map · Vapor Lab",
@@ -303,16 +285,6 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
       "Explore 94 recorded Vapor sessions by topic or time. Open the latest change or try a fork from an earlier chapter.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab session map",
-    noindex: true,
-  },
-  "/lab/town": {
-    path: "/lab/town",
-    title: "Vapor Town Lab · Procedural 3D coastal settlement",
-    description:
-      "Internal unlisted 360-degree 3D coastal settlement experiment constructing Vapor Town across twelve eras with live local weather, villagers, and sailboats.",
-    ogImage: "/og/vapor-default.png",
-    ogVideo: "/og/vapor-default.mp4",
-    ogAlt: DEFAULT_SHARE_CARD_ALT,
     noindex: true,
   },
 };

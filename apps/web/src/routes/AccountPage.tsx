@@ -13,7 +13,7 @@ import { CodeCopyButton } from "../components/CodeCopyButton";
 import { IPhoneBeta } from "../components/IPhoneBeta";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, PORTAL_PATH } from "../data/enterprise";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
-import { refreshAnalyticsIdentity } from "../lib/analytics";
+import { refreshAnalyticsIdentity, trackEvent } from "../lib/analytics";
 import "../styles/member.css";
 
 interface SessionResponse {
@@ -294,6 +294,7 @@ export function AccountPage() {
       });
       const data = (await res.json()) as MagicLinkResponse;
       if (!res.ok || !data.ok) {
+        void trackEvent("auth_flow_failed", { method: "magic_link", reason: `http_${res.status}` });
         setErrorMsg(data.error?.message ?? "Could not send sign-in link.");
       } else {
         const next = bookingPage ? "sign in and request your call" : iosPage ? "continue to the iPhone beta page" : "continue to your account";
@@ -301,6 +302,7 @@ export function AccountPage() {
         setDevPreview(data.devPreview);
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "magic_link", reason: "network_error" });
       setErrorMsg("Network error while requesting sign-in link.");
     } finally {
       setSubmitting(false);
@@ -321,6 +323,7 @@ export function AccountPage() {
         error?: { message?: string };
       };
       if (!res.ok || !data.ok) {
+        void trackEvent("auth_flow_failed", { method: "verify", reason: `http_${res.status}` });
         setErrorMsg(data.error?.message ?? "Verification failed.");
       } else {
         setDevPreview(undefined);
@@ -329,6 +332,7 @@ export function AccountPage() {
         await refreshAll("Signed in.");
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "verify", reason: "network_error" });
       setErrorMsg("Verification failed. Request a new link and try again.");
     } finally {
       setSubmitting(false);
@@ -336,7 +340,12 @@ export function AccountPage() {
   }
 
   async function handleBillingAction(endpoint: "/api/billing/portal" | "/api/billing/checkout") {
-    beginAction(endpoint === "/api/billing/checkout" ? "checkout" : "portal");
+    const isCheckout = endpoint === "/api/billing/checkout";
+    const plan = selectedPlan?.id ?? "unknown";
+    beginAction(isCheckout ? "checkout" : "portal");
+    if (isCheckout) {
+      void trackEvent("checkout_flow", { action: "started", plan });
+    }
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -348,9 +357,15 @@ export function AccountPage() {
         ok?: boolean;
         url?: string;
         trial?: boolean;
-        error?: { message?: string };
+        error?: { code?: string; message?: string };
       };
       if (!res.ok || !data.ok || !data.url) {
+        const reason = (data.error?.code ?? `http_${res.status}`).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 32) || "billing_error";
+        void trackEvent("checkout_flow", {
+          action: isCheckout ? "failed" : "portal_failed",
+          plan: isCheckout ? plan : "unknown",
+          reason,
+        });
         setErrorMsg(data.error?.message ?? "Billing redirect failed.");
         return;
       }
@@ -358,11 +373,17 @@ export function AccountPage() {
       // say so and let the person choose again instead of redirecting.
       if (data.trial === false && endpoint === "/api/billing/checkout" && billing?.trialEligible) {
         setBilling((prev) => (prev ? { ...prev, trialEligible: false } : prev));
+        void trackEvent("checkout_flow", { action: "trial_declined", plan });
         setStatusMsg(PAID_CHECKOUT_NOTICE);
         return;
       }
       window.location.assign(data.url);
     } catch {
+      void trackEvent("checkout_flow", {
+        action: isCheckout ? "failed" : "portal_failed",
+        plan: isCheckout ? plan : "unknown",
+        reason: "network_error",
+      });
       setErrorMsg("Network error while contacting billing service.");
     } finally {
       setSubmitting(false);

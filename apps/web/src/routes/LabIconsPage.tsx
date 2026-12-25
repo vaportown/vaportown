@@ -1,8 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Suspense, lazy, useState } from "react";
+import { Suspense, useState } from "react";
 import { LabNav } from "../components/lab/LabNav";
+import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 import {
   VaporBrowserIcon,
   VaporCanonicalTile,
@@ -15,10 +16,12 @@ import {
 import "../styles/lab.css";
 import "../styles/studio.css";
 
-const LazyVaporIconLab = lazy(() =>
-  import("../components/VaporIconLab").then((m) => ({
-    default: m.VaporIconLab,
-  })),
+const LazyVaporIconLab = lazyWithRetry(
+  () =>
+    import("../components/VaporIconLab").then((m) => ({
+      default: m.VaporIconLab,
+    })),
+  "VaporIconLab",
 );
 
 export function LabIconsPage() {
@@ -346,17 +349,28 @@ export function LabIconsPage() {
       </section>
 
       {/* 3. Interactive Euler Spiral Workbench */}
-      <Suspense
+      <StageErrorBoundary
+        name="VaporIconLab"
         fallback={
           <section className="panel t-dark" id="workbench">
             <div className="panel-inner">
-              <p className="ps-note">Loading Euler workbench…</p>
+              <p className="ps-note">Euler workbench unavailable.</p>
             </div>
           </section>
         }
       >
-        <LazyVaporIconLab />
-      </Suspense>
+        <Suspense
+          fallback={
+            <section className="panel t-dark" id="workbench">
+              <div className="panel-inner">
+                <p className="ps-note">Loading Euler workbench…</p>
+              </div>
+            </section>
+          }
+        >
+          <LazyVaporIconLab />
+        </Suspense>
+      </StageErrorBoundary>
     </>
   );
 }

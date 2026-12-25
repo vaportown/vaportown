@@ -9,7 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { ReviewCodeSignIn } from "../components/ReviewCodeSignIn";
 import { isStorefrontSafeLocation } from "../lib/storefront-safe";
-import { refreshAnalyticsIdentity } from "../lib/analytics";
+import { refreshAnalyticsIdentity, trackEvent } from "../lib/analytics";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -76,6 +76,7 @@ export function DevicePage() {
       });
       const data = (await res.json()) as MagicLinkResponse;
       if (!res.ok || !data.ok) {
+        void trackEvent("auth_flow_failed", { method: "magic_link", reason: `http_${res.status}` });
         setErrorMsg(data.error?.message ?? "Could not send sign-in link.");
       } else {
         setStatusMsg(data.message ?? "Sign-in link sent.");
@@ -83,6 +84,7 @@ export function DevicePage() {
         setDevPreview(data.devPreview);
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "magic_link", reason: "network_error" });
       setErrorMsg("Network error while sending sign-in link.");
     } finally {
       setBusy(false);
@@ -104,6 +106,7 @@ export function DevicePage() {
         error?: { message?: string };
       };
       if (!res.ok || !data.ok) {
+        void trackEvent("auth_flow_failed", { method: "verify", reason: `http_${res.status}` });
         setErrorMsg(data.error?.message ?? "Could not verify sign-in link.");
       } else {
         setDevPreview(undefined);
@@ -112,6 +115,9 @@ export function DevicePage() {
         setStatusMsg("Signed in. Click Approve device below.");
         await refreshSession();
       }
+    } catch {
+      void trackEvent("auth_flow_failed", { method: "verify", reason: "network_error" });
+      setErrorMsg("Network error while verifying sign-in link.");
     } finally {
       setBusy(false);
     }
@@ -132,9 +138,11 @@ export function DevicePage() {
       const data = (await res.json()) as {
         ok?: boolean;
         device?: { name: string; kind: string };
-        error?: { message?: string };
+        error?: { code?: string; message?: string };
       };
       if (!res.ok || !data.ok) {
+        const reason = (data.error?.code ?? `http_${res.status}`).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 32) || "approve_failed";
+        void trackEvent("device_pairing_failed", { reason });
         setErrorMsg(data.error?.message ?? "Could not approve device code.");
       } else {
         setApprovedDevice(
@@ -142,6 +150,7 @@ export function DevicePage() {
         );
       }
     } catch {
+      void trackEvent("device_pairing_failed", { reason: "network_error" });
       setErrorMsg("Network error while approving device.");
     } finally {
       setBusy(false);
@@ -251,6 +260,7 @@ export function DevicePage() {
                   email={email}
                   idPrefix="device"
                   onSignedIn={async () => {
+                    refreshAnalyticsIdentity("signed-in");
                     setStatusMsg("Signed in. Click Approve device below.");
                     await refreshSession();
                   }}

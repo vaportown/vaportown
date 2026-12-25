@@ -1,9 +1,9 @@
 {
   "access.iphone-beta": {
     "assessment": "supported",
-    "date": "2026-12-24",
-    "evidence": "DownloadPage and download.md each link once to the free iPhone beta request. The retired phone demo is absent. The old bookmark reaches the same form as Download and the synthetic browser verified no automatic submission.",
-    "fingerprint": "daa101721bd44bf772d58150e5384e2b714426f9c2cfa93f7c620eab0f3e3a61"
+    "date": "2026-12-25",
+    "evidence": "Verified DownloadPage.tsx keeps the iPhone beta CTA linked to IPHONE_BETA_PATH with free access copy unchanged while adding a bounded download_cta_clicked event on click; the billing lifecycle integration test and cumulus test pass.",
+    "fingerprint": "f631a20b06fe8b3bbfc1d6c6072f8d3acbf16d94d8330c0001faff406409f087"
   },
   "apple.requirements": {
     "assessment": "supported",
@@ -145,9 +145,9 @@
   },
   "cli.crash": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At Vapor 0.7.33 (2e781f6), panic.rs sends a filtered message and relative file names. Compiling scrub.rs and trying 40 UTF-8 boundaries confirmed the 1,024-byte client limit. The proxy kept 2,048 bytes for 1,024 accented characters, removed the query and fragment from both sample URLs, dropped filename, and reduced module names. Both guides distinguish the steps. No crash was sent.",
-    "fingerprint": "cb063c4cde4984118375fb6bdbde65eaa8afad4278d9cddc8df4991877c4f155"
+    "date": "2026-12-25",
+    "evidence": "Verified telemetry-proxy.ts sanitizeExceptionList keeps native frames without filename (allowSiteFilename defaults false) while allowing scrubbed first-party script filenames and colno only on web $exception frames; telemetry-proxy-pbt and analytics-client-pbt pass.",
+    "fingerprint": "7f93c19a3bc371f956d19f30de4d37365a0b018fe2e5a918dccce3a9cfa626b5"
   },
   "cli.daemon": {
     "assessment": "supported",
@@ -553,9 +553,9 @@
   },
   "identity.deletion": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The deletion confirmation, retention note and refund link remain intact. The Worker tests cover a failed payment cancellation and retry, a completed deletion, and an invalidated session. SQLite removed beta consent on profile deletion and on a direct delete by an earlier Worker. The new table keeps only the user ID and request time. Both privacy formats describe removal.",
-    "fingerprint": "561afc57b888fe30e2e38024ece1144c4a9c0e55b057ba8646ff251132bc7209"
+    "date": "2026-12-25",
+    "evidence": "Verified worker.ts deletion flow order and posthog-capture.ts personless deletion event remain intact while adding sanitized upstream PostHog failure warnings without tokens or PII; the billing lifecycle integration test and analytics-client-pbt pass.",
+    "fingerprint": "b106425cdeb6ed0902ce5b04f6a935fb22298fec19a2b5fb839f70c8d4a88199"
   },
   "ios.access": {
     "assessment": "supported",
@@ -931,9 +931,9 @@
   },
   "native.crash-fields": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "In 0.14.27 the MetricKit collector reads optional module, offset, and UUID fields. An Objective-C marker creates a frame with the module and a symbol instead. TelemetryEvent encodes each available field separately. The site proxy preserves a scrubbed function. The privacy and telemetry tables agree.",
-    "fingerprint": "86c070c018eee08a10e5d802b7b17b345923a2754a7d0b3ed67909082aec7f12"
+    "date": "2026-12-25",
+    "evidence": "Verified NATIVE_CLIENT $exception continues using exception_list with optional MetricKit frame fields and no filename forwarding; telemetry-proxy-pbt passes.",
+    "fingerprint": "05a79b89a50aeee84d5759c45c2fd015fe0cce93980d72fad74ca983f2014fe5"
   },
   "native.identity": {
     "assessment": "supported",
@@ -1201,15 +1201,15 @@
   },
   "site.event-forwarding": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "At f73320a1 with the aicharts changes, telemetry-update-routes and telemetry-proxy-pbt exercised the Worker and its outbound batch. The collector got one allowed command and no unknown event, extra fields, incoming addresses, or cookie. The proxy set $geoip_disable and forced person processing off for the anonymous aicharts action. It accepted the listed native clients and vaportown-web, rejected a signed-in user ID for this action, and dropped URL, session, campaign, cost, cache, and prompt fields. The capture ends at the outbound request.",
-    "fingerprint": "bebe151170e6ea5d655ee217bc27ad2d95c86c3c9a113cc12dfdc1fb3d6123a7"
+    "date": "2026-12-25",
+    "evidence": "Verified telemetry-proxy.ts still strips caller headers/IP, sets $geoip_disable: true, rate-limits by connection IP, and logs only sanitized upstream HTTP/network status codes without payloads; telemetry-proxy-pbt and telemetry-update-routes pass.",
+    "fingerprint": "365b16afa2269d059ab92257cdd21988f1be8ca297ba53a78b61a3bdc21bcf68"
   },
   "site.identity": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The two-document history simulation covered 32 combinations of cached and pending reads, storage denial in each document and on restore, and reply order. Restored pages sent a fresh anonymous event before a new session result. A third page ignored a stored login after a failed removal. The expiry, reversed-clock, queued report, and both opt-out tests passed.",
-    "fingerprint": "511b0c6f7b70b0273b0247da1de3f9218b819c0d59a880e27f13599a3425b7cd"
+    "date": "2026-12-25",
+    "evidence": "Verified analytics.ts refreshAnalyticsIdentity runs on sign-in (including PricingPage, AuthPage, DevicePage) and sign-out, while isOptedOut disables website analytics on Do Not Track, Global Privacy Control, and navigator.webdriver; analytics-client-pbt passes.",
+    "fingerprint": "dde5cbef3e51ce88d5f8adc28e8527d9e406f3d7bb4cfe4c9bf9630e2391eaf3"
   },
   "site.negotiation": {
     "assessment": "supported",
@@ -1225,21 +1225,15 @@
   },
   "site.telemetry": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Removed /buildlog and /prompts from STATIC_SITE_PATHS in apps/web/src/data/site-attribution.ts because those routes now return HTTP 410 Gone. Telemetry collection, allowlist, and opt-out rules are unchanged.",
-    "fingerprint": "d8d9a85a49e051264aec017d640e131534582c9092b92ddf3098c6510651da01"
+    "date": "2026-12-25",
+    "evidence": "Verified site-attribution.ts preserves /browser/ slugs, /404, and /music/play while grouping unlisted Music routes, adding surface attribution, and preserving scrubbed first-party asset filenames/locations in web $exception_list; site-attribution-pbt and analytics-client-pbt pass.",
+    "fingerprint": "576dd03ece164673ad9ae5232e57faede832a8ea0258144a3c637a3c1c770e06"
   },
   "site.usage-fields": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Compared /privacy and the telemetry schemas with Vapor 0.7.44 event.rs and Vapor Browser 0.12.7 TelemetryEvents.swift. Browser supplies a distinct ID, UUID, and timestamp. telemetry-proxy-pbt checks the outgoing keys separately from properties, with and without each optional field, and covers all six clients. A synthetic prompt on web.aicharts_action in a disposable schema failed the independent field list. With the reviewed schema, the proxy dropped extra properties, including command arguments and repository fields, limited SDK properties to their scopes, and kept the allowed crash and error fields in separate tests. The new action uses a fresh anonymous ID.",
-    "fingerprint": "858964b5ca47b90775e88e523a0e1aa9fceea82518f8b7bbda5742460d2f04e4"
-  },
-  "site.weather": {
-    "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Checked both 404 entry points, reduced-motion gating, GET /api/weather 0.25-degree grid rounding and workerd cache integration tests, and both LaptopByTheSeaStage WebGL2 and WebGPU Metal landing_stage_loaded payloads. Both home graphics paths still send preset hour_local, weather_matched: false, and no coordinates after moving render setup behind the adaptive frame governor.",
-    "fingerprint": "f0335a51a2aa32c5939768695773cea0c42d523f6641c0eeb22744719b34e49b"
+    "date": "2026-12-25",
+    "evidence": "Verified WEB_CLIENT and NATIVE_CLIENT schemas in telemetry-events.ts and generated privacy.ts keep strict bounded allowlists (adding surface, web $exception_list, and bounded checkout/auth/pairing failure events, retiring 3D stage events) with no fields for prompts, paths, or credentials; telemetry-proxy-pbt passes.",
+    "fingerprint": "c9db77e1febd9c218223d44302fe5b22703200ec378acb9c80860e89d129a3a5"
   },
   "skills.discovery": {
     "assessment": "supported",
@@ -1387,9 +1381,9 @@
   },
   "tools.local-inputs": {
     "assessment": "supported",
-    "date": "2026-12-20",
-    "evidence": "Branch marks/shared-brand-marks on 6d6e115c. node scripts/tool-inputs.mjs exits 0 on a fresh build in Chrome for Testing 159.0.8154.6: the instruction file audit, crawler audit and subscription estimate update in the browser, the test sees no unexpected request or saved input, and intercepted page views omit draft text. Its allowed image path moved from /compare-icons/ to /marks/ for the same four harness marks.",
-    "fingerprint": "e31563535d7bcd0d4ea2926cfdee48e82b0441c6c0bc4532f44644fe23d509b3"
+    "date": "2026-12-25",
+    "evidence": "Verified scripts/tool-inputs.mjs passes against the built site on headless Chromium (with navigator.webdriver stubbed false to exercise real-visitor telemetry), confirming all 4 /tools routes emit $pageview and page_load_vitals without leaking inputs to URLs, storage, or requests.",
+    "fingerprint": "89ff5d5ed7e8ba9100ee43537f3d3648fc327a1e357f36f8b0c6f48cc3edc191"
   },
   "tools.permissions": {
     "assessment": "supported",

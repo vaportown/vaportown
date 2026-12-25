@@ -13,7 +13,7 @@ import {
 import { REX_GUIDE } from "./data/doc-nav";
 import { showPage } from "./lib/initial-page";
 import { AppShell } from "./components/AppShell";
-import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
+import { AppErrorView, StageErrorBoundary, lazyWithRetry } from "./lib/resilient-lazy";
 
 const HomePage = lazyWithRetry(
   () => import("./routes/HomePage").then((m) => ({ default: m.HomePage })),
@@ -75,10 +75,6 @@ const HarnessPage = lazyWithRetry(
   () => import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
   "HarnessPage",
 );
-const TownPage = lazyWithRetry(
-  () => import("./routes/TownPage").then((m) => ({ default: m.TownPage })),
-  "TownPage",
-);
 const LabIndexPage = lazyWithRetry(
   () => import("./routes/LabIndexPage").then((m) => ({ default: m.LabIndexPage })),
   "LabIndexPage",
@@ -90,14 +86,6 @@ const LabSessionsPage = lazyWithRetry(
 const LabIconsPage = lazyWithRetry(
   () => import("./routes/LabIconsPage").then((m) => ({ default: m.LabIconsPage })),
   "LabIconsPage",
-);
-const LabRipplePage = lazyWithRetry(
-  () => import("./routes/LabRipplePage").then((m) => ({ default: m.LabRipplePage })),
-  "LabRipplePage",
-);
-const LabNanitePage = lazyWithRetry(
-  () => import("./routes/LabNanitePage").then((m) => ({ default: m.LabNanitePage })),
-  "LabNanitePage",
 );
 const ForumPage = lazyWithRetry(
   () => import("./routes/ForumPage").then((m) => ({ default: m.ForumPage })),
@@ -233,19 +221,14 @@ function RouteScroll() {
     // once the preceding placeholders have gone, unless the reader moved on.
     const pending = Array.from(document.querySelectorAll("[data-route-placeholder]"))
       .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
-    // The lab's device mockups can reflow once more when their fonts load.
-    const labScene = pathname === "/lab" && id === "seascape";
-    if (!pending.length && !labScene) return;
+    if (!pending.length) return;
     const controller = new AbortController();
     const stop = () => {
       observer.disconnect();
       controller.abort();
     };
-    const align = async () => {
+    const align = () => {
       if (pending.some(node => node.isConnected)) return;
-      observer.disconnect();
-      if (labScene) await document.fonts.ready;
-      if (controller.signal.aborted) return;
       stop();
       if (target.isConnected) target.scrollIntoView({ block: "start", behavior: "instant" });
     };
@@ -254,7 +237,6 @@ function RouteScroll() {
     for (const type of ["wheel", "pointerdown", "touchstart", "keydown"]) {
       window.addEventListener(type, stop, { passive: true, signal: controller.signal });
     }
-    if (!pending.length) void align();
     return stop;
   }, [pathname, hash]);
   return null;
@@ -263,7 +245,12 @@ function RouteScroll() {
 function RootLayout() {
   const notFound = useRouterState({ select: (state) => state.matches[0]?.globalNotFound });
   const outlet = <Suspense fallback={null}><InitialPage /><Outlet /><RouteScroll /></Suspense>;
-  return notFound ? outlet : <AppShell>{outlet}</AppShell>;
+  if (notFound) return outlet;
+  return (
+    <StageErrorBoundary name="AppShell" fallback={<AppErrorView error={new Error("AppShell render error")} />}>
+      <AppShell>{outlet}</AppShell>
+    </StageErrorBoundary>
+  );
 }
 
 function NotFoundView() {
@@ -298,7 +285,7 @@ const indexRoute = createRoute({
       case "field":
         throw redirect({ to: "/forum", replace: true });
       case "seascape":
-        throw redirect({ to: "/lab", hash, replace: true });
+        throw redirect({ to: "/lab", replace: true });
       case "mission-introduction":
         throw redirect({ to: "/docs/$slug", params: { slug: "missions" }, replace: true });
       case "pr-shepherd":
@@ -382,19 +369,25 @@ const labIconsRoute = createRoute({
 const labRippleRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lab/ripple",
-  component: LabRipplePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/lab", replace: true });
+  },
 });
 
 const labNaniteRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lab/nanite",
-  component: LabNanitePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/lab", replace: true });
+  },
 });
 
 const labTownRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/lab/town",
-  component: TownPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/lab", replace: true });
+  },
 });
 
 const forumRoute = createRoute({
@@ -622,7 +615,7 @@ const townRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/town",
   beforeLoad: () => {
-    throw redirect({ to: "/lab/town", replace: true });
+    throw redirect({ to: "/lab", replace: true });
   },
 });
 

@@ -18,7 +18,7 @@ interface PasskeyView {
   readonly credentialId: string;
   readonly verified: boolean;
 }
-import { refreshAnalyticsIdentity } from "../lib/analytics";
+import { refreshAnalyticsIdentity, trackEvent } from "../lib/analytics";
 
 interface SessionPayload {
   readonly authenticated: boolean;
@@ -101,6 +101,8 @@ export function AuthPage() {
       });
       const data = (await res.json()) as MagicLinkResponse;
       if (!res.ok || !data.ok) {
+        const reason = (data.error?.code ?? `http_${res.status}`).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 32) || "request_failed";
+        void trackEvent("auth_flow_failed", { method: "magic_link", reason });
         setMagicLinkError(
           data.error ? `${data.error.code}: ${data.error.message}` : "Request failed.",
         );
@@ -109,6 +111,7 @@ export function AuthPage() {
         setDevPreview(data.devPreview);
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "magic_link", reason: "network_error" });
       setMagicLinkError("Network error while requesting sign-in link.");
     } finally {
       setBusy(false);
@@ -128,6 +131,8 @@ export function AuthPage() {
       });
       const data = (await res.json()) as GenericAuthResponse;
       if (!res.ok || !data.ok) {
+        const reason = (data.error?.code ?? `http_${res.status}`).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 32) || "verify_failed";
+        void trackEvent("auth_flow_failed", { method: "verify", reason });
         setMagicLinkError(
           data.error ? `${data.error.code}: ${data.error.message}` : "Verification failed.",
         );
@@ -144,6 +149,7 @@ export function AuthPage() {
         else await refreshSession();
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "verify", reason: "network_error" });
       setMagicLinkError("Network error while verifying sign-in link.");
     } finally {
       setBusy(false);
@@ -177,12 +183,14 @@ export function AuthPage() {
     try {
       const result = await registerPasskey(passkeyLabel.trim() || "Passkey");
       if (!result.ok) {
+        void trackEvent("auth_flow_failed", { method: "passkey_register", reason: "rejected" });
         setPasskeyError(result.message);
       } else {
         setPasskeyStatus("Passkey added. You can use it to sign in next time.");
         await refreshSession();
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "passkey_register", reason: "network_error" });
       setPasskeyError("Network error while adding the passkey.");
     } finally {
       setBusy(false);
@@ -196,6 +204,7 @@ export function AuthPage() {
     try {
       const result = await signInWithPasskey();
       if (!result.ok) {
+        void trackEvent("auth_flow_failed", { method: "passkey_signin", reason: "rejected" });
         setPasskeyError(result.message);
       } else {
         setPasskeyStatus("Signed in with your passkey.");
@@ -205,6 +214,7 @@ export function AuthPage() {
         if (returnTo) window.location.assign(returnTo);
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "passkey_signin", reason: "network_error" });
       setPasskeyError("Network error during passkey sign-in.");
     } finally {
       setBusy(false);
@@ -330,6 +340,7 @@ export function AuthPage() {
                 email={email}
                 idPrefix="auth"
                 onSignedIn={async () => {
+                  refreshAnalyticsIdentity("signed-in");
                   setMagicLinkStatus("Signed in. Your session is active.");
                   await refreshSession();
                   const returnTo = consumeAuthReturn();

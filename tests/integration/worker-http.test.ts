@@ -909,7 +909,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         }
       }
 
-      for (const htmlPath of ["/", "/lab/town", "/lab/nanite"]) {
+      for (const htmlPath of ["/", "/lab", "/lab/icons", "/lab/sessions"]) {
         const htmlRes = await worker.fetch(new Request(`https://vapor.town${htmlPath}`), htmlEnv);
         assert.equal(htmlRes.status, 200);
         assert.equal(htmlRes.headers.get("cache-control"), "no-cache, must-revalidate");

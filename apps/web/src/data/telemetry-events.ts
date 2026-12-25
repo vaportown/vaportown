@@ -13,9 +13,31 @@
  */
 
 import { BENCHMARK_ACTIONS, CALCULATOR_MODELS, COMPARISON_MODELS, PLACEMENTS, SNAPSHOT } from "./aicharts";
-import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer } from "./site-attribution";
+import {
+  BROWSER_NAMES,
+  DEVICE_TYPES,
+  OS_NAMES,
+  SITE_HOSTS,
+  SITE_SURFACES,
+  UTM_KEYS,
+  UTM_VALUE_RE,
+  normalizeSitePath,
+  surfaceForPath,
+  telemetryReferrer,
+} from "./site-attribution";
 
-export { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, SITE_HOSTS, UTM_KEYS, UTM_VALUE_RE, normalizeSitePath, telemetryReferrer };
+export {
+  BROWSER_NAMES,
+  DEVICE_TYPES,
+  OS_NAMES,
+  SITE_HOSTS,
+  SITE_SURFACES,
+  UTM_KEYS,
+  UTM_VALUE_RE,
+  normalizeSitePath,
+  surfaceForPath,
+  telemetryReferrer,
+};
 
 /** How one property value is checked. A value that fails its rule is dropped. */
 export type TelemetryPropRule =
@@ -50,7 +72,7 @@ export type TelemetryPropRule =
   /** A campaign tag: [A-Za-z0-9._ +-]{1,64}. */
   | { readonly kind: "utm" }
   /** Structured `$exception_list`: types, scrubbed messages, and module/function frames only. */
-  | { readonly kind: "exception_list" };
+  | { readonly kind: "exception_list"; readonly allowSiteFilename?: boolean };
 
 export interface TelemetryEventSpec {
   /** What the event means, in one sentence, for /privacy and the docs. */
@@ -170,6 +192,7 @@ const WEB_CLIENT: TelemetryClient = {
     $lib: enumOf("vaportown-web"),
     $process_person_profile: BOOL,
     site_id: enumOf("vaportown"),
+    surface: enumOf(...SITE_SURFACES),
     commit_sha: BUILD,
     viewport_w: { kind: "int", min: 0, max: 10_000 },
     viewport_h: { kind: "int", min: 0, max: 10_000 },
@@ -195,8 +218,9 @@ const WEB_CLIENT: TelemetryClient = {
       props: { $anon_distinct_id: { kind: "anon_id" } },
     },
     $exception: {
-      summary: "A script error on the site: type, scrubbed message, and stack.",
+      summary: "A script error on the site: type, scrubbed message, and structured stack frames.",
       props: {
+        $exception_list: { kind: "exception_list", allowSiteFilename: true },
         $exception_type: { kind: "text", max: 128 },
         $exception_message: { kind: "text", max: 1024 },
         $exception_stack_trace_raw: { kind: "text", max: 2400 },
@@ -225,22 +249,6 @@ const WEB_CLIENT: TelemetryClient = {
       summary: "The page reloaded once to recover from a stale chunk.",
       props: { reason: { kind: "text", max: 128 }, asset_url: WEB_URL },
     },
-    landing_stage_loaded: {
-      summary: "The home page reports the scene type, renderer, load time, cloud formation, and scene hour. The weather match is false.",
-      props: {
-        stage_type: NAME,
-        load_ms: MS,
-        webgl_renderer: { kind: "text", max: 120 },
-        weather_matched: BOOL,
-        cloud_formation: NAME,
-        hour_local: { kind: "number", min: 0, max: 24 },
-      },
-    },
-    landing_stage_error: {
-      summary: "The home page's 3D scene could not start.",
-      props: { stage_type: NAME, reason: NAME },
-    },
-    webgl_context_lost: { summary: "The browser dropped the 3D scene's graphics context.", props: { stage_type: NAME } },
     page_load_vitals: {
       summary: "Page load timings from the browser's Navigation Timing, Paint Timing, LCP, and CLS APIs.",
       props: {
@@ -277,6 +285,27 @@ const WEB_CLIENT: TelemetryClient = {
       props: {
         cta_location: NAME,
         cta_target: NAME,
+      },
+    },
+    checkout_flow: {
+      summary: "A billing checkout or portal step started, failed, was canceled, or had trial eligibility declined.",
+      props: {
+        action: enumOf("started", "failed", "canceled", "trial_declined", "portal_failed"),
+        plan: enumOf("monthly", "annual", "unknown"),
+        reason: NAME,
+      },
+    },
+    auth_flow_failed: {
+      summary: "A browser sign-in or passkey step failed: its method and a fixed failure category.",
+      props: {
+        method: enumOf("magic_link", "verify", "passkey_signin", "passkey_register", "review_code"),
+        reason: NAME,
+      },
+    },
+    device_pairing_failed: {
+      summary: "Approving a device pairing code failed: a fixed failure category only.",
+      props: {
+        reason: NAME,
       },
     },
   },

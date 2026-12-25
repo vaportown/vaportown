@@ -14622,7 +14622,7 @@
         {
           "path": "apps/web/src/lib/analytics.ts",
           "range": {
-            "start": "export function isOptedOut(nav: { doNotTrack?: string | null; globalPrivacyControl?: boolean } | undefined): boolean {",
+            "start": "export function isOptedOut(",
             "end": "async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {"
           }
         },
@@ -14630,7 +14630,7 @@
           "path": "apps/web/src/lib/analytics.ts",
           "range": {
             "start": "async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {",
-            "end": "function cleanProperties(raw: Record<string, PropValue>): Record<string, string | number | boolean> {"
+            "end": "function cleanProperties("
           }
         },
         {
@@ -14722,7 +14722,7 @@
         {
           "path": "apps/web/src/lib/analytics.ts",
           "range": {
-            "start": "function cleanProperties(raw: Record<string, PropValue>): Record<string, string | number | boolean> {",
+            "start": "function cleanProperties(",
             "end": "function newUuid(): string | undefined {"
           }
         },
@@ -14787,7 +14787,7 @@
           "path": "apps/web/src/lib/analytics.ts",
           "range": {
             "start": "export function trackPageView(pathname: string): void {",
-            "end": "void trackEvent(\"$pageview\", { $pathname: reportablePath(pathname) });"
+            "end": "export function isChunkLoadErrorMessage(message: string): boolean {"
           }
         },
         {
@@ -14855,138 +14855,6 @@
         "copied text"
       ],
       "maxAgeDays": 30
-    },
-    "site.weather": {
-      "statement": "The 404 page can request a local forecast using a 0.25° grid. The home page sends the preset scene hour and a false weather match with analytics on. The scene event omits coordinates.",
-      "review": "Compare the home page and both 404 entry points. Try reduced motion, the default request, and Refine location with and without permission. Inspect the browser request, the MET Norway request, and the cache key near the date line. Compare the scene hour and weather flag on both graphics paths with the event table and Worker allowlist.",
-      "sources": [
-        {
-          "path": "packages/seascape/src/local-weather.ts",
-          "line": "export const WEATHER_GRID_DEG = 0.25;"
-        },
-        {
-          "path": "packages/seascape/src/local-weather.ts",
-          "range": {
-            "start": "export function snapToWeatherGrid(deg: number): number {",
-            "end": "return +(Math.round(deg / WEATHER_GRID_DEG) * WEATHER_GRID_DEG).toFixed(2) + 0;"
-          }
-        },
-        {
-          "path": "packages/seascape/src/open-ocean-stage.ts",
-          "range": {
-            "start": "const footer = el(\"div\", \"vt-ocean-footer\");",
-            "end": "{ enableHighAccuracy: false, timeout: 8000, maximumAge: 600_000 },"
-          }
-        },
-        {
-          "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-          "range": {
-            "start": "stage_type: \"laptop-by-sea\",",
-            "end": "const safeRenderFrame = (dtMs: number): number => {"
-          }
-        },
-        {
-          "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-          "range": {
-            "start": "stage_type: \"laptop-by-sea-webgpu-metal\",",
-            "end": "const safeRenderMetalFrame = (dtMs: number, force = false): { workMs: number; submitted: boolean } => {"
-          }
-        },
-        {
-          "path": "apps/web/src/server/weather.ts",
-          "line": "export const WEATHER_GRID_DEG = 0.25;"
-        },
-        {
-          "path": "apps/web/src/server/weather.ts",
-          "range": {
-            "start": "export function weatherCell(lat: unknown, lon: unknown): WeatherCell | null {",
-            "end": "export function normalizeForecast(raw: unknown): WeatherHour[] {"
-          }
-        },
-        {
-          "path": "apps/web/src/server/weather.ts",
-          "range": {
-            "start": "export async function handleWeatherRequest(request: Request, deps: WeatherDeps): Promise<Response> {",
-            "end": "signal: AbortSignal.timeout(6000),"
-          }
-        },
-        {
-          "path": "apps/web/src/data/telemetry-events.ts",
-          "range": {
-            "start": "landing_stage_loaded: {",
-            "end": "landing_stage_error: {"
-          }
-        },
-        {
-          "path": "tests/integration/weather-route.test.ts",
-          "contains": "snaps any position to the same cell the browser would send"
-        },
-        {
-          "path": "apps/web/src/not-found.ts",
-          "line": "if (ocean) startNotFoundOcean(ocean);"
-        },
-        {
-          "path": "apps/web/src/routes/NotFoundPage.tsx",
-          "line": "if (ocean.current) return startNotFoundOcean(ocean.current);"
-        },
-        {
-          "path": "apps/web/src/lib/not-found-ocean.ts",
-          "range": {
-            "start": "if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return () => {};",
-            "end": "if (active) dispose = mountOpenOceanStage(stage).dispose;"
-          }
-        },
-        {
-          "path": "packages/seascape/src/open-ocean-stage.ts",
-          "range": {
-            "start": "const weatherUrl = options.weatherUrl === undefined ? \"/api/weather\" : options.weatherUrl;",
-            "end": "const showControls = options.showControls ?? true;"
-          }
-        },
-        {
-          "path": "packages/seascape/src/open-ocean-stage.ts",
-          "range": {
-            "start": "const weatherAbort = new AbortController();",
-            "end": "signal: weatherAbort.signal,"
-          }
-        },
-        {
-          "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-          "line": "timeOfDayHours: mood.timeOfDayHours,"
-        },
-        {
-          "path": "apps/web/src/server/weather.ts",
-          "line": "const FORECAST_ENDPOINT = \"https://api.met.no/weatherapi/locationforecast/2.0/complete\";"
-        },
-        {
-          "path": "apps/web/src/server/weather.ts",
-          "range": {
-            "start": "await deps.cache?.put(",
-            "end": "new Response(cellBody, {"
-          }
-        },
-        {
-          "path": "apps/web/src/worker.ts",
-          "range": {
-            "start": "if (pathname === \"/api/weather\") {",
-            "end": "cache: env.__weatherCache ?? (typeof edgeCache?.match === \"function\" ? edgeCache : undefined),"
-          }
-        }
-      ],
-      "mentions": [
-        "The ocean on the 404 page",
-        "With analytics on, the home page",
-        "MET Norway receives the coordinates",
-        "0.25° grid",
-        "The home page reports the scene type"
-      ],
-      "terms": [
-        "local weather",
-        "weather matched",
-        "MET Norway",
-        "grid cell"
-      ],
-      "maxAgeDays": 45
     },
     "cli.host-status": {
       "statement": "With a loopback tunnel, vapor harness status can fall back to local data. The online label reflects a separate health read.",

@@ -1,15 +1,6 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import {
-  COASTAL_ACTIVE_WINDOWS,
-  COASTAL_CHECKS,
-  COASTAL_DURATION,
-  COASTAL_PROMPT,
-  COASTAL_RETURN_MS,
-  coastalStepAt,
-  isCoastalAnimatingAt,
-} from "./coastal-story.js";
 import { clampTime, lerpNumber, stepIndex, typewriterText } from "./timeline.js";
 import type {
   AgyStep,
@@ -884,99 +875,6 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
   };
 }
 
-const coastalDesk = evaluateMultiAgentFleet(8450);
-
-function easeOutCubic01(t: number): number {
-  const clamped = t <= 0 ? 0 : t >= 1 ? 1 : t;
-  const inv = 1 - clamped;
-  return 1 - inv * inv * inv;
-}
-
-function easeInCubic01(t: number): number {
-  const clamped = t <= 0 ? 0 : t >= 1 ? 1 : t;
-  return clamped * clamped * clamped;
-}
-
-function evaluateCoastalHandoff(rawTimeMs: number): EvaluatedScene {
-  const timeMs = clampTime(rawTimeMs, COASTAL_DURATION);
-  const coastalStep = coastalStepAt(timeMs);
-  const typing = coastalStep.id === "dispatch" && timeMs < 5650;
-  const promptDraft = typing ? typewriterText(COASTAL_PROMPT, timeMs, 180, 32) : "";
-  const cursorVisible = typing && Math.floor(timeMs / 460) % 2 === 0;
-  const base = coastalDesk;
-  const task = {
-    slug: "Check staging",
-    repo: "web",
-    provider: "codex" as const,
-    model: "GPT-5.3",
-    age: "now",
-  };
-  const stage = coastalStep.id;
-  const waiting = stage !== "dispatch" && timeMs < COASTAL_RETURN_MS;
-  const running = stage === "resume" || stage === "inspect" || (stage === "dispatch" && !typing);
-  const status = stage === "done" ? "done" : waiting ? "blocked" : running ? "working" : "idle";
-  const reply = stage === "done"
-    ? ["Staging deployment #184 passed all four checks.", ...COASTAL_CHECKS.map(name => "✓ " + name)].join("\n")
-    : waiting ? "Waiting for browser sign-in"
-    : stage === "inspect" ? "Checking staging deployment #184…"
-    : stage === "resume" ? "Reading the Atlas dashboard…"
-    : typing ? "" : "Opening Atlas in Fernhill…";
-  const codex = base.panes.find((pane) => pane.tui.kind === "codex");
-  const openProgress =
-    stage !== "dispatch"
-      ? undefined
-      : timeMs < 160
-        ? easeOutCubic01(timeMs / 160)
-        : timeMs > 6820
-          ? 1 - easeInCubic01((timeMs - 6820) / 180)
-          : 1;
-  const sendPressed = timeMs >= 5550 && timeMs < 5900;
-  const animating = isCoastalAnimatingAt(timeMs);
-  const holdSlot = animating
-    ? Math.floor(timeMs / 16)
-    : `hold-${COASTAL_ACTIVE_WINDOWS.findIndex(([start]) => timeMs < start)}`;
-  return {
-    ...base,
-    scenarioId: "coastal-handoff",
-    timeMs,
-    durationMs: COASTAL_DURATION,
-    progress: timeMs / COASTAL_DURATION,
-    phaseLabel: coastalStep.caption,
-    coastalStep,
-    tabs: base.tabs.map((tab) => tab.id === "tab-fleet" || tab.id === "tab-codex-bg"
-      ? { ...tab, osc7501: status }
-      : tab),
-    panes: base.panes.map((pane) => pane === codex && pane.tui.kind === "codex" ? {
-      ...pane,
-      title: typing ? "Codex" : "Staging smoke checks",
-      osc7501: status,
-      oscDetail: stage === "done" ? "4 checks passed for #184" : undefined,
-      tui: {
-        ...pane.tui,
-        turnLabel: typing ? "" : COASTAL_PROMPT,
-        resetBanner: undefined,
-        filePath: "",
-        diff: [],
-        reply,
-        prompt: "",
-      },
-    } : pane),
-    menubar: stage === "dispatch" ? {
-      ...base.menubar!,
-      promptDraft,
-      cursorVisible,
-      repo: "web",
-      sendPressed,
-      openProgress,
-      needsYou: undefined,
-      working: typing ? base.menubar!.working.slice(1) : [{ ...task, justArrived: true }, ...base.menubar!.working.slice(1)],
-    } : undefined,
-    revisionKey: ["coastal", stage, holdSlot, promptDraft.length, cursorVisible, typing, sendPressed].join(":"),
-  };
-}
-
-export const COASTAL_SCENARIO_ID = "coastal-handoff";
-
 export const SCENARIOS: readonly ScenarioDefinition[] = [
   {
     id: "in-place-rotation",
@@ -1001,13 +899,6 @@ export const SCENARIOS: readonly ScenarioDefinition[] = [
       "Open Vapor menubar dispatching prompts live to Claude, Codex & Agy panes in Rex",
     durationMs: 20000,
     evaluate: evaluateMultiAgentFleet,
-  },
-  {
-    id: COASTAL_SCENARIO_ID,
-    title: "Browser Handoff",
-    subtitle: "Menu bar dispatch, a browser sign-in, and the result on Mac and iPhone",
-    durationMs: COASTAL_DURATION,
-    evaluate: evaluateCoastalHandoff,
   },
 ];
 

@@ -171,8 +171,29 @@ export async function publishRegistry(bucket, fetchImpl = fetch, publisher = PUB
   return updated ? "published" : "another publisher updated the index";
 }
 
+function sanitizeErrorMessage(error) {
+  const raw = error instanceof Error ? error.message : String(error ?? "Unknown error");
+  return raw
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s'"<>()]+/gi, "[url]")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<email>")
+    .replace(/\bBearer\s+[^\s'"]+/gi, "Bearer <redacted>")
+    .slice(0, 300);
+}
+
 export default {
-  async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(publishRegistry(env.PUBLIC_REGISTRY));
+  async scheduled(controller, env, ctx) {
+    const task = publishRegistry(env.PUBLIC_REGISTRY).catch(error => {
+      console.error(JSON.stringify({
+        level: "error",
+        service: "vapor-registry-worker",
+        scope: "scheduled",
+        cron: controller?.cron ?? "unknown",
+        errorType: error instanceof Error ? error.name : "Error",
+        message: sanitizeErrorMessage(error),
+      }));
+      throw error;
+    });
+    ctx.waitUntil(task);
+    return task;
   },
 };
