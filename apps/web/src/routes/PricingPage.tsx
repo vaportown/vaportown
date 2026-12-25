@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
-import { trackEvent } from "../lib/analytics";
+import { refreshAnalyticsIdentity, trackEvent } from "../lib/analytics";
 import { type BillingPlan, fetchBillingPlans } from "../lib/billing-plans";
 import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanFeedback, PlanOptions } from "../components/PlanOptions";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING } from "../data/enterprise";
@@ -129,6 +129,10 @@ export function PricingPage() {
     if (requested === "annual" || requested === "monthly") setPlanId(requested);
     if (params.get("checkout") === "canceled") {
       setCanceledNotice(true);
+      void trackEvent("checkout_flow", {
+        action: "canceled",
+        plan: requested === "annual" ? "annual" : requested === "monthly" ? "monthly" : "unknown",
+      });
     }
     const token = params.get("token");
     if (token) {
@@ -148,6 +152,7 @@ export function PricingPage() {
     setBusy(true);
     setErrorMsg(null);
     setStatusMsg(null);
+    void trackEvent("checkout_flow", { action: "started", plan });
     try {
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
@@ -159,9 +164,11 @@ export function PricingPage() {
         ok?: boolean;
         url?: string;
         trial?: boolean;
-        error?: { message?: string };
+        error?: { code?: string; message?: string };
       };
       if (!res.ok || !data.ok || !data.url) {
+        const reason = (data.error?.code ?? `http_${res.status}`).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 32) || "checkout_error";
+        void trackEvent("checkout_flow", { action: "failed", plan, reason });
         setErrorMsg(
           data.error?.message ?? "Unable to start Stripe Checkout right now.",
         );
@@ -171,11 +178,13 @@ export function PricingPage() {
       // say so and let the person choose again instead of redirecting.
       if (data.trial === false && trialOffered) {
         setTrialDeclined(true);
+        void trackEvent("checkout_flow", { action: "trial_declined", plan });
         setStatusMsg(PAID_CHECKOUT_NOTICE);
         return;
       }
       window.location.assign(data.url);
     } catch {
+      void trackEvent("checkout_flow", { action: "failed", plan, reason: "network_error" });
       setErrorMsg("Network error while creating checkout session.");
     } finally {
       setBusy(false);
@@ -206,6 +215,8 @@ export function PricingPage() {
       });
       const data = (await res.json()) as MagicLinkResponse;
       if (!res.ok || !data.ok) {
+        const reason = (data.error?.code ?? `http_${res.status}`).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 32) || "request_failed";
+        void trackEvent("auth_flow_failed", { method: "magic_link", reason });
         setErrorMsg(data.error?.message ?? "Could not send sign-in link.");
       } else {
         setStatusMsg(
@@ -216,6 +227,7 @@ export function PricingPage() {
         setDevPreview(data.devPreview);
       }
     } catch {
+      void trackEvent("auth_flow_failed", { method: "magic_link", reason: "network_error" });
       setErrorMsg("Network error while sending sign-in link.");
     } finally {
       setBusy(false);
@@ -235,12 +247,15 @@ export function PricingPage() {
       });
       const data = (await res.json()) as {
         ok?: boolean;
-        error?: { message?: string };
+        error?: { code?: string; message?: string };
       };
       if (!res.ok || !data.ok) {
+        const reason = (data.error?.code ?? `http_${res.status}`).toLowerCase().replace(/[^a-z0-9_-]+/g, "_").slice(0, 32) || "verify_failed";
+        void trackEvent("auth_flow_failed", { method: "verify", reason });
         setErrorMsg(data.error?.message ?? "Sign-in link could not be verified.");
         return;
       }
+      refreshAnalyticsIdentity("signed-in");
       setDevPreview(undefined);
       consumeAuthReturn();
       setShowSignIn(false);
@@ -255,6 +270,7 @@ export function PricingPage() {
       }
       await startCheckout();
     } catch {
+      void trackEvent("auth_flow_failed", { method: "verify", reason: "network_error" });
       setErrorMsg("Network error while verifying sign-in link.");
     } finally {
       setBusy(false);

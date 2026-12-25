@@ -8,24 +8,6 @@
       "goal": 100,
       "note": "Main client JS bundle (gzip). Ratcheted 350 -> 200 -> 190 -> 180 -> 130 kB; raised 130 -> 132 kB for lazy /vocab splat route registration; raised 132 -> 136 kB for the top-nav AppearanceMenu, appearance preference store, and theme/mode command palette actions; raised 136 -> 138 kB for the new BLOG_NAV_ITEMS command-palette entry (measured 135.55 kB on arm64 macOS, 136.03 kB on Linux CI)."
     },
-    "webgl_chunk_gzip_kb": {
-      "max": 240,
-      "unit": "kB",
-      "goal": 150,
-      "note": "Lazy StageWebGL Three.js chunk (gzip; ratcheted 230 -> 215 kB, then raised 215 -> 229 kB for the living seascape: real star catalog and celestial-sphere star field, selenographic Moon, weather, aurora and lightning sky, rough-sea glitter, world clock and habitat journal — measured 225 kB; then 229 -> 232 kB for the closer view of Vapor Town; then 232 -> 238 kB for the visitor's own sky and weather; then 238 -> 240 kB for the open Vapor menubar popover renderer, extended-viewport camera framing, and world zoom controls — measured 236.0 kB on arm64 macOS, ~237.8 kB on Linux CI). Everything not needed for the first frame is split into island_life_chunk_gzip_kb, and falling rain and snow into precipitation_chunk_gzip_kb."
-    },
-    "island_life_chunk_gzip_kb": {
-      "max": 38,
-      "unit": "kB",
-      "goal": 30,
-      "note": "Deferred island-life chunk (gzip): sailboat with XPBD cloth sails, islander and cabin, sea life, shared prop lighting, and Vapor Town (raised 13.5 -> 38 kB for the town: layout builder, discrete-event villager simulation, building and figure geometry — measured 35.4 kB). Loaded after the first complete scene frame, so it costs the first paint nothing."
-    },
-    "precipitation_chunk_gzip_kb": {
-      "max": 2.6,
-      "unit": "kB",
-      "goal": 2.2,
-      "note": "Rain streaks and snow flakes (gzip), loaded the first time either falls."
-    },
     "worker_bundle_kb": {
       "max": 451,
       "unit": "kB",
@@ -43,12 +25,6 @@
       "unit": "us",
       "goal": 300,
       "note": "p99 render latency of canonical Fresnel Clothoid Euler Spiral SVG (~165 us local arm64, ~610 us shared GitHub Linux runner)."
-    },
-    "seascape_sim_p99_us": {
-      "max": 120,
-      "unit": "us",
-      "goal": 20,
-      "note": "p99 per-frame latency of coupled diurnal solar/lunar, tidal, wind/swell, avian, and MacBook ALS physics kernel (~6 us local arm64)."
     }
   }
 }

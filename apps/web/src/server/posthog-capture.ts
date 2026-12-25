@@ -129,13 +129,18 @@ export function captureServerEvent(
   const fetchImpl = options.fetchImpl ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
   const send = (async () => {
     try {
-      await fetchImpl(POSTHOG_BATCH_URL, {
+      const response = await fetchImpl(POSTHOG_BATCH_URL, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-    } catch {
+      if (!response.ok) {
+        console.warn(JSON.stringify({ level: "warn", scope: "posthog-capture", msg: "posthog_upstream_error", event, status: response.status }));
+      }
+    } catch (error) {
       // Product analytics never affect account, billing or device flows.
+      const errorType = error instanceof Error ? error.name : "Error";
+      console.warn(JSON.stringify({ level: "warn", scope: "posthog-capture", msg: "posthog_network_error", event, errorType }));
     }
   })();
   ctx.waitUntil(send);
@@ -165,19 +170,30 @@ export async function deletePostHogPerson(
   if (!key || !project || !/^\d{1,12}$/.test(project) || !distinctId) return "skipped";
   const headers = { authorization: `Bearer ${key}` };
   const base = `${POSTHOG_API_BASE}/api/projects/${project}/persons`;
+  const warnDelete = (msg: string, detail: Record<string, string | number>): void => {
+    console.warn(JSON.stringify({ level: "warn", scope: "posthog-person-delete", msg, ...detail }));
+  };
   try {
     const found = await fetchImpl(`${base}/?distinct_id=${encodeURIComponent(distinctId)}`, { headers });
-    if (!found.ok) return "failed";
+    if (!found.ok) {
+      warnDelete("lookup_failed", { status: found.status });
+      return "failed" as const;
+    }
     const body = (await found.json()) as { results?: Array<{ id?: unknown }> };
     const ids = (body.results ?? []).map((p) => p.id).filter((id): id is string | number => typeof id === "string" || typeof id === "number");
     if (ids.length === 0) return "not_found";
     let ok = true;
     for (const id of ids) {
       const res = await fetchImpl(`${base}/${encodeURIComponent(String(id))}/?delete_events=true`, { method: "DELETE", headers });
-      if (!res.ok && res.status !== 404) ok = false;
+      if (!res.ok && res.status !== 404) {
+        warnDelete("delete_failed", { status: res.status });
+        ok = false;
+      }
     }
     return ok ? "deleted" : "failed";
-  } catch {
+  } catch (error) {
+    const errorType = error instanceof Error ? error.name : "Error";
+    console.warn(JSON.stringify({ level: "warn", scope: "posthog-person-delete", msg: "network_error", errorType }));
     return "failed";
   }
 }

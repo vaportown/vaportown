@@ -124,7 +124,6 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
       "Stripe handles Vapor Pro checkout, payments, and billing.",
       "PostHog stores usage events and crash reports, after vapor.town has filtered them.",
       "Apple delivers push alerts to Vapor for iOS. Session notifications include the host label, session status, and identifiers for routing. They omit the prompt, session title, and harness label. Pool alerts can name a provider.",
-      "MET Norway receives the coordinates of a grid cell when vapor.town requests a forecast for the 404 page.",
     ],
   },
   {
@@ -167,11 +166,9 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "website",
     heading: "Events from vapor.town",
     paragraphs: [
-      "The site counts page views, copies of selected commands, download clicks, page load times, and script errors. It sets no analytics cookie. The site can keep a page name such as `/docs/faq` even if the page is missing. It groups score links and other unlisted Music paths under `/music/score`. Paths outside the recognized patterns become `/other`.",
-      "When available, events can include a visit ID, the referring site’s origin or a grouped Vapor path, the landing page’s `utm_source`, `utm_medium`, and `utm_campaign` tags, the device type, and browser and operating system versions. The proxy uses the request’s user agent to filter crawlers. It omits that header when forwarding events.",
+      "The site counts page views, copies of selected commands, download clicks, checkout and sign-in failures, device-pairing failures, page load times, and script errors. It sets no analytics cookie. The site can keep a page name such as `/docs/faq` even if the page is missing. It groups score links and other unlisted Music paths under `/music/score`. Paths outside the recognized patterns become `/other`.",
+      "When available, events can include a visit ID, a surface category, the referring site’s origin or a grouped Vapor path, the landing page’s `utm_source`, `utm_medium`, and `utm_campaign` tags, the device type, and browser and operating system versions. The proxy uses the request’s user agent to filter crawlers. It omits that header when forwarding events.",
       "The site checks your sign-in through its session endpoint and can reuse the answer on that page for up to five minutes. A page restored from browser history starts a new visit and checks again. With session storage, the tab keeps a random ID. When the answer expires, the site replaces the tab and visit IDs before sending another event. An `$identify` event can link the tab’s earlier events to your Vapor account. Signing out resets those IDs in that tab. Other tabs may use a cached identity until they refresh. If the site can’t use session storage, its anonymous ID lasts for that page. Do Not Track and Global Privacy Control each turn off website analytics.",
-      "The ocean on the 404 page uses an approximate location from Cloudflare for local weather when available. If you select Refine location and allow access, the browser rounds your coordinates to a 0.25° grid before sending them to vapor.town. The server uses the same grid for both sources and caches forecasts from MET Norway by cell.",
-      "With analytics on, the home page can report the renderer, load time, cloud formation, and the time shown in the scene. The scene uses a preset time of day. The event marks the weather match as false and omits coordinates.",
       commonPropsLine("web"),
     ],
     table: telemetryEventTable("web"),

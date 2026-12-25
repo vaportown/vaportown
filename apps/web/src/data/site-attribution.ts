@@ -12,6 +12,21 @@ export const BROWSER_NAMES = [
 ] as const;
 export const OS_NAMES = ["iOS", "Android", "Windows", "Chrome OS", "Mac OS X", "Linux", "Unknown"] as const;
 export const DEVICE_TYPES = ["Desktop", "Mobile", "Tablet"] as const;
+/** Low-cardinality product surface labels attached to website telemetry events. */
+export const SITE_SURFACES = [
+  "marketing",
+  "docs",
+  "blog",
+  "news",
+  "tools",
+  "forum",
+  "lab",
+  "member",
+  "music",
+  "error_page",
+  "other",
+] as const;
+export type SiteSurface = (typeof SITE_SURFACES)[number];
 /** The campaign tags the site keeps from a landing page. */
 export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
 export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;
@@ -25,17 +40,18 @@ const MUSIC_STUDIO_PATHS = [
   "jazz-chord-progressions", "royal-road-chord-progression",
 ].map((slug) => `/music/${slug}`);
 
+const MEMBER_PATH = "/account";
 const STATIC_SITE_PATHS = new Set([
-  "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/changelog", "/compare",
+  "/", "/404", MEMBER_PATH, "/app", "/auth", "/auth/verify", "/blog", "/browser", "/changelog", "/compare",
   "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
-  "/lab/nanite", "/lab/ripple", "/lab/sessions", "/lab/town", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
-  "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vocab", "/workflows",
-  "/music", "/music/docs", "/music/transfer", "/music/legacy",
+  "/lab/sessions", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
+  "/templates", "/tools", "/updates", "/vapor-browser", "/vocab", "/workflows",
+  "/music", "/music/docs", "/music/play", "/music/transfer", "/music/legacy",
   ...MUSIC_STUDIO_PATHS,
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
 const SLUG_PREFIXES = [
-  "/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/",
+  "/blog/", "/browser/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/",
   "/vocab/", "/vocab/compare/", "/vocab/defects/", "/workflows/",
 ];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
@@ -53,6 +69,32 @@ export function normalizeSitePath(pathname: string): string {
     if (path.startsWith(prefix) && SLUG_RE.test(path.slice(prefix.length))) return path;
   }
   return "/other";
+}
+
+/** Classify a website path into one low-cardinality surface bucket. */
+export function surfaceForPath(pathname: string): SiteSurface {
+  const path = normalizeSitePath(pathname);
+  if (path === "/404") return "error_page";
+  if (path === "/other") return "other";
+  if (path === "/music" || path.startsWith("/music/")) return "music";
+  if (path === "/blog" || path.startsWith("/blog/")) return "blog";
+  if (path === "/news" || path.startsWith("/news/")) return "news";
+  if (path === "/forum" || path.startsWith("/forum/")) return "forum";
+  if (path === "/lab" || path.startsWith("/lab/")) return "lab";
+  if (path === MEMBER_PATH || path === "/auth" || path.startsWith("/auth/") || path === "/device") return "member";
+  if (
+    path === "/docs" || path.startsWith("/docs/") ||
+    path === "/vlint/docs" || path.startsWith("/vlint/docs/") ||
+    path === "/workflows" || path.startsWith("/workflows/") ||
+    path === "/templates" || path.startsWith("/templates/") ||
+    path === "/vocab" || path.startsWith("/vocab/")
+  ) return "docs";
+  if (
+    path === "/tools" || path.startsWith("/tools/") ||
+    path === "/compare" || path.startsWith("/compare/") ||
+    path === "/models" || path.startsWith("/models/")
+  ) return "tools";
+  return "marketing";
 }
 
 // A score URL can contain parentheses, apostrophes, and a mix query.

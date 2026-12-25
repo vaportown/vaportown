@@ -9593,35 +9593,6 @@
       ],
       "expectBroken": []
     },
-    "weather.cell-size": {
-      "path": "apps/web/src/server/weather.ts",
-      "before": "export const WEATHER_GRID_DEG = 0.25;",
-      "after": "export const WEATHER_GRID_DEG = 0.5;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.position-grid": {
-      "path": "packages/seascape/src/open-ocean-stage.ts",
-      "before": "const lat = snapToWeatherGrid(pos.coords.latitude);",
-      "after": "const lat = pos.coords.latitude;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.stage-match": {
-      "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "weather_matched: false,\n            cloud_formation: p.cloudFormation,",
-      "after": "weather_matched: true,\n            cloud_formation: p.cloudFormation,",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
     "device.idle-renewal-window": {
       "path": "apps/web/src/server/billing-store.ts",
       "before": "return nowMs - device.lastSeenAtMs >= DEVICE_LAST_SEEN_REFRESH_MS;",
@@ -9793,31 +9764,6 @@
       "expect": [
         "relay.alerts"
       ],
-      "expectBroken": []
-    },
-    "weather.webgl-extra-field": {
-      "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "hour_local: Number(p.timeOfDayHours.toFixed(1)),",
-      "after": "hour_local: Number(p.timeOfDayHours.toFixed(1)),\n            longitude: 0,",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.metal-extra-field": {
-      "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "hour_local: Number(curatedScene.params.timeOfDayHours.toFixed(1)),",
-      "after": "hour_local: Number(curatedScene.params.timeOfDayHours.toFixed(1)),\n            longitude: 0,",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.draw-control": {
-      "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "const gpuRenderer = rendererStr || \"webgl2\";",
-      "after": "const gpuRenderer = rendererStr || \"WebGL\";",
-      "expect": [],
       "expectBroken": []
     },
     "forum.host-shared": {
@@ -10328,183 +10274,6 @@
       "expect": [
         "cli.trigger-test"
       ],
-      "expectBroken": []
-    },
-    "weather.client-cell": {
-      "path": "packages/seascape/src/local-weather.ts",
-      "before": "export const WEATHER_GRID_DEG = 0.25;",
-      "after": "export const WEATHER_GRID_DEG = 0.5;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.client-round": {
-      "path": "packages/seascape/src/local-weather.ts",
-      "before": "if (!Number.isFinite(deg)) return 0;",
-      "after": "return deg;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.server-round": {
-      "path": "apps/web/src/server/weather.ts",
-      "before": "const snappedLon = snap(lo);",
-      "after": "const snappedLon = lo;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.server-cache-cell": {
-      "path": "apps/web/src/server/weather.ts",
-      "before": "weather.vapor.internal/v1/${cell.lat}/${cell.lon}",
-      "after": "weather.vapor.internal/v1/shared",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.event-shape": {
-      "path": "apps/web/src/data/telemetry-events.ts",
-      "before": "weather_matched: BOOL,",
-      "after": "weather_matched: BOOL, latitude: MS,",
-      "expect": [
-        "site.telemetry",
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.grid-control": {
-      "path": "tests/integration/weather-route.test.ts",
-      "before": "snaps any position to the same cell the browser would send",
-      "after": "checks a server coordinate",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.static-entry": {
-      "path": "apps/web/src/not-found.ts",
-      "before": "if (ocean) startNotFoundOcean(ocean);",
-      "after": "if (ocean) ocean.remove();",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.route-entry": {
-      "path": "apps/web/src/routes/NotFoundPage.tsx",
-      "before": "if (ocean.current) return startNotFoundOcean(ocean.current);",
-      "after": "if (ocean.current) return;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.weather-disabled": {
-      "path": "apps/web/src/lib/not-found-ocean.ts",
-      "before": "if (active) dispose = mountOpenOceanStage(stage).dispose;",
-      "after": "if (active) dispose = mountOpenOceanStage(stage, { weatherUrl: null }).dispose;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.forecast-default": {
-      "path": "packages/seascape/src/open-ocean-stage.ts",
-      "before": "const weatherUrl = options.weatherUrl === undefined ? \"/api/weather\" : options.weatherUrl;",
-      "after": "const weatherUrl = options.weatherUrl ?? null;",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.forecast-auto": {
-      "path": "packages/seascape/src/open-ocean-stage.ts",
-      "before": "void fetch(weatherUrl, {",
-      "after": "void fetch(\"/different\", {",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.scene-hour": {
-      "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "timeOfDayHours: mood.timeOfDayHours,",
-      "after": "timeOfDayHours: new Date().getHours(),",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.provider": {
-      "path": "apps/web/src/server/weather.ts",
-      "before": "const FORECAST_ENDPOINT = \"https://api.met.no/weatherapi/locationforecast/2.0/complete\";",
-      "after": "const FORECAST_ENDPOINT = \"https://example.org/\";",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": [
-        "site.weather"
-      ]
-    },
-    "weather.cache-write": {
-      "path": "apps/web/src/server/weather.ts",
-      "before": "await deps.cache?.put(\n          cacheKey,",
-      "after": "await deps.cache?.put(\n          \"shared\",",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.worker-fetch": {
-      "path": "apps/web/src/worker.ts",
-      "before": "fetch: env.__weatherFetch ?? ((input, init) => fetch(input, init)),",
-      "after": "fetch: (input) => fetch(input),",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.page-copy": {
-      "kind": "document",
-      "path": "apps/web/src/data/privacy.ts",
-      "before": "uses an approximate location from Cloudflare",
-      "after": "uses a GPS reading at startup",
-      "expect": [
-        "site.weather"
-      ]
-    },
-    "weather.scene-copy": {
-      "kind": "document",
-      "path": "apps/web/src/data/privacy.ts",
-      "before": "a preset time of day.",
-      "after": "your local time of day.",
-      "expect": [
-        "site.weather"
-      ]
-    },
-    "weather.weather-label": {
-      "path": "packages/seascape/src/open-ocean-stage.ts",
-      "before": "Back to live",
-      "after": "Reset sky",
-      "expect": [],
       "expectBroken": []
     },
     "missions.release-link": {
@@ -11552,23 +11321,6 @@
       "before": "fn confirm(version: &Version, installed: &Version, yes: bool) -> Result<(), String> {",
       "after": "fn confirm(version: &Version, installed: &Version, assume: bool) -> Result<(), String> {",
       "expect": []
-    },
-    "weather.control-label": {
-      "path": "packages/seascape/src/open-ocean-stage.ts",
-      "before": " : \"Refine location\");",
-      "after": " : \"Set location\");",
-      "expect": [
-        "site.weather"
-      ],
-      "expectBroken": []
-    },
-    "weather.grid-label": {
-      "path": "packages/seascape/src/open-ocean-stage.ts",
-      "before": "Local sky on a 0.25° grid",
-      "after": "Exact coordinates",
-      "expect": [
-        "site.weather"
-      ]
     },
     "mac-setup.codex-profile": {
       "repository": "mac",
@@ -13066,12 +12818,9 @@
     },
     "privacy.page-event": {
       "path": "apps/web/src/lib/analytics.ts",
-      "before": "void trackEvent(\"$pageview\", { $pathname: reportablePath(pathname) });",
-      "after": "void trackEvent(\"$pageview\", { $pathname: window.location.href });",
+      "before": "$pathname: reportablePath(pathname),",
+      "after": "$pathname: window.location.href,",
       "expect": [
-        "site.telemetry"
-      ],
-      "expectBroken": [
         "site.telemetry"
       ]
     },
@@ -27318,8 +27067,8 @@
     },
     "usage-source.score": {
       "path": "apps/web/src/data/privacy.ts",
-      "before": "The ocean on the 404 page",
-      "after": "The ocean scene on the 404 page",
+      "before": "It sets no analytics cookie.",
+      "after": "It sets no analytics cookies.",
       "expect": []
     },
     "usage-copy.description": {
@@ -27440,15 +27189,6 @@
       "expect": [
         "cli.crash",
         "site.usage-fields"
-      ]
-    },
-    "usage-copy.control": {
-      "kind": "document",
-      "path": "apps/web/src/data/privacy.ts",
-      "before": "The ocean on the 404 page",
-      "after": "The ocean scene on the 404 page",
-      "expect": [
-        "site.weather"
       ]
     },
     "usage-source.guide": {

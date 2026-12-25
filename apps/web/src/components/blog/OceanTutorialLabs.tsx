@@ -3,310 +3,6 @@
 
 import { waterReflectance } from "../../lib/ocean-optics";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  PACIFIC_WAVE_HEIGHT_GLSL,
-  RAIN_RINGS_GLSL,
-  WATER_NOISE_AND_TONEMAP_GLSL,
-  WATER_OPTICS_GLSL,
-} from "@vaportown/seascape";
-
-const LAB_VERT_SRC = `#version 300 es
-in vec2 aPos;
-out vec2 vUv;
-void main() {
-  vUv = aPos * 0.5 + 0.5;
-  gl_Position = vec4(aPos, 0.0, 1.0);
-}
-`;
-
-const LAB_FRAG_SRC = `#version 300 es
-precision highp float;
-
-in vec2 vUv;
-out vec4 fragColor;
-
-uniform vec2 uRes;
-uniform float uTime;
-uniform float uPassMode;
-uniform float uSunElev;
-uniform float uWind;
-uniform float uCloudCover;
-uniform float uRain;
-uniform float uStorm;
-uniform float uBio;
-
-${WATER_NOISE_AND_TONEMAP_GLSL}
-${PACIFIC_WAVE_HEIGHT_GLSL}
-${RAIN_RINGS_GLSL}
-${WATER_OPTICS_GLSL}
-
-vec3 sampleLabSky(vec3 dir, vec3 sunDir, vec3 moonDir, float includeDisks) {
-  float upT = clamp(dir.y, 0.0, 1.0);
-  vec2 horizDir = normalize(dir.xz + vec2(1e-5, 0.0));
-  vec2 sunHoriz = normalize(sunDir.xz + vec2(1e-5, 0.0));
-  float sunAzimuth = clamp(0.5 + 0.5 * dot(horizDir, sunHoriz), 0.0, 1.0);
-  float sunCos = max(dot(dir, sunDir), 0.0);
-  float moonCos = max(dot(dir, moonDir), 0.0);
-
-  float sunEl = sunDir.y;
-  float daylight = smoothstep(0.08, 0.34, sunEl);
-  float nightAmt = smoothstep(0.01, -0.14, sunEl);
-  float blueHourAmt = smoothstep(-0.14, -0.025, sunEl) * (1.0 - smoothstep(-0.02, 0.045, sunEl));
-
-  vec3 dayCol = mix(
-    mix(vec3(0.44, 0.68, 0.88), vec3(0.68, 0.84, 0.96), pow(sunAzimuth, 1.25)),
-    vec3(0.06, 0.22, 0.56),
-    smoothstep(0.015, 0.70, upT)
-  );
-
-  vec3 goldZenith  = mix(vec3(0.09, 0.14, 0.28), vec3(0.06, 0.13, 0.30), 0.45 + 0.55 * sunAzimuth);
-  vec3 goldMid     = mix(vec3(0.22, 0.24, 0.40), vec3(0.62, 0.34, 0.38), 0.55 * sunAzimuth + 0.25);
-  vec3 goldHorizon = mix(vec3(0.38, 0.30, 0.42), vec3(1.38, 0.62, 0.26), pow(sunAzimuth, 1.25));
-  vec3 goldCol = mix(goldHorizon, goldMid, smoothstep(0.015, 0.28, upT));
-  goldCol = mix(goldCol, goldZenith, smoothstep(0.24, 0.85, upT));
-
-  vec3 bhZenith  = vec3(0.022, 0.085, 0.30);
-  vec3 bhMid     = mix(vec3(0.065, 0.165, 0.43), vec3(0.18, 0.23, 0.48), pow(sunAzimuth, 1.45));
-  vec3 bhHorizon = mix(vec3(0.16, 0.26, 0.50), vec3(0.88, 0.48, 0.36), pow(sunAzimuth, 1.55));
-  vec3 bhCol = mix(bhHorizon, bhMid, smoothstep(0.012, 0.22, upT));
-  bhCol = mix(bhCol, bhZenith, smoothstep(0.20, 0.72, upT));
-
-  vec3 nightCol = mix(vec3(0.016, 0.028, 0.058), vec3(0.005, 0.010, 0.024), smoothstep(0.0, 0.58, upT));
-
-  vec3 col = mix(nightCol, bhCol, smoothstep(-0.18, -0.025, sunEl));
-  col = mix(col, goldCol, smoothstep(-0.02, 0.065, sunEl));
-  col = mix(col, dayCol, smoothstep(0.12, 0.38, sunEl));
-  col = mix(col, bhCol, blueHourAmt * 0.65);
-
-  vec3 stormSky = mix(vec3(0.11, 0.14, 0.19), vec3(0.035, 0.05, 0.075), smoothstep(0.0, 0.65, upT));
-  col = mix(col, stormSky, uStorm * 0.90);
-
-  float sunVis = smoothstep(-0.04, 0.03, sunEl) * (1.0 - uStorm * 0.95);
-  if (sunVis > 0.005) {
-    vec3 haloTint = mix(vec3(1.42, 0.66, 0.26), vec3(1.15, 1.12, 1.05), daylight);
-    col += haloTint * pow(sunCos, 8.0) * 0.40 * sunVis;
-    col += mix(vec3(1.80, 1.15, 0.64), vec3(1.85, 1.80, 1.65), daylight) * pow(sunCos, 85.0) * 0.76 * sunVis;
-    if (includeDisks > 0.5) {
-      col += vec3(2.4, 2.1, 1.6) * smoothstep(0.9983, 0.9994, sunCos) * sunVis;
-    }
-  }
-
-  float moonVis = smoothstep(0.22, 0.78, nightAmt) * (1.0 - uStorm * 0.85);
-  if (moonVis > 0.01) {
-    col += vec3(0.14, 0.21, 0.34) * pow(moonCos, 12.0) * 0.52 * moonVis;
-    col += vec3(0.55, 0.70, 0.92) * pow(moonCos, 200.0) * 0.68 * moonVis;
-    if (includeDisks > 0.5) {
-      col += vec3(1.65, 1.80, 2.02) * smoothstep(0.9993, 0.9997, moonCos) * moonVis;
-      vec2 sph = vec2(atan(dir.x, -dir.z), asin(clamp(dir.y, -1.0, 1.0))) * 48.0;
-      vec2 sCell = floor(sph);
-      vec2 sLoc = fract(sph);
-      float sRand = hash21(sCell);
-      vec2 sOff = vec2(hash21(sCell + 19.3), hash21(sCell + 47.1)) * 0.7 + 0.15;
-      float star = step(0.93, sRand) * smoothstep(0.13, 0.02, length(sLoc - sOff)) * smoothstep(0.05, 0.24, dir.y);
-      float twink = 0.68 + 0.32 * sin(uTime * 2.2 + sRand * 62.0);
-      col += vec3(0.84, 0.92, 1.0) * star * twink * moonVis * (1.0 - uCloudCover * 0.65) * 1.1;
-    }
-  }
-
-  if (dir.y > 0.012) {
-    vec2 vel = vec2(uTime * 0.022, -uTime * 0.009);
-    vec3 dayBase = vec3(0.42, 0.56, 0.76);
-    vec3 dayTop = vec3(1.48, 1.46, 1.42);
-    vec3 goldBase = vec3(0.20, 0.17, 0.28);
-    vec3 goldTop = vec3(1.52, 0.76, 0.38);
-    vec3 bhBase = vec3(0.055, 0.11, 0.27);
-    vec3 bhTop = mix(vec3(0.46, 0.60, 0.90), vec3(1.04, 0.62, 0.50), pow(sunAzimuth, 1.25) * 0.68);
-    vec3 nightBase = vec3(0.018, 0.030, 0.062);
-    vec3 nightTop = vec3(0.18, 0.26, 0.42);
-
-    vec3 cBase = mix(goldBase, dayBase, daylight);
-    vec3 cTop = mix(goldTop, dayTop, daylight);
-    cBase = mix(cBase, nightBase, nightAmt);
-    cTop = mix(cTop, nightTop, nightAmt);
-    cBase = mix(cBase, bhBase, blueHourAmt * 0.85);
-    cTop = mix(cTop, bhTop, blueHourAmt * 0.85);
-    cBase = mix(cBase, vec3(0.035, 0.048, 0.068), uStorm * 0.90);
-    cTop = mix(cTop, vec3(0.16, 0.20, 0.25), uStorm * 0.86);
-
-    float thresh = mix(0.56, 0.26, uCloudCover);
-    vec3 cloudAccum = vec3(0.0);
-    float trans = 1.0;
-    float elevFade = smoothstep(0.015, 0.15, dir.y);
-    int steps = includeDisks > 0.5 ? 4 : 1;
-    for (int i = 0; i < 4; i++) {
-      if (i >= steps) break;
-      float h = (float(i) + 0.5) / float(steps);
-      float slabY = mix(1.05, 1.80, h);
-      vec2 p = dir.xz * (slabY / (dir.y + 0.15)) * 0.56 + vel * (1.0 + h * 0.45);
-      float baseShape = fbm2(p);
-      float billow = fbm2(p * 2.1 + vec2(baseShape * 0.72, -h * 0.5));
-      float dome = smoothstep(0.0, 0.24, h) * (1.0 - smoothstep(0.54, 1.0, h * 0.96));
-      float rawD = (baseShape * 0.66 + billow * 0.34) * (0.78 + 0.38 * dome);
-      float localD = smoothstep(thresh + h * 0.08, thresh + h * 0.08 + 0.20, rawD) * dome;
-      if (localD > 0.005) {
-        float sunOccl = fbm2(p + sunDir.xz * 0.12);
-        float lit = clamp((rawD - sunOccl) * 2.5 + h * 0.75 + 0.25, 0.0, 1.0);
-        vec3 sCol = mix(cBase, cTop, lit);
-        float alpha = localD * 0.46 * elevFade;
-        cloudAccum += trans * sCol * alpha;
-        trans *= (1.0 - alpha);
-      }
-    }
-    float aerial = smoothstep(0.015, 0.20, dir.y);
-    col = col * mix(1.0, trans, aerial) + cloudAccum * aerial;
-  }
-
-  return col;
-}
-
-void main() {
-  vec2 uv = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
-  uv.x *= uRes.x / uRes.y;
-
-  vec3 ro = vec3(0.0, 10.8, 0.0);
-  vec3 forward = normalize(vec3(0.0, -0.145, -1.0));
-  vec3 right = normalize(cross(forward, vec3(0.0, 1.0, 0.0)));
-  vec3 up = cross(right, forward);
-  vec3 rd = normalize(forward * 1.46 + right * uv.x + up * uv.y);
-
-  vec3 sunDir = normalize(vec3(0.14, uSunElev, -0.98));
-  vec3 moonDir = normalize(vec3(-0.16, 0.22, -0.96));
-  float daylight = smoothstep(0.08, 0.34, sunDir.y);
-  float nightAmt = smoothstep(0.01, -0.14, sunDir.y);
-
-  float rainStreak = 0.0;
-  if (uRain > 0.02 && uPassMode > 3.2) {
-    vec2 rUv = vec2(vUv.x * 74.0 + vUv.y * 12.0, vUv.y * 9.0 + uTime * 7.2);
-    vec2 rCell = floor(rUv);
-    vec2 rLoc = fract(rUv);
-    float rSeed = hash21(rCell);
-    float drop = smoothstep(0.90, 0.99, rSeed) *
-                 (1.0 - smoothstep(0.0, 0.13, abs(rLoc.x - 0.5))) *
-                 smoothstep(0.0, 0.35, rLoc.y) * smoothstep(1.0, 0.55, rLoc.y);
-    rainStreak = drop * uRain * 0.24;
-  }
-
-  if (rd.y >= -0.002) {
-    vec3 skyCol = sampleLabSky(rd, sunDir, moonDir, 1.0);
-    float diagSkyDim = mix(0.28, 1.0, smoothstep(2.15, 3.15, uPassMode));
-    fragColor = vec4(acesFilm(skyCol * diagSkyDim + vec3(0.65, 0.74, 0.85) * rainStreak), 1.0);
-    return;
-  }
-
-  float tPlane = -ro.y / rd.y;
-  float dist = clamp(tPlane, 2.0, 1200.0);
-  vec3 p0 = ro + rd * dist;
-
-  vec2 wDir = normalize(vec2(0.32, 0.94));
-  float swellScale = 1.06 + uStorm * 0.30;
-  float turb = uWind;
-
-  float detailAtten = 1.0 - smoothstep(65.0, 760.0, dist);
-  float h0 = oceanWaveHeight(p0.xz, uTime, detailAtten, wDir, swellScale, turb);
-
-  float tRef = (h0 - ro.y) / rd.y;
-  dist = clamp(mix(tPlane, tRef, 0.65), 2.0, 1200.0);
-  vec3 worldPos = ro + rd * dist;
-  detailAtten = 1.0 - smoothstep(65.0, 760.0, dist);
-
-  float eps = mix(0.28, 2.6, smoothstep(48.0, 640.0, dist));
-  float hC = oceanWaveHeight(worldPos.xz, uTime, detailAtten, wDir, swellScale, turb);
-  float hX = oceanWaveHeight(worldPos.xz + vec2(eps, 0.0), uTime, detailAtten, wDir, swellScale, turb);
-  float hZ = oceanWaveHeight(worldPos.xz + vec2(0.0, eps), uTime, detailAtten, wDir, swellScale, turb);
-  vec3 N = normalize(vec3(hC - hX, eps * 0.82, hC - hZ));
-
-  float rainCrest = 0.0;
-  if (uRain > 0.02) {
-    float ringFade = (1.0 - smoothstep(0.6, 2.8, length(fwidth(worldPos.xz)))) * uRain;
-    if (ringFade > 0.01) {
-      vec3 r1 = rainRings(worldPos.xz * 0.48, uTime);
-      vec3 r2 = rainRings(worldPos.xz * 0.76 + vec2(4.2, -3.1), uTime * 1.15);
-      vec2 rSlope = (r1.xy + r2.xy * 0.7) * 0.34 * ringFade;
-      N = normalize(N + vec3(rSlope.x, 0.0, rSlope.y));
-      rainCrest = (r1.z + r2.z * 0.6) * ringFade;
-    }
-  }
-
-  vec3 V = normalize(ro - worldPos);
-  float NdotV = max(dot(N, V), 0.001);
-  float horizonFade = smoothstep(140.0, 920.0, dist);
-
-  // Pass 0: Wireframe Grid
-  vec2 gridUv = worldPos.xz * 0.14;
-  vec2 gLines = abs(fract(gridUv - 0.5) - 0.5) / max(fwidth(gridUv), vec2(0.002));
-  float wire = 1.0 - min(min(gLines.x, gLines.y), 1.0);
-  vec3 pass0 = mix(vec3(0.055, 0.068, 0.082), vec3(0.22, 0.74, 0.92), wire * (1.0 - horizonFade * 0.85));
-
-  // Pass 1: Wave Height Heatmap
-  float hNorm = clamp((hC - 0.1) / 1.9, 0.0, 1.0);
-  vec3 pass1 = mix(vec3(0.03, 0.07, 0.14), vec3(0.11, 0.46, 0.62), smoothstep(0.0, 0.58, hNorm));
-  pass1 = mix(pass1, vec3(0.95, 0.72, 0.34), smoothstep(0.56, 0.92, hNorm));
-  pass1 = mix(pass1, vec3(0.98, 0.95, 0.88), smoothstep(0.88, 1.0, hNorm));
-  float iso = abs(fract(hC * 3.5) - 0.5) / max(fwidth(hC * 3.5), 0.015);
-  pass1 += vec3(0.15, 0.25, 0.30) * (1.0 - smoothstep(0.0, 1.2, iso)) * (1.0 - horizonFade);
-
-  // Pass 2: Finite-Difference Normals AOV
-  vec3 nVis = normalize(vec3(N.x * 1.65, N.y, N.z * 1.65));
-  vec3 pass2 = vec3(nVis.x, nVis.z, nVis.y) * 0.5 + 0.5;
-  pass2 = mix(pass2, vec3(0.24, 0.27, 0.42), horizonFade * 0.78);
-
-  // Pass 3: Rough-Sea Fresnel + Sky Reflection
-  float sigma = 0.052 + turb * 0.048 + horizonFade * 0.045;
-  float fres = roughSeaFresnel(NdotV, sigma);
-  vec3 R = reflect(-V, N);
-  R.y = max(R.y, 0.012);
-  vec3 reflCol = sampleLabSky(R, sunDir, moonDir, 0.0);
-
-  vec3 deepBody = mix(vec3(0.012, 0.056, 0.094), vec3(0.008, 0.075, 0.155), daylight);
-  deepBody = mix(deepBody, vec3(0.004, 0.014, 0.036), nightAmt);
-  deepBody = mix(deepBody, vec3(0.014, 0.032, 0.046), uStorm * 0.78);
-  vec3 horizCol = sampleLabSky(normalize(vec3(rd.x, 0.018, rd.z)), sunDir, moonDir, 0.0);
-  vec3 pass3 = acesFilm(mix(mix(deepBody, reflCol * 0.94, fres), horizCol * 0.9, horizonFade * 0.88));
-
-  // Pass 4: Full Beauty (SSS + Cox-Munk Glitter + Bioluminescence + ACES)
-  float sunVis = smoothstep(-0.04, 0.04, sunDir.y) * (1.0 - uStorm * 0.72);
-  float sssMask = pow(clamp(dot(V, -sunDir + N * 0.46), 0.0, 1.0), 3.0) *
-                  smoothstep(0.50, 1.48, hC) * (1.0 - horizonFade * 0.75) * sunVis;
-  vec3 sssGlow = mix(vec3(0.04, 0.46, 0.44), vec3(0.03, 0.48, 0.52), daylight) * sssMask * 1.25;
-
-  float sigma2 = sigma * sigma * (1.0 + horizonFade * 2.2);
-  vec3 glitterCol = vec3(0.0);
-  if (sunVis > 0.01) {
-    vec2 gSun = coxMunkGlitterLobe(N, normalize(V + sunDir), sigma2);
-    glitterCol += mix(vec3(1.75, 0.94, 0.42), vec3(1.55, 1.52, 1.42), daylight) * (gSun.x * 0.12 + gSun.y * 0.22) * sunVis * (1.0 - horizonFade * 0.42);
-  }
-  float moonVis = smoothstep(0.22, 0.78, nightAmt) * (1.0 - uStorm * 0.78);
-  if (moonVis > 0.01) {
-    vec2 gMoon = coxMunkGlitterLobe(N, normalize(V + moonDir), sigma2 * 1.15);
-    glitterCol += vec3(0.75, 0.92, 1.28) * (gMoon.x * 0.14 + gMoon.y * 0.24) * moonVis * (1.0 - horizonFade * 0.4);
-  }
-
-  float slopeMag = length(N.xz);
-  float foamNoise = fbm2(worldPos.xz * 0.55 + vec2(uTime * 0.22, -uTime * 0.28));
-  float foam = smoothstep(mix(0.50, 0.42, uStorm), mix(0.76, 0.68, uStorm), slopeMag * 1.15 + (hC - 1.05) * 0.34 + foamNoise * 0.36) *
-               smoothstep(0.32, 0.74, foamNoise) * detailAtten * mix(0.42, 0.72, uStorm);
-  vec3 foamCol = mix(mix(vec3(0.92, 0.86, 0.78), vec3(0.88, 0.94, 0.98), daylight), vec3(0.26, 0.32, 0.44), nightAmt);
-
-  float bioWave = smoothstep(0.32, 0.68, slopeMag * 1.65 + (hC - 0.85) * 0.55) *
-                  smoothstep(0.38, 0.78, fbm2(worldPos.xz * 0.32 + vec2(-uTime * 0.22, uTime * 0.16)));
-  vec3 bioGlow = vec3(0.06, 0.78, 1.25) * bioWave * uBio * detailAtten * 1.45;
-  vec3 rainSpec = vec3(0.52, 0.62, 0.72) * rainCrest * 0.55;
-
-  vec3 beauty = mix(deepBody + sssGlow, reflCol, fres) + glitterCol + bioGlow + rainSpec;
-  beauty = mix(beauty, foamCol, foam);
-  beauty += vec3(0.65, 0.74, 0.85) * rainStreak;
-  beauty = mix(beauty, horizCol * 0.92, smoothstep(180.0, 960.0, dist));
-  vec3 pass4 = acesFilm(beauty);
-
-  vec3 col = pass0;
-  col = mix(col, pass1, smoothstep(0.0, 1.0, uPassMode));
-  col = mix(col, pass2, smoothstep(1.0, 2.0, uPassMode));
-  col = mix(col, pass3, smoothstep(2.0, 3.0, uPassMode));
-  col = mix(col, pass4, smoothstep(3.0, 4.0, uPassMode));
-
-  fragColor = vec4(col, 1.0);
-}
-`;
 
 interface OceanCanvasProps {
   readonly passMode: number;
@@ -320,7 +16,90 @@ interface OceanCanvasProps {
   readonly label: string;
 }
 
-function OceanWebGlCanvas({
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function mix(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function smoothstep(e0: number, e1: number, x: number): number {
+  const t = clamp01((x - e0) / (e1 - e0));
+  return t * t * (3 - 2 * t);
+}
+
+function sampleWaveHeight(x: number, z: number, t: number, swell: number, wind: number, detail: number): number {
+  const p1 = x * 0.076 + z * 0.032 - t * 0.9;
+  const p2 = -x * 0.048 + z * 0.118 - t * 1.15;
+  const p3 = x * 0.145 + z * 0.132 - t * 1.45;
+  let h =
+    Math.pow(0.5 + 0.5 * Math.sin(p1 + 0.45 * Math.sin(z * 0.05)), 1.65) * 0.92 * swell +
+    Math.pow(0.5 + 0.5 * Math.sin(p2), 1.5) * 0.44 * swell +
+    (0.5 + 0.5 * Math.sin(p3)) * 0.24 * wind;
+  if (detail > 0.02) {
+    const chop =
+      Math.sin(x * 0.46 + z * 0.34 - t * 2.1) * 0.11 +
+      Math.sin(-x * 0.72 + z * 0.61 - t * 2.7) * 0.065;
+    h += chop * wind * detail;
+  }
+  return h;
+}
+
+function aces(x: number): number {
+  const v = Math.max(0, x);
+  return clamp01((v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14));
+}
+
+function skyRgb(
+  upT: number,
+  sunAz: number,
+  sunEl: number,
+  cloud: number,
+  storm: number,
+): [number, number, number] {
+  const day = smoothstep(0.08, 0.34, sunEl);
+  const night = smoothstep(0.01, -0.14, sunEl);
+  const blueHour = smoothstep(-0.14, -0.025, sunEl) * (1 - smoothstep(-0.02, 0.045, sunEl));
+
+  const dayR = mix(mix(0.44, 0.68, sunAz), 0.06, smoothstep(0.02, 0.7, upT));
+  const dayG = mix(mix(0.68, 0.84, sunAz), 0.22, smoothstep(0.02, 0.7, upT));
+  const dayB = mix(mix(0.88, 0.96, sunAz), 0.56, smoothstep(0.02, 0.7, upT));
+
+  const goldR = mix(mix(0.38, 1.32, sunAz), 0.09, smoothstep(0.02, 0.8, upT));
+  const goldG = mix(mix(0.30, 0.60, sunAz), 0.14, smoothstep(0.02, 0.8, upT));
+  const goldB = mix(mix(0.42, 0.26, sunAz), 0.28, smoothstep(0.02, 0.8, upT));
+
+  const bhR = mix(mix(0.16, 0.82, sunAz), 0.022, smoothstep(0.01, 0.7, upT));
+  const bhG = mix(mix(0.26, 0.45, sunAz), 0.085, smoothstep(0.01, 0.7, upT));
+  const bhB = mix(mix(0.50, 0.36, sunAz), 0.30, smoothstep(0.01, 0.7, upT));
+
+  const nightR = mix(0.018, 0.006, smoothstep(0, 0.6, upT));
+  const nightG = mix(0.030, 0.012, smoothstep(0, 0.6, upT));
+  const nightB = mix(0.062, 0.028, smoothstep(0, 0.6, upT));
+
+  const t1 = smoothstep(-0.18, -0.025, sunEl);
+  const t2 = smoothstep(-0.02, 0.065, sunEl);
+  const t3 = smoothstep(0.12, 0.38, sunEl);
+
+  let r = mix(mix(mix(nightR, bhR, t1), goldR, t2), dayR, t3);
+  let g = mix(mix(mix(nightG, bhG, t1), goldG, t2), dayG, t3);
+  let b = mix(mix(mix(nightB, bhB, t1), goldB, t2), dayB, t3);
+
+  r = mix(r, bhR, blueHour * 0.55);
+  g = mix(g, bhG, blueHour * 0.55);
+  b = mix(b, bhB, blueHour * 0.55);
+
+  const overcast = clamp01(storm * 0.85 + cloud * 0.25);
+  const stormL = mix(0.14, 0.05, upT);
+  r = mix(r, stormL * 0.9, overcast * 0.75);
+  g = mix(g, stormL * 1.0, overcast * 0.75);
+  b = mix(b, stormL * 1.18, overcast * 0.75);
+
+  return [r, g, b];
+}
+
+function Ocean2DCanvas({
   passMode,
   sunElevation,
   windStrength,
@@ -332,8 +111,8 @@ function OceanWebGlCanvas({
   label,
 }: OceanCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [webglUnsupported, setWebglUnsupported] = useState(false);
-
+  const renderRef = useRef<(() => void) | null>(null);
+  const simTimeRef = useRef<number>(1.6);
   const paramsRef = useRef({
     passMode,
     sunElevation,
@@ -358,136 +137,215 @@ function OceanWebGlCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let gl: WebGL2RenderingContext | null = null;
-    try {
-      gl = canvas.getContext("webgl2", {
-        alpha: false,
-        antialias: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
-      gl = null;
-    }
-    if (!gl) {
-      setWebglUnsupported(true);
-      return;
-    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-    const compile = (type: number, src: string) => {
-      const sh = gl!.createShader(type)!;
-      gl!.shaderSource(sh, src);
-      gl!.compileShader(sh);
-      if (!gl!.getShaderParameter(sh, gl!.COMPILE_STATUS)) {
-        throw new Error(gl!.getShaderInfoLog(sh) ?? "Shader compile error");
-      }
-      return sh;
-    };
+    const W = 220;
+    const H = 110;
+    canvas.width = W;
+    canvas.height = H;
+    const img = ctx.createImageData(W, H);
+    const data = img.data;
 
-    const vs = compile(gl.VERTEX_SHADER, LAB_VERT_SRC);
-    const fs = compile(gl.FRAGMENT_SHADER, LAB_FRAG_SRC);
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
-
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW,
-    );
-    const loc = gl.getAttribLocation(prog, "aPos");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-    const uRes = gl.getUniformLocation(prog, "uRes");
-    const uTime = gl.getUniformLocation(prog, "uTime");
-    const uPassMode = gl.getUniformLocation(prog, "uPassMode");
-    const uSunElev = gl.getUniformLocation(prog, "uSunElev");
-    const uWind = gl.getUniformLocation(prog, "uWind");
-    const uCloudCover = gl.getUniformLocation(prog, "uCloudCover");
-    const uRain = gl.getUniformLocation(prog, "uRain");
-    const uStorm = gl.getUniformLocation(prog, "uStorm");
-    const uBio = gl.getUniformLocation(prog, "uBio");
-
-    let rafId = 0;
-    let simTime = 1.6;
-    let lastTs = performance.now();
-
-    const draw = (ts: number) => {
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-      lastTs = ts;
+    const renderFrame = () => {
+      const simTime = simTimeRef.current;
       const p = paramsRef.current;
-      if (!p.paused) {
-        simTime += dt;
+      const sunLen = Math.hypot(0.14, p.sunElevation, -0.98);
+      const sunX = 0.14 / sunLen;
+      const sunY = p.sunElevation / sunLen;
+      const sunZ = -0.98 / sunLen;
+      const day = smoothstep(0.08, 0.34, sunY);
+      const night = smoothstep(0.01, -0.14, sunY);
+      const sunVis = smoothstep(-0.04, 0.04, sunY) * (1 - p.storm * 0.72);
+      const swell = 1.06 + p.storm * 0.3;
+      const horizonRow = Math.floor(H * 0.42);
+      const diagSkyDim = mix(0.28, 1.0, smoothstep(2.15, 3.15, p.passMode));
+      const [hSkyR, hSkyG, hSkyB] = skyRgb(0.02, 0.62, sunY, p.cloudCover, p.storm);
+
+      for (let py = 0; py < H; py++) {
+        const v = 1 - py / (H - 1);
+        for (let px = 0; px < W; px++) {
+          const u = px / (W - 1);
+          const idx = (py * W + px) * 4;
+          const sunAz = clamp01(1 - Math.abs(u - 0.54) * 1.4);
+
+          if (py < horizonRow) {
+            const upT = clamp01((horizonRow - py) / horizonRow);
+            let [r, g, b] = skyRgb(upT, sunAz, sunY, p.cloudCover, p.storm);
+            const cloudBand =
+              Math.sin(u * 9 + simTime * 0.12) * 0.5 +
+              Math.cos(u * 17 - upT * 8 + simTime * 0.08) * 0.5;
+            const cloudMask =
+              smoothstep(1 - p.cloudCover * 0.9, 1.05 - p.cloudCover * 0.4, 0.5 + 0.5 * cloudBand) *
+              smoothstep(0.04, 0.25, upT) *
+              (1 - smoothstep(0.65, 1.0, upT));
+            const cloudLit = mix(0.22, 1.2, day + (1 - night) * 0.45) * (1 - p.storm * 0.6);
+            r = mix(r, cloudLit * mix(1.05, 0.95, day), cloudMask * 0.45);
+            g = mix(g, cloudLit * mix(0.75, 0.96, day), cloudMask * 0.45);
+            b = mix(b, cloudLit * mix(0.62, 1.0, day), cloudMask * 0.45);
+
+            const dx = (u - 0.54) * 2.0;
+            const dy = upT - Math.max(0.04, sunY * 1.35);
+            const d2 = dx * dx + dy * dy;
+            if (sunVis > 0.01) {
+              const halo = Math.exp(-d2 * 18) * 0.55 * sunVis;
+              const disk = d2 < 0.0022 ? 1.8 * sunVis : 0;
+              r += halo * 1.35 + disk * 1.9;
+              g += halo * mix(0.68, 1.12, day) + disk * 1.65;
+              b += halo * mix(0.32, 1.02, day) + disk * 1.25;
+            }
+            data[idx] = Math.round(aces(r * diagSkyDim) * 255);
+            data[idx + 1] = Math.round(aces(g * diagSkyDim) * 255);
+            data[idx + 2] = Math.round(aces(b * diagSkyDim) * 255);
+            data[idx + 3] = 255;
+            continue;
+          }
+
+          const depthT = (py - horizonRow + 0.5) / (H - horizonRow);
+          const dist = Math.min(920, 10.8 / (0.012 + depthT * 0.42));
+          const worldX = (u - 0.5) * dist * 1.45;
+          const worldZ = -dist;
+          const detail = 1 - smoothstep(65, 760, dist);
+          const eps = mix(0.28, 2.6, smoothstep(48, 640, dist));
+
+          const hC = sampleWaveHeight(worldX, worldZ, simTime, swell, p.windStrength, detail);
+          const hX = sampleWaveHeight(worldX + eps, worldZ, simTime, swell, p.windStrength, detail);
+          const hZ = sampleWaveHeight(worldX, worldZ + eps, simTime, swell, p.windStrength, detail);
+
+          const nxRaw = hC - hX;
+          const nyRaw = eps * 0.82;
+          const nzRaw = hC - hZ;
+          const nLen = Math.hypot(nxRaw, nyRaw, nzRaw) || 1;
+          const nx = nxRaw / nLen;
+          const ny = nyRaw / nLen;
+          const nz = nzRaw / nLen;
+
+          const horizonFade = smoothstep(140, 920, dist);
+          const vx = -worldX;
+          const vy = 10.8;
+          const vz = -worldZ;
+          const vLen = Math.hypot(vx, vy, vz) || 1;
+          const vdx = vx / vLen;
+          const vdy = vy / vLen;
+          const vdz = vz / vLen;
+          const ndv = Math.max(0.001, nx * vdx + ny * vdy + nz * vdz);
+
+          // Pass 0: Grid
+          const gx = Math.abs(((worldX * 0.14) % 1 + 1.5) % 1 - 0.5);
+          const gz = Math.abs(((worldZ * 0.14) % 1 + 1.5) % 1 - 0.5);
+          const wire = (gx < 0.06 || gz < 0.06 ? 1 : 0) * (1 - horizonFade * 0.85);
+          const p0r = mix(0.055, 0.22, wire);
+          const p0g = mix(0.068, 0.74, wire);
+          const p0b = mix(0.082, 0.92, wire);
+
+          // Pass 1: Height heatmap
+          const hNorm = clamp01((hC - 0.1) / 1.9);
+          const contour = Math.abs(((hC * 3.5) % 1 + 1.5) % 1 - 0.5) < 0.04 ? (1 - horizonFade) * 0.2 : 0;
+          const p1r = mix(mix(0.03, 0.11, smoothstep(0, 0.58, hNorm)), 0.95, smoothstep(0.56, 0.92, hNorm)) + contour;
+          const p1g = mix(mix(0.07, 0.46, smoothstep(0, 0.58, hNorm)), 0.74, smoothstep(0.56, 0.92, hNorm)) + contour;
+          const p1b = mix(mix(0.14, 0.62, smoothstep(0, 0.58, hNorm)), 0.36, smoothstep(0.56, 0.92, hNorm)) + contour;
+
+          // Pass 2: Normals AOV
+          const p2r = mix(clamp01(nx * 0.8 + 0.5), 0.24, horizonFade * 0.78);
+          const p2g = mix(clamp01(nz * 0.8 + 0.5), 0.27, horizonFade * 0.78);
+          const p2b = mix(clamp01(ny * 0.5 + 0.5), 0.42, horizonFade * 0.78);
+
+          // Pass 3: Rough-sea Fresnel + Sky reflection
+          const sigma = 0.052 + p.windStrength * 0.048 + horizonFade * 0.045;
+          const elevDeg = Math.asin(clamp01(ndv)) * (180 / Math.PI);
+          const fres = waterReflectance(elevDeg, sigma);
+          const [refR, refG, refB] = skyRgb(clamp01(ny * 0.3 + 0.06), sunAz, sunY, p.cloudCover, p.storm);
+          const bodyR = mix(mix(0.012, 0.008, day), 0.004, night);
+          const bodyG = mix(mix(0.056, 0.075, day), 0.014, night);
+          const bodyB = mix(mix(0.094, 0.155, day), 0.036, night);
+          const p3r = aces(mix(mix(bodyR, refR * 0.94, fres), hSkyR * 0.9, horizonFade * 0.88));
+          const p3g = aces(mix(mix(bodyG, refG * 0.94, fres), hSkyG * 0.9, horizonFade * 0.88));
+          const p3b = aces(mix(mix(bodyB, refB * 0.94, fres), hSkyB * 0.9, horizonFade * 0.88));
+
+          // Pass 4: Beauty (SSS + glint + foam + bioluminescence)
+          const hx = vdx + sunX;
+          const hy = vdy + sunY;
+          const hz = vdz + sunZ;
+          const hLen = Math.hypot(hx, hy, hz) || 1;
+          const ndh = Math.max(0, (nx * hx + ny * hy + nz * hz) / hLen);
+          const glint = Math.pow(ndh, Math.max(12, 95 - p.windStrength * 40)) * sunVis * (1 - horizonFade * 0.4);
+          const slopeMag = Math.hypot(nx, nz);
+          const foam = smoothstep(0.32, 0.62, slopeMag + (hC - 1.05) * 0.3) * detail * mix(0.35, 0.68, p.storm);
+          const bio = smoothstep(0.28, 0.58, slopeMag * 1.4 + (hC - 0.85) * 0.5) * p.bioluminescence * detail;
+          const rainSpec = p.rain > 0.05 && ((px * 13 + py * 29 + Math.floor(simTime * 20)) % 47 === 0) ? p.rain * 0.25 : 0;
+
+          let bR = mix(bodyR, refR, fres) + glint * mix(1.75, 1.55, day) + bio * 0.06 + rainSpec;
+          let bG = mix(bodyG, refG, fres) + glint * mix(0.95, 1.52, day) + bio * 0.78 + rainSpec;
+          let bB = mix(bodyB, refB, fres) + glint * mix(0.42, 1.42, day) + bio * 1.25 + rainSpec;
+          const foamC = mix(mix(0.88, 0.92, day), 0.3, night);
+          bR = mix(mix(bR, foamC, foam), hSkyR * 0.92, horizonFade * 0.9);
+          bG = mix(mix(bG, foamC, foam), hSkyG * 0.92, horizonFade * 0.9);
+          bB = mix(mix(bB, foamC, foam), hSkyB * 0.92, horizonFade * 0.9);
+          const p4r = aces(bR);
+          const p4g = aces(bG);
+          const p4b = aces(bB);
+
+          let r = p0r;
+          let g = p0g;
+          let b = p0b;
+          const m1 = smoothstep(0, 1, p.passMode);
+          const m2 = smoothstep(1, 2, p.passMode);
+          const m3 = smoothstep(2, 3, p.passMode);
+          const m4 = smoothstep(3, 4, p.passMode);
+          r = mix(mix(mix(mix(r, p1r, m1), p2r, m2), p3r, m3), p4r, m4);
+          g = mix(mix(mix(mix(g, p1g, m1), p2g, m2), p3g, m3), p4g, m4);
+          b = mix(mix(mix(mix(b, p1b, m1), p2b, m2), p3b, m3), p4b, m4);
+
+          data[idx] = Math.round(clamp01(r) * 255);
+          data[idx + 1] = Math.round(clamp01(g) * 255);
+          data[idx + 2] = Math.round(clamp01(b) * 255);
+          data[idx + 3] = 255;
+        }
       }
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(320, Math.round(canvas.clientWidth * dpr));
-      const h = Math.max(180, Math.round(canvas.clientHeight * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-
-      gl!.viewport(0, 0, w, h);
-      gl!.useProgram(prog);
-      gl!.uniform2f(uRes, w, h);
-      gl!.uniform1f(uTime, simTime);
-      gl!.uniform1f(uPassMode, p.passMode);
-      gl!.uniform1f(uSunElev, p.sunElevation);
-      gl!.uniform1f(uWind, p.windStrength);
-      gl!.uniform1f(uCloudCover, p.cloudCover);
-      gl!.uniform1f(uRain, p.rain);
-      gl!.uniform1f(uStorm, p.storm);
-      gl!.uniform1f(uBio, p.bioluminescence);
-      gl!.drawArrays(gl!.TRIANGLES, 0, 6);
-
-      rafId = window.requestAnimationFrame(draw);
+      ctx.putImageData(img, 0, 0);
     };
 
-    rafId = window.requestAnimationFrame(draw);
+    renderRef.current = renderFrame;
+    renderFrame();
     return () => {
-      window.cancelAnimationFrame(rafId);
-      gl?.deleteBuffer(buf);
-      gl?.deleteVertexArray(vao);
-      gl?.deleteProgram(prog);
+      renderRef.current = null;
     };
   }, []);
 
-  if (webglUnsupported) {
-    return (
-      <div
-        role="img"
-        data-type="reading"
-        aria-label={label}
-        style={{
-          height: 280,
-          borderRadius: 10,
-          border: "1px solid var(--rule)",
-          background: "#121824",
-          color: "#f2f2f0",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 20,
-          fontSize: 13,
-          textAlign: "center",
-        }}
-      >
-        This view needs WebGL 2. The wave and reflection plots below work without it.
-      </div>
-    );
-  }
+  // Always repaint on any control or preset change, including when paused or under reduced motion.
+  useEffect(() => {
+    renderRef.current?.();
+  }, [passMode, sunElevation, windStrength, cloudCover, rain, storm, bioluminescence, paused]);
+
+  // Run the animation loop only when actively playing and motion is permitted.
+  useEffect(() => {
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (paused || reducedMotion) return;
+
+    let rafId = 0;
+    let lastTs = performance.now();
+    let lastDraw = 0;
+    const tick = (ts: number) => {
+      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
+      simTimeRef.current += dt;
+      if (ts - lastDraw >= 45) {
+        lastDraw = ts;
+        renderRef.current?.();
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [paused]);
 
   return (
     <canvas
       ref={canvasRef}
+      role="img"
       aria-label={label}
       style={{
         width: "100%",
@@ -602,7 +460,7 @@ function pillStyle(active: boolean): React.CSSProperties {
 }
 
 /**
- * Lab 1: Live Diurnal & Weather Seascape Explorer (WebGL 2 powered by @vaportown/seascape GLSL)
+ * Lab 1: Live Diurnal & Weather Ocean Explorer (2D Canvas, zero WebGL)
  */
 export function DiurnalOceanLab() {
   const [presetId, setPresetId] = useState<string>("blue-hour");
@@ -661,7 +519,7 @@ export function DiurnalOceanLab() {
         })}
       </div>
 
-      <OceanWebGlCanvas
+      <Ocean2DCanvas
         passMode={4}
         sunElevation={sunElevation}
         windStrength={windStrength}
@@ -670,7 +528,7 @@ export function DiurnalOceanLab() {
         storm={storm}
         bioluminescence={bioluminescence}
         paused={paused}
-        label="WebGL 2 ocean with adjustable sun, wind, clouds, and rain"
+        label="2D Canvas ocean with adjustable sun, wind, clouds, and rain"
       />
 
       <div
@@ -759,7 +617,7 @@ const PASS_DESCRIPTIONS: readonly {
     mode: 0,
     label: "0 · Grid",
     summary:
-      "Below the horizon, the shader draws a grid on the estimated water surface. Watch how the lines converge in the distance.",
+      "Below the horizon, the view draws a grid on the estimated water surface. Watch how the lines converge in the distance.",
   },
   {
     mode: 1,
@@ -788,7 +646,7 @@ const PASS_DESCRIPTIONS: readonly {
 ];
 
 /**
- * Lab 2: Interactive Five diagnostic views of one shader
+ * Lab 2: Interactive Five diagnostic views of one wave model (2D Canvas, zero WebGL)
  */
 export function OceanPipelineLab() {
   const [passMode, setPassMode] = useState<number>(2);
@@ -834,7 +692,7 @@ export function OceanPipelineLab() {
         })}
       </div>
 
-      <OceanWebGlCanvas
+      <Ocean2DCanvas
         passMode={passMode}
         sunElevation={0.072}
         windStrength={0.96}
@@ -843,7 +701,7 @@ export function OceanPipelineLab() {
         storm={0}
         bioluminescence={0}
         paused={paused}
-        label={`Water shader view ${activePass.label}`}
+        label={`Water surface diagnostic view ${activePass.label}`}
       />
 
       <div
@@ -886,11 +744,6 @@ export function WaveOctavesLab() {
   const [enableWind, setEnableWind] = useState(true);
   const [enableChop, setEnableChop] = useState(true);
   const [distanceM, setDistanceM] = useState(80);
-
-  const smoothstep = (e0: number, e1: number, x: number) => {
-    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-    return t * t * (3 - 2 * t);
-  };
 
   const detailAtten = 1 - smoothstep(65, 760, distanceM);
   const adaptiveEps = 0.28 + (2.6 - 0.28) * smoothstep(48, 640, distanceM);
@@ -945,7 +798,7 @@ export function WaveOctavesLab() {
             Separate the waves
           </strong>
           <span data-type="reading" style={{ fontSize: 12, color: "var(--muted)" }}>
-            This sketch adds sine waves in one dimension. It uses the shader’s distance controls and simpler waves.
+            This sketch adds sine waves in one dimension. It uses the wave model’s distance controls and simpler waves.
           </span>
         </div>
       </div>
@@ -1033,7 +886,7 @@ export function FresnelLab() {
         The angle runs from 0° along the surface to 90° looking down. Both curves use the same 0 to 100% scale.
       </p>
       <svg viewBox="0 0 600 204" role="img"
-        aria-label="Reflection from the shader’s smooth and rough water models by viewing angle"
+        aria-label="Reflection from the smooth and rough water models by viewing angle"
         style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--vb-tint-neutral)" }}>
         {[10, 100, 190].map(h => <line key={h} x1="12" x2="588" y1={h} y2={h} stroke="var(--rule)" />)}
         <path d={curve(0)} fill="none" stroke="currentColor" strokeDasharray="8 6" strokeWidth="2.5" />

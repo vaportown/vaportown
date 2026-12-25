@@ -82,9 +82,10 @@
       "/account",
       "/device",
       "/town",
+      "/npc",
+      "/npc/*",
       "/world",
-      "/world/",
-      "/world/index.html",
+      "/world/*",
       "/lab",
       "/lab/*"
     ]

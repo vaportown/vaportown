@@ -411,7 +411,6 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/device",
       "/lab",
       "/lab/icons",
-      "/lab/ripple",
       "/lab/sessions",
     ]) {
       const htmlPath = path.join(DIST_CLIENT_DIR, privateRoute.slice(1), "index.html");

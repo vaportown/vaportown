@@ -20,7 +20,7 @@ export const POST_REALTIME_OCEAN_SIMULATION = essay(REALTIME_OCEAN_SIMULATION_AR
       anchor: "Pausing holds the shader’s clock. It keeps drawing the frame when you change a setting.",
       text: "Changing wind while paused changes the phase of the waves at the same instant. Changing the sun leaves the wave equations alone.",
     },
-    body: `In the WebGL 2 view below, choose **Golden hour** and press **Pause**. Find a bright spot in the lower half of the view. Move **Sun height** upward while keeping the wind fixed. The pattern of crests stays in place. The highlights change.
+    body: `In the 2D canvas view below, choose **Golden hour** and press **Pause**. Find a bright spot in the lower half of the view. Move **Sun height** upward while keeping the wind fixed. The pattern of crests stays in place. The highlights change.
 
 For a second experiment, leave the sun alone and raise **Wind and chop**. That changes the height function and the way the surface spreads its reflections. The bright spots move for a different reason.
 
@@ -67,7 +67,7 @@ Pause this second view, select **Height**, and find a gold crest. Select **Norma
       anchor: "The sketch exaggerates height and uses a one-dimensional sum of sines to make the components visible.",
       text: "The shader uses two horizontal coordinates, several directions, and noise for the shortest waves. The sketch shares its distance settings.",
     },
-    body: `A traveling sine wave needs a direction, a spacing, and a speed. In this [height function](https://github.com/vaportown/vaportown/blob/main/packages/seascape/src/water-foundation.ts), the leading term advances by 0.076 radians per unit along its direction before a sideways variation bends the crest. A complete turn takes about 83 units. The next two components take about 49 and 27.
+    body: `A traveling sine wave needs a direction, a spacing, and a speed. In this [height function](https://github.com/vaportown/vaportown/blob/main/apps/web/src/components/blog/OceanTutorialLabs.tsx), the leading term advances by 0.076 radians per unit along its direction before a sideways variation bends the crest. A complete turn takes about 83 units. The next two components take about 49 and 27.
 
 To sharpen the crest, the code shifts the sine into the range from zero to one and raises it to a power. Try \`0.5 ** 1.65\` in a browser console. A point halfway up the original wave drops to about 0.32. The top stays at one. The shoulders fall away and leave a narrower crest.
 
@@ -111,12 +111,12 @@ The long swell remains. This is a choice about which details survive at a distan
   },
   {
     id: "seascape-package",
-    label: "When to use WebGL 2 or WebGPU",
+    label: "Explicit waves vs. spectral FFT",
     body: `A few explicit waves are convenient when you want to change one coefficient and see the result. [GPU Gems](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models) walks through this approach from a different starting point, displacing geometry and adding smaller waves for surface detail.
 
-For a larger range of wavelengths, a renderer can describe energy across frequencies and use an inverse fast Fourier transform to recover waves on a grid. The [WebGPU renderer](https://github.com/vaportown/vaportown/blob/main/packages/seascape/src/webgpu-metal-ocean.ts) computes three scales with horizontal and vertical dispatches. It also computes the clouds separately and feeds those results into the scene.
+For a larger range of wavelengths, a renderer can describe energy across frequencies and use an inverse fast Fourier transform to recover waves on a grid across multiple cascades.
 
-The algorithm and the graphics API are separate choices. The package also has a [WebGL 2 implementation of a spectral ocean](https://github.com/vaportown/vaportown/blob/main/packages/seascape/src/ocean-fft-gpu.ts). The two canvases in this article use WebGL 2 and explicit waves so you can inspect the math in one shader.
+The algorithm and the drawing API are separate choices. The two interactive views in this article evaluate explicit waves on a 2D canvas so you can inspect the math directly in [OceanTutorialLabs.tsx](https://github.com/vaportown/vaportown/blob/main/apps/web/src/components/blog/OceanTutorialLabs.tsx) without needing WebGL or a GPU.
 
 Neither approach in this demonstration predicts how water breaks against a particular shore. For the broken strip of sunlight, the important part is much smaller. Two neighboring patches on the same crest can face different pieces of sky.`,
   },

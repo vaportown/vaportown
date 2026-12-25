@@ -6,7 +6,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import fc from "fast-check";
-import { REFLECTIONS } from "../../apps/web/src/lib/sea-glints.ts";
 import { VAPOR_THEMES } from "../../apps/web/src/lib/vapor-diagrams/tokens.ts";
 import {
   THEME_CONTRAST_PRESETS,
@@ -20,19 +19,6 @@ import {
   rgbEuclideanDelta,
   wcagContrastRatio,
 } from "../../apps/web/src/lib/theme-contrast.ts";
-import {
-  SEASCAPE_BACKDROP_MAX_ALPHA,
-  SEASCAPE_BACKDROP_TINT_RGB,
-  advanceSeascapeWaveSignal,
-  classifyWaveSurface,
-  computeSeascapeWavePace,
-  computeWaveSlice,
-  createDefaultSeascapeWaveSignal,
-  normalizeSeascapeFrame,
-  publishSeascapeSceneFrame,
-  subscribeSeascapeWaveSignal,
-  type WaveSurfaceKind,
-} from "../../apps/web/src/lib/seascape-wave-bus.ts";
 
 type Rgb = readonly [number, number, number];
 type Rgba = readonly [number, number, number, number];
@@ -369,11 +355,11 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     assert.ok(generated.includes("tokyo-night"));
   });
 
-  it("keeps inks and hover text at 4.5:1 or better over water, glints, and wakes on every theme", () => {
+  it("keeps inks and hover text at 4.5:1 or better on every theme surface", () => {
     const baseVars = parseBlockVars(FOUNDATION_CSS, ":root[data-theme]");
     const semanticTokens = ["--accent", "--ok", "--warn", "--err", "--code-ink-on-light"] as const;
     const surfaces: readonly {
-      kind: WaveSurfaceKind;
+      kind: string;
       bgToken: string;
       primToken: string;
       mutedToken: string;
@@ -396,249 +382,31 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
             };
 
       for (const polarity of polarities) {
-        const trough = SEASCAPE_BACKDROP_TINT_RGB[polarity];
-        const { sky, sun } = REFLECTIONS[polarity];
         for (const surface of surfaces) {
           const color = (token: string): Rgb => {
             const [r, g, b] = resolveColor(`var(${token})`, paletteVars, polarity);
             return [r, g, b];
           };
           const base = color(surface.bgToken);
-          const alpha = SEASCAPE_BACKDROP_MAX_ALPHA[surface.kind][polarity];
           const prim = color(surface.primToken);
           const hover = surface.kind === "black" ? 0.095 : surface.kind === "paper" ? 0.085 : 0.09;
-          const endpoints = {
-            clear: base,
-            trough: compositeOver([...trough, alpha], base),
-            sky: compositeOver([...sky, alpha], base),
-            sun: compositeOver([...sun, alpha], base),
-            ...(polarity === "light" ? { glare: compositeOver([255, 255, 255, alpha], base) } : {}),
-          };
-          for (const [name, background] of Object.entries(endpoints)) {
-            const check = (token: string, bg: Rgb, label: string) => {
-              const fg = color(token);
-              const bound = contrastBound(bg, polarity);
-              const ratio = wcagContrastRatio(fg, bound);
-              assert.ok(
-                (polarity === "dark" ? luminance(fg) > luminance(bound) : luminance(fg) < luminance(bound)) &&
-                  ratio >= 4.5,
-                `${palette}/${polarity} ${surface.kind} ${token} over ${name}${label} = ${ratio.toFixed(3)}:1`,
-              );
-            };
-            for (const token of [surface.primToken, surface.mutedToken, ...semanticTokens]) {
-              check(token, background, "");
-            }
-            check(surface.mutedToken, compositeOver([...prim, hover], background), " with --surface-hover");
-          }
-
-          if (polarity === "light" && palette === "paper") {
-            const delta = rgbEuclideanDelta(base, endpoints.trough);
+          const check = (token: string, bg: Rgb, label: string) => {
+            const fg = color(token);
+            const bound = contrastBound(bg, polarity);
+            const ratio = wcagContrastRatio(fg, bound);
             assert.ok(
-              delta >= 15,
-              `${palette}/light ${surface.kind} wave trough delta = ${delta.toFixed(1)} (< 15 visibility floor)`,
+              (polarity === "dark" ? luminance(fg) > luminance(bound) : luminance(fg) < luminance(bound)) &&
+                ratio >= 4.5,
+              `${palette}/${polarity} ${surface.kind} ${token} over base${label} = ${ratio.toFixed(3)}:1`,
             );
+          };
+          for (const token of [surface.primToken, surface.mutedToken, ...semanticTokens]) {
+            check(token, base, "");
           }
+          check(surface.mutedToken, compositeOver([...prim, hover], base), " with --surface-hover");
         }
       }
     }
-  });
-
-  it("classifies all site surface kinds and bounds viewport wave slices for arbitrary panel geometries", () => {
-    const classListOf = (...tokens: string[]) => ({
-      contains: (t: string) => tokens.includes(t),
-    });
-
-    assert.equal(classifyWaveSurface(classListOf("panel", "t-dark", "hero-panel")), "hero");
-    assert.equal(classifyWaveSurface(classListOf("sl-footer-bar"), true), "footer");
-    assert.equal(classifyWaveSurface(classListOf("sl-footer-bar"), false), "black");
-    assert.equal(classifyWaveSurface(classListOf("panel", "t-paper", "vb-page")), "paper");
-    assert.equal(classifyWaveSurface(classListOf("panel", "t-light")), "light");
-    assert.equal(classifyWaveSurface(classListOf("panel", "t-black", "nav-panel")), "black");
-    assert.equal(classifyWaveSurface(classListOf("panel", "t-dark")), "dark");
-
-    fc.assert(
-      fc.property(
-        fc.double({ min: -25000, max: 25000, noNaN: true }),
-        fc.double({ min: -400, max: 2000, noNaN: true }),
-        fc.double({ min: 1, max: 2400, noNaN: true }),
-        fc.double({ min: 1, max: 24000, noNaN: true }),
-        fc.integer({ min: 320, max: 2560 }),
-        fc.integer({ min: 480, max: 1600 }),
-        fc.integer({ min: 0, max: 240 }),
-        (top, left, width, height, vpW, vpH, overscan) => {
-          const glW = Math.min(960, Math.max(128, Math.round(vpW * 0.68)));
-          const glH = Math.min(680, Math.max(128, Math.round((vpH + 2 * overscan) * 0.68)));
-          const slice = computeWaveSlice({ left, top, width, height }, vpW, vpH, glW, glH, overscan);
-          const visTop = Math.max(top, -overscan);
-          const visBottom = Math.min(top + height, vpH + overscan);
-          const outside =
-            visBottom <= visTop ||
-            left + width <= 0 ||
-            left >= vpW;
-          if (outside) {
-            assert.equal(slice, null);
-            return;
-          }
-          if (slice === null) {
-            // Sub-pixel edge sliver (< 2px) that floors to 0 after integer pixel snapping.
-            assert.ok(visBottom - visTop < 2);
-            return;
-          }
-          assert.ok(slice.sliceTopPx >= 0 && slice.sliceTopPx <= height + 1e-6);
-          assert.ok(slice.sliceHeightPx > 0 && slice.sliceHeightPx <= vpH + 2 * overscan + 1e-6);
-          assert.ok(slice.sliceTopPx + slice.sliceHeightPx <= height + 1e-6);
-          assert.ok(slice.sx >= 0 && slice.sx <= glW);
-          assert.ok(slice.sy >= 0 && slice.sy <= glH);
-          assert.ok(slice.sx + slice.sw <= glW + 1e-6);
-          assert.ok(slice.sy + slice.sh <= glH + 1e-6);
-          assert.ok(slice.dxRatio >= 0 && slice.dwRatio > 0 && slice.dxRatio + slice.dwRatio <= 1 + 1e-6);
-          if (top >= -overscan && top + height <= vpH + overscan) {
-            assert.equal(slice.coversFullHeight, true);
-          }
-        },
-      ),
-      { numRuns: 200 },
-    );
-
-    // Scroll-lock invariance: for any panel at (docTop, height) and any two scroll positions
-    // where a document point docY lies inside both slices, the document Y sampled from the
-    // viewport wave buffer must equal docY exactly (zero viewport-fixed parallax drift).
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: 12000 }),
-        fc.integer({ min: 80, max: 18000 }),
-        fc.integer({ min: 0, max: 12000 }),
-        fc.integer({ min: 0, max: 12000 }),
-        fc.integer({ min: 480, max: 1440 }),
-        (docTop, height, scrollA, scrollB, vpH) => {
-          const vpW = 1440;
-          const overscan = 180;
-          const winH = vpH + 2 * overscan;
-          const glW = 960;
-          const glH = Math.min(680, Math.round(winH * 0.68));
-          const sliceA = computeWaveSlice(
-            { left: 10, top: docTop - scrollA, width: vpW - 20, height },
-            vpW,
-            vpH,
-            glW,
-            glH,
-            overscan,
-          );
-          const sliceB = computeWaveSlice(
-            { left: 10, top: docTop - scrollB, width: vpW - 20, height },
-            vpW,
-            vpH,
-            glW,
-            glH,
-            overscan,
-          );
-          if (!sliceA || !sliceB) return;
-
-          const overlapTop = Math.max(docTop + sliceA.sliceTopPx, docTop + sliceB.sliceTopPx);
-          const overlapBot = Math.min(
-            docTop + sliceA.sliceTopPx + sliceA.sliceHeightPx,
-            docTop + sliceB.sliceTopPx + sliceB.sliceHeightPx,
-          );
-          if (overlapBot - overlapTop < 2) return;
-
-          const sampleDocY = (overlapTop + overlapBot) * 0.5;
-          const sampledAt = (slice: NonNullable<typeof sliceA>, scroll: number) => {
-            const frac = (sampleDocY - (docTop + slice.sliceTopPx)) / slice.sliceHeightPx;
-            const bufY = slice.sy + frac * slice.sh;
-            const vUvY = 1 - bufY / glH;
-            const vpY = (1 - vUvY) * winH - overscan;
-            return vpY + scroll;
-          };
-
-          const docYA = sampledAt(sliceA, scrollA);
-          const docYB = sampledAt(sliceB, scrollB);
-          assert.ok(Math.abs(docYA - sampleDocY) < 1e-6, `scrollA drift: ${docYA} vs ${sampleDocY}`);
-          assert.ok(Math.abs(docYB - sampleDocY) < 1e-6, `scrollB drift: ${docYB} vs ${sampleDocY}`);
-        },
-      ),
-      { numRuns: 200 },
-    );
-  });
-
-  it("clamps and phase-locks Seascape wave bus signals under arbitrary scene frames", () => {
-    fc.assert(
-      fc.property(
-        fc.double({ min: -100, max: 10000, noNaN: true }),
-        fc.double({ min: -10, max: 60, noNaN: true }),
-        fc.double({ min: -720, max: 720, noNaN: true }),
-        fc.double({ min: -2, max: 5, noNaN: true }),
-        fc.double({ min: -2, max: 5, noNaN: true }),
-        fc.double({ min: -1, max: 2, noNaN: true }),
-        fc.double({ min: -60, max: 60, noNaN: true }),
-        fc.double({ min: -10, max: 50, noNaN: true }),
-        (simTimeSec, windSpeedMps, windDirectionDeg, swell, turbulence, rainAmount, yaw, pitch) => {
-          const sig = normalizeSeascapeFrame({
-            simTimeSec,
-            windSpeedMps,
-            windDirectionDeg,
-            swell,
-            turbulence,
-            choppiness: swell,
-            rainAmount,
-            cloudCoverage: rainAmount,
-            sunElevationDeg: pitch,
-            sunAzimuthRad: 0.4,
-            nightFactor: rainAmount,
-            cameraYawDeg: yaw,
-            cameraPitchDeg: pitch,
-            nowMs: 1000,
-          });
-          assert.equal(sig.drivenByScene, true);
-          assert.ok(sig.windSpeedMps >= 0.8 && sig.windSpeedMps <= 26);
-          assert.ok(sig.swell >= 0.18 && sig.swell <= 2.2);
-          assert.ok(sig.turbulence >= 0.1 && sig.turbulence <= 2.0);
-          assert.ok(sig.rainAmount >= 0 && sig.rainAmount <= 1);
-          assert.ok(Math.abs(Math.hypot(sig.windDirX, sig.windDirZ) - 1) < 1e-9);
-          assert.ok(sig.cameraYawDeg >= -35 && sig.cameraYawDeg <= 35);
-          assert.ok(sig.cameraPitchDeg >= 2 && sig.cameraPitchDeg <= 32);
-
-          // While 3D scene is fresh, clock stays phase-locked to scene frame
-          const locked = advanceSeascapeWaveSignal(sig, 16, 1050);
-          assert.equal(locked.simTimeSec, sig.simTimeSec);
-
-          // Once 3D scene is paused off-screen, clock advances monotonically at wavePace
-          const stepped = advanceSeascapeWaveSignal(sig, 20, 1500);
-          const expected = sig.simTimeSec + 0.02 * computeSeascapeWavePace(sig.windSpeedMps);
-          assert.ok(Math.abs(stepped.simTimeSec - expected) < 1e-12);
-        },
-      ),
-      { numRuns: 100 },
-    );
-
-    const def = createDefaultSeascapeWaveSignal(new Date("2026-06-15T12:00:00Z"));
-    assert.equal(def.drivenByScene, false);
-    assert.ok(Number.isFinite(def.sunElevationDeg));
-
-    let notified = 0;
-    const unsub = subscribeSeascapeWaveSignal(() => {
-      notified += 1;
-    });
-    publishSeascapeSceneFrame(
-      {
-        simTimeSec: 12.5,
-        windSpeedMps: 14.2,
-        windDirectionDeg: 210,
-        swell: 1.6,
-        turbulence: 1.4,
-        choppiness: 1.3,
-        rainAmount: 0.7,
-        cloudCoverage: 0.85,
-        sunElevationDeg: -8,
-        sunAzimuthRad: 1.2,
-        nightFactor: 0.8,
-        cameraYawDeg: 14,
-        cameraPitchDeg: 12,
-        revision: 99,
-      },
-      true,
-    );
-    unsub();
-    assert.equal(notified, 1);
   });
 });
 

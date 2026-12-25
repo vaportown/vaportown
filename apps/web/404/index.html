@@ -5,14 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>404 · Page not found | Vapor</title>
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/styles/vapor-foundation.css?v=2ebc3810d1bd" />
     <link rel="stylesheet" href="/src/styles/not-found.css" />
   </head>
   <body>
     <main class="not-found-page">
-      <div class="not-found-ocean"></div>
-      <h1 class="not-found-heading"><span>404</span> Page not found</h1>
-      <a class="not-found-home" href="/">Vapor home</a>
+      <div class="not-found-card">
+        <p class="not-found-code" aria-hidden="true">404</p>
+        <h1 class="not-found-heading"><span>404</span> Page not found</h1>
+        <p class="not-found-lead" data-type="reading">
+          This address has moved or does not exist on vapor.town.
+        </p>
+        <nav class="not-found-actions" aria-label="Recovery links">
+          <a class="not-found-home" href="/">Vapor home</a>
+          <a class="not-found-link" href="/docs/getting-started">Docs</a>
+          <a class="not-found-link" href="/download">Download</a>
+          <a class="not-found-link" href="/directory">Directory</a>
+        </nav>
+      </div>
     </main>
     <script type="module" src="/src/not-found.ts"></script>
   </body>

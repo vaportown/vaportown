@@ -100,7 +100,7 @@ test("inline React styles leave the family to the semantic role", () => {
     "apps/web/src/components/vocab/SurfaceExamples.tsx",
   ]);
   const paths = files("apps/web/src/**/*.tsx", "packages/*/src/**/*.tsx");
-  assert.ok(paths.includes("packages/mockups/src/stages/StageWebGL.tsx"));
+  assert.ok(paths.includes("packages/mockups/src/surfaces/RexWindow.tsx"));
   assert.deepEqual(paths.filter(path => !demonstrations.has(path) &&
     /\bfont(?:Family)?\s*:\s*["'\x60]/.test(read(path).toString())), []);
 });

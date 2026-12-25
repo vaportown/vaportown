@@ -2,7 +2,6 @@
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
 /* spec[impl ui.design.site-and-app] */
-:is(.vt-directory, .vt-tool-header, .vt-tool-content) > .seascape-wave-backdrop { opacity: .14; }
 .vt-directory, .vt-tool-header {
   padding-top: clamp(10px, 2.5vw, 34px);
 }

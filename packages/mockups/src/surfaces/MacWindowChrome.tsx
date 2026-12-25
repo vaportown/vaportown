@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { memo, useEffect, useRef } from "react";
-import { COASTAL_TIME } from "../coastal-story.js";
 import { drawMacMenuBar, drawMacWindowButtons, MAC_SYSTEM_FONT } from "../macos-chrome.js";
 import "../styles/mac-window.css";
+
+const DEFAULT_MENU_TIME = "4:37";
 
 type Paint = (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
 
@@ -50,7 +51,7 @@ export const MacMenuBar = memo(function MacMenuBar({ app = "Rex", status, active
   return <ChromeStrip className="sl-menubar" paint={(ctx, width, height) => {
     drawMacMenuBar(ctx, {
       width, height, app, dark: true, activeVapor,
-      clock: time ? `${time.day}  ${time.clock}` : `Fri Dec 4  ${COASTAL_TIME} PM`, compactClock: time?.clock ?? `${COASTAL_TIME} PM`,
+      clock: time ? `${time.day}  ${time.clock}` : `Fri Dec 4  ${DEFAULT_MENU_TIME} PM`, compactClock: time?.clock ?? `${DEFAULT_MENU_TIME} PM`,
       ...(status ? { statusText: status } : {}),
     });
   }} />;

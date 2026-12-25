@@ -14,26 +14,11 @@
     },
     "./rex-titlebar": "./src/surfaces/RexTitlebar.tsx",
     "./mac-window": "./src/surfaces/MacWindowChrome.tsx",
-    "./macos-artwork": "./src/webgl/mac-desktop-artwork.ts",
     "./macos-chrome": "./src/macos-chrome.ts",
     "./staging": "./src/staging.ts",
-    "./CoastalDemo": "./src/CoastalDemo.tsx",
     "./use-stage-visibility": "./src/use-stage-visibility.ts",
-    "./macbook-geometry": "./src/webgl/macbook-geometry.ts",
-    "./canvas-renderer": "./src/webgl/canvas-renderer.ts",
-    "./local-weather": "./src/webgl/local-weather.ts",
     "./scenarios": "./src/scenarios.ts",
     "./themes": "./src/themes.ts",
-    "./water-foundation": "./src/webgl/water-foundation.ts",
-    "./water-physics": "./src/webgl/water-physics.ts",
-    "./ocean-spectrum": "./src/webgl/ocean-spectrum.ts",
-    "./leonida-ocean": "./src/webgl/leonida-ocean.ts",
-    "./celestial-sky": "./src/webgl/celestial-sky.ts",
-    "./water-svg-synth": "./src/webgl/water-svg-synth.ts",
-    "./sky-shaders": "./src/webgl/sky-shaders.ts",
-    "./volumetric-clouds": "./src/webgl/volumetric-clouds.ts",
-    "./seascape-sim": "./src/webgl/seascape-sim.ts",
-    "./glass-caustics": "./src/webgl/glass-caustics.ts",
     "./styles.css": "./src/styles/mockups.css"
   },
   "peerDependencies": {
@@ -41,12 +26,6 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
-    "@vaportown/phonemock": "*",
-    "@vaportown/seascape": "*",
-    "@vaportown/ui": "*",
-    "three": "0.176.0"
-  },
-  "devDependencies": {
-    "@types/three": "0.176.0"
+    "@vaportown/ui": "*"
   }
 }

@@ -131,8 +131,9 @@ import {
 import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleNativeSpaces, spacesUnavailable } from "./server/spaces";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
-import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
 import { serveByteRangeAsset } from "./server/byte-range";
+import { scrubText } from "./server/telemetry-proxy";
+import { normalizeSitePath } from "./data/site-attribution";
 import {
   routeTelemetryAndUpdates,
   runScheduled,
@@ -176,9 +177,6 @@ export interface WorkerEnv extends TelemetryRoutesEnv, EnterpriseEnv {
   readonly APNS_TEAM_ID?: string;
   readonly APNS_BUNDLE_ID?: string;
   readonly RELAY_REQUIRE_SUBSCRIPTION?: string;
-  /** Optional test-only fetch and cache overrides for the forecast route. */
-  readonly __weatherFetch?: (input: string, init?: RequestInit) => Promise<Response>;
-  readonly __weatherCache?: WeatherCacheLike;
   /** Optional test-only fetch override for Stripe API calls. */
   readonly __fetchImpl?: typeof fetch;
   readonly __clock?: ClockPort;
@@ -250,14 +248,11 @@ const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/device",
   "/lab",
   "/lab/icons",
-  "/lab/ripple",
-  "/lab/nanite",
   "/lab/sessions",
-  "/lab/town",
 ]);
 
 // These client routes have no prerendered document.
-const SPA_SHELL_PATHS = new Set(["/changelog", "/dispatch", "/router", "/town", "/updates", "/vapor-browser"]);
+const SPA_SHELL_PATHS = new Set(["/changelog", "/dispatch", "/router", "/updates", "/vapor-browser"]);
 // The worker handles /*.md before static assets. Only admit Markdown from the
 // same immutable directory as the player modules built by music/build.mjs.
 const MUSIC_MARKDOWN_ASSET = /^\/music-assets\/\d+\.\d+\.\d+-[a-f0-9]{16}\/(?:docs\/(?:language|composing|vocals|stems|reference|dj|media)|skill\/SKILL|THIRD_PARTY)\.md$/;
@@ -613,8 +608,49 @@ interface AuthenticatedActor {
   readonly kind: "session" | "device";
 }
 
-export default {
-  async fetch(request: Request, env: WorkerEnv, ctx?: WaitUntilContext): Promise<Response> {
+const DYNAMIC_API_COLLECTIONS = new Set(["devices", "spaces", "blobs", "hosts", "threads", "posts", "files"]);
+
+function sanitizeApiLogPath(pathname: string): string {
+  const segments = pathname.split("/").filter(Boolean);
+  const out = segments.slice(0, 4).map((seg, idx) => {
+    if (idx === 0) return seg; // "api"
+    if (idx === 2 && DYNAMIC_API_COLLECTIONS.has(segments[1] ?? "")) return ":id";
+    if (idx >= 3) return ":id";
+    if (/^[0-9a-f]{16,}$/i.test(seg) || /^[0-9a-f-]{36}$/i.test(seg) || /^\d{4,}$/.test(seg) || seg.includes("@")) {
+      return ":id";
+    }
+    const scrubbed = scrubText(seg, 32);
+    return scrubbed === seg ? seg : ":id";
+  });
+  return ("/" + out.join("/")).slice(0, 128);
+}
+
+function logWorkerError(
+  scope: "fetch" | "scheduled",
+  error: unknown,
+  context: { readonly method?: string; readonly pathname?: string; readonly cron?: string },
+): void {
+  const err = error instanceof Error ? error : null;
+  const errorType = err?.name || "Error";
+  const message = scrubText(err?.message || String(error ?? "Unknown error"), 300);
+  const entry: Record<string, string> = {
+    level: "error",
+    service: "vaportown-worker",
+    scope,
+    errorType,
+    message,
+  };
+  if (context.method) entry.method = context.method;
+  if (context.pathname) {
+    entry.path = context.pathname.startsWith("/api/")
+      ? sanitizeApiLogPath(context.pathname)
+      : normalizeSitePath(context.pathname).slice(0, 128);
+  }
+  if (context.cron) entry.cron = context.cron;
+  console.error(JSON.stringify(entry));
+}
+
+async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilContext): Promise<Response> {
     const url = new URL(request.url);
     // spec[impl shared-space.separate+2]
     // Never redirect a native request carrying a device token or space address.
@@ -676,12 +712,23 @@ export default {
         headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         return new Response(page.body, { headers });
       }
-      if (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") {
-        if (url.searchParams.get("model") === "scan") {
-          url.pathname = "/world/characters/";
-          return Response.redirect(url, 308);
+      if (pathname === "/npc" || pathname.startsWith("/npc/")) {
+        return Response.redirect("https://npc.ing/" + url.search + url.hash, 308);
+      }
+      if (pathname === "/world/characters" || pathname.startsWith("/world/characters/")) {
+        return Response.redirect("https://npc.ing/" + url.search + url.hash, 308);
+      }
+      if (pathname === "/world" || pathname.startsWith("/world/")) {
+        if (
+          (pathname === "/world" || pathname === "/world/" || pathname === "/world/index.html") &&
+          url.searchParams.get("model") === "scan"
+        ) {
+          return Response.redirect("https://npc.ing/" + url.search + url.hash, 308);
         }
         return Response.redirect("https://npc.ing/earth" + url.search + url.hash, 308);
+      }
+      if (/^\/(?:town|lab\/(?:town|ripple|nanite))(?:\/index\.html|\/)?$/i.test(pathname)) {
+        return Response.redirect(new URL("/lab", url), 308);
       }
       // Subscription benchmarking moved to aicharts.io/subscriptions.
       if (/^\/blog\/subscription-yield-measured-locally(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
@@ -861,16 +908,6 @@ export default {
         auth: { mode: authMode, emailBindingReady },
         enterpriseBookingReady: Boolean(env.USER_POOL_DO && enterpriseReady(env)),
       }, healthy ? 200 : 503);
-    }
-
-    // The 404 page requests a forecast for the visitor's grid cell.
-    if (pathname === "/api/weather") {
-      const edgeCache = (globalThis as { caches?: { default?: WeatherCacheLike } }).caches?.default;
-      return handleWeatherRequest(request, {
-        fetch: env.__weatherFetch ?? ((input, init) => fetch(input, init)),
-        cache: env.__weatherCache ?? (typeof edgeCache?.match === "function" ? edgeCache : undefined),
-        now: () => env.__clock?.nowMs() ?? Date.now(),
-      });
     }
 
     if (pathname === "/api/analytics/config" && method === "GET") {
@@ -2419,9 +2456,36 @@ export default {
 
     if (isRead && isPageRequest(request, pathname)) return servePageNotFound(url, method);
     return new Response(method === "HEAD" ? null : "Not Found", { status: 404 });
+}
+
+export default {
+  async fetch(request: Request, env: WorkerEnv, ctx?: WaitUntilContext): Promise<Response> {
+    try {
+      return await handleFetch(request, env, ctx);
+    } catch (error) {
+      let pathname = "/other";
+      try {
+        pathname = new URL(request.url).pathname;
+      } catch {
+        // Ignore malformed URLs during error logging.
+      }
+      logWorkerError("fetch", error, { method: request.method.toUpperCase(), pathname });
+      if (pathname.startsWith("/api/")) {
+        return jsonResponse({ ok: false, error: { code: "INTERNAL_ERROR", message: "Internal server error." } }, 500);
+      }
+      return new Response(request.method.toUpperCase() === "HEAD" ? null : "Internal Server Error", {
+        status: 500,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
   },
 
   async scheduled(controller: { readonly cron: string; readonly scheduledTime: number }, env: WorkerEnv): Promise<void> {
-    await runScheduled(controller, env);
+    try {
+      await runScheduled(controller, env);
+    } catch (error) {
+      logWorkerError("scheduled", error, { cron: controller.cron });
+      throw error;
+    }
   },
 };

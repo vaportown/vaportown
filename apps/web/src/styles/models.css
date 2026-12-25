@@ -10,7 +10,6 @@
 .vt-models :is(h2, h3, p, dl, dd, figure),
 .vt-models-section :is(h3, p) { margin: 0; }
 .vt-models { overflow: clip; }
-.vt-models > .seascape-wave-backdrop { opacity: .2; }
 .vt-models h2 { font-size: 18px; line-height: 1.3; }
 .vt-models p, .vt-models-section p { color: var(--muted); }
 .vt-models button { cursor: pointer; }

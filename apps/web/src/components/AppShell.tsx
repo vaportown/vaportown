@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { isStorefrontSafeLocation } from "../lib/storefront-safe";
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   APPEARANCE_MODES,
@@ -20,12 +20,7 @@ import {
 import { DOC_NAV_ITEMS, SITE_META } from "../data/doc-nav";
 import { DEFAULT_SHARE_CARD_ALT, MAC_SHARE_CARD_ALT, ROUTE_PAGE_META } from "../data/route-meta";
 import { applyDocumentMeta } from "../lib/page-meta";
-import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
-
-const SeascapeWaveField = lazyWithRetry(
-  () => import("./SeascapeWaveBackdrop"),
-  "SeascapeWaveField",
-);
+import { lazyWithRetry } from "../lib/resilient-lazy";
 
 const CommandMenu = lazyWithRetry(
   () => import("./SiteCommandMenu"),
@@ -38,8 +33,7 @@ const ShortcutCheatsheet = lazyWithRetry(
     })),
   "ShortcutCheatsheet",
 );
-import { trackPageView } from "../lib/analytics";
-import { CoastalWorld } from "./CoastalWorld";
+import { trackEvent, trackPageView } from "../lib/analytics";
 import { VaporIconMark } from "./VaporMark";
 import { CLI_QUICK_SETUP } from "../data/product";
 
@@ -47,8 +41,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const toast = useToast();
-  const footerContent = useRef<HTMLDivElement>(null);
-  const showCoastalWorld = pathname === "/lab";
 
   const [cmdOpen, setCmdOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -56,7 +48,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-    trackPageView(cleanPath);
 
     const commitMeta = (opts: {
       title?: string | undefined;
@@ -271,10 +262,13 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
     void navigate({ to: targetPath });
   }
 
-  async function copyText(text: string, title: string, description?: string) {
+  async function copyText(text: string, title: string, description?: string, copyTarget?: string) {
     try {
       await navigator.clipboard.writeText(text);
       toast.push({ title, description, tone: "ok" });
+      if (copyTarget) {
+        void trackEvent("install_command_copied", { install_target: copyTarget, lang: "bash" });
+      }
     } catch {
       toast.push({
         title: "Clipboard unavailable",
@@ -398,6 +392,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             "Install command copied",
             // claim[cli.platforms]
             "Paste in Terminal on an Apple silicon Mac or in a Linux shell.",
+            "command_palette_cli",
           ),
       },
       {
@@ -499,8 +494,8 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
 
       <main>{children}</main>
 
-      <footer className="sl-footer-wrap" data-world={showCoastalWorld || undefined}>
-        <div className="sl-footer-content" ref={footerContent}>
+      <footer className="sl-footer-wrap">
+        <div className="sl-footer-content">
           <div className="sl-footer-bar">
             <span className="sl-footer-brand">
               <VaporIconMark size={20} />
@@ -539,7 +534,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             </nav>
           </div>
         </div>
-        {showCoastalWorld && <CoastalWorld footer={footerContent} />}
       </footer>
 
       {cmdOpen && (
@@ -569,16 +563,18 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
 export function AppShell({ children }: { readonly children: ReactNode }) {
   // Pairing opened from Vapor for iOS shows only the pairing flow: no site
   // navigation, so no route to pricing, prices, or upgrade links.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const storefrontSafe = useRouterState({
     select: (s) => isStorefrontSafeLocation(s.location.pathname, s.location.searchStr),
   });
+
+  useEffect(() => {
+    const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+    trackPageView(cleanPath);
+  }, [pathname]);
+
   return (
     <ToastProvider>
-      <StageErrorBoundary name="SeascapeWaveField" fallback={null}>
-        <Suspense fallback={null}>
-          <SeascapeWaveField />
-        </Suspense>
-      </StageErrorBoundary>
       {storefrontSafe ? <main>{children}</main> : <AppShellInner>{children}</AppShellInner>}
     </ToastProvider>
   );

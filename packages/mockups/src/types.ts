@@ -218,7 +218,6 @@ export interface EvaluatedScene {
   readonly layout: RexLayout;
   readonly tabs: readonly RexTab[];
   readonly panes: readonly RexPane[];
-  readonly coastalStep?: import("./coastal-story.js").CoastalStep | undefined;
   /** Optional open Vapor macOS menubar popover hovering over Rex */
   readonly menubar?: VaporMenubarState | undefined;
   /** Optional live-draining subscription quota bars in the macOS menu bar */

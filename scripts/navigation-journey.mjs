@@ -22,104 +22,44 @@ const ALLOWED_SECTIONS = new Set([
   "search",
   "mobile",
   "recovery",
-  "orbit",
   "typography",
-  "coastal",
 ]);
 const section = process.argv.find(value => value.startsWith("--section="))?.split("=")[1];
 const requestedSections = section ? section.split(",").filter(Boolean) : null;
 assert.ok(
   requestedSections === null ||
     (requestedSections.length > 0 && requestedSections.every(name => ALLOWED_SECTIONS.has(name))),
-  "Use --section=docs|appearance|search|mobile|recovery|orbit|typography|coastal (comma-separated) for a focused rerun.",
+  "Use --section=docs|appearance|search|mobile|recovery|typography (comma-separated) for a focused rerun.",
 );
 const runs = name => !requestedSections || requestedSections.includes(name);
-const softwareWebGL = process.platform === "linux" || process.argv.includes("--software-webgl");
-const browserOptions = { args: softwareWebGL ? [
-  "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-] : [] };
-const canvasReadyBudget = softwareWebGL ? 45_000 : 15_000;
-// Keep the desktop CSS viewport and real shaders/controls. A software renderer
-// draws a quarter of the pixels; navigation coverage still uses DPR 1.
-const orbitPixelRatio = softwareWebGL ? 0.5 : 1;
-let owned = await openBrowser(browserOptions);
+let owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 const receipts = [];
 const errors = [];
 const consoleWarnings = [];
 let context;
-// The fixture returns a coarse forecast on load. A location request
-// switches the response to the rounded cell used in the recovery test.
-function weatherForecast(refined) {
-  const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
-  return {
-    v: 1, source: "fixture", precise: refined,
-    cell: refined ? { lat: 12.25, lon: -42.75 } : { lat: 48.25, lon: 11.5 },
-    hours: [0, 1, 2].map(offset => ({ t: hour + offset * 3_600_000, temp: 18 })),
-  };
-}
-const weatherQueries = [];
 let activeState = "starting";
 let originalFailure;
-
-async function freshBrowser(state) {
-  try {
-    await context?.close();
-  } finally {
-    context = undefined;
-    await owned.close();
-  }
-  owned = await openBrowser(browserOptions);
-  console.log(JSON.stringify({ state, browser: owned.receipt, softwareWebGL }));
-}
-
-// Avoid synchronous WebGL readbacks while measuring renderer responsiveness.
-function pageDiagnostics() {
-  const canvas = document.querySelector('canvas[aria-label^="3D MacBook Air terminal mockup"]');
-  const style = canvas ? getComputedStyle(canvas) : null;
-  return {
-    readyState: document.readyState, title: document.title,
-    coarsePointer: matchMedia("(pointer: coarse)").matches, devicePixelRatio,
-    hardwareConcurrency: navigator.hardwareConcurrency,
-    statuses: Array.from(document.querySelectorAll('[role="status"]')).map(element => element.textContent?.slice(0, 500)),
-    buttons: Array.from(document.querySelectorAll("button")).slice(0, 30).map(element => ({
-      label: element.getAttribute("aria-label") ?? element.textContent?.trim(),
-      pressed: element.getAttribute("aria-pressed"),
-    })),
-    canvas: canvas ? { width: canvas.width, height: canvas.height,
-      bounds: canvas.getBoundingClientRect().toJSON(), opacity: style.opacity,
-      cursor: style.cursor, pointerEvents: style.pointerEvents } : null,
-  };
-}
 
 async function boundedDiagnostics(page) {
   let timer;
   try {
     return await Promise.race([
-      page.evaluate(pageDiagnostics).catch(error => ({ unavailable: error.message })),
+      page.evaluate(() => ({
+        readyState: document.readyState,
+        title: document.title,
+        statuses: Array.from(document.querySelectorAll('[role="status"]')).map(element => element.textContent?.slice(0, 500)),
+      })).catch(error => ({ unavailable: error.message })),
       new Promise(resolve => { timer = setTimeout(() => resolve({ unavailable: "Page did not answer diagnostics within 2s." }), 2000); }),
     ]);
   } finally { clearTimeout(timer); }
 }
 
-async function canvasReady(page, state, selector = 'canvas[aria-label^="3D MacBook Air terminal mockup"]') {
-  const started = Date.now();
-  await page.waitForFunction((sel) => {
-    const element = document.querySelector(sel);
-    return element && getComputedStyle(element).opacity === "1" &&
-      element.closest("[aria-busy]")?.getAttribute("aria-busy") === "false";
-  }, selector, { timeout: canvasReadyBudget });
-  const receipt = { state, canvasReadyMs: Date.now() - started, canvasReadyBudget,
-    softwareWebGL, ...await boundedDiagnostics(page) };
-  receipts.push(receipt);
-  console.log(JSON.stringify(receipt));
-}
-
-async function freshPage(touch = false, graphics = false) {
+async function freshPage(touch = false) {
   await context?.close();
   context = await owned.browser.newContext({ viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce", hasTouch: touch, isMobile: touch,
-    deviceScaleFactor: graphics ? orbitPixelRatio : 1 });
+    deviceScaleFactor: 1 });
   await context.route("**/*", route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
@@ -127,15 +67,11 @@ async function freshPage(touch = false, graphics = false) {
       authenticated: false, authMode: "live", user: null, session: null, passkeys: [],
     } });
     if (url.pathname === "/api/analytics/config") return route.fulfill({ json: { enabled: false } });
-    if (url.pathname === "/api/weather") {
-      weatherQueries.push(url.search);
-      return route.fulfill({ json: weatherForecast(url.searchParams.has("lat")) });
-    }
     if (url.pathname.startsWith("/api/")) return route.fulfill({ status: 401, json: { ok: false, error: "UNAUTHORIZED" } });
     return route.continue();
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(graphics ? canvasReadyBudget : 10_000);
+  page.setDefaultTimeout(10_000);
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => {
     if (["warning", "error"].includes(message.type()) && consoleWarnings.length < 40) {
@@ -698,9 +634,10 @@ async function recovery(page) {
     ["/app", "/download"], ["/app#ios", "/download#iphone"],
     ["/dispatch", "/download"], ["/dispatch#routing", "/docs/rex-task-dispatch"],
     ["/#menu", "/#rex-prompt"], ["/#limits", "/harness#limits"], ["/#ios", "/download#iphone"],
-    ["/#browser", "/browser"], ["/#price", "/pricing"], ["/#seascape", "/lab#seascape"],
+    ["/#browser", "/browser"], ["/#price", "/pricing"], ["/#seascape", "/lab"],
     ["/router", "/harness"], ["/router#install", "/harness#install"],
-    ["/updates", "/blog"], ["/changelog", "/blog"], ["/town", "/lab/town"],
+    ["/updates", "/blog"], ["/changelog", "/blog"], ["/town", "/lab"],
+    ["/lab/town", "/lab"], ["/lab/ripple", "/lab"], ["/lab/nanite", "/lab"],
   ]) {
     await page.goto(`${origin}${path}`);
     await page.waitForURL(`${origin}${destination}`);
@@ -715,653 +652,29 @@ async function recovery(page) {
   await page.waitForURL("**/lab/icons");
   await page.getByRole("heading", { level: 1, name: "App iconography for Vapor & Vapor Browser" }).waitFor();
   await checkIconPreviews(page);
-  await page.getByRole("link", { name: "Ripple", exact: true }).click();
-  await page.waitForURL("**/lab/ripple");
-  await page.getByRole("heading", { level: 1, name: "Leonida Hyperreal Ocean, Sky & Volumetric Cloud Engine" }).waitFor();
-  await page.getByRole("link", { name: "Nanite", exact: true }).click();
-  await page.waitForURL("**/lab/nanite");
-  await page.getByRole("heading", { level: 1, name: "Nanite 4×4×4 Sparse Voxel Brickmap & Compute Visibility Buffer" }).waitFor();
   await notFound(page);
 }
 
 async function notFound(page) {
   activeState = "not-found";
   const desktop = page.viewportSize();
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.setViewportSize(softwareWebGL ? { width: 900, height: 650 } : { width: 1440, height: 900 });
-  weatherQueries.length = 0;
+  await page.setViewportSize({ width: 1440, height: 900 });
   const response = await page.goto(`${origin}/docs/no-such-guide`);
   assert.equal(response?.status(), 404);
   const heading = page.getByRole("heading", { name: "404 Page not found", exact: true });
   await heading.waitFor();
   const home = page.getByRole("link", { name: "Vapor home", exact: true });
-  const stage = page.locator(".not-found-ocean");
-  const canvas = stage.locator("canvas");
-  await canvas.waitFor({ timeout: canvasReadyBudget });
-  await page.waitForFunction(() => document.querySelector(".not-found-ocean")?.getAttribute("aria-busy") === "false",
-    undefined, { timeout: canvasReadyBudget });
-  const bounds = await canvas.boundingBox();
-  assert.equal(bounds?.width, page.viewportSize().width);
-  assert.equal(bounds?.height, page.viewportSize().height);
-  await page.mouse.move(bounds.width * 0.30, bounds.height * 0.67);
-  await page.mouse.down();
-  await page.mouse.move(bounds.width * 0.58, bounds.height * 0.70);
-  assert.equal(await canvas.getAttribute("data-dragging"), "true");
-  await page.mouse.up();
-  assert.equal(await canvas.getAttribute("data-dragging"), "false");
-
-  const atmosphere = stage.getByRole("button", { expanded: false }).first();
-  await atmosphere.click();
-  await stage.getByRole("region").waitFor();
-  // Only the test origin gets permission to read this synthetic position.
-  await stage.getByText("Auto-matched region", { exact: true }).waitFor();
-  assert.deepEqual(weatherQueries, [""]);
-  await page.context().setGeolocation({ latitude: 12.34, longitude: -42.69 });
-  await page.context().grantPermissions(["geolocation"], { origin });
-  try {
-    await stage.getByRole("button", { name: "Refine location", exact: true }).click();
-    await stage.getByText("Local sky on a 0.25° grid", { exact: true }).waitFor();
-    assert.deepEqual(weatherQueries, ["", "?lat=12.25&lon=-42.75"]);
-    receipts.push({ state: "404-forecast", defaultRequest: "coarse", gridDegrees: 0.25 });
-  } finally {
-    await page.context().clearPermissions();
-    await page.context().setGeolocation(null);
-  }
-  await page.keyboard.press("Escape");
-  assert.equal(await atmosphere.getAttribute("aria-expanded"), "false");
+  assert.equal(await page.locator("canvas").count(), 0, "404 page must render without WebGL or canvas.");
   await assertViewport(page, heading);
   await assertViewport(page, home);
-  await checkpoint(page.locator(".not-found-page"), "not-found.png", canvasReadyBudget);
+  await checkpoint(page.locator(".not-found-page"), "not-found.png");
   await page.setViewportSize({ width: 320, height: 568 });
   await assertViewport(page, heading);
   await assertViewport(page, home);
-  await assertViewport(page, atmosphere);
-  await checkpoint(page.locator(".not-found-page"), "not-found-phone.png", canvasReadyBudget);
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await checkpoint(page.locator(".not-found-page"), "not-found-phone.png");
   await page.setViewportSize(desktop);
   await home.click();
   await page.waitForURL(`${origin}/`);
-}
-
-// Compare just the shelf and the application rows. Two different page dots
-// alone must not make a blank or duplicated grid pass the journey.
-async function homeScreenParts(canvas) {
-  return canvas.evaluate(element => {
-    const sample = document.createElement("canvas");
-    sample.width = 160;
-    sample.height = 60;
-    const ctx = sample.getContext("2d");
-    function strip(top, bottom) {
-      ctx.drawImage(element, 0, top * element.height, element.width, (bottom - top) * element.height,
-        0, 0, sample.width, sample.height);
-      return sample.toDataURL();
-    }
-    return { grid: strip(0.30, 0.67), dock: strip(0.85, 0.96) };
-  });
-}
-
-async function coastalDemo(page) {
-  activeState = "coastal-demo";
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(origin + "/lab#coastal-demo");
-  const demo = page.locator(".ps-coastal-demo");
-  const play = demo.getByRole("button", { name: "Play demo" });
-  await play.waitFor();
-  assert.equal(await demo.getAttribute("data-step"), "dispatch");
-  const cornerAlpha = await demo.locator(".vt-desktop-preview").evaluate(canvas => {
-    const ctx = canvas.getContext("2d");
-    return [0, canvas.width - 1].map(x => ctx.getImageData(x, 0, 1, 1).data[3]);
-  });
-  assert.deepEqual(cornerAlpha, [0, 0], "The desktop mask must clear both top corners.");
-  await demo.getByText("Read the example prompt").click();
-  assert.match(await demo.locator("blockquote").innerText(), /Open Atlas in Fernhill with my work profile\. I’ll sign in\. Did the latest staging build pass\?/);
-  assert.equal(await demo.getByRole("link", { name: /Try the sign-in demo/ }).getAttribute("href"), "/browser");
-  await demo.getByText("Read the example prompt").click();
-
-  for (const [button, step, phoneLabel, image] of [
-    ["Sign in", "handoff", /notification asking you to sign in/, "coastal-handoff.png"],
-    ["Verify", "verify", /sign-in is waiting/, "coastal-verify.png"],
-    ["Resume", "resume", /showing the staging smoke checks in progress/, "coastal-resume.png"],
-    ["Inspect", "inspect", /running staging session/, "coastal-inspect.png"],
-    ["Review", "done", /showing the staging smoke checks finished/, "coastal-result.png"],
-  ]) {
-    const control = demo.getByRole("button", { name: button, exact: true });
-    await control.focus();
-    await page.keyboard.press("Enter");
-    assert.equal(await control.getAttribute("aria-pressed"), "true");
-    assert.equal(await demo.getAttribute("data-step"), step);
-    const phone = demo.getByRole("img", { name: phoneLabel });
-    await phone.and(demo.locator('[data-phone-screen="ready"]')).waitFor();
-    const ink = await phone.evaluate(canvas =>
-      canvas.getContext("2d").getImageData(canvas.width / 2, 130, 1, 1).data[3]);
-    assert.equal(ink, 255, "The iPhone must paint a screen for each beat.");
-    await checkpoint(demo, image);
-  }
-
-  const enlargePhone = demo.getByRole("button", { name: "Enlarge iPhone screen" });
-  await enlargePhone.click();
-  const session = page.getByRole("dialog", { name: "iPhone screen detail" });
-  await session.locator("canvas[data-phone-screen=ready]").waitFor();
-  await session.getByRole("img", { name: /showing the staging smoke checks finished/ }).waitFor();
-  assert.equal(await session.getByRole("button", { name: "Next step" }).isDisabled(), true);
-  await inspect(page, page.locator(".ps-inspector"), "session-inspector");
-  await checkpoint(session, "coastal-session.png");
-  await page.keyboard.press("Escape");
-  await focusIs(enlargePhone, "Closing the session restores focus to the iPhone.");
-
-  await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
-  await demo.getByRole("button", { name: "Enlarge Mac screen" }).click();
-  const mac = page.getByRole("dialog", { name: "Mac screen detail" });
-  await mac.locator("canvas[data-desktop-artwork=ready]").waitFor();
-  await inspect(page, page.locator(".ps-inspector"), "mac-inspector");
-  await checkpoint(mac.locator("canvas"), "coastal-mac-desktop.png");
-  await page.keyboard.press("Escape");
-  await focusIs(demo.getByRole("button", { name: "Enlarge Mac screen" }), "Closing the Mac inspector restores focus.");
-  await demo.getByRole("button", { name: "Enlarge iPhone screen" }).click();
-  const home = page.getByRole("dialog", { name: "iPhone screen detail" });
-  const screen = home.locator("canvas[data-phone-screen=ready]");
-  await screen.waitFor();
-  const first = await homeScreenParts(screen);
-  await checkpoint(screen, "coastal-home-screen.png");
-  await home.getByRole("button", { name: "Home screen page 3" }).click();
-  await home.getByRole("img", { name: /page 3/ }).waitFor();
-  const third = await homeScreenParts(screen);
-  assert.notEqual(first.grid, third.grid, "Page three must paint a different grid.");
-  assert.equal(first.dock, third.dock, "The four dock apps stay in place across pages.");
-  await checkpoint(screen, "coastal-home-page-three.png");
-  await page.keyboard.press("Escape");
-  await page.setViewportSize({ width: 320, height: 760 });
-  await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
-  assert.ok(await demo.evaluate(element => element.scrollWidth <= element.clientWidth + 1));
-  await demo.getByRole("button", { name: "Enlarge iPhone screen" }).click();
-  const detail = page.getByRole("dialog", { name: "iPhone screen detail" });
-  const detailCanvas = detail.locator("canvas[data-phone-screen=ready]");
-  await detailCanvas.waitFor();
-  const firstPage = await homeScreenParts(detailCanvas);
-  await detail.getByRole("button", { name: "Home screen page 2" }).click();
-  await detail.getByRole("img", { name: /page 2/ }).waitFor();
-  const secondPage = await homeScreenParts(detailCanvas);
-  assert.notEqual(secondPage.grid, firstPage.grid);
-  assert.equal(secondPage.dock, firstPage.dock);
-  await inspect(page, page.locator(".ps-inspector"), "phone-inspector");
-  const touchTargets = await detail.locator("button").evaluateAll(buttons =>
-    buttons.map(button => button.getBoundingClientRect()).map(({ width, height }) => [width, height]));
-  assert.ok(touchTargets.length > 0 && touchTargets.every(([w, h]) => w >= 44 && h >= 44),
-    `The device controls need 44 px targets: ${JSON.stringify(touchTargets)}`);
-  await checkpoint(detail, "coastal-app-icons.png");
-  await commandShortcut(page);
-  const search = page.getByRole("dialog", {name: "Command Palette"});
-  await search.waitFor();
-  await focusIs(search.getByRole("combobox", {name: "Search commands"}), "Search above the device must own focus.");
-  await assertCovered(page.locator(".ps-inspector-content"));
-  await page.keyboard.press("Escape");
-  await focusIs(detail.getByRole("button", {name: "Home screen page 2"}), "Closing Search restores the home page control.");
-  await detail.getByRole("button", { name: "Next step" }).click();
-  await detail.getByRole("img", { name: /notification asking you to sign in/ }).waitFor();
-  await inspect(page, page.locator(".ps-inspector"), "phone-inspector-notification");
-  await page.keyboard.press("Escape");
-  await detail.waitFor({state: "hidden"});
-  assert.equal(await demo.getByRole("button", { name: "Enlarge iPhone screen" }).evaluate(b => b === document.activeElement), true);
-  await demo.getByRole("button", { name: "Dispatch", exact: true }).click();
-  await checkpoint(demo, "coastal-phone.png");
-
-  await demo.getByRole("button", { name: "Review", exact: true }).click();
-  await play.click();
-  await page.waitForFunction(() => document.querySelector(".ps-coastal-demo")?.dataset.step === "dispatch");
-  await demo.getByRole("button", { name: "Pause demo" }).click();
-  await page.emulateMedia({ reducedMotion: null });
-}
-
-async function assertWorldReachesFooter(showcase) {
-  const layout = await showcase.evaluate(region => {
-    const scene = region.getBoundingClientRect();
-    const canvas = region.querySelector("canvas")?.getBoundingClientRect();
-    const footerEl = region.closest("footer");
-    const footer = footerEl.getBoundingClientRect();
-    const footerBar = footerEl.querySelector(".sl-footer-bar")?.getBoundingClientRect() ?? null;
-    const panels = document.querySelectorAll("main .panel");
-    const lastPanel = panels.length > 0 ? panels[panels.length - 1].getBoundingClientRect() : null;
-    const bodyPaddingBottom = parseFloat(getComputedStyle(document.body).paddingBottom || "0");
-    if (!canvas) throw new Error("The world canvas is missing.");
-    return {
-      gap: Math.max(Math.abs(scene.bottom - footer.bottom), Math.abs(canvas.bottom - footer.bottom)),
-      barAboveScene: footerBar ? footerBar.bottom <= scene.top + 1 : true,
-      gapAboveBar: footerBar && lastPanel ? footerBar.top - lastPanel.bottom : null,
-      gapBelowBar: footerBar ? scene.top - footerBar.bottom : null,
-      bodyPaddingBottom,
-    };
-  });
-  assert.ok(layout.gap <= 1, `The world must cover the bottom of the footer (gap: ${layout.gap}px).`);
-  assert.ok(layout.barAboveScene, "The footer bar must sit above the 3D scene so nothing overlays the bottom edge.");
-  if (layout.gapAboveBar !== null && layout.gapBelowBar !== null) {
-    assert.ok(
-      Math.abs(layout.gapAboveBar - layout.gapBelowBar) <= 1,
-      `Footer bar must have equal padding above (${layout.gapAboveBar}px) and below (${layout.gapBelowBar}px).`,
-    );
-  }
-  assert.ok(layout.bodyPaddingBottom <= 0.5, `Body must have zero bottom padding beneath the 3D scene (got ${layout.bodyPaddingBottom}px).`);
-}
-
-async function revealShowcase(showcase, graphicsWait) {
-  await showcase.waitFor({ state: "attached", ...graphicsWait });
-  // Sections above load lazily and can move the stage. Wait until their placeholders are gone.
-  await showcase.page().waitForFunction(
-    () => !document.querySelector('.sl-desktop[aria-hidden="true"]'), undefined, graphicsWait);
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    await showcase.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
-    const settled = await showcase.evaluate(async element => {
-      const before = element.getBoundingClientRect().top;
-      await new Promise(resolve => setTimeout(resolve, 500));
-      const after = element.getBoundingClientRect();
-      return Math.abs(after.top - before) < 1 && after.top < innerHeight && after.bottom > 0;
-    });
-    if (settled) return;
-  }
-  assert.fail("The 3D showcase never settled inside the viewport.");
-}
-
-async function dragShowcase(page, canvas, graphicsWait, selector = 'canvas[aria-label^="3D MacBook Air terminal mockup"]') {
-  await canvas.hover(graphicsWait);
-  const bounds = await canvas.boundingBox();
-  assert.ok(bounds, "Orbit needs the real rendered canvas.");
-  try {
-    await page.mouse.down();
-    await page.mouse.move(bounds.x + bounds.width / 2 + 48, bounds.y + bounds.height / 2 - 12, { steps: 4 });
-    await page.waitForFunction((sel) => {
-      const element = document.querySelector(sel);
-      return element && getComputedStyle(element).cursor === "grabbing";
-    }, selector, graphicsWait);
-  } finally {
-    await page.mouse.up();
-  }
-  await page.waitForFunction((sel) => {
-    const element = document.querySelector(sel);
-    return element && getComputedStyle(element).cursor === "grab";
-  }, selector, graphicsWait);
-}
-
-async function twilightJourney(page, showcase, toggle, panel, graphicsWait) {
-  const button = name => panel.getByRole("button", { name, exact: true });
-  const slider = panel.getByRole("slider", { name: "Twilight" });
-  const initial = await page.evaluate(() => window.__VAPOR_SEASIDE_TELEMETRY__);
-  assert.equal(initial.skySeconds, 0, "Reduced motion holds Golden Hour.");
-  assert.equal(await slider.getAttribute("max"), "299.9");
-  assert.equal(await button("Warp").count(), 0);
-  assert.equal(await button("Pause twilight").count(), 0);
-  assert.equal(await button("Coastal").getAttribute("aria-pressed"), "true");
-
-  // Use both the track and the keyboard. A preference for reduced motion
-  // still permits choosing any sky, without playing the intervening frames.
-  await slider.click();
-  const midpoint = Number(await slider.inputValue());
-  assert.ok(Math.abs(midpoint - 150) < 1, "The middle of the track is 2½ minutes into twilight.");
-  await slider.press("ArrowRight");
-  const time = Number(await slider.inputValue());
-  assert.ok(Math.abs(time - midpoint - 0.1) < 1e-6);
-  await page.waitForFunction(expected => {
-    const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
-    return sky?.skySeconds === expected && sky.moodLabel === "Blue Hour"
-      && sky.solarElevation < -5;
-  }, time, graphicsWait);
-  assert.match(await slider.getAttribute("aria-valuetext"), /^Blue Hour, .* of 300 seconds$/);
-  const readout = panel.locator(".seaside-time small");
-  assert.equal(await readout.textContent(), `${time.toFixed(1)} s`);
-  await button("Volcanic").click();
-  assert.equal(await button("Volcanic").getAttribute("aria-pressed"), "true");
-  await button("Ocean view").click();
-  await panel.waitFor({ state: "hidden" });
-  await page.waitForFunction(expected => {
-    const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
-    return sky?.oceanOnly && sky.atmosphere === "Volcanic"
-      && Math.abs(sky.skySeconds - expected) < 1e-6;
-  }, time, graphicsWait);
-  await focusIs(toggle, "Ocean view returns focus to the sky controls.");
-  await showcase.getByLabel("Sky and its reflection on the ocean").waitFor(graphicsWait);
-  await checkpoint(showcase, "06a-ocean-twilight.png", canvasReadyBudget);
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(expected => {
-    const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
-    return sky && !sky.oceanOnly && sky.atmosphere === "Volcanic"
-      && Math.abs(sky.skySeconds - expected) < 1e-6;
-  }, time, graphicsWait);
-  await focusIs(toggle, "Escape returns to the same moment at the desk.");
-  await toggle.click();
-  assert.equal(await readout.textContent(), `${time.toFixed(1)} s`);
-  await button("Coastal").click();
-  await slider.press("Home");
-  assert.equal(await readout.textContent(), "0.0 s");
-  await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.skySeconds === 0,
-    undefined, graphicsWait);
-  receipts.push({ state: "twilight", midpoint, keyboardStep: time, oceanAndBack: true });
-}
-
-async function mockupOrbit(page) {
-  activeState = "mockup-orbit";
-  const graphicsWait = { timeout: canvasReadyBudget };
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(origin + "/lab#seascape");
-  const showcase = page.getByRole("region", { name: "Vapor 3D workstation showcase", exact: true });
-  // Let the bookmark reveal the stage on a cold visit. A manual scroll
-  // here would hide a broken anchor or layout shift in the tour above it.
-  await canvasReady(page, "fine-pointer-canvas-ready");
-  await showcase.waitFor(graphicsWait);
-  await page.waitForFunction(() => {
-    const box = document.getElementById("seascape")?.getBoundingClientRect();
-    return box && box.top >= 0 && box.bottom <= innerHeight + 1
-      && !document.querySelector(".sl-desktop[aria-hidden=true]");
-  }, undefined, graphicsWait);
-  await assertWorldReachesFooter(showcase);
-  const orbitButtons = showcase.locator('button[aria-label$="3D drag orbit"]');
-  const canvas = showcase.getByLabel(/^3D MacBook Air terminal mockup/);
-  assert.equal(await orbitButtons.count(), 0,
-    "Always-on orbit must never render an Orbit or Lock button.");
-
-  // Curated seaside mood, volumetric cloud & sea controls.
-  const seasideBar = showcase.getByRole("group", { name: "Seaside atmosphere", exact: true });
-  await seasideBar.waitFor(graphicsWait);
-  assert.equal(await showcase.getByText(/Apple Metal/i).count(), 0,
-    "Lab seaside stage must not display an Apple Metal technical badge.");
-  await inspect(page, seasideBar, "desktop-seaside-atmosphere-hud");
-  await page.waitForFunction(() => Boolean(window.__VAPOR_SEASIDE_TELEMETRY__?.moodId), undefined, graphicsWait);
-
-  // Compact mood & cloud controls popover: switch to Night + Marine Deck, then back to Gold + Cumulus.
-  const skyToggle = seasideBar.locator('button[aria-controls="seaside-sky-controls"]');
-  await skyToggle.click(graphicsWait);
-  const seasideSkyPanel = seasideBar.getByRole("region", { name: "Seaside mood, clouds and sea controls", exact: true });
-  await seasideSkyPanel.waitFor(graphicsWait);
-  await inspect(page, seasideSkyPanel, "desktop-seaside-sky-controls");
-  await twilightJourney(page, showcase, skyToggle, seasideSkyPanel, graphicsWait);
-  await seasideSkyPanel.getByRole("button", { name: "Night", exact: true }).click();
-  await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.moodId === "night",
-    undefined,
-    graphicsWait,
-  );
-  await seasideSkyPanel.getByRole("button", { name: "Marine Deck", exact: true }).click();
-  await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.cloudPreset === "stratocumulus",
-    undefined,
-    graphicsWait,
-  );
-  await seasideSkyPanel.getByRole("button", { name: "Gold", exact: true }).click();
-  await seasideSkyPanel.getByRole("button", { name: "Cumulus", exact: true }).click();
-  await page.waitForFunction(
-    () => window.__VAPOR_SEASIDE_TELEMETRY__?.moodId === "gold" && window.__VAPOR_SEASIDE_TELEMETRY__?.cloudPreset === "cumulus",
-    undefined,
-    graphicsWait,
-  );
-  await page.keyboard.press("Escape");
-  await seasideSkyPanel.waitFor({ state: "hidden" });
-
-  // Always-on drag orbit and page-wheel pass-through on the lab seaside MacBook.
-  const initialBounds = await canvas.boundingBox();
-  assert.ok(initialBounds, "Orbit needs the real rendered canvas.");
-  await page.mouse.click(initialBounds.x + initialBounds.width / 2, initialBounds.y + initialBounds.height / 2);
-  assert.equal(await orbitButtons.count(), 0,
-    "Clicking without dragging must not show any orbit toggle button.");
-  await dragShowcase(page, canvas, graphicsWait);
-  assert.equal(await orbitButtons.count(), 0,
-    "Dragging must keep orbit always-on without showing a Lock button.");
-  await checkpoint(showcase, "06-desktop-orbit.png", canvasReadyBudget);
-  const start = await page.evaluate(() => {
-    scrollBy({ top: -140, behavior: "instant" });
-    return scrollY;
-  });
-  await canvas.hover(graphicsWait);
-  await page.mouse.wheel(0, 240);
-  await page.waitForFunction(before => scrollY > before, start, graphicsWait);
-
-  // Responsive lab checks (901x640 tablet + 390x844 phone).
-  await page.setViewportSize({ width: 901, height: 640 });
-  await revealShowcase(showcase, graphicsWait);
-  await page.waitForFunction(() => {
-    const region = document.querySelector('section[aria-label="Vapor 3D workstation showcase"]');
-    const element = region?.querySelector('canvas[aria-label^="3D MacBook Air terminal mockup"]');
-    return region && !region.querySelector('button[aria-label$="3D drag orbit"]') && element && getComputedStyle(element).cursor === "grab";
-  }, undefined, graphicsWait);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
-  await revealShowcase(showcase, graphicsWait);
-  await canvasReady(page, "phone-canvas-ready");
-  await assertWorldReachesFooter(showcase);
-  await skyToggle.click(graphicsWait);
-  await inspect(page, seasideSkyPanel, "phone-seaside-sky-controls");
-  await checkpoint(showcase, "06b-twilight-phone.png", canvasReadyBudget);
-  await page.keyboard.press("Escape");
-  await focusIs(skyToggle, "The phone sky controls restore focus on Escape.");
-  assert.equal(await orbitButtons.count(), 0, "Phone must have always-on orbit with no Orbit button.");
-  await page.waitForFunction(() => {
-    const element = document.querySelector('canvas[aria-label^="3D MacBook Air terminal mockup"]');
-    const style = element ? getComputedStyle(element) : null;
-    return style?.pointerEvents === "auto" && style?.cursor === "grab" && style?.touchAction === "none";
-  }, undefined, graphicsWait);
-
-  // Lab seaside stage must stay clean with no Visit Vapor Town link.
-  assert.equal(
-    await showcase.getByRole("link", { name: /Vapor Town/i }).count(),
-    0,
-    "Lab seaside stage must not render a Visit Vapor Town link.",
-  );
-
-  // Navigate to /lab/town (unlisted laptop-free procedural settlement experiment).
-  activeState = "town-stage";
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(`${origin}/lab/town`);
-  await page.waitForURL(/\/lab\/town\/?$/);
-  const townSelector = 'canvas[aria-label="Vapor Town procedural 3D coastal town"]';
-  const townSection = page.getByRole("region", { name: "Vapor Town 3D coastal settlement", exact: true });
-  await townSection.waitFor(graphicsWait);
-  await canvasReady(page, "town-canvas-ready", townSelector);
-  const townCanvas = townSection.locator(townSelector);
-
-  const coastalControls = townSection.getByRole("group", { name: "Coastal time of day and sea state", exact: true });
-  await coastalControls.waitFor(graphicsWait);
-  const eraTrigger = coastalControls.getByRole("button", { name: "Open Vapor Town story and era controls", exact: true });
-  await eraTrigger.waitFor(graphicsWait);
-  assert.equal(await coastalControls.getByRole("button", { name: "Back to the desk", exact: true }).count(), 0,
-    "/town must run in town-only mode with no Back to the desk button.");
-  assert.equal(await coastalControls.getByRole("button", { name: "Look closer at Vapor Town", exact: true }).count(), 0,
-    "/town must boot directly into Vapor Town without a desk-toggle button.");
-  await inspect(page, coastalControls, "desktop-seascape-controls");
-
-  // Mood, clouds & sea progressive-disclosure popover: 5 MECE moods, cloud formation, reseed, sea state.
-  const skyTrigger = coastalControls.getByRole("button", { name: "Open sky, time and sea controls", exact: true });
-  await skyTrigger.click(graphicsWait);
-  const skyPanel = coastalControls.getByRole("region", { name: "Sky, time and sea controls", exact: true });
-  await skyPanel.waitFor(graphicsWait);
-  await inspect(page, skyPanel, "desktop-sky-popover");
-  const dawnBtn = skyPanel.getByRole("button", { name: "Dawn", exact: true });
-  await dawnBtn.click(graphicsWait);
-  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "dawn", undefined, graphicsWait);
-  assert.equal(await dawnBtn.getAttribute("aria-pressed"), "true", "Dawn must mark itself active.");
-  const nightBtn = skyPanel.getByRole("button", { name: "Night", exact: true });
-  await nightBtn.click(graphicsWait);
-  assert.equal(await nightBtn.getAttribute("aria-pressed"), "true", "Night mood must mark itself active.");
-  await page.waitForFunction(() => {
-    const t = window.__VAPOR_SEASCAPE_TELEMETRY__;
-    return t && t.moodId === "night" && t.bioluminescence > 0.6;
-  }, undefined, graphicsWait);
-  const cloudBtn = skyPanel.getByRole("button", { name: /^Switch cloud formation/ });
-  await cloudBtn.click(graphicsWait);
-  await page.waitForFunction(
-    () => window.__VAPOR_SEASCAPE_TELEMETRY__?.cloudPreset === "stratocumulus",
-    undefined,
-    graphicsWait,
-  );
-  const seaBtn = skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence/ });
-  await seaBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Whitecap/ }).waitFor(graphicsWait);
-  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 0) > 1.0, undefined, graphicsWait);
-  await seaBtn.click(graphicsWait);
-  await seaBtn.click(graphicsWait);
-  await skyPanel.getByRole("button", { name: /^Cycle sea and wind turbulence \(Glassy/ }).waitFor(graphicsWait);
-  await page.waitForFunction(() => (window.__VAPOR_SEASCAPE_TELEMETRY__?.waterTurbulence ?? 9) < 0.4, undefined, graphicsWait);
-  await skyPanel.getByRole("button", { name: "Sunset", exact: true }).click(graphicsWait);
-  await page.waitForFunction(() => window.__VAPOR_SEASCAPE_TELEMETRY__?.moodId === "sunset", undefined, graphicsWait);
-  await page.keyboard.press("Escape");
-  await skyPanel.waitFor({ state: "hidden", ...graphicsWait });
-  assert.equal(await skyTrigger.getAttribute("aria-expanded"), "false", "Escape must close the sky popover.");
-
-  // Journal: what the island has become for this visitor, readable and dismissible.
-  const journalBtn = coastalControls.getByRole("button", { name: /^Island journal/ });
-  await journalBtn.click(graphicsWait);
-  const journal = coastalControls.getByRole("region", { name: "Island journal", exact: true });
-  await journal.waitFor(graphicsWait);
-  assert.match(await journal.innerText(), /Day 1 on the island/, "A first visit is day one.");
-  await inspect(page, journal, "desktop-island-journal");
-  await page.keyboard.press("Escape");
-  await journal.waitFor({ state: "hidden", ...graphicsWait });
-  assert.equal(await journalBtn.getAttribute("aria-expanded"), "false", "A closed journal must say so.");
-
-  // 360° City Orbit works directly on /town with villagers active.
-  const townNow = await page.evaluate(() => window.__VAPOR_SEASCAPE_DEBUG__.town());
-  assert.ok(townNow && townNow.villagers >= 30, "Vapor Town must have its people.");
-  await dragShowcase(page, townCanvas, graphicsWait, townSelector);
-
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("vapor.habitat") ?? "null"));
-  assert.ok(stored && stored.v === 1 && stored.visits === 1 && stored.daysSeen === 1,
-    "The visit must be recorded in the browser's habitat record.");
-
-  // Story & Era progressive-disclosure popover: 12-era jump selector, WebGL self-healing & reset.
-  await eraTrigger.click(graphicsWait);
-  const eraPanel = coastalControls.getByRole("region", { name: "Vapor Town story and era controls", exact: true });
-  await eraPanel.waitFor(graphicsWait);
-  await inspect(page, eraPanel, "desktop-singularity-popover");
-  const era6Btn = eraPanel.getByRole("button", { name: /^Era 6:/ });
-  await era6Btn.click(graphicsWait);
-  assert.equal(await era6Btn.getAttribute("aria-pressed"), "true", "Jumping to Era 6 must mark Era 6 active.");
-  assert.match(await eraTrigger.innerText(), /^Era 6\/12/, "The HUD trigger must reflect the selected era.");
-
-  const epochBeforeLoss = await townCanvas.getAttribute("data-gl-epoch");
-  await page.evaluate(() => window.__VAPOR_SEASCAPE_DEBUG__.simulateContextLoss?.());
-  assert.equal(
-    await townSection.getByText("3D WebGL stage unavailable").isVisible(),
-    false,
-    "Context loss must never show the dead 3D WebGL stage unavailable error screen.",
-  );
-  await page.waitForFunction(
-    ({ prevEpoch, sel }) => {
-      const nextCanvas = document.querySelector(sel);
-      const busyNode = nextCanvas?.closest("[aria-busy]");
-      return (
-        Boolean(nextCanvas) &&
-        nextCanvas.getAttribute("data-gl-epoch") !== prevEpoch &&
-        getComputedStyle(nextCanvas).opacity === "1" &&
-        busyNode?.getAttribute("aria-busy") === "false" &&
-        (window.__VAPOR_SEASCAPE_TELEMETRY__?.drawCalls ?? 0) > 10 &&
-        Boolean(window.__VAPOR_SINGULARITY_DEBUG__?.state())
-      );
-    },
-    { prevEpoch: epochBeforeLoss, sel: townSelector },
-    graphicsWait,
-  );
-  assert.equal(
-    await townSection.getByText("3D WebGL stage unavailable").isVisible(),
-    false,
-    "3D WebGL stage unavailable must remain hidden after WebGL self-healing.",
-  );
-  assert.equal(
-    await townCanvas.evaluate((element) => getComputedStyle(element).cursor),
-    "grab",
-    "Self-healed WebGL canvas must preserve grab cursor.",
-  );
-
-  await eraPanel.getByRole("button", { name: "Reset island evolution to the beginning", exact: true }).click(graphicsWait);
-  assert.equal(
-    await eraPanel.getByRole("button", { name: /^Era 1:/ }).getAttribute("aria-pressed"),
-    "true",
-    "Resetting island evolution must return to Era 1.",
-  );
-  await page.keyboard.press("Escape");
-  await eraPanel.waitFor({ state: "hidden", ...graphicsWait });
-  assert.equal(await eraTrigger.getAttribute("aria-expanded"), "false", "Escape must close the story and era popover.");
-}
-
-async function panelReflections(page, colorScheme) {
-  activeState = "panel-reflections-" + colorScheme;
-  await page.setViewportSize({ width: 1024, height: 640 });
-  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-  // A readback on a software GPU can outlast the entire wake. Advance the
-  // browser clock only between observations, including the first sample.
-  const start = Date.parse("2026-06-01T20:00:00Z");
-  await page.clock.install({ time: new Date(start) });
-  // A shader compile error would otherwise pass the pixel check via the 2D fallback.
-  await page.addInitScript(() => {
-    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
-      window.motionRestored = !event.matches;
-    });
-    const draw = CanvasRenderingContext2D.prototype.drawImage;
-    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
-      if (this.canvas.dataset.waveSurface === "hero") {
-        window.heroUsesWebGL = Boolean(source.getContext("webgl2"));
-      }
-      return draw.call(this, source, ...args);
-    };
-  });
-  // The shader puts the sunlit pool near document y=245. Forum uses the
-  // shared hero at the top of the page. Home starts with the terminal tour.
-  await page.goto(origin + "/forum");
-  await page.evaluate(() => document.fonts.ready);
-  const water = page.locator('.hero-panel canvas[data-seascape-wave="1"]');
-  await water.waitFor({ timeout: canvasReadyBudget });
-  // Let the lazy backdrop mount before stopping the clock.
-  await page.clock.pauseAt(new Date(start + 120_000));
-  await page.clock.runFor(64);
-  assert.deepEqual(await water.evaluate(el => [getComputedStyle(el).pointerEvents, el.getAttribute("aria-hidden")]),
-    ["none", "true"], "The water must leave controls and assistive technology alone.");
-
-  // Sample blue water well away from the sun's reflection at the right edge.
-  const read = (left = 400) => water.evaluate((el, { left, light }) => {
-    const rect = el.getBoundingClientRect();
-    const x = Math.round((left - rect.left) * el.width / rect.width);
-    const y = Math.round((220 - rect.top) * el.height / rect.height);
-    const pixels = el.getContext("2d").getImageData(x - 36, y - 30, 72, 60).data;
-    let gold = 0;
-    let blue = 0;
-    let white = 0;
-    let alpha = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      const a = pixels[i + 3];
-      alpha += a;
-      const warmth = pixels[i] - pixels[i + 2];
-      // A saturated color can disappear over paper. Count its contribution
-      // after panel opacity, since getImageData returns unpremultiplied RGB.
-      if (light) {
-        if (warmth * a > 45 * 255) gold++;
-        if (-warmth * a > 25 * 255) blue++;
-        if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 244 && a > 128) white++;
-      } else if (warmth > 24 && a > 80) gold++;
-    }
-    return { gold, blue, white, alpha };
-  }, { left, light: colorScheme === "light" });
-  const idle = await read();
-  assert.ok(idle.alpha > 0, "The sampled water must be visible.");
-  assert.equal(await page.evaluate(() => window.heroUsesWebGL), true, "The hero shader must compile and draw.");
-  if (colorScheme === "light") {
-    const sun = await read(880);
-    const sky = await read(95);
-    assert.ok(sun.gold >= 20 && sun.white >= 10 && sky.blue >= 20,
-      `Expected reflections on paper, saw ${sun.gold} gold, ${sun.white} white, and ${sky.blue} blue pixels.`);
-  }
-  await page.mouse.move(400, 220);
-  await page.clock.runFor(64);
-  assert.deepEqual(await read(), idle, "Reduced motion must leave the water still.");
-
-  await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
-  // Media changes arrive on the browser's rendering cycle, independently
-  // of the simulated clock. Wait for the listener before moving the mouse.
-  await page.waitForFunction(() => window.motionRestored, undefined, { timeout: canvasReadyBudget });
-  await page.clock.runFor(64);
-  await page.mouse.move(410, 228);
-  await page.clock.runFor(32);
-  await page.clock.fastForward(160);
-  const wake = await read();
-  assert.ok(wake.gold >= idle.gold + 20, `Expected a local wake, saw ${wake.gold} gold pixels after ${idle.gold} idle.`);
-  await page.clock.fastForward(1_800);
-  const settled = await read();
-  assert.equal(settled.gold, idle.gold, "The gold wake must fade after the mouse stops.");
-  receipts.push({ state: activeState, idle, wake, settled });
 }
 
 async function appearanceMenu(page) {
@@ -1449,37 +762,9 @@ try {
       page = await freshPage();
       await verifyMusicTransfer(page, origin);
     }
-    if (runs("coastal")) await coastalDemo(page);
-    if (runs("appearance")) {
-      for (const scheme of ["dark", "light"]) await panelReflections(await freshPage(), scheme);
-    }
-    if (runs("orbit")) {
-      activeState = "coarse-pointer-orbit";
-      await freshBrowser(activeState);
-      page = await freshPage(true, true);
-      await page.setViewportSize({ width: 1440, height: 1000 });
-      await page.goto(origin + "/lab");
-      assert.ok(await page.evaluate(() => matchMedia("(pointer: coarse)").matches));
-      const graphicsWait = { timeout: canvasReadyBudget };
-      const coarseShowcase = page.getByRole("region", { name: "Vapor 3D workstation showcase", exact: true });
-      const coarseOrbitButtons = coarseShowcase.locator('button[aria-label$="3D drag orbit"]');
-      await revealShowcase(coarseShowcase, graphicsWait);
-      await canvasReady(page, "coarse-pointer-canvas-ready");
-      assert.equal(await coarseOrbitButtons.count(), 0,
-        "Touch screens must have always-on orbit with no Orbit button.");
-      await page.waitForFunction(() => {
-        const element = document.querySelector('canvas[aria-label^="3D MacBook Air terminal mockup"]');
-        const style = element ? getComputedStyle(element) : null;
-        return style?.pointerEvents === "auto" && style?.cursor === "grab" && style?.touchAction === "none";
-      }, undefined, graphicsWait);
-      receipts.push({ state: activeState, alwaysOnOrbit: true });
-      await freshBrowser("fine-pointer-orbit");
-      page = await freshPage(false, true);
-      await mockupOrbit(page);
-    }
   }
   assert.deepEqual(errors, [], "Uncaught errors during navigation.");
-  console.log(JSON.stringify({ passed: contrastOnly ? "Docs contrast" : section ?? "navigation, recovery and Orbit", receipts }));
+  console.log(JSON.stringify({ passed: contrastOnly ? "Docs contrast" : section ?? "navigation and recovery", receipts }));
 } catch (error) {
   originalFailure = error;
   if (output) {
@@ -1490,12 +775,12 @@ try {
         state: activeState, url: page?.url(), viewport: page?.viewportSize(),
         error: { name: error.name, message: error.message, stack: error.stack,
           actual: error.actual, expected: error.expected },
-        browser: owned.receipt, softwareWebGL, canvasReadyBudget, receipts,
+        browser: owned.receipt, receipts,
         pageErrors: errors, consoleWarnings,
         page: page ? await boundedDiagnostics(page) : null,
       }, null, 2));
       if (page) {
-        await page.screenshot({ path: join(output, "failure-viewport.png"), timeout: canvasReadyBudget });
+        await page.screenshot({ path: join(output, "failure-viewport.png") });
         for (const overlay of (await page.locator(".ui-popover, .ui-modal, .ui-drawer").all()).reverse()) {
           if (await overlay.isVisible() && await overlay.evaluate(element => !element.closest("[inert]"))) {
             await overlay.screenshot({ path: join(output, "failure-overlay.png") });

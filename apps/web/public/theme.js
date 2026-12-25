@@ -2,7 +2,22 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Apply the saved palette and appearance before first paint. Makes no network requests.
+// Also install a minimal Object.hasOwn polyfill for Safari < 15.4 and older WebViews
+// so top-level module code and standalone pages (including /music) never crash.
 (() => {
+  if (typeof Object.hasOwn !== "function") {
+    Object.defineProperty(Object, "hasOwn", {
+      configurable: true,
+      enumerable: false,
+      writable: true,
+      value: function hasOwn(target, key) {
+        if (target === null || target === undefined) {
+          throw new TypeError("Cannot convert undefined or null to object");
+        }
+        return Object.prototype.hasOwnProperty.call(Object(target), key);
+      },
+    });
+  }
   const key = "vapor-design-palette-v1";
   const palettes = {
     catppuccin: ["#dce0e8", "#11111b"],
@@ -26,11 +41,12 @@
     try {
       if (saved && saved.length <= 256) choice = JSON.parse(saved);
     } catch {}
+    const hasOwn = Object.prototype.hasOwnProperty;
     const valid =
       choice !== null &&
       typeof choice === "object" &&
-      Object.hasOwn(palettes, choice.palette) &&
-      Object.hasOwn(modes, choice.mode);
+      hasOwn.call(palettes, choice.palette) &&
+      hasOwn.call(modes, choice.mode);
     palette = valid ? choice.palette : "paper";
     mode = valid ? choice.mode : "system";
   }

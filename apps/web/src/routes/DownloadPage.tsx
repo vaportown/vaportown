@@ -9,6 +9,7 @@ import { ProductSetup } from "../components/AgentSetup";
 import { CliInstall, MacInstall } from "../components/HomeInstall";
 import { DOWNLOAD, HOME, REPOS } from "../data/product";
 import { IPHONE_BETA_PATH } from "../lib/auth-return";
+import { trackEvent } from "../lib/analytics";
 
 export function DownloadPage({ interactive = true }: { readonly interactive?: boolean }) {
   // Keep bookmarked setup instructions visible on a direct load and on Back.
@@ -26,7 +27,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
   return (
     <>
       <section className="panel t-paper dl-page">
-        <link rel="stylesheet" href="/styles/download.css?v=61c89dff5b54" precedence="page" />
+        <link rel="stylesheet" href="/styles/download.css?v=14ea063df3cf" precedence="page" />
         <div className="panel-inner">
           <header className="dl-heading">
             <h1>{DOWNLOAD.title}</h1>
@@ -72,7 +73,13 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
             <article id="iphone" aria-labelledby="iphone-title" tabIndex={-1}>
               <h2 id="iphone-title">iPhone beta</h2>
               <p>{DOWNLOAD.beta}</p>
-              <a className="btn btn-primary" href={IPHONE_BETA_PATH}>{DOWNLOAD.betaLabel}</a>
+              <a
+                className="btn btn-primary"
+                href={IPHONE_BETA_PATH}
+                onClick={() => void trackEvent("download_cta_clicked", { cta_location: "download_iphone_section", cta_target: "iphone_beta" })}
+              >
+                {DOWNLOAD.betaLabel}
+              </a>
               <p>{DOWNLOAD.phone}</p>
               <a className="sl-link" href="/docs/remote-and-mobile-coding-agents">Pair an iPhone →</a>
             </article>

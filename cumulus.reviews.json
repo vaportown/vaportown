@@ -1235,12 +1235,6 @@
     "evidence": "Compared /privacy and the telemetry schemas with Vapor 0.7.44 event.rs and Vapor Browser 0.12.7 TelemetryEvents.swift. Browser supplies a distinct ID, UUID, and timestamp. telemetry-proxy-pbt checks the outgoing keys separately from properties, with and without each optional field, and covers all six clients. A synthetic prompt on web.aicharts_action in a disposable schema failed the independent field list. With the reviewed schema, the proxy dropped extra properties, including command arguments and repository fields, limited SDK properties to their scopes, and kept the allowed crash and error fields in separate tests. The new action uses a fresh anonymous ID.",
     "fingerprint": "858964b5ca47b90775e88e523a0e1aa9fceea82518f8b7bbda5742460d2f04e4"
   },
-  "site.weather": {
-    "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Checked both 404 entry points, reduced-motion gating, GET /api/weather 0.25-degree grid rounding and workerd cache integration tests, and both LaptopByTheSeaStage WebGL2 and WebGPU Metal landing_stage_loaded payloads. Both home graphics paths still send preset hour_local, weather_matched: false, and no coordinates after moving render setup behind the adaptive frame governor.",
-    "fingerprint": "f0335a51a2aa32c5939768695773cea0c42d523f6641c0eeb22744719b34e49b"
-  },
   "skills.discovery": {
     "assessment": "supported",
     "date": "2026-12-17",

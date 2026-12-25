@@ -7,98 +7,113 @@ body:has(.not-found-page) {
 
 .not-found-page {
   position: relative;
-  isolation: isolate;
   display: grid;
   place-items: center;
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
+  padding: clamp(24px, 5vw, 56px);
   box-sizing: border-box;
-  overflow: hidden;
-  color: var(--paper, #f2f2f0);
-  background: linear-gradient(180deg, #162c46, #4b7695 47%, #203b53 49%, #0c2338);
+  color: var(--ink-light);
+  background-color: var(--dark);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--black), var(--dark));
   font-family: var(--font-role);
 }
 
-.not-found-page .not-found-ocean {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.not-found-card {
+  width: min(520px, 100%);
+  padding: clamp(28px, 5vw, 44px);
+  border: 1px solid var(--rule-on-dark);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--black) 78%, var(--dark));
+  display: grid;
+  gap: 14px;
+  text-align: left;
+  box-sizing: border-box;
 }
 
-.not-found-page .vt-ocean-canvas {
-  touch-action: none;
-}
-
-.not-found-page .vt-ocean-hud {
-  left: 16px;
-  right: 16px;
-  align-items: flex-end;
-  font-family: var(--font-role);
-}
-
-.not-found-page .vt-ocean-pill-row {
-  max-width: calc(100% - 114px);
-  justify-content: flex-end;
+.not-found-code {
+  margin: 0;
+  font-size: clamp(3.5rem, 12vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--accent);
 }
 
 .not-found-heading {
-  position: relative;
-  z-index: 1;
   margin: 0;
-  padding: 20px;
-  color: #faf9f4;
-  text-align: center;
-  font-size: clamp(1.05rem, 2.4vw, 1.55rem);
-  line-height: 1.3;
-  text-shadow: 0 1px 4px #091725, 0 2px 14px #091725;
-  pointer-events: none;
+  color: var(--ink-light);
+  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+  line-height: 1.25;
 }
 
 .not-found-heading span {
-  display: block;
-  margin-block-end: .16em;
-  font-size: clamp(5.75rem, min(25vw, 38dvh), 17rem);
-  font-weight: 700;
-  line-height: .82;
-  letter-spacing: -.075em;
-  padding-inline-end: .075em;
-  transform: perspective(950px) rotateX(9deg);
-  text-shadow: 0 1px #aebbc6, 0 2px #8c9caa, 0 3px #6e8293,
-    0 4px #566c81, 0 5px #435970, 0 6px #30455d, 0 7px #23374d,
-    0 10px 11px #091725b3, 0 2px 26px #091725;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.not-found-lead {
+  margin: 0;
+  color: var(--ink-light-muted);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.not-found-home,
+.not-found-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius-action);
+  font-size: 0.88rem;
+  line-height: 1.2;
+  text-decoration: none;
+  box-sizing: border-box;
 }
 
 .not-found-home {
-  position: absolute;
-  z-index: 4;
-  inset: 14px auto auto 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid #ffffff38;
-  border-radius: 9999px;
-  background: #0b0f18df;
-  color: #f8fafc;
-  font-size: 11px;
-  line-height: 1.3;
-  text-decoration: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  border: 1px solid var(--accent);
 }
 
 .not-found-home:hover {
-  border-color: #ffffff99;
+  filter: brightness(1.06);
 }
 
-.not-found-home:focus-visible {
-  outline: 2px solid #38bdf8;
+.not-found-link {
+  background: transparent;
+  color: var(--ink-light);
+  border: 1px solid var(--rule-on-dark);
+}
+
+.not-found-link:hover {
+  border-color: var(--ink-light-muted);
+}
+
+.not-found-home:focus-visible,
+.not-found-link:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-@media (max-height: 420px) {
-  .not-found-page .vt-ocean-panel {
-    max-height: calc(100dvh - 80px);
-    overflow: auto;
-  }
 }
