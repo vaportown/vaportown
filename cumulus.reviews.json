@@ -2,7 +2,7 @@
   "access.iphone-beta": {
     "assessment": "supported",
     "date": "2026-12-25",
-    "evidence": "Verified DownloadPage.tsx keeps the iPhone beta CTA linked to IPHONE_BETA_PATH with free access copy unchanged while adding a bounded download_cta_clicked event on click; account-billing-lifecycle and cumulus test pass.",
+    "evidence": "Verified DownloadPage.tsx keeps the iPhone beta CTA linked to IPHONE_BETA_PATH with free access copy unchanged while adding a bounded download_cta_clicked event on click; the billing lifecycle integration test and cumulus test pass.",
     "fingerprint": "f631a20b06fe8b3bbfc1d6c6072f8d3acbf16d94d8330c0001faff406409f087"
   },
   "apple.requirements": {
@@ -554,7 +554,7 @@
   "identity.deletion": {
     "assessment": "supported",
     "date": "2026-12-25",
-    "evidence": "Verified worker.ts deletion flow order and posthog-capture.ts personless deletion event remain intact while adding sanitized upstream PostHog failure warnings without tokens or PII; account-billing-lifecycle and analytics-client-pbt pass.",
+    "evidence": "Verified worker.ts deletion flow order and posthog-capture.ts personless deletion event remain intact while adding sanitized upstream PostHog failure warnings without tokens or PII; the billing lifecycle integration test and analytics-client-pbt pass.",
     "fingerprint": "b106425cdeb6ed0902ce5b04f6a935fb22298fec19a2b5fb839f70c8d4a88199"
   },
   "ios.access": {

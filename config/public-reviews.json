@@ -554,7 +554,7 @@
   "identity.deletion": {
     "assessment": "supported",
     "date": "2026-12-25",
-    "evidence": "Verified worker.ts deletion flow order and posthog-capture.ts personless deletion event remain intact while adding sanitized upstream PostHog failure warnings without tokens or PII; account-billing-lifecycle and analytics-client-pbt pass.",
+    "evidence": "Verified worker.ts deletion flow order and posthog-capture.ts personless deletion event remain intact while adding sanitized upstream PostHog failure warnings without tokens or PII; the billing lifecycle integration test and analytics-client-pbt pass.",
     "fingerprint": "014356d03222378770fc7d79bc9bba2ea1cd82b8ac9f6a77608b5de749d9dbf0"
   },
   "ios.access": {
