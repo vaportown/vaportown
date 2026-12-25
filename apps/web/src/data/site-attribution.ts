@@ -2,9 +2,10 @@
  * The site-analytics rules both the browser and the proxy apply: the browser,
  * OS and device names the site sends, the campaign tags it keeps, the routes
  * it publishes, and how a referrer is reduced. Kept apart from
- * ./telemetry-events, the proxy's full allowlist, so the client bundle carries
+ * ../server/telemetry-events, the proxy's full allowlist, so the client bundle carries
  * only these.
  */
+import { trimSlashes } from "@vaportown/contracts";
 
 /** posthog-js browser names the site sends (apps/web/src/lib/attribution.ts). */
 export const BROWSER_NAMES = [
@@ -42,18 +43,11 @@ const MUSIC_STUDIO_PATHS = [
 
 const MEMBER_PATH = "/account";
 const STATIC_SITE_PATHS = new Set([
-  "/", "/404", MEMBER_PATH, "/app", "/auth", "/auth/verify", "/blog", "/browser", "/changelog", "/compare",
-  "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
-  "/lab/sessions", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
-  "/templates", "/tools", "/updates", "/vapor-browser", "/vocab", "/workflows",
-  "/music", "/music/docs", "/music/play", "/music/transfer", "/music/legacy",
-  ...MUSIC_STUDIO_PATHS,
+  "/", "/404", MEMBER_PATH, "/app", "/auth", "/auth/verify", "/browser", "/device", "/docs", "/news", "/pricing", "/privacy",
+  "/music", "/music/docs", "/music/transfer", "/music/legacy", ...MUSIC_STUDIO_PATHS,
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
-const SLUG_PREFIXES = [
-  "/blog/", "/browser/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/",
-  "/vocab/", "/vocab/compare/", "/vocab/defects/", "/workflows/",
-];
+const SLUG_PREFIXES = ["/docs/", "/news/"];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**
@@ -61,7 +55,7 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
  * under `/music/score` and other unknown paths under `/other`.
  */
 export function normalizeSitePath(pathname: string): string {
-  const bare = (pathname.split(/[?#]/)[0] ?? "/").replace(/\/+$/, "") || "/";
+  const bare = trimSlashes(pathname.split(/[?#]/)[0] ?? "/") || "/";
   const path = /^\/music(?:\/|$)/i.test(bare) ? bare.toLowerCase() : bare;
   if (STATIC_SITE_PATHS.has(path)) return path;
   if (path.startsWith("/music/")) return "/music/score";

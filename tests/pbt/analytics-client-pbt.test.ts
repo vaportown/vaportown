@@ -25,7 +25,6 @@ import { SITE_SURFACES, normalizeSitePath, surfaceForPath } from "../../apps/web
 import { sanitizeEvent, sendToPostHog } from "../../apps/web/src/server/telemetry-proxy.ts";
 import { captureServerEvent } from "../../apps/web/src/server/posthog-capture.ts";
 import worker from "../../apps/web/src/worker.ts";
-import registryWorker from "../../apps/registry/worker.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 
@@ -95,36 +94,28 @@ describe("Object.hasOwn safety in theme.js and polyfill", () => {
 });
 
 describe("site routes and surface classification", () => {
-  it("recognizes /browser/<slug>, /404, /music/play and maps every path to a bounded surface", () => {
-    assert.equal(normalizeSitePath("/browser/github"), "/browser/github");
-    assert.equal(normalizeSitePath("/browser/gmail-calendar?foo=bar"), "/browser/gmail-calendar");
+  it("recognizes published routes and maps every path to a bounded surface", () => {
+    assert.equal(normalizeSitePath("/browser"), "/browser");
+    assert.equal(normalizeSitePath("/docs/mac-app?foo=bar"), "/docs/mac-app");
     assert.equal(normalizeSitePath("/404"), "/404");
-    assert.equal(normalizeSitePath("/music/play"), "/music/play");
-    // Retired 3D routes collapse to /other instead of polluting static routes.
+    assert.equal(normalizeSitePath("/music/docs"), "/music/docs");
+    // Retired 3D and legacy routes collapse to /other instead of polluting static routes.
     for (const retired of ["/npc", "/npc/atlas", "/world", "/world/characters", "/lab/town", "/lab/ripple", "/lab/nanite"]) {
       assert.equal(normalizeSitePath(retired), "/other", retired);
     }
 
     const cases: readonly [string, string][] = [
       ["/", "marketing"],
-      ["/browser/github", "marketing"],
+      ["/browser", "marketing"],
       ["/pricing", "marketing"],
+      ["/privacy", "marketing"],
+      ["/docs", "docs"],
       ["/docs/getting-started", "docs"],
-      ["/vlint/docs/findings", "docs"],
-      ["/vocab/segmented-control", "docs"],
-      ["/workflows/review-a-change", "docs"],
-      ["/blog/visual-linting-without-screenshots", "blog"],
       ["/news/gravity-linux-m4-macs-vulkan-1-4", "news"],
-      ["/tools/agent-cost-calculator", "tools"],
-      ["/compare/codex-vs-claude-code", "tools"],
-      ["/models/codex-models", "tools"],
-      ["/forum/thread-one", "forum"],
-      ["/lab", "lab"],
-      ["/lab/sessions", "lab"],
       ["/account", "member"],
       ["/auth/verify", "member"],
       ["/device", "member"],
-      ["/music/play", "music"],
+      ["/music/docs", "music"],
       ["/music/v19.secret", "music"],
       ["/404", "error_page"],
       ["/unrecognized/path", "other"],
@@ -472,14 +463,14 @@ describe("server-side Worker error reporting and upstream warnings", () => {
           throw new Error("boom for alice@example.com with Bearer secretToken12345 at /Users/alice/app");
         },
       };
-      const res = await worker.fetch(new Request("https://vapor.town/docs/getting-started?secret=1"), {
+      const res = await worker.fetch(new Request("https://vapor.town/docs/mac-app?secret=1"), {
         ASSETS: brokenAssets,
       });
       assert.equal(res.status, 500);
       assert.equal(logged.length, 1);
       const entry = JSON.parse(logged[0]!) as Record<string, string>;
       assert.equal(entry.scope, "fetch");
-      assert.equal(entry.path, "/docs/getting-started");
+      assert.equal(entry.path, "/docs/mac-app");
       assert.ok(!logged[0]!.includes("alice@example.com"));
       assert.ok(!logged[0]!.includes("secretToken12345"));
       assert.ok(!logged[0]!.includes("/Users/alice"));
@@ -527,21 +518,7 @@ describe("server-side Worker error reporting and upstream warnings", () => {
       assert.equal(schedLog.scope, "scheduled");
       assert.equal(schedLog.cron, "17 4 * * *");
       assert.ok(!logged[2]!.includes("dave@example.com"));
-
-      // Registry worker scheduled error logging
-      const waitTasks: Promise<unknown>[] = [];
-      await assert.rejects(() =>
-        registryWorker.scheduled(
-          { cron: "*/5 * * * *" },
-          { PUBLIC_REGISTRY: { get: async () => { throw new Error("R2 down for bob@example.com"); } } },
-          { waitUntil: (p: Promise<unknown>) => void waitTasks.push(p) },
-        ),
-      );
-      await Promise.allSettled(waitTasks);
-      assert.equal(logged.length, 4);
-      const regEntry = JSON.parse(logged[3]!) as Record<string, string>;
-      assert.equal(regEntry.service, "vapor-registry-worker");
-      assert.ok(!logged[3]!.includes("bob@example.com"));
+      assert.equal(logged.length, 3);
     } finally {
       console.error = origError;
     }

@@ -7,15 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { CLI_SPEC_COMMIT, CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, OPENCODE_CLI_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
-import { verifyPinnedBinary } from "./content-binary.mjs";
-import { archiveRelease } from "./content-browser.mjs";
-
-const products = {
-  cumulus: "cumulus", vapor: "vapor", "vapor-opencode": "vapor", spec: "vapor-spec", "cli-spec": "vapor-spec", vlint: "vlint",
-  reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac",
-  trail: "vapor-trail", "trail-standalone": "vapor-trail", music: "vapor-music",
-};
+import { CUMULUS_VERSION, verifyPinnedBinary } from "./content-binary.mjs";
 
 const run = promisify(execFile);
 const read = (path) => JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
@@ -29,54 +21,28 @@ export function musicTag(url) {
   return "v" + match[1];
 }
 
-// Local queries and CI use the same release commits. CI also checks the
-// Cumulus pin against the signed release that provided its executable.
+// CI checks the installed Cumulus against the signed release that provided it.
+export const cumulusRelease = { tag: "v" + CUMULUS_VERSION, commit: "6d510c4e41b3dfa9f37393bf2de758e06527fdf2" };
+
+// Local queries and CI read the same commits.
 export const pins = {
-  // Editorial changes can ship independently of a binary or a product's spec pin.
-  "cumulus-guide": { branch: "main", commit: "7b3fa9f7e5178dd6f36a5266b65fc875f472803c" },
-  "vlint-guide": { branch: "main", commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
-  "spec-guide": { branch: "main", commit: "c843d8bf559e13d4ad5714f2a373e717fd7346fc" },
-  "vapor-guide": { branch: "main", commit: "dca77253e3c4318d1f61caa1333471a367416939" },
-  "mac-guide": { branch: "main", commit: "cebb0cb24f4b8086063873e981d0217c0b3979cd" },
-  "browser-guide": { branch: "main", commit: "39cc87fbed71333da18579f74be7a0227968fabc" },
-  "trail-guide": { branch: "main", commit: "55339d6f57c5027e90c118d2ff12ad7e67a909df" },
+  // The README of Vapor Music can change without a release.
   "music-guide": { branch: "main", commit: "957ff9e9be34434205fb8baaf1c52b8fc4cee52a" },
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "6d510c4e41b3dfa9f37393bf2de758e06527fdf2" },
-  reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
-  spec: { commit: read(".spec/lock.json").commit },
-  "cli-spec": { commit: CLI_SPEC_COMMIT },
-  browser: {
-    tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
-    commit: "bf6d355e02e51aeb2666e2710432d303a6020204",
-  },
-  mac: { tag: "v" + MAC_VERSION, commit: "e26875e85cdad2c555b50e695da959051ab0255b" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "957ff9e9be34434205fb8baaf1c52b8fc4cee52a",
   },
-  // The host ships one companion. Its rate table can predate the standalone release.
-  trail: { tag: "v0.6.10", commit: "4ecd36112f5e2aa63b45008e9ea2d11c537275c9" },
-  "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
-  vlint: { tag: "v" + VLINT_VERSION, commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "05fb627e9205c6ab5ae740d18a87c9f583998531" },
-  "vapor-opencode": { tag: "v" + OPENCODE_CLI_VERSION, commit: "b94a93998de9b965dfc927a7901cfe29303ba262" },
+  // The News schedule is a promise about how this release wakes a Mission.
+  vapor: { tag: "v0.7.44", commit: "05fb627e9205c6ab5ae740d18a87c9f583998531" },
 };
-
-// A guide always lives in the same repository as its product.
-export const guideProducts = Object.keys(pins)
-  .filter(key => key.endsWith("-guide"))
-  .map(key => key.slice(0, -"-guide".length));
-export const sourceRepos = {
-  ...products,
-  ...Object.fromEntries(guideProducts.map(name => [name + "-guide", products[name]])),
-};
-export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
+export const sourceRepos = { "music-guide": "vapor-music", music: "vapor-music", vapor: "vapor" };
+const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
 export function verifyRelease({ commit, tag, version }) {
   assert.match(commit, /^[0-9a-f]{40}$/);
-  assert.equal(tag, pins.cumulus.tag);
+  assert.equal(tag, cumulusRelease.tag);
   assert.equal(version, CUMULUS_VERSION);
-  return commit;
+  assert.equal(commit, cumulusRelease.commit, "Update the signed Cumulus action and commit together");
 }
 
 // A temporary, template-free repository only receives literal files. Keep
@@ -89,12 +55,8 @@ const git = (cwd, ...args) => run("git", ["-c", "http.followRedirects=false", ..
   },
 });
 
-export function literalSourcePath(file) {
-  return typeof file === "string" && (/^\w[\w.-]*(?:\/\w[\w.-]*)*$/.test(file)
-    || /^(?:\w[\w.-]*\/)*\w+(?:\+\w+)+\.swift$/.test(file)
-    || file === ".spec/index.json" || file === ".spec/lock.json"
-    || /^\.github\/workflows\/\w[\w.-]*\.ya?ml$/.test(file));
-}
+// No option, glob, hidden file, or parent folder.
+const literalSourcePath = (file) => /^\w[\w.-]*(?:\/\w[\w.-]*)*$/.test(file);
 
 const sourcePathBudget = 16 * 1024;
 // A regular blob in ls-tree -z has a six-digit mode, type, full SHA-1,
@@ -121,50 +83,34 @@ export function verifyReviewNames(claims = registry.claims, cases = read("cumulu
     const { sources, mentions, terms, targets, ...prose } = claim;
     assert.doesNotMatch(JSON.stringify(prose), /\b(?:accounts?|tasks?)\b/i, id);
   }
-  // The OpenCode pin names real CLI files. Keep checking both sides of each edit.
-  const openCodeSources = new Set(sourceFiles("vapor-opencode", claims));
+  // An edit case of Vapor's source quotes that source, so only the rest of the entry is ours.
   for (const [id, entry] of Object.entries(cases)) {
-    const { path, ...edit } = entry;
-    const { before, after, repository, ...fields } = edit;
-    const upstream = ["vapor", "mac", "trail"].includes(String(repository));
-    const pinned = repository === "vapor-opencode" && typeof path === "string" && openCodeSources.has(path);
-    const content = upstream ? fields : pinned ? edit : entry;
+    const { path, before, after, ...fields } = entry;
+    const content = entry.repository === "vapor" ? fields : entry;
     assert.doesNotMatch(JSON.stringify([id, content]), /\b(?:accounts?|tasks?)\b/i, id);
   }
 }
 
-export async function checkout(dir, alias, pin, claims = registry.claims) {
+export async function checkout(dir, alias, { tag, commit }, claims = registry.claims) {
   const files = sourceFiles(alias, claims);
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  if (tag !== undefined) assert.match(tag, releaseTag);
   const path = join(dir, alias);
+  const ref = tag === undefined ? commit : "refs/tags/" + tag;
   await git(dir, "init", "--quiet", "--template=", path);
   await git(path, "remote", "add", "origin", "https://github.com/vaportown/" + sourceRepos[alias] + ".git");
   await git(path, "sparse-checkout", "set", "--no-cone", "--", ...files.map((name) => "/" + name));
-
-  // A changed guide compares both revisions twice, first as text and then
-  // with Cumulus. Reuse verified commits from this sparse checkout only.
-  const verified = new Set();
-  async function select({ tag, commit }) {
-    assert.match(commit, /^[0-9a-f]{40}$/);
-    if (tag === undefined && verified.has(commit)) {
-      await git(path, "checkout", "--quiet", "--detach", commit);
-      return;
-    }
-    if (tag !== undefined) assert.match(tag, releaseTag);
-    const ref = tag === undefined ? commit : "refs/tags/" + tag;
-    await git(path, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", ref);
-    const actual = (await git(path, "rev-parse", "FETCH_HEAD^{commit}")).stdout.trim();
-    assert.equal(actual, commit, alias + ": unexpected source for " + ref);
-    const entries = (await git(path, "ls-tree", "-z", commit, "--", ...files)).stdout;
-    assert.ok(Buffer.byteLength(entries) <= sourcePathBudget, alias + " exceeds the Git tree output budget of 16 KiB");
-    for (const entry of entries.split("\0").filter(Boolean)) {
-      assert.match(entry, /^100(?:644|755) blob [0-9a-f]{40}\t/);
-      assert.ok(files.includes(entry.split("\t")[1]));
-    }
-    await git(path, "checkout", "--quiet", "--detach", commit);
-    verified.add(commit);
+  await git(path, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", ref);
+  const actual = (await git(path, "rev-parse", "FETCH_HEAD^{commit}")).stdout.trim();
+  assert.equal(actual, commit, alias + ": unexpected source for " + ref);
+  const entries = (await git(path, "ls-tree", "-z", commit, "--", ...files)).stdout;
+  assert.ok(Buffer.byteLength(entries) <= sourcePathBudget, alias + " exceeds the Git tree output budget of 16 KiB");
+  for (const entry of entries.split("\0").filter(Boolean)) {
+    assert.match(entry, /^100(?:644|755) blob [0-9a-f]{40}\t/);
+    assert.ok(files.includes(entry.split("\t")[1]));
   }
-  await select(pin);
-  return { path, select };
+  await git(path, "checkout", "--quiet", "--detach", commit);
+  return path;
 }
 
 // Wait for every checkout to settle before removing the shared directory.
@@ -176,10 +122,7 @@ export async function withPinnedSources(binary, handle, selectedAlias) {
   const version = await verifyPinnedBinary(binary);
   const dir = mkdtempSync(join(tmpdir(), "vapor-content-"));
   try {
-    const jobs = await Promise.allSettled(sources.map(async ([alias, pin]) => {
-      const { path } = await checkout(dir, alias, pin);
-      return [alias, path];
-    }));
+    const jobs = await Promise.allSettled(sources.map(async ([alias, pin]) => [alias, await checkout(dir, alias, pin)]));
     const repos = Object.fromEntries(jobs.map((job) => {
       if (job.status === "rejected") throw job.reason;
       return job.value;

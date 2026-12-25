@@ -1,19 +1,19 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { cloudflare } from "@cloudflare/vite-plugin";
-import { emitStaticBlogHtmlPlugin, prepareBlog } from "./blog/build.mjs";
 import { prepareMusic } from "./music/build.mjs";
-import { preview } from "./preview/story.mjs";
 
+const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+// blog/build.mjs runs after this and adds every page that needs no app.
 export default defineConfig(async () => {
-  await Promise.all([prepareMusic(), prepareBlog()]);
+  await prepareMusic();
   return {
-    define: { __VAPOR_PREVIEW__: JSON.stringify(preview) },
-    plugins: [react(), cloudflare(), emitStaticBlogHtmlPlugin()],
+    plugins: [react(), cloudflare()],
     resolve: {
       dedupe: ["react", "react-dom"],
     },
@@ -23,9 +23,8 @@ export default defineConfig(async () => {
         build: {
           rollupOptions: {
             input: {
-              index: fileURLToPath(new URL("./index.html", import.meta.url)),
-              spaces: fileURLToPath(new URL("./spaces/index.html", import.meta.url)),
-              "not-found": fileURLToPath(new URL("./404/index.html", import.meta.url)),
+              index: page("./shell.html"),
+              spaces: page("./spaces/index.html"),
             },
           },
         },
@@ -38,6 +37,6 @@ export default defineConfig(async () => {
       },
     },
     // The standalone music templates have their own hashed module graph.
-    optimizeDeps: { entries: ["index.html"] },
+    optimizeDeps: { entries: ["shell.html"] },
   };
 });

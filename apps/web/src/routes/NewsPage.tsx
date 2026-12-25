@@ -1,9 +1,6 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { harnessText } from "../components/HarnessText";
-import { withInlineCode as renderInlineCode } from "../components/InlineCode";
-import { classifyProseColumns } from "../lib/table-columns";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
 import type { NewsDataset, NewsTopic } from "@vaportown/contracts";
@@ -17,13 +14,10 @@ import {
   NEWS_CORRECTIONS_URL,
   NEWS_PUBLISHER_NOTE,
 } from "@vaportown/domain";
-import { CodeBlock } from "../components/CodeBlock";
-import { ROUTE_PAGE_META } from "../data/route-meta";
-import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { newsBookmarks } from "../lib/news-bookmarks";
 import { NewsByline } from "../components/NewsByline";
-import { newsArticleMeta } from "../data/news-article-meta";
+import { NEWS_HUB_META, newsArticleMeta } from "../data/news-article-meta";
 import newsCaptureUrl from "../data/news.generated.json?url";
 import "../styles/news.css";
 
@@ -80,12 +74,21 @@ function useNewsDataset() {
 const feedNames = ["tbpn", "hacker-news", "x-feed"] as const;
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+/** Text between backticks is code, as in the Markdown edition. */
+const inline = (text: string): ReactNode => text.split(/`([^`]+)`/).map((part, i) => i % 2 ? <code key={i}>{part}</code> : part);
+
+function Code({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => void navigator.clipboard.writeText(text).then(() => setCopied(true), () => setCopied(false));
+  return <pre><code>{text}</code><button type="button" onClick={copy}>{copied ? "Copied" : "Copy"}</button></pre>;
+}
+
 function DateLine({ value }: { value: string }) {
   return <time dateTime={value}>{dateFormat.format(new Date(value + "T00:00:00Z"))}</time>;
 }
 
 function NewsFrame({ children }: { children: ReactNode }) {
-  return <section className="panel t-paper vn-page"><div className="vn-shell">{children}</div></section>;
+  return <section className="page vn-page"><div className="vn-shell">{children}</div></section>;
 }
 
 function Loading({ failed, retry, slug }: { failed: boolean; retry: () => void; slug?: string | undefined }) {
@@ -129,8 +132,8 @@ function Story({ item, dataset, lead = false }: { item: NewsTopic; dataset: News
         <span>{label}</span>
         <span>{item.readingMinutes} min</span>
       </div>
-      <h3><Link to="/news/$slug" params={{ slug: item.slug }}>{renderInlineCode(item.title)}</Link></h3>
-      <p>{renderInlineCode(item.dek)}</p>
+      <h3><Link to="/news/$slug" params={{ slug: item.slug }}>{inline(item.title)}</Link></h3>
+      <p>{inline(item.dek)}</p>
       {lead && (
         <div className="vn-lead-links">
           <Link to="/news/$slug" params={{ slug: item.slug }}>Read story <span aria-hidden="true">→</span></Link>
@@ -242,11 +245,6 @@ function NewsArchive({ dataset }: { dataset: NewsDataset }) {
           <a href="/news.json">JSON</a>
         </nav>
       </section>
-      <VaporSuiteCta
-        kicker="Missions"
-        title="Follow a story on your Mac"
-        body="Ask an agent to check the release notes every Friday and tell you what changed."
-      />
     </NewsFrame>
   );
 }
@@ -254,7 +252,7 @@ function NewsArchive({ dataset }: { dataset: NewsDataset }) {
 export function NewsIndexPage() {
   const { dataset, failed, retry } = useNewsDataset();
   useEffect(() => {
-    applyDocumentMeta({ ...ROUTE_PAGE_META["/news"]!, canonicalPath: "/news", ogType: "website" });
+    applyDocumentMeta(NEWS_HUB_META);
   }, []);
   if (!dataset) return <Loading failed={failed} retry={retry} />;
   return <NewsArchive dataset={dataset} />;
@@ -262,10 +260,10 @@ export function NewsIndexPage() {
 
 function Citations({ topic, ids }: { topic: NewsTopic; ids?: readonly string[] | undefined }) {
   return (
-    <p className="vn-citations" data-type="ui">
+    <p className="vn-citations">
       {newsCitations(topic, ids).map(source => (
         <a key={source.id} href={source.url} title={source.title}>
-          {harnessText(newsCitationLabel(topic, source))}<span aria-hidden="true">&nbsp;↗</span>
+          {newsCitationLabel(topic, source)}<span aria-hidden="true">&nbsp;↗</span>
         </a>
       ))}
     </p>
@@ -278,18 +276,18 @@ function Sources({ topic, aliases }: { topic: NewsTopic; aliases: ReadonlyMap<st
       {newsSourceGroups(topic).map(group => (
         <section id={group.id} key={group.id}>
           <h2 id={aliases.get(group.id)}>{group.label}</h2>
-          <ul data-type="ui">
+          <ul>
             {group.links.map(src => (
               <li key={src.id}>
-                <a href={src.url}>{harnessText(src.title)}</a>
-                <span>{harnessText(src.publisher)}{src.publishedAt && <> · <DateLine value={src.publishedAt} /></>}</span>
+                <a href={src.url}>{src.title}</a>
+                <span>{src.publisher}{src.publishedAt && <> · <DateLine value={src.publishedAt} /></>}</span>
               </li>
             ))}
           </ul>
         </section>
       ))}
-      <p data-type="ui">Found via {topic.channels.map(formatNewsChannelLabel).join(" · ")}</p>
-      <p>{harnessText(formatNewsProvenanceNote(topic.review))}</p>
+      <p>Found via {topic.channels.map(formatNewsChannelLabel).join(" · ")}</p>
+      <p>{formatNewsProvenanceNote(topic.review)}</p>
     </footer>
   );
 }
@@ -312,7 +310,6 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
   const aliases = new Map(bookmarks.map(({ id, alias }) => [id, alias]));
   const label = dataset.pillars.find(p => p.id === topic.pillar)?.shortLabel;
   const table = topic.evidenceTable;
-  const prose = table && classifyProseColumns(table.rows, { headers: table.headers });
   const multiple = newsCitations(topic).length > 1;
   const others = dataset.topics.filter(t => t.slug !== topic.slug);
   const next = others.find(t => t.pillar === topic.pillar) ?? others[0];
@@ -330,8 +327,8 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
               <NewsByline topic={topic} />
               <span>{topic.readingMinutes} min</span>
             </div>
-            <h1 className="vb-title">{renderInlineCode(topic.title)}</h1>
-            <p>{renderInlineCode(topic.directAnswer)}</p>
+            <h1>{inline(topic.title)}</h1>
+            <p>{inline(topic.directAnswer)}</p>
             <Citations topic={topic} ids={topic.sourceIds} />
             {topic.post && (
               <aside className="vn-post" aria-label="Public post">
@@ -341,25 +338,25 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
                   </a>
                   <DateLine value={topic.post.publishedAt} />
                 </div>
-                <p>{harnessText(topic.post.summary)}</p>
+                <p>{topic.post.summary}</p>
               </aside>
             )}
           </header>
           <div className="vn-body">
             <nav aria-label="In this story" className="vn-toc">
               <span>In this story</span>
-              {bookmarks.map(({ id, heading }) => <a key={id} href={"#" + id}>{renderInlineCode(heading)}</a>)}
+              {bookmarks.map(({ id, heading }) => <a key={id} href={"#" + id}>{inline(heading)}</a>)}
             </nav>
             <div className="vn-copy">
               {table && (
                 <section id="evidence">
                   <h2 id="table-title"><span id={aliases.get("evidence")}>{table.caption}</span></h2>
                   <table aria-labelledby="table-title" className="vn-table">
-                    <thead><tr>{table.headers.map((h, i) => <th key={i} scope="col">{renderInlineCode(h)}</th>)}</tr></thead>
+                    <thead><tr>{table.headers.map((h, i) => <th key={i} scope="col">{inline(h)}</th>)}</tr></thead>
                     <tbody>
                       {table.rows.map((row, i) => (
                         <tr key={i}>{row.map((cell, j) => (
-                          <td key={j} data-label={table.headers[j]} className={prose?.[j] ? "is-prose" : undefined}>{renderInlineCode(cell)}</td>
+                          <td key={j} data-label={table.headers[j]}>{inline(cell)}</td>
                         ))}</tr>
                       ))}
                     </tbody>
@@ -369,23 +366,23 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
               )}
               {topic.sections.map(section => (
                 <section id={section.id} key={section.id}>
-                  <h2 id={aliases.get(section.id)}>{renderInlineCode(section.heading)}</h2>
-                  {section.paragraphs.map((p, i) => <p key={i}>{renderInlineCode(p)}</p>)}
-                  {section.codeBlock && <CodeBlock lang={section.codeBlock.language} code={section.codeBlock.code} />}
+                  <h2 id={aliases.get(section.id)}>{inline(section.heading)}</h2>
+                  {section.paragraphs.map((p, i) => <p key={i}>{inline(p)}</p>)}
+                  {section.codeBlock && <Code text={section.codeBlock.code} />}
                   {multiple && <Citations topic={topic} ids={section.sourceIds} />}
                 </section>
               ))}
               <section id="limits">
                 <h2>Limits</h2>
-                <p>{renderInlineCode(topic.limits)}</p>
+                <p>{inline(topic.limits)}</p>
               </section>
               {topic.faqs.length > 0 && (
                 <section id="questions">
                   <h2 id={aliases.get("questions")}>Common questions</h2>
                   {topic.faqs.map((faq, i) => (
                     <div key={i}>
-                      <h3>{renderInlineCode(faq.question)}</h3>
-                      <p>{renderInlineCode(faq.answer)}</p>
+                      <h3>{inline(faq.question)}</h3>
+                      <p>{inline(faq.answer)}</p>
                       {multiple && <Citations topic={topic} ids={faq.sourceIds} />}
                     </div>
                   ))}
@@ -395,7 +392,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
               {topic.relatedLinks.length > 0 && (
                 <section id="related">
                   <h2 id={aliases.get("related")}>Related on Vapor</h2>
-                  {topic.relatedLinks.map(link => <p key={link.href}><a href={link.href}>{harnessText(link.label)}</a> {harnessText(link.reason)}</p>)}
+                  {topic.relatedLinks.map(link => <p key={link.href}><a href={link.href}>{link.label}</a> {link.reason}</p>)}
                 </section>
               )}
               <Sources topic={topic} aliases={aliases} />
@@ -404,7 +401,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
         </article>
         <nav aria-label="More news" className="vn-next">
           <Link to="/news">All stories</Link>
-          {next && <Link to="/news/$slug" params={{ slug: next.slug }}><span>{renderInlineCode(next.title)}</span> <span aria-hidden="true">→</span></Link>}
+          {next && <Link to="/news/$slug" params={{ slug: next.slug }}><span>{inline(next.title)}</span> <span aria-hidden="true">→</span></Link>}
         </nav>
       </div>
     </NewsFrame>
@@ -417,13 +414,9 @@ export function NewsTopicPage() {
   const topic = dataset?.topics.find(item => item.slug === slug);
   useEffect(() => {
     if (topic) applyDocumentMeta(newsArticleMeta(topic));
-    else if (dataset) applyDocumentMeta({
-      ...ROUTE_PAGE_META["/news"]!, title: "Story not found · Vapor", canonicalPath: "/news", ogType: "website",
-    });
+    else if (dataset) applyDocumentMeta({ ...NEWS_HUB_META, title: "Story not found · Vapor" });
   }, [topic, dataset]);
   if (!dataset) return <Loading failed={failed} retry={retry} slug={slug} />;
   if (!topic) return <NewsFrame><h1>Story not found</h1><Link to="/news">Browse all stories</Link></NewsFrame>;
   return <NewsTopicDetailView topic={topic} dataset={dataset} />;
 }
-
-export default NewsIndexPage;

@@ -4,9 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "npm run build && node ../../scripts/serve-built-site.mjs 5173",
+    "build": "vite build && node --import tsx blog/build.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,13 +18,10 @@
     "@vaportown/contracts": "*",
     "@vaportown/db": "*",
     "@vaportown/domain": "*",
-    "@vaportown/mockups": "*",
-    "@vaportown/phonemock": "*",
     "@vaportown/ui": "*",
     "marked": "^18.4.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "shiki": "^4.6.0",
     "vapor-music": "https://github.com/vaportown/vapor-music/releases/download/v2.17.0/vapor-music-2.17.0.tgz"
   },
   "devDependencies": {

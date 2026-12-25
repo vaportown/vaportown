@@ -25,7 +25,7 @@ it("anchors each daily wake to the next 23:45 UTC, including late checkpoints an
   }
 });
 
-function fixture(t: TestContext, target: "news") {
+function fixture(t: TestContext) {
   const home = mkdtempSync(join(tmpdir(), "news-mission-"));
   t.after(() => rmSync(home, { force: true, recursive: true }));
   // Restrict PATH to the recording substitute and Node itself. This test
@@ -37,7 +37,7 @@ function fixture(t: TestContext, target: "news") {
   const clock = "data:text/javascript,Date.now=()=>" + Date.parse(before);
   const read = () => JSON.parse(readFileSync(file, "utf8"));
   const write = (value: unknown) => writeFileSync(file, JSON.stringify(value));
-  write({ host: "studio", target: "vaportown-" + target, missions: [] });
+  write({ host: "studio", target: "vaportown-news", missions: [] });
   writeFileSync(bin, "#!" + process.execPath + "\n" + String.raw`
 const fs = require("node:fs");
 const args = process.argv.slice(2);
@@ -94,7 +94,7 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
 }
 
 it("applies only the intended Mission, preserves unrelated fields and diagnoses an abandoned reservation", t => {
-  const { home, before, calls, read, write, run } = fixture(t, "news");
+  const { home, before, calls, read, write, run } = fixture(t);
   const originalMissions = read();
   for (const target of ["vision", "vaportown-vision", "prompts", "buildlog", "vaportown-buildlog"]) {
     const rejected = run("setup", "--only", target, "--cwd", home);
@@ -185,8 +185,52 @@ it("applies only the intended Mission, preserves unrelated fields and diagnoses 
   assert.deepEqual(read(), occupied);
 });
 
+it("finds the Mission after the first page and checks its brief, daily wake, and current pass", t => {
+  const { home, before, calls, read, write, run } = fixture(t);
+  const data = read();
+  data.page = { host: data.host, missions: [], next_cursor: "earlier" };
+  data.missions.push({
+    id: data.target, status: "paused", revision: 4,
+    brief: { cwd: home, instructions: "private notes", note: "preserve", wake: { kind: "interval", every_secs: 43200 } },
+  });
+  write(data);
+  const drift = run("status");
+  assert.equal(drift.status, 2, drift.stdout);
+  assert.match(drift.stderr, /brief differs.*schedule differs/);
+  assert.doesNotMatch(drift.stdout + drift.stderr, /private notes/);
+  assert.deepEqual(read(), data);
+  const setup = ["setup", "--only", "news", "--cwd", home, "--update-only"];
+  const repaired = run(...setup);
+  // A daily Mission left paused never runs, so setup reports it after the update.
+  assert.equal(repaired.status, 2, repaired.stderr);
+  assert.match(repaired.stderr, /Needs attention: inactive/);
+  const updated = read();
+  const live = updated.missions[0];
+  assert.equal(live.revision, 5);
+  assert.equal(live.status, "paused");
+  assert.equal(live.brief.note, "preserve");
+  assert.deepEqual(live.brief.wake, { kind: "interval", every_secs: 86400, next_at_secs: Date.parse("2026-12-15T23:45:00Z") / 1000 });
+  live.status = "active";
+  write(updated);
+  assert.match(run(...setup).stdout, /unchanged/);
+  assert.equal(run("status").status, 0);
+  // An event that nothing sends leaves the Mission idle.
+  live.brief.wake = { kind: "event", key: "news.refresh" };
+  write(updated);
+  assert.match(run("status").stderr, /schedule differs/);
+  live.active_run_id = "reserved";
+  updated.passes = [{ id: "reserved", state: "checkpointed", started_at_secs: Date.parse(before) / 1000 - 5400 }];
+  write(updated);
+  assert.match(run("status").stderr, /holds reservation/);
+  assert.match(run(...setup).stderr, /active News pass/);
+  assert.deepEqual(read(), updated);
+  const captured = readFileSync(calls, "utf8").trim().split("\n").map(line => JSON.parse(line));
+  assert.ok(captured.every(call => !["resume", "signal", "wake", "grant", "create"].includes(call[1])));
+  assert.equal(captured.filter(call => call[1] === "command").length, 1);
+});
+
 it("refuses stale setup, repeated cursors, and inventory pages from another host", t => {
-  const { home, read, write, run } = fixture(t, "news");
+  const { home, read, write, run } = fixture(t);
   const data = read();
   const setup = ["setup", "--only", "news", "--cwd", home, "--update-only"];
   data.missions.push({ id: data.target, revision: 6, status: "paused", brief: { cwd: home } });
@@ -207,7 +251,7 @@ it("refuses stale setup, repeated cursors, and inventory pages from another host
 });
 
 it("reads large inventory pages and keeps subprocess and parse failures private", t => {
-  const { read, write, run } = fixture(t, "news");
+  const { read, write, run } = fixture(t);
   const data = read();
   data.page = { host: data.host, missions: [], next_cursor: "earlier" };
   const goal = { title: "A".repeat(59), done: false };
@@ -232,7 +276,7 @@ it("reads large inventory pages and keeps subprocess and parse failures private"
 });
 
 it("keeps a pending question or private reply through status and setup", t => {
-  const { home, read, write, run } = fixture(t, "news");
+  const { home, read, write, run } = fixture(t);
   const setup = ["setup", "--only", "news", "--cwd", home];
   assert.equal(run(...setup).status, 0);
   const current = read();

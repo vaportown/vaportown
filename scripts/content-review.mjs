@@ -4,7 +4,7 @@
 // Extract published text here. Cumulus resolves sources, selectors, and watches.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "parse5";
@@ -13,7 +13,6 @@ import { markdownText } from "./content-inline.mjs";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
 import { verifyMusicExamples } from "./content-music.mjs";
-import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifySetupPrompts, verifyMissionInstall, verifyHandoffPassage, verifyTrailExamples, verifyVlintExamples, verifyExampleText, workstationScript } from "./content-examples.mjs";
 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.
@@ -35,8 +34,7 @@ const signals = {
   absolute: /\b(?:never|always|guarantees?|every|only)\b/i,
 };
 
-export function extractHtml(html, onMarkdown, workstation) {
-  let matchedScripts = 0;
+export function extractHtml(html, onMarkdown) {
   const lines = [];
   let parts = [];
   function flush(target = lines) {
@@ -75,17 +73,10 @@ export function extractHtml(html, onMarkdown, workstation) {
       return;
     }
     for (const child of node.childNodes ?? []) visit(child, target);
-    if (node.tagName === "pre" && workstation) {
-      verifyExampleText(node, workstation, "tools.workstation");
-      matchedScripts++;
-      target.push(...workstation.split("\n"));
-      parts = [];
-    }
     if (blocks.has(node.tagName)) flush(target);
   }
   visit(parse(html));
   flush();
-  if (workstation) assert.equal(matchedScripts, 1, "tools.workstation needs one generated install script in order in HTML");
   return lines;
 }
 
@@ -117,48 +108,19 @@ function feed(xml) {
   return lines;
 }
 
-export function sitemapFiles(xml) {
+export function sitemapFiles(xml, build) {
   const names = new Set();
   fields(xml, ["loc"], (_, text) => {
     const url = new URL(text.trim());
     assert.equal(url.origin, "https://vapor.town");
     assert.ok(!url.search && !url.hash && !url.username && !url.password, "Unexpected sitemap URL");
     const path = url.pathname.slice(1);
-    names.add(/\.(?:html|md|xml|txt)$/.test(path) ? path : join(path, "index.html"));
+    // A small page is one file. News and Music have a folder for each address.
+    names.add(/\.(?:html|md|xml|txt)$/.test(path) ? path
+      : existsSync(join(build, path + ".html")) ? path + ".html" : join(path, "index.html"));
   });
   assert.ok(names.size, "No public routes in sitemap");
   return names;
-}
-
-// Keep the list in platforms.json together. HTML and the feeds collapse a
-// <pre> to one line. Markdown and llms-full print one target per line.
-// Retain every token and the original line number for each field.
-function* releaseFields(lines) {
-  for (let i = 0; i < lines.length; i++) {
-    const first = lines[i].trim();
-    let end = i;
-    if (first === "{" && lines[i + 1]?.trim() === '"os": [') {
-      end += 2;
-      while (/^"[^"]+",?$/.test(lines[end]?.trim() ?? "")) end++;
-      if (lines[end]?.trim() !== "]," || lines[end + 2]?.trim() !== "}") {
-        yield [i, lines[i]];
-        continue;
-      }
-      end += 2;
-    } else if (!first.startsWith('{ "os": [')) {
-      yield [i, lines[i]];
-      continue;
-    }
-    const sample = lines.slice(i, end + 1).map((s) => s.trim()).join(" ");
-    const fields = /^(\{ "os": \[ [^\]]*\],) ("color": "[^"]*" \})$/.exec(sample);
-    if (!fields) {
-      yield [i, lines[i]];
-      continue;
-    }
-    yield [i, fields[1]];
-    yield [end === i ? i : end - 1, fields[2]];
-    i = end;
-  }
 }
 
 // newsFiles writes one field or list member per line. Keep the list name
@@ -175,19 +137,16 @@ function* newsFields(lines) {
 }
 
 export function passages(document, source, onMarkdown) {
-  const workstation = workstationScript(document, source);
-  const lines = document.endsWith(".html") ? extractHtml(source, onMarkdown, workstation)
+  const lines = document.endsWith(".html") ? extractHtml(source, onMarkdown)
     : document.endsWith(".xml") ? feed(source) : source.split(/\r?\n/);
   const result = [];
-  const fields = document === "news.json" ? newsFields(lines) : releaseFields(lines);
+  const fields = document === "news.json" ? newsFields(lines) : lines.entries();
   for (const [index, raw] of fields) {
     // Cumulus also recognizes the Unicode next-line and record separators.
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;
-    verifyCommandPassage(document, index + 1, text);
-    verifyHandoffPassage(document, index + 1, text);
-    if ((document === "index.html" || document === "index.md") &&
-        /\bopen[ -]source\b/i.test(text) && /\b(swarms?|Vapor card|Vapor is|Vapor CLI)\b/i.test(text)) {
+    if (document === "index.html" &&
+        /\bopen[ -]source\b/i.test(text) && /\bVapor\b/.test(text)) {
       throw new Error(document + ":" + (index + 1) + ": check the Vapor license against the product claim");
     }
     result.push({
@@ -263,36 +222,6 @@ function publicReviews(claims) {
   return Object.fromEntries(Object.entries(evidence).filter(([id]) => Object.hasOwn(claims, id)));
 }
 
-// These guides and calculators publish pipe tables with no nested pipes.
-// Compare the text in each cell, including headings, units, paths, and notes.
-// A directory name can share a cell with prose or a linked label.
-export function verifyCatalogRows(files) {
-  const pages = new Set();
-  for (const page of studyPages.keys()) {
-    if (files.has(page + ".md.txt") || files.has(page + "/index.html.txt")) pages.add(page);
-  }
-  for (const file of files.keys()) {
-    const match = /^(models\/[^/]+|docs\/cli-skills-and-mcp-setup|tools\/(?:subscription-pool-planner|mcp-vs-cli-token-estimator))(?:\/index\.html|\.md)\.txt$/.exec(file);
-    if (match) pages.add(match[1]);
-  }
-  function table(file, markdown) {
-    const rows = [];
-    for (const { text } of files.get(file + ".txt") ?? []) {
-      if (!text.startsWith("|") || !text.endsWith("|")) continue;
-      const cells = text.slice(1, -1).split("|").map((cell) => cell.trim());
-      if (markdown && cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
-      rows.push(markdown ? cells.map(markdownText) : cells);
-    }
-    assert.ok(rows.length > 1, file + ": missing catalog table");
-    return rows;
-  }
-  for (const page of pages) {
-    const rows = table(page + "/index.html", false);
-    assert.deepEqual(rows, table(page + ".md", true), page + ": catalog tables differ");
-    verifyStudyRows(page, rows);
-  }
-}
-
 // A player CSS or worker edit changes the bundle digest, including for an
 // unchanged copy of the Music skill. Keep package versions and relative
 // filenames in the review identity. The passage retains its deployed URL.
@@ -300,16 +229,18 @@ export function reviewPath(document) {
   return document.replace(/^(music-assets\/\d+\.\d+\.\d+)-[a-f0-9]{16}\//, "$1/") + ".txt";
 }
 
+const otherText = ["llms.txt", "llms-full.txt", "news.json", "news/feed.xml", "news/rss.xml"];
+
 export function stagePublicText(build, out, config, required, visitSource) {
   const files = new Map();
   const alternates = new Map();
-  const expected = sitemapFiles(readFileSync(join(build, "sitemap.xml"), "utf8"));
+  const expected = sitemapFiles(readFileSync(join(build, "sitemap.xml"), "utf8"), build);
   const names = readdirSync(build, { recursive: true, withFileTypes: true })
     .filter((item) => item.isFile())
     .map((item) => relative(build, join(item.parentPath, item.name)))
-    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name) || name === "news.json" || name === "news/feed.xml" || name === "news/rss.xml")
+    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name) || otherText.includes(name))
     .sort();
-  assert.ok(names.includes("index.html") && names.includes("index.md"), "Run npm run build before reviewing the site.");
+  assert.ok(names.includes("index.html"), "Run npm run build before reviewing the site.");
   for (const name of names) {
     const source = readFileSync(join(build, name), "utf8");
     const rows = passages(name, source, (href) => {
@@ -331,7 +262,6 @@ export function stagePublicText(build, out, config, required, visitSource) {
   for (const [name, twin] of alternates) {
     assert.ok(files.get(reviewPath(twin))?.[0]?.document === twin, name + ": missing Markdown twin " + twin);
   }
-  verifyCatalogRows(files);
   const registry = renderRegistry(config, [...files.keys()]);
   if (required !== undefined) {
     const watched = Object.entries(registry.claims).filter(([, claim]) => claim.mentions?.length).map(([id]) => id);
@@ -352,22 +282,6 @@ export function stagePublished(build, out, config, required, { subset = false } 
   return stage;
 }
 
-// Similar product names, prerequisites, and rule IDs can reopen unrelated
-// reviews. Check the rendered matches as well as the required locations.
-export function verifyWatchScope(rows) {
-  for (const { text, document, watches } of rows) {
-    const exclude = (id) => assert.ok(!watches.includes(id), id + ": unrelated match on " + document);
-    if (document.startsWith("docs/faq") && text.includes("The CLI and local service run on") &&
-        !text.includes("Cumulus")) exclude("tools.cumulus.install");
-    if (document.startsWith("blog/agent-browsers-and-vapor-browser") &&
-        text.includes("playwright-core install") && !text.includes("vlint")) exclude("tools.vlint.install");
-    if (document.startsWith("vocab/") && !text.includes("report.html")) exclude("tools.vlint.geometry");
-    if (document.startsWith("vocab/") && !text.includes("receipt")) exclude("tools.vlint.receipt");
-    if (text.includes("Antigravity launch receipts")) exclude("cli.receipt");
-    if (text.includes("/browser request") && !text.includes("vlint")) exclude("tools.vlint.requests");
-  }
-}
-
 // Use each page's declared alternate. Several entry points can share a guide.
 // Keep the original Markdown (including URLs) in the review fingerprint. Only
 // use the visible text to pair passages, never to transfer a watch.
@@ -385,7 +299,6 @@ function verifyTwinWatches(files, alternates) {
 
 function requireLocations(files, alternates, required) {
   verifyTwinWatches(files, alternates);
-  for (const rows of files.values()) verifyWatchScope(rows);
   for (const [id, paths] of Object.entries(required ?? {})) {
     for (const path of paths) {
       assert.ok(files.get(path + ".txt")?.some((row) => row.watches.includes(id)), id + ": missing watch on " + path);
@@ -463,8 +376,6 @@ export function inventory(build, out, config, scan, required, options = {}) {
 }
 
 export async function review(binary, repos) {
-  const { pins } = await import("./content-pins.mjs");
-  const { citedLines } = await import("./content-citations.mjs");
   const dist = join(root, "apps/web/dist");
   const build = join(dist, "client");
   function run(cwd, ...args) {
@@ -473,21 +384,9 @@ export async function review(binary, repos) {
   const bindings = Object.entries(repos).flatMap(([name, dir]) => ["--repo", name + "=" + dir]);
   process.stdout.write(run(root, "test", ...bindings));
   run(root, "check", "--require-reviews", "--summary", ...bindings);
-  const { monthly } = JSON.parse(readFileSync(join(root, "config/public-plans.json"), "utf8"));
-  verifyMonthlyOffer(readFileSync(join(build, "index.html"), "utf8"), monthly);
-  const crawler = join(build, "tools/llms-txt-and-ai-crawler-validator");
-  verifyCrawlerExample(readFileSync(join(crawler, "index.html"), "utf8"), readFileSync(crawler + ".md", "utf8"));
   const { verifyNews } = await import("./content-news.mjs");
   verifyNews(root, build);
-  verifyMacBundlePin(root, repos.mac);
-  for (const doc of ["docs/missions.md", "docs/missions/index.html", "llms-full.txt"]) {
-    verifyMissionInstall(doc, readFileSync(join(build, doc), "utf8"));
-  }
-  verifySetupPrompts(build);
-  verifyExamples(build, repos.cumulus, binary, repos.vapor);
   verifyMusicExamples(build, repos.music);
-  verifyTrailExamples(build, repos.trail);
-  verifyVlintExamples(build, repos.vlint);
   const temp = mkdtempSync(join(dist, "cumulus-"));
   try {
     const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));
@@ -497,9 +396,6 @@ export async function review(binary, repos) {
       run(cwd, "check", "--require-reviews", "--summary", ...sources);
       return JSON.parse(run(cwd, "scan", "--json", ...sources));
     }, required);
-    const rows = readFileSync(join(temp, "passages.jsonl"), "utf8").trimEnd().split("\n").map((s) => JSON.parse(s));
-    const citations = citedLines("vapor", pins.vapor.tag, repos.vapor, config.claims, rows);
-    console.log("Verified CLI source links", citations.size);
     const out = join(dist, "cumulus");
     rmSync(out, { recursive: true, force: true });
     renameSync(temp, out);
@@ -636,13 +532,13 @@ Run --both record-batch DIRECTORY to get both proposed review files in a new dir
 npm run content:review -- --pinned test
 npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates
 npm run --silent content:review -- --candidate coverage --against ../previous --candidates --json
-npm run --silent content:review -- probe apps/web/src/data/comparisons.ts --stdin --json
+npm run --silent content:review -- probe news/topics.json --stdin --json
 npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json
-npm run content:review -- references https://vapor.town/api/billing/plans --summary
-npm run content:review -- references --in vapor --registry-only
+npm run content:review -- references https://strudel.cc/learn/mini-notation/ --summary
+npm run content:review -- references --in music --registry-only
 npm run --silent content:review -- --published references --graph --json
 npm run content:review -- --pinned --candidate check --summary
-npm run content:review -- --pinned --candidate explain cli.search
+npm run content:review -- --pinned --candidate explain news.provenance
 npm run --silent content:review -- --pinned --published prepare
 
 Use cumulus --help for query arguments. Read the evidence before recording a decision.`;

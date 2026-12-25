@@ -38,5 +38,5 @@ it("serves an isolated no-referrer document and prevents uploads from the recove
   assert.match(page.headers.get("content-security-policy")!, /frame-ancestors 'none'/);
   assert.match(page.headers.get("content-security-policy")!, /connect-src 'none'/);
   assert.equal(page.headers.get("referrer-policy"), "no-referrer");
-  assert.equal(page.headers.get("cache-control"), "no-store");
+  assert.equal(page.headers.get("cache-control"), "no-store, no-transform");
 });

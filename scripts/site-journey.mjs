@@ -1,0 +1,149 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+// What a person does on the site, on a phone, in a real browser and against the real Worker.
+// Run: npm run build && node scripts/serve-built-site.mjs -- node scripts/site-journey.mjs
+import assert from "node:assert/strict";
+import { openBrowser } from "@vaportown/vlint";
+import { verifyMusicTransfer } from "./music-transfer.mjs";
+
+const { origin, hostname } = new URL(process.env.VAPOR_URL);
+assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(hostname), "Serve the build on loopback.");
+const { browser, receipt } = await openBrowser();
+console.log(JSON.stringify(receipt));
+const problems = [];
+
+async function open(path, options = {}) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true, reducedMotion: "reduce", colorScheme: "dark", ...options,
+  });
+  await context.route((url) => url.origin !== origin, (route) => {
+    problems.push(`${path} asked another site for ${route.request().url()}`);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  page.on("pageerror", (error) => problems.push(`${path}: ${error.message}`));
+  await page.goto(origin + path);
+  return page;
+}
+const heading = (page, name) => page.getByRole("heading", { level: 1, name }).waitFor();
+const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
+
+const journeys = {
+  async "copies the command that installs Vapor"() {
+    const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
+    await page.locator("#install").getByRole("button", { name: "Copy" }).click();
+    await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "curl -fsSL https://vapor.town/install.sh | sh");
+  },
+
+  async "skips to the text with the keyboard"() {
+    const page = await open("/docs", { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to the text" });
+    assert.ok(await skip.evaluate((link) => link === document.activeElement && link.getBoundingClientRect().top >= 0));
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    assert.ok(await page.evaluate(() => document.querySelector("main").contains(document.activeElement)), "The next stop is in the text.");
+  },
+
+  async "follows an old link to the right part of the docs"() {
+    const page = await open("/docs/getting-started?from=an-old-page");
+    const { pathname, hash } = new URL(page.url());
+    assert.equal(pathname + hash, "/docs#install");
+    const top = await page.locator("#install").evaluate((part) => part.getBoundingClientRect().top);
+    assert.ok(top >= 0 && top < 370, `The part starts ${top} px from the top.`);
+  },
+
+  async "leads on from a page that is gone"() {
+    const page = await open("/compare/codex-vs-claude-code");
+    await page.locator("main").getByRole("link", { name: "docs" }).first().click();
+    await heading(page, /./);
+    assert.equal(new URL(page.url()).pathname, "/docs");
+  },
+
+  ...Object.fromEntries([true, false].map((javaScriptEnabled) => [
+    `corrects and sends a message ${javaScriptEnabled ? "with" : "without"} the page's script`, async () => {
+      const page = await open("/pricing", { javaScriptEnabled });
+      await page.getByLabel("Name", { exact: true }).fill("Ada Example");
+      await page.getByLabel("Work email").fill("ada@example");
+      await page.getByLabel("Help for a team").check();
+      await page.getByLabel("Message").fill("Hello.\n\nWe are ten people.");
+      await page.getByRole("button", { name: "Send message" }).click();
+      const email = page.getByLabel("Work email");
+      await page.locator("#email-fix").waitFor();
+      assert.equal(await email.getAttribute("aria-invalid"), "true");
+      assert.equal(await page.getByLabel("Message").inputValue(), "Hello.\n\nWe are ten people.");
+      assert.ok(await page.getByLabel("Help for a team").isChecked());
+      await email.fill("ada@example.test");
+      await page.getByRole("button", { name: "Send message" }).click();
+      await page.getByText("Start a new message").waitFor();
+      assert.equal(await page.locator("form").count(), 0);
+      assert.equal(new URL(page.url()).pathname, javaScriptEnabled ? "/pricing" : "/api/contact");
+    },
+  ])),
+
+  async "signs in, pairs a device, and deletes the account"() {
+    const { userCode, deviceCode } = await (await ask("/api/device/start", { deviceName: "Test computer", kind: "cli" })).json();
+    const page = await open(`/device?code=${userCode}`);
+    // A connection that fails first must not leave the person with an empty page.
+    await page.route("**/api/auth/session", (route) => route.abort(), { times: 1 });
+    await page.reload();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByLabel("Your email address").fill("ada@example.test");
+    await page.getByRole("button", { name: "Email me a link" }).click();
+    const link = page.getByRole("link", { name: "Open the link of this local run" });
+    const used = new URL(await link.getAttribute("href"), origin).href;
+    await link.click();
+    await page.getByRole("button", { name: "Approve for ada@example.test" }).click();
+    await page.getByText("Test computer is paired").waitFor();
+    assert.ok((await (await ask("/api/device/poll", { deviceCode })).json()).token, "The device gets its key.");
+
+    await page.getByRole("link", { name: "See your devices" }).click();
+    await page.getByRole("button", { name: "Remove" }).click();
+    await page.getByRole("status").filter({ hasText: "Test computer is removed" }).waitFor();
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("status").filter({ hasText: "You’re signed out." }).waitFor();
+
+    await page.goto(used);
+    await page.getByRole("alert").waitFor();
+    await page.getByLabel("Your email address").fill("ada@example.test");
+    await page.getByRole("button", { name: "Email me a link" }).click();
+    await page.getByRole("link", { name: "Open the link of this local run" }).click();
+    // The link in an email can open in a browser that knows nothing of a pairing. It leads here, and pairing is one step on.
+    await page.getByRole("link", { name: "Pair a device" }).click();
+    await page.getByRole("button", { name: "Approve for ada@example.test" }).waitFor();
+    await page.goBack();
+    const erase = page.getByRole("button", { name: "Delete the account" });
+    await erase.waitFor();
+    assert.ok(await erase.isDisabled(), "Nobody deletes an account with one press.");
+    await page.getByLabel("Type ada@example.test to confirm").fill("ada@example.test");
+    await erase.click();
+    await page.getByRole("status").filter({ hasText: "Your account is deleted." }).waitFor();
+    await page.getByLabel("Your email address").waitFor();
+  },
+
+  async "moves saved music to this site"() {
+    const page = await open("/music/transfer", { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
+    await verifyMusicTransfer(page, origin);
+  },
+};
+
+let failed = false;
+try {
+  for (const [name, journey] of Object.entries(journeys)) {
+    try {
+      await journey();
+      assert.deepEqual(problems.splice(0), []);
+      console.log(`ok ${name}`);
+    } catch (error) {
+      failed = true;
+      console.log(`not ok ${name}\n${error.stack}`);
+    }
+    for (const context of browser.contexts()) await context.close();
+  }
+} finally {
+  await browser.close();
+}
+process.exitCode = failed ? 1 : 0;

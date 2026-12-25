@@ -9,8 +9,21 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { marked } from "marked";
 import { parse } from "parse5";
-import { REPOS } from "../apps/web/src/data/product.ts";
-import { samples } from "./content-examples.mjs";
+
+const repo = "https://github.com/vaportown/vapor-music";
+
+// The text of each code block that a visitor can read, or of the nodes the caller selects.
+function samples(html, select = node => ["pre", "samp"].includes(node.tagName), project = (_, text) => text) {
+  const results = [];
+  function content(node) {
+    if (["script", "style", "svg", "template"].includes(node.tagName)) return "";
+    const value = node.value ?? node.childNodes?.map(content).join("") ?? "";
+    if (select(node, value)) results.push(project(node, value));
+    return value;
+  }
+  content(parse(html));
+  return results;
+}
 
 // Read the links a visitor gets with scripting disabled. Paths on disk are
 // fixed by the two expected filenames and the validated build directory.
@@ -40,11 +53,11 @@ export function musicReferences(html, version) {
 // The skill and the stem guide link to different sections of the same file.
 // Resolve only the fixed release paths below, never paths taken from Markdown.
 export function musicSampleRecipe(version, documents) {
-  const blob = REPOS.music + "/blob/v" + version + "/";
+  const blob = repo + "/blob/v" + version + "/";
   const links = (path, expected) => {
     const found = [];
     marked.walkTokens(marked.lexer(documents.get(path)), token => {
-      if (token.type === "link" && token.href.startsWith(REPOS.music + "/blob/")) {
+      if (token.type === "link" && token.href.startsWith(repo + "/blob/")) {
         found.push([token.text, token.href]);
       }
     });
@@ -167,7 +180,7 @@ export function verifyMusicExamples(build, source) {
   assert.ok(download.equals(readFileSync(join(pkg, "skill/SKILL.md"))),
     "The Music download differs from the installed skill");
   const skill = download.toString("utf8");
-  const prefix = "npx -y " + REPOS.music + "/releases/download/v" + version + "/vapor-music-" + version + ".tgz ";
+  const prefix = "npx -y " + repo + "/releases/download/v" + version + "/vapor-music-" + version + ".tgz ";
   const guide = read(build, "music/docs/index.html");
   const folder = musicReferences(guide, version);
   for (const file of ["recording.mjs", "media-dsp.mjs", "media-notes.mjs", "media-snare.mjs"]) {

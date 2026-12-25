@@ -4,8 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { commonPropsLine } from "../../apps/web/src/data/privacy.ts";
-import { TELEMETRY_CLIENTS, type TelemetryPropRule } from "../../apps/web/src/data/telemetry-events.ts";
+import { TELEMETRY_CLIENTS, type TelemetryPropRule } from "../../apps/web/src/server/telemetry-events.ts";
 import {
   MAX_EVENTS,
   type SanitizedEvent,
@@ -75,8 +74,7 @@ const rawEvent = fc.record({
 const FAKE_AWS_KEY = ["AK", "IA", "ABCDEFGHIJKLMNOP"].join("");
 
 describe("telemetry proxy sanitizer", () => {
-  // The proxy and /privacy build their lists from the same schema. Keep this
-  // upper bound independent so a new usage field cannot approve itself.
+  // This list is a second copy on purpose, so that a new usage field can't approve itself.
   // spec[verify telemetry.proxy.filter]
   it("keeps usage fields within the reviewed client and event scopes", async () => {
     const fields = new Map([
@@ -91,12 +89,6 @@ describe("telemetry proxy sanitizer", () => {
       ["web", "$current_url $pathname $host site_id surface commit_sha viewport_w viewport_h online $session_id " +
         "$referrer $referring_domain utm_source utm_medium utm_campaign $browser $browser_version $os $os_version $device_type"],
       ["web.page_load_vitals", "ttfb_ms dom_content_loaded_ms load_ms fcp_ms lcp_ms cls transfer_kb nav_type"],
-      ["web.install_command_copied", "install_target lang"],
-      ["web.aicharts_action", "action placement model other_model layout snapshot"],
-      ["web.download_cta_clicked", "cta_location cta_target"],
-      ["web.checkout_flow", "action plan reason"],
-      ["web.auth_flow_failed", "method reason"],
-      ["web.device_pairing_failed", "reason"],
     ]);
     // Crash and error reports have a separate disclosure, including scrubbed text.
     const diagnostics = new Set(["native.$exception", "web.$exception", "web.chunk_load_error", "web.chunk_load_recovery_reload"]);
@@ -107,10 +99,6 @@ describe("telemetry proxy sanitizer", () => {
     const batch = [];
     for (const { id, apps, common, events } of TELEMETRY_CLIENTS) {
       assert.ok(id === "native" || id === "web");
-      const disclosure = commonPropsLine(id);
-      for (const name of Object.keys(common)) {
-        assert.ok(disclosure.includes("`" + name + "`"), `Missing disclosure for ${id}.${name}`);
-      }
       const shared = fields.get(id);
       assert.ok(shared, `Review usage fields for ${id}`);
       const anon = id === "native" ? "123e4567-e89b-42d3-a456-426614174000" : "anon_00112233445566778899aabb";
@@ -133,7 +121,7 @@ describe("telemetry proxy sanitizer", () => {
           rules.set(`${app}.${event}`, approved);
           batch.push({
             event,
-            distinct_id: event === "aicharts_action" ? anon : userId,
+            distinct_id: userId,
             transcript: "not_an_event_field",
             properties: {
               ...sample, app, $anon_distinct_id: anon, utm_campaign: "Sample Person",
@@ -177,7 +165,7 @@ describe("telemetry proxy sanitizer", () => {
         assert.ok(approved, `Unexpected usage event ${scope}`);
         const fields = ["distinct_id", "event", "properties", ...Object.keys(metadata)].sort();
         assert.deepEqual(Object.keys(item).sort(), fields);
-        assert.equal(item.distinct_id, item.event === "aicharts_action" ? "anon_00112233445566778899aabb" : userId);
+        assert.equal(item.distinct_id, userId);
         assert.equal(item.uuid, metadata.uuid);
         assert.equal(item.timestamp, metadata.timestamp);
         for (const key of Object.keys(item.properties)) assert.ok(approved.has(key), `Unexpected usage field ${scope}.${key}`);
@@ -329,6 +317,15 @@ describe("telemetry proxy sanitizer", () => {
   it("rejects names with dots, colons, or capitals", () => {
     for (const bad of ["pool.import", "a:b", "Pool", "x".repeat(33), ""]) assert.equal(sanitizeValue({ kind: "name" }, bad), undefined, bad);
     assert.equal(sanitizeValue({ kind: "name" }, "pool_import-2"), "pool_import-2");
+    for (const bad of ["harness  ls", "harness ls all", " harness", "harness ", "harness Ana", "harness /src", "harness\nls", "x".repeat(33) + " ls"]) {
+      assert.equal(sanitizeValue({ kind: "command" }, bad), undefined, bad);
+    }
+    for (const command of ["doctor", "harness claim-reset"]) {
+      const event = sanitizeEvent({
+        event: "command_run", distinct_id: "123e4567-e89b-42d3-a456-426614174000", properties: { app: "vapor-cli", command },
+      }, 0);
+      assert.equal(event?.properties.command, command);
+    }
     assert.equal(sanitizeValue({ kind: "build" }, "0.8.0+abc.1"), "0.8.0+abc.1");
   });
 
@@ -418,50 +415,6 @@ describe("site analytics client", () => {
     assert.equal(vitals?.properties.ttfb_ms, 80);
     assert.equal(vitals?.properties.nav_type, "navigate");
 
-    const copied = sanitizeEvent({
-      event: "install_command_copied",
-      distinct_id: "anon_0011aabb2233445566778899",
-      properties: {
-        ...common,
-        $process_person_profile: false,
-        install_target: "mac",
-        lang: "bash",
-        clipboard: "curl -fsSL https://secret.example/token=abc",
-        path: "/Users/ana/secret",
-      },
-    });
-    assert.equal(copied?.properties.install_target, "mac");
-    assert.equal(copied?.properties.lang, "bash");
-    assert.equal(Object.hasOwn(copied?.properties ?? {}, "clipboard"), false);
-    assert.equal(Object.hasOwn(copied?.properties ?? {}, "path"), false);
-
-    const badTarget = sanitizeEvent({
-      event: "install_command_copied",
-      distinct_id: "anon_0011aabb2233445566778899",
-      properties: {
-        ...common,
-        $process_person_profile: false,
-        install_target: "/Users/ana/install.sh",
-        lang: "Bash Script",
-      },
-    });
-    assert.equal(badTarget?.properties.install_target, undefined);
-    assert.equal(badTarget?.properties.lang, undefined);
-
-    const cta = sanitizeEvent({
-      event: "download_cta_clicked",
-      distinct_id: "anon_0011aabb2233445566778899",
-      properties: {
-        ...common,
-        $process_person_profile: false,
-        cta_location: "home_hero",
-        cta_target: "download",
-        email: "ana@example.com",
-      },
-    });
-    assert.equal(cta?.properties.cta_location, "home_hero");
-    assert.equal(cta?.properties.cta_target, "download");
-    assert.equal(Object.hasOwn(cta?.properties ?? {}, "email"), false);
   });
 
   it("keeps the site's visit attribution and drops a referrer's query", async () => {
@@ -493,31 +446,6 @@ describe("site analytics client", () => {
     });
     for (const key of ["$raw_user_agent", "$browser", "$session_id", "utm_term", "utm_source"]) assert.equal(withUa?.properties[key], undefined, key);
     assert.equal(leaky("$direct"), "$direct");
-  });
-});
-
-describe("privacy page", () => {
-  it("lists every forwarded event, every server event, and the opt-outs", async () => {
-    const { buildMarketingMarkdownDocs } = await import("../../apps/web/src/data/marketing-markdown.ts");
-    const { SERVER_TELEMETRY_EVENTS } = await import("../../apps/web/src/data/telemetry-events.ts");
-    const doc = buildMarketingMarkdownDocs("https://vapor.town").find((d) => d.fileName === "privacy.md");
-    assert.ok(doc);
-    const { DOC_PAGES } = await import("../../apps/web/src/data/docs.ts");
-    const guide = DOC_PAGES.find((page) => page.path === "/docs/telemetry");
-    assert.ok(guide);
-    for (const field of ["distinct_id", "uuid", "timestamp"]) {
-      const name = "`" + field + "`";
-      assert.ok(doc.content.includes(name), `privacy.md omits ${field}`);
-      assert.ok(guide.sections.some((section) => section.paragraphs?.some((p) => p.includes(name))),
-        `telemetry guide omits ${field}`);
-    }
-    for (const event of [...ALL_EVENTS, ...SERVER_TELEMETRY_EVENTS.map((e) => e.event)]) {
-      assert.ok(doc.content.includes(`\`${event}\``), `privacy.md omits ${event}`);
-    }
-    for (const needle of ["vapor telemetry disable", "VAPOR_TELEMETRY_DISABLED", "DO_NOT_TRACK", "VAPOR_DISABLE_UPDATES", "Stripe", "GitHub"]) {
-      assert.ok(doc.content.includes(needle), needle);
-    }
-    assert.ok(!doc.content.includes("—"), "no em dashes");
   });
 });
 
@@ -573,26 +501,4 @@ describe("telemetry ids and crash fingerprints", () => {
       null,
     ]) assert.equal(isBotUserAgent(ua), false, String(ua));
   });
-});
-
-
-// spec[verify telemetry.proxy.filter]
-it("limits aicharts actions to anonymous, catalog-only events", () => {
-  const properties = {
-    app: "vaportown-web", action: "rates_opened", placement: "pair",
-    model: "gpt-6-3-astra", other_model: "gemini-4-carbon", snapshot: "2026-12-20", layout: "narrow",
-  };
-  const raw = {
-    event: "aicharts_action", distinct_id: "anon_00112233445566778899aabb",
-    properties: { ...properties, $process_person_profile: true, $current_url: "https://vapor.town/models",
-      $session_id: "123e4567-e89b-42d3-a456-426614174000", utm_campaign: "Campaign",
-      $referring_domain: "example.org", cost: 340, cache: 52, text: "example", prompt: "example" },
-  };
-  assert.deepEqual(sanitizeEvent(raw)?.properties, {
-    ...properties, $process_person_profile: false, $geoip_disable: true,
-  });
-  assert.equal(sanitizeEvent({ ...raw, distinct_id: "acct_" + "ab".repeat(16) }), null);
-  const foreign = sanitizeEvent({ ...raw, properties: { ...properties, other_model: "secret", placement: "outside" } });
-  assert.equal(foreign?.properties.other_model, undefined);
-  assert.equal(foreign?.properties.placement, undefined);
 });

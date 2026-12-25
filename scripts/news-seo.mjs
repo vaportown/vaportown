@@ -6,8 +6,8 @@
  * Private SEO / AEO / GEO research brief generator for vapor.town/news.
  *
  * Follows docs/editorial/guide.md:
- * 1. Inventories existing vapor.town routes (/blog, /compare, /tools, /docs) so
- *    each brief links relevant pages and avoids cannibalizing existing targets.
+ * 1. Lists the vapor.town pages that a brief can link to, so that a story
+ *    doesn't compete with one of them.
  * 2. Checks page-level Web traffic and indexing for the News archive.
  * 3. Queries Ahrefs Keywords Explorer using a one-day local cache + dual transport:
  *    - Primary: `ahrefs` CLI (`ahrefs keywords overview` & `matching-terms`) when
@@ -452,15 +452,8 @@ export function querySearchConsoleSnapshot(run = runCmd, state = STATE_DIR) {
 
 export function loadVaporSiteInventory() {
   return [
-    { href: "/harness", label: "Vapor CLI session router", topics: ["claude code", "codex", "antigravity", "quota", "harness", "pty", "worktree", "land"] },
-    { href: "/docs/mac-app", label: "Vapor for Mac", topics: ["mission", "macos", "menu bar", "fuel", "iphone", "background agent"] },
+    { href: "/docs", label: "Vapor: Claude Code, Codex, and Antigravity on one screen", topics: ["claude code", "codex", "antigravity", "quota", "quotas", "usage limits", "allowance", "session", "worktree", "mission", "fuel", "background agent", "opencode"] },
     { href: "/browser", label: "Vapor Browser WebKit profiles", topics: ["browser", "webkit", "passkey", "2fa", "playwright", "mcp", "automation", "login"] },
-    { href: "/docs/coding-agent-pricing-and-quotas", label: "Coding agent pricing and quotas", topics: ["skydive", "allowance", "usage limits", "quotas", "quota"] },
-    { href: "/models", label: "Model pricing & prompt caching rates", topics: ["pricing", "token", "cache", "claude", "gemini", "gpt", "deepseek", "cost"] },
-    { href: "/tools/agent-cost-calculator", label: "Coding agent cost calculator", topics: ["cost", "token", "subscription", "api", "yield", "subsidy", "openrouter", "cache"] },
-    { href: "/tools/llms-txt-and-ai-crawler-validator", label: "llms.txt & AI crawler validator", topics: ["llms.txt", "aeo", "geo", "seo", "crawler", "markdown"] },
-    { href: "/compare", label: "Compare coding agent routers & workspaces", topics: ["compare", "opencode", "cursor", "workspace", "router"] },
-    { href: "/developers", label: "Cumulus, vapor-spec, and vlint developer tools", topics: ["verification", "spec", "documentation", "visual lint", "tla+", "lean 4"] },
     { href: "/music", label: "Vapor Music browser synthesizer & sequencer", topics: ["audio", "music", "sequencer", "webgl", "web audio", "synthesis"] },
   ];
 }

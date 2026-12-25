@@ -24,8 +24,6 @@ node scripts/search-lift.mjs --days=28 --pages --queries --json
 | Get a result for their own input | Working tool with an example | Link to the cost calculator where the reader needs to vary the cache share. |
 | Perform one job and understand a second | Linked pages with independent examples | Let a musician edit a score and a programmer inspect the audio clock. |
 
-For each essay, set an action and a related article in `apps/web/src/data/blog/read-next.ts`. Choose the next useful experiment, command, or decision for that reader. Check these links in the live page and its Markdown edition.
-
 Keep an established URL when the reader’s goal stays the same. Split a series only if each installment delivers a useful result on its own. Link from the point where the next question arises. Avoid pages that swap vendor names in a template.
 
 ## Explain Vapor through a decision
@@ -61,7 +59,7 @@ Suppose a release drops its Linux build. The install guide sends Linux users to 
 
 Put prerequisites before steps and expected output after them. Keep output out of copy controls. Give a read-only inspection command before any example that changes state. Check placeholders, shell quoting, permissions, and what happens on the second run.
 
-Give each choice its own Copy button. If a reader needs a second terminal, a returned ID, or a different installer, stop the block there. Run each block in the shell the reader is likely to have, including interactive zsh on a Mac. Compare the clipboard with the displayed lines and the Markdown. On a [new CLI host](../../apps/web/src/data/terminal-examples.ts), copying a foreground command must leave the service manager alone. Check the narrowest view with Copy visible. Give flags and paths room to wrap at spaces. If a project offers a shorter installer address, follow its redirects and compare the bytes with the released script.
+Give each choice its own Copy button. If a reader needs a second terminal, a returned ID, or a different installer, stop the block there. Run each block in the shell the reader is likely to have, including interactive zsh on a Mac. Compare the clipboard with the displayed lines and the Markdown. On a new CLI host, copying a foreground command must leave the service manager alone. Check the narrowest view with Copy visible. Give flags and paths room to wrap at spaces. If a project offers a shorter installer address, follow its redirects and compare the bytes with the released script.
 
 For an installer, verify what happens if the download stops halfway or the service takes time to start. Test with a disposable home and local stand-ins. Finish the download before running the script. Stop on a failed step. Keep sign-in, import, and launch out of a build-only command. Make one multiline command look like one prompt, and show the path to recovery beside it.
 
@@ -111,7 +109,7 @@ Write the question a table answers. If one column asks how much a plan costs and
 
 Open the built page at phone, tablet, and desktop sizes. Check the width of the column inside the page, including sidebars and margin notes. Read a row aloud from the narrowest view. Each value needs its own heading when the row stacks. Keep words, prices, signs, and percentages intact. Never shrink the type or hide a column to make it fit.
 
-Run the [reading journeys](../engineering/journeys.md#articles-and-tools) and inspect the captures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
+Run the [browser checks](../engineering/journeys.md) and inspect the pictures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
 
 Copy a command from the narrowest view and compare it with the one you ran. A wrapped line can look like a second command. Keep both hyphens with the option name. Use a shell code block for commands the reader will run. Inspect longer prompts and source examples on a phone. A continuation line should be distinguishable from a new command, and copying should preserve indentation.
 
@@ -123,7 +121,6 @@ Apply the same test to any instruction that depends on what someone sees. Open a
 - Read the opening without links. Ask a reviewer to explain the problem, predict the example’s result, and name a case where the advice fails. Rewrite any answer they had to infer.
 - Compare the headline, search result, sharing card, navigation, rendered page, Markdown, feeds, and related pages. Share a source for repeated text. Preserve URLs and useful anchors. Inspect mobile tables, copy buttons, and links in the built site.
 - Download the Markdown and open it outside the site. Follow a link to a section and one to a file. Check the same links after copying the guide and in the full reference. Use absolute addresses in exported text. Leave example commands and sample Markdown intact. Check that each destination has the same heading before and after JavaScript loads.
-- Regenerate link previews with `node --import tsx scripts/export-og-cards.mjs`. That command skips the cards listed in `BESPOKE_REMOTION_CARDS`. For those, edit the [preview sources](https://github.com/vaportown/vapor-content/blob/main/scripts/render-og.mjs), render and inspect the stills, then render the clips. Copy both formats to `apps/web/public/og/`. Check the headline, alt text, displayed path, reading time, and any claim visible after the animation starts.
 - Run the [Cumulus and published passage checks](../engineering/content-review.md). Connect recurring claims to their sources and specify what a reviewer must compare. Record the independent reviewer and the scope of the review accurately.
 - When adding a phrase to a claim, look for a shorter phrase that already catches the same line. After combining entries, compare the matched passages for that claim in source, HTML, and Markdown. A matching total can hide a lost paragraph.
 - After enough data accumulates, compare two complete 28-day periods for each intended query and URL. Check whether people reach the example, guide, or tool. Investigate overlap before adding another page.

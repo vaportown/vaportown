@@ -5,6 +5,7 @@ import {
   DEFAULT_AUTH_POLICY,
   err,
   ok,
+  trimSlashes,
   type AccountId,
   type AuthError,
   type AuthPolicy,
@@ -24,7 +25,7 @@ import {
   type UserRecord,
   type WebAuthnCryptoPort,
 } from "@vaportown/contracts";
-import { isValidEmail, normalizeEmail } from "./auth-machine.js";
+import { isValidEmail, normalizeEmail } from "./email-address.js";
 import { renderMagicLinkEmail } from "./email-templates.js";
 import {
   WEBAUTHN_SUPPORTED_ALGORITHMS,
@@ -208,7 +209,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
       await store.insertMagicLink(record);
 
-      const baseOrigin = config.appOrigin.replace(/\/+$/, "");
+      const baseOrigin = trimSlashes(config.appOrigin);
       const verifyUrl = `${baseOrigin}/auth/verify?token=${encodeURIComponent(rawToken)}`;
       const message = renderMagicLinkEmail({
         enterprise: intent === "enterprise",
