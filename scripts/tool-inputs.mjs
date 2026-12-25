@@ -23,6 +23,10 @@ const routes = [
 
 export async function verifyToolInputs(browser) {
   const context = await browser.newContext({ serviceWorkers: "block", reducedMotion: "reduce" });
+  // Exercise real-visitor telemetry in this Playwright harness (analytics opts out WebDriver by default).
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "webdriver", { get: () => false, configurable: true });
+  });
   const failures = [];
   const views = new Set();
   try {
