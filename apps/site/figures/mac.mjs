@@ -30,7 +30,7 @@ export function macWindow(time, small, large, waiting) {
 export const macStyles = `
 .mac-tools, .mac-tools > div, .views label { display: flex; align-items: center; }
 .mac-tools {
-  position: sticky; top: 0; z-index: 1; justify-content: space-between;
+  justify-content: space-between;
   background: var(--paper); padding: 12px 0; font-size: 14px;
 }
 .mac-tools > div:first-of-type { gap: 18px; }
@@ -45,7 +45,7 @@ export const macStyles = `
 .views label::before { content: ''; width: 15px; height: 11px; border: 1.5px solid; border-radius: 3px; margin-right: 8px; box-shadow: inset 0 3px; }
 .views label:last-child::before { border: 0; border-top: 2px solid; padding-top: 2px; border-radius: 0; box-shadow: none; background: currentColor; background-clip: content-box; }
 .tour { margin-bottom: 28px; }
-.tour a[aria-current] { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--mark); }
+
 .window {
   --edge: clamp(6px, (71cqi - 788px) / 4, 42px);
   font: min(15px, (71cqi - 2 * var(--edge) - 34px) / 60.4)/1.32 var(--mono);

@@ -47,6 +47,8 @@ Vapor uses an empty gap first. If the label won’t fit there, it can replace th
 | 92 × 30 | The session details open beside the list. The count won’t fit. |
 | 144 × 40 | 2/7 fits in a gap. The row shows no model name before or after. |
 
+<!-- session-rows -->
+
 Run this comparison with sample data. It leaves your sessions and saved choice alone.
 
 ```sh

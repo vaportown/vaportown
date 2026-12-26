@@ -6,20 +6,29 @@ const sections = links.map(link => document.getElementById(link.hash.slice(1)));
 // Filter the links only. A deep link, browser Find and copy always see the full guide.
 const search = document.querySelector('.find-section input');
 const status = document.querySelector('.contents .matches');
-const terms = sections.map(heading => {
+// Add the more specific destinations only while filtering. Keep the ordinary
+// index short and keep the headings in the guide available to browser Find.
+const entries = [...document.querySelectorAll('.chapters > :is(h2,h3)[id]')].map(heading => {
+  let link = links[sections.indexOf(heading)];
+  if (!link) {
+    link = document.createElement('a');
+    link.href = '#' + heading.id;
+    link.textContent = heading.textContent;
+  }
   const parts = [heading.textContent];
-  for (let el = heading.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) {
+  for (let el = heading.nextElementSibling; el && !el.matches('h2, h3'); el = el.nextElementSibling) {
     parts.push(el.textContent);
   }
-  return parts.join(' ').toLowerCase().replace(/\s+/g, ' ');
+  return { link, title: parts[0].toLowerCase(), terms: parts.join(' ').toLowerCase().replace(/\s+/g, ' ') };
 });
 function filter() {
   const query = search.value.trim().toLowerCase().replace(/\s+/g, ' ');
-  let count = 0;
-  links.forEach((link, i) => {
-    link.hidden = !terms[i].includes(query);
-    if (!link.hidden) count++;
-  });
+  const matches = query ? entries.filter(item => item.terms.includes(query))
+    .sort((a, b) => Number(b.title.includes(query)) - Number(a.title.includes(query)))
+    .map(item => item.link) : links;
+  index.replaceChildren(...matches);
+  index.scrollTop = 0;
+  const count = matches.length;
   status.textContent = !query ? '' : count === 1 ? '1 section' : count ? count + ' sections' : 'No matching sections';
 }
 function reset() {
@@ -30,7 +39,7 @@ search.addEventListener('input', filter);
 search.addEventListener('keydown', event => {
   if (event.key === 'Escape') reset();
   if (event.key === 'Enter' && !event.isComposing) {
-    const link = links.find(item => !item.hidden);
+    const link = index.querySelector('a');
     if (link) {
       search.blur();
       link.click();
@@ -38,7 +47,7 @@ search.addEventListener('keydown', event => {
   }
 });
 index.addEventListener('click', event => {
-  if (event.target.closest('a') && search.value) reset();
+  if (event.target.closest('a') && search.value && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) reset();
 });
 search.parentElement.hidden = false;
 filter();
@@ -59,7 +68,7 @@ function mark() {
   current = next;
   if (!current) return;
   current.setAttribute('aria-current', 'location');
-  if (index.scrollHeight <= index.clientHeight || index.matches(':focus-within')) return;
+  if (search.value || index.scrollHeight <= index.clientHeight || index.matches(':focus-within')) return;
   const top = current.offsetTop;
   if (top < index.scrollTop || top + current.offsetHeight > index.scrollTop + index.clientHeight) {
     index.scrollTop = top - index.clientHeight / 2;

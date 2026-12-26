@@ -46,6 +46,12 @@ The [homepage command](https://vapor.town/#install) installs Vapor and opens set
 
 Vapor asks whether Cmd+J should bring you back from any pane. To jump to a session in another Rex group, turn on Remote Control in Rex under Settings > General > Client Info.
 
+### Connect from an iPhone, iPad, or another Mac {#remote}
+
+Keep the Mac or Linux server running Vapor awake. Follow the [Rex remote access guide](https://www.superlogical.com/rex/docs/linux/remote-access) to connect to it. Open the Vapor pane in Rex on your other device. You can [answer a request](#answers) there and return to the same session at your desk.
+
+The agents, files, and logins stay on the computer running Vapor. Starting Vapor on a second computer opens that computer’s own sessions.
+
 ## Start an agent {#prompt}
 
 Describe the work and press Enter. The heading above the prompt says what Enter will use: the client, model, and effort, and then the login, with what it has left and how long that lasts. The folder stands below:
@@ -150,6 +156,8 @@ When an agent needs you, its request appears under the prompt with the answers y
 
 Press Down to reach the request, Left or Right to pick an answer, and Enter to send it.
 
+On a Mac, if the request comes from the foreground Rex session and you give it no input for six seconds, Vapor can bring its open screen forward. It highlights the request without choosing an answer. To stay in the current pane, run `vapor settings focus-needs off`.
+
 **Open browser** brings the waiting [Vapor Browser window](/browser#example) forward on the Mac running Browser. Choose **Return to agent** after signing in, or **Send selection** after picking an element. The request stays in **Needs you** until you finish or cancel.
 
 Later, or the letter L, moves the request behind the others. Open goes to the agent’s pane, which is also where you handle errors and prompts that Vapor can’t read. A sign-in has an answer that opens it. The heading counts everything that waits, such as “Needs you · 4”. Down leads from one request to the next.
@@ -176,8 +184,6 @@ In a pane of 92 columns or more, a preview of the row you point at opens at the 
 
 Vapor uses at most three groups of tabs in Rex: one for its screen, one for sessions, and one for missions. It moves nothing else. Rex calls such a group a session, but on this page a session is one conversation with an agent.
 
-In the source build, [preview GitHub checks on session rows](https://vapor.town/docs/session-layout) with Ctrl+O. See whether the count fits before you give up the model name.
-
 ### Watch GitHub checks {#checks}
 
 After a push, an agent in a Vapor session can watch the current branch’s pull request without asking GitHub to merge it. Use the branch you want to watch and keep the flag. Omitting it on a new watch requests a merge.
@@ -187,6 +193,10 @@ vapor land --no-merge
 ```
 
 Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or an Enterprise host, [choose the pull request by its full URL](https://github.com/vaportown/vapor/blob/v0.8.7/docs/landing.md).
+
+### Change the session layout {#session-layout}
+
+In a source build, press Ctrl+O to [compare a check count with a model name](/docs/session-layout#width) on the same row. The `vapor layout` command lets an agent compare sample rows. Changing a row leaves the pull request alone.
 
 ## Decisions in Vapor Field {#field}
 
@@ -215,6 +225,14 @@ Each mission has a row that says what it does, or when Vapor looks at it next. P
 If you close the chat’s pane, Vapor archives the mission a minute later. If you close the whole Missions group in Rex, its missions pause, and Vapor asks whether to resume them.
 
 Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts it to sleep, and the work waits until you open it.
+
+### Review a mission edit {#mission-edits}
+
+An agent in a session outside the mission can propose a new title, brief, schedule, or worker count. Read the changed lines in **Needs you**. **Allow once** accepts that edit. **Reject** leaves the mission as it was.
+
+### Choose when to stop {#mission-stop}
+
+By default, a mission keeps going until you stop it. To finish when the brief is met, add `--until-done` when creating the mission. With that option, you can cap the number of checks with `--max-checks` or set a time bound with `--until`. At either bound, Vapor pauses and asks whether to extend the mission or end it as failed. If you leave the question unanswered, it ends as failed.
 
 ### Set a mission limit {#mission-limit}
 
@@ -264,6 +282,7 @@ To let a session switch logins without moving it to another client, run `vapor s
 | --- | --- |
 | `claim-resets` | Uses a free reset when a login’s week runs out, or when the offer is about to end. A full five-hour limit alone uses none. For Claude, this needs a Mac with [Vapor Browser](/browser). |
 | `approve-permissions` | Allows [routine requests](#reviews), and says yes when a client asks whether you trust the session’s folder. For a whole repository, it does so only if one of that client’s logins trusts it. |
+| `focus-needs` | On macOS, returns to [a waiting request](#answers) after six seconds without input in the Rex session that asked. |
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
 | `other-clients` | Moves it to another client if no login of its own client has room. |
@@ -450,8 +469,12 @@ Your clients and the sign-ins you made without Vapor stay as they are. On a Mac,
 
 ## For agents {#agents}
 
-This page is also Markdown at [/docs.md](/docs.md). For a read-only comparison of sample rows in the source build, use the [session layout guide in Markdown](https://vapor.town/docs/session-layout.md). An agent in a Vapor session can print its own reference.
+An agent in a Vapor session can print the command reference for the installed version.
 
 ```sh
 vapor guide
 ```
+
+Use `vapor dispatch` to start a session in another Rex pane. To contact a running session on the same computer, find it with `vapor sessions`, then use `vapor msg` to [send a message or ask for a reply](https://github.com/vaportown/vapor/blob/v0.8.7/docs/session-messaging-and-pr-shepherd.md). To follow a push, [watch GitHub checks](#checks).
+
+Read [this guide in Markdown](/docs.md). For a read-only comparison of sample rows in the source build, use the [session layout guide in Markdown](https://vapor.town/docs/session-layout.md).

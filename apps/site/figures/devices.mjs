@@ -16,7 +16,7 @@ export function devices([compact, wide], time) {
 <pre class="screen" aria-hidden="true">${wide}</pre>
 </div></div>
 </div>
-<figcaption>Rex keeps your agents running on your Mac or Linux server. <a href="https://www.superlogical.com/rex/docs/linux/remote-access">Open the same Vapor pane</a> on another Mac, iPhone, or iPad to answer Codex.</figcaption>
+<figcaption>Claude is fixing the upload test. Codex needs permission for a dry run. <a href="https://www.superlogical.com/rex/docs/linux/remote-access">Answer on another Mac, iPhone, or iPad</a>.</figcaption>
 </figure>`;
 }
 
