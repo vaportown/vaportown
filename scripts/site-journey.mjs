@@ -83,6 +83,21 @@ const journeys = {
     const phone = nav.getByRole("link", { name: "iPhone" });
     const command = page.locator("#install code");
     const lines = () => command.evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
+    // The old phone tour framed a 393 by 852 point display. Terminal rows must fit inside it.
+    const checkPhone = async () => {
+      await page.evaluate(() => document.fonts.ready);
+      const frame = await pair.locator(".phone").boundingBox();
+      const display = await pair.locator(".phone-display").boundingBox();
+      const screen = await pair.locator(".phone .screen").boundingBox();
+      const keys = await pair.locator(".keys").boundingBox();
+      const header = await pair.locator(".phone-head").boundingBox();
+      assert.ok(Math.abs(display.height - display.width * 852 / 393) < 1, `Display is ${display.width} by ${display.height}`);
+      assert.ok(Math.abs((frame.width - display.width) - (frame.height - display.height)) < 1);
+      assert.ok(screen.x >= display.x && screen.x + screen.width <= display.x + display.width);
+      assert.ok(screen.y >= header.y + header.height && screen.y + screen.height <= keys.y);
+      assert.ok(keys.y + keys.height <= display.y + display.height + 1);
+    };
+    await checkPhone();
     assert.equal(await lines(), 1);
     const top = await page.evaluate(() => scrollY);
     await mac.press("Enter");
@@ -93,11 +108,13 @@ const journeys = {
     await nav.locator('a[href="#iphone"][aria-current]').waitFor();
     assert.equal(await pair.evaluate(el => el.scrollLeft), 0);
     await page.setViewportSize({ width: 320, height: 640 });
+    await checkPhone();
     assert.ok(await lines() <= 2);
     for (const code of await page.locator(".get code").all()) {
       assert.ok(await code.evaluate(el => el.scrollWidth <= el.clientWidth));
     }
     await page.setViewportSize({ width: 1366, height: 860 });
+    await checkPhone();
     assert.ok(await nav.isHidden());
     assert.ok(await pair.evaluate(el => el.scrollWidth <= el.clientWidth));
     assert.equal(await lines(), 1);
