@@ -44,7 +44,7 @@ To keep the wait short, [Vapor 0.8.7 reads at most 4 MiB](https://github.com/vap
 
 ## Which changes stop a switch? {#tla-model-checking}
 
-A new answer means the original has made progress. Vapor withdraws the pending switch and keeps the original agent in the terminal. The same rule applies when Vapor runs Claude Code. A title alone lets the switch proceed. The [tests for new rows](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-providers/src/stage.rs#L1471-L1527) also try a partial line. Vapor treats it as a change.
+A new answer means the original has made progress. Vapor withdraws the pending switch and keeps the original agent in the terminal. For Codex, every added line counts as a change. For Claude Code, Vapor can recognize [a line that only sets the title](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-providers/src/stage.rs#L1471-L1527) and let the switch proceed. If the line ends halfway through, Vapor treats it as a change.
 
 A message waiting for the next turn can follow the switch. In [a Claude Code test](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L15627-L15650), the original process queues a notification while the next one starts. The test verifies that the new process receives the message once.
 
@@ -59,7 +59,7 @@ cargo test -p vapor --test e2e_pty_rotation -- \
   --ignored same_size_and_mtime
 ```
 
-Look for one passing test. A run with zero tests skips the example. The test writes the correction as the second copy starts. It [checks the instruction passed to Codex](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L11842-L11880) against “cancel release budgets.”
+Look for one passing test. A run with zero tests skips the example. The test writes the correction as the second copy starts. It [checks the file Vapor gives Codex](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L11842-L11880) for the corrected request, “cancel release budgets.”
 
 In a second test, the original Codex process starts a new reply during the switch.
 

@@ -3037,6 +3037,31 @@
       "expect": [],
       "kind": "document"
     },
+    "blog.title-reader": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/stage.rs",
+      "before": "&& provider == ProviderKind::Claude",
+      "after": "&& provider == ProviderKind::Codex",
+      "expect": [
+        "blog.switch"
+      ]
+    },
+    "blog.title-comment-control": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/stage.rs",
+      "before": "How much of the end of a conversation is sealed.",
+      "after": "How many bytes are sealed at the end of a conversation.",
+      "expect": []
+    },
+    "blog.title": {
+      "path": "apps/site/blog/formal-verification-and-testing.md",
+      "before": "For Codex, every added line counts as a change.",
+      "after": "For Codex, a new title never counts as a change.",
+      "expect": [
+        "blog.switch"
+      ],
+      "kind": "document"
+    },
     "blog.new-turn": {
       "path": "apps/site/blog/formal-verification-and-testing.md",
       "before": "Vapor withdraws the pending switch",
