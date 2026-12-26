@@ -159,9 +159,10 @@ test('Browser offers the same Mac download and agent request without a shell in 
   const zip = attr(link, 'href');
   assert.match(zip, /^https:\/\/github\.com\/vaportown\/vapor-browser\/releases\/download\/v(\d+\.\d+\.\d+)\/VaporBrowser-\1-macos\.zip$/);
   assert.ok(markdown.includes(zip));
-  const prompt = elements(main, 'button').find(node => attr(node, 'aria-label') === 'Copy request').parentNode;
+  const prompt = elements(main, 'button').find(node => attr(node, 'aria-label') === 'Copy sample request').parentNode;
   const request = contents(elements(prompt, 'p')[0]);
-  assert.ok(request.includes('example.com') && markdown.includes(request));
+  assert.equal(request, 'Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.');
+  assert.ok(markdown.includes(request));
   assert.ok(markdown.includes('Example Domain'));
   for (const guide of [contents(main), markdown]) {
     assert.match(guide, /An agent command can start the background service again/);

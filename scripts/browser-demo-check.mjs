@@ -46,7 +46,7 @@ try {
         await click('Try again');
         await click('Cancel');
         assert.match(await status(), /cancelled/);
-        await page.getByRole('button',{name:'Copy request'}).click();
+        await page.getByRole('button',{name:'Copy sample request'}).click();
         assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator('.vb-prompt p').innerText());
       } else {
         assert.equal(await demo.locator('button:visible').count(), 0);

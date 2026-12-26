@@ -82,7 +82,7 @@ export default {
     <div class="vb-guide" id="guide">
       <section><h2>Ask your agent to try it</h2>
         <p>${install} Paste this request into Claude Code, Codex, or another agent that can run commands on this Mac.</p>
-        <div class="vb-prompt"><p>${escape(prompt)}</p><button type="button" aria-label="Copy request" data-copy>Copy</button></div>
+        <div class="vb-prompt"><p>${escape(prompt)}</p><button type="button" aria-label="Copy sample request" data-copy>Copy</button></div>
         <p>${result}</p>
       </section>
       <section><h2>When a site asks you to sign in</h2>
