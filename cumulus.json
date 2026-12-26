@@ -2777,7 +2777,7 @@
     },
     "site.trail-coverage": {
       "statement": "In the Trail 0.6.17 example, a call costs 0.45 fuel at reference API prices. Adding an unpriced call changes the coverage from one of one to one of two while leaving the priced total unchanged. One fuel is one US cent.",
-      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in the sample exchange, the fuel explanation, and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example.",
+      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in the sample exchange, the fuel explanation, and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example. Compare the two code reviews with and without a cache write. Use the bundled catalog and run helper-receipt for each token mix.",
       "sources": [
         {
           "path": "apps/site/figures/examples.mjs",
@@ -2804,7 +2804,10 @@
         "The second call had usage data",
         "one US cent at the reference",
         "500 [fuel]",
-        "That measures $5 of work"
+        "That measures $5 of work",
+        "2,070,000 microfuel",
+        "The second review saves 2.43 cents",
+        "five-minute cache write"
       ],
       "terms": [
         "priced_fuel",
@@ -2832,17 +2835,47 @@
             "start": "RotationEffect::CheckOriginalBeforeStop => {",
             "end": "RotationEffect::RetireUntypedReplacement {"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/stage.rs",
+          "range": {
+            "start": "const SEALED_END: u64 = 4 << 20;",
+            "end": "TranscriptChange::Rewritten"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/tests/e2e_pty_rotation.rs",
+          "line": "let after = before.replace(\"verify release budgets\", replacement);"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-os/src/private_file.rs",
+          "line": "Some((metadata.ctime(), metadata.ctime_nsec()))"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/tests/e2e_pty_rotation.rs",
+          "range": {
+            "start": "fn real_pty_a_message_that_arrives_during_a_move_reaches_the_next_client() {",
+            "end": "assert_eq!(received.matches(words).count(), 1, \"{received:?}\");"
+          }
         }
       ],
       "mentions": [
         "Its transcript changed after Vapor read it",
-        "In B, the original has made progress"
+        "If Claude A queues a completion notice",
+        "A new answer means the original has made progress",
+        "Vapor compares the same stretch again",
+        "Vapor 0.8.7 reads at most 4 MiB",
+        "Vapor also records"
       ],
       "terms": [
         "transcript changed",
         "original has made progress"
       ],
-      "review": "Compare the last check in the tagged model with the code that redirects input. Follow both event orders in the verification essay and the checkout example in the Rex essay. Check the HTML and Markdown."
+      "review": "Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     }
   }
 }

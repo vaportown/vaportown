@@ -15,6 +15,7 @@
 .arrow { color: var(--mark); font: 22px/1 var(--mono); }
 .entry { grid-template-columns: 142px 1fr 28px; padding: 28px 0; align-items: baseline; }
 .entry h2 { font-size: clamp(19px, 2.2cqi, 23px); margin-bottom: 5px; text-wrap: pretty; }
+.entry .kicker span { display: block; }
 .entry .arrow { justify-self: end; }
 .journal a:is(:hover,:focus-visible) h2, .feed:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 @media (prefers-reduced-motion: no-preference) {
@@ -43,7 +44,12 @@
 .essay .prose > p:first-child { font-size: 1.15em; line-height: 1.52; }
 .essay .prose > h2 { border: 0; padding: 0; margin-top: 40px; font-size: 1.35em; }
 .essay .prose pre { margin-block: 22px; }
-.essay .language-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.essay pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.essay :is(p, li) code { overflow-wrap: anywhere; }
+.essay table { font-variant-numeric: tabular-nums; }
+.essay th, .essay td { padding-block: 10px; }
+.essay tr + tr td { border-top: 1px solid var(--line); }
+.essay [align="right"] { text-align: right; }
 .essay nav { position: sticky; top: 22px; display: grid; padding-top: 24px; gap: 4px; }
 .essay nav a { padding: 10px 0; text-decoration: none; }
 .essay nav a:hover { color: var(--ink); text-decoration: underline; }
@@ -62,7 +68,7 @@
   .feature p { font-size: 17px; }
   .cover { padding: 8% max(8%, 50% - 180px); }
   .entry { grid-template-columns: 1fr 22px; gap: 6px 14px; padding: 22px 0; }
-  .entry .kicker { grid-column: 1 / -1; }
+  .entry .kicker { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 14px; }
   .essay .prose { font-size: 17px; }
   .kicker, .byline { font-size: 13px; }
 }

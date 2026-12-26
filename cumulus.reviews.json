@@ -2,8 +2,8 @@
   "blog.switch": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla lines 240 to 249 withdraw when the transcript advances. In crates/vapor/src/swap.rs lines 7711 to 7797 the final check passes that change to the router and redirects the writer only on commit. The Rex checkout example and verification run B keep the original, while run A can switch. Compared both rendered pages and Markdown with the model and the writer assignment.",
-    "fingerprint": "cb4e1d6819e0fdb01955d7a440cd2f1cea8205f4bd153cbc7010a1781e7d81dd"
+    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. Compared both posts in HTML and Markdown with stage.rs 62 to 165 and private_file.rs 452 to 462. A changed ctime prompts a comparison of up to 4 MiB ending at the old length. Ran the provider tests and the two ignored terminal cases on macOS. same_size_and_mtime handed off the corrected request. original_progress_during_admission kept the original and sent no handoff. Two more terminal cases at e2e_pty_rotation.rs 15364 to 15384 and 15627 to 15650 passed. A queued background notice allowed the switch and the second client received the exit code once.",
+    "fingerprint": "75a9d5d25aafcf9b62099f6b671663235f712551a776e4bbeb6563a2fcbad407"
   },
   "music.buses": {
     "assessment": "supported",
@@ -194,7 +194,7 @@
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Replaced the two-tab hero selector on /trail with a static two-call sample exchange showing 0.45 fuel, 1 of 2 calls priced, and Second model: Unpriced, kept the 1 of 1 vs 1 of 2 coverage explanation under What fuel measures, and removed the stale Two calls instruction from /blog/measuring-ai-subscription-subsidies. Checked rendered HTML, Markdown twins, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Trail 0.6.17 verification (installed vapor-trail 0.6.17 and bundled models.dev catalog unchanged).",
-    "fingerprint": "3e24006ce7278e6852c967f39ca3dec722dbad96e88dc6a7dc62c2c814dcff63"
+    "evidence": "Compared the rendered examples and Markdown with Trail 0.6.17 rates.json 95 to 100 and Anthropic’s five-minute write price. For Sonnet 4.6, helper-receipt returned 4,500,000 microfuel uncached, 5,175,000 on a write, and 2,070,000 on a hit. A write and a hit save 1.755 fuel at one US cent per fuel. In a separate disposable exchange, sync, list, show, and fuel gave 0.45 fuel for one of one calls, then 0.45 for one of two after adding an unpriced model. The mission example values 500 fuel at $5. Subscription usage has a separate meter. Verified the static Trail receipt shows 1 of 2 calls priced in both editions.",
+    "fingerprint": "167d8c00716ae8c6fec702a635ea1673612c95b6f727136e079413c9b8e55a3e"
   }
 }

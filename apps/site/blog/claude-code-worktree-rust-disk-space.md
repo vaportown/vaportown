@@ -1,44 +1,85 @@
-# Why Rust builds fill the disk in Git worktrees
+# Why Claude Code worktrees duplicate Rust builds
 
-Developer tools
+Git worktrees
 
-Two agents build the same Rust commit in separate folders. Ask Cargo where it puts the output before you decide which files you can share.
+Git shares the commit history between worktrees. Cargo usually builds a separate copy in each one. Try sharing the output and see which binary you run.
 
-Your first Claude Code session builds a Rust project. You open a second Git worktree and ask another agent to try a different fix. It starts compiling dependencies you watched the first session build a minute ago.
+Two Claude Code sessions can start at the same Git commit and compile the same Rust project twice. Git shares the repository’s history between worktrees. Cargo normally puts build files under each workspace root, so each checkout gets its own copy.
 
-Both agents started at the same commit. Git can share the objects for that commit while Cargo writes two sets of build products.
+You can point both builds at one directory. There’s a catch if you run the program by name. The second agent can replace the binary the first agent is about to test.
 
-## Ask Cargo in both terminals {#why-worktrees-multiply-disk}
+## Where did the second build go? {#why-worktrees-multiply-disk}
 
-Run this in either checkout.
+Run this in each Rust workspace, whether you created it with [Claude Code](https://code.claude.com/docs/en/worktrees) or [Git](https://git-scm.com/docs/git-worktree).
 
 ```sh
 git worktree list
-```
-
-Then run the next command from the Rust workspace in **each** terminal. Find the absolute path beside `target_directory` in the JSON.
-
-```sh
 cargo metadata --format-version 1 --no-deps
 ```
 
-For a small example, we created a Rust package called sample and checked out the same commit in a linked worktree called another. With the shared parent directory left out, [Cargo’s metadata](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html) gave these paths.
+Compare `target_directory` in the two [Cargo reports](https://doc.rust-lang.org/cargo/commands/cargo-metadata.html). If the paths differ, measure both directories after building. If they match, you already share a destination. Check for a separate [build directory](https://doc.rust-lang.org/cargo/reference/build-cache.html) before blaming the second checkout for the extra space.
 
-```text
-sample/target
-another/target
+## Try it with one source file {#experiment}
+
+Start in an empty temporary directory outside any repository. You’ll need Git, stable Rust, and a shell on macOS or Linux. Use Cargo’s default output locations for this example. The commands create a sample repository and a second worktree beside it.
+
+```sh
+cargo new --quiet --bin --vcs git sample
+cd sample
+git add Cargo.toml src/main.rs
+git -c user.name=Demo -c user.email=demo@example.org \
+  commit -qm 'First build'
+git worktree add --detach ../review HEAD
+git worktree list
 ```
 
-Those are destinations. The command doesn’t build the project or tell you how large either folder is. Check the size of the reported directories before you attribute the disk usage to Rust.
+Both rows should show the same commit. Stay in `sample` for the rest of the experiment. Parentheses run the second build in another directory without moving your shell.
 
-## A shared directory has a cost {#layer-1-cargo-and-sccache}
+```sh
+cargo build --quiet
+(cd ../review && cargo build --quiet)
+du -sh target ../review/target
+```
 
-[Cargo’s build cache](https://doc.rust-lang.org/cargo/reference/build-cache.html) normally lives under the workspace root. You can choose a different location with `CARGO_TARGET_DIR`. If both terminals already report the same directory, changing that setting won’t remove a second copy.
+On one Mac with Cargo 1.97.1, the two debug builds of the generated program took this much space.
 
-Sharing one directory can let a later build reuse compatible artifacts. Two agents building at once can also spend time waiting for access. Different targets, profiles, or feature selections can produce distinct outputs in the same directory.
+```text
+980K  target
+980K  ../review/target
+```
 
-## Decide what to keep {#why-standard-fixes-fail}
+The sizes will vary with your compiler and filesystem. The useful result is that both directories contain a program built from the same source. The two copies live outside Git’s object database.
 
-If the agents need to run tests at the same time, separate build directories may be worth the space. If they take turns, compare a repeated build with a shared destination. Measure both elapsed time and disk use.
+## What happens if you share the target? {#layer-1-cargo-and-sccache}
 
-When an experiment ends, [check the worktree for unfinished changes](/docs/git-worktrees-for-coding-agents) and let its builds finish. A folder under that checkout might be the output directory another terminal is using. Check both paths again before removing it.
+Give [Cargo a shared destination](https://doc.rust-lang.org/cargo/commands/cargo-build.html) for one build. Run the resulting binary directly.
+
+```sh
+cargo build --quiet --target-dir ../shared
+../shared/debug/sample
+```
+
+The program prints the Rust greeting. Edit only the generated file in the review worktree. Have that build use the same destination.
+
+```sh
+printf '%s\n' 'fn main() { println!("Review"); }' > ../review/src/main.rs
+(cd ../review && cargo build --quiet --target-dir ../shared)
+```
+
+Back in your original worktree, check Git and run both binaries.
+
+```sh
+git status --short -- src
+../shared/debug/sample
+target/debug/sample
+```
+
+Git reports no changes under the original source directory. The shared binary prints “Review” and the private one prints the original greeting. The source in front of you never changed. A test script that runs the shared binary by path has lost the connection between the code it read and the program it tested.
+
+## Which files can the agents share? {#why-standard-fixes-fail}
+
+If two agents need to test different fixes at the same time, keep their final binaries separate. To avoid recompiling some dependencies, [Cargo documents how to use sccache](https://doc.rust-lang.org/cargo/reference/build-cache.html#shared-cache) to reuse compiler output across workspaces.
+
+If the agents take turns, a shared directory can work. Build the revision you intend to run and let its tests finish before the other build starts. That rule also applies to scripts that set `CARGO_TARGET_DIR` for every terminal.
+
+Before [removing a worktree](/docs/git-worktrees-for-coding-agents), check where its output went. In this example the shared directory sits outside both checkouts. Removing either worktree leaves that directory on disk.

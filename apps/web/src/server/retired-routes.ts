@@ -119,8 +119,15 @@ export function retiredAnswer(pathname: string): Answer {
   const lower = trimmed.toLowerCase();
   // An old folder link and its Markdown twin each lead to the current edition in one step.
   const blog = lower.replace(/\/index\.html$/, "");
+  const markdown = /\.md$/i.test(pathname);
+  if (blog === "/blog/above-the-harness") {
+    return to("/blog/rex-and-the-layer-above-the-harness" + (markdown ? ".md" : ""));
+  }
+  if (blog === "/blog/agent-browsers-and-vapor-browser") return to(markdown ? "/browser.md" : "/browser#profile");
+  if (blog === "/blog/multi-forge-pr-shepherd-and-btw-messaging") return to("/docs#sessions");
+  if (blog === "/blog/documentation-drift") return to(`${GITHUB}/cumulus`);
   if (BLOG.has(blog)) {
-    const canonical = blog + (/\.md$/i.test(pathname) ? ".md" : "");
+    const canonical = blog + (markdown ? ".md" : "");
     return canonical === pathname ? KEEP : to(canonical);
   }
   if (lower.endsWith(".html") && BLOG.has(lower.slice(0, -5))) return KEEP;

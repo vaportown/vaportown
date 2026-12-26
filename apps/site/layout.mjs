@@ -38,14 +38,6 @@ export const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '
 export const copyButton = (name = '') =>
   `<button type="button"${name ? ' aria-label="' + escape(name) + '"' : ''} data-copy><span data-copy-result="Selected"><span>Copy</span></span></button>`;
 
-/** Something to type or paste, with a Copy button. In Markdown, every code block except `text` becomes one. */
-export const code = (text, language = 'sh') => {
-  const source = Array.isArray(text)
-    ? text.map(token => `<span>${escape(token)}</span>`).join(' ')
-    : escape(text);
-  return `<pre><code class="language-${language}">${source}</code>${copyButton()}</pre>`;
-};
-
 // Someone with a screen reader hears the result. The stylesheet hides the buttons where scripts are off.
 const COPY = `<script type="module">
 const say = document.body.appendChild(document.createElement('p'));
@@ -55,7 +47,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   const label = button.querySelector('[data-copy-result] > span');
   let timer;
   button.onclick = async () => {
-    try { await navigator.clipboard.writeText(code.textContent.trim()); say.textContent = label.textContent = 'Copied'; }
+    try { await navigator.clipboard.writeText(code.textContent); say.textContent = label.textContent = 'Copied'; }
     catch { getSelection().selectAllChildren(code); say.textContent = label.textContent = 'Selected'; }
     clearTimeout(timer);
     timer = setTimeout(() => { label.textContent = 'Copy'; say.textContent = ''; }, 2000);

@@ -26,6 +26,14 @@ node scripts/search-lift.mjs --days=28 --pages --queries --json
 
 Keep an established URL when the reader’s goal stays the same. Split a series only if each installment delivers a useful result on its own. Link from the point where the next question arises. Avoid pages that swap vendor names in a template.
 
+## What belongs on the blog
+
+Publish a technical question that a Vapor user, someone choosing a coding tool, or a developer building similar software can answer by repeating the example. A session that stops mid-edit, two calls with the same token count, or a file that changes without growing can each carry an essay. Show what changed the result and what the reader should do differently.
+
+Keep setup in the guide, product choices on the relevant product page, and release announcements in the release notes. When two essays would use the same example to reach the same decision, revise one. Keep its address and publication date. Redirect the other only when the destination answers its question.
+
+Fence commands with `sh` and terminal output with `text`. Put source excerpts in a block with the language name. Check the syntax colors with scripts off, then copy the commands and compare them with the Markdown edition.
+
 ## Explain Vapor through a decision
 
 Lead with a developer running Claude Code, Codex, or Antigravity on a Mac or Linux host. Vapor chooses an eligible subscription. At a Claude Code or Codex limit, it can pass recent context to a fresh session in the same pane. State the conditions beside the promise. Distinguish launch selection, a reset on the current subscription, and a replacement process.

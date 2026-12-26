@@ -1,34 +1,71 @@
-# A passing handoff test can lose an answer
+# How Vapor catches a rewritten Codex request
 
-Verification
+Engineering
 
-A second coding client starts in the same pane. The test passes even if Vapor drops the first client’s last answer. Change the order of two events.
+A test replaces “verify” with “cancel” while Codex switches logins. Vapor detects the edit even though the file size and modification time match.
 
-An agent writes a test for switching subscriptions. The test displays a usage limit, starts a replacement, and checks that the session continues in the same terminal pane.
+A developer asks Codex to verify release budgets. Codex [hits a usage limit](/blog/rex-and-the-layer-above-the-harness). While Vapor prepares a second login, the developer changes the request. The replacement must see the correction before it starts work.
 
-The test passes. It would also pass if the original client finished the work while the replacement was starting and its answer disappeared.
-
-## Give the test a reason to refuse {#why-velocity-breaks-manual-qa}
-
-Run the same setup twice. In the second run, let the first client add an answer to its conversation after Vapor reads it and before Vapor commits to the switch.
+In [Vapor’s terminal test](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L11665-L11690), the two instructions take up exactly the same space.
 
 ```text
-Run A   limit → prepare → recheck
-Run B   limit → prepare → answer → recheck
+verify release budgets
+cancel release budgets
 ```
 
-In A, the original is at its limit, an eligible replacement is ready, and all other conditions for switching hold. The replacement can take over. In B, the original has made progress. Check that it keeps the terminal and that the prepared copy doesn’t receive the next line.
+The test writes the second instruction into the same file and restores its modification time. A program that checks only the file name, size, and modification time will send the wrong instruction.
 
-A test that only counts running processes can miss both mistakes. Send a distinctive line through the terminal. Have each client report the line it received and assert which one saw it.
+## Why check the conversation twice? {#why-velocity-breaks-manual-qa}
 
-## Choose the order before the delay {#deterministic-simulation}
+Codex records a conversation in a file. Vapor reads it to prepare the next process. Starting that process takes time, and the original one can keep writing.
 
-A sleep makes a race more likely on one machine. It can also make the test depend on the time it takes a busy machine to start a process.
+The simplest rule would be to abandon the switch whenever the file changes. But Claude Code, which also runs under Vapor, can append a title while it waits. If a title counted as a reply, the user could be stuck at a limit while a second subscription sat idle.
 
-Give the simulated client two separate actions, preparing and answering. Hold preparation open until the test has delivered the answer. Then let the switch proceed. You can replay the same order even when the machine is busy.
+Vapor asks two questions in order. Did the client append to the old conversation or change what was already there? If it appended, do the new rows represent another turn?
 
-## What the model can miss {#tla-model-checking}
+## Read up to the old end {#checkpoint}
 
-The [Vapor 0.8.7 model](https://github.com/vaportown/vapor/blob/v0.8.7/specs/InPlaceRotation.tla#L238-L259) treats progress as a fact available at the final check. It can describe what must happen when that fact is true. A model with that input can’t tell you whether the running client wrote a record the program recognizes.
+Restoring a file’s modification time doesn’t restore every timestamp. On macOS and Linux, [Vapor also records `ctime`](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-os/src/private_file.rs#L452-L462), the time the file’s metadata changed. That gives Vapor a reason to look again. It needs to know whether the words changed.
 
-That’s a separate test. Use a [terminal fixture](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs) that writes the answer while the replacement starts. Check the conversation the next time you read it. Then ask [which client got the next keystroke](/blog/rex-and-the-layer-above-the-harness).
+Imagine the file grew from 600 bytes to 650. Comparing the last 600 bytes of each file would shift the second sample by 50 bytes. Even an ordinary append would look like an edit.
+
+Instead, Vapor saves a digest, a value computed from the original bytes. When the timestamps change, [Vapor compares the same stretch again](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-providers/src/stage.rs#L148-L165). Here are the two conditions that check the digest, with line breaks added.
+
+```rust
+    && self.end.is_some()
+    && current.digest_end(
+        before.byte_len
+    ) == self.end
+```
+
+The first condition checks that Vapor captured a digest. In the second, `before.byte_len` tells Vapor to stop at byte 600. If the file identity and digest match, Vapor can inspect the 50 new bytes separately.
+
+There’s a cost to doing that while someone waits at a terminal. [Vapor 0.8.7 reads at most 4 MiB](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-providers/src/stage.rs#L62-L104) ending at the old length for each digest. A same-length edit earlier in a long transcript can escape this check. The test changes the recent request, inside that window. The digest differs, so Vapor discards the prepared copy.
+
+## Which changes stop a switch? {#tla-model-checking}
+
+A new answer means the original has made progress. Vapor withdraws the pending switch and keeps the original client in the pane. For Claude Code, an added title alone can leave the switch free to proceed. The [tests for new rows](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-providers/src/stage.rs#L1471-L1527) also try a partial line. Vapor treats it as a change.
+
+The [switch model](https://github.com/vaportown/vapor/blob/v0.8.7/specs/InPlaceRotation.tla#L238-L259) starts with the answer to that question. It can check what happens when the conversation advances. It can’t tell whether a file reader recognized the edit from “verify” to “cancel.”
+
+A rewrite invalidates the prepared copy even if Codex is waiting at the same limit. Vapor can try again with the revised request. A test that stops once a replacement starts would pass with either instruction.
+
+## Run the test with two clients {#deterministic-simulation}
+
+In a [Vapor 0.8.7 source checkout](https://github.com/vaportown/vapor/tree/v0.8.7) on macOS or Linux, use stable Rust to run the terminal test. It uses two stand-ins for Codex and needs no subscription. The test runner puts longer cases behind `--ignored`.
+
+```sh
+cargo test -p vapor --test e2e_pty_rotation -- \
+  --ignored same_size_and_mtime
+```
+
+Look for one passing test. A run with zero tests skips the example. The test writes the correction when Vapor first starts the replacement. It [checks the request in the handoff](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L11842-L11880) against “cancel release budgets.”
+
+For a different outcome, let the first Codex start a new turn during the switch.
+
+```sh
+cargo test -p vapor --test e2e_pty_rotation -- \
+  --ignored original_progress_during_admission
+```
+
+That case should also pass. This time [the test requires the original login to stay active](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L11794-L11828) and the replacement to receive no handoff.

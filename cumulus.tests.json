@@ -2982,9 +2982,59 @@
     },
     "blog.trail-control": {
       "path": "apps/site/blog/measuring-ai-subscription-subsidies.md",
-      "before": "A coding agent investigates a failed upload.",
-      "after": "An agent investigates a failed upload.",
+      "before": "Is it worth paying to cache the common part of the two requests?",
+      "after": "Is it worth caching the shared part of the two requests?",
       "expect": [],
+      "kind": "document"
+    },
+    "blog.late-test": {
+      "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
+      "before": "Vapor keeps Claude A in the pane.",
+      "after": "Vapor stops Claude A.",
+      "expect": [
+        "blog.switch"
+      ],
+      "kind": "document"
+    },
+    "blog.queued-result": {
+      "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
+      "before": "If Claude A queues a completion notice for the next turn",
+      "after": "If Claude A saves the test result in the active turn",
+      "expect": [
+        "blog.switch"
+      ],
+      "kind": "document"
+    },
+    "blog.git-control": {
+      "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
+      "before": "The diff shows the checkout edit.",
+      "after": "The diff shows the edit.",
+      "expect": [],
+      "kind": "document"
+    },
+    "blog.new-turn": {
+      "path": "apps/site/blog/formal-verification-and-testing.md",
+      "before": "Vapor withdraws the pending switch",
+      "after": "Vapor completes the pending switch",
+      "expect": [
+        "blog.switch"
+      ],
+      "kind": "document"
+    },
+    "blog.example-control": {
+      "path": "apps/site/blog/formal-verification-and-testing.md",
+      "before": "The test writes the correction",
+      "after": "The fixture writes the correction",
+      "expect": [],
+      "kind": "document"
+    },
+    "blog.cached-input": {
+      "path": "apps/site/blog/measuring-ai-subscription-subsidies.md",
+      "before": "2,070,000 microfuel",
+      "after": "4,500,000 microfuel",
+      "expect": [
+        "site.trail-coverage"
+      ],
       "kind": "document"
     }
   }
