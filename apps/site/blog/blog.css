@@ -26,12 +26,10 @@
 .pane { font: clamp(11px, 4cqi, 16px)/1.65 var(--mono); color: #f2f0ec; background: #151514; border-radius: .72em; box-shadow: 0 1em 1.8em -.6em #12100e66, 0 0 0 1px #ffffff55; }
 .chrome { display: grid; position: relative; place-items: center; border-radius: .85em .85em 0 0; font: 700 .85em/2.6 var(--sans); background: #242424; }
 .chrome i { position: absolute; left: 1em; background: #ff6158; width: .8em; height: .8em; border-radius: 50%; box-shadow: 1.25em 0 #ffbd44, 2.5em 0 #28c840; }
-.log { padding: 1em 1.25em 1.35em; }
-.log span, .log .event { color: #bcbab6; }
-.log b { color: #ff814e; }
-.log .output { margin-block: .6em; color: #70d59c; }
-.log .rule { display: flex; align-items: center; gap: .7em; font-size: .9em; color: #ff946d; }
-.rule::after { content: ''; height: 1px; flex: 1; background: currentColor; }
+.log { display: block; padding: 1em 1.25em 1.35em; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.log span { color: #bcbab6; }
+.log b { color: #70d59c; }
+.log .untracked { color: #ffaf83; }
 .log .cursor { display: inline-block; width: .55em; height: 1.1em; margin-left: .2em; background: #ddd; vertical-align: -.2em; }
 
 .essay { display: grid; grid-template-columns: minmax(0, 680px) minmax(175px, 1fr); column-gap: 8%; align-items: start; padding-top: clamp(24px, 6vw, 78px); }

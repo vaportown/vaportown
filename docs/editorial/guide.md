@@ -28,7 +28,13 @@ Keep an established URL when the reader’s goal stays the same. Split a series 
 
 ## What belongs on the blog
 
-Publish a technical question that a Vapor user, someone choosing a coding tool, or a developer building similar software can answer by repeating the example. A session that stops mid-edit, two calls with the same token count, or a file that changes without growing can each carry an essay. Show what changed the result and what the reader should do differently.
+Pick one technical question for a developer using Vapor, choosing a coding tool, or building similar software. Give them an example they can repeat. [Write for a reader who has never heard of Vapor](../../STYLE.md#write-for-someone-who-lands-on-one-article), including in the title and feed summary.
+
+Suppose Claude Code hits a usage limit during a test. Start with what the developer sees and what they can check immediately. Show why `git status` finds a file that `git diff` misses. Explain how to resume after the reset. A second subscription introduces a new decision.
+
+> Suppose you have a second Claude subscription with usage left. Vapor is a terminal tool that runs coding agents. If you started the session in Vapor and enabled login switching, it can reopen Claude Code in the same pane on that second login.
+
+Use only the detail that explains the next step. In a cost calculation, explain what the cache reuses before quoting the price of a hit. Introduce a pricing tool when the reader has numbers to check. In a file comparison, show the two versions before explaining the digest.
 
 Keep setup in the guide, product choices on the relevant product page, and release announcements in the release notes. When two essays would use the same example to reach the same decision, revise one. Keep its address and publication date. Redirect the other only when the destination answers its question.
 
@@ -36,9 +42,9 @@ Fence commands with `sh` and terminal output with `text`. Put source excerpts in
 
 ## Explain Vapor through a decision
 
-Lead with a developer running Claude Code, Codex, or Antigravity on a Mac or Linux host. Vapor chooses an eligible subscription. At a Claude Code or Codex limit, it can pass recent context to a fresh session in the same pane. State the conditions beside the promise. Distinguish launch selection, a reset on the current subscription, and a replacement process.
+When the question involves subscription choice, describe what the developer is running and which logins they can use. Vapor chooses an eligible subscription. At a Claude Code or Codex limit, it can pass recent context to a fresh session in the same pane. State the conditions beside the promise. Distinguish launch selection, a reset on the current subscription, and a replacement process.
 
-Use “above the harness” as an essay title about responsibility. In industry discussion an agent harness can mean software around a model. In Vapor a harness is one subscription configured on a machine. Define the intended sense before moving between them.
+If a reader needs the term “harness,” define it where it matters. In Vapor it means one subscription configured on a machine. Elsewhere it can mean the software around a model.
 
 Compare products on decisions a user can observe. OpenCode runs an agent. T3 Code provides a workspace for multiple agents. Paseo manages agents through a daemon with remote clients. Vapor overlaps with both workspaces. Compare how each connects to an agent. For example, Paseo talks to Codex through its [app-server interface](https://paseo.sh/docs/supported-providers/codex). The Vapor terminal wrapper runs Codex in a pseudoterminal and can replace the child process. Show what changes at a quota limit and what persists afterward. Never imply that Vapor controls another workspace, that a competitor lacks a feature, or that a local process runs a model locally without verifying it.
 
@@ -74,7 +80,7 @@ For an installer, verify what happens if the download stops halfway or the servi
 
 ## Test the argument
 
-Start from a question a reader can answer at the end. A title such as “Above the harness” earns its place when a developer can tell which process owns their session and what happens when it stops. Follow the same example long enough to show the consequence. A list of product descriptions or a diagram of component names leaves that work to the reader.
+Name the problem in the title. Give readers enough context to predict what will happen when one detail changes. Follow the same example long enough to show the consequence. A list of product descriptions or a diagram of component names leaves that work to the reader.
 
 ### Find the strongest alternatives
 
@@ -127,7 +133,7 @@ Apply the same test to any instruction that depends on what someone sees. Open a
 ## Review the complete reading path
 
 - Open primary sources. Check current releases, vendor documentation, eligibility, and dates. Inspect the implementation where a capability table hides a limit. Cite evidence beside the claim. Give each alternative a reason someone might prefer it. Treat a missing source as unknown.
-- Read the opening without links. Ask a reviewer to explain the problem, predict the example’s result, and name a case where the advice fails. Rewrite any answer they had to infer.
+- Give a reviewer the title and summary alone, then the opening without navigation or links. Ask what happened, what they can do, and why it works. At the first product mention, ask what the tool does and whether the example needs it. Have the reviewer name a case that changes the result. Add missing context where they needed it.
 - Compare the headline, search result, sharing card, navigation, rendered page, Markdown, feeds, and related pages. Share a source for repeated text. Preserve URLs and useful anchors. Inspect mobile tables, copy buttons, and links in the built site.
 - Download the Markdown and open it outside the site. Follow a link to a section and one to a file. Check the same links after copying the guide and in the full reference. Use absolute addresses in exported text. Leave example commands and sample Markdown intact. Check that each destination has the same heading before and after JavaScript loads.
 - Run the [Cumulus and published passage checks](../engineering/content-review.md). Connect recurring claims to their sources and specify what a reviewer must compare. Record the independent reviewer and the scope of the review accurately.
