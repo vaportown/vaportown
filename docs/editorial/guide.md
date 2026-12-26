@@ -38,8 +38,9 @@ For platform claims, separate the machine running the process from the device sh
 
 ## Product overviews
 
-Picture a developer with one project and a question. Give them something they can try before asking them to learn a setting or a product name.
+Picture a developer with one project and a question. Give them a real command, real output, or real product capture before asking them to learn a setting or a product name.
 
+- Don’t build interactive toggle or quiz widgets to hide short prose or small tables behind clicks. If three outcomes or a few rows fit on screen at once, show them directly.
 - Open with one result. Use the next sentence to explain what the person does. A second sentence can say what changes when a limit or a connection gets in the way.
 - Follow one request across the screens. For “Fix the checkout button on mobile,” show the prompt, a subscription switch, and the question about where Pay should go. Let the reader answer on iPhone and follow the work on Mac.
 - Use the product’s own controls and type in demos. Check the result against the release visitors can download. Identify illustrations, keep sample replies on the page, and give visitors a way to start over.

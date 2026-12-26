@@ -2870,17 +2870,17 @@
       "expect": []
     },
     "site.field-before": {
-      "path": "apps/site/figures/examples.mjs",
-      "before": "field('Before', [work, old]",
-      "after": "field('Before', [work, choice]",
+      "path": "apps/site/pages/field.md",
+      "before": "- With `--until 2026-12-26T10:32:00Z`, Field returns #2 and #1",
+      "after": "- With `--until 2026-12-26T10:32:00Z`, Field returns #2 and #4",
       "expect": [
         "site.field-history"
       ]
     },
     "site.field-order": {
       "path": "tests/site.test.mjs",
-      "before": "[[2, 4, 3], [2, 1]",
-      "after": "[[2, 1, 3], [2, 4]",
+      "before": "assert.deepEqual(ids, [2, 4, 3]);",
+      "after": "assert.deepEqual(ids, [2, 1, 3]);",
       "expect": [
         "site.field-history"
       ],
@@ -2906,8 +2906,8 @@
     },
     "site.trail-count": {
       "path": "apps/site/figures/examples.mjs",
-      "before": "const count = extra ? 2 : 1;",
-      "after": "const count = extra ? 1 : 1;",
+      "before": "const coverage = '1 of 2 calls priced';",
+      "after": "const coverage = '1 of 1 call priced';",
       "expect": [
         "site.trail-coverage"
       ]

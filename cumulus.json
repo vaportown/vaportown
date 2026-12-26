@@ -2737,21 +2737,25 @@
           "path": "apps/site/figures/examples.mjs",
           "range": {
             "start": "const file = 'src/upload.rs';",
-            "end": "function field(name, entries, option = '') {"
+            "end": "function field(entries) {"
           }
         },
         {
           "path": "apps/site/figures/examples.mjs",
+          "line": "sample: field([work, choice, note]),"
+        },
+        {
+          "path": "apps/site/pages/field.md",
           "range": {
-            "start": "field('Current', [work, choice, note]),",
-            "end": "field('History', [choice, note, work, { ...old, detail: 'ended 10:35' }], ' --history'),"
+            "start": "- With `--history`, Field returns #4, #3, #2, and #1 (ended 10:35, “Retry immediately.”).",
+            "end": "- With `--until 2026-12-26T10:32:00Z`, Field returns #2 and #1, before Ben’s note and Ada’s replacement. Use a time from your own records to try it on your board."
           }
         },
         {
           "path": "tests/site.test.mjs",
           "range": {
-            "start": "const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];",
-            "end": "assert.match(states[2], /--history/);"
+            "start": "assert.deepEqual(ids, [2, 4, 3]);",
+            "end": "assert.match(rendered, /#2 and #1/);"
           }
         }
       ],
@@ -2784,7 +2788,7 @@
         },
         {
           "path": "apps/site/figures/examples.mjs",
-          "line": "options: [receipt(false), receipt(true)],"
+          "line": "sample: receipt(),"
         },
         {
           "path": "tests/site.test.mjs",
