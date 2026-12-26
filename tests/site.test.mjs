@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
 import { elements, text as contents } from './support/html.ts';
-import { file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
+import { cells, file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
 import { build, plain, words } from '../apps/site/build.mjs';
 import { layout, SITE } from '../apps/site/layout.mjs';
 
@@ -123,7 +123,7 @@ test('every character on a page is in its font', async () => {
   for (const [path, made] of html) {
     const mono = [];
     const sans = body(made).replace(/<(pre|code|h[1-3])\b[\s\S]*?<\/\1>/g, (part) => { mono.push(part); return ' '; });
-    assert.deepEqual([missing(text(mono.join('')), lists.MONO), missing(text(sans), lists.TEXT)], [[], []], `${path}: add these to fonts.sh, or use others (monospace, then text)`);
+    assert.deepEqual([missing(text(mono.join('')).replaceAll('♨︎', '♨'), lists.MONO), missing(text(sans), lists.TEXT)], [[], []], `${path}: add these to fonts.sh, or use others (monospace, then text)`);
   }
 });
 
@@ -177,10 +177,24 @@ test('each story step opens with a caption and a named figure before scripts run
   }
 });
 
+test('tour shortcuts reach the advertised controls at both widths', async () => {
+  for (const width of widths) {
+    const text = async name => (await readFile(capture(name, width, 'light'), 'utf8')).replace(/\x1b\[[\d;]*m/g, '');
+    for (const [name, key, target] of [
+      ['models', 'tab', 'MODELS'], ['sessions', 'ctrl+f', 'Find in titles and chapters'],
+      ['chapters', 'right', 'Fix the race'],
+    ]) {
+      assert.ok(views[name].some(arg => arg.split(' ').includes(key)), name);
+      assert.ok((await text(name)).includes(target), `${key} at ${width} columns`);
+    }
+    assert.match(await text('request'), /Allow once\s+Reject\s+Later\s+Open/);
+  }
+});
+
 test('both sizes of every story screen match their own light and dark captures, row by row', async () => {
   const rows = (part, width) => {
     const lines = part.replace(/\x1b\[[\d;]*m/g, '').replace(/\n$/, '').split('\n');
-    for (const line of lines) assert.ok([...line].length <= width, `Wider than ${width} cells: ${line}`);
+    for (const line of lines) assert.ok(cells(line).length <= width, `Wider than ${width} cells: ${line}`);
     return lines.map(line => line.trimEnd());
   };
   for (const step of steps) {

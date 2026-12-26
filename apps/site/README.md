@@ -4,15 +4,16 @@ Run the commands below from the repository root with the Node version in `.node-
 
 ## Renew the screens
 
-In a Vapor 0.8.3 checkout, run `cargo build -p vapor-home --example look`. Then return to the site and run
+Build the example at the Vapor commit in the [tour workflow](../../.github/workflows/tour.yml) with `cargo build --locked -p vapor-home --example look`. When a release changes the controls, update that commit and its tag together. Return to the site and run
 
 ```sh
 node apps/site/terminal/capture.mjs /path/to/vapor/target/debug/examples/look
+node apps/site/terminal/capture.mjs /path/to/vapor/target/debug/examples/look --check
 npm run test:site
 node apps/site/build.mjs
 ```
 
-Each key in [capture.mjs](terminal/capture.mjs) names a view and supplies its inputs. The script draws each one in light and dark at 40 and 100 columns, always 26 rows high. It checks every result before writing the files. Change the inputs and regenerate all views together. Keep the ANSI files exactly as Vapor emits them.
+Each key in [capture.mjs](terminal/capture.mjs) names a view and supplies its inputs. The script draws each one in light and dark at 40 and 100 columns, always 26 rows high. It checks every result before writing the files. With `--check` it compares the bytes and leaves the files alone. Run this check on a candidate before updating the captures for a release.
 
 For a new view, add a matching entry in [home.mjs](pages/home.mjs) in the same order. Give it a caption, a short description of what the screen shows, and a time for the title bar. Only the title bar clock advances through the example day. The sample data in Vapor uses a fixed time.
 

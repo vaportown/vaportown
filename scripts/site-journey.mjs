@@ -31,6 +31,40 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name }).wa
 const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
 const journeys = {
+  async "reads through the last action in each manual"() {
+    // These sections can be below the full-page screenshot limit.
+    for (const path of ["/docs", "/browser", "/docs/mac-app"]) {
+      for (const width of [320, 1280]) {
+        const page = await open(path, {
+          viewport: { width, height: 640 }, isMobile: width === 320, hasTouch: width === 320,
+          permissions: ["clipboard-read", "clipboard-write"],
+        });
+        await page.evaluate(() => document.fonts.ready);
+        for (const link of await page.locator(".contents a").all()) {
+          const hash = await link.getAttribute("href");
+          await link.click();
+          assert.equal(new URL(page.url()).hash, hash);
+          const title = page.locator(".chapters h2" + hash);
+          assert.ok(await title.evaluate((node) => {
+            const box = node.getBoundingClientRect();
+            return box.top >= -1 && box.top < innerHeight && box.left >= 0 && box.right <= innerWidth;
+          }), `${path}${hash} at ${width} px`);
+        }
+        const last = page.locator(".chapters a, .chapters button").last();
+        await last.scrollIntoViewIfNeeded();
+        // Trial clicks check for overlays without opening an external link.
+        await last.click({ trial: true });
+        const copy = page.locator(".chapters [data-copy]").last();
+        const command = await copy.locator("..").locator("code").textContent();
+        await copy.click();
+        await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+        await page.context().close();
+      }
+    }
+  },
+
   async "copies each install command on a phone"() {
     const vapor = '(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)';
     for (const [path, command] of [["/", vapor], ["/docs", vapor], ["/browser", "brew install --cask vaportown/tap/vapor-browser"]]) {
