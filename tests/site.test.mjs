@@ -93,6 +93,15 @@ test('every page is complete without JavaScript', () => {
   assert.equal(text(/<code class="language-sh">([^<]+)<\/code>/.exec(html.get('/docs'))[1]).trim(), install);
 });
 
+test('the first install covers upgrades, a shadowed command, and a client without a subscription', () => {
+  assert.ok(home.indexOf('href="/docs/mac-app"') >= 0 && home.indexOf('href="/docs/mac-app"') < home.indexOf('id="install"'));
+  assert.match(home, /href="\/docs#opencode"/);
+  assert.match(text(body(home)), /installer’s last command/);
+  const first = text(body(html.get('/docs'))).split('Press Enter to add')[0];
+  assert.match(first, /vapor opencode/);
+  assert.match(first, /after that path/);
+});
+
 test('Browser visitors install Browser and try a public page before sharing a sign-in', () => {
   const page = html.get('/browser');
   const header = page.match(/<nav aria-label="Site">([\s\S]*?)<\/nav>/)[1];

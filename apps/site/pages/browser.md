@@ -42,7 +42,7 @@ vapor-browser login work https://console.example.com
 
 Agents that open a tab with `--profile work` share that sign-in. Choose a different profile for another account. Other programs on your Mac can use these sign-ins too.
 
-To add a skill and rules to the agents Browser finds, preview the changes first.
+Preview the skill and rules Browser can add for Claude Code, Codex, and Antigravity.
 
 ```sh
 vapor-browser setup-agents --dry-run

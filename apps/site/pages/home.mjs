@@ -194,9 +194,9 @@ export default {
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, Antigravity, and OpenCode</h1>
 <div class="two"><p class="sub">Start agents from one prompt in Rex. See which ones need an answer, return to their panes, and check when your usage resets.</p>
-<div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> and a coding client on an Apple silicon Mac or a Linux server.</p>
+<div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> and a coding client on an Apple silicon Mac or a Linux server. <a href="/docs/mac-app">Coming from 0.7?</a></p>
 <div id="install">${install}</div>
-<p class="note">Run <code>vapor</code> in your project to <a href="/docs#install">start your first session</a>.</p>
+<p class="note">In your project, run the installer’s last command to <a href="/docs#install">start a session</a>. For <a href="/docs#opencode">OpenCode</a>, add <samp>opencode</samp> at the end.</p>
 </div></div>
 </div></section>
 <div class="page">
@@ -207,7 +207,7 @@ ${layers}
 <div class="answers">
 ${answers.map(([name, said]) => `<div><h3>${name}</h3><p>${said}</p></div>`).join('\n')}
 </div></section>
-<section class="two again"><div><h2>Install Vapor</h2><p>Then run <code>vapor</code> to <a href="/docs#install">set up your logins</a>.</p></div>
+<section class="two again"><div><h2>Install Vapor</h2><p>Read the <a href="/docs/mac-app">0.7 migration steps</a> or <a href="/docs#install">start your first session</a>.</p></div>
 <div class="get">${install}</div></section>
 </div>`,
 };

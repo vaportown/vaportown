@@ -28,7 +28,7 @@ You need:
 
 - A Mac with Apple silicon, or Linux on x86-64 or ARM64.
 - [Rex](https://www.superlogical.com/rex/docs/installation). On Linux it runs as a server, and you open it from Rex on another device.
-- A client, which is the program that runs an agent: Claude Code, Codex, Antigravity, or OpenCode.
+- A coding client. One Claude Code, Codex, or Antigravity login is enough. [OpenCode](#opencode) can use a local model.
 
 If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading.
 
@@ -38,7 +38,9 @@ If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading
    (setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)
    ```
 
-2. Follow the installer’s last line to start Vapor in your project. If your shell finds the new copy, run this command.
+2. For [OpenCode](#opencode), run `vapor opencode` and skip the login steps below. If the installer printed a path to Vapor, add `opencode` after that path.
+
+   For Claude Code, Codex, or Antigravity, run the installer’s last command in your project. This works when your shell finds the new copy.
 
    ```sh
    vapor
@@ -48,7 +50,7 @@ If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading
 
 4. Choose the model quality, and read [what Vapor does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
 
-5. Type a prompt and press Enter. One login is enough. To jump to a session in another Rex group, turn on Remote Control in Rex under Settings > General > Client Info.
+5. Type a prompt and press Enter. To jump to a session in another Rex group, turn on Remote Control in Rex under Settings > General > Client Info.
 
 Vapor also asks whether Cmd+J should open it from any pane.
 
@@ -221,6 +223,8 @@ vapor settings claim-resets off
 ```
 
 `vapor settings` lists them all. A change holds at once, also in open sessions. An agent can’t change one.
+
+To let a session switch logins without moving it to another client, run `vapor settings other-clients off` before your first prompt. Summaries have their own switch.
 
 | Setting | What Vapor does |
 | --- | --- |
