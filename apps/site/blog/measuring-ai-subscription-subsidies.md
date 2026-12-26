@@ -6,7 +6,7 @@ Two calls appear in a transcript. Only one has a known price. Read the coverage 
 
 A coding agent investigates a failed upload. The report shows 0.45 fuel for the first model call. A second call appears. The report says 0.45 again.
 
-Open the [sample exchange in Vapor Trail](/trail) and choose **Two calls**. Look at the counts beside the total.
+Open the [sample exchange in Vapor Trail](/trail). Look at the counts beside the total.
 
 ```text
 calls          2

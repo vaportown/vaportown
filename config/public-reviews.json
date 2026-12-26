@@ -188,13 +188,13 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Replaced the tabbed hero selector on /field with a static sample board (#2 Work, #4 Decision replacing #1, #3 Note) and placed the --history (#4, #3, #2, #1 ended 10:35) and --until 2026-12-26T10:32:00Z (#2, #1) results linearly under Replace a decision. Checked rendered HTML, field.md, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Field source build and agent-sync 0.5.1 verification (underlying CLI and pinned Vapor 0.8.7 release unchanged).",
-    "fingerprint": "53937ed2fba5b05cc18377c6435a5330e96ebd04e5f475133fcd7a4a67e9e139"
+    "evidence": "Replaced the tabbed hero selector on /field with a static sample board (#2 Work, #4 Decision replacing #1, #3 Note) and placed separate copyable --history (#4, #3, #2, #1 ended 10:35) and --until 2026-12-26T10:32:00Z (#2, #1) commands linearly under Replace a decision. Checked rendered HTML, field.md, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Field source build and agent-sync 0.5.1 verification (underlying CLI and pinned Vapor 0.8.7 release unchanged).",
+    "fingerprint": "260cea20766305679549f231e3ef7881b46d2ce3dc18ecd1fdfa48227c596c4a"
   },
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Replaced the two-tab hero selector on /trail with a static two-call sample exchange showing 0.45 fuel, 1 of 2 calls priced, and Second model: Unpriced, while keeping the 1 of 1 vs 1 of 2 coverage explanation under What fuel measures. Checked rendered HTML, trail.md, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Trail 0.6.17 verification (installed vapor-trail 0.6.17 and bundled models.dev catalog unchanged).",
-    "fingerprint": "de4aa56febc1f5abe95c57d591ea768a665a18e21be8398e32907c3d191ae01e"
+    "evidence": "Replaced the two-tab hero selector on /trail with a static two-call sample exchange showing 0.45 fuel, 1 of 2 calls priced, and Second model: Unpriced, kept the 1 of 1 vs 1 of 2 coverage explanation under What fuel measures, and removed the stale Two calls instruction from /blog/measuring-ai-subscription-subsidies. Checked rendered HTML, Markdown twins, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Trail 0.6.17 verification (installed vapor-trail 0.6.17 and bundled models.dev catalog unchanged).",
+    "fingerprint": "9cdfd06927a72ef88f48d6e036cb6a9cee837e8cddac56eb9c8eaa62a1bbf135"
   }
 }

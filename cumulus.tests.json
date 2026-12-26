@@ -2871,8 +2871,8 @@
     },
     "site.field-before": {
       "path": "apps/site/pages/field.md",
-      "before": "- With `--until 2026-12-26T10:32:00Z`, Field returns #2 and #1",
-      "after": "- With `--until 2026-12-26T10:32:00Z`, Field returns #2 and #4",
+      "before": "At 10:32 UTC on December 26, 2026, Field returns #2 and #1",
+      "after": "At 10:32 UTC on December 26, 2026, Field returns #2 and #4",
       "expect": [
         "site.field-history"
       ]

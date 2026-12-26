@@ -2747,8 +2747,8 @@
         {
           "path": "apps/site/pages/field.md",
           "range": {
-            "start": "- With `--history`, Field returns #4, #3, #2, and #1 (ended 10:35, “Retry immediately.”).",
-            "end": "- With `--until 2026-12-26T10:32:00Z`, Field returns #2 and #1, before Ben’s note and Ada’s replacement. Use a time from your own records to try it on your board."
+            "start": "Add `--history` to see replaced decisions alongside the current board. In this example, Field returns #4, #3, #2, and #1 (ended 10:35, “Retry immediately.”).",
+            "end": "vapor-field find --file src/upload.rs --until 2026-12-26T10:32:00Z"
           }
         },
         {
@@ -2777,7 +2777,7 @@
     },
     "site.trail-coverage": {
       "statement": "In the Trail 0.6.17 example, a call costs 0.45 fuel at reference API prices. Adding an unpriced call changes the coverage from one of one to one of two while leaving the priced total unchanged. One fuel is one US cent.",
-      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in both views and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example.",
+      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in the sample exchange, the fuel explanation, and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example.",
       "sources": [
         {
           "path": "apps/site/figures/examples.mjs",

@@ -38,7 +38,7 @@ For platform claims, separate the machine running the process from the device sh
 
 ## Product overviews
 
-Picture a developer with one project and a question. Give them a real command, real output, or real product capture before asking them to learn a setting or a product name.
+Picture a developer with one project and a question. Give them a runnable command, sample output, or a product capture before asking them to learn a setting or a product name.
 
 - Don’t build interactive toggle or quiz widgets to hide short prose or small tables behind clicks. If three outcomes or a few rows fit on screen at once, show them directly.
 - Open with one result. Use the next sentence to explain what the person does. A second sentence can say what changes when a limit or a connection gets in the way.

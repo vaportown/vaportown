@@ -55,9 +55,9 @@ ${macWindow(time, small, large, view === 'request')}
 
 // [limit.switch] [limit.other-client] [limit.wait] Fallback order when a login hits its limit.
 const capacity = [
-  ['Same client', 'Reopens the conversation on another login of the same client in the same pane. If it can’t reopen it, a new conversation starts with a handoff.'],
+  ['Same client', 'Reopens the conversation on another login of that client, in the same pane. If it can’t reopen it, a new conversation starts with a handoff.'],
   ['Another client', 'With other-client switching on, starts a new conversation in the same pane with your request, recent messages, and the end of the old screen.'],
-  ['No login with room', 'The session waits in its pane. Vapor shows which login has room next and when, then continues after the reset.'],
+  ['No login with room', 'The session waits in its pane. Vapor shows which login has room next and when. Work continues after the reset.'],
 ];
 
 const limits = `<section class="limits" aria-labelledby="limit-heading">
