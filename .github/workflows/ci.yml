@@ -180,6 +180,8 @@ jobs:
         run: npx --no-install playwright-core install chromium
       - name: Install Vapor, send a message, and sign in
         run: node scripts/serve-built-site.mjs -- node scripts/site-journey.mjs
+      - name: Try the Vapor Browser sign-in demo
+        run: VLINT_WALK_DIR="$PICTURES/browser" node scripts/serve-built-site.mjs -- node scripts/browser-demo-check.mjs
       - name: Read Vapor News
         run: VLINT_WALK_DIR="$PICTURES/news" node scripts/serve-built-site.mjs -- node scripts/news-journey.mjs
       - name: Verify app downloads and private collection recovery

@@ -151,15 +151,21 @@ esac`, { mode: 0o755 });
   }
 });
 
-test('Browser visitors install Browser and try a public page before sharing a sign-in', () => {
+test('Browser offers the same Mac download and agent request without a shell in HTML and Markdown', async () => {
   const page = html.get('/browser');
-  const header = page.match(/<nav aria-label="Site">([\s\S]*?)<\/nav>/)[1];
-  assert.match(header, /href="#install">Install</);
-  assert.match(header, /href="https:\/\/github.com\/vaportown\/vapor-browser">GitHub</);
-  const steps = text(body(page));
-  assert.ok(steps.includes('vapor-browser setup-agents --dry-run'));
-  assert.ok(steps.includes('Example Domain'));
-  assert.ok(!steps.includes('Deployments'));
+  const markdown = await file('browser.md');
+  const main = elements(parse(page), 'main')[0];
+  const link = elements(main, 'a').find(node => attr(node, 'id') === 'install');
+  const zip = attr(link, 'href');
+  assert.match(zip, /^https:\/\/github\.com\/vaportown\/vapor-browser\/releases\/download\/v(\d+\.\d+\.\d+)\/VaporBrowser-\1-macos\.zip$/);
+  assert.ok(markdown.includes(zip));
+  const prompt = elements(main, 'button').find(node => attr(node, 'aria-label') === 'Copy request').parentNode;
+  const request = contents(elements(prompt, 'p')[0]);
+  assert.ok(request.includes('example.com') && markdown.includes(request));
+  assert.ok(markdown.includes('Example Domain'));
+  assert.doesNotMatch(markdown, /brew install|vapor-browser (open|setup-agents)|```/);
+  for (const name of ['input', 'form', 'pre']) assert.equal(elements(main, name).length, 0);
+  for (const id of ['example', 'profile', 'limits', 'more']) assert.ok(page.includes(`id="${id}"`));
 });
 
 test('every character on a page is in its font', async () => {
@@ -209,7 +215,7 @@ test('Docs and Browser name both ways to finish a Browser request', () => {
 });
 
 test('manuals link to every main section with scripts off and in Markdown', async () => {
-  for (const path of ['/docs', '/browser', '/docs/mac-app', '/docs/session-layout']) {
+  for (const path of ['/docs', '/docs/mac-app', '/docs/session-layout']) {
     const main = elements(parse(html.get(path)), 'main')[0];
     const contents = elements(main, 'nav').find(node => attr(node, 'class') === 'contents');
     assert.ok(contents, path);
