@@ -100,17 +100,29 @@ test('each related guide follows its example and setup comes first', () => {
   }
 });
 
+test('Field links the standalone archives and checksums for one release in HTML and Markdown', async () => {
+  const page = html.get('/field');
+  const md = await file('field.md');
+  const release = '0.8.10';
+  const base = `https://github.com/vaportown/vapor/releases/download/v${release}/`;
+  const targets = ['aarch64-apple-darwin', 'x86_64-unknown-linux-musl', 'aarch64-unknown-linux-musl', 'x86_64-unknown-linux-gnu'];
+  const assets = targets.map(target => `vapor-field-v${release}-${target}.tar.gz`);
+  for (const asset of [...assets, 'SHA256SUMS']) {
+    assert.ok(page.includes(`href="${base}${asset}"`), asset);
+    assert.ok(md.includes(`](${base}${asset})`), asset);
+  }
+  for (const text of [contents(elements(parse(page), 'main')[0]), md]) {
+    assert.ok(text.includes(`vapor-field ${release}`));
+    assert.ok(text.includes('brew install vaportown/tap/vapor-field'));
+    assert.ok(text.includes('vapor-field ask "When should I retry an upload?" --file src/upload.rs'));
+    assert.ok(text.includes('vapor-field --version'));
+    assert.ok(text.includes('vapor field find --file src/upload.rs'));
+  }
+});
+
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
-  assert.match(page, /href="#install">Install</);
-  assert.ok(page.includes('v0.8.10/docs/field.md#use-field-on-its-own'));
-  assert.ok(page.includes('outside a Vapor session'));
-  assert.ok(page.includes('https://github.com/vaportown/vapor/releases/tag/v0.8.10'));
-  for (const path of ['/docs', '/field', '/docs/field']) {
-    const source = await file(path.slice(1) + '.md');
-    assert.ok(source.includes('Vapor 0.8.10') && source.includes('vapor field find --file src/upload.rs'), path);
-    assert.ok(source.includes('vapor-field'), path);
-  }
+  assert.match(page, /href="#install">Download</);
   const parsed = parse(page);
   assert.equal(elements(parsed, 'fieldset').length, 0);
   const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
@@ -567,6 +579,8 @@ test('each product guide publishes its setup request as copyable text and as Mar
     assert.equal(contents(elements(prompts[0], 'button')[0]), 'Copy prompt');
     assert.ok(request.length > 50 && !request.includes('Copy prompt'));
     if (path === '/docs/field') {
+      assert.ok(html.get('/field').includes('outside a Vapor session'));
+      assert.ok(page.includes('outside a Vapor session'));
       assert.match(request, /^If you are in a Vapor session,[\s\S]*?stop\./);
       assert.ok(request.indexOf('stop.') < request.indexOf('vapor-field find'));
       assert.ok(request.includes('outside Git'));

@@ -10,22 +10,36 @@ Coordinate coding agents across Git worktrees on one computer. Look up a file to
 
 Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the previous attempt holds the lock. Ada then replaces the old retry rule with decision #4.
 
-[Install Field](#install) [Field guide](/docs/field)
+[Download Field](#install) [Field guide](/docs/field)
 
-## Try it in two terminals {#install}
+## Download Field {#install}
 
-For this example, open two terminals **outside a Vapor session** in a new temporary folder outside Git. You can also [ask your agent](/docs/field#ask-your-agent) to try it.
+Already using Vapor? [Look up a file in your session](#vapor). Vapor 0.8.10 includes `vapor field`.
 
-[Vapor 0.8.10](https://github.com/vaportown/vapor/releases/tag/v0.8.10) includes [`vapor field`](#vapor). Use that command with the matching Vapor service. In a session, it records the session ID.
-
-[Download and verify the standalone command](https://github.com/vaportown/vapor/blob/v0.8.10/docs/field.md#use-field-on-its-own) from that release. Choose the `vapor-field-` archive for your computer. The command accepts `--as` to label each writer. You don’t need Rex, a running service, or a login.
-
-To build it yourself, use stable Rust and a C compiler in a checkout of the [Vapor source](https://github.com/vaportown/vapor). On GNU/Linux, install pkg-config and the SQLite development headers too.
+For a board on its own, use the [Homebrew formula](https://github.com/vaportown/homebrew-tap#vapor-field). You don’t need Rex, a running service, or a login.
 
 ```sh
-cargo install --locked --path crates/vapor-field
-vapor-field --help
+brew install vaportown/tap/vapor-field
 ```
+
+Or download **Vapor Field 0.8.10** for your computer.
+
+- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-aarch64-apple-darwin.tar.gz)
+- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-x86_64-unknown-linux-musl.tar.gz)
+- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-aarch64-unknown-linux-musl.tar.gz)
+- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-x86_64-unknown-linux-gnu.tar.gz)
+
+[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.10/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.10/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
+
+In a terminal outside Vapor, check that the version reads `vapor-field 0.8.10`.
+
+```sh
+vapor-field --version
+```
+
+## Try it in two terminals {#try}
+
+For a trial, use two terminals outside a Vapor session and a new temporary folder outside Git. You can also [ask your agent](/docs/field#ask-your-agent) to try the first lookup.
 
 Open the same project in two terminals. [Linked Git worktrees](/docs/git-worktrees-for-coding-agents) on one computer also share a board. Outside Git, open the same folder. The example works even if the file doesn’t exist.
 
@@ -60,6 +74,14 @@ vapor-field find --topic upload.retry --kind decision
 
 The file lookup returns the current board (#2, #4 replacing #1, and #3), matching the example above. The topic lookup gives you the new rule alone. If another writer replaced the decision first, Field asks you to read it again.
 
+If you don’t know the topic, ask a question.
+
+```sh
+vapor-field ask "When should I retry an upload?" --file src/upload.rs
+```
+
+Field suggests the decision to wait for the lock. It matches words in current decisions and their topics. If the words differ, a decision can be missed. Check the source against your branch.
+
 Add `--history` to see replaced decisions alongside the current board. In this example, Field returns #4, #3, #2, and #1 (ended 10:35, “Retry immediately.”).
 
 ```sh
@@ -80,7 +102,7 @@ vapor-field --as ada done 2
 
 ## Find a session in Vapor {#vapor}
 
-With the CLI and service from the same [Vapor installation](/docs#install), run this in a [session](/docs#sessions).
+[Install Vapor](/docs#install) or [update it](/docs#update) to 0.8.10 or later. Use the same release for the CLI and the service. In a [Vapor session](/docs#sessions), leave out `--as`. Vapor records the session ID.
 
 ```sh
 vapor field find --file src/upload.rs

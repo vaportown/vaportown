@@ -2731,7 +2731,7 @@
     },
     "site.field-history": {
       "statement": "The Field example reads one current decision per topic, shows an older decision before the cutoff, and preserves both versions in history. A note cannot replace the decision. Two local agents cannot reserve the same project path at once.",
-      "review": "Run both agents’ commands in an empty project with the Field source build. Repeat one reservation under a different topic in a linked worktree. Try a stale replacement. Compare the current, before, and history results with the rendered page and Markdown. Check the version and availability of the commands.",
+      "review": "Run both agents’ commands in an empty project with the standalone Field download and the matching Vapor release. Repeat one reservation under a different topic in a linked worktree. Try a stale replacement. Compare the current, before, and history results with the rendered page and Markdown. Check the version and availability of the commands. Compare the four archive links and checksum list in HTML and Markdown with the published release. Check the Homebrew formula against that release. Ask the retry question after the correction and check which decision it suggests.",
       "sources": [
         {
           "path": "apps/site/figures/examples.mjs",
@@ -2757,6 +2757,13 @@
             "start": "assert.deepEqual(ids, [2, 4, 3]);",
             "end": "assert.match(rendered, /#2 and #1/);"
           }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('Field links the standalone archives and checksums for one release in HTML and Markdown', async () => {",
+            "end": "assert.ok(text.includes('vapor-field --version'));"
+          }
         }
       ],
       "mentions": [
@@ -2765,7 +2772,14 @@
         "another writer replaced the decision",
         "the second reservation for that path fails",
         "A second reservation on the file fails",
-        "what the last agent decided"
+        "what the last agent decided",
+        "Vapor Field 0.8.10",
+        "Vapor 0.8.10 includes",
+        "vapor-field-v0.8.10-",
+        "brew install vaportown/tap/vapor-field",
+        "vapor-field ask",
+        "It matches words in current decisions",
+        "vapor-field --version"
       ],
       "terms": [
         "vapor-field",

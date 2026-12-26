@@ -210,13 +210,13 @@ In a source build, press Ctrl+O to [compare a check count with a model name](/do
 
 ## Decisions in Vapor Field {#field}
 
-When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. With [Vapor 0.8.10](/field#vapor), look up the file in your session.
+When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. In [Vapor 0.8.10 or later](/field#vapor), look up the file in your session.
 
 ```sh
 vapor field find --file src/upload.rs
 ```
 
-The same project can share decisions across [Git worktrees](/docs/git-worktrees-for-coding-agents). To use the board without starting Vapor, [install `vapor-field`](/field#install) in a terminal outside Vapor.
+The same project can share decisions across [Git worktrees](/docs/git-worktrees-for-coding-agents). To use the board without starting Vapor, [download Field on its own](/field#install).
 
 ## Missions {#missions}
 
