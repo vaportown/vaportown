@@ -35,7 +35,7 @@ async function load(name) {
   const page = Object.fromEntries(top[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   const markdown = text.slice(top[0].length);
   const body = reader.parse(markdown);
-  const manual = ['/docs', '/docs/mac-app', '/docs/session-layout', '/browser'].includes(page.path);
+  const manual = ['/docs', '/docs/mac-app', '/docs/session-layout'].includes(page.path);
   if (page.schema === 'TechArticle') {
     const url = SITE + page.path;
     page.type = 'article';
@@ -105,6 +105,7 @@ export async function build(out = join(here, 'dist')) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
+  await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
   await cp(join(here, 'styles.css'), join(out, 'site.css'));
   await writeFile(join(out, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 84"><rect x="8" y="8" width="84" height="84" rx="20" fill="#141414"/><path fill="#f2f0ec" d="${MARK}"/></svg>\n`);
   await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
