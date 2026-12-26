@@ -80,7 +80,9 @@ const inline = (text: string): ReactNode => text.split(/`([^`]+)`/).map((part, i
 function Code({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   const copy = () => void navigator.clipboard.writeText(text).then(() => setCopied(true), () => setCopied(false));
-  return <pre><code>{text}</code><button type="button" onClick={copy}>{copied ? "Copied" : "Copy"}</button></pre>;
+  return <pre><code>{text}</code><button type="button" onClick={copy} aria-live="polite">
+    <span data-copy-result="Copied"><span>{copied ? "Copied" : "Copy"}</span></span>
+  </button></pre>;
 }
 
 function DateLine({ value }: { value: string }) {

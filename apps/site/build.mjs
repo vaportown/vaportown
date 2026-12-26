@@ -116,7 +116,12 @@ export async function build(out = join(here, 'dist')) {
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
   await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
-  await cp(join(here, 'styles.css'), join(out, 'site.css'));
+  // Keep the shared Vapor UI label in the first stylesheet. The Music guide
+  // has its own frame and also loads the standalone copy from public/.
+  // Vendor web/copy-label.css from vaportown/vapor-ui at b49fa493.
+  const styles = await Promise.all(['styles.css', 'public/vapor-copy-label.css'].map(file => readFile(join(here, file), 'utf8')));
+  const site = await transform(styles.join('\n'), { loader: 'css', minifyWhitespace: true });
+  await writeFile(join(out, 'site.css'), site.code);
   await writeFile(join(out, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 84"><rect x="8" y="8" width="84" height="84" rx="20" fill="#141414"/><path fill="#f2f0ec" d="${MARK}"/></svg>\n`);
   await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
 

@@ -157,8 +157,20 @@ $('room-test').hidden = false;
 addEventListener('pagehide', event => { if (!event.persisted) sourceEditor.destroy(); });
 read();
 
+// Install both label widths while the button is hidden, before its first paint.
+function copyCaption(button, result) {
+  const box = document.createElement('span');
+  const label = document.createElement('span');
+  box.dataset.copyOriginal = label.textContent = button.textContent;
+  box.dataset.copyResult = result;
+  box.append(label);
+  button.replaceChildren(box);
+  return label;
+}
+
 // The setup request travels with this page. Copying it needs no network request.
 const copyPrompt = $('copy-prompt');
+const promptLabel = copyCaption(copyPrompt, 'Retry copy');
 copyPrompt.hidden = false;
 let restorePrompt;
 copyPrompt.onclick = async () => {
@@ -166,11 +178,11 @@ copyPrompt.onclick = async () => {
   copyPrompt.disabled = true;
   try {
     await navigator.clipboard.writeText($('setup-prompt').textContent);
-    copyPrompt.textContent = 'Copied';
-    restorePrompt = setTimeout(() => { copyPrompt.textContent = 'Copy prompt'; }, 1800);
+    promptLabel.textContent = 'Copied';
+    restorePrompt = setTimeout(() => { promptLabel.textContent = 'Copy prompt'; }, 1800);
   } catch {
     $('setup-prompt').closest('details').open = true;
-    copyPrompt.textContent = 'Retry copy';
+    promptLabel.textContent = 'Retry copy';
   } finally {
     copyPrompt.disabled = false;
   }
@@ -179,6 +191,7 @@ copyPrompt.onclick = async () => {
 // ---- the skill
 const skillUrl = '/music/skill.md';
 const copySkill = $('copy-skill');
+const skillLabel = copyCaption(copySkill, 'Use the download link');
 copySkill.hidden = false;
 let restoreSkill;
 copySkill.onclick = async () => {
@@ -190,12 +203,12 @@ copySkill.onclick = async () => {
     if (!skill.startsWith('---\nname: vapor-music\n') || !skill.includes('vapor-music demo'))
       throw new Error('Missing Music skill');
     await navigator.clipboard.writeText(skill);
-    copySkill.textContent = 'Copied';
+    skillLabel.textContent = 'Copied';
   } catch {
-    copySkill.textContent = 'Use the download link';
+    skillLabel.textContent = 'Use the download link';
   } finally {
     copySkill.disabled = false;
-    restoreSkill = setTimeout(() => { copySkill.textContent = 'Copy the skill'; }, 2400);
+    restoreSkill = setTimeout(() => { skillLabel.textContent = 'Copy the skill'; }, 2400);
   }
 };
 
@@ -244,6 +257,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     label.id = button.dataset.copy + '-label';
     button.setAttribute('aria-describedby', label.id);
   }
+  const caption = copyCaption(button, 'Selected');
   button.setAttribute('aria-live', 'polite');
   button.hidden = false;
   let reset;
@@ -251,15 +265,15 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     clearTimeout(reset);
     try {
       await navigator.clipboard.writeText(target.textContent);
-      button.textContent = 'Copied';
+      caption.textContent = 'Copied';
     } catch {
       const range = document.createRange();
       range.selectNodeContents(target);
       getSelection().removeAllRanges();
       getSelection().addRange(range);
-      button.textContent = 'Copy the selection';
+      caption.textContent = 'Selected';
     }
-    reset = setTimeout(() => { button.textContent = name; }, 1800);
+    reset = setTimeout(() => { caption.textContent = name; }, 1800);
   };
 }
 
