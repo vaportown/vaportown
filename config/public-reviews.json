@@ -188,8 +188,8 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Replaced the tabbed hero selector on /field with a static sample board (#2 Work, #4 Decision replacing #1, #3 Note) and placed separate copyable --history (#4, #3, #2, #1 ended 10:35) and --until 2026-12-26T10:32:00Z (#2, #1) commands linearly under Replace a decision. Checked rendered HTML, field.md, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Field source build and agent-sync 0.5.1 verification (underlying CLI and pinned Vapor 0.8.7 release unchanged).",
-    "fingerprint": "260cea20766305679549f231e3ef7881b46d2ce3dc18ecd1fdfa48227c596c4a"
+    "evidence": "Verified Vapor 0.8.10 (91b38bed7) standalone vapor-field archives for all four targets, SHA256SUMS, and GitHub build provenance attestations. Replayed all field.md and worktrees.md commands in an empty project and linked worktrees with released vapor-field 0.8.10 and vapor 0.8.10: checked --version (vapor-field 0.8.10), reservation conflict under a different topic, stale --replaces failure, current/before/history results, and vapor-field ask returning #4 (Wait for the lock before retrying.). Verified all four archive links and SHA256SUMS return HTTP 200 and match HTML and Markdown, confirmed vaportown/homebrew-tap#126 (4f8aafa) installs and tests vaportown/tap/vapor-field 0.8.10, and passed site tests, built-site tests, and browser walks at 320, 390, and 1280 px with scripts on and off.",
+    "fingerprint": "6aa223453f697c7c229d1a0f35f36544da653c213fe06376af9149e9801019b0"
   },
   "site.trail-coverage": {
     "assessment": "supported",
