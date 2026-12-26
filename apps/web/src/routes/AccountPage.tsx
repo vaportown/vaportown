@@ -1,8 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// The account belongs to Vapor 0.7 and earlier. Its owner can sign in, see and cancel a paid plan, remove devices,
-// and delete everything. Nothing is sold here.
+import { FieldPlans } from "./FieldPlans";
+import { HostedField } from "./HostedField";
+import type { BillingPlanView } from "../server/stripe";
 import { IPHONE_BETA_API, isIPhoneBetaStatus } from "@vaportown/contracts";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { refreshAnalyticsIdentity } from "../lib/analytics";
@@ -14,6 +15,11 @@ export interface Session {
 }
 
 interface Plan {
+  readonly userId: string;
+  readonly fieldAvailable: boolean;
+  readonly hasCustomer: boolean;
+  readonly checkoutAvailable: boolean;
+  readonly plans: readonly BillingPlanView[];
   readonly active: boolean;
   readonly status: string;
   readonly interval: "month" | "year" | null;
@@ -48,10 +54,10 @@ export async function read<T>(path: string, signal?: AbortSignal, headers?: Reco
 }
 
 /** Sends one change. When it fails, `failed` is the sentence to show. */
-export async function send<T = unknown>(path: string, body: object, sorry: string, method = "POST"): Promise<Partial<T> & { readonly failed?: string }> {
+export async function send<T = unknown>(path: string, body: object, sorry: string, method = "POST", userId?: string, signal?: AbortSignal): Promise<Partial<T> & { readonly failed?: string }> {
   try {
     const response = await fetch(path, {
-      method, credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+      method, ...(signal && { signal }), credentials: "same-origin", headers: { "content-type": "application/json", ...(userId && { "x-vapor-user-id": userId }) }, body: JSON.stringify(body),
     });
     const answer = await response.json().catch(() => ({})) as Partial<T> & { readonly ok?: boolean; readonly error?: { readonly message?: string } };
     return response.ok && answer.ok !== false ? answer : { ...answer, failed: answer.error?.message ?? sorry };
@@ -119,7 +125,8 @@ export function SignIn({ back, say, onDone }: {
 const date = (ms: number) => new Date(ms).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" });
 
 export function planText({ active, status, interval, cancelAtPeriodEnd, currentPeriodEndMs, trialEndsAtMs, graceEndsAtMs }: Plan): string {
-  if (!active) return status === "past_due" ? "Your last payment failed, and Vapor Pro is off." : "You have no paid plan. Vapor is free, and Vapor Pro isn’t for sale.";
+  if (status === "incomplete") return "Stripe hasn’t confirmed your first payment. Check your payment method at Stripe, then check your plan.";
+  if (!active) return status === "past_due" ? "Your last payment failed, and Vapor Pro is off." : "Your Vapor Pro plan is inactive.";
   if (graceEndsAtMs) return `Your last payment failed. Vapor Pro stays on until ${date(graceEndsAtMs)}. Update your card to keep it.`;
   if (trialEndsAtMs) return `Your free trial of Vapor Pro ends on ${date(trialEndsAtMs)}. ${cancelAtPeriodEnd ? "You canceled it, so you pay nothing." : "After that you pay, unless you cancel."}`;
   const paid = interval ? `, paid ${interval === "year" ? "yearly" : "monthly"}` : "";
@@ -134,6 +141,8 @@ export function AccountPage() {
   const [confirm, setConfirm] = useState("");
   const [said, setSaid] = useState<Said>();
   const [busy, setBusy] = useState(false);
+  const [returning, setReturning] = useState(() => new URLSearchParams(window.location.search).get("checkout"));
+  const portal = useRef<AbortController | null>(null);
   const reading = useRef<AbortController | null>(null);
 
   // Only the newest reading counts. An older one can end later, after the person has signed out.
@@ -142,15 +151,18 @@ export function AccountPage() {
     reading.current = new AbortController();
     const { signal } = reading.current;
     const session = await read<Session>("/api/auth/session", signal);
+    if (signal.aborted) return;
     const user = session?.user;
+    // Do not keep the previous owner's data visible while reading the new profile.
+    setSession(previous => previous?.user && previous.user.id !== user?.id ? undefined : previous);
     const [plan, paired, iphone] = user ? await Promise.all([
-      read<Plan>("/api/billing/status", signal),
+      read<Plan>("/api/billing/status", signal, { "x-vapor-user-id": user.id }),
       read<{ readonly devices: readonly Device[] }>("/api/devices", signal),
       read<unknown>(IPHONE_BETA_API, signal, { "x-vapor-user-id": user.id }),
     ]) : [];
     if (signal.aborted) return;
     setSession(session ?? null);
-    setPlan(plan);
+    setPlan(previous => plan?.userId === user?.id && plan ? plan : previous?.userId === user?.id ? previous : undefined);
     setDevices(paired?.devices);
     setAskedAtMs(isIPhoneBetaStatus(iphone) && iphone.userId === user?.id ? iphone.requestedAtMs : null);
   }, []);
@@ -160,11 +172,29 @@ export function AccountPage() {
     // A person who cancels at Stripe and presses Back sees the page as they left it.
     const restored = (event: PageTransitionEvent) => { if (event.persisted) void refresh(); };
     window.addEventListener("pageshow", restored);
+    window.addEventListener("focus", refresh);
     return () => {
       window.removeEventListener("pageshow", restored);
+      window.removeEventListener("focus", refresh);
       reading.current?.abort();
+      portal.current?.abort();
     };
   }, [refresh]);
+
+  // A redirect can beat the signed webhook. Only an authenticated status read unlocks a board.
+  useEffect(() => {
+    if (!returning || !session?.user) return;
+    if (returning === "success" && !plan?.active) {
+      let count = 0;
+      const timer = window.setInterval(() => {
+        if (++count >= 5) window.clearInterval(timer);
+        void refresh();
+      }, 3500);
+      return () => window.clearInterval(timer);
+    }
+    history.replaceState(history.state, "", "/account");
+    setReturning(null);
+  }, [returning, session?.user?.id, plan?.active, refresh]);
 
   async function change(path: string, body: object, done: string, sorry: string, method?: "DELETE") {
     setBusy(true);
@@ -177,15 +207,35 @@ export function AccountPage() {
   }
 
   async function signOut() {
+    portal.current?.abort();
     if (await change("/api/auth/logout", {}, "You’re signed out.", "Vapor couldn’t sign you out. Try again.")) refreshAnalyticsIdentity("signed-out");
+  }
+
+  async function checkPlan() {
+    const owner = session?.user?.id;
+    if (!owner) return;
+    setBusy(true);
+    setSaid(undefined);
+    const { failed } = await send("/api/field/checkout", { check: true },
+      "Stripe didn’t answer. Try again.", "POST", owner, AbortSignal.timeout(15_000));
+    await refresh();
+    if (failed) setSaid({ text: failed, failed: true });
+    setBusy(false);
   }
 
   async function openStripe() {
     const sorry = "Stripe didn’t answer. Try again.";
     setBusy(true);
     setSaid(undefined);
-    const { url, failed } = await send<{ url: string }>("/api/billing/portal", {}, sorry);
-    if (url && !failed) window.location.assign(url);
+    const owner = session?.user?.id;
+    portal.current?.abort();
+    const { signal } = portal.current = new AbortController();
+    const { url, failed } = await send<{ url: string }>("/api/billing/portal", {}, sorry, "POST", owner, signal);
+    if (signal.aborted) return;
+    const current = await read<Session>("/api/auth/session", signal);
+    if (signal.aborted) return;
+    if (!owner || current?.user?.id !== owner) await refresh();
+    else if (url && !failed && url.startsWith("https://billing.stripe.com/")) window.location.assign(url);
     else setSaid({ text: failed ?? sorry, failed: true });
     setBusy(false);
   }
@@ -213,7 +263,7 @@ export function AccountPage() {
         </>
       ) : !user ? (
         <>
-          <p>Vapor doesn’t need an account. This one belongs to earlier versions: a plan you paid for, and the computers and phones you paired.</p>
+          <p>Sign in to open Hosted Field or manage a subscription. Vapor and Field work locally without an account.</p>
           <SignIn back="/account" say={setSaid} onDone={() => void refresh()} />
         </>
       ) : (
@@ -221,12 +271,31 @@ export function AccountPage() {
           <p>You’re signed in as {user.email}.</p>
           <button type="button" className="plain" disabled={busy} onClick={() => void signOut()}>Sign out</button>
 
-          <h2>Plan</h2>
-          {plan ? <p>{planText(plan)}</p> : <p role="alert">Vapor couldn’t load your plan. Reload the page.</p>}
-          {plan && (plan.active || plan.status !== "inactive") && (
-            <button type="button" disabled={busy} onClick={() => void openStripe()}>
-              {plan.active || plan.status === "past_due" ? "Manage or cancel at Stripe" : "See your invoices at Stripe"}
-            </button>
+          <h2 id="field">Hosted Field</h2>
+          {!plan ? <p role="alert">Vapor couldn’t load your plan. <a href="/account">Reload your account</a>.</p> : (
+            <>
+              {plan.active || plan.status !== "inactive" ? <p>{planText(plan)}</p> : null}
+              {plan.fieldAvailable && (plan.active || plan.status !== "inactive") && (
+                <HostedField key={user.id} userId={user.id} active={plan.active} />
+              )}
+              {!plan.active && plan.fieldAvailable && (plan.hasCustomer || returning === "success") && (
+                <button type="button" disabled={busy} onClick={() => void checkPlan()}>Check plan</button>
+              )}
+              {plan.fieldAvailable && !plan.active && ["inactive", "canceled", "incomplete_expired"].includes(plan.status) && (
+                returning === "success" ? (
+                  <>
+                    <p role="status">Waiting for Stripe to confirm your plan. You can leave this page and return later.</p>
+                    <button type="button" className="plain" onClick={() => { history.replaceState(history.state, "", "/account"); setReturning(null); }}>Back to plans</button>
+                  </>
+                ) : <FieldPlans key={user.id} prices={plan.checkoutAvailable ? plan.plans : []} userId={user.id} refresh={refresh} />
+              )}
+              {!plan.fieldAvailable && <p>Hosted Field is unavailable for this account.</p>}
+              {(plan.hasCustomer || plan.active || plan.status !== "inactive") && (
+                <button type="button" disabled={busy} onClick={() => void openStripe()}>
+                  Manage or cancel at Stripe
+                </button>
+              )}
+            </>
           )}
 
           <h2>Devices</h2>

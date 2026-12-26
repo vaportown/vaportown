@@ -12,6 +12,8 @@ Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the p
 
 [Download Field](#install) [Field guide](/docs/field)
 
+Use Field locally without signing in. To look up decisions with your computer off, [save selected records in Hosted Field](/pricing#hosted-field).
+
 ## Download Field {#install}
 
 Already using Vapor? [Look up a file in your session](#vapor). Vapor 0.8.10 includes `vapor field`.

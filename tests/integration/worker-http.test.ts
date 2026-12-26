@@ -321,7 +321,7 @@ describe("services", () => {
 
 function createSqliteD1Shim(): { db: DatabaseSync; d1: D1DatabaseLike } {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql", "0009_iphone_beta.sql"]) {
+  for (const file of ["0001_init_auth.sql", "0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql", "0009_iphone_beta.sql", "0010_hosted_field.sql"]) {
     db.exec(readFileSync(resolve(process.cwd(), "packages/db/migrations", file), "utf8"));
   }
 

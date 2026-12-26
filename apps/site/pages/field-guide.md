@@ -42,6 +42,37 @@ vapor-field find --file src/upload.rs --history
 
 In the [retry example](/field#history), decision #4 replaces #1. The note about a held lock explains the change. Use the board for the decision and [Vapor’s session search](/docs#sessions) for the conversation.
 
+## Open decisions on another computer {#transfer}
+
+With [Hosted Field](/pricing#hosted-field), you can read saved decisions while the computer that wrote them is off. Each board is a copy. Saving one does not change the local board.
+
+Outside a Vapor session, run this command in your project. It prints up to 25 current decisions.
+
+```sh
+vapor-field --kind decision --json
+```
+
+Save the output to a private file outside Git. If the output says `"more": true`, add `--page 2` and save each following page separately. In [Account](/account), choose your files together. Review the text, links, and paths, select the records, name the board, and save it. [Check what leaves your computer](/privacy#hosted-field) before you save.
+
+On the other computer, open Account and search by topic, file, or words in the decision. Check that a decision fits the branch you’re editing. If another device has replaced the board, refresh to see the latest copy before saving again.
+
+### Restore a copy locally
+
+Install the standalone command, download the board, and [download the Python helper](/field-transfer.py). Save both downloads in a private folder. From the receiving project, use the paths to your downloads. Preview the restore before adding `--apply`.
+
+```sh
+python3 ~/Downloads/field-transfer.py restore ~/Downloads/board.json
+python3 ~/Downloads/field-transfer.py restore ~/Downloads/board.json --apply
+```
+
+The helper adds one record at a time as `local:imported` with a new timestamp. It skips matching content and stops on a conflicting decision. If interrupted, preview and run it again. During a restore, a local process monitor may see the text in command arguments.
+
+To move decisions and notes together, export to a new private file. The helper also works without a subscription. You can transfer the file yourself.
+
+```sh
+python3 ~/Downloads/field-transfer.py export ~/Downloads/field-copy.json
+```
+
 ## Ask your agent {#ask-your-agent}
 
 ```text prompt

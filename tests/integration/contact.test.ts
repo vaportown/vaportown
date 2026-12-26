@@ -251,8 +251,10 @@ describe("the pricing page", () => {
     assert.match(pricing.styles, new RegExp(`\\.${attribute(trap, "class")} \\{ position: absolute; left: -9999px; \\}`));
   });
 
-  it("names no price and no paid plan", () => {
-    assert.doesNotMatch(text(page), /[$€£]|\bPro\b|\bmonth|\btrial\b/i);
+  it("gets plan prices from billing and keeps the contact form separate", () => {
+    assert.doesNotMatch(text(page), /[$€£]\d/);
+    assert.match(pricing.body, /\/api\/billing\/plans/);
+    assert.ok(elements(page, "a").some(a => attribute(a, "href") === "/account"));
   });
 });
 

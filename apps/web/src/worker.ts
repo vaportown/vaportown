@@ -24,6 +24,7 @@ import {
 import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, trimSlashes, type EnterpriseAction } from "@vaportown/contracts";
 import { SITE } from "../../site/layout.mjs";
 import { contactReady, createContactLimiter, handleContact } from "./server/contact";
+import { hostedField } from "./server/hosted-field";
 import { PAGE_HEADERS } from "./server/page-headers";
 import { enterpriseReady, type EnterpriseEnv } from "./server/enterprise";
 import { retiredAnswer } from "./server/retired-routes";
@@ -1268,6 +1269,18 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
       );
     }
 
+    if (pathname === "/api/field" || pathname === "/api/field/checkout") {
+      const { config, billingStore, clock, getSessionUser, unauthorized } = await createApiContext();
+      const sessionId = readCookie(request, SESSION_COOKIE_NAME);
+      if (!sessionId || request.headers.has("authorization")) return unauthorized();
+      const user = await getSessionUser();
+      if (!user) return unauthorized();
+      if (request.headers.get("x-vapor-user-id") !== user.id || isAppReviewEmail(appReview, user.email)) {
+        return jsonResponse({ ok: false, error: { code: "ACCOUNT_MISMATCH", message: "Sign in with your own account and reload the page." } }, 403);
+      }
+      return hostedField(request, env, { user, sessionId, billingStore, clock, origin: config.appOrigin });
+    }
+
     // 4. Stripe Billing API Routes
     if (pathname.startsWith("/api/billing/")) {
       const { config, authStore, billingStore, clock, getSessionUser, authenticateAny, unauthorized } =
@@ -1309,6 +1322,10 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
           active: entitled,
           currentPeriodEndMs: sub?.currentPeriodEndMs ?? null,
           cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false,
+          ...(request.headers.get("x-vapor-user-id") === actor.accountId && actor.kind === "session"
+            ? { userId: actor.accountId, hasCustomer: Boolean(sub?.stripeCustomerId), fieldAvailable: !reviewAccount && Boolean(env.DB),
+                checkoutAvailable: Boolean(configured && env.USER_POOL_DO && env.STRIPE_WEBHOOK_SECRET?.trim()) }
+            : {}),
           // Kept for older clients; derived from the Stripe monthly price.
           priceMonthlyUsd: monthly && monthly.currency === "usd" ? monthly.amountCents / 100 : null,
           configured,
@@ -1321,7 +1338,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
       }
 
       if (pathname === "/api/billing/checkout" && method === "POST") {
-        return jsonResponse({ ok: false, error: { code: "NOT_FOR_SALE", message: "Vapor Pro isn’t sold any more." } }, 410);
+        return jsonResponse({ ok: false, error: { code: "NOT_FOR_SALE", message: "To subscribe to Hosted Field, open your account at vapor.town." } }, 410);
       }
 
       if (pathname === "/api/billing/portal" && method === "POST") {
@@ -1331,6 +1348,9 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
             { ok: false, error: { code: "UNAUTHORIZED", message: "Sign in to manage billing." } },
             401,
           );
+        }
+        if (request.headers.has("x-vapor-user-id") && request.headers.get("x-vapor-user-id") !== user.id) {
+          return jsonResponse({ ok: false, error: { code: "SESSION_CHANGED", message: "Reload your account before managing billing." } }, 403);
         }
         if (isAppReviewEmail(appReview, user.email)) return reviewAccountBilling();
 

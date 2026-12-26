@@ -354,7 +354,7 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
       // explicitly in the same transaction does not depend on that pragma.
       const children = [
         "sessions", "passkeys", "webauthn_challenges", "subscriptions", "checkout_attempts",
-        "device_auth_codes", "devices", "user_sync_databases", "enterprise_calls", "iphone_beta_requests",
+        "device_auth_codes", "devices", "user_sync_databases", "enterprise_calls", "iphone_beta_requests", "hosted_field_boards",
       ];
       const results = await d1.batch([
         d1.prepare("DELETE FROM magic_links WHERE email = ?").bind(email),
