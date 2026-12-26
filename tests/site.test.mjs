@@ -72,7 +72,7 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
   }
   // Words on a capture of the screen. A color that draws only marks or bars may be fainter.
   const rules = home.match(/\.t\d+\{[^}]+\}/g) ?? [];
-  const worded = new Set([...home.matchAll(/<span class="?(t\d+)"?>([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
+  const worded = new Set([...home.matchAll(/<i class=(t\d+)>([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
   assert.ok(worded.size > 0);
   for (const [, name, rule] of ['.t{}', ...rules].map((one) => /\.(t\d*)\{(.*)\}/.exec(one))) {
     if (name !== 't' && !worded.has(name)) continue;
@@ -208,6 +208,21 @@ test('the tour links to each capture and from there to the matching manual secti
   assert.deepEqual(elements(tour, 'a').map(link => attr(link, 'href')), steps.map(step => '#' + attr(step, 'id')));
   for (const step of steps) {
     assert.ok(elements(step, 'a').some(link => attr(link, 'href')?.startsWith('/docs#')), attr(step, 'id'));
+  }
+});
+
+test('the Mac tour keeps both views of every capture available without scripts', () => {
+  const doc = parse(home);
+  const toggles = elements(doc, 'input').filter(item => attr(item, 'name') === 'mac-view');
+  assert.deepEqual(toggles.map(item => attr(item, 'value')), ['window', 'menu']);
+  assert.ok(elements(doc, 'a').some(item => attr(item, 'href')?.endsWith('/docs/mac-app.md#build-and-install')));
+  for (const step of steps) {
+    const [figure] = elements(step, 'figure');
+    const [scene] = elements(figure, 'div');
+    const [system, panel] = scene.childNodes.filter(el => el.tagName === 'div');
+    assert.equal(elements(system, 'time').length, 1);
+    assert.equal(elements(panel, 'pre').length, 2);
+    assert.ok(contents(panel).includes('Vapor'));
   }
 });
 
