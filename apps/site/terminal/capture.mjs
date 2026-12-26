@@ -1,7 +1,10 @@
-// Run node apps/site/terminal/capture.mjs /path/to/look from the site root.
-// Build look in Vapor 0.8.3 with cargo build -p vapor-home --example look.
+// Run node apps/site/terminal/capture.mjs /path/to/look [--check] from the site root.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+// Each glyph in this fixture occupies one cell. The text selector stays with ♨.
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+export const cells = text => Array.from(segmenter.segment(text), part => part.segment);
 
 export const examplePrompt = 'Fix the flaky upload test';
 const prompt = ['--state', 'quiet', '--type', examplePrompt];
@@ -23,22 +26,38 @@ export const height = 26;
 export const themes = ['light', 'dark'];
 export const file = (name, width, theme) => new URL(`./${name}-${width}-${theme}.ansi`, import.meta.url);
 
-if (process.argv[1] === import.meta.filename) {
+export function draw(look) {
   const captures = new Map();
   for (const [name, view] of Object.entries(views)) {
     for (const width of widths) {
       const args = typeof view === 'function' ? view(width) : view;
       for (const theme of themes) {
         const command = ['--color', `--${theme}`, '--width', String(width), '--height', String(height), ...args];
-        const frame = execFileSync(process.argv[2] ?? 'look', command, { encoding: 'utf8' });
-        const lines = frame.replace(/\x1b\[[\d;]*m/g, '').trimEnd().split('\n');
-        if (lines.length !== height || lines.some(line => [...line].length > width)) {
+        const frame = execFileSync(look, command, { encoding: 'utf8', timeout: 15000 });
+        const lines = frame.replace(/\x1b\[[\d;]*m/g, '').replace(/\n$/, '').split('\n');
+        if (lines.length !== height || lines.some(line => cells(line).length !== width)) {
           throw new Error(`Unexpected dimensions for ${name} at ${width} columns`);
         }
         captures.set(file(name, width, theme), frame);
       }
     }
   }
-  // Finish drawing every view before replacing any files.
-  for (const [path, frame] of captures) writeFileSync(path, frame);
+  return captures;
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const [, , look, mode, ...extra] = process.argv;
+  if (!look || look.startsWith('-') || (mode && mode !== '--check') || extra.length) {
+    throw new Error('Usage: node apps/site/terminal/capture.mjs /path/to/look [--check]');
+  }
+  const captures = draw(look);
+  if (mode === '--check') {
+    const changed = Array.from(captures, ([path, frame]) =>
+      readFileSync(path, 'utf8') === frame ? null : path.pathname.split('/').pop()).filter(Boolean);
+    if (changed.length) throw new Error(`Regenerate the tour with this renderer. Changed files: ${changed.join(', ')}`);
+  } else {
+    // Finish drawing every view before replacing any files.
+    for (const [path, frame] of captures) writeFileSync(path, frame);
+  }
+  console.log(`${mode ? 'Matched' : 'Saved'} ${captures.size} terminal captures.`);
 }

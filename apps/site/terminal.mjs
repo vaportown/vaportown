@@ -2,6 +2,7 @@
 // color codes, as `cat` shows them. Colors become classes, and the text stays text.
 // Renew both themes together with terminal/capture.mjs.
 import { escape } from './layout.mjs';
+import { cells } from './terminal/capture.mjs';
 
 /** The terminal's own colors, light and dark. The `.screen` rule in styles.css has the same ones. */
 const INK = ['#1c1c1e', '#e6e6e6'], PAPER = ['#ffffff', '#141414'];
@@ -58,9 +59,10 @@ export function terminals(screens) {
         }
         if (!chunk) return;
         const cut = Math.max(0, split - column);
-        lines.at(-1)[0] += paint(chunk.slice(0, cut));
-        lines.at(-1)[1] += paint(chunk.slice(cut));
-        column += chunk.length;
+        const letters = cells(chunk);
+        lines.at(-1)[0] += paint(letters.slice(0, cut).join(''));
+        lines.at(-1)[1] += paint(letters.slice(cut).join(''));
+        column += letters.length;
       });
     });
     if (!lines.at(-1).join('')) lines.pop();

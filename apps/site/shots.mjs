@@ -22,7 +22,8 @@ const CARD = `
 .head { height: 104px; }
 .brand { font-size: 28px; gap: 14px; }
 .brand svg { height: 34px; }
-nav, .two, .caption, .step:not(#request), .summary, .foot { display: none; }
+nav, .tour, .open .get, .open .sub, .caption, .step:not(#request), .summary, .foot { display: none; }
+.open .two { display: block; }
 .open { margin-top: -104px; padding: 110px 0 32px; }
 .open h1 { font-size: 68px; margin: 0; }
 #request { display: block; }
@@ -100,7 +101,9 @@ async function card() {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1500);
   const frame = await page.locator('#request .window').boundingBox();
-  if (!frame || frame.y + frame.height > 630) throw new Error('The request does not fit the share card');
+  const title = await page.locator('.open h1').boundingBox();
+  if (!title || title.y < 0 || !frame || title.y + title.height > frame.y || frame.y + frame.height > 630 ||
+      await page.locator('.tour').isVisible()) throw new Error('The share card needs the title and request without navigation');
   const file = join(import.meta.dirname, 'public/og/vapor.jpg');
   await page.screenshot({ path: file, quality: 90 }); console.log(file);
 }
