@@ -63,4 +63,9 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-ali
   h1 { font-size: 29px; line-height: 1.18; }
   .prose { padding-top: 32px; } .prose > h2 { margin-top: 44px; padding-top: 18px; }
 }
-@media (max-width: 620px) { .prose pre button { display: none; } }
+.prose pre:has([data-copy]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 620px) {
+  .prose pre:has([data-copy]) { flex-wrap: wrap; gap: 4px; }
+  .prose pre:has([data-copy]) code { flex-basis: 100%; }
+  .prose pre button { min-height: 44px; margin: 0 -6px -8px auto; font-family: var(--mono); }
+}

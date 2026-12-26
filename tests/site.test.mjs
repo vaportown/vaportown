@@ -88,7 +88,20 @@ test('every page is complete without JavaScript', () => {
   }
   assert.match(css, /@media \(scripting: none\) \{ \[data-copy\] \{ display: none; \} \}/);
   const [, command] = /<div id="install"><pre><code[^>]*>(.*?)<\/code>/.exec(home);
-  assert.equal(text(command), 'curl -fsSL https://vapor.town/install.sh | sh');
+  const install = '(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)';
+  assert.equal(text(command), install);
+  assert.equal(text(/<code class="language-sh">([^<]+)<\/code>/.exec(html.get('/docs'))[1]).trim(), install);
+});
+
+test('Browser visitors install Browser and try a public page before sharing a sign-in', () => {
+  const page = html.get('/browser');
+  const header = page.match(/<nav aria-label="Site">([\s\S]*?)<\/nav>/)[1];
+  assert.match(header, /href="#install">Install</);
+  assert.match(header, /href="https:\/\/github.com\/vaportown\/vapor-browser">GitHub</);
+  const steps = text(body(page));
+  assert.ok(steps.includes('vapor-browser setup-agents --dry-run'));
+  assert.ok(steps.includes('Example Domain'));
+  assert.ok(!steps.includes('Deployments'));
 });
 
 test('every character on a page is in its font', async () => {

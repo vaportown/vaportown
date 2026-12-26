@@ -31,11 +31,14 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name }).wa
 const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
 const journeys = {
-  async "copies the command that installs Vapor"() {
-    const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
-    await page.locator("#install").getByRole("button", { name: "Copy" }).click();
-    await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "curl -fsSL https://vapor.town/install.sh | sh");
+  async "copies each install command on a phone"() {
+    const vapor = '(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)';
+    for (const [path, command] of [["/", vapor], ["/docs", vapor], ["/browser", "brew install --cask vaportown/tap/vapor-browser"]]) {
+      const page = await open(path, { permissions: ["clipboard-read", "clipboard-write"] });
+      await page.locator("[data-copy]").first().click();
+      await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
+    }
   },
 
   async "skips to the text with the keyboard"() {
