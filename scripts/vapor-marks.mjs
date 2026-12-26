@@ -17,9 +17,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const VERSION = "0.1.14";
-const ARCHIVE_SHA256 = "8619e3fb03facda11a9c48db02ab5899704f2e9f8ca997a7e8a49ee1cfe9bce6";
-export const INDEX_SHA256 = "d108d4eec2e0956a2f3af46dd27befaa974610c3766a4eee46fd792eb203a8dd";
+export const VERSION = "0.1.15";
+const ARCHIVE_SHA256 = "a388443219dae176a486200e8023b4ccf8af2d5aba1d3264b0e73466fb9d680d";
+export const INDEX_SHA256 = "fcbf69527635854be59d774f6e9a9650ffe9f49d839a2ee724b489267afc8db2";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 export const marksDir = join(root, "apps/web/public/marks");

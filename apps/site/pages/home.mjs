@@ -71,12 +71,12 @@ const limits = `<section class="limits" aria-labelledby="limit-heading">
 
 const install = code(['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh']);
 
+// Use the reviewed monochrome path with the button's text color in both appearances.
+const apple = readFileSync(new URL('../../web/public/marks/apple.svg', import.meta.url), 'utf8').match(/<path d="([Mm][^"]+)"/)[1];
 const download = `<div class="mac-install">
 <a class="mac-download" href="${macDownload}">
-<svg width="20" height="22" aria-hidden="true" viewBox="0 0 22 24" fill="currentColor">
-<path d="M16.46 0c.14 1.42-.49 2.8-1.35 3.8-.92 1.1-2.39 1.94-3.8 1.81-.18-1.4.53-2.89 1.38-3.82C13.62.73 15.23.06 16.46 0ZM20.96 17.58c-.49 1.34-.77 1.94-1.49 3.06-1.02 1.56-2.45 3.52-4.22 3.35-1.57-.05-2.13-1.01-4.04-1.01-1.89 0-2.53.96-4.09 1.01-1.75.06-3.08-1.7-4.1-3.28C.16 16.43-.15 11.35 1.55 8.72c1.14-1.8 3-2.87 4.76-2.87 1.76 0 3 .96 4.5.96 1.47 0 2.39-.96 4.46-.96 1.58 0 3.21.86 4.4 2.25-3.9 2.16-3.28 7.77 1.29 9.48Z"/>
-</svg>Download for Mac</a>
-<span>Apple silicon · macOS 15 or later</span>
+<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="${apple}"/></svg>Download for Mac</a>
+<span>Apple silicon · macOS 15 or later<br><a href="/docs#install">Replacing Vapor?</a></span>
 </div>`;
 
 const styles = `
@@ -87,12 +87,12 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
 .get { max-width: 508px; container-type: inline-size; }
-.mac-install { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--soft); font-size: 14px; }
+.mac-install { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--ink); font-size: 14px; }
 .mac-download { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 0 22px; min-height: 52px; color: var(--paper); background: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700; }
 .mac-download svg { margin-top: -3px; }
 .mac-download:hover { background: var(--soft); }
 @container (max-width: 463px) {
-  .mac-install { flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .mac-install { flex-direction: column; gap: 6px; margin-bottom: 16px; text-align: center; }
   .mac-download { width: 100%; }
 }
 .get pre { align-items: center; gap: 8px; margin: 0; padding: 5px 5px 5px 16px; font-size: 15px; }
