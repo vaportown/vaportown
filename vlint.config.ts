@@ -25,6 +25,7 @@ export default defineConfig({
     home: "/",
     docs: "/docs",
     "docs-mac-app": "/docs/mac-app",
+    "session-layout": "/docs/session-layout",
     browser: "/browser",
     pricing: "/pricing",
     privacy: "/privacy",
@@ -41,6 +42,7 @@ export default defineConfig({
     // Without its script, a page still shows everything there is to read.
     "home-plain": { url: "/", javascript: false, ready: "main h1" },
     "docs-plain": { url: "/docs", javascript: false, ready: "main h1" },
+    "session-layout-plain": { url: "/docs/session-layout", javascript: false, ready: "main h1" },
     "pricing-plain": { url: "/pricing", javascript: false, ready: "main h1" },
     "news-plain": { url: "/news", javascript: false, ready: "main h1" },
     "news-story-plain": { url: "/news/gravity-linux-m4-macs-vulkan-1-4", javascript: false, ready: "main h1" },

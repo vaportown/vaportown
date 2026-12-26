@@ -173,12 +173,14 @@ it("says once in every head what a shared link shows, and tells search engines w
 });
 
 it("gives a program the Markdown of a page that has it", async () => {
-  const story = pages.find((path) => /^\/news\/./.test(path))!.replace(/\/$/, "");
-  for (const path of ["/docs", "/docs/mac-app", "/privacy", "/browser", "/news", story]) {
+  const articles = pages.filter((path) => /^\/news\/./.test(path)).map(path => path.replace(/\/$/, ""));
+  assert.ok(articles.length);
+  await each(["/docs", "/docs/mac-app", "/docs/session-layout", "/privacy", "/browser", "/news", ...articles], async path => {
     const asked = await ask(path, { headers: { accept: "text/markdown, text/html;q=0.5" } });
     assert.equal(asked.headers.get("content-type"), "text/markdown; charset=utf-8", path);
+    assert.equal(asked.status, 200, path);
     assert.equal(await asked.text(), await (await ask(`${path}.md`)).text(), path);
-  }
+  });
 });
 
 it("keeps a file that never changes for a year, and one that changes under its name for minutes", async () => {

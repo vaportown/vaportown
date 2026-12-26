@@ -175,9 +175,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The stories, sources, dates, and story reviews are those of main. The frame now writes the site name, the size of the picture, and the publisher that News wrote before. Two builds, one from each side of that change, have the same body on all 45 News pages and the same head elements in another order, with the structured data parsed. The Markdown, the feeds, the cards, and the sitemap are the same bytes. The News check passed on the new build and noticed each of 160 altered copies: links in HTML and Markdown, citations, dates, authors, pictures, headlines, reviewers, bylines, the feeds, and the sitemap (GitHub run 51415487360). The News journey read, searched, and followed stories in a browser (GitHub run 51414679941).",
-    "fingerprint": "2b41da53062a4f73e45264a5f50fa1b484444e357990f20e6c008997a59684d5"
+    "date": "2026-12-26",
+    "evidence": "The stories, sources, dates, and story reviews match b8731859. The Worker uses one News path rule for HTML and Markdown. The built Worker served the same Markdown through Accept and the direct URL for all 44 stories and the News index. The publication check matched the sources, bylines, review dates, citations, feeds, sharing images, and sitemap. It rejected a changed source link in each format. The browser followed the byline to the reporting method. The public post check confirmed all four links. Cumulus caught edits to the path rule and both formats and ignored an edit to the separate manual rule.",
+    "fingerprint": "7f53ca24d4dcc5dfcc17ae3b0dd59e740be350d86ca11d45fe95a36a5ff5a333"
   },
   "site.app-recovery": {
     "assessment": "supported",

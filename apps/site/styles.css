@@ -65,6 +65,7 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-ali
   .prose { padding-top: 32px; } .prose > h2 { margin-top: 44px; padding-top: 18px; }
 }
 .prose pre:has([data-copy]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prose pre code .flag { white-space: nowrap; }
 .prose pre button { min-height: 44px; margin-block: -11px; min-width: 70px; }
 .prose pre button:is(:hover, :focus-visible) { background: var(--paper); }
 @media (max-width: 359px) { .head nav { column-gap: 12px; } }

@@ -24,7 +24,7 @@ const GITHUB = "https://github.com/vaportown";
 const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
 
 /** Pages that another spelling or a trailing slash leads back to. */
-const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/account", "/device"]);
+const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/docs/session-layout", "/pricing", "/privacy", "/browser", "/account", "/device"]);
 /** Kept pages with no Markdown copy. */
 const NO_COPY: Readonly<Record<string, string>> = { "/index.md": "/", "/pricing.md": "/pricing" };
 
@@ -33,7 +33,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   // Moved out of a folder that stays.
   [/^\/examples\/(harness-windows|subscription-usage)\.json$/, to("https://aicharts.io/api/subscriptions")],
   // Kept. These match the exact spelling.
-  [/^\/(docs(\/mac-app(\.html)?)?|pricing|privacy|browser)?$/, KEEP],
+  [/^\/(docs(\/(mac-app|session-layout)(\.html)?)?|pricing|privacy|browser)?$/, KEEP],
   [/^\/(llms|llms-full)\.txt$/, KEEP],
   [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
   [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
@@ -50,14 +50,15 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/install\.sh$/i, to("https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh", 302)],
   [/^\/download\/mac\.dmg$/i, to(MAC_DMG, 302)],
   [/^\/tokenmaxxing$/i, to("https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing", 302)],
-  [/^\/app(\/index\.html)?$/i, to("/docs/mac-app", 302)], // temporary: the Mac app is dropped "for now"
+  [/^\/app(\/index\.html)?$/i, to("/docs/mac-app", 302)], // These addresses belonged to the 0.7 Mac app.
   [/^\/(harness|router|dispatch|town)$/i, to("/")],
   [/^\/download$/i, to("/#install")],
   [/^\/(developers|studio(\/.*)?)$/i, to("/docs")], // a browser keeps #trail through this
   [/^\/docs\/(getting-started|install-and-update-claude-code-codex-and-antigravity)$/i, to("/docs#install")],
   [/^\/docs\/openai-codex-cli-install-config-and-pooling$/i, to("/docs#logins")],
   [/^\/docs\/opencode-and-oh-my-opencode-setup-with-vapor$/i, to("/docs#opencode")],
-  [/^\/docs\/(rex-task-dispatch|pool-and-rex)$/i, to("/docs#sessions")],
+  [/^\/(docs\/(rex-task-dispatch|pool-and-rex)|blog\/multi-forge-pr-shepherd-and-btw-messaging)$/i, to("/docs#sessions")],
+  [/^\/blog\/rex-and-the-layer-above-the-harness$/i, to("/docs#usage")],
   [/^\/docs\/missions$/i, to("/docs#missions")],
   [/^\/docs\/(coding-agent-pricing-and-quotas|in-place-rotation|reset-claiming|quota-errors-and-limit-troubleshooting)$/i, to("/docs#usage")],
   [/^\/forum\/claude-code-429-rate-limit-and-5-hour-window-recovery$/i, to("/docs#usage")],
