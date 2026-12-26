@@ -87,7 +87,7 @@ test('the blog illustration quotes commands and output from the featured essay',
 });
 
 test('each related guide follows its example and setup comes first', () => {
-  const intro = home.slice(0, home.indexOf('id="install"'));
+  const intro = home.slice(home.indexOf('<main '), home.indexOf('id="install"'));
   for (const [view, to] of [['chapters', '/field'], ['usage', '/trail'], ['mission', '/docs#missions']]) {
     assert.ok(!intro.includes(`href="${to}"`));
     const step = steps.find(step => attr(step, 'id') === view);
@@ -352,7 +352,7 @@ test('Docs and Browser name both ways to finish a Browser request', () => {
 });
 
 test('manuals link to every main section with scripts off and in Markdown', async () => {
-  for (const path of ['/docs', '/docs/mac-app', '/docs/session-layout', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) {
+  for (const path of ['/docs', '/docs/mac-app', '/docs/session-layout', '/field', '/trail', '/grid', '/docs/vapor-browser', '/docs/field', '/docs/trail', '/docs/grid', '/docs/git-worktrees-for-coding-agents']) {
     const main = elements(parse(html.get(path)), 'main')[0];
     const contents = elements(main, 'nav').find(node => attr(node, 'class') === 'contents');
     assert.ok(contents, path);
@@ -432,7 +432,7 @@ test('the picture for shared links is there, in the size that every page names',
 
 test('the home page tells search engines the name of the site', () => {
   const { '@graph': facts } = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(home)[1]);
-  assert.deepEqual(facts.map((one) => [one['@type'], one.name, one.url]), [['Organization', 'Vapor', SITE], ['WebSite', 'Vapor', SITE]]);
+  assert.deepEqual(facts.map((one) => [one['@type'], one.name, one.url]), [['Organization', 'Vapor', SITE], ['WebSite', 'Vapor', SITE], ['SoftwareApplication', 'Vapor', SITE + '/']]);
 });
 
 test('a code sample keeps its blank lines', () => {
@@ -503,4 +503,49 @@ test('blog and docs code blocks render the original text and highlight commands 
     }
   }
   for (const language of ['sh', 'toml', 'rust']) assert.ok(seen.has(language), language);
+});
+
+test('each product leads to its manual in HTML, search metadata, and the agent index', async () => {
+  const sitemap = await file('sitemap.xml');
+  const index = await file('llms.txt');
+  const editions = new Set();
+  for (const [name, path, manual, repo, action] of [
+    ['Vapor', '/', '/docs', 'vapor', '#install'],
+    ['Vapor Browser', '/browser', '/docs/vapor-browser', 'vapor-browser', '#install'],
+    ['Vapor Trail', '/trail', '/docs/trail', 'vapor-trail', '#start'],
+    ['Vapor Field', '/field', '/docs/field', 'vapor', '#install'],
+    ['Vapor Grid', '/grid', '/docs/grid', 'vapor-grid', '#install'],
+  ]) {
+    const page = html.get(path);
+    const graph = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'];
+    const product = graph.find(item => item['@type'] === 'SoftwareApplication');
+    assert.equal(product.name, name);
+    assert.equal(product.url, SITE + path);
+    assert.equal(product.subjectOf.url, SITE + manual);
+    assert.ok(page.includes('href="' + manual + '"'));
+    for (const route of [path, manual]) {
+      assert.ok(sitemap.includes('<loc>' + SITE + route + '</loc>'));
+      const doc = html.get(route);
+      assert.ok(doc.includes('rel="canonical" href="' + SITE + route + '"'));
+      const header = doc.slice(doc.indexOf('<header'), doc.indexOf('</header>'));
+      const target = route === path && path !== '/' ? action : path + action;
+      assert.ok(header.includes('href="' + target + '"'), route + ' setup');
+      assert.ok(header.includes('href="https://github.com/vaportown/' + repo + '">GitHub'), route + ' source');
+      assert.ok(header.includes('href="' + (route === path ? manual : '/docs') + '"'), route + ' docs');
+      editions.add(/property="og:image" content="([^"]+)"/.exec(doc)[1]);
+      if (route === '/') {
+        assert.ok(index.includes(SITE + '/index.md'));
+        assert.ok((await file('index.md')).includes(SITE + '/docs/grid'));
+        continue;
+      }
+      assert.ok(index.includes(SITE + route + '.md'));
+      assert.ok(doc.includes('type="text/markdown" href="' + route + '.md"'));
+      assert.ok((await file(route.slice(1) + '.md')).includes('# '));
+    }
+    for (const [route, htmlPage] of html) {
+      const menu = /<details class="products">([\s\S]*?)<\/details>/.exec(htmlPage);
+      assert.ok(menu?.[1].includes('href="' + path + '"'), route + ' to ' + path);
+    }
+  }
+  assert.equal(editions.size, 10);
 });

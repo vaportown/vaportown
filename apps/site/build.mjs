@@ -6,6 +6,7 @@ import { transform } from 'esbuild';
 import { blog } from './blog/build.mjs';
 import { cards } from './blog/cards.mjs';
 import { marked } from 'marked';
+import { products, manualLinks } from './products.mjs';
 import { examplePage } from './figures/examples.mjs';
 import { code } from './code.mjs';
 import { escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
@@ -40,7 +41,7 @@ async function load(name) {
     return [{ ...page, ...manual, listed: page.listed !== 'false', markdown: demo.markdown, body: demo.intro + manual.body }];
   }
   const body = reader.parse(markdown);
-  const manual = ['/docs', '/docs/mac-app', '/docs/session-layout', '/docs/git-worktrees-for-coding-agents'].includes(page.path);
+  const manual = page.path === '/docs' || page.path.startsWith('/docs/');
   if (page.schema === 'TechArticle') {
     const url = SITE + page.path;
     page.type = 'article';
@@ -65,7 +66,7 @@ function guide(body, { path, styles = '' }) {
   return {
     full: true, script: '/contents.js', styles: manualStyles + styles,
     index: headings.map(({ id, label }) => `- [${label}](${SITE}${path}#${id})`).join('\n'),
-    body: `<div class="page manual">
+    body: `${path.startsWith('/docs') ? `<nav class="manual-nav page" aria-label="Product documentation">${manualLinks(path)}</nav>` : ''}<div class="page manual">
 <div class="prose intro">${intro}</div>
 <nav class="contents" aria-label="On this page">
 <div class="find-section" hidden>
@@ -116,7 +117,30 @@ export async function build(out = join(here, 'dist')) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
-  await cards(out, journal.pages);
+  const markdownPath = path => (path === '/' ? '/index' : path) + '.md';
+  const guides = [];
+  for (const page of pages) {
+    const product = products.find(p => p.path === page.path);
+    const manual = page.path === '/docs' || page.path.startsWith('/docs/');
+    if (product) {
+      const { name, os, repo, guide } = product;
+      page.facts = [...(page.facts ?? []).filter(item => item['@type'] !== 'SoftwareApplication'), {
+        '@type': 'SoftwareApplication', name, url: SITE + page.path, description: page.description,
+        operatingSystem: os, applicationCategory: 'DeveloperApplication',
+        sameAs: 'https://github.com/vaportown/' + repo + (page.path === '/field' ? '/tree/main/crates/vapor-field' : ''),
+        subjectOf: { '@type': 'TechArticle', url: SITE + guide },
+      }];
+    }
+    if (page.markdown && !page.more?.includes('text/markdown')) {
+      page.more = (page.more ?? '') + `<link rel="alternate" type="text/markdown" href="${markdownPath(page.path)}">`;
+    }
+    if ((manual || product) && page.path !== '/') {
+      page.image = '/og/' + page.path.slice(1).replaceAll('/', '-') + '.jpg';
+      page.imageAlt = page.title + ' with the Vapor mark';
+      guides.push({ ...page, topic: 'vapor.town' + (manual ? '/docs' : page.path), brand: manual ? 'Vapor docs' : 'Vapor' });
+    }
+  }
+  await cards(out, [...journal.pages, ...guides]);
   await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
   // Keep the shared Vapor UI label in the first stylesheet. The Music guide
   // has its own frame and also loads the standalone copy from public/.
@@ -144,7 +168,7 @@ export async function build(out = join(here, 'dist')) {
     const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);
-    if (page.markdown) await writeFile(join(out, `${page.path}.md`), `${words(page)}\n`);
+    if (page.markdown) await writeFile(join(out, markdownPath(page.path)), `${words(page)}\n`);
     if (page.listed !== false && !(page.description?.length >= 110 && page.description.length <= 160)) problems.push(`${page.path}: the description has ${page.description?.length ?? 0} characters, not 110 to 160`);
   }
 
@@ -163,7 +187,7 @@ export async function build(out = join(here, 'dist')) {
   const listed = pages.filter((p) => p.listed !== false).sort((a, b) => (a.path === '/' ? -1 : b.path === '/' ? 1 : 0));
   const summary = listed[0]?.description ?? '';
   await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `<url><loc>${SITE}${p.path}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
-  await writeFile(join(out, 'llms.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `- [${p.title}](${SITE}${p.path}${p.markdown ? '.md' : ''}): ${p.description}`).join('\n')}\n`);
+  await writeFile(join(out, 'llms.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `- [${p.title}](${SITE}${p.markdown ? markdownPath(p.path) : p.path}): ${p.description}`).join('\n')}\n`);
   await writeFile(join(out, 'llms-full.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `Source: ${SITE}${p.path}\n\n${words(p)}`).join('\n\n---\n\n')}\n`);
   return { pages, html, problems };
 }

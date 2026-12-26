@@ -28,16 +28,16 @@ const GITHUB = "https://github.com/vaportown";
 const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
 
 /** Pages that another spelling or a trailing slash leads back to. */
-const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/docs/session-layout", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
+const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/docs/session-layout", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/grid", "/docs/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
 /** Kept pages with no Markdown copy. */
-const NO_COPY: Readonly<Record<string, string>> = { "/index.md": "/", "/pricing.md": "/pricing" };
+const NO_COPY: Readonly<Record<string, string>> = { "/pricing.md": "/pricing" };
 
 // First match wins.
 const RULES: readonly (readonly [RegExp, Answer])[] = [
   // Moved out of a folder that stays.
   [/^\/examples\/(harness-windows|subscription-usage)\.json$/, to("https://aicharts.io/api/subscriptions")],
   // Kept. These match the exact spelling.
-  [/^\/(docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents)(\.html)?)?|field|trail|pricing|privacy|browser)?$/, KEEP],
+  [/^\/(docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents|vapor-browser|grid|trail|field)(\.html)?)?|grid|field|trail|pricing|privacy|browser)?$/, KEEP],
   [/^\/(llms|llms-full)\.txt$/, KEEP],
   [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
   [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
@@ -71,7 +71,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/docs\/clean-uninstall-and-reset-claude-code-codex-antigravity$/i, to("/docs#remove")],
   [/^\/docs\/faq$/i, to("/docs")],
   [/^\/docs\/telemetry$/i, to("/privacy")],
-  [/^\/docs\/(vapor-browser|vapor-browser-cli-and-mcp|authenticated-browser-workflows-and-human-handoff|clawhub-and-agent-skills-browser-automation)$/i, to("/browser")],
+  [/^\/docs\/(vapor-browser-cli-and-mcp|authenticated-browser-workflows-and-human-handoff|clawhub-and-agent-skills-browser-automation)$/i, to("/browser")],
   [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+)$/i, to("/browser")],
   [/^\/(updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
   [/^\/tools\/agent-cost-calculator$/i, to(`${GITHUB}/vapor-trail`)],

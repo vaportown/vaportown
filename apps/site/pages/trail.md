@@ -10,7 +10,7 @@ See what a coding agent did and what the work would cost at API prices. Vapor Tr
 
 Take a two-call exchange about a failed upload. The total stays at 0.45 fuel because the second model has no known price, and Trail reports 1 of 2 calls priced.
 
-[Read your first trail](#start) [How fuel works](#fuel)
+[Read your first trail](#start) [Usage guide](/docs/trail)
 
 ## Read a session {#start}
 

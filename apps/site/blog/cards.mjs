@@ -64,8 +64,8 @@ export async function cards(out, pages) {
       .resize(Math.round(width * size / face.size)).png().toBuffer();
     return { input, left, top: y - size };
   }
-  const brand = await row('Vapor Blog', 60, 110, 38, bold);
   for (const page of pages) {
+    const brand = await row(page.brand ?? 'Vapor Blog', 60, 110, 38, bold);
     const { lines, size } = wrap(page.title === 'Blog' ? 'Engineering essays from Vapor' : page.title);
     const first = 316 + size * .3 - (lines.length - 1) * size * .58;
     const title = await Promise.all(lines.map((line, i) => row(line, 58, Math.round(first + i * size * 1.16), size, bold)));
