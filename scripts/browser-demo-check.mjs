@@ -5,6 +5,47 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { mkdir } from 'node:fs/promises';
 
+// Sample the paused timeline so a slow test runner cannot miss a click.
+async function checkClicks(demo) {
+  const tracks = demo.getAnimations({subtree:true});
+  await Promise.all(tracks.map(track => track.ready));
+  const arrow = demo.querySelector('.vb-pointer svg');
+  const ring = demo.querySelector('.vb-pulse');
+  const seek = time => {
+    for (const track of tracks) track.currentTime = time;
+    return new DOMPoint(2, 2).matrixTransform(arrow.getScreenCTM());
+  };
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  for (const [time, selector] of [[2200, '.gs-choice'], [5100, '.vb-return']]) {
+    const target = demo.querySelector(selector);
+    const start = seek(time - 1100);
+    let last = start;
+    for (let t = time - 1060; t <= time - 180; t += 40) {
+      const tip = seek(t);
+      if (distance(last, tip) > 28) throw new Error('Pointer jumped before ' + selector);
+      last = tip;
+    }
+    const width = target.getBoundingClientRect().width;
+    const arrowWidth = arrow.getBoundingClientRect().width;
+    const tip = seek(time);
+    const box = target.getBoundingClientRect();
+    const pulse = ring.getBoundingClientRect();
+    if (distance(start, tip) < 120 || distance(last, tip) > 1 ||
+        tip.x < box.left || tip.x > box.right || tip.y < box.top || tip.y > box.bottom ||
+        box.width >= width || arrow.getBoundingClientRect().width >= arrowWidth) {
+      throw new Error('Missed press on ' + selector);
+    }
+    const center = {x: pulse.x + pulse.width / 2, y: pulse.y + pulse.height / 2};
+    if (Number(getComputedStyle(ring).opacity) < .99 || distance(tip, center) > 1) {
+      throw new Error('Missing or misplaced click ring on ' + selector);
+    }
+    const release = seek(time + 100);
+    if (distance(tip, release) > 1 || ring.getBoundingClientRect().width <= pulse.width) {
+      throw new Error('Expected the ring to expand around a fixed tip on ' + selector);
+    }
+  }
+}
+
 const root = process.env.VAPOR_URL;
 const dir = process.env.VLINT_WALK_DIR;
 if (dir) await mkdir(dir, {recursive: true});
@@ -38,6 +79,7 @@ try {
       assert.equal(await demo.locator('input,form,iframe,.vb-window button').count(), 0);
       if (javaScriptEnabled) {
         await toggle('Pause demo');
+        await demo.evaluate(checkClicks);
         for (const [fraction, message] of [[.1,'ask'], [.4,'ready'], [.8,'answer'], [1.1,'ask']]) {
           await demo.evaluate(async (el, t) => {
             const tracks = el.getAnimations({subtree:true});
@@ -60,6 +102,7 @@ try {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await demo.getByRole('button', {name:'Play demo'}).waitFor();
         assert.equal(await opacity('.vb-answer'), 1);
+        assert.equal(await opacity('.vb-pointer'), 0);
         assert.deepEqual(await geometry(), before);
         const copy = page.getByRole('button',{name:'Copy sample request'});
         const prompt = await page.locator('.vb-prompt p').innerText();
@@ -81,6 +124,7 @@ try {
       } else {
         assert.equal(await demo.locator('button:visible').count(), 0);
         assert.equal(await opacity('.vb-answer'), 1);
+        assert.equal(await opacity('.vb-pointer'), 0);
         assert.equal(await opacity('.gs-chooser'), 0);
       }
       assert.match(await page.locator('#install').getAttribute('href'), /-macos\.zip$/);

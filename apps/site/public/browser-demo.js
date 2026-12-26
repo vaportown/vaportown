@@ -7,66 +7,109 @@ const demo = document.querySelector('.handoff');
 const main = demo.querySelector('.vb-main');
 const toggle = demo.querySelector('button');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const duration = 12000;
+const duration = 10_000;
+const work = 2200;
+const handBack = 5100;
+const restart = 9700;
 const tracks = [];
-function animate(selector, frames) {
-  for (const element of main.querySelectorAll(selector)) {
-    const track = element.animate(frames, { duration, iterations: Infinity });
-    track.pause();
-    tracks.push(track);
-  }
+const at = (ms, frame) => ({ offset: ms / duration, ...frame });
+
+function animate(element, frames) {
+  const track = element.animate(frames, { duration, iterations: Infinity });
+  track.pause();
+  tracks.push(track);
+  return track;
 }
 
-// Keep all three messages in one grid cell, including during a crossfade.
-const work = .25;
-const handBack = .56;
-const restart = .96;
+// Fade each message out before the next text appears in the same space.
 function show(selector, from, until) {
-  const frames = [{ offset: 0, opacity: from === 0 ? 1 : 0 }];
-  if (from) frames.push({ offset: from, opacity: 0 }, { offset: from + .025, opacity: 1 });
-  frames.push({ offset: until, opacity: 1 }, { offset: until + .025, opacity: 0 });
-  if (!from) frames.push({ offset: restart, opacity: 0 }, { offset: restart + .025, opacity: 1 });
-  frames.push({ offset: 1, opacity: from === 0 ? 1 : 0 });
-  animate(selector, frames);
+  const appear = time => [at(time + 120, {opacity: 0}), at(time + 260, {opacity: 1})];
+  const initial = from ? 0 : 1;
+  const frames = [at(0, {opacity: initial})];
+  if (from) frames.push(...appear(from));
+  frames.push(at(until, {opacity: 1}), at(until + 120, {opacity: 0}));
+  if (!from) frames.push(...appear(restart));
+  frames.push(at(duration, {opacity: initial}));
+  for (const element of main.querySelectorAll(selector)) animate(element, frames);
 }
 show('.gs-chooser, .gs-personal, .vb-ask', 0, work);
 show('.vb-ready', work, handBack);
 show('.gs-before, .vb-actions', 0, handBack);
 show('.gs-cells tbody span:not(.gs-after)', work, restart);
 show('.gs-after, .vb-answer, .vb-finished', handBack, restart);
-animate('.vb-time', [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1 }]);
+animate(main.querySelector('.vb-time'), [
+  { transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1 },
+]);
 
-// Anchor the simulated clicks to the rendered controls, including when
-// Return to agent moves below the message on a narrow screen.
+// Let the browser interpolate the arc between samples. The pointer only
+// needs new keyframes when the layout changes, even if it's paused.
+function glide(from, to, start, end, bendX, bendY) {
+  return Array.from({length: 25}, (_, i) => {
+    const t = i / 24;
+    const p = t * t * (3 - 2 * t); // Accelerate and come to rest at the target.
+    const arc = 4 * p * (1 - p);
+    const x = from.x + (to.x - from.x) * p + bendX * arc;
+    const y = from.y + (to.y - from.y) * p + bendY * arc;
+    return at(start + t * (end - start), {transform: `translate3d(${x}px, ${y}px, 0)`});
+  });
+}
+
+const pointer = main.querySelector('.vb-pointer');
 const choice = main.querySelector('.gs-choice');
 const back = main.querySelector('.vb-return');
-function locate() {
+function path() {
   const origin = main.getBoundingClientRect();
-  for (const [id, el] of [['work', choice], ['back', back]]) {
-    const box = el.getBoundingClientRect();
-    main.style.setProperty('--' + id + '-x', box.left + box.width * .76 - origin.left + 'px');
-    main.style.setProperty('--' + id + '-y', box.top + box.height * .65 - origin.top + 'px');
-  }
+  // Measure from the center, which stays put as the control presses in.
+  const target = (element, dx, dy) => {
+    const box = element.getBoundingClientRect();
+    return {
+      x: box.left + box.width / 2 - origin.left + dx,
+      y: box.top + box.height / 2 - origin.top + dy,
+    };
+  };
+  const profile = target(choice, 78, -2);
+  const button = target(back, 14, 7);
+  const entry = { x: profile.x - Math.min(origin.width * .48, 184), y: profile.y + 72 };
+  const frames = [
+    ...glide(entry, profile, work - 960, work - 240, -4, -17),
+    ...glide(profile, button, handBack - 1060, handBack - 220, 22, 0),
+  ];
+  // Hold the endpoints while fading. Otherwise the browser interpolates
+  // back to the untransformed corner during the second click.
+  return [{...frames[0], offset: 0}, ...frames, {...frames.at(-1), offset: 1}];
 }
-locate();
-const resize = new ResizeObserver(locate);
+const travel = animate(pointer, path());
+const resize = new ResizeObserver(() => travel.effect.setKeyframes(path()));
 for (const element of [main, choice, back]) resize.observe(element);
-const atWork = 'translate(var(--work-x), var(--work-y))';
-const atBack = 'translate(var(--back-x), var(--back-y))';
-const ease = 'ease-in-out';
-animate('.vb-pointer', [
-  { offset: 0, transform: atWork + ' translate(-105px, 65px)', opacity: 0 },
-  { offset: .07, transform: atWork + ' translate(-105px, 65px)', opacity: 1, easing: ease },
-  { offset: .215, transform: atWork, opacity: 1 },
-  { offset: work, transform: atWork + ' scale(.74)', opacity: 1 },
-  { offset: .28, transform: atWork, opacity: 1 },
-  { offset: .36, transform: atWork, opacity: 1, easing: ease },
-  { offset: .525, transform: atBack, opacity: 1 },
-  { offset: handBack, transform: atBack + ' scale(.74)', opacity: 1 },
-  { offset: .59, transform: atBack, opacity: 1 },
-  { offset: .65, transform: atBack + ' translate(8px, 5px)', opacity: 0 },
-  { offset: 1, transform: atBack, opacity: 0 },
+animate(pointer, [
+  at(0, {opacity: 0}), at(work - 1000, {opacity: 0}), at(work - 810, {opacity: 1}),
+  at(handBack + 120, {opacity: 1}), at(handBack + 340, {opacity: 0}), at(duration, {opacity: 0}),
 ]);
+
+// Land, press, then release into the next step. Keep the ring centered on
+// the tip as the arrow springs back to its resting size.
+const clicks = [work, handBack];
+const scale = size => `scale(${size})`;
+animate(pointer.querySelector('svg'), clicks.flatMap(time => [
+  at(time - 110, {transform: scale(1), easing: 'ease-in'}),
+  at(time - 25, {transform: scale(.87), easing: 'ease-out'}),
+  at(time + 100, {transform: scale(1.04), easing: 'ease-in-out'}),
+  at(time + 200, {transform: scale(1)}),
+]));
+animate(pointer.querySelector('.vb-pulse'), clicks.flatMap(time => [
+  at(time - 65, {opacity: 0, transform: scale(.18)}),
+  at(time, {opacity: 1, transform: scale(.48), easing: 'ease-out'}),
+  at(time + 340, {opacity: 0, transform: scale(1)}),
+]));
+for (const [element, time] of [[choice, work], [back, handBack]]) {
+  const rest = {backgroundColor: getComputedStyle(element).backgroundColor, transform: scale(1)};
+  animate(element, [
+    at(time - 310, rest),
+    at(time - 110, {backgroundColor: '#e3efff', transform: scale(1), easing: 'ease-in'}),
+    at(time - 25, {backgroundColor: '#bfd9ff', transform: scale(.97), easing: 'ease-out'}),
+    at(time + 115, rest),
+  ]);
+}
 
 function play(playing, reset = false) {
   for (const track of tracks) {
