@@ -35,11 +35,11 @@ nav a { padding: 8px 0; text-decoration: none; } nav a:hover, nav a[aria-current
 .head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; height: 76px; font-size: 15px; }
 .brand { display: flex; align-items: center; gap: 9px; font: 400 18px/1 var(--mono); letter-spacing: -.03em; text-decoration: none; } .brand svg { height: 21px; }
 .head nav { gap: clamp(18px, 2.5vw, 30px); align-items: center; }
-.head nav a:last-child {
+.head nav > a:last-child {
   padding: 0 19px; border-block: 5px solid transparent; border-radius: 22px;
   color: var(--paper); background: var(--ink) padding-box;
 }
-.head nav a:last-child:hover { background-color: var(--soft); }
+.head nav > a:last-child:hover { background-color: var(--soft); }
 .head:has(+ main .manual, + main #root) { border-bottom: 1px solid var(--line); }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 32px; margin-top: 72px; padding: 18px 0 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); } .foot nav { column-gap: 22px; }
 
@@ -84,13 +84,34 @@ pre .token.json .string { display: inline-block; max-width: 100%; vertical-align
 @media (max-width: 470px) {
   .head { font-size: 13px; }
   .head nav { gap: clamp(2px, 7vw - 20px, 13px); }
-  .head nav a { min-width: 44px; justify-content: center; }
-  .head nav a:last-child { padding-inline: 12px; }
+  .head nav > a { min-width: 44px; justify-content: center; }
+  .head nav > a:last-child { padding-inline: 12px; }
   .brand { font-size: 16px; gap: 6px; }
 }
-@media (max-width: 349px) { .head nav a:last-child { padding-inline: 8px; } }
+@media (max-width: 349px) { .head nav > a:last-child { padding-inline: 8px; } }
 @media (max-width: 620px) {
   .prose pre:has([data-copy]) { flex-wrap: wrap; gap: 4px; }
   .prose pre:has([data-copy]) code { flex-basis: 100%; }
   .prose pre button { margin: 0 -6px -8px auto; font-family: var(--mono); }
+}
+
+.products summary { cursor: pointer; display: flex; min-height: 44px; align-items: center; gap: 9px; }
+.products summary::-webkit-details-marker { display: none; }
+.products summary::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.products[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.products[open] summary, .products summary:hover { color: var(--ink); }
+.products > div { position: absolute; top: calc(100% - 9px); margin-left: -18px; width: min(336px, 100%); padding: 8px; max-height: calc(100dvh - 88px); overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--field); box-shadow: 0 10px 32px #1414131a; }
+.products a { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px; border-radius: 9px; line-height: 1.45; }
+.products a:is(:hover, :focus-visible, [aria-current]) { background: var(--paper); }
+.products .product-name { font: 400 15px/1.6 var(--mono); color: var(--ink); }
+.products span { color: var(--soft); font-size: 14px; }
+@media (max-width: 660px) {
+  .head nav > a[href^="https://github.com"] { display: none; }
+  .products > div { right: 0; margin: 0; }
+}
+@media (max-width: 480px) { .head nav > a[href="/blog"] { display: none; } }
+@media (max-width: 389px) {
+  .head { width: calc(100% - 24px); }
+  .brand { min-width: 44px; justify-content: center; }
+  .brand span { display: none; }
 }

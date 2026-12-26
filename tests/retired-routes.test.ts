@@ -93,7 +93,7 @@ const IN_USE: Record<string, string> = {
   "/docs/coding-agent-pricing-and-quotas": "308 /docs#usage",
   "/docs/cloud-relay": "410",
   "/docs/missions": "308 /docs#missions",
-  "/docs/vapor-browser": "308 /browser",
+  "/docs/vapor-browser": "keep",
   "/docs/vapor-browser-cli-and-mcp": "308 /browser",
   "/docs/opencode-and-oh-my-opencode-setup-with-vapor": "308 /docs#opencode",
   "/workflows/review-a-change?rev=1": "410",
@@ -135,7 +135,7 @@ describe("old addresses", () => {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 36, redirect: 63, gone: 287 });
+    assert.deepEqual(pages, { keep: 37, redirect: 62, gone: 287 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {

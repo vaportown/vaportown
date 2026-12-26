@@ -163,8 +163,9 @@ function pageFile(pathname: string): string {
 
 /** The page's Markdown copy, for a program that asks for one. */
 function markdownCopy(pathname: string): string | null {
+  if (pathname === "/") return "/index.md";
   const clean = trimSlashes(pathname);
-  return /^\/(blog(\/[a-z0-9-]+)?|docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents))?|field|trail|privacy|browser)$/.test(clean) ? clean + ".md" : null;
+  return /^\/(blog(\/[a-z0-9-]+)?|docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents|field|trail|vapor-browser|grid))?|field|trail|grid|privacy|browser)$/.test(clean) ? clean + ".md" : null;
 }
 
 /** The lowercase address of a page that someone typed with capital letters. */
@@ -739,7 +740,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
         "content-signal": CONTENT_SIGNAL,
         "x-content-type-options": "nosniff",
       });
-      const page = path.replace(/\.md$/, "");
+      const page = path === "/index.md" ? "/" : path.replace(/\.md$/, "");
       if (page === path || markdownCopy(page)) headers.set("link", `<${SITE}${page}>; rel="canonical"`);
       if (type === "text/markdown") headers.set("x-markdown-tokens", String(Math.max(1, Math.ceil(text.length / 4))));
       if (negotiated) headers.set("vary", "Accept");

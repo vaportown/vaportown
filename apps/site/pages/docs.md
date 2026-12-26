@@ -1,12 +1,14 @@
 ---
 path: /docs
-title: Docs
-description: Install Vapor, start coding agents from one screen in Rex, answer them, find their work again, and see how much of each subscription is left.
+title: Vapor docs for coding agents and companion tools
+description: Set up Vapor in Rex, share browser tabs, coordinate coding agents, check token usage, and queue builds on a second Mac with Vapor Grid.
 styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose p code { white-space: normal; overflow-wrap: anywhere; } .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
-# Docs
+# Vapor documentation
 
 Type what you want done in Vapor. A coding agent starts in its own pane in [Rex](https://www.superlogical.com/rex), a terminal. That conversation is a **session**. Return to Vapor to answer the agent, find an earlier session, or see how much of each subscription is left.
+
+Use [Browser](/docs/vapor-browser) to hand back a signed-in tab, [Field](/docs/field) to check who is editing a file, or [Trail](/docs/trail) to measure token usage. [Grid](/docs/grid) queues builds when several terminals share a Mac.
 
 ## Install {#install}
 
@@ -254,6 +256,16 @@ The heading says for each client when its logins will be empty, or how much they
 Each login has a row: three letters of its address, what is left, how long that lasts, when it resets, and its speed over the last three hours. “next” marks the one that takes over. Move to a row, and the last line of the screen names the login in full. A new session starts on the one that resets first, so less expires unused. If all are empty, sessions wait, and each goes on by itself when a login has room.
 
 While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
+
+## Builds in Vapor Grid {#grid}
+
+When several agents run tests on the same Mac, [Vapor Grid](/grid) can queue their commands. After [installing Grid](/grid#install), inspect the queue before running another check.
+
+```sh
+vapor-grid status
+```
+
+Grid runs locally by default. To use a second Mac, [choose the host and review the files](/docs/grid#remote). Shepherd checks disk space separately.
 
 ## Fuel in Vapor Trail {#trail}
 
