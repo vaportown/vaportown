@@ -210,7 +210,7 @@ vapor field checks mission.worker.wait
 
 Read the failure example, the control, and the two test names. The control matters because an idle worker with nothing left to report should let the mission finish. Review the test code before running the replay command Field prints.
 
-To [require these cases on a mission](https://github.com/vaportown/vapor/blob/main/docs/missions.md#require-a-passing-test-before-a-mission-finishes), open a terminal outside an agent session. Start in the repository with no uncommitted changes. Add `--require-checks mission.worker.wait` to the `vapor mission create` command. Typing the flag into a prompt with `@mission` leaves it in the brief.
+To [require these cases on a mission](https://github.com/vaportown/vapor/blob/main/docs/missions.md#require-a-passing-test-before-a-mission-finishes), open a terminal outside an agent session. Run `vapor mission create` in the repository with no uncommitted changes. Give `--require-checks` the ID `mission.worker.wait`. Typing the flag into a prompt with `@mission` leaves it in the brief.
 
 Replay in that terminal on the commit you want to accept. A new commit makes the earlier pass stale. If a replay stops halfway through, the mission waits for a complete run.
 
