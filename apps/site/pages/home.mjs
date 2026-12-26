@@ -177,27 +177,11 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
   .story .step { display: grid; break-inside: avoid; }
 }
 @container (max-width: 485px) {
-  .mac-install { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--soft); font-size: 14px; }
-.mac-download { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 0 22px; min-height: 52px; color: var(--paper); background: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700; }
-.mac-download svg { margin-top: -3px; }
-.mac-download:hover { background: var(--soft); }
-@container (max-width: 463px) {
-  .mac-install { flex-direction: column; gap: 6px; margin-bottom: 16px; }
-  .mac-download { width: 100%; }
-}
-.get pre { font-size: clamp(13px, (100cqi - 96px) / 25, 15px); padding-left: 11px; }
+  .get pre { font-size: clamp(13px, (100cqi - 96px) / 25, 15px); padding-left: 11px; }
   .get button { min-width: 70px; padding-inline: 3px; font-size: 13px; }
 }
 @container (max-width: 420px) {
-  .mac-install { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--soft); font-size: 14px; }
-.mac-download { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 0 22px; min-height: 52px; color: var(--paper); background: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700; }
-.mac-download svg { margin-top: -3px; }
-.mac-download:hover { background: var(--soft); }
-@container (max-width: 463px) {
-  .mac-install { flex-direction: column; gap: 6px; margin-bottom: 16px; }
-  .mac-download { width: 100%; }
-}
-.get pre { margin-inline: -12px; gap: 4px; padding: 4px 4px 4px 8px; font-size: clamp(12px, (100cqi - 65px) / 23, 14px); }
+  .get pre { margin-inline: -12px; gap: 4px; padding: 4px 4px 4px 8px; font-size: clamp(12px, (100cqi - 65px) / 23, 14px); }
   .get button { min-width: 66px; padding-inline: 1px; }
   .get code { letter-spacing: -.025em; text-wrap: balance; }
   .get code::before { content: none; }
