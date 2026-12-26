@@ -21,7 +21,7 @@ const story = [
     time: '9:05', title: 'Answer an agent', // [queue.first] [queue.answer-once]
     caption: '<a href="/docs#answers">Approve a dry run</a> for Codex without switching panes.',
     alt: 'Codex requests a dry run of the key rotation script. The choices are Allow once, Reject, Later, and Open.' },
-  { view: 'sessions', link: 'Sessions', focus: [[[3, 7], [16, 17]], [[3, 7, 'left'], [16, 17, 'left'], [5, 7, 'right']]],
+  { view: 'sessions', link: 'Sessions', focus: [[[3, 7], [19, 21]], [[3, 7, 'left'], [16, 17, 'left'], [5, 7, 'right']]],
     time: '9:14', title: 'See who’s working', // [sessions.count] [sessions.live] [sessions.search]
     caption: 'Claude Code is editing the upload test. Press Ctrl+F to <a href="/docs#sessions">find a session</a>.',
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
