@@ -1,0 +1,13 @@
+(
+  # Keep the entire launch in one shell group. A cut-off response cannot run it.
+  setup=$(curl -fsSL --proto '=https' https://vapor.town/install.sh) || exit $?
+  case "$setup" in
+    *'main "$@"') ;;
+    *) echo 'Could not read the Vapor installer. Try again.' >&2; exit 1 ;;
+  esac
+  if ! [ -t 1 ]; then
+    echo 'Run setup in a terminal. To install without opening Vapor, see https://vapor.town/docs#install' >&2
+    exit 1
+  fi
+  exec sh -c "$setup" sh --open </dev/tty
+)

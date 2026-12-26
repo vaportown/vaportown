@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { code, escape, PUBLISHER, WEBSITE } from '../layout.mjs';
 import { layers, styles as layerStyles } from '../figures/layers.mjs';
+import { devices, deviceStyles } from '../figures/devices.mjs';
 import { preview, exampleStyles } from '../figures/session-rows.mjs';
 import { terminals } from '../terminal.mjs';
 import { file, height, examplePrompt, widths, themes } from '../terminal/capture.mjs';
@@ -23,7 +24,7 @@ const story = [
     alt: 'Codex requests a dry run of the key rotation script. The choices are Allow once, Reject, Later, and Open.' },
   { view: 'sessions', link: 'Sessions', focus: [[[3, 7], [19, 21]], [[3, 7, 'left'], [16, 17, 'left'], [5, 7, 'right']]],
     time: '9:14', title: 'See who’s working', // [sessions.count] [sessions.live] [sessions.search]
-    caption: 'Claude Code is editing the upload test. Press Ctrl+F to <a href="/docs#sessions">find a session</a>.',
+    caption: 'Claude Code is editing the upload test. Press Ctrl+F to <a href="/docs#sessions">find a session</a>. <a href="#session-rows">Try GitHub checks on a sample row</a>.',
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
   { view: 'chapters', link: 'Chapters', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
     time: '10:31', title: 'Read the chapters', // [sessions.chapters]
@@ -49,8 +50,11 @@ const frames = terminals(story.flatMap(({ view, focus }) => widths.map((width, i
   prompt: view === 'prompt' && examplePrompt,
 }))));
 
+const screens = story.map((_, index) => frames.html.slice(index * widths.length, (index + 1) * widths.length));
+const decision = story.findIndex(item => item.view === 'request');
+
 function step({ view, time, title, caption, alt }, index) {
-  const [small, large] = frames.html.slice(index * widths.length, (index + 1) * widths.length);
+  const [small, large] = screens[index];
   return `<section class="step" id="${view}">
 <div class="caption"><h2>${title}</h2><p>${caption}</p></div>
 <figure class="window" aria-label="${escape(alt)}">
@@ -64,33 +68,35 @@ function step({ view, time, title, caption, alt }, index) {
 }
 
 const answers = [
-  ['Why Rex', '<a href="https://www.superlogical.com/rex">Rex</a> keeps agents running when you disconnect. You can reconnect from another device.'],
+  ['Why build on Rex', '<a href="https://www.superlogical.com/rex">Rex</a> gives each agent a terminal pane that stays open when you disconnect. Vapor brings their questions and usage limits together so you can work across panes from one prompt.'],
   ['When a login runs out', 'With switching on, Vapor looks for another login with room. A <a href="/docs#limits">different client</a> starts a new conversation with recent messages and screen output. If no login is ready, Vapor waits. OpenCode stays on its own model.'], // [limit.switch] [limit.other-client] [limit.wait]
   ['What Vapor approves', 'Vapor approves <a href="/docs#reviews">routine requests</a>, including pushes and deploys. You decide about money, secrets, and large deletions.'], // [approvals.judge] [approvals.person]
   ['When a mission stalls', 'If an agent stops responding, the manager retries or takes another approach.'], // [missions.recover]
 ];
 
-const install = code('(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)');
+const install = code(['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh']);
 
 const styles = `
 .brand, nav a { min-height: 44px; }
 nav a { display: grid; place-items: center; min-width: 44px; }
 .head nav { column-gap: 20px; }
-.open { margin-top: -76px; padding: 124px 0 42px; }
-.open h1 { font-size: clamp(30px, 4.2cqi, 54px); margin-bottom: 20px; max-width: 21ch; }
+.open { margin-top: -76px; padding: 112px 0 36px; }
+.open h1 { font-size: clamp(30px, 4.2cqi, 54px); margin-bottom: 16px; max-width: 21ch; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
-.sample-link { margin-top: 12px; font-size: 15px; }
-.get { max-width: 508px; }
-.get pre { align-items: center; gap: 10px; margin: 8px 0; padding: 4px 4px 4px 15px; }
+.get { max-width: 508px; container-type: inline-size; }
+.get pre { align-items: center; gap: 8px; margin: 0; padding: 5px 5px 5px 16px; font-size: 15px; }
 #install:target pre { border-color: var(--ink); }
-.get code { user-select: all; white-space: normal; overflow-wrap: anywhere; }
-.get code::before { content: '$ '; content: '$ ' / ''; color: var(--mark); }
-.get button { margin: 0; min-width: 74px; min-height: 44px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); }
+.get code { user-select: all; white-space: normal; }
+.get code::before { content: '$ ' / ''; color: var(--soft); }
+.get code span { white-space: nowrap; }
+.get code span:first-child, .get code span:last-child { color: var(--mark); font-weight: 700; }
+.get code span:nth-child(2) { color: light-dark(#75529b, #c4abeb); }
+.get code span:nth-child(3) { color: light-dark(#126559, #8ad1c3); }
+.get button { margin: 0; min-width: 80px; min-height: 44px; padding: 8px; font: 14px var(--mono); color: var(--paper); background: var(--ink); }
 .get button:hover { background: var(--soft); }
-.note { font-size: 13px; line-height: 1.5; color: var(--soft); text-wrap: balance; }
-.note a { position: relative; }
-.note a::after { content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 44px; height: 44px; }
+.note { margin-top: 10px; color: var(--soft); font-size: 14px; line-height: 1.5; }
+.note a { padding-block: 10px; }
 
 .tour { display: flex; gap: 0 26px; align-items: center; border-block: 1px solid var(--line); margin-bottom: 36px; font: 14px/1.35 var(--mono); }
 .tour a:hover, .tour a:focus-visible { text-decoration: underline; }
@@ -169,24 +175,27 @@ nav a { display: grid; place-items: center; min-width: 44px; }
   .step { scroll-margin-top: 0; }
   .answers { grid-template-columns: 1fr; row-gap: 24px; }
 }
-@container (max-width: 501px) {
-  .get pre { font-size: clamp(12px, (100cqi - 94px) / 20.4, 14px); }
-  .get code { white-space: normal; text-wrap: pretty; }
-  .get button { width: 62px; min-width: 0; padding: 8px 2px; font-size: 13px; }
+@container (max-width: 485px) {
+  .get pre { font-size: clamp(13px, (100cqi - 96px) / 25, 15px); padding-left: 11px; }
+  .get button { min-width: 70px; padding-inline: 3px; font-size: 13px; }
 }
-@container (max-width: 349px) {
-  .get pre { gap: 4px; padding-left: 8px; margin-inline: max(-12px, (100cqi - 350px) / 2); }
+@container (max-width: 420px) {
+  .get pre { margin-inline: -12px; gap: 4px; padding: 4px 4px 4px 8px; font-size: clamp(12px, (100cqi - 65px) / 23, 14px); }
+  .get button { min-width: 66px; padding-inline: 1px; }
+  .get code { letter-spacing: -.025em; text-wrap: balance; }
+  .get code::before { content: none; }
 }
 @container (max-width: 329px) {
   .window { margin-inline: calc((100cqi - 330px) / 2); }
   .window .small { font-size: 12.5px; }
 }
-@media (max-width: 760px) { .open { padding: 100px 0 40px; } }
+@media (max-width: 760px) { .open { padding: 94px 0 24px; } }
 @media (max-width: 339px) {
   .head nav, .foot nav { column-gap: 12px; }
   .window { margin-inline: -18px; }
   .window .small { padding-inline: 6px; }
 }
+${deviceStyles}
 ${exampleStyles}
 ${layerStyles}
 ${frames.css}`;
@@ -201,14 +210,14 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
-<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in Rex. Answer requests, return to a working pane, and see when your usage resets.</p>
-<p class="sample-link"><a href="#session-rows">Try GitHub checks on a sample row</a></p></div>
-<div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> and a coding client on an Apple silicon Mac or a Linux server. <a href="/docs/mac-app">Coming from 0.7?</a></p>
-<div id="install">${install}</div>
-<p class="note">In your project, run the installer’s last command to <a href="/docs#install">start a session</a>. For <a href="/docs#opencode">OpenCode</a>, add <samp>opencode</samp> at the end.</p>
+<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in <a href="https://www.superlogical.com/rex">Rex</a>. See who’s working and answer agents from your Mac or iPhone.</p></div>
+<div class="get">
+<div id="install" role="group" aria-label="Install and open Vapor">${install}</div>
+<p class="note">Apple silicon Mac or Linux · <a href="/docs#install">Setup guide</a></p>
 </div></div>
 </div></section>
 <div class="page">
+${devices(screens[decision], story[decision].time)}
 <nav class="tour" aria-label="Vapor screen tour">${story.map(({ view, link }) => `<a href="#${view}">${link}</a>`).join('\n')}</nav>
 <div class="story">${story.map(step).join('\n')}</div>
 <script type="module" src="/story.js"></script>
@@ -218,7 +227,7 @@ ${layers}
 <div class="answers">
 ${answers.map(([name, said]) => `<div><h3>${name}</h3><p>${said}</p></div>`).join('\n')}
 </div></section>
-<section class="two again"><div><h2>Install Vapor</h2><p>Read the <a href="/docs/mac-app">0.7 migration steps</a> or <a href="/docs#install">start your first session</a>.</p></div>
+<section class="two again"><div><h2>Install Vapor</h2><p>Run this in your project to open setup. <a href="/docs#install">Start your first session</a></p></div>
 <div class="get">${install}</div></section>
 </div>`,
 };

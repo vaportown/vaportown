@@ -1,6 +1,7 @@
 // Checks the built site. Run: node --test tests/site.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -71,7 +72,8 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
   }
   // Words on a capture of the screen. A color that draws only marks or bars may be fainter.
   const rules = home.match(/\.t\d+\{[^}]+\}/g) ?? [];
-  const worded = new Set([...home.matchAll(/<span class="(t\d+)">([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
+  const worded = new Set([...home.matchAll(/<span class="?(t\d+)"?>([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
+  assert.ok(worded.size > 0);
   for (const [, name, rule] of ['.t{}', ...rules].map((one) => /\.(t\d*)\{(.*)\}/.exec(one))) {
     if (name !== 't' && !worded.has(name)) continue;
     const own = Object.fromEntries([...rule.matchAll(/(color|background):light-dark\((#\w{6}),(#\w{6})\)/g)].map(([, what, ...both]) => [what, both]));
@@ -87,19 +89,66 @@ test('every page is complete without JavaScript', () => {
     for (const [, , inside] of body(made).matchAll(/<(\w+)\b[^>]*\shidden(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)) assert.equal(text(inside).trim(), '', `${path} hides text until a script runs`);
   }
   assert.match(css, /@media \(scripting: none\) \{ \[data-copy\] \{ display: none; \} \}/);
-  const [, command] = /<div id="install"><pre><code[^>]*>(.*?)<\/code>/.exec(home);
-  const install = '(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)';
-  assert.equal(text(command), install);
-  assert.equal(text(/<code class="language-sh">([^<]+)<\/code>/.exec(html.get('/docs'))[1]).trim(), install);
 });
 
-test('the first install covers upgrades, a shadowed command, and a client without a subscription', () => {
-  assert.ok(home.indexOf('href="/docs/mac-app"') >= 0 && home.indexOf('href="/docs/mac-app"') < home.indexOf('id="install"'));
-  assert.match(home, /href="\/docs#opencode"/);
-  assert.match(text(body(home)), /installer’s last command/);
-  const first = text(body(html.get('/docs'))).split('Press Enter to add')[0];
+test('both homepage buttons copy one guided command and keep upgrade choices in Docs', async () => {
+  const command = 'curl -fsS https://vapor.town/setup | sh';
+  const blocks = elements(parse(home), 'code').filter(node => attr(node, 'class') === 'language-sh');
+  assert.deepEqual(blocks.map(contents), [command, command]);
+  for (const block of blocks) assert.ok(elements(block, 'span').length >= 3);
+  assert.doesNotMatch(text(body(home)), /\b0\.7\b/);
+  assert.ok(!home.includes('href="/docs/mac-app"'));
+  assert.match(body(home), /href="\/docs#install"/);
+  assert.match(body(home), /href="https:\/\/www\.superlogical\.com\/rex"/);
+  assert.ok((await file('llms-full.txt')).includes(command));
+  const docs = html.get('/docs');
+  assert.ok(docs.indexOf('href="/docs/mac-app"') >= 0 && docs.indexOf('href="/docs/mac-app"') < docs.indexOf('install.sh'));
+  assert.ok(text(docs).includes('(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)'));
+  const first = text(body(docs)).split('Press Enter to add')[0];
   assert.match(first, /vapor opencode/);
   assert.match(first, /after that path/);
+});
+
+test('the guided command waits for the whole launcher and the whole installer', async () => {
+  const setup = await file('setup');
+  const bin = await mkdtemp(join(tmpdir(), 'vapor-setup-'));
+  try {
+    await writeFile(join(bin, 'setup'), setup);
+    await writeFile(join(bin, 'curl'), `#!/bin/sh
+case "$*" in
+  *https://vapor.town/setup) cat "$HOME/setup" ;;
+  *https://vapor.town/install.sh) printf '%s' "$INSTALLER"; exit "$STATUS" ;;
+  *) exit 44 ;;
+esac`, { mode: 0o755 });
+    const env = { PATH: bin + ':/usr/bin:/bin', HOME: bin };
+    const run = (input, installer = 'main() { echo ran; }\nmain "$@"', status = 0) => spawnSync('sh', [], {
+      input, encoding: 'utf8', env: { ...env, INSTALLER: installer, STATUS: String(status) },
+    });
+    const cut = run(setup.slice(0, setup.lastIndexOf(')')));
+    assert.notEqual(cut.status, 0);
+    assert.equal(cut.stdout, '');
+    assert.equal(run(setup, 'echo partial', 18).status, 18);
+    assert.notEqual(run(setup, '').status, 0);
+    assert.match(run(setup, 'echo partial').stderr, /installer/);
+    // With no terminal, the installer must never receive --open on a pipe.
+    const piped = run(setup);
+    assert.match(piped.stderr, /terminal/);
+    assert.notEqual(piped.status, 0);
+    assert.equal(piped.stdout, '');
+
+    // The installer reads the keyboard even though the launcher arrives over a pipe.
+    const command = contents(elements(parse(home), 'code').find(node => attr(node, 'class') === 'language-sh'));
+    const args = process.platform === 'darwin' ? ['-q', '/dev/null', 'sh', '-c', command] : ['-qec', command, '/dev/null'];
+    const installer = 'main() { [ -t 0 ] && [ -t 1 ] && echo "opened $1"; }\nmain "$@"';
+    const terminal = spawnSync('script', args, {
+      encoding: 'utf8', cwd: bin, stdio: ['ignore', 'pipe', 'pipe'], timeout: 5000,
+      env: { ...env, INSTALLER: installer, STATUS: '0' },
+    });
+    assert.equal(terminal.status, 0, terminal.stderr);
+    assert.match(terminal.stdout.trim(), /opened --open$/);
+  } finally {
+    await rm(bin, { recursive: true, force: true });
+  }
 });
 
 test('Browser visitors install Browser and try a public page before sharing a sign-in', () => {
@@ -134,6 +183,13 @@ test('the home page and story script fit their compressed budgets', async () => 
 
 const attr = (node, name) => node.attrs.find(a => a.name === name)?.value;
 const steps = elements(parse(home), 'section').filter(step => attr(step, 'class') === 'step');
+
+test('the two Rex previews use the same request as the 40 and 100 column tour captures', () => {
+  const pair = elements(parse(home), 'figure').find(node => attr(node, 'class') === 'pair');
+  const request = steps.find(node => attr(node, 'id') === 'request');
+  assert.deepEqual(elements(pair, 'pre').map(contents), elements(request, 'pre').map(contents));
+  assert.deepEqual(elements(pair, 'nav').flatMap(node => elements(node, 'a')).map(node => attr(node, 'href')), ['#iphone', '#mac']);
+});
 
 test('the tour links to each capture and from there to the matching manual section', () => {
   const tour = elements(parse(home), 'nav').find(node => attr(node, 'class') === 'tour');

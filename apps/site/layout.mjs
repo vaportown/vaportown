@@ -36,7 +36,12 @@ export const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'V
 export const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** Something to type or paste, with a Copy button. In Markdown, every code block except `text` becomes one. */
-export const code = (text, language = 'sh') => `<pre><code class="language-${language}">${escape(text)}</code><button type="button" data-copy>Copy</button></pre>`;
+export const code = (text, language = 'sh') => {
+  const source = Array.isArray(text)
+    ? text.map(token => `<span>${escape(token)}</span>`).join(' ')
+    : escape(text);
+  return `<pre><code class="language-${language}">${source}</code><button type="button" data-copy>Copy</button></pre>`;
+};
 
 // Someone with a screen reader hears the result. The stylesheet hides the buttons where scripts are off.
 const COPY = `<script type="module">

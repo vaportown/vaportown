@@ -22,6 +22,8 @@ To check your setup with an agent, give it this request.
 
 > Check for Rex, Vapor, and my coding client on this machine. Tell me what’s missing. Ask before installing anything or starting a service. Leave sign-in to me.
 
+The [homepage command](https://vapor.town/#install) installs Vapor and opens setup in your terminal. For OpenCode or to install without opening Vapor, use these steps.
+
 1. Run the install script. It checks the download and puts `vapor` in `~/.local/bin`.
 
    ```sh
