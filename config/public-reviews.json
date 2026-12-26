@@ -97,9 +97,9 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-24",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing notice and style affect the asset directory. The site parser found both fallback links in 2.17.0-19a51399ed880ec6 with the locked Three.js 0.187.0. All six published Markdown guides matched the pinned source byte for byte.",
-    "fingerprint": "3ba864c04de8d8f46f7e7c33c625d0589c6a261c225f82a19d06e9cf87ca327b"
+    "date": "2026-12-26",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. With scripting disabled, musicReferences found the language and instrument links under 2.17.0-0206aabde1b5e4d4. All six Markdown guides in that directory matched both the installed package and the pinned release byte for byte.",
+    "fingerprint": "e500623feaea952c2eeb9ebb79c9be78fa1f9d8c6a3c010bf557d55c8c5a8461"
   },
   "music.rooms": {
     "assessment": "supported",
@@ -184,5 +184,23 @@
     "date": "2026-12-23",
     "evidence": "The recovery page keeps its script and gets the headers of the new Worker: no-store, no-transform, and no analytics script. npm run test:spaces passed in GitHub run 51369844486 (signed files, isolated recovery, empty storage, and read-only backups). The walk recover-saved-design opened a signed design at 320 px, an empty profile, and a saved collection (GitHub run 51369911902).",
     "fingerprint": "553993ffa868889b4d96ba4162e434bebd95b99bc73b0d44ecaa8533e0911a8f"
+  },
+  "site.field-history": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands. Verified the standalone source build rejects a writer inside a Vapor session and recommends vapor field. The daemon test attributes the same operation to the registered session. Vapor 0.8.7 from the Mac archive at 3e5470ebf lacks this board. The example requires the source build. In two disposable linked worktrees, agent-sync 0.5.1 returned exit 2 for a competing lock. Invoked its pre-tool-use hook with a simulated Edit on the same file. The other writer received 2 and the owner received 0. After the handoff the new owner received 0. No hook was installed.",
+    "fingerprint": "14ae6d4482647131ae132962d9c836e92c3d695d78708058f50eab70cad978bf"
+  },
+  "site.field-replay": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "The Field source build selected both worker tests. In a temporary home the upload failed, passed after the repair, and needed a new replay after an interruption. A private daemon kept the standalone pass advisory, accepted a terminal replay, and required another run after a decision change. Verified the links between Home, Docs, and Field at 320, 375, 768, and 1280 pixels with scripts on and off. Read the same examples in the generated Markdown. The 0.8.7 download predates Field.",
+    "fingerprint": "163b88993d224523ef1b9591720aa0c4bea9f8bdeba5669ceb2b8a7e9311698b"
+  },
+  "site.trail-coverage": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Verified the Mac Vapor 0.8.7 archive at 3e5470ebf and its Trail 0.6.17 helper. An empty list became one Claude Sonnet 4.6 exchange after sync. For 1,000 fresh input and 100 output tokens from the December 13 catalog, fuel --exchange reported 0.45 for one of one calls. A second model without a rate on that exchange changed coverage to one of two with the same subtotal. Compared both views and Markdown. The archive’s mission help confirms the seven-day limit and one cent per fuel.",
+    "fingerprint": "be6e79c392efd6265cb96f78776551e00f7a37b1d68f3ba5afd0e4950340ba77"
   }
 }

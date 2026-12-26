@@ -21,6 +21,7 @@ selectedDevice();
 // The static figures own the text and layout. Only the visible copy changes.
 const story = document.querySelector('.story');
 const steps = [...story.querySelectorAll('.step')];
+const chapters = document.querySelectorAll('.tour a');
 const originals = steps.map(step => step.querySelector('.window > div'));
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 let stage, observer, active, repaint, animations = [];
@@ -51,7 +52,8 @@ function show(index) {
   finishTyping();
   cancelAnimationFrame(repaint);
   const source = originals[index];
-  const target = stage.querySelector('.screen');
+  const target = stage.querySelector('.screen:not(.small)');
+  stage.querySelector('.small').replaceWith(source.querySelector('.small').cloneNode(true));
   const rows = source.querySelector('.screen:not(.small)').children;
   const changes = [...rows].map((row, i) => [target.children[i], row])
     .filter(([old, next]) => !old.isEqualNode(next));
@@ -68,9 +70,14 @@ function show(index) {
     if (done < changes.length) repaint = requestAnimationFrame(draw);
   }
   draw(active === undefined ? start + 200 : start);
-  stage.querySelector('time').textContent = source.querySelector('time').textContent;
+  stage.querySelector('.system').replaceWith(source.querySelector('.system').cloneNode(true));
+  stage.querySelector('.bar').replaceWith(source.querySelector('.bar').cloneNode(true));
   // Browser Find can reveal any other capture. Don't index the visible one twice.
-  if (active !== undefined) originals[active].setAttribute('hidden', 'until-found');
+  if (active !== undefined) {
+    originals[active].setAttribute('hidden', 'until-found');
+    chapters[active].removeAttribute('aria-current');
+  }
+  chapters[index].setAttribute('aria-current', 'location');
   source.setAttribute('hidden', '');
   active = index;
 }
@@ -82,7 +89,6 @@ function pin() {
   const frame = document.createElement('div');
   frame.className = 'window';
   frame.append(originals[0].cloneNode(true));
-  frame.querySelector('.small').remove();
   stage.append(frame);
   story.append(stage);
   for (const original of originals) original.setAttribute('hidden', 'until-found');
@@ -93,6 +99,7 @@ function restore() {
   cancelAnimationFrame(repaint);
   finishTyping();
   stage?.remove();
+  if (active !== undefined) chapters[active].removeAttribute('aria-current');
   stage = observer = active = undefined;
   for (const original of originals) original.removeAttribute('hidden');
   story.classList.remove('guided');

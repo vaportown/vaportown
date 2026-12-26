@@ -33,7 +33,7 @@ const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { or
 const journeys = {
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
-    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout"]) {
+    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"]) {
       for (const width of [320, 1280]) {
         const page = await open(path, {
           viewport: { width, height: 640 }, isMobile: width === 320, hasTouch: width === 320,
@@ -62,6 +62,35 @@ const journeys = {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
         await page.context().close();
       }
+    }
+  },
+
+  async "follows an upload decision to its cost and a mission limit"() {
+    for (const javaScriptEnabled of [true, false]) {
+      const page = await open("/", { javaScriptEnabled });
+      await page.getByRole("link", { name: "Share decisions", exact: true }).click();
+      await heading(page, "Vapor Field");
+      const sample = page.locator(".sample:visible");
+      const numbers = () => sample.locator(".record span").allTextContents();
+      assert.deepEqual(await numbers(), ["#2", "#4", "#3"]);
+      await page.locator(".example label", { hasText: "Before" }).click();
+      assert.deepEqual(await numbers(), ["#2", "#1"]);
+      assert.match(await sample.innerText(), /--until/);
+      await page.getByRole("radio", { name: "Before" }).press("ArrowRight");
+      assert.deepEqual(await numbers(), ["#4", "#3", "#2", "#1"]);
+      assert.match(await sample.innerText(), /--history/);
+
+      await page.locator(".chapters").getByRole("link", { name: "Vapor Trail" }).click();
+      await heading(page, "Vapor Trail");
+      assert.match(await sample.innerText(), /1 of 1 call priced/);
+      await page.locator(".example label", { hasText: "Two calls" }).click();
+      assert.match(await sample.innerText(), /1 of 2 calls priced/);
+      assert.equal(await sample.locator(".total").innerText(), "0.45 fuel");
+      await page.locator('.chapters a[href="/docs#missions"]').click();
+      await page.locator("h2#missions").waitFor();
+      assert.equal(new URL(page.url()).hash, "#missions");
+      await page.getByText("A mission starts without a fuel limit.").waitFor();
+      await page.context().close();
     }
   },
 
@@ -136,6 +165,64 @@ const journeys = {
     await plain.locator('.pair a[href="#mac"]').click();
     await plain.waitForFunction(() => document.querySelector(".devices").scrollLeft > 0);
     assert.equal(await plain.locator("[data-copy]:visible").count(), 0);
+  },
+
+  // [ui.terminal.responsive] Reuse the compact and wide captures of the same step.
+  async "moves the Mac tour between a window and the menu bar without changing the task"() {
+    const page = await open("/#prompt", {
+      viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, reducedMotion: "no-preference",
+    });
+    const windowView = page.getByRole("radio", { name: "Window" });
+    const menu = page.getByRole("radio", { name: "Menu bar" });
+    const stage = page.locator(".stage");
+    await stage.locator(".screen:not(.small)").waitFor();
+    const draft = "Fix the flaky upload test";
+    assert.ok((await stage.locator(".screen:visible").textContent()).includes(draft));
+    await windowView.press("ArrowRight");
+    assert.ok(await menu.isChecked());
+    assert.ok(await stage.locator(".system").isVisible());
+    assert.ok((await stage.locator(".small:visible").textContent()).includes(draft));
+    await page.locator('.tour [href="#request"]').click();
+    await stage.getByText("Needs you · 4", { exact: true }).waitFor();
+    assert.ok(await page.locator('.step [hidden="until-found"]').evaluateAll(scenes =>
+      scenes.length > 0 && scenes.every(scene => scene.offsetHeight === 0)));
+    assert.equal(await stage.locator(".system b").textContent(), "4");
+    assert.ok((await stage.locator(".small:visible").textContent()).includes("Allow once"));
+    await windowView.press("Space");
+    await page.waitForFunction(() => document.querySelector(".stage .screen:not(.small)")
+      .isEqualNode(document.querySelector("#request .screen:not(.small)")));
+    assert.ok(await stage.locator(".system").isHidden());
+    assert.equal(new URL(page.url()).hash, "#request");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stage.waitFor({ state: "detached" });
+    await page.locator(".views label").last().click();
+    assert.ok(await page.locator("#request .system").isVisible());
+    const plain = await open("/#request", { javaScriptEnabled: false });
+    await plain.locator(".views label").last().click();
+    assert.ok(await plain.locator("#request .system").isVisible());
+    assert.ok((await plain.locator("#request .screen:visible").textContent()).includes("Allow once"));
+  },
+
+  async "finds a manual section by command, clears a miss, and follows the result"() {
+    const page = await open("/docs");
+    const find = page.getByRole("searchbox", { name: "Find a section" });
+    const links = page.locator(".contents a:visible");
+    const all = await links.count();
+    await find.fill("no matching keys here");
+    assert.equal(await links.count(), 0);
+    assert.equal(await page.locator(".contents .matches").textContent(), "No matching sections");
+    await find.press("Escape");
+    assert.equal(await links.count(), all);
+    await find.fill("VAPOR  UPDATE --CHECK");
+    assert.equal(await links.count(), 1);
+    assert.equal(await links.getAttribute("href"), "#update");
+    await find.press("Enter");
+    await page.waitForURL(origin + "/docs#update");
+    assert.equal(await links.count(), all);
+    await page.locator('.contents [href="#update"][aria-current]').waitFor();
+    assert.ok(await page.locator(".chapters #update").evaluate(el => el.getBoundingClientRect().top < innerHeight));
+    await page.locator('.head [href="/news"]').click();
+    await page.locator(".vn-mast").waitFor();
   },
 
   // [screen.tap] [screen.person-only] The example previews and applies only to this page.

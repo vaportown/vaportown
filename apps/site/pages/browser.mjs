@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 import { readFile } from 'node:fs/promises';
-import { escape, SITE } from '../layout.mjs';
+import { sheet } from '../figures/checkout-sheet.mjs';
+import { copyButton, escape, SITE } from '../layout.mjs';
 
 const version = '0.14.0';
 const repository = 'https://github.com/vaportown/vapor-browser';
@@ -20,53 +21,48 @@ const limits = 'Vapor Browser uses WebKit. Google may refuse sign-in. Use Chrome
 
 const symbol = path => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 const person = symbol('M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0');
-const mark = `<svg width="24" height="21" viewBox="0 0 24 21" fill="currentColor" aria-hidden="true"><path d="M0 19 10 2l3.5 6L7 19zm10 0 7-12 7 12z"/></svg>`;
-const site = 'console.fernhill.example';
-const instructions = 'Sign in to Fernhill so I can check the latest staging build.';
-const demo = `<figure class="handoff" id="example" aria-label="Try a sign-in with sample data">
-  <div class="vb-window">
+const demo = `<figure class="handoff" id="example" aria-label="How a Google Sheets handoff works">
+  <div class="vb-window" aria-hidden="true">
     <div class="vb-sidebar" aria-hidden="true">
       <div class="vb-lights"><i></i><i></i><i></i></div>
       <span class="vb-group">Profiles</span>
-      <span>${person} Personal</span><span class="vb-chosen">${person} work</span>
+      <span>${person} Personal</span><span class="vb-chosen">${person} Work</span>
       <div class="vb-bottom"><span>${symbol('M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2')} History</span>
       <span>${symbol('M4 8h16M4 16h16M10 5v6m5 2v6')} Settings</span></div>
     </div>
     <div class="vb-main">
-      <div class="vb-tabs" aria-hidden="true"><span>${mark} Fernhill</span><b>+</b></div>
-      <div class="vb-url">${symbol('M6 10h12v10H6zM8 10V7a4 4 0 1 1 8 0v3')} ${site}</div>
-      <div class="vb-page">
-        <div class="vb-brand">${mark}Fernhill</div>
-        <div data-screen="login">
-          <strong>Sign in to Fernhill</strong>
-          <span>dev@atlas.example</span>
-          <button type="button" data-next="verify">Continue</button>
-        </div>
-        <template><div data-screen="verify">
-          <strong>Two-step verification</strong>
-          <span class="vb-digits" aria-label="Sample code">${[...'419825'].map(n => `<b>${n}</b>`).join('')}</span>
-          <button type="button" data-next="build">Verify</button>
-        </div>
-        <div data-screen="build">
-          <strong>Atlas deployments</strong>
-          <span class="vb-release">Staging <b>#184</b> <em>Ready</em></span>
-          <span class="vb-release">Production <b>#181</b> <em>Ready</em></span>
-        </div></template>
-      </div>
+      <div class="vb-tabs"><span>${symbol('M7 11V6a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12 5l-4-6c-1-2 1-3 2-2l2 2z')} Google Sheets</span><b>+</b></div>
+      <div class="vb-url">${symbol('M6 10h12v10H6zM8 10V7a4 4 0 1 1 8 0v3')} docs.google.com</div>
+      ${sheet}
       <div class="vb-request">
-        <div><p data-instruction>${instructions}</p><span>work · ${site}</span></div>
-        <div class="vb-actions"><button type="button" data-next="cancel">Cancel</button><button type="button" data-next="return">Return to agent</button></div>
+        <div class="vb-message">
+          <span class="vb-ask">Choose Work so I can see which mobile test failed.</span>
+          <span class="vb-ready">The sheet is open. Return the tab so I can check it.</span>
+          <span class="vb-answer">“Tap Pay” failed. The keyboard covers Pay on iPhone.</span>
+          <small>Work · docs.google.com</small>
+        </div>
+        <div class="vb-actions">
+          <span>Cancel</span><span class="vb-return">Return to agent</span>
+        </div>
+        <div class="vb-finished">${symbol('m5 12 4 4L19 6')} Returned</div>
       </div>
+      <svg class="vb-pointer" viewBox="0 0 26 30" width="24" height="28"><path d="M2 2v21l6-6 5 10 4-2-5-10h9Z" fill="#111" stroke="white" stroke-width="1.5"/></svg>
+      <div class="vb-time"></div>
     </div>
   </div>
-  <figcaption><span role="status">Sample request · Sign in, verify the sample code, then choose Return to agent.</span>
-    <button type="button" data-next="login">Try again</button></figcaption>
+  <figcaption>
+    <span>Google Sheets · Sample data</span>
+    <span class="unseen">Your agent requests access. You choose Work, open the Mobile sheet, and return the tab. The agent finds that the keyboard covers Pay on iPhone.</span>
+    <button type="button" aria-label="Play demo" hidden>
+      ${symbol('M9 6v12M15 6v12')}${symbol('m8 5 11 7-11 7Z')}
+    </button>
+  </figcaption>
 </figure>`;
 
 export default {
   path: '/browser', title: 'Vapor Browser', full: true,
   description: 'Give coding agents a browser on your Mac. Sign in to a site in Vapor Browser, then return the tab to your agent to finish the work.',
-  styles: await readFile(new URL('../browser.css', import.meta.url), 'utf8'),
+  styles: (await Promise.all(['browser.css', 'figures/checkout-sheet.css'].map(file => readFile(new URL('../' + file, import.meta.url), 'utf8')))).join('\n'),
   script: '/browser-demo.js',
   more: '<link rel="alternate" type="text/markdown" href="/browser.md">',
   body: `<div class="page browser">
@@ -82,7 +78,7 @@ export default {
     <div class="vb-guide" id="guide">
       <section><h2>Ask your agent to try it</h2>
         <p>${install} Paste this request into Claude Code, Codex, or another agent that can run commands on this Mac.</p>
-        <div class="vb-prompt"><p>${escape(prompt)}</p><button type="button" aria-label="Copy sample request" data-copy>Copy</button></div>
+        <div class="vb-prompt"><p>${escape(prompt)}</p>${copyButton('Copy sample request')}</div>
         <p>${result}</p>
       </section>
       <section><h2>When a site asks you to sign in</h2>
@@ -112,7 +108,7 @@ ${result}
 
 ${handoff} In Vapor, choose [Open browser](${SITE}/docs#answers) under **Needs you** to find a waiting tab.
 
-[Try the example](${SITE}/browser#example) with sample data. The agent asks you to sign in to Fernhill to check a staging build. Continue, verify the sample code, and return the tab to see build #184.
+[Watch the Google Sheets example](${SITE}/browser#example). You choose Work and return the tab. Your agent finds the failed mobile payment test. The animation uses sample data.
 
 ## Which profile should I use?
 

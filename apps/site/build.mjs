@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { transform } from 'esbuild';
 import { marked } from 'marked';
+import { examplePage } from './figures/examples.mjs';
 import { code, escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
@@ -34,8 +35,13 @@ async function load(name) {
   if (!top) throw new Error(`${name} needs path, title, and description between two lines of ---`);
   const page = Object.fromEntries(top[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   const markdown = text.slice(top[0].length);
+  if (page.example) {
+    const demo = examplePage(page, markdown, text => reader.parse(text));
+    const manual = guide(demo.body, { ...page, styles: demo.styles });
+    return [{ ...page, ...manual, listed: page.listed !== 'false', markdown: demo.markdown, body: demo.intro + manual.body }];
+  }
   const body = reader.parse(markdown);
-  const manual = ['/docs', '/docs/mac-app', '/docs/session-layout'].includes(page.path);
+  const manual = ['/docs', '/docs/mac-app', '/docs/session-layout', '/docs/git-worktrees-for-coding-agents'].includes(page.path);
   if (page.schema === 'TechArticle') {
     const url = SITE + page.path;
     page.type = 'article';
@@ -62,7 +68,14 @@ function guide(body, { path, styles = '' }) {
     index: headings.map(({ id, label }) => `- [${label}](${SITE}${path}#${id})`).join('\n'),
     body: `<div class="page manual">
 <div class="prose intro">${intro}</div>
-<nav class="contents" aria-label="On this page">${links.join('\n')}</nav>
+<nav class="contents" aria-label="On this page">
+<div class="find-section" hidden>
+<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+<input type="search" aria-label="Find a section" placeholder="Find a section" aria-controls="sections">
+</div>
+<div id="sections">${links.join('\n')}</div>
+<span class="matches" role="status"></span>
+</nav>
 <div class="prose chapters">${body.slice(sections[0].index)}</div>
 </div>`,
   };
@@ -77,9 +90,13 @@ export function plain(html, tags = /<button\b[\s\S]*?<\/button>|<[^>]+>/) {
 }
 
 /** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and the middle one of its screens. */
-export function words({ title, markdown, body, index }) {
+export function words({ title, markdown, body, index, path = '/' }) {
   if (markdown) {
-    const text = markdown.replace(/ ?<(a|span) id="[^"]*"><\/\1>| \{#[\w-]+\}$/gm, '').trim();
+    // A link needs its page address in the combined file. Keep code verbatim.
+    const text = markdown.split(/(```[\s\S]*?```|`[^`]*`)/).map((part, i) => i % 2 ? part : part
+      .replace(/ ?<(a|span) id="[^"]*"><\/\1>| \{#[\w-]+\}$/gm, '')
+      .replace(/\]\(([#/][^\s)]*)\)/g, (_, link) => '](' + new URL(link, SITE + path).href + ')')
+    ).join('').trim();
     return index ? text.replace(/^## /m, () => `${index}\n\n## `) : text;
   }
   const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|small|large)\b/.test(has));
@@ -99,7 +116,12 @@ export async function build(out = join(here, 'dist')) {
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
   await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
-  await cp(join(here, 'styles.css'), join(out, 'site.css'));
+  // Keep the shared Vapor UI label in the first stylesheet. The Music guide
+  // has its own frame and also loads the standalone copy from public/.
+  // Vendor web/copy-label.css from vaportown/vapor-ui at b49fa493.
+  const styles = await Promise.all(['styles.css', 'public/vapor-copy-label.css'].map(file => readFile(join(here, file), 'utf8')));
+  const site = await transform(styles.join('\n'), { loader: 'css', minifyWhitespace: true });
+  await writeFile(join(out, 'site.css'), site.code);
   await writeFile(join(out, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 84"><rect x="8" y="8" width="84" height="84" rx="20" fill="#141414"/><path fill="#f2f0ec" d="${MARK}"/></svg>\n`);
   await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
 
@@ -123,7 +145,7 @@ export async function build(out = join(here, 'dist')) {
 
   // Every link on the site must lead somewhere: to a page here, a part of a page, a file, or an address that the Worker answers.
   const files = new Set((await readdir(out, { recursive: true })).map((f) => '/' + f));
-  const elsewhere = /^\/(account|device|music|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
+  const elsewhere = /^\/(account|device|music|news$|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
   for (const [path, text] of html) {
     if (text.includes('\u2014')) problems.push(`${path}: has an em dash`);
     for (const [, to] of text.matchAll(/(?:href|src|action)="([^"]+)"/g)) {

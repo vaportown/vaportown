@@ -1,6 +1,8 @@
 {
   "version": 1,
   "documents": [
+    "apps/site/pages/*.md",
+    "apps/site/pages/*.mjs",
     "apps/web/src/data/*.ts",
     "apps/web/music/player.html",
     "apps/web/music/landing.html",
@@ -3215,6 +3217,125 @@
         "range of cycles"
       ],
       "maxAgeDays": 90
+    },
+      "site.field-replay": {
+        "statement": "A source build of Vapor Field lists the exact cases for mission.worker.wait. A mission can require those cases on its current clean commit. Replays by a session or standalone writer cannot fulfill the requirement.",
+        "review": "Inspect the upload example on the Field page. Use the linked source build with a temporary home and daemon. Check the named cases, the control, a stale revision, and an interrupted run. Confirm that a replay from outside a session counts. Verify the command examples and links on the home page, Field, and Docs.",
+        "sources": [
+          {
+            "path": "tests/site.test.mjs",
+            "range": {
+              "start": "assert.ok(md.includes(SITE + '/docs#mission-checks'));",
+              "end": "assert.match(page, /href=\"\\/docs#mission-checks\"/);"
+            }
+          },
+          {
+            "path": "tests/site.test.mjs",
+            "range": {
+              "start": "test('the mission answer leads to the source build and the unread result check', () => {",
+              "end": "assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));"
+            }
+          }
+        ],
+        "mentions": [
+          "require a Vapor Field check",
+          "One test catches the duplicate",
+          "A standalone replay shows what ran",
+          "A test command can succeed after running zero tests",
+          "The control matters because an idle worker",
+          "Give `--require-checks`",
+          "leaves it in the brief",
+          "A new commit makes the earlier pass stale",
+          "mission.worker.wait"
+        ],
+        "terms": [
+          "--require-checks",
+          "vapor-field checks",
+          "vapor field checks",
+          "mission.worker.wait"
+        ],
+        "maxAgeDays": 60
+      },
+    "site.field-history": {
+      "statement": "The Field example reads one current decision per topic, shows an older decision before the cutoff, and preserves both versions in history. A note cannot replace the decision. Two local agents cannot reserve the same project path at once.",
+      "review": "Run both agents’ commands in an empty project with the Field source build. Repeat one reservation under a different topic in a linked worktree. Try a stale replacement. Compare the current, before, and history results with the rendered page and Markdown. Check the version and availability of the commands.",
+      "sources": [
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "range": {
+            "start": "const file = 'src/upload.rs';",
+            "end": "function field(name, entries, option = '') {"
+          }
+        },
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "range": {
+            "start": "field('Current', [work, choice, note]),",
+            "end": "field('History', [choice, note, work, { ...old, detail: 'ended 10:35' }], ' --history'),"
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];",
+            "end": "assert.match(states[2], /--history/);"
+          }
+        }
+      ],
+      "mentions": [
+        "Only a replacement changes the answer",
+        "The reservation lasts an hour",
+        "another writer replaced the decision",
+        "the second reservation for that path fails",
+        "A second reservation on the file fails",
+        "what the last agent decided"
+      ],
+      "terms": [
+        "vapor-field",
+        "vapor field",
+        "vapor board",
+        "upload.retry"
+      ],
+      "maxAgeDays": 60
+    },
+    "site.trail-coverage": {
+      "statement": "In the Trail 0.6.17 example, a call costs 0.45 fuel at reference API prices. Adding an unpriced call changes the coverage from one of one to one of two while leaving the priced total unchanged. One fuel is one US cent.",
+      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in both views and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example.",
+      "sources": [
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "range": {
+            "start": "// Vapor Trail 0.6.17, bundled models.dev/2026-12-13/standard-text-v1.",
+            "end": "const examples = {"
+          }
+        },
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "line": "options: [receipt(false), receipt(true)],"
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "// spec[trail.fuel.recorded] spec[fuel.price.catalog]",
+            "end": "assert.match(rendered, /Second model\\W*Unpriced/);"
+          }
+        }
+      ],
+      "mentions": [
+        "The total stays at 0.45 fuel",
+        "one US cent at the model",
+        "The second call had usage data",
+        "one US cent at the reference",
+        "500 [fuel]",
+        "That measures $5 of work"
+      ],
+      "terms": [
+        "priced_fuel",
+        "priced_calls",
+        "price coverage",
+        "reference API price"
+      ],
+      "maxAgeDays": 30
     }
   }
 }

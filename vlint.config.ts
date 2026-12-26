@@ -24,6 +24,9 @@ export default defineConfig({
   states: pages({
     home: "/",
     docs: "/docs",
+    field: "/field",
+    trail: "/trail",
+    worktrees: "/docs/git-worktrees-for-coding-agents",
     "docs-mac-app": "/docs/mac-app",
     "session-layout": "/docs/session-layout",
     browser: "/browser",
@@ -41,6 +44,8 @@ export default defineConfig({
     "device-signed-in": { url: "/device?code=ABCD-EFGH", ready: "#code", world: { replies: paid } },
     // Without its script, a page still shows everything there is to read.
     "home-plain": { url: "/", javascript: false, ready: "main h1" },
+    "field-plain": { url: "/field", javascript: false, ready: "main h1" },
+    "trail-plain": { url: "/trail", javascript: false, ready: "main h1" },
     "docs-plain": { url: "/docs", javascript: false, ready: "main h1" },
     "session-layout-plain": { url: "/docs/session-layout", javascript: false, ready: "main h1" },
     "pricing-plain": { url: "/pricing", javascript: false, ready: "main h1" },

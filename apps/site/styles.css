@@ -34,6 +34,13 @@ nav a { padding: 8px 0; text-decoration: none; } nav a:hover, nav a[aria-current
 .head a, .foot a { display: inline-flex; align-items: center; min-height: 44px; }
 .head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; height: 76px; font-size: 15px; }
 .brand { display: flex; align-items: center; gap: 9px; font: 400 18px/1 var(--mono); letter-spacing: -.03em; text-decoration: none; } .brand svg { height: 21px; }
+.head nav { gap: clamp(18px, 2.5vw, 30px); align-items: center; }
+.head nav a:last-child {
+  padding: 0 19px; border-block: 5px solid transparent; border-radius: 22px;
+  color: var(--paper); background: var(--ink) padding-box;
+}
+.head nav a:last-child:hover { background-color: var(--soft); }
+.head:has(+ main .manual, + main #root) { border-bottom: 1px solid var(--line); }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 32px; margin-top: 72px; padding: 18px 0 32px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); } .foot nav { column-gap: 22px; }
 
 h1, h2, h3 { margin: 0; font: 400 40px/1.12 var(--mono); letter-spacing: -.04em; text-wrap: balance; }
@@ -68,7 +75,14 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-ali
 .prose pre code .flag { white-space: nowrap; }
 .prose pre button { min-height: 44px; margin-block: -11px; min-width: 70px; }
 .prose pre button:is(:hover, :focus-visible) { background: var(--paper); }
-@media (max-width: 359px) { .head nav { column-gap: 12px; } }
+@media (max-width: 470px) {
+  .head { font-size: 13px; }
+  .head nav { gap: clamp(2px, 7vw - 20px, 13px); }
+  .head nav a { min-width: 44px; justify-content: center; }
+  .head nav a:last-child { padding-inline: 12px; }
+  .brand { font-size: 16px; gap: 6px; }
+}
+@media (max-width: 349px) { .head nav a:last-child { padding-inline: 8px; } }
 @media (max-width: 620px) {
   .prose pre:has([data-copy]) { flex-wrap: wrap; gap: 4px; }
   .prose pre:has([data-copy]) code { flex-basis: 100%; }

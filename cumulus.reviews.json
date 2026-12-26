@@ -202,5 +202,23 @@
     "date": "2026-12-23",
     "evidence": "The recovery page keeps its script and gets the headers of the new Worker: no-store, no-transform, and no analytics script. npm run test:spaces passed in GitHub run 51369844486 (signed files, isolated recovery, empty storage, and read-only backups). The walk recover-saved-design opened a signed design at 320 px, an empty profile, and a saved collection (GitHub run 51369911902).",
     "fingerprint": "96f14f53dffe546f397a1100d7650bda58e8410f959e53bd44dcf58a1f704c2e"
+  },
+  "site.field-history": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands. Verified the standalone source build rejects a writer inside a Vapor session and recommends vapor field. The daemon test attributes the same operation to the registered session. Vapor 0.8.7 from the Mac archive at 3e5470ebf lacks this board. The example requires the source build. In two disposable linked worktrees, agent-sync 0.5.1 returned exit 2 for a competing lock. Invoked its pre-tool-use hook with a simulated Edit on the same file. The other writer received 2 and the owner received 0. After the handoff the new owner received 0. No hook was installed.",
+    "fingerprint": "8e3bc75faeb061999d1cf3d96797f2c96af3075a68010f1afd774025573687d8"
+  },
+  "site.field-replay": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "The Field source build selected both worker tests. In a temporary home the upload failed, passed after the repair, and needed a new replay after an interruption. A private daemon kept the standalone pass advisory, accepted a terminal replay, and required another run after a decision change. Verified the links between Home, Docs, and Field at 320, 375, 768, and 1280 pixels with scripts on and off. Read the same examples in the generated Markdown. The 0.8.7 download predates Field.",
+    "fingerprint": "ed3843f457322e4652f1825aea9a4e753ed4737f07859001672e51cabb15e52d"
+  },
+  "site.trail-coverage": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Verified the Mac Vapor 0.8.7 archive at 3e5470ebf and its Trail 0.6.17 helper. An empty list became one Claude Sonnet 4.6 exchange after sync. For 1,000 fresh input and 100 output tokens from the December 13 catalog, fuel --exchange reported 0.45 for one of one calls. A second model without a rate on that exchange changed coverage to one of two with the same subtotal. Compared both views and Markdown. The archive’s mission help confirms the seven-day limit and one cent per fuel.",
+    "fingerprint": "b5b141cc2832e9328946f245b1a44ea589b15d5924a70b73165d1df7a3eeded7"
   }
 }

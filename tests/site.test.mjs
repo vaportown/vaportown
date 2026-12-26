@@ -25,7 +25,63 @@ const body = (page) => page.slice(page.indexOf('<body>'));
 
 test('every page builds, every link leads somewhere, and every description fits', () => {
   assert.deepEqual(problems, []);
-  for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy']) assert.ok(html.has(path), `${path} is missing`);
+  for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
+});
+
+test('the opening links directly to decisions, past usage, and missions', () => {
+  const intro = home.slice(0, home.indexOf('id="install"'));
+  for (const to of ['/field', '/trail', '/docs#missions']) assert.ok(intro.includes(`href="${to}"`), to);
+  const guide = html.get('/docs');
+  for (const id of ['field', 'missions', 'usage', 'trail']) {
+    assert.ok(guide.includes(`href="#${id}"`), id);
+    assert.equal(guide.split(`id="${id}"`).length, 2, id);
+  }
+});
+
+test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
+  const page = html.get('/field');
+  assert.match(page, /href="#install">Build</);
+  const table = elements(parse(page), 'fieldset')[0];
+  const md = await file('field.md');
+  const states = md.split('\n### ').slice(1);
+  assert.deepEqual(elements(table, 'label').map(contents), ['Current', 'Before', 'History']);
+  const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];
+  const records = elements(table, 'ul');
+  assert.equal(records.length, expected.length);
+  const commands = elements(table, 'pre').map(node => contents(elements(node, 'code')[0]));
+  for (const [i, ids] of expected.entries()) {
+    assert.deepEqual(elements(records[i], 'li').map(row => Number(contents(elements(row, 'span')[0]).slice(1))), ids);
+    assert.deepEqual([...states[i].matchAll(/^- #(\d+)/gm)].map(m => Number(m[1])), ids);
+    assert.ok(states[i].includes(commands[i]));
+  }
+  assert.match(states[0], /replaces #1/);
+  assert.match(states[1], /--until 2026-12-26T10:32:00Z/);
+  assert.match(states[2], /--history/);
+  assert.ok(md.includes(SITE + '/field#install'));
+  assert.ok(md.includes(SITE + '/docs#mission-checks'));
+  assert.ok(md.includes('vapor-field checks mission.worker.wait'));
+  assert.match(page, /id="replay"/);
+  assert.match(page, /field-lab#compare-two-upload-attempts/);
+  assert.match(page, /href="\/docs#mission-checks"/);
+  assert.ok(md.includes(SITE + '/docs/git-worktrees-for-coding-agents'));
+});
+
+// spec[trail.fuel.recorded] spec[fuel.price.catalog]
+test('an exchange with an unpriced call shows the same subtotal and different coverage', async () => {
+  const table = elements(parse(html.get('/trail')), 'fieldset')[0];
+  assert.deepEqual(elements(table, 'label').map(contents), ['One call', 'Two calls']);
+  const md = await file('trail.md');
+  for (const rendered of [contents(table), md]) {
+    assert.match(rendered, /0\.45 fuel\D+1 of 1 call priced/);
+    assert.match(rendered, /0\.45 fuel\D+1 of 2 calls priced/);
+    assert.match(rendered, /Second model\W*Unpriced/);
+  }
+});
+
+test('a Markdown link to another page uses its full address without changing commands', () => {
+  const command = '```sh\necho "[work](/file)"\n```\n\n`[use](#rule)`';
+  const markdown = '[See more](/field) [Here](#rule)\n\n' + command;
+  assert.equal(words({ path: '/trail', markdown }), '[See more](' + SITE + '/field) [Here](' + SITE + '/trail#rule)\n\n' + command);
 });
 
 test('every page has its own title and description, and one main heading', () => {
@@ -62,8 +118,8 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
     return sum + share * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   }, 0);
   const contrast = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
-  const colorsOf = (rule) => Object.fromEntries([...rule.exec(css)[0].matchAll(/--(\w+): light-dark\((#\w{6}), (#\w{6})\);/g)].map(([, name, ...both]) => [name, both]));
-  const colors = colorsOf(/^:root \{[^}]*\}/m), screen = colorsOf(/^\.screen[^{]*\{[^}]*\}/m);
+  const colorsOf = (rule) => Object.fromEntries([...rule.exec(css)[0].matchAll(/--(\w+):\s*light-dark\((#\w{6}),\s*(#\w{6})\)/g)].map(([, name, ...both]) => [name, both]));
+  const colors = colorsOf(/:root\s*\{[^}]*\}/), screen = colorsOf(/\.screen[^{]*\{[^}]*\}/);
   for (const [front, back] of [['ink', 'paper'], ['soft', 'paper'], ['ink', 'field'], ['soft', 'field'], ['paper', 'ink'], ['paper', 'soft'], ['mark', 'field']]) {
     for (const i of [0, 1]) {
       const ratio = contrast(colors[front][i], colors[back][i]);
@@ -72,7 +128,7 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
   }
   // Words on a capture of the screen. A color that draws only marks or bars may be fainter.
   const rules = home.match(/\.t\d+\{[^}]+\}/g) ?? [];
-  const worded = new Set([...home.matchAll(/<span class="?(t\d+)"?>([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
+  const worded = new Set([...home.matchAll(/<i class=(t\d+)>([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
   assert.ok(worded.size > 0);
   for (const [, name, rule] of ['.t{}', ...rules].map((one) => /\.(t\d*)\{(.*)\}/.exec(one))) {
     if (name !== 't' && !worded.has(name)) continue;
@@ -88,13 +144,14 @@ test('every page is complete without JavaScript', () => {
   for (const [path, made] of html) {
     for (const [, , inside] of body(made).matchAll(/<(\w+)\b[^>]*\shidden(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)) assert.equal(text(inside).trim(), '', `${path} hides text until a script runs`);
   }
-  assert.match(css, /@media \(scripting: none\) \{ \[data-copy\] \{ display: none; \} \}/);
+  assert.match(css, /@media\s*\(scripting:\s*none\)\s*\{\s*\[data-copy\]\s*\{\s*display:\s*none;?\s*\}\s*\}/);
 });
 
 test('the mission answer leads to the source build and the unread result check', () => {
   assert.match(home, /href="\/docs#mission-checks">require a Vapor Field check/);
   const docs = html.get('/docs');
   assert.match(docs, /id="mission-checks"/);
+  assert.match(docs, /href="\/field#replay"/);
   assert.match(text(docs), /0\.8\.7 download lacks these commands/);
   assert.match(text(docs), /outside an agent session/);
   assert.match(text(docs), /Run vapor mission create in the repository/);
@@ -227,6 +284,21 @@ test('the tour links to each capture and from there to the matching manual secti
   }
 });
 
+test('the Mac tour keeps both views of every capture available without scripts', () => {
+  const doc = parse(home);
+  const toggles = elements(doc, 'input').filter(item => attr(item, 'name') === 'mac-view');
+  assert.deepEqual(toggles.map(item => attr(item, 'value')), ['window', 'menu']);
+  assert.ok(elements(doc, 'a').some(item => attr(item, 'href')?.endsWith('/docs/mac-app.md#build-and-install')));
+  for (const step of steps) {
+    const [figure] = elements(step, 'figure');
+    const [scene] = elements(figure, 'div');
+    const [system, panel] = scene.childNodes.filter(el => el.tagName === 'div');
+    assert.equal(elements(system, 'time').length, 1);
+    assert.equal(elements(panel, 'pre').length, 2);
+    assert.ok(contents(panel).includes('Vapor'));
+  }
+});
+
 test('Docs and Browser name both ways to finish a Browser request', () => {
   for (const path of ['/docs', '/browser']) {
     const main = elements(parse(html.get(path)), 'main')[0];
@@ -236,7 +308,7 @@ test('Docs and Browser name both ways to finish a Browser request', () => {
 });
 
 test('manuals link to every main section with scripts off and in Markdown', async () => {
-  for (const path of ['/docs', '/docs/mac-app', '/docs/session-layout']) {
+  for (const path of ['/docs', '/docs/mac-app', '/docs/session-layout', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) {
     const main = elements(parse(html.get(path)), 'main')[0];
     const contents = elements(main, 'nav').find(node => attr(node, 'class') === 'contents');
     assert.ok(contents, path);

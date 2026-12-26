@@ -93,6 +93,7 @@ const IN_USE: Record<string, string> = {
   "/vision.json": "410",
   "/vocab": "410",
   ...Object.fromEntries(`/ /docs /docs/mac-app /docs/session-layout /docs/session-layout.md /pricing /privacy /browser /account /device /auth/verify /spaces/
+    /field /field.md /trail /trail.md /docs/git-worktrees-for-coding-agents /docs/git-worktrees-for-coding-agents.md
     /api/update/check /api/health /api/device/start /api/devices /api/billing/status /api/relay/agent/ws /api/native/spaces
     /api/account /api/trail/badge.svg /api/agents-md/badge.svg /t/batch /t/config /models/terminal-bench.json
     /news /news/ /news.json /news.md /news/rss.xml /news/feed.xml
@@ -121,7 +122,7 @@ describe("old addresses", () => {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 68, redirect: 63, gone: 255 });
+    assert.deepEqual(pages, { keep: 69, redirect: 63, gone: 254 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {

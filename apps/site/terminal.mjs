@@ -51,8 +51,8 @@ export function terminals(screens) {
       }
       const css = rules.join(';');
       if (css && !names.has(css)) names.set(css, `t${names.size}`);
-      // The generated class is always t followed by digits. Omit quotes on these frequent runs.
-      const paint = part => css && part ? `<span class=${names.get(css)}>${escape(part)}</span>` : escape(part);
+      // Keep a span per row. The shorter tag saves six bytes per color run across both widths.
+      const paint = part => css && part ? `<i class=${names.get(css)}>${escape(part)}</i>` : escape(part);
       text.split('\n').forEach((chunk, line) => {
         if (line) {
           lines.push(['', '']);
