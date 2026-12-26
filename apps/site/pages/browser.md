@@ -30,7 +30,9 @@ tab=$(vapor-browser open https://example.com --ephemeral |
 
 Look for **Example Domain** in the window on your Mac. Choose **Return to agent** to finish the command. This page needs no sign-in.
 
-When a session in Vapor needs a step in Browser, choose **Open browser** under **Needs you** on that Mac. The request stays there until you finish or cancel.
+When a session in Vapor needs a step in Browser, choose **Open browser** under [Needs you](/docs#answers). This brings the window forward on the Mac running Browser, even when you’re reading Vapor through Rex on another device. The request stays until you finish or cancel.
+
+With two requests open, check the profile and site at the bottom of the window before typing. For a sign-in, choose **Return to agent** when you’re done. If the agent asks which part of a page you mean, click the element, review the selection, and choose **Send selection**. Press Esc to cancel.
 
 ## Share a sign-in {#profile}
 

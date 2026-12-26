@@ -29,7 +29,28 @@ async function load(name) {
   if (!top) throw new Error(`${name} needs path, title, and description between two lines of ---`);
   const page = Object.fromEntries(top[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   const markdown = text.slice(top[0].length);
-  return [{ ...page, listed: page.listed !== 'false', markdown, body: reader.parse(markdown) }];
+  const body = reader.parse(markdown);
+  const manual = ['/docs', '/docs/mac-app', '/browser'].includes(page.path);
+  return [{ ...page, listed: page.listed !== 'false', markdown, ...(manual ? guide(body, page.path) : { body }) }];
+}
+
+// One heading supplies the link, its label, and the destination. Without
+// scripts, the list stays between the introduction and the first step.
+function guide(body, path) {
+  const sections = [...body.matchAll(/<h2 id="([^"]+)">(.+?)<\/h2>/g)];
+  if (!sections.length) return { body };
+  const intro = body.slice(0, sections[0].index);
+  const headings = sections.map(([, id, title]) => ({ id, label: plain(title).trim() }));
+  const links = headings.map(({ id, label }) => `<a href="#${id}">${escape(label)}</a>`);
+  return {
+    full: true, script: '/contents.js',
+    index: headings.map(({ id, label }) => `- [${label}](${SITE}${path}#${id})`).join('\n'),
+    body: `<div class="page manual">
+<div class="prose intro">${intro}</div>
+<nav class="contents" aria-label="On this page">${links.join('\n')}</nav>
+<div class="prose chapters">${body.slice(sections[0].index)}</div>
+</div>`,
+  };
 }
 
 /** The text of HTML that this site wrote, without its `tags`. A `<` in our text is always `&lt;`, so one that is left over comes from a broken tag. */
@@ -41,8 +62,11 @@ export function plain(html, tags = /<button\b[\s\S]*?<\/button>|<[^>]+>/) {
 }
 
 /** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and the middle one of its screens. */
-export function words({ title, markdown, body }) {
-  if (markdown) return markdown.replace(/ ?<(a|span) id="[^"]*"><\/\1>| \{#[\w-]+\}$/gm, '').trim();
+export function words({ title, markdown, body, index }) {
+  if (markdown) {
+    const text = markdown.replace(/ ?<(a|span) id="[^"]*"><\/\1>| \{#[\w-]+\}$/gm, '').trim();
+    return index ? text.replace(/^## /m, () => `${index}\n\n## `) : text;
+  }
   const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|small|large)\b/.test(has));
   const lines = found.map(([, tag, , html]) => {
     if (tag === 'pre') return '```\n' + plain(html).replace(/^\s*\n|\s+$/g, '') + '\n```';
