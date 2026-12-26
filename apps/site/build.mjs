@@ -2,6 +2,7 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { transform } from 'esbuild';
 import { marked } from 'marked';
 import { code, escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
@@ -101,9 +102,17 @@ export async function build(out = join(here, 'dist')) {
   await writeFile(join(out, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 84"><rect x="8" y="8" width="84" height="84" rx="20" fill="#141414"/><path fill="#f2f0ec" d="${MARK}"/></svg>\n`);
   await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
 
+  // Keep both device previews in the initial HTML, within the first-visit budget.
+  for (const name of ['ripple/ripple.js', 'story.js', 'session-rows.js']) {
+    const file = join(out, name);
+    const script = await transform(await readFile(file, 'utf8'), { minify: true, format: 'esm', charset: 'utf8' });
+    await writeFile(file, script.code);
+  }
+
   const html = new Map();
   for (const page of pages) {
-    const text = layout(page); html.set(page.path, text);
+    const styles = page.path === '/' ? (await transform(page.styles, { loader: 'css', minifyWhitespace: true })).code : page.styles;
+    const text = layout({ ...page, styles }); html.set(page.path, text);
     const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);

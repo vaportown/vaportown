@@ -22,7 +22,7 @@ const CARD = `
 .head { height: 104px; }
 .brand { font-size: 28px; gap: 14px; }
 .brand svg { height: 34px; }
-nav, .tour, .open .get, .open .sub, .caption, .step:not(#request), .summary, .foot { display: none; }
+nav, .tour, .pair, .open .get, .open .sub, .caption, .step:not(#request), .summary, .foot { display: none; }
 .open .two { display: block; }
 .open { margin-top: -104px; padding: 110px 0 32px; }
 .open h1 { font-size: 68px; margin: 0; }

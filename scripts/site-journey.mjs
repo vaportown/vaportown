@@ -67,12 +67,44 @@ const journeys = {
 
   async "copies each install command on a phone"() {
     const vapor = '(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)';
-    for (const [path, command] of [["/", vapor], ["/docs", vapor], ["/browser", "brew install --cask vaportown/tap/vapor-browser"]]) {
+    for (const [path, command] of [["/", "curl -fsS https://vapor.town/setup | sh"], ["/docs", vapor], ["/browser", "brew install --cask vaportown/tap/vapor-browser"]]) {
       const page = await open(path, { permissions: ["clipboard-read", "clipboard-write"] });
       await page.locator("[data-copy]").first().click();
       await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
     }
+  },
+
+  async "switches between the same request on iPhone and Mac without losing the page"() {
+    const page = await open("/");
+    const pair = page.locator(".devices");
+    const nav = page.locator(".pair nav");
+    const mac = nav.getByRole("link", { name: "Mac" });
+    const phone = nav.getByRole("link", { name: "iPhone" });
+    const command = page.locator("#install code");
+    const lines = () => command.evaluate(el => el.clientHeight / parseFloat(getComputedStyle(el).lineHeight));
+    assert.equal(await lines(), 1);
+    const top = await page.evaluate(() => scrollY);
+    await mac.press("Enter");
+    await nav.locator('a[href="#mac"][aria-current]').waitFor();
+    assert.ok(await pair.evaluate(el => Math.abs(el.scrollLeft - el.lastElementChild.offsetLeft) < 2));
+    assert.equal(await page.evaluate(() => scrollY), top);
+    await phone.click();
+    await nav.locator('a[href="#iphone"][aria-current]').waitFor();
+    assert.equal(await pair.evaluate(el => el.scrollLeft), 0);
+    await page.setViewportSize({ width: 320, height: 640 });
+    assert.ok(await lines() <= 2);
+    for (const code of await page.locator(".get code").all()) {
+      assert.ok(await code.evaluate(el => el.scrollWidth <= el.clientWidth));
+    }
+    await page.setViewportSize({ width: 1366, height: 860 });
+    assert.ok(await nav.isHidden());
+    assert.ok(await pair.evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.equal(await lines(), 1);
+    const plain = await open("/", { javaScriptEnabled: false });
+    await plain.locator('.pair a[href="#mac"]').click();
+    await plain.waitForFunction(() => document.querySelector(".devices").scrollLeft > 0);
+    assert.equal(await plain.locator("[data-copy]:visible").count(), 0);
   },
 
   // [screen.tap] [screen.person-only] The example previews and applies only to this page.

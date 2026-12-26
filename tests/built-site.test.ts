@@ -199,6 +199,9 @@ it("keeps a file that never changes for a year, and one that changes under its n
 });
 
 it("sends the installer, the Mac app, and the health check to the programs that ask for them", async () => {
+  const setup = await both("/setup");
+  assert.equal(setup.status, 200);
+  assert.equal(setup.body, read("apps/site/public/setup"));
   assert.equal((await both("/install.sh")).headers.get("location"), "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh");
   assert.match((await both("/download/mac.dmg")).headers.get("location")!, /^https:\/\/github\.com\/vaportown\/vapor-mac\/releases\/download\//);
   const health = await (await ask("/api/health")).json() as Record<string, unknown>;
