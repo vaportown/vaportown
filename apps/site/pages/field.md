@@ -86,6 +86,8 @@ Field stores records in a local SQLite database. Separate clones and computers h
 
 Use a [decision record in Git](https://adr.github.io/) for a rule that should go through review and travel with the code.
 
+If you want Claude Code to check a lock before editing, see [agent-sync](https://github.com/denfry/agent-sync#example-three-agents). In two linked worktrees, the [0.5.1 CLI](https://pypi.org/project/claude-agent-sync/) refused a second lock on `src/upload.rs`. We sent its hook a simulated edit from Ben. The hook rejected it while Ada held the lock and allowed it after Ben took over.
+
 If you want a discussion and a queue, [Vercel Board](https://vercel.com/blog/introducing-vercel-board) also runs [locally with SQLite](https://github.com/vercel/board/blob/main/packages/board/docs/01-board/10-local.md). Its claims follow individual assignments.
 
 We tried the same handoff with the [Board 0.88.0 SDK](https://www.npmjs.com/package/@vercel/board/v/0.88.0). A second agent couldn’t claim the same assignment. Both agents could claim separate assignments labeled `src/upload.rs`. In Field, the second reservation for that path fails even when the agents use different topics.
