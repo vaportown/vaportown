@@ -183,6 +183,14 @@ ${capacity.map(([id]) => `.limits:has([value="${id}"]:checked) [data-room="${id}
   .get code::before { content: none; }
 }
 @media (max-width: 760px) { .open { padding: 94px 0 24px; } }
+@media (max-width: 389px) {
+  .head { width: calc(100% - 24px); }
+  .head nav a:last-child { padding-inline: 8px; }
+}
+@media (max-width: 359px) {
+  .brand { min-width: 44px; justify-content: center; }
+  .brand span { display: none; }
+}
 @media (max-width: 339px) {
   .foot nav { column-gap: 12px; }
 }

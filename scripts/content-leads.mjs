@@ -61,7 +61,7 @@ export function scopeOf(doc) {
 // cues for claims that lack a number, such as a default or a trial condition.
 const cues = {
   removal: /\b(?:rm\s+(?:--recursive\b|-[a-zA-Z]*[rR][a-zA-Z]*\b)|(?:brew|npm|vapor daemon)\s+uninstall\b)/,
-  access: /\b(?:free trial|trial eligibility|grace period|renewal payment|cancel during the trial|paid subscription|requires? Vapor Pro|reblog? automatically)\b/i,
+  access: /\b(?:free trial|trial eligibility|grace period|renewal payment|cancel during the trial|paid subscription|requires? Vapor Pro|renews? automatically)\b/i,
   privacy: /(?:\b(?:VAPOR_TELEMETRY_DISABLED|DO_NOT_TRACK|(?:stores?|retains?|deletes?|collects?|sends?) (?:your |no |the )?(?:prompts?|transcripts?|usage data)|telemetry.*(?:default|disable|turn off)|opt[- ](?:in|out).{0,35}telemetry)|--include-text)\b/i,
   command: /\b(?:vapor(?:-browser)? --[a-z-]+|trail (?:forecast|baseline|badge|list|turns|--version)|vlint (?:map|walk|doctor)|cumulus (?:record|chunks|candidates|--version))\b/,
   fuel: /\b(?:one|[\d,]+) (?:micro)?fuel (?:=|is\b|represents\b)/i,

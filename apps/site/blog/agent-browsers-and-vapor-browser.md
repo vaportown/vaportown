@@ -26,7 +26,7 @@ Work and Visitor are example profile names. Use a fresh profile for Visitor. Bef
 
 When the first agent needs a sign-in, take over the tab. Check the site and profile in the window, sign in yourself, and choose **Return to agent**. Cancel the request if the agent opened the wrong environment.
 
-You can rehearse that exchange on [a page that needs no sign-in](/browser#example). Check that the agent waits while you have the tab and reports the page title after you return it.
+You can rehearse that exchange on [a page that needs no sign-in](/browser#guide). Check that the agent waits while you have the tab and reports the heading “Example Domain” after you return it.
 
 ## One more thing the agents share {#where-vapor-browser-stops}
 

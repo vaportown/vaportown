@@ -18,7 +18,7 @@ The second call has usage data. The price catalog has no matching rate. The unch
 
 ## Rebuild the priced part {#pricing-in-cents}
 
-One fuel is one US cent at the model’s reference API price. The sample uses 1,000 fresh input tokens and 100 output tokens. The [rates in Trail 0.6.17](https://github.com/vaportown/vapor-trail/tree/v0.6.17#readme) give these amounts for the sample model.
+One fuel is one US cent at the model’s reference API price. The sample sends 1,000 fresh input tokens to `claude-sonnet-4-6` and receives 100 output tokens. [Trail 0.6.17](https://github.com/vaportown/vapor-trail/blob/v0.6.17/data/rates.json#L95-L100) prices them at $3 and $15 per million tokens, respectively.
 
 ```text
 Input     1,000 × $3  / 1,000,000

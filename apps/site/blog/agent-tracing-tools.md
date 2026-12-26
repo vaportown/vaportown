@@ -4,9 +4,9 @@ Tracing
 
 Two eight-second commands look identical in a timing report. Open a sample transcript and use request IDs to find the failed attempt.
 
-The last line of the session says the search test passed. Your service logged a timeout. Before you file a bug against the test runner, open the [sample transcript](/examples/search-retry.jsonl) and look for **r18**.
+The last line of the session says the second search request succeeded. Your service logged a timeout. Before you file a bug against the test runner, open the [sample transcript](/examples/search-retry.jsonl) and look for **r18**.
 
-That request succeeded. An earlier result in the same file tells a different story. Search for **r17**.
+The service log and the agent can both be right. Search the same file for **r17**.
 
 ## Read both sides of a tool call {#local}
 

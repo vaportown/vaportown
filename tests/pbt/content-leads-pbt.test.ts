@@ -121,6 +121,12 @@ it("leads with a release, keeps missed procedures and defaults, and sends naviga
   assert.ok(report.groups.slice(-2).every(group => group.priority === "low"));
 });
 
+it("flags automatic renewal even when a plan has no other pricing signal", () => {
+  const { groups } = collectLeads([row("pricing.md", 1, "Your plan renews automatically.", [])]);
+  assert.equal(groups.length, 1);
+  assert.ok(groups[0].signals.includes("access"));
+});
+
 it("does not fill every early slot with copies of one kind of change", () => {
   const rows = Array.from({ length: 30 }, (_, i) => row("app.md", i + 1, "Release 1.2." + i, ["version"]));
   rows.push(row("pricing.md", 31, "Your free trial requires a card", []));

@@ -18,7 +18,6 @@ export const SITE_SURFACES = [
   "marketing",
   "docs",
   "blog",
-  "blog",
   "tools",
   "forum",
   "lab",
@@ -71,7 +70,6 @@ export function surfaceForPath(pathname: string): SiteSurface {
   if (path === "/404") return "error_page";
   if (path === "/other") return "other";
   if (path === "/music" || path.startsWith("/music/")) return "music";
-  if (path === "/blog" || path.startsWith("/blog/")) return "blog";
   if (path === "/blog" || path.startsWith("/blog/")) return "blog";
   if (path === "/forum" || path.startsWith("/forum/")) return "forum";
   if (path === "/lab" || path.startsWith("/lab/")) return "lab";

@@ -2970,6 +2970,22 @@
       "before": "if !discard_handoff_id.is_empty() {",
       "after": "if discard_handoff_id.is_empty() {",
       "expect": []
+    },
+    "blog.trail-fuel": {
+      "path": "apps/site/blog/measuring-ai-subscription-subsidies.md",
+      "before": "One fuel is one US cent at the model’s reference API price.",
+      "after": "One fuel is one US dollar at the model’s reference API price.",
+      "expect": [
+        "site.trail-coverage"
+      ],
+      "kind": "document"
+    },
+    "blog.trail-control": {
+      "path": "apps/site/blog/measuring-ai-subscription-subsidies.md",
+      "before": "A coding agent investigates a failed upload.",
+      "after": "An agent investigates a failed upload.",
+      "expect": [],
+      "kind": "document"
     }
   }
 }

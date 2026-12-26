@@ -133,7 +133,9 @@ const journeys = {
   },
 
   async "downloads Browser and copies a request for the agent on a phone"() {
-    const page = await open("/browser", { permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
+    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Browser", exact: true }).click();
+    assert.equal(new URL(page.url()).pathname, "/browser");
     const download = page.getByRole("link", { name: "Download for Mac" });
     await download.click({ trial: true });
     assert.match(await download.getAttribute("href"), /-macos\.zip$/);

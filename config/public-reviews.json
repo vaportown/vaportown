@@ -194,7 +194,7 @@
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Vapor 0.8.7 with Trail 0.6.17. In a disposable Claude exchange I ran sync, list, show, and fuel --exchange. For 1,000 fresh input tokens and 100 output tokens on claude-sonnet-4-6 the December 13 catalog returned 0.45 fuel for one of one calls. Adding an unknown model on the same exchange returned 0.45 for one of two. Compared the Trail example and the blog arithmetic in HTML and Markdown. Both distinguish subscription usage. Mission help confirms one cent per fuel and a seven-day limit, so 500 fuel measures $5 of work at these rates.",
-    "fingerprint": "ab380e5bc5abb4e4816a5d9038961835087453975860e014b23a8e326b605e23"
+    "evidence": "Vapor 0.8.7 with Trail 0.6.17. In a disposable Claude exchange I ran sync, list, show, and fuel --exchange. For 1,000 fresh input tokens and 100 output tokens on claude-sonnet-4-6 the December 13 catalog returned 0.45 fuel for one of one calls. Adding an unknown model on the same exchange returned 0.45 for one of two. Compared the Trail example, the tagged rates.json lines 95 to 100, and the blog arithmetic in HTML and Markdown. Both distinguish subscription usage. Mission help confirms one cent per fuel and a seven-day limit, so 500 fuel measures $5 of work at these rates.",
+    "fingerprint": "1cff0412eb01ada752a4c8f91685309eb3525aac08afff0eed6f1c4b50649b69"
   }
 }
