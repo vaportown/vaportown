@@ -166,7 +166,7 @@ function pageFile(pathname: string): string {
 function markdownCopy(pathname: string): string | null {
   const clean = trimSlashes(pathname);
   if (NEWS_PATH.test(clean)) return clean + ".md";
-  return /^\/(docs(\/(mac-app|session-layout))?|privacy|browser)$/.test(clean) ? clean + ".md" : null;
+  return /^\/(docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents))?|field|trail|privacy|browser)$/.test(clean) ? clean + ".md" : null;
 }
 
 /** The lowercase address of a page that someone typed with capital letters. */

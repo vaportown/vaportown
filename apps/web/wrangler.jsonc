@@ -11,6 +11,8 @@
     "run_worker_first": [
       "/",
       "/docs",
+      "/field",
+      "/trail",
       "/pricing",
       "/privacy",
       "/browser",

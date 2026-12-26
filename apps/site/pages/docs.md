@@ -2,11 +2,11 @@
 path: /docs
 title: Docs
 description: Install Vapor, start coding agents from one screen in Rex, answer them, find their work again, and see how much of each subscription is left.
-styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
+styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose p code { white-space: normal; overflow-wrap: anywhere; } .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # Docs
 
-Vapor is one screen in [Rex](https://www.superlogical.com/rex), a terminal. Type what you want done, and a coding agent starts in its own pane. From the same screen you answer agents, find their work again, and see how much of each subscription is left.
+Type what you want done in Vapor. A coding agent starts in its own pane in [Rex](https://www.superlogical.com/rex), a terminal. That conversation is a **session**. Return to Vapor to answer the agent, find an earlier session, or see how much of each subscription is left.
 
 ## Install {#install}
 
@@ -188,9 +188,19 @@ vapor land --no-merge
 
 Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or an Enterprise host, [choose the pull request by its full URL](https://github.com/vaportown/vapor/blob/v0.8.7/docs/landing.md).
 
+## Decisions in Vapor Field {#field}
+
+When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. With a [source build](/field#vapor), look up the file in your session.
+
+```sh
+vapor field find --file src/upload.rs
+```
+
+The same project can share decisions across [Git worktrees](/docs/git-worktrees-for-coding-agents). To use the board without starting Vapor, [build Field on its own](/field#install).
+
 ## Missions {#missions}
 
-A mission is work that goes on until you stop it. Write the brief, name `@mission`, and press Enter:
+Use a session to ask an agent to fix a failing test. Use a **mission** to keep the tests passing over time. Write the brief, add `@mission`, and press Enter.
 
 ```text
 @mission keep the tests green
@@ -206,7 +216,11 @@ If you close the chat’s pane, Vapor archives the mission a minute later. If yo
 
 Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts it to sleep, and the work waits until you open it.
 
-## Usage <a id="trail"></a> {#usage}
+### Set a mission limit {#mission-limit}
+
+A mission starts without a fuel limit. You can give it one in its chat. For example, ask it to stay within 500 [fuel](/trail#fuel) over seven days. That measures $5 of work at reference API prices. At the limit, workers finish their turn. New work waits until enough usage leaves the seven-day window or you raise the limit. Only you can raise it.
+
+## Usage {#usage}
 
 See [how a session switches logins](#limits) when a subscription runs out.
 
@@ -223,12 +237,16 @@ Each login has a row: three letters of its address, what is left, how long that 
 
 While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 
-The [complete release](#install) includes Vapor Trail. To see what your sessions would cost at API prices, run these commands with that copy of Vapor. The Homebrew formula omits the Trail helper.
+## Fuel in Vapor Trail {#trail}
+
+To see what a session used, read its trail. [Vapor Trail](/trail) indexes exchanges on your computer and prices the model calls it can measure. Use the [complete release](#install) for these commands. The Homebrew formula omits the Trail helper.
 
 ```sh
 vapor trail sync
 vapor trail fuel
 ```
+
+One [fuel](/trail#fuel) is one US cent at the reference API price. Check how many calls have a price. If the report prices one of two calls, the total covers that one call. For the time left before your login runs out, use [Usage](#usage).
 
 ## What Vapor does by itself {#automatic}
 

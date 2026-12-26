@@ -178,5 +178,18 @@
   "music.comparison": [
     "music/index.html",
     "music/docs/index.html"
+  ],
+  "site.field-history": [
+    "field.html",
+    "field.md",
+    "docs.html",
+    "docs/git-worktrees-for-coding-agents.html",
+    "llms-full.txt"
+  ],
+  "site.trail-coverage": [
+    "trail.html",
+    "trail.md",
+    "docs.html",
+    "llms-full.txt"
   ]
 }
