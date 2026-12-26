@@ -102,12 +102,14 @@ test('each related guide follows its example and setup comes first', () => {
 
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
-  assert.match(page, /href="#install">Build</);
+  assert.match(page, /href="#install">Install</);
+  assert.ok(page.includes('v0.8.10/docs/field.md#use-field-on-its-own'));
+  assert.ok(page.includes('outside a Vapor session'));
   assert.ok(page.includes('https://github.com/vaportown/vapor/releases/tag/v0.8.10'));
   for (const path of ['/docs', '/field', '/docs/field']) {
     const source = await file(path.slice(1) + '.md');
     assert.ok(source.includes('Vapor 0.8.10') && source.includes('vapor field find --file src/upload.rs'), path);
-    assert.ok(source.includes('vapor-field') || source.includes('build Field on its own'), path);
+    assert.ok(source.includes('vapor-field'), path);
   }
   const parsed = parse(page);
   assert.equal(elements(parsed, 'fieldset').length, 0);
@@ -564,6 +566,12 @@ test('each product guide publishes its setup request as copyable text and as Mar
     const request = contents(elements(prompts[0], 'code')[0]);
     assert.equal(contents(elements(prompts[0], 'button')[0]), 'Copy prompt');
     assert.ok(request.length > 50 && !request.includes('Copy prompt'));
+    if (path === '/docs/field') {
+      assert.match(request, /^If you are in a Vapor session,[\s\S]*?stop\./);
+      assert.ok(request.indexOf('stop.') < request.indexOf('vapor-field find'));
+      assert.ok(request.includes('outside Git'));
+      assert.ok(!request.includes('vapor field '));
+    }
     for (const name of [path.slice(1) + '.md', 'llms-full.txt']) {
       assert.ok((await file(name)).includes(request), name + ' should carry the request from ' + path);
     }

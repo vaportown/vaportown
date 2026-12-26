@@ -10,17 +10,17 @@ Coordinate coding agents across Git worktrees on one computer. Look up a file to
 
 Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the previous attempt holds the lock. Ada then replaces the old retry rule with decision #4.
 
-[Build from source](#install) [Field guide](/docs/field)
+[Install Field](#install) [Field guide](/docs/field)
 
 ## Try it in two terminals {#install}
 
-[Ask your agent](/docs/field#ask-your-agent) to try the board in a temporary folder.
+For this example, open two terminals **outside a Vapor session** in a new temporary folder outside Git. You can also [ask your agent](/docs/field#ask-your-agent) to try it.
 
 [Vapor 0.8.10](https://github.com/vaportown/vapor/releases/tag/v0.8.10) includes [`vapor field`](#vapor). Use that command with the matching Vapor service. In a session, it records the session ID.
 
-For this two-terminal example, build the standalone `vapor-field` command from source. It accepts `--as` to label each writer. You don’t need Rex, a running service, or a login.
+[Download and verify the standalone command](https://github.com/vaportown/vapor/blob/v0.8.10/docs/field.md#use-field-on-its-own) from that release. Choose the `vapor-field-` archive for your computer. The command accepts `--as` to label each writer. You don’t need Rex, a running service, or a login.
 
-From a checkout of the [Vapor source](https://github.com/vaportown/vapor), use stable Rust and a C compiler. On GNU/Linux, install pkg-config and the SQLite development headers too.
+To build it yourself, use stable Rust and a C compiler in a checkout of the [Vapor source](https://github.com/vaportown/vapor). On GNU/Linux, install pkg-config and the SQLite development headers too.
 
 ```sh
 cargo install --locked --path crates/vapor-field

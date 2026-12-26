@@ -216,7 +216,7 @@ When two agents touch the same file, [Vapor Field](/field) shows who reserved it
 vapor field find --file src/upload.rs
 ```
 
-The same project can share decisions across [Git worktrees](/docs/git-worktrees-for-coding-agents). To use the board without starting Vapor, [build Field on its own](/field#install).
+The same project can share decisions across [Git worktrees](/docs/git-worktrees-for-coding-agents). To use the board without starting Vapor, [install `vapor-field`](/field#install) in a terminal outside Vapor.
 
 ## Missions {#missions}
 
