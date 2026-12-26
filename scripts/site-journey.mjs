@@ -68,6 +68,7 @@ const journeys = {
   async "follows an upload decision to its cost and a mission limit"() {
     for (const javaScriptEnabled of [true, false]) {
       const page = await open("/", { javaScriptEnabled });
+      await page.locator('.tour a[href="#chapters"]').click();
       await page.getByRole("link", { name: "Share decisions", exact: true }).click();
       await heading(page, "Vapor Field");
       const sample = page.locator(".sample:visible");
@@ -174,7 +175,7 @@ const journeys = {
     });
     const windowView = page.getByRole("radio", { name: "Window" });
     const menu = page.getByRole("radio", { name: "Menu bar" });
-    const stage = page.locator(".stage");
+    const stage = page.locator(".step:visible");
     await stage.locator(".screen:not(.small)").waitFor();
     const draft = "Fix the flaky upload test";
     assert.ok((await stage.locator(".screen:visible").textContent()).includes(draft));
@@ -184,17 +185,16 @@ const journeys = {
     assert.ok((await stage.locator(".small:visible").textContent()).includes(draft));
     await page.locator('.tour [href="#request"]').click();
     await stage.getByText("Needs you · 4", { exact: true }).waitFor();
-    assert.ok(await page.locator('.step [hidden="until-found"]').evaluateAll(scenes =>
-      scenes.length > 0 && scenes.every(scene => scene.offsetHeight === 0)));
+    assert.equal(await stage.getAttribute("id"), "request");
+    assert.equal(await page.locator(".tour a[aria-current]").getAttribute("href"), "#request");
     assert.equal(await stage.locator(".system b").textContent(), "4");
     assert.ok((await stage.locator(".small:visible").textContent()).includes("Allow once"));
     await windowView.press("Space");
-    await page.waitForFunction(() => document.querySelector(".stage .screen:not(.small)")
-      .isEqualNode(document.querySelector("#request .screen:not(.small)")));
+    assert.ok((await stage.locator(".screen:visible").textContent()).includes("Allow once"));
     assert.ok(await stage.locator(".system").isHidden());
     assert.equal(new URL(page.url()).hash, "#request");
     await page.setViewportSize({ width: 390, height: 844 });
-    await stage.waitFor({ state: "detached" });
+    assert.equal(await stage.getAttribute("id"), "request");
     await page.locator(".views label").last().click();
     assert.ok(await page.locator("#request .system").isVisible());
     const plain = await open("/#request", { javaScriptEnabled: false });
@@ -225,63 +225,68 @@ const journeys = {
     await page.locator(".vn-mast").waitFor();
   },
 
-  // [screen.tap] [screen.person-only] The example previews and applies only to this page.
-  async "tries a session layout, cancels it, and restores the sample"() {
-    const page = await open("/#session-rows", { viewport: { width: 320, height: 740 } });
-    const form = page.locator("#session-rows form");
-    const details = form.locator(".example-row b");
-    const current = () => details.allTextContents();
-    const apply = form.locator("[type=submit]");
-    await apply.waitFor();
-    assert.deepEqual(await current(), ["Opus", "2/7"]);
-    const number = form.getByRole("radio", { name: "PR number" });
-    await number.check();
-    assert.deepEqual(await current(), ["Opus", "#418"]);
-    const targets = form.getByRole("button", { name: /Inspect session/ });
-    await targets.first().click();
-    assert.equal(await form.locator("output").innerText(), "In use points to sample session s2.");
-    await targets.last().press("Enter");
-    assert.equal(await form.locator("output").innerText(), "Preview points to sample session s2.");
-    assert.deepEqual(await current(), ["Opus", "#418"]);
-    await targets.last().press("Escape");
-    assert.deepEqual(await current(), ["Opus", "Opus"]);
-    assert.ok(await apply.isDisabled());
-    await form.getByRole("radio", { name: "PR checks" }).check();
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await apply.click();
-    assert.deepEqual(await current(), ["2/7", "2/7"]);
-    await number.check();
-    await form.locator("[name=cancel]").click();
-    assert.deepEqual(await current(), ["2/7", "2/7"]);
-    await form.locator("[type=reset]").click();
-    assert.deepEqual(await current(), ["Opus", "2/7"]);
-    assert.equal(new URL(page.url()).search, "");
-    await page.reload();
-    assert.deepEqual(await current(), ["Opus", "2/7"]);
+  // [limit.switch] [limit.other-client] [limit.wait]
+  async "compares switching logins with waiting and visits the Mac examples"() {
+    for (const javaScriptEnabled of [true, false]) {
+      const page = await open("/", { javaScriptEnabled, viewport: { width: 320, height: 740 } });
+      assert.equal(await page.locator("#session-rows:visible").count(), 0);
+      const option = page.locator(".options input");
+      for (const [i, next] of ["Claude B", "Codex", "Waiting"].entries()) {
+        await option.nth(i).check();
+        assert.equal(await page.locator(".result:visible h3").innerText(), "Claude A → " + next);
+      }
+      await option.last().press("ArrowLeft");
+      assert.ok((await page.locator(".result:visible").innerText()).includes("new conversation"));
+      for (const hash of ["usage", "mission", "chapters", "request", "prompt"]) {
+        await page.locator('.tour a[href="#' + hash + '"]').click();
+        assert.equal(await page.locator(".step:visible").getAttribute("id"), hash);
+        assert.equal(await page.locator(".step .screen:visible").count(), 1);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+      await page.goBack();
+      assert.equal(await page.locator(".step:visible").getAttribute("id"), "request");
+    }
   },
 
-  async "resets the selected layout and preview together before applying"() {
-    const page = await open("/#session-rows");
-    const form = page.locator("#session-rows form");
-    const reset = form.getByRole("button", { name: "Reset" });
-    const apply = form.getByRole("button", { name: "Apply to sample" });
-    const rows = form.locator(".example-row b");
-    const starts = [];
-    for (const name of ["PR number", "Default"]) {
-      await form.getByRole("radio", { name }).check();
-      await reset.click();
-      starts.push({
-        selected: await form.locator("input:checked").inputValue(),
-        rows: await rows.allTextContents(),
-        canApply: await apply.isEnabled(),
-        canCancel: await form.locator("[name=cancel]").isEnabled(),
-      });
+  async "searches guide steps and opens the matching command"() {
+    const page = await open("/docs");
+    const input = page.getByRole("searchbox", { name: "Find a section" });
+    for (const [term, id] of [
+      ["iPhone", "remote"], ["GitHub checks", "checks"], ["vapor land", "checks"],
+      ["Ctrl+O", "session-layout"], ["vapor layout", "session-layout"],
+      ["usage limit", "limits"], ["vapor msg", "agents"], ["--until-done", "mission-stop"],
+    ]) {
+      await input.fill(term);
+      assert.equal(await page.locator("#sections a").first().getAttribute("href"), "#" + id, term);
+      await input.press("Enter");
+      await page.waitForURL(origin + "/docs#" + id);
+      assert.equal(await input.inputValue(), "");
+      assert.ok(await page.locator(".chapters #" + id).evaluate(el => el.getBoundingClientRect().top < innerHeight));
     }
-    const start = { selected: "2/7", rows: ["Opus", "2/7"], canApply: true, canCancel: true };
-    assert.deepEqual(starts, [start, start]);
-    await apply.click();
-    assert.deepEqual(await rows.allTextContents(), ["2/7", "2/7"]);
-    assert.ok(await apply.isDisabled());
+  },
+
+  // [screen.widths] [screen.guard] The sample shows a display choice. It can’t modify a session.
+  async "compares the model name with a check count at the four sample widths"() {
+    for (const javaScriptEnabled of [false, true]) {
+      const page = await open("/#session-rows", { javaScriptEnabled, viewport: { width: 320, height: 740 } });
+      await page.locator("#session-rows").click();
+      await page.waitForURL(origin + "/docs/session-layout#width");
+      const sample = page.locator(".row-example");
+      const detail = sample.locator(".sample-row div span:visible");
+      assert.equal(await detail.innerText(), "2/7");
+      const keep = sample.getByLabel("Keep model");
+      await keep.check();
+      assert.equal(await detail.innerText(), "Opus");
+      await sample.getByLabel("80 columns").check();
+      assert.match(await detail.innerText(), /2\/7\s*Opus high/);
+      await sample.getByLabel("92 columns").check();
+      assert.ok((await sample.locator("p:visible").innerText()).includes("too little room"));
+      await page.setViewportSize({ width: 1360, height: 860 });
+      await sample.getByLabel("144 columns").check();
+      assert.equal(await detail.innerText(), "2/7");
+      await keep.uncheck();
+      assert.equal(await detail.innerText(), "2/7");
+    }
   },
 
   async "copies an agent preview and reads it without scripts"() {
@@ -290,10 +295,7 @@ const journeys = {
     await page.locator("pre").filter({ hasText: command }).locator("[data-copy]").click();
     await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
-    const plain = await open("/#session-rows", { javaScriptEnabled: false });
-    assert.equal(await plain.locator("#session-rows button:visible").count(), 0);
-    assert.deepEqual(await plain.locator("#session-rows .example-row b:visible").allTextContents(), ["Opus", "2/7"]);
-    await plain.locator('#session-rows a[href="/docs/session-layout"]').click();
+    const plain = await open("/docs/session-layout", { javaScriptEnabled: false });
     await plain.locator(".contents a[href='#agents']").click();
     assert.equal(new URL(plain.url()).hash, "#agents");
     assert.ok((await plain.locator("main").innerText()).includes(command));

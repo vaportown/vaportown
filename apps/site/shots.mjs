@@ -22,7 +22,7 @@ const CARD = `
 .head { height: 104px; }
 .brand { font-size: 28px; gap: 14px; }
 .brand svg { height: 34px; }
-nav, .tour, .mac-tools, .pair, .open .get, .open .sub, .caption, .step:not(#request), .summary, .foot { display: none; }
+nav, .tour, .mac-tools, .pair, .open .get, .open .sub, .caption, .step:not(#request), .context, .limits, .foot { display: none; }
 .open .two { display: block; }
 .open { margin-top: -104px; padding: 110px 0 32px; }
 .open h1 { font-size: 68px; margin: 0; }
@@ -52,27 +52,19 @@ async function shot(path, name, { width, ...look }) {
   await page.screenshot({ path: file, fullPage: true }); console.log(file); await page.close();
 }
 
-// A full-page picture shows a sticky window only once. Check the shared
-// request in the viewport, and the complete page with and without scripts.
+// The request opens in the same frame on a direct visit, even without scripts.
 async function storyPreviews() {
   const report = [];
   for (const name of ['small', 'narrow-dark', 'phone', 'plus-dark', 'tablet', 'large-dark', 'plain', 'still']) {
     const { width, ...look } = LOOKS[name];
     const page = await browser.newPage({ viewport: { width, height: 844 }, ...look });
-    await page.goto(site.url);
+    await page.goto(site.url + '/#request');
     await page.evaluate(() => document.fonts.ready);
     await page.locator('#request').evaluate(step => step.scrollIntoView({ block: 'center' }));
-    const pinned = width >= 1180 && !look.reducedMotion && look.javaScriptEnabled !== false;
-    if (pinned) {
-      await page.waitForFunction(() => {
-        const request = document.querySelector('#request .screen:not(.small)');
-        return document.querySelector('.stage .screen:not(.small)')?.isEqualNode(request);
-      }, null, { timeout: 3000 });
-    }
     const result = await page.evaluate(() => {
       const visible = selector => [...document.querySelectorAll(selector)].filter(el => el.clientWidth);
-      const screens = visible('.stage .screen, .step .window > div:not([hidden]) .screen');
-      const overflow = [document.documentElement, ...screens, ...visible('.get code, .layers code, h1')];
+      const screens = visible('.step .window .screen');
+      const overflow = [document.documentElement, ...screens, ...visible('.get code, .limits, h1')];
       const targets = visible('.brand, nav a, .get button');
       return {
         width: innerWidth,
@@ -85,10 +77,9 @@ async function storyPreviews() {
           el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().bottom <= innerHeight),
       };
     });
-    const expected = pinned ? 1 : result.steps;
-    const ok = !result.overflow && result.font >= 12.5 && result.target >= 44 && result.screens === expected && result.request;
+    const ok = !result.overflow && result.font >= 12.5 && result.target >= 44 && result.screens === 1 && result.request;
     report.push({ name, ok, ...result });
-    await page.screenshot({ path: join(out, `story-${name}.png`), fullPage: expected !== 1 });
+    await page.screenshot({ path: join(out, `story-${name}.png`) });
     await page.close();
   }
   console.table(report);
@@ -98,8 +89,9 @@ async function storyPreviews() {
 
 async function card() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
-  await page.goto(site.url, { waitUntil: 'load' });
+  await page.goto(site.url + '/#request', { waitUntil: 'load' });
   await page.addStyleTag({ content: CARD });
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1500);
   const frame = await page.locator('#request .window').boundingBox();

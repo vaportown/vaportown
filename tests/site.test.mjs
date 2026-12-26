@@ -28,9 +28,13 @@ test('every page builds, every link leads somewhere, and every description fits'
   for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
 });
 
-test('the opening links directly to decisions, past usage, and missions', () => {
+test('each related guide follows its example and setup comes first', () => {
   const intro = home.slice(0, home.indexOf('id="install"'));
-  for (const to of ['/field', '/trail', '/docs#missions']) assert.ok(intro.includes(`href="${to}"`), to);
+  for (const [view, to] of [['chapters', '/field'], ['usage', '/trail'], ['mission', '/docs#missions']]) {
+    assert.ok(!intro.includes(`href="${to}"`));
+    const step = steps.find(step => attr(step, 'id') === view);
+    assert.ok(elements(step, 'a').some(a => attr(a, 'href') === to), to);
+  }
   const guide = html.get('/docs');
   for (const id of ['field', 'missions', 'usage', 'trail']) {
     assert.ok(guide.includes(`href="#${id}"`), id);
@@ -298,11 +302,11 @@ test('manuals link to every main section with scripts off and in Markdown', asyn
 });
 
 test('each story step opens with a caption and a named figure before scripts run', () => {
-  assert.deepEqual(steps.map(step => attr(step, 'id')), Object.keys(views));
+  assert.deepEqual(steps.map(step => attr(step, 'id')), ['prompt', 'request', 'chapters', 'usage', 'mission']);
   for (const step of steps) {
     const name = attr(step, 'id');
     const [caption, figure] = step.childNodes.filter(node => node.tagName);
-    assert.ok(contents(elements(caption, 'h2')[0]).trim(), name);
+    assert.ok(contents(elements(caption, 'h3')[0]).trim(), name);
     assert.ok(contents(elements(caption, 'p')[0]).trim(), name);
     assert.equal(figure.tagName, 'figure', name);
     assert.ok(attr(figure, 'aria-label')?.trim(), name);
@@ -392,13 +396,14 @@ test('links the source build preview to its Markdown, sample, and commands', asy
   assert.equal(article.description, pages.find(page => page.path === path).description);
   assert.ok((await file('llms.txt')).includes(article.encoding.contentUrl));
   assert.ok((await file('sitemap.xml')).includes('<loc>' + article.url + '</loc>'));
-  assert.ok(home.includes('href="' + path + '"'));
+  assert.ok(home.includes('id="session-rows" href="' + path + '#width"'));
+  assert.doesNotMatch(home, /class="row-example"|session-rows\.js|Apply to sample/);
   assert.ok((await file('docs.md')).includes(article.encoding.contentUrl));
   const commands = ['vapor layout --help', 'vapor layout preview checks --json', 'vapor layout preview checks --keep-model --json', 'vapor layout preview pull --json', 'vapor layout show --json'];
-  const sample = elements(parse(home), 'section').find(section => attr(section, 'id') === 'session-rows');
+  const sample = elements(parse(guide), 'fieldset').find(section => attr(section, 'id') === 'session-rows');
   for (const page of [source, text(guide), await file('llms-full.txt')]) {
     for (const command of commands) assert.ok(page.includes(command), command);
-    for (const label of ['2/7', '#418', 'Opus']) assert.ok(page.includes(label) && contents(sample).includes(label), label);
+    for (const label of ['2/7', '#418', 'Opus']) assert.ok(page.includes(label), label);
     assert.match(page, /behavior_unchanged/);
     assert.match(page, /tap_session/);
     assert.match(page, /80 × 30[\s|]*2\/7 fits in a gap\. Opus high stays visible\./);
@@ -406,5 +411,9 @@ test('links the source build preview to its Markdown, sample, and commands', asy
     assert.ok(page.includes('--size 60x30 --size 80x30 --size 92x30 --size 144x40'));
     assert.doesNotMatch(page, /\bvapor layout apply\b/);
   }
-  for (const version of [source, contents(sample)]) assert.match(version, /source build/i);
+  assert.match(source, /source build/i);
+  assert.deepEqual(elements(sample, 'input').filter(el => attr(el,'name') === 'columns').map(el => attr(el,'value')), ['60', '80', '92', '144']);
+  assert.match(contents(sample), /Keep model/);
+  assert.match(contents(sample), /Opus high/);
+  assert.match(contents(sample), /2\/7/);
 });
