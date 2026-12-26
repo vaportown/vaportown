@@ -1,6 +1,8 @@
 {
   "version": 1,
   "documents": [
+    "apps/site/pages/*.md",
+    "apps/site/pages/*.mjs",
     "apps/web/src/data/*.ts",
     "apps/web/music/player.html",
     "apps/web/music/landing.html",
@@ -2168,7 +2170,7 @@
         },
         {
           "path": "apps/web/src/worker.ts",
-          "line": "return /^\\/(docs(\\/mac-app)?|privacy|browser|news(\\/[a-z0-9-]+)?)$/.test(clean) ? clean + \".md\" : null;"
+          "line": "return /^\\/(docs(\\/(mac-app|git-worktrees-for-coding-agents))?|field|trail|privacy|browser|news(\\/[a-z0-9-]+)?)$/.test(clean) ? clean + \".md\" : null;"
         },
         {
           "path": "scripts/news.mjs",
@@ -3211,6 +3213,87 @@
         "range of cycles"
       ],
       "maxAgeDays": 90
+    },
+    "site.field-history": {
+      "statement": "The Field example reads one current decision per topic, shows an older decision before the cutoff, and preserves both versions in history. A note cannot replace the decision. Two local agents cannot reserve the same project path at once.",
+      "review": "Run both agents’ commands in an empty project with the Field source build. Repeat one reservation under a different topic in a linked worktree. Try a stale replacement. Compare the current, before, and history results with the rendered page and Markdown. Check the version and availability of the commands.",
+      "sources": [
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "range": {
+            "start": "const file = 'src/upload.rs';",
+            "end": "function field(name, entries, option = '') {"
+          }
+        },
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "range": {
+            "start": "field('Current', [work, choice, note]),",
+            "end": "field('History', [choice, note, work, { ...old, detail: 'ended 10:35' }], ' --history'),"
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];",
+            "end": "assert.match(states[2], /--history/);"
+          }
+        }
+      ],
+      "mentions": [
+        "Only a replacement changes the answer",
+        "The reservation lasts an hour",
+        "another writer replaced the decision",
+        "the second reservation for that path fails",
+        "A second reservation on the file fails",
+        "what the last agent decided"
+      ],
+      "terms": [
+        "vapor-field",
+        "vapor field",
+        "vapor board",
+        "upload.retry"
+      ],
+      "maxAgeDays": 60
+    },
+    "site.trail-coverage": {
+      "statement": "In the Trail 0.6.17 example, a call costs 0.45 fuel at reference API prices. Adding an unpriced call changes the coverage from one of one to one of two while leaving the priced total unchanged. One fuel is one US cent.",
+      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in both views and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example.",
+      "sources": [
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "range": {
+            "start": "// Vapor Trail 0.6.17, bundled models.dev/2026-12-13/standard-text-v1.",
+            "end": "const examples = {"
+          }
+        },
+        {
+          "path": "apps/site/figures/examples.mjs",
+          "line": "options: [receipt(false), receipt(true)],"
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "// spec[trail.fuel.recorded] spec[fuel.price.catalog]",
+            "end": "assert.match(rendered, /Second model\\W*Unpriced/);"
+          }
+        }
+      ],
+      "mentions": [
+        "The total stays at 0.45 fuel",
+        "one US cent at the model",
+        "The second call had usage data",
+        "one US cent at the reference",
+        "500 [fuel]",
+        "That measures $5 of work"
+      ],
+      "terms": [
+        "priced_fuel",
+        "priced_calls",
+        "price coverage",
+        "reference API price"
+      ],
+      "maxAgeDays": 30
     }
   }
 }

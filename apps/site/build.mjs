@@ -3,6 +3,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { marked } from 'marked';
+import { examplePage } from './figures/examples.mjs';
 import { code, escape, layout, MARK, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
@@ -30,8 +31,13 @@ async function load(name) {
   if (!top) throw new Error(`${name} needs path, title, and description between two lines of ---`);
   const page = Object.fromEntries(top[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   const markdown = text.slice(top[0].length);
+  if (page.example) {
+    const demo = examplePage(page, markdown, text => reader.parse(text));
+    const manual = guide(demo.body, { ...page, styles: demo.styles });
+    return [{ ...page, ...manual, listed: page.listed !== 'false', markdown: demo.markdown, body: demo.intro + manual.body }];
+  }
   const body = reader.parse(markdown);
-  const manual = ['/docs', '/docs/mac-app', '/browser'].includes(page.path);
+  const manual = ['/docs', '/docs/mac-app', '/browser', '/docs/git-worktrees-for-coding-agents'].includes(page.path);
   return [{ ...page, listed: page.listed !== 'false', markdown, ...(manual ? guide(body, page) : { body }) }];
 }
 
@@ -63,9 +69,13 @@ export function plain(html, tags = /<button\b[\s\S]*?<\/button>|<[^>]+>/) {
 }
 
 /** The page as text for llms-full.txt. A page written in HTML gives its headings, paragraphs, lists, and commands, and the middle one of its screens. */
-export function words({ title, markdown, body, index }) {
+export function words({ title, markdown, body, index, path = '/' }) {
   if (markdown) {
-    const text = markdown.replace(/ ?<(a|span) id="[^"]*"><\/\1>| \{#[\w-]+\}$/gm, '').trim();
+    // A link needs its page address in the combined file. Keep code verbatim.
+    const text = markdown.split(/(```[\s\S]*?```|`[^`]*`)/).map((part, i) => i % 2 ? part : part
+      .replace(/ ?<(a|span) id="[^"]*"><\/\1>| \{#[\w-]+\}$/gm, '')
+      .replace(/\]\(([#/][^\s)]*)\)/g, (_, link) => '](' + new URL(link, SITE + path).href + ')')
+    ).join('').trim();
     return index ? text.replace(/^## /m, () => `${index}\n\n## `) : text;
   }
   const found = [...body.matchAll(/<(h[1-3]|p|li|pre)\b([^>]*)>([\s\S]*?)<\/\1>/g)].filter(([, , has]) => !/\b(hidden|small|large)\b/.test(has));

@@ -26,11 +26,11 @@ const story = [
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
   { view: 'chapters', link: 'Chapters', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
     time: '10:31', title: 'Read the chapters', // [sessions.chapters]
-    caption: 'Press Right for a <a href="/docs#sessions">summary</a>. The upload retries before the lock clears.',
+    caption: 'Press Right for a <a href="/docs#sessions">summary</a>. The upload retries before the lock clears. <a href="/field">Share the fix in Vapor Field</a> so the next agent knows why it waits.',
     alt: 'Four chapters trace the upload bug from setting up the branch to fixing the race.' },
   { view: 'usage', link: 'Usage', focus: [[[10, 13], [21, 24]], [[1, 11, 'right'], [12, 19, 'left']]],
     time: '11:20', title: 'Check the forecast', // [usage.line] [usage.login]
-    caption: 'At this pace, Claude B will run out on Friday. Its <a href="/docs#usage">weekly limit</a> resets on Monday.',
+    caption: 'At this pace, Claude B will run out on Friday. Its <a href="/docs#usage">weekly limit</a> resets on Monday. To price past work, <a href="/trail#fuel">read fuel in Vapor Trail</a>.',
     alt: 'Claude B has 43% left for the week and 62% left for the five-hour limit.' },
   { view: 'mission', link: 'Missions', focus: [[[3, 10], [16, 20]], [[10, 12, 'left'], [7, 13, 'right'], [20, 20, 'right']]],
     time: '13:40', title: 'Start a mission', // [prompt.names] [missions.list] [missions.recover]
@@ -79,6 +79,11 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .open h1 { font-size: clamp(30px, 4.2cqi, 54px); margin-bottom: 20px; max-width: 21ch; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
+.paths { margin-top: 8px; gap: 0 22px; font-size: 15px; color: var(--ink); }
+.paths a { text-decoration: underline; text-decoration-color: var(--line); }
+.paths a:hover { text-decoration-color: currentColor; }
+@container (max-width: 420px) { .paths { column-gap: 16px; font-size: 14px; } }
+@container (max-width: 360px) { .paths { justify-content: space-between; column-gap: 6px; font-size: 13px; } }
 .get { max-width: 508px; }
 .get pre { align-items: center; gap: 10px; margin: 8px 0; padding: 4px 4px 4px 15px; }
 #install:target pre { border-color: var(--ink); }
@@ -101,7 +106,7 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .bar { display: flex; align-items: center; height: 34px; padding: 0 16px; color: var(--soft); font: 13px/1 var(--mono); }
 .bar span { padding-right: 12px; margin-right: 12px; border-right: 1px solid var(--line); color: var(--ink); }
 .bar time { margin-left: auto; }
-/* Keep selection edges on whole pixels, including at fractional font sizes. */
+/* Round each line to a whole pixel so selection edges line up with the rows. */
 .window, .window .screen { line-height: 1.4; line-height: round(1.4em, 1px); }
 .window .screen { display: block; padding: 14px 16px; border-width: 1px 0 0; border-radius: 0 0 11px 11px; font-size: var(--size); }
 .window .small { display: none; }
@@ -198,7 +203,8 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
-<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in Rex. Answer requests, return to a working pane, and see when your usage resets.</p></div>
+<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in Rex. Answer requests, return to a working pane, and see when your usage resets.</p>
+<nav class="paths" aria-label="Working with agents"><a href="/field">Share decisions</a><a href="/trail">See past usage</a><a href="/docs#missions">Run a mission</a></nav></div>
 <div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> and a coding client on an Apple silicon Mac or a Linux server. <a href="/docs/mac-app">Coming from 0.7?</a></p>
 <div id="install">${install}</div>
 <p class="note">In your project, run the installer’s last command to <a href="/docs#install">start a session</a>. For <a href="/docs#opencode">OpenCode</a>, add <samp>opencode</samp> at the end.</p>

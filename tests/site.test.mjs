@@ -24,7 +24,58 @@ const body = (page) => page.slice(page.indexOf('<body>'));
 
 test('every page builds, every link leads somewhere, and every description fits', () => {
   assert.deepEqual(problems, []);
-  for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy']) assert.ok(html.has(path), `${path} is missing`);
+  for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
+});
+
+test('the opening links directly to decisions, past usage, and missions', () => {
+  const intro = home.slice(0, home.indexOf('id="install"'));
+  for (const to of ['/field', '/trail', '/docs#missions']) assert.ok(intro.includes(`href="${to}"`), to);
+  const guide = html.get('/docs');
+  for (const id of ['field', 'missions', 'usage', 'trail']) {
+    assert.ok(guide.includes(`href="#${id}"`), id);
+    assert.equal(guide.split(`id="${id}"`).length, 2, id);
+  }
+});
+
+test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
+  const page = html.get('/field');
+  assert.match(page, /href="#install">Build</);
+  const table = elements(parse(page), 'fieldset')[0];
+  const md = await file('field.md');
+  const states = md.split('\n### ').slice(1);
+  assert.deepEqual(elements(table, 'label').map(contents), ['Current', 'Before', 'History']);
+  const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];
+  const records = elements(table, 'ul');
+  assert.equal(records.length, expected.length);
+  const commands = elements(table, 'pre').map(node => contents(elements(node, 'code')[0]));
+  for (const [i, ids] of expected.entries()) {
+    assert.deepEqual(elements(records[i], 'li').map(row => Number(contents(elements(row, 'span')[0]).slice(1))), ids);
+    assert.deepEqual([...states[i].matchAll(/^- #(\d+)/gm)].map(m => Number(m[1])), ids);
+    assert.ok(states[i].includes(commands[i]));
+  }
+  assert.match(states[0], /replaces #1/);
+  assert.match(states[1], /--until 2026-12-26T10:32:00Z/);
+  assert.match(states[2], /--history/);
+  assert.ok(md.includes(SITE + '/field#install'));
+  assert.ok(md.includes(SITE + '/docs/git-worktrees-for-coding-agents'));
+});
+
+// spec[trail.fuel.recorded] spec[fuel.price.catalog]
+test('an exchange with an unpriced call shows the same subtotal and different coverage', async () => {
+  const table = elements(parse(html.get('/trail')), 'fieldset')[0];
+  assert.deepEqual(elements(table, 'label').map(contents), ['One call', 'Two calls']);
+  const md = await file('trail.md');
+  for (const rendered of [contents(table), md]) {
+    assert.match(rendered, /0\.45 fuel\D+1 of 1 call priced/);
+    assert.match(rendered, /0\.45 fuel\D+1 of 2 calls priced/);
+    assert.match(rendered, /Second model\W*Unpriced/);
+  }
+});
+
+test('a Markdown link to another page uses its full address without changing commands', () => {
+  const command = '```sh\necho "[work](/file)"\n```\n\n`[use](#rule)`';
+  const markdown = '[See more](/field) [Here](#rule)\n\n' + command;
+  assert.equal(words({ path: '/trail', markdown }), '[See more](' + SITE + '/field) [Here](' + SITE + '/trail#rule)\n\n' + command);
 });
 
 test('every page has its own title and description, and one main heading', () => {
@@ -153,7 +204,7 @@ test('Docs and Browser name both ways to finish a Browser request', () => {
 });
 
 test('manuals link to every main section with scripts off and in Markdown', async () => {
-  for (const path of ['/docs', '/browser', '/docs/mac-app']) {
+  for (const path of ['/docs', '/browser', '/docs/mac-app', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) {
     const main = elements(parse(html.get(path)), 'main')[0];
     const contents = elements(main, 'nav').find(node => attr(node, 'class') === 'contents');
     assert.ok(contents, path);

@@ -13,6 +13,7 @@ import { attribute, readAnswer } from "./support/contact.ts";
 import { elements, text, type Node } from "./support/html.ts";
 
 const SITE = "https://vapor.town";
+const guides = ["/field", "/trail", "/docs/git-worktrees-for-coding-agents"];
 const files = readdirSync("apps/web/dist/client", { recursive: true, encoding: "utf8" });
 const read = (path: string) => readFileSync(path, "utf8");
 const oldAddresses = read("tests/fixtures/old-addresses.txt").split("\n").filter(Boolean);
@@ -148,6 +149,13 @@ it("lists only pages that answer at the listed address and name it as their own"
   const sitemap = await (await ask("/sitemap.xml")).text();
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address!.replace(site.origin, SITE));
   assert.ok(listed.length > 60, String(listed.length));
+  const index = await (await ask("/llms.txt")).text();
+  const all = await (await ask("/llms-full.txt")).text();
+  for (const path of guides) {
+    assert.ok(listed.includes(SITE + path), path);
+    assert.ok(index.includes(site.origin + path + ".md"), path);
+    assert.ok(all.includes("Source: " + site.origin + path + "\n"), path);
+  }
   await each(listed, async (address) => {
     const answer = await ask(new URL(address).pathname);
     assert.equal(answer.status, 200, address);
@@ -160,7 +168,7 @@ it("lists only pages that answer at the listed address and name it as their own"
 
 it("says once in every head what a shared link shows, and tells search engines who publishes the site", async () => {
   // Music has frames of its own.
-  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|pricing|privacy|news)/.test(path)), async (path) => {
+  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|field|trail|pricing|privacy|news)/.test(path)), async (path) => {
     const page = parse(await (await ask(path)).text());
     const named = elements(page, "meta").map((node) => attribute(node, "property")).filter((name) => name?.startsWith("og:"));
     assert.deepEqual(named.sort(), ["og:description", "og:image", "og:image:alt", "og:image:height", "og:image:width", "og:site_name", "og:title", "og:type", "og:url"], path);
@@ -174,10 +182,17 @@ it("says once in every head what a shared link shows, and tells search engines w
 
 it("gives a program the Markdown of a page that has it", async () => {
   const story = pages.find((path) => /^\/news\/./.test(path))!.replace(/\/$/, "");
-  for (const path of ["/docs", "/docs/mac-app", "/privacy", "/browser", "/news", story]) {
+  for (const path of ["/docs", "/docs/mac-app", ...guides, "/privacy", "/browser", "/news", story]) {
     const asked = await ask(path, { headers: { accept: "text/markdown, text/html;q=0.5" } });
+    assert.equal(asked.status, 200, path);
+    assert.match(asked.headers.get("vary") ?? "", /\bAccept\b/i, path);
+    assert.equal(asked.headers.get("link"), "<" + SITE + path + '>; rel="canonical"', path);
     assert.equal(asked.headers.get("content-type"), "text/markdown; charset=utf-8", path);
     assert.equal(await asked.text(), await (await ask(`${path}.md`)).text(), path);
+    const browser = await ask(path, { headers: { accept: "text/html, text/markdown;q=0.5" }, method: "HEAD" });
+    assert.match(browser.headers.get("content-type") ?? "", /^text\/html/, path);
+    assert.match(browser.headers.get("vary") ?? "", /\bAccept\b/i, path);
+    assert.ok(browser.headers.get("link")?.includes("<" + path + '.md>; rel="alternate"'), path);
   }
 });
 

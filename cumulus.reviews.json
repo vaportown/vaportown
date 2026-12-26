@@ -175,9 +175,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The stories, sources, dates, and story reviews are those of main. The frame now writes the site name, the size of the picture, and the publisher that News wrote before. Two builds, one from each side of that change, have the same body on all 45 News pages and the same head elements in another order, with the structured data parsed. The Markdown, the feeds, the cards, and the sitemap are the same bytes. The News check passed on the new build and noticed each of 160 altered copies: links in HTML and Markdown, citations, dates, authors, pictures, headlines, reviewers, bylines, the feeds, and the sitemap (GitHub run 51415487360). The News journey read, searched, and followed stories in a browser (GitHub run 51414679941).",
-    "fingerprint": "f3a806772a7234264130286436aed6a5a7bcd9fde353658fcb84ca65c8c794a4"
+    "date": "2026-12-26",
+    "evidence": "The Worker adds three guides to Markdown negotiation. Its News pattern and the published archive match main. The built Worker returned the article Markdown on request and its canonical header. npm run news:check passed. Compared the 44 articles, their Markdown, both RSS files, and news.json. The bylines point to the reporting method and corrections link. All 221 source titles and addresses, review dates, 178 structured citations, sharing image URLs, and sitemap dates agreed. The Cumulus edit that removes article negotiation reopened this claim.",
+    "fingerprint": "b11c5fd62a9b0858888b551c6bccb5462816756e3b05490cf73c9916a2b91644"
   },
   "news.recovery": {
     "assessment": "supported",
@@ -202,5 +202,17 @@
     "date": "2026-12-23",
     "evidence": "The recovery page keeps its script and gets the headers of the new Worker: no-store, no-transform, and no analytics script. npm run test:spaces passed in GitHub run 51369844486 (signed files, isolated recovery, empty storage, and read-only backups). The walk recover-saved-design opened a signed design at 320 px, an empty profile, and a saved collection (GitHub run 51369911902).",
     "fingerprint": "96f14f53dffe546f397a1100d7650bda58e8410f959e53bd44dcf58a1f704c2e"
+  },
+  "site.field-history": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands.",
+    "fingerprint": "8e3bc75faeb061999d1cf3d96797f2c96af3075a68010f1afd774025573687d8"
+  },
+  "site.trail-coverage": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Ran Vapor 0.8.5 with Trail 0.6.17 and its December 13 catalog on a local fixture. A Claude Sonnet 4.6 exchange with 1,000 fresh input and 100 output tokens returned 0.45 priced fuel. A second model with no rate raised calls from 1 to 2. priced_calls stayed 1 and priced_fuel stayed 0.45. Read both states in HTML and Markdown. Compared the seven-day limit and the conversion from 500 fuel to $5 against the Vapor 0.8.5 mission guide and spec.",
+    "fingerprint": "b5b141cc2832e9328946f245b1a44ea589b15d5924a70b73165d1df7a3eeded7"
   }
 }
