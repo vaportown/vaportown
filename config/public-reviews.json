@@ -188,13 +188,13 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands. Verified the standalone source build rejects a writer inside a Vapor session and recommends vapor field. The daemon test attributes the same operation to the registered session.",
+    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands. Verified the standalone source build rejects a writer inside a Vapor session and recommends vapor field. The daemon test attributes the same operation to the registered session. Vapor 0.8.7 from the Mac archive at 3e5470ebf lacks this board. The example requires the source build.",
     "fingerprint": "14ae6d4482647131ae132962d9c836e92c3d695d78708058f50eab70cad978bf"
   },
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Ran Vapor 0.8.5 with Trail 0.6.17 and its December 13 catalog on a local fixture. A Claude Sonnet 4.6 exchange with 1,000 fresh input and 100 output tokens returned 0.45 priced fuel. A second model with no rate raised calls from 1 to 2. priced_calls stayed 1 and priced_fuel stayed 0.45. Read both states in HTML and Markdown. Compared the seven-day limit and the conversion from 500 fuel to $5 against the Vapor 0.8.5 mission guide and spec.",
+    "evidence": "Verified the Mac Vapor 0.8.7 archive at 3e5470ebf and its Trail 0.6.17 helper. An empty list became one Claude Sonnet 4.6 exchange after sync. For 1,000 fresh input and 100 output tokens from the December 13 catalog, fuel --exchange reported 0.45 for one of one calls. A second model without a rate on that exchange changed coverage to one of two with the same subtotal. Compared both views and Markdown. The archive’s mission help confirms the seven-day limit and one cent per fuel.",
     "fingerprint": "be6e79c392efd6265cb96f78776551e00f7a37b1d68f3ba5afd0e4950340ba77"
   }
 }
