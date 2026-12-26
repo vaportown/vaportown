@@ -293,6 +293,10 @@ Readers trust software that names its boundaries directly; they tune out pages t
 
 ### Write for someone who lands on one article
 
-Assume the reader knows their own tools and has never heard of Vapor. Start with a problem they can recognize and give them something they can use. Introduce Vapor when it changes the answer. Explain what it is and what it does in that example. If the question is about Vapor itself, do that in the opening.
+Write for someone who has the problem in the title. They may be using their tool for the first time. Explain what they can do and the one fact that explains why it works. Define unfamiliar terms as they become useful. Introduce Vapor when it changes the answer, and say what it does in that situation. If the question is about Vapor itself, explain it in the opening.
 
-Define each unfamiliar term where the reader first needs it. Make room by cutting setup that has no bearing on the result. A Git experiment can stand on its own without a product mention. See [the blog examples and review steps](docs/editorial/guide.md#what-belongs-on-the-blog).
+### Make the example earn its place
+
+A direct explanation can be the strongest opening. Before adding a story, command, or diagram, ask what the reader will understand or do differently because of it. If the first example teaches a second skill, save it for the article about that skill.
+
+For someone switching Claude logins, the useful detail is where the conversation lives. Changing the folder that stores the history changes which conversations appear. Changing the bug Claude was fixing makes no difference. See [the blog examples and review steps](docs/editorial/guide.md#what-belongs-on-the-blog).
