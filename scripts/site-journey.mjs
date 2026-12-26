@@ -33,7 +33,7 @@ const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { or
 const journeys = {
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
-    for (const path of ["/docs", "/browser", "/docs/mac-app", "/docs/session-layout"]) {
+    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout"]) {
       for (const width of [320, 1280]) {
         const page = await open(path, {
           viewport: { width, height: 640 }, isMobile: width === 320, hasTouch: width === 320,
@@ -67,12 +67,26 @@ const journeys = {
 
   async "copies each install command on a phone"() {
     const vapor = '(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)';
-    for (const [path, command] of [["/", "curl -fsS https://vapor.town/setup | sh"], ["/docs", vapor], ["/browser", "brew install --cask vaportown/tap/vapor-browser"]]) {
+    for (const [path, command] of [["/", "curl -fsS https://vapor.town/setup | sh"], ["/docs", vapor]]) {
       const page = await open(path, { permissions: ["clipboard-read", "clipboard-write"] });
       await page.locator("[data-copy]").first().click();
       await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
     }
+  },
+
+  async "downloads Browser and copies a request for the agent on a phone"() {
+    const page = await open("/browser", { permissions: ["clipboard-read", "clipboard-write"] });
+    const download = page.getByRole("link", { name: "Download for Mac" });
+    await download.click({ trial: true });
+    assert.match(await download.getAttribute("href"), /-macos\.zip$/);
+    await page.getByRole("button", { name: "Copy sample request" }).click();
+    await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+      "Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.");
+    await page.locator("#more summary").click();
+    await page.locator("#more a").last().click({ trial: true });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   },
 
   async "switches between the same request on iPhone and Mac without losing the page"() {
@@ -200,8 +214,8 @@ const journeys = {
   },
 
   async "keeps the section a reader chose when several fit at the bottom"() {
-    const page = await open("/browser", { viewport: { width: 1440, height: 1350 }, isMobile: false, hasTouch: false });
-    for (const hash of ["#more", "#limits", "#install"]) {
+    const page = await open("/docs/mac-app", { viewport: { width: 1440, height: 1350 }, isMobile: false, hasTouch: false });
+    for (const hash of ["#mac-app", "#back", "#gone"]) {
       const link = page.locator(`.contents a[href="${hash}"]`);
       await link.click();
       await page.locator(`.contents a[href="${hash}"][aria-current="location"]`).waitFor();
