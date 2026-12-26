@@ -28,17 +28,19 @@ You need:
 
 - A Mac with Apple silicon, or Linux on x86-64 or ARM64.
 - [Rex](https://www.superlogical.com/rex/docs/installation). On Linux it runs as a server, and you open it from Rex on another device.
-- A client, which is the program that runs an agent: Claude Code, Codex, Antigravity, or OpenCode.
+- A coding client. One Claude Code, Codex, or Antigravity login is enough. [OpenCode](#opencode) can use a local model.
 
-Then:
+If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading.
 
 1. Run the install script. It checks the download and puts `vapor` in `~/.local/bin`.
 
    ```sh
-   curl -fsSL https://vapor.town/install.sh | sh
+   (setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)
    ```
 
-2. Start Vapor in any terminal. Its screen opens in Rex, in a group of tabs of its own.
+2. For [OpenCode](#opencode), run `vapor opencode` and skip the login steps below. If the installer printed a path to Vapor, add `opencode` after that path.
+
+   For Claude Code, Codex, or Antigravity, run the installer’s last command in your project. This works when your shell finds the new copy.
 
    ```sh
    vapor
@@ -48,7 +50,7 @@ Then:
 
 4. Choose the model quality, and read [what Vapor does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
 
-5. Type a prompt and press Enter.
+5. Type a prompt and press Enter. To jump to a session in another Rex group, turn on Remote Control in Rex under Settings > General > Client Info.
 
 Vapor also asks whether Cmd+J should open it from any pane.
 
@@ -172,8 +174,6 @@ In a pane of 92 columns or more, a preview of the row you point at opens at the 
 
 Vapor uses at most three groups of tabs in Rex: one for its screen, one for sessions, and one for missions. It moves nothing else. Rex calls such a group a session, but on this page a session is one conversation with an agent.
 
-To let it switch between groups, turn on Remote Control in Rex under Settings > General > Client Info.
-
 ## Missions {#missions}
 
 A mission is work that goes on until you stop it. Write the brief, name `@mission`, and press Enter:
@@ -224,6 +224,8 @@ vapor settings claim-resets off
 
 `vapor settings` lists them all. A change holds at once, also in open sessions. An agent can’t change one.
 
+To let a session switch logins without moving it to another client, run `vapor settings other-clients off` before your first prompt. Summaries have their own switch.
+
 | Setting | What Vapor does |
 | --- | --- |
 | `claim-resets` | Uses a free reset when a login’s week runs out, or when the offer is about to end. A full five-hour limit alone uses none. For Claude, this needs a Mac with [Vapor Browser](/browser). |
@@ -258,7 +260,7 @@ In that session, Vapor also doesn’t tell the agent to finish work that it left
 
 ### At a usage limit {#limits}
 
-The session goes on in the same pane. Claude Code and Codex open the same conversation on your next login for that client. If that fails, and on every other switch, a new conversation starts, and the agent gets your request, the latest messages, and the end of the old screen. If you type during a switch, Vapor cancels it and leaves your text where it is.
+With one login, your session can wait in its pane until usage resets. If you have another login with room and [switching](#automatic) is on, Claude Code and Codex can reopen the conversation there. If reopening fails or the client changes, a new conversation gets your request, recent messages, and the end of the old screen. If you type during a switch, Vapor cancels it and leaves your text where it is.
 
 A session in plan mode or a read-only sandbox stays there on every login and client, and its requests wait for you.
 
@@ -369,7 +371,7 @@ Then restart the service, which reads this file when it starts. Your sessions go
 vapor daemon restart
 ```
 
-If you installed Vapor with Homebrew, `vapor update` prints the command that replaces that copy.
+If you installed Vapor with Homebrew, use `brew upgrade vaportown/tap/vapor`. The formula installs `vapor` and `vapord`. For Vapor Trail, use the [complete release](#install).
 
 ## Remove Vapor {#remove}
 

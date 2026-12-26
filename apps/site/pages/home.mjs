@@ -64,12 +64,12 @@ function step({ view, time, title, caption, alt }, index) {
 
 const answers = [
   ['Why Rex', '<a href="https://www.superlogical.com/rex">Rex</a> keeps agents running when you disconnect. You can reconnect from another device.'],
-  ['When a login runs out', 'Claude Code and Codex reopen your conversation on the next login. A <a href="/docs#limits">different client</a> gets your request and recent messages.'], // [limit.switch] [limit.other-client]
+  ['When a login runs out', 'With switching on, Vapor looks for another login with room. A <a href="/docs#limits">different client</a> starts a new conversation with recent messages and screen output. If no login is ready, Vapor waits. OpenCode stays on its own model.'], // [limit.switch] [limit.other-client] [limit.wait]
   ['What Vapor approves', 'Vapor approves <a href="/docs#reviews">routine requests</a>, including pushes and deploys. You decide about money, secrets, and large deletions.'], // [approvals.judge] [approvals.person]
   ['When a mission stalls', 'If an agent stops responding, the manager retries or takes another approach.'], // [missions.recover]
 ];
 
-const install = code('curl -fsSL https://vapor.town/install.sh | sh');
+const install = code('(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)');
 
 const styles = `
 .brand, nav a { min-height: 44px; }
@@ -82,7 +82,7 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .get { max-width: 508px; }
 .get pre { align-items: center; gap: 10px; margin: 8px 0; padding: 4px 4px 4px 15px; }
 #install:target pre { border-color: var(--ink); }
-.get code { user-select: all; }
+.get code { user-select: all; white-space: normal; overflow-wrap: anywhere; }
 .get code::before { content: '$ '; content: '$ ' / ''; color: var(--mark); }
 .get button { margin: 0; min-width: 74px; min-height: 44px; padding: 8px 10px; font-size: 14px; color: var(--paper); background: var(--ink); }
 .get button:hover { background: var(--soft); }
@@ -193,9 +193,10 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <h1>Run Claude Code, Codex, Antigravity, and OpenCode</h1>
-<div class="two"><p class="sub">One screen in the Rex terminal shows which agents need you. When a subscription runs out, work continues on your next login.</p>
-<div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> first. Then run this on an Apple silicon Mac or a Linux server.</p>
+<div class="two"><p class="sub">Start agents from one prompt in Rex. See which ones need an answer, return to their panes, and check when your usage resets.</p>
+<div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> and a coding client on an Apple silicon Mac or a Linux server. <a href="/docs/mac-app">Coming from 0.7?</a></p>
 <div id="install">${install}</div>
+<p class="note">In your project, run the installer’s last command to <a href="/docs#install">start a session</a>. For <a href="/docs#opencode">OpenCode</a>, add <samp>opencode</samp> at the end.</p>
 </div></div>
 </div></section>
 <div class="page">
@@ -206,7 +207,7 @@ ${layers}
 <div class="answers">
 ${answers.map(([name, said]) => `<div><h3>${name}</h3><p>${said}</p></div>`).join('\n')}
 </div></section>
-<section class="two again"><div><h2>Install Vapor</h2><p>Then run <code>vapor</code> to <a href="/docs#install">set up your logins</a>.</p></div>
+<section class="two again"><div><h2>Install Vapor</h2><p>Read the <a href="/docs/mac-app">0.7 migration steps</a> or <a href="/docs#install">start your first session</a>.</p></div>
 <div class="get">${install}</div></section>
 </div>`,
 };
