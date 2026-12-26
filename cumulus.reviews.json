@@ -212,8 +212,8 @@
   "site.field-replay": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "The Field source build selected both worker tests. In a temporary home the upload failed, passed after the repair, and needed a new replay after an interruption. A private daemon kept the standalone pass advisory, accepted a terminal replay, and required another run after a decision change. Verified the links between Home, Docs, and Field at 320, 375, 768, and 1280 pixels with scripts on and off. Read the same examples in the generated Markdown. The 0.8.7 download predates Field.",
-    "fingerprint": "ed3843f457322e4652f1825aea9a4e753ed4737f07859001672e51cabb15e52d"
+    "evidence": "The Field source build selected both worker tests. In a temporary home the upload failed, passed after the repair, and needed a new replay after an interruption. A private daemon kept the standalone pass advisory, accepted a terminal replay, and required another run after a decision change. Verified the links between the Missions tour, Docs, and Field at 320, 375, 768, and 1280 pixels with scripts on and off. Read the same examples in the generated Markdown. The 0.8.7 download predates Field.",
+    "fingerprint": "7aad52ee6f10ee10afa08682da22e5e027a75c096b1ec08481f59af8f3279675"
   },
   "site.trail-coverage": {
     "assessment": "supported",

@@ -3232,7 +3232,7 @@
           {
             "path": "tests/site.test.mjs",
             "range": {
-              "start": "test('the mission answer leads to the source build and the unread result check', () => {",
+              "start": "test('the mission example leads to the source build and the unread result check', () => {",
               "end": "assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));"
             }
           }

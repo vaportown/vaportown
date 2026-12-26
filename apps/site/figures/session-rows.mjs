@@ -1,58 +1,47 @@
-// [screen.widths] [screen.guard] Sample s2 at 60 by 30 in vapor layout preview checks and pull.
-const title = 'Add rate limits to the public API';
-const choices = [['Default', 'Opus'], ['PR checks', '2/7'], ['PR number', '#418']];
-const row = (label, value) => '<div class="example-row" data-session="s2"><span>' + label + '</span><span>' + title + '</span><b>' + value + '</b></div>';
+// [screen.widths] [screen.guard] Session s2 in vapor layout preview checks.
+// These are terminal sample sizes. Resizing the browser must not change the sample.
+const sizes = [
+  [60, '2/7', 'The count replaces Opus.'],
+  [80, '2/7', 'The count fits beside Opus high.', 'Opus high'],
+  [92, '', 'Opening session details leaves too little room for the count.'],
+  [144, '2/7', 'The count fits in a gap. This row already omits the model.'],
+];
 
-export const preview = `<section class="row-example" id="session-rows" aria-labelledby="row-heading">
-<div class="caption">
-<h2 id="row-heading">Preview GitHub checks beside a session</h2>
-<p>In the Vapor source build, press Ctrl+O to see what fits. Vapor compares both layouts and blocks a change if a key, tap, or answer would do something different.</p>
-<p><a href="/docs/session-layout">Compare layouts on your screen</a></p>
+export const preview = `<fieldset class="row-example" id="session-rows">
+<legend>What fits beside the session title?</legend>
+<div class="widths">
+${sizes.map(([size], i) => `<label><input type="radio" name="columns" value="${size}"${i === 0 ? ' checked' : ''}>${size}<span class="unseen"> columns</span></label>`).join('')}
+<span>columns</span>
+<label><input type="checkbox" name="keep">Keep model</label>
 </div>
-<div class="example">
-<h3>Sample session · 60 columns</h3>
-<p>Two of seven checks have passed on pull request #418. The count can replace the model. In the list, Enter opens the same session either way.</p>
-<form aria-label="Try a layout on the sample session" autocomplete="off">
-<fieldset><legend class="unseen">Session detail</legend>
-${choices.map(([label, value], i) => `<label><input type="radio" name="detail" value="${value}"${i === 1 ? ' checked' : ''}>${label}</label>`).join('')}
-</fieldset>
-<div class="rows">
-${row('In use', choices[0][1])}${row('Preview', choices[1][1])}
+<div class="sample-row" aria-live="polite" aria-atomic="true">
+<div>Add rate limits to the public API
+${sizes.map(([size, count, , model]) => `<span class="size-${size}">${count ? `<b>${count}</b>` : ''}${model || ''}</span>`).join('')}
+<span class="kept">Opus</span>
 </div>
-<div class="choose"><button type="submit">Apply to sample</button><button type="button" name="cancel">Cancel</button><button type="reset">Reset</button></div>
-<output aria-live="polite">Both titles point to session s2.</output>
-</form>
+${sizes.map(([size, , summary]) => `<p class="size-${size}">${summary}</p>`).join('')}
+<p class="kept">Opus stays. There’s no space left for the count.</p>
 </div>
-</section>
-<script type="module" src="/session-rows.js"></script>`;
+</fieldset>`;
 
 export const exampleStyles = `
-.row-example { display: grid; grid-template-columns: 1fr 1.8fr; gap: 5%; align-items: center; margin-top: 72px; padding-top: 36px; border-top: 1px solid var(--line); }
-.example { min-width: 0; }
-.example p, .example output { color: var(--soft); font-size: 15px; }
-.example p { margin: 6px 0 16px; max-width: 62ch; }
-.example fieldset, .example .choose { display: none; flex-wrap: wrap; gap: 0 16px; border: 0; padding: 0; margin: 0; }
-.example .ready :is(fieldset, .choose) { display: flex; }
-.example label, .example button { cursor: pointer; min-height: 44px; font: 15px var(--sans); display: inline-flex; align-items: center; gap: 7px; }
-.example input { accent-color: var(--ink); margin: 0; width: 16px; height: 16px; }
-.example .rows { margin: 8px 0 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
-.example-row { display: grid; grid-template-columns: 8ch 1fr 5ch; gap: 10px; align-items: center; padding: 16px; font: 15px/1.5 var(--mono); }
-.example-row + .example-row { border-top: 1px solid var(--line); }
-.example-row span:first-child { color: var(--soft); }
-.example-row b { text-align: right; }
-.example-row + .example-row b { color: var(--mark); }
-.example button { color: var(--ink); background: none; border: none; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
-.example button.inspect { font: inherit; text-align: left; text-decoration-style: dotted; padding: 0; }
-.example button[type=submit] { padding: 0 14px; background: var(--ink); color: var(--paper); border-radius: 8px; text-decoration: none; }
-.example button:disabled { color: var(--soft); background: var(--field); cursor: default; }
-.example output { display: block; margin-top: 8px; }
-@container (max-width: 890px) {
-  .row-example { grid-template-columns: 1fr; gap: 32px; }
-}
-@container (max-width: 520px) {
-  .example-row { grid-template-columns: 1fr 5ch; gap: 4px; font-size: 14px; }
-  .example-row span:first-child { grid-column: 1/-1; }
-  .example .choose { gap: 4px; }
-  .example button[type=submit] { padding: 0 9px; }
+.row-example { min-width: 0; margin: 28px 0; padding: 0; border: 0; }
+.row-example legend { font-weight: 700; padding: 0; }
+.widths, .widths label { display: flex; gap: 0 12px; align-items: center; font-size: 15px; }
+.widths { flex-wrap: wrap; margin-block: 4px 10px; }
+.widths label { cursor: pointer; min-height: 44px; gap: 6px; }
+.widths label:last-child { margin-left: auto; }
+.widths input { cursor: pointer; margin: 0; accent-color: var(--ink); width: 16px; height: 16px; }
+.sample-row div { display: flex; gap: 10px; align-items: center; padding: 16px; font: 15px/1.5 var(--mono); background: var(--field); border-radius: 10px; border: 1px solid var(--line); }
+.sample-row div span { margin-left: auto; align-items: center; gap: 12px; flex-shrink: 0; }
+.sample-row b { color: var(--mark); }
+.sample-row :is(span, p) { display: none; }
+.sample-row p { margin: 8px 0 0; font-size: 15px; }
+${sizes.map(([size]) => `.row-example:has([value="${size}"]:checked) .size-${size}`).join(',')} { display: flex; }
+.row-example:has([value="60"]:checked):has([name=keep]:checked) .size-60 { display: none; }
+.row-example:has([value="60"]:checked):has([name=keep]:checked) .kept { display: flex; }
+@media (max-width: 600px) {
+  .widths label:last-child { width: 100%; }
+  .sample-row div { flex-wrap: wrap; font-size: 14px; }
 }
 `;
