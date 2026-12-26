@@ -3961,6 +3961,76 @@
       "before": "For a separate melody recording",
       "after": "For a melody you recorded on its own",
       "expect": []
+    },
+    "site.field-before": {
+      "path": "apps/site/figures/examples.mjs",
+      "before": "field('Before', [work, old]",
+      "after": "field('Before', [work, choice]",
+      "expect": [
+        "site.field-history"
+      ]
+    },
+    "site.field-order": {
+      "path": "tests/site.test.mjs",
+      "before": "[[2, 4, 3], [2, 1]",
+      "after": "[[2, 1, 3], [2, 4]",
+      "expect": [
+        "site.field-history"
+      ],
+      "expectBroken": [
+        "site.field-history"
+      ]
+    },
+    "site.field-note": {
+      "path": "apps/site/pages/field.md",
+      "before": "Only a replacement changes the answer",
+      "after": "A note changes the answer",
+      "expect": [
+        "site.field-history"
+      ],
+      "kind": "document"
+    },
+    "site.field-control": {
+      "path": "apps/site/pages/field.md",
+      "before": "In the first terminal, read the board",
+      "after": "Read the board in terminal one",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.trail-count": {
+      "path": "apps/site/figures/examples.mjs",
+      "before": "const count = extra ? 2 : 1;",
+      "after": "const count = extra ? 1 : 1;",
+      "expect": [
+        "site.trail-coverage"
+      ]
+    },
+    "site.trail-unpriced": {
+      "path": "tests/site.test.mjs",
+      "before": "Second model\\W*Unpriced",
+      "after": "Second model\\W*Free",
+      "expect": [
+        "site.trail-coverage"
+      ],
+      "expectBroken": [
+        "site.trail-coverage"
+      ]
+    },
+    "site.trail-amount": {
+      "path": "apps/site/pages/trail.md",
+      "before": "The total stays at 0.45 fuel",
+      "after": "The total doubles to 0.90 fuel",
+      "expect": [
+        "site.trail-coverage"
+      ],
+      "kind": "document"
+    },
+    "site.trail-control": {
+      "path": "apps/site/pages/trail.md",
+      "before": "Read up to five indexed exchanges.",
+      "after": "List five indexed exchanges.",
+      "expect": [],
+      "kind": "document"
     }
   }
 }

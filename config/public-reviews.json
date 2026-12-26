@@ -175,14 +175,26 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The stories, sources, dates, and story reviews are those of main. The frame now writes the site name, the size of the picture, and the publisher that News wrote before. Two builds, one from each side of that change, have the same body on all 45 News pages and the same head elements in another order, with the structured data parsed. The Markdown, the feeds, the cards, and the sitemap are the same bytes. The News check passed on the new build and noticed each of 160 altered copies: links in HTML and Markdown, citations, dates, authors, pictures, headlines, reviewers, bylines, the feeds, and the sitemap (GitHub run 51415487360). The News journey read, searched, and followed stories in a browser (GitHub run 51414679941).",
-    "fingerprint": "2b41da53062a4f73e45264a5f50fa1b484444e357990f20e6c008997a59684d5"
+    "date": "2026-12-26",
+    "evidence": "The Worker adds three guides to Markdown negotiation. Its News pattern and the published archive match main. The built Worker returned the article Markdown on request and its canonical header. npm run news:check passed. Compared the 44 articles, their Markdown, both RSS files, and news.json. The bylines point to the reporting method and corrections link. All 221 source titles and addresses, review dates, 178 structured citations, sharing image URLs, and sitemap dates agreed. The Cumulus edit that removes article negotiation reopened this claim.",
+    "fingerprint": "aa1ed293ce7451ccc7b6529bbb98bd7af172bf24b6dfd1bbf350c176c983c99f"
   },
   "site.app-recovery": {
     "assessment": "supported",
     "date": "2026-12-23",
     "evidence": "The recovery page keeps its script and gets the headers of the new Worker: no-store, no-transform, and no analytics script. npm run test:spaces passed in GitHub run 51369844486 (signed files, isolated recovery, empty storage, and read-only backups). The walk recover-saved-design opened a signed design at 320 px, an empty profile, and a saved collection (GitHub run 51369911902).",
     "fingerprint": "553993ffa868889b4d96ba4162e434bebd95b99bc73b0d44ecaa8533e0911a8f"
+  },
+  "site.field-history": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands. Verified the standalone source build rejects a writer inside a Vapor session and recommends vapor field. The daemon test attributes the same operation to the registered session. Vapor 0.8.7 from the Mac archive at 3e5470ebf lacks this board. The example requires the source build. In two disposable linked worktrees, agent-sync 0.5.1 returned exit 2 for a competing lock. Invoked its pre-tool-use hook with a simulated Edit on the same file. The other writer received 2 and the owner received 0. After the handoff the new owner received 0. No hook was installed.",
+    "fingerprint": "14ae6d4482647131ae132962d9c836e92c3d695d78708058f50eab70cad978bf"
+  },
+  "site.trail-coverage": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Verified the Mac Vapor 0.8.7 archive at 3e5470ebf and its Trail 0.6.17 helper. An empty list became one Claude Sonnet 4.6 exchange after sync. For 1,000 fresh input and 100 output tokens from the December 13 catalog, fuel --exchange reported 0.45 for one of one calls. A second model without a rate on that exchange changed coverage to one of two with the same subtotal. Compared both views and Markdown. The archive’s mission help confirms the seven-day limit and one cent per fuel.",
+    "fingerprint": "be6e79c392efd6265cb96f78776551e00f7a37b1d68f3ba5afd0e4950340ba77"
   }
 }

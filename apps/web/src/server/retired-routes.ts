@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// What vapor.town answers at each address since it shrank from 386 pages to five and News.
+// What vapor.town answers at each address, including links to the older site.
 // `keep` leaves the request to the rest of the Worker, so an address with no file there still gets 404.
 // A redirect goes only to a page that answers the same question. Nothing here copies the request into an answer.
 
@@ -24,7 +24,7 @@ const GITHUB = "https://github.com/vaportown";
 const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
 
 /** Pages that another spelling or a trailing slash leads back to. */
-const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/account", "/device"]);
+const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
 /** Kept pages with no Markdown copy. */
 const NO_COPY: Readonly<Record<string, string>> = { "/index.md": "/", "/pricing.md": "/pricing" };
 
@@ -33,7 +33,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   // Moved out of a folder that stays.
   [/^\/examples\/(harness-windows|subscription-usage)\.json$/, to("https://aicharts.io/api/subscriptions")],
   // Kept. These match the exact spelling.
-  [/^\/(docs(\/mac-app(\.html)?)?|pricing|privacy|browser)?$/, KEEP],
+  [/^\/(docs(\/(mac-app|git-worktrees-for-coding-agents)(\.html)?)?|field|trail|pricing|privacy|browser)?$/, KEEP],
   [/^\/(llms|llms-full)\.txt$/, KEEP],
   [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
   [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
