@@ -91,6 +91,17 @@ test('every page is complete without JavaScript', () => {
   assert.match(css, /@media \(scripting: none\) \{ \[data-copy\] \{ display: none; \} \}/);
 });
 
+test('the mission answer leads to the source build and the unread result check', () => {
+  assert.match(home, /href="\/docs#mission-checks">require a Vapor Field check/);
+  const docs = html.get('/docs');
+  assert.match(docs, /id="mission-checks"/);
+  assert.match(text(docs), /0\.8\.7 download lacks these commands/);
+  assert.match(text(docs), /outside an agent session/);
+  const commands = elements(parse(docs), 'code').map(node => contents(node).trim());
+  assert.ok(commands.includes('vapor field checks mission.worker.wait'));
+  assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));
+});
+
 test('both homepage buttons copy one guided command and keep upgrade choices in Docs', async () => {
   const command = 'curl -fsS https://vapor.town/setup | sh';
   const blocks = elements(parse(home), 'code').filter(node => attr(node, 'class') === 'language-sh');

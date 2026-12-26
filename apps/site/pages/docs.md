@@ -198,6 +198,24 @@ If you close the chat’s pane, Vapor archives the mission a minute later. If yo
 
 Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts it to sleep, and the work waits until you open it.
 
+### Require a test before a mission finishes {#mission-checks}
+
+A test command can succeed after running zero tests. With [Vapor Field](https://github.com/vaportown/vapor/blob/main/docs/field.md#replay-a-project-check), you choose the cases a mission has to pass. This example uses a [source build](https://github.com/vaportown/vapor#build-from-source) of the CLI and daemon. The 0.8.7 download lacks these commands.
+
+From the root of the Vapor repository, inspect the rule that keeps a mission open while a worker has an unread result.
+
+```sh
+vapor field checks mission.worker.wait
+```
+
+Read the failure example, the control, and the two test names. The control matters because an idle worker with nothing left to report should let the mission finish. Review the test code before running the replay command Field prints.
+
+To require the same cases on a mission, add `--require-checks mission.worker.wait` when you create it. Replay from a terminal outside an agent session on the commit you want to accept. A new commit makes the earlier pass stale. If a replay stops halfway through, the mission waits for a complete run.
+
+```sh
+vapor field checks mission.worker.wait --history
+```
+
 ## Usage <a id="trail"></a> {#usage}
 
 See [how a session switches logins](#limits) when a subscription runs out.

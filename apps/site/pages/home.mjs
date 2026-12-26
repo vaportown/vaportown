@@ -71,7 +71,7 @@ const answers = [
   ['Why build on Rex', '<a href="https://www.superlogical.com/rex">Rex</a> gives each agent a terminal pane that stays open when you disconnect. Vapor brings their questions and usage limits together so you can work across panes from one prompt.'],
   ['When a login runs out', 'With switching on, Vapor looks for another login with room. A <a href="/docs#limits">different client</a> starts a new conversation with recent messages and screen output. If no login is ready, Vapor waits. OpenCode stays on its own model.'], // [limit.switch] [limit.other-client] [limit.wait]
   ['What Vapor approves', 'Vapor approves <a href="/docs#reviews">routine requests</a>, including pushes and deploys. You decide about money, secrets, and large deletions.'], // [approvals.judge] [approvals.person]
-  ['When a mission stalls', 'If an agent stops responding, the manager retries or takes another approach.'], // [missions.recover]
+  ['When a mission stalls', 'If an agent stops responding, the manager retries or takes another approach. In a source build, you can <a href="/docs#mission-checks">require a Vapor Field check</a> before a mission can finish.'], // [missions.recover]
 ];
 
 const install = code(['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh']);
