@@ -2,8 +2,8 @@
   "blog.switch": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. Compared both posts in HTML and Markdown with stage.rs 62 to 165 and private_file.rs 452 to 462. A changed ctime prompts a comparison of up to 4 MiB ending at the old length. Ran the provider tests and the two ignored terminal cases on macOS. same_size_and_mtime handed off the corrected request. original_progress_during_admission kept the original and sent no handoff. Two more terminal cases at e2e_pty_rotation.rs 15364 to 15384 and 15627 to 15650 passed. A queued background notice allowed the switch and the second client received the exit code once.",
-    "fingerprint": "d12a9b0c2e98a55a19aa38c498a083661dc811bf1415a1e94a49e9079b675c53"
+    "evidence": "Compared the revised HTML and Markdown with Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. The checks in stage.rs 62 to 165 and private_file.rs 452 to 462 check up to 4 MiB at the original end after ctime changes. The same four macOS terminal cases verified a corrected Codex instruction, original progress without a handoff, and a queued Claude notice that reached the new client once. Both test commands match the verified edition. Confirmed the untracked test in a disposable Git repository.",
+    "fingerprint": "ad7607667540fc1db5c8a496485eaceeaf5ef467a1ab9a27e9e7ac5e38dd77c4"
   },
   "music.buses": {
     "assessment": "supported",
@@ -194,7 +194,7 @@
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Compared the rendered examples and Markdown with Trail 0.6.17 rates.json 95 to 100 and Anthropic’s five-minute write price. For Sonnet 4.6, helper-receipt returned 4,500,000 microfuel uncached, 5,175,000 on a write, and 2,070,000 on a hit. A write and a hit save 1.755 fuel at one US cent per fuel. In a separate disposable exchange, sync, list, show, and fuel gave 0.45 fuel for one of one calls, then 0.45 for one of two after adding an unpriced model. The mission example values 500 fuel at $5. Subscription usage has a separate meter. Verified the static Trail receipt shows 1 of 2 calls priced in both editions.",
-    "fingerprint": "412a984f05cebacfe6f300ab79b7755aeb5f0de15901bab0e9c11e762624467d"
+    "evidence": "Checked the pricing article and Trail sample in HTML and Markdown against Trail 0.6.17 rates.json 95 to 100 and Anthropic’s Sonnet 4.6 API prices. Replayed helper-receipt locally. Uncached, five-minute write, and hit returned 4,500,000, 5,175,000, and 2,070,000 microfuel. Two reviews cost 9 or 7.245 cents. An unknown model returned unpriced_call. The separate exchange verified with sync, list, show, and fuel totals 0.45 fuel for one of one and one of two calls. One fuel is one US cent and 500 fuel is $5. Subscription usage has a separate meter.",
+    "fingerprint": "f42b1b3b58f2ce548d46356faf29361511fd5fe01c4c05186c8413d996e0e37b"
   }
 }

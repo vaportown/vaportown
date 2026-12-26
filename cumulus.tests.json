@@ -2982,8 +2982,8 @@
     },
     "blog.trail-control": {
       "path": "apps/site/blog/measuring-ai-subscription-subsidies.md",
-      "before": "Is it worth paying to cache the common part of the two requests?",
-      "after": "Is it worth caching the shared part of the two requests?",
+      "before": "Both reviews need the same code.",
+      "after": "Each review needs the same file.",
       "expect": [],
       "kind": "document"
     },

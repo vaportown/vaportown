@@ -3,7 +3,7 @@ import { escape, PUBLISHER, SITE, WEBSITE } from '../layout.mjs';
 import { posts } from './posts.mjs';
 
 const root = SITE + '/blog';
-const description = 'Read how Vapor handles Claude Code and Codex usage limits, what cached tokens cost, and why Git worktrees duplicate Rust builds.';
+const description = 'How to resume a coding session after a usage limit, calculate the cost of cached prompts, and keep two Rust builds from overwriting each other.';
 const date = day => new Date(day + 'T00:00:00Z');
 const shown = day => date(day).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 const stamp = day => `<time datetime="${day}">${shown(day)}</time>`;
@@ -12,15 +12,14 @@ const alternates = `<link rel="alternate" type="application/rss+xml" title="Vapo
 const rssLink = `<a class="feed" href="/blog/rss.xml"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="3" cy="13" r="1" fill="currentColor"/><path d="M2 8a6 6 0 0 1 6 6M2 3a11 11 0 0 1 11 11"/></svg>RSS</a>`;
 const arrow = '<svg aria-hidden="true" class="arrow" width="21" height="17" viewBox="0 0 21 17"><path d="M1 8.5H19M12 1.5l7 7-7 7" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>';
 
-// spec[ref session.switch.no-stale-stop]
-// The illustration follows the lead essay’s example.
+// The featured essay shows why the new test is missing from the diff.
 const example = `<div class="cover" aria-hidden="true">
-<div class="pane"><div class="chrome"><i></i>Rex</div>
-<div class="log"><div>Claude A <span>· usage limit</span></div>
-<div class="event"><b>+</b> Preparing Claude B</div>
-<div class="output">PASS <span>double-submit.test</span></div>
-<div class="rule">Staying with Claude A</div>
-<div><b>&gt;</b> Show the diff<span class="cursor"></span></div></div></div></div>`;
+<div class="pane"><div class="chrome"><i></i>Terminal</div>
+<samp class="log"><b>$</b> git status --short -uall
+<span> M src/checkout.ts</span>
+<span class="untracked">?? tests/double-submit.test.ts</span>
+
+<b>$</b> git diff HEAD<span class="cursor"></span></samp></div></div>`;
 
 function index(items, styles) {
   const [lead, ...rest] = items;

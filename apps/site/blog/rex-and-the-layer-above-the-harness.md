@@ -2,50 +2,15 @@
 
 Session recovery
 
-When Claude Code hits a limit, Vapor can reopen the conversation on a second login. A late test result can stop the switch.
+Claude Code can resume the conversation after your usage resets. While you wait, check for new files that a Git diff can miss.
 
-You can resume a Claude Code conversation after your usage resets. If you started Claude Code through Vapor, it can also try another eligible login in the same terminal pane. If Claude can’t reopen the original conversation, the next process gets a shorter handoff when Vapor can read the old messages.
+You ask Claude Code to fix a bug that charges a customer twice. It edits the checkout code and starts a test. Before you see the result, you hit your weekly usage limit.
 
-Suppose you ask Claude to fix a bug that charges a customer twice. Claude edits the checkout, writes a regression test, and hits a weekly limit. The last thing you saw was the command to run the test.
+You can resume the conversation when your allowance resets. To check the work right away, start with `git status`. A new test can be missing from `git diff` even when it’s on disk.
 
-A few seconds later, the test passes. Which copy of Claude gets the result? That depends on how Claude records it.
+## Find the test missing from the diff {#checkout}
 
-## Can you resume without switching logins? {#thursday-night-scar}
-
-Yes. If you have one subscription and can wait, keep the terminal open. If you closed it, use [Claude Code’s session picker](https://code.claude.com/docs/en/sessions) from the same project after the reset. Run `claude --resume` and choose the conversation about checkout.
-
-You can check which limit you hit in [Claude Code](https://code.claude.com/docs/en/commands). Use `/usage` for your plan and `/context` for the space left in the conversation. Compacting a long conversation can free up space for more messages. It won’t bring forward a [subscription reset](https://support.claude.com/en/articles/11647753-understanding-usage-and-length-limits).
-
-In Vapor, a free reset can let the same login continue. With [switching turned off](/docs#automatic), the session waits for its own login. For the rest of this example, assume switching is on, no free reset applies, and a second Claude subscription has room.
-
-## What moves to the second login? {#rex-loose-coupling}
-
-Vapor starts another Claude Code process in the same working directory. If Claude can reopen the conversation, it has the earlier messages, including the reason you asked for the test. Your edits are on disk in that directory. They’re there even if Claude can’t reopen the conversation.
-
-If reopening fails, Vapor can start a new conversation with a handoff. This also happens if you allow a different client, such as Codex, to take over. The handoff includes your request, recent messages, and the end of the terminal output. An earlier instruction about when to charge the card might be missing.
-
-If you don’t want your handoff sent to another provider, [turn off switches between clients](/docs#automatic) before you start. If Vapor can’t read the old conversation, it asks you what to do next.
-
-## Why would Vapor cancel a switch? {#five-layers}
-
-Call the original process Claude A and the replacement Claude B. In this example, Claude A saves the test result in its active turn a moment after Vapor copies the conversation.
-
-```text
-09:41:02  Claude A reports a limit
-09:41:03  Vapor prepares Claude B
-09:41:04  A records a passing test
-09:41:05  Vapor checks A again
-```
-
-Vapor keeps Claude A in the pane. Its transcript changed after Vapor read it. Claude B would have seen the command without the result.
-
-Run the same test in the background and the switch can go through. If Claude A queues a completion notice for the next turn, Vapor can [deliver that notice to Claude B](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L15627-L15650). B learns that the test passed without running it again.
-
-The [last check in Vapor 0.8.7](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/src/swap.rs#L7711-L7797) happens before Vapor redirects your keyboard input. If you start typing while B is getting ready, [Vapor cancels the switch](https://github.com/vaportown/vapor/blob/v0.8.7/README.md#at-a-usage-limit) and leaves the draft with A.
-
-## Did the test make it into Git? {#checkout}
-
-Open a shell in the same worktree. Compare the [files Git sees](https://git-scm.com/docs/git-status) with the [changes since the last commit](https://git-scm.com/docs/git-diff).
+Open a shell in the same project directory. Run [Git’s status command](https://git-scm.com/docs/git-status) and [compare the files with the last commit](https://git-scm.com/docs/git-diff).
 
 ```sh
 git status --short -uall
@@ -59,6 +24,41 @@ Here’s the status in our example.
 ?? tests/double-submit.test.ts
 ```
 
-The diff shows the checkout edit. The new test is untracked, so the diff omits it. Ask the agent to open that file and rerun the test before changing the checkout again.
+The diff shows the checkout edit. The two question marks mean Git isn’t tracking the test, so the diff omits it. Open that file. Does the test check that two requests produced only one charge? Both requests could succeed even if the customer paid twice.
 
-A changed request is harder to spot. In [Vapor’s Codex test](/blog/formal-verification-and-testing), someone replaces one instruction with another of the same length while the second process starts.
+## Resume after your usage resets {#thursday-night-scar}
+
+If you kept the terminal open, continue in the same conversation. If you closed it, run `claude --resume` in the same project and choose the checkout conversation from [Claude Code’s session picker](https://code.claude.com/docs/en/sessions).
+
+In [Claude Code](https://code.claude.com/docs/en/commands), `/usage` shows your plan allowance and `/context` shows the space left in the conversation. Compacting a conversation can free up space. It won’t bring forward a [subscription reset](https://support.claude.com/en/articles/11647753-understanding-usage-and-length-limits).
+
+## Continue on a second login {#rex-loose-coupling}
+
+Suppose you have a second Claude subscription with usage left. [Vapor](/) is a terminal tool that runs coding agents such as Claude Code and Codex. If you started the session in Vapor, it can switch logins in the same terminal pane.
+
+Assume [login switching](/docs#automatic) is on and no free reset is available. With switching off, the session waits for its own login.
+
+Vapor starts a second copy of Claude Code in the same directory. Both copies can read the test. What the second one knows about the double charge depends on whether it can reopen the conversation.
+
+If reopening fails, Vapor can start a new conversation with a **handoff**. It includes your request, recent messages, and the end of the terminal output. An early instruction about when to charge the card might be missing. If Vapor can’t read the old conversation, it asks you what to do next.
+
+A switch to another agent, such as Codex, also starts a new conversation. To keep a handoff from going to another provider, [turn off switches between clients](/docs#automatic) before you start.
+
+## Where the test result goes {#five-layers}
+
+Call the original Claude Code process A and the new one B. Suppose A records the result as part of its current reply a moment after Vapor copies the conversation.
+
+```text
+09:41:02  Claude A reports a limit
+09:41:03  Vapor prepares Claude B
+09:41:04  A records a passing test
+09:41:05  Vapor checks A again
+```
+
+Vapor keeps Claude A in the pane. Its transcript changed after Vapor read it. B would have seen the command without the result.
+
+A test running in the background can finish at the same moment without stopping the switch. If Claude A queues a completion notice for the next turn, Vapor can [deliver that notice to Claude B](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L15627-L15650).
+
+The [last check in Vapor 0.8.7](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/src/swap.rs#L7711-L7797) happens before it redirects your keyboard input. If you type while B starts, [Vapor cancels the switch](https://github.com/vaportown/vapor/blob/v0.8.7/README.md#at-a-usage-limit) and leaves your draft with A.
+
+An edit can be harder to spot than a new reply. In [a test with Codex](/blog/formal-verification-and-testing), a developer replaces “verify” with “cancel” without changing the file size.

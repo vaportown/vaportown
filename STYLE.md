@@ -291,4 +291,8 @@ Readers trust software that names its boundaries directly; they tune out pages t
 
 ## Repository additions
 
-None.
+### Write for someone who lands on one article
+
+Assume the reader knows their own tools and has never heard of Vapor. Start with a problem they can recognize and give them something they can use. Introduce Vapor when it changes the answer. Explain what it is and what it does in that example. If the question is about Vapor itself, do that in the opening.
+
+Define each unfamiliar term where the reader first needs it. Make room by cutting setup that has no bearing on the result. A Git experiment can stand on its own without a product mention. See [the blog examples and review steps](docs/editorial/guide.md#what-belongs-on-the-blog).
