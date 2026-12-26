@@ -66,8 +66,8 @@ const demo = `<figure class="handoff" id="example" aria-label="How a Google Shee
 </figure>`;
 
 export default {
-  path: '/browser', title: 'Vapor Browser', full: true,
-  description: 'Give coding agents a browser on your Mac. Sign in to a site in Vapor Browser, then return the tab to your agent to finish the work.',
+  path: '/browser', title: 'Vapor Browser for agent browser automation on Mac', full: true,
+  description: 'Automate signed-in sites on Mac with Vapor Browser. Give a coding agent a WebKit profile, take over for sign-in, and return the tab.',
   styles: (await Promise.all(['browser.css', 'figures/checkout-sheet.css'].map(file => readFile(new URL('../' + file, import.meta.url), 'utf8')))).join('\n'),
   script: '/browser-demo.js',
   more: '<link rel="alternate" type="text/markdown" href="/browser.md">',
@@ -92,6 +92,7 @@ export default {
         <details id="profile"><summary>Which profile should I use?</summary><p>${profile}</p><p>${access}</p></details>
         <details id="limits"><summary>What if a site won’t let me in?</summary><p>${limits}</p></details>
         <details><summary>How do I point out part of a page?</summary><p>When your agent asks, click the element, review it, and choose <strong>Send selection</strong>. Press Esc to cancel.</p></details>
+        <p><a href="/docs/vapor-browser">Set up browser automation with the CLI or MCP</a></p>
         <details id="more"><summary>Where can I find more help?</summary><p>Ask your agent to <a href="${repository}#ask-your-agent">check your setup</a>, browse the <a href="${repository}#commands">agent tools</a>, or check <a href="/privacy">what the app reports</a>.</p></details>
       </section>
     </div>
@@ -128,5 +129,5 @@ When your agent asks you to point out part of a page, click the element, review 
 
 ${limits}
 
-[Check your setup](${repository}#ask-your-agent) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
+[Set up browser automation with the CLI or MCP](/docs/vapor-browser)\n\n[Check your setup](${repository}#ask-your-agent) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
 };

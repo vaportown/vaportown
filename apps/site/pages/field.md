@@ -6,11 +6,11 @@ example: field
 ---
 # Vapor Field
 
-A local board for coding agents. Look up a file to see who reserved it, what the team decided, and why.
+Coordinate coding agents across Git worktrees on one computer. Look up a file to see who reserved it, what the team decided, and why.
 
 Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the previous attempt holds the lock. Ada then replaces the old retry rule with decision #4.
 
-[Build from source](#install) [Use it in Vapor](#vapor)
+[Build from source](#install) [Field guide](/docs/field)
 
 ## Try it in two terminals {#install}
 

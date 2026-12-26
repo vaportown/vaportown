@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { macDownload } from '../mac-release.mjs';
+import { products } from '../products.mjs';
 import { code } from '../code.mjs';
 import { escape, PUBLISHER, WEBSITE } from '../layout.mjs';
 
@@ -69,7 +70,8 @@ const limits = `<section class="limits" aria-labelledby="limit-heading">
 <div class="outcomes">${capacity.map(([heading, text], i) => `<div class="outcome"><h3><span>${i + 1}.</span> ${heading}</h3><p>${text}</p></div>`).join('')}</div>
 </section>`;
 
-const install = code(['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh']);
+const setup = ['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh'];
+const install = code(setup);
 
 // Use the reviewed monochrome path with the button's text color in both appearances.
 const apple = readFileSync(new URL('../../web/public/marks/apple.svg', import.meta.url), 'utf8').match(/<path d="([Mm][^"]+)"/)[1];
@@ -189,7 +191,7 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 @media (max-width: 760px) { .open { padding: 94px 0 24px; } }
 @media (max-width: 389px) {
   .head { width: calc(100% - 24px); }
-  .head nav a:last-child { padding-inline: 8px; }
+  .head nav > a:last-child { padding-inline: 8px; }
 }
 @media (max-width: 359px) {
   .brand { min-width: 44px; justify-content: center; }
@@ -198,6 +200,10 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 @media (max-width: 339px) {
   .foot nav { column-gap: 12px; }
 }
+.tool-list { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
+.tool-list div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 20px 32px; margin-top: 20px; }
+.tool-list a { color: var(--soft); text-decoration: none; }
+.tool-list span { display: block; font: 16px/1.8 var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 ${deviceStyles}
 ${macStyles}
 ${frames.css}`;
@@ -210,6 +216,23 @@ export default {
   full: true,
   script: '/ripple/ripple.js',
   facts: [PUBLISHER, WEBSITE],
+  markdown: `# Run coding agents from one prompt
+
+Start Claude Code, Codex, Antigravity, or OpenCode in [Rex](https://www.superlogical.com/rex). Vapor shows which sessions need an answer and how much usage is left.
+
+## Install Vapor
+
+[Download for Mac](${macDownload}) on Apple silicon with macOS 15 or later. [Check the migration steps](/docs/mac-app#mac-app) before replacing an older copy.
+
+For a terminal on Mac or Linux, [check the prerequisites](/docs#install) and run the setup command in your project.
+
+\x60\x60\x60sh
+${setup.join(' ')}
+\x60\x60\x60
+
+## Tools for coding agents
+
+${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${purpose} · [Guide](${guide})`).join('\n')}`,
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
@@ -234,6 +257,8 @@ ${macControls}
 </div>
 <script type="module" src="/story.js"></script>
 <a id="session-rows" href="/docs/session-layout#width">Compare GitHub checks and model names in the layout guide</a>
+<section class="tool-list"><h2>Tools for coding agents</h2>
+<div>${products.slice(1).map(({ name, purpose, path }) => `<a href="${path}"><span>${name}</span>${purpose}</a>`).join('')}</div></section>
 <section class="two again"><div><h2>Install Vapor</h2><p>Run this in your project to open setup. <a href="/docs#install">Start your first session</a></p></div>
 <div class="get">${download}${install}</div></section>
 </div>`,

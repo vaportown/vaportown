@@ -1,0 +1,45 @@
+---
+path: /docs/trail
+title: Check Claude Code and Codex usage with Vapor Trail
+description: Find a Claude Code, Codex, or Antigravity exchange, compare token counts with estimated API costs, and see which calls Vapor Trail could price.
+schema: TechArticle
+---
+# Check an agent’s token usage
+
+[Vapor Trail](/trail) reads local session logs from Claude Code, Codex, and Antigravity. It estimates the API cost of recorded calls. Your subscription bill and remaining quota are different measurements.
+
+## Find an exchange {#list}
+
+Use [Vapor with Trail included](/trail#start). For a standalone installation, replace `vapor trail` with `trail`. Start with the local index.
+
+```sh
+vapor trail list --limit 5
+```
+
+If an exchange is missing, refresh the index on the machine where the agent ran. The default sync records metadata for new exchanges. Text you saved earlier can stay in the index.
+
+```sh
+vapor trail sync
+```
+
+Run the list command again. Copy the exchange ID and replace `EXCHANGE_ID` in the next command.
+
+```sh
+vapor trail show EXCHANGE_ID
+```
+
+## Read the cost estimate {#cost}
+
+Use the same ID to check the priced calls.
+
+```sh
+vapor trail fuel --exchange EXCHANGE_ID
+```
+
+Compare `priced_calls` with `calls` before using the total. One fuel means one US cent at reference API rates. In the [two-call example](/trail#fuel), only one call has a known price. The reported 0.45 fuel covers that call alone.
+
+## Check a subscription limit {#limits}
+
+For the next reset and the usage left on a login, open [Usage in Vapor](/docs#usage). To investigate how much a past exchange used, stay in Trail and compare the input, cache, and output counts.
+
+See the [Trail command reference](https://github.com/vaportown/vapor-trail#readme) for local storage, exports, and the standalone installation.

@@ -23,6 +23,12 @@ export default defineConfig({
   views: ["1728x1080", "desktop", "phone", "phone.dark", "narrow"],
   states: pages({
     home: "/",
+    grid: "/grid",
+    "grid-plain": { url: "/grid", javascript: false, ready: "main h1" },
+    "docs-grid": "/docs/grid",
+    "docs-trail": "/docs/trail",
+    "docs-field": "/docs/field",
+    "docs-browser": "/docs/vapor-browser",
     docs: "/docs",
     field: "/field",
     trail: "/trail",
