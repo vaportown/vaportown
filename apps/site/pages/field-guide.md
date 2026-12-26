@@ -1,7 +1,7 @@
 ---
 path: /docs/field
 title: Check file reservations in Vapor Field
-description: Find the agent working on a file, read the latest decision, and trace the notes behind it in the local Vapor Field board shared by Git worktrees.
+description: See who reserved a file, read the latest decision, and trace the notes behind it in the local Vapor Field board shared by Git worktrees.
 schema: TechArticle
 ---
 # Check a file before editing it

@@ -8,7 +8,7 @@ styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px
 
 Type what you want done in Vapor. A coding agent starts in its own pane in [Rex](https://www.superlogical.com/rex), a terminal. That conversation is a **session**. Return to Vapor to answer the agent, find an earlier session, or see how much of each subscription is left.
 
-Use [Browser](/docs/vapor-browser) to hand back a signed-in tab, [Field](/docs/field) to check who is editing a file, or [Trail](/docs/trail) to measure token usage. [Grid](/docs/grid) queues builds when several terminals share a Mac.
+Use [Browser](/docs/vapor-browser) to hand back a signed-in tab, [Field](/docs/field) to check who reserved a file, or [Trail](/docs/trail) to measure token usage. [Grid](/docs/grid) queues builds when several terminals share a Mac.
 
 ## Install {#install}
 

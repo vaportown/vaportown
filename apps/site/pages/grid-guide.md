@@ -8,6 +8,8 @@ schema: TechArticle
 
 With [Vapor Grid installed](/grid#install), you can share a build queue across terminals on an Apple silicon Mac. Start with a local test. Connecting a second Mac is optional.
 
+If `vapor --help` lists `grid`, you can also run `vapor grid status` and `vapor grid run -- cargo test`. Both forms use the same `vapor-grid` executable on your path.
+
 ## Try two terminals {#local}
 
 Check the queue. The last line lists a job or says that no jobs are running or waiting.

@@ -40,4 +40,4 @@ If the command-line tool is on your path, inspect the instructions available to 
 vapor-browser skill
 ```
 
-Use the [command reference](https://github.com/vaportown/vapor-browser#commands) for terminal automation. For a client that uses the Model Context Protocol (MCP), follow the [connection instructions](https://github.com/vaportown/vapor-browser#readme) for that client.
+Use the [command reference](https://github.com/vaportown/vapor-browser#commands) for terminal automation. For a client that uses the Model Context Protocol (MCP), follow the [connection instructions](https://github.com/vaportown/vapor-browser#connect-an-agent) for that client.

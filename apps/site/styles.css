@@ -95,19 +95,14 @@ pre .token.json .string { display: inline-block; max-width: 100%; vertical-align
   .prose pre button { margin: 0 -6px -8px auto; font-family: var(--mono); }
 }
 
-.products summary { cursor: pointer; display: flex; min-height: 44px; align-items: center; gap: 9px; }
-.products summary::-webkit-details-marker { display: none; }
-.products summary::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
-.products[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.products[open] summary, .products summary:hover { color: var(--ink); }
-.products > div { position: absolute; top: calc(100% - 9px); margin-left: -18px; width: min(336px, 100%); padding: 8px; max-height: calc(100dvh - 88px); overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--field); box-shadow: 0 10px 32px #1414131a; }
-.products a { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px; border-radius: 9px; line-height: 1.45; }
+.products summary { cursor: pointer; line-height: 44px; }
+.products div { position: absolute; top: 66px; right: min(6vw, 72px); width: min(336px, 100%); padding: 8px; max-height: calc(100dvh - 88px); overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--field); box-shadow: 0 10px 32px #1414131a; }
+.products a { display: block; padding: 10px 12px; border-radius: 9px; font-size: 14px; }
 .products a:is(:hover, :focus-visible, [aria-current]) { background: var(--paper); }
-.products .product-name { font: 400 15px/1.6 var(--mono); color: var(--ink); }
-.products span { color: var(--soft); font-size: 14px; }
+.product-name { display: block; font: 400 15px/1.6 var(--mono); color: var(--ink); }
 @media (max-width: 660px) {
-  .head nav > a[href^="https://github.com"] { display: none; }
-  .products > div { right: 0; margin: 0; }
+  .head nav > a[href^=https] { display: none; }
+  .products div { right: 0; }
 }
 @media (max-width: 480px) { .head nav > a[href="/blog"] { display: none; } }
 @media (max-width: 389px) {

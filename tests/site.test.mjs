@@ -498,10 +498,12 @@ test('each product leads to its manual in HTML, search metadata, and the agent i
   const sitemap = await file('sitemap.xml');
   const index = await file('llms.txt');
   const editions = new Set();
-  for (const [name, path, manual] of [
-    ['Vapor', '/', '/docs'], ['Vapor Browser', '/browser', '/docs/vapor-browser'],
-    ['Vapor Trail', '/trail', '/docs/trail'], ['Vapor Field', '/field', '/docs/field'],
-    ['Vapor Grid', '/grid', '/docs/grid'],
+  for (const [name, path, manual, repo, action] of [
+    ['Vapor', '/', '/docs', 'vapor', '#install'],
+    ['Vapor Browser', '/browser', '/docs/vapor-browser', 'vapor-browser', '#install'],
+    ['Vapor Trail', '/trail', '/docs/trail', 'vapor-trail', '#start'],
+    ['Vapor Field', '/field', '/docs/field', 'vapor', '#install'],
+    ['Vapor Grid', '/grid', '/docs/grid', 'vapor-grid', '#install'],
   ]) {
     const page = html.get(path);
     const graph = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'];
@@ -514,6 +516,11 @@ test('each product leads to its manual in HTML, search metadata, and the agent i
       assert.ok(sitemap.includes('<loc>' + SITE + route + '</loc>'));
       const doc = html.get(route);
       assert.ok(doc.includes('rel="canonical" href="' + SITE + route + '"'));
+      const header = doc.slice(doc.indexOf('<header'), doc.indexOf('</header>'));
+      const target = route === path && path !== '/' ? action : path + action;
+      assert.ok(header.includes('href="' + target + '"'), route + ' setup');
+      assert.ok(header.includes('href="https://github.com/vaportown/' + repo + '">GitHub'), route + ' source');
+      assert.ok(header.includes('href="' + (route === path ? manual : '/docs') + '"'), route + ' docs');
       editions.add(/property="og:image" content="([^"]+)"/.exec(doc)[1]);
       if (route === '/') {
         assert.ok(index.includes(SITE + '/index.md'));

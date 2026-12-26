@@ -87,7 +87,7 @@ const journeys = {
 
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
-    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"]) {
+    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/trail", "/docs/grid", "/docs/git-worktrees-for-coding-agents"]) {
       for (const width of [320, 1280]) {
         const page = await open(path, {
           viewport: { width, height: 640 }, isMobile: width === 320, hasTouch: width === 320,
@@ -155,7 +155,9 @@ const journeys = {
 
   async "downloads Browser and copies a request for the agent on a phone"() {
     const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
-    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Browser", exact: true }).click();
+    const site = page.getByRole("navigation", { name: "Site" });
+    await site.locator("summary").click();
+    await site.getByRole("link", { name: /^Vapor Browser/ }).click();
     assert.equal(new URL(page.url()).pathname, "/browser");
     const download = page.getByRole("link", { name: "Download for Mac" });
     await download.click({ trial: true });
@@ -273,7 +275,7 @@ const journeys = {
     assert.equal(await links.count(), all);
     await page.locator('.contents [href="#update"][aria-current]').waitFor();
     assert.ok(await page.locator(".chapters #update").evaluate(el => el.getBoundingClientRect().top < innerHeight));
-    await page.locator('.head [href="/blog"]').click();
+    await page.locator('.foot [href="/blog"]').click();
     await page.locator(".journal .feature").click();
     await page.locator(".essay h1").waitFor();
     await page.locator('.essay footer a[href="/blog"]').click();
