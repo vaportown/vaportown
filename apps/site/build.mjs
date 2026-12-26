@@ -62,7 +62,14 @@ function guide(body, { path, styles = '' }) {
     index: headings.map(({ id, label }) => `- [${label}](${SITE}${path}#${id})`).join('\n'),
     body: `<div class="page manual">
 <div class="prose intro">${intro}</div>
-<nav class="contents" aria-label="On this page">${links.join('\n')}</nav>
+<nav class="contents" aria-label="On this page">
+<div class="find-section" hidden>
+<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+<input type="search" aria-label="Find a section" placeholder="Find a section" aria-controls="sections">
+</div>
+<div id="sections">${links.join('\n')}</div>
+<span class="matches" role="status"></span>
+</nav>
 <div class="prose chapters">${body.slice(sections[0].index)}</div>
 </div>`,
   };
@@ -122,7 +129,7 @@ export async function build(out = join(here, 'dist')) {
 
   // Every link on the site must lead somewhere: to a page here, a part of a page, a file, or an address that the Worker answers.
   const files = new Set((await readdir(out, { recursive: true })).map((f) => '/' + f));
-  const elsewhere = /^\/(account|device|music|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
+  const elsewhere = /^\/(account|device|music|news$|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
   for (const [path, text] of html) {
     if (text.includes('\u2014')) problems.push(`${path}: has an em dash`);
     for (const [, to] of text.matchAll(/(?:href|src|action)="([^"]+)"/g)) {

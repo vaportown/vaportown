@@ -124,6 +124,64 @@ const journeys = {
     assert.equal(await plain.locator("[data-copy]:visible").count(), 0);
   },
 
+  // [ui.terminal.responsive] Reuse the compact and wide captures of the same step.
+  async "moves the Mac tour between a window and the menu bar without changing the task"() {
+    const page = await open("/#prompt", {
+      viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, reducedMotion: "no-preference",
+    });
+    const windowView = page.getByRole("radio", { name: "Window" });
+    const menu = page.getByRole("radio", { name: "Menu bar" });
+    const stage = page.locator(".stage");
+    await stage.locator(".screen:not(.small)").waitFor();
+    const draft = "Fix the flaky upload test";
+    assert.ok((await stage.locator(".screen:visible").textContent()).includes(draft));
+    await windowView.press("ArrowRight");
+    assert.ok(await menu.isChecked());
+    assert.ok(await stage.locator(".system").isVisible());
+    assert.ok((await stage.locator(".small:visible").textContent()).includes(draft));
+    await page.locator('.tour [href="#request"]').click();
+    await stage.getByText("Needs you · 4", { exact: true }).waitFor();
+    assert.ok(await page.locator('.step [hidden="until-found"]').evaluateAll(scenes =>
+      scenes.length > 0 && scenes.every(scene => scene.offsetHeight === 0)));
+    assert.equal(await stage.locator(".system b").textContent(), "4");
+    assert.ok((await stage.locator(".small:visible").textContent()).includes("Allow once"));
+    await windowView.press("Space");
+    await page.waitForFunction(() => document.querySelector(".stage .screen:not(.small)")
+      .isEqualNode(document.querySelector("#request .screen:not(.small)")));
+    assert.ok(await stage.locator(".system").isHidden());
+    assert.equal(new URL(page.url()).hash, "#request");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await stage.waitFor({ state: "detached" });
+    await page.locator(".views label").last().click();
+    assert.ok(await page.locator("#request .system").isVisible());
+    const plain = await open("/#request", { javaScriptEnabled: false });
+    await plain.locator(".views label").last().click();
+    assert.ok(await plain.locator("#request .system").isVisible());
+    assert.ok((await plain.locator("#request .screen:visible").textContent()).includes("Allow once"));
+  },
+
+  async "finds a manual section by command, clears a miss, and follows the result"() {
+    const page = await open("/docs");
+    const find = page.getByRole("searchbox", { name: "Find a section" });
+    const links = page.locator(".contents a:visible");
+    const all = await links.count();
+    await find.fill("no matching keys here");
+    assert.equal(await links.count(), 0);
+    assert.equal(await page.locator(".contents .matches").textContent(), "No matching sections");
+    await find.press("Escape");
+    assert.equal(await links.count(), all);
+    await find.fill("VAPOR  UPDATE --CHECK");
+    assert.equal(await links.count(), 1);
+    assert.equal(await links.getAttribute("href"), "#update");
+    await find.press("Enter");
+    await page.waitForURL(origin + "/docs#update");
+    assert.equal(await links.count(), all);
+    await page.locator('.contents [href="#update"][aria-current]').waitFor();
+    assert.ok(await page.locator(".chapters #update").evaluate(el => el.getBoundingClientRect().top < innerHeight));
+    await page.locator('.head [href="/news"]').click();
+    await page.locator(".vn-mast").waitFor();
+  },
+
   // [screen.tap] [screen.person-only] The example previews and applies only to this page.
   async "tries a session layout, cancels it, and restores the sample"() {
     const page = await open("/#session-rows", { viewport: { width: 320, height: 740 } });

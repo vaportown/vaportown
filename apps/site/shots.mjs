@@ -22,11 +22,13 @@ const CARD = `
 .head { height: 104px; }
 .brand { font-size: 28px; gap: 14px; }
 .brand svg { height: 34px; }
-nav, .tour, .pair, .open .get, .open .sub, .caption, .step:not(#request), .summary, .foot { display: none; }
+nav, .tour, .mac-tools, .pair, .open .get, .open .sub, .caption, .step:not(#request), .summary, .foot { display: none; }
 .open .two { display: block; }
 .open { margin-top: -104px; padding: 110px 0 32px; }
 .open h1 { font-size: 68px; margin: 0; }
 #request { display: block; }
+#request .scene { padding: 0; background: none; }
+#request .panel { border: 1px solid var(--line); box-shadow: none; }
 .bar { height: 40px; font-size: 18px; padding: 0 32px; border-bottom: 1px solid var(--line); }
 #request .screen:not(.small) {
   font-size: 31px; line-height: 34px; width: 54ch; height: 7lh;
@@ -64,7 +66,7 @@ async function storyPreviews() {
     if (pinned) {
       await page.waitForFunction(() => {
         const request = document.querySelector('#request .screen:not(.small)');
-        return document.querySelector('.stage .screen')?.isEqualNode(request);
+        return document.querySelector('.stage .screen:not(.small)')?.isEqualNode(request);
       }, null, { timeout: 3000 });
     }
     const result = await page.evaluate(() => {

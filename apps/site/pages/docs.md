@@ -128,6 +128,14 @@ You can also click or tap everything. If Vapor restarts, your unsent prompt come
 
 If you said yes to Cmd+J, it opens Vapor from any pane in Rex. To add it later, run `vapor rex key` and put the lines it prints into Rex’s `init.lua`.
 
+## Mac window and menu bar {#mac}
+
+On macOS 14 or later, [build the Mac app](https://github.com/vaportown/vapor/blob/main/docs/mac-app.md#build-and-install) from the same source revision as the CLI and daemon.
+
+Click Vapor in the menu bar and start a draft. Choose **Open window** to finish it with the session details alongside. Choose **Menu bar** to move it back. Cmd+Return switches views and keeps your draft.
+
+[Try both views in the tour](https://vapor.town/#mac-preview).
+
 ## Answer an agent {#answers}
 
 When an agent needs you, its request appears under the prompt with the answers you can send:
