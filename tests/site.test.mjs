@@ -64,6 +64,7 @@ test('the blog publishes one canonical edition of each essay across both feeds, 
     const graph = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'];
     const article = graph.find(node => node['@type'] === 'BlogPosting');
     assert.equal(article.mainEntityOfPage, url);
+    assert.equal(article.image, SITE + '/og/blog-' + slug + '.jpg');
     assert.equal(article.datePublished, published);
     assert.equal(article.dateModified, updated);
     assert.equal(article.headline, contents(elements(parse(page), 'h1')[0]));
@@ -468,4 +469,24 @@ test('links the source build preview to its Markdown, sample, and commands', asy
   assert.match(contents(sample), /Keep model/);
   assert.match(contents(sample), /Opus high/);
   assert.match(contents(sample), /2\/7/);
+});
+
+test('Markdown commands have syntax colors in the first HTML and copy the original bytes', async () => {
+  const seen = new Set();
+  for (const { path, markdown } of pages) {
+    if (!markdown) continue;
+    const fences = [...markdown.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)];
+    if (!fences.length) continue;
+    const blocks = elements(parse(html.get(path)), 'pre');
+    for (const [, language, sample] of fences) {
+      const block = blocks.find(node => elements(node, 'code').some(code =>
+        attr(code, 'class') === 'language-' + language && contents(code) === sample));
+      assert.ok(block, path + ' ' + sample);
+      const code = elements(block, 'code')[0];
+      assert.equal(elements(block, 'button').length, ['sh', 'bash', 'toml'].includes(language) ? 1 : 0, path);
+      if (language === 'text') assert.equal(elements(code, 'span').length, 0);
+      else if (elements(code, 'span').some(token => attr(token, 'class')?.includes('token '))) seen.add(language);
+    }
+  }
+  for (const language of ['sh', 'toml', 'rust']) assert.ok(seen.has(language), language);
 });

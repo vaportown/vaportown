@@ -1,6 +1,7 @@
 // One fixture supplies the illustration and the downloadable text. Native
 // radio buttons let keyboard and script-free readers change the example.
-import { code, escape } from '../layout.mjs';
+import { code } from '../code.mjs';
+import { escape } from '../layout.mjs';
 
 const file = 'src/upload.rs';
 const old = { id: 1, kind: 'Decision', who: 'ada', text: 'Retry immediately.', when: '10:30' };

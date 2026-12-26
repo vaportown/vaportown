@@ -72,7 +72,13 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-ali
   .prose { padding-top: 32px; } .prose > h2 { margin-top: 44px; padding-top: 18px; }
 }
 .prose pre:has([data-copy]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
-.prose pre code .flag { white-space: nowrap; }
+pre .token:is(.function, .builtin, .property, .key, .class-name) { color: light-dark(#075c84, #86ccf4); }
+pre .token:is(.keyword, .variable, .parameter, .assign-left, .operator) { color: light-dark(#744097, #d4aff7); }
+pre .token:is(.string, .char) { color: light-dark(#116253, #85d7b7); }
+pre .token:is(.number, .boolean, .constant, .environment, .macro) { color: light-dark(#973b19, #ff9e71); }
+pre .token.comment { color: var(--soft); }
+pre .token.parameter { white-space: nowrap; }
+pre .token.json .string { display: inline-block; max-width: 100%; vertical-align: top; }
 .prose pre button { min-height: 44px; margin-block: -11px; min-width: 70px; }
 .prose pre button:is(:hover, :focus-visible) { background: var(--paper); }
 @media (max-width: 470px) {

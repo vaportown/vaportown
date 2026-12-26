@@ -3,7 +3,7 @@ import { escape, PUBLISHER, SITE, WEBSITE } from '../layout.mjs';
 import { posts } from './posts.mjs';
 
 const root = SITE + '/blog';
-const description = 'Engineering essays from Vapor. Follow a coding session through a usage limit, read a trace, and see how we test the software around it.';
+const description = 'Read how Vapor handles Claude Code and Codex usage limits, what cached tokens cost, and why Git worktrees duplicate Rust builds.';
 const date = day => new Date(day + 'T00:00:00Z');
 const shown = day => date(day).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 const stamp = day => `<time datetime="${day}">${shown(day)}</time>`;
@@ -12,13 +12,14 @@ const alternates = `<link rel="alternate" type="application/rss+xml" title="Vapo
 const rssLink = `<a class="feed" href="/blog/rss.xml"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="3" cy="13" r="1" fill="currentColor"/><path d="M2 8a6 6 0 0 1 6 6M2 3a11 11 0 0 1 11 11"/></svg>RSS</a>`;
 const arrow = '<svg aria-hidden="true" class="arrow" width="21" height="17" viewBox="0 0 21 17"><path d="M1 8.5H19M12 1.5l7 7-7 7" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>';
 
-// The illustration follows the opening example in the Rex essay.
+// spec[ref session.switch.no-stale-stop]
+// The illustration follows the lead essay’s example.
 const example = `<div class="cover" aria-hidden="true">
 <div class="pane"><div class="chrome"><i></i>Rex</div>
 <div class="log"><div>Claude A <span>· usage limit</span></div>
 <div class="event"><b>+</b> Preparing Claude B</div>
-<div class="output">PASS <span>checkout.test</span></div>
-<div class="rule">Claude A</div>
+<div class="output">PASS <span>double-submit.test</span></div>
+<div class="rule">Staying with Claude A</div>
 <div><b>&gt;</b> Show the diff<span class="cursor"></span></div></div></div></div>`;
 
 function index(items, styles) {
@@ -32,7 +33,7 @@ function index(items, styles) {
 ${example}
 </a>
 ${rest.map(post => `<a class="entry" href="${post.path}">
-<div class="kicker">${stamp(post.published)}</div>
+<div class="kicker">${escape(post.topic)}<span> ${stamp(post.published)}</span></div>
 <div><h2>${escape(post.title)}</h2><p>${escape(post.description)}</p></div>${arrow}</a>`).join('\n')}
 </div>`;
   const markdown = ['# Vapor Blog', description, '[RSS](/blog/rss.xml) · [Atom](/blog/atom.xml)',
@@ -48,6 +49,7 @@ ${rest.map(post => `<a class="entry" href="${post.path}">
 function essay(post, reader, styles) {
   const { title, path, published, updated, copy, topic, description } = post;
   const url = SITE + path;
+  const image = '/og/blog-' + post.slug + '.jpg';
   const html = reader.parse(copy);
   const sections = [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)];
   const note = `Drafted with AI and reviewed by ${post.reviewer}.`;
@@ -63,13 +65,14 @@ ${sections.map(([, id, label]) => `<a href="#${id}">${label}</a>`).join('\n')}
   const markdown = `# ${title}\n\nVapor · ${shown(published)} · Updated ${shown(updated)}\n\n${copy}\n\n${note}\n\n[All essays](/blog)`;
   return {
     path, title, topic, description, updated, body, markdown, styles, type: 'article', full: true,
-    image: '/og/blog-' + post.slug + '.jpg', imageAlt: title + ' · Vapor Blog',
+    image, imageAlt: title + ' · Vapor Blog',
     more: alternates + `\n<link rel="alternate" type="text/markdown" href="${path}.md">
 <meta property="article:published_time" content="${published}">
 <meta property="article:modified_time" content="${updated}">`,
     facts: [PUBLISHER, { '@type': 'BlogPosting', headline: title, description, url, mainEntityOfPage: url,
       author: PUBLISHER, publisher: PUBLISHER, datePublished: published, dateModified: updated, articleSection: topic,
-      inLanguage: 'en', isPartOf: { '@type': 'Blog', url: root, name: 'Vapor Blog' },
+      inLanguage: 'en', image: SITE + image,
+      isPartOf: { '@type': 'Blog', url: root, name: 'Vapor Blog' },
       encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: url + '.md' } }],
   };
 }

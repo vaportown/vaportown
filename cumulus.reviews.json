@@ -2,8 +2,8 @@
   "blog.switch": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla lines 240 to 249 withdraw when the transcript advances. In crates/vapor/src/swap.rs lines 7711 to 7797 the final check passes that change to the router and redirects the writer only on commit. The Rex checkout example and verification run B keep the original, while run A can switch. Compared both rendered pages and Markdown with the model and the writer assignment.",
-    "fingerprint": "cb4e1d6819e0fdb01955d7a440cd2f1cea8205f4bd153cbc7010a1781e7d81dd"
+    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. Compared both posts in HTML and Markdown with stage.rs 62 to 165 and private_file.rs 452 to 462. A changed ctime prompts a comparison of up to 4 MiB ending at the old length. Ran the provider tests and the two ignored terminal cases on macOS. same_size_and_mtime handed off the corrected request. original_progress_during_admission kept the original and sent no handoff.",
+    "fingerprint": "f0d0e2a00b678831e7be1eb6a41c27dee1ca48715194d817cf883206666d0b30"
   },
   "music.buses": {
     "assessment": "supported",
@@ -194,7 +194,7 @@
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Vapor 0.8.7 with Trail 0.6.17. In a disposable Claude exchange I ran sync, list, show, and fuel --exchange. For 1,000 fresh input tokens and 100 output tokens on claude-sonnet-4-6 the December 13 catalog returned 0.45 fuel for one of one calls. Adding an unknown model on the same exchange returned 0.45 for one of two. Compared the Trail example, the tagged rates.json lines 95 to 100, and the blog arithmetic in HTML and Markdown. Both distinguish subscription usage. Mission help confirms one cent per fuel and a seven-day limit, so 500 fuel measures $5 of work at these rates.",
-    "fingerprint": "599c4683884ee4055c1c8142251eb68fcf004ed110ff1644df54f78fc79ee8b0"
+    "evidence": "Compared the rendered examples and Markdown with Trail 0.6.17 rates.json 95 to 100 and Anthropic’s five-minute write price. For Sonnet 4.6, helper-receipt returned 4,500,000 microfuel uncached, 5,175,000 on a write, and 2,070,000 on a hit. A write and a hit save 1.755 fuel at one US cent per fuel. In a separate disposable exchange, sync, list, show, and fuel gave 0.45 fuel for one of one calls, then 0.45 for one of two after adding an unpriced model. The mission example values 500 fuel at $5. Subscription usage has a separate meter.",
+    "fingerprint": "e1e7a9afc87f72b4be436b7799f6e082dc983d867ff23379ce874f0fef642a64"
   }
 }

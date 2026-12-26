@@ -31,7 +31,7 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name }).wa
 const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
 const journeys = {
-  async "follows the blog and checks the receipt example without scripts"() {
+  async "reads highlighted commands without scripts and copies the same text with scripts"() {
     for (const width of [320, 1280]) {
       const page = await open("/blog", {
         viewport: { width, height: 720 }, javaScriptEnabled: false, isMobile: width === 320, hasTouch: width === 320,
@@ -46,13 +46,40 @@ const journeys = {
         assert.equal(new URL(page.url()).hash, await section.getAttribute("href"));
       }
       await page.locator('.essay footer a[href="/blog"]').click();
-      await page.locator('a[href="/blog/visual-linting-without-screenshots"]').click();
-      await page.locator('a[href="/examples/receipt/"]').click();
+      await page.locator('a[href="/blog/measuring-ai-subscription-subsidies"]').click();
+      const block = page.locator(".essay .language-sh").first();
+      const sample = await block.textContent();
+      const tokens = block.locator(".token");
+      assert.ok(await tokens.count() > 1);
+      assert.ok(await block.locator(".property").count() > 0);
+      assert.ok(await tokens.evaluateAll(nodes => new Set(nodes.map(node => getComputedStyle(node).color)).size >= 3));
+      const path = new URL(page.url()).pathname;
+      const markdown = await (await page.request.get(origin + path + ".md")).text();
+      assert.ok(markdown.includes("\n" + sample + "\n"));
+      await page.context().close();
+
+      const enabled = await open(path, {
+        viewport: { width, height: 720 }, isMobile: width === 320, hasTouch: width === 320,
+        colorScheme: "light", permissions: ["clipboard-read", "clipboard-write"],
+      });
+      const copy = enabled.locator(".essay [data-copy]").first();
+      await copy.click();
+      await enabled.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
+      assert.equal(await enabled.evaluate(() => navigator.clipboard.readText()), sample);
+      assert.ok(await enabled.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await enabled.context().close();
+    }
+  },
+
+  async "checks both widths of the standalone receipt example without scripts"() {
+    for (const width of [320, 1280]) {
+      const page = await open("/examples/receipt/", {
+        viewport: { width, height: 720 }, javaScriptEnabled: false, isMobile: width === 320, hasTouch: width === 320,
+      });
       await page.locator("summary").click();
       const right = () => page.locator(".receipt").evaluate(node => node.getBoundingClientRect().right);
       assert.equal(await right(), 356);
-      await page.goBack();
-      await page.locator('a[href="/examples/receipt/#fit"]').click();
+      await page.goto(origin + "/examples/receipt/#fit");
       assert.equal(await right(), Math.min(356, width - 16));
       await page.context().close();
     }

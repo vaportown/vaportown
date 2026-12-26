@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { code, escape, PUBLISHER, WEBSITE } from '../layout.mjs';
+import { code } from '../code.mjs';
+import { escape, PUBLISHER, WEBSITE } from '../layout.mjs';
 
 import { devices, deviceStyles } from '../figures/devices.mjs';
 import { macControls, macStyles, macWindow } from '../figures/mac.mjs';

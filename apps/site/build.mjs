@@ -8,7 +8,8 @@ import { cards } from './blog/cards.mjs';
 import { marked } from 'marked';
 import { preview, exampleStyles } from './figures/session-rows.mjs';
 import { examplePage } from './figures/examples.mjs';
-import { code, escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
+import { code } from './code.mjs';
+import { escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
 const manualStyles = await readFile(join(here, 'manual.css'), 'utf8');
@@ -21,12 +22,8 @@ const reader = marked.use({ renderer: {
     const shown = own ? text.slice(0, own.index) : text;
     return `<h${depth} id="${own ? own[1] : slug(shown)}">${shown}</h${depth}>\n`;
   },
-  /** `text` shows what is on Vapor's screen. Anything else is something to paste. */
   code({ text, lang }) {
-    if (!lang || lang === 'text') return `<pre><code class="language-text">${escape(text)}</code></pre>\n`;
-    // A browser may wrap after the two hyphens on phones. Keep the option and its prefix together.
-    const block = code(text, lang);
-    return (lang === 'sh' ? block.replace(/(\s)(--[\w-]+)/g, '$1<span class="flag">$2</span>') : block) + '\n';
+    return code(text, lang || 'text') + '\n';
   },
 } });
 

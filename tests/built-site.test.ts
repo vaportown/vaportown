@@ -157,7 +157,11 @@ it("leads every link of every page to something that exists", async () => {
 it("lists only pages that answer at the listed address and name it as their own", async () => {
   const sitemap = await (await ask("/sitemap.xml")).text();
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address!.replace(site.origin, SITE));
-  assert.ok(listed.length > 60, String(listed.length));
+  const expected = [
+    "/", "/browser", "/docs", "/docs/session-layout", ...guides, "/pricing", "/privacy",
+    "/blog", ...posts.map(({ slug }) => "/blog/" + slug), ...musicSitemapPaths(),
+  ];
+  assert.deepEqual(listed.toSorted(), expected.map(path => SITE + path).sort());
   const index = await (await ask("/llms.txt")).text();
   const all = await (await ask("/llms-full.txt")).text();
   for (const path of guides) {

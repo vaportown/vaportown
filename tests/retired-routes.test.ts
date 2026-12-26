@@ -33,6 +33,7 @@ const SERVED_ELSEWHERE = /^\/(music(\/|-|\.md$|$)|llms-full\.txt$|robots\.txt$)/
 
 /** Every place a redirect may lead. A new one needs the person's approval, then a line here. */
 const APPROVED = new Set([
+  "/blog/rex-and-the-layer-above-the-harness", "/blog/rex-and-the-layer-above-the-harness.md", "/browser#profile", "/browser.md",
   "/", "/blog", "/blog.md", "/#install", "/docs", "/pricing", "/privacy", "/browser", "/docs/mac-app",
   ...["install", "logins", "opencode", "sessions", "missions", "usage", "update", "remove"].map((id) => `/docs#${id}`),
   "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
@@ -64,11 +65,19 @@ const IN_USE: Record<string, string> = {
   "/vlint/llms.txt": "308 https://github.com/vaportown/vlint",
   "/forum": "308 https://github.com/vaportown/vapor-forum",
   "/tools/agent-cost-calculator": "308 https://github.com/vaportown/vapor-trail",
-  "/blog/multi-forge-pr-shepherd-and-btw-messaging": "keep",
+  "/blog/agent-tracing-tools": "410",
+  "/blog/dark-mode-contrast-linting": "410",
+  "/blog/visual-linting-without-screenshots": "410",
+  "/blog/spec-driven-development-tools": "410",
+  "/blog/multi-forge-pr-shepherd-and-btw-messaging": "410",
+  "/blog/above-the-harness": "308 /blog/rex-and-the-layer-above-the-harness",
+  "/blog/above-the-harness.md": "308 /blog/rex-and-the-layer-above-the-harness.md",
+  "/blog/agent-browsers-and-vapor-browser": "308 /browser#profile",
+  "/blog/agent-browsers-and-vapor-browser.md": "308 /browser.md",
   "/blog/rex-and-the-layer-above-the-harness": "keep",
-  "/blog/cross-platform-rust": "keep",
+  "/blog/cross-platform-rust": "410",
   "/blog/measuring-ai-subscription-subsidies": "keep",
-  "/blog/documentation-drift": "keep",
+  "/blog/documentation-drift": "410",
   // The subscription benchmarks, in every spelling that the site answered when they moved.
   ...Object.fromEntries(Object.entries({
     "/blog/subscription-yield-measured-locally": "https://aicharts.io/subscriptions",
@@ -126,12 +135,17 @@ describe("old addresses", () => {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 45, redirect: 59, gone: 282 });
+    assert.deepEqual(pages, { keep: 36, redirect: 61, gone: 289 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {
     for (const address of addresses.filter((a) => a.endsWith(".md") && a !== "/index.md" && a !== "/pricing.md")) {
-      assert.deepEqual(answer(address), answer(address.slice(0, -3)), address);
+      const page = answer(address.slice(0, -3));
+      if (page.kind === "redirect" && address.startsWith("/blog/") && page.to.startsWith("/")) {
+        assert.deepEqual(answer(address), { ...page, to: page.to.split("#")[0] + ".md" }, address);
+      } else {
+        assert.deepEqual(answer(address), page, address);
+      }
     }
   });
 

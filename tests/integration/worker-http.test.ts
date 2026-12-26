@@ -65,7 +65,7 @@ describe("pages", () => {
     }
   });
 
-  const pages = ["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/blog", "/blog/above-the-harness", "/account", "/device", "/device?code=ABCD-EFGH", "/auth", "/auth/", "/auth/verify?token=x", "/music", "/music/play"];
+  const pages = ["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/blog", "/blog/rex-and-the-layer-above-the-harness", "/account", "/device", "/device?code=ABCD-EFGH", "/auth", "/auth/", "/auth/verify?token=x", "/music", "/music/play"];
 
   it("serves each one with its security headers, and without a chance for Cloudflare to add a script", async () => {
     for (const path of pages) {
@@ -129,6 +129,10 @@ describe("pages", () => {
       ["/tools", 410, null], ["/docs/absent", 410, null], ["/workflows/check-a-guide", 410, null],
       ["/router", 308, "/"], ["/app?ref=x", 302, "/docs/mac-app?ref=x"], ["/download?ref=x", 308, "/?ref=x#install"], ["/Docs/", 308, "/docs"],
       ["/world?city=san-francisco&seed=42", 308, "https://npc.ing/earth?city=san-francisco&seed=42"],
+      ["/blog/above-the-harness/index.html", 308, "/blog/rex-and-the-layer-above-the-harness"],
+      ["/blog/above-the-harness.md", 308, "/blog/rex-and-the-layer-above-the-harness.md"],
+      ["/blog/agent-browsers-and-vapor-browser", 308, "/browser#profile"],
+      ["/blog/agent-browsers-and-vapor-browser.md", 308, "/browser.md"],
       ["/blog/subscription-yield-measured-locally", 308, "https://aicharts.io/subscriptions"],
       ["/blog/subscription-yield-measured-locally/", 308, "https://aicharts.io/subscriptions"],
       ["/blog/subscription-yield-measured-locally.md", 308, "https://aicharts.io/subscriptions"],
@@ -169,7 +173,7 @@ describe("pages", () => {
       ["/MuSic/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC", "/music/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC"],
       ["/MUSIC/v18.AbCd.EfGh", "/music/v18.AbCd.EfGh"],
       ["/Docs", "/docs"], ["/PriCing?a=B", "/pricing?a=B"], ["/LLMs.txt", "/llms.txt"],
-      ["/BlOg", "/blog"], ["/BlOg/Above-the-Harness", "/blog/above-the-harness"], ["/ACCOUNT", "/account"],
+      ["/BlOg", "/blog"], ["/BlOg/Above-the-Harness", "/blog/rex-and-the-layer-above-the-harness"], ["/ACCOUNT", "/account"],
     ]) {
       for (const method of ["GET", "HEAD"]) {
         const redirect = await ask(from!, { method });
