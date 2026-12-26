@@ -18,7 +18,7 @@ export const SITE_SURFACES = [
   "marketing",
   "docs",
   "blog",
-  "news",
+  "blog",
   "tools",
   "forum",
   "lab",
@@ -43,11 +43,11 @@ const MUSIC_STUDIO_PATHS = [
 
 const MEMBER_PATH = "/account";
 const STATIC_SITE_PATHS = new Set([
-  "/", "/404", MEMBER_PATH, "/app", "/auth", "/auth/verify", "/browser", "/device", "/docs", "/news", "/pricing", "/privacy",
+  "/", "/404", MEMBER_PATH, "/app", "/auth", "/auth/verify", "/browser", "/device", "/docs", "/blog", "/pricing", "/privacy",
   "/music", "/music/docs", "/music/transfer", "/music/legacy", ...MUSIC_STUDIO_PATHS,
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
-const SLUG_PREFIXES = ["/docs/", "/news/"];
+const SLUG_PREFIXES = ["/docs/", "/blog/"];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**
@@ -72,7 +72,7 @@ export function surfaceForPath(pathname: string): SiteSurface {
   if (path === "/other") return "other";
   if (path === "/music" || path.startsWith("/music/")) return "music";
   if (path === "/blog" || path.startsWith("/blog/")) return "blog";
-  if (path === "/news" || path.startsWith("/news/")) return "news";
+  if (path === "/blog" || path.startsWith("/blog/")) return "blog";
   if (path === "/forum" || path.startsWith("/forum/")) return "forum";
   if (path === "/lab" || path.startsWith("/lab/")) return "lab";
   if (path === MEMBER_PATH || path === "/auth" || path.startsWith("/auth/") || path === "/device") return "member";

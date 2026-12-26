@@ -22,7 +22,7 @@ execFileSync(process.execPath, ["apps/site/build.mjs"], { env: { ...process.env,
 after(() => rmSync(out, { recursive: true, force: true }));
 
 /** Pages that only the whole build writes. */
-const APP_PAGES = new Map(["/account", "/auth", "/auth/verify", "/device", "/news/", "/news/gpt-6-3-astra-launch/", "/music/", "/music/play/", "/music/embed/", "/spaces/"]
+const APP_PAGES = new Map(["/account", "/auth", "/auth/verify", "/device", "/music/", "/music/play/", "/music/embed/", "/spaces/"]
   .map((path) => [path, `<!doctype html><title>${path}</title>`]));
 const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", md: "text/markdown; charset=utf-8" };
 
@@ -49,7 +49,23 @@ const ask = (path: string, init: RequestInit & { cf?: unknown } = {}, env: Parti
 const CHROME = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 
 describe("pages", () => {
-  const pages = ["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/news", "/news/", "/news/gpt-6-3-astra-launch", "/account", "/device", "/device?code=ABCD-EFGH", "/auth", "/auth/", "/auth/verify?token=x", "/music", "/music/play"];
+  it("moves the index and retires each old edition and feed", async () => {
+    for (const method of ["GET", "HEAD"]) {
+      for (const suffix of ["", ".md"]) {
+        const page = await ask("/news" + suffix, { method });
+        assert.equal(page.status, 308);
+        assert.equal(page.headers.get("location"), ORIGIN + "/blog" + suffix);
+      }
+      for (const path of ["/news.json", "/news/rss.xml", "/news/feed.xml", "/news/gpt-6-3-astra-launch", "/news/gpt-6-3-astra-launch.md", "/NEWS/Old/"]) {
+        const page = await ask(path, { method });
+        assert.equal(page.status, 410, path);
+        assert.equal(page.headers.get("x-robots-tag"), "noindex");
+        if (method === "HEAD") assert.equal(await page.text(), "");
+      }
+    }
+  });
+
+  const pages = ["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/blog", "/blog/above-the-harness", "/account", "/device", "/device?code=ABCD-EFGH", "/auth", "/auth/", "/auth/verify?token=x", "/music", "/music/play"];
 
   it("serves each one with its security headers, and without a chance for Cloudflare to add a script", async () => {
     for (const path of pages) {
@@ -68,11 +84,11 @@ describe("pages", () => {
 
   it("keeps the pages behind a sign-in out of search engines", async () => {
     for (const path of ["/account", "/device", "/auth", "/auth/verify"]) assert.equal((await ask(path)).headers.get("x-robots-tag"), "noindex, nofollow", path);
-    for (const path of ["/", "/docs", "/news", "/privacy"]) assert.equal((await ask(path)).headers.get("x-robots-tag"), null, path);
+    for (const path of ["/", "/docs", "/blog", "/privacy"]) assert.equal((await ask(path)).headers.get("x-robots-tag"), null, path);
   });
 
   it("compresses a page for a visitor who takes gzip, since Cloudflare leaves such a page alone", async () => {
-    for (const path of ["/", "/docs", "/news", "/music", "/nothing"]) {
+    for (const path of ["/", "/docs", "/blog", "/music", "/nothing"]) {
       const small = await ask(path, { cf: { clientAcceptEncoding: "br, gzip" } });
       assert.equal(small.headers.get("content-encoding"), path === "/nothing" ? null : "gzip", path);
       if (path !== "/nothing") assert.match(small.headers.get("vary")!, /Accept-Encoding/);
@@ -85,7 +101,7 @@ describe("pages", () => {
   });
 
   it("answers 404 with the site's own page, and a missing file with a line of text", async () => {
-    for (const path of ["/Missing-Page", "/docsx", "/News/Absent-Slug", "/404", "/account/extra", "/pricing/extra", "/music/absent/x"]) {
+    for (const path of ["/Missing-Page", "/docsx", "/404", "/account/extra", "/pricing/extra", "/music/absent/x"]) {
       const page = await ask(path);
       assert.equal(page.status, 404, path);
       assert.equal(page.headers.get("x-robots-tag"), "noindex", path);
@@ -153,7 +169,7 @@ describe("pages", () => {
       ["/MuSic/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC", "/music/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC"],
       ["/MUSIC/v18.AbCd.EfGh", "/music/v18.AbCd.EfGh"],
       ["/Docs", "/docs"], ["/PriCing?a=B", "/pricing?a=B"], ["/LLMs.txt", "/llms.txt"],
-      ["/NeWs", "/news"], ["/NeWs/GpT-6-3-AsTrA-LaUnCh", "/news/gpt-6-3-astra-launch"], ["/ACCOUNT", "/account"],
+      ["/BlOg", "/blog"], ["/BlOg/Above-the-Harness", "/blog/above-the-harness"], ["/ACCOUNT", "/account"],
     ]) {
       for (const method of ["GET", "HEAD"]) {
         const redirect = await ask(from!, { method });
@@ -172,7 +188,7 @@ describe("pages", () => {
 
 describe("text for programs", () => {
   it("offers the Markdown copy of a page to a program that prefers it", async () => {
-    for (const page of ["/docs", "/docs/mac-app", "/privacy", "/browser", "/news"]) {
+    for (const page of ["/docs", "/docs/mac-app", "/privacy", "/browser", "/blog"]) {
       for (const method of ["GET", "HEAD"]) {
         for (const [accept, markdown] of [
           ["text/markdown", true], ["text/html, text/markdown;q=0.2", false], ["text/html;q=0.5, text/markdown;q=0.5", true],
@@ -196,13 +212,14 @@ describe("text for programs", () => {
   it("serves the published files with the headers that programs rely on", async () => {
     for (const [path, type, cache, link] of [
       ["/docs.md", "text/markdown", "public, max-age=300", "/docs"],
-      ["/news.md", "text/markdown", "public, max-age=300", "/news"],
+      ["/blog.md", "text/markdown", "public, max-age=300", "/blog"],
       ["/fonts/NERD-FONTS.md", "text/markdown", "public, max-age=300", null],
       ["/llms.txt", "text/plain", "public, max-age=300", "/llms.txt"],
       ["/llms-full.txt", "text/plain", "public, max-age=300", "/llms-full.txt"],
       ["/sitemap.xml", "application/xml", "no-cache", "/sitemap.xml"],
-      ["/news/rss.xml", "application/rss+xml", "public, max-age=300", "/news/rss.xml"],
-      ["/news/feed.xml", "application/rss+xml", "public, max-age=300", "/news/feed.xml"],
+      ["/blog/atom.xml", "application/atom+xml", "public, max-age=300", "/blog/atom.xml"],
+      ["/blog/rss.xml", "application/rss+xml", "public, max-age=300", "/blog/rss.xml"],
+      ["/blog/feed.xml", "application/rss+xml", "public, max-age=300", "/blog/feed.xml"],
       ["/models/terminal-bench.json", "application/json", "public, max-age=300", "/models/terminal-bench.json"],
     ] as const) {
       const file = await ask(path);
@@ -218,7 +235,7 @@ describe("text for programs", () => {
       assert.equal(head.status, 200, path);
       assert.equal(await head.text(), "", path);
     }
-    assert.equal((await ask("/news/absent-slug.md")).status, 404);
+    assert.equal((await ask("/news/absent-slug.md")).status, 410);
     // The other host names itself in the text, and gives vapor.town as the source.
     const mirror = await ask("https://vaportown.co/llms.txt");
     assert.doesNotMatch(await mirror.text(), /vaportown\.co\/vaportown\.co/);

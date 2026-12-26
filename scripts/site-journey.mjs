@@ -31,6 +31,33 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name }).wa
 const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
 const journeys = {
+  async "follows the blog and checks the receipt example without scripts"() {
+    for (const width of [320, 1280]) {
+      const page = await open("/blog", {
+        viewport: { width, height: 720 }, javaScriptEnabled: false, isMobile: width === 320, hasTouch: width === 320,
+      });
+      await page.locator(".feature").press("Enter");
+      const essay = new URL(page.url()).pathname;
+      await page.locator(".essay h1").waitFor();
+      assert.equal(await page.locator(".essay .source").getAttribute("href"), essay + ".md");
+      if (width === 1280) {
+        const section = page.locator('.essay nav a[href^="#"]').first();
+        await section.click();
+        assert.equal(new URL(page.url()).hash, await section.getAttribute("href"));
+      }
+      await page.locator('.essay footer a[href="/blog"]').click();
+      await page.locator('a[href="/blog/visual-linting-without-screenshots"]').click();
+      await page.locator('a[href="/examples/receipt/"]').click();
+      await page.locator("summary").click();
+      const right = () => page.locator(".receipt").evaluate(node => node.getBoundingClientRect().right);
+      assert.equal(await right(), 356);
+      await page.goBack();
+      await page.locator('a[href="/examples/receipt/#fit"]').click();
+      assert.equal(await right(), Math.min(356, width - 16));
+      await page.context().close();
+    }
+  },
+
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
     for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"]) {
@@ -221,8 +248,11 @@ const journeys = {
     assert.equal(await links.count(), all);
     await page.locator('.contents [href="#update"][aria-current]').waitFor();
     assert.ok(await page.locator(".chapters #update").evaluate(el => el.getBoundingClientRect().top < innerHeight));
-    await page.locator('.head [href="/news"]').click();
-    await page.locator(".vn-mast").waitFor();
+    await page.locator('.head [href="/blog"]').click();
+    await page.locator(".journal .feature").click();
+    await page.locator(".essay h1").waitFor();
+    await page.locator('.essay footer a[href="/blog"]').click();
+    await page.locator(".journal .entry").first().waitFor();
   },
 
   // [limit.switch] [limit.other-client] [limit.wait]

@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { after, before, it } from "node:test";
 import { parse } from "parse5";
+import { posts } from "../apps/site/blog/posts.mjs";
+import { musicSitemapPaths } from "../apps/web/src/music-route.ts";
 import { retiredAnswer } from "../apps/web/src/server/retired-routes.ts";
 import { serveBuiltSite } from "../scripts/serve-built-site.mjs";
 import { attribute, readAnswer } from "./support/contact.ts";
@@ -94,7 +96,15 @@ it("answers every old address with its page, one redirect, or a page that says i
 });
 
 it("sends each page with its security headers, and without a chance for Cloudflare to add a script", async () => {
-  assert.ok(pages.length > 70, String(pages.length));
+  const required = [
+    "/", "/account", "/auth", "/auth/verify", "/device", "/browser", "/docs", "/docs/mac-app",
+    "/docs/session-layout", ...guides, "/pricing", "/privacy", "/spaces/", "/examples/receipt/",
+    "/music/play/", "/music/embed/", "/music/legacy/", "/music/transfer/",
+    ...musicSitemapPaths().filter(path => !path.endsWith(".md")).map(path => path + "/"),
+    "/blog", ...posts.map(({ slug }) => "/blog/" + slug),
+  ];
+  assert.deepEqual(required.filter(path => !pages.includes(path)), [], "Missing pages");
+  assert.deepEqual(pages.filter(path => path.startsWith("/news")), []);
   await each(pages, async (path) => {
     const { status, headers } = await both(path);
     assert.equal(status, 200, path);
@@ -129,8 +139,7 @@ it("leads every link of every page to something that exists", async () => {
   await each(found, async ([href, from]) => {
     const url = new URL(href);
     if (url.pathname === "/api/contact") return; // the form, which has a test of its own
-    // A News story keeps the links it was published with. Every other page names the address a page has today.
-    if (retiredAnswer(url.pathname).kind !== "keep" && !(from.startsWith("/news") && retiredAnswer(url.pathname).kind === "redirect")) {
+    if (retiredAnswer(url.pathname).kind !== "keep") {
       wrong.push(`${from} leads to the old address ${href}`);
     }
     let answer = await ask(url.pathname + url.search, { method: "HEAD" });
@@ -168,11 +177,11 @@ it("lists only pages that answer at the listed address and name it as their own"
 
 it("says once in every head what a shared link shows, and tells search engines who publishes the site", async () => {
   // Music has frames of its own.
-  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|field|trail|pricing|privacy|news)/.test(path)), async (path) => {
+  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|field|trail|pricing|privacy|blog)/.test(path)), async (path) => {
     const page = parse(await (await ask(path)).text());
     const named = elements(page, "meta").map((node) => attribute(node, "property")).filter((name) => name?.startsWith("og:"));
     assert.deepEqual(named.sort(), ["og:description", "og:image", "og:image:alt", "og:image:height", "og:image:width", "og:site_name", "og:title", "og:type", "og:url"], path);
-    if (path !== "/" && !path.startsWith("/news")) return;
+    if (path !== "/" && !path.startsWith("/blog")) return;
     const [facts, ...more] = elements(page, "script").filter((node) => attribute(node, "type") === "application/ld+json");
     assert.equal(more.length, 0, path);
     const { "@graph": graph } = JSON.parse(text(facts!)) as { "@graph": Record<string, unknown>[] };
@@ -181,9 +190,9 @@ it("says once in every head what a shared link shows, and tells search engines w
 });
 
 it("gives a program the Markdown of a page that has it", async () => {
-  const articles = pages.filter((path) => /^\/news\/./.test(path)).map(path => path.replace(/\/$/, ""));
+  const articles = pages.filter((path) => /^\/blog\/./.test(path)).map(path => path.replace(/\/$/, ""));
   assert.ok(articles.length);
-  await each(["/docs", "/docs/mac-app", "/docs/session-layout", ...guides, "/privacy", "/browser", "/news", ...articles], async path => {
+  await each(["/docs", "/docs/mac-app", "/docs/session-layout", ...guides, "/privacy", "/browser", "/blog", ...articles], async path => {
     const asked = await ask(path, { headers: { accept: "text/markdown, text/html;q=0.5" } });
     assert.equal(asked.status, 200, path);
     assert.match(asked.headers.get("vary") ?? "", /\bAccept\b/i, path);

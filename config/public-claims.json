@@ -146,13 +146,6 @@
   "site.app-recovery": [
     "spaces/index.html"
   ],
-  "news.provenance": [
-    "news/index.html",
-    "news.md",
-    "news.json",
-    "news/rss.xml",
-    "news/feed.xml"
-  ],
   "music.library": [
     "music/index.html",
     "music/docs/index.html"
@@ -190,6 +183,14 @@
     "trail.html",
     "trail.md",
     "docs.html",
-    "llms-full.txt"
+    "llms-full.txt",
+    "blog/measuring-ai-subscription-subsidies.html",
+    "blog/measuring-ai-subscription-subsidies.md"
+  ],
+  "blog.switch": [
+    "blog/rex-and-the-layer-above-the-harness.html",
+    "blog/rex-and-the-layer-above-the-harness.md",
+    "blog/formal-verification-and-testing.html",
+    "blog/formal-verification-and-testing.md"
   ]
 }

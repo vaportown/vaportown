@@ -24,7 +24,7 @@
 
 import { buildDeployWranglerConfig } from './deploy-config.mjs';
 import { verifyHealth } from './deploy-health.mjs';
-import { builtNews } from './indexnow.mjs';
+import { builtBlog } from './indexnow.mjs';
 import { liveRelayBuild, relayBuild, relayUpdateDelay } from './relay-build.mjs';
 import { isValidEmail } from '../packages/domain/src/email-address.ts';
 import { createHash } from 'node:crypto';
@@ -449,7 +449,7 @@ async function runDeploy(args) {
 
     console.log('Building web application...');
     await runCmd('npm', ['run', 'build']);
-    receipt.news = await builtNews(resolve(WEB_DIR, 'dist/client'));
+    receipt.blog = await builtBlog(resolve(WEB_DIR, 'dist/client'));
 
     // Secrets ship in the same deployment: a second one would start a short reset timer.
     const secretNames = Object.keys(env.secrets ?? {});

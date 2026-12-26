@@ -14,7 +14,7 @@ Look for unwatched passages in the last verified index. Use --candidate to read
 the latest build. Add --pinned to compare it with the exact source revisions.
 Use --all to include aliases, feeds, and reference material.
 
-npm run --silent content:leads -- --candidate --pinned --route /news --json`;
+npm run --silent content:leads -- --candidate --pinned --route /blog --json`;
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 export function parseOptions(args) {
@@ -50,7 +50,7 @@ export function routeOf(doc) {
 }
 
 export function scopeOf(doc) {
-  if (doc === "news.json" || /\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
+  if (/\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
   const route = routeOf(doc);
   if (/^\/music\/legacy(?:\/|$)/.test(route)) return "alias";
   if (/^\/(?:music-assets|fonts|404)(?:\/|$)/.test(route)) return "reference";
@@ -61,7 +61,7 @@ export function scopeOf(doc) {
 // cues for claims that lack a number, such as a default or a trial condition.
 const cues = {
   removal: /\b(?:rm\s+(?:--recursive\b|-[a-zA-Z]*[rR][a-zA-Z]*\b)|(?:brew|npm|vapor daemon)\s+uninstall\b)/,
-  access: /\b(?:free trial|trial eligibility|grace period|renewal payment|cancel during the trial|paid subscription|requires? Vapor Pro|renews? automatically)\b/i,
+  access: /\b(?:free trial|trial eligibility|grace period|renewal payment|cancel during the trial|paid subscription|requires? Vapor Pro|reblog? automatically)\b/i,
   privacy: /(?:\b(?:VAPOR_TELEMETRY_DISABLED|DO_NOT_TRACK|(?:stores?|retains?|deletes?|collects?|sends?) (?:your |no |the )?(?:prompts?|transcripts?|usage data)|telemetry.*(?:default|disable|turn off)|opt[- ](?:in|out).{0,35}telemetry)|--include-text)\b/i,
   command: /\b(?:vapor(?:-browser)? --[a-z-]+|trail (?:forecast|baseline|badge|list|turns|--version)|vlint (?:map|walk|doctor)|cumulus (?:record|chunks|candidates|--version))\b/,
   fuel: /\b(?:one|[\d,]+) (?:micro)?fuel (?:=|is\b|represents\b)/i,
@@ -191,15 +191,15 @@ export function collectLeads(rows, { route, all = false, limit } = {}) {
   const depth = new Map();
   const queues = Map.groupBy(ranked, g => [g.scope, g.priority, g.action].join("/"));
   for (const queue of queues.values()) {
-    // A run of version numbers in News can hide an install instruction.
+    // A run of version numbers in Blog can hide an install instruction.
     // Alternate within each action. A passage shared with a guide goes with the guide.
-    const byNews = Map.groupBy(queue, g => g.scope === "current"
-      && g.locations.every(({ document }) => /^\/news(?:\/|$)/.test(routeOf(document))));
-    const product = byNews.get(false) ?? [], news = byNews.get(true) ?? [];
+    const byBlog = Map.groupBy(queue, g => g.scope === "current"
+      && g.locations.every(({ document }) => /^\/blog(?:\/|$)/.test(routeOf(document))));
+    const product = byBlog.get(false) ?? [], blog = byBlog.get(true) ?? [];
     let rank = 0;
-    for (let i = 0; i < Math.max(product.length, news.length); i++) {
+    for (let i = 0; i < Math.max(product.length, blog.length); i++) {
       if (product[i]) depth.set(product[i], rank++);
-      if (news[i]) depth.set(news[i], rank++);
+      if (blog[i]) depth.set(blog[i], rank++);
     }
   }
   ranked.sort((a, b) => scopes.indexOf(a.scope) - scopes.indexOf(b.scope)

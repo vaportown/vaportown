@@ -86,7 +86,7 @@ it("filters watched siblings before grouping and reports a document with no lead
 });
 
 it("separates aliases, reference material, and syndication from current copy", () => {
-  const docs = ["index.html", "docs.md", "docs.html", "news/story/index.html", "news/rss.xml", "llms-full.txt",
+  const docs = ["index.html", "docs.md", "docs.html", "blog/story/index.html", "blog/rss.xml", "llms-full.txt",
     "music/legacy/index.html", "music-assets/2/skill.md", "404.html"];
   const rows = docs.map((doc, i) => row(doc, i + 1, "Vapor 1.2.3"));
   const report = collectLeads(rows);
@@ -128,36 +128,36 @@ it("does not fill every early slot with copies of one kind of change", () => {
   assert.equal(new Set(groups.map(g => g.action)).size, 2);
 });
 
-it("alternates product and News leads within the same priority and review action", () => {
+it("alternates product and Blog leads within the same priority and review action", () => {
   fc.assert(fc.property(fc.integer({ min: 1, max: 30 }), fc.integer({ min: 1, max: 30 }), (products, reports) => {
     const rows = [
       ...Array.from({ length: products }, (_, i) => row("docs/start.md", i + 1, "Vapor 1.2." + i)),
-      ...Array.from({ length: reports }, (_, i) => row("news/item.md", i + 1, "Linux 6.1." + i,
+      ...Array.from({ length: reports }, (_, i) => row("blog/item.md", i + 1, "Linux 6.1." + i,
         ["version", "compatibility"])),
-      row("news/index.html", 1, "Your free trial requires a card", []),
+      row("blog/index.html", 1, "Your free trial requires a card", []),
     ];
     const { groups } = collectLeads(rows);
-    // The first round has one release and one trial. The second release comes from News.
+    // The first round has one release and one trial. The second release comes from Blog.
     assert.equal(new Set(groups.slice(0, 2).map(g => g.action)).size, 2);
     const releases = groups.filter(g => g.signals.includes("version"));
     assert.equal(releases.length, products + reports);
     for (let i = 0; i < 2 * Math.min(products, reports); i++) {
-      assert.equal(releases[i].locations[0].document, i % 2 ? "news/item.md" : "docs/start.md");
+      assert.equal(releases[i].locations[0].document, i % 2 ? "blog/item.md" : "docs/start.md");
     }
     assert.deepEqual(collectLeads([...rows].reverse(), { limit: 3 }).groups, groups.slice(0, 3));
   }), { seed: 512394, numRuns: 60 });
 });
 
-it("keeps all locations of a shared release and ranks News on its own route", () => {
+it("keeps all locations of a shared release and ranks Blog on its own route", () => {
   const rows = [
-    row("news.md", 1, "Linux 6.1.2", ["version", "compatibility", "amount"]),
-    row("news/index.html", 1, "Vapor 1.2.3"),
-    row("newsroom/index.html", 1, "Vapor 1.2.3"),
-    row("news/item/index.html", 2, "Linux 6.1.3", ["version", "compatibility"]),
+    row("blog.md", 1, "Linux 6.1.2", ["version", "compatibility", "amount"]),
+    row("blog/index.html", 1, "Vapor 1.2.3"),
+    row("blogroom/index.html", 1, "Vapor 1.2.3"),
+    row("blog/item/index.html", 2, "Linux 6.1.3", ["version", "compatibility"]),
   ];
   const { groups } = collectLeads(rows, { limit: 1 });
-  assert.deepEqual(groups[0].locations.map(l => l.document), ["news/index.html", "newsroom/index.html"]);
-  assert.equal(collectLeads(rows, { route: "/news", limit: 1 }).groups[0].text, "Linux 6.1.2");
+  assert.deepEqual(groups[0].locations.map(l => l.document), ["blog/index.html", "blogroom/index.html"]);
+  assert.equal(collectLeads(rows, { route: "/blog", limit: 1 }).groups[0].text, "Linux 6.1.2");
   assert.equal(collectLeads(rows).summary.matched, rows.length);
 });
 
