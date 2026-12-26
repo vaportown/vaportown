@@ -144,6 +144,14 @@ test('the tour links to each capture and from there to the matching manual secti
   }
 });
 
+test('Docs and Browser name both ways to finish a Browser request', () => {
+  for (const path of ['/docs', '/browser']) {
+    const main = elements(parse(html.get(path)), 'main')[0];
+    const actions = elements(main, 'strong').map(node => contents(node).trim());
+    for (const name of ['Open browser', 'Return to agent', 'Send selection']) assert.ok(actions.includes(name), path + ' ' + name);
+  }
+});
+
 test('manuals link to every main section with scripts off and in Markdown', async () => {
   for (const path of ['/docs', '/browser', '/docs/mac-app']) {
     const main = elements(parse(html.get(path)), 'main')[0];

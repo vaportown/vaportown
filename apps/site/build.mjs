@@ -6,6 +6,7 @@ import { marked } from 'marked';
 import { code, escape, layout, MARK, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
+const manualStyles = await readFile(join(here, 'manual.css'), 'utf8');
 const slug = (html) => plain(html).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const reader = marked.use({ renderer: {
@@ -31,19 +32,19 @@ async function load(name) {
   const markdown = text.slice(top[0].length);
   const body = reader.parse(markdown);
   const manual = ['/docs', '/docs/mac-app', '/browser'].includes(page.path);
-  return [{ ...page, listed: page.listed !== 'false', markdown, ...(manual ? guide(body, page.path) : { body }) }];
+  return [{ ...page, listed: page.listed !== 'false', markdown, ...(manual ? guide(body, page) : { body }) }];
 }
 
 // One heading supplies the link, its label, and the destination. Without
 // scripts, the list stays between the introduction and the first step.
-function guide(body, path) {
+function guide(body, { path, styles = '' }) {
   const sections = [...body.matchAll(/<h2 id="([^"]+)">(.+?)<\/h2>/g)];
   if (!sections.length) return { body };
   const intro = body.slice(0, sections[0].index);
   const headings = sections.map(([, id, title]) => ({ id, label: plain(title).trim() }));
   const links = headings.map(({ id, label }) => `<a href="#${id}">${escape(label)}</a>`);
   return {
-    full: true, script: '/contents.js',
+    full: true, script: '/contents.js', styles: manualStyles + styles,
     index: headings.map(({ id, label }) => `- [${label}](${SITE}${path}#${id})`).join('\n'),
     body: `<div class="page manual">
 <div class="prose intro">${intro}</div>

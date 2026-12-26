@@ -140,7 +140,7 @@ When an agent needs you, its request appears under the prompt with the answers y
 
 Press Down to reach the request, Left or Right to pick an answer, and Enter to send it.
 
-On a Mac, **Open browser** brings the waiting [Vapor Browser window](/browser#example) forward. Finish the step and choose **Return to agent**, or cancel it. Opening the window leaves the request in **Needs you**.
+**Open browser** brings the waiting [Vapor Browser window](/browser#example) forward on the Mac running Browser. Choose **Return to agent** after signing in, or **Send selection** after picking an element. The request stays in **Needs you** until you finish or cancel.
 
 Later, or the letter L, moves the request behind the others. Open goes to the agent’s pane, which is also where you handle errors and prompts that Vapor can’t read. A sign-in has an answer that opens it. The heading counts everything that waits, such as “Needs you · 4”. Down leads from one request to the next.
 
@@ -199,7 +199,7 @@ Each login has a row: three letters of its address, what is left, how long that 
 
 While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 
-To see what your sessions would cost at API prices, read them in and then ask:
+The [complete release](#install) includes Vapor Trail. To see what your sessions would cost at API prices, run these commands with that copy of Vapor. The Homebrew formula omits the Trail helper.
 
 ```sh
 vapor trail sync
