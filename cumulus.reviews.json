@@ -206,7 +206,7 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands.",
+    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands. Verified the standalone source build rejects a writer inside a Vapor session and recommends vapor field. The daemon test attributes the same operation to the registered session.",
     "fingerprint": "8e3bc75faeb061999d1cf3d96797f2c96af3075a68010f1afd774025573687d8"
   },
   "site.trail-coverage": {

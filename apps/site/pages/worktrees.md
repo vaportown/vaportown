@@ -67,7 +67,9 @@ git diff --name-only HEAD
 
 If both lists include `src/upload.rs`, compare the intended edits. One agent may need to wait or move its test to another file. Separate worktrees can produce a merge conflict. They also share the machine’s ports and any external test database. Give each server its own port and each test run its own disposable data.
 
-For an optional check before editing, [build Vapor Field](/field#install). In the fix folder, reserve the file.
+To check for overlap before editing, [build Vapor Field](/field#install). The commands below run in terminals outside Vapor. In a [Vapor session](/field#vapor), use `vapor field` without `--as fix`. Your session ID takes the place of `local:fix`.
+
+In the fix folder, reserve the file.
 
 ```sh
 vapor-field --as fix work upload.retry "Fix the early retry." --file src/upload.rs

@@ -14,7 +14,7 @@ An upload fails when a retry starts too soon. Choose **Before** to see the old r
 
 ## Try it in two terminals {#install}
 
-Use Field without Rex, a running service, or a login. Build it from source. The Vapor 0.8.5 download predates Field.
+Build Field from source and run it in two terminals outside Vapor. You don’t need Rex, a running service, or a login. Inside a [Vapor session](#vapor), use `vapor field` without `--as` to record the session ID. The Vapor 0.8.5 download predates Field.
 
 From a checkout of the [Vapor source](https://github.com/vaportown/vapor), use stable Rust and a C compiler. On GNU/Linux, install pkg-config and the SQLite development headers too.
 
