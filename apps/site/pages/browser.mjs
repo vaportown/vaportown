@@ -46,7 +46,13 @@ const demo = `<figure class="handoff" id="example" aria-label="How a Google Shee
         </div>
         <div class="vb-finished">${symbol('m5 12 4 4L19 6')} Returned</div>
       </div>
-      <svg class="vb-pointer" viewBox="0 0 26 30" width="24" height="28"><path d="M2 2v21l6-6 5 10 4-2-5-10h9Z" fill="#111" stroke="white" stroke-width="1.5"/></svg>
+      <div class="vb-pointer">
+        <span class="vb-pulse"></span>
+        <svg width="20" height="26" viewBox="0 0 20 26">
+          <path d="M2 2v17.6l4.6-4.4 3.35 7.5q.34.75 1.07.43l2.07-.93q.72-.32.39-1.05l-3.34-7.39h6.88Z"
+            fill="#161616" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <div class="vb-time"></div>
     </div>
   </div>

@@ -38,7 +38,20 @@
 .vb-actions .vb-return { color: #161719; background: #ececee; }
 .vb-finished { color: #8bdfc2; }
 .vb-ask, .vb-ready, .vb-actions, .vb-pointer, .vb-time { opacity: 0; }
-.vb-pointer { position: absolute; top: 0; left: 0; transform-origin: 2px 2px; filter: drop-shadow(0 1px 2px #0004); }
+/* The arrow tip and the click ring share the same point at (2, 2). */
+.vb-pointer { position: absolute; top: -2px; left: -2px; }
+.vb-pointer svg { position: relative; display: block; transform-origin: 2px 2px; filter: drop-shadow(0 1px 1px #0006); }
+.vb-pulse {
+  position: absolute;
+  inset: -20px auto auto -20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #1a73e8;
+  background: #1a73e824;
+  box-shadow: 0 0 0 1px #fffc;
+  opacity: 0;
+}
 .vb-window { user-select: none; pointer-events: none; }
 .vb-time { position: absolute; bottom: 0; height: 2px; width: 100%; background: #8bdfc2; transform-origin: left; }
 .handoff button, .vb-prompt button { cursor: pointer; font: 13px/1.4 var(--mono); color: inherit; border: none; background: transparent; border-radius: 6px; padding: 9px 12px; }
