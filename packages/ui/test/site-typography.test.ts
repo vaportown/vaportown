@@ -64,9 +64,15 @@ function checkFoundation(css: string, path: string): string[] {
 
 // spec[verify ui.design.site-and-app]
 test("the Music, spaces, and npc styles share the foundation palette, spacing, and typefaces", () => {
-  // The account pages use the sheet of apps/site instead.
+  // The account pages share the site's two typefaces, including the deferred reader.
+  const accountSheets = new Set(["apps/web/src/styles/app.css", "apps/web/src/routes/HostedField.css"]);
+  for (const file of accountSheets) {
+    postcss.parse(read(file).toString()).walkDecls(/^font(-family)?$/, decl => {
+      assert.match(decl.value, /^(?:inherit|(?:.* )?var\(--(?:mono|sans)\))$/, file + " " + decl.value);
+    });
+  }
   const paths = files("apps/web/**/*.css", "packages/*/src/**/*.css")
-    .filter(path => !/^apps\/web\/src\/styles\/app\.css$/.test(path));
+    .filter(path => !accountSheets.has(path));
   assert.ok(paths.includes(sharedSheet));
   const published = new Set<string>();
   sheet.walkRules(":root", rule => { rule.walkDecls(decl => { published.add(decl.prop); }); });

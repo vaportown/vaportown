@@ -320,7 +320,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-async function readLimitedBody(req: Pick<Request, "headers" | "body">, limit: number): Promise<Uint8Array<ArrayBuffer> | null> {
+export async function readLimitedBody(req: Pick<Request, "headers" | "body">, limit: number): Promise<Uint8Array<ArrayBuffer> | null> {
   if (Number(req.headers.get("content-length")) > limit) return null;
   const reader = req.body?.getReader();
   if (!reader) return new Uint8Array(0);
@@ -2092,8 +2092,7 @@ export class UserPoolDO {
     }
     if (pathname === "/internal/checkout" && method === "POST") {
       const requestedOrigin = request.headers.get("x-vapor-app-origin")?.trim().replace(/\/+$/, "");
-      const body = await request.json() as { email: string; plan?: BillingPlanId };
-      const plan: BillingPlanId = body.plan === "annual" ? "annual" : "monthly";
+      const body = await request.json() as { email: string; plan: BillingPlanId | null; priceId: string | null };
       const operation = this.reconciliationQueue.then(async () => {
         const store = this.resolveStore();
         const priceIds = this.priceIds();
@@ -2101,6 +2100,12 @@ export class UserPoolDO {
         // Deletion may have finished while this request waited in the queue.
         if (this.accountDeleted || !(await store.accountExists(this.accountId))) {
           return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETED", message: "This account was deleted." } }, 410);
+        }
+        // spec[impl vapor-pro.price.from-billing]
+        // A deploy can change the configured price after the Worker checked the quote.
+        const plan = body.plan;
+        if (plan !== null && ((plan !== "monthly" && plan !== "annual") || !priceIds[plan] || priceIds[plan] !== body.priceId)) {
+          return jsonResponse({ ok: false, error: { code: "PRICE_CHANGED" } }, 409);
         }
         const appOrigin = requestedOrigin === "https://vaportown.co" ? requestedOrigin : this.env.APP_ORIGIN.replace(/\/+$/, "");
         return getOrCreateCheckout({ secretKey: this.env.STRIPE_SECRET_KEY, priceIds, plan, accountId: this.accountId, email: body.email,
@@ -2145,6 +2150,7 @@ export class UserPoolDO {
             const sub = await store.getSubscriptionByAccountId(accountId);
             const attempt = await store.getCheckoutAttempt(accountId);
             const priceIds = this.priceIds();
+            let completed: string | null = null;
             if (sub?.stripeCustomerId || attempt?.sessionId) {
               const secretKey = this.env.STRIPE_SECRET_KEY?.trim();
               if (!secretKey || !priceIds) throw new Error("Billing is not configured, so the subscription cannot be canceled.");
@@ -2160,11 +2166,14 @@ export class UserPoolDO {
               if (attempt?.sessionId) {
                 const closed = await expireCheckoutSession({ secretKey, sessionId: attempt.sessionId, fetchImpl: this.env.__fetchImpl });
                 if (!closed.ok) throw new Error(`Stripe checkout could not be closed (${closed.error.status}).`);
+                completed = closed.subscriptionId;
+                if (completed && !sub?.stripeCustomerId) throw new Error("Unconfirmed subscription.");
               }
             }
             if (sub?.stripeCustomerId) {
               const secretKey = this.env.STRIPE_SECRET_KEY!.trim();
-              const canceled = await cancelAllStripeSubscriptions({ secretKey, customerId: sub.stripeCustomerId, priceIds: priceIds!, fetchImpl: this.env.__fetchImpl });
+              const canceled = await cancelAllStripeSubscriptions({ secretKey, customerId: sub.stripeCustomerId,
+                linkedIds: [sub.stripeSubscriptionId, completed], priceIds: priceIds!, fetchImpl: this.env.__fetchImpl });
               if (!canceled.ok) throw new Error(`Stripe cancellation failed (${canceled.error.status}).`);
             }
             if (sub) await store.upsertSubscription({ accountId, plan: "free", status: sub.stripeSubscriptionId ? "canceled" : sub.status, cancelAtPeriodEnd: false, updatedAtMs: this.nowMs() });

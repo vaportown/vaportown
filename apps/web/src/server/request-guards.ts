@@ -32,7 +32,8 @@ export function requiresSameOriginJson(request: Request, pathname: string, sessi
   if (SAFE_METHODS.has(method)) return false;
   if (!pathname.startsWith("/api/")) return false;
   if (CSRF_EXEMPT_PATHS.has(pathname)) return false;
-  if (pathname.startsWith("/api/auth/") || pathname === "/api/account/enterprise" || pathname === IPHONE_BETA_API) return true;
+  if (pathname.startsWith("/api/auth/") || pathname === "/api/account/enterprise" || pathname === IPHONE_BETA_API
+      || pathname === "/api/field" || pathname === "/api/field/checkout") return true;
   return hasCookie(request, sessionCookieName) && !request.headers.has("authorization");
 }
 

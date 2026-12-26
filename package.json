@@ -22,7 +22,7 @@
     "test:auth-oracle": "VAPOR_REQUIRE_AUTH_ORACLE=1 node --import tsx --test tests/pbt/auth-oracle.test.ts",
     "test:dst": "node --import tsx --test tests/dst/*.test.ts",
     "test:integration": "node --import tsx --test tests/integration/*.test.ts",
-    "test:site": "node --import tsx --test tests/site.test.mjs tests/retired-routes.test.ts apps/site/tests/ripple.test.mjs",
+    "test:site": "node --import tsx --test tests/site.test.mjs tests/retired-routes.test.ts apps/site/tests/ripple.test.mjs && python3 -B tests/field_transfer_test.py",
     "test:built": "node --import tsx --test tests/built-site.test.ts",
     "test:spaces": "node --import tsx tests/integration/spaces-browser.mjs",
     "test:all": "npm run typecheck && npm run test:unit && npm run test:site && npm run test:pbt && npm run test:dst && npm run test:integration",

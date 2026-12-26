@@ -75,7 +75,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterpris
     if (url.startsWith("https://us.posthog.com/api/projects/42/persons/person-uuid/")) return new Response(null, { status: 204 });
     if (url.includes("/v1/prices/") && slowPricesMs > 0) await new Promise((r) => setTimeout(r, slowPricesMs));
     if (url.endsWith(`/v1/prices/${MONTHLY}`)) return json({ active: true, currency: "usd", unit_amount: 1000, recurring: { interval: "month", interval_count: 1 } });
-    if (url.endsWith(`/v1/prices/${ANNUAL}`)) return json({ active: true, currency: "usd", unit_amount: 9600, recurring: { interval: "year", interval_count: 1 } });
+    if (url.endsWith(`/v1/prices/${ANNUAL}`)) return json({ active: true, currency: "usd", unit_amount: 10_000, recurring: { interval: "year", interval_count: 1 } });
     if (url.includes("/v1/customers?email=") && lookupsForbidden) return json({ error: { message: "The provided key does not have the required permissions." } }, 403);
     if (url.includes("/v1/customers?email=")) {
       const email = decodeURIComponent(url.split("email=")[1]!.split("&")[0]!);
@@ -118,7 +118,11 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterpris
     if (url.endsWith("/v1/checkout/sessions") && method === "POST") {
       const id = `cs_${sessions.size + 1}`;
       const params = new URLSearchParams(body);
-      const session = { id, customer: "cus_life", status: "open", url: `https://checkout.stripe.com/${id}`, metadata: { plan: params.get("metadata[plan]") }, price: params.get("line_items[0][price]"), accountId: params.get("client_reference_id") };
+      const session = {
+        id, customer: "cus_life", status: "open", url: `https://checkout.stripe.com/${id}`,
+        metadata: { plan: params.get("metadata[plan]"), price_id: params.get("metadata[price_id]") },
+        price: params.get("line_items[0][price]"), accountId: params.get("client_reference_id"),
+      };
       sessions.set(id, session);
       return json(session);
     }
@@ -214,15 +218,12 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterpris
   };
   const flush = async () => { while (pending.length) await Promise.all(pending.splice(0)); };
   const events = () => posthog.flatMap((b) => (b["batch"] as Array<Record<string, unknown>>));
-  /**
-   * A checkout that someone opened while the site sold Vapor Pro. The page can stay open for a day, and Stripe
-   * reports a payment, a refund, or an end of such a plan long after the sale stopped.
-   */
-  const checkout = async (cookie: string, plan: "monthly" | "annual" = "monthly") => {
+  /** Exercise the serialized account operation after the browser confirms a price. */
+  const checkout = async (cookie: string, plan: "monthly" | "annual" = "monthly", priceId = plan === "annual" ? ANNUAL : MONTHLY) => {
     const { user } = await (await request("/api/auth/session", { headers: { cookie } })).json() as { user: { id: string; email: string } };
     return env.USER_POOL_DO!.get(env.USER_POOL_DO!.idFromName(user.id)).fetch(new Request("https://relay.internal/internal/checkout", {
       method: "POST", headers: { "content-type": "application/json", "x-vapor-account-id": user.id, "x-vapor-app-origin": ORIGIN },
-      body: JSON.stringify({ email: user.email, plan }),
+      body: JSON.stringify({ email: user.email, plan, priceId }),
     }));
   };
   return {
@@ -333,6 +334,7 @@ describe("annual plans, trials, server events and account deletion", () => {
     } finally { t.db.close(); }
   });
 
+  // spec[verify vapor-pro.trial.once]
   it("starts one trial per account, recognizes annual subscriptions, and emits keyed server events without email", async () => {
     const t = harness();
     try {
@@ -358,6 +360,7 @@ describe("annual plans, trials, server events and account deletion", () => {
       await t.checkout(cookie, "monthly");
       const last = t.calls.filter((c) => c.url.endsWith("/v1/checkout/sessions") && c.method === "POST").at(-1)!;
       assert.equal(new URLSearchParams(last.body).get("subscription_data[trial_period_days]"), null);
+      assert.equal(new URLSearchParams(last.body).get("payment_method_types[0]"), null);
 
       await t.flush();
       const names = t.events().map((e) => e["event"]);
@@ -369,6 +372,53 @@ describe("annual plans, trials, server events and account deletion", () => {
       }
       assert.deepEqual(t.events().find((e) => e["event"] === "trial_started")!["properties"], { interval: "year", source: "server", schema_v: 1, $geoip_disable: true, $lib: "vaportown-server" });
     } finally { t.db.close(); }
+  });
+
+  // spec[verify identity.delete.effects]
+  it("stops deletion when a linked subscription has an unknown price until Stripe confirms it ended", async ctx => {
+    const t = harness();
+    ctx.after(() => t.db.close());
+    const email = "linked-price@example.test";
+    const { cookie, userId } = await t.signIn(email);
+    await t.checkout(cookie);
+    const sub = { id: "sub_linked", customer: "cus_life", status: "active", metadata: { account_id: userId } };
+    const update = async (price: string) => {
+      t.stripeSubs.set(sub.id, { ...sub, items: { data: [{ price: { id: price } }] } });
+      assert.equal((await t.webhook("customer.subscription.updated", sub)).status, 200);
+    };
+    await update(MONTHLY);
+    await update("price_unknown");
+    const erase = () => t.request("/api/account", { method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: email }) });
+    const failure = await erase();
+    assert.equal(failure.status, 503);
+    assert.equal((await failure.json() as { error: { step: string } }).error.step, "billing");
+    assert.equal(t.db.prepare("SELECT plan FROM subscriptions WHERE account_id=?").get(userId)?.["plan"], "free");
+    assert.equal((t.customer!["metadata"] as Record<string, string>)["vapor_deleted_at"], undefined);
+    t.stripeSubs.get(sub.id)!["status"] = "canceled";
+    assert.equal((await erase()).status, 200);
+    assert.equal(t.calls.some(call => call.method === "DELETE" && call.url.endsWith("/subscriptions/sub_linked")), false);
+  });
+
+  // spec[verify identity.delete.effects]
+  it("keeps an account when its completed checkout has no confirmed end and an unrecognized price", async ctx => {
+    const t = harness();
+    ctx.after(() => t.db.close());
+    const email = "completed-price@example.test";
+    const { cookie, userId } = await t.signIn(email);
+    await t.checkout(cookie);
+    const sub = { id: "sub_unknown", customer: "cus_life", status: "active", metadata: { account_id: userId },
+      items: { data: [{ price: { id: "price_unknown" } }] } };
+    const session = Object.assign(t.sessions.get("cs_1")!, { status: "complete", subscription: sub.id });
+    t.stripeSubs.set(sub.id, sub);
+    assert.equal((await t.webhook("checkout.session.completed", session)).status, 200);
+    assert.equal(t.db.prepare("SELECT stripe_subscription_id FROM subscriptions WHERE account_id=?").get(userId)?.["stripe_subscription_id"], null);
+    const erase = () => t.request("/api/account", { method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: email }) });
+    assert.equal((await erase()).status, 503);
+    t.stripeSubs.delete(sub.id);
+    assert.equal((await erase()).status, 503, "the list must account for the completed checkout");
+    t.stripeSubs.set(sub.id, { ...sub, status: "canceled" });
+    assert.equal((await erase()).status, 200);
+    assert.equal(t.calls.some(call => call.method === "DELETE" && call.url.endsWith("/subscriptions/sub_unknown")), false);
   });
 
   it("deletes an account completely, retries safely after a Stripe failure, and ignores late webhooks", async () => {
@@ -600,14 +650,14 @@ describe("annual plans, trials, server events and account deletion", () => {
       const late = await t.objects.get(userId)!.fetch(new Request("https://relay.internal/internal/checkout", {
         method: "POST",
         headers: { "content-type": "application/json", "x-vapor-account-id": userId },
-        body: JSON.stringify({ email: "queued-checkout@example.test", plan: "monthly" }),
+        body: JSON.stringify({ email: "queued-checkout@example.test", plan: "monthly", priceId: MONTHLY }),
       }));
       assert.equal(late.status, 410);
       assert.equal(t.sessions.size, sessionsBefore, "no new Checkout Session");
     } finally { t.db.close(); }
   });
 
-  it("sells nothing: no request opens a checkout, and the status never offers a trial", async () => {
+  it("keeps the retired checkout route closed and omits trial offers for older clients", async () => {
     const t = harness();
     try {
       const { cookie } = await t.signIn("brand-new@example.test");
@@ -927,6 +977,193 @@ describe("Enterprise booking on the verified account", () => {
       const { cookie, userId } = await t.signIn(email, "account");
       assert.equal((await t.request(route, post(cookie, userId))).status, 503);
       assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
+    } finally { t.db.close(); }
+  });
+});
+
+describe("Hosted Field on a personal Vapor Pro plan", () => {
+  const page = "/api/field";
+  const board = {
+    id: "56a81a56-a8b1-4c5d-907a-d29a833fd6d7", name: "Uploads", version: 0,
+    entries: [{ kind: "decision", topic: "upload.retry", text: "Wait for the lock.", at: 1_760_000_000,
+      file: "src/upload.rs", source: null }],
+  };
+
+  it("recovers a completed payment without a webhook or a second checkout", async t => {
+    const h = harness();
+    t.after(() => h.db.close());
+    const { cookie, userId } = await h.signIn("recover-payment@example.test");
+    const headers = { cookie, "x-vapor-user-id": userId };
+    const check = () => h.request(page + "/checkout", {
+      method: "POST", headers, body: JSON.stringify({ check: true }),
+    });
+    const status = async () => (await (await h.request("/api/billing/status", { headers })).json()) as { active: boolean; hasCustomer: boolean };
+    assert.equal((await check()).status, 409);
+    assert.equal(h.customer, null);
+    assert.equal(h.sessions.size, 0);
+    assert.equal((await h.checkout(cookie, "annual")).status, 200);
+    assert.equal((await status()).hasCustomer, true, "billing portal is reachable before a webhook");
+    assert.equal((await check()).status, 409);
+    assert.equal(h.sessions.get("cs_1")?.["status"], "open");
+    Object.assign(h.sessions.get("cs_1")!, { status: "complete", subscription: "sub_recover" });
+    const subscription = { id: "sub_recover", customer: "cus_life", metadata: { account_id: userId },
+      items: { data: [{ price: { id: ANNUAL } }] } };
+    h.stripeSubs.set(subscription.id, { ...subscription, status: "incomplete" });
+    assert.equal((await check()).status, 409);
+    assert.equal((await status()).active, false);
+    h.stripeSubs.set(subscription.id, { ...subscription, status: "active" });
+    assert.deepEqual(await (await check()).json(), { ok: true, active: true });
+    assert.equal((await status()).active, true);
+    assert.equal(h.sessions.size, 1);
+  });
+
+  // spec[verify vapor-pro.price.from-billing]
+  it("rejects a quote that changed before checkout reached the account queue", async t => {
+    const h = harness();
+    t.after(() => h.db.close());
+    const { cookie, userId } = await h.signIn("quote@example.test");
+    const quote = await h.request(page + "/checkout", {
+      method: "POST", headers: { cookie, "x-vapor-user-id": userId },
+      body: JSON.stringify({ plan: "annual", amountCents: 9999, currency: "usd" }),
+    });
+    assert.equal(quote.status, 409);
+    assert.equal((await quote.json() as { error: { code: string } }).error.code, "PRICE_CHANGED");
+    const stale = await h.checkout(cookie, "annual", "price_retired");
+    assert.equal(stale.status, 409);
+    assert.equal(h.customer, null);
+    assert.equal(h.sessions.size, 0);
+  });
+
+  // spec[verify vapor-pro.price.from-billing]
+  it("expires a same-plan checkout with a different or unknown price before returning a fresh quote", async t => {
+    const h = harness();
+    t.after(() => h.db.close());
+    const { cookie } = await h.signIn("replace-quote@example.test");
+    assert.equal((await h.checkout(cookie)).status, 200);
+    for (const [index, old] of ["price_retired", undefined].entries()) {
+      const session = h.sessions.get(`cs_${index + 1}`)!;
+      session["metadata"] = { plan: "monthly", price_id: old };
+      const next = await h.checkout(cookie);
+      assert.equal(next.status, 200);
+      assert.equal(h.sessions.get(`cs_${index + 1}`)!["status"], "expired");
+      const fresh = h.sessions.get(`cs_${index + 2}`)!;
+      assert.deepEqual(fresh["metadata"], { plan: "monthly", price_id: MONTHLY });
+      assert.equal(fresh["price"], MONTHLY);
+    }
+    assert.equal((await h.checkout(cookie)).status, 200);
+    assert.equal(h.sessions.size, 3, "retry reuses the confirmed price");
+  });
+
+  it("rechecks a pending subscription inside the account queue before opening a checkout", async t => {
+    const h = harness();
+    t.after(() => h.db.close());
+    const { cookie, userId } = await h.signIn("pending@example.test");
+    h.db.prepare("INSERT INTO subscriptions(account_id, stripe_customer_id, stripe_subscription_id, status, updated_at_ms) VALUES (?, ?, ?, ?, ?)")
+      .run(userId, "cus_life", "sub_pending", "incomplete", h.now);
+    assert.equal((await h.checkout(cookie)).status, 409);
+    assert.equal(h.sessions.size, 0);
+  });
+
+  it("never retries a completed checkout against the canceled predecessor of its pending subscription", async t => {
+    const h = harness();
+    t.after(() => h.db.close());
+    const { cookie, userId } = await h.signIn("returning@example.test");
+    const sub = { customer: "cus_life", items: { data: [{ price: { id: MONTHLY } }] }, metadata: { account_id: userId } };
+    h.stripeSubs.set("sub_old", { ...sub, id: "sub_old", status: "canceled" });
+    h.db.prepare("INSERT INTO subscriptions(account_id, stripe_customer_id, stripe_subscription_id, status, updated_at_ms) VALUES (?, ?, ?, ?, ?)")
+      .run(userId, "cus_life", "sub_old", "canceled", h.now);
+    assert.equal((await h.checkout(cookie)).status, 200);
+    Object.assign(h.sessions.get("cs_1")!, { status: "complete", subscription: "sub_new" });
+    h.stripeSubs.set("sub_new", { ...sub, id: "sub_new", status: "incomplete" });
+    const pending = await h.request(page + "/checkout", {
+      method: "POST", headers: { cookie, "x-vapor-user-id": userId },
+      body: JSON.stringify({ plan: "monthly", amountCents: 1000, currency: "usd" }),
+    });
+    assert.equal(pending.status, 409);
+    assert.equal((await pending.json() as { error: { code: string } }).error.code, "PAYMENT_PROCESSING");
+    assert.equal(h.sessions.size, 1);
+    h.stripeSubs.set("sub_new", { ...sub, id: "sub_new", status: "incomplete_expired" });
+    assert.equal((await h.webhook("customer.subscription.updated", { id: "sub_new", customer: sub.customer })).status, 200);
+    assert.equal((await h.checkout(cookie)).status, 200);
+    assert.equal(h.sessions.size, 2, "the new subscription has also ended");
+  });
+
+  // spec[verify vapor-pro.enforce.server]
+  // spec[verify vapor-pro.active.grace]
+  it("checks the signed-in owner and verified subscription across payment, retry, lapse and erasure", async () => {
+    const t = harness();
+    try {
+      const email = "reader@example.test";
+      const { cookie, userId } = await t.signIn(email);
+      const headers = { cookie, "x-vapor-user-id": userId };
+      const save = () => t.request(page, { method: "POST", headers, body: JSON.stringify(board) });
+      assert.equal((await t.request(page)).status, 401);
+      assert.equal((await save()).status, 403);
+      const plan = { plan: "annual", amountCents: 10_000, currency: "usd" };
+      const start = () => t.request(page + "/checkout", { method: "POST", headers, body: JSON.stringify(plan) });
+      const [first, second] = await Promise.all([start(), start()]);
+      assert.equal(first.status, 200);
+      assert.equal(second.status, 200);
+      assert.equal((await first.json() as {url:string}).url, (await second.json() as {url:string}).url);
+      assert.equal(t.sessions.size, 1);
+      assert.equal(t.sessions.get("cs_1")?.["price"], ANNUAL);
+      assert.equal((await save()).status, 403, "a checkout link is not a payment");
+      const subscription = { id: "sub_field", customer: "cus_life", status: "active",
+        items: { data: [{ price: { id: ANNUAL } }] }, metadata: { account_id: userId } };
+      const update = async (status: string) => {
+        t.stripeSubs.set(subscription.id, { ...subscription, status });
+        assert.equal((await t.webhook("customer.subscription.updated", { id: subscription.id, customer: subscription.customer })).status, 200);
+      };
+      await update("active");
+      assert.equal((await save()).status, 200);
+      assert.equal((await save()).status, 200);
+      assert.equal((await start()).status, 409, "do not charge a subscriber twice");
+      const peer = await t.signIn(email);
+      const read = () => t.request(page, {headers: { ...headers, cookie: peer.cookie }});
+      const found = await read();
+      assert.equal(found.headers.get("cache-control"), "no-store");
+      const data = await found.json() as {boards: {version:number;entries:unknown[]}[]};
+      assert.equal(data.boards.length, 1);
+      assert.deepEqual(data.boards[0]?.entries, board.entries);
+      const stranger = await t.signIn("another@example.test");
+      assert.equal((await t.request(page, { headers: { ...headers, cookie: stranger.cookie } })).status, 403);
+      assert.deepEqual((await (await t.request(page, {headers:{cookie:stranger.cookie,"x-vapor-user-id":stranger.userId}})).json() as {boards:unknown[]}).boards, []);
+      await update("past_due");
+      assert.equal((await save()).status, 200);
+      t.advance(7 * 24 * 60 * 60 * 1000 + 1);
+      assert.equal((await save()).status, 403);
+      assert.equal((await read()).status, 200, "the owner can take a copy after lapse");
+      const remove = (version:number) => t.request(page, {method:"DELETE", headers, body: JSON.stringify({id:board.id,version})});
+      assert.equal((await remove(5)).status, 409);
+      assert.equal((await remove(1)).status, 200);
+      await update("canceled");
+      assert.equal((await t.request("/api/account", { method: "DELETE", headers, body: JSON.stringify({ confirm: email }) })).status, 200);
+      assert.equal(t.db.prepare("SELECT * FROM hosted_field_boards").get(), undefined);
+      assert.equal((await read()).status, 401);
+      assert.doesNotMatch(JSON.stringify(t.events()), /upload\.retry|Wait for the lock/);
+    } finally { t.db.close(); }
+  });
+
+  // spec[verify vapor-pro.price.from-billing]
+  // spec[verify vapor-pro.plans.monthly-annual]
+  it("requires same-origin confirmation of the current Stripe price and refuses purchases for the wrong account", async () => {
+    const t = harness();
+    try {
+      const { cookie, userId } = await t.signIn("plans@example.test");
+      const plan = { plan: "monthly", currency: "usd", amountCents: 1000 };
+      const open = (params:unknown, override:Record<string,string>={}) => t.request(page + "/checkout", {
+        method: "POST", headers: {cookie, "x-vapor-user-id":userId, ...override}, body: JSON.stringify(params) });
+      assert.equal((await open(plan, { origin: "https://example.test" })).status, 403);
+      assert.equal((await open(plan, { "x-vapor-user-id": "other" })).status, 403);
+      assert.equal((await open(plan, { authorization: "Bearer example" })).status, 401);
+      assert.equal((await open({ ...plan, plan:"other" })).status, 400);
+      assert.equal((await open({ ...plan, accountId:userId })).status, 400);
+      assert.equal((await open({ ...plan, amountCents:1 })).status, 409);
+      assert.equal((await open("x".repeat(1025))).status, 413);
+      assert.equal(t.sessions.size, 0);
+      assert.equal((await open(plan)).status, 200);
+      assert.equal(t.sessions.get("cs_1")?.["price"], MONTHLY);
+      assert.equal(t.sessions.get("cs_1")?.["accountId"], userId);
     } finally { t.db.close(); }
   });
 });

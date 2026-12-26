@@ -69,6 +69,14 @@ vapor settings summarize-sessions off
 | Contact form | Your message goes out as one email. The site keeps no copy. |
 | Account pages | Visits, the site you came from, your browser and system, load times, copied commands, and errors, with your account ID once you sign in. Do Not Track or Global Privacy Control stops this. |
 
+## Hosted Field {#hosted-field}
+
+The [Field reader](/account) opens your export in the browser. When you save, Vapor stores the board name and selected decisions and notes in your account. Each record includes its topic, text, time, and any relative path or source link. The service can read these records. Review them for secrets before saving.
+
+Vapor doesn’t upload project files, reservations, writer names, or session history with the board. Search runs in the browser. Opening a source link contacts that site.
+
+A saved copy stays in your account until you replace or delete it, even after your subscription ends. Deletion clears the board’s contents and keeps its identifier to prevent a delayed upload from bringing it back. Deleting your account removes those identifiers too. Copies you downloaded stay on your devices.
+
 ## Earlier apps and vapor.town accounts {#account}
 
 The Mac app, the iPhone test build, sync, and the relay work until they are switched off. The Mac app follows the setting above, and the iPhone build asks first. The relay carries status and usage, and prompts and titles only if you turned that on. Sync stores the records you approved.
