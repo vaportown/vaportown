@@ -97,6 +97,8 @@ test('the mission answer leads to the source build and the unread result check',
   assert.match(docs, /id="mission-checks"/);
   assert.match(text(docs), /0\.8\.7 download lacks these commands/);
   assert.match(text(docs), /outside an agent session/);
+  assert.match(text(docs), /--require-checks mission\.worker\.wait to the vapor mission create command/);
+  assert.match(text(docs), /@mission leaves it in the brief/);
   const commands = elements(parse(docs), 'code').map(node => contents(node).trim());
   assert.ok(commands.includes('vapor field checks mission.worker.wait'));
   assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));
