@@ -135,6 +135,35 @@ test('the home page and story script fit their compressed budgets', async () => 
 const attr = (node, name) => node.attrs.find(a => a.name === name)?.value;
 const steps = elements(parse(home), 'section').filter(step => attr(step, 'class') === 'step');
 
+test('the tour links to each capture and from there to the matching manual section', () => {
+  const tour = elements(parse(home), 'nav').find(node => attr(node, 'class') === 'tour');
+  assert.ok(tour);
+  assert.deepEqual(elements(tour, 'a').map(link => attr(link, 'href')), steps.map(step => '#' + attr(step, 'id')));
+  for (const step of steps) {
+    assert.ok(elements(step, 'a').some(link => attr(link, 'href')?.startsWith('/docs#')), attr(step, 'id'));
+  }
+});
+
+test('Docs and Browser name both ways to finish a Browser request', () => {
+  for (const path of ['/docs', '/browser']) {
+    const main = elements(parse(html.get(path)), 'main')[0];
+    const actions = elements(main, 'strong').map(node => contents(node).trim());
+    for (const name of ['Open browser', 'Return to agent', 'Send selection']) assert.ok(actions.includes(name), path + ' ' + name);
+  }
+});
+
+test('manuals link to every main section with scripts off and in Markdown', async () => {
+  for (const path of ['/docs', '/browser', '/docs/mac-app']) {
+    const main = elements(parse(html.get(path)), 'main')[0];
+    const contents = elements(main, 'nav').find(node => attr(node, 'class') === 'contents');
+    assert.ok(contents, path);
+    const targets = elements(main, 'h2').map(title => '#' + attr(title, 'id'));
+    assert.deepEqual(elements(contents, 'a').map(a => attr(a, 'href')), targets, path);
+    const markdown = await file(`${path.slice(1)}.md`);
+    for (const hash of targets) assert.ok(markdown.includes(`](${SITE}${path}${hash})`), path + hash);
+  }
+});
+
 test('each story step opens with a caption and a named figure before scripts run', () => {
   assert.deepEqual(steps.map(step => attr(step, 'id')), Object.keys(views));
   for (const step of steps) {

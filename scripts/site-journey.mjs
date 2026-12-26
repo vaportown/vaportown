@@ -41,6 +41,17 @@ const journeys = {
     }
   },
 
+  async "keeps the section a reader chose when several fit at the bottom"() {
+    const page = await open("/browser", { viewport: { width: 1440, height: 1350 }, isMobile: false, hasTouch: false });
+    for (const hash of ["#more", "#limits", "#install"]) {
+      const link = page.locator(`.contents a[href="${hash}"]`);
+      await link.click();
+      await page.locator(`.contents a[href="${hash}"][aria-current="location"]`).waitFor();
+      assert.equal(new URL(page.url()).hash, hash);
+      assert.equal(await page.locator(".contents [aria-current]").count(), 1);
+    }
+  },
+
   async "skips to the text with the keyboard"() {
     const page = await open("/docs", { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
     await page.keyboard.press("Tab");

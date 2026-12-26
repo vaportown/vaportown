@@ -2,25 +2,11 @@
 path: /docs
 title: Docs
 description: Install Vapor, start coding agents from one screen in Rex, answer them, find their work again, and see how much of each subscription is left.
-styles: .prose > ul:first-of-type { columns: 2; max-width: 420px; list-style: none; padding: 0; } .prose > ul:first-of-type li { margin: 0; } .prose > ul:first-of-type a { display: inline-block; padding: 4px 0; } td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
+styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # Docs
 
 Vapor is one screen in [Rex](https://www.superlogical.com/rex), a terminal. Type what you want done, and a coding agent starts in its own pane. From the same screen you answer agents, find their work again, and see how much of each subscription is left.
-
-- [Install](#install)
-- [Start an agent](#prompt)
-- [Keys](#keys)
-- [Answer an agent](#answers)
-- [Sessions](#sessions)
-- [Missions](#missions)
-- [Usage](#usage)
-- [What Vapor does by itself](#automatic)
-- [Logins](#logins)
-- [OpenCode](#opencode)
-- [Fix a problem](#trouble)
-- [Update](#update)
-- [Remove Vapor](#remove)
 
 ## Install {#install}
 
@@ -31,6 +17,10 @@ You need:
 - A coding client. One Claude Code, Codex, or Antigravity login is enough. [OpenCode](#opencode) can use a local model.
 
 If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading.
+
+To check your setup with an agent, give it this request.
+
+> Check for Rex, Vapor, and my coding client on this machine. Tell me what’s missing. Ask before installing anything or starting a service. Leave sign-in to me.
 
 1. Run the install script. It checks the download and puts `vapor` in `~/.local/bin`.
 
@@ -46,13 +36,13 @@ If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading
    vapor
    ```
 
-3. Press Enter to add the logins it found, or pick a client to sign in to. This starts a small background service, which runs while you are logged in to the computer.
+3. Press Enter to add the logins Vapor found. To add one, press Down to choose a client, then Enter. This starts a small background service that runs while you’re logged in to the computer.
 
 4. Choose the model quality, and read [what Vapor does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
 
-5. Type a prompt and press Enter. To jump to a session in another Rex group, turn on Remote Control in Rex under Settings > General > Client Info.
+5. Try a question about your project. Type “How do I run one test here? Show me the command without running it or editing files.” and press Enter. The agent starts in its own pane. Press Enter on “Started” to see the answer, or press Ctrl+F to [find the session](#sessions) later.
 
-Vapor also asks whether Cmd+J should open it from any pane.
+Vapor asks whether Cmd+J should bring you back from any pane. To jump to a session in another Rex group, turn on Remote Control in Rex under Settings > General > Client Info.
 
 ## Start an agent {#prompt}
 
@@ -150,6 +140,8 @@ When an agent needs you, its request appears under the prompt with the answers y
 
 Press Down to reach the request, Left or Right to pick an answer, and Enter to send it.
 
+**Open browser** brings the waiting [Vapor Browser window](/browser#example) forward on the Mac running Browser. Choose **Return to agent** after signing in, or **Send selection** after picking an element. The request stays in **Needs you** until you finish or cancel.
+
 Later, or the letter L, moves the request behind the others. Open goes to the agent’s pane, which is also where you handle errors and prompts that Vapor can’t read. A sign-in has an answer that opens it. The heading counts everything that waits, such as “Needs you · 4”. Down leads from one request to the next.
 
 A long command or a change to files shows its answers after you have seen all of it. If the request changed, or someone answered first, Vapor sends nothing and says so.
@@ -207,7 +199,7 @@ Each login has a row: three letters of its address, what is left, how long that 
 
 While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 
-To see what your sessions would cost at API prices, read them in and then ask:
+The [complete release](#install) includes Vapor Trail. To see what your sessions would cost at API prices, run these commands with that copy of Vapor. The Homebrew formula omits the Trail helper.
 
 ```sh
 vapor trail sync
@@ -341,6 +333,8 @@ On Linux without systemd, run the service yourself in a pane that stays open:
 ```sh
 vapord --state ~/.config/vapor/pool.json
 ```
+
+If the problem persists, [open an issue](https://github.com/vaportown/vapor/issues/new) with your Vapor version, what you tried, and what happened. Leave out prompts, private paths, and login details. [Report security problems privately](https://github.com/vaportown/vapor/security/policy).
 
 Vapor sends usage data and crash reports, and tells you before the first time. The [privacy page](/privacy) lists what they contain. To turn them off:
 

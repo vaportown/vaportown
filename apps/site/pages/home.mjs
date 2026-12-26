@@ -8,35 +8,35 @@ import { file, height, examplePrompt, widths, themes } from '../terminal/capture
 // Focus ranges count rows from one, first for the phone and then for the wide
 // terminal. On wide screens the preview can show a different part of the work.
 const story = [
-  { view: 'prompt', focus: [[[1, 2]], [[1, 2, 'left']]],
+  { view: 'prompt', link: 'Prompt', focus: [[[1, 2]], [[1, 2, 'left']]],
     time: '9:02', title: 'Say what you want', // [prompt.models]
-    caption: 'Describe the work. Press Tab to see the models and what each login has left.',
+    caption: 'Describe the work. Press Tab to see the <a href="/docs#prompt">models</a> and what each login has left.',
     alt: '“Fix the flaky upload test” is ready to send to Opus 5.6 at max effort.' },
-  { view: 'models', focus: [[[3, 19]], [[3, 11, 'left']]],
+  { view: 'models', link: 'Models', focus: [[[3, 19]], [[3, 11, 'left']]],
     time: '9:03', title: 'Pick a model', // [prompt.choice] [prompt.start]
-    caption: 'Choose high effort and press Enter to start Claude Code in its own pane.',
+    caption: 'Choose <a href="/docs#choose-the-model-effort-and-folder">high effort</a> and press Enter to start Claude Code in its own pane.',
     alt: 'The model list is open with Claude selected and effort set to max.' },
-  { view: 'request', focus: [[[3, 8]], [[3, 7, 'left'], [5, 10, 'right']]],
+  { view: 'request', link: 'Answers', focus: [[[3, 8]], [[3, 7, 'left'], [5, 10, 'right']]],
     time: '9:05', title: 'Answer an agent', // [queue.first] [queue.answer-once]
-    caption: 'Approve a dry run for Codex without switching panes.',
+    caption: '<a href="/docs#answers">Approve a dry run</a> for Codex without switching panes.',
     alt: 'Codex requests a dry run of the key rotation script. The choices are Allow once, Reject, Later, and Open.' },
-  { view: 'sessions', focus: [[[3, 7], [16, 17]], [[3, 7, 'left'], [16, 17, 'left'], [5, 7, 'right']]],
+  { view: 'sessions', link: 'Sessions', focus: [[[3, 7], [16, 17]], [[3, 7, 'left'], [16, 17, 'left'], [5, 7, 'right']]],
     time: '9:14', title: 'See who’s working', // [sessions.count] [sessions.live] [sessions.search]
-    caption: 'Claude Code is editing the upload test. Press Ctrl+F to find a session.',
+    caption: 'Claude Code is editing the upload test. Press Ctrl+F to <a href="/docs#sessions">find a session</a>.',
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
-  { view: 'chapters', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
+  { view: 'chapters', link: 'Chapters', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
     time: '10:31', title: 'Read the chapters', // [sessions.chapters]
-    caption: 'Press Right for a summary. The upload retries before the lock clears.',
+    caption: 'Press Right for a <a href="/docs#sessions">summary</a>. The upload retries before the lock clears.',
     alt: 'Four chapters trace the upload bug from setting up the branch to fixing the race.' },
-  { view: 'usage', focus: [[[10, 13], [21, 24]], [[1, 11, 'right'], [12, 19, 'left']]],
+  { view: 'usage', link: 'Usage', focus: [[[10, 13], [21, 24]], [[1, 11, 'right'], [12, 19, 'left']]],
     time: '11:20', title: 'Check the forecast', // [usage.line] [usage.login]
-    caption: 'At this pace, Claude B will run out on Friday. Its weekly limit resets on Monday.',
+    caption: 'At this pace, Claude B will run out on Friday. Its <a href="/docs#usage">weekly limit</a> resets on Monday.',
     alt: 'Claude B has 43% left for the week and 62% left for the five-hour limit.' },
-  { view: 'mission', focus: [[[3, 10], [16, 20]], [[10, 12, 'left'], [7, 13, 'right'], [20, 20, 'right']]],
+  { view: 'mission', link: 'Missions', focus: [[[3, 10], [16, 20]], [[10, 12, 'left'], [7, 13, 'right'], [20, 20, 'right']]],
     time: '13:40', title: 'Start a mission', // [prompt.names] [missions.list] [missions.recover]
-    caption: 'Add <code>@mission</code> to your prompt. A manager starts agents and checks their work until you stop it.',
+    caption: 'Add <a href="/docs#missions"><code>@mission</code></a> to your prompt. A manager starts agents and checks their work until you stop it.',
     alt: 'The mission to keep the test suite green lists two screen tests. The next check is in 20 minutes.' },
-  { view: 'defaults', focus: [[[5, 22]], [[8, 15]]],
+  { view: 'defaults', link: 'Defaults', focus: [[[5, 22]], [[8, 15]]],
     time: '15:20', title: 'Set the defaults', // [settings.first-run] [settings.now]
     caption: 'Choose what Vapor does on its own. You can <a href="/docs#automatic">change these settings</a> while agents work.',
     alt: 'Vapor defaults include switches for routine approvals, login changes, and session summaries.' },
@@ -75,8 +75,8 @@ const styles = `
 .brand, nav a { min-height: 44px; }
 nav a { display: grid; place-items: center; min-width: 44px; }
 .head nav { column-gap: 20px; }
-.open { margin-top: -76px; padding: 110px 0 56px; }
-.open h1 { font-size: min(52px, 100cqi / 15.3); margin-bottom: 26px; }
+.open { margin-top: -76px; padding: 124px 0 42px; }
+.open h1 { font-size: clamp(30px, 4.2cqi, 54px); margin-bottom: 20px; max-width: 21ch; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
 .get { max-width: 508px; }
@@ -90,6 +90,9 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .note a { position: relative; }
 .note a::after { content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 44px; height: 44px; }
 
+.tour { display: flex; gap: 0 26px; align-items: center; border-block: 1px solid var(--line); margin-bottom: 36px; font: 14px/1.35 var(--mono); }
+.tour a:hover, .tour a:focus-visible { text-decoration: underline; }
+.step { scroll-margin-top: max(0px, 22vh - 24px); }
 .story { position: relative; display: grid; gap: 80px; --size: min(15px, (71cqi - 36px) / 60); }
 .step { display: grid; grid-template-columns: minmax(0, 1fr) 71%; align-items: center; gap: 4%; }
 .caption h2, .summary h2, .again h2 { font-size: clamp(23px, 2.25cqi, 31px); line-height: 1.2; letter-spacing: -.035em; }
@@ -133,9 +136,6 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .again { margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }
 .again p { color: var(--soft); margin-top: 8px; }
 
-@container (min-width: 1130px) {
-  .open h1 { font-size: calc(100cqi / 30.8); margin-bottom: 18px; white-space: nowrap; text-rendering: geometricPrecision; }
-}
 @container (max-width: 1129px) {
   .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .caption p { max-width: 60ch; }
@@ -145,6 +145,8 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 @container (max-width: 860px) {
   .two { display: block; }
   .get { margin-top: 22px; }
+  .open h1 { max-width: 26ch; }
+  .tour { gap: 0 18px; }
 }
 @container (max-width: 799px) {
   .story { gap: 56px; }
@@ -159,13 +161,16 @@ nav a { display: grid; place-items: center; min-width: 44px; }
   .step { width: 100%; grid-template-columns: minmax(0, 1fr) 410px; gap: 32px; }
 }
 @container (max-width: 620px) {
-  .open h1 { font-size: calc(100cqi / 12.45); line-height: 1.16; margin-bottom: 18px; }
+  .open h1 { font-size: clamp(24px, 100cqi / 11.5, 36px); line-height: 1.16; margin-bottom: 16px; }
+  .tour { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 6px; font-size: clamp(12px, 100cqi / 24, 14px); }
+  .tour a { justify-content: start; }
+  .step { scroll-margin-top: 0; }
   .answers { grid-template-columns: 1fr; row-gap: 24px; }
 }
 @container (max-width: 501px) {
-  .get pre { font-size: clamp(12.5px, (100cqi - 94px) / 20.4, 14px); }
+  .get pre { font-size: clamp(12px, (100cqi - 94px) / 20.4, 14px); }
   .get code { white-space: normal; text-wrap: pretty; }
-  .get button { width: 62px; min-width: 0; padding: 8px 2px; }
+  .get button { width: 62px; min-width: 0; padding: 8px 2px; font-size: 13px; }
 }
 @container (max-width: 349px) {
   .get pre { gap: 4px; padding-left: 8px; margin-inline: max(-12px, (100cqi - 350px) / 2); }
@@ -192,14 +197,15 @@ export default {
   facts: [PUBLISHER, WEBSITE],
   styles,
   body: `<section class="open" data-ripple><div class="page">
-<h1>Run Claude Code, Codex, Antigravity, and OpenCode</h1>
-<div class="two"><p class="sub">Start agents from one prompt in Rex. See which ones need an answer, return to their panes, and check when your usage resets.</p>
+<div class="two"><div><h1>Run coding agents from one prompt</h1>
+<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in Rex. Answer requests, return to a working pane, and see when your usage resets.</p></div>
 <div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> and a coding client on an Apple silicon Mac or a Linux server. <a href="/docs/mac-app">Coming from 0.7?</a></p>
 <div id="install">${install}</div>
 <p class="note">In your project, run the installer’s last command to <a href="/docs#install">start a session</a>. For <a href="/docs#opencode">OpenCode</a>, add <samp>opencode</samp> at the end.</p>
 </div></div>
 </div></section>
 <div class="page">
+<nav class="tour" aria-label="Vapor screen tour">${story.map(({ view, link }) => `<a href="#${view}">${link}</a>`).join('\n')}</nav>
 <div class="story">${story.map(step).join('\n')}</div>
 <script type="module" src="/story.js"></script>
 <section class="summary"><h2>How it fits together</h2>
