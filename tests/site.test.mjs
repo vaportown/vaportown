@@ -113,8 +113,8 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
     return sum + share * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   }, 0);
   const contrast = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
-  const colorsOf = (rule) => Object.fromEntries([...rule.exec(css)[0].matchAll(/--(\w+): light-dark\((#\w{6}), (#\w{6})\);/g)].map(([, name, ...both]) => [name, both]));
-  const colors = colorsOf(/^:root \{[^}]*\}/m), screen = colorsOf(/^\.screen[^{]*\{[^}]*\}/m);
+  const colorsOf = (rule) => Object.fromEntries([...rule.exec(css)[0].matchAll(/--(\w+):\s*light-dark\((#\w{6}),\s*(#\w{6})\)/g)].map(([, name, ...both]) => [name, both]));
+  const colors = colorsOf(/:root\s*\{[^}]*\}/), screen = colorsOf(/\.screen[^{]*\{[^}]*\}/);
   for (const [front, back] of [['ink', 'paper'], ['soft', 'paper'], ['ink', 'field'], ['soft', 'field'], ['paper', 'ink'], ['paper', 'soft'], ['mark', 'field']]) {
     for (const i of [0, 1]) {
       const ratio = contrast(colors[front][i], colors[back][i]);
@@ -139,7 +139,7 @@ test('every page is complete without JavaScript', () => {
   for (const [path, made] of html) {
     for (const [, , inside] of body(made).matchAll(/<(\w+)\b[^>]*\shidden(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)) assert.equal(text(inside).trim(), '', `${path} hides text until a script runs`);
   }
-  assert.match(css, /@media \(scripting: none\) \{ \[data-copy\] \{ display: none; \} \}/);
+  assert.match(css, /@media\s*\(scripting:\s*none\)\s*\{\s*\[data-copy\]\s*\{\s*display:\s*none;?\s*\}\s*\}/);
 });
 
 test('both homepage buttons copy one guided command and keep upgrade choices in Docs', async () => {

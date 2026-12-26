@@ -97,9 +97,9 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-24",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing notice and style affect the asset directory. The site parser found both fallback links in 2.17.0-19a51399ed880ec6 with the locked Three.js 0.187.0. All six published Markdown guides matched the pinned source byte for byte.",
-    "fingerprint": "3ba864c04de8d8f46f7e7c33c625d0589c6a261c225f82a19d06e9cf87ca327b"
+    "date": "2026-12-26",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. With scripting disabled, musicReferences found the language and instrument links under 2.17.0-0206aabde1b5e4d4. All six Markdown guides in that directory matched both the installed package and the pinned release byte for byte.",
+    "fingerprint": "e500623feaea952c2eeb9ebb79c9be78fa1f9d8c6a3c010bf557d55c8c5a8461"
   },
   "music.rooms": {
     "assessment": "supported",

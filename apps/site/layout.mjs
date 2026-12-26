@@ -35,12 +35,15 @@ export const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'V
 
 export const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+export const copyButton = (name = '') =>
+  `<button type="button"${name ? ' aria-label="' + escape(name) + '"' : ''} data-copy><span data-copy-result="Selected"><span>Copy</span></span></button>`;
+
 /** Something to type or paste, with a Copy button. In Markdown, every code block except `text` becomes one. */
 export const code = (text, language = 'sh') => {
   const source = Array.isArray(text)
     ? text.map(token => `<span>${escape(token)}</span>`).join(' ')
     : escape(text);
-  return `<pre><code class="language-${language}">${source}</code><button type="button" data-copy>Copy</button></pre>`;
+  return `<pre><code class="language-${language}">${source}</code>${copyButton()}</pre>`;
 };
 
 // Someone with a screen reader hears the result. The stylesheet hides the buttons where scripts are off.
@@ -49,12 +52,13 @@ const say = document.body.appendChild(document.createElement('p'));
 say.className = 'unseen'; say.setAttribute('role', 'status');
 for (const button of document.querySelectorAll('[data-copy]')) {
   const code = button.previousElementSibling;
+  const label = button.querySelector('[data-copy-result] > span');
   let timer;
   button.onclick = async () => {
-    try { await navigator.clipboard.writeText(code.textContent.trim()); say.textContent = button.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(code); say.textContent = button.textContent = 'Selected'; }
+    try { await navigator.clipboard.writeText(code.textContent.trim()); say.textContent = label.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(code); say.textContent = label.textContent = 'Selected'; }
     clearTimeout(timer);
-    timer = setTimeout(() => { button.textContent = 'Copy'; say.textContent = ''; }, 2000);
+    timer = setTimeout(() => { label.textContent = 'Copy'; say.textContent = ''; }, 2000);
   };
 }
 </script>`;
