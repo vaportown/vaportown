@@ -231,6 +231,11 @@ it("sends the installer, the Mac app, and the health check to the programs that 
   assert.equal(setup.body, read("apps/site/public/setup"));
   assert.equal((await both("/install.sh")).headers.get("location"), "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh");
   assert.match((await both("/download/mac.dmg")).headers.get("location")!, /^https:\/\/github\.com\/vaportown\/vapor-mac\/releases\/download\//);
+  const appcast = await both("/mac/appcast.xml");
+  assert.equal(appcast.status, 302);
+  const release = appcast.headers.get("location")!;
+  assert.match(release, /^https:\/\/github\.com\/vaportown\/vapor\/releases\/download\/desktop-v[\d.]+-\d+\/appcast\.xml$/);
+  assert.ok((await both("/")).body.includes(release.replace(/appcast\.xml$/, "Vapor-")));
   const health = await (await ask("/api/health")).json() as Record<string, unknown>;
   assert.equal(health["status"], "ok");
   assert.equal(health["contactReady"], true);

@@ -332,7 +332,13 @@ test('the Mac tour keeps both views of every capture available without scripts',
   const doc = parse(home);
   const toggles = elements(doc, 'input').filter(item => attr(item, 'name') === 'mac-view');
   assert.deepEqual(toggles.map(item => attr(item, 'value')), ['window', 'menu']);
-  assert.ok(elements(doc, 'a').some(item => attr(item, 'href')?.endsWith('/docs/mac-app.md#build-and-install')));
+  const downloads = elements(doc, 'a').filter(item => contents(item).trim() === 'Download for Mac');
+  assert.equal(downloads.length, 3);
+  for (const link of downloads) {
+    assert.match(attr(link, 'href'), /^https:\/\/github\.com\/vaportown\/vapor\/releases\/download\/desktop-v(\d+\.\d+\.\d+)-[1-9]\d*\/Vapor-\1-macos\.dmg$/);
+    assert.equal(attr(elements(link, 'svg')[0], 'aria-hidden'), 'true');
+  }
+  assert.match(contents(doc), /Apple silicon · macOS 15 or later/);
   for (const step of steps) {
     const [figure] = elements(step, 'figure');
     const [scene] = elements(figure, 'div');

@@ -1,4 +1,6 @@
-// [ui.terminal.responsive] The source build moves one screen between two views. Keep that choice
+import { macDownload } from '../mac-release.mjs';
+
+// [ui.terminal.responsive] The app moves one screen between two views. Keep that choice
 // outside the changing captures, including on a narrow screen and without JS.
 export const macControls = `<header class="mac-tools">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -8,7 +10,7 @@ export const macControls = `<header class="mac-tools">
 <rect x="68" y="2" width="16" height="5.5" rx="3"/><circle cx="71" cy="4.75" r="1" fill="currentColor"/>
 <rect x="68" y="10.5" width="16" height="5.5" rx="3"/><circle cx="81" cy="13.25" r="1" fill="currentColor"/>
 </symbol></svg>
-<div><h2>Vapor for Mac</h2><a href="https://github.com/vaportown/vapor/blob/main/docs/mac-app.md#build-and-install">Build from source <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a></div>
+<div><h2>Vapor for Mac</h2><a href="${macDownload}">Download for Mac <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a></div>
 <div class="views" role="radiogroup" aria-label="Mac preview">
 <label><input type="radio" name="mac-view" value="window" checked>Window</label>
 <label><input type="radio" name="mac-view" value="menu" id="menu-view">Menu bar</label>

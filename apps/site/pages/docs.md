@@ -18,6 +18,8 @@ You need:
 
 If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading.
 
+On Apple silicon with macOS 15 or later, [download Vapor for Mac](https://vapor.town/#install). Open the disk image, drag Vapor to Applications, and open it there. Choose **Install Rex** if prompted. Follow the same setup as in the terminal to choose a client, add a login, and start a session. The [Mac app](#mac) includes the command line and service.
+
 To check your setup with an agent, give it this request.
 
 > Check for Rex, Vapor, and my coding client on this machine. Tell me what’s missing. Ask before installing anything or starting a service. Leave sign-in to me.
@@ -136,7 +138,9 @@ If you said yes to Cmd+J, it opens Vapor from any pane in Rex. To add it later, 
 
 ## Mac window and menu bar {#mac}
 
-On macOS 14 or later, [build the Mac app](https://github.com/vaportown/vapor/blob/main/docs/mac-app.md#build-and-install) from the same source revision as the CLI and daemon.
+[Download for Mac](https://vapor.town/#install) or [build from source](https://github.com/vaportown/vapor/blob/main/docs/mac-app.md#build-and-install). The app uses its own copy of Vapor. To run `vapor` from a shell, follow the [terminal instructions](#install).
+
+The download uses Sparkle to update the app and its service together. In **More options**, choose **Check for updates…** or turn **Automatic updates** off.
 
 Click Vapor in the menu bar and start a draft. Choose **Open window** to finish it with the session details alongside. Choose **Menu bar** to move it back. Cmd+Return switches views and keeps your draft.
 
