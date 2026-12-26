@@ -10,6 +10,8 @@ schema: TechArticle
 
 ## Read the board {#find}
 
+Run the standalone examples in a terminal outside a Vapor session. Inside a session, [use the session command](#worktrees).
+
 [Download the standalone command](/field#install) or install it with Homebrew. From a project directory, look up a path relative to the repository root.
 
 ```sh
@@ -30,6 +32,8 @@ vapor field find --file src/upload.rs
 
 ## Recover an earlier decision {#history}
 
+Return to the separate terminal for this standalone example.
+
 A note can explain a problem without changing the decision. To check whether someone replaced the rule, include history.
 
 ```sh
@@ -37,3 +41,16 @@ vapor-field find --file src/upload.rs --history
 ```
 
 In the [retry example](/field#history), decision #4 replaces #1. The note about a held lock explains the change. Use the board for the decision and [Vapor’s session search](/docs#sessions) for the conversation.
+
+## Ask your agent {#ask-your-agent}
+
+```text prompt
+If you are in a Vapor session, show me the separate terminal
+instructions at https://vapor.town/field#install and stop.
+Otherwise, check for the standalone vapor-field command.
+If it is missing, show me that same guide and stop.
+In a new temporary folder outside Git, run
+vapor-field find --file src/upload.rs
+Use the guide to reserve the file as Ada. Look it up again and
+show me the difference. Leave my project and its board alone.
+```

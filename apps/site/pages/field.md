@@ -39,6 +39,8 @@ vapor-field --version
 
 ## Try it in two terminals {#try}
 
+For a trial, use two terminals outside a Vapor session and a new temporary folder outside Git. You can also [ask your agent](/docs/field#ask-your-agent) to try the first lookup.
+
 Open the same project in two terminals. [Linked Git worktrees](/docs/git-worktrees-for-coding-agents) on one computer also share a board. Outside Git, open the same folder. The example works even if the file doesn’t exist.
 
 In the first terminal, read the board, record a decision, and reserve the file.

@@ -568,3 +568,28 @@ test('each product leads to its manual in HTML, search metadata, and the agent i
   }
   assert.equal(editions.size, 10);
 });
+
+test('each product guide publishes its setup request as copyable text and as Markdown', async () => {
+  for (const path of ['/docs', '/docs/vapor-browser', '/docs/field', '/docs/trail', '/docs/grid']) {
+    const page = html.get(path);
+    const prompts = elements(parse(page), 'pre').filter(node => attr(node, 'class') === 'agent-request');
+    assert.equal(prompts.length, 1, path);
+    const request = contents(elements(prompts[0], 'code')[0]);
+    assert.equal(contents(elements(prompts[0], 'button')[0]), 'Copy prompt');
+    assert.ok(request.length > 50 && !request.includes('Copy prompt'));
+    if (path === '/docs/field') {
+      assert.ok(html.get('/field').includes('outside a Vapor session'));
+      assert.ok(page.includes('outside a Vapor session'));
+      assert.match(request, /^If you are in a Vapor session,[\s\S]*?stop\./);
+      assert.ok(request.indexOf('stop.') < request.indexOf('vapor-field find'));
+      assert.ok(request.includes('outside Git'));
+      assert.ok(!request.includes('vapor field '));
+    }
+    for (const name of [path.slice(1) + '.md', 'llms-full.txt']) {
+      assert.ok((await file(name)).includes(request), name + ' should carry the request from ' + path);
+    }
+    const article = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'][0];
+    assert.equal(article['@type'], 'TechArticle');
+    assert.equal(article.encoding.contentUrl, SITE + path + '.md');
+  }
+});

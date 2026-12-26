@@ -18,9 +18,11 @@ While connected, local programs can use sign-ins in agent profiles. Choose a sep
 
 ## Test a handoff {#handoff}
 
-Give your coding agent this request on the Mac running Browser.
+Ask your agent to try a public page on the Mac running Browser.
 
-> Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.
+```text prompt
+Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.
+```
 
 Choose **Return to agent**. The agent should report **Example Domain**. This first test needs no sign-in. If you cancel the handoff instead, tell the agent whether to try again.
 

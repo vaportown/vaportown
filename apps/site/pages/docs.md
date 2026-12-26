@@ -1,5 +1,6 @@
 ---
 path: /docs
+schema: TechArticle
 title: Vapor docs for coding agents and companion tools
 description: Set up Vapor in Rex, share browser tabs, coordinate coding agents, check token usage, and queue builds on a second Mac with Vapor Grid.
 styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose p code { white-space: normal; overflow-wrap: anywhere; } .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
@@ -20,9 +21,16 @@ You need:
 
 If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading.
 
-To check your setup with an agent, give it this request.
+### Ask your agent
 
-> Check for Rex, Vapor, and my coding client on this machine. Tell me what’s missing. Ask before installing anything or starting a service. Leave sign-in to me.
+```text prompt
+Use https://vapor.town/docs#install to check for Rex, Vapor,
+and my coding client on this machine. Reuse working installations.
+Show me what is missing and the next step. Ask before installing
+software or starting a service. Leave sign-in to me.
+```
+
+### Install by hand
 
 The [homepage command](https://vapor.town/#install) installs Vapor and opens setup in your terminal. For OpenCode or to install without opening Vapor, use these steps.
 
