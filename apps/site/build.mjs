@@ -6,7 +6,6 @@ import { transform } from 'esbuild';
 import { blog } from './blog/build.mjs';
 import { cards } from './blog/cards.mjs';
 import { marked } from 'marked';
-import { preview, exampleStyles } from './figures/session-rows.mjs';
 import { examplePage } from './figures/examples.mjs';
 import { code, escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
@@ -43,10 +42,7 @@ async function load(name) {
     const manual = guide(demo.body, { ...page, styles: demo.styles });
     return [{ ...page, ...manual, listed: page.listed !== 'false', markdown: demo.markdown, body: demo.intro + manual.body }];
   }
-  const marker = '<!-- session-rows -->';
-  const sample = markdown.includes(marker);
-  const body = reader.parse(markdown).replace(marker, preview);
-  if (sample) page.styles += exampleStyles;
+  const body = reader.parse(markdown);
   const manual = ['/docs', '/docs/mac-app', '/docs/session-layout', '/docs/git-worktrees-for-coding-agents'].includes(page.path);
   if (page.schema === 'TechArticle') {
     const url = SITE + page.path;
@@ -58,7 +54,7 @@ async function load(name) {
     }];
     page.more = '<link rel="alternate" type="text/markdown" href="' + page.path + '.md">';
   }
-  return [{ ...page, listed: page.listed !== 'false', markdown: markdown.replace(marker + '\n\n', ''), ...(manual ? guide(body, page) : { body }) }];
+  return [{ ...page, listed: page.listed !== 'false', markdown, ...(manual ? guide(body, page) : { body }) }];
 }
 
 // One heading supplies the link, its label, and the destination. Without

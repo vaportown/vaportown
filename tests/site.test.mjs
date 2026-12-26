@@ -91,35 +91,39 @@ test('each related guide follows its example and setup comes first', () => {
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
   assert.match(page, /href="#install">Build</);
-  const table = elements(parse(page), 'fieldset')[0];
+  const parsed = parse(page);
+  assert.equal(elements(parsed, 'fieldset').length, 0);
+  const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
   const md = await file('field.md');
-  const states = md.split('\n### ').slice(1);
-  assert.deepEqual(elements(table, 'label').map(contents), ['Current', 'Before', 'History']);
-  const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];
-  const records = elements(table, 'ul');
-  assert.equal(records.length, expected.length);
-  const commands = elements(table, 'pre').map(node => contents(elements(node, 'code')[0]));
-  for (const [i, ids] of expected.entries()) {
-    assert.deepEqual(elements(records[i], 'li').map(row => Number(contents(elements(row, 'span')[0]).slice(1))), ids);
-    assert.deepEqual([...states[i].matchAll(/^- #(\d+)/gm)].map(m => Number(m[1])), ids);
-    assert.ok(states[i].includes(commands[i]));
+  const records = elements(figure, 'ul')[0];
+  const ids = elements(records, 'li').map(row => Number(contents(elements(row, 'span')[0]).slice(1)));
+  assert.deepEqual(ids, [2, 4, 3]);
+  assert.equal(contents(elements(figure, 'code').at(-1)), 'vapor-field find --file src/upload.rs');
+  for (const rendered of [text(page), md]) {
+    assert.match(rendered, /replaces #1/);
+    assert.match(rendered, /--until 2026-12-26T10:32:00Z/);
+    assert.match(rendered, /--history/);
+    assert.match(rendered, /#4, #3, #2, and #1/);
+    assert.match(rendered, /#2 and #1/);
   }
-  assert.match(states[0], /replaces #1/);
-  assert.match(states[1], /--until 2026-12-26T10:32:00Z/);
-  assert.match(states[2], /--history/);
   assert.ok(md.includes(SITE + '/field#install'));
   assert.ok(md.includes(SITE + '/docs/git-worktrees-for-coding-agents'));
 });
 
 // spec[trail.fuel.recorded] spec[fuel.price.catalog]
 test('an exchange with an unpriced call shows the same subtotal and different coverage', async () => {
-  const table = elements(parse(html.get('/trail')), 'fieldset')[0];
-  assert.deepEqual(elements(table, 'label').map(contents), ['One call', 'Two calls']);
+  const page = html.get('/trail');
+  const parsed = parse(page);
+  assert.equal(elements(parsed, 'fieldset').length, 0);
+  const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
   const md = await file('trail.md');
-  for (const rendered of [contents(table), md]) {
-    assert.match(rendered, /0\.45 fuel\D+1 of 1 call priced/);
+  for (const rendered of [contents(figure), md]) {
     assert.match(rendered, /0\.45 fuel\D+1 of 2 calls priced/);
     assert.match(rendered, /Second model\W*Unpriced/);
+  }
+  for (const rendered of [text(page), md]) {
+    assert.match(rendered, /1 of 1 call priced/);
+    assert.match(rendered, /1 of 2 calls priced/);
   }
 });
 
@@ -449,23 +453,22 @@ test('links the source build preview to its Markdown, sample, and commands', asy
   assert.ok((await file('llms.txt')).includes(article.encoding.contentUrl));
   assert.ok((await file('sitemap.xml')).includes('<loc>' + article.url + '</loc>'));
   assert.ok(home.includes('id="session-rows" href="' + path + '#width"'));
-  assert.doesNotMatch(home, /class="row-example"|session-rows\.js|Apply to sample/);
+  assert.doesNotMatch(home, /class="row-example"|session-rows\.js|Apply to sample|Which login has room/);
+  assert.equal(elements(parse(home), 'fieldset').length, 0);
+  assert.equal(elements(parse(guide), 'fieldset').length, 0);
   assert.ok((await file('docs.md')).includes(article.encoding.contentUrl));
   const commands = ['vapor layout --help', 'vapor layout preview checks --json', 'vapor layout preview checks --keep-model --json', 'vapor layout preview pull --json', 'vapor layout show --json'];
-  const sample = elements(parse(guide), 'fieldset').find(section => attr(section, 'id') === 'session-rows');
   for (const page of [source, text(guide), await file('llms-full.txt')]) {
     for (const command of commands) assert.ok(page.includes(command), command);
     for (const label of ['2/7', '#418', 'Opus']) assert.ok(page.includes(label), label);
     assert.match(page, /behavior_unchanged/);
     assert.match(page, /tap_session/);
+    assert.match(page, /60 × 30[\s|]*Replaces Opus with 2\/7\. With \*\*Keep model\*\*|60 × 30[\s|]*Replaces Opus with 2\/7\. With Keep model/);
     assert.match(page, /80 × 30[\s|]*2\/7 fits in a gap\. Opus high stays visible\./);
+    assert.match(page, /92 × 30[\s|]*The session details open beside the list\. Too little room is left for 2\/7\./);
     assert.match(page, /144 × 40[\s|]*2\/7 fits in a gap\. The row shows no model name before or after\./);
     assert.ok(page.includes('--size 60x30 --size 80x30 --size 92x30 --size 144x40'));
     assert.doesNotMatch(page, /\bvapor layout apply\b/);
   }
   assert.match(source, /source build/i);
-  assert.deepEqual(elements(sample, 'input').filter(el => attr(el,'name') === 'columns').map(el => attr(el,'value')), ['60', '80', '92', '144']);
-  assert.match(contents(sample), /Keep model/);
-  assert.match(contents(sample), /Opus high/);
-  assert.match(contents(sample), /2\/7/);
 });

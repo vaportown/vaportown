@@ -8,7 +8,7 @@ example: trail
 
 See what a coding agent did and what the work would cost at API prices. Vapor Trail reads local session records from Claude Code, Codex, and Antigravity.
 
-Take one exchange about a failed upload. Choose **Two calls**. The total stays at 0.45 fuel because the second model has no known price.
+Take a two-call exchange about a failed upload. The total stays at 0.45 fuel because the second model has no known price, and Trail reports 1 of 2 calls priced.
 
 [Read your first trail](#start) [How fuel works](#fuel)
 
@@ -56,7 +56,7 @@ Look for `calls` and `priced_calls` beside `priced_fuel`. This excerpt is from t
 "priced_calls": 1
 ```
 
-The priced call used 1,000 fresh input tokens and 100 output tokens. The [rates bundled with Trail 0.6.17](https://github.com/vaportown/vapor-trail/tree/v0.6.17#readme) give 0.30 fuel for the input and 0.15 for the output. The second call had usage data but no rate. You know the cost of the priced part. You can’t infer that the other call was free.
+The priced call used 1,000 fresh input tokens and 100 output tokens. The [rates bundled with Trail 0.6.17](https://github.com/vaportown/vapor-trail/tree/v0.6.17#readme) give 0.30 fuel for the input and 0.15 for the output (1 of 1 call priced on its own). The second call had usage data but no rate, leaving the total at 0.45 fuel with 1 of 2 calls priced. You know the cost of the priced part. You can’t infer that the other call was free.
 
 The example uses `claude-sonnet-4-6` and Trail’s December 13, 2026 catalog from [models.dev](https://models.dev/). Your model, cached input, and price catalog can change the result.
 
