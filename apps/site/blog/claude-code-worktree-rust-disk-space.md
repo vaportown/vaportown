@@ -4,13 +4,13 @@ Git worktrees
 
 Two Git worktrees usually mean two copies of a Rust build. Share one output directory and you can run the other agent’s program by mistake.
 
-Two Claude Code sessions start from the same commit to try different fixes for a Rust bug. The first finishes compiling the program. The second starts the same build from scratch.
+Running two Claude Code sessions in separate **Git worktrees** gives each agent its own copy of the source files. Git shares the commit history between them. Cargo, Rust’s build tool, normally puts compiled files in a folder called `target` inside each workspace.
 
-In this setup, each session has its own **Git worktree**, a separate working directory for the same repository. Git shares the commit history. Cargo, Rust’s build tool, normally puts compiled files in each workspace’s `target` directory.
+Even if both agents build the same commit, each can end up compiling and storing a separate copy of the program.
 
-Give both agents the same `target` directory and your program can print a message that appears nowhere in your source.
+You can save space by pointing both builds at one folder. The catch is that either agent can overwrite the program the other is about to test.
 
-## Where did the second build go? {#why-worktrees-multiply-disk}
+## Are you storing two builds? {#why-worktrees-multiply-disk}
 
 Run these commands in each worktree, whether [Claude Code](https://code.claude.com/docs/en/worktrees) or [Git](https://git-scm.com/docs/git-worktree) created it.
 

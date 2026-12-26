@@ -75,15 +75,14 @@ test('the blog publishes one canonical edition of each essay across both feeds, 
   }
 });
 
-test('the blog illustration quotes commands and output from the featured essay', () => {
+test('the blog illustration quotes a complete example from the featured essay', () => {
   const index = parse(html.get('/blog'));
   const feature = elements(index, 'a').find(node => attr(node, 'class') === 'feature');
   const [sample] = elements(feature, 'samp');
   assert.ok(sample);
   const essay = parse(html.get(attr(feature, 'href')));
-  const lines = elements(essay, 'pre').flatMap(block => contents(elements(block, 'code')[0]).split('\n'));
-  const shown = contents(sample).split('\n').filter(Boolean).map(line => line.replace(/^\$ /, ''));
-  for (const line of shown) assert.ok(lines.includes(line), line);
+  const examples = elements(essay, 'pre').map(block => contents(elements(block, 'code')[0]));
+  assert.ok(examples.includes(contents(sample)));
 });
 
 test('each related guide follows its example and setup comes first', () => {

@@ -28,13 +28,22 @@ Keep an established URL when the reader’s goal stays the same. Split a series 
 
 ## What belongs on the blog
 
-Pick one technical question for a developer using Vapor, choosing a coding tool, or building similar software. Give them an example they can repeat. [Write for a reader who has never heard of Vapor](../../STYLE.md#write-for-someone-who-lands-on-one-article), including in the title and feed summary.
+Pick one technical question for a developer using Vapor, choosing a coding tool, or building similar software. [Write for a reader who has never heard of Vapor](../../STYLE.md#write-for-someone-who-lands-on-one-article). The title, summary, and first section should answer the same question.
 
-Suppose Claude Code hits a usage limit during a test. Start with what the developer sees and what they can check immediately. Show why `git status` finds a file that `git diff` misses. Explain how to resume after the reset. A second subscription introduces a new decision.
+### Choose an example that explains the answer
 
-> Suppose you have a second Claude subscription with usage left. Vapor is a terminal tool that runs coding agents. If you started the session in Vapor and enabled login switching, it can reopen Claude Code in the same pane on that second login.
+Write the answer in two sentences before choosing an example. Say what the reader can do and explain the fact that makes it possible. Sometimes those sentences are the opening. A reader can use a tool every day without knowing where it keeps their work.
 
-Use only the detail that explains the next step. In a cost calculation, explain what the cache reuses before quoting the price of a hit. Introduce a pricing tool when the reader has numbers to check. In a file comparison, show the two versions before explaining the digest.
+> You can usually reopen a Claude Code conversation after switching logins. Your subscription sets the usage limit, and Claude Code saves the conversation on your computer.
+
+What could prevent that from working? Two logins can use separate folders for their histories. Open the same project with each. Show why a session is missing from one list, where its transcript lives, and how to open it. That example teaches the reader what to try when they see an empty list.
+
+A test file missing from a Git diff teaches a useful lesson about Git. It tells someone who hit a usage limit nothing about recovering their conversation. Cut the detour, including the invented bug that sets it up. Apply the same test to the illustration on the index and to the first command a reader can copy.
+
+- Remove the example and read the explanation again. Which decision, prediction, or step became harder? If none did, leave the example out.
+- Change one detail that affects the answer. A second request can make a cache write pay for itself. Two requests about different topics can reuse the same opening text. The topics rarely need a story.
+- For engineering articles, establish why the design choice matters before introducing a test. Explain how a second process could receive an outdated request before asking readers to compare two file digests.
+- Start with what someone can do in the tool they already have. Introduce Vapor when it would change their next step. Say what it does and when it can help. An article can end without mentioning it.
 
 Keep setup in the guide, product choices on the relevant product page, and release announcements in the release notes. When two essays would use the same example to reach the same decision, revise one. Keep its address and publication date. Redirect the other only when the destination answers its question.
 
@@ -68,7 +77,7 @@ Review the first screen on a phone with a fresh browser profile. Can a reader na
 
 ## Make the opening stand alone
 
-Give the reader an actor, an action, and a consequence before naming the implementation. Show a command, output, editable example, or decision table early. Use a hypothetical example when it teaches the mechanism without a past incident. Label invented inputs and reproduce the result. Keep resolved defects out of evergreen introductions. For an incident report, date the event, explain who was affected, describe the fix, and give the reader a way to verify current behavior.
+Answer the question a reader brought to the page. Explain enough for them to predict the outcome of their first action. Put a command, output, or decision table where it helps them try that action or understand the result. Label invented inputs and reproduce the result. Keep resolved defects out of evergreen introductions. For an incident report, date the event, explain who was affected, describe the fix, and give the reader a way to verify current behavior.
 
 Suppose a release drops its Linux build. The install guide sends Linux users to a file they can’t download. Start with the broken instruction. Show the sample configuration, the two affected sentences, and an unrelated edit that produces no warning. A line number in the parser helps a maintainer investigate once the reader knows what failed.
 
@@ -80,7 +89,7 @@ For an installer, verify what happens if the download stops halfway or the servi
 
 ## Test the argument
 
-Name the problem in the title. Give readers enough context to predict what will happen when one detail changes. Follow the same example long enough to show the consequence. A list of product descriptions or a diagram of component names leaves that work to the reader.
+Name the problem in the title. Read the first heading and the first instruction together. If a reader follows only that instruction, what progress will they make on the problem? Move prerequisites ahead of it and cut unrelated steps. When the answer depends on a condition, show how the reader can tell which case they are in.
 
 ### Find the strongest alternatives
 
@@ -133,7 +142,8 @@ Apply the same test to any instruction that depends on what someone sees. Open a
 ## Review the complete reading path
 
 - Open primary sources. Check current releases, vendor documentation, eligibility, and dates. Inspect the implementation where a capability table hides a limit. Cite evidence beside the claim. Give each alternative a reason someone might prefer it. Treat a missing source as unknown.
-- Give a reviewer the title and summary alone, then the opening without navigation or links. Ask what happened, what they can do, and why it works. At the first product mention, ask what the tool does and whether the example needs it. Have the reviewer name a case that changes the result. Add missing context where they needed it.
+- Give a reviewer the title and summary alone. Ask what they came to learn. Show the opening without navigation or links. Ask what they would do first and why. Have them point to the first unfamiliar term or unexplained step. Fix the gap where it occurs.
+- Ask the reviewer which detail changes the outcome and which detail they could skip. Cut the second one. Check that the first product mention explains the product’s role in terms the reader already knows.
 - Compare the headline, search result, sharing card, navigation, rendered page, Markdown, feeds, and related pages. Share a source for repeated text. Preserve URLs and useful anchors. Inspect mobile tables, copy buttons, and links in the built site.
 - Download the Markdown and open it outside the site. Follow a link to a section and one to a file. Check the same links after copying the guide and in the full reference. Use absolute addresses in exported text. Leave example commands and sample Markdown intact. Check that each destination has the same heading before and after JavaScript loads.
 - Run the [Cumulus and published passage checks](../engineering/content-review.md). Connect recurring claims to their sources and specify what a reviewer must compare. Record the independent reviewer and the scope of the review accurately.

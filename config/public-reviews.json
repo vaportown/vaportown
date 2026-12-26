@@ -2,8 +2,8 @@
   "blog.switch": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Compared the revised HTML and Markdown with Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. The checks in stage.rs 62 to 165 and private_file.rs 452 to 462 check up to 4 MiB at the original end after ctime changes. The same four macOS terminal cases verified a corrected Codex instruction, original progress without a handoff, and a queued Claude notice that reached the new client once. Both test commands match the verified edition. Confirmed the untracked test in a disposable Git repository.",
-    "fingerprint": "ad7607667540fc1db5c8a496485eaceeaf5ef467a1ab9a27e9e7ac5e38dd77c4"
+    "evidence": "Compared the built articles and Markdown to Vapor 0.8.7 at 3e5470eb. README lines 108 to 118 and the handoff fields in vapor-proto cover reopening, a fresh conversation, and unreadable history. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress. stage.rs 62 to 165 and private_file.rs 452 to 462 check the last 4 MiB at the old length after a status change. The macOS terminal cases verified the corrected Codex request, progress that keeps the first login, and a queued Claude message delivered once. The provider check in stage.rs 110 to 126 and 1471 to 1527 treats a complete Claude Code title as unchanged, counts the same line for Codex, and counts an incomplete title for Claude Code. The corrected Codex request appears in the handoff file in e2e_pty_rotation.rs 11842 to 11880. Separately tested Claude Code 2.1.357 with a local stand-in. A session ID worked in its original configuration folder and failed in a second. An absolute transcript path recovered the message and the next reply went into the original file. Verified sign-in commands against Anthropic documentation.",
+    "fingerprint": "b9bccf58a611c7253426e7ae3ba09cb95b9c7eec9ec40c252065346954b01b4a"
   },
   "music.buses": {
     "assessment": "supported",

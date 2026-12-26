@@ -1,14 +1,14 @@
-# How prompt caching changes Claude Code costs
+# When does prompt caching save money in Claude Code?
 
 Token costs
 
-Caching costs extra on the first review. In this example, reusing 9,000 tokens cuts the API cost of two reviews from 9 to 7.245 cents.
+At Claude Sonnet 4.6 API rates, caching makes the first code review cost more. Reusing 9,000 tokens on the next review saves 1.755 cents across both.
 
-You ask Claude Code to find missing error checks in a file. A minute later, you ask whether two requests could update the same record at once. Both reviews need the same code.
+If you ask Claude Code two questions about the same file, do you pay full price for it to read the code twice?
 
-[Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) lets Claude reuse work when two requests begin with the same instructions and code. You pay extra to save that work and less to reuse it.
+It depends on where the questions appear. If both requests start with the same instructions and code, [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) lets Claude reuse that opening. At API rates, you pay extra to save it and less to read it again.
 
-At standard API rates, the two reviews in this example cost 9 cents without caching and 7.245 cents with it. Your subscription has its own usage limits.
+The two reviews below cost **9 cents without caching** and **7.245 cents with one reuse**. Those are API charges. A Claude subscription has its own usage limits.
 
 ## What changes on a cache hit? {#pricing-in-cents}
 
@@ -73,4 +73,4 @@ Look for **1 of 2 calls priced** in [Trail’s sample exchange](/trail). The fir
 
 Check [`/usage` in Claude Code](https://code.claude.com/docs/en/commands) for your plan allowance. A saving of 1.755 cents at API prices can’t tell you how far your weekly meter moved.
 
-If you’ve [hit a limit mid-review](/blog/rex-and-the-layer-above-the-harness), check which files changed before you resume the conversation.
+If you’ve hit a limit, you can [reopen the conversation after a reset or on another login](/blog/rex-and-the-layer-above-the-harness).

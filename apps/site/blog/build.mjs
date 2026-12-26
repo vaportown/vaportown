@@ -12,14 +12,13 @@ const alternates = `<link rel="alternate" type="application/rss+xml" title="Vapo
 const rssLink = `<a class="feed" href="/blog/rss.xml"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="3" cy="13" r="1" fill="currentColor"/><path d="M2 8a6 6 0 0 1 6 6M2 3a11 11 0 0 1 11 11"/></svg>RSS</a>`;
 const arrow = '<svg aria-hidden="true" class="arrow" width="21" height="17" viewBox="0 0 21 17"><path d="M1 8.5H19M12 1.5l7 7-7 7" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>';
 
-// The featured essay shows why the new test is missing from the diff.
+// The featured essay shows how the project path maps to a session file.
 const example = `<div class="cover" aria-hidden="true">
-<div class="pane"><div class="chrome"><i></i>Terminal</div>
-<samp class="log"><b>$</b> git status --short -uall
-<span> M src/checkout.ts</span>
-<span class="untracked">?? tests/double-submit.test.ts</span>
-
-<b>$</b> git diff HEAD<span class="cursor"></span></samp></div></div>`;
+<div class="pane"><div class="chrome"><i></i>Claude Code history</div>
+<samp class="log"><b>~/.claude/</b>
+  projects/
+    <span>-work-shop/</span>
+      <em>&lt;session-id&gt;.jsonl</em></samp></div></div>`;
 
 function index(items, styles) {
   const [lead, ...rest] = items;

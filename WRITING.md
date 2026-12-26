@@ -85,6 +85,10 @@ These rules target rhetorical habits rather than necessary grammar. Keep a contr
 
 ## Repository additions
 
+### Blog openings
+
+Start with the question that brought the reader here. Teach the idea they need to answer it. A command belongs near the top when it helps them act on that answer. For an explanation, give the reason first and show what changes the result. Use the [example selection and first reading checks](docs/editorial/guide.md#choose-an-example-that-explains-the-answer).
+
 ### Code spans and file names in vapor.town prose
 
 Body paragraphs use IBM Plex Sans. Inline code uses OpenMono Nerd and a wine tint (`--code-ink`). Keep it inline without a chip and use it sparingly.
