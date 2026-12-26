@@ -2870,17 +2870,17 @@
       "expect": []
     },
     "site.field-before": {
-      "path": "apps/site/figures/examples.mjs",
-      "before": "field('Before', [work, old]",
-      "after": "field('Before', [work, choice]",
+      "path": "apps/site/pages/field.md",
+      "before": "At 10:32 UTC on December 26, 2026, Field returns #2 and #1",
+      "after": "At 10:32 UTC on December 26, 2026, Field returns #2 and #4",
       "expect": [
         "site.field-history"
       ]
     },
     "site.field-order": {
       "path": "tests/site.test.mjs",
-      "before": "[[2, 4, 3], [2, 1]",
-      "after": "[[2, 1, 3], [2, 4]",
+      "before": "assert.deepEqual(ids, [2, 4, 3]);",
+      "after": "assert.deepEqual(ids, [2, 1, 3]);",
       "expect": [
         "site.field-history"
       ],
@@ -2906,8 +2906,8 @@
     },
     "site.trail-count": {
       "path": "apps/site/figures/examples.mjs",
-      "before": "const count = extra ? 2 : 1;",
-      "after": "const count = extra ? 1 : 1;",
+      "before": "const coverage = '1 of 2 calls priced';",
+      "after": "const coverage = '1 of 1 call priced';",
       "expect": [
         "site.trail-coverage"
       ]
@@ -2991,6 +2991,15 @@
       "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
       "before": "Vapor keeps Claude A in the pane.",
       "after": "Vapor stops Claude A.",
+      "expect": [
+        "blog.switch"
+      ],
+      "kind": "document"
+    },
+    "blog.queued-result": {
+      "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
+      "before": "If Claude A queues a completion notice for the next turn",
+      "after": "If Claude A saves the test result in the active turn",
       "expect": [
         "blog.switch"
       ],

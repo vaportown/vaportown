@@ -61,7 +61,7 @@ To price the first request, move the 9000 from `cache_read` to `cache_write`. Th
 
 Try the fictional model name `example-unpriced`. Trail returns a null amount with the reason `unpriced_call`. A report that adds several calls together can hide that gap.
 
-Open [Vapor Trail’s sample exchange](/trail) and choose **Two calls**. The total stays at 0.45 fuel. This smaller example has a 1,000-token input and a 100-token answer. The second call has no matching rate, so the total covers one of two calls. Check that fraction before comparing two reviews.
+Look for **1 of 2 calls priced** in [Vapor Trail’s sample exchange](/trail). The first call has 1,000 input tokens and a 100-token answer. The second call has no matching rate. The total stays at 0.45 fuel. Check how many calls that total covers before comparing two reviews.
 
 ## How much usage do you have left? {#forecasting-runway}
 

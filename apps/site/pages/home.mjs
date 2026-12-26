@@ -54,21 +54,19 @@ ${macWindow(time, small, large, view === 'request')}
 </section>`;
 }
 
-// [limit.switch] [limit.other-client] [limit.wait] One interrupted turn, three possible outcomes.
+// [limit.switch] [limit.other-client] [limit.wait] Fallback order when a login hits its limit.
 const capacity = [
-  ['claude', 'Claude B', 'Claude B', 'Claude reopens the conversation on your other login, in the same pane. If it can’t reopen it, a new conversation starts with a handoff.'],
-  ['codex', 'Only Codex', 'Codex', 'If you allow a change of client, Codex starts a new conversation in the same pane. It gets your request, recent messages, and the end of the old screen.'],
-  ['wait', 'Neither', 'Waiting', 'The session waits in its pane. Vapor shows which login has room next and when. Work can continue when that allowance resets.'],
+  ['Same client', 'Reopens the conversation on another login of that client, in the same pane. If it can’t reopen it, a new conversation starts with a handoff.'],
+  ['Another client', 'With other-client switching on, starts a new conversation in the same pane with your request, recent messages, and the end of the old screen.'],
+  ['No login with room', 'The session waits in its pane. Vapor shows which login has room next and when. Work continues after the reset.'],
 ];
 
 const limits = `<section class="limits" aria-labelledby="limit-heading">
 <div><h2 id="limit-heading">When a login runs out</h2>
-<p>Claude A has hit its limit. Switching is on. The next reset is hours away and there’s no free reset.</p>
+<p>When Claude Code or Codex hits a limit and switching is on, Vapor keeps the session in its pane and uses the first option available.</p>
 <p><a href="/docs#limits">How switching works</a></p></div>
-<fieldset><legend>Which login has room?</legend>
-<div class="options">${capacity.map(([id, label], i) => `<label><input type="radio" name="room" value="${id}"${i ? '' : ' checked'}>${label}</label>`).join('')}</div>
-<div class="results" aria-live="polite" aria-atomic="true">${capacity.map(([id, , to, text]) => `<div class="result" data-room="${id}"><h3>Claude A <span>→</span> ${to}</h3><p>${text}</p></div>`).join('')}</div>
-</fieldset></section>`;
+<div class="outcomes">${capacity.map(([heading, text], i) => `<div class="outcome"><h3><span>${i + 1}.</span> ${heading}</h3><p>${text}</p></div>`).join('')}</div>
+</section>`;
 
 const install = code(['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh']);
 
@@ -110,27 +108,19 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 .screen .entry { display: inline-block; vertical-align: top; height: 1lh; }
 .context, .limits { display: grid; gap: 8%; }
 .context { grid-template-columns: 1fr 1fr; margin: 32px 0 44px; }
-.context h2, .limits legend { font: 700 18px/1.4 var(--sans); letter-spacing: -.02em; }
+.context h2 { font: 700 18px/1.4 var(--sans); letter-spacing: -.02em; }
 .context p { max-width: 60ch; margin-top: 6px; }
-.limits { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); border-block: 1px solid var(--line); padding: 48px 0; margin-bottom: 32px; }
+.limits { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; border-block: 1px solid var(--line); padding: 48px 0; margin-bottom: 32px; }
 .limits > div p { max-width: 44ch; }
-.limits fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
-.limits legend { padding: 0; }
-.options { display: inline-flex; flex-wrap: wrap; gap: 2px; margin-block: 12px 14px; padding: 3px; background: var(--field); border: 1px solid var(--line); border-radius: 12px; }
-.options label { position: relative; display: grid; place-items: center; min-height: 44px; padding-inline: 20px; border-radius: 9px; font-size: 15px; cursor: pointer; color: var(--soft); }
-.options label:hover { color: var(--ink); }
-.options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.options label:has(:checked) { background: var(--ink); color: var(--paper); }
-.options label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (forced-colors: active) {
-  .options label:has(:checked), .views label:has(:checked), .tour a[aria-current] { text-decoration: underline; }
+  .views label:has(:checked), .tour a[aria-current] { text-decoration: underline; }
 }
-.results { display: grid; border-radius: 14px; background: var(--field); border: 1px solid var(--line); padding: 22px 24px; }
-.result { grid-area: 1/1; visibility: hidden; }
-.result h3 { font: 400 19px/1.35 var(--mono); letter-spacing: -.03em; }
-.result h3 span { color: var(--mark); }
-.result p { max-width: 64ch; }
-${capacity.map(([id]) => `.limits:has([value="${id}"]:checked) [data-room="${id}"]`).join(',')} { visibility: visible; }
+.outcomes { border-radius: 14px; background: var(--field); border: 1px solid var(--line); }
+.outcome { padding: 18px 24px; }
+.outcome + .outcome { border-top: 1px solid var(--line); }
+.outcome h3 { font: 400 17px/1.35 var(--mono); letter-spacing: -.03em; }
+.outcome h3 span { color: var(--mark); }
+.outcome p { margin-top: 6px; max-width: 64ch; }
 @media (prefers-reduced-motion: no-preference) {
   .step:target { animation: reveal .18s ease-out; }
   @keyframes reveal { from { opacity: .65; transform: translateY(3px); } }
@@ -162,16 +152,12 @@ ${capacity.map(([id]) => `.limits:has([value="${id}"]:checked) [data-room="${id}
   .context { grid-template-columns: 1fr; margin-block: 24px 32px; gap: 22px; }
   .open h1 { font-size: clamp(24px, 100cqi / 11.5, 36px); line-height: 1.16; margin-bottom: 16px; }
   .tour { gap: 0; justify-content: space-between; font-size: clamp(13px, 100cqi / 23, 15px); }
-  .options { display: flex; }
-  .options label { flex: 1; padding-inline: 3px; font-size: 14px; }
-  .results { padding: 16px; }
+  .outcome { padding: 15px 16px; }
 }
 
 @media print {
-  .tour, .options { display: none; }
+  .tour { display: none; }
   .story .step { display: grid; break-inside: avoid; }
-  .results { gap: 16px; }
-  .result { grid-area: auto; visibility: visible; }
 }
 @container (max-width: 485px) {
   .get pre { font-size: clamp(13px, (100cqi - 96px) / 25, 15px); padding-left: 11px; }

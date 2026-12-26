@@ -2,8 +2,8 @@
   "blog.switch": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. Compared both posts in HTML and Markdown with stage.rs 62 to 165 and private_file.rs 452 to 462. A changed ctime prompts a comparison of up to 4 MiB ending at the old length. Ran the provider tests and the two ignored terminal cases on macOS. same_size_and_mtime handed off the corrected request. original_progress_during_admission kept the original and sent no handoff.",
-    "fingerprint": "f0d0e2a00b678831e7be1eb6a41c27dee1ca48715194d817cf883206666d0b30"
+    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. Compared both posts in HTML and Markdown with stage.rs 62 to 165 and private_file.rs 452 to 462. A changed ctime prompts a comparison of up to 4 MiB ending at the old length. Ran the provider tests and the two ignored terminal cases on macOS. same_size_and_mtime handed off the corrected request. original_progress_during_admission kept the original and sent no handoff. Two more terminal cases at e2e_pty_rotation.rs 15364 to 15384 and 15627 to 15650 passed. A queued background notice allowed the switch and the second client received the exit code once.",
+    "fingerprint": "75a9d5d25aafcf9b62099f6b671663235f712551a776e4bbeb6563a2fcbad407"
   },
   "music.buses": {
     "assessment": "supported",
@@ -188,13 +188,13 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Ran the Field source build in a disposable project and linked worktrees with two writers. The second reservation failed. A correction kept the path, a stale correction failed, and a note left the choice intact. The command replay and tests/site.test.mjs matched records 2, 4, 3 on the board, 2, 1 before the cutoff, and 4, 3, 2, 1 in history. The three views respond to label clicks and arrow keys with scripts disabled. The Markdown gives the same record numbers and commands. Verified the standalone source build rejects a writer inside a Vapor session and recommends vapor field. The daemon test attributes the same operation to the registered session. Vapor 0.8.7 from the Mac archive at 3e5470ebf lacks this board. The example requires the source build. In two disposable linked worktrees, agent-sync 0.5.1 returned exit 2 for a competing lock. Invoked its pre-tool-use hook with a simulated Edit on the same file. The other writer received 2 and the owner received 0. After the handoff the new owner received 0. No hook was installed.",
-    "fingerprint": "8e3bc75faeb061999d1cf3d96797f2c96af3075a68010f1afd774025573687d8"
+    "evidence": "Replaced the tabbed hero selector on /field with a static sample board (#2 Work, #4 Decision replacing #1, #3 Note) and placed separate copyable --history (#4, #3, #2, #1 ended 10:35) and --until 2026-12-26T10:32:00Z (#2, #1) commands linearly under Replace a decision. Checked rendered HTML, field.md, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Field source build and agent-sync 0.5.1 verification (underlying CLI and pinned Vapor 0.8.7 release unchanged).",
+    "fingerprint": "26e635422531aa495cf189c27e6ac4cbcbf5b585e7eb6ed839dbb13be6fc9307"
   },
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Compared the rendered examples and Markdown with Trail 0.6.17 rates.json 95 to 100 and Anthropic’s five-minute write price. For Sonnet 4.6, helper-receipt returned 4,500,000 microfuel uncached, 5,175,000 on a write, and 2,070,000 on a hit. A write and a hit save 1.755 fuel at one US cent per fuel. In a separate disposable exchange, sync, list, show, and fuel gave 0.45 fuel for one of one calls, then 0.45 for one of two after adding an unpriced model. The mission example values 500 fuel at $5. Subscription usage has a separate meter.",
-    "fingerprint": "e1e7a9afc87f72b4be436b7799f6e082dc983d867ff23379ce874f0fef642a64"
+    "evidence": "Compared the rendered examples and Markdown with Trail 0.6.17 rates.json 95 to 100 and Anthropic’s five-minute write price. For Sonnet 4.6, helper-receipt returned 4,500,000 microfuel uncached, 5,175,000 on a write, and 2,070,000 on a hit. A write and a hit save 1.755 fuel at one US cent per fuel. In a separate disposable exchange, sync, list, show, and fuel gave 0.45 fuel for one of one calls, then 0.45 for one of two after adding an unpriced model. The mission example values 500 fuel at $5. Subscription usage has a separate meter. Verified the static Trail receipt shows 1 of 2 calls priced in both editions.",
+    "fingerprint": "167d8c00716ae8c6fec702a635ea1673612c95b6f727136e079413c9b8e55a3e"
   }
 }

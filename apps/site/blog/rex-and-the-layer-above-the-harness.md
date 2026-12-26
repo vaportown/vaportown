@@ -8,7 +8,7 @@ You can resume a Claude Code conversation after your usage resets. If you starte
 
 Suppose you ask Claude to fix a bug that charges a customer twice. Claude edits the checkout, writes a regression test, and hits a weekly limit. The last thing you saw was the command to run the test.
 
-The test could finish after you see the limit. That timing changes which copy of Claude should get your next message.
+A few seconds later, the test passes. Which copy of Claude gets the result? That depends on how Claude records it.
 
 ## Can you resume without switching logins? {#thursday-night-scar}
 
@@ -28,7 +28,7 @@ If you don’t want your handoff sent to another provider, [turn off switches be
 
 ## Why would Vapor cancel a switch? {#five-layers}
 
-A command can finish while the second process starts. In this example, Claude records the result a moment after Vapor copies the conversation.
+Call the original process Claude A and the replacement Claude B. In this example, Claude A saves the test result in its active turn a moment after Vapor copies the conversation.
 
 ```text
 09:41:02  Claude A reports a limit
@@ -37,9 +37,11 @@ A command can finish while the second process starts. In this example, Claude re
 09:41:05  Vapor checks A again
 ```
 
-Vapor keeps Claude A in the pane. Its transcript changed after Vapor read it. Claude B would have seen the command without the result. If the result never arrives and A stays at its limit, a ready B can take over.
+Vapor keeps Claude A in the pane. Its transcript changed after Vapor read it. Claude B would have seen the command without the result.
 
-That’s why the [last check in Vapor 0.8.7](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/src/swap.rs#L7711-L7797) happens before Vapor redirects your keyboard input. If you start typing while B is getting ready, [Vapor cancels the switch](https://github.com/vaportown/vapor/blob/v0.8.7/README.md#at-a-usage-limit) and leaves the draft with A.
+Run the same test in the background and the switch can go through. If Claude A queues a completion notice for the next turn, Vapor can [deliver that notice to Claude B](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/tests/e2e_pty_rotation.rs#L15627-L15650). B learns that the test passed without running it again.
+
+The [last check in Vapor 0.8.7](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor/src/swap.rs#L7711-L7797) happens before Vapor redirects your keyboard input. If you start typing while B is getting ready, [Vapor cancels the switch](https://github.com/vaportown/vapor/blob/v0.8.7/README.md#at-a-usage-limit) and leaves the draft with A.
 
 ## Did the test make it into Git? {#checkout}
 

@@ -124,6 +124,8 @@ export function retiredAnswer(pathname: string): Answer {
     return to("/blog/rex-and-the-layer-above-the-harness" + (markdown ? ".md" : ""));
   }
   if (blog === "/blog/agent-browsers-and-vapor-browser") return to(markdown ? "/browser.md" : "/browser#profile");
+  if (blog === "/blog/multi-forge-pr-shepherd-and-btw-messaging") return to("/docs#sessions");
+  if (blog === "/blog/documentation-drift") return to(`${GITHUB}/cumulus`);
   if (BLOG.has(blog)) {
     const canonical = blog + (markdown ? ".md" : "");
     return canonical === pathname ? KEEP : to(canonical);

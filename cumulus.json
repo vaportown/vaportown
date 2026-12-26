@@ -2737,21 +2737,25 @@
           "path": "apps/site/figures/examples.mjs",
           "range": {
             "start": "const file = 'src/upload.rs';",
-            "end": "function field(name, entries, option = '') {"
+            "end": "function field(entries) {"
           }
         },
         {
           "path": "apps/site/figures/examples.mjs",
+          "line": "sample: field([work, choice, note]),"
+        },
+        {
+          "path": "apps/site/pages/field.md",
           "range": {
-            "start": "field('Current', [work, choice, note]),",
-            "end": "field('History', [choice, note, work, { ...old, detail: 'ended 10:35' }], ' --history'),"
+            "start": "Add `--history` to see replaced decisions alongside the current board. In this example, Field returns #4, #3, #2, and #1 (ended 10:35, “Retry immediately.”).",
+            "end": "vapor-field find --file src/upload.rs --until 2026-12-26T10:32:00Z"
           }
         },
         {
           "path": "tests/site.test.mjs",
           "range": {
-            "start": "const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];",
-            "end": "assert.match(states[2], /--history/);"
+            "start": "assert.deepEqual(ids, [2, 4, 3]);",
+            "end": "assert.match(rendered, /#2 and #1/);"
           }
         }
       ],
@@ -2773,7 +2777,7 @@
     },
     "site.trail-coverage": {
       "statement": "In the Trail 0.6.17 example, a call costs 0.45 fuel at reference API prices. Adding an unpriced call changes the coverage from one of one to one of two while leaving the priced total unchanged. One fuel is one US cent.",
-      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in both views and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example. Compare the two code reviews with and without a cache write. Use the bundled catalog and run helper-receipt for each token mix.",
+      "review": "Use a disposable local exchange with the stated model and token counts. Run Trail sync, show, and fuel. Add a call whose model has no rate. Compare the call counts and priced fuel in the sample exchange, the fuel explanation, and the Markdown. Check the catalog version, the distinction from subscription usage, and the mission limit example. Compare the two code reviews with and without a cache write. Use the bundled catalog and run helper-receipt for each token mix.",
       "sources": [
         {
           "path": "apps/site/figures/examples.mjs",
@@ -2784,7 +2788,7 @@
         },
         {
           "path": "apps/site/figures/examples.mjs",
-          "line": "options: [receipt(false), receipt(true)],"
+          "line": "sample: receipt(),"
         },
         {
           "path": "tests/site.test.mjs",
@@ -2849,10 +2853,19 @@
           "repository": "vapor",
           "path": "crates/vapor-os/src/private_file.rs",
           "line": "Some((metadata.ctime(), metadata.ctime_nsec()))"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/tests/e2e_pty_rotation.rs",
+          "range": {
+            "start": "fn real_pty_a_message_that_arrives_during_a_move_reaches_the_next_client() {",
+            "end": "assert_eq!(received.matches(words).count(), 1, \"{received:?}\");"
+          }
         }
       ],
       "mentions": [
         "Its transcript changed after Vapor read it",
+        "If Claude A queues a completion notice",
         "A new answer means the original has made progress",
         "Vapor compares the same stretch again",
         "Vapor 0.8.7 reads at most 4 MiB",
@@ -2862,7 +2875,7 @@
         "transcript changed",
         "original has made progress"
       ],
-      "review": "Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
+      "review": "Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     }
   }
 }

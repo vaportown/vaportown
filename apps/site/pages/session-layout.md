@@ -42,12 +42,10 @@ Vapor uses an empty gap first. If the label won’t fit there, it can replace th
 
 | Sample size | Where the check count goes |
 | --- | --- |
-| 60 × 30 | Replaces Opus with 2/7. |
+| 60 × 30 | Replaces Opus with 2/7. With **Keep model**, Opus stays and no space is left for 2/7. |
 | 80 × 30 | 2/7 fits in a gap. Opus high stays visible. |
-| 92 × 30 | The session details open beside the list. The count won’t fit. |
+| 92 × 30 | The session details open beside the list. Too little room is left for 2/7. |
 | 144 × 40 | 2/7 fits in a gap. The row shows no model name before or after. |
-
-<!-- session-rows -->
 
 Run this comparison with sample data. It leaves your sessions and saved choice alone.
 

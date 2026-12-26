@@ -133,6 +133,8 @@ describe("pages", () => {
       ["/blog/above-the-harness.md", 308, "/blog/rex-and-the-layer-above-the-harness.md"],
       ["/blog/agent-browsers-and-vapor-browser", 308, "/browser#profile"],
       ["/blog/agent-browsers-and-vapor-browser.md", 308, "/browser.md"],
+      ["/blog/multi-forge-pr-shepherd-and-btw-messaging", 308, "/docs#sessions"],
+      ["/blog/documentation-drift", 308, "https://github.com/vaportown/cumulus"],
       ["/blog/subscription-yield-measured-locally", 308, "https://aicharts.io/subscriptions"],
       ["/blog/subscription-yield-measured-locally/", 308, "https://aicharts.io/subscriptions"],
       ["/blog/subscription-yield-measured-locally.md", 308, "https://aicharts.io/subscriptions"],
