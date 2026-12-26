@@ -103,6 +103,12 @@ test('each related guide follows its example and setup comes first', () => {
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
   assert.match(page, /href="#install">Build</);
+  assert.ok(page.includes('https://github.com/vaportown/vapor/releases/tag/v0.8.10'));
+  for (const path of ['/docs', '/field', '/docs/field']) {
+    const source = await file(path.slice(1) + '.md');
+    assert.ok(source.includes('Vapor 0.8.10') && source.includes('vapor field find --file src/upload.rs'), path);
+    assert.ok(source.includes('vapor-field') || source.includes('build Field on its own'), path);
+  }
   const parsed = parse(page);
   assert.equal(elements(parsed, 'fieldset').length, 0);
   const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
@@ -548,4 +554,21 @@ test('each product leads to its manual in HTML, search metadata, and the agent i
     }
   }
   assert.equal(editions.size, 10);
+});
+
+test('each product guide publishes its setup request as copyable text and as Markdown', async () => {
+  for (const path of ['/docs', '/docs/vapor-browser', '/docs/field', '/docs/trail', '/docs/grid']) {
+    const page = html.get(path);
+    const prompts = elements(parse(page), 'pre').filter(node => attr(node, 'class') === 'agent-request');
+    assert.equal(prompts.length, 1, path);
+    const request = contents(elements(prompts[0], 'code')[0]);
+    assert.equal(contents(elements(prompts[0], 'button')[0]), 'Copy prompt');
+    assert.ok(request.length > 50 && !request.includes('Copy prompt'));
+    for (const name of [path.slice(1) + '.md', 'llms-full.txt']) {
+      assert.ok((await file(name)).includes(request), name + ' should carry the request from ' + path);
+    }
+    const article = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'][0];
+    assert.equal(article['@type'], 'TechArticle');
+    assert.equal(article.encoding.contentUrl, SITE + path + '.md');
+  }
 });

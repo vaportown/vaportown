@@ -14,7 +14,11 @@ Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the p
 
 ## Try it in two terminals {#install}
 
-Build Field from source and run it in two terminals outside Vapor. You don’t need Rex, a running service, or a login. Inside a [Vapor session](#vapor), use `vapor field` without `--as` to record the session ID. The [Vapor 0.8.7 download](https://github.com/vaportown/vapor/releases/tag/v0.8.7) doesn’t include this board.
+[Ask your agent](/docs/field#ask-your-agent) to try the board in a temporary folder.
+
+[Vapor 0.8.10](https://github.com/vaportown/vapor/releases/tag/v0.8.10) includes [`vapor field`](#vapor). Use that command with the matching Vapor service. In a session, it records the session ID.
+
+For this two-terminal example, build the standalone `vapor-field` command from source. It accepts `--as` to label each writer. You don’t need Rex, a running service, or a login.
 
 From a checkout of the [Vapor source](https://github.com/vaportown/vapor), use stable Rust and a C compiler. On GNU/Linux, install pkg-config and the SQLite development headers too.
 
@@ -76,7 +80,7 @@ vapor-field --as ada done 2
 
 ## Find a session in Vapor {#vapor}
 
-With the CLI and service from the same [source build](https://github.com/vaportown/vapor#build-from-source), run this in a [Vapor session](/docs#sessions).
+With the CLI and service from the same [Vapor installation](/docs#install), run this in a [session](/docs#sessions).
 
 ```sh
 vapor field find --file src/upload.rs

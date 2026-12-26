@@ -188,8 +188,8 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Replaced the tabbed hero selector on /field with a static sample board (#2 Work, #4 Decision replacing #1, #3 Note) and placed separate copyable --history (#4, #3, #2, #1 ended 10:35) and --until 2026-12-26T10:32:00Z (#2, #1) commands linearly under Replace a decision. Checked rendered HTML, field.md, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Field source build and agent-sync 0.5.1 verification (underlying CLI and pinned Vapor 0.8.7 release unchanged).",
-    "fingerprint": "26e635422531aa495cf189c27e6ac4cbcbf5b585e7eb6ed839dbb13be6fc9307"
+    "evidence": "Vapor 0.8.10 at 91b38bed includes vapor field. Verified the arm64 archive digest, ran the packaged command with its matching service on a private socket, found a new reservation, and saw an invalid path rejected. The standalone command built from source ran the two-writer example in linked worktrees. A second reservation and stale replacement failed. Before the note the board showed 2 and 1, then 2, 4, and 3 after replacement. History showed 4, 3, 2, and 1. Compared the order in the HTML, Markdown, and full text edition with the example and site tests.",
+    "fingerprint": "b218ef55a0cddab85a7b64d4668e291c437d231c900023811c7d8ba5f00926f1"
   },
   "site.trail-coverage": {
     "assessment": "supported",

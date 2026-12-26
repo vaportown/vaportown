@@ -10,10 +10,10 @@ schema: TechArticle
 
 ## Read the board {#find}
 
-[Build the standalone command](/field#install) from the Vapor source. From a project directory, look up a path relative to the repository root.
+With the [Vapor 0.8.10 CLI and service](/field#vapor), look up a path relative to the project root. In a session, Vapor uses the session’s starting project.
 
 ```sh
-vapor-field find --file src/upload.rs
+vapor field find --file src/upload.rs
 ```
 
 Look for work, decisions, and notes. If the board is empty, [try the two-terminal example](/field#install) in a disposable project. In the example, Ada reserves the file to test a retry delay.
@@ -22,10 +22,10 @@ Look for work, decisions, and notes. If the board is empty, [try the two-termina
 
 Open a second [Git worktree](/docs/git-worktrees-for-coding-agents) of the same repository on the same computer. Run the lookup from its root. A separate clone has its own board.
 
-In a Vapor session built with Field, use the session command so the board can associate the lookup with that session.
+For a board without the Vapor service, [build the standalone command](/field#install) from source. Run it from a project directory.
 
 ```sh
-vapor field find --file src/upload.rs
+vapor-field find --file src/upload.rs
 ```
 
 ## Recover an earlier decision {#history}
@@ -37,3 +37,13 @@ vapor-field find --file src/upload.rs --history
 ```
 
 In the [retry example](/field#history), decision #4 replaces #1. The note about a held lock explains the change. Use the board for the decision and [Vapor’s session search](/docs#sessions) for the conversation.
+
+## Ask your agent {#ask-your-agent}
+
+```text prompt
+Check for the standalone vapor-field command on this machine.
+If it is missing, show me https://vapor.town/field#install and stop.
+In a new temporary directory, run vapor-field find --file src/upload.rs.
+Use the example on that page to reserve the file as Ada. Look it up
+again and show me the difference. Leave my project and its board alone.
+```
