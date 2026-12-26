@@ -60,6 +60,9 @@ const IN_USE: Record<string, string> = {
   "/vlint/llms.txt": "308 https://github.com/vaportown/vlint",
   "/forum": "308 https://github.com/vaportown/vapor-forum",
   "/tools/agent-cost-calculator": "308 https://github.com/vaportown/vapor-trail",
+  "/blog/multi-forge-pr-shepherd-and-btw-messaging": "308 /docs#sessions",
+  "/blog/rex-and-the-layer-above-the-harness": "308 /docs#usage",
+  "/blog/cross-platform-rust": "410",
   "/blog/measuring-ai-subscription-subsidies": "308 https://github.com/vaportown/vapor-trail",
   "/blog/documentation-drift": "308 https://github.com/vaportown/cumulus",
   // The subscription benchmarks, in every spelling that the site answered when they moved.
@@ -89,7 +92,7 @@ const IN_USE: Record<string, string> = {
   "/vision.md": "410",
   "/vision.json": "410",
   "/vocab": "410",
-  ...Object.fromEntries(`/ /docs /docs/mac-app /pricing /privacy /browser /account /device /auth/verify /spaces/
+  ...Object.fromEntries(`/ /docs /docs/mac-app /docs/session-layout /docs/session-layout.md /pricing /privacy /browser /account /device /auth/verify /spaces/
     /api/update/check /api/health /api/device/start /api/devices /api/billing/status /api/relay/agent/ws /api/native/spaces
     /api/account /api/trail/badge.svg /api/agents-md/badge.svg /t/batch /t/config /models/terminal-bench.json
     /news /news/ /news.json /news.md /news/rss.xml /news/feed.xml
@@ -118,7 +121,7 @@ describe("old addresses", () => {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 68, redirect: 61, gone: 257 });
+    assert.deepEqual(pages, { keep: 68, redirect: 63, gone: 255 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {

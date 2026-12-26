@@ -153,7 +153,7 @@ test('Docs and Browser name both ways to finish a Browser request', () => {
 });
 
 test('manuals link to every main section with scripts off and in Markdown', async () => {
-  for (const path of ['/docs', '/browser', '/docs/mac-app']) {
+  for (const path of ['/docs', '/browser', '/docs/mac-app', '/docs/session-layout']) {
     const main = elements(parse(html.get(path)), 'main')[0];
     const contents = elements(main, 'nav').find(node => attr(node, 'class') === 'contents');
     assert.ok(contents, path);
@@ -244,4 +244,34 @@ test('llms-full.txt has the text of every listed page and nothing from the other
 test('a page written in HTML turns into text', () => {
   const page = '<h1>A &amp; B</h1><p>One <a href="/x">two</a>.</p><pre>\n  a\n\nb<button>Copy</button></pre><pre class="small">a</pre><p hidden>no</p><ul><li>c</li></ul>';
   assert.equal(words({ title: 'T', body: page }), '# A & B\n\nOne two.\n\n```\n  a\n\nb\n```\n\n- c');
+});
+
+// [screen.widths] [screen.guard] [screen.person-only] [screen.tap] Keep the sample, the manual, and the agent reference together.
+test('links the source build preview to its Markdown, sample, and commands', async () => {
+  const path = '/docs/session-layout';
+  const guide = html.get(path);
+  const source = await file('docs/session-layout.md');
+  const article = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(guide)[1])['@graph'][0];
+  assert.equal(article['@type'], 'TechArticle');
+  assert.equal(article.mainEntityOfPage, SITE + path);
+  assert.equal(article.headline, contents(elements(parse(guide), 'h1')[0]));
+  assert.equal(article.encoding.contentUrl, SITE + path + '.md');
+  assert.equal(article.description, pages.find(page => page.path === path).description);
+  assert.ok((await file('llms.txt')).includes(article.encoding.contentUrl));
+  assert.ok((await file('sitemap.xml')).includes('<loc>' + article.url + '</loc>'));
+  assert.ok(home.includes('href="' + path + '"'));
+  assert.ok((await file('docs.md')).includes(article.encoding.contentUrl));
+  const commands = ['vapor layout --help', 'vapor layout preview checks --json', 'vapor layout preview checks --keep-model --json', 'vapor layout preview pull --json', 'vapor layout show --json'];
+  const sample = elements(parse(home), 'section').find(section => attr(section, 'id') === 'session-rows');
+  for (const page of [source, text(guide), await file('llms-full.txt')]) {
+    for (const command of commands) assert.ok(page.includes(command), command);
+    for (const label of ['2/7', '#418', 'Opus']) assert.ok(page.includes(label) && contents(sample).includes(label), label);
+    assert.match(page, /behavior_unchanged/);
+    assert.match(page, /tap_session/);
+    assert.match(page, /80 × 30[\s|]*2\/7 fits in a gap\. Opus high stays visible\./);
+    assert.match(page, /144 × 40[\s|]*2\/7 fits in a gap\. The row shows no model name before or after\./);
+    assert.ok(page.includes('--size 60x30 --size 80x30 --size 92x30 --size 144x40'));
+    assert.doesNotMatch(page, /\bvapor layout apply\b/);
+  }
+  for (const version of [source, contents(sample)]) assert.match(version, /source build/i);
 });

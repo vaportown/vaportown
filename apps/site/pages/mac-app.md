@@ -7,7 +7,9 @@ styles: .prose li pre { margin: 10px 0 14px; } td:first-child { width: 220px; } 
 ---
 # Coming from Vapor 0.7
 
-Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The Mac and iPhone apps are gone, and so is everything that ran only in them. Your sessions, logins, and missions are there when you type `vapor`.
+Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The installer leaves out the Mac and iPhone apps from 0.7. Your sessions, logins, and missions are there when you type `vapor`.
+
+The [Mac menu bar preview](https://vapor.town/docs/session-layout#mac) in the source build shows the terminal screen in a popover or a window. It’s separate from the app covered by these migration steps.
 
 ## What is gone {#gone}
 
@@ -19,7 +21,8 @@ Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The Mac and 
 | Workflows and triggers | A [mission](/docs#missions) works until you stop it, and can look again every day. |
 | Automatic choice of model | Pick the model in the [list](/docs#prompt), or type its name. |
 | Search in old prompts and pictures | Search covers titles and summaries. |
-| Sync, sharing, Links, Files, notes, voice input, and plugins | Nothing takes their place. |
+| Voice input | On macOS 26 or later, press F2 in the [terminal](https://vapor.town/docs#keys) to speak a prompt or an answer. |
+| Sync, sharing, Links, Files, notes, and plugins | Nothing takes their place. |
 | Commands that your scripts use | An old command says what to use instead, or that it is gone. The [changelog](https://github.com/vaportown/vapor/blob/v0.8.0/CHANGELOG.md#what-is-gone) says what left. |
 
 ## Before you update {#export}
@@ -73,7 +76,7 @@ vapor daemon restart --force
 
 Your data stays in place, and Vapor stays on 0.7 until you run `vapor update`. Your missions are paused, and 0.7 doesn’t show the ones that you made in 0.8.
 
-## Before you delete the Mac app {#mac-app}
+## Before you delete the 0.7 Mac app {#mac-app}
 
 After the update, most of the app’s buttons fail. Don’t press **Update daemon** or **Start Service** there.
 

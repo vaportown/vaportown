@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { code, escape, PUBLISHER, WEBSITE } from '../layout.mjs';
 import { layers, styles as layerStyles } from '../figures/layers.mjs';
+import { preview, exampleStyles } from '../figures/session-rows.mjs';
 import { terminals } from '../terminal.mjs';
 import { file, height, examplePrompt, widths, themes } from '../terminal/capture.mjs';
 
@@ -79,6 +80,7 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .open h1 { font-size: clamp(30px, 4.2cqi, 54px); margin-bottom: 20px; max-width: 21ch; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
+.sample-link { margin-top: 12px; font-size: 15px; }
 .get { max-width: 508px; }
 .get pre { align-items: center; gap: 10px; margin: 8px 0; padding: 4px 4px 4px 15px; }
 #install:target pre { border-color: var(--ink); }
@@ -185,6 +187,7 @@ nav a { display: grid; place-items: center; min-width: 44px; }
   .window { margin-inline: -18px; }
   .window .small { padding-inline: 6px; }
 }
+${exampleStyles}
 ${layerStyles}
 ${frames.css}`;
 
@@ -198,7 +201,8 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
-<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in Rex. Answer requests, return to a working pane, and see when your usage resets.</p></div>
+<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in Rex. Answer requests, return to a working pane, and see when your usage resets.</p>
+<p class="sample-link"><a href="#session-rows">Try GitHub checks on a sample row</a></p></div>
 <div class="get"><p class="note">Install <a href="https://www.superlogical.com/rex/docs/installation">Rex</a> and a coding client on an Apple silicon Mac or a Linux server. <a href="/docs/mac-app">Coming from 0.7?</a></p>
 <div id="install">${install}</div>
 <p class="note">In your project, run the installer’s last command to <a href="/docs#install">start a session</a>. For <a href="/docs#opencode">OpenCode</a>, add <samp>opencode</samp> at the end.</p>
@@ -208,6 +212,7 @@ export default {
 <nav class="tour" aria-label="Vapor screen tour">${story.map(({ view, link }) => `<a href="#${view}">${link}</a>`).join('\n')}</nav>
 <div class="story">${story.map(step).join('\n')}</div>
 <script type="module" src="/story.js"></script>
+${preview}
 <section class="summary"><h2>How it fits together</h2>
 ${layers}
 <div class="answers">

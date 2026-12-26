@@ -2352,14 +2352,31 @@
     },
     "news.article-path": {
       "path": "apps/web/src/worker.ts",
-      "before": "if (/^\\/news(\\/[a-z0-9-]+)?$/.test(clean)) return clean + \"/\";",
-      "after": "if (/^\\/news(\\/[a-z]+)?$/.test(clean)) return clean + \"/\";",
+      "before": "const NEWS_PATH = /^\\/news(\\/[a-z0-9-]+)?$/;",
+      "after": "const NEWS_PATH = /^\\/news(\\/[a-z]+)?$/;",
       "expect": [
         "news.provenance"
       ],
       "expectBroken": [
         "news.provenance"
       ]
+    },
+    "news.article-folder": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (NEWS_PATH.test(clean)) return clean + \"/\";",
+      "after": "if (NEWS_PATH.test(clean)) return clean + \".html\";",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": [
+        "news.provenance"
+      ]
+    },
+    "news.manual-neighbor": {
+      "path": "apps/web/src/worker.ts",
+      "before": "return /^\\/(docs(\\/(mac-app|session-layout))?|privacy|browser)$/.test(clean) ? clean + \".md\" : null;",
+      "after": "return /^\\/(docs(\\/(mac-app|sessions))?|privacy|browser)$/.test(clean) ? clean + \".md\" : null;",
+      "expect": []
     },
     "news.guide-neighbor": {
       "path": "news/EDITORIAL.md",
@@ -2755,8 +2772,8 @@
     },
     "news.article-twin": {
       "path": "apps/web/src/worker.ts",
-      "before": "browser|news(\\/[a-z0-9-]+)?)$/.test(clean) ? clean + \".md\" : null;",
-      "after": "browser|news)$/.test(clean) ? clean + \".md\" : null;",
+      "before": "if (NEWS_PATH.test(clean)) return clean + \".md\";",
+      "after": "if (clean === \"/news\") return clean + \".md\";",
       "expect": [
         "news.provenance"
       ],

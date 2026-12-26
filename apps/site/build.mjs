@@ -3,7 +3,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { marked } from 'marked';
-import { code, escape, layout, MARK, SITE } from './layout.mjs';
+import { code, escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
 const manualStyles = await readFile(join(here, 'manual.css'), 'utf8');
@@ -18,7 +18,10 @@ const reader = marked.use({ renderer: {
   },
   /** `text` shows what is on Vapor's screen. Anything else is something to paste. */
   code({ text, lang }) {
-    return !lang || lang === 'text' ? `<pre><code class="language-text">${escape(text)}</code></pre>\n` : `${code(text, lang)}\n`;
+    if (!lang || lang === 'text') return `<pre><code class="language-text">${escape(text)}</code></pre>\n`;
+    // A browser may wrap after the two hyphens on phones. Keep the option and its prefix together.
+    const block = code(text, lang);
+    return (lang === 'sh' ? block.replace(/(\s)(--[\w-]+)/g, '$1<span class="flag">$2</span>') : block) + '\n';
   },
 } });
 
@@ -31,7 +34,17 @@ async function load(name) {
   const page = Object.fromEntries(top[1].split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   const markdown = text.slice(top[0].length);
   const body = reader.parse(markdown);
-  const manual = ['/docs', '/docs/mac-app', '/browser'].includes(page.path);
+  const manual = ['/docs', '/docs/mac-app', '/docs/session-layout', '/browser'].includes(page.path);
+  if (page.schema === 'TechArticle') {
+    const url = SITE + page.path;
+    page.type = 'article';
+    page.facts = [{
+      '@type': page.schema, headline: page.title, description: page.description, url,
+      mainEntityOfPage: url, inLanguage: 'en', publisher: PUBLISHER,
+      encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: url + '.md' },
+    }];
+    page.more = '<link rel="alternate" type="text/markdown" href="' + page.path + '.md">';
+  }
   return [{ ...page, listed: page.listed !== 'false', markdown, ...(manual ? guide(body, page) : { body }) }];
 }
 

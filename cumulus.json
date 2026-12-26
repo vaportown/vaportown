@@ -2164,11 +2164,15 @@
         },
         {
           "path": "apps/web/src/worker.ts",
-          "line": "if (/^\\/news(\\/[a-z0-9-]+)?$/.test(clean)) return clean + \"/\";"
+          "line": "const NEWS_PATH = /^\\/news(\\/[a-z0-9-]+)?$/;"
         },
         {
           "path": "apps/web/src/worker.ts",
-          "line": "return /^\\/(docs(\\/mac-app)?|privacy|browser|news(\\/[a-z0-9-]+)?)$/.test(clean) ? clean + \".md\" : null;"
+          "line": "if (NEWS_PATH.test(clean)) return clean + \"/\";"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "if (NEWS_PATH.test(clean)) return clean + \".md\";"
         },
         {
           "path": "scripts/news.mjs",

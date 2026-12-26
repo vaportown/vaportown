@@ -166,6 +166,18 @@ In a pane of 92 columns or more, a preview of the row you point at opens at the 
 
 Vapor uses at most three groups of tabs in Rex: one for its screen, one for sessions, and one for missions. It moves nothing else. Rex calls such a group a session, but on this page a session is one conversation with an agent.
 
+In the source build, [preview GitHub checks on session rows](https://vapor.town/docs/session-layout) with Ctrl+O. See whether the count fits before you give up the model name.
+
+### Watch GitHub checks {#checks}
+
+After a push, an agent in a Vapor session can watch the current branch’s pull request without asking GitHub to merge it. Use the branch you want to watch and keep the flag. Omitting it on a new watch requests a merge.
+
+```sh
+vapor land --no-merge
+```
+
+Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or an Enterprise host, [choose the pull request by its full URL](https://github.com/vaportown/vapor/blob/v0.8.7/docs/landing.md).
+
 ## Missions {#missions}
 
 A mission is work that goes on until you stop it. Write the brief, name `@mission`, and press Enter:
@@ -185,6 +197,8 @@ If you close the chat’s pane, Vapor archives the mission a minute later. If yo
 Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts it to sleep, and the work waits until you open it.
 
 ## Usage <a id="trail"></a> {#usage}
+
+See [how a session switches logins](#limits) when a subscription runs out.
 
 The heading says for each client when its logins will be empty, or how much they have left, such as “Codex ~Sat 11am · Antigravity 87%”. If all your logins are of one client, it shows the forecast below. Otherwise the forecast for all of them stands beside a curve of the days ahead, in a pane with room for it. It is an estimate from your last two days of use.
 
@@ -408,7 +422,7 @@ Your clients and the sign-ins you made without Vapor stay as they are. On a Mac,
 
 ## For agents {#agents}
 
-This page is also Markdown at [/docs.md](/docs.md). An agent in a Vapor session can print its own reference:
+This page is also Markdown at [/docs.md](/docs.md). For a read-only comparison of sample rows in the source build, use the [session layout guide in Markdown](https://vapor.town/docs/session-layout.md). An agent in a Vapor session can print its own reference.
 
 ```sh
 vapor guide
