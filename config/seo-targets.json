@@ -3,10 +3,13 @@
   "domains": [
     "vapor.town"
   ],
-  "brandRegex": "(?i)(vapor[ .-]?town|vaportown|vapor[ .-]?trail|vapor[ .-]?browser|vapor[ .-]?music|vlint|cumulus)",
+  "brandRegex": "(?i)(vapor[ .-]?town|vaportown|vapor[ .-]?trail|vapor[ .-]?field|vapor[ .-]?board|vapor[ .-]?browser|vapor[ .-]?music|vlint|cumulus)",
   "availability": [
     { "url": "https://vapor.town/" },
     { "url": "https://vapor.town/docs" },
+    { "url": "https://vapor.town/field" },
+    { "url": "https://vapor.town/trail" },
+    { "url": "https://vapor.town/docs/git-worktrees-for-coding-agents" },
     { "url": "https://vapor.town/docs/mac-app" },
     { "url": "https://vapor.town/browser" },
     { "url": "https://vapor.town/pricing" },

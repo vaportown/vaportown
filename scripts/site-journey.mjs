@@ -33,7 +33,7 @@ const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { or
 const journeys = {
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
-    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout"]) {
+    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"]) {
       for (const width of [320, 1280]) {
         const page = await open(path, {
           viewport: { width, height: 640 }, isMobile: width === 320, hasTouch: width === 320,
@@ -62,6 +62,35 @@ const journeys = {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
         await page.context().close();
       }
+    }
+  },
+
+  async "follows an upload decision to its cost and a mission limit"() {
+    for (const javaScriptEnabled of [true, false]) {
+      const page = await open("/", { javaScriptEnabled });
+      await page.getByRole("link", { name: "Share decisions", exact: true }).click();
+      await heading(page, "Vapor Field");
+      const sample = page.locator(".sample:visible");
+      const numbers = () => sample.locator(".record span").allTextContents();
+      assert.deepEqual(await numbers(), ["#2", "#4", "#3"]);
+      await page.locator(".example label", { hasText: "Before" }).click();
+      assert.deepEqual(await numbers(), ["#2", "#1"]);
+      assert.match(await sample.innerText(), /--until/);
+      await page.getByRole("radio", { name: "Before" }).press("ArrowRight");
+      assert.deepEqual(await numbers(), ["#4", "#3", "#2", "#1"]);
+      assert.match(await sample.innerText(), /--history/);
+
+      await page.locator(".chapters").getByRole("link", { name: "Vapor Trail" }).click();
+      await heading(page, "Vapor Trail");
+      assert.match(await sample.innerText(), /1 of 1 call priced/);
+      await page.locator(".example label", { hasText: "Two calls" }).click();
+      assert.match(await sample.innerText(), /1 of 2 calls priced/);
+      assert.equal(await sample.locator(".total").innerText(), "0.45 fuel");
+      await page.locator('.chapters a[href="/docs#missions"]').click();
+      await page.locator("h2#missions").waitFor();
+      assert.equal(new URL(page.url()).hash, "#missions");
+      await page.getByText("A mission starts without a fuel limit.").waitFor();
+      await page.context().close();
     }
   },
 

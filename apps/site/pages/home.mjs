@@ -29,11 +29,11 @@ const story = [
     alt: 'Nine sessions are working and three are done. Search covers titles and chapters.' },
   { view: 'chapters', link: 'Chapters', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
     time: '10:31', title: 'Read the chapters', // [sessions.chapters]
-    caption: 'Press Right for a <a href="/docs#sessions">summary</a>. The upload retries before the lock clears.',
+    caption: 'Press Right for a <a href="/docs#sessions">summary</a>. The upload retries before the lock clears. <a href="/field">Share the fix in Vapor Field</a> so the next agent knows why it waits.',
     alt: 'Four chapters trace the upload bug from setting up the branch to fixing the race.' },
   { view: 'usage', link: 'Usage', focus: [[[10, 13], [21, 24]], [[1, 11, 'right'], [12, 19, 'left']]],
     time: '11:20', title: 'Check the forecast', // [usage.line] [usage.login]
-    caption: 'At this pace, Claude B will run out on Friday. Its <a href="/docs#usage">weekly limit</a> resets on Monday.',
+    caption: 'At this pace, Claude B will run out on Friday. Its <a href="/docs#usage">weekly limit</a> resets on Monday. To price past work, <a href="/trail#fuel">read fuel in Vapor Trail</a>.',
     alt: 'Claude B has 43% left for the week and 62% left for the five-hour limit.' },
   { view: 'mission', link: 'Missions', focus: [[[3, 10], [16, 20]], [[10, 12, 'left'], [7, 13, 'right'], [20, 20, 'right']]],
     time: '13:40', title: 'Start a mission', // [prompt.names] [missions.list] [missions.recover]
@@ -80,6 +80,11 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .open h1 { font-size: clamp(30px, 4.2cqi, 54px); margin-bottom: 16px; max-width: 21ch; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
+.paths { margin-top: 8px; gap: 0 22px; font-size: 15px; color: var(--ink); }
+.paths a { text-decoration: underline; text-decoration-color: var(--line); }
+.paths a:hover { text-decoration-color: currentColor; }
+@container (max-width: 420px) { .paths { column-gap: 16px; font-size: 14px; } }
+@container (max-width: 360px) { .paths { justify-content: space-between; column-gap: 6px; font-size: 13px; } }
 .get { max-width: 508px; container-type: inline-size; }
 .get pre { align-items: center; gap: 8px; margin: 0; padding: 5px 5px 5px 16px; font-size: 15px; }
 #install:target pre { border-color: var(--ink); }
@@ -186,7 +191,8 @@ export default {
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
-<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in <a href="https://www.superlogical.com/rex">Rex</a>. See who’s working and answer agents from your Mac or iPhone.</p></div>
+<p class="sub">Start Claude Code, Codex, Antigravity, or OpenCode in <a href="https://www.superlogical.com/rex">Rex</a>. See who’s working and answer agents from your Mac or iPhone.</p>
+<nav class="paths" aria-label="Working with agents"><a href="/field">Share decisions</a><a href="/trail">See past usage</a><a href="/docs#missions">Run a mission</a></nav></div>
 <div class="get">
 <div id="install" role="group" aria-label="Install and open Vapor">${install}</div>
 <p class="note">Apple silicon Mac or Linux · <a href="/docs#install">Setup guide</a></p>
