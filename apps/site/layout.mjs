@@ -116,7 +116,7 @@ ${head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the text</a>
-<header class="page head"><a class="brand" href="/"><svg viewBox="22 16 56 68" aria-hidden="true"><path id="wisps" fill="currentColor" d="${MARK}"/></svg><span>Vapor</span></a><nav aria-label="Site">${links(PAGE_NAV[path] ?? NAV, path)}</nav></header>
+<header class="page head"><a class="brand" href="/" aria-label="Vapor"><svg viewBox="22 16 56 68" aria-hidden="true"><path id="wisps" fill="currentColor" d="${MARK}"/></svg><span>Vapor</span></a><nav aria-label="Site">${links(PAGE_NAV[path] ?? NAV, path)}</nav></header>
 <main id="main"${full ? '' : ' class="page prose"'}>
 ${body}
 </main>

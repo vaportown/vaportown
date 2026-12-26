@@ -189,7 +189,7 @@ ${capacity.map(([id]) => `.limits:has([value="${id}"]:checked) [data-room="${id}
 }
 @media (max-width: 359px) {
   .brand { min-width: 44px; justify-content: center; }
-  .brand span { position: absolute; clip-path: inset(50%); }
+  .brand span { display: none; }
 }
 @media (max-width: 339px) {
   .foot nav { column-gap: 12px; }
