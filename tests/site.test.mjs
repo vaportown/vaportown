@@ -100,9 +100,29 @@ test('each related guide follows its example and setup comes first', () => {
   }
 });
 
+test('Field links the standalone archives and checksums for one release in HTML and Markdown', async () => {
+  const page = html.get('/field');
+  const md = await file('field.md');
+  const release = '0.8.10';
+  const base = `https://github.com/vaportown/vapor/releases/download/v${release}/`;
+  const targets = ['aarch64-apple-darwin', 'x86_64-unknown-linux-musl', 'aarch64-unknown-linux-musl', 'x86_64-unknown-linux-gnu'];
+  const assets = targets.map(target => `vapor-field-v${release}-${target}.tar.gz`);
+  for (const asset of [...assets, 'SHA256SUMS']) {
+    assert.ok(page.includes(`href="${base}${asset}"`), asset);
+    assert.ok(md.includes(`](${base}${asset})`), asset);
+  }
+  for (const text of [contents(elements(parse(page), 'main')[0]), md]) {
+    assert.ok(text.includes(`vapor-field ${release}`));
+    assert.ok(text.includes('brew install vaportown/tap/vapor-field'));
+    assert.ok(text.includes('vapor-field ask "When should I retry an upload?" --file src/upload.rs'));
+    assert.ok(text.includes('vapor-field --version'));
+    assert.ok(text.includes('vapor field find --file src/upload.rs'));
+  }
+});
+
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
-  assert.match(page, /href="#install">Build</);
+  assert.match(page, /href="#install">Download</);
   const parsed = parse(page);
   assert.equal(elements(parsed, 'fieldset').length, 0);
   const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');

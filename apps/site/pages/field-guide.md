@@ -10,19 +10,19 @@ schema: TechArticle
 
 ## Read the board {#find}
 
-[Build the standalone command](/field#install) from the Vapor source. From a project directory, look up a path relative to the repository root.
+[Download the standalone command](/field#install) or install it with Homebrew. From a project directory, look up a path relative to the repository root.
 
 ```sh
 vapor-field find --file src/upload.rs
 ```
 
-Look for work, decisions, and notes. If the board is empty, [try the two-terminal example](/field#install) in a disposable project. In the example, Ada reserves the file to test a retry delay.
+Look for work, decisions, and notes. If the board is empty, [try the two-terminal example](/field#try) in a disposable project. In the example, Ada reserves the file to test a retry delay.
 
 ## Compare two worktrees {#worktrees}
 
 Open a second [Git worktree](/docs/git-worktrees-for-coding-agents) of the same repository on the same computer. Run the lookup from its root. A separate clone has its own board.
 
-In a Vapor session built with Field, use the session command so the board can associate the lookup with that session.
+In a [Vapor 0.8.10 or later](/field#vapor) session, use the session command so the board can associate the lookup with that session.
 
 ```sh
 vapor field find --file src/upload.rs
