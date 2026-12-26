@@ -3,6 +3,8 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { transform } from 'esbuild';
+import { blog } from './blog/build.mjs';
+import { cards } from './blog/cards.mjs';
 import { marked } from 'marked';
 import { preview, exampleStyles } from './figures/session-rows.mjs';
 import { examplePage } from './figures/examples.mjs';
@@ -116,9 +118,12 @@ export function words({ title, markdown, body, index, path = '/' }) {
 export async function build(out = join(here, 'dist')) {
   const problems = [];
   const pages = (await Promise.all((await readdir(join(here, 'pages'))).filter((n) => /\.(mjs|md)$/.test(n)).sort().map(load))).flat();
+  const journal = await blog(reader);
+  pages.push(...journal.pages);
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
+  await cards(out, journal.pages);
   await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
   // Keep the shared Vapor UI label in the first stylesheet. The Music guide
   // has its own frame and also loads the standalone copy from public/.
@@ -136,6 +141,9 @@ export async function build(out = join(here, 'dist')) {
     await writeFile(file, script.code);
   }
 
+  await mkdir(join(out, 'blog'), { recursive: true });
+  for (const [name, text] of Object.entries(journal.feeds)) await writeFile(join(out, 'blog', name), text);
+
   const html = new Map();
   for (const page of pages) {
     const styles = page.path === '/' ? (await transform(page.styles, { loader: 'css', minifyWhitespace: true })).code : page.styles;
@@ -149,7 +157,7 @@ export async function build(out = join(here, 'dist')) {
 
   // Every link on the site must lead somewhere: to a page here, a part of a page, a file, or an address that the Worker answers.
   const files = new Set((await readdir(out, { recursive: true })).map((f) => '/' + f));
-  const elsewhere = /^\/(account|device|music|news$|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
+  const elsewhere = /^\/(account|device|music|install\.sh|og|brand|examples|api|models\/terminal-bench\.json)(\/|$|\.)/;
   for (const [path, text] of html) {
     if (text.includes('\u2014')) problems.push(`${path}: has an em dash`);
     for (const [, to] of text.matchAll(/(?:href|src|action)="([^"]+)"/g)) {
@@ -161,7 +169,7 @@ export async function build(out = join(here, 'dist')) {
 
   const listed = pages.filter((p) => p.listed !== false).sort((a, b) => (a.path === '/' ? -1 : b.path === '/' ? 1 : 0));
   const summary = listed[0]?.description ?? '';
-  await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `<url><loc>${SITE}${p.path}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   await writeFile(join(out, 'llms.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `- [${p.title}](${SITE}${p.path}${p.markdown ? '.md' : ''}): ${p.description}`).join('\n')}\n`);
   await writeFile(join(out, 'llms-full.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `Source: ${SITE}${p.path}\n\n${words(p)}`).join('\n\n---\n\n')}\n`);
   return { pages, html, problems };

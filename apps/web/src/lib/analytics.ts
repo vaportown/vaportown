@@ -301,8 +301,8 @@ function startVisit(linkAnonymous: boolean): void {
 }
 
 async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
-  // /privacy promises that only the account pages measure anything, and News runs the same code.
-  if (typeof window === "undefined" || isDoNotTrackEnabled() || window.location.pathname.startsWith("/news")) return DISABLED;
+  // /privacy promises that only the account pages measure anything.
+  if (typeof window === "undefined" || isDoNotTrackEnabled() || /^\/blog(?:\/|$)/.test(window.location.pathname)) return DISABLED;
   if (!configPromise) {
     configPromise = fetch("/api/analytics/config", { credentials: "same-origin" })
       .then(async (res) => {

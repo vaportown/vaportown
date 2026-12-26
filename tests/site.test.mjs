@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
+import { SaxesParser } from 'saxes';
+import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
 import { cells, file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
 import { build, plain, words } from '../apps/site/build.mjs';
@@ -26,6 +28,50 @@ const body = (page) => page.slice(page.indexOf('<body>'));
 test('every page builds, every link leads somewhere, and every description fits', () => {
   assert.deepEqual(problems, []);
   for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
+});
+
+test('the blog publishes one canonical edition of each essay across both feeds, HTML, and Markdown', async () => {
+  const index = html.get('/blog');
+  const rss = await file('blog/rss.xml');
+  const atom = await file('blog/atom.xml');
+  const sitemap = await file('sitemap.xml');
+  const directory = await file('llms.txt');
+  const listing = await file('blog.md');
+  for (const content of [home, index, listing, rss, atom, sitemap, directory]) {
+    assert.doesNotMatch(content, /\/news\b|Vapor News/);
+  }
+  assert.match(home, /href="\/blog">Blog<\/a>/);
+  assert.equal(await file('blog/feed.xml'), rss);
+  for (const feed of [rss, atom]) new SaxesParser({ xmlns: true }).write(feed).close();
+  const paths = posts.map(({ slug }) => '/blog/' + slug);
+  assert.ok(paths.length);
+  assert.equal(new Set(paths).size, paths.length);
+  const ordered = posts.toSorted((a, b) => b.published.localeCompare(a.published)).map(({ slug }) => SITE + '/blog/' + slug);
+  assert.deepEqual(Array.from(rss.matchAll(/<guid>([^<]+)<\/guid>/g), m => m[1]), ordered);
+  assert.deepEqual(Array.from(atom.matchAll(/<id>([^<]+)<\/id>/g), m => m[1]), [SITE + '/blog', ...ordered]);
+  for (const { slug, published, updated, reviewer } of posts) {
+    const path = '/blog/' + slug;
+    const url = SITE + path;
+    assert.match(slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const date of [published, updated]) assert.equal(new Date(date).toISOString().slice(0, 10), date);
+    assert.ok(published <= updated);
+    assert.ok(index.includes('href="' + path + '"'));
+    assert.ok(listing.includes('](' + url + ')'));
+    assert.ok(sitemap.includes('<loc>' + url + '</loc><lastmod>' + updated + '</lastmod>'));
+    assert.ok(directory.includes(url + '.md'));
+    const page = html.get(path);
+    const markdown = await file(path.slice(1) + '.md');
+    const graph = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'];
+    const article = graph.find(node => node['@type'] === 'BlogPosting');
+    assert.equal(article.mainEntityOfPage, url);
+    assert.equal(article.datePublished, published);
+    assert.equal(article.dateModified, updated);
+    assert.equal(article.headline, contents(elements(parse(page), 'h1')[0]));
+    assert.ok(markdown.startsWith('# ' + article.headline + '\n'));
+    assert.ok(reviewer && markdown.includes(reviewer) && page.includes(reviewer));
+    assert.ok(page.includes('aria-current="page">Blog</a>'));
+    assert.ok(page.includes('href="' + path + '.md"'));
+  }
 });
 
 test('each related guide follows its example and setup comes first', () => {
@@ -352,11 +398,17 @@ test('both sizes of every story screen match their own light and dark captures, 
 });
 
 test('the picture for shared links is there, in the size that every page names', async () => {
-  const [, path] = new RegExp(`<meta property="og:image" content="${SITE}([^"]+)">`).exec(home);
-  const picture = await readFile(join(out, path));
-  assert.ok(picture.length < 300_000);
-  const frame = picture.indexOf(Buffer.from([0xff, 0xc0])); // where a JPEG says its height and width
-  assert.deepEqual([picture.readUInt16BE(frame + 7), picture.readUInt16BE(frame + 5)], [1200, 630]);
+  const images = new Set();
+  for (const page of html.values()) {
+    const [, path] = new RegExp(`<meta property="og:image" content="${SITE}([^"]+)">`).exec(page);
+    if (images.has(path)) continue;
+    images.add(path);
+    const picture = await readFile(join(out, path));
+    assert.ok(picture.length < 300_000, path);
+    const frame = picture.indexOf(Buffer.from([0xff, 0xc0])); // where a JPEG says its height and width
+    assert.deepEqual([picture.readUInt16BE(frame + 7), picture.readUInt16BE(frame + 5)], [1200, 630], path);
+  }
+  assert.equal([...images].filter(path => path.startsWith('/og/blog')).length, posts.length + 1);
   for (const [address, made] of html) for (const [name, says] of [['site_name', 'Vapor'], ['image:width', '1200'], ['image:height', '630']]) {
     assert.ok(made.includes(`<meta property="og:${name}" content="${says}">`), `${address}: ${name}`);
   }

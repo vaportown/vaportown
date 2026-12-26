@@ -40,7 +40,7 @@ node apps/site/shots.mjs /docs
 | [`apps/site`](apps/site/) | The pages, their style sheet, and the captures of Vapor’s screen |
 | [`apps/web`](apps/web/) | The Cloudflare Worker that serves the pages, answers old addresses, and signs people in |
 | [`packages`](packages/) | What the Worker is made of: contracts, decisions, database, and adapters |
-| [`news`](news/) | What [vapor.town/news](https://vapor.town/news) is made from |
+| [Blog](apps/site/blog/) | The essays at [vapor.town/blog](https://vapor.town/blog), their Markdown copies, and feeds |
 | [`specs`](specs/) | Models and proofs of the Worker’s protocols |
 | [`skills`](skills/) | Skills for coding agents |
 

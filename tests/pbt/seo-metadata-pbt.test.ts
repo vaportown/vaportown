@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { verifySkillsShListing } from "../../scripts/verify-listings.mjs";
-import { NEWS_SITEMAP } from "../../apps/web/src/data/news-nav.ts";
+import { posts } from "../../apps/site/blog/posts.mjs";
 import { MUSIC_STUDIO_CATALOG } from "../../apps/web/src/music-studio-catalog.ts";
 import { handleAgentsBadgeRequest } from "../../apps/web/src/server/agents-badge.ts";
 import { handleTrailBadgeRequest } from "../../apps/web/src/server/trail-badge.ts";
@@ -111,7 +111,7 @@ describe("what search engines and agents read", () => {
         },
       },
     };
-    for (const page of ["/docs", "/docs/mac-app", "/privacy", "/browser", ...NEWS_SITEMAP.keys()]) {
+    for (const page of ["/docs", "/docs/mac-app", "/privacy", "/browser", "/blog", ...posts.map(p => "/blog/" + p.slug)]) {
       for (const host of ["vapor.town", "vaportown.co"]) for (const suffix of [".md", ""]) {
         const response = await worker.fetch(new Request(`https://${host}${page}${suffix}`, { headers: { accept: "text/markdown" } }), env);
         assert.equal(response.status, 200, page);

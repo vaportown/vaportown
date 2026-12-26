@@ -7,7 +7,7 @@
 //   node scripts/indexnow.mjs                      submit every page in the live sitemap
 //   node scripts/indexnow.mjs --state FILE         submit pages whose readable text changed since FILE
 //   node scripts/indexnow.mjs --state FILE --all   submit every page and record fingerprints in FILE
-//   node scripts/indexnow.mjs --state FILE --deploy-receipt FILE   verify News against a production build
+//   node scripts/indexnow.mjs --state FILE --deploy-receipt FILE   verify Blog against a production build
 //   node scripts/indexnow.mjs --dry-run ...        print payload without sending or writing FILE
 
 import { createHash } from 'node:crypto';
@@ -42,10 +42,10 @@ export function isOurs(loc) {
   }
 }
 
-const NEWS = SITE + '/news';
-const newsSlug = slug => typeof slug === 'string' && slug.length <= 76 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
-const inNews = url => /^\/news(?:$|[./])/.test(new URL(url).pathname);
-const canonicalNews = url => url === NEWS || (url.startsWith(NEWS + '/') && newsSlug(url.slice(NEWS.length + 1)));
+const BLOG = SITE + '/blog';
+const blogSlug = slug => typeof slug === 'string' && slug.length <= 76 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+const inBlog = url => /^\/blog(?:$|[./])/.test(new URL(url).pathname);
+const canonicalBlog = url => url === BLOG || (url.startsWith(BLOG + '/') && blogSlug(url.slice(BLOG.length + 1)));
 
 function bounded(urls) {
   if (urls.length > MAX_URLS) {
@@ -62,22 +62,9 @@ export function urlsToSubmit(xml) {
   if (!listed.length) throw new Error('The sitemap lists no pages.');
   const foreign = listed.find((loc) => !isOurs(loc));
   if (foreign) throw new Error(`The sitemap names an address outside ${SITE}/: ${foreign}`);
-  return bounded([...new Set(listed.filter(url => !inNews(url) || canonicalNews(url)))]);
-}
-
-// A cached sitemap can contain an older edition, Markdown twins, and feeds.
-// Use the public archive for the list of current stories without reading drafts.
-function includeNews(urls, archive) {
-  if (!Array.isArray(archive?.topics)) throw new Error('Missing published News archive.');
-  const stories = new Set([NEWS]);
-  for (const topic of archive.topics) {
-    const slug = topic?.slug;
-    if (!newsSlug(slug) || stories.has(NEWS + '/' + slug)) {
-      throw new Error('Invalid or duplicate News story.');
-    }
-    stories.add(NEWS + '/' + slug);
-  }
-  return bounded([...urls.filter(url => !inNews(url)), ...stories]);
+  return bounded([...new Set(listed.filter(url =>
+    !/^\/news(?:$|[./])/.test(new URL(url).pathname) && (!inBlog(url) || canonicalBlog(url))
+  ))]);
 }
 
 export function readableText(html) {
@@ -94,29 +81,30 @@ export const fingerprint = html => digest(readableText(html));
 
 // Production can serve two revisions at once. A successful health request
 // identifies only that response. Compare the files that will inform submission.
-export async function builtNews(client) {
-  const archive = await readFile(join(client, 'news.json'));
+export async function builtBlog(client) {
+  const sitemap = await readFile(join(client, 'sitemap.xml'), 'utf8');
   const pages = {};
-  for (const url of includeNews([], JSON.parse(archive.toString('utf8')))) {
-    const page = join(client, url.slice(SITE.length + 1), 'index.html');
-    pages[url] = fingerprint(await readFile(page, 'utf8'));
+  for (const url of urlsToSubmit(sitemap).filter(inBlog)) {
+    const file = join(client, url.slice(SITE.length + 1) + '.html');
+    pages[url] = fingerprint(await readFile(file, 'utf8'));
   }
-  return { archiveSha256: digest(archive), pages };
+  if (!Object.hasOwn(pages, BLOG)) throw new Error('Blog missing from the sitemap.');
+  return { sitemapSha256: digest(sitemap), pages };
 }
 
-export function deploymentNews(receipt) {
-  const { news, sourceSha, health } = receipt ?? {};
+export function deploymentBlog(receipt) {
+  const { blog, sourceSha, health } = receipt ?? {};
   const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
   if (receipt?.kind !== 'vaportown-deploy-receipt' || receipt.status !== 'ok' || receipt.appOrigin !== SITE ||
       typeof sourceSha !== 'string' || !/^[a-f0-9]{40}$/.test(sourceSha) || health?.commitSha !== sourceSha ||
       health.url !== SITE + '/api/health' || health.status !== 200 || health.service !== 'vaportown' ||
       health.authMode !== 'live' || health.emailBindingReady !== true ||
-      !hash(news?.archiveSha256) || !news.pages || !Object.hasOwn(news.pages, NEWS) ||
-      Object.keys(news.pages).length > MAX_URLS ||
-      !Object.entries(news.pages).every(([url, value]) => canonicalNews(url) && hash(value))) {
-    throw new Error('Expected a successful production receipt with canonical News fingerprints.');
+      !hash(blog?.sitemapSha256) || !blog.pages || !Object.hasOwn(blog.pages, BLOG) ||
+      Object.keys(blog.pages).length > MAX_URLS ||
+      !Object.entries(blog.pages).every(([url, value]) => canonicalBlog(url) && hash(value))) {
+    throw new Error('Expected a successful production receipt with canonical Blog fingerprints.');
   }
-  return news;
+  return blog;
 }
 
 export const changed = (urls, previous, current) =>
@@ -153,7 +141,7 @@ export function parseArgs(args) {
 
 export async function run(args, fetcher = fetch, log = console.log, delay = pause) {
   const options = parseArgs(args);
-  const news = options.receipt ? deploymentNews(JSON.parse(await readFile(options.receipt, 'utf8'))) : null;
+  const blog = options.receipt ? deploymentBlog(JSON.parse(await readFile(options.receipt, 'utf8'))) : null;
   const get = async (url, timeoutMs = 30_000) => {
     const response = await fetcher(url, {
       headers: { 'user-agent': 'vaportown-indexnow' },
@@ -164,39 +152,36 @@ export async function run(args, fetcher = fetch, log = console.log, delay = paus
     return response.text();
   };
 
-  // Share one retry budget across all News reads. Never retry submission.
+  // Share one retry budget across all Blog reads. Never retry submission.
   const waits = [2500, 5000, 10000, 20000, 30000];
   async function verified(url, expected, hash) {
     for (;;) {
       const text = await get(url, 10_000).catch(() => null);
       if (text !== null && hash(text) === expected) return text;
       const ms = waits.shift();
-      if (!ms) throw new Error(`News at ${url} does not match the deployment. Check the rollout and retry.`);
+      if (!ms) throw new Error(`Blog at ${url} does not match the deployment. Check the rollout and retry.`);
       log(`indexnow: waiting ${ms} ms for ${url} to match the deployment`);
       await delay(ms);
     }
   }
 
-  let urls = urlsToSubmit(await get(`${SITE}/sitemap.xml`));
-  if (news || urls.includes(NEWS)) {
-    const archive = news ? await verified(NEWS + '.json', news.archiveSha256, digest) : await get(NEWS + '.json');
-    urls = includeNews(urls, JSON.parse(archive));
-    if (news) {
-      const stories = urls.filter(inNews);
-      if (stories.length !== Object.keys(news.pages).length || stories.some(url => !Object.hasOwn(news.pages, url))) {
-        throw new Error('The News archive and deployment receipt list different stories.');
-      }
+  const sitemap = SITE + '/sitemap.xml';
+  let urls = urlsToSubmit(blog ? await verified(sitemap, blog.sitemapSha256, digest) : await get(sitemap));
+  if (blog) {
+    const entries = urls.filter(inBlog);
+    if (entries.length !== Object.keys(blog.pages).length || entries.some(url => !Object.hasOwn(blog.pages, url))) {
+      throw new Error('The Blog and deployment receipt list different posts.');
     }
   }
   const current = {};
   if (options.state) {
     for (const url of urls) {
-      if (news && inNews(url)) {
-        await verified(url, news.pages[url], fingerprint);
-        current[url] = news.pages[url];
+      if (blog && inBlog(url)) {
+        await verified(url, blog.pages[url], fingerprint);
+        current[url] = blog.pages[url];
       } else current[url] = fingerprint(await get(url));
     }
-    if (news) log(`indexnow: verified ${Object.keys(news.pages).length} News pages against the production receipt`);
+    if (blog) log(`indexnow: verified ${Object.keys(blog.pages).length} Blog pages against the production receipt`);
     let previous;
     if (!options.all) {
       try {

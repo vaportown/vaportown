@@ -6,7 +6,7 @@
       "max": 95,
       "unit": "kB",
       "goal": 80,
-      "note": "The script of News and the account pages (gzip). The other pages load none of it. Measured 89.0 kB on Linux CI after the old site went away (138 before)."
+      "note": "The script of the account pages (gzip). The other pages load none of it. Measured 89.0 kB on Linux CI after the old site went away (138 before)."
     },
     "worker_bundle_kb": {
       "max": 405,
@@ -18,7 +18,7 @@
       "max": 3,
       "unit": "kB",
       "goal": 2.5,
-      "note": "/site.css and the sheet that News and the account pages add to it (gzip). Measured 2.6 kB."
+      "note": "/site.css and the sheet that the account pages add to it (gzip). Measured 2.6 kB."
     },
     "vapor_icon_p99_us": {
       "max": 750,

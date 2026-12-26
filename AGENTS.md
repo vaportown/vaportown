@@ -22,12 +22,12 @@ Run commands from the repository root with the Node version in `.node-version`. 
 
 ## Pages
 
-The site is small on purpose. Its pages are files in `apps/site/pages/`, and `apps/site/layout.mjs` is the frame around each. News, the account pages, and Vapor Music come from `apps/web/`. `npm run build` puts everything into `apps/web/dist/client/`, and every page and every answer goes through the Worker. `npm run dev` builds the site and serves it on this computer with an empty database and no mail.
+The site is small on purpose. Its pages are files in `apps/site/pages/`, and `apps/site/layout.mjs` is the frame around each. The account pages and Vapor Music come from `apps/web/`. `npm run build` puts everything into `apps/web/dist/client/`, and every page and every answer goes through the Worker. `npm run dev` builds the site and serves it on this computer with an empty database and no mail.
 
 - **To add a page**, write it in `apps/site/pages/`. The build puts it in the sitemap and in `llms.txt`, and `tests/built-site.test.ts` checks it. Add it to [vlint.config.ts](vlint.config.ts) to measure how it looks.
 - **To give up an address**, say in `apps/web/src/server/retired-routes.ts` where it leads or that it is gone. Installed apps and other sites use old addresses, so none may break without an answer.
 - **Keep public pages free of tracking.** They set no cookie and load nothing from another site, as `/privacy` says. The Worker sends `no-transform` with each page because Cloudflare otherwise adds its analytics script.
-- **Keep News working.** A Mission publishes it every day from `main` with the `news:*` commands. Its rules are in [news/EDITORIAL.md](news/EDITORIAL.md).
+- **Publish an essay** by adding Markdown to `apps/site/blog/` and a record to `apps/site/blog/posts.mjs`. Preserve the original address and date when editing. Verify the examples, dates, and reviewer before publishing. The site generates the index, each post, Markdown, RSS, and Atom.
 
 Third-party marks come from the [Vapor UI brand marks](https://github.com/vaportown/vapor-ui#brand-marks), vendored by `scripts/vapor-marks.mjs` with their [licenses](apps/web/public/marks/LICENSES.txt).
 
@@ -47,8 +47,6 @@ Read the linked procedure before editing that part of the site.
 | Site copy, docs, or articles | Follow the [editorial guide](docs/editorial/guide.md) and [Cumulus review](docs/engineering/content-review.md). Verify the release, built pages, and downloadable formats. |
 
 Read [WRITING.md](WRITING.md) and [STYLE.md](STYLE.md) before changing copy, including labels. Use the organization guides for [technical essays](https://github.com/vaportown/.github/blob/main/ENGINEERING_ESSAYS.md) and [documentation](https://github.com/vaportown/.github/blob/main/DOCUMENTATION_GUIDELINES.md) as needed.
-
-For `/news`, [replay the walk](docs/engineering/journeys.md#read-vapor-news) with `node scripts/serve-built-site.mjs -- npx --no-install vlint walk read-vapor-news`. Use the pinned headless Chromium with the synthetic failure. Inspect the sources, public example, filter history and recovery on both layouts. Compare the same section bookmark after retry and with JavaScript disabled. Keep all editorial captures out of git.
 
 Use fresh Ahrefs research for each content or marketing brief and Search Console for pages with search history or competing URLs. Keep research in private GTM notes. Record unavailable evidence and the fallback used. Ask a different agent to review the pushed revision for technical accuracy and first-read comprehension before publication.
 

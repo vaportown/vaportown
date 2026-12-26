@@ -17,7 +17,7 @@ it("keeps the probe in the guide runnable", () => {
   const sample = guide.match(/^npm run --silent content:review -- probe (\S+) --stdin --json <<'JSON'\n(.+)\nJSON$/m);
   assert.ok(sample?.[1] && sample[2]);
   const result = JSON.parse(execFileSync("cumulus", ["probe", sample[1], "--stdin", "--json"], { encoding: "utf8", input: sample[2] }));
-  assert.deepEqual(result.affected, ["news.provenance"]);
+  assert.deepEqual(result.affected, ["music.tempo"]);
 });
 
 it("checks the original registry before a published lookup can discard a URL or version", () => {

@@ -16,15 +16,11 @@ node scripts/serve-built-site.mjs -- npx --no-install vlint check
 - `vlint check` measures each page at five widths, light and dark, and without scripts. The pages are in [vlint.config.ts](../../vlint.config.ts). To look at one, run `vlint look docs --at phone.dark` in place of `vlint check` and open the pictures that it names.
 - `apps/site/tests/ripple-browser.test.mjs` checks the ripple behind the first screen, and what it costs.
 
-[vlint.journeys.json](../../vlint.journeys.json) lists the longer walks through News and Vapor Music with what to look at in each. `npx --no-install vlint map --summary` prints them.
+[vlint.journeys.json](../../vlint.journeys.json) lists the longer walks through Vapor Music with what to look at in each. `npx --no-install vlint map --summary` prints them.
 
-## Read Vapor News
+## Read a blog post
 
-Run `npm run news:build` before the site build. With the pinned Chromium from above, run `node scripts/serve-built-site.mjs -- npx --no-install vlint walk read-vapor-news`. The test needs no sign-in, live feed or model. The walk uses the built archive, blocks remote requests and injects malformed data once for the retry.
-
-Inspect the first screen, a search with no matches, a saved filter, the first supporting document and the timed TBPN link. Check the public example on a 320 px phone in dark mode. Confirm the name, date and summary match the Markdown and the page makes no request to X. The table must show each value with its column label, and the lead headline must fit above the fold.
-
-Compare the final two phone screenshots. Opening a section link after a failed load and opening the same address without JavaScript should put the same heading on the screen. The walk also reloads the link and checks the older `#primary-sources` address.
+Run the site journey on a fresh build. Open Blog, follow the lead essay, and check a section link. Verify the same section with JavaScript off. Check the RSS and Atom links and compare the copyable commands to the Markdown download.
 
 ## Recover browser files
 
@@ -48,7 +44,7 @@ The Worker returns HTTP 404 for `/api/spaces` before looking up a session. The a
 
 ## Styles
 
-`apps/site/styles.css` styles every page of the site and is served as `/site.css`. The account pages and News add small sheets of their own in `apps/web/src/styles`.
+`apps/site/styles.css` styles every page of the site and is served as `/site.css`. The account pages add a small sheet of their own in `apps/web/src/styles`.
 
 Vapor Music, the recovery page at `/spaces/`, and the worlds of npc.ing use an older sheet, `/styles/vapor-foundation.css`. Its address carries a version made from its contents. Run `node scripts/version-styles.mjs` after you change it.
 
@@ -82,7 +78,7 @@ Ask what changes when you replace one value. In “Budget · 360 fuel available,
 | Surface | Interface | Reading | Code |
 | --- | --- | --- | --- |
 | Pages of the site | Heading, primary action, and version | Text, list of steps, and help with an error | Install command |
-| Guides and news | Article title, section heading, author, date, and contents | Body, list of steps, figure description, and table explanation | File path, sample, and output |
+| Guides and essays | Article title, section heading, author, date, and contents | Body, list of steps, figure description, and table explanation | File path, sample, and output |
 | Session, Mission, and Forum | Title, project, activity, prefix, link chip, and time | Submitted prompt, question, update, answer, and brief | Inline command, original Markdown, and exact output |
 | Settings and tools | Control name, choice, counter, shortcut, and progress | Rationale, input hint, and next step | Editable source and values meant to be copied literally |
 

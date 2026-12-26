@@ -1,4 +1,10 @@
 {
+  "blog.switch": {
+    "assessment": "supported",
+    "date": "2026-12-26",
+    "evidence": "Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla lines 240 to 249 withdraw when the transcript advances. In crates/vapor/src/swap.rs lines 7711 to 7797 the final check passes that change to the router and redirects the writer only on commit. The Rex checkout example and verification run B keep the original, while run A can switch. Compared both rendered pages and Markdown with the model and the writer assignment.",
+    "fingerprint": "76cf00b289d070b2f7cfdda81bebbcb12bdf6cf8af87c750ea8e26464fde50b2"
+  },
   "music.buses": {
     "assessment": "supported",
     "date": "2026-12-19",
@@ -173,12 +179,6 @@
     "evidence": "Vapor Music 2.17.0 at 957ff9e. The mix edit suite covered stereo repeats and cuts across render sizes. The dual-deck checker accepted 13 captured traces and rejected guard mutations.",
     "fingerprint": "13f228847bca0add8b35447cdaf41b80a5986880408a528c52c1ab5230205bd4"
   },
-  "news.provenance": {
-    "assessment": "supported",
-    "date": "2026-12-26",
-    "evidence": "The stories, sources, dates, and story reviews match b8731859. The Worker uses one News path rule for HTML and Markdown. The built Worker served the same Markdown through Accept and the direct URL for all 44 stories and the News index. The publication check matched the sources, bylines, review dates, citations, feeds, sharing images, and sitemap. It rejected a changed source link in each format. The browser followed the byline to the reporting method. The public post check confirmed all four links. Cumulus caught edits to the path rule and both formats and ignored an edit to the separate manual rule.",
-    "fingerprint": "7f53ca24d4dcc5dfcc17ae3b0dd59e740be350d86ca11d45fe95a36a5ff5a333"
-  },
   "site.app-recovery": {
     "assessment": "supported",
     "date": "2026-12-23",
@@ -194,7 +194,7 @@
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Verified the Mac Vapor 0.8.7 archive at 3e5470ebf and its Trail 0.6.17 helper. An empty list became one Claude Sonnet 4.6 exchange after sync. For 1,000 fresh input and 100 output tokens from the December 13 catalog, fuel --exchange reported 0.45 for one of one calls. A second model without a rate on that exchange changed coverage to one of two with the same subtotal. Compared both views and Markdown. The archive’s mission help confirms the seven-day limit and one cent per fuel.",
-    "fingerprint": "be6e79c392efd6265cb96f78776551e00f7a37b1d68f3ba5afd0e4950340ba77"
+    "evidence": "Vapor 0.8.7 with Trail 0.6.17. In a disposable Claude exchange I ran sync, list, show, and fuel --exchange. For 1,000 fresh input tokens and 100 output tokens on claude-sonnet-4-6 the December 13 catalog returned 0.45 fuel for one of one calls. Adding an unknown model on the same exchange returned 0.45 for one of two. Compared the Trail example, the tagged rates.json lines 95 to 100, and the blog arithmetic in HTML and Markdown. Both distinguish subscription usage. Mission help confirms one cent per fuel and a seven-day limit, so 500 fuel measures $5 of work at these rates.",
+    "fingerprint": "1cff0412eb01ada752a4c8f91685309eb3525aac08afff0eed6f1c4b50649b69"
   }
 }

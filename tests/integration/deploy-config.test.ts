@@ -39,7 +39,7 @@ it("asks the Worker before the files for every address that needs its headers or
   assert.ok(rules.length <= 100, "Cloudflare refuses a longer list");
   for (const rule of WORKER_FIRST) assert.ok(rules.includes(rule), rule);
   const matches = (path: string) => rules.some((rule) => new URLPattern({ pathname: rule }).test({ pathname: path }));
-  for (const path of ["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/news", "/news/a-story", "/account", "/device", "/auth", "/auth/verify",
+  for (const path of ["/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/blog", "/blog/above-the-harness", "/news", "/news/a-story", "/account", "/device", "/auth", "/auth/verify",
     "/music", "/music/play/", "/spaces/", "/api/contact", "/t/batch", "/og/vapor-music.mp4", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/docs.md", "/news/a-story.md"]) {
     assert.ok(matches(path), path);
   }

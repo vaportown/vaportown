@@ -1,8 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { lazy, useEffect, useLayoutEffect, type ComponentType } from "react";
-import { showPage } from "./initial-page";
+import { lazy, useEffect, type ComponentType } from "react";
 import {
   attemptChunkRecoveryReload,
   captureException,
@@ -52,7 +51,6 @@ export function lazyWithRetry<T extends ComponentType<any>>(
 
 /** What a person sees when a page fails to load or to draw. */
 export function AppErrorView({ error, reset }: { readonly error: unknown; readonly reset?: () => void }) {
-  useLayoutEffect(showPage, []);
   const message = error instanceof Error ? error.message : String(error ?? "Unexpected error");
   const isChunk = isChunkLoadErrorMessage(message);
 

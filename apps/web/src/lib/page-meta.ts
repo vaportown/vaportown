@@ -91,6 +91,4 @@ export function applyDocumentMeta(spec: DocumentMetaSpec): void {
   setMetaAttr('meta[name="twitter:image"]', "content", imageUrl);
   setMetaAttr('meta[name="twitter:image:alt"]', "content", spec.ogAlt);
   alternate('link[rel="alternate"][type="text/markdown"]', "text/markdown", spec.title + " (Markdown)", spec.markdownHref);
-  const news = spec.canonicalPath === "/news" || spec.canonicalPath.startsWith("/news/");
-  alternate('link[rel="alternate"][href="/news/rss.xml"]', "application/rss+xml", "Vapor News", news ? "/news/rss.xml" : undefined);
 }

@@ -19,7 +19,3 @@ Use strict TypeScript for every change. Run the checks for the code you touch. T
 Keep proofs and models out of CRUD, styling, copy, and glue code. Model new distributed or multi-actor protocols before implementation. Prefer Quint for new protocols and use `npm run spec:tla` for the bounded TLA+ models in `specs/tla/`. Keep the state space finite and each check under 15 seconds in CI.
 
 Reserve Lean 4 for small, stable algebraic, monetary, or security rules. Use `npm run spec:lean` to build `specs/lean/` without Mathlib. Every model must expose a CLI oracle with differential tests against the TypeScript implementation in `tests/pbt/`. Consider Flux or Kani only if the site adds a Rust or WebAssembly engine.
-
-## The News brief
-
-`npm run missions:editorial -- status` compares the brief on the reporting host with [the one in this repository](../../news/EDITORIAL.md). Building and checking the pages doesn’t need it.

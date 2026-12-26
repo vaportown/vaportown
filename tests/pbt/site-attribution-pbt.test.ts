@@ -36,9 +36,9 @@ describe("site landing attribution", () => {
     assert.equal(telemetryReferrer("https://vaportown.co/auth/verify/secret"), "https://vaportown.co/other");
   });
 
-  it("keeps the pages, News stories, and Music lessons, and folds everything else into one name", () => {
+  it("keeps the pages, Blog stories, and Music lessons, and folds everything else into one name", () => {
     const published = [
-      "/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/account", "/device", "/auth/verify", "/news", "/news/a-story",
+      "/", "/docs", "/docs/mac-app", "/pricing", "/privacy", "/browser", "/account", "/device", "/auth/verify", "/blog", "/blog/a-story",
       ...musicSitemapPaths().filter((p) => !p.endsWith(".md")),
     ];
     for (const route of published) {
@@ -58,7 +58,7 @@ describe("site landing attribution", () => {
     for (const unlisted of ["/music/my-private-score", "/music/v19.abc.def", "/music/piano-roll/extra"]) {
       assert.equal(normalizeSitePath(unlisted), "/music/score", unlisted);
     }
-    for (const unknown of ["/news/a/b", "/news/Private_Slug", "/docs/a/b", "/vocab/toast", "/systems/legacy"]) {
+    for (const unknown of ["/blog/a/b", "/blog/Private_Slug", "/docs/a/b", "/vocab/toast", "/systems/legacy"]) {
       assert.equal(normalizeSitePath(unknown), "/other", unknown);
     }
   });

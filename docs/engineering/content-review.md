@@ -1,6 +1,6 @@
 # Review claims when products change
 
-[Cumulus](https://github.com/vaportown/cumulus) links a sentence on the site to the code that makes it true. When that code changes, the sentence comes up for review. The registry covers News and its rules, Vapor Music, and the recovery page at `/spaces/`.
+[Cumulus](https://github.com/vaportown/cumulus) links a sentence on the site to the code that makes it true. When that code changes, the sentence comes up for review. The registry covers the blog’s session switch example, Vapor Music, and the recovery page at `/spaces/`.
 
 | File | Contents |
 | --- | --- |
@@ -20,7 +20,7 @@ Stage new documents first, so that tracked patterns find them.
 npm run build
 npm run content:review -- --pinned affected --since origin/main --summary
 npm run content:review -- --pinned --candidate check --summary
-npm run --silent content:leads -- --candidate --pinned --route /news --all
+npm run --silent content:leads -- --candidate --pinned --route /blog --all
 ```
 
 `--pinned` fetches the registered files from the commits in `scripts/content-pins.mjs`. Without it, the command reads checkouts of `vapor` and `vapor-music` beside this one. `--candidate` reads the latest build, and `--published` reads the index of the last complete review.
@@ -49,11 +49,11 @@ For a claim that is due only in the sources, use `npm run --silent content:revie
 
 ## Try a proposed edit
 
-Try a change before you edit the file. This example weakens a promise about News in memory. It should reopen `news.provenance`.
+Try a change before you edit the file. Halving the tempo calculation in memory should reopen `music.tempo`.
 
 ```sh
-npm run --silent content:review -- probe news/EDITORIAL.md --stdin --json <<'JSON'
-{"before":"A bare approval is insufficient","after":"A bare approval is sufficient"}
+npm run --silent content:review -- probe apps/web/music/open/tempo.mjs --stdin --json <<'JSON'
+{"before":"60000 * (end - start) / (times[end] - times[start])","after":"30000 * (end - start) / (times[end] - times[start])"}
 JSON
 ```
 
@@ -113,11 +113,11 @@ The names and publishers of the skills are in `scripts/verify-listings.mjs`. Tes
 
 ## Check a live page in both formats
 
-News, the docs, `/browser`, and `/privacy` have a Markdown edition. Request the canonical address without following a redirect.
+The blog, the docs, `/browser`, and `/privacy` have a Markdown edition. Request the canonical address without following a redirect.
 
 ```sh
 set -eu
-page=https://vapor.town/news
+page=https://vapor.town/blog
 out=$(mktemp -d)
 curl -fsS -L --max-redirs 0 "$page.md" -o "$out/direct.md"
 curl -fsS -L --max-redirs 0 -H 'Accept: text/markdown' "$page" -o "$out/negotiated.md"
