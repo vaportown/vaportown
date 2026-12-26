@@ -163,6 +163,10 @@ test('Browser offers the same Mac download and agent request without a shell in 
   const request = contents(elements(prompt, 'p')[0]);
   assert.ok(request.includes('example.com') && markdown.includes(request));
   assert.ok(markdown.includes('Example Domain'));
+  for (const guide of [contents(main), markdown]) {
+    assert.match(guide, /An agent command can start the background service again/);
+    assert.match(guide, /Closing a service window leaves the service running/);
+  }
   assert.doesNotMatch(markdown, /brew install|vapor-browser (open|setup-agents)|```/);
   for (const name of ['input', 'form', 'pre']) assert.equal(elements(main, name).length, 0);
   for (const id of ['example', 'profile', 'limits', 'more']) assert.ok(page.includes(`id="${id}"`));

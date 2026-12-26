@@ -10,12 +10,12 @@ const icon = '<img width="46" height="46" src="/browser.svg" alt="">';
 const heading = 'Give your agent its own browser';
 const lead = 'Ask your agent to check a site on your Mac. When it needs a sign-in, take over the tab, then hand it back.';
 const platform = 'Apple silicon · macOS 14 or later';
-const install = 'Unzip the download, drag VaporBrowser to Applications, and open it. Choose Connect agents in the sidebar and review the access request.';
+const install = 'Unzip the download, drag VaporBrowser to Applications, and open it. Choose Connect agents in the sidebar and review the request. Skip this step if the background service is running.';
 const prompt = 'Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.';
 const handoff = 'Check the site and profile before you type. Sign in on the page, then choose Return to agent. Choose Cancel to stop the request.';
 const result = 'After you return the tab, your agent should report “Example Domain”. This page needs no sign-in.';
 const profile = 'Ask your agent to use a named profile like work to keep a sign-in. Tabs in that profile share site data. Choose another profile in the sidebar for a different account. Open History to revisit a session or Settings to inspect cookies.';
-const access = 'While connected, local programs can use agent sign-ins and search your browsing history. Quit the downloaded app to stop access. Give each profile only the access it needs. Keep passwords and codes out of chat.';
+const access = 'While connected, local programs can use agent sign-ins and search your browsing history. Quitting the downloaded app ends this connection. An agent command can start the background service again. Closing a service window leaves the service running. Keep passwords and codes out of chat.';
 const limits = 'Vapor Browser uses WebKit. Google may refuse sign-in. Use Chrome for sites that require Chrome or its extensions.';
 
 const symbol = path => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -90,7 +90,7 @@ export default {
         <details id="profile"><summary>Which profile should I use?</summary><p>${profile}</p><p>${access}</p></details>
         <details id="limits"><summary>What if a site won’t let me in?</summary><p>${limits}</p></details>
         <details><summary>How do I point out part of a page?</summary><p>When your agent asks, click the element, review it, and choose <strong>Send selection</strong>. Press Esc to cancel.</p></details>
-        <details id="more"><summary>Where can I find more help?</summary><p>Read the <a href="${repository}#install">setup guide</a>, browse the <a href="${repository}#commands">agent tools</a>, or check <a href="/privacy">what the app reports</a>.</p></details>
+        <details id="more"><summary>Where can I find more help?</summary><p>Ask your agent to <a href="${repository}#ask-your-agent">check your setup</a>, browse the <a href="${repository}#commands">agent tools</a>, or check <a href="/privacy">what the app reports</a>.</p></details>
       </section>
     </div>
   </div>`,
@@ -126,5 +126,5 @@ When your agent asks you to point out part of a page, click the element, review 
 
 ${limits}
 
-[Setup guide](${repository}#install) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
+[Check your setup](${repository}#ask-your-agent) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
 };
