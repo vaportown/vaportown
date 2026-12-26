@@ -30,7 +30,7 @@ vapor layout --help
 3. Press Tab to cycle through **Before**, **After**, and the summary. In either view, tap a title or use the up and down arrows. The footer shows which session would open. Esc returns to the summary.
 4. At the summary, press Enter to apply or Esc to cancel. To restore the usual rows, press Ctrl+O again, choose **Default**, and apply it.
 
-Press M for **Keep model** if you need the model name. Vapor then adds the detail only where there’s room beside it.
+Press M for **Keep model** to protect a model name that’s already visible. Vapor then uses empty space for the detail. A row without a model name won’t gain one.
 
 A check count appears while checks run. The number on its left counts passes. The total on the right includes checks that haven’t passed. A missing label can mean there’s no matching pull request or too little space.
 
@@ -43,13 +43,14 @@ Vapor uses an empty gap first. If the label won’t fit there, it can replace th
 | Sample size | Where the check count goes |
 | --- | --- |
 | 60 × 30 | Replaces Opus with 2/7. |
+| 80 × 30 | 2/7 fits in a gap. Opus high stays visible. |
 | 92 × 30 | The session details open beside the list. The count won’t fit. |
-| 144 × 40 | The count fits in a gap. The model stays visible. |
+| 144 × 40 | 2/7 fits in a gap. The row shows no model name before or after. |
 
 Run this comparison with sample data. It leaves your sessions and saved choice alone.
 
 ```sh
-vapor layout preview checks --size 60x30 --size 92x30 --size 144x40 --json
+vapor layout preview checks --size 60x30 --size 80x30 --size 92x30 --size 144x40 --json
 ```
 
 Keep the width at 92 columns and open the sample search. The count fits again. Look for `shown` changing from 0 to 1.
@@ -72,7 +73,7 @@ An agent can compare check counts against Default at the sample sizes.
 vapor layout preview checks --json
 ```
 
-Keep the model visible. In the 60-column sample, the count disappears and Opus stays in place.
+Try the same comparison with **Keep model**. At 60 columns, the count disappears and Opus stays in place. At 144 columns, the count fits either way.
 
 ```sh
 vapor layout preview checks --keep-model --json
@@ -89,7 +90,7 @@ Read the top-level `source` and `applied` fields first. A preview returns `sampl
 - `behavior_unchanged` reports whether the actions matched for that sample. It can be true even when no label fits.
 - In each change, compare `tap_session` with `session`. In the 60-column example, both point to `s2`.
 - `shown` and `hidden` count labels that fit and labels that don’t.
-- `models_replaced` counts displaced model names. In a change, `before` is null when the label uses empty space.
+- `models_replaced` counts displaced model names. A zero can also mean the row had no model name. In a change, `before` is null when the label uses empty space.
 
 Use a lowercase x between columns and rows. For example, 8x8 returns an error and exit code 2. Use 60x30 to try again.
 

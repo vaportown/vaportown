@@ -6,6 +6,7 @@ const apply = form.querySelector('[type=submit]');
 const cancel = form.elements.namedItem('cancel');
 const message = form.querySelector('output');
 const initial = current.textContent;
+const initialChoice = form.querySelector('input[name=detail][checked]').value;
 
 // Let people inspect a target without applying the layout or leaving the page.
 for (const row of form.querySelectorAll('.example-row')) {
@@ -45,9 +46,12 @@ form.onkeydown = event => {
     discard();
   }
 };
-form.onreset = () => {
+form.onreset = event => {
+  // The native reset would restore the radio after this handler reads it.
+  event.preventDefault();
   current.textContent = initial;
-  queueMicrotask(() => compare('The sample is back at the start.'));
+  choices.value = initialChoice;
+  compare('The sample is back at the start.');
 };
 compare();
 form.classList.add('ready');

@@ -76,6 +76,30 @@ const journeys = {
     assert.deepEqual(await current(), ["Opus", "2/7"]);
   },
 
+  async "resets the selected layout and preview together before applying"() {
+    const page = await open("/#session-rows");
+    const form = page.locator("#session-rows form");
+    const reset = form.getByRole("button", { name: "Reset" });
+    const apply = form.getByRole("button", { name: "Apply to sample" });
+    const rows = form.locator(".example-row b");
+    const starts = [];
+    for (const name of ["PR number", "Default"]) {
+      await form.getByRole("radio", { name }).check();
+      await reset.click();
+      starts.push({
+        selected: await form.locator("input:checked").inputValue(),
+        rows: await rows.allTextContents(),
+        canApply: await apply.isEnabled(),
+        canCancel: await form.locator("[name=cancel]").isEnabled(),
+      });
+    }
+    const start = { selected: "2/7", rows: ["Opus", "2/7"], canApply: true, canCancel: true };
+    assert.deepEqual(starts, [start, start]);
+    await apply.click();
+    assert.deepEqual(await rows.allTextContents(), ["2/7", "2/7"]);
+    assert.ok(await apply.isDisabled());
+  },
+
   async "copies an agent preview and reads it without scripts"() {
     const page = await open("/docs/session-layout", { permissions: ["clipboard-read", "clipboard-write"] });
     const command = "vapor layout preview checks --json";

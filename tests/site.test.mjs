@@ -254,6 +254,9 @@ test('links the source build preview to its Markdown, sample, and commands', asy
     for (const label of ['2/7', '#418', 'Opus']) assert.ok(page.includes(label) && contents(sample).includes(label), label);
     assert.match(page, /behavior_unchanged/);
     assert.match(page, /tap_session/);
+    assert.match(page, /80 × 30[\s|]*2\/7 fits in a gap\. Opus high stays visible\./);
+    assert.match(page, /144 × 40[\s|]*2\/7 fits in a gap\. The row shows no model name before or after\./);
+    assert.ok(page.includes('--size 60x30 --size 80x30 --size 92x30 --size 144x40'));
     assert.doesNotMatch(page, /\bvapor layout apply\b/);
   }
   for (const version of [source, contents(sample)]) assert.match(version, /source build/i);
