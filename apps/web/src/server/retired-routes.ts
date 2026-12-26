@@ -7,6 +7,10 @@
 
 import { trimSlashes } from "@vaportown/contracts";
 
+import { posts } from "../../../site/blog/posts.mjs";
+
+const BLOG = new Set(["/blog", ...posts.map(({ slug }) => "/blog/" + slug)]);
+
 export type Answer =
   | { readonly kind: "keep" }
   | { readonly kind: "redirect"; readonly status: 302 | 308; readonly to: string }
@@ -38,7 +42,9 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
   [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
   [/^\/spaces\/?$/, KEEP],
-  [/^\/news(\.json|\/.*)?$/, KEEP], // published every day
+  [/^\/blog\/(rss|feed|atom)\.xml$/, KEEP],
+  [/^\/news$/i, to("/blog")],
+  [/^\/news(\.(json|html)|\/.*)$/i, gone()],
   [/^\/music(\/.*)?$/, KEEP],
   [/^\/music-(updates\.json|assets\/.*)$/, KEEP],
   [/^\/models\/terminal-bench\.json$/, KEEP], // the CLI reads it
@@ -57,8 +63,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/docs\/(getting-started|install-and-update-claude-code-codex-and-antigravity)$/i, to("/docs#install")],
   [/^\/docs\/openai-codex-cli-install-config-and-pooling$/i, to("/docs#logins")],
   [/^\/docs\/opencode-and-oh-my-opencode-setup-with-vapor$/i, to("/docs#opencode")],
-  [/^\/(docs\/(rex-task-dispatch|pool-and-rex)|blog\/multi-forge-pr-shepherd-and-btw-messaging)$/i, to("/docs#sessions")],
-  [/^\/blog\/rex-and-the-layer-above-the-harness$/i, to("/docs#usage")],
+  [/^\/docs\/(rex-task-dispatch|pool-and-rex)$/i, to("/docs#sessions")],
   [/^\/docs\/missions$/i, to("/docs#missions")],
   [/^\/docs\/(coding-agent-pricing-and-quotas|in-place-rotation|reset-claiming|quota-errors-and-limit-troubleshooting)$/i, to("/docs#usage")],
   [/^\/forum\/claude-code-429-rate-limit-and-5-hour-window-recovery$/i, to("/docs#usage")],
@@ -67,14 +72,14 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/docs\/faq$/i, to("/docs")],
   [/^\/docs\/telemetry$/i, to("/privacy")],
   [/^\/docs\/(vapor-browser|vapor-browser-cli-and-mcp|authenticated-browser-workflows-and-human-handoff|clawhub-and-agent-skills-browser-automation)$/i, to("/browser")],
-  [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+|blog\/agent-browsers-and-vapor-browser)$/i, to("/browser")],
+  [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+)$/i, to("/browser")],
   [/^\/(updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
-  [/^\/(tools\/agent-cost-calculator|blog\/measuring-ai-subscription-subsidies)$/i, to(`${GITHUB}/vapor-trail`)],
+  [/^\/tools\/agent-cost-calculator$/i, to(`${GITHUB}/vapor-trail`)],
   [/^\/blog\/subscription-yield-measured-locally(\/index\.html)?$/i, to(SUBSCRIPTIONS)],
   [/^\/models\/claude-code-usage-limits-max-and-ultra(\/index\.html)?$/i, to(`${SUBSCRIPTIONS}/claude`)],
   [/^\/models\/codex-usage-limits-chatgpt-pro(\/index\.html)?$/i, to(`${SUBSCRIPTIONS}/codex`)],
   [/^\/models\/antigravity-quota-google-ai-ultra(\/index\.html)?$/i, to(`${SUBSCRIPTIONS}/antigravity`)],
-  [/^\/(cumulus|blog\/documentation-drift)$/i, to(`${GITHUB}/cumulus`)],
+  [/^\/cumulus$/i, to(`${GITHUB}/cumulus`)],
   [/^\/vapor-spec$/i, to(`${GITHUB}/vapor-spec`)],
   [/^\/(vlint|ra)(\/.*)?$/i, to(`${GITHUB}/vlint`)], // not its Pages site, which sends visitors back here
   [/^\/forum$/i, to(`${GITHUB}/vapor-forum`)],
@@ -108,9 +113,24 @@ export function retiredAnswer(pathname: string): Answer {
   if (pathname.startsWith("//") || pathname.includes("\\")) return MISSING;
   const copyless = NO_COPY[pathname];
   if (copyless) return to(copyless);
+  if (/^\/news\.md$/i.test(pathname)) return to("/blog.md");
   const page = pathname.replace(/\.md$/i, "");
   const trimmed = trimSlashes(page) || "/";
   const lower = trimmed.toLowerCase();
+  // An old folder link and its Markdown twin each lead to the current edition in one step.
+  const blog = lower.replace(/\/index\.html$/, "");
+  const markdown = /\.md$/i.test(pathname);
+  if (blog === "/blog/above-the-harness") {
+    return to("/blog/rex-and-the-layer-above-the-harness" + (markdown ? ".md" : ""));
+  }
+  if (blog === "/blog/agent-browsers-and-vapor-browser") return to(markdown ? "/browser.md" : "/browser#profile");
+  if (blog === "/blog/multi-forge-pr-shepherd-and-btw-messaging") return to("/docs#sessions");
+  if (blog === "/blog/documentation-drift") return to(`${GITHUB}/cumulus`);
+  if (BLOG.has(blog)) {
+    const canonical = blog + (markdown ? ".md" : "");
+    return canonical === pathname ? KEEP : to(canonical);
+  }
+  if (lower.endsWith(".html") && BLOG.has(lower.slice(0, -5))) return KEEP;
   if (PAGES.has(lower) && lower !== page) return to(lower);
   return RULES.find(([pattern]) => pattern.test(pattern.ignoreCase ? trimmed : page))?.[1] ?? KEEP;
 }

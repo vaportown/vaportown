@@ -29,11 +29,12 @@ function statusOf(address: string): number {
 }
 
 /** Kept addresses that something other than apps/site serves. */
-const SERVED_ELSEWHERE = /^\/((music|news)(\/|-|\.md$|$)|llms-full\.txt$|robots\.txt$)/;
+const SERVED_ELSEWHERE = /^\/(music(\/|-|\.md$|$)|llms-full\.txt$|robots\.txt$)/;
 
 /** Every place a redirect may lead. A new one needs the person's approval, then a line here. */
 const APPROVED = new Set([
-  "/", "/#install", "/docs", "/pricing", "/privacy", "/browser", "/docs/mac-app",
+  "/blog/rex-and-the-layer-above-the-harness", "/blog/rex-and-the-layer-above-the-harness.md", "/browser#profile", "/browser.md",
+  "/", "/blog", "/blog.md", "/#install", "/docs", "/pricing", "/privacy", "/browser", "/docs/mac-app",
   ...["install", "logins", "opencode", "sessions", "missions", "usage", "update", "remove"].map((id) => `/docs#${id}`),
   "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
   "https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
@@ -48,6 +49,10 @@ const APPROVED = new Set([
 const IN_USE: Record<string, string> = {
   "/install.sh": "302 https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
   "/download/mac.dmg": "302 https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
+  "/news": "308 /blog",
+  "/news.md": "308 /blog.md",
+  "/news.json": "410",
+  "/news/rss.xml": "410",
   "/app": "302 /docs/mac-app",
   "/app/index.html": "302 /docs/mac-app",
   "/download": "308 /#install",
@@ -60,10 +65,18 @@ const IN_USE: Record<string, string> = {
   "/vlint/llms.txt": "308 https://github.com/vaportown/vlint",
   "/forum": "308 https://github.com/vaportown/vapor-forum",
   "/tools/agent-cost-calculator": "308 https://github.com/vaportown/vapor-trail",
+  "/blog/agent-tracing-tools": "410",
+  "/blog/dark-mode-contrast-linting": "410",
+  "/blog/visual-linting-without-screenshots": "410",
+  "/blog/spec-driven-development-tools": "410",
   "/blog/multi-forge-pr-shepherd-and-btw-messaging": "308 /docs#sessions",
-  "/blog/rex-and-the-layer-above-the-harness": "308 /docs#usage",
+  "/blog/above-the-harness": "308 /blog/rex-and-the-layer-above-the-harness",
+  "/blog/above-the-harness.md": "308 /blog/rex-and-the-layer-above-the-harness.md",
+  "/blog/agent-browsers-and-vapor-browser": "308 /browser#profile",
+  "/blog/agent-browsers-and-vapor-browser.md": "308 /browser.md",
+  "/blog/rex-and-the-layer-above-the-harness": "keep",
   "/blog/cross-platform-rust": "410",
-  "/blog/measuring-ai-subscription-subsidies": "308 https://github.com/vaportown/vapor-trail",
+  "/blog/measuring-ai-subscription-subsidies": "keep",
   "/blog/documentation-drift": "308 https://github.com/vaportown/cumulus",
   // The subscription benchmarks, in every spelling that the site answered when they moved.
   ...Object.fromEntries(Object.entries({
@@ -96,7 +109,7 @@ const IN_USE: Record<string, string> = {
     /field /field.md /trail /trail.md /docs/git-worktrees-for-coding-agents /docs/git-worktrees-for-coding-agents.md
     /api/update/check /api/health /api/device/start /api/devices /api/billing/status /api/relay/agent/ws /api/native/spaces
     /api/account /api/trail/badge.svg /api/agents-md/badge.svg /t/batch /t/config /models/terminal-bench.json
-    /news /news/ /news.json /news.md /news/rss.xml /news/feed.xml
+    /blog /blog.md /blog/rss.xml /blog/feed.xml /blog/atom.xml
     /music /music/play/ /music/docs /music-updates.json /studio-icons/trail.svg /brand/vapor-mark-dark.svg
     /brand/vapor-mark-light.svg /brand/vapor-music.svg /styles/vapor-foundation.css /theme.js /music-loader.mjs
     /examples/receipt/ /examples/documentation-drift.zip /examples/search-retry.jsonl /og/vapor-default.png /favicon.svg
@@ -122,12 +135,17 @@ describe("old addresses", () => {
         assert.ok(fileAt(address), `${address} is kept, but the built site has no file for it`);
       }
     }
-    assert.deepEqual(pages, { keep: 69, redirect: 63, gone: 254 });
+    assert.deepEqual(pages, { keep: 36, redirect: 63, gone: 287 });
   });
 
   it("gives a Markdown copy the answer of its page", () => {
     for (const address of addresses.filter((a) => a.endsWith(".md") && a !== "/index.md" && a !== "/pricing.md")) {
-      assert.deepEqual(answer(address), answer(address.slice(0, -3)), address);
+      const page = answer(address.slice(0, -3));
+      if (page.kind === "redirect" && (page.to.startsWith("/blog/") || page.to === "/browser#profile")) {
+        assert.deepEqual(answer(address), { ...page, to: page.to.split("#")[0] + ".md" }, address);
+      } else {
+        assert.deepEqual(answer(address), page, address);
+      }
     }
   });
 

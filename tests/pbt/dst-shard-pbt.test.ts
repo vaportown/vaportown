@@ -11,7 +11,7 @@ const files = readdirSync("tests/dst").filter(file => file.endsWith(".test.ts"))
 const shards = ["1/4", "2/4", "3/4", "4/4"];
 const fixed = [
   "account-deletion-dst", "browser-view", "enterprise-booking-dst", "iphone-beta",
-  "music-dj-session", "music-hook", "music-library", "news-posts",
+  "music-dj-session", "music-hook", "music-library",
   "paired-notifications", "paired-session-views", "relay-dst", "relay-model",
 ].map(name => name + ".test.ts");
 

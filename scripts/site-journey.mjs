@@ -31,6 +31,60 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name }).wa
 const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
 const journeys = {
+  async "reads highlighted commands without scripts and copies the same text with scripts"() {
+    for (const width of [320, 1280]) {
+      const page = await open("/blog", {
+        viewport: { width, height: 720 }, javaScriptEnabled: false, isMobile: width === 320, hasTouch: width === 320,
+      });
+      await page.locator(".feature").press("Enter");
+      const essay = new URL(page.url()).pathname;
+      await page.locator(".essay h1").waitFor();
+      assert.equal(await page.locator(".essay .source").getAttribute("href"), essay + ".md");
+      if (width === 1280) {
+        const section = page.locator('.essay nav a[href^="#"]').first();
+        await section.click();
+        assert.equal(new URL(page.url()).hash, await section.getAttribute("href"));
+      }
+      await page.locator('.essay footer a[href="/blog"]').click();
+      await page.locator('a[href="/blog/measuring-ai-subscription-subsidies"]').click();
+      const block = page.locator(".essay .language-sh").first();
+      const sample = await block.textContent();
+      const tokens = block.locator(".token");
+      assert.ok(await tokens.count() > 1);
+      assert.ok(await block.locator(".property").count() > 0);
+      assert.ok(await tokens.evaluateAll(nodes => new Set(nodes.map(node => getComputedStyle(node).color)).size >= 3));
+      const path = new URL(page.url()).pathname;
+      const markdown = await (await page.request.get(origin + path + ".md")).text();
+      assert.ok(markdown.includes("\n" + sample + "\n"));
+      await page.context().close();
+
+      const enabled = await open(path, {
+        viewport: { width, height: 720 }, isMobile: width === 320, hasTouch: width === 320,
+        colorScheme: "light", permissions: ["clipboard-read", "clipboard-write"],
+      });
+      const copy = enabled.locator(".essay [data-copy]").first();
+      await copy.click();
+      await enabled.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
+      assert.equal(await enabled.evaluate(() => navigator.clipboard.readText()), sample);
+      assert.ok(await enabled.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await enabled.context().close();
+    }
+  },
+
+  async "checks both widths of the standalone receipt example without scripts"() {
+    for (const width of [320, 1280]) {
+      const page = await open("/examples/receipt/", {
+        viewport: { width, height: 720 }, javaScriptEnabled: false, isMobile: width === 320, hasTouch: width === 320,
+      });
+      await page.locator("summary").click();
+      const right = () => page.locator(".receipt").evaluate(node => node.getBoundingClientRect().right);
+      assert.equal(await right(), 356);
+      await page.goto(origin + "/examples/receipt/#fit");
+      assert.equal(await right(), Math.min(356, width - 16));
+      await page.context().close();
+    }
+  },
+
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
     for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"]) {
@@ -71,20 +125,14 @@ const journeys = {
       await page.locator('.tour a[href="#chapters"]').click();
       await page.getByRole("link", { name: "Share decisions", exact: true }).click();
       await heading(page, "Vapor Field");
-      const sample = page.locator(".sample:visible");
-      const numbers = () => sample.locator(".record span").allTextContents();
-      assert.deepEqual(await numbers(), ["#2", "#4", "#3"]);
-      await page.locator(".example label", { hasText: "Before" }).click();
-      assert.deepEqual(await numbers(), ["#2", "#1"]);
-      assert.match(await sample.innerText(), /--until/);
-      await page.getByRole("radio", { name: "Before" }).press("ArrowRight");
-      assert.deepEqual(await numbers(), ["#4", "#3", "#2", "#1"]);
-      assert.match(await sample.innerText(), /--history/);
+      const sample = page.locator(".example");
+      assert.deepEqual(await sample.locator(".record span").allTextContents(), ["#2", "#4", "#3"]);
+      assert.match(await sample.innerText(), /vapor-field find --file src\/upload\.rs/);
+      assert.match(await page.locator(".chapters").innerText(), /--history/);
+      assert.match(await page.locator(".chapters").innerText(), /--until 2026-12-26T10:32:00Z/);
 
       await page.locator(".chapters").getByRole("link", { name: "Vapor Trail" }).click();
       await heading(page, "Vapor Trail");
-      assert.match(await sample.innerText(), /1 of 1 call priced/);
-      await page.locator(".example label", { hasText: "Two calls" }).click();
       assert.match(await sample.innerText(), /1 of 2 calls priced/);
       assert.equal(await sample.locator(".total").innerText(), "0.45 fuel");
       await page.locator('.chapters a[href="/docs#missions"]').click();
@@ -106,7 +154,9 @@ const journeys = {
   },
 
   async "downloads Browser and copies a request for the agent on a phone"() {
-    const page = await open("/browser", { permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
+    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Browser", exact: true }).click();
+    assert.equal(new URL(page.url()).pathname, "/browser");
     const download = page.getByRole("link", { name: "Download for Mac" });
     await download.click({ trial: true });
     assert.match(await download.getAttribute("href"), /-macos\.zip$/);
@@ -186,7 +236,9 @@ const journeys = {
     await page.locator('.tour [href="#request"]').click();
     await stage.getByText("Needs you · 4", { exact: true }).waitFor();
     assert.equal(await stage.getAttribute("id"), "request");
-    assert.equal(await page.locator(".tour a[aria-current]").getAttribute("href"), "#request");
+    // CSS switches the visible step before the hashchange handler updates the links.
+    await page.locator('.tour a[href="#request"][aria-current="location"]').waitFor();
+    assert.equal(await page.locator(".tour a[aria-current]").count(), 1);
     assert.equal(await stage.locator(".system b").textContent(), "4");
     assert.ok((await stage.locator(".small:visible").textContent()).includes("Allow once"));
     await windowView.press("Space");
@@ -221,22 +273,23 @@ const journeys = {
     assert.equal(await links.count(), all);
     await page.locator('.contents [href="#update"][aria-current]').waitFor();
     assert.ok(await page.locator(".chapters #update").evaluate(el => el.getBoundingClientRect().top < innerHeight));
-    await page.locator('.head [href="/news"]').click();
-    await page.locator(".vn-mast").waitFor();
+    await page.locator('.head [href="/blog"]').click();
+    await page.locator(".journal .feature").click();
+    await page.locator(".essay h1").waitFor();
+    await page.locator('.essay footer a[href="/blog"]').click();
+    await page.locator(".journal .entry").first().waitFor();
   },
 
   // [limit.switch] [limit.other-client] [limit.wait]
-  async "compares switching logins with waiting and visits the Mac examples"() {
+  async "shows all three limit outcomes at once and visits the Mac examples"() {
     for (const javaScriptEnabled of [true, false]) {
       const page = await open("/", { javaScriptEnabled, viewport: { width: 320, height: 740 } });
       assert.equal(await page.locator("#session-rows:visible").count(), 0);
-      const option = page.locator(".options input");
-      for (const [i, next] of ["Claude B", "Codex", "Waiting"].entries()) {
-        await option.nth(i).check();
-        assert.equal(await page.locator(".result:visible h3").innerText(), "Claude A → " + next);
-      }
-      await option.last().press("ArrowLeft");
-      assert.ok((await page.locator(".result:visible").innerText()).includes("new conversation"));
+      assert.deepEqual(await page.locator(".outcome h3").allInnerTexts(), [
+        "1. Same client",
+        "2. Another client",
+        "3. No login with room",
+      ]);
       for (const hash of ["usage", "mission", "chapters", "request", "prompt"]) {
         await page.locator('.tour a[href="#' + hash + '"]').click();
         assert.equal(await page.locator(".step:visible").getAttribute("id"), hash);
@@ -265,27 +318,19 @@ const journeys = {
     }
   },
 
-  // [screen.widths] [screen.guard] The sample shows a display choice. It can’t modify a session.
-  async "compares the model name with a check count at the four sample widths"() {
+  // [screen.widths] [screen.guard] The layout table shows all four widths at once.
+  async "reads the session layout table at all four sample widths"() {
     for (const javaScriptEnabled of [false, true]) {
       const page = await open("/#session-rows", { javaScriptEnabled, viewport: { width: 320, height: 740 } });
       await page.locator("#session-rows").click();
       await page.waitForURL(origin + "/docs/session-layout#width");
-      const sample = page.locator(".row-example");
-      const detail = sample.locator(".sample-row div span:visible");
-      assert.equal(await detail.innerText(), "2/7");
-      const keep = sample.getByLabel("Keep model");
-      await keep.check();
-      assert.equal(await detail.innerText(), "Opus");
-      await sample.getByLabel("80 columns").check();
-      assert.match(await detail.innerText(), /2\/7\s*Opus high/);
-      await sample.getByLabel("92 columns").check();
-      assert.ok((await sample.locator("p:visible").innerText()).includes("too little room"));
-      await page.setViewportSize({ width: 1360, height: 860 });
-      await sample.getByLabel("144 columns").check();
-      assert.equal(await detail.innerText(), "2/7");
-      await keep.uncheck();
-      assert.equal(await detail.innerText(), "2/7");
+      const table = page.locator(".chapters table").first();
+      const rows = await table.locator("tbody tr").allInnerTexts();
+      assert.equal(rows.length, 4);
+      assert.match(rows[0], /60 × 30[\s\S]*Replaces Opus with 2\/7[\s\S]*Keep model/);
+      assert.match(rows[1], /80 × 30[\s\S]*Opus high/);
+      assert.match(rows[2], /92 × 30[\s\S]*Too little room/);
+      assert.match(rows[3], /144 × 40[\s\S]*2\/7/);
     }
   },
 

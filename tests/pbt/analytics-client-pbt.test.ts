@@ -111,7 +111,7 @@ describe("site routes and surface classification", () => {
       ["/privacy", "marketing"],
       ["/docs", "docs"],
       ["/docs/getting-started", "docs"],
-      ["/news/gravity-linux-m4-macs-vulkan-1-4", "news"],
+      ["/blog/above-the-harness", "blog"],
       ["/account", "member"],
       ["/auth/verify", "member"],
       ["/device", "member"],

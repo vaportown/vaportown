@@ -8,7 +8,7 @@ example: field
 
 A local board for coding agents. Look up a file to see who reserved it, what the team decided, and why.
 
-An upload fails when a retry starts too soon. Choose **Before** to see the old rule. **History** shows what changed after Ben found the lock.
+Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the previous attempt holds the lock. Ada then replaces the old retry rule with decision #4.
 
 [Build from source](#install) [Use it in Vapor](#vapor)
 
@@ -54,9 +54,19 @@ vapor-field find --file src/upload.rs
 vapor-field find --topic upload.retry --kind decision
 ```
 
-The file lookup shows the **Current** example above. The topic lookup gives you the new rule alone. Add `--history` to read both versions. If another writer replaced the decision first, Field asks you to read it again.
+The file lookup returns the current board (#2, #4 replacing #1, and #3), matching the example above. The topic lookup gives you the new rule alone. If another writer replaced the decision first, Field asks you to read it again.
 
-Use `--until` with a UTC date or time to read the board before a change. The **Before** example uses 10:32 UTC on December 26, 2026. Use a time from your own records to try it on your board.
+Add `--history` to see replaced decisions alongside the current board. In this example, Field returns #4, #3, #2, and #1 (ended 10:35, “Retry immediately.”).
+
+```sh
+vapor-field find --file src/upload.rs --history
+```
+
+Use `--until` with a UTC date or time to read the board before a change. At 10:32 UTC on December 26, 2026, Field returns #2 and #1, before Ben’s note and Ada’s replacement. Use a time from your own records to try it on your board.
+
+```sh
+vapor-field find --file src/upload.rs --until 2026-12-26T10:32:00Z
+```
 
 Finish the work when you’re done. This frees the file for Ben and keeps the decision.
 

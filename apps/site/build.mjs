@@ -3,10 +3,12 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { transform } from 'esbuild';
+import { blog } from './blog/build.mjs';
+import { cards } from './blog/cards.mjs';
 import { marked } from 'marked';
-import { preview, exampleStyles } from './figures/session-rows.mjs';
 import { examplePage } from './figures/examples.mjs';
-import { code, escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
+import { code } from './code.mjs';
+import { escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
 const manualStyles = await readFile(join(here, 'manual.css'), 'utf8');
@@ -19,12 +21,8 @@ const reader = marked.use({ renderer: {
     const shown = own ? text.slice(0, own.index) : text;
     return `<h${depth} id="${own ? own[1] : slug(shown)}">${shown}</h${depth}>\n`;
   },
-  /** `text` shows what is on Vapor's screen. Anything else is something to paste. */
   code({ text, lang }) {
-    if (!lang || lang === 'text') return `<pre><code class="language-text">${escape(text)}</code></pre>\n`;
-    // A browser may wrap after the two hyphens on phones. Keep the option and its prefix together.
-    const block = code(text, lang);
-    return (lang === 'sh' ? block.replace(/(\s)(--[\w-]+)/g, '$1<span class="flag">$2</span>') : block) + '\n';
+    return code(text, lang || 'text') + '\n';
   },
 } });
 
@@ -41,10 +39,7 @@ async function load(name) {
     const manual = guide(demo.body, { ...page, styles: demo.styles });
     return [{ ...page, ...manual, listed: page.listed !== 'false', markdown: demo.markdown, body: demo.intro + manual.body }];
   }
-  const marker = '<!-- session-rows -->';
-  const sample = markdown.includes(marker);
-  const body = reader.parse(markdown).replace(marker, preview);
-  if (sample) page.styles += exampleStyles;
+  const body = reader.parse(markdown);
   const manual = ['/docs', '/docs/mac-app', '/docs/session-layout', '/docs/git-worktrees-for-coding-agents'].includes(page.path);
   if (page.schema === 'TechArticle') {
     const url = SITE + page.path;
@@ -56,7 +51,7 @@ async function load(name) {
     }];
     page.more = '<link rel="alternate" type="text/markdown" href="' + page.path + '.md">';
   }
-  return [{ ...page, listed: page.listed !== 'false', markdown: markdown.replace(marker + '\n\n', ''), ...(manual ? guide(body, page) : { body }) }];
+  return [{ ...page, listed: page.listed !== 'false', markdown, ...(manual ? guide(body, page) : { body }) }];
 }
 
 // One heading supplies the link, its label, and the destination. Without
@@ -116,9 +111,12 @@ export function words({ title, markdown, body, index, path = '/' }) {
 export async function build(out = join(here, 'dist')) {
   const problems = [];
   const pages = (await Promise.all((await readdir(join(here, 'pages'))).filter((n) => /\.(mjs|md)$/.test(n)).sort().map(load))).flat();
+  const journal = await blog(reader);
+  pages.push(...journal.pages);
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
+  await cards(out, journal.pages);
   await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
   // Keep the shared Vapor UI label in the first stylesheet. The Music guide
   // has its own frame and also loads the standalone copy from public/.
@@ -136,6 +134,9 @@ export async function build(out = join(here, 'dist')) {
     await writeFile(file, script.code);
   }
 
+  await mkdir(join(out, 'blog'), { recursive: true });
+  for (const [name, text] of Object.entries(journal.feeds)) await writeFile(join(out, 'blog', name), text);
+
   const html = new Map();
   for (const page of pages) {
     const styles = page.path === '/' ? (await transform(page.styles, { loader: 'css', minifyWhitespace: true })).code : page.styles;
@@ -149,7 +150,7 @@ export async function build(out = join(here, 'dist')) {
 
   // Every link on the site must lead somewhere: to a page here, a part of a page, a file, or an address that the Worker answers.
   const files = new Set((await readdir(out, { recursive: true })).map((f) => '/' + f));
-  const elsewhere = /^\/(account|device|music|news$|install\.sh|og|brand|api|models\/terminal-bench\.json)(\/|$|\.)/;
+  const elsewhere = /^\/(account|device|music|install\.sh|og|brand|examples|api|models\/terminal-bench\.json)(\/|$|\.)/;
   for (const [path, text] of html) {
     if (text.includes('\u2014')) problems.push(`${path}: has an em dash`);
     for (const [, to] of text.matchAll(/(?:href|src|action)="([^"]+)"/g)) {
@@ -161,7 +162,7 @@ export async function build(out = join(here, 'dist')) {
 
   const listed = pages.filter((p) => p.listed !== false).sort((a, b) => (a.path === '/' ? -1 : b.path === '/' ? 1 : 0));
   const summary = listed[0]?.description ?? '';
-  await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `<url><loc>${SITE}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `<url><loc>${SITE}${p.path}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   await writeFile(join(out, 'llms.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `- [${p.title}](${SITE}${p.path}${p.markdown ? '.md' : ''}): ${p.description}`).join('\n')}\n`);
   await writeFile(join(out, 'llms-full.txt'), `# Vapor\n\n> ${summary}\n\n${listed.map((p) => `Source: ${SITE}${p.path}\n\n${words(p)}`).join('\n\n---\n\n')}\n`);
   return { pages, html, problems };

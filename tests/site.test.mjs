@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
+import { SaxesParser } from 'saxes';
+import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
 import { cells, file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
 import { build, plain, words } from '../apps/site/build.mjs';
@@ -28,6 +30,51 @@ test('every page builds, every link leads somewhere, and every description fits'
   for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
 });
 
+test('the blog publishes one canonical edition of each essay across both feeds, HTML, and Markdown', async () => {
+  const index = html.get('/blog');
+  const rss = await file('blog/rss.xml');
+  const atom = await file('blog/atom.xml');
+  const sitemap = await file('sitemap.xml');
+  const directory = await file('llms.txt');
+  const listing = await file('blog.md');
+  for (const content of [home, index, listing, rss, atom, sitemap, directory]) {
+    assert.doesNotMatch(content, /\/news\b|Vapor News/);
+  }
+  assert.match(home, /href="\/blog">Blog<\/a>/);
+  assert.equal(await file('blog/feed.xml'), rss);
+  for (const feed of [rss, atom]) new SaxesParser({ xmlns: true }).write(feed).close();
+  const paths = posts.map(({ slug }) => '/blog/' + slug);
+  assert.ok(paths.length);
+  assert.equal(new Set(paths).size, paths.length);
+  const ordered = posts.toSorted((a, b) => b.published.localeCompare(a.published)).map(({ slug }) => SITE + '/blog/' + slug);
+  assert.deepEqual(Array.from(rss.matchAll(/<guid>([^<]+)<\/guid>/g), m => m[1]), ordered);
+  assert.deepEqual(Array.from(atom.matchAll(/<id>([^<]+)<\/id>/g), m => m[1]), [SITE + '/blog', ...ordered]);
+  for (const { slug, published, updated, reviewer } of posts) {
+    const path = '/blog/' + slug;
+    const url = SITE + path;
+    assert.match(slug, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const date of [published, updated]) assert.equal(new Date(date).toISOString().slice(0, 10), date);
+    assert.ok(published <= updated);
+    assert.ok(index.includes('href="' + path + '"'));
+    assert.ok(listing.includes('](' + url + ')'));
+    assert.ok(sitemap.includes('<loc>' + url + '</loc><lastmod>' + updated + '</lastmod>'));
+    assert.ok(directory.includes(url + '.md'));
+    const page = html.get(path);
+    const markdown = await file(path.slice(1) + '.md');
+    const graph = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'];
+    const article = graph.find(node => node['@type'] === 'BlogPosting');
+    assert.equal(article.mainEntityOfPage, url);
+    assert.equal(article.image, SITE + '/og/blog-' + slug + '.jpg');
+    assert.equal(article.datePublished, published);
+    assert.equal(article.dateModified, updated);
+    assert.equal(article.headline, contents(elements(parse(page), 'h1')[0]));
+    assert.ok(markdown.startsWith('# ' + article.headline + '\n'));
+    assert.ok(reviewer && markdown.includes(reviewer) && page.includes(reviewer));
+    assert.ok(page.includes('aria-current="page">Blog</a>'));
+    assert.ok(page.includes('href="' + path + '.md"'));
+  }
+});
+
 test('each related guide follows its example and setup comes first', () => {
   const intro = home.slice(0, home.indexOf('id="install"'));
   for (const [view, to] of [['chapters', '/field'], ['usage', '/trail'], ['mission', '/docs#missions']]) {
@@ -45,22 +92,21 @@ test('each related guide follows its example and setup comes first', () => {
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
   assert.match(page, /href="#install">Build</);
-  const table = elements(parse(page), 'fieldset')[0];
+  const parsed = parse(page);
+  assert.equal(elements(parsed, 'fieldset').length, 0);
+  const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
   const md = await file('field.md');
-  const states = md.split('\n### ').slice(1);
-  assert.deepEqual(elements(table, 'label').map(contents), ['Current', 'Before', 'History']);
-  const expected = [[2, 4, 3], [2, 1], [4, 3, 2, 1]];
-  const records = elements(table, 'ul');
-  assert.equal(records.length, expected.length);
-  const commands = elements(table, 'pre').map(node => contents(elements(node, 'code')[0]));
-  for (const [i, ids] of expected.entries()) {
-    assert.deepEqual(elements(records[i], 'li').map(row => Number(contents(elements(row, 'span')[0]).slice(1))), ids);
-    assert.deepEqual([...states[i].matchAll(/^- #(\d+)/gm)].map(m => Number(m[1])), ids);
-    assert.ok(states[i].includes(commands[i]));
+  const records = elements(figure, 'ul')[0];
+  const ids = elements(records, 'li').map(row => Number(contents(elements(row, 'span')[0]).slice(1)));
+  assert.deepEqual(ids, [2, 4, 3]);
+  assert.equal(contents(elements(figure, 'code').at(-1)), 'vapor-field find --file src/upload.rs');
+  for (const rendered of [text(page), md]) {
+    assert.match(rendered, /replaces #1/);
+    assert.match(rendered, /--until 2026-12-26T10:32:00Z/);
+    assert.match(rendered, /--history/);
+    assert.match(rendered, /#4, #3, #2, and #1/);
+    assert.match(rendered, /#2 and #1/);
   }
-  assert.match(states[0], /replaces #1/);
-  assert.match(states[1], /--until 2026-12-26T10:32:00Z/);
-  assert.match(states[2], /--history/);
   assert.ok(md.includes(SITE + '/field#install'));
   assert.ok(md.includes(SITE + '/docs#mission-checks'));
   assert.ok(md.includes('vapor-field checks mission.worker.wait'));
@@ -72,13 +118,18 @@ test('the Field example distinguishes a correction from a note, including in Mar
 
 // spec[trail.fuel.recorded] spec[fuel.price.catalog]
 test('an exchange with an unpriced call shows the same subtotal and different coverage', async () => {
-  const table = elements(parse(html.get('/trail')), 'fieldset')[0];
-  assert.deepEqual(elements(table, 'label').map(contents), ['One call', 'Two calls']);
+  const page = html.get('/trail');
+  const parsed = parse(page);
+  assert.equal(elements(parsed, 'fieldset').length, 0);
+  const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
   const md = await file('trail.md');
-  for (const rendered of [contents(table), md]) {
-    assert.match(rendered, /0\.45 fuel\D+1 of 1 call priced/);
+  for (const rendered of [contents(figure), md]) {
     assert.match(rendered, /0\.45 fuel\D+1 of 2 calls priced/);
     assert.match(rendered, /Second model\W*Unpriced/);
+  }
+  for (const rendered of [text(page), md]) {
+    assert.match(rendered, /1 of 1 call priced/);
+    assert.match(rendered, /1 of 2 calls priced/);
   }
 });
 
@@ -376,11 +427,17 @@ test('both sizes of every story screen match their own light and dark captures, 
 });
 
 test('the picture for shared links is there, in the size that every page names', async () => {
-  const [, path] = new RegExp(`<meta property="og:image" content="${SITE}([^"]+)">`).exec(home);
-  const picture = await readFile(join(out, path));
-  assert.ok(picture.length < 300_000);
-  const frame = picture.indexOf(Buffer.from([0xff, 0xc0])); // where a JPEG says its height and width
-  assert.deepEqual([picture.readUInt16BE(frame + 7), picture.readUInt16BE(frame + 5)], [1200, 630]);
+  const images = new Set();
+  for (const page of html.values()) {
+    const [, path] = new RegExp(`<meta property="og:image" content="${SITE}([^"]+)">`).exec(page);
+    if (images.has(path)) continue;
+    images.add(path);
+    const picture = await readFile(join(out, path));
+    assert.ok(picture.length < 300_000, path);
+    const frame = picture.indexOf(Buffer.from([0xff, 0xc0])); // where a JPEG says its height and width
+    assert.deepEqual([picture.readUInt16BE(frame + 7), picture.readUInt16BE(frame + 5)], [1200, 630], path);
+  }
+  assert.equal([...images].filter(path => path.startsWith('/og/blog')).length, posts.length + 1);
   for (const [address, made] of html) for (const [name, says] of [['site_name', 'Vapor'], ['image:width', '1200'], ['image:height', '630']]) {
     assert.ok(made.includes(`<meta property="og:${name}" content="${says}">`), `${address}: ${name}`);
   }
@@ -421,23 +478,42 @@ test('links the source build preview to its Markdown, sample, and commands', asy
   assert.ok((await file('llms.txt')).includes(article.encoding.contentUrl));
   assert.ok((await file('sitemap.xml')).includes('<loc>' + article.url + '</loc>'));
   assert.ok(home.includes('id="session-rows" href="' + path + '#width"'));
-  assert.doesNotMatch(home, /class="row-example"|session-rows\.js|Apply to sample/);
+  assert.doesNotMatch(home, /class="row-example"|session-rows\.js|Apply to sample|Which login has room/);
+  assert.equal(elements(parse(home), 'fieldset').length, 0);
+  assert.equal(elements(parse(guide), 'fieldset').length, 0);
   assert.ok((await file('docs.md')).includes(article.encoding.contentUrl));
   const commands = ['vapor layout --help', 'vapor layout preview checks --json', 'vapor layout preview checks --keep-model --json', 'vapor layout preview pull --json', 'vapor layout show --json'];
-  const sample = elements(parse(guide), 'fieldset').find(section => attr(section, 'id') === 'session-rows');
   for (const page of [source, text(guide), await file('llms-full.txt')]) {
     for (const command of commands) assert.ok(page.includes(command), command);
     for (const label of ['2/7', '#418', 'Opus']) assert.ok(page.includes(label), label);
     assert.match(page, /behavior_unchanged/);
     assert.match(page, /tap_session/);
+    assert.match(page, /60 × 30[\s|]*Replaces Opus with 2\/7\. With \*\*Keep model\*\*|60 × 30[\s|]*Replaces Opus with 2\/7\. With Keep model/);
     assert.match(page, /80 × 30[\s|]*2\/7 fits in a gap\. Opus high stays visible\./);
+    assert.match(page, /92 × 30[\s|]*The session details open beside the list\. Too little room is left for 2\/7\./);
     assert.match(page, /144 × 40[\s|]*2\/7 fits in a gap\. The row shows no model name before or after\./);
     assert.ok(page.includes('--size 60x30 --size 80x30 --size 92x30 --size 144x40'));
     assert.doesNotMatch(page, /\bvapor layout apply\b/);
   }
   assert.match(source, /source build/i);
-  assert.deepEqual(elements(sample, 'input').filter(el => attr(el,'name') === 'columns').map(el => attr(el,'value')), ['60', '80', '92', '144']);
-  assert.match(contents(sample), /Keep model/);
-  assert.match(contents(sample), /Opus high/);
-  assert.match(contents(sample), /2\/7/);
+});
+
+test('blog and docs code blocks render the original text and highlight commands in the initial HTML', () => {
+  const seen = new Set();
+  for (const { path, markdown } of pages) {
+    if (!markdown || !(path === '/docs' || path.startsWith('/docs/') || path.startsWith('/blog/'))) continue;
+    const fences = [...markdown.matchAll(/^```(\w+)\n([\s\S]*?)\n```$/gm)];
+    if (!fences.length) continue;
+    const blocks = elements(parse(html.get(path)), 'pre');
+    for (const [, language, sample] of fences) {
+      const block = blocks.find(node => elements(node, 'code').some(code =>
+        attr(code, 'class') === 'language-' + language && contents(code) === sample));
+      assert.ok(block, path + ' ' + sample);
+      const code = elements(block, 'code')[0];
+      assert.equal(elements(block, 'button').length, ['sh', 'bash', 'toml'].includes(language) ? 1 : 0, path);
+      if (language === 'text') assert.equal(elements(code, 'span').length, 0);
+      else if (elements(code, 'span').some(token => attr(token, 'class')?.includes('token '))) seen.add(language);
+    }
+  }
+  for (const language of ['sh', 'toml', 'rust']) assert.ok(seen.has(language), language);
 });

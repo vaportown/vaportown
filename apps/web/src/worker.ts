@@ -148,25 +148,23 @@ const TEXT_FILES: readonly (readonly [RegExp, string])[] = [
   [/\.md$/, "text/markdown"],
   [/^\/llms(-full)?\.txt$/, "text/plain"],
   [/^\/sitemap\.xml$/, "application/xml"],
-  [/^\/news\/(rss|feed)\.xml$/, "application/rss+xml"],
+  [/^\/blog\/(rss|feed)\.xml$/, "application/rss+xml"],
+  [/^\/blog\/atom\.xml$/, "application/atom+xml"],
   [/^\/models\/terminal-bench\.json$/, "application/json"], // the CLI reads it
 ];
 const contactLimiter = createContactLimiter();
-const NEWS_PATH = /^\/news(\/[a-z0-9-]+)?$/;
 const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|fonts|music-assets)(?:\/|$)/i;
 
-/** The spelling that the asset server answers without a redirect. A News page is a folder, and an auth page is a file. */
+/** The spelling that the asset server answers without a redirect. Auth pages are files. */
 function pageFile(pathname: string): string {
   const clean = trimSlashes(pathname);
-  if (NEWS_PATH.test(clean)) return clean + "/";
   return /^\/auth(\/verify)?$/.test(clean) ? clean : pathname;
 }
 
 /** The page's Markdown copy, for a program that asks for one. */
 function markdownCopy(pathname: string): string | null {
   const clean = trimSlashes(pathname);
-  if (NEWS_PATH.test(clean)) return clean + ".md";
-  return /^\/(docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents))?|field|trail|privacy|browser)$/.test(clean) ? clean + ".md" : null;
+  return /^\/(blog(\/[a-z0-9-]+)?|docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents))?|field|trail|privacy|browser)$/.test(clean) ? clean + ".md" : null;
 }
 
 /** The lowercase address of a page that someone typed with capital letters. */

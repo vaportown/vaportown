@@ -14,7 +14,7 @@ Look for unwatched passages in the last verified index. Use --candidate to read
 the latest build. Add --pinned to compare it with the exact source revisions.
 Use --all to include aliases, feeds, and reference material.
 
-npm run --silent content:leads -- --candidate --pinned --route /news --json`;
+npm run --silent content:leads -- --candidate --pinned --route /blog --json`;
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 export function parseOptions(args) {
@@ -50,7 +50,7 @@ export function routeOf(doc) {
 }
 
 export function scopeOf(doc) {
-  if (doc === "news.json" || /\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
+  if (/\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
   const route = routeOf(doc);
   if (/^\/music\/legacy(?:\/|$)/.test(route)) return "alias";
   if (/^\/(?:music-assets|fonts|404)(?:\/|$)/.test(route)) return "reference";
@@ -191,15 +191,15 @@ export function collectLeads(rows, { route, all = false, limit } = {}) {
   const depth = new Map();
   const queues = Map.groupBy(ranked, g => [g.scope, g.priority, g.action].join("/"));
   for (const queue of queues.values()) {
-    // A run of version numbers in News can hide an install instruction.
+    // A run of version numbers in Blog can hide an install instruction.
     // Alternate within each action. A passage shared with a guide goes with the guide.
-    const byNews = Map.groupBy(queue, g => g.scope === "current"
-      && g.locations.every(({ document }) => /^\/news(?:\/|$)/.test(routeOf(document))));
-    const product = byNews.get(false) ?? [], news = byNews.get(true) ?? [];
+    const byBlog = Map.groupBy(queue, g => g.scope === "current"
+      && g.locations.every(({ document }) => /^\/blog(?:\/|$)/.test(routeOf(document))));
+    const product = byBlog.get(false) ?? [], blog = byBlog.get(true) ?? [];
     let rank = 0;
-    for (let i = 0; i < Math.max(product.length, news.length); i++) {
+    for (let i = 0; i < Math.max(product.length, blog.length); i++) {
       if (product[i]) depth.set(product[i], rank++);
-      if (news[i]) depth.set(news[i], rank++);
+      if (blog[i]) depth.set(blog[i], rank++);
     }
   }
   ranked.sort((a, b) => scopes.indexOf(a.scope) - scopes.indexOf(b.scope)

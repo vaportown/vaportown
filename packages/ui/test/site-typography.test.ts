@@ -64,9 +64,9 @@ function checkFoundation(css: string, path: string): string[] {
 
 // spec[verify ui.design.site-and-app]
 test("the Music, spaces, and npc styles share the foundation palette, spacing, and typefaces", () => {
-  // News and the account pages use the sheet of apps/site instead.
+  // The account pages use the sheet of apps/site instead.
   const paths = files("apps/web/**/*.css", "packages/*/src/**/*.css")
-    .filter(path => !/^apps\/web\/src\/styles\/(app|news)\.css$/.test(path));
+    .filter(path => !/^apps\/web\/src\/styles\/app\.css$/.test(path));
   assert.ok(paths.includes(sharedSheet));
   const published = new Set<string>();
   sheet.walkRules(":root", rule => { rule.walkDecls(decl => { published.add(decl.prop); }); });
@@ -120,7 +120,7 @@ test("the Music score and its fallback textarea both use code type", () => {
 });
 
 test("every HTML entry loads the shared foundation and all local faces resolve", () => {
-  // shell.html is the frame of News and the account pages, which load /site.css.
+  // shell.html is the frame for the account pages, which load /site.css.
   const documents = files("apps/web/**/*.html").filter(path => path !== "apps/web/shell.html");
   assert.ok(documents.includes("apps/web/music/landing.html"));
   for (const path of documents) {
