@@ -215,7 +215,9 @@ const journeys = {
     await page.locator('.tour [href="#request"]').click();
     await stage.getByText("Needs you · 4", { exact: true }).waitFor();
     assert.equal(await stage.getAttribute("id"), "request");
-    assert.equal(await page.locator(".tour a[aria-current]").getAttribute("href"), "#request");
+    // CSS switches the visible step before the hashchange handler updates the links.
+    await page.locator('.tour a[href="#request"][aria-current="location"]').waitFor();
+    assert.equal(await page.locator(".tour a[aria-current]").count(), 1);
     assert.equal(await stage.locator(".system b").textContent(), "4");
     assert.ok((await stage.locator(".small:visible").textContent()).includes("Allow once"));
     await windowView.press("Space");

@@ -13,10 +13,10 @@
 //   facts        optional list of schema.org objects that tell search engines what the page is
 //   listed       false keeps the page out of the site map and asks search engines to skip it
 //
-// The Worker's own pages, News and the pages behind a sign-in, use the same frame and may add:
+// Blog posts and the pages behind a sign-in use the same frame and may add:
 //
 //   tab          the whole tab title, where ' · Vapor' would be wrong
-//   type         what a shared link says the page is: 'article' for a News story
+//   type         what a shared link says the page is: 'article' for a blog post
 //   image        the address of the picture in a shared link, 1200 by 630 pixels
 //   imageAlt     what that picture shows
 //   more         HTML at the end of the head
