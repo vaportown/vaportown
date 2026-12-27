@@ -77,8 +77,8 @@ Vapor doesn’t upload project files, reservations, writer names, or session his
 
 A saved copy stays in your account until you replace or delete it, even after your subscription ends. Deletion clears the board’s contents and keeps its identifier to prevent a delayed upload from bringing it back. Deleting your account removes those identifiers too. Copies you downloaded stay on your devices.
 
-## Earlier apps and vapor.town accounts {#account}
+## Apps and vapor.town accounts {#account}
 
-The Mac app, the iPhone test build, sync, and the relay work until they are switched off. The Mac app follows the setting above, and the iPhone build asks first. The relay carries status and usage, and prompts and titles only if you turned that on. Sync stores the records you approved.
+The Mac app follows your [telemetry setting](#telemetry). The iPhone test build asks before sending reports. If you use the relay, it carries status and usage. It carries prompts and titles only if you allow it. Sync stores the records you approve.
 
 <span id="retention"></span>An account holds your email address, passkeys, devices, and plan. vapor.town reports sign-ins, new devices, and plan changes to PostHog with your account ID, whatever your setting. [Deleting it](/account) ends a paid plan without a refund, and removes your devices and synced data. Stripe keeps payment records.

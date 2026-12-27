@@ -6,7 +6,7 @@ Compare gh run watch, Claude Code /loop, the Monitor tool, cloud schedules, Chat
 
 Suppose a coding agent starts a 20-minute CI workflow or waits on an external review. You want the session to wake up when the work finishes without spending model tokens on empty polls or losing the watch at a usage limit.
 
-To keep a watch alive across logins or clients, move the clock out of the coding client into a local daemon. [Vapor](/) runs Claude Code, Codex, Antigravity, and OpenCode inside [Rex](https://www.superlogical.com/rex). In [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), its local service (`vapord`) tracks each watch by `VAPOR_SESSION_ID` and wakes whichever client runs the session next.
+To keep a watch alive across logins or clients, move the clock out of the coding client into a local daemon. [Vapor](/) runs Claude Code, Codex, Antigravity, and OpenCode inside [Rex](https://www.superlogical.com/rex). Vapor’s local service (`vapord`) tracks each watch by `VAPOR_SESSION_ID` and wakes whichever client runs the session next.
 
 Before adding another daemon, check what the tools you already have can and cannot do.
 
@@ -14,7 +14,7 @@ Before adding another daemon, check what the tools you already have can and cann
 
 Hold one workflow fixed across every option. You pushed a release tag, a GitHub Actions workflow is running, and you want your active session to verify the assets when it finishes. For a second case without a GitHub run ID, suppose you check an external review page every 10 minutes until its status changes.
 
-Vendor details below come from official documentation checked on December 27, 2026. The `vapor monitor` commands were tested locally on Vapor 0.8.13.
+Vendor details below come from official documentation checked on December 27, 2026. We tested the `vapor monitor` commands locally with [this build of Vapor](https://github.com/vaportown/vapor/releases/tag/v0.8.13).
 
 | Approach | Idle calls | Wakes next client |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ gh run watch 52040951746 --repo vaportown/vapor --exit-status
 
 ## Keep the watch in a local daemon {#keep-the-watch-outside-the-client}
 
-In [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), `vapor monitor` moves the timer and GitHub poller into `vapord`, Vapor’s local background service. `vapord` stores each monitor in SQLite under `VAPOR_SESSION_ID`. That ID stays unchanged across login switches and cross-client handoffs.
+The `vapor monitor` command moves the timer and GitHub poller into `vapord`, Vapor’s local background service. `vapord` stores each monitor in SQLite under `VAPOR_SESSION_ID`. That ID stays unchanged across login switches and cross-client handoffs.
 
 ### Watch a GitHub Actions run with zero idle tokens
 

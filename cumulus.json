@@ -2743,7 +2743,7 @@
           {
             "path": "tests/site.test.mjs",
             "range": {
-              "start": "test('the mission example leads to the Vapor 0.8.13 check commands and unread result check', () => {",
+              "start": "test('the mission example leads to the Field commands and unread result check', () => {",
               "end": "assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));"
             }
           }
@@ -2811,8 +2811,10 @@
         "the second reservation for that path fails",
         "A second reservation on the file fails",
         "what the last agent decided",
-        "Vapor Field 0.8.13",
-        "Vapor 0.8.13 includes",
+        "look up a project check with",
+        "Or download Vapor Field",
+        "Vapor includes `vapor field`",
+        "Vapor includes vapor field",
         "vapor-field-v0.8.13-",
         "brew install vaportown/tap/vapor-field",
         "vapor-field ask",
@@ -2931,7 +2933,7 @@
         "A message waiting for the next turn",
         "A new answer means the original has made progress",
         "Vapor compares the same stretch again",
-        "Vapor 0.8.7 reads at most 4 MiB",
+        "Vapor reads at most 4 MiB",
         "Vapor also records"
       ],
       "terms": [

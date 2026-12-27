@@ -20,7 +20,7 @@ Included with the full Vapor download. [Windows and standalone](#standalone)
 vapor trail --version
 ```
 
-[Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13) prints `vapor-trail 0.6.17`. The Homebrew formula for Vapor omits Trail. If the command can’t find it, use the [full installer](/docs#install) or [install Trail separately](#standalone).
+Look for `vapor-trail` followed by the version number. The Homebrew formula for Vapor omits Trail. If the command can’t find it, use the [full installer](/docs#install) or [install Trail separately](#standalone).
 
 ### Ask your agent
 

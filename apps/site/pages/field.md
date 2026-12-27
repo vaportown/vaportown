@@ -14,7 +14,7 @@ Included in Vapor. [Field guide](/docs/field) · [Standalone download](#install)
 
 ## Check a file in Vapor {#vapor}
 
-Vapor 0.8.13 includes `vapor field`. If the command is missing, [update Vapor](/docs#update). In a [Vapor session](/docs#sessions), ask your agent to look up a file before editing it.
+Vapor includes `vapor field`. If the command is missing, [update Vapor](/docs#update). In a [Vapor session](/docs#sessions), ask your agent to look up a file before editing it.
 
 ```text prompt
 Check whether anyone reserved src/upload.rs. In a Vapor session, run vapor field find --file src/upload.rs. Otherwise, show me how to start a session using https://vapor.town/docs#install. Leave files and board entries unchanged.
@@ -36,7 +36,7 @@ The name `vapor board` works too. Vapor uses the session’s identity. Standalon
 
 A manager said “done.” A worker then reported a failed release check. If the mission had stopped at “done,” the failure would have gone unread.
 
-In the [sample board](#field-sample), search for `mission.stop`. The decision gives the next agent the rule. The note links to the [test that explains it](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L582-L622). The records are examples based on Vapor 0.8.13.
+In the [sample board](#field-sample), search for `mission.stop`. The decision gives the next agent the rule. The note links to the [test that explains it](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L582-L622).
 
 [Recreate the handoff locally](/docs/field#handoff) to see the earlier decision, who replaced it, and what the next agent reads.
 
@@ -111,7 +111,7 @@ vapor-field --as ada done 2
 
 What if the first upload finishes while Ada waits for the lock? Retrying would send a second copy. The [upload example](https://github.com/vaportown/vapor/tree/main/scripts/field-lab#compare-two-upload-attempts) runs the same tests on two commits. One test catches the duplicate. The other makes sure a missing upload gets one retry.
 
-In Vapor Field 0.8.13 or later, look up a project check from the root of the Vapor repository.
+From the root of the Vapor repository, look up a project check with [standalone Field](#install).
 
 ```sh
 vapor-field checks mission.worker.wait
@@ -152,7 +152,7 @@ For a board on its own, use the [Homebrew formula](https://github.com/vaportown/
 brew install vaportown/tap/vapor-field
 ```
 
-Or download **Vapor Field 0.8.13** for your computer.
+Or download Vapor Field for your computer.
 
 - [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-apple-darwin.tar.gz)
 - [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-musl.tar.gz)
@@ -161,7 +161,7 @@ Or download **Vapor Field 0.8.13** for your computer.
 
 [Verify the download](https://github.com/vaportown/vapor/blob/v0.8.13/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.13/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
 
-In a terminal outside Vapor, check that the version reads `vapor-field 0.8.13`.
+In a terminal outside Vapor, check that the version matches the archive name.
 
 ```sh
 vapor-field --version
