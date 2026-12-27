@@ -14,7 +14,7 @@ This is the question behind [Vapor missions](/docs#missions). A mission gives a 
 
 A GitHub Actions run has a machine-readable status. If all you need is the result in your current conversation, [set a session monitor](/docs#monitors). If you’ll close that conversation and want someone to investigate a failure, give the run to a mission.
 
-Try a preview with [the terminal release](https://github.com/vaportown/vapor/releases/tag/v0.8.17). The run number is an example. The preview prints the plan locally without looking up the run or starting work.
+Try a preview with [the terminal release](https://github.com/vaportown/vapor/releases/tag/v0.8.17). The run ID is an example. The preview prints the plan locally without looking up the run or starting work.
 
 ```sh
 vapor mission create "Check the current commit before repairing the upload test. Work on a branch. Leave merging to me." \
@@ -30,7 +30,7 @@ One run covers one revision. To keep checking for five days, choose a recurring 
 - **Fetch new evidence.** Use `--every 2h` for a worker that needs to fetch the latest test results on each pass. If a script already knows how to detect a failure and what to do, a scheduled script may be enough.
 - **Interpret evidence you have.** Use `--every 2h --judge` to have the manager read available evidence at low effort and decide whether to assign work. A quiet check costs a model turn. It can’t discover a new failure hidden on a server nobody queried.
 
-[Gas City orders](https://github.com/gastownhall/gascity/blob/main/docs/tutorials/07-orders.md) make it possible to inspect why an order is waiting, down to the time left on a cooldown. We wanted that question to have an answer here too. Inspect `progress.wake.reason` and `progress.look_at` in [the mission details](/docs#mission-wake) before assuming a quiet mission is stuck.
+[Gas City orders](https://github.com/gastownhall/gascity/blob/main/docs/tutorials/07-orders.md) make it possible to inspect why an order is waiting, down to the time left on a cooldown. We wanted that question to have an answer here too. Inspect `progress.wake.reason` and `check_at` in [the mission details](/docs#mission-wake) before assuming a quiet mission is stuck.
 
 ## How many checks did the laptop miss? {#overlap}
 
@@ -40,11 +40,11 @@ Suppose the laptop sleeps through three intervals. Do you need three repairs on 
 
 ## A worker disappeared after a push {#recover}
 
-Three design references helped us separate the decisions a manager has to make here.
+When we designed missions, we looked at how other systems handle repeated attempts and supervision. Here’s how those ideas apply to the missing worker.
 
 [Geoffrey Huntley’s Ralph loop](https://ghuntley.com/ralph/) offers a small starting point. Run another attempt with instructions and look at what it leaves on disk. For the upload failure, give the next attempt a test that rejects a duplicate file. An agent that can see the failing assertion has something more useful than “try harder.”
 
-[OpenAI Symphony](https://github.com/openai/symphony/blob/main/SPEC.md) checks for more work even after a worker exits normally. That distinction matters when a push succeeds. A worker can finish its assignment while the new commit is waiting for CI. The manager needs to keep following the result.
+For comparison, the [OpenAI Symphony specification](https://github.com/openai/symphony/blob/main/SPEC.md) calls for a check for more work even after a worker exits normally. That distinction matters when a push succeeds. A worker can finish its assignment while the new commit is waiting for CI. The manager needs to keep following the result.
 
 [Erlang/OTP supervisors](https://www.erlang.org/doc/system/sup_princ.html) give us a question about repeated failures. Should we restart this worker in isolation, or are several workers failing for the same reason? If all of them lost access to GitHub, sending three more agents to push won’t help.
 

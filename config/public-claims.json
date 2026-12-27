@@ -225,5 +225,14 @@
     "blog/watch-ci-and-schedules-across-usage-limits.html",
     "blog/watch-ci-and-schedules-across-usage-limits.md",
     "llms-full.txt"
+  ],
+  "site.mission-plans": [
+    "index.html",
+    "index.md",
+    "docs.html",
+    "docs.md",
+    "blog/long-running-coding-agents.html",
+    "blog/long-running-coding-agents.md",
+    "llms-full.txt"
   ]
 }

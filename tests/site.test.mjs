@@ -313,6 +313,8 @@ test('the home page and mission guide lead to the same previews and report behav
         assert.match(copy, /omit the fuel settings/);
         assert.match(copy, /report requires no reply/);
         assert.match(copy, /progress\.wake\.reason/);
+        assert.match(copy, /check_at/);
+        assert.match(copy, /progress\.worker_retries/);
       }
     }
   }
