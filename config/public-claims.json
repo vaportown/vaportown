@@ -258,6 +258,8 @@
     "blog/watch-ci-and-schedules-across-usage-limits.md",
     "blog/long-running-coding-agents.html",
     "blog/long-running-coding-agents.md",
+    "blog/github-actions-rerun-attempts.html",
+    "blog/github-actions-rerun-attempts.md",
     "llms-full.txt"
   ],
   "site.changelog": [

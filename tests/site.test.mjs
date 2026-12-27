@@ -188,6 +188,7 @@ test('the guides lead to the corresponding experiments in HTML and downloadable 
     ['docs/git-worktrees-for-coding-agents', 'git-worktree-prune-agent-cleanup'],
     ['docs/vapor-browser', 'browser-profiles-for-coding-agents'],
     ['docs', 'github-merge-queue-after-a-push'],
+    ['docs', 'github-actions-rerun-attempts'],
     ['docs', 'git-worktree-prune-agent-cleanup'],
   ]) {
     const path = '/blog/' + slug;
@@ -502,6 +503,43 @@ test('the home page and mission guide lead to the same previews and report behav
     assert.match(edition, /replay the check outside the agent session/);
     assert.match(edition, /--notify-only/);
     assert.match(edition, /"notify_only": false/);
+  }
+});
+
+test('a named wait identifies an attempt and keeps the result separate from the wake in both editions', async () => {
+  const rerun = '/blog/github-actions-rerun-attempts';
+  const watches = '/docs#mission-watches';
+  assert.ok((await readFile(join(source, '../../README.md'), 'utf8')).includes(SITE + watches));
+  for (const [route, fileName] of [
+    ['/', 'index.md'],
+    ['/blog/long-running-coding-agents', 'blog/long-running-coding-agents.md'],
+    [rerun, rerun.slice(1) + '.md'],
+  ]) {
+    assert.ok(html.get(route).includes('href="' + watches + '"'), route);
+    assert.ok((await file(fileName)).includes(SITE + watches), fileName);
+  }
+  assert.ok(html.get('/docs').includes('id="mission-watches"'));
+  const release = 'https://github.com/vaportown/vapor/releases/tag/v0.8.18';
+  for (const route of ['/docs', rerun, '/blog/long-running-coding-agents']) {
+    assert.ok(html.get(route).includes('href="' + release + '"'), route);
+    assert.ok((await file(route.slice(1) + '.md')).includes(release), route);
+  }
+  for (const copy of [text(html.get('/docs')), await file('docs.md')]) {
+    assert.ok(copy.includes("--wait 'build=github_run:sample/api#42@2'"));
+    assert.ok(copy.includes("--watch 'publish=signal'"));
+    assert.ok(copy.includes("--any build@3 --after 30m"));
+    assert.ok(copy.includes('--source room=capacity'));
+    assert.ok(copy.includes('--all room'));
+    assert.ok(copy.includes('/attempts/2'));
+    assert.match(copy, /progress\.watches/);
+    assert.match(copy, /--for 5d --preview/);
+  }
+  for (const copy of [text(html.get(rerun)), await file(rerun.slice(1) + '.md')]) {
+    assert.match(copy, /run=52083833013/);
+    assert.match(copy, /--attempt "\$n"/);
+    assert.match(copy, /5567cb79\s+1\s+failure/);
+    assert.match(copy, /5567cb79\s+2\s+success/);
+    assert.match(copy, /github_run:sample\/api#42@2/);
   }
 });
 

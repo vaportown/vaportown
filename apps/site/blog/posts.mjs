@@ -8,6 +8,7 @@ const dec26 = '2026-12-26';
 const dec27 = '2026-12-27';
 export const posts = [
   essay('rex-and-the-layer-above-the-harness', '2026-12-06', dec26),
+  essay('github-actions-rerun-attempts', dec27),
   essay('long-running-coding-agents', dec27),
   // spec[ref session.switch.same-session]
   essay('watch-ci-and-schedules-across-usage-limits', dec27),

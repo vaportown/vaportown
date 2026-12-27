@@ -233,6 +233,8 @@ For a single GitHub Actions run, sign in to the GitHub CLI (`gh`). Replace `vapo
 vapor monitor add --github-run vaportown/vapor#52040951746 "Report any failed job."
 ```
 
+To follow one [GitHub Actions rerun](/blog/github-actions-rerun-attempts), use the CLI and service from the [0.8.18 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.18). Give the monitor a target such as `sample/api#42@2` or a run URL ending in `/attempts/2`. Both select attempt 2. Without the attempt number, the monitor follows the latest attempt.
+
 `vapord` polls GitHub through `gh api` every minute by default and spends zero model tokens while waiting. Pass `--every` for a shorter interval down to 30 seconds. If you want the result after this conversation ends, use a [mission with a GitHub trigger](#mission-wake).
 
 `vapor monitor` stores each watch in the local service under `VAPOR_SESSION_ID` and wakes whichever login or client runs the session next. Starting a fresh conversation with `/new` or `/clear` cancels active monitors from the earlier conversation.
@@ -336,7 +338,7 @@ Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts 
 
 Suppose you want a report when a beta review changes, even after you close the original conversation. A [monitor](#monitors) would end with that session. Give the review to a mission.
 
-Use the CLI and matching service from the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17). In the project folder, run `vapor mission list` to check for the same work. Preview the plan without starting a mission.
+Use the CLI and matching service from the [0.8.18 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.18). In the project folder, run `vapor mission list` to check for the same work. Preview the plan without starting a mission.
 
 In this example, the project provides a read-only command that returns the review status of build 42. Substitute your command and build number.
 
@@ -370,11 +372,51 @@ To see why a mission is waiting, run `vapor mission show ID --json` with its ID.
 
 The manager uses the brief to resolve routine questions. When a worker fails, the manager can check what finished, change the assignment, or continue independent work. If an action needs permission you haven’t given, or a sign-in needs your help, expect a question. A past answer records your decision for that situation.
 
+### Wait for a rerun while other work continues {#mission-watches}
+
+Suppose you need a second build before you can try an installer. You can review the release notes while it runs. With the CLI and service from the [0.8.18 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.18), preview two ways to wake the manager in one mission.
+
+```sh
+vapor mission create "Review the notes on schedule. Test the installer only after the build passes. Check the upload when notified. Never publish." \
+  --wait 'build=github_run:sample/api#42@2' \
+  --watch 'publish=signal' \
+  --every 2h --for 5d --preview
+```
+
+- **Wait once.** The name `build` points to GitHub Actions run 42, attempt 2. [The first attempt can fail and the second pass](/blog/github-actions-rerun-attempts) on the same commit. Either conclusion wakes the manager. A pending wait keeps the manager from marking the mission done. Other work can continue.
+- **Watch for changes.** The name `publish` lets you signal each new upload. The watch stays active after the first signal. A signal tells the manager to check the upload. It grants no permission to publish.
+
+Look for both names under `launch.plan.watches`. The worker schedule lets the review proceed while the build runs. Remove `--every 2h` to wait for an event before the first automatic review. Replace the sample repository and run ID, check access to the run, and remove `--preview` to start.
+
+Use the mission’s ID in place of `ID`. Send this signal after the first upload. If you lose the reply, retry with the same key. Use a new key for each upload. Vapor remembers the last 128 keys per source.
+
+```sh
+vapor mission signal publish --mission ID --key upload-1
+vapor mission show ID --json
+```
+
+Inspect `progress.watches` for the active rules and the manager’s objectives. A completed wait leaves the list of rules. Check the mission log for the result. If the upload reply was lost, the manager can record what it knows and what to verify next. An open objective keeps the mission from finishing.
+
+The manager can set a new wait using a source you named, change what it watches, or cancel a rule. Suppose someone starts attempt 3 of the same run. Reuse the name `build` to replace the earlier wait. The manager gets the result or a wake in 30 minutes, whichever comes first.
+
+```sh
+vapor mission wait build --mission ID \
+  --any build@3 --after 30m
+```
+
+For a long install test, add `--source room=capacity` when creating the mission. This makes spare capacity available as a condition without adding a rule. Include `--all room` in the wait above to require both a result and a login with room. If the timer wins, check both conditions before starting the test.
+
+For a local check, replace the two rules in the preview with `--watch files=file:results.json` to watch the contents of one file. To follow visible names directly inside a folder, use `--watch inputs=directory:inputs`. The first reading sets a baseline. Changing a file in place leaves its name unchanged.
+
+The [mission manual](https://github.com/vaportown/vapor/blob/v0.8.18/docs/missions.md#combine-evidence-and-set-time-bounds) shows how to wait for spare capacity, check an HTTPS response, and detect a missed heartbeat.
+
 ### Review a mission edit {#mission-edits}
 
-An agent in a session outside the mission can propose a new title, brief, schedule, or worker count. Read the changed lines in **Needs you**. **Allow once** accepts that edit. **Reject** leaves the mission as it was.
+An agent in a session outside the mission can propose changes to the title, brief, schedule, worker count, or auto-stop settings. Read the changed lines in **Needs you**. **Allow once** accepts that edit. **Reject** leaves the mission as it was.
 
 ### Choose when to stop {#mission-stop}
+
+Use `--maintain` for an ongoing goal such as keeping the upload test healthy. Choose `--until-done` for a single repair. The CLI rejects combining the two.
 
 Use `--for 5d` to pause new assignments after five days and report the latest status, remaining workers, and required checks. Running turns can finish. This report requires no reply and can include unfinished work. Add `--until-done` if the mission can finish early.
 
@@ -417,7 +459,7 @@ The allowance starts at 500 fuel. Near that target, the manager can add up to 50
 
 Vapor can delay a start by up to six hours if today’s pace would exceed the allowance or logins have little room. A spent allowance, missing usage data, or an unavailable login can keep work waiting longer. The limit controls new assignments. A running turn can take the total over it.
 
-For a health check that should run whenever a login has room, omit the fuel settings. See the [mission manual](https://github.com/vaportown/vapor/blob/v0.8.17/docs/missions.md#choose-what-wakes-the-mission) to change a plan or replace an expired window.
+For a health check that should run whenever a login has room, omit the fuel settings. See the [mission manual](https://github.com/vaportown/vapor/blob/v0.8.18/docs/missions.md#choose-what-wakes-the-mission) to change a plan or replace an expired window.
 
 ## Usage {#usage}
 

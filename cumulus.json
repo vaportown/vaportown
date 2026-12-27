@@ -3492,7 +3492,7 @@
       "review": "Compare the home page, Docs #monitors, and the two essays against released Vapor 0.8.13 (crates/vapor-core/src/monitors.rs and crates/vapord/src/monitors.rs). Confirm that a login switch keeps the monitor and closing the session ends it. Check separate commands, polling and lifetime formulas, the 120-second grace period, and matching HTML and Markdown editions."
     },
     "site.mission-plans": {
-      "statement": "Vapor previews a mission without starting it. The mission can continue after the original session ends. Choose one wake source, either a schedule for a worker or manager check, or a single GitHub Actions run. A scheduled worker’s result can wait for the next manager review. The mission can pause to report without a reply. Weekly allowance increases need a fresh result, another assignment, and complete pricing. They stay inside the chosen limit.",
+      "statement": "Vapor previews a mission without starting it. The mission can continue after the original session ends. A scheduled worker’s result can wait for the next manager review. A schedule can run a worker or a manager check while a wait is pending. A session outside a mission can request approval for a change to auto-stop. A GitHub run can wake a manager or send a notification. Named waits and recurring watches can follow separate sources, including a particular attempt of the same run. Pending waits and open objectives prevent completion. The mission can pause to report without a reply. Weekly allowance increases need a fresh result, another assignment, and complete pricing. They stay inside the chosen limit.",
       "maxAgeDays": 90,
       "sources": [
         {
@@ -3514,6 +3514,22 @@
         },
         {
           "repository": "vapor-missions",
+          "path": "crates/vapor-proto/src/missions.rs",
+          "range": {
+            "start": "pub fn quiet_start(&self) -> bool {",
+            "end": "pub fn turns(&self, count: u64) -> TurnCount {"
+          }
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-store/src/missions/proposal.rs",
+          "range": {
+            "start": "fn preview(conn: &SqliteConn, m: &MissionRecord, edit: &Edit) -> Result<String, String> {",
+            "end": "fn permission("
+          }
+        },
+        {
+          "repository": "vapor-missions",
           "path": "crates/vapord/src/home/missions.rs",
           "range": {
             "start": "progress: Some(serde_json::json!({",
@@ -3523,6 +3539,50 @@
         {
           "repository": "vapor-missions",
           "path": "crates/vapor-core/src/missions/wake.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor/src/mission/watch.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor/src/monitor_cli.rs",
+          "range": {
+            "start": "Use owner/repo#42@2 or a run URL ending in /attempts/2 to follow only the",
+            "end": "second attempt. Without an attempt number, Vapor follows the latest attempt."
+          }
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-core/src/monitors.rs",
+          "range": {
+            "start": "fn github_target(",
+            "end": "pub fn sanitize_token(raw: &str, max_chars: usize) -> String {"
+          }
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-proto/src/watches.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-core/src/missions/watches.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapord/src/missions/observe/github.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapord/src/missions/observe/local.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "docs/missions.md",
+          "range": {
+            "start": "### Combine evidence and set time bounds",
+            "end": "### Get a report after five days"
+          }
         },
         {
           "repository": "vapor-missions",
@@ -3548,7 +3608,7 @@
           "path": "tests/site.test.mjs",
           "range": {
             "start": "test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {",
-            "end": "assert.match(edition, /--notify-only/);"
+            "end": "assert.match(copy, /5567cb79\\s+2\\s+success/);"
           }
         }
       ],
@@ -3567,16 +3627,47 @@
         "This report requires no reply",
         "--github-run sample/api#42 --preview",
         "A quiet check costs a model turn",
-        "Vapor pauses new assignments and posts a report"
+        "Vapor pauses new assignments and posts a report",
+        "wait for a GitHub Actions rerun",
+        "Both select attempt 2",
+        "the monitor follows the latest attempt",
+        "the run URL ending in",
+        "Look for both names under",
+        "publish=signal",
+        "The worker schedule lets the review proceed",
+        "a worker can review the notes on schedule",
+        "An agent in a session outside the mission can propose",
+        "A completed wait leaves the list of rules",
+        "This makes spare capacity available as a condition",
+        "If you lose the reply, retry with the same key",
+        "A pending wait keeps the manager",
+        "The watch stays active after the first signal",
+        "The manager can set a new wait",
+        "vapor mission wait build",
+        "The CLI rejects combining the two",
+        "whichever comes first",
+        "The first reading sets a baseline",
+        "The manager can’t mark the mission done",
+        "The manager can ask to hear about attempt 3",
+        "The service recorded the failure and removed the one-time wait",
+        "After one minute, the log showed a timeout",
+        "It can wait for the second attempt",
+        "It can choose another attempt of a run",
+        "That objective stays open even if the worker has stopped"
       ],
       "terms": [
         "--preview",
         "--notify-only",
         "--target",
         "--judge-model",
-        "mission wake"
+        "mission wake",
+        "progress.watches",
+        "github_run:sample/api#42@2",
+        "/attempts/2",
+        "--any build@3",
+        "--maintain"
       ],
-      "review": "Check the preview, wake source, pause report, and pacing examples against the released CLI and service. Confirm the original conversation can close, a scheduled worker can fetch a fresh status, and its result can wait for the next manager review. Confirm that reports can be incomplete and a scheduled judgment sees available evidence. Compare the homepage, documentation, and both essays in HTML and Markdown."
+      "review": "Check the preview, wake sources, pause report, and pacing against the released CLI and service. Check the schedule during a wait and the review of auto-stop changes. Confirm the original conversation can close, a scheduled worker can fetch a fresh status, and its result can wait for the next manager review. Confirm the scope of named sources, the attempt and conclusion, signal retries, the local baseline, what keeps a mission open, and when the timer wakes the manager. Verify that reports can be incomplete and a scheduled judgment sees available evidence. Compare the homepage, README, guide, and essays in HTML and Markdown."
     },
     "site.changelog": {
       "statement": "Each changelog entry names a published product version and UTC release date. The index and single page agree on the summary, scope, and release link. The Markdown copies and RSS feed point to the same release page.",

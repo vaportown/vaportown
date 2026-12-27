@@ -224,8 +224,8 @@
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Ran the guide and article previews in a disposable folder with Vapor 0.8.17 (5567cb796). Verified the six-hour interval, explicit first check, six-day report, judgment, fuel plan, GitHub notification option, and rejection of mixed triggers. The sample status command succeeded for pending and approved. Reviewed schedule and wakes in missions.rs for the later manager review. Compared HTML, Markdown, and agent text.",
-    "fingerprint": "4a3898c5be8753b0060ef67e4623f58b6b670c4751244df267d301bf342c854b"
+    "evidence": "Compared Vapor source 7719cc74b0f34972f4d0817549684ceea8b5bedb with the home page, README, guide, and both essays. The 0.8.18 development CLI previewed named waits, a signal, capacity, the two-hour schedule, a five-day report, and pacing. It rejected conflicting goals. In a temporary service, simulated attempt 2 failed and retired its wait, the upload watch survived a restart and ignored a retry, and a later attempt succeeded. With no available login, the combined rule waited for its one-minute timeout. A file edit changed the content reading alone. Checked scope, completion, timer, and retry rules in the mission reducer and verified session monitor attempt parsing. Confirmed that searching for --until-done and --maintain reaches the stopping instructions, while --wait and --watch lead to named watches.",
+    "fingerprint": "517f828cf88bdfa90f04c6f5c9d8dcba79fffc2c864daaa870a28771682957a5"
   },
   "site.session-monitors": {
     "assessment": "supported",
