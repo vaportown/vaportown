@@ -453,6 +453,7 @@ const journeys = {
       ["usage limit", "limits"], ["vapor msg", "agents"], ["--until-done", "mission-stop"],
       ["vapor monitor add", "monitors"], ["vapor mission create", "mission-wake"],
       ["--judge", "mission-wake"], ["--notify-only", "mission-wake"], ["--for", "mission-stop"],
+      ["--maintain", "mission-stop"], ["--wait", "mission-watches"], ["--watch", "mission-watches"],
     ]) {
       await input.fill(term);
       assert.equal(await page.locator("#sections a").first().getAttribute("href"), "#" + id, term);
