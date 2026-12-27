@@ -111,8 +111,6 @@ const download = `<div class="mac-install">
 </div>`;
 
 const styles = `
-.brand, nav a { min-height: 44px; }
-nav a { display: grid; place-items: center; min-width: 44px; }
 .open { margin-top: -76px; padding: 104px 0 30px; }
 .open h1 { font-size: clamp(30px, 4.6cqi, 60px); line-height: 1.06; margin-bottom: 14px; max-width: 21ch; }
 .open h1::after { content: ''; display: inline-block; margin-left: .18em; width: .46em; height: .8em; vertical-align: -.08em; background: var(--mark); }
@@ -222,17 +220,6 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
   .get code::before { content: none; }
 }
 @media (max-width: 760px) { .open { padding: 86px 0 12px; } }
-@media (max-width: 389px) {
-  .head { width: calc(100% - 24px); }
-  .head nav > a:last-child { padding-inline: 8px; }
-}
-@media (max-width: 359px) {
-  .brand { min-width: 44px; justify-content: center; }
-  .brand span { display: none; }
-}
-@media (max-width: 339px) {
-  .foot nav { column-gap: 12px; }
-}
 .tool-list { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
 .tool-list div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
 .tool-list div a { color: var(--soft); text-decoration: none; line-height: 1.45; }

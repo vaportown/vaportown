@@ -31,9 +31,12 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix
 @media (min-width: 1180px) { .page { width: min(1372px, 100% - 48px); } }
 nav { display: flex; flex-wrap: wrap; gap: 0 28px; color: var(--soft); }
 nav a { padding: 8px 0; text-decoration: none; } nav a:hover, nav a[aria-current] { color: var(--ink); }
-.head a, .foot a { display: inline-flex; align-items: center; min-height: 44px; }
+/* Center single labels in the bar. Links in a dropdown have their own layout. */
+.head nav > a, .foot nav > a, .tour > a, .pair nav > a {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px;
+}
 .head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; height: 76px; font-size: 15px; }
-.brand { display: flex; align-items: center; gap: 9px; font: 400 18px/1 var(--mono); letter-spacing: -.03em; text-decoration: none; } .brand svg { height: 21px; }
+.brand { display: flex; align-items: center; min-height: 44px; gap: 9px; font: 400 18px/1 var(--mono); letter-spacing: -.03em; text-decoration: none; } .brand svg { height: 21px; }
 .head nav { gap: clamp(18px, 2.5vw, 30px); align-items: center; }
 .head nav > a:last-child {
   padding: 0 19px; border-block: 5px solid transparent; border-radius: 22px;
@@ -84,11 +87,9 @@ pre .token.json .string { display: inline-block; max-width: 100%; vertical-align
 @media (max-width: 470px) {
   .head { font-size: 13px; }
   .head nav { gap: clamp(2px, 7vw - 20px, 13px); }
-  .head nav > a { min-width: 44px; justify-content: center; }
   .head nav > a:last-child { padding-inline: 12px; }
   .brand { font-size: 16px; gap: 6px; }
 }
-@media (max-width: 349px) { .head nav > a:last-child { padding-inline: 8px; } }
 @media (max-width: 620px) {
   .prose pre:has([data-copy]) { flex-wrap: wrap; gap: 4px; }
   .prose pre:has([data-copy]) code { flex-basis: 100%; }
@@ -96,10 +97,18 @@ pre .token.json .string { display: inline-block; max-width: 100%; vertical-align
 }
 
 .products summary { cursor: pointer; line-height: 44px; }
-.products div { position: absolute; top: 66px; right: min(6vw, 72px); width: min(336px, 100%); padding: 8px; max-height: calc(100dvh - 88px); overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--field); box-shadow: 0 10px 32px #1414131a; }
-.products a { display: block; padding: 10px 12px; border-radius: 9px; font-size: 14px; }
+/* With auto insets the panel starts directly below the summary. On phones it fits the header. */
+.products div {
+  position: absolute; margin-top: 6px; width: min(336px, 100%); padding: 8px;
+  max-height: calc(100dvh - 88px); overflow: auto;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--field); box-shadow: 0 10px 32px #1414131a;
+}
+.products a {
+  display: grid; justify-items: stretch; text-align: start; overflow-wrap: anywhere;
+  padding: 10px 12px; border-radius: 9px; font-size: 14px;
+}
 .products a:is(:hover, :focus-visible, [aria-current]) { background: var(--paper); }
-.product-name { display: block; font: 400 15px/1.6 var(--mono); color: var(--ink); }
+.product-name { font: 400 15px/1.6 var(--mono); color: var(--ink); }
 @media (max-width: 660px) {
   .head nav > a[href^=https], .head nav > a[href="/pricing"] { display: none; }
   .products div { right: 0; }
@@ -107,6 +116,8 @@ pre .token.json .string { display: inline-block; max-width: 100%; vertical-align
 @media (max-width: 480px) { .head nav > a[href="/blog"] { display: none; } }
 @media (max-width: 389px) {
   .head { width: calc(100% - 24px); }
+  .head nav > a:last-child { padding-inline: 8px; }
   .brand { min-width: 44px; justify-content: center; }
   .brand span { display: none; }
 }
+@media (max-width: 339px) { .foot nav { column-gap: 12px; } }
