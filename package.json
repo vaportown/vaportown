@@ -11,6 +11,7 @@
     "apps/*"
   ],
   "scripts": {
+    "test:mutations": "node scripts/mutations.mjs",
     "dev": "npm --workspace @vaportown/web run dev",
     "build": "npm --workspace @vaportown/web run build",
     "content:review": "node --import tsx scripts/content-review.mjs",
