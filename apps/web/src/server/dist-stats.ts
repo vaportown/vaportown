@@ -66,7 +66,7 @@ async function getJson(deps: DistDeps, url: string, optional: boolean, headers: 
   try {
     const response = await deps.fetch(url, {
       headers: { "user-agent": DIST_USER_AGENT, accept: "application/json", ...headers },
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(15_000),
     });
     if (response.status !== 200) {

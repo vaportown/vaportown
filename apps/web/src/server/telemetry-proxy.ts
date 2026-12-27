@@ -442,7 +442,7 @@ export async function sendToPostHog(
   try {
     const response = await fetchImpl(POSTHOG_BATCH_URL, {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(5000),
       headers: { "content-type": "application/json", "user-agent": "vapor.town telemetry proxy" },
       body: JSON.stringify({ api_key: token.trim(), historical_migration: false, batch: events }),

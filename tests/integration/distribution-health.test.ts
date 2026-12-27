@@ -123,7 +123,7 @@ it("keeps the kill switch local, retries network failures and never follows an u
     now: () => now,
     fetch: async (_url: string, init?: RequestInit) => {
       calls++;
-      assert.equal(init?.redirect, "error");
+      assert.equal(init?.redirect, "manual");
       assert.equal(new Headers(init.headers).get("x-vapor-confirm"), null);
       assert.doesNotMatch(JSON.stringify(init), /private|192\.0\.2\.1/);
       if (calls === 1) throw new Error("interrupted");
