@@ -3156,6 +3156,22 @@
       "expect": [],
       "kind": "document"
     },
+    "site.work-handoff-decision": {
+      "repository": "vapor-work",
+      "path": "crates/vapor-store/src/work.rs",
+      "before": "if decision(conn, &work.project, &dep.topic)? != Some(dep.number) {",
+      "after": "if decision(conn, &work.project, &dep.topic)?.is_none() {",
+      "expect": [
+        "site.work-handoff"
+      ]
+    },
+    "site.work-handoff-decision-control": {
+      "repository": "vapor-work",
+      "path": "crates/vapor-store/src/work.rs",
+      "before": "// A force merge can preserve a failed job. A merge receipt alone",
+      "after": "// A forced merge can preserve a failed job. A merge receipt alone",
+      "expect": []
+    },
     "site.work-handoff-transfer": {
       "path": "apps/site/pages/docs.md",
       "before": "A pending upload follows it.",
@@ -3195,6 +3211,12 @@
       "expect": [
         "site.hosted-update"
       ]
+    },
+    "site.hosted-update-merge-control": {
+      "path": "apps/web/src/routes/HostedField.tsx",
+      "before": "// Sign-in opens the same list. Leave out checkout parameters and board details.",
+      "after": "// Signing in opens the same list. Omit checkout parameters and board details.",
+      "expect": []
     },
     "site.monitors-min-interval": {
       "repository": "vapor-release",
