@@ -200,8 +200,8 @@
   "site.field-transfer": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Used the Field helper with a 0.8.17 source build in two disposable projects. Preview wrote nothing, apply restored one decision, and retry skipped it. The helper tests cover conflicts and interruptions. At 320 and 1280 pixels the browser recovered from a dropped response, downloaded the expected records, and honored cancel and confirm. D1 tests reject another owner and stale deletes. The source build lists work share, and the guide distinguishes the note from permission to act.",
-    "fingerprint": "7b51743b6ff19433cdf67116b49e19b41ebefb7c079b888270cd4d411e4c14f9"
+    "evidence": "Ran the Field helper with a 0.8.17 source build. Preview left the destination empty. Applying twice wrote one decision. At 320 and 1280 pixels the browser recovered from an interruption, removed the archive before caching the page, withheld it during a delayed sign-in check, and verified the owner again before exporting the expected JSON. Confirming deletion removed the board. D1 tests rejected stale deletes and other users. The guide scopes work share to builds that list it in help.",
+    "fingerprint": "4dfc022e2976b18393b629ba6f34387807ac11461614f62bf2b1def8ef1e1814"
   },
   "site.free-access": {
     "assessment": "supported",

@@ -650,18 +650,43 @@ const journeys = {
       await button("Recover Field boards").click();
       await button("Refresh boards").click();
       await button("Download board").waitFor();
+      // The previous owner’s data must disappear synchronously, even on a slow refresh.
+      const hold = Promise.withResolvers();
+      await page.route(origin + "/api/auth/session", async route => {
+        await hold.promise;
+        return route.fulfill({ json: { user: null } });
+      }, { times: 1 });
+      const checking = page.waitForRequest(origin + "/api/auth/session");
+      const hidden = await page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+        const concealed = !document.querySelector(".archive-row");
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+        return concealed;
+      });
+      try {
+        await checking;
+        assert.ok(hidden, "The archive is removed before a page enters history");
+        assert.equal(await button("Download board").count(), 0);
+        assert.equal(await page.getByText(board.name, { exact: true }).count(), 0);
+      } finally {
+        hold.resolve();
+      }
+      await page.getByLabel("Your email address").waitFor();
+      await page.reload();
+      await button("Recover Field boards").click();
+      await button("Download board").waitFor();
       await capture("recover");
       const downloaded = page.waitForEvent("download");
       await button("Download board").click();
       assert.deepEqual(JSON.parse(await readFile(await (await downloaded).path(), "utf8")), { entries: board.entries, more: false });
       await button("Delete board…").click();
       await button("Cancel").click();
-      assert.deepEqual(calls, ["GET", "GET"]);
+      assert.deepEqual(calls, ["GET", "GET", "GET", "GET"]);
       await button("Delete board…").click();
       await capture("confirm");
       await button("Delete board").click();
       await page.getByText("No saved boards.").waitFor();
-      assert.deepEqual(calls, ["GET", "GET", "DELETE"]);
+      assert.deepEqual(calls, ["GET", "GET", "GET", "GET", "DELETE"]);
       await page.context().close();
     }
   },

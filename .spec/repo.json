@@ -36,6 +36,7 @@
     {"name": "account", "path": "apps/web/src/server/billing-store.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/server/stripe.ts", "reason": "the vapor.town account and the Stripe account, senses the glossary keeps"},
     {"name": "account", "path": "apps/web/src/server/memory-auth-store.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
+    {"name": "account", "path": "cumulus.json", "reason": "The source selector for archive privacy cites the filename AccountPage.tsx for the vapor.town sign-in page. scripts/content-pins.mjs checks the review prose."},
     {"name": "account", "path": "apps/web/src/routes/AccountPage.css", "reason": "Styles for the vapor.town account page, a sense the glossary keeps."},
     {"name": "account", "path": "apps/web/src/routes/AccountPage.tsx", "reason": "the vapor.town account page, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/routes/AuthPage.tsx", "reason": "the vapor.town account, a sense the glossary keeps"},

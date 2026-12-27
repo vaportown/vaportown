@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { parseHostedBoards, type HostedBoard } from "@vaportown/contracts";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 function downloadBoard(board: HostedBoard) {
   const json = new Blob([JSON.stringify({ entries: board.entries, more: false })], { type: "application/json" });
@@ -13,19 +13,22 @@ function downloadBoard(board: HostedBoard) {
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
+type BoardSummary = Pick<HostedBoard, "id" | "version" | "name">;
+
 // spec[impl field.boards.local]
-// Load the contents only when the owner asks for an export.
+// Keep only titles and revisions between requests. Each download requires a live session.
 export function FieldArchive({ userId }: { userId: string }) {
-  const [boards, setBoards] = useState<readonly HostedBoard[]>([]);
+  const [boards, setBoards] = useState<readonly BoardSummary[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
   const [confirm, setConfirm] = useState<string>();
   const operation = useRef<AbortController | null>(null);
 
-  useEffect(() => () => operation.current?.abort(), []);
+  useLayoutEffect(() => () => operation.current?.abort(), []);
 
-  async function request(remove?: HostedBoard) {
+  async function request(action?: { kind: "download" | "delete"; board: BoardSummary }) {
+    const remove = action?.kind === "delete" ? action.board : undefined;
     operation.current?.abort();
     operation.current = new AbortController();
     const { signal } = operation.current;
@@ -47,7 +50,12 @@ export function FieldArchive({ userId }: { userId: string }) {
       else {
         const items = parseHostedBoards(result.boards);
         if (!items) throw new Error();
-        setBoards(items);
+        if (action?.kind === "download") {
+          const copy = items.find(item => item.id === action.board.id && item.version === action.board.version);
+          if (!copy) throw new Error();
+          downloadBoard(copy);
+        }
+        setBoards(items.map(({ id, name, version }) => ({ id, name, version })));
       }
     } catch {
       if (!signal.aborted) {
@@ -72,10 +80,10 @@ export function FieldArchive({ userId }: { userId: string }) {
         <p>Delete “{board.name}” from vapor.town? You can’t undo this. Local copies stay on your computer.</p>
         <div className="buttons">
           <button className="plain" onClick={() => setConfirm(undefined)}>Cancel</button>
-          <button onClick={() => void request(board)}>Delete board</button>
+          <button onClick={() => void request({ kind: "delete", board })}>Delete board</button>
         </div>
       </> : <div className="buttons">
-        <button className="plain" disabled={pending} onClick={() => downloadBoard(board)}>Download board</button>
+        <button className="plain" disabled={pending} onClick={() => void request({ kind: "download", board })}>Download board</button>
         <button className="text-button" disabled={pending} onClick={() => setConfirm(board.id)}>Delete board…</button>
       </div>}
     </div>)}

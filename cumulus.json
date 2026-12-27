@@ -3028,13 +3028,20 @@
           "path": "apps/web/src/routes/FieldArchive.tsx"
         },
         {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "range": {
+            "start": "const conceal = () => {",
+            "end": "}, [refresh]);"
+          }
+        },
+        {
           "path": "tests/integration/hosted-field-store.test.ts"
         },
         {
           "path": "scripts/site-journey.mjs",
           "range": {
             "start": "// spec[verify identity.free.no-sales] spec[verify field.boards.local]",
-            "end": "assert.deepEqual(calls, [\"GET\", \"GET\", \"DELETE\"]);"
+            "end": "assert.deepEqual(calls, [\"GET\", \"GET\", \"GET\", \"GET\", \"DELETE\"]);"
           }
         }
       ],

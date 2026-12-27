@@ -5,6 +5,7 @@ import { FieldArchive } from "./FieldArchive";
 import { IPHONE_BETA_API, isIPhoneBetaStatus } from "@vaportown/contracts";
 import "./AccountPage.css";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { refreshAnalyticsIdentity } from "../lib/analytics";
 import { consumeAuthReturn, rememberAuthReturn } from "../lib/auth-return";
 import { passkeysSupported, signInWithPasskey } from "../lib/passkey-client";
@@ -169,6 +170,8 @@ export function AccountPage() {
 
   const refresh = useCallback(async () => {
     reading.current?.abort();
+    setOptions(undefined);
+    if (document.hidden) return;
     reading.current = new AbortController();
     const { signal } = reading.current;
     const session = await read<Session>("/api/auth/session", signal);
@@ -182,7 +185,6 @@ export function AccountPage() {
       setSaid(undefined);
       setOptionsError("");
       setConfirm("");
-      setOptions(undefined);
       setDevices(undefined);
       setAskedAtMs(null);
     }
@@ -206,13 +208,26 @@ export function AccountPage() {
 
   useEffect(() => {
     void refresh();
-    // Refresh the sign-in when the browser restores a page from its cache.
-    const restored = (event: PageTransitionEvent) => { if (event.persisted) void refresh(); };
+    // Discard the archive before the browser can cache this page. Bring it
+    // back only after the current session and its owner have been verified.
+    const conceal = () => {
+      reading.current?.abort();
+      flushSync(() => setOptions(undefined));
+    };
+    const recheck = () => {
+      conceal();
+      if (!document.hidden) void refresh();
+    };
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) recheck(); };
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("pagehide", conceal);
     window.addEventListener("pageshow", restored);
-    window.addEventListener("focus", refresh);
+    window.addEventListener("focus", recheck);
     return () => {
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("pagehide", conceal);
       window.removeEventListener("pageshow", restored);
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener("focus", recheck);
       reading.current?.abort();
       portal.current?.abort();
     };
