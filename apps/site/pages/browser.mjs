@@ -30,36 +30,43 @@ const profileIcons = {
   work: 'M4 7h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM9 7V4h6v3M2 12q10 4 20 0M12 13v3',
 };
 const requestMark = `<i class="vb-signal">${symbol('M7 11V6a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12 5l-4-6c-1-2 1-3 2-2l2 2z')}</i>`;
+const message = (text, phase = '') => `<div class="vb-message${phase && ' vb-' + phase}"><span>${text}</span><small>Work</small></div>`;
 const demo = `<figure class="handoff" id="example" aria-label="How a Google Sheets handoff works">
   <div class="vapor-stage"><div class="vb-window" aria-hidden="true">
     <div class="vb-sidebar" aria-hidden="true">
-      <div class="vb-lights"><i></i><i></i><i></i></div>
-      <span class="vb-group">Profiles</span>
-      <span class="vb-personal">${symbol(profileIcons.personal)} Personal</span>
-      <span class="vb-design">${symbol(profileIcons.design)} Design</span>
-      <span class="vb-lab">${symbol(profileIcons.lab)} Lab</span>
-      <span class="vb-chosen">${symbol(profileIcons.work)} Work ${requestMark}</span>
-      <span class="vb-system">${symbol('m9 6 6 6-6 6')} System profiles</span>
+      <div class="vb-profiles">
+        <div class="vb-lights"><i></i><i></i><i></i></div>
+        <span class="vb-group">Profiles</span>
+        <span class="vb-personal">${symbol(profileIcons.personal)} Personal</span>
+        <span class="vb-design">${symbol(profileIcons.design)} Design</span>
+        <span class="vb-lab">${symbol(profileIcons.lab)} Lab</span>
+        <span class="vb-chosen">${symbol(profileIcons.work)} Work ${requestMark}</span>
+        <span class="vb-system">${symbol('m9 6 6 6-6 6')} System profiles</span>
+      </div>
       <div class="vb-bottom"><span>${symbol('M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2')} History</span>
       <span>${symbol('M4 8h16M4 16h16M10 5v6m5 2v6')} Settings</span></div>
     </div>
     <div class="vb-main">
-      <div class="vb-tabs"><span>${sheetMark} Google Sheets ${requestMark}</span>
-        ${symbol('m6 6 12 12M6 18 18 6')}${symbol('M5 12h14M12 5v14')}</div>
-      <div class="vb-url">https://docs.google.com/spreadsheets</div>
-      ${sheet}
+      <div class="vb-page">
+        <div class="vb-tabs"><span>${sheetMark} Google Sheets ${requestMark}</span>
+          ${symbol('m6 6 12 12M6 18 18 6')}${symbol('M5 12h14M12 5v14')}</div>
+        <div class="vb-url">https://docs.google.com/spreadsheets</div>
+        ${sheet}
+      </div>
       <div class="vb-request">
-        ${requestMark}
-        <div class="vb-message">
-          <span class="vb-ask">Choose Work so I can see which mobile test failed.</span>
-          <span class="vb-ready">The sheet is open. Return the tab so I can check it.</span>
-          <span class="vb-answer">${symbol('m5 12 4 4L19 6')}Returned to agent</span>
-          <small>Work</small>
+        <div class="vb-pending">
+          ${requestMark}
+          ${message('Choose Work so I can see which mobile test failed.', 'ask')}
+          ${message('The sheet is open. Return the tab so I can check it.', 'ready')}
+          <div class="vb-actions">
+            <span>Cancel</span><span class="vb-return">Return to agent</span>
+          </div>
         </div>
-        <div class="vb-actions">
-          <span>Cancel</span><span class="vb-return">Return to agent</span>
+        <div class="vb-answer">
+          ${symbol('m5 12 4 4L19 6')}
+          ${message('Returned to agent')}
+          <div class="vb-finished">Hide</div>
         </div>
-        <div class="vb-finished">Hide</div>
       </div>
       <div class="vb-pointer">
         <span class="vb-pulse"></span>
