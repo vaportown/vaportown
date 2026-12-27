@@ -98,3 +98,5 @@ Review and test the combined changes before merging. A branch comparison leaves 
 Leave both worktrees in place if a client is running or you need any local files, including ignored files. After you’ve saved your work and stopped the clients, run `git worktree remove ../upload-test` from the original checkout to remove the test folder. Git keeps the branch. If Git reports local changes, inspect them in that folder and leave it in place until you know what to keep.
 
 For a manager that starts agents and checks their work over time, [start a mission](/docs#missions).
+
+If a pane closed before the agent committed, [find the files a prune preview misses](/blog/git-worktree-prune-agent-cleanup).

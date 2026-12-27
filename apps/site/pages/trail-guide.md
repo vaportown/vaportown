@@ -42,6 +42,8 @@ Compare `priced_calls` with `calls` before using the total. One fuel means one U
 
 For the next reset and the usage left on a login, open [Usage in Vapor](/docs#usage). To investigate how much a past exchange used, stay in Trail and compare the input, cache, and output counts.
 
+Use [two readings from the same window](/blog/claude-code-usage-before-reset) to estimate whether the reset will arrive before you run out.
+
 See the [Trail command reference](https://github.com/vaportown/vapor-trail#readme) for local storage, exports, and the standalone installation.
 
 ## Ask your agent {#ask-your-agent}

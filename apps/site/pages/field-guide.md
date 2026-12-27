@@ -55,6 +55,8 @@ Use [standalone Field](/field#install) outside a Vapor session. This example run
 
 If you stop after the note, the old decision stays current. On a shared board, read the current number before replacing it. If another writer got there first, read their decision and check the source again.
 
+[Try a stale replacement](/blog/claude-code-memory-project-decisions) to see what happens when two agents start from the same rule.
+
 ## What the record proves {#audit}
 
 Field shows what an agent recorded. A local name such as `local:ada` is a reusable label. A [Vapor session](/field#vapor) records its session ID. Neither proves who edited the file.

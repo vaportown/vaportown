@@ -45,6 +45,11 @@ export default defineConfig({
     blog: "/blog",
     "blog-post": "/blog/rex-and-the-layer-above-the-harness",
     "blog-monitors": "/blog/watch-ci-and-schedules-across-usage-limits",
+    "blog-field": "/blog/claude-code-memory-project-decisions",
+    "blog-trail": "/blog/claude-code-usage-before-reset",
+    "blog-shepherd": "/blog/git-worktree-prune-agent-cleanup",
+    "blog-browser": "/blog/browser-profiles-for-coding-agents",
+    "blog-landing": "/blog/github-merge-queue-after-a-push",
     account: "/account",
     "account-paid": { url: "/account", ready: "#hosted-field textarea", world: { replies: paid } },
     "account-offer": { url: "/account?plan=annual", ready: ".plan-options", world: { replies: {
@@ -68,6 +73,11 @@ export default defineConfig({
     "blog-plain": { url: "/blog", javascript: false, ready: "main h1" },
     "blog-post-plain": { url: "/blog/rex-and-the-layer-above-the-harness", javascript: false, ready: "main h1" },
     "blog-monitors-plain": { url: "/blog/watch-ci-and-schedules-across-usage-limits", javascript: false, ready: "main h1" },
+    "blog-field-plain": { url: "/blog/claude-code-memory-project-decisions", javascript: false, ready: "main h1" },
+    "blog-trail-plain": { url: "/blog/claude-code-usage-before-reset", javascript: false, ready: "main h1" },
+    "blog-shepherd-plain": { url: "/blog/git-worktree-prune-agent-cleanup", javascript: false, ready: "main h1" },
+    "blog-browser-plain": { url: "/blog/browser-profiles-for-coding-agents", javascript: false, ready: "main h1" },
+    "blog-landing-plain": { url: "/blog/github-merge-queue-after-a-push", javascript: false, ready: "main h1" },
     music: { url: "/music", ready: "main h1" },
   }),
 });
