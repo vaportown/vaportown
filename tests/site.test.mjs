@@ -102,7 +102,7 @@ test('each related guide follows its example and setup comes first', () => {
 test('Field links the standalone archives and checksums for one release in HTML and Markdown', async () => {
   const page = html.get('/field');
   const md = await file('field.md');
-  const release = '0.8.10';
+  const release = '0.8.13';
   const base = `https://github.com/vaportown/vapor/releases/download/v${release}/`;
   const targets = ['aarch64-apple-darwin', 'x86_64-unknown-linux-musl', 'aarch64-unknown-linux-musl', 'x86_64-unknown-linux-gnu'];
   const assets = targets.map(target => `vapor-field-v${release}-${target}.tar.gz`);
@@ -232,17 +232,16 @@ test('every page is complete without JavaScript', () => {
   assert.match(css, /@media\s*\(scripting:\s*none\)\s*\{\s*\[data-copy\]\s*\{\s*display:\s*none;?\s*\}\s*\}/);
 });
 
-test('the mission example leads to the source build and the unread result check', () => {
+test('the mission example leads to the Vapor 0.8.13 check commands and unread result check', () => {
   const mission = steps.find(step => attr(step, 'id') === 'mission');
-  assert.match(contents(mission), /With a source build, you can require a Vapor Field check/);
+  assert.match(contents(mission), /You can also require a Vapor Field check/);
   assert.match(home, /href="\/docs#mission-checks">require a Vapor Field check/);
   const docs = html.get('/docs');
   assert.match(docs, /id="mission-checks"/);
   assert.match(docs, /href="\/field#replay"/);
-  assert.match(text(docs), /0\.8\.10 download lacks these commands/);
+  assert.match(text(docs), /Vapor 0\.8\.13 or later/);
   const field = html.get('/field');
-  assert.match(field, /href="https:\/\/github\.com\/vaportown\/vapor\/blob\/main\/docs\/field\.md#use-field-on-its-own">source build/);
-  assert.match(text(field), /0\.8\.10 download lacks these commands/);
+  assert.match(text(field), /In Vapor Field 0\.8\.13 or later, look up a project check/);
   assert.match(text(docs), /outside an agent session/);
   assert.match(text(docs), /Run vapor mission create in the repository/);
   assert.match(text(docs), /Give --require-checks the ID mission\.worker\.wait/);

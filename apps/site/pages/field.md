@@ -14,7 +14,7 @@ Free locally. [Search a sample board](/pricing#field-sample) or [see plans](/pri
 
 ## Download Field {#install}
 
-Already using Vapor? [Look up a file in your session](#vapor). Vapor 0.8.10 includes `vapor field`.
+Already using Vapor? [Look up a file in your session](#vapor). Vapor 0.8.13 includes `vapor field`.
 
 For a board on its own, use the [Homebrew formula](https://github.com/vaportown/homebrew-tap#vapor-field). You don’t need Rex, a running service, or a login.
 
@@ -22,16 +22,16 @@ For a board on its own, use the [Homebrew formula](https://github.com/vaportown/
 brew install vaportown/tap/vapor-field
 ```
 
-Or download **Vapor Field 0.8.10** for your computer.
+Or download **Vapor Field 0.8.13** for your computer.
 
-- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-aarch64-apple-darwin.tar.gz)
-- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-x86_64-unknown-linux-musl.tar.gz)
-- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-aarch64-unknown-linux-musl.tar.gz)
-- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.10/vapor-field-v0.8.10-x86_64-unknown-linux-gnu.tar.gz)
+- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-apple-darwin.tar.gz)
+- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-musl.tar.gz)
+- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-unknown-linux-musl.tar.gz)
+- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-gnu.tar.gz)
 
-[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.10/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.10/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
+[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.13/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.13/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
 
-In a terminal outside Vapor, check that the version reads `vapor-field 0.8.10`.
+In a terminal outside Vapor, check that the version reads `vapor-field 0.8.13`.
 
 ```sh
 vapor-field --version
@@ -104,7 +104,7 @@ vapor-field --as ada done 2
 
 What if the first upload finishes while Ada waits for the lock? Retrying would send a second copy. The [upload example](https://github.com/vaportown/vapor/tree/main/scripts/field-lab#compare-two-upload-attempts) runs the same tests on two commits. One test catches the duplicate. The other makes sure a missing upload gets one retry.
 
-The 0.8.10 download lacks these commands. In a [source build](https://github.com/vaportown/vapor/blob/main/docs/field.md#use-field-on-its-own), look up a project check from the root of the Vapor repository.
+In Vapor Field 0.8.13 or later, look up a project check from the root of the Vapor repository.
 
 ```sh
 vapor-field checks mission.worker.wait
@@ -114,7 +114,7 @@ This check covers the worker results a mission must read before it finishes. Rev
 
 ## Find a session in Vapor {#vapor}
 
-[Install Vapor](/docs#install) or [update it](/docs#update) to 0.8.10 or later. Use the same release for the CLI and the service. In a [Vapor session](/docs#sessions), leave out `--as`. Vapor records the session ID.
+[Install Vapor](/docs#install) or [update it](/docs#update) to 0.8.13 or later. Use the same release for the CLI and the service. In a [Vapor session](/docs#sessions), leave out `--as`. Vapor records the session ID.
 
 ```sh
 vapor field find --file src/upload.rs

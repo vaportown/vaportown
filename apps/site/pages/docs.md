@@ -212,7 +212,7 @@ In a source build, press Ctrl+O to [compare a check count with a model name](/do
 
 ## Decisions in Vapor Field {#field}
 
-When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. In [Vapor 0.8.10 or later](/field#vapor), look up the file in your session.
+When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. In [Vapor 0.8.13 or later](/field#vapor), look up the file in your session.
 
 ```sh
 vapor field find --file src/upload.rs
@@ -248,7 +248,7 @@ By default, a mission keeps going until you stop it. To finish when the brief is
 
 ### Require a test before a mission finishes {#mission-checks}
 
-A test command can succeed after running zero tests. With [Vapor Field](/field#replay), you choose the cases a mission has to pass. This example uses a [source build](https://github.com/vaportown/vapor#build-from-source) of the CLI and daemon. The 0.8.10 download lacks these commands.
+A test command can succeed after running zero tests. With [Vapor Field](/field#replay), you choose the cases a mission has to pass. Update both the CLI and daemon to Vapor 0.8.13 or later.
 
 From the root of the Vapor repository, inspect the rule that keeps a mission open while a worker has an unread result.
 

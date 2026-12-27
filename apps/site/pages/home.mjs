@@ -33,7 +33,7 @@ const story = [
     alt: 'Claude B has 43% left for the week and 62% left for the five-hour limit.' },
   { view: 'mission', link: 'Missions', focus: [[[3, 10], [16, 20]], [[10, 12, 'left'], [7, 13, 'right'], [20, 20, 'right']]],
     time: '13:40', title: 'Keep the tests green', // [prompt.names] [missions.list] [missions.recover]
-    caption: 'Add <a href="/docs#missions"><code>@mission</code></a> to your prompt. A manager starts agents and checks their work. Pause the mission or <a href="/docs#mission-limit">set a fuel limit</a>. With a source build, you can <a href="/docs#mission-checks">require a Vapor Field check</a>.',
+    caption: 'Add <a href="/docs#missions"><code>@mission</code></a> to your prompt. A manager starts agents and checks their work. Pause the mission or <a href="/docs#mission-limit">set a fuel limit</a>. You can also <a href="/docs#mission-checks">require a Vapor Field check</a>.',
     alt: 'The mission to keep the test suite green lists two screen tests. The next check is in 20 minutes.' },
 
 ];
