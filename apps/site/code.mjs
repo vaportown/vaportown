@@ -2,6 +2,7 @@
 import Prism from 'prismjs';
 import 'prismjs/components/prism-bash.js';
 import 'prismjs/components/prism-json.js';
+import 'prismjs/components/prism-powershell.js';
 import 'prismjs/components/prism-rust.js';
 import 'prismjs/components/prism-toml.js';
 import { copyButton, escape } from './layout.mjs';
@@ -25,6 +26,7 @@ const shell = Prism.languages.extend('bash', {
 });
 const grammars = new Map([
   ['sh', shell], ['bash', shell], ['toml', Prism.languages.toml],
+  ['powershell', Prism.languages.powershell],
   ['rust', Prism.languages.rust], ['json', Prism.languages.json],
 ]);
 
@@ -46,6 +48,6 @@ export function code(text, language = 'sh') {
   const source = Array.isArray(text)
     ? text.map(token => `<span>${escape(token)}</span>`).join(' ')
     : render(Prism.tokenize(text, grammar));
-  const copy = grammar === shell || language === 'toml' ? copyButton() : '';
+  const copy = grammar === shell || language === 'powershell' || language === 'toml' ? copyButton() : '';
   return `<pre><code class="language-${language}">${source}</code>${copy}</pre>`;
 }

@@ -10,38 +10,45 @@ Queue commands across terminals on macOS, Linux, and Windows. When your computer
 
 [Install Grid](#install) [Ask your agent](#ask-your-agent)
 
-Separate install · [Grid guide](/docs/grid)
+Separate install · [Connect a server](/docs/grid#host) · [Grid guide](/docs/grid)
 
 ## Install Grid {#install}
 
-Already have Grid? Run `vapor-grid hosts`. It lists your hosts without connecting.
+On macOS or Linux, [install Vapor](/docs#install) to use `vapor grid` in a coding session. Install Grid separately below. The shortcut calls `vapor-grid` on your path. On Windows, use `vapor-grid` directly.
 
-### Apple silicon Mac
+Grid is a Rust executable. If you have Grid, check `vapor-grid --version`. [Switching from uv or upgrading Homebrew?](/docs/grid#upgrade)
 
-[Homebrew](https://brew.sh) installs Grid and Python.
+### macOS and Linux
+
+With [Homebrew](https://brew.sh), run this command.
 
 ```sh
 brew install vaportown/tap/vapor-grid &&
   vapor-grid hosts
 ```
 
-### Windows, Linux, or macOS with uv
-
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install Grid from GitHub with Python 3.13. Run these commands in PowerShell or your terminal.
+Without Homebrew, use the [shell installer](https://github.com/vaportown/vapor-grid/blob/main/install.sh) as a regular user on Linux or macOS.
 
 ```sh
-uv tool install --python 3.13 https://github.com/vaportown/vapor-grid/archive/refs/heads/main.zip
+curl -fsSL https://github.com/vaportown/vapor-grid/releases/latest/download/install.sh | sh
+~/.local/bin/vapor-grid hosts
+```
+
+### Windows x64
+
+Use the [PowerShell installer](https://github.com/vaportown/vapor-grid/blob/main/install.ps1) in a terminal.
+
+```powershell
+Invoke-RestMethod https://github.com/vaportown/vapor-grid/releases/latest/download/install.ps1 | Invoke-Expression
 vapor-grid hosts
 ```
 
-A fresh install lists your computer and says `Remote checks are off.` If your terminal can’t find Grid, [check the uv tools directory](https://docs.astral.sh/uv/concepts/tools/#the-bin-directory).
-
-On macOS or Linux, [install Vapor](/docs#install) to use Grid in a coding session. The `vapor grid` shortcut looks for the same executable on your path. On Windows, use `vapor-grid` directly.
+Both scripts verify the download against the release checksum. They keep any installed copy and leave your shell profile alone. Add `.local/bin` under your home folder to your path for new terminals. A fresh install lists your computer and says `Remote checks are off.`
 
 ### Ask your agent {#ask-your-agent}
 
 ```text prompt
-Set up Vapor Grid for local commands on this computer. Check for vapor-grid first. Follow https://vapor.town/grid#install for this OS. On an Apple silicon Mac, use brew install vaportown/tap/vapor-grid. On Windows or Linux, use uv. Ask before installing or replacing anything. Run vapor-grid hosts and show me the result. Leave shell settings, SSH, and remote hosts alone.
+Set up Vapor Grid for local commands. Check vapor-grid --version first. Follow https://vapor.town/grid#install for my OS. With Homebrew use brew install vaportown/tap/vapor-grid. Ask before installing or replacing anything. Run vapor-grid hosts and show the result. Leave shell settings, SSH, and remote hosts alone.
 ```
 
 ## Queue a command {#placement}
@@ -64,6 +71,8 @@ vapor-grid check web
 
 Grid tries this computer first. When the lane is free and this computer lacks capacity, Grid can ask a host you chose to run the check. Both computers must approve the name and have a clean checkout at the same commit. Grid sends the name and commit over SSH. Files stay where the check runs.
 
+[Set up a Linux server or VPS](/docs/grid#host) with an SSH alias, a dedicated user, and a checkout. Use the same steps on a rented server or a machine you own. After connecting, use `vapor-grid check --remote web` to require that server.
+
 For Cargo and Swift checks between Macs, you can also [send a source copy](/docs/grid#remote) that includes uncommitted edits. Preview the files before you enable transfers.
 
 ## What does Shepherd do? {#shepherd}
@@ -72,10 +81,10 @@ For Cargo and Swift checks between Macs, you can also [send a source copy](/docs
 
 ## Use Grid on its own {#standalone}
 
-Both [install options](#install) work without Vapor or a background service. Inspect capacity, hosts, and jobs with the standalone command.
+All [install options](#install) work without Vapor or a background service. Inspect capacity, hosts, and jobs with the standalone command.
 
 ```sh
 vapor-grid status
 ```
 
-For shell wrappers or a source install, see [Vapor Grid on GitHub](https://github.com/vaportown/vapor-grid#install-from-source).
+Download [binaries and checksums](https://github.com/vaportown/vapor-grid/releases/latest) for Intel or Arm Linux, Intel or Apple silicon Macs, and Windows x64. For shell wrappers or a source build, see [Vapor Grid on GitHub](https://github.com/vaportown/vapor-grid).
