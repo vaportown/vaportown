@@ -253,12 +253,27 @@ const journeys = {
     const windowView = page.getByRole("radio", { name: "Window" });
     const menu = page.getByRole("radio", { name: "Menu bar" });
     const stage = page.locator(".step:visible");
+    async function checkMenu(step, inset = 10) {
+      const box = selector => step.locator(selector).boundingBox();
+      const [scene, item, tray, panel] = await Promise.all([".scene", ".system b", ".tray", ".panel"].map(box));
+      // The step slides vertically on entry. Its transformed bounds can lose a fraction of a pixel.
+      assert.equal(await step.locator(".system").evaluate(bar => bar.offsetHeight), 24);
+      assert.ok(await step.locator(".menus .apple").isVisible());
+      assert.ok(await step.locator(".system b svg").isVisible());
+      const gap = tray.x - (item.x + item.width);
+      assert.ok(gap >= 4 && gap <= 10, `Vapor sits ${gap}px from the system icons`);
+      const center = item.x + item.width / 2;
+      const expected = Math.min(center - panel.width / 2, scene.x + scene.width - inset - panel.width);
+      assert.ok(Math.abs(panel.x - expected) < 1, `Panel starts at ${panel.x}, expected ${expected}`);
+    }
     await stage.locator(".screen:not(.small)").waitFor();
     const draft = "Fix the flaky upload test";
     assert.ok((await stage.locator(".screen:visible").textContent()).includes(draft));
     await windowView.press("ArrowRight");
     assert.ok(await menu.isChecked());
     assert.ok(await stage.locator(".system").isVisible());
+    await checkMenu(stage);
+    assert.equal(await stage.locator(".tray svg:visible").count(), 4);
     assert.ok((await stage.locator(".small:visible").textContent()).includes(draft));
     await page.locator('.tour [href="#request"]').click();
     await stage.getByText("Needs you · 4", { exact: true }).waitFor();
@@ -267,6 +282,7 @@ const journeys = {
     await page.locator('.tour a[href="#request"][aria-current="location"]').waitFor();
     assert.equal(await page.locator(".tour a[aria-current]").count(), 1);
     assert.equal(await stage.locator(".system b").textContent(), "4");
+    await checkMenu(stage);
     assert.ok((await stage.locator(".small:visible").textContent()).includes("Allow once"));
     await windowView.press("Space");
     assert.ok((await stage.locator(".screen:visible").textContent()).includes("Allow once"));
@@ -276,9 +292,14 @@ const journeys = {
     assert.equal(await stage.getAttribute("id"), "request");
     await page.locator(".views label").last().click();
     assert.ok(await page.locator("#request .system").isVisible());
+    await checkMenu(stage);
+    await page.setViewportSize({ width: 320, height: 740 });
+    await checkMenu(stage, 3);
+    assert.equal(await stage.locator(".tray svg:visible").count(), 1);
     const plain = await open("/#request", { javaScriptEnabled: false });
     await plain.locator(".views label").last().click();
     assert.ok(await plain.locator("#request .system").isVisible());
+    await checkMenu(plain.locator("#request"));
     assert.ok((await plain.locator("#request .screen:visible").textContent()).includes("Allow once"));
   },
 
