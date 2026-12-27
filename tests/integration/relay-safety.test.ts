@@ -390,7 +390,8 @@ it("persists checkout intent across uncertain responses, reuses open sessions, a
       if (mode === "uncertain") { mode = "open"; throw new Error("response lost after Stripe accepted create"); }
       return new Response(JSON.stringify({ id: `cs-${keys.at(-1)}`, url: `https://checkout.stripe.com/${keys.at(-1)}` }));
     }
-    return new Response(JSON.stringify({ customer: "cus", status: mode, url: "https://checkout.stripe.com/reused" }));
+    return new Response(JSON.stringify({ customer: "cus", status: mode,
+      metadata: { plan: "monthly", price_id: "price" }, url: "https://checkout.stripe.com/reused" }));
   };
   const opts = { secretKey: "test", priceIds: { monthly: "price", annual: null }, plan: "monthly" as const, accountId: "user", email: "one@example.test", appOrigin: "https://vapor.town", store, nowMs: 1000, fetchImpl };
   await assert.rejects(getOrCreateCheckout(opts));

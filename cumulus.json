@@ -2769,7 +2769,7 @@
       },
     "site.field-history": {
       "statement": "The Field example reads one current decision per topic, shows an older decision before the cutoff, and preserves both versions in history. A note cannot replace the decision. Two local agents cannot reserve the same project path at once.",
-      "review": "Run both agents’ commands in an empty project with the Field source build. Repeat one reservation under a different topic in a linked worktree. Try a stale replacement. Compare the current, before, and history results with the rendered page and Markdown. Check the version and availability of the commands.",
+      "review": "Run both agents’ commands in an empty project with the standalone Field download and the matching Vapor release. Repeat one reservation under a different topic in a linked worktree. Try a stale replacement. Compare the current, before, and history results with the rendered page and Markdown. Check the version and availability of the commands. Compare the four archive links and checksum list in HTML and Markdown with the published release. Check the Homebrew formula against that release. Ask the retry question after the correction and check which decision it suggests.",
       "sources": [
         {
           "path": "apps/site/figures/examples.mjs",
@@ -2795,6 +2795,13 @@
             "start": "assert.deepEqual(ids, [2, 4, 3]);",
             "end": "assert.match(rendered, /#2 and #1/);"
           }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('Field links the standalone archives and checksums for one release in HTML and Markdown', async () => {",
+            "end": "assert.ok(text.includes('vapor-field --version'));"
+          }
         }
       ],
       "mentions": [
@@ -2803,7 +2810,14 @@
         "another writer replaced the decision",
         "the second reservation for that path fails",
         "A second reservation on the file fails",
-        "what the last agent decided"
+        "what the last agent decided",
+        "Vapor Field 0.8.10",
+        "Vapor 0.8.10 includes",
+        "vapor-field-v0.8.10-",
+        "brew install vaportown/tap/vapor-field",
+        "vapor-field ask",
+        "It matches words in current decisions",
+        "vapor-field --version"
       ],
       "terms": [
         "vapor-field",
@@ -2856,8 +2870,16 @@
       "maxAgeDays": 30
     },
     "blog.switch": {
-      "statement": "If the original transcript advances before the final check in the two examples, Vapor keeps the original client in the pane.",
+      "statement": "At a usage limit, Vapor can reopen a conversation on another login or pass a handoff to a new conversation. Progress in the original before the last check stops the switch.",
       "sources": [
+        {
+          "repository": "vapor",
+          "path": "README.md",
+          "range": {
+            "start": "### At a usage limit",
+            "end": "## Work with an agent"
+          }
+        },
         {
           "repository": "vapor",
           "path": "specs/InPlaceRotation.tla",
@@ -2902,18 +2924,22 @@
         }
       ],
       "mentions": [
-        "Its transcript changed after Vapor read it",
-        "If Claude A queues a completion notice",
+        "Vapor can switch to a second Claude login",
+        "Vapor tries to reopen the same conversation",
+        "Vapor keeps it in the terminal",
+        "checks the original transcript again",
+        "A message waiting for the next turn",
         "A new answer means the original has made progress",
         "Vapor compares the same stretch again",
         "Vapor 0.8.7 reads at most 4 MiB",
         "Vapor also records"
       ],
       "terms": [
-        "transcript changed",
-        "original has made progress"
+        "reopen the same conversation",
+        "original has made progress",
+        "message waiting for the next turn"
       ],
-      "review": "Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
+      "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     }
   }
 }

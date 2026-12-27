@@ -1,4 +1,5 @@
 // One fixture supplies the static hero example and the downloadable Markdown.
+import { grid } from "./grid.mjs";
 import { escape } from '../layout.mjs';
 
 const file = 'src/upload.rs';
@@ -39,6 +40,7 @@ function receipt() {
 }
 
 const examples = {
+  grid,
   field: {
     label: 'Sample board',
     title: file,
@@ -64,7 +66,7 @@ export function examplePage(page, markdown, parse) {
   const intro = `<div class="page"><section class="demo">
 <div class="prose">${parse(lead)}</div>${figure}
 </section></div>`;
-  return { styles, intro, body: parse(rest), markdown: `${lead}\n## Example for ${title}\n\n${sample.text}\n${rest}` };
+  return { styles: styles + (examples[page.example].styles ?? ""), intro, body: parse(rest), markdown: `${lead}\n## Example for ${title}\n\n${sample.text}\n${rest}` };
 }
 
 const styles = `

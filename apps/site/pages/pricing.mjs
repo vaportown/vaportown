@@ -62,6 +62,8 @@ addEventListener('submit', async (event) => {
 
 const styles = `
 p { text-wrap: pretty; } #note { color: var(--ink); } #note:empty { display: none; }
+.field-actions { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.field-actions a { display: flex; align-items: center; min-height: 44px; }
 form { --edge: light-dark(#7d7971, #827e75); display: grid; gap: 24px; max-width: 520px; margin-top: 28px; }
 form > div, fieldset { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
 label, legend { font-size: 14px; font-weight: 700; }
@@ -88,13 +90,34 @@ export const answer = ({ title, note, typed, wrong }) => layout({
   body: `<h1>${escape(title)}</h1>\n${part(note, typed, wrong)}\n${script}`,
 });
 
+// spec[impl vapor-pro.price.from-billing]
+// Keep the sign-in link usable if prices are slow or the browser has scripting off.
+const prices = `<script>
+fetch('/api/billing/plans', {credentials: 'omit'}).then(response => response.json()).then(({plans}) => {
+  const amounts = plans.filter(p => p.currency === 'usd' && Number.isSafeInteger(p.amountCents) &&
+    p.amountCents > 0 && ['month', 'year'].includes(p.interval)).map(p => {
+      const amount = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD',
+        minimumFractionDigits: p.amountCents % 100 ? 2 : 0 }).format(p.amountCents / 100);
+      return amount + ' per ' + p.interval;
+    });
+  if (amounts.length) document.getElementById('field-price').textContent = amounts.join(' or ') + ' in USD';
+}).catch(() => {});
+</script>`;
+
 export default {
   path: '/pricing',
   title: 'Pricing',
-  description: 'Vapor is free and source-available. Ask about Enterprise support, or a commercial license to embed or host Vapor for your own customers.',
+  description: 'Run Vapor and Field locally for free. Compare monthly and yearly plans for Hosted Field, or ask about team support and commercial licenses.',
   styles,
-  body: `<h1>Vapor is free, even at work</h1>
+  body: `<h1>Use Vapor locally for free</h1>
 <p>Vapor is <a href="${REPO}">source-available</a>, and you can <a href="/#install">install it</a> without a sign-up or a payment card. The subscriptions that your agents use cost extra.</p>
+<h2 id="hosted-field">Hosted Field with Vapor Pro</h2>
+<p>Leave your work computer off and look up a project decision from another computer. Choose the <a href="/field">Field</a> decisions and notes to save, search them in your account, or download a copy for another project.</p>
+<p><strong id="field-price">See monthly and yearly prices in your account.</strong></p>
+<p>Save up to 10 private boards with 200 records and 256 KiB per board. You choose when to update each copy. Your local boards stay on your computer.</p>
+<p class="field-actions"><a href="/account">Choose a plan or open your boards</a><a href="/docs/field#transfer">How to move a board</a></p>
+<p>Stripe shows when you’ll pay. An eligible first subscription includes a 30-day trial with a card. Cancel in Account before the next charge. When your plan ends, you can download or delete saved copies.</p>
+${prices}
 <h2 id="license">What the license allows</h2>
 <p>The license, <a href="${REPO}/blob/main/LICENSE">FSL-1.1-MIT</a>, lets you use, change, and share Vapor for any purpose except a competing one. Competing means offering Vapor to others in a commercial product or service that replaces it, replaces another product its makers build with it, or does much the same thing.</p>
 <p>Two years after a release is published, you can also use that release under the MIT license.</p>

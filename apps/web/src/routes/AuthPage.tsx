@@ -40,7 +40,7 @@ export function AuthPage() {
       <h1>Sign in</h1>
       {checking ? <p>One moment…</p> : (
         <>
-          <p>Only earlier versions of Vapor have an account.</p>
+          <p>Sign in to open Hosted Field or manage your subscription.</p>
           <SignIn back="/account" say={setSaid} onDone={goOn} />
         </>
       )}

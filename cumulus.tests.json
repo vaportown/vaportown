@@ -3009,34 +3009,84 @@
     },
     "blog.trail-control": {
       "path": "apps/site/blog/measuring-ai-subscription-subsidies.md",
-      "before": "Is it worth paying to cache the common part of the two requests?",
-      "after": "Is it worth caching the shared part of the two requests?",
+      "before": "do you pay full price",
+      "after": "will you pay full price",
       "expect": [],
       "kind": "document"
     },
-    "blog.late-test": {
+    "blog.login-reopen": {
+      "repository": "vapor",
+      "path": "README.md",
+      "before": "opens the same conversation on the next login of its client",
+      "after": "starts a new conversation on the next login of its client",
+      "expect": [
+        "blog.switch"
+      ]
+    },
+    "blog.login-control": {
+      "repository": "vapor",
+      "path": "README.md",
+      "before": "to review requests yourself in one session",
+      "after": "to review each request in one session",
+      "expect": []
+    },
+    "blog.resume": {
       "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
-      "before": "Vapor keeps Claude A in the pane.",
-      "after": "Vapor stops Claude A.",
+      "before": "If that fails or the agent changes",
+      "after": "Only when both logins are full",
+      "expect": [
+        "blog.switch"
+      ],
+      "kind": "document"
+    },
+    "blog.restore": {
+      "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
+      "before": "Vapor keeps it in the terminal",
+      "after": "Vapor stops it",
       "expect": [
         "blog.switch"
       ],
       "kind": "document"
     },
     "blog.queued-result": {
-      "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
-      "before": "If Claude A queues a completion notice for the next turn",
-      "after": "If Claude A saves the test result in the active turn",
+      "path": "apps/site/blog/formal-verification-and-testing.md",
+      "before": "receives the message once",
+      "after": "receives the message twice",
       "expect": [
         "blog.switch"
       ],
       "kind": "document"
     },
-    "blog.git-control": {
+    "blog.picker-control": {
       "path": "apps/site/blog/rex-and-the-layer-above-the-harness.md",
-      "before": "The diff shows the checkout edit.",
-      "after": "The diff shows the edit.",
+      "before": "Press Ctrl+A to include other projects.",
+      "after": "Press Ctrl+A to see other projects.",
       "expect": [],
+      "kind": "document"
+    },
+    "blog.title-reader": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/stage.rs",
+      "before": "&& provider == ProviderKind::Claude",
+      "after": "&& provider == ProviderKind::Codex",
+      "expect": [
+        "blog.switch"
+      ]
+    },
+    "blog.title-comment-control": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/stage.rs",
+      "before": "How much of the end of a conversation is sealed.",
+      "after": "How many bytes are sealed at the end of a conversation.",
+      "expect": []
+    },
+    "blog.title": {
+      "path": "apps/site/blog/formal-verification-and-testing.md",
+      "before": "For Codex, every added line counts as a change.",
+      "after": "For Codex, a new title never counts as a change.",
+      "expect": [
+        "blog.switch"
+      ],
       "kind": "document"
     },
     "blog.new-turn": {
@@ -3062,6 +3112,48 @@
       "expect": [
         "site.trail-coverage"
       ],
+      "kind": "document"
+    },
+    "site.field-formula": {
+      "path": "apps/site/pages/field.md",
+      "before": "brew install vaportown/tap/vapor-field",
+      "after": "brew install vaportown/tap/vapor",
+      "expect": [
+        "site.field-history"
+      ],
+      "kind": "document"
+    },
+    "site.field-question": {
+      "path": "apps/site/pages/field.md",
+      "before": "It matches words in current decisions",
+      "after": "It matches words in past decisions",
+      "expect": [
+        "site.field-history"
+      ],
+      "kind": "document"
+    },
+    "site.field-archive": {
+      "path": "apps/site/pages/field.md",
+      "before": "vapor-field-v0.8.10-aarch64-apple-darwin.tar.gz",
+      "after": "vapor-v0.8.10-aarch64-apple-darwin.tar.gz",
+      "expect": [
+        "site.field-history"
+      ],
+      "kind": "document"
+    },
+    "site.field-archive-test": {
+      "path": "tests/site.test.mjs",
+      "before": "const release = '0.8.10';",
+      "after": "const release = '0.8.7';",
+      "expect": [
+        "site.field-history"
+      ]
+    },
+    "site.field-archive-control": {
+      "path": "apps/site/pages/field.md",
+      "before": "Try it in two terminals",
+      "after": "Try it in a pair of terminals",
+      "expect": [],
       "kind": "document"
     }
   }

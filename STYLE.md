@@ -291,4 +291,12 @@ Readers trust software that names its boundaries directly; they tune out pages t
 
 ## Repository additions
 
-None.
+### Write for someone who lands on one article
+
+Write for someone who has the problem in the title. They may be using their tool for the first time. Explain what they can do and the one fact that explains why it works. Define unfamiliar terms as they become useful. Introduce Vapor when it changes the answer, and say what it does in that situation. If the question is about Vapor itself, explain it in the opening.
+
+### Make the example earn its place
+
+A direct explanation can be the strongest opening. Before adding a story, command, or diagram, ask what the reader will understand or do differently because of it. If the first example teaches a second skill, save it for the article about that skill.
+
+For someone switching Claude logins, the useful detail is where the conversation lives. Changing the folder that stores the history changes which conversations appear. Changing the bug Claude was fixing makes no difference. See [the blog examples and review steps](docs/editorial/guide.md#what-belongs-on-the-blog).

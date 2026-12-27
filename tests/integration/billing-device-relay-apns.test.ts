@@ -139,7 +139,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
           return new Response(JSON.stringify({ id: "cus_test_123" }), { status: 200 });
         }
         if (url.endsWith("/v1/checkout/sessions/cs_test_123")) {
-          return new Response(JSON.stringify({ id: "cs_test_123", customer: "cus_test_123", status: "open", url: "https://checkout.stripe.com/c/pay/cs_test_123" }));
+          return new Response(JSON.stringify({ id: "cs_test_123", customer: "cus_test_123", status: "open",
+            metadata: { plan: "monthly", price_id: "price_vapor_pro_monthly" }, url: "https://checkout.stripe.com/c/pay/cs_test_123" }));
         }
         if (url.endsWith("/v1/checkout/sessions")) {
           return new Response(
@@ -219,14 +220,15 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       await worker.fetch(new Request("https://vapor.town/api/billing/status", { headers: { cookie } }), env);
       assert.equal(allStripeCalls.length, priceReads);
 
-      // The site sells nothing. This checkout was opened before the sale stopped.
+      // Older clients cannot start a checkout without confirming a quote.
       const refused = await worker.fetch(new Request("https://vapor.town/api/billing/checkout", {
         method: "POST", headers: { cookie, origin: "https://vapor.town", "content-type": "application/json" }, body: "{}",
       }), env);
       assert.equal(refused.status, 410);
       assert.equal(stripeCalls.length, 0);
       const openCheckout = () => env.USER_POOL_DO!.get(env.USER_POOL_DO!.idFromName(userId)).fetch(new Request("https://relay.internal/internal/checkout", {
-        method: "POST", headers: { "content-type": "application/json", "x-vapor-account-id": userId }, body: JSON.stringify({ email: "pro@vapor.town", plan: "monthly" }),
+        method: "POST", headers: { "content-type": "application/json", "x-vapor-account-id": userId },
+        body: JSON.stringify({ email: "pro@vapor.town", plan: "monthly", priceId: "price_vapor_pro_monthly" }),
       }));
       // Create checkout session -> creates customer + checkout session
       const checkout1 = await openCheckout();
@@ -238,10 +240,12 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.ok(stripeCalls[1]!.body.includes("mode=subscription"));
       assert.ok(stripeCalls[1]!.body.includes("price_vapor_pro_monthly"));
       assert.ok(stripeCalls[1]!.body.includes("allow_promotion_codes=true"));
-      // First subscription: a 30-day trial with a card collected up front.
+      // spec[verify vapor-pro.trial.once]
       const checkoutParams = new URLSearchParams(stripeCalls[1]!.body);
       assert.equal(checkoutParams.get("subscription_data[trial_period_days]"), "30");
       assert.equal(checkoutParams.get("payment_method_collection"), "always");
+      assert.equal(checkoutParams.get("payment_method_types[0]"), "card");
+      assert.equal(checkoutParams.has("payment_method_types[1]"), false);
       assert.equal(checkoutParams.get("metadata[plan]"), "monthly");
 
       // Second checkout reuses existing customer

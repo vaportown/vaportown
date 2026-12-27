@@ -15,7 +15,7 @@ import { attribute, readAnswer } from "./support/contact.ts";
 import { elements, text, type Node } from "./support/html.ts";
 
 const SITE = "https://vapor.town";
-const guides = ["/field", "/trail", "/docs/git-worktrees-for-coding-agents"];
+const guides = ["/grid", "/docs/vapor-browser", "/docs/grid", "/docs/field", "/docs/trail", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"];
 const files = readdirSync("apps/web/dist/client", { recursive: true, encoding: "utf8" });
 const read = (path: string) => readFileSync(path, "utf8");
 const oldAddresses = read("tests/fixtures/old-addresses.txt").split("\n").filter(Boolean);
@@ -196,17 +196,18 @@ it("says once in every head what a shared link shows, and tells search engines w
 it("gives a program the Markdown of a page that has it", async () => {
   const articles = pages.filter((path) => /^\/blog\/./.test(path)).map(path => path.replace(/\/$/, ""));
   assert.ok(articles.length);
-  await each(["/docs", "/docs/mac-app", "/docs/session-layout", ...guides, "/privacy", "/browser", "/blog", ...articles], async path => {
+  await each(["/", "/docs", "/docs/mac-app", "/docs/session-layout", ...guides, "/privacy", "/browser", "/blog", ...articles], async path => {
+    const copy = path === "/" ? "/index.md" : path + ".md";
     const asked = await ask(path, { headers: { accept: "text/markdown, text/html;q=0.5" } });
     assert.equal(asked.status, 200, path);
     assert.match(asked.headers.get("vary") ?? "", /\bAccept\b/i, path);
     assert.equal(asked.headers.get("link"), "<" + SITE + path + '>; rel="canonical"', path);
     assert.equal(asked.headers.get("content-type"), "text/markdown; charset=utf-8", path);
-    assert.equal(await asked.text(), await (await ask(`${path}.md`)).text(), path);
+    assert.equal(await asked.text(), await (await ask(copy)).text(), path);
     const browser = await ask(path, { headers: { accept: "text/html, text/markdown;q=0.5" }, method: "HEAD" });
     assert.match(browser.headers.get("content-type") ?? "", /^text\/html/, path);
     assert.match(browser.headers.get("vary") ?? "", /\bAccept\b/i, path);
-    assert.ok(browser.headers.get("link")?.includes("<" + path + '.md>; rel="alternate"'), path);
+    assert.ok(browser.headers.get("link")?.includes("<" + copy + '>; rel="alternate"'), path);
   });
 });
 
@@ -256,10 +257,15 @@ it("turns a message in the form on /pricing into one email", async () => {
   for (const line of [typed.name, typed.email, typed.company, ...typed.message.split("\n")]) assert.ok(messages[0]!.includes(line), line);
 });
 
-it("sells nothing", async () => {
+it("routes Field purchases through the account and leaves legacy checkout closed", async () => {
   const answer = await ask("/api/billing/checkout", { method: "POST", headers: { origin: site.origin, "content-type": "application/json" }, body: "{}" });
   assert.equal(answer.status, 410);
-  for (const path of ["/", "/docs", "/docs/mac-app", "/pricing", "/browser", "/account", "/privacy"]) {
+  assert.match(await (await ask("/pricing")).text(), /href="\/account"/);
+  assert.match(await (await ask("/pricing")).text(), /\/api\/billing\/plans/);
+  const helper = await ask("/field-transfer.py");
+  assert.equal(helper.status, 200);
+  assert.equal(await helper.text(), readFileSync("apps/site/public/field-transfer.py", "utf8"));
+  for (const path of ["/", "/docs", "/docs/mac-app", "/browser", "/account", "/privacy"]) {
     assert.doesNotMatch(await (await ask(path)).text(), /checkout|Vapor Pro|\$\d+ ?(\/|a|per) ?(month|year)/i, path);
   }
 });

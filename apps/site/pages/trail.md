@@ -10,13 +10,15 @@ See what a coding agent did and what the work would cost at API prices. Vapor Tr
 
 Take a two-call exchange about a failed upload. The total stays at 0.45 fuel because the second model has no known price, and Trail reports 1 of 2 calls priced.
 
-[Read your first trail](#start) [How fuel works](#fuel)
+[Read your first trail](#start) [Usage guide](/docs/trail)
 
 ## Read a session {#start}
 
 A session is one conversation with an agent. Its trail records the exchanges in that conversation. Each exchange starts with a prompt and can include several model calls and tools.
 
 Use the [complete Vapor release](/docs#install) for the commands below. [Vapor 0.8.7](https://github.com/vaportown/vapor/releases/tag/v0.8.7) includes [Vapor Trail 0.6.17](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.17). The Homebrew formula for Vapor omits Trail. You can [install Trail on its own](https://github.com/vaportown/vapor-trail/tree/v0.6.17#readme) and use `trail` in place of `vapor trail`.
+
+[Ask your agent](/docs/trail#ask-your-agent) to check Trail with an empty database, or use the local index.
 
 Read up to five indexed exchanges.
 

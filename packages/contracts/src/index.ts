@@ -5,6 +5,7 @@ export * from "./address.js";
 export * from "./auth.js";
 export * from "./enterprise.js";
 export * from "./iphone-beta.js";
+export * from "./hosted-field.js";
 export * from "./env.js";
 export * from "./model-dispatch.js";
 export * from "./sync.js";

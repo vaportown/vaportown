@@ -6,6 +6,10 @@
 
 This repository is the website of [Vapor](https://github.com/vaportown/vapor), one screen for all your coding agents. To install Vapor or report a problem with it, go to that repository.
 
+## Find a product or guide
+
+The [Vapor documentation](https://vapor.town/docs) covers the terminal in Rex, [browser automation](https://vapor.town/browser), [worktree coordination](https://vapor.town/field), [token usage](https://vapor.town/trail), and [build queues on Mac](https://vapor.town/grid). The same page sources supply HTML, Markdown, the sitemap, and the text editions for agents.
+
 ## Change a page
 
 Each page is one file in [`apps/site/pages`](apps/site/pages/). Most are Markdown. The build turns them into HTML that works without JavaScript.
