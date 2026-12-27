@@ -4,7 +4,7 @@ import { code } from '../code.mjs';
 const command = 'vapor-grid check web';
 const choices = [['This computer', 'Busy'], ['Builder', 'Running tests']];
 export const grid = {
-  label: 'Example queue', title: 'npm test',
+  label: 'Saved check', title: 'web · npm test',
   sample: {
     html: `<div class="power-map">
 <div class="power-label">Vapor Grid</div>

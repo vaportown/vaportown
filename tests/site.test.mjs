@@ -683,6 +683,7 @@ test('Grid separates the portable queue and named checks from Mac source transfe
     assert.ok(page.includes('vapor-grid run --lane web -- npm test'));
     assert.ok(page.includes('vapor-grid check web'));
   }
+  assert.match(html.get('/grid'), /Saved check[\s\S]*web · npm test/);
   assert.ok(product.includes('/docs/grid#checks'));
   assert.match(html.get('/grid'), /href="\/docs\/grid#checks"/);
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html.get('/grid'))[1]);
