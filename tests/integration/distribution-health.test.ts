@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
 import { distributionHealthy, needsDistributionRetry, recordDistributionHealth } from "@vaportown/adapters";
@@ -72,7 +73,11 @@ it("reports failure independently of PostHog, the cron scheduler and its storage
   await cron();
   await check(true);
   await check(true, "HEAD");
-  time += 25 * hour;
+  time += 25 * hour - 1;
+  await check(true);
+  time++;
+  await check(false);
+  time += 20 * 60_000; // 05:37 UTC, when the independent probe runs.
   await check(false);
   outage = true;
   await assert.rejects(cron(), /Distribution collection failed/);
@@ -81,6 +86,39 @@ it("reports failure independently of PostHog, the cron scheduler and its storage
   await cron();
   await check(true);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM distribution_health").get()?.n, 1);
+});
+
+it("requires a single healthy response from the daily probe and a complete transfer", () => {
+  const workflow = readFileSync(".github/workflows/distribution-health.yml", "utf8");
+  assert.match(workflow, /^        shell: bash$/m); // Enables pipefail for an interrupted transfer.
+  const script = workflow.match(/^        run: \|\n((?:          .*\n)+)/m)?.[1];
+  assert.ok(script);
+  const mock = `curl() {
+    local suffix=""
+    while [[ $# -gt 1 ]]; do
+      if [[ "$1" == --write-out ]]; then
+        [[ "$2" == ' %{http_code}' ]] || return 1
+        suffix=" $STATUS"
+        shift
+      fi
+      shift
+    done
+    [[ "$1" == https://vapor.town/t/health ]] || return 1
+    printf '%s%s' "$BODY" "$suffix"
+    return "$RESULT"
+  }\n`;
+  const probe = (body: string, status = 200, result = 0) =>
+    spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", mock + script], {
+      env: { BODY: body, STATUS: String(status), RESULT: String(result) },
+    }).status;
+
+  const good = '{"ok":true}';
+  assert.equal(probe(good), 0);
+  for (const bad of ["", "{}", '{"ok":false}', '{"ok":"true"}', '{"ok":false,"ok":true}', '{"ok":false}' + good, good + good]) {
+    assert.notEqual(probe(bad), 0, bad);
+  }
+  for (const status of [202, 206, 301, 302, 503]) assert.notEqual(probe(good, status), 0, String(status));
+  assert.notEqual(probe(good, 200, 28), 0);
 });
 
 // Exhaustively compare the atomic SQL transition with the history oracle.

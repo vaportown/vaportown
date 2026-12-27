@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Require a recent complete collection
         run: |
-          curl --silent --show-error --fail --max-time 15 --retry 2 --retry-max-time 60 \
-            https://vapor.town/t/health | jq -e '. == {"ok":true}' >/dev/null
+          # Reject redirects, duplicate keys, and trailing JSON.
+          curl --disable --silent --show-error --fail --max-time 15 --retry 2 --retry-max-time 60 \
+            --write-out ' %{http_code}' https://vapor.town/t/health |
+            cmp -s - <(printf '%s' '{"ok":true} 200')
         shell: bash
