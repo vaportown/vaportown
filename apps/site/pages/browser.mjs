@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 import { readFile } from 'node:fs/promises';
 import { stageStyles } from '../figures/stage.mjs';
-import { sheet } from '../figures/checkout-sheet.mjs';
+import { sheet, sheetMark } from '../figures/checkout-sheet.mjs';
 import { copyButton, escape, SITE } from '../layout.mjs';
 
-const version = '0.14.0';
+const version = '0.15.0';
 const repository = 'https://github.com/vaportown/vapor-browser';
 const download = `${repository}/releases/download/v${version}/VaporBrowser-${version}-macos.zip`;
 const icon = '<img width="46" height="46" src="/browser.svg" alt="">';
@@ -22,31 +22,44 @@ const access = 'While connected, local programs can use agent sign-ins and searc
 const limits = 'Vapor Browser uses WebKit. Google may refuse sign-in. Use Chrome for sites that require Chrome or its extensions.';
 
 const symbol = path => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-const person = symbol('M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0');
+// spec[impl ui.design.site-and-app]
+const profileIcons = {
+  personal: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0Z',
+  design: 'M12 3a9 9 0 1 0 0 18q3 0 2-3t2-3h2q4 0 3-5A9 9 0 0 0 12 3ZM7 11h.1M11 7h.1M16 9h.1M9 16h.1',
+  lab: 'M9 3h6M10 3v6L4 19q-1 2 1 2h14q2 0 1-2L14 9V3M8 14h8',
+  work: 'M4 7h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM9 7V4h6v3M2 12q10 4 20 0M12 13v3',
+};
+const requestMark = `<i class="vb-signal">${symbol('M7 11V6a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12 5l-4-6c-1-2 1-3 2-2l2 2z')}</i>`;
 const demo = `<figure class="handoff" id="example" aria-label="How a Google Sheets handoff works">
   <div class="vapor-stage"><div class="vb-window" aria-hidden="true">
     <div class="vb-sidebar" aria-hidden="true">
       <div class="vb-lights"><i></i><i></i><i></i></div>
       <span class="vb-group">Profiles</span>
-      <span>${person} Personal</span><span class="vb-chosen">${person} Work</span>
+      <span class="vb-personal">${symbol(profileIcons.personal)} Personal</span>
+      <span class="vb-design">${symbol(profileIcons.design)} Design</span>
+      <span class="vb-lab">${symbol(profileIcons.lab)} Lab</span>
+      <span class="vb-chosen">${symbol(profileIcons.work)} Work ${requestMark}</span>
+      <span class="vb-system">${symbol('m9 6 6 6-6 6')} System profiles</span>
       <div class="vb-bottom"><span>${symbol('M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2')} History</span>
       <span>${symbol('M4 8h16M4 16h16M10 5v6m5 2v6')} Settings</span></div>
     </div>
     <div class="vb-main">
-      <div class="vb-tabs"><span>${symbol('M7 11V6a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12 5l-4-6c-1-2 1-3 2-2l2 2z')} Google Sheets</span><b>+</b></div>
-      <div class="vb-url">${symbol('M6 10h12v10H6zM8 10V7a4 4 0 1 1 8 0v3')} docs.google.com</div>
+      <div class="vb-tabs"><span>${sheetMark} Google Sheets ${requestMark}</span>
+        ${symbol('m6 6 12 12M6 18 18 6')}${symbol('M5 12h14M12 5v14')}</div>
+      <div class="vb-url">https://docs.google.com/spreadsheets</div>
       ${sheet}
       <div class="vb-request">
+        ${requestMark}
         <div class="vb-message">
           <span class="vb-ask">Choose Work so I can see which mobile test failed.</span>
           <span class="vb-ready">The sheet is open. Return the tab so I can check it.</span>
-          <span class="vb-answer">“Tap Pay” failed. The keyboard covers Pay on iPhone.</span>
-          <small>Work · docs.google.com</small>
+          <span class="vb-answer">${symbol('m5 12 4 4L19 6')}Returned to agent</span>
+          <small>Work</small>
         </div>
         <div class="vb-actions">
           <span>Cancel</span><span class="vb-return">Return to agent</span>
         </div>
-        <div class="vb-finished">${symbol('m5 12 4 4L19 6')} Returned</div>
+        <div class="vb-finished">Hide</div>
       </div>
       <div class="vb-pointer">
         <span class="vb-pulse"></span>
@@ -59,7 +72,10 @@ const demo = `<figure class="handoff" id="example" aria-label="How a Google Shee
     </div>
   </div></div>
   <figcaption>
-    <span>Google Sheets · Sample data</span>
+    <span class="vb-caption" aria-hidden="true">
+      <span class="vb-sample">Google Sheets · Sample data</span>
+      <span class="vb-result">“Tap Pay” failed. The keyboard covers Pay on iPhone.</span>
+    </span>
     <span class="unseen">Your agent requests access. You choose Work, open the Mobile sheet, and return the tab. The agent finds that the keyboard covers Pay on iPhone.</span>
     <button type="button" aria-label="Play demo" hidden>
       ${symbol('M9 6v12M15 6v12')}${symbol('m8 5 11 7-11 7Z')}

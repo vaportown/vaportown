@@ -34,13 +34,15 @@ const result = (name, note, i) => `<tr${i === failed ? ' class="gs-issue"' : ''}
   <td><span class="gs-chip">${i === failed ? 'Failed' : 'Passed'}<i></i></span></td>
   <td><span>${note}</span></td></tr>`;
 
-export const sheet = `<div class="gs-sheet">
-  <div class="gs-title">
-    <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+export const sheetMark = `<svg viewBox="0 0 40 40" width="32" height="32" fill="none">
       <rect x="2" y="8" width="31" height="25" rx="4" fill="#12ba65"/>
       <rect x="8" y="11" width="30" height="20" rx="4" fill="#008c4d"/>
       <path d="M4 16h29M12 10v21" stroke="#fff" stroke-width="2.8"/>
-    </svg>
+    </svg>`;
+
+export const sheet = `<div class="gs-sheet">
+  <div class="gs-title">
+    ${sheetMark}
     <div class="gs-file">
       <div>Payment tests ${icon('star')}${icon('folder')}${icon('saved')}</div>
       <div>File Edit View Insert Format Data Tools Help</div>

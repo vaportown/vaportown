@@ -30,13 +30,24 @@ function show(selector, from, until) {
   frames.push(at(until, {opacity: 1}), at(until + 120, {opacity: 0}));
   if (!from) frames.push(...appear(restart));
   frames.push(at(duration, {opacity: initial}));
-  for (const element of main.querySelectorAll(selector)) animate(element, frames);
+  for (const element of demo.querySelectorAll(selector)) animate(element, frames);
 }
 show('.gs-chooser, .gs-personal, .vb-ask', 0, work);
 show('.vb-ready', work, handBack);
-show('.gs-before, .vb-actions', 0, handBack);
+show('.gs-before, .vb-actions, .vb-signal, .vb-sample', 0, handBack);
 show('.gs-cells tbody span:not(.gs-after)', work, restart);
-show('.gs-after, .vb-answer, .vb-finished', handBack, restart);
+show('.gs-after, .vb-answer, .vb-finished, .vb-result', handBack, restart);
+// The tab and profile keep their icons as the request comes and goes.
+for (const selector of ['.vb-chosen', '.vb-tabs span', '.vb-request']) {
+  const element = demo.querySelector(selector);
+  const style = getComputedStyle(element);
+  const idle = {backgroundColor: style.backgroundColor, borderTopColor: style.borderTopColor};
+  const waiting = selector === '.vb-request'
+    ? {backgroundColor: '#2d2922', borderTopColor: '#d49b27'}
+    : {backgroundColor: '#4a4030', borderTopColor: style.borderTopColor};
+  animate(element, [at(0, waiting), at(handBack, waiting), at(handBack + 200, idle),
+    at(restart, idle), at(duration, waiting)]);
+}
 animate(main.querySelector('.vb-time'), [
   { transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1 },
 ]);
