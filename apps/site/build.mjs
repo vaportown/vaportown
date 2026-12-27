@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { build as bundle, transform } from 'esbuild';
 import { blog } from './blog/build.mjs';
 import { cards } from './blog/cards.mjs';
+import sharp from 'sharp';
+import { layer, overlay, pictured, themes, widths } from './terminal/capture.mjs';
 import { marked } from 'marked';
 import { products, manualLinks } from './products.mjs';
 import { stage } from './figures/stage.mjs';
@@ -120,6 +122,16 @@ export async function build(out = join(here, 'dist')) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
+  // Pack the terminal's PNG rows into a transparent layer for the browser.
+  await mkdir(join(out, 'terminal'));
+  for (const name of pictured) {
+    for (const width of widths) for (const theme of themes) {
+      const source = await readFile(layer(name, width, theme));
+      // A small palette keeps edges sharp without introducing color noise around the grid.
+      const indexed = await sharp(source).png({ palette: true, colours: 256, dither: 0, effort: 4 }).toBuffer();
+      await sharp(indexed).webp({ lossless: true, effort: 6 }).toFile(join(out, overlay(name, width, theme)));
+    }
+  }
   // Reuse the Hosted Field reader with a small React-compatible runtime on the two static pages.
   await bundle({
     entryPoints: [join(here, 'figures/field-browser.jsx')], outfile: join(out, 'field-browser.js'),
