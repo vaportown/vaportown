@@ -69,9 +69,9 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     ...(env.appReviewEmail ? { APP_REVIEW_EMAIL: env.appReviewEmail } : {}),
   };
 
-  // Daily distribution counts (apps/web/src/server/telemetry-routes.ts DIST_STATS_CRON).
+  // Daily distribution counts and recovery (apps/web/src/server/telemetry-routes.ts).
   // Production only: the dev-safe base has no cron trigger.
-  const crons = new Set([...(config.triggers?.crons ?? []), '17 4 * * *']);
+  const crons = new Set([...(config.triggers?.crons ?? []), '17 4 * * *', '7,37 * * * *']);
   config.triggers = { ...(config.triggers ?? {}), crons: [...crons] };
   // Anonymous update-check counts, only when a dataset is configured.
   if (env.updateAnalyticsDataset) {

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { beforeEach, describe, it } from "node:test";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
-import { DIST_STATS_CRON } from "../../apps/web/src/server/telemetry-routes.ts";
+import { DIST_RETRY_CRON, DIST_STATS_CRON } from "../../apps/web/src/server/telemetry-routes.ts";
 import { resetUpdateCheckStateForTests, type UpdateCacheLike } from "../../apps/web/src/server/update-check.ts";
 import { buildDeployWranglerConfig } from "../../scripts/deploy-config.mjs";
 
@@ -459,7 +459,7 @@ describe("daily distribution counts", () => {
     assert.equal(base.analytics_engine_datasets, undefined);
     const prodEnv = { accountId: "0".repeat(32), databaseId: "00000000-0000-0000-0000-000000000000", databaseName: "db", appOrigin: "https://example.test", emailFrom: "a@example.test" };
     const plain = buildDeployWranglerConfig(base, prodEnv, "a".repeat(40));
-    assert.deepEqual(plain.triggers, { crons: [DIST_STATS_CRON] });
+    assert.deepEqual(plain.triggers, { crons: [DIST_STATS_CRON, DIST_RETRY_CRON] });
     assert.equal(plain.analytics_engine_datasets, undefined);
     const withDataset = buildDeployWranglerConfig(base, { ...prodEnv, updateAnalyticsDataset: "vapor_update_checks", telemetryEnabled: "false" }, "a".repeat(40));
     assert.deepEqual(withDataset.analytics_engine_datasets, [{ binding: "UPDATE_CHECKS", dataset: "vapor_update_checks" }]);

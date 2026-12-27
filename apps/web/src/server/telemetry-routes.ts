@@ -7,7 +7,7 @@
  * (cron). Kept apart from worker.ts so those routes live in one place.
  */
 
-import { distributionHealthy, recordDistributionHealth } from "@vaportown/adapters";
+import { distributionHealthy, needsDistributionRetry, recordDistributionHealth } from "@vaportown/adapters";
 import type { D1DatabaseLike } from "@vaportown/db";
 import { runDistStats } from "./dist-stats";
 import { handleTelemetryRequest, isTelemetryPath, telemetryEnabled, type FetchLike } from "./telemetry-proxy";
@@ -80,17 +80,35 @@ export async function routeTelemetryAndUpdates(
 /** Cron expression scripts/deploy-config.mjs installs in production. */
 export const DIST_STATS_CRON = "17 4 * * *";
 
+export const DIST_RETRY_CRON = "7,37 * * * *";
+
+// Only today's slot can be recovered. Yesterday's registry counts cannot
+// be reconstructed from today's rolling window. Leave the first attempt
+// twenty minutes to finish before trying again.
+export function retrySlot(at: number): number | null {
+  if (!Number.isSafeInteger(at) || at < 0 || at > 8.64e15) return null;
+  const slot = at - at % 86_400_000 + (4 * 60 + 17) * 60_000;
+  return at >= slot + 20 * 60_000 ? slot : null;
+}
+
 export async function runScheduled(
   controller: { readonly cron: string; readonly scheduledTime: number },
   env: TelemetryRoutesEnv,
 ): Promise<void> {
-  if (controller.cron !== DIST_STATS_CRON) return;
   if (!telemetryEnabled(env)) return;
+  let scheduledMs = controller.scheduledTime;
+  if (controller.cron === DIST_RETRY_CRON) {
+    const slot = retrySlot(scheduledMs);
+    if (slot === null || !env.DB || !await needsDistributionRetry(env.DB, slot)) return;
+    scheduledMs = slot;
+  } else if (controller.cron !== DIST_STATS_CRON) return;
+  // Use the attempt time for the status dashboard. Download IDs are scoped
+  // to the UTC date, and success wins for the same slot in the database.
   const report = await runDistStats(env, {
     fetch: deps(env).fetch,
     githubToken: env.GITHUB_RELEASES_TOKEN?.trim() || undefined,
   }, controller.scheduledTime);
   console.log(JSON.stringify({ scope: "dist-stats", ...report }));
-  if (env.DB) await recordDistributionHealth(env.DB, controller.scheduledTime, report.ok);
+  if (env.DB) await recordDistributionHealth(env.DB, scheduledMs, report.ok);
   if (!report.ok) throw new Error("Distribution collection failed. Inspect the dist-stats summary.");
 }

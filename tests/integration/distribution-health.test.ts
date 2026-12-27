@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readFileSync } from "node:fs";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
-import { distributionHealthy, recordDistributionHealth } from "@vaportown/adapters";
+import { distributionHealthy, needsDistributionRetry, recordDistributionHealth } from "@vaportown/adapters";
 import { DIST_STATS_CRON } from "../../apps/web/src/server/telemetry-routes.ts";
 import worker from "../../apps/web/src/worker.ts";
 import { TELEMETRY_CLIENTS } from "../../apps/web/src/server/telemetry-events.ts";
@@ -103,6 +103,8 @@ it("model checks both orderings of two scheduled days and arbitrary retries agai
       assert.equal(stored?.scheduled_ms, history.length ? latest : undefined);
       assert.equal(stored?.succeeded, history.length ? Number(accepted) : undefined);
       for (const at of [now - 1, now, now + 24 * hour, now + 25 * hour, now + 49 * hour]) {
+        const due = latest < at || (latest === at && !accepted);
+        assert.equal(await needsDistributionRetry(d1, at), due);
         assert.equal(await distributionHealthy(d1, at), accepted && latest <= at && latest > at - 25 * hour);
       }
     }
