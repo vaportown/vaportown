@@ -218,7 +218,7 @@
   "site.work-handoff": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Vapor 0.8.14 at 08607094. Compared CLI help, the agent guide, and the store checks with the home page, Docs, Field, and Field guide. The Apple silicon release showed the empty queue in an isolated project and rejected a start without an owner. Its work.transfer journey passed across a daemon restart. The pending upload prevented early completion until the receipt was recorded. The tagged code checks the cited decision and reviewed commit. Site tests checked rendered and Markdown editions. Checked that both editions link to the matching release and tell the agent to include the request number in the review message.",
+    "evidence": "At 0d713549, the Docs contents list includes the new Grid heading alongside the handoff link. Checked the 51 rendered matches in HTML, Markdown, and llms-full.txt. The handoff steps are unchanged. The site handoff and Grid tests passed. Vapor 0.8.14 Apple silicon help matched 08607094. The tagged guide and store require the reviewed commit and current decision. The isolated work.transfer run on this release preserved the pending upload across a restart and blocked completion until the receipt was recorded.",
     "fingerprint": "328ad9103d222db3dcf2762274b4aaade31de3d1f9ae12cbf9983135b208d169"
   }
 }
