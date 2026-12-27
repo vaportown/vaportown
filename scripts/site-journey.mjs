@@ -33,6 +33,52 @@ const heading = (page, name) => page.getByRole("heading", { level: 1, name }).wa
 const ask = (path, body) => fetch(origin + path, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
 
 const journeys = {
+  async "opens Products under its trigger and lines up every name with its description"() {
+    for (const [path, width] of [["/", 1280], ["/", 320], ["/browser", 1280]]) {
+      const phone = width === 320;
+      const height = phone ? 480 : 720;
+      const page = await open(path, {
+        viewport: { width, height }, isMobile: phone, hasTouch: phone, javaScriptEnabled: !phone,
+      });
+      const trigger = page.locator(".head .products summary");
+      const panel = page.locator(".head .products > div");
+      if (phone) await trigger.tap();
+      else await trigger.press("Enter");
+      await panel.waitFor();
+      await page.evaluate(() => document.fonts.ready);
+
+      // Measure the text itself. A centered name can sit inside a full-width box.
+      const starts = await panel.locator("a span").evaluateAll(spans => spans.flatMap(span => {
+        const range = new Range();
+        range.selectNodeContents(span);
+        return [...range.getClientRects()].map(rect => rect.left);
+      }));
+      assert.ok(starts.length && Math.max(...starts) - Math.min(...starts) <= 1, `${path} at ${width}px has text starts at ${starts}`);
+      const box = await panel.boundingBox();
+      const button = await trigger.boundingBox();
+      const center = button.x + button.width / 2;
+      assert.ok(box.y >= button.y + button.height && box.y + box.height <= height);
+      assert.ok(box.x >= 0 && box.x <= center && center <= box.x + box.width && box.x + box.width <= width);
+      assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+      if (phone) {
+        await panel.locator(".product-name").first().evaluate(el => { el.textContent = "W".repeat(60); });
+        assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+        const last = panel.locator("a").last();
+        const destination = await last.evaluate(a => a.href);
+        await last.tap();
+        await page.waitForURL(destination);
+      } else {
+        assert.ok(Math.abs(box.x - button.x) <= 1, `${path} menu starts ${box.x - button.x}px from Products`);
+        await page.keyboard.press("Tab");
+        assert.ok(await panel.locator("a").first().evaluate(el => el === document.activeElement));
+        await page.keyboard.press("Escape");
+        assert.ok(await panel.isHidden());
+        assert.ok(await trigger.evaluate(el => el === document.activeElement));
+      }
+      await page.context().close();
+    }
+  },
+
   async "reads highlighted commands without scripts and copies the same text with scripts"() {
     for (const width of [320, 1280]) {
       const page = await open("/blog", {
