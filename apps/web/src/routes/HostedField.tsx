@@ -7,7 +7,8 @@ import {
 } from "@vaportown/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { BoardTitle, count, Reader, RecordText } from "./FieldReader";
+import { compareSelection, handoffLookup } from "../field-changes";
+import { BoardTitle, count, Reader, RecordText, Time } from "./FieldReader";
 import "@vaportown/ui/search-select.css";
 import "./FieldReader.css";
 import "./HostedField.css";
@@ -42,6 +43,20 @@ function Command({ children }: { children: string }) {
   );
 }
 
+function inspectCopy(entry: FieldRecord) {
+  const lookup = handoffLookup(entry);
+  if (lookup) return <div className="hf-lookup">
+    <p>This copy can’t run commands or grant permission. Use SSH or Rex to open the original project.
+      Check the live request before taking action.{lookup !== "vapor work" && " If your build lacks find, use vapor work."}</p>
+    <Command>{lookup}</Command>
+  </div>;
+  if (entry.kind !== "decision") return null;
+  return <div className="hf-lookup">
+    <p>Check the current decision and its number in the original project before relying on this copy.</p>
+    <Command>{`vapor field find --topic ${entry.topic} --kind decision`}</Command>
+  </div>;
+}
+
 function ImportBoard({ source, edit, read, pick, cancel, error, busy, first }: {
   source: ImportSource; edit: (text: string) => void; read: () => void; pick: () => void; cancel: () => void;
   error: string; busy: boolean; first: boolean;
@@ -57,6 +72,11 @@ function ImportBoard({ source, edit, read, pick, cancel, error, busy, first }: {
           autoComplete="off" spellCheck={false} aria-describedby="hf-privacy" onChange={event => edit(event.target.value)} />
       </label>
       <p id="hf-privacy">The preview stays in this browser. You choose which records to save.</p>
+      <details className="hf-transfer">
+        <summary>Bring a handoff from Vapor</summary>
+        <p>In your own terminal, check <code>vapor work --help</code>. If your build lists <code>share</code>, use the request number in <code>vapor work share ID</code> and preview the output here.</p>
+        <p>This saves a report as a note. File reservations and live requests stay on your computer.</p>
+      </details>
       {error && <p role="alert">{error}</p>}
       <div className="buttons">
         <button type="button" disabled={busy || !source.text.trim()} onClick={read}>Preview records</button>
@@ -140,7 +160,11 @@ async function openRecords(source: File[] | string) {
   for (const part of parts) {
     try {
       const text = typeof part === "string" ? part : new TextDecoder("utf-8", { fatal: true }).decode(await part.arrayBuffer());
-      const page = previewField(JSON.parse(text));
+      const data: unknown = JSON.parse(text);
+      if (data && typeof data === "object" && "items" in data) {
+        return "A request list stays local. If your build supports vapor work share ID, use the request number and preview that copy.";
+      }
+      const page = previewField(data);
       if (!page) return "Use JSON from the current Field command, the export helper, or a board download.";
       entries.push(...page.entries);
       if (entries.length > FIELD_LIMITS.entries) return `Choose up to ${FIELD_LIMITS.entries} records across all files. Export one topic at a time.`;
@@ -155,14 +179,51 @@ async function openRecords(source: File[] | string) {
   return { entries, more, skipped, files: paste ? 0 : parts.length };
 }
 
+function Difference({ change }: { change: ReturnType<typeof compareSelection> }) {
+  const { added, changed, kept, removed } = change;
+  function rows(title: string, entries: readonly FieldRecord[]) {
+    if (!entries.length) return null;
+    return <details className="hf-difference" open={title === "Remove"}>
+      <summary>{title} {count(entries.length, "record")} · {entries.slice(0, 3).map(row => row.topic).join(", ")}
+        {entries.length > 3 && "…"}</summary>
+      <ul className="hf-list" aria-label={title} tabIndex={0}>
+        {entries.map((entry, i) => <li key={i}><RecordText entry={entry} /></li>)}
+      </ul>
+    </details>;
+  }
+  return <div className="hf-changes">
+    {rows("Add", added)}
+    {changed.length > 0 && <details open className="hf-difference">
+      <summary>Change {count(changed.length, "decision")}</summary>
+      <ul className="hf-list" aria-label="Change" tabIndex={0}>
+        {changed.map(({ before, after }) => <li key={before.topic}>
+          <strong>Saved</strong><RecordText entry={before} />
+          <strong>Selected{after.at < before.at && " · Older than the saved decision"}</strong><RecordText entry={after} />
+        </li>)}
+      </ul>
+    </details>}
+    {rows("Keep", kept)}
+    {rows("Remove", removed)}
+  </div>;
+}
+
 function Review({ draft, boards, cancel, save, busy, active }: {
   draft: Preview; boards: readonly HostedBoard[]; cancel: () => void; save: (value: FieldSave) => void; busy: boolean; active: boolean;
 }) {
   const { entries, original, target } = draft;
   const [name, rename] = useState(original?.name ?? "");
   const [chosen, select] = useState<ReadonlySet<number>>(new Set());
+  const [replace, setReplace] = useState(false);
   const selected = entries.filter((_, index) => chosen.has(index));
-  const value = parseFieldSave({ ...target, name: name.trim(), entries: selected });
+  // Compare against the revision the person chose. A refresh may invalidate
+  // that preview but must never rebase an earlier selection onto new records.
+  const change = compareSelection(original?.entries ?? [], selected, replace);
+  const value = selected.length && parseFieldSave({ ...target, name: name.trim(), entries: change.entries });
+  const modified = name.trim() !== original?.name || change.added.length + change.changed.length + change.removed.length > 0;
+  function choose(next: ReadonlySet<number>) {
+    setReplace(false);
+    select(next);
+  }
   const saved = boards.find(board => board.id === target.id);
   const stale = (saved?.version ?? 0) !== target.version;
   const full = !original && boards.length >= FIELD_LIMITS.boards;
@@ -172,20 +233,21 @@ function Review({ draft, boards, cancel, save, busy, active }: {
     const next = new Set(chosen);
     if (next.has(index)) next.delete(index);
     else next.add(index);
-    select(next);
+    choose(next);
   }
   return <>
     <label>Board name
       <input autoFocus autoComplete="off" spellCheck={false} value={name} required placeholder="Project name" onChange={event => rename(event.target.value)} />
     </label>
     <p>Select the records to save. Check text, paths, and links for secrets.
-      {" "}Only the board name and your selection go to vapor.town.</p>
+      {" "}Vapor can read the board name and saved records.</p>
+    {entries.some(handoffLookup) && <p>A handoff is a report. Saving it leaves the request, reviews, and permissions on the source computer.</p>}
     {draft.skipped > 0 && <p>Field skipped {count(draft.skipped, "record")} from reservations or earlier versions.</p>}
     {draft.more && <p>{draft.files <= 1 ? "This preview covers one page. Field reports more records." : "One or more files have a next page."}
       {" "}To add pages, cancel and choose the files together.</p>}
     <div className="hf-row hf-meta">
       <span role="status">{chosen.size} of {entries.length} selected</span>
-      <button type="button" className="hf-link" onClick={() => select(chosen.size === entries.length ? new Set() : new Set(entries.keys()))}>
+      <button type="button" className="hf-link" onClick={() => choose(chosen.size === entries.length ? new Set() : new Set(entries.keys()))}>
         {chosen.size === entries.length ? "Deselect all" : "Select all"}
       </button>
     </div>
@@ -199,16 +261,30 @@ function Review({ draft, boards, cancel, save, busy, active }: {
         </li>
       ))}
     </ul>
-    {original && <p>Saving replaces {count(original.entries.length, "record")} in “{original.name}”, version {original.version}.
-      {" "}You can’t undo this. Local Field stays as it is.</p>}
+    {original && !stale && !duplicate && <>
+      <div className="hf-row hf-meta">
+        <span>Version {original.version} · Saved <Time ms={original.updatedAtMs} /></span>
+        <button type="button" className="hf-link" onClick={() => downloadBoard(original)}>Download saved board</button>
+      </div>
+      <p>Missing records may be on another page or outside a filter. Keep them unless you want to remove them from this copy.</p>
+      <Difference change={change} />
+      {selected.length > 0 && change.entries.length + change.removed.length > selected.length &&
+        <label className="hf-pick">
+          <input type="checkbox" checked={replace} onChange={event => setReplace(event.target.checked)} />
+          <span>Remove unselected records</span>
+        </label>}
+      {change.removed.length > 0 && <p role="alert">Replacing this board removes {count(change.removed.length, "record")} from the saved copy. You can’t undo this.</p>}
+      {selected.length > 0 && !modified && <p>The selection matches the saved board.</p>}
+    </>}
     {!active ? <p role="alert">Your plan is inactive. Cancel to return to your saved boards.</p>
       : stale ? <p role="alert">This board changed. Cancel and review your saved boards before starting again.</p>
       : full ? <p role="alert">You have {FIELD_LIMITS.boards} boards. Cancel and update or delete a board to make room.</p>
       : duplicate ? <p role="alert">Select only one decision per topic.</p>
-      : !value && name.trim() && chosen.size > 0 && <p role="alert">Use a name of up to {FIELD_LIMITS.name} characters and select up to {FIELD_LIMITS.bytes / 1024} KiB of records.</p>}
+      : change.entries.length > FIELD_LIMITS.entries ? <p role="alert">This would save {change.entries.length} records. Select fewer records or start another board. Each board holds up to {FIELD_LIMITS.entries}.</p>
+      : !value && name.trim() && chosen.size > 0 && <p role="alert">Use a name of up to {FIELD_LIMITS.name} characters. The saved board, including records you keep, can use up to {FIELD_LIMITS.bytes / 1024} KiB.</p>}
     <div className="buttons">
-      <button type="button" disabled={busy || !active || !value || stale || full} onClick={() => value && save(value)}>
-        {original ? "Replace board" : "Save board"}
+      <button type="button" disabled={busy || !active || !value || !modified || stale || full || duplicate} onClick={() => value && save(value)}>
+        {!original ? "Save board" : replace ? "Replace board" : "Save changes"}
       </button>
       <button type="button" className="plain" onClick={cancel}>Cancel</button>
     </div>
@@ -425,7 +501,8 @@ function Boards({ userId, active }: FieldProps) {
             {!empty && <>
               <BoardTitle boards={boards} current={current} disabled={access !== "ready"}
                 choose={id => { choose({ id }); setOutcome(undefined); fail(""); }} />
-              <Reader boards={boards} current={current} disabled={access !== "ready"} key={current?.id ?? ""}
+              <p className="hint">Refresh reads your saved copies.{active && current && " Choose Update board to compare a new export from your computer."}</p>
+              <Reader boards={boards} inspect={inspectCopy} current={current} disabled={access !== "ready"} key={current?.id ?? ""}
                 anchor={scope.anchor} choose={(id, anchor) => choose({ id, anchor })} />
             </>}
             {active && full && <p>You have {FIELD_LIMITS.boards} boards. Choose a board to update or delete it.</p>}

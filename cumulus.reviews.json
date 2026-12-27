@@ -188,14 +188,20 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Checked the standalone Field example in a disposable home using vapor-field at 4fe1a40d8. The note left decision 1 current, history showed 3 replacing 1, and another attempt to replace 1 failed. Compared the install text with the signed archive and two-worktree checks recorded at a0759aee for 351c96ef3. Both HTML and Markdown lead with the included command and keep the standalone download.",
-    "fingerprint": "e34d2a1c102209837ec4eae4e71e12c2e5a8f9d6a7e1c2a0cf7d7be90ba77d34"
+    "evidence": "Vapor and standalone Field 0.8.14, Apple silicon downloads verified with SHA256SUMS. In an empty project and linked worktree, a second reservation on the same file and a stale replacement both failed. Current, cutoff, and history yielded 2/4/3, 2/1/3, and 4/3/2/1. The retry question and both Vapor lookups returned decision 4. The four HTML and Markdown archive names match the release assets and checksum list. Homebrew pointed to 0.8.13, so the version check applies to the archive. Verified that the merged setup instructions lead with the included command and compare the CLI version with the archive name in both editions.",
+    "fingerprint": "82604dd3baba40e1b183e581ba685c3f37b7a3ddd886db87361dda678729aaf2"
   },
   "site.field-replay": {
     "assessment": "supported",
     "date": "2026-12-27",
     "evidence": "Compared the installation and check passages to the Field CLI at 351c96ef3 and the signed standalone and daemon replay results recorded at a0759aee. The commands and linked test cases are unchanged. With a disposable home and 4fe1a40d8, vapor-field checks mission.worker.wait from the project root printed the definition, counterexample, and missing status before any run.",
     "fingerprint": "138f377a1a41028f07f878001afa0f3696ec44a81976904657d194e6c92f781b"
+  },
+  "site.hosted-update": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "The field-changes tests and signed-in browser journey at 320 and 1280 pixels use disposable records. Partial updates kept omitted notes. A stale revision wrote nothing. Refresh, comparison, full backup, and explicit replacement preserved the selected records. A synthetic handoff remained inert text. The copied lookup is built only from a restricted topic. The guide calls out source builds because 0.8.14 help lacks share and find. Site tests verified the HTML and Markdown.",
+    "fingerprint": "cd12a1d79c69f41607fff0ddacc4b1fdb2a3eb5459f50cbe3682c7cf5a3dc2b9"
   },
   "site.session-monitors": {
     "assessment": "supported",
@@ -208,5 +214,11 @@
     "date": "2026-12-27",
     "evidence": "Vapor 0.8.10 ran Trail 0.6.17 matching the 0.8.7 Mac arm64 digest. On a synthetic Sonnet 4.6 exchange, sync, list, show, and fuel returned 0.30 plus 0.15 fuel for 1,000 fresh input and 100 output tokens. An unknown second model kept 0.45 and changed coverage from 1/1 to 1/2. The 2026-12-13 catalog and Anthropic rates matched helper-receipt at 4,500,000, 5,175,000, and 2,070,000 microfuel for uncached, write, and hit. Two reviews cost 9 or 7.245 cents. HTML, Markdown, and llms-full agree on 500 fuel as $5 at API rates, separate from subscription usage. Chromium rendered proportional bars at 320 through 1280 px and left the unpriced call outside the total.",
     "fingerprint": "2b937e68e56e4a8aeaa73c63b7ae0c9d97cea5f574bdb52496d528117030d014"
+  },
+  "site.work-handoff": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Vapor 0.8.14 at 08607094. Compared CLI help, the agent guide, and the store checks with the home page, Docs, Field, and Field guide. The Apple silicon release showed the empty queue in an isolated project and rejected a start without an owner. Its work.transfer journey passed across a daemon restart. The pending upload prevented early completion until the receipt was recorded. The tagged code checks the cited decision and reviewed commit. Site tests checked rendered and Markdown editions. Checked that both editions link to the matching release and tell the agent to include the request number in the review message.",
+    "fingerprint": "328ad9103d222db3dcf2762274b4aaade31de3d1f9ae12cbf9983135b208d169"
   }
 }

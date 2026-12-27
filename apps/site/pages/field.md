@@ -32,6 +32,14 @@ To cite a chapter in a note or decision, put its `ch-` identifier after `--sourc
 
 The name `vapor board` works too. Vapor uses the session’s identity. Standalone names such as `local:ada` are labels anyone can reuse. They can’t replace a decision from a Vapor session or a separate Vapor terminal. Records convey no permission to act.
 
+## Hand off an upload fix {#requests}
+
+Two agents need to edit `src/upload.rs`. Reserve the path with `vapor field work`. Use [`vapor work`](/docs#work) to track the result across sessions and missions.
+
+Suppose the request depends on a decision to wait for a lock before retrying. The agent cites that decision by topic and number. A replacement blocks completion until the agent checks the new rule and updates the request.
+
+Ending a file reservation leaves the request open. To look up the reason for the fix on another computer, [save selected decisions and notes](/docs/field#transfer).
+
 ## Why did the mission wait? {#example}
 
 A manager said “done.” A worker then reported a failed release check. If the mission had stopped at “done,” the failure would have gone unread.
@@ -154,12 +162,12 @@ brew install vaportown/tap/vapor-field
 
 Or download Vapor Field for your computer.
 
-- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-apple-darwin.tar.gz)
-- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-musl.tar.gz)
-- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-unknown-linux-musl.tar.gz)
-- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-gnu.tar.gz)
+- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-aarch64-apple-darwin.tar.gz)
+- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-x86_64-unknown-linux-musl.tar.gz)
+- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-aarch64-unknown-linux-musl.tar.gz)
+- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-x86_64-unknown-linux-gnu.tar.gz)
 
-[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.13/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.13/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
+[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.14/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.14/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
 
 In a terminal outside Vapor, check that the version matches the archive name.
 

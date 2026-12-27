@@ -61,6 +61,20 @@ Field shows what an agent recorded. A local name such as `local:ada` is a reusab
 
 For the conversation, inspect the [session](/docs#sessions). For the committed change, inspect the [Git diff](https://git-scm.com/docs/git-show). To see the exchange and its cost, use [Vapor Trail](/trail). A decision can link to a test even when nobody ran it on your branch.
 
+## Check a decision before finishing a request {#requests}
+
+A file reservation coordinates edits. A [request](/docs#work) keeps track of the result after the reservation ends.
+
+For the upload example, look up the current rule in the project where the agent is working.
+
+```sh
+vapor field find --topic upload.retry --kind decision
+```
+
+If decision 4 says to wait for the lock, the agent can cite it on the request. For request 8 at revision 2, the command is `vapor work rely 8 2 upload.retry 4`. Use the numbers from your own project.
+
+Replace the decision and the request can’t finish on the old number. The agent needs to read the replacement, check the fix against it, and cite the new number. Closing a reservation with `vapor field done` leaves those steps to the agent.
+
 ## Compare two worktrees {#worktrees}
 
 Open a second [Git worktree](/docs/git-worktrees-for-coding-agents) of the same repository on the same computer. Run the lookup from its root. A separate clone has its own board.
@@ -114,6 +128,26 @@ To bring the evidence too, run `vapor-field --kind note --json` and save both ou
 If the output says `"more": true`, save it to a private file outside Git. Add `--page 2` and save each following page separately. Choose the files together to preview them as one board.
 
 On the other computer, sign in with the same email. Search by topic, file, or words in the decision. Check that a decision fits the branch you’re editing. If another device has replaced the board, refresh to see the latest copy before saving again.
+
+### Update part of a board
+
+You’ve saved a retry decision and a note about logging. A new export contains only the retry decision. You can update that decision and keep the note.
+
+1. Choose the saved board and **Update board**. Preview the new export.
+2. Select the decision. Compare its saved and selected versions. Check which topics the preview will keep.
+3. Choose **Save changes** to keep the other records. A note with different text or a different timestamp gets a separate entry.
+
+A missing record might be on another page. To replace the board with only your selection, choose **Remove unselected records**. Review the named removals and use **Download saved board** for a backup before choosing **Replace board**. Changing your selection resets this choice.
+
+If another device saved a newer version, cancel the preview and refresh. Compare your export with that version before saving. **Refresh** reads the saved copy. It can’t see edits in the original project.
+
+### Check a handoff report {#report}
+
+A handoff report is a saved note. Open it to compare when the request was updated with when the board was saved. Older reports can describe work that someone has already finished.
+
+In a source build that lists `share` under `vapor work --help`, open your own terminal on the source computer. Use `vapor work share ID` with the request number. The command prints a note and uploads nothing. Review the title, status, and any next step for private details before pasting the output into Hosted Field.
+
+To follow up from another computer, connect to the original project through SSH or Rex. Run the lookup shown under the report if your build supports `vapor work find`. Otherwise, use `vapor work`. Check the current request before taking action. Saving the copy runs no command and grants no permission.
 
 ### Restore a copy locally
 

@@ -3141,8 +3141,8 @@
     },
     "site.field-archive": {
       "path": "apps/site/pages/field.md",
-      "before": "vapor-field-v0.8.13-aarch64-apple-darwin.tar.gz",
-      "after": "vapor-v0.8.13-aarch64-apple-darwin.tar.gz",
+      "before": "vapor-field-v0.8.14-aarch64-apple-darwin.tar.gz",
+      "after": "vapor-v0.8.14-aarch64-apple-darwin.tar.gz",
       "expect": [
         "site.field-history"
       ],
@@ -3150,7 +3150,7 @@
     },
     "site.field-archive-test": {
       "path": "tests/site.test.mjs",
-      "before": "const release = '0.8.13';",
+      "before": "const release = '0.8.14';",
       "after": "const release = '0.8.7';",
       "expect": [
         "site.field-history"
@@ -3169,6 +3169,68 @@
       "after": "Try it in a pair of terminals",
       "expect": [],
       "kind": "document"
+    },
+    "site.work-handoff-decision": {
+      "repository": "vapor-work",
+      "path": "crates/vapor-store/src/work.rs",
+      "before": "if decision(conn, &work.project, &dep.topic)? != Some(dep.number) {",
+      "after": "if decision(conn, &work.project, &dep.topic)?.is_none() {",
+      "expect": [
+        "site.work-handoff"
+      ]
+    },
+    "site.work-handoff-decision-control": {
+      "repository": "vapor-work",
+      "path": "crates/vapor-store/src/work.rs",
+      "before": "// A force merge can preserve a failed job. A merge receipt alone",
+      "after": "// A forced merge can preserve a failed job. A merge receipt alone",
+      "expect": []
+    },
+    "site.work-handoff-transfer": {
+      "path": "apps/site/pages/docs.md",
+      "before": "A pending upload follows it.",
+      "after": "A pending upload disappears.",
+      "expect": [
+        "site.work-handoff"
+      ],
+      "kind": "document"
+    },
+    "site.work-handoff-transfer-control": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Change the session layout",
+      "after": "Adjust the session layout",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.hosted-update-choice": {
+      "path": "apps/site/pages/field-guide.md",
+      "before": "Changing your selection resets this choice.",
+      "after": "Changing your selection keeps this choice.",
+      "expect": [
+        "site.hosted-update"
+      ],
+      "kind": "document"
+    },
+    "site.hosted-update-choice-control": {
+      "path": "apps/site/pages/field-guide.md",
+      "before": "Restore a copy locally",
+      "after": "Restore a downloaded copy",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.hosted-update-merge": {
+      "path": "apps/web/src/field-changes.ts",
+      "before": "entries: replace ? selected : entries.concat(added)",
+      "after": "entries: selected",
+      "expect": [
+        "site.hosted-update"
+      ]
+    },
+    "site.hosted-update-merge-control": {
+      "path": "apps/web/src/routes/HostedField.tsx",
+      "before": "// Sign-in opens the same list. Leave out checkout parameters and board details.",
+      "after": "// Signing in opens the same list. Omit checkout parameters and board details.",
+      "expect": []
     },
     "site.monitors-min-interval": {
       "repository": "vapor-release",

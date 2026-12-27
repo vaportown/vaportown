@@ -3,14 +3,14 @@
 
 import type { FieldRecord, HostedBoard } from "@vaportown/contracts";
 import { matchingChoices } from "@vaportown/ui/search-select";
-import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { FieldPicker } from "./FieldPicker";
 
 export const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });
 const day = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
-function Time({ ms }: { ms: number }) {
+export function Time({ ms }: { ms: number }) {
   return <time dateTime={new Date(ms).toISOString()}>{date.format(ms)} UTC</time>;
 }
 
@@ -81,7 +81,10 @@ function highlight(value: string, query: string, excerpt = false) {
   </>}{context}<mark>{value.slice(start, end)}</mark>{value.slice(end)}</>;
 }
 
-function RecordRow({ entry, board, query, openBoard }: {
+type Inspect = (entry: FieldRecord) => ReactNode;
+
+function RecordRow({ entry, board, query, openBoard, inspect }: {
+  inspect?: Inspect | undefined;
   entry: FieldRecord; board: HostedBoard; query: string; openBoard: (() => void) | undefined;
 }) {
   const { kind, topic, at, file, source, text } = entry;
@@ -105,7 +108,11 @@ function RecordRow({ entry, board, query, openBoard }: {
         {source && <a href={source} title={source} target="_blank" rel="noopener noreferrer">
           {github ? `GitHub · ${github[1]} · ${github[2]}:${github[3]}–${github[4]}` : highlight(source, query)} ↗
         </a>}
-        <Time ms={ms} />
+        {inspect ? <>
+          <span>Recorded <Time ms={ms} /></span>
+          <span>Board saved <Time ms={board.updatedAtMs} /></span>
+          {inspect(entry)}
+        </> : <Time ms={ms} />}
         {openBoard && <button type="button" className="hf-link" onClick={openBoard}>Open {board.name}</button>}
       </div>
     </details>
@@ -114,7 +121,8 @@ function RecordRow({ entry, board, query, openBoard }: {
 
 const pageSize = 40;
 
-export function Reader({ boards, current, choose, anchor, initialTopic = "", disabled = false }: {
+export function Reader({ boards, current, choose, anchor, inspect, initialTopic = "", disabled = false }: {
+  inspect?: Inspect;
   boards: readonly HostedBoard[]; current: HostedBoard | undefined; choose?: (id: string, anchor: string) => void;
   anchor?: string | undefined; initialTopic?: string; disabled?: boolean;
 }) {
@@ -206,7 +214,7 @@ export function Reader({ boards, current, choose, anchor, initialTopic = "", dis
     {!matches.length ? <p className="hf-empty">No matching records. Try a shorter phrase or reset the filters.</p> : (
       <ul className="hf-list hf-feed" aria-label="Decisions and notes" ref={list} tabIndex={0} onKeyDown={navigate}>
         {matches.slice(0, limit).map(({ entry, board, key }) =>
-          <RecordRow key={key} entry={entry} board={board} query={query}
+          <RecordRow key={key} entry={entry} board={board} query={query} inspect={inspect}
             openBoard={!current && choose ? () => choose(board.id, key) : undefined} />)}
         {matches.length > limit && <li><button type="button" className="plain hf-more" onClick={() => {
           firstNew.current = limit; show(limit + pageSize);

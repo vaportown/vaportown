@@ -8,7 +8,7 @@ This repository is the website of [Vapor](https://github.com/vaportown/vapor), o
 
 ## Find a product or guide
 
-The [Vapor documentation](https://vapor.town/docs) covers the terminal in Rex, [browser automation](https://vapor.town/browser), [worktree coordination](https://vapor.town/field), [token usage](https://vapor.town/trail), and [build queues on Mac](https://vapor.town/grid). The same page sources supply HTML, Markdown, the sitemap, and the text editions for agents.
+The [Vapor documentation](https://vapor.town/docs) covers the terminal in Rex, [browser automation](https://vapor.town/browser), [handoffs between agents](https://vapor.town/docs#work), [worktree coordination](https://vapor.town/field), [updating saved Field boards](https://vapor.town/docs/field#transfer), [token usage](https://vapor.town/trail), and [build queues on Mac](https://vapor.town/grid). The same page sources supply HTML, Markdown, the sitemap, and the text editions for agents.
 
 ## Change a page
 
