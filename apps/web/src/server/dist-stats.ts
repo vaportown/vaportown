@@ -7,9 +7,9 @@
  * events with distinct_id `dist:<source>:<package>`.
  *
  * GitHub counts are cumulative per asset (`window: "cumulative"`); npm and
- * PyPI counts cover the previous day (`window: "last_day"`). A package the
- * registry does not know (HTTP 404) is skipped, so a package can be listed
- * here before its first publish. Each event's uuid is derived from the UTC
+ * PyPI counts cover the previous day (`window: "last_day"`). An unpublished
+ * optional package (HTTP 404) appears in the collection report without
+ * contributing a zero to the download counts. Each event's uuid is derived from the UTC
  * day and its key, so a rerun on the same day repeats the same uuids.
  */
 
@@ -19,12 +19,17 @@ export const DIST_USER_AGENT = "vapor.town github.com/vaportown/vaportown";
 
 /** Add a package by adding a row. */
 export const DIST_SOURCES = {
-  github: ["vaportown/vapor", "vaportown/vapor-mac", "vaportown/vapor-browser", "vaportown/vapor-trail"],
+  github: ["vaportown/vapor", "vaportown/vapor-mac", "vaportown/vapor-browser", "vaportown/vapor-trail", "vaportown/vapor-grid"],
   npm: ["vapor-music", "vapor-diagrams"],
   pypi: ["vapor-trail"],
 } as const;
 
-const GITHUB_PAGES = 3;
+// Bound each repository and fail visibly if another page would be needed.
+// Never follow a pagination URL with the GitHub credential.
+const GITHUB_PAGES = 12;
+const MAX_ASSETS = 12_000;
+const PUBLIC_NAME = /^[A-Za-z0-9][A-Za-z0-9_.+-]{0,199}$/;
+const DAY = 86_400_000;
 
 export interface DistCount {
   readonly count: number;
@@ -44,62 +49,113 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-async function getJson(deps: DistDeps, url: string, headers: Record<string, string> = {}): Promise<unknown | null> {
+export type SourceStatus = "ok" | "unpublished" | "unavailable" | "invalid" | "partial" | "empty" | "delivery_failed";
+export interface SourceReport {
+  readonly source: DistCount["source"];
+  readonly package: string;
+  readonly required: boolean;
+  readonly status: SourceStatus;
+  readonly collected: number;
+  readonly accepted: number;
+}
+
+type Collection = { status: "ok"; rows: DistCount[] } | { status: Exclude<SourceStatus, "ok"> };
+type Page = { status: "ok"; body: unknown; next: boolean } | { status: "invalid" | "unavailable" | "unpublished" };
+
+async function getJson(deps: DistDeps, url: string, optional: boolean, headers: Record<string, string> = {}): Promise<Page> {
   try {
-    const response = await deps.fetch(url, { headers: { "user-agent": DIST_USER_AGENT, accept: "application/json", ...headers } });
-    if (!response.ok) return null;
-    return (await response.json()) as unknown;
+    const response = await deps.fetch(url, {
+      headers: { "user-agent": DIST_USER_AGENT, accept: "application/json", ...headers },
+      redirect: "error",
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.status !== 200) {
+      void response.body?.cancel().catch(() => undefined);
+      return { status: optional && response.status === 404 ? "unpublished" : "unavailable" };
+    }
+    try {
+      return {
+        status: "ok", body: await response.json(),
+        next: /;\s*rel="?next"?/i.test(response.headers.get("link") ?? ""),
+      };
+    } catch {
+      return { status: "invalid" };
+    }
   } catch {
-    return null;
+    return { status: "unavailable" };
   }
 }
 
-export async function githubCounts(deps: DistDeps, repo: string): Promise<DistCount[]> {
+function validCount(count: unknown): count is number {
+  return typeof count === "number" && Number.isSafeInteger(count) && count >= 0;
+}
+
+// A repository contributes a complete snapshot or no rows. A partial snapshot
+// would look like a decrease and inflate the next day's increase.
+async function githubCounts(deps: DistDeps, repo: string): Promise<Collection> {
   const headers: Record<string, string> = { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" };
   if (deps.githubToken) headers.authorization = `Bearer ${deps.githubToken}`;
-  const out: DistCount[] = [];
+  const rows: DistCount[] = [];
+  const tags = new Set<string>();
+  let promisedNext = false;
   for (let page = 1; page <= GITHUB_PAGES; page++) {
-    const body = await getJson(deps, `https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, headers);
-    if (!Array.isArray(body)) break;
-    for (const release of body) {
-      if (!isRecord(release) || release.draft === true || typeof release.tag_name !== "string") continue;
-      const assets = Array.isArray(release.assets) ? release.assets : [];
+    const result = await getJson(deps, `https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, false, headers);
+    if (result.status !== "ok") return { status: page > 1 ? "partial" : result.status };
+    const releases = result.body;
+    if (!Array.isArray(releases) || releases.length > 100) return { status: "invalid" };
+    if (!releases.length && promisedNext) return { status: "partial" };
+    for (const release of releases) {
+      if (!isRecord(release)) return { status: "invalid" };
+      if (release.draft === true) continue;
+      const { tag_name: version, assets } = release;
+      if (release.draft !== false || typeof version !== "string" || !PUBLIC_NAME.test(version) ||
+          !Array.isArray(assets) || tags.has(version)) return { status: "invalid" };
+      tags.add(version);
+      const names = new Set<string>();
       for (const asset of assets) {
-        if (!isRecord(asset) || typeof asset.name !== "string" || typeof asset.download_count !== "number") continue;
-        out.push({
-          source: "github",
-          package: repo.split("/")[1] ?? repo,
-          version: release.tag_name,
-          asset: asset.name,
-          count: asset.download_count,
-          window: "cumulative",
+        if (!isRecord(asset) || typeof asset.name !== "string" || !PUBLIC_NAME.test(asset.name) ||
+            !validCount(asset.download_count) || names.has(asset.name)) return { status: "invalid" };
+        if (rows.length >= MAX_ASSETS) return { status: "partial" };
+        names.add(asset.name);
+        rows.push({
+          source: "github", package: repo.split("/")[1]!, version, asset: asset.name,
+          count: asset.download_count, window: "cumulative",
         });
       }
     }
-    if (body.length < 100) break;
+    promisedNext = result.next;
+    if (!promisedNext && releases.length < 100) return rows.length ? { status: "ok", rows } : { status: "empty" };
   }
-  return out;
+  return { status: "partial" };
 }
 
-export async function npmCounts(deps: DistDeps, name: string): Promise<DistCount[]> {
-  const body = await getJson(deps, `https://api.npmjs.org/downloads/point/last-day/${encodeURIComponent(name)}`);
-  if (!isRecord(body) || typeof body.downloads !== "number") return [];
-  return [{ source: "npm", package: name, version: null, asset: null, count: body.downloads, window: "last_day" }];
+async function registryCounts(deps: DistDeps, source: "npm" | "pypi", name: string, required: boolean): Promise<Collection> {
+  const url = source === "npm"
+    ? `https://api.npmjs.org/downloads/point/last-day/${encodeURIComponent(name)}`
+    : `https://pypistats.org/api/packages/${encodeURIComponent(name)}/recent`;
+  const page = await getJson(deps, url, !required);
+  if (page.status !== "ok") return page;
+  const { body } = page;
+  if (!isRecord(body) || (body.package !== undefined && body.package !== name)) return { status: "invalid" };
+  const count = source === "npm" ? body.downloads : isRecord(body.data) ? body.data.last_day : null;
+  if (!validCount(count)) return { status: "invalid" };
+  return { status: "ok", rows: [{ source, package: name, version: null, asset: null, count, window: "last_day" }] };
 }
 
-export async function pypiCounts(deps: DistDeps, name: string): Promise<DistCount[]> {
-  const body = await getJson(deps, `https://pypistats.org/api/packages/${encodeURIComponent(name)}/recent`);
-  if (!isRecord(body) || !isRecord(body.data) || typeof body.data.last_day !== "number") return [];
-  return [{ source: "pypi", package: name, version: null, asset: null, count: body.data.last_day, window: "last_day" }];
-}
-
-export async function collectDistCounts(deps: DistDeps): Promise<DistCount[]> {
-  const jobs: Promise<DistCount[]>[] = [
-    ...DIST_SOURCES.github.map((repo) => githubCounts(deps, repo)),
-    ...DIST_SOURCES.npm.map((name) => npmCounts(deps, name)),
-    ...DIST_SOURCES.pypi.map((name) => pypiCounts(deps, name)),
-  ];
-  return (await Promise.all(jobs)).flat();
+// Separate release artifacts from manifests, signatures, checksums, and support files.
+// Download requests can include CI and automatic updates, even on release artifacts.
+export function artifactFor(c: DistCount): string {
+  if (c.source !== "github") return "package";
+  const name = c.asset ?? "";
+  if (/^vapor-field-v.+\.tar\.gz$/.test(name)) return "field";
+  if (/^vapor-v.+\.tar\.gz$/.test(name)) return "cli";
+  if (/^Vapor-.+\.(dmg|zip)$/.test(name)) return c.package === "vapor" ? "desktop" : "mac";
+  if (/^VaporBrowser-.+\.zip$/.test(name)) return "browser";
+  if (/^vapor-browser-.+\.mcpb$/.test(name)) return "browser_mcp";
+  if (/^vapor-grid-(aarch64|x86_64)-[a-z-]+(\.exe)?$/.test(name)) return "grid";
+  if (/^trail-(aarch64|x86_64)-[a-z-]+(\.exe)?$/.test(name) ||
+      /^vapor_trail-.+\.whl$/.test(name) || name === "vapor-trail.pyz") return "trail";
+  return "other";
 }
 
 async function stableUuid(key: string): Promise<string> {
@@ -112,7 +168,7 @@ async function stableUuid(key: string): Promise<string> {
 }
 
 export async function distEvents(counts: readonly DistCount[], nowMs: number): Promise<SanitizedEvent[]> {
-  const day = new Date(Math.floor(nowMs / 86_400_000) * 86_400_000).toISOString();
+  const day = new Date(Math.floor(nowMs / DAY) * DAY).toISOString();
   return Promise.all(
     counts.map(async (c) => ({
       event: "dist_downloads",
@@ -124,6 +180,7 @@ export async function distEvents(counts: readonly DistCount[], nowMs: number): P
         package: c.package,
         version: c.version,
         asset: c.asset,
+        artifact: artifactFor(c),
         count: c.count,
         window: c.window,
         $process_person_profile: false,
@@ -138,13 +195,51 @@ export interface DistEnv {
   readonly TELEMETRY_ENABLED?: string;
 }
 
-/** The scheduled job. Does nothing without a PostHog token or with the kill switch off. */
-export async function runDistStats(env: DistEnv, deps: DistDeps, nowMs: number): Promise<{ sent: number; ok: boolean }> {
-  if (!telemetryEnabled(env)) return { sent: 0, ok: true };
-  const events = await distEvents(await collectDistCounts(deps), nowMs);
-  let ok = true;
-  for (let i = 0; i < events.length; i += 100) {
-    ok = (await sendToPostHog(deps.fetch, env.POSTHOG_TOKEN!, events.slice(i, i + 100)).catch(() => false)) && ok;
+export interface DistReport {
+  readonly ok: boolean;
+  readonly sent: number;
+  readonly sources: readonly SourceReport[];
+  readonly summaryAccepted: boolean;
+}
+
+/** Complete sources survive another source's failure. Retrying repeats the same batch IDs. */
+export async function runDistStats(env: DistEnv, deps: DistDeps, nowMs: number): Promise<DistReport> {
+  if (!telemetryEnabled(env)) return { sent: 0, ok: false, sources: [], summaryAccepted: false };
+  const sources: SourceReport[] = [];
+  let sent = 0;
+  const post = (events: readonly SanitizedEvent[]) => sendToPostHog(deps.fetch, env.POSTHOG_TOKEN!, events);
+  // Read and release one repository at a time to bound peak memory on the Worker.
+  for (const source of ["github", "npm", "pypi"] as const) {
+    for (const path of DIST_SOURCES[source]) {
+      const name = path.split("/").at(-1)!;
+      const required = source === "github" || name === "vapor-music";
+      const result = source === "github"
+        ? await githubCounts(deps, path)
+        : await registryCounts(deps, source, name, required);
+      const rows = result.status === "ok" ? result.rows : [];
+      let accepted = 0;
+      for (let i = 0; i < rows.length; i += 100) {
+        const batch = await distEvents(rows.slice(i, i + 100), nowMs);
+        if (await post(batch)) accepted += batch.length;
+      }
+      sent += accepted;
+      sources.push({
+        source, package: name, required, collected: rows.length, accepted,
+        status: accepted !== rows.length ? "delivery_failed" : result.status,
+      });
+    }
   }
-  return { sent: events.length, ok };
+
+  const timestamp = new Date(nowMs).toISOString();
+  const summaryAccepted = await post(await Promise.all(sources.map(async (report) => ({
+    event: "dist_collection",
+    distinct_id: `dist:${report.source}:${report.package}`,
+    // A recovered source has a distinct report, even on an exact cron replay.
+    uuid: await stableUuid(`collection|${timestamp}|${report.source}|${report.package}|${report.status}|${report.collected}|${report.accepted}`),
+    timestamp,
+    properties: { ...report, $process_person_profile: false, $geoip_disable: true },
+  }))));
+  const ok = summaryAccepted && sent > 0 &&
+    sources.every(s => s.status === "ok" || (!s.required && s.status === "unpublished"));
+  return { sent, sources, ok, summaryAccepted };
 }

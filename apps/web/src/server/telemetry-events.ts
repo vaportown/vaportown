@@ -40,11 +40,8 @@ export {
 /** How one property value is checked. A value that fails its rule is dropped. */
 export type TelemetryPropRule =
   | { readonly kind: "enum"; readonly values: readonly string[] }
-  /** A short lowercase name such as a subcommand or feature: [a-z0-9_-]{1,32}. Never free text. */
-  | { readonly kind: "name" }
-  /** A command and at most one subcommand from the program's own list, such as `harness add`. Never an argument. */
-  | { readonly kind: "command" }
-  /** A build identifier: [0-9A-Za-z.+-]{1,40}. */
+  | { readonly kind: "version_or_unknown" }
+  /** A commit hash, Apple build number or fixed local placeholder. */
   | { readonly kind: "build" }
   /** A version such as 0.8.0 or 0.8.0-beta.1. */
   | { readonly kind: "version" }
@@ -88,13 +85,12 @@ export interface TelemetryClient {
   readonly events: Readonly<Record<string, TelemetryEventSpec>>;
 }
 
-const NAME: TelemetryPropRule = { kind: "name" };
 const BUILD: TelemetryPropRule = { kind: "build" };
 const VERSION: TelemetryPropRule = { kind: "version" };
 const BOOL: TelemetryPropRule = { kind: "bool" };
 const enumOf = (...values: string[]): TelemetryPropRule => ({ kind: "enum", values });
 
-export const NATIVE_APPS = ["vapor-cli", "vapord", "vapor-mac", "vapor-browser", "vapor-ios"] as const;
+export const NATIVE_APPS = ["vapor-cli", "vapord", "vapor-mac", "vapor-desktop", "vapor-browser", "vapor-ios"] as const;
 export const INSTALL_METHODS = [
   "script",
   "brew",
@@ -108,6 +104,49 @@ export const INSTALL_METHODS = [
   "unknown",
 ] as const;
 const HARNESS = enumOf("claude", "codex", "agy");
+
+// spec[impl telemetry.event.enumerated]
+// Includes labels from released versions. Never infer a command from argument text.
+export const COMMANDS = [
+  "help", "version", "tui", "trail", "event", "notification", "presence", "attention", "ask", "land", "monitor",
+  "mission", "claude", "codex", "agy", "opencode", "harness", "harness ls", "harness add", "harness import",
+  "harness status", "harness hold", "harness unhold", "harness rm", "harness claim-reset", "harness health",
+  "harness resets", "harness switch", "harness login", "harness renew", "daemon", "daemon install", "daemon start",
+  "daemon restart", "daemon stop", "daemon uninstall", "daemon status", "rex", "dispatch", "sessions",
+  "sessions resume", "sessions approve", "sessions input", "search", "doctor", "update", "telemetry", "unknown",
+  "agent", "agent setup", "history", "msg", "prs", "approve-hook", "guide", "view", "settings", "field", "field find", "work",
+  "completions", "backup", "workflow", "describe", "facts", "health", "host health", "trigger", "report", "routing",
+  "pool", "index-media", "login", "logout", "sync", "cloud", "cloud status", "cloud link", "cloud unlink",
+  "plugin", "plugin ls", "plugin install", "plugin inspect", "plugin registry", "plugin reload", "plugin eject",
+  "plugin new", "plugin test", "plugin bundle",
+  // Vapor Browser.
+  "serve", "service", "mcp", "mcp-config", "skill", "setup-agents", "check-updates", "profiles", "tabs", "handoff",
+  "open", "navigate", "snapshot", "click", "type", "press", "wait", "back", "reload", "logs", "eval", "screenshot",
+  "teach", "capabilities", "run", "close", "show", "other",
+] as const;
+
+export const FEATURES = [
+  "mission_completed", "trail_launch", "opencode_launch",
+  "service_ready", "session_end", "rotation", "home_launch", "home_resume", "home_answer", "home_search",
+  "home_mission", "home_settings", "home_usage", "home_view", "home_reconnect", "home_open", "home_stop",
+  "home_switch", "home_work", "home_field", "home_login",
+  "mac_launch", "mac_setup_shown", "mac_rex_install_started", "mac_rex_installed", "mac_rex_ready", "mac_rex_failed",
+  "mac_setup_skipped", "mac_service_ready", "mac_rex_opened", "mac_rex_open_failed", "mac_terminal_started",
+  "mac_terminal_failed", "mac_update_available", "mac_update_downloaded", "mac_update_installing", "mac_update_failed",
+  "handoff_started", "handoff_done", "handoff_cancelled", "login_handoff", "screenshot", "snapshot", "teach_workflow",
+  "run_workflow", "history_search", "mcp_bridge", "desktop_browser", "dispatch", "dictation", "open_in_rex",
+  "main_window", "browser_open", "daemon_update", "ios_pair_started", "ios_pair_ready", "ios_pair_failed",
+  "ios_recovered", "ios_reply_sent", "ios_reply_failed", "ios_reply_unknown",
+] as const;
+
+const UPDATE_METHODS = ["auto", "manual", "rollback"] as const;
+const UPDATE_VERSIONS = {
+  from_version: { kind: "version_or_unknown" }, to_version: { kind: "version_or_unknown" },
+} as const;
+
+export const UPDATE_RESULTS: Readonly<Record<string, readonly string[]>> = {
+  attempt: ["started"], install: ["failed", "canceled"], restart: ["ready", "superseded", "expired"],
+};
 
 /** C2: the CLI, daemon, Mac app, Vapor Browser, and iOS app. */
 const NATIVE_CLIENT: TelemetryClient = {
@@ -125,26 +164,38 @@ const NATIVE_CLIENT: TelemetryClient = {
     install_method: enumOf(...INSTALL_METHODS),
     schema_v: { kind: "int", min: 1, max: 1 },
     $process_person_profile: BOOL,
-    // Accepted for a client built on a PostHog SDK; they name the SDK, not the user. No current client sends them.
-    $lib: NAME,
-    $lib_version: VERSION,
   },
   events: {
     install_first_run: { props: {} },
     app_daily_active: { props: {} },
     command_run: {
       props: {
-        command: { kind: "command" },
+        command: enumOf(...COMMANDS),
+        origin: enumOf("interactive", "agent", "automation"),
         exit_class: enumOf("ok", "user_error", "error", "panic"),
         duration_bucket: enumOf("<1s", "1-10s", "10-60s", ">60s"),
       },
     },
-    feature_used: { props: { feature: NAME } },
+    feature_used: {
+      props: {
+        feature: enumOf(...FEATURES),
+        result: enumOf("ok", "error", "user_error", "canceled", "timeout", "started", "ready", "blocked"),
+        harness: HARNESS,
+      },
+    },
     update_checked: {
       props: { result: enumOf("current", "available", "blocked", "error") },
     },
     update_applied: {
-      props: { from_version: VERSION, to_version: VERSION, method: NAME },
+      props: { ...UPDATE_VERSIONS, method: enumOf(...UPDATE_METHODS, ...INSTALL_METHODS) },
+    },
+    update_lifecycle: {
+      props: {
+        ...UPDATE_VERSIONS,
+        method: enumOf(...UPDATE_METHODS),
+        stage: enumOf(...Object.keys(UPDATE_RESULTS)),
+        result: enumOf(...Object.values(UPDATE_RESULTS).flat()),
+      },
     },
     session_started: { props: { harness: HARNESS } },
     rotation_performed: { props: { harness: HARNESS } },
@@ -160,9 +211,6 @@ const NATIVE_CLIENT: TelemetryClient = {
         crash_app_version: VERSION,
         handled: BOOL,
       },
-    },
-    $feature_flag_called: {
-      props: { $feature_flag: NAME, $feature_flag_response: BOOL },
     },
   },
 };

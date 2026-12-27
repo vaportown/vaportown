@@ -78,7 +78,7 @@ import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleNativeSpaces, spacesUnavailable } from "./server/spaces";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
 import { serveByteRangeAsset } from "./server/byte-range";
-import { scrubText } from "./server/telemetry-proxy";
+import { scrubText, telemetryEnabled } from "./server/telemetry-proxy";
 import { normalizeSitePath } from "./data/site-attribution";
 import {
   routeTelemetryAndUpdates,
@@ -690,13 +690,9 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
 
     if (pathname === "/api/analytics/config" && method === "GET") {
       const origin = trimSlashes(env.APP_ORIGIN?.trim() ?? "");
-      const token = env.POSTHOG_TOKEN?.trim() ?? "";
       const isProductionHost =
         origin === "https://vapor.town" && (url.hostname === "vapor.town" || mirrorHost);
-      const validToken = /^phc_[A-Za-z0-9_]+$/.test(token);
-      // Same switch as the /t/* proxy: false, 0, or off.
-      const killed = ["false", "0", "off"].includes(env.TELEMETRY_ENABLED?.trim().toLowerCase() ?? "");
-      const enabled = isProductionHost && validToken && !killed;
+      const enabled = isProductionHost && telemetryEnabled(env);
       // The browser sends to /t/batch, which adds the project key; it never needs the key itself.
       return jsonResponse(
         {

@@ -7,11 +7,14 @@
  * (cron). Kept apart from worker.ts so those routes live in one place.
  */
 
+import { distributionHealthy, recordDistributionHealth } from "@vaportown/adapters";
+import type { D1DatabaseLike } from "@vaportown/db";
 import { runDistStats } from "./dist-stats";
-import { handleTelemetryRequest, isTelemetryPath, type FetchLike } from "./telemetry-proxy";
+import { handleTelemetryRequest, isTelemetryPath, telemetryEnabled, type FetchLike } from "./telemetry-proxy";
 import { handleUpdateCheckRequest, type AnalyticsEngineLike, type UpdateCacheLike } from "./update-check";
 
 export interface TelemetryRoutesEnv {
+  readonly DB?: D1DatabaseLike;
   readonly POSTHOG_TOKEN?: string;
   /** "false" turns off forwarding and the daily counts (the remote kill switch). */
   readonly TELEMETRY_ENABLED?: string;
@@ -48,6 +51,15 @@ export async function routeTelemetryAndUpdates(
   ctx?: WaitUntilContext,
 ): Promise<Response | null> {
   const { pathname } = new URL(request.url);
+  if (pathname === "/t/health") {
+    const headers = { "cache-control": "no-store", "content-type": "application/json" };
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response(null, { status: 405, headers: { ...headers, allow: "GET, HEAD" } });
+    }
+    // No event data, counts, configuration or failure details on the public endpoint.
+    const ok = telemetryEnabled(env) && !!env.DB && await distributionHealthy(env.DB, deps(env).now()).catch(() => false);
+    return new Response(request.method === "HEAD" ? null : JSON.stringify({ ok }), { status: ok ? 200 : 503, headers });
+  }
   if (isTelemetryPath(pathname)) {
     return handleTelemetryRequest(request, env, {
       ...deps(env),
@@ -73,8 +85,12 @@ export async function runScheduled(
   env: TelemetryRoutesEnv,
 ): Promise<void> {
   if (controller.cron !== DIST_STATS_CRON) return;
-  await runDistStats(env, {
+  if (!telemetryEnabled(env)) return;
+  const report = await runDistStats(env, {
     fetch: deps(env).fetch,
     githubToken: env.GITHUB_RELEASES_TOKEN?.trim() || undefined,
   }, controller.scheduledTime);
+  console.log(JSON.stringify({ scope: "dist-stats", ...report }));
+  if (env.DB) await recordDistributionHealth(env.DB, controller.scheduledTime, report.ok);
+  if (!report.ok) throw new Error("Distribution collection failed. Inspect the dist-stats summary.");
 }

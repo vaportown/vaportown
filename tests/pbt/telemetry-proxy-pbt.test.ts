@@ -78,14 +78,14 @@ describe("telemetry proxy sanitizer", () => {
   // spec[verify telemetry.proxy.filter]
   it("keeps usage fields within the reviewed client and event scopes", async () => {
     const fields = new Map([
-      ["native", "app_version build channel os os_version arch install_method schema_v $lib_version"],
-      ["native.command_run", "command exit_class duration_bucket"],
-      ["native.feature_used", "feature"],
+      ["native", "app_version build channel os os_version arch install_method schema_v"],
+      ["native.command_run", "command exit_class duration_bucket origin"],
+      ["native.feature_used", "feature result harness"],
       ["native.update_checked", "result"],
       ["native.update_applied", "from_version to_version method"],
       ["native.session_started", "harness"],
       ["native.rotation_performed", "harness"],
-      ["native.$feature_flag_called", "$feature_flag $feature_flag_response"],
+      ["native.update_lifecycle", "from_version to_version method stage result"],
       ["web", "$current_url $pathname $host site_id surface commit_sha viewport_w viewport_h online $session_id " +
         "$referrer $referring_domain utm_source utm_medium utm_campaign $browser $browser_version $os $os_version $device_type"],
       ["web.page_load_vitals", "ttfb_ms dom_content_loaded_ms load_ms fcp_ms lcp_ms cls transfer_kb nav_type"],
@@ -118,6 +118,7 @@ describe("telemetry proxy sanitizer", () => {
           const allowed = forwardablePropsFor(app, event);
           assert.ok(allowed, `Missing usage event ${app}.${event}`);
           for (const key of allowed) assert.ok(approved.has(key), `Review usage field ${scope}.${key} for ${app}`);
+          if (event === "update_lifecycle" && app !== "vapord" && app !== "vapor-cli") continue;
           rules.set(`${app}.${event}`, approved);
           batch.push({
             event,
@@ -125,6 +126,8 @@ describe("telemetry proxy sanitizer", () => {
             transcript: "not_an_event_field",
             properties: {
               ...sample, app, $anon_distinct_id: anon, utm_campaign: "Sample Person",
+              command: "doctor", feature: "home_launch", method: "manual", stage: "attempt", result: "started",
+              from_version: "unknown", to_version: "0.10.1",
               $lib: id === "native" ? "sdk" : app, $lib_version: "1.2.3",
             },
           });
@@ -174,11 +177,11 @@ describe("telemetry proxy sanitizer", () => {
           assert.equal(item.properties.$lib, "vaportown-web");
           assert.equal(item.properties.$lib_version, undefined);
         } else {
-          assert.equal(item.properties.$lib, "sdk");
-          assert.equal(item.properties.$lib_version, "1.2.3");
+          assert.equal(item.properties.$lib, undefined);
+          assert.equal(item.properties.$lib_version, undefined);
         }
         if (scope === "vaportown-web.$pageview") assert.equal(item.properties.utm_campaign, "Sample Person");
-        if (scope === "vapor-cli.command_run") assert.equal(item.properties.command, "sample_repo");
+        if (scope === "vapor-cli.command_run") assert.equal(item.properties.command, "doctor");
         expected.delete(scope);
       }
       assert.equal(expected.size, 0);
@@ -314,11 +317,11 @@ describe("telemetry proxy sanitizer", () => {
     assert.deepEqual(list[0]!.stacktrace.frames.map((f) => f.module), ["main.rs", "x.dll"]);
   });
 
-  it("rejects names with dots, colons, or capitals", () => {
-    for (const bad of ["pool.import", "a:b", "Pool", "x".repeat(33), ""]) assert.equal(sanitizeValue({ kind: "name" }, bad), undefined, bad);
-    assert.equal(sanitizeValue({ kind: "name" }, "pool_import-2"), "pool_import-2");
-    for (const bad of ["harness  ls", "harness ls all", " harness", "harness ", "harness Ana", "harness /src", "harness\nls", "x".repeat(33) + " ls"]) {
-      assert.equal(sanitizeValue({ kind: "command" }, bad), undefined, bad);
+  it("accepts only commands from Vapor programs", () => {
+    for (const bad of ["harness  ls", "harness ls all", " harness", "harness ", "harness Ana", "harness /src", "harness\nls", "my_branch", "feature private"]) {
+      assert.equal(sanitizeEvent({
+        event: "command_run", distinct_id: "123e4567-e89b-42d3-a456-426614174000", properties: { app: "vapor-cli", command: bad },
+      }, 0), null, bad);
     }
     for (const command of ["doctor", "harness claim-reset"]) {
       const event = sanitizeEvent({
@@ -326,7 +329,12 @@ describe("telemetry proxy sanitizer", () => {
       }, 0);
       assert.equal(event?.properties.command, command);
     }
-    assert.equal(sanitizeValue({ kind: "build" }, "0.8.0+abc.1"), "0.8.0+abc.1");
+    for (const valid of ["local", "unknown", "123", "583a5675675a"]) {
+      assert.equal(sanitizeValue({ kind: "build" }, valid), valid);
+    }
+    for (const invalid of ["private", "0.8.0+abc.1", "private-host", "11223344-private"]) {
+      assert.equal(sanitizeValue({ kind: "build" }, invalid), undefined);
+    }
   });
 
   it("drops timestamps outside the last week or more than an hour ahead", () => {
