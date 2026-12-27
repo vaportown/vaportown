@@ -36,7 +36,7 @@ show('.gs-chooser, .gs-personal, .vb-ask', 0, work);
 show('.vb-ready', work, handBack);
 show('.gs-before, .vb-actions, .vb-signal, .vb-sample', 0, handBack);
 show('.gs-cells tbody span:not(.gs-after)', work, restart);
-show('.gs-after, .vb-answer, .vb-finished, .vb-result', handBack, restart);
+show('.gs-after, .vb-answer, .vb-result', handBack, restart);
 // The tab and profile keep their icons as the request comes and goes.
 for (const selector of ['.vb-chosen', '.vb-tabs span', '.vb-request']) {
   const element = demo.querySelector(selector);
