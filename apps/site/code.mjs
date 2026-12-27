@@ -18,7 +18,7 @@ const shell = Prism.languages.extend('bash', {
     ...Prism.languages.bash.string,
   ],
   function: [
-    { pattern: /(^|[\s;|&])(?:vapor(?:-field|-browser)?|vapord|trail|claude|codex|agy|cumulus)(?=\s|$)/, lookbehind: true },
+    { pattern: /(^|[\s;|&])(?:vapor(?:-field|-browser|-grid)?|vapord|trail|claude|codex|agy|cumulus)(?=\s|$)/, lookbehind: true },
     Prism.languages.bash.function,
   ],
   parameter: { pattern: /(^|\s)--?\w[\w.-]*(?=[=\s]|$)/, lookbehind: true },

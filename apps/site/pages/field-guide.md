@@ -16,9 +16,19 @@ The manager said the mission was done. Why did Vapor wait? [Open the sample boar
 
 **Reset filters** brings back the whole board. A record download gives you that entry alone. **Download board** includes every saved record, even during a search.
 
+## Read the board {#find}
+
+[Vapor includes Field](/field#vapor). In a Vapor session, look up a path relative to the repository root. Vapor records the session’s identity for changes you make.
+
+```sh
+vapor field find --file src/upload.rs
+```
+
+Look for work, decisions, and notes. A reservation reports work in progress. Git leaves the file writable. If the board is empty, [try the two-terminal example](/field#try) in a disposable project. In the example, Ada reserves the file to test a retry delay.
+
 ## Recreate the handoff {#handoff}
 
-Use [Field 0.8.13](/field#install) outside a Vapor session. This example runs in a temporary folder with its own home so the first decision is #1. It leaves your project alone.
+Use [standalone Field 0.8.13](/field#install) outside a Vapor session. This example runs in a temporary folder with its own home so the first decision is #1. It leaves your project alone.
 
 ```sh
 (
@@ -49,26 +59,14 @@ Field shows what an agent recorded. A local name such as `local:ada` is a reusab
 
 For the conversation, inspect the [session](/docs#sessions). For the committed change, inspect the [Git diff](https://git-scm.com/docs/git-show). To see the exchange and its cost, use [Vapor Trail](/trail). A decision can link to a test even when nobody ran it on your branch.
 
-## Read the board {#find}
-
-Run the standalone examples in a terminal outside a Vapor session. Inside a session, [use the session command](#worktrees).
-
-[Download the standalone command](/field#install) or install it with Homebrew. From a project directory, look up a path relative to the repository root.
-
-```sh
-vapor-field find --file src/upload.rs
-```
-
-Look for work, decisions, and notes. A reservation reports work in progress. Git leaves the file writable. If the board is empty, [try the two-terminal example](/field#try) in a disposable project. In the example, Ada reserves the file to test a retry delay.
-
 ## Compare two worktrees {#worktrees}
 
 Open a second [Git worktree](/docs/git-worktrees-for-coding-agents) of the same repository on the same computer. Run the lookup from its root. A separate clone has its own board.
 
-In a [Vapor 0.8.13 or later](/field#vapor) session, use the session command so the board can associate the lookup with that session.
+Without Vapor, [install Field on its own](/field#install). In a terminal outside a Vapor session, run the same lookup with the standalone command.
 
 ```sh
-vapor field find --file src/upload.rs
+vapor-field find --file src/upload.rs
 ```
 
 ## Recover an earlier decision {#history}

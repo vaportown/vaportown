@@ -1,7 +1,7 @@
 // One job moves from the queue to the available Mac.
 import { code } from '../code.mjs';
 
-const command = 'vapor-grid run -- cargo test';
+const command = 'vapor grid run -- cargo test';
 const choices = [['This Mac', 'Busy'], ['Second Mac', 'Running tests']];
 export const grid = {
   label: 'Example queue', title: 'cargo test',
@@ -41,5 +41,5 @@ ${code(command)}`,
 .power-map + pre { background: transparent; border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; align-items: center; }
 .power-map + pre code { white-space: pre-wrap; }
 .power-map + pre button { min-height: 44px; margin-block: -10px; }
-@media (max-width: 460px) { .loads strong, .power-map + pre { font-size: 13px; } }`,
+@media (max-width: 460px) { .loads strong, .power-map + pre, .chapters pre:has(.language-sh) { font-size: 13px; } }`,
 };

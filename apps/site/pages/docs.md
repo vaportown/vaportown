@@ -21,6 +21,8 @@ If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading
 
 On Apple silicon with macOS 15 or later, [download Vapor for Mac](https://vapor.town/#install). Open the disk image, drag Vapor to Applications, and open it there. Choose **Install Rex** if prompted. Follow the same setup as in the terminal to choose a client, add a login, and start a session. The [Mac app](#mac) includes the command line and service.
 
+The Mac app and terminal installer include [Vapor Field](/field#vapor) and [Vapor Trail](/trail#start). For shell commands, use the terminal installer below. The Homebrew formula for Vapor omits Trail. On a Mac, [Grid](/grid#install) and [Browser](/browser#install) are separate installs.
+
 ### Ask your agent
 
 ```text prompt
@@ -336,13 +338,13 @@ While a mission is active, the last login with room holds back 10% for mission m
 
 ## Builds in Vapor Grid {#grid}
 
-When several agents run tests on the same Mac, [Vapor Grid](/grid) can queue their commands. After [installing Grid](/grid#install), inspect the queue before running another check.
+When several agents run tests on the same Mac, [Vapor Grid](/grid) can queue their commands. On Apple silicon, [install Grid separately](/grid#install). With Vapor 0.8.13, inspect the queue before running another check.
 
 ```sh
-vapor-grid status
+vapor grid status
 ```
 
-Grid runs locally by default. To use a second Mac, [choose the host and review the files](/docs/grid#remote). [Vapor Shepherd](#shepherd) checks disk space separately.
+If your version of Vapor lacks the shortcut, run `vapor-grid status`. Grid runs locally by default. To use a second Mac, [choose the host and review the files](/docs/grid#remote). [Vapor Shepherd](#shepherd) checks disk space separately.
 
 ## Fuel in Vapor Trail {#trail}
 

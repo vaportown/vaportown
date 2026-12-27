@@ -10,6 +10,8 @@ Use [Vapor Browser](/browser) to automate a website in a separate WebKit profile
 
 ## Connect on your Mac {#connect}
 
+Browser is a separate app. You can use it with or without [Vapor](/docs#install).
+
 1. [Download Vapor Browser](/browser#install) on an Apple silicon Mac running macOS 14 or later.
 2. Unzip the download, drag VaporBrowser to Applications, and open it.
 3. Choose **Connect agents** in the sidebar and review the request. Skip this step if the background service is connected.

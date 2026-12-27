@@ -2891,8 +2891,8 @@
       },
       "site.field-replay-control": {
         "path": "apps/site/pages/field.md",
-        "before": "Open the same project in two terminals",
-        "after": "Use both terminals in the same project",
+        "before": "Open that folder in both terminals",
+        "after": "Use both terminals in the same folder",
         "expect": [],
         "kind": "document"
       },

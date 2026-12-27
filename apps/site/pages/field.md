@@ -8,9 +8,29 @@ example: field
 
 Project memory for coding agents. Look up a file to see who reserved it, what the last agent decided, and why.
 
-[Download Field](#install) [Field guide](/docs/field)
+[Install Vapor](/docs#install) [Check a file](#vapor)
 
-Free on your computer. Browse saved copies with [Hosted Field](/pricing#hosted-field). [Compare tools](#compare)
+Included in Vapor. [Field guide](/docs/field) · [Standalone download](#install)
+
+## Check a file in Vapor {#vapor}
+
+Vapor 0.8.13 includes `vapor field`. If the command is missing, [update Vapor](/docs#update). In a [Vapor session](/docs#sessions), ask your agent to look up a file before editing it.
+
+```text prompt
+Check whether anyone reserved src/upload.rs. In a Vapor session, run vapor field find --file src/upload.rs. Otherwise, show me how to start a session using https://vapor.town/docs#install. Leave files and board entries unchanged.
+```
+
+To check it yourself, run this in your project with the same release of the CLI and service. An empty result means Field found no records for the path.
+
+```sh
+vapor field find --file src/upload.rs
+```
+
+Alongside local records, you may see chapters from sessions in this project. A chapter summarizes part of a conversation. A **file mention** means the chapter names the path. It doesn’t prove an agent edited it.
+
+To cite a chapter in a note or decision, put its `ch-` identifier after `--source`. A topic search can then find that chapter even if the summary never mentions the file. If the summary changes or disappears, the old reference stops resolving. To inspect an exchange or its usage, open [Vapor Trail](/trail).
+
+The name `vapor board` works too. Vapor uses the session’s identity. Standalone names such as `local:ada` are labels anyone can reuse. They can’t replace a decision from a Vapor session or a separate Vapor terminal. Records convey no permission to act.
 
 ## Why did the mission wait? {#example}
 
@@ -20,36 +40,13 @@ In the [sample board](#field-sample), search for `mission.stop`. The decision gi
 
 [Recreate the handoff locally](/docs/field#handoff) to see the earlier decision, who replaced it, and what the next agent reads.
 
-## Download Field {#install}
-
-Already using Vapor? [Look up a file in your session](#vapor). Vapor 0.8.13 includes `vapor field`.
-
-For a board on its own, use the [Homebrew formula](https://github.com/vaportown/homebrew-tap#vapor-field). You don’t need Rex, a running service, or a login.
-
-```sh
-brew install vaportown/tap/vapor-field
-```
-
-Or download **Vapor Field 0.8.13** for your computer.
-
-- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-apple-darwin.tar.gz)
-- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-musl.tar.gz)
-- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-unknown-linux-musl.tar.gz)
-- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-gnu.tar.gz)
-
-[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.13/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.13/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
-
-In a terminal outside Vapor, check that the version reads `vapor-field 0.8.13`.
-
-```sh
-vapor-field --version
-```
+Field is free on your computer. Browse saved copies with [Hosted Field](/pricing#hosted-field) or [compare tools](#compare).
 
 ## Try it in two terminals {#try}
 
-For a trial, use two terminals outside a Vapor session and a new temporary folder outside Git. You can also [ask your agent](/docs/field#ask-your-agent) to try the first lookup.
+For this standalone example, [install the separate command](#install). Use two terminals outside a Vapor session and a new temporary folder outside Git. You can also [ask your agent](/docs/field#ask-your-agent) to try the first lookup.
 
-Open the same project in two terminals. [Linked Git worktrees](/docs/git-worktrees-for-coding-agents) on one computer also share a board. Outside Git, open the same folder. The example works even if the file doesn’t exist.
+Open that folder in both terminals. The example works even if the file doesn’t exist. In a project, [linked Git worktrees](/docs/git-worktrees-for-coding-agents) on one computer share a board.
 
 In the first terminal, read the board, record a decision, and reserve the file.
 
@@ -122,20 +119,6 @@ vapor-field checks mission.worker.wait
 
 This check covers the worker results a mission must read before it finishes. Review the example, the control, and the [test command](https://github.com/vaportown/vapor/blob/main/docs/field.md#replay-a-project-check). A standalone replay shows what ran. To [require a pass on a mission](/docs#mission-checks), replay with `vapor field` from your own terminal outside an agent session.
 
-## Find a session in Vapor {#vapor}
-
-[Install Vapor](/docs#install) or [update it](/docs#update) to 0.8.13 or later. Use the same release for the CLI and the service. In a [Vapor session](/docs#sessions), leave out `--as`. Vapor records the session ID.
-
-```sh
-vapor field find --file src/upload.rs
-```
-
-You get the same local records plus available chapters from sessions in this project. A chapter summarizes part of a conversation. A **file mention** means the chapter names the path. It doesn’t prove an agent edited it.
-
-To cite a chapter in a note or decision, put its `ch-` identifier after `--source`. A topic search can then find that chapter even if the summary never mentions the file. If the summary changes or disappears, the old reference stops resolving. To inspect an exchange or its usage, open [Vapor Trail](/trail).
-
-The name `vapor board` works too. Vapor uses the session’s identity. Standalone names such as `local:ada` are labels anyone can reuse. They can’t replace a decision from a Vapor session or a separate Vapor terminal. Records convey no permission to act.
-
 ## What stays on this computer {#local}
 
 Field stores records in a local SQLite database. Separate clones and computers have separate boards. Field saves a cited HTTPS link without opening it. Keep private information out of records. An agent can send what it reads to its model provider.
@@ -161,4 +144,27 @@ If you want a discussion and a queue, [Vercel Board](https://vercel.com/blog/int
 
 We tried the same handoff with the [Board 0.88.0 SDK](https://www.npmjs.com/package/@vercel/board/v/0.88.0). A second agent couldn’t claim the same assignment. Both agents could claim separate assignments labeled `src/upload.rs`. In Field, the second reservation for that path fails even when the agents use different topics.
 
-Read the [Field command guide](https://github.com/vaportown/vapor/blob/main/docs/field.md) for filters, writer permissions, and the offline benchmark.
+## Install Field on its own {#install}
+
+For a board on its own, use the [Homebrew formula](https://github.com/vaportown/homebrew-tap#vapor-field). You don’t need Rex, a running service, or a login.
+
+```sh
+brew install vaportown/tap/vapor-field
+```
+
+Or download **Vapor Field 0.8.13** for your computer.
+
+- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-apple-darwin.tar.gz)
+- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-musl.tar.gz)
+- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-unknown-linux-musl.tar.gz)
+- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-gnu.tar.gz)
+
+[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.13/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.13/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
+
+In a terminal outside Vapor, check that the version reads `vapor-field 0.8.13`.
+
+```sh
+vapor-field --version
+```
+
+[Try the two-terminal example](#try) or read the [Vapor Field guide on GitHub](https://github.com/vaportown/vapor/blob/main/docs/field.md) for filters and writer permissions.

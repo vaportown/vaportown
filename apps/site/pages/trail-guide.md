@@ -10,7 +10,7 @@ schema: TechArticle
 
 ## Find an exchange {#list}
 
-Use [Vapor with Trail included](/trail#start). For a standalone installation, replace `vapor trail` with `trail`. Start with the local index.
+Use [Vapor with Trail included](/trail#start). For a [standalone installation](/trail#standalone), replace `vapor trail` with `trail`. Start with the local index.
 
 ```sh
 vapor trail list --limit 5

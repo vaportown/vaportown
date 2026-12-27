@@ -152,7 +152,7 @@ test('the Field guide connects the example, its counterexample, and alternatives
 
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
-  assert.match(page, /href="#install">Download</);
+  assert.match(page, /href="#vapor">Use Field</);
   const parsed = parse(page);
   assert.equal(elements(parsed, 'fieldset').length, 0);
   const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
@@ -367,7 +367,7 @@ test('Browser offers the same Mac download and agent request without a shell in 
   const zip = attr(link, 'href');
   assert.match(zip, /^https:\/\/github\.com\/vaportown\/vapor-browser\/releases\/download\/v(\d+\.\d+\.\d+)\/VaporBrowser-\1-macos\.zip$/);
   assert.ok(markdown.includes(zip));
-  const prompt = elements(main, 'button').find(node => attr(node, 'aria-label') === 'Copy sample request').parentNode;
+  const prompt = elements(main, 'button').find(node => contents(node) === 'Copy prompt').parentNode;
   const request = contents(elements(prompt, 'p')[0]);
   assert.equal(request, 'Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.');
   assert.ok(markdown.includes(request));
@@ -611,7 +611,7 @@ test('each product leads to its manual in HTML, search metadata, and the agent i
     ['Vapor', '/', '/docs', 'vapor', '#install'],
     ['Vapor Browser', '/browser', '/docs/vapor-browser', 'vapor-browser', '#install'],
     ['Vapor Trail', '/trail', '/docs/trail', 'vapor-trail', '#start'],
-    ['Vapor Field', '/field', '/docs/field', 'vapor', '#install'],
+    ['Vapor Field', '/field', '/docs/field', 'vapor', '#vapor'],
     ['Vapor Grid', '/grid', '/docs/grid', 'vapor-grid', '#install'],
   ]) {
     const page = html.get(path);
@@ -670,6 +670,41 @@ test('each product guide publishes its setup request as copyable text and as Mar
     const article = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'][0];
     assert.equal(article['@type'], 'TechArticle');
     assert.equal(article.encoding.contentUrl, SITE + path + '.md');
+  }
+});
+
+test('product pages put the Vapor path and a copyable setup request before standalone instructions', async () => {
+  for (const [path, first, repo] of [
+    ['/grid', 'brew install vaportown/tap/vapor-grid &&\n  vapor-grid hosts', 'vapor-grid'],
+    ['/field', 'vapor field find --file src/upload.rs', 'vapor'],
+    ['/trail', 'vapor trail --version', 'vapor-trail'],
+  ]) {
+    const main = elements(parse(html.get(path)), 'main')[0];
+    const figure = elements(main, 'figure')[0];
+    const example = elements(figure, 'pre');
+    const blocks = elements(main, 'pre').filter(node => !example.includes(node));
+    const request = blocks.filter(node => attr(node, 'class') === 'agent-request');
+    assert.equal(request.length, 1, path);
+    assert.equal(contents(elements(request[0], 'button')[0]), 'Copy prompt');
+    const prompt = contents(elements(request[0], 'code')[0]);
+    const shell = blocks.flatMap(node => elements(node, 'code')).filter(node => attr(node, 'class') === 'language-sh');
+    assert.equal(contents(shell[0]), first, path);
+    const md = await file(path.slice(1) + '.md');
+    assert.ok(md.includes(prompt) && md.includes(first), path);
+    assert.ok(md.includes(SITE + '/docs#install'), path);
+    assert.ok(md.lastIndexOf('https://github.com/vaportown/' + repo) > md.indexOf(prompt), path);
+    const standalone = path === '/field' ? 'install' : 'standalone';
+    const target = elements(main, 'h2').find(node => attr(node, 'id') === standalone);
+    assert.ok(target && md.indexOf('## ' + contents(target)) > md.indexOf(prompt), path);
+    if (path !== '/grid') {
+      const intro = elements(main, 'section')[0];
+      assert.equal(attr(elements(intro, 'a')[0], 'href'), '/docs#install', path);
+    }
+    if (path === '/grid') {
+      assert.ok(prompt.includes('brew install vaportown/tap/vapor-grid'));
+      assert.ok(prompt.includes('vapor-grid hosts'));
+      assert.doesNotMatch(md, /git clone|ln -s|export PATH/);
+    }
   }
 });
 
