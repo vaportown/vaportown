@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 import { readFile } from 'node:fs/promises';
+import { stageStyles } from '../figures/stage.mjs';
 import { sheet } from '../figures/checkout-sheet.mjs';
 import { copyButton, escape, SITE } from '../layout.mjs';
 
@@ -9,20 +10,21 @@ const repository = 'https://github.com/vaportown/vapor-browser';
 const download = `${repository}/releases/download/v${version}/VaporBrowser-${version}-macos.zip`;
 const icon = '<img width="46" height="46" src="/browser.svg" alt="">';
 const heading = 'Give your agent its own browser';
-const lead = 'Ask your agent to check a site on your Mac. When it needs a sign-in, take over the tab, then hand it back.';
+const lead = 'Your agent opens a site on your Mac. Take over the tab to sign in, then return it to the agent.';
 const platform = 'Apple silicon · macOS 14 or later';
-const install = 'Unzip the download, drag VaporBrowser to Applications, and open it. Choose Connect agents in the sidebar and review the request. Skip this step if the background service is running.';
+const install = 'Unzip VaporBrowser, drag it to Applications, and open it. If the background service isn’t running, choose Connect agents in the sidebar and review the request.';
+const paste = 'Paste this into Claude Code or Codex on this Mac.';
 const prompt = 'Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.';
-const handoff = 'Check the site and profile before you type. Sign in on the page, then choose Return to agent. Choose Cancel to stop the request.';
-const result = 'After you return the tab, your agent should report “Example Domain”. This page needs no sign-in.';
-const profile = 'Ask your agent to use a named profile like work to keep a sign-in. Tabs in that profile share site data. Choose another profile in the sidebar for a different account. Open History to revisit a session or Settings to inspect cookies.';
+const handoff = 'Check the site and profile. Sign in, then choose Return to agent. Choose Cancel to stop.';
+const result = 'Return the tab. Expect “Example Domain” without signing in.';
+const profile = 'A named profile keeps your sign-in and shares site data across its tabs. Choose a different profile for each account. Open History for past sessions or Settings for cookies.';
 const access = 'While connected, local programs can use agent sign-ins and search your browsing history. Quitting the downloaded app ends this connection. An agent command can start the background service again. Closing a service window leaves the service running. Keep passwords and codes out of chat.';
 const limits = 'Vapor Browser uses WebKit. Google may refuse sign-in. Use Chrome for sites that require Chrome or its extensions.';
 
 const symbol = path => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 const person = symbol('M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0');
 const demo = `<figure class="handoff" id="example" aria-label="How a Google Sheets handoff works">
-  <div class="vb-window" aria-hidden="true">
+  <div class="vapor-stage"><div class="vb-window" aria-hidden="true">
     <div class="vb-sidebar" aria-hidden="true">
       <div class="vb-lights"><i></i><i></i><i></i></div>
       <span class="vb-group">Profiles</span>
@@ -55,7 +57,7 @@ const demo = `<figure class="handoff" id="example" aria-label="How a Google Shee
       </div>
       <div class="vb-time"></div>
     </div>
-  </div>
+  </div></div>
   <figcaption>
     <span>Google Sheets · Sample data</span>
     <span class="unseen">Your agent requests access. You choose Work, open the Mobile sheet, and return the tab. The agent finds that the keyboard covers Pay on iPhone.</span>
@@ -68,7 +70,7 @@ const demo = `<figure class="handoff" id="example" aria-label="How a Google Shee
 export default {
   path: '/browser', title: 'Vapor Browser for agent browser automation on Mac', full: true,
   description: 'Automate signed-in sites on Mac with Vapor Browser. Give a coding agent a WebKit profile, take over for sign-in, and return the tab.',
-  styles: (await Promise.all(['browser.css', 'figures/checkout-sheet.css'].map(file => readFile(new URL('../' + file, import.meta.url), 'utf8')))).join('\n'),
+  styles: stageStyles + (await Promise.all(['browser.css', 'figures/checkout-sheet.css'].map(file => readFile(new URL('../' + file, import.meta.url), 'utf8')))).join('\n'),
   script: '/browser-demo.js',
   more: '<link rel="alternate" type="text/markdown" href="/browser.md">',
   body: `<div class="page browser">
@@ -82,18 +84,19 @@ export default {
       ${demo}
     </div>
     <div class="vb-guide" id="guide">
-      <section><h2>Ask your agent to try it</h2>
-        <p>${install} Paste this request into Claude Code, Codex, or another agent that can run commands on this Mac.</p>
+      <section><h2>Try a temporary tab</h2>
+        <p>${install.replace('Connect agents', '<strong>Connect agents</strong>')}</p>
+        <p>${paste}</p>
         <div class="vb-prompt"><p>${escape(prompt)}</p>${copyButton('Copy sample request')}</div>
         <p>${result}</p>
       </section>
-      <section><h2>When a site asks you to sign in</h2>
-        <p>${handoff.replace('Return to agent', '<strong>Return to agent</strong>')} In Vapor, choose <a href="/docs#answers"><strong>Open browser</strong></a> under <strong>Needs you</strong> to find a waiting tab.</p>
-        <details id="profile"><summary>Which profile should I use?</summary><p>${profile}</p><p>${access}</p></details>
-        <details id="limits"><summary>What if a site won’t let me in?</summary><p>${limits}</p></details>
-        <details><summary>How do I point out part of a page?</summary><p>When your agent asks, click the element, review it, and choose <strong>Send selection</strong>. Press Esc to cancel.</p></details>
-        <p><a href="/docs/vapor-browser">Set up browser automation with the CLI or MCP</a></p>
-        <details id="more"><summary>Where can I find more help?</summary><p>Ask your agent to <a href="${repository}#ask-your-agent">check your setup</a>, browse the <a href="${repository}#commands">agent tools</a>, or check <a href="/privacy">what the app reports</a>.</p></details>
+      <section><h2>Sign in on the page</h2>
+        <p>In Vapor, choose <a href="/docs#answers"><strong>Open browser</strong></a> under <strong>Needs you</strong>. ${handoff.replace('Return to agent', '<strong>Return to agent</strong>')}</p>
+        <details id="profile"><summary>Profiles and local access</summary><p>${profile}</p><p>${access}</p></details>
+        <details id="limits"><summary>Blocked sign-ins</summary><p>${limits}</p></details>
+        <details><summary>Select a page element</summary><p>When your agent asks, click the element, review it, and choose <strong>Send selection</strong>. Press Esc to cancel.</p></details>
+        <details id="more"><summary>Setup and privacy</summary><p><a href="${repository}#ask-your-agent">Check your setup</a> · <a href="${repository}#commands">Agent tools</a> · <a href="/privacy">Privacy</a></p></details>
+        <p><a href="/docs/vapor-browser">CLI and MCP setup</a></p>
       </section>
     </div>
   </div>`,
@@ -105,19 +108,21 @@ ${heading}. ${lead}
 
 ${install}
 
-## Ask your agent to try it
+## Try a temporary tab
+
+${paste}
 
 > ${prompt}
 
 ${result}
 
-## When a site asks you to sign in
+## Sign in on the page
 
-${handoff} In Vapor, choose [Open browser](${SITE}/docs#answers) under **Needs you** to find a waiting tab.
+In Vapor, choose [Open browser](${SITE}/docs#answers) under **Needs you**. ${handoff}
 
 [Watch the Google Sheets example](${SITE}/browser#example). You choose Work and return the tab. Your agent finds the failed mobile payment test. The animation uses sample data.
 
-## Which profile should I use?
+## Profiles and local access
 
 ${profile}
 
@@ -125,9 +130,9 @@ ${access}
 
 When your agent asks you to point out part of a page, click the element, review it, and choose **Send selection**. Press Esc to cancel.
 
-## What if a site won’t let me in?
+## Blocked sign-ins
 
 ${limits}
 
-[Set up browser automation with the CLI or MCP](/docs/vapor-browser)\n\n[Check your setup](${repository}#ask-your-agent) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
+[CLI and MCP setup](/docs/vapor-browser)\n\n[Check your setup](${repository}#ask-your-agent) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
 };

@@ -413,6 +413,11 @@ const journeys = {
   ...Object.fromEntries([true, false].map((javaScriptEnabled) => [
     `corrects and sends a message ${javaScriptEnabled ? "with" : "without"} the page's script`, async () => {
       const page = await open("/pricing", { javaScriptEnabled });
+      if (!javaScriptEnabled) {
+        const sample = page.locator("#field-sample");
+        assert.equal(await sample.getByRole("listitem").count(), 6);
+        assert.ok(await sample.getByRole("searchbox").isHidden());
+      }
       await page.getByLabel("Name", { exact: true }).fill("Ada Example");
       await page.getByLabel("Work email").fill("ada@example");
       await page.getByLabel("Help for a team").check();
@@ -492,12 +497,38 @@ const journeys = {
       assert.match(await page.locator('#field-saving').innerText(), /\$17/);
       await capture("pricing");
       const example = page.locator("#field-sample");
-      await example.getByRole("button", { name: /retrying/ }).click();
-      assert.equal(await example.getByRole("listitem").count(), 1);
-      await example.getByRole("searchbox").fill("never-match");
-      await example.getByText(/No matching records/).waitFor();
-      await example.getByRole("button", { name: "Reset filters" }).click();
-      assert.equal(await example.getByRole("listitem").count(), 2);
+      if (width === 1280) {
+        await page.setViewportSize({ width: 760, height: 800 });
+        const inside = await example.locator(".panorama").evaluate(image => {
+          const frame = image.getBoundingClientRect();
+          const crop = image.querySelector(".crop-marks path:last-child").getBoundingClientRect();
+          return crop.width > 0 && crop.top > frame.top && crop.bottom < frame.bottom;
+        });
+        assert.ok(inside, "The tablet view shows the top and bottom crop handles.");
+        await page.setViewportSize({ width, height: 800 });
+      }
+      const records = example.getByRole("listitem");
+      const query = example.getByRole("searchbox");
+      const sampleTopic = name => example.getByRole("button", { name, exact: true });
+      assert.equal(await records.count(), 2);
+      assert.match(await records.first().innerText(), /crop.undo/);
+      await sampleTopic("Location").click();
+      assert.match(await records.first().innerText(), /GPS/);
+      await sampleTopic("Upload").click();
+      assert.match(await records.first().innerText(), /upload.retry/);
+      await query.fill("retrying");
+      assert.equal(await records.count(), 1);
+      await query.fill("src/crop.ts");
+      assert.equal(await records.count(), 2);
+      await query.fill("export.privacy");
+      assert.equal(await records.count(), 2);
+      await query.fill("<no-such-file>");
+      await example.getByText(/No matches/).waitFor();
+      await sampleTopic("Reset").click();
+      assert.equal(await records.count(), 6);
+      assert.equal(await query.inputValue(), "");
+      assert.deepEqual(writes, []);
+      assert.deepEqual(quotes, []);
       await offer.click();
       await page.getByText("$70 USD per year").waitFor();
       const address = page.getByLabel("Your email address");

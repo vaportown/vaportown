@@ -4,6 +4,7 @@ import { products } from '../products.mjs';
 import { code } from '../code.mjs';
 import { escape, PUBLISHER, WEBSITE } from '../layout.mjs';
 
+import { stageStyles } from '../figures/stage.mjs';
 import { devices, deviceStyles } from '../figures/devices.mjs';
 import { macControls, macStyles, macWindow } from '../figures/mac.mjs';
 
@@ -16,19 +17,19 @@ import { file, examplePrompt, widths, themes } from '../terminal/capture.mjs';
 const story = [
   { view: 'prompt', prior: 'models', link: 'Start', focus: [[[1, 2]], [[1, 2, 'left']]],
     time: '9:02', title: 'Give Claude the upload test', // [prompt.models] [prompt.start]
-    caption: 'Check the folder, <a href="/docs#choose-the-model-effort-and-folder">model, and effort</a>. Press Enter to start Claude Code in its own pane.',
+    caption: 'Choose the folder, <a href="/docs#choose-the-model-effort-and-folder">model, and effort</a>. Press Enter to start.',
     alt: '“Fix the flaky upload test” is ready to send to Opus 5.6 at max effort.' },
   { view: 'request', link: 'Answer', focus: [[[3, 8]], [[3, 7, 'left'], [5, 10, 'right']]],
     time: '9:05', title: 'Four requests need you', // [queue.first] [queue.answer-once]
-    caption: 'The menu bar shows how many requests are waiting. <a href="/docs#answers">Review the dry run</a> before you let Codex run it.',
+    caption: '<a href="/docs#answers">Review the dry run</a> before you allow it.',
     alt: 'Codex requests a dry run of the key rotation script. The choices are Allow once, Reject, Later, and Open.' },
   { view: 'chapters', prior: 'sessions', link: 'Find', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
     time: '10:31', title: 'Find the race condition', // [sessions.chapters] [sessions.search]
-    caption: 'Search <a href="/docs#sessions">session chapters</a> for “upload”. The retry ran before the lock cleared. <a href="/field">Share decisions</a> with the next agent in Vapor Field.',
+    caption: 'Search <a href="/docs#sessions">chapters</a> for “upload” to find the early retry. <a href="/field">Share decisions</a> with the next agent in Vapor Field.',
     alt: 'Four chapters trace the upload bug from setting up the branch to fixing the race.' },
   { view: 'usage', link: 'Usage', focus: [[[10, 13], [21, 24]], [[1, 11, 'right'], [12, 19, 'left']]],
-    time: '11:20', title: 'Will it last until Monday?', // [usage.line] [usage.login]
-    caption: 'At this pace, Claude B runs out on Friday. Its <a href="/docs#usage">weekly limit</a> resets on Monday. <a href="/trail">See past usage</a> in Vapor Trail.',
+    time: '11:20', title: 'Check your weekly limit', // [usage.line] [usage.login]
+    caption: 'Claude B may run out Friday, before Monday’s <a href="/docs#usage">reset</a>. <a href="/trail">See past usage</a> in Vapor Trail.',
     alt: 'Claude B has 43% left for the week and 62% left for the five-hour limit.' },
   { view: 'mission', link: 'Missions', focus: [[[3, 10], [16, 20]], [[10, 12, 'left'], [7, 13, 'right'], [20, 20, 'right']]],
     time: '13:40', title: 'Keep the tests green', // [prompt.names] [missions.list] [missions.recover]
@@ -58,20 +59,40 @@ ${macWindow(time, small, large, view === 'request')}
 
 // [limit.switch] [limit.other-client] [limit.wait] Fallback order when a login hits its limit.
 const capacity = [
-  ['Same client', 'Reopens the conversation on another login of that client, in the same pane. If it can’t reopen it, a new conversation starts with a handoff.'],
-  ['Another client', 'With other-client switching on, starts a new conversation in the same pane with your request, recent messages, and the end of the old screen.'],
-  ['No login with room', 'The session waits in its pane. Vapor shows which login has room next and when. Work continues after the reset.'],
+  ['Same client', 'Vapor tries to reopen the conversation on another login. If that fails, it starts a new one with recent context.'],
+  ['Another client', 'If you allow another client, a new conversation gets your request, recent messages, and the last screen.'],
+  ['No login with room', 'Vapor shows which login resets next and resumes after the reset.'],
 ];
 
+const limitHeading = 'When a login reaches its limit';
+const fallback = 'With switching on, Claude Code and Codex sessions stay in the same pane. Vapor takes the first available option.';
 const limits = `<section class="limits" aria-labelledby="limit-heading">
-<div><h2 id="limit-heading">When a login runs out</h2>
-<p>When Claude Code or Codex hits a limit and switching is on, Vapor keeps the session in its pane and uses the first option available.</p>
-<p><a href="/docs#limits">How switching works</a></p></div>
+<h2 id="limit-heading">${limitHeading}</h2>
+<p>${fallback} <a href="/docs#limits">How switching works</a></p>
 <div class="outcomes">${capacity.map(([heading, text], i) => `<div class="outcome"><h3><span>${i + 1}.</span> ${heading}</h3><p>${text}</p></div>`).join('')}</div>
 </section>`;
 
 // [shepherd.disk]
 const shepherd = 'can find uncommitted changes after you close a Rex pane. Run a read-only sweep in a source build.';
+
+// Diagrams of the four tools share a scale and a highlight for the action.
+const sketches = {
+  '/browser': `<rect x="8" y="8" width="72" height="42" rx="5"/><path d="M8 19h72M15 13h3m4 0h3M16 27h25m-25 7h17"/>
+    <path class="accent" d="m52 27 17 11-8 2 5 10-5 2-5-10-6 5z"/>`,
+  '/field': `<path d="M9 32h15q6 0 11-9l2-4q4-8 10-8h29M24 32h52M31 30l10 13q4 6 10 6h25"/>
+    <circle cx="10" cy="32" r="4"/><circle cx="77" cy="11" r="4"/><circle cx="77" cy="49" r="4"/>
+    <path class="accent" d="M50 26h27v12H50z"/>`,
+  '/trail': `<path d="M6 49h78M11 44V30h8v14m6 0V14h8v30m6 0V21h8v23m20 0V27h8v17"/>
+    <path class="accent" d="M53 44V7h8v37z"/>`,
+  '/grid': `<path d="M15 28h58M15 33V23m58 10V23M44 28v-7M34 8h20v13H34zm-19 41v3m29-3v3m29-3v3"/>
+    <rect x="4" y="33" width="22" height="16" rx="2"/><rect x="33" y="33" width="22" height="16" rx="2"/><rect x="62" y="33" width="22" height="16" rx="2"/>
+    <path class="accent" d="M38 37h12v8H38z"/>`,
+};
+
+function tool({ name, purpose, path }) {
+  return `<a href="${path}"><svg viewBox="0 0 88 56" width="88" height="56" aria-hidden="true" fill="var(--paper)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${sketches[path]}</svg><span>${name}</span>${purpose}</a>`;
+}
+
 const setup = ['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh'];
 const install = code(setup);
 
@@ -86,13 +107,14 @@ const download = `<div class="mac-install">
 const styles = `
 .brand, nav a { min-height: 44px; }
 nav a { display: grid; place-items: center; min-width: 44px; }
-.open { margin-top: -76px; padding: 112px 0 36px; }
-.open h1 { font-size: clamp(30px, 4.2cqi, 54px); margin-bottom: 16px; max-width: 21ch; }
+.open { margin-top: -76px; padding: 104px 0 30px; }
+.open h1 { font-size: clamp(30px, 4.6cqi, 60px); line-height: 1.06; margin-bottom: 14px; max-width: 21ch; }
+.open h1::after { content: ''; display: inline-block; margin-left: .18em; width: .46em; height: .8em; vertical-align: -.08em; background: var(--mark); }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
 .get { max-width: 508px; container-type: inline-size; }
 .mac-install { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--ink); font-size: 14px; }
-.mac-download { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 0 22px; min-height: 52px; color: var(--paper); background: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700; }
+.mac-download { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 0 22px; min-height: 52px; color: var(--paper); background: var(--ink); text-decoration: none; font: 16px var(--mono); }
 .mac-download svg { margin-top: -3px; }
 .mac-download:hover { background: var(--soft); }
 @container (max-width: 463px) {
@@ -113,7 +135,7 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .note a { padding-block: 10px; }
 
 /* The default example and every linked example work without a script. */
-.tour { border-bottom: 1px solid var(--line); gap: 0 clamp(12px, 3cqi, 44px); font-size: 15px; }
+.tour { border-bottom: 1px solid var(--line); gap: 0 clamp(12px, 3cqi, 44px); font: 15px var(--mono); }
 .tour a { position: relative; }
 .tour a::after { content: ''; position: absolute; bottom: -1px; inset-inline: 0; height: 2px; }
 .tour a:hover::after { background: var(--soft); }
@@ -127,21 +149,20 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 .page :is(.caption, .context, .limits) a { color: var(--ink); }
 .screen i { font-style: normal; }
 .screen .entry { display: inline-block; vertical-align: top; height: 1lh; }
-.context, .limits { display: grid; gap: 8%; }
-.context { grid-template-columns: 1fr 1fr; margin: 32px 0 44px; }
-.context h2 { font: 700 18px/1.4 var(--sans); letter-spacing: -.02em; }
-.context p { max-width: 60ch; margin-top: 6px; }
-.limits { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; border-block: 1px solid var(--line); padding: 48px 0; margin-bottom: 32px; }
-.limits > div p { max-width: 44ch; }
+.context { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-block: 16px; border-block: 1px solid var(--line); margin-bottom: 22px; }
+.context p { margin: 0; }
+.context summary { cursor: pointer; font: 15px/1.6 var(--mono); }
+.context details p { margin: 8px 0; max-width: 58ch; }
+.limits { padding-top: 40px; margin-top: 48px; border-top: 1px solid var(--line); }
 @media (forced-colors: active) {
   .views label:has(:checked), .tour a[aria-current] { text-decoration: underline; }
 }
-.outcomes { border-radius: 14px; background: var(--field); border: 1px solid var(--line); }
-.outcome { padding: 18px 24px; }
-.outcome + .outcome { border-top: 1px solid var(--line); }
-.outcome h3 { font: 400 17px/1.35 var(--mono); letter-spacing: -.03em; }
+.outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; gap: 4%; }
+.outcome { position: relative; padding-top: 20px; border-top: 1px solid var(--line); }
+.outcome::before { content: ''; position: absolute; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--mark); }
+.outcome h3 { font: 400 18px/1.35 var(--mono); letter-spacing: -.03em; }
 .outcome h3 span { color: var(--mark); }
-.outcome p { margin-top: 6px; max-width: 64ch; }
+.outcome p { margin-top: 6px; max-width: 44ch; }
 @media (prefers-reduced-motion: no-preference) {
   .step:target { animation: reveal .18s ease-out; }
   @keyframes reveal { from { opacity: .65; transform: translateY(3px); } }
@@ -154,26 +175,30 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
   .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .caption p { max-width: 64ch; }
 }
+@container (860px < width < 1000px) {
+  .open h1 { font-size: calc((100cqi - 548px) / 9.8); }
+}
 @container (max-width: 860px) {
   .two { display: block; }
   .get { margin-top: 22px; }
   .open h1 { max-width: 26ch; }
-  .context, .limits { gap: 32px; }
 }
 @container (max-width: 799px) {
   .step { width: min(100%, 410px); margin: auto; }
   .caption p { margin-top: 8px; }
-  .limits { grid-template-columns: 1fr; padding: 32px 0; gap: 20px; margin-bottom: 18px; }
-  .limits > div p { max-width: 56ch; }
+  .limits { padding-top: 24px; margin-top: 32px; }
+  .outcomes { display: block; margin-top: 20px; }
+  .outcome { padding: 0 0 20px 22px; border: none; border-left: 1px solid var(--line); margin-left: 5px; }
+  .outcome:last-child { padding-bottom: 0; border-color: transparent; }
+  .outcome::before { top: 7px; left: -5px; }
+  .outcome p { max-width: 60ch; }
 }
 @container (min-width: 660px) and (max-width: 799px) {
   .step { width: 100%; grid-template-columns: minmax(0, 1fr) 410px; gap: 32px; }
 }
 @container (max-width: 620px) {
-  .context { grid-template-columns: 1fr; margin-block: 24px 32px; gap: 22px; }
   .open h1 { font-size: clamp(24px, 100cqi / 11.5, 36px); line-height: 1.16; margin-bottom: 16px; }
   .tour { gap: 0; justify-content: space-between; font-size: clamp(13px, 100cqi / 23, 15px); }
-  .outcome { padding: 15px 16px; }
 }
 
 @media print {
@@ -190,7 +215,7 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
   .get code { letter-spacing: -.025em; text-wrap: balance; }
   .get code::before { content: none; }
 }
-@media (max-width: 760px) { .open { padding: 94px 0 24px; } }
+@media (max-width: 760px) { .open { padding: 86px 0 12px; } }
 @media (max-width: 389px) {
   .head { width: calc(100% - 24px); }
   .head nav > a:last-child { padding-inline: 8px; }
@@ -202,10 +227,23 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 @media (max-width: 339px) {
   .foot nav { column-gap: 12px; }
 }
-.tool-list { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
-.tool-list div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 20px 32px; margin-top: 20px; }
-.tool-list div a { color: var(--soft); text-decoration: none; }
-.tool-list span { display: block; font: 16px/1.8 var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.tool-list { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
+.tool-list div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.tool-list div a { color: var(--soft); text-decoration: none; line-height: 1.45; }
+.tool-list span { display: block; margin-block: 10px 4px; font: 17px/1.4 var(--mono); color: var(--ink); }
+.tool-list svg { display: block; color: var(--ink); }
+.tool-list .accent { fill: var(--mark); stroke: var(--mark); }
+.tool-list a:is(:hover,:focus-visible) span { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mark); }
+@container (width < 850px) {
+  .tool-list div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (width < 450px) {
+  .tool-list div { grid-template-columns: 1fr; gap: 20px; }
+  .tool-list div a { display: block; font-size: 15px; }
+  .tool-list svg { float: left; width: 64px; margin-right: 16px; }
+  .tool-list span { margin-top: 0; }
+}
+${stageStyles}
 ${deviceStyles}
 ${macStyles}
 ${frames.css}`;
@@ -232,6 +270,14 @@ For a terminal on Mac or Linux, [check the prerequisites](/docs#install) and run
 ${setup.join(' ')}
 \x60\x60\x60
 
+## ${limitHeading}
+
+${fallback}
+
+${capacity.map(([name, text], i) => `${i + 1}. **${name}**. ${text}`).join('\n')}
+
+[How switching works](/docs#limits)
+
 ## Tools for coding agents
 
 [Vapor Shepherd](/docs#shepherd) ${shepherd}
@@ -240,7 +286,7 @@ ${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${pu
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
-<p class="sub">Start Claude Code, Codex, Antigravity, or <a href="/docs#opencode">OpenCode</a> in <a href="https://www.superlogical.com/rex">Rex</a>. Answer from your Mac or iPhone and see when each subscription may run out.</p></div>
+<p class="sub">Start Claude Code, Codex, Antigravity, or <a href="/docs#opencode">OpenCode</a> in <a href="https://www.superlogical.com/rex">Rex</a>. Answer requests on Mac or iPhone and track usage.</p></div>
 <div class="get" id="install" role="group" aria-label="Install and open Vapor">
 ${download}
 ${install}
@@ -250,10 +296,9 @@ ${install}
 <div class="page">
 ${devices(screens[decision], story[decision].time)}
 <div class="context">
-<div><h2>One pane across devices</h2><p>Rex keeps each agent in its own terminal on your Mac or Linux server. <a href="/docs#remote">Connect from another device</a> to see the same work.</p></div>
-<div id="defaults"><h2>Choose what needs you</h2><p>Vapor can approve a push or deployment. It asks about payments and secrets it recognizes. Your client can approve requests first. <a href="/docs#reviews">Review requests yourself</a>.</p></div>
+<p><a href="/docs#remote">Connect to the same pane</a> on your Mac or Linux server.</p>
+<details id="defaults"><summary>Which requests can Vapor approve?</summary><p>Vapor can approve pushes and deployments. It asks about payments and secrets it recognizes. Your client can approve requests first. <a href="/docs#reviews">Review requests yourself</a>.</p></details>
 </div>
-${limits}
 <div class="mac-tour" id="mac-preview" role="region" aria-label="Vapor for Mac">
 ${macControls}
 <nav class="tour" aria-label="Vapor screen tour">${story.map(({ view, link }) => `<a href="#${view}">${link}</a>`).join('\n')}</nav>
@@ -261,10 +306,11 @@ ${macControls}
 </div>
 <script type="module" src="/story.js"></script>
 <a id="session-rows" href="/docs/session-layout#width">Compare GitHub checks and model names in the layout guide</a>
+${limits}
 <section class="tool-list"><h2>Tools for coding agents</h2>
 <p><a href="/docs#shepherd">Vapor Shepherd</a> ${shepherd}</p>
-<div>${products.slice(1).map(({ name, purpose, path }) => `<a href="${path}"><span>${name}</span>${purpose}</a>`).join('')}</div></section>
-<section class="two again"><div><h2>Install Vapor</h2><p>Run this in your project to open setup. <a href="/docs#install">Start your first session</a></p></div>
+<div>${products.slice(1).map(tool).join('')}</div></section>
+<section class="two again"><div><h2>Install Vapor</h2><p><a href="/docs#install">Start your first session</a></p></div>
 <div class="get">${download}${install}</div></section>
 </div>`,
 };

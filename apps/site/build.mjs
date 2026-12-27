@@ -7,11 +7,13 @@ import { blog } from './blog/build.mjs';
 import { cards } from './blog/cards.mjs';
 import { marked } from 'marked';
 import { products, manualLinks } from './products.mjs';
+import { stage } from './figures/stage.mjs';
 import { examplePage } from './figures/examples.mjs';
 import { code } from './code.mjs';
 import { escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
+const showcase = await readFile(join(here, 'figures/showcase.css'), 'utf8');
 const manualStyles = await readFile(join(here, 'manual.css'), 'utf8');
 const slug = (html) => plain(html).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -140,7 +142,13 @@ export async function build(out = join(here, 'dist')) {
       guides.push({ ...page, topic: 'vapor.town' + (manual ? '/docs' : page.path), brand: manual ? 'Vapor docs' : 'Vapor' });
     }
   }
-  await cards(out, [...journal.pages, ...guides]);
+  const pricing = pages.find(page => page.path === '/pricing');
+  pricing.image = '/og/pricing.jpg';
+  pricing.imageAlt = 'Hosted Field with the Vapor mark';
+  await cards(out, [...journal.pages, ...guides, {
+    ...pricing, title: 'Hosted Field', topic: 'vapor.town/pricing', brand: 'Vapor Pro',
+  }]);
+  await writeFile(join(out, 'stage.svg'), stage);
   await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
   // Keep the shared Vapor UI label in the first stylesheet. The Music guide
   // has its own frame and also loads the standalone copy from public/.
@@ -164,7 +172,7 @@ export async function build(out = join(here, 'dist')) {
   const html = new Map();
   for (const page of pages) {
     const styles = page.path === '/' ? (await transform(page.styles, { loader: 'css', minifyWhitespace: true })).code : page.styles;
-    const text = layout({ ...page, styles }); html.set(page.path, text);
+    const text = layout({ ...page, styles: page.example || page.path === '/pricing' ? showcase + styles : styles }); html.set(page.path, text);
     const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);
