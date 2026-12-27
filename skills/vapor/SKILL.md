@@ -1,24 +1,36 @@
 ---
 name: vapor
-description: Start Claude Code, Codex, or Antigravity through Vapor on a Mac or Linux computer, find out why a session waits, check which logins have room, or read a mission. Use when the person asks about the vapor command or an agent session that it runs.
+description: Start Claude Code, Codex, or Antigravity through Vapor on Mac or Linux, inspect a local API or cloud connection, check subscription usage, diagnose a waiting session, or read a mission. Use when the person asks about the vapor command or an agent session that it runs.
 ---
 
 # Run coding agents through Vapor
 
-[Vapor](https://vapor.town) starts coding agents in a terminal called Rex, and runs each one on a login that has room. Work on the computer that runs the sessions, and look before you change anything.
+[Vapor](https://vapor.town) runs coding agents in a terminal called Rex. Work on the computer that runs the sessions. If `vapor` is missing, show the person the [install steps](https://vapor.town/docs#install) and let them decide.
+
+## Check a local connection
+
+If `VAPOR_CONNECTION_CHILD` is set, use `vapor guide` for reference and stop here. Even connection help needs a separate terminal outside that session. Leave the checks to the person.
+
+For API or cloud access, check `vapor connections --help` first. If the command is unknown, point to the [source build instructions](https://vapor.town/docs#connections). Don’t pass connection options to an older client.
+
+Inspect the configured connections offline with `vapor connections list --json`. If the person names `work`, use `vapor connections show work --json` to read the model and payer label. Only the provider or gateway can confirm billing.
+
+Leave setup, folder bindings, and starts to the person. Never request a key. A folder binding can make even `vapor codex` use a paid connection. The person can see bound folders with `vapor connections list` outside an agent session.
+
+Connection sessions skip automatic approvals, summaries, missions, and login switching. Reopening requires the saved connection, folder, and conversation. Never resend the prompt through another payer.
+
+## Start a subscription session
+
+Vapor chooses a login with room. A login is one subscription set up on this computer. Commands call it a harness. Check the service and available logins first.
 
 ```sh
 vapor doctor
 vapor harness ls
 ```
 
-`vapor doctor` checks the background service, Rex, the logins, and the permission settings, and it names the fix for each problem. A login is one subscription set up on this computer. Commands call it a harness.
+`vapor doctor` checks the background service, Rex, the logins, and the permission settings, and it names the fix for each problem.
 
-If the command is missing, show the person the [install steps](https://vapor.town/docs#install) and let them decide.
-
-## Start a session
-
-Start the client that the person named, in the project’s folder. Anything after the name goes to the client:
+In a project without a connection binding, start the client the person named. Put the client’s options after its name.
 
 ```sh
 vapor claude --model opus
@@ -30,7 +42,7 @@ Vapor allows routine permission requests and sends a follow-up to an agent that 
 
 ## Find out why a session waits
 
-A session at its limit goes on with another login, or waits for the first one with room. `vapor harness ls` shows whether each login is ready. Check whether the agent went on before you send anything again.
+A subscription session at its limit can switch logins or wait for a reset. `vapor harness ls` shows whether each login is ready. Check whether the agent went on before you send anything again.
 
 Two fixes belong to the person:
 

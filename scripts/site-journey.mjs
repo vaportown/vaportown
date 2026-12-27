@@ -415,6 +415,7 @@ const journeys = {
     for (const [term, id] of [
       ["iPhone", "remote"], ["GitHub checks", "checks"], ["vapor land", "checks"],
       ["Ctrl+O", "session-layout"], ["vapor layout", "session-layout"],
+      ["API key", "connections"], ["vapor connections bind", "connection-folders"],
       ["usage limit", "limits"], ["vapor msg", "agents"], ["--until-done", "mission-stop"],
     ]) {
       await input.fill(term);

@@ -98,6 +98,9 @@ function tool({ name, purpose, path }) {
   return `<a href="${path}"><svg viewBox="0 0 88 56" width="88" height="56" aria-hidden="true" fill="var(--paper)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${sketches[path]}</svg><span>${name}</span>${purpose}</a>`;
 }
 
+// [usage.actions] [sessions.by-hand]
+const access = 'Use a subscription or, in the source build,';
+const connectionLink = 'an API key or cloud profile';
 const setup = ['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh'];
 const install = code(setup);
 
@@ -115,6 +118,7 @@ const styles = `
 .open h1::after { content: ''; display: inline-block; margin-left: .18em; width: .46em; height: .8em; vertical-align: -.08em; background: var(--mark); }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
+.sub + .sub { margin-top: 8px; }
 .get { max-width: 508px; container-type: inline-size; }
 .mac-install { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--ink); font-size: 14px; }
 .mac-download { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 0 22px; min-height: 52px; color: var(--paper); background: var(--ink); text-decoration: none; font: 16px var(--mono); }
@@ -265,6 +269,8 @@ export default {
 
 Start Claude Code, Codex, Antigravity, or OpenCode in [Rex](https://www.superlogical.com/rex). Vapor shows which sessions need an answer and how much usage is left.
 
+${access} [${connectionLink}](/docs#connections).
+
 ## Install Vapor
 
 [Download for Mac](${macDownload}) on Apple silicon with macOS 15 or later.
@@ -297,7 +303,8 @@ ${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${pu
   styles,
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
-<p class="sub">Start Claude Code, Codex, Antigravity, or <a href="/docs#opencode">OpenCode</a> in <a href="https://www.superlogical.com/rex">Rex</a>. Answer requests on Mac or iPhone and track usage.</p></div>
+<p class="sub">Start Claude Code, Codex, Antigravity, or <a href="/docs#opencode">OpenCode</a> in <a href="https://www.superlogical.com/rex">Rex</a>. Answer requests on Mac or iPhone and track usage.</p>
+<p class="sub">${access} <a href="/docs#connections">${connectionLink}</a>.</p></div>
 <div class="get" id="install" role="group" aria-label="Install and open Vapor">
 ${download}
 ${install}

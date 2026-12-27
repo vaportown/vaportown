@@ -879,6 +879,45 @@ test('session monitors stay linked across home, docs, and the comparison essay w
   assert.match(essayMd, /vapor monitor show <id>/);
 });
 
+// [usage.actions] [prompt.choice] [sessions.by-hand] [sessions.reopen]
+test('local connections keep offline setup, a paid start, and folder changes separate in each edition', async () => {
+  const docs = html.get('/docs');
+  const topic = '/docs#connections';
+  assert.ok(home.includes(`href="${topic}"`));
+  assert.ok((await file('index.md')).includes(SITE + topic));
+  assert.match(await file('llms.txt'), /\/docs\.md\).*connections/i);
+  const section = docs.match(/<h2 id="connections">[\s\S]*?(?=<h2 )/);
+  assert.ok(section);
+  const blocks = elements(parse(section[0]), 'pre');
+  const commands = blocks.map(block => {
+    assert.equal(elements(block, 'button').length, 1);
+    return contents(elements(block, 'code')[0]);
+  });
+  assert.deepEqual(commands, [
+    'vapor connections --help',
+    'vapor connections list',
+    'vapor connections add work --source codex-api --model gpt-5 --payer Work --credential-env WORK_API_KEY',
+    'vapor connections show work',
+    'vapor codex --connection work',
+    'vapor connections bind work',
+    'vapor connections unbind',
+  ]);
+  const editions = [text(docs), await file('docs.md'), await file('llms-full.txt')];
+  for (const edition of editions) {
+    for (const command of commands) assert.ok(edition.includes(command), command);
+    assert.ok(edition.includes('target/debug/vapor'));
+  }
+  const skill = await readFile(join(import.meta.dirname, '../skills/vapor/SKILL.md'), 'utf8');
+  assert.ok(skill.includes(SITE + topic));
+  for (const edition of [...editions, skill]) {
+    const guard = edition.indexOf('VAPOR_CONNECTION_CHILD');
+    assert.ok(guard >= 0 && guard < edition.indexOf('vapor connections list --json'));
+    assert.ok(edition.includes('vapor connections --help'));
+    assert.ok(edition.includes('vapor connections list --json'));
+    assert.ok(edition.includes('vapor connections show work --json'));
+  }
+});
+
 test('session and mission handoffs lead to the released work commands in each edition', async () => {
   for (const site of [home, await file('index.md'), html.get('/field'), await file('field.md')]) {
     assert.ok(site.includes('/docs#work'));
