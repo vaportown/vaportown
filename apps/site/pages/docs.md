@@ -14,7 +14,7 @@ Start a coding agent in a [Rex](https://www.superlogical.com/rex) terminal pane.
 You need:
 
 - A Mac with Apple silicon, or Linux on x86-64 or ARM64.
-- [Rex](https://www.superlogical.com/rex/docs/installation). On Linux it runs as a server, and you open it from Rex on another device.
+- [Rex](https://www.superlogical.com/rex/docs/installation) for the Vapor screen. On Linux it runs as a server, and you open it from Rex on another device.
 - A coding client. Use Claude Code, Codex, or Antigravity with a [subscription](#logins). For API or cloud access without a subscription, [check the source build](#connections) before installing. [OpenCode](#opencode) can use a local model.
 
 On Apple silicon with macOS 15 or later, [download Vapor for Mac](https://vapor.town/#install). Open the disk image, drag Vapor to Applications, and open it there. Choose **Install Rex** if prompted. Follow the same setup as in the terminal to choose a client, add a login, and start a session. The [Mac app](/docs/mac-app) includes the command line and service.
@@ -507,19 +507,29 @@ You can do the same on the screen: press Enter on a login in the usage list. Sig
 
 ## Subscriptions and local connections {#connections}
 
-Use a work API key for your team’s code and your subscription for personal projects. A **local connection** names a client, model, and payer on this computer. You can use one without a subscription.
+Use a work API key for your team’s code and your subscription for personal projects. A **local connection** saves a client, model, and payer label under a name you choose. You can start one in your terminal without Rex or a subscription.
 
-Outside an agent session, check whether your copy of Vapor supports connections.
+Open your project in a terminal outside an agent session. Check which commands your copy of Vapor supports.
 
 ```sh
 vapor connections --help
 ```
 
-If you see `unknown subcommand`, use a [subscription login](#logins) or [build Vapor from source](https://github.com/vaportown/vapor/blob/42088d339df1b3b9cd16b63d9ac92f635695b150/README.md#build-from-source). Building leaves your installed command in place.
+If `vapor` is missing or you see `unknown subcommand`, [build Vapor from source](https://github.com/vaportown/vapor/blob/main/README.md#build-from-source). Building leaves your installed command in place. Use the full path to `target/debug/vapor` in place of `vapor` below. Setup and inspection work without the service. The screen needs the service from the same build.
 
-If you built from source, note the full path to `target/debug/vapor` from the repository root. In your project, use that path in place of `vapor` below. Setup and inspection work without the service. The screen needs the service from the same build.
+If help shows setup only with flags, [use the flags for your client](https://github.com/vaportown/vapor/blob/main/docs/connections.md#add-a-connection-with-flags). On those builds, use `vapor connections list` in place of `vapor connections here` to check folder bindings.
 
-List your connections and the [folders that use them](#connection-folders).
+Check whether this folder requires a connection for new sessions.
+
+```sh
+vapor connections here
+```
+
+If you see a required connection, check the model and payer label before using the command shown. Only your provider or gateway can confirm billing. A [folder binding](#connection-folders) can come from a parent folder.
+
+“This folder has no required connection” means you can use your subscription or choose a connection for one session. Vapor never switches a subscription session to a connection at a limit.
+
+Look for a name you can reuse.
 
 ```sh
 vapor connections list
@@ -529,13 +539,17 @@ For a saved name, use `vapor connections show NAME` to verify the client, source
 
 ### Try a new Codex connection
 
-With a Codex login and no folder binding, `vapor codex` uses your subscription. This example uses Codex in the same folder with a work API key. If `work` is taken, use another name throughout.
+Install Codex if needed. With a Codex login and no folder binding, `vapor codex` uses your subscription. To try a work API key in the same folder, follow these steps. If `work` is taken, use another name throughout.
 
-1. Add a connection named `work`. Replace `gpt-5` if your provider offers a different model. Give Vapor the variable name, never the key itself.
+1. Run guided setup.
 
    ```sh
-   vapor connections add work --source codex-api --model gpt-5 --payer Work --credential-env WORK_API_KEY
+   vapor connections add
    ```
+
+   Choose **Codex with an OpenAI API key** and name it `work`. Enter a model ID your provider offers, such as `gpt-5`. Use `Work` as the payer label. Enter the **variable name** `WORK_API_KEY`, never the key itself.
+
+   Review the settings. Type `y` to save or leave a line blank to cancel. Saving leaves your logins and folder settings alone.
 
 2. Inspect the connection offline.
 
@@ -543,7 +557,7 @@ With a Codex login and no folder binding, `vapor codex` uses your subscription. 
    vapor connections show work
    ```
 
-   Check the model and the Work payer label. Confirm who pays with your provider or gateway. Neither step sends a model request.
+   Look for `codex-api`, the model you chose, and the payer label `Work`. Neither step sends a model request.
 
 3. Supply `WORK_API_KEY` to this terminal through your credential manager. Start Codex when you’re ready for API charges.
 
@@ -555,7 +569,7 @@ You can also press Tab at the prompt in Vapor to choose `work` alongside your lo
 
 Vapor keeps the session on that connection. It leaves approvals to you and skips automatic summaries and login switching. Missions can’t use a connection. Reopening a session requires the same settings, folder, and saved conversation.
 
-For a Claude Code API key, choose `claude-api`. For Antigravity, choose `agy-gemini`. See `vapor connections --help` for cloud profiles and gateways.
+See the [connection guide](https://github.com/vaportown/vapor/blob/main/docs/connections.md) for Claude Code, Antigravity, cloud profiles, gateways, and troubleshooting.
 
 ### Choose a connection for a folder {#connection-folders}
 
@@ -573,7 +587,7 @@ To remove the binding, run this in the folder where you set it.
 vapor connections unbind
 ```
 
-Check `vapor connections list` before starting again. A parent folder’s binding can apply.
+Check `vapor connections here` before starting again. A parent folder’s binding can apply.
 
 ## OpenCode {#opencode}
 
@@ -713,6 +727,8 @@ If `VAPOR_CONNECTION_CHILD` is set, use the guide for reference and stop here. E
 
 Use `vapor dispatch` to start a session in another Rex pane. To contact a running session on the same computer, find it with `vapor sessions`, then use `vapor msg` to [send a message or ask for a reply](https://github.com/vaportown/vapor/blob/v0.8.7/docs/session-messaging-and-pr-shepherd.md). To follow a push, [watch GitHub checks](#checks). To keep a workflow run or recurring check alive across switches, register a [session monitor](#monitors).
 
-For [local connections](#connections), check support first. Inspect the choices offline with `vapor connections list --json`. For a connection named `work`, check the model and payer label with `vapor connections show work --json`. Leave credentials, changes, and session starts to the person. Never send a saved prompt to a different payer.
+For [local connections](#connections), check `vapor connections --help` first. If it lists `here`, run `vapor connections here --json` in the project. Report the required client, model, payer label, and start command. This describes new sessions. It can’t identify who pays for a running one.
+
+If `connection` is `null`, the person can choose. Inspect the options with `vapor connections list --json`. For a connection named `work`, use `vapor connections show work --json`. If inspection fails, stop and report the error. Leave credentials, changes, and session starts to the person. Never send a saved prompt to a different payer.
 
 Read [this guide in Markdown](/docs.md). For a read-only comparison of sample rows in the source build, use the [session layout guide in Markdown](https://vapor.town/docs/session-layout.md).

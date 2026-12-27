@@ -212,8 +212,8 @@
   "site.local-connections": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Vapor 0.8.17 rejected the command. At 42088d33, a disposable terminal with a stand-in Codex covered offline add, list, and show, explicit and bound starts, a wrong-client refusal, and unbind. No provider billing was tested. The prompt keeps a choice on Tab and restores the previous one on Esc. The command guard blocks connection checks in a connection session. The provider stores personal settings and client folders under ~/.config/vapor. Chromium at 320 and 1280 pixels confirmed the setup link, search results, and separate Copy buttons. Markdown, both agent indexes, and the installed skill match the guidance.",
-    "fingerprint": "83a99296b4fb1779a955a4088d1bb7850c4206a9e956a93799a045230e3eb989"
+    "evidence": "Vapor 0.8.17 rejected the command. Compared 322a06cf with the help, guide, picker, and storage paths. Disposable terminals saved all nine sources, including Codex with work, gpt-5, Work, WORK_API_KEY, and y. Blank and interrupted confirmations left settings unchanged. Duplicate names and malformed variables failed. The folder preview matched inherited rules and unbinding. Agent JSON hid private paths. Stand-ins exercised explicit and bound starts, all three clients, and a blocked mismatch. No live provider was used. Flag examples passed in Bash and zsh. Chromium at 320 and 1280 pixels confirmed search, links, and separate Copy buttons. Markdown, agent indexes, and the installed skill match.",
+    "fingerprint": "8fc3ccd9561d694b0998eb83419296ff2500e19fb05831c71cfa7bc4f8d64fcf"
   },
   "site.mission-plans": {
     "assessment": "supported",

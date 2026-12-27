@@ -895,25 +895,35 @@ test('local connections keep offline setup, a paid start, and folder changes sep
   });
   assert.deepEqual(commands, [
     'vapor connections --help',
+    'vapor connections here',
     'vapor connections list',
-    'vapor connections add work --source codex-api --model gpt-5 --payer Work --credential-env WORK_API_KEY',
+    'vapor connections add',
     'vapor connections show work',
     'vapor codex --connection work',
     'vapor connections bind work',
     'vapor connections unbind',
   ]);
-  const editions = [text(docs), await file('docs.md'), await file('llms-full.txt')];
+  const guide = 'https://github.com/vaportown/vapor/blob/main/docs/connections.md';
+  const markdown = [await file('docs.md'), await file('llms-full.txt')];
+  for (const page of [docs, ...markdown]) {
+    assert.ok(page.includes(guide + '#add-a-connection-with-flags'));
+  }
+  const editions = [text(docs), ...markdown];
   for (const edition of editions) {
     for (const command of commands) assert.ok(edition.includes(command), command);
     assert.ok(edition.includes('target/debug/vapor'));
+    assert.ok(edition.includes('Codex with an OpenAI API key'));
+    assert.ok(edition.includes('WORK_API_KEY'));
   }
   const skill = await readFile(join(import.meta.dirname, '../skills/vapor/SKILL.md'), 'utf8');
   assert.ok(skill.includes(SITE + topic));
+  assert.ok(skill.includes(guide + '#add-a-connection-with-flags'));
   for (const edition of [...editions, skill]) {
     const guard = edition.indexOf('VAPOR_CONNECTION_CHILD');
-    assert.ok(guard >= 0 && guard < edition.indexOf('vapor connections list --json'));
-    assert.ok(edition.includes('vapor connections --help'));
-    assert.ok(edition.includes('vapor connections list --json'));
+    const help = edition.indexOf('vapor connections --help', guard);
+    const here = edition.indexOf('vapor connections here --json');
+    assert.ok(guard >= 0 && guard < help && help < here);
+    assert.ok(here < edition.indexOf('vapor connections list --json'));
     assert.ok(edition.includes('vapor connections show work --json'));
   }
 });

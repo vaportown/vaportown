@@ -2944,7 +2944,7 @@
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     },
     "site.local-connections": {
-      "statement": "In the source build, a person can use a named API or cloud connection with or without a subscription. Setup and inspection work offline. An explicit choice or the closest folder binding selects a connection. The payer label does not verify billing. Agents can inspect the selection, while the person changes it and starts the session.",
+      "statement": "In the source build, a person can use a named API or cloud connection with or without a subscription. Guided setup saves only after confirmation. Offline inspection shows the closest folder binding for new sessions. An unbound folder allows a login or an explicit connection. The payer label cannot verify billing. Agents can inspect the choice, while the person changes it and starts the session.",
       "maxAgeDays": 30,
       "sources": [
         {
@@ -2973,11 +2973,31 @@
         {
           "repository": "vapor-connections",
           "path": "SPEC.md",
-          "contains": "you can add, inspect, bind, and remove API and cloud connections offline without a login. These settings reference credentials by name."
+          "contains": "you can add, inspect, bind, and remove API and cloud connections offline without a login. Guided setup saves only after confirmation and never starts a client. `vapor connections here` gives the required connection and start command for this folder, if any. These settings reference credentials by name."
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "docs/connections.md",
+          "range": {
+            "start": "From your project folder, check which commands your copy of Vapor supports.",
+            "end": "## Add a connection with flags"
+          }
         },
         {
           "repository": "vapor-connections",
           "path": "crates/vapor/src/command/connections.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/connections/setup.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/connections/tests.rs",
+          "range": {
+            "start": "fn here_explains_the_required_client_without_disclosing_other_folders() {",
+            "end": "fn the_guided_choices_validate_before_confirmation_and_never_launch() {"
+          }
         },
         {
           "repository": "vapor-connections",
@@ -3037,7 +3057,7 @@
           "repository": "vapor-connections",
           "path": "crates/vapor/src/guide.md",
           "range": {
-            "start": "## Check a local connection",
+            "start": "## Check who would pay for a new session",
             "end": "## Check what Vapor reports"
           }
         },
@@ -3059,19 +3079,26 @@
         "connection changes",
         "connection for a folder",
         "connection named",
-        "your copy of Vapor supports connections",
+        "which commands your copy of Vapor supports",
         "build Vapor from source",
-        "If you built from source",
-        "List your connections",
+        "this folder requires a connection",
+        "required connection",
+        "Look for a name you can reuse",
         "Try a new Codex connection",
         "no folder binding",
         "vapor connections",
         "--connection work",
+        "guided setup",
+        "Codex with an OpenAI API key",
+        "leave a line blank to cancel",
         "Inspect the connection offline",
-        "Work payer label",
+        "the model you chose, and the payer label",
         "ready for API charges",
         "alongside your logins",
         "Vapor keeps the session on that connection",
+        "connection guide",
+        "a parent folder sets the rule",
+        "If inspection fails",
         "for new sessions in a project",
         "The closest binding wins",
         "To remove the binding",
@@ -3086,7 +3113,7 @@
         "payer label",
         "folder binding"
       ],
-      "review": "Compare the installed CLI and the pinned source build. Check offline setup, payer labels, folder selection, and the keys that keep or cancel a choice. Verify limits on agent access and the removal warning. Compare the setup prompt, skill, HTML, Markdown, and agent index."
+      "review": "Compare the installed CLI and the pinned source build. Try guided setup, cancel before saving, and inspect a free folder and an inherited rule in text and JSON. Verify payer labels, picker keys, limits on agent access, the flags link, and the removal warning. Compare the setup prompt, skill, HTML, Markdown, and agent index."
     },
     "site.work-handoff": {
       "statement": "In Vapor 0.8.14 a session or mission can keep a request through a handoff. A pending action needs a receipt, and finishing requires a current decision and the verdict for the selected commit when those conditions apply.",
