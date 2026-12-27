@@ -44,7 +44,7 @@ The second review saves 2.43 cents. Subtract the extra 0.675 cents for the first
 
 Check the arithmetic with [Vapor Trail](https://github.com/vaportown/vapor-trail/tree/v0.6.17#readme), a command-line tool that prices model calls from token counts. Its [December 13, 2026 catalog](https://github.com/vaportown/vapor-trail/blob/v0.6.17/data/rates.json#L95-L100) lists the rates above.
 
-Vapor, a terminal tool for running coding agents, includes Trail. With [Vapor 0.8.7](https://github.com/vaportown/vapor/releases/tag/v0.8.7) installed, run this command to price the cache hit using Trail 0.6.17. It works locally without calling a model or reading your conversations.
+Vapor, a terminal tool for running coding agents, includes Trail. With [Vapor installed](/docs#install), run this command to price the cache hit using Trail 0.6.17. It works locally without calling a model or reading your conversations.
 
 ```sh
 vapor trail helper-receipt <<'JSON'

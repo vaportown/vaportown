@@ -40,7 +40,7 @@ Vapor saves a **digest**, a short value computed from the bytes it read. When th
 
 The first line checks for a saved digest. Then `before.byte_len` stops the second read at byte 600. If it’s the same file and the digests match, Vapor can inspect the 50 new bytes separately.
 
-To keep the wait short, [Vapor 0.8.7 reads at most 4 MiB](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-providers/src/stage.rs#L62-L104) for each digest, ending at the old file length. A same-length edit earlier in the file can escape this check. In the test, “cancel” falls inside that window. The digest changes, so Vapor discards the copy and can try again.
+To keep the wait short, [Vapor reads at most 4 MiB](https://github.com/vaportown/vapor/blob/v0.8.7/crates/vapor-providers/src/stage.rs#L62-L104) for each digest, ending at the old file length. A same-length edit earlier in the file can escape this check. In the test, “cancel” falls inside that window. The digest changes, so Vapor discards the copy and can try again.
 
 ## Which changes stop a switch? {#tla-model-checking}
 
@@ -52,7 +52,7 @@ The [formal model of the switch](https://github.com/vaportown/vapor/blob/v0.8.7/
 
 ## Check which instruction Codex receives {#deterministic-simulation}
 
-In a [Vapor 0.8.7 source checkout](https://github.com/vaportown/vapor/tree/v0.8.7) on macOS or Linux, use stable Rust to run the terminal test. It uses two stand-ins for Codex and needs no subscription. The test runner puts longer cases behind `--ignored`.
+In [the Vapor source used for this example](https://github.com/vaportown/vapor/tree/v0.8.7) on macOS or Linux, use stable Rust to run the terminal test. It uses two stand-ins for Codex and needs no subscription. The test runner puts longer cases behind `--ignored`.
 
 ```sh
 cargo test -p vapor --test e2e_pty_rotation -- \

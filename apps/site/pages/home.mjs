@@ -105,7 +105,7 @@ const apple = readFileSync(new URL('../../web/public/marks/apple.svg', import.me
 const download = `<div class="mac-install">
 <a class="mac-download" href="${macDownload}">
 <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="${apple}"/></svg>Download for Mac</a>
-<span>Apple silicon · macOS 15 or later<br><a href="/docs#install">Replacing Vapor?</a></span>
+<span>Apple silicon · macOS 15 or later</span>
 </div>`;
 
 const styles = `
@@ -266,7 +266,7 @@ Start Claude Code, Codex, Antigravity, or OpenCode in [Rex](https://www.superlog
 
 ## Install Vapor
 
-[Download for Mac](${macDownload}) on Apple silicon with macOS 15 or later. [Check the migration steps](/docs/mac-app#mac-app) before replacing an older copy.
+[Download for Mac](${macDownload}) on Apple silicon with macOS 15 or later.
 
 For a terminal on Mac or Linux, [check the prerequisites](/docs#install) and run the setup command in your project.
 
