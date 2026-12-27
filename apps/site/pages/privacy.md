@@ -2,7 +2,7 @@
 path: /privacy
 title: Privacy
 description: What Vapor sends, what it never sends, how to turn off usage data and crash reports, and what this website records when you open a page.
-styles: .prose p code, .prose td code { white-space: normal; overflow-wrap: anywhere; } td { color: var(--soft); } td:first-child { width: 168px; font-weight: 700; color: var(--ink); } @media (min-width: 621px) { #event-fields ~ table td:first-child { width: 266px; } } @media (max-width: 620px) { table, tbody, tr, td { display: block; } thead { display: none; } tr { padding: 10px 0; border-bottom: 1px solid var(--line); } tr:first-child { border-top: 1px solid var(--line); } td { border: 0; padding: 0; } td:first-child { width: auto; } } @media (max-width: 400px) { .prose pre { font-size: 12.5px; padding: 12px 10px; } }
+styles: .prose li > a:only-child { display: inline-flex; align-items: center; min-height: 44px; } .prose p code, .prose td code { white-space: normal; overflow-wrap: anywhere; } td { color: var(--soft); } td:first-child { width: 168px; font-weight: 700; color: var(--ink); } @media (min-width: 621px) { #event-fields ~ table td:first-child { width: 266px; } } @media (max-width: 620px) { table, tbody, tr, td { display: block; } thead { display: none; } tr { padding: 10px 0; border-bottom: 1px solid var(--line); } tr:first-child { border-top: 1px solid var(--line); } td { border: 0; padding: 0; } td:first-child { width: auto; } } @media (max-width: 400px) { .prose pre { font-size: 12.5px; padding: 12px 10px; } }
 ---
 # What Vapor sends, and how to turn it off
 
@@ -36,7 +36,8 @@ Vapor shows a notice before the first report.
 
 vapor.town filters reports and forwards the [listed fields](https://github.com/vaportown/vaportown/blob/main/apps/web/src/server/telemetry-events.ts) to PostHog, an analytics service in the US. It leaves out your IP address and cookies and turns off location lookup. Reports with only an installation ID don’t create a profile. Start a CLI command with `VAPOR_TELEMETRY_DEBUG=1` to read its report locally instead of sending it.
 
-[App and CLI fields](#event-fields) · [Website and download fields](#website-fields)
+- [App and CLI fields](#event-fields)
+- [Website and download fields](#website-fields)
 
 ## What a model on your logins reads {#models}
 
