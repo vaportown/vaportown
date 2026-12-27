@@ -319,6 +319,7 @@ test('Shepherd leads to the one-time sweep and scheduled check controls in both 
 test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {
   const essay = '/blog/long-running-coding-agents';
   const readme = await readFile(join(source, '../../README.md'), 'utf8');
+  assert.ok(readme.includes(SITE + '/docs#monitors'));
   assert.ok(readme.includes(SITE + '/docs#mission-wake'));
   assert.ok(readme.includes(SITE + essay));
   for (const [key, download] of [['/', 'index.md'], ['/docs', 'docs.md']]) {
@@ -332,6 +333,10 @@ test('the home page and mission guide lead to the same previews and report behav
     } else {
       assert.match(page, /id="mission-wake"/);
       for (const copy of [text(page), md]) {
+        assert.match(copy, /--every 6h --for 6d/);
+        assert.match(copy, /--until-done --preview/);
+        assert.match(copy, /vapor mission list/);
+        assert.match(copy, /vapor mission show ID --json/);
         assert.match(copy, /--every 2h --judge --for 5d --preview/);
         assert.match(copy, /--judge-model sol/);
         assert.match(copy, /--judge-effort medium/);
@@ -857,18 +862,28 @@ test('session monitors stay linked across home, docs, and the comparison essay w
   const essayMd = await file('blog/watch-ci-and-schedules-across-usage-limits.md');
   const all = await file('llms-full.txt');
 
-  assert.match(home, /href="\/docs#monitors">session monitors<\/a> keep watching schedules and GitHub runs across switches/);
-  assert.match(homeMd, /\[session monitors\]\(https:\/\/vapor\.town\/docs#monitors\) keep watching schedules and GitHub runs across switches/);
+  assert.match(home, /href="\/docs#monitors">session monitors<\/a>/);
+  assert.ok(homeMd.includes(SITE + '/docs#monitors'));
   assert.ok(docs.includes('id="monitors"'));
+  assert.ok(essay.includes('id="schedule-a-recurring-check-for-external-pages"'));
+  assert.match(essay, /href="\/docs#mission-wake"/);
+  assert.ok(essayMd.includes(SITE + '/docs#mission-wake'));
 
   const ghCmd = 'vapor monitor add --github-run vaportown/vapor#52040951746 "Report any failed job."';
-  const timerCmd = 'vapor monitor add --every 10m --max-checks 24 --key release-review "Check release status."';
+  const timerCmd = 'vapor monitor add --in 15m --key beta-reminder "Remind me here to check the beta review."';
   const blocks = elements(parse(docs), 'pre')
     .map(pre => elements(pre, 'code')[0])
     .filter(Boolean)
     .map(code => contents(code).trim());
   assert.ok(blocks.includes(ghCmd), 'GitHub run command has its own code block');
   assert.ok(blocks.includes(timerCmd), 'timer command has its own code block');
+  const beta = blocks.filter(block => block.includes('./beta-status 42'));
+  assert.equal(beta.length, 1);
+  assert.match(beta[0].replace(/\\\n\s*/g, ''), /^vapor mission create --every 6h --for 6d --until-done --preview "/);
+  for (const copy of [docsMd, all]) {
+    assert.ok(copy.includes(timerCmd));
+    assert.ok(copy.includes(beta[0]));
+  }
 
   for (const copy of [text(docs), docsMd, text(essay), essayMd, all]) {
     assert.ok(copy.includes('VAPOR_SESSION_ID'));

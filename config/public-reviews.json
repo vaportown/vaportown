@@ -212,14 +212,14 @@
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Matched the 0.8.17 Apple silicon prerelease CLI and service to Vapor tag v0.8.17, commit 5567cb796. Ran the article and guide previews in a disposable home. Verified the two-hour check, five-day report deadline, GitHub access prompt, notification-only option, and 500 to 650 fuel plan. Confirmed a conflicting wake is rejected and a late first check produces a warning. Compared retry fields, report behavior, and limits in the tagged source with the HTML and Markdown editions.",
-    "fingerprint": "1341f32c44220c9cd424964f547956f8c6ae2f45f3ea7f1e89d6a78375da5e48"
+    "evidence": "Ran the guide and article previews in a disposable folder with Vapor 0.8.17 (5567cb796). Verified the six-hour interval, explicit first check, six-day report, judgment, fuel plan, GitHub notification option, and rejection of mixed triggers. The sample status command succeeded for pending and approved. Reviewed schedule and wakes in missions.rs for the later manager review. Compared HTML, Markdown, and agent text.",
+    "fingerprint": "4a3898c5be8753b0060ef67e4623f58b6b670c4751244df267d301bf342c854b"
   },
   "site.session-monitors": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Compared Docs and the watch article with vapor-core/src/monitors.rs lines 18 to 44 and vapord/src/monitors.rs lines 44 and 171 to 188 at 351c96ef3. The timer interval spans 30 seconds to seven days, the default is 24 checks, and GitHub polls use 60 seconds with a 20-second request timeout. The HTML and Markdown retain the commands exercised in the add, show, and rm review at a0759aee and the article links to the tested build.",
-    "fingerprint": "7317fd3194d471401b50475ebdf1d830ad8b91fd661f220303f1650bbf58d854"
+    "evidence": "Ran the guide and article commands with Vapor 0.8.13 (351c96ef3), a disposable session, and a local GitHub stub. Confirmed the 15-minute timer, three-check limit, active key reuse, failed run, reset, and session exit. Compared the polling and lifetime defaults and 120-second reconnect grace with vapor-core and vapord. Verified the example IDs and copyable commands in HTML and Markdown.",
+    "fingerprint": "2efee08965f7023f529c3bce86c145dc31533634bae59d9525564e0a14336121"
   },
   "site.trail-coverage": {
     "assessment": "supported",
