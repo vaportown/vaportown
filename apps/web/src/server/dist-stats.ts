@@ -158,7 +158,7 @@ export function artifactFor(c: DistCount): string {
   return "other";
 }
 
-async function stableUuid(key: string): Promise<string> {
+export async function stableUuid(key: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key)));
   const b = Array.from(digest.slice(0, 16));
   b[6] = (b[6]! & 0x0f) | 0x50; // name-based (v5 layout)

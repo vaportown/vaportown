@@ -297,6 +297,10 @@ function json(body: unknown, status: number, headers: Record<string, string> = {
   });
 }
 
+export function countableRequest(request: Request): boolean {
+  return request.method === "GET" && request.headers.get("DNT") !== "1" && request.headers.get("Sec-GPC") !== "1";
+}
+
 export async function handleUpdateCheckRequest(request: Request, deps: UpdateCheckDeps): Promise<Response> {
   const method = request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
@@ -313,18 +317,24 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
   if (!policy) return json({ error: "unknown product" }, 404, { "cache-control": "public, max-age=300" });
 
   const versionRaw = params.get("version") ?? "";
-  deps.analytics?.writeDataPoint({
-    indexes: [product],
-    blobs: [
-      product,
-      loggableVersion(versionRaw),
-      oneOf(OSES, params.get("os")),
-      oneOf(ARCHES, params.get("arch")),
-      oneOf(INSTALLS, params.get("install")),
-      channel,
-    ],
-    doubles: [1],
-  });
+  if (countableRequest(request)) {
+    try {
+      deps.analytics?.writeDataPoint({
+        indexes: [product],
+        blobs: [
+          product,
+          loggableVersion(versionRaw),
+          oneOf(OSES, params.get("os")),
+          oneOf(ARCHES, params.get("arch")),
+          oneOf(INSTALLS, params.get("install")),
+          channel,
+        ],
+        doubles: [1],
+      });
+    } catch {
+      // Statistics must never change the update response.
+    }
+  }
 
   const loaded = await loadReleases(deps, policy.repo);
   if (!loaded) {
