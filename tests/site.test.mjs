@@ -716,10 +716,13 @@ test('each product guide publishes its setup request as copyable text and as Mar
 test('Grid separates the portable queue and named checks from Mac source transfer', async () => {
   const product = await file('grid.md');
   const guide = await file('docs/grid.md');
-  const install = 'uv tool install --python 3.13 https://github.com/vaportown/vapor-grid/archive/refs/heads/main.zip';
+  const install = 'https://github.com/vaportown/vapor-grid/releases/latest/download/';
   for (const page of [product, contents(elements(parse(html.get('/grid')), 'main')[0])]) {
     assert.ok(page.includes('macOS, Linux, and Windows'));
-    assert.ok(page.includes(install));
+    assert.ok(page.includes(`curl -fsSL ${install}install.sh | sh\nexport PATH="$PATH:$HOME/.local/bin"\nvapor-grid hosts`));
+    assert.ok(page.includes(install + 'install.ps1'));
+    assert.ok(!page.includes('uv tool install'));
+    assert.ok(page.includes('vapor-grid check --remote web'));
     assert.ok(page.includes('vapor-grid run --lane web -- npm test'));
     assert.ok(page.includes('vapor-grid check web'));
   }
@@ -729,12 +732,25 @@ test('Grid separates the portable queue and named checks from Mac source transfe
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html.get('/grid'))[1]);
   const app = data['@graph'].find(entry => entry['@type'] === 'SoftwareApplication');
   assert.deepEqual(app.operatingSystem, 'macOS, Linux, Windows');
-  const config = JSON.parse(/```json\n([\s\S]+?)\n```/.exec(guide)[1]);
-  assert.deepEqual(config.web.command, ['npm', 'test']);
-  assert.ok(guide.includes('vapor-grid check web'));
+  const powershell = elements(parse(html.get('/grid')), 'pre').find(block =>
+    elements(block, 'code').some(node => attr(node, 'class') === 'language-powershell'));
+  assert.ok(powershell);
+  assert.equal(contents(elements(powershell, 'button')[0]), 'Copy');
+  assert.equal(contents(elements(powershell, 'code')[0]), `Invoke-RestMethod ${install}install.ps1 | Invoke-Expression\nvapor-grid hosts`);
+  assert.ok(product.includes('/docs/grid#host'));
+  let last = -1;
+  for (const step of [
+    'vapor-grid save web -- npm test', 'vapor-grid check web', 'ssh -o BatchMode=yes builder hostname',
+    'vapor-grid setup builder', 'vapor-grid allow web --mem 1 -- npm test',
+    'vapor-grid connect builder web -- npm test', 'vapor-grid check --remote web',
+  ]) {
+    const next = guide.indexOf(step);
+    assert.ok(next > last, step);
+    last = next;
+  }
   assert.ok(guide.includes('same commit'));
-  assert.ok(guide.includes('"accept": true'));
-  assert.ok(guide.includes('"host": "builder"'));
+  assert.ok(guide.includes('No command ran.'));
+  assert.ok(guide.includes('Stop on an unknown host key'));
   assert.ok(guide.includes('vapor-grid files cargo'));
   assert.ok(guide.includes('between Macs'));
   assert.ok((await file('docs.md')).includes('/docs/grid#checks'));
@@ -770,7 +786,7 @@ test('product pages put the Vapor path and a copyable setup request before stand
     if (path === '/grid') {
       assert.ok(prompt.includes('brew install vaportown/tap/vapor-grid'));
       assert.ok(prompt.includes('vapor-grid hosts'));
-      assert.doesNotMatch(md, /git clone|ln -s|export PATH/);
+      assert.doesNotMatch(md, /git clone|ln -s|\.(?:bashrc|zshrc|profile)\b/);
     }
   }
 });

@@ -8,6 +8,10 @@ schema: TechArticle
 
 [Install Grid](/grid#install) on macOS, Linux, or Windows. Grid runs locally until you choose a host. On Windows, use `vapor-grid` in PowerShell. On macOS or Linux, [Vapor](/docs#install) can call the same executable with `vapor grid`.
 
+## Upgrade Grid {#upgrade}
+
+Run `vapor-grid --version`. If you installed Grid with Homebrew, run `brew upgrade vaportown/tap/vapor-grid`. To switch from the Python package, run `uv tool uninstall vapor-grid`, then [install the Rust executable](/grid#install). Keep your settings and queue. Use the optional [Mac wrappers](#remote) for source copies.
+
 ## Try two terminals {#local}
 
 With [Node.js](https://nodejs.org/en/download) installed, reserve a lane called `demo` for 15 seconds. This example works in an empty folder.
@@ -36,46 +40,81 @@ vapor-grid run --mem 4 --lane api -- python -m unittest discover
 
 ## Save a check {#checks}
 
-To run `npm test` from any folder, save this example in `.config/vapor-grid/checks.json` under your home folder (`$HOME` in PowerShell). Create the folder if needed. Keep the file outside your project and writable only by you. Add to any checks you have there. Change `cwd` to the folder with your test script.
-
-```json
-{
-  "web": {
-    "cwd": "~/src/web",
-    "command": ["npm", "test"],
-    "lane": "web",
-    "mem": 4
-  }
-}
-```
-
-List the names, then run `web`. Each item in `command` is one argument. If you omit `lane` or `mem`, Grid uses the check name or 2 GB, respectively.
+In a Node project with a test script, save the command. You can list and run it from any folder.
 
 ```sh
+vapor-grid save web -- npm test
 vapor-grid check
 vapor-grid check web
 ```
 
-## Let a trusted computer run a check {#host}
+Each check uses its name as the default lane and reserves 2 GB. Add `--mem 1` or `--lane shared` before `--` to change those defaults. To edit or remove a check, open `.config/vapor-grid/checks.json` under your home folder. Keep that file outside the checkout and writable only by you.
 
-Use this option for a check that can run in a separate checkout. Grid prefers your computer. It tries the other computer only when the lane is free and this computer lacks capacity. A busy lane waits its turn.
+## Connect a Linux server or VPS {#host}
 
-1. Install Grid, Git, and the project’s tools on the other computer. Use a dedicated user and checkout. The command can read that user’s files and write to the checkout.
-2. Save a check named `web` there with that computer’s own folder and command. Add `"accept": true` inside `web`. Only approve commands you trust everyone who can sign in as that user to run.
-3. Set up an SSH alias such as `builder` and verify the host key. Make sure `vapor-grid` is on the remote user’s path for noninteractive SSH. On Windows, use the OpenSSH client.
-4. From your computer, confirm `web` appears as an incoming check. Add `"host": "builder"` inside your local `web` entry.
+For one command on a server, try `ssh builder hostname`. For a repeatable check on the same commit, connect a dedicated checkout. Grid uses SSH on your configured port. It needs no cloud provider API, extra listening port, or daemon.
+
+### Install on the server
+
+Use a trusted server and a dedicated user without root access. Any approved command can read that user’s files and write to the checkout. Anyone who can sign in as that user can request an approved check.
+
+Configure an [OpenSSH alias](https://man.openbsd.org/ssh_config.5#Host) called `builder` with the host, user, and key. Verify the server key from a trusted source on first login. On Windows, use the OpenSSH client. Test a noninteractive login from your computer.
 
 ```sh
-ssh builder vapor-grid check
+ssh -o BatchMode=yes builder hostname
 ```
 
-Run `vapor-grid check web` again. Both folders must be Git checkout roots at the same commit with no reported changes or untracked files. Grid sends the check name and commit over SSH. Output and the exit code come back. Files, environment variables, and dependencies stay on each computer. Ignored files and tool versions can differ.
+On Linux x86-64 or Arm64 with curl and SHA-256 tools, Grid can install its own executable. Run this on your computer. It verifies the release checksum and keeps any installed copy. It leaves SSH, shell profiles, repositories, and project dependencies alone.
 
-Remove `host` or set `VAPOR_GRID_LOCAL=1` to keep a run local. Use `vapor-grid hosts` to see which names this computer accepts and where it can send checks.
+```sh
+vapor-grid setup builder
+```
+
+### Approve the check on the server
+
+Install Git, your project’s tools, and dependencies there. Prepare a dedicated checkout at the same commit as your local one. Enter its root on the server and approve the command for that user. In this example the test fits in 1 GB. If Grid is on your path, you can omit `~/.local/bin/`.
+
+```sh
+~/.local/bin/vapor-grid allow web --mem 1 -- npm test
+```
+
+### Connect from your computer
+
+In your local Git root, run this command. It verifies approval, the Git commit, and capacity without starting the check. Look for `Matched web on builder. No command ran.` You can repeat it for the same settings.
+
+```sh
+vapor-grid connect builder web -- npm test
+```
+
+To test the server even when this computer is idle, require the remote host. If it refuses, Grid exits without a local retry.
+
+```sh
+vapor-grid check --remote web
+```
+
+Use `vapor-grid check web` for local preference. Grid can ask the server to run the check when the lane is free and this computer lacks capacity. A busy lane waits. Use `VAPOR_GRID_LOCAL=1` to disable SSH.
+
+Grid sends the check name and commit. Each computer chooses its own command, environment, and dependencies. Both Git roots must have the same commit with no reported changes or untracked files. Update the checkouts yourself. Ignored files and tool versions can differ. Output and the exit code come back. Files stay on the computer that ran the check.
+
+### Diagnose a refusal
+
+Check the SSH user’s noninteractive path, the approved command, and `git status` in both checkouts. For a server with little RAM, check its queue.
+
+```sh
+ssh builder .local/bin/vapor-grid status
+```
+
+An incoming job must fit the pool and available Linux memory. Grid reads [cgroup v2 limits](https://docs.kernel.org/admin-guide/cgroup-v2.html) under `/sys/fs/cgroup` when present. Choose a reservation that covers the job. Exit 75 means Grid may have declined the job. After an SSH disconnect, inspect the server before retrying.
+
+### Ask your agent {#ask-your-agent}
+
+```text prompt
+Help me connect my server to Vapor Grid using https://vapor.town/docs/grid#host. Confirm the SSH alias, dedicated user, project, and check with me. Ask before changing either computer. Stop on an unknown host key or different Git commits. Install Grid, approve the agreed command, and test the connection. Show me the probe result before running any job. Leave SSH settings, credentials, and firewall rules alone.
+```
 
 ## Send a Cargo or Swift source copy between Macs {#remote}
 
-Use this option for a check that needs uncommitted edits. It has its own configuration and file selection rules.
+Use the [Python wrappers for Mac](https://github.com/vaportown/vapor-grid#install-the-mac-wrappers) on both Macs for a check that needs uncommitted edits. These commands use that installation and its separate configuration.
 
 The SSH user can read the source you send. Builds run with that user’s permissions. Choose a dedicated user on a trusted Mac and review build scripts, arguments, and working files. A temporary home directory does not isolate untrusted code.
 
@@ -135,12 +174,6 @@ Jobs that share a lane take turns. Grid reduces the memory budget as pressure ri
 
 If Grid reports that the command never started and exits 75, inspect the queue before trying again. A lost connection after launch can leave the result unknown. Check the other computer before repeating that job.
 
-The defaults are a 20 GB pool and a 900-second wait. Set `pool_gb` and `max_wait` in `~/.config/vapor-grid/config.json` to change them. These estimates govern when a command starts. They don’t cap its memory use.
+The default wait is 900 seconds. The default pool is 20 GB. Grid lowers it to fit smaller Linux and Windows computers. Set `pool_gb` and `max_wait` in `~/.config/vapor-grid/config.json` to change them. These estimates govern when a command starts. They don’t cap its memory use.
 
 For automatic queueing with a source install, follow the [wrapper instructions](https://github.com/vaportown/vapor-grid#share-a-queue). Return to the [Grid overview](/grid) for the placement rules.
-
-## Ask your agent {#ask-your-agent}
-
-```text prompt
-Set up Vapor Grid for local commands on this computer. Check for vapor-grid first. Follow https://vapor.town/grid#install for this OS. On an Apple silicon Mac, use brew install vaportown/tap/vapor-grid. On Windows or Linux, use uv. Ask before installing or replacing anything. Run vapor-grid hosts and show me the result. Leave shell settings, SSH, and remote hosts alone. If Node.js is on my path, try the two-terminal example at https://vapor.town/docs/grid#local in a temporary folder. Show me the result. If the queue times out, run vapor-grid status and stop.
-```
