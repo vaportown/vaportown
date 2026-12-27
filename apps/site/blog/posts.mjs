@@ -1,11 +1,22 @@
 // The first essay leads the index. Keep the original publication dates for feed readers.
-const reviewer = 'OpenAI GPT-6';
+// The Worker needs the addresses too. Share the repeated metadata across entries.
+function essay(slug, published, updated = published, reviewer = 'OpenAI GPT-6') {
+  return { slug, published, updated, reviewer };
+}
+
+const dec26 = '2026-12-26';
+const dec27 = '2026-12-27';
 export const posts = [
-  { slug: 'rex-and-the-layer-above-the-harness', published: '2026-12-06', updated: '2026-12-26', reviewer },
+  essay('rex-and-the-layer-above-the-harness', '2026-12-06', dec26),
   // spec[ref session.switch.same-session]
-  { slug: 'watch-ci-and-schedules-across-usage-limits', published: '2026-12-27', updated: '2026-12-27', reviewer },
-  { slug: 'measuring-ai-subscription-subsidies', published: '2026-12-06', updated: '2026-12-26', reviewer },
-  { slug: 'claude-code-worktree-rust-disk-space', published: '2026-12-11', updated: '2026-12-26', reviewer },
+  essay('watch-ci-and-schedules-across-usage-limits', dec27),
+  essay('claude-code-memory-project-decisions', dec27),
+  essay('claude-code-usage-before-reset', dec27),
+  essay('git-worktree-prune-agent-cleanup', dec27),
+  essay('browser-profiles-for-coding-agents', dec27),
+  essay('github-merge-queue-after-a-push', dec27),
+  essay('measuring-ai-subscription-subsidies', '2026-12-06', dec26),
+  essay('claude-code-worktree-rust-disk-space', '2026-12-11', dec26),
   // spec[ref session.switch.no-stale-stop]
-  { slug: 'formal-verification-and-testing', published: '2026-12-06', updated: '2026-12-26', reviewer },
+  essay('formal-verification-and-testing', '2026-12-06', dec26),
 ];

@@ -206,6 +206,8 @@ vapor land --no-merge
 
 Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or an Enterprise host, [choose the pull request by its full URL](https://github.com/vaportown/vapor/blob/v0.8.7/docs/landing.md).
 
+If someone pushes during review, [check which commit passed](/blog/github-merge-queue-after-a-push) before requesting a merge.
+
 ### Watch a schedule or GitHub run {#monitors}
 
 Client-side timers and background loops stop when a session switches to another login or client at a usage limit. Use the [terminal installer](#install) for the CLI and service that support `vapor monitor`. Start a Vapor session. For workflow runs, sign in to the GitHub CLI (`gh`).
@@ -278,6 +280,8 @@ Look for `closed_in_rex_with_work` and the folder to inspect. If another live se
 The [terminal installer](/docs#install) includes a CLI and service that disable Git file monitors and clean filters during a sweep. If Rex is disconnected, Shepherd reports that it couldn’t check for missing panes.
 
 Omit `--dir .` to check across projects, including tracked pull requests and stalled [landings](#checks). If you know the folder, `git status --short` shows the changes directly.
+
+See [why Git and Shepherd can both report nothing](/blog/git-worktree-prune-agent-cleanup) while a file needs saving.
 
 For recurring checks, keep “Run Vapor Shepherd” selected during setup. For manual sweeps only, turn it off before you confirm setup. The default [mission](#missions) uses your login allowance to check for unfinished work, login problems, and low disk space every two hours. Open its log under Missions. To pause scheduled checks, run this in a terminal outside an agent session.
 
