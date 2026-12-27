@@ -208,6 +208,33 @@ vapor land --no-merge
 
 Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or an Enterprise host, [choose the pull request by its full URL](https://github.com/vaportown/vapor/blob/v0.8.7/docs/landing.md).
 
+### Watch a schedule or GitHub run {#monitors}
+
+Client-side timers and background loops stop when a session switches to another login or client at a usage limit. Requires the Vapor 0.8.13 CLI and daemon (update after installing the 0.8.10 Mac download), a live Vapor session, and a signed-in GitHub CLI (`gh`) for workflow runs.
+
+`vapor monitor` stores each watch in the local service under `VAPOR_SESSION_ID` and wakes whichever login or client runs the session next. Replace `vaportown/vapor#52040951746` with your repository and run ID, or pass a full GitHub or GitHub Enterprise run URL.
+
+```sh
+vapor monitor add --github-run vaportown/vapor#52040951746 "Report any failed job."
+```
+
+`vapord` polls GitHub through `gh api` every minute by default and spends zero model tokens while waiting. Pass `--every` for a shorter interval down to 30 seconds. For an external review page or delayed reminder, register a timer monitor instead:
+
+```sh
+vapor monitor add --every 10m --max-checks 24 --key release-review "Check release status."
+```
+
+Use `--in 15m` for a single wake and `--until` to cap lifetime. Lifetime defaults to 24 hours and caps at 7 days. Longer intervals raise that default to the interval plus 1 hour for single-check timers, or twice the interval for recurring timers and GitHub runs. Starting a fresh conversation with `/new` or `/clear` cancels active monitors from the earlier conversation.
+
+Manage watches from your session:
+
+- `vapor monitor ls` lists active watches.
+- `vapor monitor show <id>` prints status and poll errors.
+- `vapor monitor done <id>` marks a watch complete.
+- `vapor monitor rm <id>` cancels a watch early.
+
+Use `vapor land --no-merge` for pull request checks without requesting a merge, or start a [mission](#missions) for work that outlives the session. Use `gh run watch` for a shell exit code, or cloud schedules when your laptop sleeps. Read the [comparison of CI and schedule watches](/blog/watch-ci-and-schedules-across-usage-limits) or the [monitors manual](https://github.com/vaportown/vapor/blob/main/docs/monitors.md).
+
 ### Change the session layout {#session-layout}
 
 In a source build, press Ctrl+O to [compare a check count with a model name](/docs/session-layout#width) on the same row. The `vapor layout` command lets an agent compare sample rows. Changing a row leaves the pull request alone.
@@ -378,7 +405,7 @@ In that session, Vapor also doesn’t tell the agent to finish work that it left
 
 ### At a usage limit {#limits}
 
-With one login, your session can wait in its pane until usage resets. If you have another login with room and [switching](#automatic) is on, Claude Code and Codex can reopen the conversation there. If reopening fails or the client changes, a new conversation gets your request, recent messages, and the end of the old screen. If you type during a switch, Vapor cancels it and leaves your text where it is.
+With one login, your session can wait in its pane until usage resets. If you have another login with room and [switching](#automatic) is on, Claude Code and Codex can reopen the conversation there. If reopening fails or the client changes, a new conversation gets your request, recent messages, and the end of the old screen. If you type during a switch, Vapor cancels it and leaves your text where it is. Active [session monitors](#monitors) stay attached to the same session across switches.
 
 A session in plan mode or a read-only sandbox stays there on every login and client, and its requests wait for you.
 
@@ -540,6 +567,6 @@ An agent in a Vapor session can print the command reference for the installed ve
 vapor guide
 ```
 
-Use `vapor dispatch` to start a session in another Rex pane. To contact a running session on the same computer, find it with `vapor sessions`, then use `vapor msg` to [send a message or ask for a reply](https://github.com/vaportown/vapor/blob/v0.8.7/docs/session-messaging-and-pr-shepherd.md). To follow a push, [watch GitHub checks](#checks).
+Use `vapor dispatch` to start a session in another Rex pane. To contact a running session on the same computer, find it with `vapor sessions`, then use `vapor msg` to [send a message or ask for a reply](https://github.com/vaportown/vapor/blob/v0.8.7/docs/session-messaging-and-pr-shepherd.md). To follow a push, [watch GitHub checks](#checks). To keep a workflow run or recurring check alive across switches, register a [session monitor](#monitors).
 
 Read [this guide in Markdown](/docs.md). For a read-only comparison of sample rows in the source build, use the [session layout guide in Markdown](https://vapor.town/docs/session-layout.md).

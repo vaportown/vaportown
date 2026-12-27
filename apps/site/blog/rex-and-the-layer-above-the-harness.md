@@ -64,3 +64,5 @@ Check the recap before asking Codex to edit anything.
 Vapor tries to reopen the same conversation. If that fails or the agent changes, a new conversation gets a [handoff](/docs#limits) with your request, recent messages, and the end of the terminal output. If Vapor couldn’t read the transcript, you supply the next step.
 
 To keep the conversation with Claude, [turn off switches to other clients](/docs#automatic) before you begin. If the original agent replies before the final check, [Vapor keeps it in the terminal](/blog/formal-verification-and-testing).
+
+If your session was waiting on a CI workflow or recurring check when the limit hit, see how to [watch CI and schedules across usage limits](/blog/watch-ci-and-schedules-across-usage-limits).

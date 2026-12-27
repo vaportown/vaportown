@@ -200,5 +200,14 @@
     "blog/rex-and-the-layer-above-the-harness.md",
     "blog/formal-verification-and-testing.html",
     "blog/formal-verification-and-testing.md"
+  ],
+  "site.session-monitors": [
+    "index.html",
+    "index.md",
+    "docs.html",
+    "docs.md",
+    "blog/watch-ci-and-schedules-across-usage-limits.html",
+    "blog/watch-ci-and-schedules-across-usage-limits.md",
+    "llms-full.txt"
   ]
 }

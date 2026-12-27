@@ -66,10 +66,14 @@ const capacity = [
 
 const limitHeading = 'When a login reaches its limit';
 const fallback = 'With switching on, Claude Code and Codex sessions stay in the same pane. Vapor takes the first available option.';
+const monitorBefore = 'Active ';
+const monitorLabel = 'session monitors';
+const monitorAfter = ' keep watching schedules and GitHub runs across switches.';
 const limits = `<section class="limits" aria-labelledby="limit-heading">
 <h2 id="limit-heading">${limitHeading}</h2>
 <p>${fallback} <a href="/docs#limits">How switching works</a></p>
 <div class="outcomes">${capacity.map(([heading, text], i) => `<div class="outcome"><h3><span>${i + 1}.</span> ${heading}</h3><p>${text}</p></div>`).join('')}</div>
+<p>${monitorBefore}<a href="/docs#monitors">${monitorLabel}</a>${monitorAfter}</p>
 </section>`;
 
 // [shepherd.disk]
@@ -275,6 +279,8 @@ ${setup.join(' ')}
 ${fallback}
 
 ${capacity.map(([name, text], i) => `${i + 1}. **${name}**. ${text}`).join('\n')}
+
+${monitorBefore}[${monitorLabel}](/docs#monitors)${monitorAfter}
 
 [How switching works](/docs#limits)
 

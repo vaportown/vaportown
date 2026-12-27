@@ -2940,6 +2940,74 @@
         "message waiting for the next turn"
       ],
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
+    },
+    "site.session-monitors": {
+      "statement": "In Vapor 0.8.13, vapor monitor stores watches in vapord under VAPOR_SESSION_ID across login and client switches. GitHub Actions watches poll gh api every minute by default (30-second minimum, 20-second timeout, backoff up to 5 minutes or the interval). Timers allow 1 to 200 checks (default 24), up to 16 active monitors per session, default lifetime 24 hours (rising to interval plus 1 hour or twice the interval, capped at 7 days), and a 120-second missing-session grace period before closing the monitor.",
+      "maxAgeDays": 90,
+      "sources": [
+        {
+          "repository": "vapor-release",
+          "path": "crates/vapor-core/src/monitors.rs",
+          "range": {
+            "start": "pub const MIN_INTERVAL_SECS: u64 = 30;",
+            "end": "pub const SESSION_MISSING_GRACE_SECS: u64 = 120;"
+          }
+        },
+        {
+          "repository": "vapor-release",
+          "path": "crates/vapor-core/src/monitors.rs",
+          "range": {
+            "start": "let default_ttl = match &target {",
+            "end": "let ttl_secs = req.ttl_secs.unwrap_or(default_ttl);"
+          }
+        },
+        {
+          "repository": "vapor-release",
+          "path": "crates/vapord/src/monitors.rs",
+          "line": "const GH_SECS: u64 = 20;"
+        },
+        {
+          "repository": "vapor-release",
+          "path": "crates/vapord/src/monitors.rs",
+          "line": "let endpoint = format!(\"repos/{repo}/actions/runs/{run_id}\");"
+        },
+        {
+          "repository": "vapor-release",
+          "path": "crates/vapord/src/monitors.rs",
+          "range": {
+            "start": "let first_missing = {",
+            "end": "return Ok(true);"
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "// spec[ref session.switch.same-session]",
+            "end": "assert.match(essayMd, /vapor monitor show <id>/);"
+          }
+        }
+      ],
+      "mentions": [
+        "keep watching schedules and GitHub runs across switches",
+        "stores each watch in the local service under `VAPOR_SESSION_ID`",
+        "stores each watch in the local service under VAPOR_SESSION_ID",
+        "polls GitHub through `gh api` every minute by default",
+        "polls GitHub through gh api every minute by default",
+        "polls `gh api repos/vaportown/vapor/actions/runs/52040951746` every minute by default",
+        "polls gh api repos/vaportown/vapor/actions/runs/52040951746 every minute by default",
+        "tracks each watch by `VAPOR_SESSION_ID`",
+        "tracks each watch by VAPOR_SESSION_ID",
+        "Lifetime defaults to 24 hours and caps at 7 days",
+        "Default lifetime is 24 hours and caps at 7 days",
+        "waits 120 seconds for the wrapper to reconnect before closing the monitor"
+      ],
+      "terms": [
+        "vapor monitor",
+        "VAPOR_SESSION_ID",
+        "--github-run",
+        "session monitors"
+      ],
+      "review": "Compare the home page, Docs #monitors, and the blog comparison essay against released Vapor 0.8.13 (crates/vapor-core/src/monitors.rs and crates/vapord/src/monitors.rs). Confirm separate copyable commands in Docs, default polling and lifetime formulas, the 120-second missing-session grace period, and matching HTML and Markdown editions."
     }
   }
 }
