@@ -67,6 +67,14 @@ try {
       };
       await check(javaScriptEnabled ? 'start' : 'static');
       const demo = page.locator('#example');
+      // spec[verify ui.design.site-and-app]
+      assert.match(await demo.locator('.vb-url').innerText(), /^https:\/\/docs\.google\.com\//);
+      assert.equal(await demo.locator('.vb-message small').innerText(), 'Work');
+      const favicon = demo.locator('.vb-tabs span > svg');
+      assert.equal(await favicon.innerHTML(), await demo.locator('.gs-title > svg').innerHTML());
+      const hues = await demo.locator('.vb-sidebar > span:not(.vb-system) > svg').evaluateAll(
+        icons => icons.map(icon => getComputedStyle(icon).color));
+      assert.equal(new Set(hues).size, 4);
       const toggle = name => demo.getByRole('button',{name, exact: true}).click();
       const opacity = selector => demo.locator(selector).first().evaluate(el => Number(getComputedStyle(el).opacity));
       // Measure in document coordinates so scrolling to the prompt has no effect.
@@ -94,6 +102,10 @@ try {
           assert.equal(await opacity('.gs-chooser'), Number(message === 'ask'));
           assert.equal(await opacity('.gs-after'), Number(message === 'answer'));
           assert.equal(await opacity('.vb-actions'), Number(message !== 'answer'));
+          assert.equal(await opacity('.vb-tabs .vb-signal'), Number(message !== 'answer'));
+          assert.equal(await opacity('.vb-request .vb-signal'), Number(message !== 'answer'));
+          assert.equal(await opacity('.vb-result'), Number(message === 'answer'));
+          assert.equal(await favicon.isVisible(), true);
           assert.deepEqual(await geometry(), before);
           await check(message);
         }
@@ -102,6 +114,8 @@ try {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await demo.getByRole('button', {name:'Play demo'}).waitFor();
         assert.equal(await opacity('.vb-answer'), 1);
+        assert.equal(await opacity('.vb-signal'), 0);
+        assert.equal(await opacity('.vb-finished'), 1);
         assert.equal(await opacity('.vb-pointer'), 0);
         assert.deepEqual(await geometry(), before);
         const copy = page.getByRole('button',{name:'Copy sample request'});
@@ -124,6 +138,8 @@ try {
       } else {
         assert.equal(await demo.locator('button:visible').count(), 0);
         assert.equal(await opacity('.vb-answer'), 1);
+        assert.equal(await opacity('.vb-signal'), 0);
+        assert.equal(await opacity('.vb-finished'), 1);
         assert.equal(await opacity('.vb-pointer'), 0);
         assert.equal(await opacity('.gs-chooser'), 0);
       }
