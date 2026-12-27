@@ -10,6 +10,7 @@ import { flushSync } from "react-dom";
 import "./HostedField.css";
 
 type FieldProps = { userId: string; active: boolean };
+type ImportSource = { text: string; original?: HostedBoard };
 type Preview = NonNullable<ReturnType<typeof previewField>> & {
   files: number;
   target: FieldDelete;
@@ -45,26 +46,70 @@ function Command({ children }: { children: string }) {
   );
 }
 
-function ExportHelp() {
-  return <>
-    <p>In your project, run <a href="/field#install">Vapor Field</a> outside a Vapor session. Save the output as a private JSON file.</p>
-    <Command>vapor-field --kind decision --json</Command>
-    <p>This gives you up to 25 current decisions. For more, add <code>--page 2</code>, then <code>--page 3</code>, and choose the files together.</p>
-  </>;
+function ImportBoard({ source, edit, read, pick, cancel, error, busy, first }: {
+  source: ImportSource; edit: (text: string) => void; read: () => void; pick: () => void; cancel: () => void;
+  error: string; busy: boolean; first: boolean;
+}) {
+  return (
+    <div className="hf-stack hf-import">
+      {source.original && <p>Updating <strong>{source.original.name}</strong>, version {source.original.version}.</p>}
+      <p>Run <a href="/field#install">Vapor Field</a> in your project, outside a Vapor session.
+        {" "}Copy the output to preview up to 25 current decisions.</p>
+      <Command>vapor-field --kind decision --json</Command>
+      <label>Paste Field JSON
+        <textarea rows={3} value={source.text} placeholder="Paste the output here" autoCapitalize="off" autoCorrect="off"
+          autoComplete="off" spellCheck={false} aria-describedby="hf-privacy" onChange={event => edit(event.target.value)} />
+      </label>
+      <p id="hf-privacy">The preview stays in this browser. You choose which records to save.</p>
+      {error && <p role="alert">{error}</p>}
+      <div className="buttons">
+        <button type="button" disabled={busy || !source.text.trim()} onClick={read}>Preview records</button>
+        {(!first || source.text || error) && <button type="button" className="plain" disabled={busy} onClick={cancel}>Cancel</button>}
+        <button type="button" className="hf-link" disabled={busy} onClick={pick}>Choose JSON files…</button>
+      </div>
+    </div>
+  );
+}
+
+function FirstSave() {
+  const [result, setResult] = useState("");
+  // Sign-in opens the same list. Leave out checkout parameters and board details.
+  const url = window.location.origin + window.location.pathname;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setResult("Link copied.");
+    } catch {
+      setResult(`Copy this address to open your boards on another computer. ${url}`);
+    }
+  }
+  return (
+    <div className="hf-first-save">
+      <p><strong>Board saved.</strong> Search below or sign in with the same email on another computer.</p>
+      <button type="button" className="hf-link" onClick={copy}>Copy link to your boards</button>
+      <span>{result}</span>
+    </div>
+  );
 }
 
 function TransferHelp({ saved }: { saved: boolean }) {
   return (
-    <details>
-      <summary>Export decisions and notes or restore a download</summary>
+    <details className="hf-transfer">
+      <summary>{saved ? "Transfer records between computers" : "Include notes or more pages"}</summary>
       <div className="hf-stack">
-        {saved && <ExportHelp />}
+        <p>To preview notes, copy the output of this command.</p>
+        <Command>vapor-field --kind note --json</Command>
+        <p>For more pages, add <code>--page 2</code> and increase the number for each page.
+          {" "}Save each page to a private JSON file, then choose the files together.</p>
         <p>To collect current decisions and notes across pages, <a href="/field-transfer.py" download="field-transfer.py">download the Python helper</a>.
           {" "}Run it from your project with <code>vapor-field</code> installed, outside a Vapor session. Use the path to the script you downloaded.</p>
         <Command>python3 field-transfer.py export board.json</Command>
-        <p>Keep the JSON file private and out of Git. To preview a downloaded board or record, use its path in place of <code>board.json</code>.</p>
-        <Command>python3 field-transfer.py restore board.json</Command>
-        <p>Review the preview before adding <code>--apply</code>. Field writes new records as <code>local:imported</code> with new dates and skips matches. It won’t replace a conflicting decision.</p>
+        <p>Keep the file private and out of Git. You can preview up to {FIELD_LIMITS.entries} records per board.</p>
+        {saved && <>
+          <p>To preview a downloaded board or record, use its path in place of <code>board.json</code>.</p>
+          <Command>python3 field-transfer.py restore board.json</Command>
+          <p>Review the preview before adding <code>--apply</code>. Field writes new records as <code>local:imported</code> with new dates and skips matches. It won’t replace a conflicting decision.</p>
+        </>}
       </div>
     </details>
   );
@@ -190,15 +235,22 @@ function Reader({ boards, current, choose }: {
   </>;
 }
 
-async function openFiles(files: File[]) {
+async function openRecords(source: File[] | string) {
   const entries: FieldRecord[] = [];
   let skipped = 0, more = false;
-  if (files.length > FIELD_LIMITS.entries || files.reduce((size, file) => size + file.size, 0) > 2 * 1024 * 1024) {
-    return "Choose fewer files. The preview reads up to 2 MiB at a time.";
+  const paste = typeof source === "string";
+  const parts = paste ? [source] : source;
+  const limit = 2 * 1024 * 1024;
+  if (parts.length > FIELD_LIMITS.entries) return `Choose up to ${FIELD_LIMITS.entries} files at a time.`;
+  const tooLarge = paste
+    ? source.length > limit || new TextEncoder().encode(source).length > limit
+    : source.reduce((size, file) => size + file.size, 0) > limit;
+  if (tooLarge) {
+    return "The preview reads up to 2 MiB at a time. Try a smaller export.";
   }
-  for (const file of files) {
+  for (const part of parts) {
     try {
-      const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      const text = typeof part === "string" ? part : new TextDecoder("utf-8", { fatal: true }).decode(await part.arrayBuffer());
       const page = previewField(JSON.parse(text));
       if (!page) return "Use JSON from the current Field command, the export helper, or a board download.";
       entries.push(...page.entries);
@@ -206,11 +258,12 @@ async function openFiles(files: File[]) {
       skipped += page.skipped;
       more ||= page.more;
     } catch {
-      return "The browser couldn’t read a JSON file. Export it again and choose the new file.";
+      return paste ? "The browser couldn’t read this JSON. Paste the whole output without the command or terminal prompt."
+        : "The browser couldn’t read a JSON file. Export it again and choose the new file.";
     }
   }
-  if (!entries.length) return "These files contain no current decisions or notes. Choose a different export.";
-  return { entries, more, skipped, files: files.length };
+  if (!entries.length) return "Field found no current decisions or notes. Check the project folder or try a different export.";
+  return { entries, more, skipped, files: paste ? 0 : parts.length };
 }
 
 function Review({ draft, boards, cancel, save, busy, active }: {
@@ -234,18 +287,19 @@ function Review({ draft, boards, cancel, save, busy, active }: {
   }
   return <>
     <label>Board name
-      <input autoFocus autoComplete="off" spellCheck={false} value={name} required onChange={event => rename(event.target.value)} />
+      <input autoFocus autoComplete="off" spellCheck={false} value={name} required placeholder="Project name" onChange={event => rename(event.target.value)} />
     </label>
-    <p>Review all text, paths, and links for secrets. Only the board name and selected records go to vapor.town when you save.
-      {" "}Writers, chapters, history, and reservations stay out.</p>
+    <p>Select the records to save. Check text, paths, and links for secrets.
+      {" "}Only the board name and your selection go to vapor.town.</p>
+    {draft.skipped > 0 && <p>Field skipped {count(draft.skipped, "record")} from reservations or earlier versions.</p>}
+    {draft.more && <p>{draft.files <= 1 ? "This preview covers one page. Field reports more records." : "One or more files have a next page."}
+      {" "}To add pages, cancel and choose the files together.</p>}
     <div className="hf-row hf-meta">
-      <span>{count(draft.files, "file")} · {draft.skipped} skipped</span>
+      <span role="status">{chosen.size} of {entries.length} selected</span>
       <button type="button" className="hf-link" onClick={() => select(chosen.size === entries.length ? new Set() : new Set(entries.keys()))}>
         {chosen.size === entries.length ? "Deselect all" : "Select all"}
       </button>
     </div>
-    {draft.more && <p>{draft.files === 1 ? "This file covers one page. Field reports more records." : "One or more files have a next page."}
-      {" "}Only the records below can be saved. To add pages, cancel and choose the files together.</p>}
     <ul className="hf-list" aria-label="Local preview" tabIndex={0}>
       {entries.map((entry, index) => (
         <li key={index}>
@@ -256,7 +310,6 @@ function Review({ draft, boards, cancel, save, busy, active }: {
         </li>
       ))}
     </ul>
-    <span role="status" className="hf-meta">{chosen.size} of {count(entries.length, "record")} selected</span>
     {original && <p>Saving replaces {count(original.entries.length, "record")} in “{original.name}”, version {original.version}.
       {" "}You can’t undo this. Local Field stays as it is.</p>}
     {!active ? <p role="alert">Your plan is inactive. Cancel to return to your saved boards.</p>
@@ -309,9 +362,10 @@ function Boards({ userId, active }: FieldProps) {
   const [boards, setBoards] = useState<readonly HostedBoard[]>([]);
   const [scope, choose] = useState("");
   const current = boards.length === 1 ? boards[0] : boards.find(board => board.id === scope);
+  const [source, setSource] = useState<ImportSource>();
   const [draft, preview] = useState<Preview>();
   const [deleting, confirm] = useState<HostedBoard>();
-  const [message, say] = useState("");
+  const [outcome, setOutcome] = useState<number | "deleted">();
   const [error, fail] = useState("");
   const [access, setAccess] = useState<"pending" | "ready" | "offline" | "blocked">("pending");
   const [busy, setBusy] = useState<"read" | "write" | null>(null);
@@ -319,7 +373,6 @@ function Boards({ userId, active }: FieldProps) {
   const suspended = useRef(false);
   const pending = useRef<{ controller: AbortController; writing: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const target = useRef<HostedBoard | undefined>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // A focus refresh must never supersede a write. Recheck after each write, including lost replies.
@@ -329,7 +382,7 @@ function Boards({ userId, active }: FieldProps) {
     const controller = new AbortController();
     pending.current = { controller, writing: !!change };
     setBusy(change ? "write" : "read");
-    if (change) { fail(""); say(""); }
+    if (change) { fail(""); setOutcome(undefined); }
     let blocked = false;
     try {
       const result = await request(userId, controller.signal, change);
@@ -340,7 +393,7 @@ function Boards({ userId, active }: FieldProps) {
       } else {
         setBoards(previous => [...result, ...previous.filter(board => board.id !== change.id)]);
         choose(result[0]?.id ?? "");
-        say(result[0] ? `Saved version ${result[0].version}.` : "Board deleted.");
+        setOutcome(result[0]?.version ?? "deleted");
         confirm(undefined);
         preview(undefined);
         if (!suspended.current) heading.current?.focus();
@@ -351,8 +404,8 @@ function Boards({ userId, active }: FieldProps) {
       if (status === 401 || status === 403) {
         blocked = true;
         setAccess("blocked");
-        target.current = undefined;
         setBoards([]);
+        setSource(undefined);
         preview(undefined);
         confirm(undefined);
       } else if (!change) {
@@ -383,7 +436,7 @@ function Boards({ userId, active }: FieldProps) {
       if (document.visibilityState === "hidden") return;
       suspended.current = false;
       flushSync(() => setAccess("pending"));
-      say("");
+      setOutcome(undefined);
       void run();
     };
     const visibility = () => document.visibilityState === "hidden" ? conceal() : refresh();
@@ -404,21 +457,17 @@ function Boards({ userId, active }: FieldProps) {
     };
   }, [run]);
 
-  function pick(original?: HostedBoard) {
-    target.current = original;
-    input.current?.click();
-  }
-
-  async function open(files: File[]) {
-    if (!files.length) return;
+  async function open(data: File[] | string) {
+    if (!data.length) return;
     const picker = input.current;
-    const original = target.current;
+    const original = source?.original;
     setOpening(true);
-    fail(""); say("");
-    const result = await openFiles(files);
+    fail(""); setOutcome(undefined);
+    const result = await openRecords(data);
     setOpening(false);
     if (picker !== input.current) return;
     if (typeof result === "string") return fail(result);
+    setSource(undefined);
     preview({
       ...result,
       target: original ? { id: original.id, version: original.version } : { id: crypto.randomUUID(), version: 0 },
@@ -427,30 +476,42 @@ function Boards({ userId, active }: FieldProps) {
   }
 
   function cancel() {
-    fail(""); say("");
+    fail(""); setOutcome(undefined);
+    setSource(undefined);
     preview(undefined);
     confirm(undefined);
+    heading.current?.focus();
+  }
+
+  function start(original?: HostedBoard) {
+    fail(""); setOutcome(undefined);
+    setSource({ text: "", ...(original && { original }) });
     heading.current?.focus();
   }
 
   const waiting = busy !== null || opening;
   const empty = !boards.length;
   const full = boards.length >= FIELD_LIMITS.boards;
+  const importing = active && (source !== undefined || empty);
+  const title = draft ? "Local preview" : deleting ? "Delete board" : source?.original ? "Update board"
+    : importing ? (empty ? "Your first board" : "New board") : "Your boards";
   const staleDelete = deleting && !boards.some(board => board.id === deleting.id && board.version === deleting.version);
 
   return (
     <section id="hosted-field" className="hf-stack" aria-labelledby="hf-heading">
       <div className="hf-row">
-        <h3 id="hf-heading" tabIndex={-1} ref={heading}>{draft ? "Local preview" : "Your boards"}</h3>
-        {access !== "blocked" && <button type="button" className="hf-link" disabled={waiting} onClick={() => { say(""); void run(); }}>Refresh</button>}
+        <h2 id="hf-heading" tabIndex={-1} ref={heading}>{access === "ready" ? title : "Your boards"}</h2>
+        {access !== "blocked" && <button type="button" className="hf-link" disabled={waiting} onClick={() => { setOutcome(undefined); void run(); }}>Refresh</button>}
       </div>
       {access === "pending" && <p role="status">Loading boards…</p>}
       {access === "blocked" && <p role="alert">Your sign-in or plan changed. <button type="button" className="hf-link" onClick={() => window.location.reload()}>Reload page</button></p>}
       {access === "offline" && <p role="alert">Vapor couldn’t load your boards. Check your connection and choose Refresh.</p>}
       <fieldset className="hf-stack" hidden={access !== "ready"} disabled={access !== "ready" || busy === "write"}
-        onKeyDown={event => { if (event.key === "Escape" && (draft || deleting) && busy !== "write") cancel(); }}>
-        <p role="status">{opening ? "Reading files…" : busy === "write" ? "Saving changes…" : message}</p>
-        {!draft && !deleting && error && <p role="alert">{error}</p>}
+        onKeyDown={event => { if (event.key === "Escape" && (draft || deleting || source || error) && !opening && busy !== "write") cancel(); }}>
+        <div className="hf-message" role="status">
+          {opening ? "Reading records…" : busy === "write" ? "Saving changes…" : outcome === "deleted" ? "Board deleted."
+            : outcome === 1 && boards.length === 1 ? <FirstSave /> : outcome && `Saved version ${outcome}.`}
+        </div>
         {draft ? (
           <Review draft={draft} boards={boards} cancel={cancel} save={value => void run(value)} busy={waiting} active={active} />
         ) : deleting ? (
@@ -462,12 +523,18 @@ function Boards({ userId, active }: FieldProps) {
               <button type="button" disabled={waiting || staleDelete} onClick={() => void run({ id: deleting.id, version: deleting.version })}>Delete board</button>
             </div>
           </>
+        ) : importing ? (
+          <>
+            <ImportBoard source={source ?? { text: "" }} edit={text => { fail(""); setOutcome(undefined); setSource({ ...source, text }); }}
+              read={() => void open(source?.text ?? "")} pick={() => input.current?.click()} cancel={cancel}
+              busy={waiting} first={empty && !source?.original} error={error} />
+            <TransferHelp saved={false} />
+          </>
         ) : (
           <>
             {empty && <p>You haven’t saved any boards.</p>}
-            {empty && active && <ExportHelp />}
             {boards.length > 1 && <label>Board
-              <select value={current?.id ?? ""} onChange={event => { choose(event.target.value); say(""); fail(""); }}>
+              <select value={current?.id ?? ""} onChange={event => { choose(event.target.value); setOutcome(undefined); fail(""); }}>
                 <option value="">All boards ({boards.length})</option>
                 {boards.map(board => <option key={board.id} value={board.id}>{board.name} · {date.format(board.updatedAtMs)} UTC</option>)}
               </select>
@@ -476,19 +543,18 @@ function Boards({ userId, active }: FieldProps) {
               <strong>{current.name}</strong>
               <span className="hf-meta">Version {current.version} · Saved <Time ms={current.updatedAtMs} /></span>
             </div>}
-            {active && empty && <p>Preview up to {FIELD_LIMITS.entries} records in this browser. Nothing uploads until you save.</p>}
-            {active && full && <p>You have {FIELD_LIMITS.boards} boards. Choose a board to update or delete it.</p>}
-            <div className="buttons">
-              {active && !full && <button type="button" disabled={waiting} onClick={() => pick()}>{empty ? "Choose JSON files…" : "New board…"}</button>}
-              {active && current && <button type="button" disabled={waiting} className="plain" onClick={() => pick(current)}>Update board…</button>}
-              {current && <Download entries={current.entries} />}
-              {current && <button type="button" className="hf-link" disabled={waiting} onClick={() => { confirm(current); say(""); fail(""); }}>Delete board…</button>}
-            </div>
             {!empty && <Reader boards={boards} current={current} choose={choose} key={current?.id ?? ""} />}
-            {(active || !empty) && <TransferHelp saved={!empty} />}
+            {active && full && <p>You have {FIELD_LIMITS.boards} boards. Choose a board to update or delete it.</p>}
+            <div className="buttons hf-tools">
+              {active && !full && <button type="button" className="plain" disabled={waiting} onClick={() => start()}>New board…</button>}
+              {active && current && <button type="button" disabled={waiting} className="plain" onClick={() => start(current)}>Update board…</button>}
+              {current && <Download entries={current.entries} />}
+              {current && <button type="button" className="hf-link" disabled={waiting} onClick={() => { confirm(current); setOutcome(undefined); fail(""); }}>Delete board…</button>}
+            </div>
+            {!empty && <TransferHelp saved />}
           </>
         )}
-        {(draft || deleting) && error && <p role="alert">{error}</p>}
+        {(draft || !importing) && error && <p role="alert">{error}</p>}
       </fieldset>
       {/* A system file chooser can return its selection while the board is hidden. */}
       {active && access !== "blocked" && <input hidden ref={input} type="file" aria-label="Field JSON files" accept=".json,application/json" multiple

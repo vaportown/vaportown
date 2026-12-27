@@ -21,7 +21,7 @@ import {
   createWebRng,
   type R2BucketLike,
 } from "@vaportown/adapters";
-import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, trimSlashes, type EnterpriseAction } from "@vaportown/contracts";
+import { fieldPlan, IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, trimSlashes, type EnterpriseAction } from "@vaportown/contracts";
 import { SITE } from "../../site/layout.mjs";
 import { contactReady, createContactLimiter, handleContact } from "./server/contact";
 import { hostedField } from "./server/hosted-field";
@@ -1029,7 +1029,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
           return jsonResponse({ ok: false, error: { code: "BOOKING_UNAVAILABLE",
             message: "Booking email is unavailable. Try again later or sign in from your account." } }, 503);
         }
-        const result = await authService.requestMagicLink(email, intent);
+        const result = await authService.requestMagicLink(email, intent, fieldPlan(body?.plan));
         if (!result.ok) {
           return jsonResponse(
             { ok: false, error: result.error },

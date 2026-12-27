@@ -8,7 +8,8 @@ import { defineConfig, type Config, type StateSpec } from "@vaportown/vlint";
 const url = process.env.VAPOR_URL;
 const paid = {
   "GET /api/auth/session": { json: { user: { id: "u1", email: "someone.with.a.long.address@example.test" } } },
-  "GET /api/billing/status": { json: { active: true, status: "active", interval: "year", cancelAtPeriodEnd: false, currentPeriodEndMs: 1830000000000, trialEndsAtMs: null, graceEndsAtMs: null } },
+  "GET /api/field": { json: { ok: true, userId: "u1", boards: [] } },
+  "GET /api/billing/status": { json: { userId: "u1", fieldAvailable: true, active: true, status: "active", interval: "year", cancelAtPeriodEnd: false, currentPeriodEndMs: 1830000000000, trialEndsAtMs: null, graceEndsAtMs: null } },
   "GET /api/devices": { json: { devices: [{ id: "d1", name: "A computer with a long name in the office", lastSeenAtMs: 1797350400000 }, { id: "d2", name: "iPhone", lastSeenAtMs: 1797350400000 }] } },
   "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
 };
@@ -44,7 +45,15 @@ export default defineConfig({
     blog: "/blog",
     "blog-post": "/blog/rex-and-the-layer-above-the-harness",
     account: "/account",
-    "account-paid": { url: "/account", ready: ".rows", world: { replies: paid } },
+    "account-paid": { url: "/account", ready: "#hosted-field textarea", world: { replies: paid } },
+    "account-offer": { url: "/account?plan=annual", ready: ".plan-options", world: { replies: {
+      ...paid,
+      "GET /api/billing/status": { json: {
+        userId: "u1", fieldAvailable: true, checkoutAvailable: true, active: false, status: "inactive",
+        plans: [{ id: "annual", amountCents: 10000, currency: "usd", interval: "year" },
+          { id: "monthly", amountCents: 1000, currency: "usd", interval: "month" }],
+      } },
+    } } },
     auth: "/auth",
     device: "/device?code=ABCD-EFGH",
     "device-signed-in": { url: "/device?code=ABCD-EFGH", ready: "#code", world: { replies: paid } },

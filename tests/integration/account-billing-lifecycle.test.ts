@@ -982,6 +982,28 @@ describe("Enterprise booking on the verified account", () => {
 });
 
 describe("Hosted Field on a personal Vapor Pro plan", () => {
+  // spec[verify vapor-pro.plans.monthly-annual]
+  it("preserves only a billing interval in the email link without initiating a purchase", async t => {
+    const h = harness();
+    t.after(() => h.db.close());
+    for (const [i, plan] of ["annual", "monthly", "monthly&checkout=success", "https://other.example", ["annual"]].entries()) {
+      const reply = await h.request("/api/auth/magic-link", { method: "POST",
+        body: JSON.stringify({ email: `interval-${i}@example.test`, plan }) });
+      const { devPreview } = await reply.json() as { devPreview: { verifyUrl: string } };
+      const url = new URL(devPreview.verifyUrl);
+      assert.equal(url.origin, ORIGIN);
+      assert.equal(url.pathname, "/auth/verify");
+      assert.equal(url.searchParams.get("plan"), i < 2 ? plan : null);
+      assert.deepEqual([...url.searchParams.keys()], i < 2 ? ["token", "plan"] : ["token"]);
+    }
+    assert.equal(h.customer, null);
+    assert.equal(h.sessions.size, 0);
+    const { cookie } = await h.signIn("annual@example.test");
+    await h.checkout(cookie, "annual");
+    const create = h.calls.find(row => row.url.endsWith("/checkout/sessions") && row.method === "POST")!;
+    assert.equal(new URLSearchParams(create.body).get("cancel_url"), ORIGIN + "/account?checkout=canceled&plan=annual");
+  });
+
   const page = "/api/field";
   const board = {
     id: "56a81a56-a8b1-4c5d-907a-d29a833fd6d7", name: "Uploads", version: 0,

@@ -28,6 +28,7 @@
     {"name": "account", "path": "packages/domain/src/auth-*.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "packages/domain/test/auth-*.ts", "reason": "the vapor.town account, a sense the glossary keeps"},
     {"name": "account", "path": "apps/web/src/server/telemetry-events.ts", "reason": "telemetry event names (account_signed_in, account_created, and the rest) are wire names fixed by the cross-repository telemetry contract, and the vapor.town account is a sense the glossary keeps"},
+    {"name": "account", "path": "apps/site/layout.mjs", "reason": "The footer links to /account, the vapor.town page for personal boards and billing."},
     {"name": "account", "path": "apps/site/pages/field-guide.md", "reason": "The transfer steps link to /account and use its page title for the signed-in owner of a board."},
     {"name": "account", "path": "apps/site/pages/pricing.mjs", "reason": "The purchase and cancellation instructions link to /account, the vapor.town billing page."},
     {"name": "account", "path": "apps/site/pages/privacy.md", "reason": "the privacy page describes the vapor.town account, a sense the glossary keeps"},

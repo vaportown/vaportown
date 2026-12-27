@@ -486,21 +486,57 @@ const journeys = {
         board = request.method() === "DELETE" ? undefined : { ...change, version: change.version + 1, updatedAtMs: 1798272000000 };
         return route.fulfill({ json: { ok: true, userId, board } });
       });
-      await page.locator('a[href="/pricing#hosted-field"]').first().click();
-      await page.locator("#field-price").filter({ hasText: /\$7\.25 per month.*\$70 per year/ }).waitFor();
-      await page.locator('main a[href="/account"]').first().click();
-      await page.getByLabel("Your email address").fill(`field-${width}@example.test`);
+      await page.locator('main a[href="/pricing#hosted-field"]').first().click();
+      const offer = page.locator('#field-price a[href="/account?plan=annual"]');
+      await offer.filter({ hasText: "$70" }).waitFor();
+      assert.match(await page.locator('#field-saving').innerText(), /\$17/);
+      await capture("pricing");
+      const example = page.locator("#field-sample");
+      await example.getByRole("button", { name: /retrying/ }).click();
+      assert.equal(await example.getByRole("listitem").count(), 1);
+      await example.getByRole("searchbox").fill("never-match");
+      await example.getByText(/No matching records/).waitFor();
+      await example.getByRole("button", { name: "Reset filters" }).click();
+      assert.equal(await example.getByRole("listitem").count(), 2);
+      await offer.click();
+      await page.getByText("$70 USD per year").waitFor();
+      const address = page.getByLabel("Your email address");
+      await address.fill(`field-${width}@example.test`);
+      if (width === 320) {
+        await page.route("**/api/auth/magic-link", route => route.fulfill({ body: "not a response" }), { times: 1 });
+        await address.press("Enter");
+        await page.getByRole("alert").waitFor();
+        assert.equal(await page.getByRole("heading", { name: "Check your inbox" }).count(), 0);
+      }
+      await capture("sign-in");
       await page.getByRole("button", { name: "Email me a link" }).click();
-      await page.getByRole("link", { name: "Open the link of this local run" }).click();
-      const annual = page.getByRole("button", { name: /Yearly/ });
+      const link = page.getByRole("link", { name: "Open the link of this local run" });
+      await link.waitFor();
+      if (width === 1280) {
+        await page.getByRole("button", { name: "Change email" }).click();
+        await address.fill("field-verify@example.test");
+        await address.press("Enter");
+        await link.waitFor();
+      }
+      await capture("inbox");
+      // A mail link can open without the tab or browser that requested it.
+      await page.evaluate(() => localStorage.clear());
+      await link.click();
+      const annual = page.getByRole("radio", { name: /Yearly/ });
+      const monthly = page.getByRole("radio", { name: /Monthly/ });
+      const buy = page.getByRole("button", { name: /Continue to Stripe/ });
       await annual.waitFor();
       assert.ok(userId);
-      assert.match(await page.getByRole("button", { name: /Monthly/ }).innerText(), /\$7\.25/);
-      assert.match(await annual.innerText(), /\$70/);
+      assert.ok(await annual.isChecked());
+      assert.match(await buy.innerText(), /\$70/);
+      await monthly.check();
+      assert.match(await buy.innerText(), /\$7\.25/);
+      await annual.check();
+      assert.deepEqual(quotes, [], "Reviewing the price never starts checkout.");
       await capture("plans");
-      await annual.click();
+      await buy.click();
       await page.getByRole("button", { name: "Refresh plan" }).click();
-      await annual.filter({ hasText: "$69" }).click();
+      await buy.filter({ hasText: "$69" }).click();
       assert.deepEqual(quotes, [7000, 6900].map(amountCents => ({ plan: "annual", currency: "usd", amountCents })));
       await page.getByRole("link", { name: "Return to Vapor" }).click();
       const check = page.getByRole("button", { name: "Check plan" });
@@ -516,10 +552,23 @@ const journeys = {
       const decision = { kind: "decision", topic: "upload.retry", text: "Wait for the lock.", at: 1798264982,
         file: "src/upload.rs", source: "https://example.org/locks#retry" };
       const note = { kind: "note", topic: "log", text: "Include the run number.", at: 1798264981, file: "src/log.rs", source: null };
+      await field.getByLabel("Paste Field JSON").waitFor();
+      await capture("first");
       await pick("Choose JSON files…", { entries: [{ ...decision, source: "javascript:alert(1)" }], more: false });
       await field.getByRole("alert").waitFor();
-      await pick("Choose JSON files…", { entries: [{ ...decision, writer: "local:ada" }, { kind: "work" }], more: true },
-        { entries: [note, { ...note, text: "Private note" }], more: false });
+      const publicPage = [{ ...decision, writer: "local:ada" }, { kind: "work" }];
+      const notes = [note, { ...note, text: "Private note" }];
+      if (width === 320) {
+        const paste = field.getByLabel("Paste Field JSON");
+        await paste.fill("{");
+        await button("Preview records").click();
+        await field.getByRole("alert").waitFor();
+        assert.equal(await paste.inputValue(), "{");
+        await paste.fill(JSON.stringify({ entries: [...publicPage, ...notes], more: false }));
+        await button("Preview records").click();
+      } else {
+        await pick("Choose JSON files…", { entries: publicPage, more: true }, { entries: notes, more: false });
+      }
       await field.getByLabel("Board name").fill("Uploader");
       assert.ok(await button("Save board").isDisabled());
       await button("Select all").click();
@@ -528,6 +577,7 @@ const journeys = {
       await capture("preview");
       await button("Save board").click();
       await button("Download board").waitFor();
+      await button("Copy link to your boards").waitFor();
       assert.deepEqual(writes, [{ id: board.id, version: 0, name: "Uploader", entries: [decision, note] }]);
       await field.getByRole("searchbox").fill("LOCK");
       await field.getByRole("combobox", { name: "File" }).selectOption(decision.file);
@@ -539,7 +589,20 @@ const journeys = {
         assert.ok(widths.length === 3 && widths.every(w => w >= 225), "Room to read a file and topic at 320px");
       }
       await capture("search");
-      await pick("Update board…", { entries: [note], more: false });
+      await button("Update board…").click();
+      const update = { entries: [note], more: false };
+      await field.getByText("Updating Uploader, version 1.").waitFor();
+      assert.ok(await button("Choose JSON files…").isVisible());
+      const paste = field.getByLabel("Paste Field JSON");
+      assert.equal(await paste.inputValue(), "");
+      if (width === 320) {
+        await paste.fill(JSON.stringify(update));
+        await button("Preview records").click();
+      } else {
+        await pick("Choose JSON files…", update);
+      }
+      assert.equal(await field.getByLabel("Board name").inputValue(), "Uploader");
+      assert.ok(await button("Replace board").isDisabled());
       await button("Select all").click();
       board.version += 1;
       await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -562,6 +625,60 @@ const journeys = {
     }
   },
 
+  async "keeps a canceled checkout editable and never substitutes a different interval"() {
+    const page = await open("/pricing");
+    const plans = [{ id: "monthly", interval: "month", currency: "usd", amountCents: 1000 }];
+    const userId = "u-test";
+    let purchases = 0;
+    await page.route(origin + "/api/auth/session", route => route.fulfill({
+      json: { user: { id: userId, email: "reader@example.test" } },
+    }));
+    await page.route(origin + "/api/billing/status", route => route.fulfill({
+      json: { userId, plans, status: "inactive", active: false, fieldAvailable: true, checkoutAvailable: true },
+    }));
+    await page.route(origin + "/api/field/checkout", route => {
+      purchases++;
+      return route.abort();
+    });
+    // The plan controls have to work even while a device request is outstanding.
+    const hold = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    await page.route(origin + "/api/devices", async route => {
+      started.resolve();
+      await hold.promise;
+      await route.fulfill({ json: { devices: [] } });
+    });
+    await page.goto(origin + "/account?checkout=canceled&plan=annual");
+    await started.promise;
+    const monthly = page.getByRole("radio", { name: /Monthly/ });
+    const buy = page.getByRole("button", { name: /Continue to Stripe/ });
+    try {
+      await monthly.waitFor();
+      assert.ok(!await monthly.isChecked());
+      assert.ok(await buy.isDisabled());
+      await page.getByText(/Checkout closed/).waitFor();
+    } finally {
+      hold.resolve();
+    }
+    plans.push({ id: "annual", interval: "year", currency: "usd", amountCents: 10000 });
+    await page.getByRole("button", { name: "Refresh plan" }).click();
+    const annual = page.getByRole("radio", { name: /Yearly/ });
+    await annual.waitFor();
+    assert.ok(await annual.isChecked());
+    assert.ok(await buy.isEnabled());
+    assert.equal(purchases, 0);
+    // A reused link with a live session needs a named choice before continuing.
+    await page.route(origin + "/api/auth/verify", route => route.fulfill({ status: 400, json: { ok: false } }));
+    await page.goto(origin + "/auth/verify?token=expired&plan=annual");
+    const resume = page.getByRole("button", { name: "Continue as reader@example.test" });
+    await resume.waitFor();
+    assert.ok(!page.url().includes("expired"));
+    await resume.click();
+    await annual.waitFor();
+    assert.ok(await annual.isChecked());
+    assert.equal(purchases, 0);
+  },
+
   async "signs in, pairs a device, and deletes the account"() {
     const { userCode, deviceCode } = await (await ask("/api/device/start", { deviceName: "Test computer", kind: "cli" })).json();
     const page = await open(`/device?code=${userCode}`);
@@ -579,6 +696,8 @@ const journeys = {
     assert.ok((await (await ask("/api/device/poll", { deviceCode })).json()).token, "The device gets its key.");
 
     await page.getByRole("link", { name: "See your devices" }).click();
+    const settings = page.getByText("Devices and account settings", { exact: true });
+    await settings.click();
     await page.getByRole("button", { name: "Remove" }).click();
     await page.getByRole("status").filter({ hasText: "Test computer is removed" }).waitFor();
     await page.getByRole("button", { name: "Sign out" }).click();
@@ -590,9 +709,13 @@ const journeys = {
     await page.getByRole("button", { name: "Email me a link" }).click();
     await page.getByRole("link", { name: "Open the link of this local run" }).click();
     // The link in an email can open in a browser that knows nothing of a pairing. It leads here, and pairing is one step on.
+    await settings.click();
     await page.getByRole("link", { name: "Pair a device" }).click();
     await page.getByRole("button", { name: "Approve for ada@example.test" }).waitFor();
     await page.goBack();
+    await settings.waitFor();
+    if (!await page.locator(".settings[open]").count()) await settings.click();
+    await page.locator(".remove summary").click();
     const erase = page.getByRole("button", { name: "Delete the account" });
     await erase.waitFor();
     assert.ok(await erase.isDisabled(), "Nobody deletes an account with one press.");

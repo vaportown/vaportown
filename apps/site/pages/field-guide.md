@@ -52,9 +52,11 @@ Outside a Vapor session, run this command in your project. It prints up to 25 cu
 vapor-field --kind decision --json
 ```
 
-Save the output to a private file outside Git. If the output says `"more": true`, add `--page 2` and save each following page separately. In [Account](/account), choose your files together. Review the text, links, and paths, select the records, name the board, and save it. [Check what leaves your computer](/privacy#hosted-field) before you save.
+In [Hosted Field](/account), paste the output and choose **Preview records**. The preview stays in your browser. Review the text, links, and paths, select the records, name the board, and save it. [Check what leaves your computer](/privacy#hosted-field) before you save.
 
-On the other computer, open Account and search by topic, file, or words in the decision. Check that a decision fits the branch you’re editing. If another device has replaced the board, refresh to see the latest copy before saving again.
+If the output says `"more": true`, save it to a private file outside Git. Add `--page 2` and save each following page separately. Choose the files together to preview them as one board.
+
+On the other computer, sign in with the same email. Search by topic, file, or words in the decision. Check that a decision fits the branch you’re editing. If another device has replaced the board, refresh to see the latest copy before saving again.
 
 ### Restore a copy locally
 
