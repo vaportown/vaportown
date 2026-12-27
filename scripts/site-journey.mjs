@@ -497,6 +497,16 @@ const journeys = {
       assert.match(await page.locator('#field-saving').innerText(), /\$17/);
       await capture("pricing");
       const example = page.locator("#field-sample");
+      if (width === 1280) {
+        await page.setViewportSize({ width: 760, height: 800 });
+        const inside = await example.locator(".panorama").evaluate(image => {
+          const frame = image.getBoundingClientRect();
+          const crop = image.querySelector(".crop-marks path:last-child").getBoundingClientRect();
+          return crop.width > 0 && crop.top > frame.top && crop.bottom < frame.bottom;
+        });
+        assert.ok(inside, "The tablet view shows the top and bottom crop handles.");
+        await page.setViewportSize({ width, height: 800 });
+      }
       const records = example.getByRole("listitem");
       const query = example.getByRole("searchbox");
       const sampleTopic = name => example.getByRole("button", { name, exact: true });

@@ -5,9 +5,9 @@ body { line-height: 1.5; }
 main button, dialog button { display: flex; align-items: center; }
 main a:not(.btn):hover, .start a, .follow a, .successor a { text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--accent); }
 main > header.panel { padding-block: clamp(18px, 2.5vw, 36px) 16px; }
-.successor { margin: 0 0 clamp(20px, 3vw, 36px); color: var(--muted); font-size: 15px; }
-.successor a { color: var(--ink-light); }
-.successor a:last-child { display: inline-block; margin-left: 8px; }
+.successor { margin: -10px 0 clamp(10px, 2vw, 26px); color: var(--muted); font-size: 15px; }
+.successor a { display: inline-block; min-height: 44px; padding-block: 10px; color: var(--ink-light); }
+.successor a:last-child { margin-left: 8px; }
 .hero-grid { margin: 0; grid-template-columns: .9fr 1.1fr; gap: 24px clamp(24px, 5vw, 68px); }
 .hero-grid > div { min-width: 0; grid-column: auto; }
 .hero-grid > .hero-term-col { grid-area: 1 / 2 / 3 / 3; }

@@ -112,7 +112,7 @@ const offerStyles = `
 #field-sample figcaption, #field-sample li div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 #field-sample figcaption { font: 14px/1.4 var(--mono); padding: 13px 20px; }
 #field-sample figcaption span { color: var(--soft); }
-.panorama { background: url(/photo.svg) center / cover no-repeat; display: block; width: 100%; height: clamp(108px, 14cqi, 180px); }
+.panorama { background: url(/photo.svg) center / cover no-repeat; display: block; width: 100%; height: auto; min-height: 108px; }
 #field-sample:not([data-scene=Crop]) .crop-marks,
 #field-sample:not([data-scene=Location]) .private-mark,
 #field-sample:not([data-scene=Upload]) .upload-mark,

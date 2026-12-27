@@ -104,8 +104,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. Only open/landing.css changed among the 305 versioned assets. musicReferences found both fallback links in 2.17.0-ed08568c0f9b79a2. Chromium without scripts at 360 and 1280 px opened both, and all six Markdown guides matched the pinned release byte for byte.",
-    "fingerprint": "3a60472374303e51f707279d3b880582e6efc9e03cf81c3377eb7804189e87f1"
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. Only open/landing.css changed among the 305 versioned assets. musicReferences found both fallback links in 2.17.0-3b72b0ff519c74b0. Chromium without scripts at 360 and 1280 px opened both, and all six Markdown guides matched the pinned release byte for byte.",
+    "fingerprint": "992fe51adb8826a1f2c27a11cfc840527f7c95afd9634707c7059bc4f35df43b"
   },
   "music.rooms": {
     "assessment": "supported",
