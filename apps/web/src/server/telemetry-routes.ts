@@ -7,11 +7,14 @@
  * (cron). Kept apart from worker.ts so those routes live in one place.
  */
 
-import { distributionHealthy, recordDistributionHealth } from "@vaportown/adapters";
+import {
+  clearClosedCounts, closedRequestCounts, countDistributionRequest,
+  distributionHealthy, needsDistributionRetry, recordDistributionHealth,
+} from "@vaportown/adapters";
 import type { D1DatabaseLike } from "@vaportown/db";
-import { runDistStats } from "./dist-stats";
-import { handleTelemetryRequest, isTelemetryPath, telemetryEnabled, type FetchLike } from "./telemetry-proxy";
-import { handleUpdateCheckRequest, type AnalyticsEngineLike, type UpdateCacheLike } from "./update-check";
+import { runDistStats, stableUuid } from "./dist-stats";
+import { sendToPostHog, handleTelemetryRequest, isTelemetryPath, telemetryEnabled, type FetchLike } from "./telemetry-proxy";
+import { countableRequest, handleUpdateCheckRequest, type AnalyticsEngineLike, type UpdateCacheLike } from "./update-check";
 
 export interface TelemetryRoutesEnv {
   readonly DB?: D1DatabaseLike;
@@ -44,6 +47,35 @@ function deps(env: TelemetryRoutesEnv) {
   };
 }
 
+const DAY = 86_400_000;
+
+// No address, account, installation ID, or query string crosses this boundary.
+// Counting is best effort. A database outage must never block installation.
+export function countRequest(request: Request, path: string, status: number, env: TelemetryRoutesEnv, ctx?: WaitUntilContext) {
+  if (!ctx || !env.DB || !countableRequest(request) || !telemetryEnabled(env)) return;
+  const route = path === "/install.sh" && status === 302 ? "cli_script"
+    : path === "/mac/appcast.xml" && status === 302 ? "desktop_feed"
+    : path === "/api/update/check" && status === 200 ? "check_ok"
+    : path === "/api/update/check" && status === 503 ? "check_unavailable" : null;
+  if (route) ctx.waitUntil(countDistributionRequest(env.DB, Math.floor(deps(env).now() / DAY), route)
+    .catch(() => console.warn("Distribution counter unavailable")));
+}
+
+async function publishRequests(env: TelemetryRoutesEnv, scheduledMs: number) {
+  if (!env.DB) return true;
+  const today = Math.floor(scheduledMs / DAY);
+  const rows = await closedRequestCounts(env.DB, today);
+  const events = await Promise.all(rows.map(async ({ day, route, total }) => ({
+    event: "dist_requests", distinct_id: "dist:requests:vapor",
+    uuid: await stableUuid("request|" + day + "|" + route),
+    timestamp: new Date(day * DAY).toISOString(),
+    properties: { source: "vapor.town", package: "vapor", route, count: total, $process_person_profile: false, $geoip_disable: true },
+  })));
+  if (!await sendToPostHog(deps(env).fetch, env.POSTHOG_TOKEN!, events)) return false;
+  await clearClosedCounts(env.DB, today);
+  return true;
+}
+
 /** Answers telemetry and update-check requests; null for every other path. */
 export async function routeTelemetryAndUpdates(
   request: Request,
@@ -67,12 +99,14 @@ export async function routeTelemetryAndUpdates(
     });
   }
   if (pathname === "/api/update/check") {
-    return handleUpdateCheckRequest(request, {
+    const response = await handleUpdateCheckRequest(request, {
       ...deps(env),
       cache: env.__updateCache ?? edgeCache(),
       analytics: typeof env.UPDATE_CHECKS?.writeDataPoint === "function" ? env.UPDATE_CHECKS : undefined,
       githubToken: env.GITHUB_RELEASES_TOKEN?.trim() || undefined,
     });
+    countRequest(request, pathname, response.status, env, ctx);
+    return response;
   }
   return null;
 }
@@ -80,17 +114,37 @@ export async function routeTelemetryAndUpdates(
 /** Cron expression scripts/deploy-config.mjs installs in production. */
 export const DIST_STATS_CRON = "17 4 * * *";
 
+export const DIST_RETRY_CRON = "7,37 * * * *";
+
+// Only today's slot can be recovered. Yesterday's registry counts cannot
+// be reconstructed from today's rolling window. Leave the first attempt
+// twenty minutes to finish before trying again.
+export function retrySlot(at: number): number | null {
+  if (!Number.isSafeInteger(at) || at < 0 || at > 8.64e15) return null;
+  const slot = at - at % 86_400_000 + (4 * 60 + 17) * 60_000;
+  return at >= slot + 20 * 60_000 ? slot : null;
+}
+
 export async function runScheduled(
   controller: { readonly cron: string; readonly scheduledTime: number },
   env: TelemetryRoutesEnv,
 ): Promise<void> {
-  if (controller.cron !== DIST_STATS_CRON) return;
   if (!telemetryEnabled(env)) return;
+  let scheduledMs = controller.scheduledTime;
+  if (controller.cron === DIST_RETRY_CRON) {
+    const slot = retrySlot(scheduledMs);
+    if (slot === null || !env.DB || !await needsDistributionRetry(env.DB, slot)) return;
+    scheduledMs = slot;
+  } else if (controller.cron !== DIST_STATS_CRON) return;
+  // Use the attempt time for the status dashboard. Download IDs are scoped
+  // to the UTC date, and success wins for the same slot in the database.
   const report = await runDistStats(env, {
     fetch: deps(env).fetch,
     githubToken: env.GITHUB_RELEASES_TOKEN?.trim() || undefined,
   }, controller.scheduledTime);
-  console.log(JSON.stringify({ scope: "dist-stats", ...report }));
-  if (env.DB) await recordDistributionHealth(env.DB, controller.scheduledTime, report.ok);
-  if (!report.ok) throw new Error("Distribution collection failed. Inspect the dist-stats summary.");
+  const requests = await publishRequests(env, scheduledMs).catch(() => false);
+  const ok = report.ok && requests;
+  console.log(JSON.stringify({ scope: "dist-stats", ...report, requests, ok }));
+  if (env.DB) await recordDistributionHealth(env.DB, scheduledMs, ok);
+  if (!ok) throw new Error("Distribution collection failed. Inspect the dist-stats summary.");
 }

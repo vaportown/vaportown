@@ -78,6 +78,7 @@ import { serveByteRangeAsset } from "./server/byte-range";
 import { scrubText, telemetryEnabled } from "./server/telemetry-proxy";
 import { normalizeSitePath } from "./data/site-attribution";
 import {
+  countRequest,
   routeTelemetryAndUpdates,
   runScheduled,
   type TelemetryRoutesEnv,
@@ -562,6 +563,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
       }
       const retired = retiredAnswer(pathname);
       if (retired.kind === "redirect") {
+        countRequest(request, pathname, retired.status, env, ctx);
         const target = new URL(retired.to, url);
         if (!target.search) target.search = url.search; // a place on Earth that someone saved, for example
         // An hour, so that a visitor's browser forgets the redirect soon after someone takes it back.

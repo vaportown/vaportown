@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
+import { retrySlot } from "../../apps/web/src/server/telemetry-routes.ts";
 import { artifactFor, distEvents, runDistStats, type DistCount } from "../../apps/web/src/server/dist-stats.ts";
 import { COMMANDS, FEATURES } from "../../apps/web/src/server/telemetry-events.ts";
 import { POSTHOG_BATCH_URL, sanitizeEvent } from "../../apps/web/src/server/telemetry-proxy.ts";
@@ -103,5 +104,35 @@ it("counts restart success only from the daemon running the target release", () 
   for (const change of [{ app: "vapor-cli" }, { app: "vapor-desktop" }, { app_version: "0.8.0" }, { to_version: "unknown" },
     { from_version: "0.8.0-private" }, { from_version: "0.8.0+private" }, { method: null }, { stage: undefined }]) {
     assert.equal(check(change), null);
+  }
+});
+
+it("repairs only the same UTC date after the primary attempt had time to finish", () => {
+  fc.assert(fc.property(fc.nat(50_000), fc.nat(86_399_999), (day, offset) => {
+    const at = day * 86_400_000 + offset;
+    const date = new Date(at).toISOString().slice(0, 10);
+    const due = Date.parse(date + "T04:37:00Z");
+    assert.equal(retrySlot(at), at < due ? null : Date.parse(date + "T04:17:00Z"));
+  }));
+  for (const at of [NaN, Infinity, -1, 0.5, Number.MAX_SAFE_INTEGER]) assert.equal(retrySlot(at), null);
+});
+
+it("never creates a request counter from arbitrary paths, methods, or response codes", async () => {
+  const { countRequest } = await import("../../apps/web/src/server/telemetry-routes.ts");
+  const { createSqliteD1Shim } = await import("../support/relay-runtime.ts");
+  const { db, d1 } = createSqliteD1Shim();
+  try {
+    const paths = ["/install.sh", "/mac/appcast.xml", "/api/update/check"];
+    await fc.assert(fc.asyncProperty(fc.oneof(fc.constantFrom(...paths), fc.string()), fc.boolean(),
+      fc.constantFrom(200, 302, 404, 503), fc.boolean(), async (path, read, status, dnt) => {
+        const tasks: Promise<unknown>[] = [];
+        countRequest(new Request("https://vapor.town/", { method: read ? "GET" : "HEAD", headers: { DNT: Number(dnt).toString() } }),
+          path, status, { DB: d1, POSTHOG_TOKEN: "phc_fixture" }, { waitUntil: task => tasks.push(task) });
+        await Promise.all(tasks);
+        const expected = paths.includes(path) && read && !dnt && (path === paths[2] ? [200, 503].includes(status) : status === 302);
+        assert.equal(tasks.length, Number(expected));
+      }));
+  } finally {
+    db.close();
   }
 });

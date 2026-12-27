@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { readFileSync } from "node:fs";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
-import { distributionHealthy, recordDistributionHealth } from "@vaportown/adapters";
+import { distributionHealthy, needsDistributionRetry, recordDistributionHealth } from "@vaportown/adapters";
 import { DIST_STATS_CRON } from "../../apps/web/src/server/telemetry-routes.ts";
 import worker from "../../apps/web/src/worker.ts";
 import { TELEMETRY_CLIENTS } from "../../apps/web/src/server/telemetry-events.ts";
@@ -103,6 +103,8 @@ it("model checks both orderings of two scheduled days and arbitrary retries agai
       assert.equal(stored?.scheduled_ms, history.length ? latest : undefined);
       assert.equal(stored?.succeeded, history.length ? Number(accepted) : undefined);
       for (const at of [now - 1, now, now + 24 * hour, now + 25 * hour, now + 49 * hour]) {
+        const due = latest < at || (latest === at && !accepted);
+        assert.equal(await needsDistributionRetry(d1, at), due);
         assert.equal(await distributionHealthy(d1, at), accepted && latest <= at && latest > at - 25 * hour);
       }
     }
@@ -172,8 +174,52 @@ it("lists each field the proxy allows on its event row or in shared properties",
   }
   for (const [event, fields] of Object.entries(EVENT_PROPERTIES)) check(server!, event, Object.keys(fields));
   check(server!, "dist_downloads", ["version", "asset", "artifact", "count", "window"]);
+  check(server!, "dist_requests", ["route", "count"]);
   check(server!, "dist_collection", ["required", "status", "collected", "accepted"]);
   for (const control of ["vapor telemetry disable", "VAPOR_TELEMETRY_DISABLED", "DO_NOT_TRACK", "VAPOR_TELEMETRY_DEBUG", "DisableTelemetry", "Global Privacy Control"]) {
     assert.ok(page.includes(control), control);
   }
+});
+
+it("stores only daily counts for successful redirects and known update checks", async t => {
+  const { db, d1 } = createSqliteD1Shim();
+  t.after(() => db.close());
+  const pending: Promise<unknown>[] = [];
+  const ctx = { waitUntil: (task: Promise<unknown>) => pending.push(task) };
+  const server = { ...env, DB: d1, __clock: { nowMs: () => now }, __telemetryFetch: async () => new Response(null, { status: 503 }) };
+  const request = (path: string, init?: RequestInit, setting = "") => worker.fetch(
+    new Request("https://vapor.town" + path, init), { ...server, TELEMETRY_ENABLED: setting }, ctx,
+  );
+  const sample = "/install.sh?private=synthetic";
+  for (const init of [{ method: "HEAD" }, { headers: { DNT: "1" } }, { headers: { "Sec-GPC": "1" } }]) {
+    assert.equal((await request(sample, init)).status, 302);
+  }
+  await request(sample, {}, "off");
+  await request("/download");
+  await request("/api/update/check?product=synthetic");
+  assert.equal(pending.length, 0);
+  await Promise.all(Array.from({ length: 8 }, () => request(sample, { headers: { cookie: "synthetic" } })));
+  await request("/mac/appcast.xml");
+  await request("/api/update/check?product=vapor&version=synthetic");
+  await Promise.all(pending);
+  const rows = db.prepare("SELECT * FROM distribution_requests ORDER BY route").all();
+  assert.deepEqual(rows.map(x => [x.day, x.route, x.total]), ["check_unavailable", "cli_script", "desktop_feed"]
+    .map((name, i) => [Math.floor(now / 86_400_000), name, i === 1 ? 8 : 1]));
+  assert.doesNotMatch(JSON.stringify(rows), /synthetic|private|install\.sh/);
+  db.exec("DROP TABLE distribution_requests");
+  assert.equal((await request(sample)).status, 302);
+  await Promise.all(pending);
+});
+
+it("honors the same privacy signals in both counters and isolates an analytics outage", async () => {
+  let calls = 0;
+  const server = { ...env, UPDATE_CHECKS: { writeDataPoint: () => { calls++; throw new Error("offline"); } },
+    __telemetryFetch: async () => new Response(null, { status: 503 }) };
+  const url = "https://vapor.town/api/update/check?product=vapor";
+  for (const init of [{ method: "HEAD" }, { headers: { DNT: "1" } }, { headers: { "Sec-GPC": "1" } }]) {
+    assert.equal((await worker.fetch(new Request(url, init), server)).status, 503);
+  }
+  assert.equal(calls, 0);
+  assert.equal((await worker.fetch(new Request(url), server)).status, 503);
+  assert.equal(calls, 1);
 });

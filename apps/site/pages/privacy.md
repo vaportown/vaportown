@@ -69,7 +69,9 @@ vapor settings summarize-sessions off
 | Model prices | From models.dev. The request says nothing about you or your work. |
 | Updates | The background service checks for updates every 12 to 24 hours even with reporting off. It sends the product, release channel, version, system, chip, and install method to vapor.town. The site can count checks by those fields without an ID. If the check fails, Vapor can ask GitHub directly. Downloads come from GitHub. [Turn off update checks](/docs#update) separately. |
 
-Vapor reads public download counts from GitHub and package registries. Those totals include repeat downloads and automated requests. They don’t identify who downloaded a file or tell us whether installation succeeded.
+Vapor counts requests for the install script and Mac update feed, along with successful and unavailable update checks. It sends daily totals to PostHog without IDs for visitors or devices. These counters skip requests with Do Not Track or Global Privacy Control.
+
+Vapor also reads public download counts from GitHub and package registries. Those totals include repeat downloads and automated requests. They don’t identify who downloaded a file or tell us whether installation succeeded.
 
 ## What this website records {#website}
 
@@ -140,3 +142,4 @@ Download reports use a package ID. Shared properties are `source`, `package`, `$
 | --- | --- |
 | `dist_downloads` | `version`, `asset`, `artifact`, `count`, `window` |
 | `dist_collection` | `required`, `status`, `collected`, `accepted` |
+| `dist_requests` | `route`, `count` |

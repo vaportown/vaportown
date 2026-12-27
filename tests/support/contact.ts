@@ -54,9 +54,10 @@ export const attribute = (node: { attrs: { name: string; value: string }[] } | u
 /** What a person finds on the page, after reading its HTML as a browser does. */
 export async function readAnswer(response: Response) {
   const page: Node = parse(await response.text());
-  const inputs = elements(page, "input");
+  const [form] = elements(page, "form");
+  const inputs = form ? elements(form, "input") : [];
   const value = (name: string) => attribute(inputs.find((input) => attribute(input, "name") === name), "value") ?? "";
-  const [message] = elements(page, "textarea");
+  const [message] = form ? elements(form, "textarea") : [];
   const focused = [...inputs, ...(message ? [message] : [])].filter((node) => attribute(node, "autofocus") !== undefined);
   return {
     status: response.status,
@@ -66,7 +67,7 @@ export async function readAnswer(response: Response) {
     /** What the form holds, or null when the page has no form. */
     typed: message ? {
       name: value("name"), email: value("email"), company: value("company"),
-      need: attribute(inputs.find((input) => attribute(input, "type") === "radio" && attribute(input, "checked") !== undefined), "value") ?? "",
+      need: attribute(inputs.find((input) => attribute(input, "name") === "need" && attribute(input, "checked") !== undefined), "value") ?? "",
       message: text(message),
     } : null,
     hidden: value("subject"),

@@ -17,6 +17,7 @@ import { escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
 
 const here = import.meta.dirname;
 const showcase = await readFile(join(here, 'figures/showcase.css'), 'utf8');
+const codeStyles = await readFile(join(here, 'code.css'), 'utf8');
 const manualStyles = await readFile(join(here, 'manual.css'), 'utf8');
 const slug = (html) => plain(html).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -186,7 +187,7 @@ export async function build(out = join(here, 'dist')) {
   await cp(join(here, 'ripple'), join(out, 'ripple'), { recursive: true, filter: (from) => !/\.test\.|README/.test(from) }).catch(() => {});
 
   // Keep both device previews in the initial HTML, within the first-visit budget.
-  for (const name of ['ripple/ripple.js', 'story.js', 'contents.js']) {
+  for (const name of ['header.js', 'ripple/ripple.js', 'story.js', 'contents.js']) {
     const file = join(out, name);
     const script = await transform(await readFile(file, 'utf8'), { minify: true, format: 'esm', charset: 'utf8' });
     await writeFile(file, script.code);
@@ -200,7 +201,8 @@ export async function build(out = join(here, 'dist')) {
     const styles = page.path === '/' ? (await transform(page.styles, { loader: 'css', minifyWhitespace: true })).code : page.styles;
     const demo = page.example ? showcase : '';
     const sample = page.path === '/field' ? sampleStyles.join('\n') : '';
-    const text = layout({ ...page, styles: demo + styles + sample }); html.set(page.path, text);
+    const syntax = page.body.includes('<code class="language-') ? codeStyles : '';
+    const text = layout({ ...page, styles: syntax + demo + styles + sample }); html.set(page.path, text);
     const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);

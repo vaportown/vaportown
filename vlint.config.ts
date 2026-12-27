@@ -4,6 +4,7 @@
 // Measures the built pages at five sizes: text that is cut off, covered, or too pale, and pages that scroll sideways.
 // Run: npm run build && node scripts/serve-built-site.mjs -- npx --no-install vlint check
 import { defineConfig, type Config, type StateSpec } from "@vaportown/vlint";
+import { checkSelection } from "./apps/site/tests/segments.mjs";
 
 const url = process.env.VAPOR_URL;
 const signedIn = {
@@ -19,11 +20,35 @@ const pages = (states: Record<string, string | StateSpec>): Config["states"] => 
   Object.entries(states).map(([name, state]) => [name, { ready: "main:not(:has([data-static])) h1", ...(typeof state === "string" ? { url: state } : state) }]),
 );
 
+function macPreview(view: "window" | "menu"): StateSpec {
+  return {
+    url: "/#mac-preview",
+    views: ["440x940", "narrow", "phone.dark", "desktop"],
+    async steps(page) {
+      if (view === "menu") await page.locator(".views label").last().click();
+      await page.locator(`.views input[value="${view}"]:checked`).waitFor({ state: "attached" });
+    },
+    expect: page => checkSelection(page.getByRole("radiogroup", { name: "Mac preview" })),
+  };
+}
+
 export default defineConfig({
   ...(url ? { app: { url } } : {}),
   views: ["1728x1080", "desktop", "phone", "phone.dark", "narrow"],
   states: pages({
     home: "/",
+    theme: {
+      url: "/",
+      views: ["440x940", "narrow", "phone.dark", "desktop"],
+      async steps(page) {
+        await page.locator(".theme summary").click();
+        const dark = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
+        await page.getByRole("radio", { name: dark ? "Light" : "Dark" }).check();
+      },
+      expect: page => checkSelection(page.getByRole("radiogroup", { name: "Theme" })),
+    },
+    "preview-window": macPreview("window"),
+    "preview-menu": macPreview("menu"),
     grid: "/grid",
     "grid-plain": { url: "/grid", javascript: false, ready: "main h1" },
     "docs-grid": "/docs/grid",

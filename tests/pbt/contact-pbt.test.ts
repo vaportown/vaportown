@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
-import { elements } from "../support/html.ts";
-import { FROM, INBOX, openForm, readAnswer, type Sent } from "../support/contact.ts";
+import { elements, text, type Node } from "../support/html.ts";
+import { FROM, INBOX, attribute, openForm, readAnswer, type Sent } from "../support/contact.ts";
 
 /** Text that would start a header, end one, or add a recipient, mixed with ordinary text. */
 const hostile = fc.array(fc.oneof(
@@ -65,6 +65,10 @@ describe("the contact form with any text", () => {
     // A line separator that was pasted into a one-line field comes back as a space.
     const oneLine = (words: string) => words.replace(/[\u2028\u2029]+/g, " ").trim();
     const lines = fc.array(typed, { maxLength: 8 }).map((parts) => parts.join("\n"));
+    // Include the whole page, even when the header has controls of its own.
+    const scripts = (page: Node) => elements(page, "script").map(el => [attribute(el, "src"), text(el)]);
+    const fields = (page: Node) => elements(page, "input").map(el => attribute(el, "name"));
+    const blank = await readAnswer(await openForm().post({}));
     await fc.assert(fc.asyncProperty(typed, typed, typed, fc.constantFrom("", "team", "license"), lines, async (name, email, company, need, message) => {
       const { post, state } = openForm();
       state.refuse = true;
@@ -72,8 +76,10 @@ describe("the contact form with any text", () => {
       // A browser sends each line break as two characters.
       const answer = await readAnswer(await post({ ...fill, message: message.replaceAll("\n", "\r\n") }));
       assert.deepEqual(answer.typed, { ...fill, name: oneLine(name), email: oneLine(email), company: oneLine(company) });
-      const count = (tag: string) => elements(answer.page, tag).length;
-      assert.deepEqual([count("form"), count("script"), count("img"), count("input")], [1, 1, 0, 6]);
+      assert.equal(elements(answer.page, "form").length, 1);
+      assert.equal(elements(answer.page, "img").length, 0);
+      assert.deepEqual(scripts(answer.page), scripts(blank.page));
+      assert.deepEqual(fields(answer.page), fields(blank.page));
     }), { numRuns: 300 });
   });
 });

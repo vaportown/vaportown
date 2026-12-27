@@ -235,7 +235,7 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
     assert.ok(facts.fits && facts.under && facts.last);
     assert.ok(facts.across <= 0.5 && facts.down <= 0.5, `${facts.across} by ${facts.down} of the page's own pixels`);
     assert.equal(await page.canvases(), 1);
-    assert.deepEqual(page.asked.filter((name) => !/^\/(fonts\/.*|site\.css|favicon.*)?$/.test(name)), ['/ripple/ripple.js']);
+    assert.deepEqual(page.asked.filter((name) => !/^\/(fonts\/.*|site\.css|favicon.*)?$/.test(name)).sort(), ['/header.js', '/ripple/ripple.js']);
     assert.deepEqual(page.problems, []);
   });
 
@@ -325,6 +325,22 @@ describe('the water in a browser', { skip: !path && 'no headless browser. Run: n
     await page.setViewportSize({ width: 700, height: 860 });
     await page.waitForFunction(() => seen.draws.length === 4 && document.querySelector('canvas').width === 350);
     await page.rests();
+  });
+
+  it('uses the selected theme for the water when it differs from the system', async (t) => {
+    const page = await open(t, { reducedMotion: 'reduce', colorScheme: 'light' });
+    await page.shown();
+    const dark = () => page.evaluate(() => {
+      const { gl } = seen;
+      const program = gl.getParameter(gl.CURRENT_PROGRAM);
+      return gl.getUniform(program, gl.getUniformLocation(program, 'dark'));
+    });
+    assert.equal(await dark(), 0);
+    await page.locator('.theme summary').click();
+    await page.getByRole('radio', { name: 'Dark' }).check();
+    assert.equal(await dark(), 1);
+    await page.getByRole('radio', { name: 'System' }).check();
+    assert.equal(await dark(), 0);
   });
 
   it('slows down and then stands still when frames take long', async (t) => {

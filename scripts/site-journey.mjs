@@ -227,7 +227,7 @@ const journeys = {
   async "downloads Browser and copies a request for the agent on a phone"() {
     const page = await open("/", { permissions: ["clipboard-read", "clipboard-write"] });
     const site = page.getByRole("navigation", { name: "Site" });
-    await site.locator("summary").click();
+    await site.getByText("Products", { exact: true }).click();
     await site.getByRole("link", { name: /^Vapor Browser/ }).click();
     assert.equal(new URL(page.url()).pathname, "/browser");
     const download = page.getByRole("link", { name: "Download for Mac" });
