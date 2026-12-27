@@ -10,6 +10,7 @@ import { parse } from 'parse5';
 import { SaxesParser } from 'saxes';
 import { parseHostedBoards, previewField } from '../packages/contracts/src/hosted-field.ts';
 import { sampleBoard } from '../apps/site/figures/field-board.mjs';
+import { macDownload } from '../apps/site/mac-release.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
 import { cells, file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
@@ -113,7 +114,6 @@ test('Field links the standalone archives and checksums for one release in HTML 
     assert.ok(md.includes(`](${base}${asset})`), asset);
   }
   for (const text of [contents(elements(parse(page), 'main')[0]), md]) {
-    assert.ok(text.includes(`vapor-field ${release}`));
     assert.ok(text.includes('brew install vaportown/tap/vapor-field'));
     assert.ok(text.includes('vapor-field ask "When should I retry an upload?" --file src/upload.rs'));
     assert.ok(text.includes('vapor-field --version'));
@@ -272,22 +272,22 @@ test('Shepherd leads to the one-time sweep and scheduled check controls in both 
   for (const guide of [text(docs), await file('docs.md')]) {
     assert.match(guide, /vapor shepherd sweep --dir \./);
     assert.match(guide, /closed_in_rex_with_work/);
-    assert.match(guide, /0\.8\.13[^\n]{0,110}run a sweep from the project folder/);
-    assert.match(guide, /Git can run configured helpers during a sweep/);
+    assert.match(guide, /run a sweep from the project folder/);
+    assert.match(guide, /disable Git file monitors and clean filters during a sweep/);
     assert.match(guide, /vapor settings shepherd off/);
   }
 });
 
-test('the mission example leads to the Vapor 0.8.13 check commands and unread result check', () => {
+test('the mission example leads to the Field commands and unread result check', () => {
   const mission = steps.find(step => attr(step, 'id') === 'mission');
   assert.match(contents(mission), /You can also require a Vapor Field check/);
   assert.match(home, /href="\/docs#mission-checks">require a Vapor Field check/);
   const docs = html.get('/docs');
   assert.match(docs, /id="mission-checks"/);
   assert.match(docs, /href="\/field#replay"/);
-  assert.match(text(docs), /Vapor 0\.8\.13 or later/);
+  assert.match(docs, /href="#install">terminal installer<\/a> to get a matching CLI and service/);
   const field = html.get('/field');
-  assert.match(text(field), /In Vapor Field 0\.8\.13 or later, look up a project check/);
+  assert.ok(elements(parse(field), 'code').some(node => contents(node).trim() === 'vapor-field checks mission.worker.wait'));
   assert.match(text(docs), /outside an agent session/);
   assert.match(text(docs), /Run vapor mission create in the repository/);
   assert.match(text(docs), /Give --require-checks the ID mission\.worker\.wait/);
@@ -299,18 +299,42 @@ test('the mission example leads to the Vapor 0.8.13 check commands and unread re
   assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));
 });
 
-test('both homepage buttons copy one guided command and keep upgrade choices in Docs', async () => {
+test('each Mac download offers the disk image and system requirements', async () => {
+  const downloads = elements(parse(home), 'a').filter(link => attr(link, 'class') === 'mac-download');
+  assert.equal(downloads.length, 2);
+  for (const link of downloads) {
+    assert.equal(attr(link, 'href'), macDownload);
+    const row = link.parentNode;
+    assert.equal(elements(row, 'a').length, 1);
+    assert.match(contents(row), /Apple silicon · macOS 15 or later/);
+  }
+  assert.ok((await file('index.md')).includes('](' + macDownload + ')'));
+});
+
+test('Vapor pages and text downloads keep setup independent of release history', async () => {
+  const history = /\b(?:replacing Vapor|coming from Vapor|migration steps|earlier apps|replacing an older copy|(?:Vapor(?: Field)?|vapor-field) v?\d+\.\d+)\b/i;
+  for (const { path, markdown } of pages) {
+    assert.doesNotMatch(text(body(html.get(path))), history, path);
+    if (markdown) assert.doesNotMatch(await file(path === '/' ? 'index.md' : path.slice(1) + '.md'), history, path + '.md');
+  }
+  for (const name of ['llms.txt', 'llms-full.txt', 'blog/rss.xml', 'blog/atom.xml']) {
+    assert.doesNotMatch(await file(name), history, name);
+  }
+});
+
+test('both homepage buttons copy one guided command and link to setup', async () => {
   const command = 'curl -fsS https://vapor.town/setup | sh';
   const blocks = elements(parse(home), 'code').filter(node => attr(node, 'class') === 'language-sh');
   assert.deepEqual(blocks.map(contents), [command, command]);
   for (const block of blocks) assert.ok(elements(block, 'span').length >= 3);
-  assert.doesNotMatch(text(body(home)), /\b0\.7\b/);
-  assert.ok(!home.includes('href="/docs/mac-app"'));
   assert.match(body(home), /href="\/docs#install"/);
   assert.match(body(home), /href="https:\/\/www\.superlogical\.com\/rex"/);
   assert.ok((await file('llms-full.txt')).includes(command));
   const docs = html.get('/docs');
-  assert.ok(docs.indexOf('href="/docs/mac-app"') >= 0 && docs.indexOf('href="/docs/mac-app"') < docs.indexOf('install.sh'));
+  const mac = html.get('/docs/mac-app');
+  assert.ok(mac.includes('href="https://vapor.town/#install"'));
+  assert.ok(mac.includes('href="/docs#prompt"'));
+  assert.ok(docs.includes('href="/docs/mac-app"'));
   assert.ok(text(docs).includes('(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)'));
   const first = text(body(docs)).split('Press Enter to add')[0];
   assert.match(first, /vapor opencode/);

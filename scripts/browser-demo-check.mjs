@@ -46,6 +46,37 @@ async function checkClicks(demo) {
   }
 }
 
+// Measure what is visible, since an invisible prompt can be several lines taller
+// than the acknowledgement even when the outer window stays perfectly still.
+function checkFooter(demo, state) {
+  const box = selector => demo.querySelector(selector).getBoundingClientRect();
+  const footer = box('.vb-request');
+  const status = demo.querySelector('.vb-' + state);
+  const message = state === 'answer' ? status.querySelector('.vb-message') : status;
+  const profile = message.querySelector('small').getBoundingClientRect();
+  const label = message.querySelector('span').getBoundingClientRect();
+  const mark = box(state === 'answer' ? '.vb-answer svg' : '.vb-request .vb-signal svg');
+  const actions = box(state === 'answer' ? '.vb-finished' : '.vb-actions');
+  const middle = rect => (rect.top + rect.bottom) / 2;
+  const aligned = (a, b, name) => {
+    if (Math.abs(a - b) > 1) throw new Error(state + ' ' + name + ' offset by ' + (a - b).toFixed(2) + 'px');
+  };
+  const copy = (label.top + profile.bottom) / 2;
+  aligned(middle(mark), copy, 'icon');
+  if (state === 'answer' || actions.left >= label.right) {
+    aligned(copy, middle(footer), 'message');
+    aligned(middle(actions), middle(footer), 'actions');
+  } else if (actions.top < profile.bottom || actions.bottom > footer.bottom) {
+    throw new Error(state + ' stacked actions must fit below the message');
+  }
+  const sidebar = box('.vb-bottom');
+  if (sidebar.width) {
+    aligned(sidebar.top, footer.top, 'sidebar divider');
+    const links = (box('.vb-bottom span:first-child').top + box('.vb-bottom span:last-child').bottom) / 2;
+    aligned(links, middle(footer), 'sidebar links');
+  }
+}
+
 const root = process.env.VAPOR_URL;
 const dir = process.env.VLINT_WALK_DIR;
 if (dir) await mkdir(dir, {recursive: true});
@@ -69,10 +100,10 @@ try {
       const demo = page.locator('#example');
       // spec[verify ui.design.site-and-app]
       assert.match(await demo.locator('.vb-url').innerText(), /^https:\/\/docs\.google\.com\//);
-      assert.equal(await demo.locator('.vb-message small').innerText(), 'Work');
+      assert.deepEqual(await demo.locator('.vb-message small').allTextContents(), ['Work', 'Work', 'Work']);
       const favicon = demo.locator('.vb-tabs span > svg');
       assert.equal(await favicon.innerHTML(), await demo.locator('.gs-title > svg').innerHTML());
-      const hues = await demo.locator('.vb-sidebar > span:not(.vb-system) > svg').evaluateAll(
+      const hues = await demo.locator('.vb-profiles > span:not(.vb-system) > svg').evaluateAll(
         icons => icons.map(icon => getComputedStyle(icon).color));
       assert.equal(new Set(hues).size, 4);
       const toggle = name => demo.getByRole('button',{name, exact: true}).click();
@@ -102,11 +133,13 @@ try {
           assert.equal(await opacity('.gs-chooser'), Number(message === 'ask'));
           assert.equal(await opacity('.gs-after'), Number(message === 'answer'));
           assert.equal(await opacity('.vb-actions'), Number(message !== 'answer'));
+          assert.equal(await opacity('.vb-answer'), Number(message === 'answer'));
           assert.equal(await opacity('.vb-tabs .vb-signal'), Number(message !== 'answer'));
           assert.equal(await opacity('.vb-request .vb-signal'), Number(message !== 'answer'));
           assert.equal(await opacity('.vb-result'), Number(message === 'answer'));
           assert.equal(await favicon.isVisible(), true);
           assert.deepEqual(await geometry(), before);
+          await demo.evaluate(checkFooter, message);
           await check(message);
         }
         await toggle('Play demo');
@@ -114,8 +147,9 @@ try {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await demo.getByRole('button', {name:'Play demo'}).waitFor();
         assert.equal(await opacity('.vb-answer'), 1);
+        await demo.evaluate(checkFooter, 'answer');
         assert.equal(await opacity('.vb-signal'), 0);
-        assert.equal(await opacity('.vb-finished'), 1);
+        assert.equal(await demo.locator('.vb-answer .vb-finished').innerText(), 'Hide');
         assert.equal(await opacity('.vb-pointer'), 0);
         assert.deepEqual(await geometry(), before);
         const copy = page.getByRole('button',{name:'Copy prompt'});
@@ -138,8 +172,9 @@ try {
       } else {
         assert.equal(await demo.locator('button:visible').count(), 0);
         assert.equal(await opacity('.vb-answer'), 1);
+        await demo.evaluate(checkFooter, 'answer');
         assert.equal(await opacity('.vb-signal'), 0);
-        assert.equal(await opacity('.vb-finished'), 1);
+        assert.equal(await demo.locator('.vb-answer .vb-finished').innerText(), 'Hide');
         assert.equal(await opacity('.vb-pointer'), 0);
         assert.equal(await opacity('.gs-chooser'), 0);
       }

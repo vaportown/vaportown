@@ -397,7 +397,7 @@ const journeys = {
 
   async "keeps the section a reader chose when several fit at the bottom"() {
     const page = await open("/docs/mac-app", { viewport: { width: 1440, height: 1350 }, isMobile: false, hasTouch: false });
-    for (const hash of ["#mac-app", "#back", "#gone"]) {
+    for (const hash of ["#browser", "#updates", "#window"]) {
       const link = page.locator(`.contents a[href="${hash}"]`);
       await link.click();
       await page.locator(`.contents a[href="${hash}"][aria-current="location"]`).waitFor();

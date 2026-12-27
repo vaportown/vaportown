@@ -3098,6 +3098,13 @@
       ],
       "kind": "document"
     },
+    "blog.digest-limit": {
+      "path": "apps/site/blog/formal-verification-and-testing.md",
+      "before": "Vapor reads at most 4 MiB",
+      "after": "Vapor reads at most 8 MiB",
+      "kind": "document",
+      "expect": ["blog.switch"]
+    },
     "blog.example-control": {
       "path": "apps/site/blog/formal-verification-and-testing.md",
       "before": "The test writes the correction",
@@ -3148,6 +3155,13 @@
       "expect": [
         "site.field-history"
       ]
+    },
+    "site.field-included": {
+      "path": "apps/site/pages/field.md",
+      "before": "Vapor includes `vapor field`.",
+      "after": "Vapor omits `vapor field`.",
+      "kind": "document",
+      "expect": ["site.field-history"]
     },
     "site.field-archive-control": {
       "path": "apps/site/pages/field.md",

@@ -28,7 +28,7 @@ local   This Mac
 Remote checks are off.
 ```
 
-To queue builds in a coding session, [install Vapor](/docs#install). Vapor 0.8.13 uses the same Grid command on your path.
+To queue builds in a coding session, [install Vapor](/docs#install). Vapor uses the same Grid command on your path.
 
 ```sh
 vapor grid status

@@ -17,9 +17,7 @@ You need:
 - [Rex](https://www.superlogical.com/rex/docs/installation). On Linux it runs as a server, and you open it from Rex on another device.
 - A coding client. One Claude Code, Codex, or Antigravity login is enough. [OpenCode](#opencode) can use a local model.
 
-If you use Vapor 0.7, [read the migration steps](/docs/mac-app) before upgrading.
-
-On Apple silicon with macOS 15 or later, [download Vapor for Mac](https://vapor.town/#install). Open the disk image, drag Vapor to Applications, and open it there. Choose **Install Rex** if prompted. Follow the same setup as in the terminal to choose a client, add a login, and start a session. The [Mac app](#mac) includes the command line and service.
+On Apple silicon with macOS 15 or later, [download Vapor for Mac](https://vapor.town/#install). Open the disk image, drag Vapor to Applications, and open it there. Choose **Install Rex** if prompted. Follow the same setup as in the terminal to choose a client, add a login, and start a session. The [Mac app](/docs/mac-app) includes the command line and service.
 
 The Mac app and terminal installer include [Vapor Field](/field#vapor) and [Vapor Trail](/trail#start). For shell commands, use the terminal installer below. The Homebrew formula for Vapor omits Trail. On a Mac, [Grid](/grid#install) and [Browser](/browser#install) are separate installs.
 
@@ -210,7 +208,7 @@ Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or 
 
 ### Watch a schedule or GitHub run {#monitors}
 
-Client-side timers and background loops stop when a session switches to another login or client at a usage limit. Requires the Vapor 0.8.13 CLI and daemon (update after installing the 0.8.10 Mac download), a live Vapor session, and a signed-in GitHub CLI (`gh`) for workflow runs.
+Client-side timers and background loops stop when a session switches to another login or client at a usage limit. Use the [terminal installer](#install) for the CLI and service that support `vapor monitor`. Start a Vapor session. For workflow runs, sign in to the GitHub CLI (`gh`).
 
 `vapor monitor` stores each watch in the local service under `VAPOR_SESSION_ID` and wakes whichever login or client runs the session next. Replace `vaportown/vapor#52040951746` with your repository and run ID, or pass a full GitHub or GitHub Enterprise run URL.
 
@@ -245,7 +243,7 @@ An upload timed out. Did it fail, or did the reply get lost? In a session or [mi
 
 > Fix duplicate uploads. Check for a receipt before retrying. Ask another session to review the fix, then stop at a draft.
 
-In your own terminal, use the CLI and service from [Vapor 0.8.14](https://github.com/vaportown/vapor/releases/tag/v0.8.14) or later. List open requests across your sessions and missions.
+In your own terminal, list open requests across your sessions and missions. If the command is missing, [update Vapor](#update) or download the [CLI and service](https://github.com/vaportown/vapor/releases/tag/v0.8.14).
 
 ```sh
 vapor work
@@ -256,7 +254,7 @@ If the list is empty, you’ll see “No requests to show.” Opening a conversa
 Open the session or mission to see the first blocker and next step. For the history, use the number in the list. For example, `vapor work show 8` opens request 8.
 
 - **Lost reply.** If the agent recorded an upload as pending, the request can’t finish or be canceled until someone records the outcome. Check the destination before sending again.
-- **Independent review.** A verdict applies to one commit. After a fix, the agent records the new commit for another review. In 0.8.14, the agent needs to send the reviewer the request number separately.
+- **Independent review.** A verdict applies to one commit. After a fix, the agent records the new commit for another review. Ask the agent to include the request number in the review message.
 - **Handoff.** From your terminal, transfer the same request within the project. A pending upload follows it. A mission waits for its open requests before finishing.
 
 Run this to see the transfer command. Use the latest revision to avoid overwriting another edit. You can also put completion on hold or [require a Field check](/field#replay).
@@ -265,11 +263,11 @@ Run this to see the transfer command. Use the latest revision to avoid overwriti
 vapor work --help
 ```
 
-The record grants no permission to push or merge. See the [agent guide for this release](https://github.com/vaportown/vapor/blob/v0.8.14/crates/vapor/src/guide.md#pick-up-a-request-after-a-wait) for the steps your agent can handle.
+The record grants no permission to push or merge. See the [agent guide](https://github.com/vaportown/vapor/blob/v0.8.14/crates/vapor/src/guide.md#pick-up-a-request-after-a-wait) for the steps your agent can handle.
 
 ## Find unfinished work with Vapor Shepherd {#shepherd}
 
-You closed a Rex pane before the agent committed its changes. In [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), run a sweep from the project folder to find the session. Use this release with projects you trust. Git can run configured helpers during a sweep.
+You closed a Rex pane before the agent committed its changes. In a project you trust, run a sweep from the project folder to find the session.
 
 ```sh
 vapor shepherd sweep --dir .
@@ -277,7 +275,7 @@ vapor shepherd sweep --dir .
 
 Look for `closed_in_rex_with_work` and the folder to inspect. If another live session works in the same folder, Shepherd leaves those changes out of the closed session’s report. A sweep starts no agent.
 
-For a read-only sweep that disables Git file monitors and clean filters, use a [source build](https://github.com/vaportown/vapor#build-from-source) of the CLI and service. If Rex is disconnected, this build reports that it couldn’t check for missing panes.
+The [terminal installer](/docs#install) includes a CLI and service that disable Git file monitors and clean filters during a sweep. If Rex is disconnected, Shepherd reports that it couldn’t check for missing panes.
 
 Omit `--dir .` to check across projects, including tracked pull requests and stalled [landings](#checks). If you know the folder, `git status --short` shows the changes directly.
 
@@ -289,7 +287,7 @@ vapor settings shepherd off
 
 ## Decisions in Vapor Field {#field}
 
-When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. In [Vapor 0.8.13 or later](/field#vapor), look up the file in your session.
+When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. [Look up the file](/field#vapor) in your session.
 
 ```sh
 vapor field find --file src/upload.rs
@@ -327,7 +325,7 @@ By default, a mission keeps going until you stop it. To finish when the brief is
 
 ### Require a test before a mission finishes {#mission-checks}
 
-A test command can succeed after running zero tests. With [Vapor Field](/field#replay), you choose the cases a mission has to pass. Update both the CLI and daemon to Vapor 0.8.13 or later.
+A test command can succeed after running zero tests. With [Vapor Field](/field#replay), you choose the cases a mission has to pass. Use the [terminal installer](#install) to get a matching CLI and service with Field checks.
 
 From the root of the Vapor repository, inspect the rule that keeps a mission open while a worker has an unread result.
 
@@ -368,7 +366,7 @@ While a mission is active, the last login with room holds back 10% for mission m
 
 ## Builds in Vapor Grid {#grid}
 
-When several agents run tests on the same Mac, [Vapor Grid](/grid) can queue their commands. On Apple silicon, [install Grid separately](/grid#install). With Vapor 0.8.13, inspect the queue before running another check.
+When several agents run tests on the same Mac, [Vapor Grid](/grid) can queue their commands. On Apple silicon, [install Grid separately](/grid#install). Inspect the queue before running another check.
 
 ```sh
 vapor grid status
@@ -533,7 +531,7 @@ Vapor installs signed releases by itself, in the background, and your sessions g
 vapor update
 ```
 
-`vapor update --check` only looks. `vapor update --rollback` goes back to the release before and stays there until your next `vapor update`. If you use Vapor 0.7, read [what 0.8 changes](/docs/mac-app) first.
+Run `vapor update --check` to look for updates without installing them. To undo an update, run `vapor update --rollback`. This pauses automatic installs until you run `vapor update`.
 
 To be told about a release instead, set the mode in `~/.config/vapor/config.toml`. With `"off"`, Vapor looks for releases only when you run `vapor update`.
 
