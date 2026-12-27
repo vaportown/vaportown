@@ -1,0 +1,21 @@
+name: Check daily distribution collection
+
+on:
+  schedule:
+    # The Worker runs at 04:17 UTC. Check independently of its scheduler and PostHog.
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    if: github.repository == 'vaportown/vaportown'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require a recent complete collection
+        run: |
+          curl --silent --show-error --fail --max-time 15 --retry 2 --retry-max-time 60 \
+            https://vapor.town/t/health | jq -e '. == {"ok":true}' >/dev/null
+        shell: bash

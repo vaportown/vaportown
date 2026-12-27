@@ -11,7 +11,9 @@
  * POSTHOG_TOKEN is absent or TELEMETRY_ENABLED=false.
  */
 
-export const POSTHOG_BATCH_URL = "https://us.i.posthog.com/batch/";
+import { POSTHOG_BATCH_URL, USER_ID_RE, telemetryEnabled } from "./telemetry-proxy";
+
+export { POSTHOG_BATCH_URL };
 
 export type ServerEventName =
   | "subscription_activated"
@@ -24,7 +26,7 @@ export type ServerEventName =
   | "account_deleted";
 
 /** Allowed property values per event. Anything else is dropped before sending. */
-const EVENT_PROPERTIES: Readonly<Record<ServerEventName, Readonly<Record<string, readonly string[]>>>> = {
+export const EVENT_PROPERTIES: Readonly<Record<ServerEventName, Readonly<Record<string, readonly string[]>>>> = {
   account_created: {},
   auth_signed_in: { method: ["magic_link", "passkey", "review_code"] },
   trial_started: { interval: ["month", "year"] },
@@ -54,9 +56,7 @@ export interface CaptureOptions {
 }
 
 export function serverTelemetryEnabled(env: ServerTelemetryEnv): boolean {
-  const token = env.POSTHOG_TOKEN?.trim() ?? "";
-  if (!token) return false;
-  return (env.TELEMETRY_ENABLED ?? "").trim().toLowerCase() !== "false";
+  return telemetryEnabled(env);
 }
 
 /** Normalize a device kind to the enumerated `device_paired.kind` values. */
@@ -76,7 +76,8 @@ export function buildServerEventBatch(
   withoutPersonProfile = false,
 ): Record<string, unknown> | null {
   const allowed = EVENT_PROPERTIES[event];
-  if (!allowed || !distinctId || distinctId.includes("@")) return null;
+  // spec[impl telemetry.proxy.server-events]
+  if (!Object.hasOwn(EVENT_PROPERTIES, event) || typeof distinctId !== "string" || !USER_ID_RE.test(distinctId)) return null;
   const props: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(properties)) {
     if (Object.hasOwn(allowed, key) && allowed[key]!.includes(value)) props[key] = value;
@@ -131,16 +132,16 @@ export function captureServerEvent(
     try {
       const response = await fetchImpl(POSTHOG_BATCH_URL, {
         method: "POST",
+        redirect: "error",
+        signal: AbortSignal.timeout(5000),
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
       if (!response.ok) {
         console.warn(JSON.stringify({ level: "warn", scope: "posthog-capture", msg: "posthog_upstream_error", event, status: response.status }));
       }
-    } catch (error) {
-      // Product analytics never affect account, billing or device flows.
-      const errorType = error instanceof Error ? error.name : "Error";
-      console.warn(JSON.stringify({ level: "warn", scope: "posthog-capture", msg: "posthog_network_error", event, errorType }));
+    } catch {
+      console.warn(JSON.stringify({ level: "warn", scope: "posthog-capture", msg: "posthog_network_error", event }));
     }
   })();
   ctx.waitUntil(send);

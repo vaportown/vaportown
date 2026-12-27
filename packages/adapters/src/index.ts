@@ -26,3 +26,5 @@ export {
 } from "./sealed-files/types.js";
 export * from "./sealed-groups/index.js";
 export { SealedJournal } from "./sealed-items/index.js";
+
+export * from "./distribution-health.js";

@@ -80,14 +80,15 @@ it("plans come only from active, single-interval recurring Stripe prices of the 
     }), { numRuns: 400 });
 });
 
+// spec[verify telemetry.proxy.server-events]
 it("server analytics events carry only enumerated properties and never an email", () => {
   fc.assert(fc.property(
     fc.constantFrom("auth_signed_in", "device_paired", "account_deleted", "subscription_activated"),
     fc.dictionary(fc.string({ maxLength: 8 }), fc.oneof(fc.string(), fc.emailAddress(), fc.constantFrom("passkey", "ios", "year"))),
-    fc.oneof(fc.string({ minLength: 1 }), fc.emailAddress()),
+    fc.oneof(fc.string({ minLength: 1 }), fc.emailAddress(), fc.uuid().map(uuid => "acct_" + uuid.replaceAll("-", ""))),
     (event, props, distinctId) => {
       const batch = buildServerEventBatch("phc_x", event as never, distinctId, props, 0, "u");
-      if (distinctId.includes("@")) { assert.equal(batch, null); return; }
+      if (!/^acct_[0-9a-f]{32}$/.test(distinctId)) { assert.equal(batch, null); return; }
       const sent = (batch!["batch"] as Array<{ properties: Record<string, unknown> }>)[0]!.properties;
       for (const [key, value] of Object.entries(sent)) {
         if (["source", "schema_v", "$geoip_disable", "$lib"].includes(key)) continue;
