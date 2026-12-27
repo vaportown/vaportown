@@ -31,7 +31,8 @@ Without Homebrew, use the [shell installer](https://github.com/vaportown/vapor-g
 
 ```sh
 curl -fsSL https://github.com/vaportown/vapor-grid/releases/latest/download/install.sh | sh
-~/.local/bin/vapor-grid hosts
+export PATH="$PATH:$HOME/.local/bin"
+vapor-grid hosts
 ```
 
 ### Windows x64
@@ -43,7 +44,7 @@ Invoke-RestMethod https://github.com/vaportown/vapor-grid/releases/latest/downlo
 vapor-grid hosts
 ```
 
-Both scripts verify the download against the release checksum. They keep any installed copy and leave your shell profile alone. Add `.local/bin` under your home folder to your path for new terminals. A fresh install lists your computer and says `Remote checks are off.`
+Both scripts verify the download against the release checksum. They keep any installed copy and leave your shell profile alone. The path change lasts for this terminal. To use a second terminal, add `.local/bin` under your home folder to your user path or repeat the setup there. A fresh install lists your computer and says `Remote checks are off.`
 
 ### Ask your agent {#ask-your-agent}
 

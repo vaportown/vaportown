@@ -719,7 +719,7 @@ test('Grid separates the portable queue and named checks from Mac source transfe
   const install = 'https://github.com/vaportown/vapor-grid/releases/latest/download/';
   for (const page of [product, contents(elements(parse(html.get('/grid')), 'main')[0])]) {
     assert.ok(page.includes('macOS, Linux, and Windows'));
-    assert.ok(page.includes(install + 'install.sh'));
+    assert.ok(page.includes(`curl -fsSL ${install}install.sh | sh\nexport PATH="$PATH:$HOME/.local/bin"\nvapor-grid hosts`));
     assert.ok(page.includes(install + 'install.ps1'));
     assert.ok(!page.includes('uv tool install'));
     assert.ok(page.includes('vapor-grid check --remote web'));
@@ -786,7 +786,7 @@ test('product pages put the Vapor path and a copyable setup request before stand
     if (path === '/grid') {
       assert.ok(prompt.includes('brew install vaportown/tap/vapor-grid'));
       assert.ok(prompt.includes('vapor-grid hosts'));
-      assert.doesNotMatch(md, /git clone|ln -s|export PATH/);
+      assert.doesNotMatch(md, /git clone|ln -s|\.(?:bashrc|zshrc|profile)\b/);
     }
   }
 });
