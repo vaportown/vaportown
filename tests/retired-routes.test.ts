@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
+import { macAppcast } from "../apps/site/mac-release.mjs";
 import { WORKER_FIRST, retiredAnswer } from "../apps/web/src/server/retired-routes.ts";
 
 const origin = "https://vapor.town";
@@ -33,6 +34,7 @@ const SERVED_ELSEWHERE = /^\/(music(\/|-|\.md$|$)|llms-full\.txt$|robots\.txt$)/
 
 /** Every place a redirect may lead. A new one needs the person's approval, then a line here. */
 const APPROVED = new Set([
+  macAppcast,
   "/blog/rex-and-the-layer-above-the-harness", "/blog/rex-and-the-layer-above-the-harness.md", "/browser#profile", "/browser.md",
   "/", "/blog", "/blog.md", "/#install", "/docs", "/pricing", "/privacy", "/browser", "/docs/mac-app",
   ...["install", "logins", "opencode", "sessions", "missions", "usage", "update", "remove"].map((id) => `/docs#${id}`),
@@ -47,6 +49,7 @@ const APPROVED = new Set([
 
 /** Addresses installed software and READMEs open, with the answer each keeps. */
 const IN_USE: Record<string, string> = {
+  "/mac/appcast.xml": "302 " + macAppcast,
   "/install.sh": "302 https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
   "/download/mac.dmg": "302 https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
   "/news": "308 /blog",

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { macDownload } from '../mac-release.mjs';
 import { products } from '../products.mjs';
 import { code } from '../code.mjs';
 import { escape, PUBLISHER, WEBSITE } from '../layout.mjs';
@@ -72,6 +73,14 @@ const limits = `<section class="limits" aria-labelledby="limit-heading">
 const setup = ['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh'];
 const install = code(setup);
 
+// Use the reviewed monochrome path with the button's text color in both appearances.
+const apple = readFileSync(new URL('../../web/public/marks/apple.svg', import.meta.url), 'utf8').match(/<path d="([Mm][^"]+)"/)[1];
+const download = `<div class="mac-install">
+<a class="mac-download" href="${macDownload}">
+<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="${apple}"/></svg>Download for Mac</a>
+<span>Apple silicon · macOS 15 or later<br><a href="/docs#install">Replacing Vapor?</a></span>
+</div>`;
+
 const styles = `
 .brand, nav a { min-height: 44px; }
 nav a { display: grid; place-items: center; min-width: 44px; }
@@ -80,6 +89,14 @@ nav a { display: grid; place-items: center; min-width: 44px; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 508px; gap: 40px; align-items: center; }
 .sub { font-size: 17px; line-height: 1.5; color: var(--soft); max-width: 62ch; text-wrap: pretty; }
 .get { max-width: 508px; container-type: inline-size; }
+.mac-install { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; color: var(--ink); font-size: 14px; }
+.mac-download { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 0 22px; min-height: 52px; color: var(--paper); background: var(--ink); text-decoration: none; font-size: 17px; font-weight: 700; }
+.mac-download svg { margin-top: -3px; }
+.mac-download:hover { background: var(--soft); }
+@container (max-width: 463px) {
+  .mac-install { flex-direction: column; gap: 6px; margin-bottom: 16px; text-align: center; }
+  .mac-download { width: 100%; }
+}
 .get pre { align-items: center; gap: 8px; margin: 0; padding: 5px 5px 5px 16px; font-size: 15px; }
 #install:target pre { border-color: var(--ink); }
 .get code { user-select: all; white-space: normal; }
@@ -205,7 +222,9 @@ Start Claude Code, Codex, Antigravity, or OpenCode in [Rex](https://www.superlog
 
 ## Install Vapor
 
-On an Apple silicon Mac or Linux, [check the prerequisites](/docs#install) and run the setup command in your project.
+[Download for Mac](${macDownload}) on Apple silicon with macOS 15 or later. [Check the migration steps](/docs/mac-app#mac-app) before replacing an older copy.
+
+For a terminal on Mac or Linux, [check the prerequisites](/docs#install) and run the setup command in your project.
 
 \x60\x60\x60sh
 ${setup.join(' ')}
@@ -218,9 +237,10 @@ ${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${pu
   body: `<section class="open" data-ripple><div class="page">
 <div class="two"><div><h1>Run coding agents from one prompt</h1>
 <p class="sub">Start Claude Code, Codex, Antigravity, or <a href="/docs#opencode">OpenCode</a> in <a href="https://www.superlogical.com/rex">Rex</a>. Answer from your Mac or iPhone and see when each subscription may run out.</p></div>
-<div class="get">
-<div id="install" role="group" aria-label="Install and open Vapor">${install}</div>
-<p class="note">Apple silicon Mac or Linux · <a href="/docs#install">Setup guide</a></p>
+<div class="get" id="install" role="group" aria-label="Install and open Vapor">
+${download}
+${install}
+<p class="note">Terminal for Mac or Linux · <a href="/docs#install">Setup guide</a></p>
 </div></div>
 </div></section>
 <div class="page">
@@ -240,6 +260,6 @@ ${macControls}
 <section class="tool-list"><h2>Tools for coding agents</h2>
 <div>${products.slice(1).map(({ name, purpose, path }) => `<a href="${path}"><span>${name}</span>${purpose}</a>`).join('')}</div></section>
 <section class="two again"><div><h2>Install Vapor</h2><p>Run this in your project to open setup. <a href="/docs#install">Start your first session</a></p></div>
-<div class="get">${install}</div></section>
+<div class="get">${download}${install}</div></section>
 </div>`,
 };

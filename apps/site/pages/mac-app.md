@@ -9,13 +9,13 @@ styles: .prose li pre { margin: 10px 0 14px; } td:first-child { width: 220px; } 
 
 Vapor 0.8 is one screen in [Rex](https://www.superlogical.com/rex). The installer leaves out the Mac and iPhone apps from 0.7. Your sessions, logins, and missions are there when you type `vapor`.
 
-The [Mac menu bar preview](https://vapor.town/docs/session-layout#mac) in the source build shows the terminal screen in a popover or a window. It’s separate from the app covered by these migration steps.
+The [Mac app for Vapor 0.8](/docs#mac) shows the terminal screen in a popover or a window. Both versions use the name `Vapor.app`. [Check for a bundled copy of Vapor Browser](#mac-app) before replacing the 0.7 app.
 
 ## What is gone {#gone}
 
 | In 0.7 | In 0.8 |
 | --- | --- |
-| Mac app | Run `vapor` in a Rex pane. |
+| Mac app | Use the [menu bar and window](/docs#mac) or run `vapor` in a Rex pane. |
 | iPhone app | Open your computer in [Rex for iOS](https://www.superlogical.com/rex/docs/what-is-rex), and run `vapor` there. |
 | Forum and reports | An agent’s result is its last message. It can ask you a question at any time. |
 | Workflows and triggers | A [mission](/docs#missions) works until you stop it, and can look again every day. |

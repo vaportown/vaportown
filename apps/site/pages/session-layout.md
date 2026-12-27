@@ -2,12 +2,12 @@
 path: /docs/session-layout
 title: Preview GitHub checks on session rows
 schema: TechArticle
-description: Try the Vapor source build’s session layout preview. Compare GitHub check counts, pull request numbers, and the keys and taps that open each session.
+description: Preview session layouts in Vapor for Mac or a source build. Compare GitHub check counts, pull request numbers, and the keys and taps that open each session.
 styles: .prose pre code { white-space: pre-wrap; overflow-wrap: anywhere; } .prose th:first-child, .prose td:first-child { width: 7em; } .prose td:first-child { white-space: nowrap; } @media (max-width: 500px) { .prose pre { padding: 10px; font-size: 13px; gap: 4px; } .prose pre button { margin-right: -5px; } .prose th:first-child, .prose td:first-child { width: 6em; } }
 ---
 # Preview GitHub checks on session rows
 
-Press Ctrl+O in the Vapor **source build** to preview a check count or pull request number beside a session title. Vapor blocks a layout that would change what a key, tap, or answer does.
+Press Ctrl+O in the [Mac app](#mac) or a Vapor **source build** to preview a check count or pull request number beside a session title. Vapor blocks a layout that would change what a key, tap, or answer does.
 
 In this sample, two of seven checks have passed for pull request #418. At 60 columns, the session “Add rate limits to the public API” has room for one of these details.
 
@@ -17,7 +17,7 @@ PR checks   2/7
 PR number   #418
 ```
 
-This preview is separate from the [Vapor installer](https://vapor.town/docs#install). Follow the [source build instructions](https://github.com/vaportown/vapor/blob/main/docs/session-layout.md), then confirm that your build lists the preview command. If you run the binary from the checkout, use `./target/debug/vapor` in place of `vapor`.
+On a Mac, [download Vapor](https://vapor.town/docs#mac) and open **Layout**. For the command line, check whether your installed version lists the preview command. If it’s missing, follow the [source build instructions](https://github.com/vaportown/vapor/blob/main/docs/session-layout.md). If you run the binary from the checkout, use `./target/debug/vapor` in place of `vapor`.
 
 ```sh
 vapor layout --help
@@ -61,7 +61,7 @@ vapor layout preview checks --size 92x30 --search --json
 
 ## Move from the Mac menu bar to a window {#mac}
 
-In the Mac source build, choose **Open window** from the menu bar view. Widen the window to compare the session list with its details. Choose **Menu bar** to take the same screen back. Press Ctrl+O or choose **Layout** in either view.
+In the [Mac app](https://vapor.town/docs#mac), choose **Open window** from the menu bar view. Widen the window to compare the session list with its details. Choose **Menu bar** to take the same screen back. Press Ctrl+O or choose **Layout** in either view.
 
 If you use the Mac app from Vapor 0.7, follow the [migration steps](https://vapor.town/docs/mac-app) before updating.
 
