@@ -2943,6 +2943,178 @@
       ],
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     },
+    "site.local-connections": {
+      "statement": "In the source build, a person can use a named API or cloud connection with or without a subscription. Guided setup saves only after confirmation. Offline inspection shows the closest folder binding for new sessions. An unbound folder allows a login or an explicit connection. The payer label cannot verify billing. Agents can inspect the choice, while the person changes it and starts the session.",
+      "maxAgeDays": 30,
+      "sources": [
+        {
+          "repository": "vapor-connections",
+          "path": "README.md",
+          "range": {
+            "start": "## Build from source",
+            "end": "### Preview a layout before applying it"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "SPEC.md",
+          "contains": "Tab offers connections with their model and payer. Enter keeps the draft if the connection changed. The closest folder binding requires its chosen connection."
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "SPEC.md",
+          "contains": "A named connection opens in the invoking terminal, with a private client folder and the model and source you selected. Only the person approves or retries requests. Vapor skips automatic summaries, resets, and login switching."
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "SPEC.md",
+          "contains": "A connection session requires its saved settings, folder, and conversation. Reopening never repeats the first prompt."
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "SPEC.md",
+          "contains": "you can add, inspect, bind, and remove API and cloud connections offline without a login. Guided setup saves only after confirmation and never starts a client. `vapor connections here` gives the required connection and start command for this folder, if any. These settings reference credentials by name."
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "docs/connections.md",
+          "range": {
+            "start": "From your project folder, check which commands your copy of Vapor supports.",
+            "end": "## Add a connection with flags"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/connections.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/connections/setup.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/connections/tests.rs",
+          "range": {
+            "start": "fn here_explains_the_required_client_without_disclosing_other_folders() {",
+            "end": "fn the_guided_choices_validate_before_confirmation_and_never_launch() {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "if env::var_os(opencode::CHILD).is_some() || env::var_os(connection_session::CHILD).is_some() {",
+            "end": "return exit_code(result);"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/connection_session.rs",
+          "range": {
+            "start": "pub(super) async fn by_hand(",
+            "end": "struct Plan<'a> {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-providers/src/connections.rs",
+          "line": "const FILE: &str = \"vapor/connections.json\";"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-providers/src/connections.rs",
+          "range": {
+            "start": "fn managed() -> Result<Option<Config>, String> {",
+            "end": "replace(&file, &bytes).map_err(|_| WRITE)?;"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-providers/src/connections.rs",
+          "range": {
+            "start": "pub fn project_id<'a>(projects: &'a Projects, cwd: &Path) -> Result<Option<&'a str>, String> {",
+            "end": "Ok(Some(selected))"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-providers/src/connection_launch.rs",
+          "line": "home.join(\".config/vapor/connections\")"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-home/src/prompt.rs",
+          "range": {
+            "start": "Code::Enter if plain => return self.start(home, cx),",
+            "end": "Under::Models(models) => self.pick = models.before,"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-home/src/prompt/tests/connections.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/guide.md",
+          "range": {
+            "start": "## Check who would pay for a new session",
+            "end": "## Check what Vapor reports"
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('local connections keep offline setup, a paid start, and folder changes separate in each edition', async () => {",
+            "end": "assert.ok(edition.includes('vapor connections show work --json'));"
+          }
+        }
+      ],
+      "mentions": [
+        "Use a subscription or, in the source build",
+        "an API key or cloud profile",
+        "local API and cloud connections",
+        "API or cloud access",
+        "local connection",
+        "connection binding",
+        "connection changes",
+        "connection for a folder",
+        "connection named",
+        "which commands your copy of Vapor supports",
+        "build Vapor from source",
+        "this folder requires a connection",
+        "required connection",
+        "Look for a name you can reuse",
+        "Try a new Codex connection",
+        "no folder binding",
+        "vapor connections",
+        "--connection work",
+        "guided setup",
+        "Codex with an OpenAI API key",
+        "leave a line blank to cancel",
+        "Inspect the connection offline",
+        "the model you chose, and the payer label",
+        "ready for API charges",
+        "alongside your logins",
+        "Vapor keeps the session on that connection",
+        "connection guide",
+        "a parent folder sets the rule",
+        "If inspection fails",
+        "for new sessions in a project",
+        "The closest binding wins",
+        "To remove the binding",
+        "Connection sessions skip",
+        "personal connections and folder bindings",
+        "VAPOR_CONNECTION_CHILD"
+      ],
+      "terms": [
+        "local connection",
+        "vapor connections",
+        "--connection",
+        "payer label",
+        "folder binding"
+      ],
+      "review": "Compare the installed CLI and the pinned source build. Try guided setup, cancel before saving, and inspect a free folder and an inherited rule in text and JSON. Verify payer labels, picker keys, limits on agent access, the flags link, and the removal warning. Compare the setup prompt, skill, HTML, Markdown, and agent index."
+    },
     "site.work-handoff": {
       "statement": "In Vapor 0.8.14 a session or mission can keep a request through a handoff. A pending action needs a receipt, and finishing requires a current decision and the verdict for the selected commit when those conditions apply.",
       "maxAgeDays": 60,

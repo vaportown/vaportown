@@ -894,6 +894,55 @@ test('session monitors stay linked across home, docs, and the comparison essay w
   assert.match(essayMd, /vapor monitor show <id>/);
 });
 
+// [usage.actions] [prompt.choice] [sessions.by-hand] [sessions.reopen]
+test('local connections keep offline setup, a paid start, and folder changes separate in each edition', async () => {
+  const docs = html.get('/docs');
+  const topic = '/docs#connections';
+  assert.ok(home.includes(`href="${topic}"`));
+  assert.ok((await file('index.md')).includes(SITE + topic));
+  assert.match(await file('llms.txt'), /\/docs\.md\).*connections/i);
+  const section = docs.match(/<h2 id="connections">[\s\S]*?(?=<h2 )/);
+  assert.ok(section);
+  const blocks = elements(parse(section[0]), 'pre');
+  const commands = blocks.map(block => {
+    assert.equal(elements(block, 'button').length, 1);
+    return contents(elements(block, 'code')[0]);
+  });
+  assert.deepEqual(commands, [
+    'vapor connections --help',
+    'vapor connections here',
+    'vapor connections list',
+    'vapor connections add',
+    'vapor connections show work',
+    'vapor codex --connection work',
+    'vapor connections bind work',
+    'vapor connections unbind',
+  ]);
+  const guide = 'https://github.com/vaportown/vapor/blob/main/docs/connections.md';
+  const markdown = [await file('docs.md'), await file('llms-full.txt')];
+  for (const page of [docs, ...markdown]) {
+    assert.ok(page.includes(guide + '#add-a-connection-with-flags'));
+  }
+  const editions = [text(docs), ...markdown];
+  for (const edition of editions) {
+    for (const command of commands) assert.ok(edition.includes(command), command);
+    assert.ok(edition.includes('target/debug/vapor'));
+    assert.ok(edition.includes('Codex with an OpenAI API key'));
+    assert.ok(edition.includes('WORK_API_KEY'));
+  }
+  const skill = await readFile(join(import.meta.dirname, '../skills/vapor/SKILL.md'), 'utf8');
+  assert.ok(skill.includes(SITE + topic));
+  assert.ok(skill.includes(guide + '#add-a-connection-with-flags'));
+  for (const edition of [...editions, skill]) {
+    const guard = edition.indexOf('VAPOR_CONNECTION_CHILD');
+    const help = edition.indexOf('vapor connections --help', guard);
+    const here = edition.indexOf('vapor connections here --json');
+    assert.ok(guard >= 0 && guard < help && help < here);
+    assert.ok(here < edition.indexOf('vapor connections list --json'));
+    assert.ok(edition.includes('vapor connections show work --json'));
+  }
+});
+
 test('session and mission handoffs lead to the released work commands in each edition', async () => {
   for (const site of [home, await file('index.md'), html.get('/field'), await file('field.md')]) {
     assert.ok(site.includes('/docs#work'));

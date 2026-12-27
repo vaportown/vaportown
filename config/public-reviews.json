@@ -209,6 +209,12 @@
     "evidence": "Checked pricing in the build and at 320 and 1280 pixels. The plan list is empty. With prices configured, both checkout requests, the internal checkout operation, and a board upload return 410. Device pairing, signed relay requests, sync, and shared space tests pass without a paid plan. The page separates model provider charges from Vapor.",
     "fingerprint": "5ad040f6c25be36ba86b12e632e7e050c66c3cef653ca3d7deba0b2677421eee"
   },
+  "site.local-connections": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Vapor 0.8.17 rejected the command. Compared 322a06cf with the help, guide, picker, and storage paths. Disposable terminals saved all nine sources, including Codex with work, gpt-5, Work, WORK_API_KEY, and y. Blank and interrupted confirmations left settings unchanged. Duplicate names and malformed variables failed. The folder preview matched inherited rules and unbinding. Agent JSON hid private paths. Stand-ins exercised explicit and bound starts, all three clients, and a blocked mismatch. No live provider was used. Flag examples passed in Bash and zsh. Chromium at 320 and 1280 pixels confirmed search, links, and separate Copy buttons. Markdown, agent indexes, and the installed skill match.",
+    "fingerprint": "8fc3ccd9561d694b0998eb83419296ff2500e19fb05831c71cfa7bc4f8d64fcf"
+  },
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-27",
@@ -230,7 +236,7 @@
   "site.work-handoff": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Compared the 0.8.14 release help and guide, store verification, and work.transfer at 08607094 with the home page, Docs, Field, and Field guide. The prior release review records a successful transfer across a restart and rejection of early completion pending a receipt. The released help lists transfer, rely, and resolve. The site tests verify the release link and examples in HTML and Markdown. The guide scopes share to builds that list it in help.",
-    "fingerprint": "44d0588e81d12bcb226ad3871a400c47c9ef804e627b15577239b84a9671b881"
+    "evidence": "The Docs navigation lists the new connections chapter alongside the handoff link. The handoff steps are unchanged. Compared the rendered home page, Docs, Field, and Field guide with Vapor 0.8.14 at 08607094. The help, guide, store checks, and transfer journey require the pending receipt and current decision. The prior release review reports a transfer through a restart and refusal to finish without a receipt. Site tests verified the release link, commands, and examples in HTML and Markdown. Browser journeys reached every chapter at 320 and 1280 pixels.",
+    "fingerprint": "51e7ab2bae9c01671d6baa83244f04346c41018f3dc4ed36881566ae71f15c44"
   }
 }

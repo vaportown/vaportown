@@ -209,6 +209,12 @@
     "evidence": "Checked pricing in the build and at 320 and 1280 pixels. The plan list is empty. With prices configured, both checkout requests, the internal checkout operation, and a board upload return 410. Device pairing, signed relay requests, sync, and shared space tests pass without a paid plan. The page separates model provider charges from Vapor.",
     "fingerprint": "42b1a80e59360a25e4512dcea8e3c78d0110db183993904aa6d97148c4b20e44"
   },
+  "site.local-connections": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Vapor 0.8.17 rejected the command. Compared 322a06cf with the help, guide, picker, and storage paths. Disposable terminals saved all nine sources, including Codex with work, gpt-5, Work, WORK_API_KEY, and y. Blank and interrupted confirmations left settings unchanged. Duplicate names and malformed variables failed. The folder preview matched inherited rules and unbinding. Agent JSON hid private paths. Stand-ins exercised explicit and bound starts, all three clients, and a blocked mismatch. No live provider was used. Flag examples passed in Bash and zsh. Chromium at 320 and 1280 pixels confirmed search, links, and separate Copy buttons. Markdown, agent indexes, and the installed skill match.",
+    "fingerprint": "532c1ac1c5b2b00ee9c888310e7383de4ada6980ce0343f6a3b8526b7895eb0c"
+  },
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-27",

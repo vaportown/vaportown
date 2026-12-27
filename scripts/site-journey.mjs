@@ -415,6 +415,8 @@ const journeys = {
     for (const [term, id] of [
       ["iPhone", "remote"], ["GitHub checks", "checks"], ["vapor land", "checks"],
       ["Ctrl+O", "session-layout"], ["vapor layout", "session-layout"],
+      ["API key", "connections"], ["vapor connections here", "connections"],
+      ["vapor connections bind", "connection-folders"], ["vapor connections here --json", "agents"],
       ["usage limit", "limits"], ["vapor msg", "agents"], ["--until-done", "mission-stop"],
       ["vapor monitor add", "monitors"], ["vapor mission create", "mission-wake"],
       ["--judge", "mission-wake"], ["--notify-only", "mission-wake"], ["--for", "mission-stop"],
