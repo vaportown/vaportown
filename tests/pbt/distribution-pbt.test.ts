@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
+import { retrySlot } from "../../apps/web/src/server/telemetry-routes.ts";
 import { artifactFor, distEvents, runDistStats, type DistCount } from "../../apps/web/src/server/dist-stats.ts";
 import { COMMANDS, FEATURES } from "../../apps/web/src/server/telemetry-events.ts";
 import { POSTHOG_BATCH_URL, sanitizeEvent } from "../../apps/web/src/server/telemetry-proxy.ts";
@@ -104,4 +105,14 @@ it("counts restart success only from the daemon running the target release", () 
     { from_version: "0.8.0-private" }, { from_version: "0.8.0+private" }, { method: null }, { stage: undefined }]) {
     assert.equal(check(change), null);
   }
+});
+
+it("repairs only the same UTC date after the primary attempt had time to finish", () => {
+  fc.assert(fc.property(fc.nat(50_000), fc.nat(86_399_999), (day, offset) => {
+    const at = day * 86_400_000 + offset;
+    const date = new Date(at).toISOString().slice(0, 10);
+    const due = Date.parse(date + "T04:37:00Z");
+    assert.equal(retrySlot(at), at < due ? null : Date.parse(date + "T04:17:00Z"));
+  }));
+  for (const at of [NaN, Infinity, -1, 0.5, Number.MAX_SAFE_INTEGER]) assert.equal(retrySlot(at), null);
 });

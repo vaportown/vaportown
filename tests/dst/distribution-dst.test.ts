@@ -88,3 +88,52 @@ it("replays the same day after losing a page, a batch acknowledgement, or the su
     assert.equal(received.size, retry.sent);
   }
 });
+
+it("repairs a missed or interrupted daily snapshot without replaying a complete day", async t => {
+  const { createSqliteD1Shim } = await import("../support/relay-runtime.ts");
+  const { readFileSync } = await import("node:fs");
+  const { runScheduled } = await import("../../apps/web/src/server/telemetry-routes.ts");
+  const { db, d1 } = createSqliteD1Shim();
+  t.after(() => db.close());
+  db.exec(readFileSync("packages/db/migrations/0011_distribution_health.sql", "utf8"));
+  const minute = 60_000;
+  const ids: string[][] = [];
+  const reports: string[] = [];
+  let fail = true;
+  const __telemetryFetch = async (url: string, init?: RequestInit) => {
+    if (url === POSTHOG_BATCH_URL) {
+      const batch: SanitizedEvent[] = JSON.parse(String(init?.body)).batch;
+      if (batch[0]!.event === "dist_collection") {
+        reports.push(batch[0]!.timestamp!);
+        if (fail) throw new Error("lost acknowledgment");
+      } else ids.push(batch.map(e => e.uuid!));
+      return new Response(null, { status: 200 });
+    }
+    if (url.startsWith("https://api.github.com/")) return Response.json([release(1)]);
+    if (url.endsWith("/vapor-music")) return Response.json({ downloads: 2 });
+    return new Response(null, { status: 404 });
+  };
+  const tick = (offset: number, extra = {}) => runScheduled(
+    { cron: "7,37 * * * *", scheduledTime: scheduled + offset * minute },
+    { ...env, DB: d1, __telemetryFetch, ...extra },
+  );
+  await tick(-10);
+  await tick(20, { TELEMETRY_ENABLED: "off" });
+  await tick(20, { DB: undefined });
+  assert.deepEqual(ids, []);
+  await assert.rejects(tick(20), /Distribution collection failed/);
+  assert.equal(ids.length, 6);
+  fail = false;
+  await tick(50);
+  assert.deepEqual(ids.slice(6), ids.slice(0, 6));
+  assert.deepEqual(reports, [20, 50].map(offset => new Date(scheduled + offset * minute).toISOString()));
+  assert.equal(db.prepare("SELECT scheduled_ms FROM distribution_health").get()?.scheduled_ms, scheduled);
+  await tick(80);
+  await tick(1440 - 10);
+  assert.equal(ids.length, 12);
+  await tick(1440 + 20);
+  assert.equal(ids.length, 18);
+  assert.notDeepEqual(ids.slice(12), ids.slice(0, 6));
+  await tick(110);
+  assert.equal(ids.length, 18);
+});
