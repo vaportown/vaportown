@@ -292,6 +292,20 @@ const journeys = {
   },
 
   // [ui.terminal.responsive] Reuse the compact and wide captures of the same step.
+  async "loads only the visible terminal graphics on a direct visit to Usage"() {
+    for (const [width, columns, colorScheme] of [[390, 40, "light"], [1440, 100, "dark"]]) {
+      const page = await open("/#usage", { viewport: { width, height: 900 }, colorScheme, isMobile: width === 390 });
+      const screen = page.locator("#usage .screen:visible");
+      assert.ok((await screen.textContent()).includes("tok/hr"));
+      const files = await page.evaluate(() => performance.getEntriesByType("resource")
+        .map(item => new URL(item.name).pathname).filter(file => file.startsWith("/terminal/")));
+      const picture = (view, n) => `/terminal/${view}-${n}-${colorScheme}.webp`;
+      const expected = [picture("usage", columns), picture("request", 40), picture("request", 100)];
+      assert.deepEqual(files.filter(file => file !== picture("prompt", columns)).sort(), expected.sort());
+    }
+  },
+
+  // [ui.terminal.responsive] Reuse the compact and wide captures of the same step.
   async "moves the Mac tour between a window and the menu bar without changing the task"() {
     const page = await open("/#prompt", {
       viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, reducedMotion: "no-preference",

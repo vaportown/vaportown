@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vapor
-          ref: 3e5470ebfbf1f95fc924dc9938f6ca7a1ab722d3 # v0.8.7
+          ref: e5a2c8ba2750353728be3ccd957f3e3dfa6761da # Vapor PR 883, Kitty pictures in the terminal tour
           path: renderer
           persist-credentials: false
       - run: cargo build --locked -p vapor-home --example look
