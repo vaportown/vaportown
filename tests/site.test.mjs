@@ -7,13 +7,14 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
+import sharp from 'sharp';
 import { SaxesParser } from 'saxes';
 import { parseHostedBoards, previewField } from '../packages/contracts/src/hosted-field.ts';
 import { sampleBoard } from '../apps/site/figures/field-board.mjs';
 import { macDownload } from '../apps/site/mac-release.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
-import { cells, file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
+import { cells, file as capture, height, layer, overlay, pictured, themes, views, widths } from '../apps/site/terminal/capture.mjs';
 import { build, plain, words } from '../apps/site/build.mjs';
 import { layout, SITE } from '../apps/site/layout.mjs';
 
@@ -239,7 +240,24 @@ test('a first visit loads less than 200 kB, all of it from this site', async () 
     const loads = [...made.matchAll(/<(?:script|img|iframe|video|audio|source)\b[^>]*\bsrc="([^"]+)"|<link\b(?![^>]*"canonical")[^>]*\bhref="([^"]+)"|url\(([^)]+)\)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
     const all = [...new Set([...loads, ...fonts])];
     assert.deepEqual(all.filter((to) => !/^\/(?!\/)/.test(to)), [], `${path} loads something from another host`);
-    const total = Buffer.byteLength(made) + (await Promise.all(all.map(size))).reduce((a, b) => a + b);
+    // CSS loads one width and theme for the tour and both widths of the
+    // request on the paired devices. A deep link can also load the default
+    // frame first. Charge the largest such visit, including every other URL.
+    const files = new Map(await Promise.all(all.map(async url => [url, await size(url)])));
+    const first = new Set();
+    if (path === '/') {
+      for (const theme of themes) for (const width of widths) for (const view of pictured) {
+        const pictures = new Set([
+          ...widths.map(n => overlay('request', n, theme)),
+          overlay('prompt', width, theme), overlay(view, width, theme),
+        ]);
+        first.add([...pictures].reduce((sum, url) => sum + files.get(url), 0));
+      }
+      for (const theme of themes) for (const width of widths) for (const view of pictured) {
+        files.delete(overlay(view, width, theme));
+      }
+    }
+    const total = Buffer.byteLength(made) + Math.max(0, ...first) + [...files.values()].reduce((a, b) => a + b, 0);
     assert.ok(total < 200_000, `${path} weighs ${total} bytes`);
   }
 });
@@ -259,8 +277,10 @@ test('text has a contrast of 4.5 to 1 or more, in light and dark', () => {
     }
   }
   // Words on a capture of the screen. A color that draws only marks or bars may be fainter.
-  const rules = home.match(/\.t\d+\{[^}]+\}/g) ?? [];
-  const worded = new Set([...home.matchAll(/<i class=(t\d+)>([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
+  // Include the most common run, which has no class in the built HTML.
+  const marked = home.replace('.screen i:not([class]){', '.t999{').replaceAll('<i>', '<i class=t999>');
+  const rules = marked.match(/\.t\d+\{[^}]+\}/g) ?? [];
+  const worded = new Set([...marked.matchAll(/<i class=(t\d+)>([^<]*)/g)].filter(([, , said]) => /[\p{L}\p{N}]/u.test(said)).map(([, name]) => name));
   assert.ok(worded.size > 0);
   for (const [, name, rule] of ['.t{}', ...rules].map((one) => /\.(t\d*)\{(.*)\}/.exec(one))) {
     if (name !== 't' && !worded.has(name)) continue;
@@ -571,7 +591,6 @@ test('both sizes of every story screen match their own light and dark captures, 
     assert.deepEqual(screens.map(screen => attr(screen, 'class')), ['screen small', 'screen'], name);
     for (const [i, width] of widths.entries()) {
       const shown = rows(contents(screens[i]), width);
-      assert.equal(elements(screens[i], 'span').length, height, name);
       assert.equal(shown.length, height, name);
       for (const theme of themes) {
         const path = capture(name, width, theme);
@@ -747,10 +766,13 @@ test('each product guide publishes its setup request as copyable text and as Mar
 test('Grid separates the portable queue and named checks from Mac source transfer', async () => {
   const product = await file('grid.md');
   const guide = await file('docs/grid.md');
-  const install = 'uv tool install --python 3.13 https://github.com/vaportown/vapor-grid/archive/refs/heads/main.zip';
+  const install = 'https://github.com/vaportown/vapor-grid/releases/latest/download/';
   for (const page of [product, contents(elements(parse(html.get('/grid')), 'main')[0])]) {
     assert.ok(page.includes('macOS, Linux, and Windows'));
-    assert.ok(page.includes(install));
+    assert.ok(page.includes(`curl -fsSL ${install}install.sh | sh\nexport PATH="$PATH:$HOME/.local/bin"\nvapor-grid hosts`));
+    assert.ok(page.includes(install + 'install.ps1'));
+    assert.ok(!page.includes('uv tool install'));
+    assert.ok(page.includes('vapor-grid check --remote web'));
     assert.ok(page.includes('vapor-grid run --lane web -- npm test'));
     assert.ok(page.includes('vapor-grid check web'));
   }
@@ -760,12 +782,25 @@ test('Grid separates the portable queue and named checks from Mac source transfe
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html.get('/grid'))[1]);
   const app = data['@graph'].find(entry => entry['@type'] === 'SoftwareApplication');
   assert.deepEqual(app.operatingSystem, 'macOS, Linux, Windows');
-  const config = JSON.parse(/```json\n([\s\S]+?)\n```/.exec(guide)[1]);
-  assert.deepEqual(config.web.command, ['npm', 'test']);
-  assert.ok(guide.includes('vapor-grid check web'));
+  const powershell = elements(parse(html.get('/grid')), 'pre').find(block =>
+    elements(block, 'code').some(node => attr(node, 'class') === 'language-powershell'));
+  assert.ok(powershell);
+  assert.equal(contents(elements(powershell, 'button')[0]), 'Copy');
+  assert.equal(contents(elements(powershell, 'code')[0]), `Invoke-RestMethod ${install}install.ps1 | Invoke-Expression\nvapor-grid hosts`);
+  assert.ok(product.includes('/docs/grid#host'));
+  let last = -1;
+  for (const step of [
+    'vapor-grid save web -- npm test', 'vapor-grid check web', 'ssh -o BatchMode=yes builder hostname',
+    'vapor-grid setup builder', 'vapor-grid allow web --mem 1 -- npm test',
+    'vapor-grid connect builder web -- npm test', 'vapor-grid check --remote web',
+  ]) {
+    const next = guide.indexOf(step);
+    assert.ok(next > last, step);
+    last = next;
+  }
   assert.ok(guide.includes('same commit'));
-  assert.ok(guide.includes('"accept": true'));
-  assert.ok(guide.includes('"host": "builder"'));
+  assert.ok(guide.includes('No command ran.'));
+  assert.ok(guide.includes('Stop on an unknown host key'));
   assert.ok(guide.includes('vapor-grid files cargo'));
   assert.ok(guide.includes('between Macs'));
   assert.ok((await file('docs.md')).includes('/docs/grid#checks'));
@@ -801,7 +836,7 @@ test('product pages put the Vapor path and a copyable setup request before stand
     if (path === '/grid') {
       assert.ok(prompt.includes('brew install vaportown/tap/vapor-grid'));
       assert.ok(prompt.includes('vapor-grid hosts'));
-      assert.doesNotMatch(md, /git clone|ln -s|export PATH/);
+      assert.doesNotMatch(md, /git clone|ln -s|\.(?:bashrc|zshrc|profile)\b/);
     }
   }
 });
@@ -854,5 +889,41 @@ test('session and mission handoffs lead to the released work commands in each ed
     assert.ok(copy.includes('vapor work share ID'));
     assert.ok(copy.includes('Remove unselected records'));
     assert.ok(copy.includes('Download saved board'));
+  }
+});
+
+// [ui.terminal.responsive] [usage.line] The grid and its pictures come from one frame.
+test('the tour keeps Kitty graphics over selectable terminal text at both widths', async () => {
+  for (const step of steps) {
+    const view = attr(step, 'id');
+    for (const [i, screen] of elements(step, 'pre').entries()) {
+      const text = contents(screen);
+      assert.doesNotMatch(text, /^ +[a-z]{3} ━{2}|\b(Cdx|Cld|Agy)\b/m);
+      for (const theme of themes) {
+        const path = overlay(view, widths[i], theme);
+        assert.ok(home.includes(path), path);
+        const svg = await readFile(layer(view, widths[i], theme), 'utf8');
+        const { data, info } = await sharp(join(out, path)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        assert.deepEqual([info.width, info.height], [widths[i] * 16, height * 34]);
+        if (view === 'usage') {
+          // The depletion line must survive palette compression, even next to the neutral grid.
+          let red = 0;
+          for (let j = 0; j < data.length; j += 4) {
+            if (data[j] > 2 * data[j + 1] && data[j + 3] > 200) red++;
+          }
+          assert.ok(red > 10, path);
+        }
+        assert.ok(svg.includes('data:image/png;base64,'), path);
+        assert.doesNotMatch(svg, /<text|<script/);
+      }
+    }
+  }
+  const usage = steps.find(step => attr(step, 'id') === 'usage');
+  for (const screen of elements(usage, 'pre')) {
+    const words = contents(screen);
+    assert.match(words, /Depleted/);
+    assert.match(words, /tok\/hr/);
+    assert.match(words, /tok\/wk/);
+    assert.doesNotMatch(words, /[⠁-⣿]{3}/);
   }
 });

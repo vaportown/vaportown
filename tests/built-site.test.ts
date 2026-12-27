@@ -271,6 +271,9 @@ it("routes Field purchases through the account and leaves legacy checkout closed
   assert.equal(helper.status, 200);
   assert.equal(await helper.text(), readFileSync("apps/site/public/field-transfer.py", "utf8"));
   for (const path of ["/", "/docs", "/docs/mac-app", "/browser", "/account", "/privacy"]) {
-    assert.doesNotMatch(await (await ask(path)).text(), /checkout|Vapor Pro|\$\d+ ?(\/|a|per) ?(month|year)/i, path);
+    // The terminal sample mentions a Git checkout in a test result.
+    const html = await (await ask(path)).text();
+    const copy = path === "/" ? html.replaceAll("Tests pass on a fresh checkout.", "") : html;
+    assert.doesNotMatch(copy, /checkout|Vapor Pro|\$\d+ ?(\/|a|per) ?(month|year)/i, path);
   }
 });

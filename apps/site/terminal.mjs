@@ -2,7 +2,6 @@
 // color codes, as `cat` shows them. Colors become classes, and the text stays text.
 // Renew both themes together with terminal/capture.mjs.
 import { escape } from './layout.mjs';
-import { cells } from './terminal/capture.mjs';
 
 /** The terminal's own colors, light and dark. The `.screen` rule in styles.css has the same ones. */
 const INK = ['#1c1c1e', '#e6e6e6'], PAPER = ['#ffffff', '#141414'];
@@ -27,19 +26,14 @@ function* runs(capture, theme) {
   }
 }
 
-// One node per row, with real line breaks for Find and copy. A color run can span
-// several lines, so split it before adding markup. Only letters in the captured
-// prompt get a typing effect. Its following cell is Vapor’s own cursor.
+// Preserve the line breaks for Find and copy. A color run can span several
+// rows, so split it before adding markup.
 export function terminals(screens) {
   const names = new Map();
-  const html = screens.map(({ captures, focus, prompt }) => {
+  const html = screens.map(({ captures }) => {
     const [light, dark] = captures.map((capture, theme) => [...runs(capture, theme)]);
     if (light.length !== dark.length) throw new Error('Different numbers of runs between themes');
-    // In the 100-column view, the preview starts after 54 cells and a two-cell gap.
-    // Count cells before escaping any characters or inserting the color spans.
-    const split = focus.some(([, , pane]) => pane) ? 56 : Infinity;
-    const lines = [['', '']];
-    let column = 0;
+    const lines = [''];
     light.forEach(({ text, ink, paper, bold }, i) => {
       if (text !== dark[i].text || bold !== dark[i].bold) throw new Error('Different text or weight between themes');
       const rules = [];
@@ -51,35 +45,24 @@ export function terminals(screens) {
       }
       const css = rules.join(';');
       if (css && !names.has(css)) names.set(css, `t${names.size}`);
-      // Keep a span per row. The shorter tag saves six bytes per color run across both widths.
       const paint = part => css && part ? `<i class=${names.get(css)}>${escape(part)}</i>` : escape(part);
       text.split('\n').forEach((chunk, line) => {
-        if (line) {
-          lines.push(['', '']);
-          column = 0;
-        }
-        if (!chunk) return;
-        const cut = Math.max(0, split - column);
-        const letters = cells(chunk);
-        lines.at(-1)[0] += paint(letters.slice(0, cut).join(''));
-        lines.at(-1)[1] += paint(letters.slice(cut).join(''));
-        column += letters.length;
+        if (line) lines.push('');
+        lines[lines.length - 1] += paint(chunk);
       });
     });
-    if (!lines.at(-1).join('')) lines.pop();
-    if (prompt) {
-      const phrase = escape(prompt);
-      if (!lines[1][0].includes(phrase)) throw new Error('Missing prompt on the second row');
-      lines[1][0] = lines[1][0].replace(phrase, `<span class="entry">${phrase}</span>`);
-    }
-    return lines.map(([left, right], i) => {
-      function highlight(part, side) {
-        const lit = focus.some(([first, last, pane]) => i + 1 >= first && i + 1 <= last && (!pane || pane === side));
-        return lit && part ? `<span class="lit">${part}</span>` : part;
-      }
-      right = right.trimEnd();
-      return `<span>${highlight(right ? left : left.trimEnd(), 'left')}${highlight(right, 'right')}</span>`;
-    }).join('\n');
+    if (!lines.at(-1)) lines.pop();
+    return lines.map(line => line.trimEnd()).join('\n');
   });
-  return { html, css: [...names].map(([css, name]) => `.${name}{${css}}`).join('') };
+  // Omit hundreds of copies of the most frequent class on the first visit.
+  const counts = new Map();
+  for (const frame of html) for (const [, name] of frame.matchAll(/<i class=(t\d+)>/g)) {
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  const common = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const selector = name => name === common ? '.screen i:not([class])' : '.' + name;
+  return {
+    html: html.map(frame => frame.replaceAll(`<i class=${common}>`, '<i>')),
+    css: [...names].map(([css, name]) => `${selector(name)}{${css}}`).join(''),
+  };
 }

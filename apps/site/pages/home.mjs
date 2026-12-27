@@ -9,39 +9,35 @@ import { devices, deviceStyles } from '../figures/devices.mjs';
 import { macControls, macStyles, macWindow } from '../figures/mac.mjs';
 
 import { terminals } from '../terminal.mjs';
-import { file, examplePrompt, widths, themes } from '../terminal/capture.mjs';
+import { file, widths, themes, height, overlay } from '../terminal/capture.mjs';
 
 // The clock belongs to the example day. Everything inside the terminal comes from Vapor.
-// Focus ranges count rows from one, first for the phone and then for the wide
-// terminal. On wide screens the preview can show a different part of the work.
 const story = [
-  { view: 'prompt', prior: 'models', link: 'Start', focus: [[[1, 2]], [[1, 2, 'left']]],
+  { view: 'prompt', prior: 'models', link: 'Start',
     time: '9:02', title: 'Give Claude the upload test', // [prompt.models] [prompt.start]
     caption: 'Choose the folder, <a href="/docs#choose-the-model-effort-and-folder">model, and effort</a>. Press Enter to start.',
     alt: '“Fix the flaky upload test” is ready to send to Opus 5.6 at max effort.' },
-  { view: 'request', link: 'Answer', focus: [[[3, 8]], [[3, 7, 'left'], [5, 10, 'right']]],
+  { view: 'request', link: 'Answer',
     time: '9:05', title: 'Four requests need you', // [queue.first] [queue.answer-once]
     caption: '<a href="/docs#answers">Review the dry run</a> before you allow it.',
     alt: 'Codex requests a dry run of the key rotation script. The choices are Allow once, Reject, Later, and Open.' },
-  { view: 'chapters', prior: 'sessions', link: 'Find', focus: [[[4, 10], [26, 26]], [[4, 8, 'left'], [9, 15, 'right'], [26, 26]]],
+  { view: 'chapters', prior: 'sessions', link: 'Find',
     time: '10:31', title: 'Find the race condition', // [sessions.chapters] [sessions.search]
     caption: 'Search <a href="/docs#sessions">chapters</a> for “upload” to find the early retry. <a href="/field">Share decisions</a> with the next agent in Vapor Field.',
     alt: 'Four chapters trace the upload bug from setting up the branch to fixing the race.' },
-  { view: 'usage', link: 'Usage', focus: [[[10, 13], [21, 24]], [[1, 11, 'right'], [12, 19, 'left']]],
+  { view: 'usage', link: 'Usage',
     time: '11:20', title: 'Check your weekly limit', // [usage.line] [usage.login]
     caption: 'Claude B may run out Friday, before Monday’s <a href="/docs#usage">reset</a>. <a href="/trail">See past usage</a> in Vapor Trail.',
     alt: 'Claude B has 43% left for the week and 62% left for the five-hour limit.' },
-  { view: 'mission', link: 'Missions', focus: [[[3, 10], [16, 20]], [[10, 12, 'left'], [7, 13, 'right'], [20, 20, 'right']]],
+  { view: 'mission', link: 'Missions',
     time: '13:40', title: 'Keep the tests green', // [prompt.names] [missions.list] [missions.recover]
     caption: 'Add <a href="/docs#missions"><code>@mission</code></a> to your prompt. A manager starts agents and checks their work. Pause the mission or <a href="/docs#mission-limit">set a fuel limit</a>. You can also <a href="/docs#mission-checks">require a Vapor Field check</a>.',
     alt: 'The mission to keep the test suite green lists two screen tests. The next check is in 20 minutes.' },
 
 ];
 
-const frames = terminals(story.flatMap(({ view, focus }) => widths.map((width, i) => ({
+const frames = terminals(story.flatMap(({ view }) => widths.map((width) => ({
   captures: themes.map(theme => readFileSync(file(view, width, theme), 'utf8')),
-  focus: focus[i],
-  prompt: view === 'prompt' && examplePrompt,
 }))));
 
 const screens = story.map((_, index) => frames.html.slice(index * widths.length, (index + 1) * widths.length));
@@ -114,8 +110,6 @@ const download = `<div class="mac-install">
 </div>`;
 
 const styles = `
-.brand, nav a { min-height: 44px; }
-nav a { display: grid; place-items: center; min-width: 44px; }
 .open { margin-top: -76px; padding: 104px 0 30px; }
 .open h1 { font-size: clamp(30px, 4.6cqi, 60px); line-height: 1.06; margin-bottom: 14px; max-width: 21ch; }
 .open h1::after { content: ''; display: inline-block; margin-left: .18em; width: .46em; height: .8em; vertical-align: -.08em; background: var(--mark); }
@@ -156,8 +150,19 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 .caption p, .limits p, .context p { margin-top: 10px; color: var(--soft); }
 .caption p { max-width: 36ch; }
 .page :is(.caption, .context, .limits) a { color: var(--ink); }
+/* The pictures and selectable text share the same cell coordinates, including in the menu. */
+.screen { position: relative; }
+.screen::before { content: ''; position: absolute; pointer-events: none; width: 100ch; height: ${height}lh; background-size: 100% 100%; }
+.screen.small::before, #iphone .screen::before { width: 40ch; }
+${themes.map(theme => {
+  const rules = story.flatMap(({ view }) => widths.map((width, i) => {
+    const device = view === 'request' ? `,#${i ? 'mac' : 'iphone'} .screen::before` : '';
+    const selector = `#${view} .screen${i ? ':not(.small)' : '.small'}::before` + device;
+    return `${selector}{background-image:url(${overlay(view, width, theme)})}`;
+  })).join('\n');
+  return theme === 'light' ? rules : `@media(prefers-color-scheme:dark){${rules}}`;
+}).join('\n')}
 .screen i { font-style: normal; }
-.screen .entry { display: inline-block; vertical-align: top; height: 1lh; }
 .context { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-block: 16px; border-block: 1px solid var(--line); margin-bottom: 22px; }
 .context p { margin: 0; }
 .context summary { cursor: pointer; font: 15px/1.6 var(--mono); }
@@ -225,17 +230,6 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
   .get code::before { content: none; }
 }
 @media (max-width: 760px) { .open { padding: 86px 0 12px; } }
-@media (max-width: 389px) {
-  .head { width: calc(100% - 24px); }
-  .head nav > a:last-child { padding-inline: 8px; }
-}
-@media (max-width: 359px) {
-  .brand { min-width: 44px; justify-content: center; }
-  .brand span { display: none; }
-}
-@media (max-width: 339px) {
-  .foot nav { column-gap: 12px; }
-}
 .tool-list { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
 .tool-list div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
 .tool-list div a { color: var(--soft); text-decoration: none; line-height: 1.45; }
