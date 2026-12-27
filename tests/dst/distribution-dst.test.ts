@@ -80,7 +80,7 @@ it("replays the same day after losing a page, a batch acknowledgement, or the su
     interrupted = false;
     const retry = await runDistStats(env, deps, scheduled);
     assert.equal(retry.ok, true, fault);
-    assert.equal(retry.sent, 106);
+    assert.equal(retry.sent, 108);
     for (const [i, recovered] of batches.at(-1)!.entries()) {
       const original = firstSummary[i]!;
       assert.equal(recovered.uuid === original.uuid, recovered.properties.status === original.properties.status);
@@ -122,20 +122,21 @@ it("repairs a missed or interrupted daily snapshot without replaying a complete 
   await tick(20, { DB: undefined });
   assert.deepEqual(ids, []);
   await assert.rejects(tick(20), /Distribution collection failed/);
-  assert.equal(ids.length, 6);
+  const perAttempt = 8; // Seven GitHub repositories and one published package in this fixture.
+  assert.equal(ids.length, perAttempt);
   fail = false;
   await tick(50);
-  assert.deepEqual(ids.slice(6), ids.slice(0, 6));
+  assert.deepEqual(ids.slice(perAttempt), ids.slice(0, perAttempt));
   assert.deepEqual(reports, [20, 50].map(offset => new Date(scheduled + offset * minute).toISOString()));
   assert.equal(db.prepare("SELECT scheduled_ms FROM distribution_health").get()?.scheduled_ms, scheduled);
   await tick(80);
   await tick(1440 - 10);
-  assert.equal(ids.length, 12);
+  assert.equal(ids.length, 2 * perAttempt);
   await tick(1440 + 20);
-  assert.equal(ids.length, 18);
-  assert.notDeepEqual(ids.slice(12), ids.slice(0, 6));
+  assert.equal(ids.length, 3 * perAttempt);
+  assert.notDeepEqual(ids.slice(2 * perAttempt), ids.slice(0, perAttempt));
   await tick(110);
-  assert.equal(ids.length, 18);
+  assert.equal(ids.length, 3 * perAttempt);
 });
 
 it("preserves yesterday's daily totals on failure and keeps the current day out of retries", async t => {

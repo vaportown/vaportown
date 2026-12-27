@@ -19,7 +19,8 @@ export const DIST_USER_AGENT = "vapor.town github.com/vaportown/vaportown";
 
 /** Add a package by adding a row. */
 export const DIST_SOURCES = {
-  github: ["vaportown/vapor", "vaportown/vapor-mac", "vaportown/vapor-browser", "vaportown/vapor-trail", "vaportown/vapor-grid"],
+  github: ["vaportown/vapor", "vaportown/vapor-mac", "vaportown/vapor-browser", "vaportown/vapor-trail",
+    "vaportown/vapor-grid", "vaportown/vapor-music", "vaportown/vapor-ui"],
   npm: ["vapor-music", "vapor-diagrams"],
   pypi: ["vapor-trail"],
 } as const;
@@ -147,6 +148,11 @@ async function registryCounts(deps: DistDeps, source: "npm" | "pypi", name: stri
 export function artifactFor(c: DistCount): string {
   if (c.source !== "github") return "package";
   const name = c.asset ?? "";
+  if (c.package === "vapor-music") {
+    return /^(Vapor-Music-.+\.(dmg|zip|tar\.gz)|vapor-music-.+\.tgz)$/.test(name) ? "music" : "other";
+  }
+  if (c.package === "vapor-ui") return /^vapor-ui-v.+\.tar\.gz$/.test(name) ? "ui" : "other";
+  if (c.package === "vapor-grid" && /^install\.(sh|ps1)$/.test(name)) return "grid_script";
   if (/^vapor-field-v.+\.tar\.gz$/.test(name)) return "field";
   if (/^vapor-v.+\.tar\.gz$/.test(name)) return "cli";
   if (/^Vapor-.+\.(dmg|zip)$/.test(name)) return c.package === "vapor" ? "desktop" : "mac";

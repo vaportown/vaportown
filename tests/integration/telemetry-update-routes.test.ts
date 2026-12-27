@@ -413,9 +413,9 @@ describe("daily distribution counts", () => {
     const env: WorkerEnv = { POSTHOG_TOKEN: TOKEN, __telemetryFetch: fetchImpl };
     const at = Date.parse("2026-12-09T04:17:00Z");
     await worker.scheduled({ cron: DIST_STATS_CRON, scheduledTime: at }, env);
-    assert.equal(sent.length, 8);
+    assert.equal(sent.length, 10);
     const events = sent.slice(0, -1).flatMap(s => s.batch);
-    assert.equal(sent.at(-1)!.batch.length, 8);
+    assert.equal(sent.at(-1)!.batch.length, 10);
     for (const e of sent.at(-1)!.batch) {
       assert.equal(e.event, "dist_collection");
       assert.equal(e.properties.$process_person_profile, false);
@@ -426,7 +426,7 @@ describe("daily distribution counts", () => {
       events.map((e) => [e.distinct_id, e.properties.package, e.properties.version, e.properties.asset, e.properties.count, e.properties.window]),
       [
         ["dist:github:vapor", "vapor", "v0.7.9", "vapor-v0.7.9-aarch64-apple-darwin.tar.gz", 42, "cumulative"],
-        ...["vapor-mac", "vapor-browser", "vapor-trail", "vapor-grid"].map(name =>
+        ...["vapor-mac", "vapor-browser", "vapor-trail", "vapor-grid", "vapor-music", "vapor-ui"].map(name =>
           ["dist:github:" + name, name, "v1.0.0", "vapor-release.json", 3, "cumulative"]),
         ["dist:npm:vapor-music", "vapor-music", null, null, 35, "last_day"],
         ["dist:pypi:vapor-trail", "vapor-trail", null, null, 7, "last_day"],
@@ -438,7 +438,7 @@ describe("daily distribution counts", () => {
     }
     // A rerun on the same day repeats the same uuids.
     await worker.scheduled({ cron: DIST_STATS_CRON, scheduledTime: at + 3_600_000 }, env);
-    assert.deepEqual(sent.slice(8, -1).flatMap(s => s.batch.map(e => e.uuid)), events.map(e => e.uuid));
+    assert.deepEqual(sent.slice(10, -1).flatMap(s => s.batch.map(e => e.uuid)), events.map(e => e.uuid));
   });
 
   it("does nothing without a token, under the kill switch, or for another cron", async () => {

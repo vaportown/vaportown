@@ -44,7 +44,7 @@ it("distinguishes complete, missing, and corrupt counts", async () => {
       },
     }, 0);
     assert.equal(result.ok, valid);
-    assert.equal(result.sent, valid ? 8 : 0);
+    assert.equal(result.sent, valid ? 10 : 0);
     for (const source of result.sources) assert.equal(source.status, valid ? "ok" : "invalid");
   }), { numRuns: 35 });
 });
@@ -59,6 +59,21 @@ it("keeps support files outside the installer categories", () => {
   ] as const) {
     assert.equal(artifactFor({ ...asset, asset: name }), kind);
     assert.equal(artifactFor({ ...asset, asset: name + ".sig" }), "other");
+  }
+});
+
+it("separates Music releases, UI archives and Grid installer requests from Mac app downloads", () => {
+  for (const [pkg, name, kind] of [
+    ["vapor-grid", "install.ps1", "grid_script"], ["vapor-grid", "install.sh", "grid_script"],
+    ["vapor-music", "Vapor-Music-darwin-arm64.dmg", "music"], ["vapor-music", "Vapor-Music-darwin-arm64.zip", "music"],
+    ["vapor-music", "Vapor-Music-linux-x64.tar.gz", "music"], ["vapor-music", "vapor-music-2.17.0.tgz", "music"],
+    ["vapor-ui", "vapor-ui-v0.1.15.tar.gz", "ui"], ["vapor-mac", "Vapor-0.14.116-macos.zip", "mac"],
+  ] as const) {
+    const classify = (name: string) => artifactFor({ ...asset, package: pkg, asset: name });
+    assert.equal(classify(name), kind);
+    for (const extra of [name + ".sig", "SHA256SUMS", "SHA256SUMS.txt", "other.zip"]) {
+      assert.equal(classify(extra), "other");
+    }
   }
 });
 
