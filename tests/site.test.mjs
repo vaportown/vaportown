@@ -8,6 +8,8 @@ import { after, test } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
 import { SaxesParser } from 'saxes';
+import { parseHostedBoards, previewField } from '../packages/contracts/src/hosted-field.ts';
+import { sampleBoard } from '../apps/site/figures/field-board.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
 import { cells, file as capture, height, themes, views, widths } from '../apps/site/terminal/capture.mjs';
@@ -117,6 +119,35 @@ test('Field links the standalone archives and checksums for one release in HTML 
     assert.ok(text.includes('vapor-field --version'));
     assert.ok(text.includes('vapor field find --file src/upload.rs'));
   }
+});
+
+test('the public sample fits Hosted Field and the static download matches the reader', async () => {
+  const board = sampleBoard();
+  assert.deepEqual(parseHostedBoards([board]), [board]);
+  const sample = JSON.parse(await file('field-sample.json'));
+  assert.deepEqual(previewField(sample), { entries: board.entries, more: false, skipped: 0 });
+  for (const path of ['/pricing', '/field']) {
+    const figures = elements(parse(html.get(path)), 'figure');
+    const example = figures.find(figure => attr(figure, 'id') === 'field-sample');
+    assert.equal(elements(example, 'li').length, board.entries.length);
+    for (const entry of board.entries) {
+      assert.ok(contents(example).includes(entry.text));
+      assert.ok(elements(example, 'a').some(link => attr(link, 'href') === entry.source));
+    }
+    assert.equal(elements(example, 'script').map(node => attr(node, 'src')).join(), '/field-browser.js');
+  }
+});
+
+test('the Field guide connects the example, its counterexample, and alternatives in both formats', async () => {
+  for (const path of ['field', 'docs/field']) {
+    for (const rendered of [html.get('/' + path), await file(path + '.md')]) {
+      for (const link of ['stop_tests.rs#L582-L622', 'https://adr.github.io/', 'https://github.com/tobi/qmd', 'https://supermemory.ai/coding-agents/']) {
+        assert.ok(rendered.includes(link), path + ' ' + link);
+      }
+      assert.ok(rendered.includes('mission.stop'));
+    }
+  }
+  assert.match(await file('docs/field.md'), /stop_tests.rs#L245-L264/);
 });
 
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {

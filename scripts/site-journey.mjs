@@ -415,7 +415,9 @@ const journeys = {
       const page = await open("/pricing", { javaScriptEnabled });
       if (!javaScriptEnabled) {
         const sample = page.locator("#field-sample");
-        assert.equal(await sample.getByRole("listitem").count(), 6);
+        assert.equal(await sample.getByRole("listitem").count(), 14);
+        assert.match(await sample.getByRole("link").first().getAttribute("href"), /stop.rs#L358-L378$/);
+        assert.equal(await sample.getByText("Download board").getAttribute("href"), "/field-sample.json");
         assert.ok(await sample.getByRole("searchbox").isHidden());
       }
       await page.getByLabel("Name", { exact: true }).fill("Ada Example");
@@ -491,42 +493,65 @@ const journeys = {
         board = request.method() === "DELETE" ? undefined : { ...change, version: change.version + 1, updatedAtMs: 1798272000000 };
         return route.fulfill({ json: { ok: true, userId, board } });
       });
+      const questions = page.locator("#field-questions");
+      await questions.getByText("Where did my queued prompt go?").press("Enter");
+      const sample = page.locator("#field-sample");
+      await sample.getByRole("status").filter({ hasText: "2 of 14" }).waitFor();
+      assert.match(await sample.getByRole("listitem").last().innerText(), /quota renewed/);
+      await sample.locator(".hf-list:focus").waitFor();
+      await capture("example");
       await page.locator('main a[href="/pricing#hosted-field"]').first().click();
       const offer = page.locator('#field-price a[href="/account?plan=annual"]');
       await offer.filter({ hasText: "$70" }).waitFor();
       assert.match(await page.locator('#field-saving').innerText(), /\$17/);
       await capture("pricing");
       const example = page.locator("#field-sample");
-      if (width === 1280) {
-        await page.setViewportSize({ width: 760, height: 800 });
-        const inside = await example.locator(".panorama").evaluate(image => {
-          const frame = image.getBoundingClientRect();
-          const crop = image.querySelector(".crop-marks path:last-child").getBoundingClientRect();
-          return crop.width > 0 && crop.top > frame.top && crop.bottom < frame.bottom;
-        });
-        assert.ok(inside, "The tablet view shows the top and bottom crop handles.");
-        await page.setViewportSize({ width, height: 800 });
-      }
       const records = example.getByRole("listitem");
       const query = example.getByRole("searchbox");
-      const sampleTopic = name => example.getByRole("button", { name, exact: true });
+      const reset = example.getByRole("button", { name: "Reset filters" });
+      const filters = example.getByRole("button", { name: /Filters/ });
+      const menu = name => example.getByRole("combobox", { name });
+      const readDownload = async button => {
+        const [copy] = await Promise.all([page.waitForEvent("download"), button.click()]);
+        return JSON.parse(await readFile(await copy.path(), "utf8"));
+      };
+      await example.getByRole("button", { name: "Show more records" }).click();
+      assert.equal(await records.count(), 14);
+      await query.fill("MISSION.STOP");
       assert.equal(await records.count(), 2);
-      assert.match(await records.first().innerText(), /crop.undo/);
-      await sampleTopic("Location").click();
-      assert.match(await records.first().innerText(), /GPS/);
-      await sampleTopic("Upload").click();
-      assert.match(await records.first().innerText(), /upload.retry/);
-      await query.fill("retrying");
+      assert.match(await records.first().innerText(), /Wait for the manager/);
+      assert.equal(await records.first().locator("mark").innerText(), "mission.stop");
+      assert.equal(await example.getByRole("list").evaluate(list => list.scrollTop), 0);
+      if (width === 320) await filters.click();
+      await menu("Kind").selectOption("note");
       assert.equal(await records.count(), 1);
-      await query.fill("src/crop.ts");
-      assert.equal(await records.count(), 2);
-      await query.fill("export.privacy");
-      assert.equal(await records.count(), 2);
-      await query.fill("<no-such-file>");
-      await example.getByText(/No matches/).waitFor();
-      await sampleTopic("Reset").click();
-      assert.equal(await records.count(), 6);
+      assert.match(await records.first().innerText(), /failed release check/);
+      const source = await records.first().getByRole("link").getAttribute("href");
+      assert.match(source, /stop_tests.rs#L582-L622$/);
+      const saved = await readDownload(example.getByRole("button", { name: "Download board" }));
+      const one = await readDownload(records.first().getByRole("button", { name: "Download record" }));
+      assert.equal(saved.entries.length, 14);
+      assert.deepEqual(one, { entries: [saved.entries[1]], more: false });
+      assert.equal(one.entries[0].source, source);
+      await query.fill("");
+      await menu("File").selectOption(saved.entries[0].file);
+      await menu("Topic").selectOption("session.switch");
+      await example.getByText(/No matching records/).waitFor();
+      await reset.click();
       assert.equal(await query.inputValue(), "");
+      assert.equal(await menu("Kind").inputValue(), "");
+      await example.getByRole("button", { name: "Show more records" }).waitFor();
+      await query.fill("<no-such-file>");
+      await example.getByText(/No matching records/).waitFor();
+      await questions.getByText("Why did the mission wait?").click();
+      await example.getByRole("status").filter({ hasText: "2 of 14" }).waitFor();
+      assert.equal(await query.inputValue(), "");
+      assert.equal(await records.count(), 2);
+      if (width === 1280) {
+        await page.setViewportSize({ width: 760, height: 800 });
+        await capture("tablet");
+        await page.setViewportSize({ width, height: 800 });
+      }
       assert.deepEqual(writes, []);
       assert.deepEqual(quotes, []);
       await offer.click();
@@ -611,6 +636,7 @@ const journeys = {
       await button("Copy link to your boards").waitFor();
       assert.deepEqual(writes, [{ id: board.id, version: 0, name: "Uploader", entries: [decision, note] }]);
       await field.getByRole("searchbox").fill("LOCK");
+      if (await button("Filters").isVisible()) await button("Filters").click();
       await field.getByRole("combobox", { name: "File" }).selectOption(decision.file);
       await field.getByRole("combobox", { name: "Topic" }).selectOption(decision.topic);
       assert.equal(await field.getByRole("listitem").count(), 1);

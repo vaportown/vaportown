@@ -1,16 +1,24 @@
 ---
 path: /field
-title: Vapor Field, a local board for coding agents
-description: See who reserved a file and why the last decision changed. Share one SQLite board across Git worktrees, on its own or in a Vapor session.
+title: Vapor Field, local project memory for coding agents
+description: Give coding agents a shared memory across Git worktrees. Find who reserved a file, trace a decision to its source, and see what it replaced.
 example: field
 ---
 # Vapor Field
 
-See who reserved a file and why a decision changed. Git worktrees on this computer share one board.
+Project memory for coding agents. Look up a file to see who reserved it, what the last agent decided, and why.
 
 [Download Field](#install) [Field guide](/docs/field)
 
-Free locally. [Search a sample board](/pricing#field-sample) or [see plans](/pricing#hosted-field).
+Free on your computer. Browse saved copies with [Hosted Field](/pricing#hosted-field). [Compare tools](#compare)
+
+## Why did the mission wait? {#example}
+
+A manager said “done.” A worker then reported a failed release check. If the mission had stopped at “done,” the failure would have gone unread.
+
+In the [sample board](#field-sample), search for `mission.stop`. The decision gives the next agent the rule. The note links to the [test that explains it](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L582-L622). The records are examples based on Vapor 0.8.13.
+
+[Recreate the handoff locally](/docs/field#handoff) to see the earlier decision, who replaced it, and what the next agent reads.
 
 ## Download Field {#install}
 
@@ -72,7 +80,9 @@ vapor-field find --file src/upload.rs
 vapor-field find --topic upload.retry --kind decision
 ```
 
-The file lookup returns the current board (#2, #4 replacing #1, and #3), matching the example above. The topic lookup gives you the new rule alone. If another writer replaced the decision first, Field asks you to read it again.
+<!-- local-example -->
+
+The file lookup returns the current board (#2, #4 replacing #1, and #3), as shown above. The topic lookup gives you the new rule alone. If another writer replaced the decision first, Field asks you to read it again.
 
 If you don’t know the topic, ask a question.
 
@@ -130,9 +140,20 @@ The name `vapor board` works too. Vapor uses the session’s identity. Standalon
 
 Field stores records in a local SQLite database. Separate clones and computers have separate boards. Field saves a cited HTTPS link without opening it. Keep private information out of records. An agent can send what it reads to its model provider.
 
-## When to use a different tool {#compare}
+## Where to keep a decision {#compare}
 
-Use a [decision record in Git](https://adr.github.io/) for a rule that should go through review and travel with the code.
+An agent is about to edit `stop.rs`. It needs to know why the mission waits. Where should it look?
+
+| What you need | Where to look |
+| --- | --- |
+| The rule for this file, including work before a commit | [Local Field](#history) shows one current decision per topic. Read its notes and follow the replacement back to the earlier rule. |
+| A rule everyone reviews and gets on clone | Put the reason in a [Markdown decision record](https://adr.github.io/). Use [Git history](https://git-scm.com/docs/git-log) to see which commit changed it. |
+| A passage buried in a folder of notes | [QMD](https://github.com/tobi/qmd) combines keyword and vector search locally. Search for a late failure, then check which version of the rule the passage describes. |
+| Recall across coding tools without writing each decision | [Supermemory](https://supermemory.ai/coding-agents/) offers automatic capture in Claude Code and shares memory across tools. For Claude alone, try [auto memory](https://code.claude.com/docs/en/memory). |
+
+The memory tools above describe these features in their docs. [Compare the same change step by step](/docs/field#compare).
+
+### File locks and assignments
 
 If you want Claude Code to check a lock before editing, see [agent-sync](https://github.com/denfry/agent-sync#example-three-agents). In two linked worktrees, the [0.5.1 CLI](https://pypi.org/project/claude-agent-sync/) refused a second lock on `src/upload.rs`. We sent its hook a simulated edit from Ben. The hook rejected it while Ada held the lock and allowed it after Ben took over.
 

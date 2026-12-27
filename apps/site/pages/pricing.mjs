@@ -2,7 +2,7 @@
 //
 // The Worker answers the form with a page from `answer` (apps/web/src/server/contact.ts), so the page and
 // the server share one form, one set of limits, and one set of choices.
-import { photoBoard } from '../figures/photo-board.mjs';
+import { fieldSample } from '../figures/field-sample.mjs';
 import { escape, layout, REPO } from '../layout.mjs';
 
 /** The longest value of each field, counted as browsers count `maxlength`. */
@@ -109,45 +109,11 @@ const offerStyles = `
 .field-meta a { display: inline-flex; align-items: center; min-height: 44px; }
 #field-saving { color: light-dark(#a7380c, #ff976a); }
 .field-terms { color: var(--soft); font-size: 15px; line-height: 1.46; max-width: 52ch; }
-#field-sample figcaption, #field-sample li div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-#field-sample figcaption { font: 14px/1.4 var(--mono); padding: 13px 20px; }
-#field-sample figcaption span { color: var(--soft); }
-.panorama { background: url(/photo.svg) center / cover no-repeat; display: block; width: 100%; height: auto; min-height: 108px; }
-#field-sample:not([data-scene=Crop]) .crop-marks,
-#field-sample:not([data-scene=Location]) .private-mark,
-#field-sample:not([data-scene=Upload]) .upload-mark,
-#field-sample:not([data-scene=Upload],[data-scene=Location]) .photo-symbol { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .photo-symbol, .crop-marks { animation: reveal .22s ease-out; }
-  @keyframes reveal { from { opacity: 0; } }
-}
-#field-sample search { margin: 14px 20px 0; display: none; }
-#field-sample[data-scene] search { display: block; }
-#field-sample label { display: flex; gap: 10px; align-items: center; border: 1px solid light-dark(#888378, #827e75); border-radius: 8px; padding-inline: 12px; }
-#field-sample label:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
-#field-sample input { min-width: 0; min-height: 42px; font: 16px var(--mono); border: none; padding: 0; outline: none; }
-#field-sample input::placeholder { color: var(--soft); opacity: 1; }
-.topics { display: flex; gap: 0 clamp(6px, 2cqi, 24px); flex-wrap: wrap; align-items: baseline; margin-top: 3px; }
-.topics button { border: none; border-bottom: 2px solid transparent; font: 14px/1 var(--mono); padding: 0; min-height: 44px; min-width: 44px; background: none; color: var(--soft); }
-.topics button:is(:hover,:focus-visible,[aria-pressed=true]) { color: var(--ink); border-bottom-color: var(--mark); }
-.topics .reset { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
-.topics .reset:disabled { visibility: hidden; }
-#field-sample ul { list-style: none; padding: 0; margin: 0; }
-#field-sample li, .field-empty { border-top: 1px solid var(--line); padding: 13px 20px; }
-#field-sample li div { font: 14px/1.5 var(--mono); }
-#field-sample li p { font-size: 17px; line-height: 1.4; margin-top: 4px; }
-#field-sample code, #field-sample small { font: 13px/1.4 var(--mono); color: var(--soft); }
-#field-sample li strong { display: inline-flex; gap: 9px; align-items: center; }
-#field-sample li strong::before { content: ''; width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; }
-#field-sample li:nth-child(odd) strong::before { background: var(--mark); border-color: var(--mark); border-radius: 1px; transform: rotate(45deg) scale(.85); }
-#field-sample mark { color: var(--ink); background: color-mix(in srgb, var(--mark) 25%, var(--field)); }
-.field-empty:empty, .field-return { display: none; }
 .field-help { border-block: 1px solid var(--line); padding: 32px 0; margin-top: clamp(36px, 6cqi, 80px); }
 .field-help p { margin-top: 8px; color: var(--soft); }
 .field-help a { color: var(--ink); }
 .page.prose { padding-top: 0; }
 @container (max-width: 930px) {
-  .field-return { display: flex; min-height: 44px; align-items: center; justify-content: center; font: 14px/1.5 var(--mono); border-top: 1px solid var(--line); }
   .field-help { margin-top: 28px; }
 }
 @container (max-width: 580px) {
@@ -160,10 +126,6 @@ const offerStyles = `
   #field-price small { font-size: 13px; }
   #field-price.wide strong { font-size: clamp(17px, 6.4cqi, 24px); }
   .field-meta { font-size: 14px; }
-  #field-sample figcaption, #field-sample li, .field-empty { padding: 12px 14px; }
-  #field-sample search { margin: 12px 14px 0; }
-  .topics { justify-content: space-between; }
-  .topics .reset { margin-left: 0; }
 }
 `;
 
@@ -209,22 +171,21 @@ export default {
   title: 'Pricing',
   description: 'Run Vapor and Field locally for free. Compare monthly and yearly plans for Hosted Field, or ask about team support and commercial licenses.',
   full: true,
-  script: '/photo-board.js',
   get styles() { return styles + offerStyles; },
   get body() {
     return `<div class="page">
 <section class="showcase" id="hosted-field" aria-labelledby="field-title">
 <div>
 <div class="field-label">Hosted Field · Vapor Pro</div>
-<h1 id="field-title">Decisions on any device</h1>
-<p class="field-lead">Search saved <a href="/field">Field</a> notes in a browser, even when your laptop is off.</p>
+<h1 id="field-title">Why did the code change?</h1>
+<p class="field-lead">Search the decisions you save from <a href="/field">Field</a>. Read the agent’s notes and open the test behind a change, even with your laptop off.</p>
 <template id="field-plan"><a><span></span><span><strong></strong> <small></small></span></a></template>
 <p id="field-price" aria-live="polite"><a href="/account"><span>Review plans in Account</span> <small>See monthly and yearly prices</small></a></p>
 <div class="field-meta"><a href="/account">Open your boards</a><strong id="field-saving"></strong></div>
 <p class="field-terms">Prices in USD. 30 days free if eligible. Card required. Renews automatically. Cancel in Account.</p>
 ${prices}
 </div>
-${photoBoard()}
+${fieldSample()}
 </section>
 <div class="showcase field-help">
 <section>

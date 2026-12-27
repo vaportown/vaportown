@@ -1,4 +1,5 @@
 // One fixture supplies the static hero example and the downloadable Markdown.
+import { fieldSample } from './field-sample.mjs';
 import { grid } from "./grid.mjs";
 import { escape } from '../layout.mjs';
 
@@ -68,10 +69,17 @@ export function examplePage(page, markdown, parse) {
 <figcaption class="example-title"><span>${escape(label)}</span><code>${escape(title)}</code></figcaption>
 <div class="sample">${sample.html}</div>
 </figure>`;
+  const isField = page.example === 'field';
   const intro = `<div class="page"><section class="demo showcase">
-<div class="prose">${parse(lead)}</div>${figure}
+<div class="prose">${parse(lead)}</div>${isField ? fieldSample() : figure}
 </section></div>`;
-  return { styles: styles + (examples[page.example].styles ?? ""), intro, body: parse(rest), markdown: `${lead}\n## Example for ${title}\n\n${sample.text}\n${rest}` };
+  const example = `## Example for ${title}\n\n${sample.text}`;
+  const slot = '<!-- local-example -->';
+  return {
+    styles: styles + (examples[page.example].styles ?? ''), intro,
+    body: isField ? parse(rest).replace(slot, figure) : parse(rest),
+    markdown: isField ? markdown.replace(slot, example) : `${lead}\n${example}\n${rest}`,
+  };
 }
 
 const styles = `
@@ -99,7 +107,7 @@ const styles = `
 .records p { font-size: 17px; line-height: 1.4; }
 .records small { display: block; margin-top: 4px; }
 .sample-cmd { padding: 14px 20px; border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; font: 14px/1.5 var(--mono); background: #201e1c; color: #fbfaf7; }
-.sample-cmd code { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.sample-cmd code { color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .sample-cmd code::before { content: '$ ' / ''; color: #ff966e; }
 .receipt { padding: 20px; color: var(--soft); }
 .total { font: clamp(38px, 5cqi, 58px)/1.25 var(--mono); letter-spacing: -.055em; color: var(--ink); }
