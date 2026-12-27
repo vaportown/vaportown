@@ -1,6 +1,6 @@
 # App Review demo account
 
-Apple's App Review signs in to Vapor for iOS without an inbox or a Mac. With two settings in place, one email address can sign in on vapor.town with a review code, gets Vapor Pro from configuration, and sees an always-online demo Mac in the relay. With either setting missing, the review-code route rejects every attempt and nothing else changes.
+Apple's App Review signs in to Vapor for iOS without an inbox or a Mac. With two settings in place, one email address can sign in on vapor.town with a review code and sees an always-online demo Mac in the relay. With either setting missing, the review-code route rejects every attempt and nothing else changes.
 
 The route `/api/auth/review-code` works, but no page of the site has a form for the code. Before a build goes to App Review, restore `apps/web/src/components/ReviewCodeSignIn.tsx` from commit `9e53b8de`, show it on `/device` and `/auth`, and deploy. Everything below describes the site with that form.
 
@@ -11,7 +11,7 @@ The route `/api/auth/review-code` works, but no page of the site has a form for 
 
 The code is checked against its digest in constant time, five attempts per client address each 15 minutes. Every failure gets the same answer, so a wrong code, a wrong address, and a disabled feature look alike. Use a long random code: the digest is the only stored copy, and the rate limit is per Worker isolate.
 
-Choose `APP_REVIEW_EMAIL` with care. Whoever signs in as that address gets Vapor Pro and the demo Mac, so use a new address on a domain we control, such as `app-review@vapor.town`, that has never had a vapor.town account. Never use a customer's or a team member's address: their existing account would gain Pro and a demo Mac, and anyone with the code could sign in to it.
+Choose `APP_REVIEW_EMAIL` with care. Whoever signs in as that address gets the demo Mac, so use a new address on a domain we control, such as `app-review@vapor.town`, that has never had a vapor.town account. Never use a customer's or a team member's address: their existing account would gain Pro and a demo Mac, and anyone with the code could sign in to it.
 
 Reviewers who share one network address share the limit. If App Review reports being locked out, raise `REVIEW_CODE_RATE_LIMIT` in `apps/web/src/server/request-guards.ts` in a reviewed change and deploy, or wait 15 minutes for the window to reset.
 
@@ -45,7 +45,7 @@ The same option is on `/auth` for a reviewer who signs in from a browser.
 
 ## What App Review sees
 
-The review address is entitled to Vapor Pro from `APP_REVIEW_EMAIL` alone. `/api/billing/status` reports `plan: "pro"` and `status: "active"`, the relay and push alerts accept its devices, and no subscription row or Stripe customer exists. Checkout and the billing portal answer `409 BILLING_NOT_AVAILABLE` for it.
+All paired devices can use relay and push alerts without a subscription. The review address has no Stripe customer. The billing portal answers `409 BILLING_NOT_AVAILABLE` for it. Checkout returns 410 for everyone.
 
 For that address only, the relay lists a host named **Demo Mac** (`demo-mac`) that is always online. It has no socket: the account's Durable Object answers its requests in memory, and nothing leaves the object. Its contents follow the shapes in `tests/fixtures/relay-v1.json`:
 

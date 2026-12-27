@@ -1,4 +1,4 @@
-// The Hosted Field reader runs against a public fixture without sign-in, storage, or network access.
+// The Field reader runs against a public fixture without sign-in, storage, or network access.
 import { render } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useState } from 'preact/hooks';

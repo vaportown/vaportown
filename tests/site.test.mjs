@@ -138,12 +138,13 @@ test('Field links the standalone archives and checksums for one release in HTML 
   }
 });
 
-test('the public sample fits Hosted Field and the static download matches the reader', async () => {
+test('the local Field example matches its download and pricing offers no purchases', async () => {
   const board = sampleBoard();
   assert.deepEqual(parseHostedBoards([board]), [board]);
   const sample = JSON.parse(await file('field-sample.json'));
   assert.deepEqual(previewField(sample), { entries: board.entries, more: false, skipped: 0 });
-  for (const path of ['/pricing', '/field']) {
+  assert.doesNotMatch(html.get('/pricing'), /Hosted Field|Vapor Pro|[?]plan=|billing\/plans|checkout/i);
+  for (const path of ['/field']) {
     const figures = elements(parse(html.get(path)), 'figure');
     const example = figures.find(figure => attr(figure, 'id') === 'field-sample');
     assert.equal(elements(example, 'li').length, board.entries.length);
@@ -893,8 +894,8 @@ test('session and mission handoffs lead to the released work commands in each ed
   for (const copy of [html.get('/docs/field'), await file('docs/field.md'), await file('llms-full.txt')]) {
     assert.ok(copy.includes('vapor work rely 8 2 upload.retry 4'));
     assert.ok(copy.includes('vapor work share ID'));
-    assert.ok(copy.includes('Remove unselected records'));
-    assert.ok(copy.includes('Download saved board'));
+    assert.ok(copy.includes('Recover Field boards'));
+    assert.ok(copy.includes('Download board'));
   }
 });
 

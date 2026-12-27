@@ -212,7 +212,12 @@
     "docs/field.md",
     "llms-full.txt"
   ],
-  "site.hosted-update": [
+  "site.free-access": [
+    "pricing.html"
+  ],
+  "site.field-transfer": [
+    "privacy.html",
+    "privacy.md",
     "docs/field.html",
     "docs/field.md",
     "llms-full.txt"

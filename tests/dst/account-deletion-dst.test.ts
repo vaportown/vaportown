@@ -6,10 +6,8 @@ import { createHash } from "node:crypto";
 import { it } from "node:test";
 import { runAccountDeletion } from "../../apps/web/src/server/account-deletion.ts";
 import {
-  PAST_DUE_GRACE_MS,
   createInMemoryBillingStore,
   isDeviceTokenLive,
-  isEntitled,
 } from "../../apps/web/src/server/billing-store.ts";
 
 /**
@@ -61,7 +59,7 @@ async function replay(seed: number): Promise<string> {
   for (let tick = 0; tick < 60 && !completed; tick++) {
     const action = random() % 6;
     if (action === 0) {
-      now += (random() % 3) * (PAST_DUE_GRACE_MS / 2);
+      now += (random() % 3) * (3 * 24 * 60 * 60 * 1000);
     } else if (action === 1 && webhookPending) {
       await processWebhook();
     } else if (action === 1 && accountRow && (await store.accountExists(account))) {
@@ -107,9 +105,8 @@ async function replay(seed: number): Promise<string> {
       assert.equal(sub, null, `seed=${seed} tick=${tick}: billing row outlived the account`);
       assert.equal(devices.length, 0);
     }
-    if (!stripeChargeable && !webhookPending) assert.equal(isEntitled(sub, now), false, `seed=${seed} tick=${tick}: entitlement after cancellation`);
-    if (sub?.status === "past_due" && sub.plan === "pro") {
-      assert.equal(isEntitled(sub, now), now < (sub.pastDueSinceMs ?? -Infinity) + PAST_DUE_GRACE_MS);
+    if (sub && !stripeChargeable && !webhookPending) {
+      assert.equal(sub.status, "canceled", "Cancellation must persist after a lost reply");
     }
     if (sockets === 0) assert.equal(devices.some((d) => isDeviceTokenLive(d, now)), false, `seed=${seed} tick=${tick}: sockets closed before tokens were revoked`);
     trace.push({ tick, now, stripeChargeable, accountRow, syncData, sockets, sub, devices: devices.length, checkout, webhookPending });

@@ -65,8 +65,8 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
     } finally { raw.close(); }
   });
 
-  // spec[verify vapor-pro.hosted.required+2]
-  it("enforces Pro 402 gating, lazy Cloudflare D1 provisioning, WS sync_delta, R2 SHA-256 verification/dedupe, and quota circuit breakers", async () => {
+  // spec[verify identity.hosted.free]
+  it("checks free access, lazy Cloudflare D1 provisioning, WS sync_delta, R2 SHA-256 verification/dedupe, and quota circuit breakers", async () => {
     const { db, d1 } = createSqliteD1Shim();
     const userRawDbs = new Map<string, DatabaseSync>();
     try {
@@ -136,7 +136,7 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
         USER_POOL_DO: doNamespace,
         APP_ORIGIN: "https://vapor.town",
         AUTH_MODE: "dev",
-        RELAY_REQUIRE_SUBSCRIPTION: "true",
+
         __clock: { nowMs: () => nowMs },
       };
 
@@ -176,25 +176,9 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
           env,
         );
 
-      // 1. Pro 402 gating before subscription is active
-      for (const [path, method] of [
-        ["/api/relay/v1/sync/push", "POST"],
-        ["/api/relay/v1/sync/pull", "GET"],
-        ["/api/relay/v1/sync/quota", "GET"],
-        [`/api/relay/v1/blobs/${"a".repeat(64)}`, "GET"],
-      ] as const) {
-        const gated = await req(path, "tok-alice-mac", {
-          method,
-          ...(method === "POST" ? { body: JSON.stringify({ deviceId: "alice-mac", ops: [] }) } : {}),
-        });
-        assert.equal(gated.status, 402);
-        const gatedJson = (await gated.json()) as { error: { code: string } };
-        assert.equal(gatedJson.error.code, "SUBSCRIPTION_REQUIRED");
-      }
-
-      // Activate Pro for Alice and Bob
-      await billing.upsertSubscription({ accountId: "alice", plan: "pro", status: "active", updatedAtMs: nowMs });
-      await billing.upsertSubscription({ accountId: "bob", plan: "pro", status: "active", updatedAtMs: nowMs });
+      // Both accounts have paired devices and no subscription.
+      assert.equal(await billing.getSubscriptionByAccountId("alice"), null);
+      assert.equal((await req("/api/relay/v1/sync/pull", "wrong-device")).status, 401);
 
       // 2. Empty pull BEFORE first push does NOT lazily provision a D1 database
       const initialPull = (await (await req("/api/relay/v1/sync/pull?sinceSeq=0", "tok-alice-ios")).json()) as SyncPullResponse;
@@ -600,7 +584,7 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
           CF_D1_API_TOKEN: "fixture-token",
           APP_ORIGIN: "https://vapor.town",
           AUTH_MODE: "live",
-          RELAY_REQUIRE_SUBSCRIPTION: "true",
+
         },
         d1Databases: ["DB", "TENANT_DB"],
         r2Buckets: ["USER_BLOBS"],

@@ -9,11 +9,11 @@ import { spaceRefusal } from "@vaportown/domain";
 import { sha256Text, verifyAppRelease } from "../lib/portable-app";
 import type { WorkerEnv } from "../worker";
 import { normalizeReviewEmail } from "./app-review";
-import { DEVICE_TOKEN_IDLE_TTL_MS, PAST_DUE_GRACE_MS, type DeviceRecord } from "./billing-store";
+import { DEVICE_TOKEN_IDLE_TTL_MS, type DeviceRecord } from "./billing-store";
 import { clientRateKey, createFixedWindowLimiter } from "./request-guards";
 
 const status = {
-  invalid: 400, subscription: 402, frozen: 402, unavailable: 404, stale: 409, limit: 429, retry: 503,
+  invalid: 400, unavailable: 404, stale: 409, limit: 429, retry: 503,
 } as const;
 function response(data: object, code = 200) {
   return Response.json(data, {
@@ -27,11 +27,9 @@ function response(data: object, code = 200) {
   });
 }
 
-function result(outcome: SpaceReceipt | SpaceError, origin?: string) {
+function result(outcome: SpaceReceipt | SpaceError) {
   if (typeof outcome !== "string") return response(outcome);
-  return response(outcome === "subscription" && origin
-    ? { ok: false, error: outcome, upgradeUrl: `${origin}/pricing`, storefrontSafe: true }
-    : { ok: false, error: outcome }, status[outcome]);
+  return response({ ok: false, error: outcome }, status[outcome]);
 }
 
 export const spacesUnavailable = () => result("unavailable");
@@ -46,7 +44,7 @@ interface DeviceContext {
 
 // spec[impl shared-space.access]
 // spec[impl shared-space.separate+2]
-// spec[impl vapor-pro.hosted.required+2]
+// spec[impl identity.hosted.free]
 export async function handleNativeSpaces(
   request: Request, env: WorkerEnv, context: () => Promise<DeviceContext>,
 ): Promise<Response> {
@@ -128,7 +126,7 @@ export async function handleSpaces(
     if (url.search || !accountId) return result("invalid");
     const code = "vps_" + (await sha256Text("vapor-space-recipient-v1\n" + accountId)).slice(0, 32);
     const storeAt = (nowMs: number) => d1Spaces(db, {
-      id: accountId, code, graceAfterMs: nowMs - PAST_DUE_GRACE_MS,
+      id: accountId, code,
       device: { id: device.id, tokenHash: device.tokenHash, seenAfterMs: nowMs - DEVICE_TOKEN_IDLE_TTL_MS },
     }, nowMs);
     const target = request.headers.get("x-vapor-space");
@@ -173,16 +171,16 @@ export async function handleSpaces(
       if (nowMs === null || !Number.isSafeInteger(nowMs) || nowMs <= 0) return expired();
       const store = storeAt(nowMs);
       const prior = await store.receipt(command, digest);
-      if (prior) return result(prior, url.origin);
+      if (prior) return result(prior);
       const authority = await store.authority(command, release);
       const refusal = spaceRefusal(command, authority, nowMs);
-      if (refusal) return result(await store.receipt(command, digest) ?? refusal, url.origin);
+      if (refusal) return result(await store.receipt(command, digest) ?? refusal);
       if (i === 0 && authority?.hostId && command.action !== "leave" && command.action !== "decline"
         && allowHost && !await allowHost(authority.hostId)) {
         return result("limit");
       }
       const outcome = await store.commit({ command, digest, release, authority });
-      if (outcome) return result(outcome, url.origin);
+      if (outcome) return result(outcome);
     }
     return result("retry");
   } catch {

@@ -8,7 +8,6 @@ import { describe, it } from "node:test";
 import worker, { UserPoolDO, type WorkerEnv } from "../../apps/web/src/worker.ts";
 import { createInMemoryUserBlobStore } from "@vaportown/adapters";
 import { createD1BillingStore } from "../../apps/web/src/server/billing-store.ts";
-import { resetStripePriceCache } from "../../apps/web/src/server/stripe.ts";
 import { AppReviewDemoMac } from "../../apps/web/src/server/app-review.ts";
 import { createMockWebSocketPair, createSqliteD1Shim, type MockWebSocket } from "../support/relay-runtime.ts";
 
@@ -23,7 +22,6 @@ const freshIp = () => `198.51.100.${++ipCounter}`;
 type Json = Record<string, unknown>;
 
 function harness(config: { email?: string; sha?: string } = { email: REVIEW_EMAIL, sha: REVIEW_SHA }) {
-  resetStripePriceCache();
   const { db, d1 } = createSqliteD1Shim();
   const now = 1_800_000_000_000;
   const pending: Promise<unknown>[] = [];
@@ -41,7 +39,7 @@ function harness(config: { email?: string; sha?: string } = { email: REVIEW_EMAI
   };
   let bookings = 0;
   const env: WorkerEnv = {
-    DB: d1, AUTH_MODE: "dev", APP_ORIGIN: ORIGIN, RELAY_REQUIRE_SUBSCRIPTION: "true", ...reviewVars, ...booking,
+    DB: d1, AUTH_MODE: "dev", APP_ORIGIN: ORIGIN, ...reviewVars, ...booking,
     POSTHOG_TOKEN: "phc_test",
     __fetchImpl: async (input, init) => {
       if (String(input) === "https://us.i.posthog.com/batch/") posthog.push(JSON.parse(String(init?.body)) as Json);
@@ -199,13 +197,13 @@ describe("App Review demo account", () => {
     } finally { h.db.close(); }
   });
 
-  it("reports Vapor Pro for the review account only, without a subscription row or Stripe", async () => {
+  it("reports free access for review and ordinary accounts without Stripe", async () => {
     const h = harness();
     try {
       const review = await h.reviewSignIn(REVIEW_EMAIL, REVIEW_CODE);
       const reviewCookie = h.cookieOf(review);
       const status = (await h.getJson("/api/billing/status", { cookie: reviewCookie })).body as Json;
-      assert.equal(status["plan"], "pro");
+      assert.equal(status["plan"], "free");
       assert.equal(status["status"], "active");
       assert.equal(status["active"], true);
       assert.equal(status["trialEligible"], false);
@@ -214,14 +212,14 @@ describe("App Review demo account", () => {
       const other = await h.magicSignIn("other@example.test");
       const otherStatus = (await h.getJson("/api/billing/status", { cookie: other.cookie })).body as Json;
       assert.equal(otherStatus["plan"], "free");
-      assert.equal(otherStatus["active"], false);
+      assert.equal(otherStatus["active"], true);
 
       const portal = await h.request("/api/billing/portal", { method: "POST", headers: { cookie: reviewCookie }, body: "{}" });
       assert.equal(portal.status, 409);
       assert.equal(((await portal.json()) as { error: { code: string } }).error.code, "BILLING_NOT_AVAILABLE");
 
       const { poll } = await h.pair(reviewCookie);
-      assert.deepEqual(poll["subscription"], { active: true, plan: "pro", status: "active" });
+      assert.deepEqual(poll["subscription"], { active: true, plan: "pro", status: "active", free: true, subscription_required: false });
     } finally { h.db.close(); }
   });
 
@@ -270,10 +268,10 @@ describe("App Review demo account", () => {
       assert.deepEqual((await h.getJson("/api/relay/v1/tasks", otherDevice.bearer)).body, []);
       assert.deepEqual(((await h.getJson("/api/relay/v1/snapshot", otherDevice.bearer)).body as Json)["accounts"], []);
 
-      // Without Vapor Pro, another account is still refused by the relay.
+      // A free account sees only its own hosts.
       const free = await h.magicSignIn("free@example.test");
       const freeDevice = await h.pair(free.cookie);
-      assert.equal((await h.request("/api/relay/v1/hosts", { headers: freeDevice.bearer })).status, 402);
+      assert.deepEqual((await h.getJson("/api/relay/v1/hosts", freeDevice.bearer)).body, []);
     } finally { h.db.close(); }
   });
 

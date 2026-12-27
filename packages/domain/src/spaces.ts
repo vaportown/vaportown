@@ -29,7 +29,7 @@ function unauthorized(command: SpaceCommand, state: SpaceAuthority): boolean {
 
 // spec[impl shared-space.membership]
 // spec[impl shared-space.access]
-// spec[impl vapor-pro.hosted.required+2]
+// spec[impl identity.hosted.free]
 // The store supplies one snapshot and commits a new mutation only against that version.
 // A lost acknowledgement has a separate check against the original membership.
 export function spaceRefusal(
@@ -37,27 +37,18 @@ export function spaceRefusal(
   state: SpaceAuthority | null,
   nowMs: number,
 ): SpaceError | null {
-  if (command.action === "create") {
-    if (!state) return "unavailable";
-    return state.callerEntitled ? null : "subscription";
-  }
   if (!state) return "unavailable";
+  if (command.action === "create") return null;
 
   if (command.action === "accept" || command.action === "decline") {
     if (state.archived || !state.hasInvitation || state.me) return "unavailable";
     if (command.action === "decline") return null;
-    if (!state.hostEntitled) return "frozen";
     return state.members >= SPACE_LIMITS.members ? "limit" : null;
   }
 
   if (!state.me || command.generation !== state.generation) return "unavailable";
   if (state.archived && command.action !== "leave") return "unavailable";
   if (unauthorized(command, state)) return "unavailable";
-
-  if (command.action !== "leave") {
-    if (command.action === "acceptTransfer" && !state.callerEntitled) return "subscription";
-    if (!state.hostEntitled) return state.owner ? "subscription" : "frozen";
-  }
 
   if (command.audience !== state.audience || command.reviewedAtMs > nowMs
     || nowMs - command.reviewedAtMs >= SPACE_LIMITS.reviewMs) return "stale";

@@ -31,7 +31,7 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
   const subject = input.enterprise ? "Verify your email to request a call about Vapor" : `Sign in to ${appName}`;
   const action = input.enterprise ? "Sign in and request a call" : `Sign in to ${appName}`;
   const detail = input.enterprise
-    ? "This link verifies your email and requests a call about Vapor Enterprise or commercial licensing. Ben Guo will email his calendar link when your Vapor Pro subscription is active."
+    ? "This link verifies your email and requests a call about Vapor Enterprise or commercial licensing. Ben Guo will email his calendar link after you confirm."
     : `Use this link to sign in to ${appName}.`;
   const expiry = `The link works once and expires in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
 

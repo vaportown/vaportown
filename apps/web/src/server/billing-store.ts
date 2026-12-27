@@ -94,41 +94,10 @@ export function isSubscriptionActive(status: string | null | undefined): boolean
   return status === "active" || status === "trialing";
 }
 
-/** Vapor Pro keeps working for this long after a renewal payment fails. */
-export const PAST_DUE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
-/** Free trial length for a first subscription. */
-export const TRIAL_PERIOD_DAYS = 30;
 /** A device bearer token stops working after this long without use. */
 export const DEVICE_TOKEN_IDLE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 /** Authenticated use refreshes last_seen at most this often. */
 export const DEVICE_LAST_SEEN_REFRESH_MS = 60 * 60 * 1000;
-
-type EntitlementFields = Pick<SubscriptionRecord, "plan" | "status"> &
-  Partial<Pick<SubscriptionRecord, "pastDueSinceMs">>;
-
-/** End of the payment grace period, or null when the subscription is not past due. */
-export function graceEndsAtMs(sub: EntitlementFields | null | undefined): number | null {
-  if (!sub || sub.status !== "past_due" || typeof sub.pastDueSinceMs !== "number") return null;
-  return sub.pastDueSinceMs + PAST_DUE_GRACE_MS;
-}
-
-/**
- * Vapor Pro entitlement: active or trialing, or past due for less than
- * PAST_DUE_GRACE_MS. Only subscriptions to a Vapor Pro price carry plan "pro".
- */
-export function isEntitled(sub: EntitlementFields | null | undefined, nowMs: number): boolean {
-  if (!sub || sub.plan !== "pro") return false;
-  if (isSubscriptionActive(sub.status)) return true;
-  const graceEnd = graceEndsAtMs(sub);
-  return graceEnd !== null && nowMs < graceEnd;
-}
-
-/** One trial per account, ever: never after a recorded trial or any earlier subscription. */
-export function isTrialEligible(
-  sub: Pick<SubscriptionRecord, "trialUsedAtMs" | "stripeSubscriptionId"> | null | undefined,
-): boolean {
-  return !sub || (sub.trialUsedAtMs === null && sub.stripeSubscriptionId === null);
-}
 
 /** A device bearer token is valid iff it is not revoked and was used within the idle window. */
 export function isDeviceTokenLive(

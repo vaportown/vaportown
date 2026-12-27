@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import {
-  FIELD_LIMITS, parseFieldDelete, parseFieldSave, parseHostedBoards,
-  type FieldDelete, type FieldSave, type HostedBoard,
+  parseFieldDelete, parseHostedBoards,
+  type FieldDelete, type HostedBoard,
 } from "@vaportown/contracts";
 import type { D1DatabaseLike } from "@vaportown/db";
 
@@ -32,36 +32,9 @@ export async function listHostedBoards(db: D1DatabaseLike, scope: Scope): Promis
   return boards;
 }
 
-export async function saveHostedBoard(
-  db: D1DatabaseLike, scope: Scope, input: FieldSave,
-): Promise<HostedBoard | "conflict" | "limit" | "unauthorized"> {
-  const save = parseFieldSave(input);
-  if (!save) return "conflict";
-  const { id, name, version } = save;
-  const entries = JSON.stringify(save.entries);
-  const write = version === 0
-    ? db.prepare(`INSERT INTO hosted_field_boards (account_id, id, name, version, updated_at_ms, entries)
-        SELECT s.account_id, ?, ?, 1, ?, ? FROM sessions s WHERE ${active}
-        AND (SELECT count(*) FROM hosted_field_boards WHERE account_id = s.account_id AND entries IS NOT NULL) < ?
-        ON CONFLICT(account_id, id) DO NOTHING RETURNING id`)
-        .bind(id, name, scope.nowMs, entries, ...bind(scope), FIELD_LIMITS.boards)
-    : db.prepare(`UPDATE hosted_field_boards SET name = ?, version = version + 1, updated_at_ms = ?, entries = ?
-        WHERE account_id = (${owner}) AND id = ? AND version = ? RETURNING id`)
-        .bind(name, scope.nowMs, entries, ...bind(scope), id, version);
-  if (await write.first()) return { ...save, version: version + 1, updatedAtMs: scope.nowMs };
-
-  // A lost response can leave the requested revision in place. Only that exact revision
-  // and content can acknowledge a retry. A deleted UUID cannot reenter the board list.
-  const current = await db.prepare(`SELECT b.id, b.name, b.version, b.updated_at_ms AS updatedAtMs, b.entries
-    FROM sessions s LEFT JOIN hosted_field_boards b ON b.account_id = s.account_id AND b.id = ?
-    WHERE ${active}`).bind(id, ...bind(scope)).first<{
-      id: string | null; name: string | null; version: number | null; updatedAtMs: number | null; entries: string | null;
-    }>();
-  if (!current) return "unauthorized";
-  if (current.id === null && version === 0) return "limit";
-  if (current.version !== version + 1 || current.name !== name || current.entries !== entries
-    || current.updatedAtMs === null) return "conflict";
-  return { ...save, version: current.version, updatedAtMs: current.updatedAtMs };
+export async function hasFieldArchive(db: D1DatabaseLike, accountId: string): Promise<boolean> {
+  return Boolean(await db.prepare("SELECT 1 FROM hosted_field_boards WHERE account_id = ? AND entries IS NOT NULL LIMIT 1")
+    .bind(accountId).first());
 }
 
 export async function deleteHostedBoard(

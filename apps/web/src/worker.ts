@@ -13,6 +13,7 @@ import {
 import {
   createCloudflareEmailAdapter,
   enterpriseCalls,
+  hasFieldArchive,
   iphoneBeta,
   createD1AuthStore,
   createSystemClock,
@@ -21,10 +22,10 @@ import {
   createWebRng,
   type R2BucketLike,
 } from "@vaportown/adapters";
-import { fieldPlan, IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, trimSlashes, type EnterpriseAction } from "@vaportown/contracts";
+import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, trimSlashes, type EnterpriseAction } from "@vaportown/contracts";
 import { SITE } from "../../site/layout.mjs";
 import { contactReady, createContactLimiter, handleContact } from "./server/contact";
-import { hostedField } from "./server/hosted-field";
+import { fieldArchive } from "./server/field-archive";
 import { PAGE_HEADERS } from "./server/page-headers";
 import { enterpriseReady, type EnterpriseEnv } from "./server/enterprise";
 import { retiredAnswer } from "./server/retired-routes";
@@ -41,9 +42,7 @@ import { getMusicStudioRoute, isIndexedMusicRoute, musicDocument } from "./music
 import {
   createD1BillingStore,
   createInMemoryBillingStore,
-  graceEndsAtMs,
   isDeviceTokenLive,
-  isEntitled,
   shouldRefreshLastSeen,
   toPublicDeviceView,
   type BillingDeviceStore,
@@ -58,8 +57,6 @@ import { createInMemoryAuthStore } from "./server/memory-auth-store";
 import {
   createStripePortalSession,
   getStripeEventAccountId,
-  BILLING_STATUS_PRICE_TIMEOUT_MS,
-  listBillingPlans,
   verifyStripeWebhookSignature,
   type StripeWebhookEvent,
 } from "./server/stripe";
@@ -113,7 +110,7 @@ export interface WorkerEnv extends TelemetryRoutesEnv, EnterpriseEnv {
   readonly STRIPE_SECRET_KEY?: string;
   readonly STRIPE_WEBHOOK_SECRET?: string;
   readonly STRIPE_PRICE_ID?: string;
-  /** Optional annual Vapor Pro price. The annual plan is hidden when unset. */
+  /** Legacy prices identify subscriptions during cancellation and webhook reconciliation. */
   readonly STRIPE_PRICE_ID_ANNUAL?: string;
   readonly STRIPE_PORTAL_CONFIG_ID?: string;
   /** "false" turns off server-side product events. */
@@ -125,7 +122,6 @@ export interface WorkerEnv extends TelemetryRoutesEnv, EnterpriseEnv {
   readonly APNS_KEY_ID?: string;
   readonly APNS_TEAM_ID?: string;
   readonly APNS_BUNDLE_ID?: string;
-  readonly RELAY_REQUIRE_SUBSCRIPTION?: string;
   /** Optional test-only fetch override for Stripe API calls. */
   readonly __fetchImpl?: typeof fetch;
   readonly __clock?: ClockPort;
@@ -883,47 +879,17 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
       });
     };
 
-    const relayDevBypass = (authMode: "live" | "dev"): boolean =>
-      authMode === "dev" &&
-      env.RELAY_REQUIRE_SUBSCRIPTION !== "true" &&
-      !env.STRIPE_SECRET_KEY?.trim();
-
-    // The App Review account is entitled from configuration (see server/app-review.ts).
     const appReview = resolveAppReviewConfig(env);
-    const isReviewAccount = async (
-      accountId: string,
-      authStore: AuthStorePort,
-      email?: string | null,
-    ): Promise<boolean> => {
-      if (!appReview) return false;
-      const known = email ?? (await authStore.getUserById(accountId))?.email;
-      return isAppReviewEmail(appReview, known);
-    };
     const reviewAccountBilling = (): Response =>
       jsonResponse(
         {
           ok: false,
           error: {
             code: "BILLING_NOT_AVAILABLE",
-            message: "This account already includes Vapor Pro, so there is no subscription to manage.",
+            message: "There is no subscription to manage.",
           },
         },
         409,
-      );
-
-    const subscriptionRequired = (origin: string, message: string): Response =>
-      jsonResponse(
-        {
-          ok: false,
-          error: {
-            code: "SUBSCRIPTION_REQUIRED",
-            message,
-            upgradeUrl: `${trimSlashes(origin)}/pricing`,
-            // Clients on app stores decide by storefront whether to show upgradeUrl.
-            storefrontSafe: true,
-          },
-        },
-        402,
       );
 
     const revalidateRelay = async (accountId: string): Promise<void> => {
@@ -1027,7 +993,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
           return jsonResponse({ ok: false, error: { code: "BOOKING_UNAVAILABLE",
             message: "Booking email is unavailable. Try again later or sign in from your account." } }, 503);
         }
-        const result = await authService.requestMagicLink(email, intent, fieldPlan(body?.plan));
+        const result = await authService.requestMagicLink(email, intent);
         if (!result.ok) {
           return jsonResponse(
             { ok: false, error: result.error },
@@ -1078,7 +1044,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
         emit("auth_signed_in", result.value.user.id, { method: "magic_link" });
 
         // Only the consumed token can carry a request through verification.
-        // Preserve the session if booking fails. The account page offers a retry.
+        // Keep the sign-in valid if the requested calendar email fails.
         const { intent } = result.value;
         if (intent === "enterprise") {
           try {
@@ -1267,8 +1233,14 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
       );
     }
 
-    if (pathname === "/api/field" || pathname === "/api/field/checkout") {
-      const { config, billingStore, clock, getSessionUser, unauthorized } = await createApiContext();
+    // spec[impl identity.free.no-sales]
+    // spec[impl field.boards.local]
+    if (pathname === "/api/field/checkout" || pathname === "/api/billing/checkout" ||
+        (pathname === "/api/field" && method === "POST")) {
+      return jsonResponse({ ok: false, error: { code: "NOT_FOR_SALE", message: "Vapor is free. Field boards stay on your computer." } }, 410);
+    }
+    if (pathname === "/api/field") {
+      const { clock, getSessionUser, unauthorized } = await createApiContext();
       const sessionId = readCookie(request, SESSION_COOKIE_NAME);
       if (!sessionId || request.headers.has("authorization")) return unauthorized();
       const user = await getSessionUser();
@@ -1276,7 +1248,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
       if (request.headers.get("x-vapor-user-id") !== user.id || isAppReviewEmail(appReview, user.email)) {
         return jsonResponse({ ok: false, error: { code: "ACCOUNT_MISMATCH", message: "Sign in with your own account and reload the page." } }, 403);
       }
-      return hostedField(request, env, { user, sessionId, billingStore, clock, origin: config.appOrigin });
+      return fieldArchive(request, env, { user, sessionId, clock });
     }
 
     // 4. Stripe Billing API Routes
@@ -1288,55 +1260,27 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
         ? { monthly: monthlyPriceId, annual: env.STRIPE_PRICE_ID_ANNUAL?.trim() || null }
         : null;
 
-      // Public plan list for the pricing page. Amounts come from Stripe Prices
-      // through the per-isolate cache, so visitors never trigger a Stripe call each.
       if (pathname === "/api/billing/plans" && method === "GET") {
-        const plans = await listBillingPlans({ secretKey: env.STRIPE_SECRET_KEY?.trim(), priceIds, nowMs: clock.nowMs(), fetchImpl: env.__fetchImpl });
-        return jsonResponse({ ok: true, plans }, 200, { "cache-control": "public, max-age=300" });
+        return jsonResponse({ ok: true, plans: [] }, 200, { "cache-control": "no-store" });
       }
 
       if (pathname === "/api/billing/status" && method === "GET") {
         const actor = await authenticateAny();
         if (!actor) return unauthorized();
-
-        const nowMs = clock.nowMs();
-        const sub = await billingStore.getSubscriptionByAccountId(actor.accountId);
-        const reviewAccount = !isEntitled(sub, nowMs) &&
-          (await isReviewAccount(actor.accountId, authStore, actor.user?.email));
-        const status = reviewAccount ? "active" : (sub?.status ?? "inactive");
-        const entitled = reviewAccount || isEntitled(sub, nowMs);
-        // "pro" only while entitled, so no client can read a lapsed plan as access.
-        const plan = entitled ? "pro" : "free";
-        const secretKey = env.STRIPE_SECRET_KEY?.trim();
-        const configured = Boolean(secretKey && priceIds);
-        // Never block account status on Stripe: the lookup answers from its cache after one short wait.
-        const waitUntil = ctx ? (p: Promise<unknown>) => ctx.waitUntil(p) : undefined;
-        const plans = await listBillingPlans({ secretKey, priceIds, nowMs, fetchImpl: env.__fetchImpl, timeoutMs: BILLING_STATUS_PRICE_TIMEOUT_MS, waitUntil });
-        const monthly = plans.find((p) => p.id === "monthly");
-
+        const owner = actor.kind === "session" && request.headers.get("x-vapor-user-id") === actor.accountId;
+        const legacy = owner ? await billingStore.getSubscriptionByAccountId(actor.accountId) : null;
         return jsonResponse({
-          plan,
-          status,
-          active: entitled,
-          currentPeriodEndMs: sub?.currentPeriodEndMs ?? null,
-          cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false,
-          ...(request.headers.get("x-vapor-user-id") === actor.accountId && actor.kind === "session"
-            ? { userId: actor.accountId, hasCustomer: Boolean(sub?.stripeCustomerId), fieldAvailable: !reviewAccount && Boolean(env.DB),
-                checkoutAvailable: Boolean(configured && env.USER_POOL_DO && env.STRIPE_WEBHOOK_SECRET?.trim()) }
-            : {}),
-          // Kept for older clients; derived from the Stripe monthly price.
-          priceMonthlyUsd: monthly && monthly.currency === "usd" ? monthly.amountCents / 100 : null,
-          configured,
-          trialEligible: false, // older apps offer a free month where this is true
-          trialEndsAtMs: status === "trialing" ? (sub?.trialEndsAtMs ?? null) : null,
-          interval: sub?.billingInterval ?? null,
-          graceEndsAtMs: graceEndsAtMs(sub),
-          plans,
-        });
-      }
-
-      if (pathname === "/api/billing/checkout" && method === "POST") {
-        return jsonResponse({ ok: false, error: { code: "NOT_FOR_SALE", message: "To subscribe to Hosted Field, open your account at vapor.town." } }, 410);
+          // Released devices read "pro" as permission to connect, even with subscription_required false.
+          plan: actor.kind === "session" ? "free" : "pro",
+          free: true, active: true, status: "active", subscription_required: false,
+          priceMonthlyUsd: null, plans: [], configured: false, trialEligible: false,
+          currentPeriodEndMs: null, cancelAtPeriodEnd: false, trialEndsAtMs: null, interval: null, graceEndsAtMs: null,
+          ...(owner ? {
+            userId: actor.accountId, hasCustomer: Boolean(legacy?.stripeCustomerId),
+            hasArchive: Boolean(env.DB && !isAppReviewEmail(appReview, actor.user?.email) && await hasFieldArchive(env.DB, actor.accountId)),
+            fieldAvailable: false, checkoutAvailable: false,
+          } : {}),
+        }, 200, { "cache-control": "private, no-store" });
       }
 
       if (pathname === "/api/billing/portal" && method === "POST") {
@@ -1691,13 +1635,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
         const deviceRecord = consumed.device;
         const accountId = deviceRecord.accountId;
 
-        const [user, sub] = await Promise.all([
-          authStore.getUserById(accountId),
-          billingStore.getSubscriptionByAccountId(accountId),
-        ]);
-        const subActive = isEntitled(sub, nowMs) || isAppReviewEmail(appReview, user?.email);
-        const subStatus = isEntitled(sub, nowMs) || !subActive ? (sub?.status ?? "inactive") : "active";
-        const subPlan = subActive ? "pro" : "free";
+        const user = await authStore.getUserById(accountId);
         emit("device_paired", accountId, { kind: telemetryDeviceKind(deviceRecord.kind) });
 
         return jsonResponse({
@@ -1714,11 +1652,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
             id: accountId,
             email: user?.email ?? "",
           },
-          subscription: {
-            active: subActive,
-            plan: subPlan,
-            status: subStatus,
-          },
+          subscription: { active: true, plan: "pro", status: "active", free: true, subscription_required: false },
         });
       }
 
@@ -1738,14 +1672,7 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
         const device = await getBearerDevice();
         if (!device) return unauthorized("Valid device Bearer token required.");
 
-        // spec[impl vapor-pro.hosted.required+2]
-        // Push alerts are a Vapor Pro feature.
-        const pushSub = await billingStore.getSubscriptionByAccountId(device.accountId);
-        if (!isEntitled(pushSub, clock.nowMs()) && !relayDevBypass(config.authMode) &&
-            !(await isReviewAccount(device.accountId, authStore))) {
-          return subscriptionRequired(config.appOrigin, "Vapor Pro is required for push alerts.");
-        }
-
+        // spec[impl identity.hosted.free]
         const body = await parseJsonObject(request);
         const apnsToken =
           typeof body?.["apnsToken"] === "string" ? body["apnsToken"].trim() : "";
@@ -1826,10 +1753,9 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
     }
 
     // 6. Cloud Relay API & WebSocket Routes (Durable Object: UserPoolDO)
-    // spec[impl vapor-pro.hosted.required+2]
+    // spec[impl identity.hosted.free]
     if (pathname.startsWith("/api/relay/")) {
-      const { config, authStore, billingStore, clock, getBearerDevice, unauthorized } = await createApiContext();
-      const syncRoute = pathname.startsWith("/api/relay/v1/sync/") || pathname.startsWith("/api/relay/v1/blobs/");
+      const { getBearerDevice, unauthorized } = await createApiContext();
       const device = await getBearerDevice();
       if (!device) return unauthorized("Valid device Bearer token required.");
 
@@ -1839,14 +1765,6 @@ async function handleFetch(request: Request, env: WorkerEnv, ctx?: WaitUntilCont
       if (pathname === "/api/relay/agent/ws") {
         if (!["mac", "host", "linux", "cli"].includes(device.kind) || !agentHostId(url.searchParams, device.hostId)) {
           return jsonResponse({ ok: false, error: { code: "HOST_IDENTITY_MISMATCH", message: "This device is not authorized for that host." } }, 403);
-        }
-      }
-
-      if (!syncRoute) {
-        const sub = await billingStore.getSubscriptionByAccountId(device.accountId);
-        if (!isEntitled(sub, clock.nowMs()) && !relayDevBypass(config.authMode) &&
-            !(await isReviewAccount(device.accountId, authStore))) {
-          return subscriptionRequired(config.appOrigin, "Vapor Pro is required for Cloud Relay.");
         }
       }
 

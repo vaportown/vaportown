@@ -251,9 +251,10 @@ describe("the pricing page", () => {
     assert.match(pricing.styles, new RegExp(`\\.${attribute(trap, "class")} \\{ position: absolute; left: -9999px; \\}`));
   });
 
-  it("gets plan prices from billing and keeps the contact form separate", () => {
+  it("explains free access and never requests billing plans", () => {
     assert.doesNotMatch(text(page), /[$€£]\d/);
-    assert.match(pricing.body, /\/api\/billing\/plans/);
+    assert.match(text(page), /Vapor is free to use/);
+    assert.doesNotMatch(pricing.body, /\/api\/billing|checkout|[?]plan=/);
     assert.ok(elements(page, "a").some(a => attribute(a, "href") === "/account"));
   });
 });

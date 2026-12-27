@@ -5,7 +5,7 @@ import { SyncAdmission } from "./sync-admission";
 import { FrameAdmission, PushCooldowns, RelaySockets, relayRoute, routeVerdict, type RelayRoute } from "./relay-sockets";
 import { blobHash, readVerifiedBlob, repairBlob, validJsonBlob, verifyBlob } from "./sync-blobs";
 import { MAINTENANCE_SLICE_MS, maintainTenant, nextQuotaMonth, SyncMaintenance, type SyncStorage } from "./sync-maintenance";
-import { enterpriseReady, updateEnterpriseCall, type EnterpriseEnv } from "./enterprise";
+import { updateEnterpriseCall, type EnterpriseEnv } from "./enterprise";
 import { PairedMailbox, PairedNotifications, type Connections } from "./paired-notifications";
 import { inputChannel, inputFeature } from "./paired-input-wire";
 import { decisionFeature, notificationFeature } from "./paired-notification-wire";
@@ -14,9 +14,7 @@ import {
   expireCheckoutSession,
   markStripeCustomerDeleted,
   clearStripeCustomerDeletedMark,
-  getOrCreateCheckout,
   handleStripeWebhookEvent,
-  type BillingPlanId,
   type StripeWebhookEvent,
   type VaporPriceIds,
 } from "./stripe";
@@ -106,7 +104,6 @@ import {
 import {
   createD1BillingStore,
   isDeviceTokenLive,
-  isEntitled,
   shouldRefreshLastSeen,
   type BillingDeviceStore,
   type SubscriptionRecord,
@@ -616,27 +613,17 @@ export class UserPoolDO {
   /** Set once account deletion starts removing sync data; never cleared in this instance. */
   private accountDeleted = false;
 
-  /**
-   * Re-checked inside every serialized sync operation: a queued write must not
-   * run after deletion began or the subscription lapsed while it waited.
-   */
-  // spec[impl vapor-pro.hosted.required+2]
-  private async syncBlocked(accountId: string): Promise<{ readonly status: 402 | 410; readonly code: string } | null> {
-    if (this.accountDeleted) return { status: 410, code: "ACCOUNT_DELETED" };
-    if (!await this.syncAuthorized(accountId)) return { status: 402, code: "SUBSCRIPTION_REQUIRED" };
-    return null;
+  // spec[impl identity.hosted.free]
+  // Repeat inside the queue so a write cannot recreate data after deletion.
+  private async syncBlocked(accountId: string) {
+    return await this.syncAuthorized(accountId) ? null : { status: 410, code: "ACCOUNT_DELETED" } as const;
   }
 
   private async syncAuthorized(accountId: string): Promise<boolean> {
-    const sub = await this.resolveStore()?.getSubscriptionByAccountId(accountId);
-    return isEntitled(sub, this.nowMs()) || await this.isAppReviewAccount(accountId);
+    return !this.accountDeleted && (!this.accountId || this.accountId === accountId)
+      && Boolean(await this.resolveStore()?.accountExists(accountId)) && !this.accountDeleted;
   }
 
-  /**
-   * The App Review account is entitled from configuration, never from a
-   * subscription row. One account lookup per object, and none while the
-   * feature is off.
-   */
   private async isAppReviewAccount(accountId: string | null): Promise<boolean> {
     const config = resolveAppReviewConfig(this.env);
     if (!config || !accountId || !this.env.DB) return false;
@@ -920,7 +907,7 @@ export class UserPoolDO {
     senderWs?: WebSocketLike | null,
   ): Promise<{ readonly status: number; readonly body: SyncPushResponse | Record<string, unknown> }> {
     if (!this.syncAvailable()) return { status: 503, body: { ok: false, error: { code: "SYNC_UNAVAILABLE" } } };
-    if (!await this.syncAuthorized(accountId)) return { status: 402, body: { ok: false, error: { code: "SUBSCRIPTION_REQUIRED" } } };
+    if (!await this.syncAuthorized(accountId)) return { status: 410, body: { ok: false, error: { code: "ACCOUNT_DELETED" } } };
     const deviceId = fallbackDeviceId;
     if (rawPayload["deviceId"] !== undefined && rawPayload["deviceId"] !== deviceId) {
       return { status: 403, body: { ok: false, error: { code: "DEVICE_MISMATCH" } } };
@@ -1529,7 +1516,6 @@ export class UserPoolDO {
     if (!built) {
       return;
     }
-    // Push alerts are a Vapor Pro feature.
     if (!(await this.syncAuthorized(this.accountId))) {
       return;
     }
@@ -1767,7 +1753,7 @@ export class UserPoolDO {
     const [device, active] = await Promise.all([
       this.resolveStore()?.getDeviceById(host.deviceId), this.syncAuthorized(accountId),
     ]);
-    if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
+    if (!active) return jsonResponse({ error: { code: "ACCOUNT_DELETED" } }, 410);
     // A second Mac can advertise the same local ID while authorization is pending.
     if (this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
     if (inferredHarness !== undefined && this.selectTargetHost({ accountId: inferredHarness }) !== host) {
@@ -1886,9 +1872,8 @@ export class UserPoolDO {
     for (const ws of syncSockets) attached.add(asStr(asObj(ws.deserializeAttachment?.())?.["deviceId"]) ?? "");
     if (sourceDevice && !this.frames.take(sourceDevice, attached.size + (upgrade ? 4 : 2), this.nowMs())) return false;
     if (!attached.size) return true;
-    const subscription = await store.getSubscriptionByAccountId(this.accountId);
+    const active = await this.syncAuthorized(this.accountId);
     const nowMs = this.nowMs();
-    const active = !this.accountDeleted && (isEntitled(subscription, nowMs) || await this.isAppReviewAccount(this.accountId));
     const devices = active ? await Promise.all([...attached].map(id => store.getDeviceById(id))) : [];
     const live = devices.flatMap(device => device && device.accountId === this.accountId && isDeviceTokenLive(device, nowMs) ? [device] : []);
     const byId = new Map(live.map(device => [device.id, device]));
@@ -1900,7 +1885,7 @@ export class UserPoolDO {
     for (const ws of syncSockets) {
       const attachment = asObj(ws.deserializeAttachment?.());
       if (!active || attachment?.["accountId"] !== this.accountId || !deviceIds.has(String(attachment["deviceId"]))) {
-        ws.close(1008, "Device or subscription no longer authorized");
+        ws.close(1008, "Device no longer authorized");
       }
     }
     // Prune receivers first. A simultaneous host revocation must not leak a
@@ -1911,7 +1896,7 @@ export class UserPoolDO {
       const route = this.sockets.route(client);
       if (!active || !device || (route && routeVerdict(route, account, device, active) !== "deliver")) {
         this.forgetClient(client);
-        client.close(1008, "Device or subscription no longer authorized");
+        client.close(1008, "Device no longer authorized");
       } else this.sockets.authorize(client);
     }
     let lostHost = false;
@@ -1922,28 +1907,12 @@ export class UserPoolDO {
       if (!active || !device || (route?.tag === "agent" &&
           routeVerdict(route, account, device, active, host.generation) !== "deliver")) {
         this.removeHost(host.hostId, host.ws, false);
-        host.ws.close(1008, "Device or subscription no longer authorized");
+        host.ws.close(1008, "Device no longer authorized");
         lostHost = true;
       } else this.sockets.authorize(host.ws);
     }
     if (lostHost) this.broadcastMergedSnapshot();
     return true;
-  }
-
-  /** Keep email delivery ordered with billing and deletion without making
-   * Stripe wait for the email provider. Checkout can itself reconcile a plan. */
-  private afterBilling(operation: Promise<Response>): Promise<Response> {
-    const accountId = this.accountId;
-    const mail = operation.then(async (response) => {
-      if (response.ok && accountId && !this.accountDeleted && enterpriseReady(this.env)) {
-        await updateEnterpriseCall(this.env, accountId, null, this.nowMs());
-      }
-    }, () => undefined).catch(() => {
-      console.warn(JSON.stringify({ event: "enterprise_call_check_failed" }));
-    });
-    this.reconciliationQueue = mail;
-    this.ctx.waitUntil?.(mail);
-    return operation;
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -1984,7 +1953,7 @@ export class UserPoolDO {
       return jsonResponse({ ok: false, error: { code: "QUOTA_EXCEEDED" } }, 429);
     }
     // Device lookup at the Worker authenticates each HTTP request. Revalidate attached
-    // sockets immediately before a broadcast or when a device/subscription is revoked.
+    // sockets immediately before a broadcast or when a device is revoked.
     const inputPrefix = "/api/relay/v2/paired-session-input/";
     const sessionInput = pathname.startsWith(inputPrefix);
     const mailboxPrefix = sessionInput ? inputPrefix : "/api/relay/v2/paired-notifications/";
@@ -2090,30 +2059,8 @@ export class UserPoolDO {
       this.reconciliationQueue = operation.catch(() => undefined);
       return operation;
     }
-    if (pathname === "/internal/checkout" && method === "POST") {
-      const requestedOrigin = request.headers.get("x-vapor-app-origin")?.trim().replace(/\/+$/, "");
-      const body = await request.json() as { email: string; plan: BillingPlanId | null; priceId: string | null };
-      const operation = this.reconciliationQueue.then(async () => {
-        const store = this.resolveStore();
-        const priceIds = this.priceIds();
-        if (!store || !this.accountId || !this.env.STRIPE_SECRET_KEY || !priceIds || !this.env.APP_ORIGIN) throw new Error("Checkout unavailable.");
-        // Deletion may have finished while this request waited in the queue.
-        if (this.accountDeleted || !(await store.accountExists(this.accountId))) {
-          return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETED", message: "This account was deleted." } }, 410);
-        }
-        // spec[impl vapor-pro.price.from-billing]
-        // A deploy can change the configured price after the Worker checked the quote.
-        const plan = body.plan;
-        if (plan !== null && ((plan !== "monthly" && plan !== "annual") || !priceIds[plan] || priceIds[plan] !== body.priceId)) {
-          return jsonResponse({ ok: false, error: { code: "PRICE_CHANGED" } }, 409);
-        }
-        const appOrigin = requestedOrigin === "https://vaportown.co" ? requestedOrigin : this.env.APP_ORIGIN.replace(/\/+$/, "");
-        return getOrCreateCheckout({ secretKey: this.env.STRIPE_SECRET_KEY, priceIds, plan, accountId: this.accountId, email: body.email,
-          store, appOrigin, nowMs: this.nowMs(),
-          ...(this.env.__fetchImpl ? { fetchImpl: this.env.__fetchImpl } : {}),
-        });
-      });
-      return this.afterBilling(operation);
+    if (pathname === "/internal/checkout") {
+      return jsonResponse({ ok: false, error: { code: "NOT_FOR_SALE" } }, 410);
     }
     if (pathname === "/internal/reconcile" && method === "POST") {
       const event = await request.json() as StripeWebhookEvent;
@@ -2131,7 +2078,8 @@ export class UserPoolDO {
         await this.revalidateConnections();
         return jsonResponse({ ok: true, received: true, handled: result.handled });
       });
-      return this.afterBilling(operation);
+      this.reconciliationQueue = operation.catch(() => undefined);
+      return operation;
     }
 
 
@@ -2392,7 +2340,7 @@ export class UserPoolDO {
       }
       const accountId = this.accountId;
       if (!await this.syncAuthorized(accountId)) {
-        return jsonResponse({ ok: false, error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
+        return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETED" } }, 410);
       }
       // A host-targeted icon is available while its daemon is online, including before a sync.
       const iconMatch = /^\/api\/relay\/v1\/blobs\/([0-9a-f]{64})$/.exec(pathname);
@@ -2962,7 +2910,7 @@ export class UserPoolDO {
       const artifact = method === "GET" && /^\/v1\/registry\/blobs\/([0-9a-f]{64})\.vpkg$/.exec(relaySubPath);
       if (!list && !preview && !install && !artifact) return jsonResponse({ error: "Unknown registry endpoint" }, 404);
       if (!this.accountId || !await this.syncAuthorized(this.accountId)) {
-        return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
+        return jsonResponse({ error: { code: "ACCOUNT_DELETED" } }, 410);
       }
       const hostId = url.searchParams.get("host_id") ?? url.searchParams.get("hostId");
       if (!hostId) return jsonResponse({ error: "Select a registry host" }, 400);

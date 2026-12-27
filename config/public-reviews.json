@@ -197,11 +197,17 @@
     "evidence": "Compared the installation and check passages to the Field CLI at 351c96ef3 and the signed standalone and daemon replay results recorded at a0759aee. The commands and linked test cases are unchanged. With a disposable home and 4fe1a40d8, vapor-field checks mission.worker.wait from the project root printed the definition, counterexample, and missing status before any run.",
     "fingerprint": "3c3c5f80e210acfcd5e57e38ed66db379f474dcc3be0906a22190a8d5c473be9"
   },
-  "site.hosted-update": {
+  "site.field-transfer": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "The field-changes tests and signed-in browser journey at 320 and 1280 pixels use disposable records. Partial updates kept omitted notes. A stale revision wrote nothing. Refresh, comparison, full backup, and explicit replacement preserved the selected records. A synthetic handoff remained inert text. The copied lookup is built only from a restricted topic. The guide calls out source builds because 0.8.14 help lacks share and find. Site tests verified the HTML and Markdown.",
-    "fingerprint": "c4deaefc8e29107998d38181d0e842548ce5c060946eda1dbbb6fcecf3450ccf"
+    "evidence": "Ran the Field helper with a 0.8.17 source build. Preview left the destination empty. Applying twice wrote one decision. At 320 and 1280 pixels the browser recovered from an interruption, removed the archive before caching the page, withheld it during a delayed sign-in check, and verified the owner again before exporting the expected JSON. Confirming deletion removed the board. D1 tests rejected stale deletes and other users. The guide scopes work share to builds that list it in help.",
+    "fingerprint": "4dfc022e2976b18393b629ba6f34387807ac11461614f62bf2b1def8ef1e1814"
+  },
+  "site.free-access": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Checked pricing in the build and at 320 and 1280 pixels. The plan list is empty. With prices configured, both checkout requests, the internal checkout operation, and a board upload return 410. Device pairing, signed relay requests, sync, and shared space tests pass without a paid plan. The page separates model provider charges from Vapor.",
+    "fingerprint": "5ad040f6c25be36ba86b12e632e7e050c66c3cef653ca3d7deba0b2677421eee"
   },
   "site.mission-plans": {
     "assessment": "supported",
@@ -224,7 +230,7 @@
   "site.work-handoff": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Vapor 0.8.14 at 08607094. Compared the release help, guide, and store verification with the HTML and Markdown for Home, Docs, Field, and the Field guide. The Docs menu names Commands in Vapor Grid beside the handoff link. The handoff rules are unchanged. Ran work.transfer with the signed release. After a restart the pending upload followed the request and blocked completion until its receipt. The guide binds review to one commit and the store requires the current Field decision.",
-    "fingerprint": "9515253dbe6247466c4df382611b8d8b9ede7ec69e96f4b3327c7fc1b1ed8397"
+    "evidence": "Compared the 0.8.14 release help and guide, store verification, and work.transfer at 08607094 with the home page, Docs, Field, and Field guide. The prior release review records a successful transfer across a restart and rejection of early completion pending a receipt. The released help lists transfer, rely, and resolve. The site tests verify the release link and examples in HTML and Markdown. The guide scopes share to builds that list it in help.",
+    "fingerprint": "44d0588e81d12bcb226ad3871a400c47c9ef804e627b15577239b84a9671b881"
   }
 }

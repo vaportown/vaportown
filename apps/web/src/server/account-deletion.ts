@@ -26,7 +26,7 @@ export const ACCOUNT_DELETION_STEPS: readonly AccountDeletionStep[] = [
 ];
 
 export interface AccountDeletionPorts {
-  /** Cancel matching subscriptions and stop local entitlement. Throws on failure. */
+  /** Cancel matching subscriptions and record the cancellation. Throws on failure. */
   cancelBilling(): Promise<void>;
   revokeDevices(): Promise<void>;
   closeSockets(): Promise<void>;

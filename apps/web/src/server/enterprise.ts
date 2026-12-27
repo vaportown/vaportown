@@ -16,7 +16,6 @@ import {
   renderEnterpriseEmail,
 } from "@vaportown/domain";
 import { isAppReviewEmail, resolveAppReviewConfig, type AppReviewEnv } from "./app-review";
-import { createD1BillingStore, isEntitled } from "./billing-store";
 
 export interface EnterpriseEnv extends AppReviewEnv {
   readonly DB?: D1DatabaseLike;
@@ -30,38 +29,31 @@ export function enterpriseReady<T extends EnterpriseEnv>(env: T): env is T & Req
     && isBookingUrl(env.ENTERPRISE_BOOKING_URL));
 }
 
-/** Only called inside the account's billing queue. A null action checks an
- * outstanding request after reconciliation, never creates a request. */
+/** Serialized with account deletion. Only a verified request can send mail. */
 export async function updateEnterpriseCall(
   env: EnterpriseEnv,
   accountId: string,
-  action: EnterpriseAction | null,
+  action: EnterpriseAction,
   nowMs: number,
 ): Promise<EnterpriseStatus> {
   if (!enterpriseReady(env)) return { state: "unavailable" };
   const calls = enterpriseCalls(env.DB, accountId);
-  if (action?.action === "cancel") {
+  if (action.action === "cancel") {
     await calls.cancel(action.requestedAtMs);
     return enterpriseStatus(await calls.read(), nowMs);
   }
-  if (action?.action === "request") {
+  if (action.action === "request") {
     await calls.request(nowMs, nowMs - ENTERPRISE_REQUEST_TTL_MS);
   }
   const request = await calls.read();
   const status = enterpriseStatus(request, nowMs);
-  const resend = action?.action === "resend" && "canResend" in status && status.canResend
+  const resend = action.action === "resend" && "canResend" in status && status.canResend
     && status.attemptedAtMs === action.attemptedAtMs;
-  if (!request || (action?.action === "resend" ? !resend : status.state !== "waiting")) return status;
+  if (!request || (action.action === "resend" ? !resend : status.state !== "waiting")) return status;
 
-  // spec[impl vapor-pro.enforce.server] spec[impl vapor-pro.active.grace]
-  // Account email comes only from the verified user. Neither checkout redirects
-  // nor the App Review entitlement can authorize calendar access.
-  const [user, subscription] = await Promise.all([
-    createD1AuthStore(env.DB).getUserById(accountId),
-    createD1BillingStore(env.DB).getSubscriptionByAccountId(accountId),
-  ]);
+  // Only the verified email can receive a requested link.
+  const user = await createD1AuthStore(env.DB).getUserById(accountId);
   if (!user || isAppReviewEmail(resolveAppReviewConfig(env), user.email)) return { state: "unavailable" };
-  if (!isEntitled(subscription, nowMs)) return status;
 
   // Cloudflare's send binding has no idempotency key. Reserve before sending,
   // and require an explicit resend after any ambiguous result.

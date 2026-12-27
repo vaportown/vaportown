@@ -3202,35 +3202,61 @@
       "expect": [],
       "kind": "document"
     },
-    "site.hosted-update-choice": {
+    "site.field-transfer-choice": {
       "path": "apps/site/pages/field-guide.md",
-      "before": "Changing your selection resets this choice.",
-      "after": "Changing your selection keeps this choice.",
+      "before": "Field keeps decisions and notes on your computer.",
+      "after": "Field saves each decision to the website.",
       "expect": [
-        "site.hosted-update"
+        "site.field-transfer"
       ],
       "kind": "document"
     },
-    "site.hosted-update-choice-control": {
+    "site.field-transfer-choice-control": {
       "path": "apps/site/pages/field-guide.md",
       "before": "Restore a copy locally",
       "after": "Restore a downloaded copy",
       "expect": [],
       "kind": "document"
     },
-    "site.hosted-update-merge": {
-      "path": "apps/web/src/field-changes.ts",
-      "before": "entries: replace ? selected : entries.concat(added)",
-      "after": "entries: selected",
+    "site.field-transfer-owner": {
+      "path": "packages/adapters/src/d1-hosted-field.ts",
+      "before": "s.revoked_at_ms IS NULL AND s.expires_at_ms > ?",
+      "after": "s.expires_at_ms > ?",
       "expect": [
-        "site.hosted-update"
+        "site.field-transfer"
       ]
     },
-    "site.hosted-update-merge-control": {
-      "path": "apps/web/src/routes/HostedField.tsx",
-      "before": "// Sign-in opens the same list. Leave out checkout parameters and board details.",
-      "after": "// Signing in opens the same list. Omit checkout parameters and board details.",
+    "site.field-transfer-owner-control": {
+      "path": "scripts/site-journey.mjs",
+      "before": "Test computer is removed",
+      "after": "Test computer was removed",
       "expect": []
+    },
+    "site.free-access-checkout": {
+      "path": "apps/web/src/worker.ts",
+      "before": "code: \"NOT_FOR_SALE\"",
+      "after": "code: \"FOR_SALE\"",
+      "expect": ["site.free-access"]
+    },
+    "site.free-access-checkout-control": {
+      "path": "apps/web/src/worker.ts",
+      "before": "Sign in to manage billing.",
+      "after": "Sign in to review invoices.",
+      "expect": []
+    },
+    "site.free-access-pricing": {
+      "path": "apps/site/pages/pricing.mjs",
+      "before": "<h1>Vapor is free to use</h1>",
+      "after": "<h1>Subscribe to use Vapor</h1>",
+      "expect": ["site.free-access"],
+      "kind": "document"
+    },
+    "site.free-access-pricing-control": {
+      "path": "apps/site/pages/pricing.mjs",
+      "before": "Team support and licensing",
+      "after": "Contact the team",
+      "expect": [],
+      "kind": "document"
     },
     "site.monitors-min-interval": {
       "repository": "vapor-release",

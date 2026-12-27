@@ -89,8 +89,8 @@ const deletion = explore({
     if (step === 'account') { after.account = false; after.attempt = false; after.webhookRows = false; }
     next.push(after);
   }
-  // The person opens a Checkout (serialized with deletion attempts).
-  if (s.account && !s.attempt && (s.checkout === 'none' || s.checkout === 'expired')) next.push({ ...s, checkout: 'open' });
+  // Model an outstanding session opened before checkout closed.
+  if (s.account && !s.attempt && s.done === 0 && s.checkout === 'none') next.push({ ...s, checkout: 'open' });
   // Stripe completes an open Checkout whenever the customer pays.
   if (s.checkout === 'open') next.push({ ...s, checkout: 'complete', sub: 'live', webhookPending: true });
   // Webhooks are processed serialized with deletion attempts.
@@ -107,8 +107,8 @@ const deletion = explore({
   // A sync write admitted with a live token may wait behind a running deletion.
   if (s.account && s.liveTokens && !s.queuedWrite) next.push({ ...s, queuedWrite: true });
   if (s.queuedWrite && !s.attempt) {
-    // Re-checked when it runs: never after deletion began or the subscription ended.
-    const allowed = s.account && !s.deletedFlag && s.sub === 'live';
+    // Re-checked when it runs: never after deletion began.
+    const allowed = s.account && !s.deletedFlag;
     next.push({ ...s, queuedWrite: false, syncData: s.syncData || allowed });
   }
   return next;

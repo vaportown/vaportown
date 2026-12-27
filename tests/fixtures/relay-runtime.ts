@@ -15,7 +15,7 @@ export async function startRelayFixture(entryPoint = 'apps/web/src/worker.ts', p
     : (await build({ entryPoints: [entryPoint], bundle: true, format: "esm", platform: "browser", write: false, logLevel: "silent" })).outputFiles[0]!.text;
   const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script, host: "127.0.0.1",
     compatibilityDate: "2026-04-01", compatibilityFlags: [],
-    bindings: { APP_ORIGIN: "https://vapor.town", AUTH_MODE: "live", RELAY_REQUIRE_SUBSCRIPTION: "true",
+    bindings: { APP_ORIGIN: "https://vapor.town", AUTH_MODE: "live",
       ...(pairedMailbox ? { PAIRED_NOTIFICATION_ANSWERS_ENABLED: "true" } : {}),
       ...(decisions ? { PAIRED_SESSION_DECISIONS_ENABLED: "true" } : {}),
       ...(pairedInput ? { PAIRED_SESSION_INPUT_ENABLED: "true" } : {}) },

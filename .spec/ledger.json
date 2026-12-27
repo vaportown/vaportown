@@ -12,10 +12,13 @@
     "app.share.definition",
     "crypto.sync.column-sealed",
     "crypto.sync.opaque-keys-and-blobs",
+    "field.boards.local",
     "files.delete.person-or-rule",
     "files.sync.encrypted-blocks",
     "forum.hold.stale-fence",
     "identity.delete.effects",
+    "identity.free.no-sales",
+    "identity.hosted.free",
     "notification.push.no-agent-text",
     "shared-space.access",
     "shared-space.membership",
@@ -28,11 +31,6 @@
     "telemetry.identity.opaque-id-only",
     "telemetry.proxy.filter",
     "telemetry.proxy.no-address",
-    "ui.design.site-and-app",
-    "vapor-pro.active.grace",
-    "vapor-pro.enforce.server",
-    "vapor-pro.hosted.required",
-    "vapor-pro.ios.us-link-switch",
-    "vapor-pro.price.from-billing"
+    "ui.design.site-and-app"
   ]
 }

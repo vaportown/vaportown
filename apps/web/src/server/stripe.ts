@@ -2,10 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import {
-  TRIAL_PERIOD_DAYS,
-  isEntitled,
   isSubscriptionActive,
-  isTrialEligible,
   type BillingDeviceStore,
   type BillingInterval,
   type SubscriptionRecord,
@@ -13,7 +10,7 @@ import {
 
 export type BillingPlanId = "monthly" | "annual";
 
-/** Stripe Price ids for Vapor Pro. The annual price is optional. */
+/** Price IDs for reconciling previous subscriptions. */
 export interface VaporPriceIds {
   readonly monthly: string;
   readonly annual: string | null;
@@ -188,109 +185,6 @@ async function stripeRequest<T>(
   }
 
   return { ok: true, data: parsed as T };
-}
-
-export async function ensureStripeCustomer(opts: {
-  readonly secretKey: string;
-  readonly store: BillingDeviceStore;
-  readonly accountId: string;
-  readonly email: string;
-  readonly nowMs: number;
-  readonly fetchImpl?: typeof fetch | undefined;
-}): Promise<
-  | { readonly ok: true; readonly customerId: string }
-  | { readonly ok: false; readonly error: StripeApiError }
-> {
-  const existing = await opts.store.getSubscriptionByAccountId(opts.accountId);
-  if (existing?.stripeCustomerId) {
-    return { ok: true, customerId: existing.stripeCustomerId };
-  }
-
-  const created = await stripeRequest<{ id: string }>(
-    opts.secretKey,
-    "POST",
-    "/customers",
-    {
-      email: opts.email,
-      "metadata[account_id]": opts.accountId,
-    },
-    opts.fetchImpl,
-    `vapor-customer-${opts.accountId}`,
-  );
-
-  if (!created.ok) {
-    return created;
-  }
-
-  await opts.store.upsertSubscription({
-    accountId: opts.accountId,
-    stripeCustomerId: created.data.id,
-    updatedAtMs: opts.nowMs,
-  });
-
-  return { ok: true, customerId: created.data.id };
-}
-
-export async function createStripeCheckoutSession(opts: {
-  readonly secretKey: string;
-  readonly priceId: string;
-  readonly customerId: string;
-  readonly accountId: string;
-  readonly appOrigin: string;
-  readonly previousSubscriptionId?: string | null;
-  readonly attemptGeneration?: number;
-  readonly plan?: BillingPlanId;
-  /** Adds a TRIAL_PERIOD_DAYS trial. A card is always collected. */
-  readonly trial?: boolean;
-  readonly fetchImpl?: typeof fetch | undefined;
-}): Promise<
-  | { readonly ok: true; readonly url: string; readonly sessionId: string }
-  | { readonly ok: false; readonly error: StripeApiError }
-> {
-  const origin = opts.appOrigin.replace(/\/+$/, "");
-  const res = await stripeRequest<{ id: string; url: string | null }>(
-    opts.secretKey,
-    "POST",
-    "/checkout/sessions",
-    {
-      mode: "subscription",
-      customer: opts.customerId,
-      "line_items[0][price]": opts.priceId,
-      "line_items[0][quantity]": "1",
-      success_url: `${origin}/account?checkout=success`,
-      cancel_url: `${origin}/account?checkout=canceled` + (opts.plan ? "&plan=" + opts.plan : ""),
-      client_reference_id: opts.accountId,
-      "metadata[account_id]": opts.accountId,
-      "subscription_data[metadata][account_id]": opts.accountId,
-      "metadata[plan]": opts.plan ?? "monthly",
-      "metadata[price_id]": opts.priceId,
-      allow_promotion_codes: "true",
-      payment_method_collection: "always",
-      // spec[impl vapor-pro.trial.once]
-      ...(opts.trial
-        ? {
-            "payment_method_types[0]": "card",
-            "subscription_data[trial_period_days]": String(TRIAL_PERIOD_DAYS),
-            "subscription_data[trial_settings][end_behavior][missing_payment_method]": "cancel",
-          }
-        : {}),
-    },
-    opts.fetchImpl,
-    `vapor-checkout-${opts.accountId}-${opts.priceId}-${opts.attemptGeneration ?? opts.previousSubscriptionId ?? "first"}${opts.trial ? "-trial" : ""}`,
-  );
-
-  if (!res.ok) {
-    return res;
-  }
-
-  if (!res.data.url) {
-    return {
-      ok: false,
-      error: { status: 502, message: "Stripe Checkout Session did not return a URL." },
-    };
-  }
-
-  return { ok: true, url: res.data.url, sessionId: res.data.id };
 }
 
 export async function createStripePortalSession(opts: {
@@ -494,7 +388,7 @@ export async function handleStripeWebhookEvent(
   const items = asRecord(subscription["items"]);
   const itemRows = Array.isArray(items?.["data"]) ? items["data"] : [];
   const matchingItem = itemRows.map(asRecord).find((item) => itemPlan(item) !== null) ?? null;
-  // Other products sold from the same Stripe account cannot unlock Vapor Pro.
+  // Ignore unrelated products sold from the same Stripe account.
   if (!matchingItem && existing?.stripeSubscriptionId !== selectedSubscriptionId) {
     return unhandled;
   }
@@ -723,200 +617,3 @@ export async function expireCheckoutSession(opts: {
   const id = current.data["status"] === "complete" && extractStripeId(current.data["subscription"]);
   return id ? { ok: true, subscriptionId: id } : { ok: false, error: { status: 409, message: "Unconfirmed subscription." } };
 }
-
-/**
- * True when any Stripe customer with this email has ever had a subscription.
- * Stops a deleted and re-created account from starting a second trial. It
- * only reads Stripe; nothing new is stored.
- */
-export async function emailHadStripeSubscription(opts: {
-  readonly secretKey: string;
-  readonly email: string;
-  readonly fetchImpl?: typeof fetch | undefined;
-}): Promise<{ readonly ok: true; readonly hadSubscription: boolean } | { readonly ok: false; readonly error: StripeApiError }> {
-  // Stripe matches `email` case-sensitively, so ask for each spelling we know.
-  const trimmed = opts.email.trim();
-  const email = trimmed.toLowerCase();
-  const ids = new Set<string>();
-  for (const spelling of new Set([email, trimmed])) {
-    const customers = await stripeRequest<{ data?: unknown[] }>(
-      opts.secretKey, "GET", `/customers?email=${encodeURIComponent(spelling)}&limit=100`, undefined, opts.fetchImpl,
-    );
-    if (!customers.ok) return customers;
-    for (const row of Array.isArray(customers.data.data) ? customers.data.data : []) {
-      const customer = asRecord(row);
-      const id = asString(customer?.["id"]);
-      if (id && asString(customer?.["email"])?.trim().toLowerCase() === email) ids.add(id);
-    }
-  }
-  for (const id of ids) {
-    const subs = await stripeRequest<{ data?: unknown[] }>(
-      opts.secretKey, "GET", `/subscriptions?customer=${encodeURIComponent(id)}&status=all&limit=1`, undefined, opts.fetchImpl,
-    );
-    if (!subs.ok) return subs;
-    if (Array.isArray(subs.data.data) && subs.data.data.length > 0) return { ok: true, hadSubscription: true };
-  }
-  return { ok: true, hadSubscription: false };
-}
-
-/** Called only inside the account DO's serialized operation queue. */
-export async function getOrCreateCheckout(opts: {
-  readonly secretKey: string; readonly priceIds: VaporPriceIds; readonly plan: BillingPlanId | null; readonly accountId: string; readonly email: string;
-  readonly appOrigin: string; readonly store: BillingDeviceStore; readonly nowMs: number; readonly fetchImpl?: typeof fetch;
-}): Promise<Response> {
-  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-  const priceId = opts.plan === "annual" ? opts.priceIds.annual : opts.priceIds.monthly;
-  if (!priceId) return json({ ok: false, error: { code: "PLAN_UNAVAILABLE", message: "That plan is not available." } }, 400);
-  const subscription = await opts.store.getSubscriptionByAccountId(opts.accountId);
-  if (isEntitled(subscription, opts.nowMs)) return json({ ok: true, url: `${opts.appOrigin}/account` });
-  const pending = () => json({ ok: false, error: { code: "PAYMENT_PROCESSING", message: "Check your payment in Account before starting another subscription." } }, 409);
-  // A webhook can reach the account queue ahead of the browser's request.
-  // No plan means check a prior payment. This path cannot create a customer or start or expire a Checkout.
-  if (opts.plan === null ? !subscription?.stripeCustomerId : subscription?.stripeSubscriptionId && !subscriptionEnded(subscription.status)) return pending();
-  const customer = subscription?.stripeCustomerId
-    ? { ok: true, customerId: subscription.stripeCustomerId } as const
-    : await ensureStripeCustomer(opts);
-  if (!customer.ok) return json({ ok: false, error: { code: "STRIPE_ERROR", message: customer.error.message } }, 502);
-  let attempt = await opts.store.getCheckoutAttempt(opts.accountId);
-  if (attempt?.sessionId) {
-    const current = await stripeRequest<Record<string, unknown>>(opts.secretKey, "GET", `/checkout/sessions/${encodeURIComponent(attempt.sessionId)}`, undefined, opts.fetchImpl);
-    if (!current.ok) return json({ ok: false, error: { code: "STRIPE_ERROR", message: current.error.message } }, 502);
-    if (current.data["customer"] !== customer.customerId) throw new Error("Checkout customer mismatch.");
-    const metadata = asRecord(current.data["metadata"]);
-    if (current.data["status"] === "open" && typeof current.data["url"] === "string") {
-      if (opts.plan === null) return pending();
-      if (metadata?.["plan"] === opts.plan && metadata["price_id"] === priceId) return json({ ok: true, url: current.data["url"] });
-      // Close a different or unverified price before opening another checkout.
-      const expired = await stripeRequest<Record<string, unknown>>(opts.secretKey, "POST", `/checkout/sessions/${encodeURIComponent(attempt.sessionId)}/expire`, {}, opts.fetchImpl);
-      if (!expired.ok || expired.data["status"] !== "expired") {
-        return json({ ok: false, error: { code: "CHECKOUT_UNAVAILABLE", message: "Checkout is temporarily unavailable. Please try again." } }, 503);
-      }
-    } else if (current.data["status"] === "complete") {
-      const subscriptionId = extractStripeId(current.data["subscription"]);
-      if (!subscriptionId) return json({ ok: false, error: { code: "PAYMENT_PROCESSING", message: "Your payment is processing. Return to your account in a moment." } }, 409);
-      const result = await handleStripeWebhookEvent({ id: "checkout-reconcile", created: Math.floor(opts.nowMs / 1000), type: "checkout.session.completed", data: { object: { subscription: subscriptionId, customer: customer.customerId } } }, opts.store, opts.nowMs, {
-        secretKey: opts.secretKey, priceIds: opts.priceIds, expectedAccountId: opts.accountId,
-        ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
-      });
-      if (isEntitled(result.subscription, opts.nowMs)) return json({ ok: true, url: `${opts.appOrigin}/account` });
-      if (result.subscription?.stripeSubscriptionId !== subscriptionId || !subscriptionEnded(result.subscription.status)) return pending();
-    } else if (current.data["status"] !== "expired") {
-      return json({ ok: false, error: { code: "CHECKOUT_UNAVAILABLE", message: "Checkout is temporarily unavailable. Please try again." } }, 503);
-    }
-    attempt = { accountId: opts.accountId, generation: attempt.generation + 1, sessionId: null, url: null };
-  }
-  if (opts.plan === null) return pending();
-  attempt ??= { accountId: opts.accountId, generation: 0, sessionId: null, url: null };
-  // Re-read after any reconciliation above: one trial per account, ever, and
-  // none for an email that already subscribed under a deleted account.
-  let trial = isTrialEligible(await opts.store.getSubscriptionByAccountId(opts.accountId));
-  if (trial) {
-    const history = await emailHadStripeSubscription({ secretKey: opts.secretKey, email: opts.email, fetchImpl: opts.fetchImpl });
-    if (history.ok) {
-      trial = !history.hadSubscription;
-    } else {
-      // Never block a payment on the trial check: without a known history, check out with no trial.
-      console.warn(JSON.stringify({ event: "stripe_trial_history_unavailable", status: history.error.status }));
-      trial = false;
-    }
-  }
-  // Commit the intent before contacting Stripe. An uncertain create retries this key.
-  await opts.store.saveCheckoutAttempt(attempt);
-  const created = await createStripeCheckoutSession({ secretKey: opts.secretKey, priceId, customerId: customer.customerId, accountId: opts.accountId, appOrigin: opts.appOrigin, attemptGeneration: attempt.generation,
-    plan: opts.plan, trial,
-    ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
-  });
-  if (!created.ok) return json({ ok: false, error: { code: "STRIPE_ERROR", message: created.error.message } }, 502);
-  await opts.store.saveCheckoutAttempt({ ...attempt, sessionId: created.sessionId, url: created.url });
-  return json({ ok: true, url: created.url, trial });
-}
-
-// ---------------------------------------------------------------------------
-// Plans and prices, read from Stripe and cached per isolate
-// ---------------------------------------------------------------------------
-
-export interface BillingPlanView {
-  readonly id: BillingPlanId;
-  readonly interval: BillingInterval;
-  readonly currency: string;
-  readonly amountCents: number;
-}
-
-const PRICE_CACHE_TTL_MS = 60 * 60 * 1000;
-const PRICE_FAILURE_TTL_MS = 60 * 1000;
-const priceCache = new Map<string, { readonly plan: BillingPlanView | null; readonly expiresAtMs: number }>();
-
-/** Tests only: drop cached Stripe prices. */
-export function resetStripePriceCache(): void {
-  priceCache.clear();
-}
-
-/** Parse a Stripe Price into a plan view; null when it is not a usable recurring price for `plan`. */
-export function stripePriceToPlan(plan: BillingPlanId, price: Record<string, unknown>): BillingPlanView | null {
-  const recurring = asRecord(price["recurring"]);
-  const amount = price["unit_amount"];
-  const currency = asString(price["currency"]);
-  const interval = intervalForPlan(plan);
-  if (price["active"] === false || !recurring || recurring["interval"] !== interval) return null;
-  const count = recurring["interval_count"];
-  if (count !== undefined && count !== 1) return null;
-  if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0 || !currency) return null;
-  return { id: plan, interval, amountCents: amount, currency: currency.toLowerCase() };
-}
-
-async function loadPlan(
-  secretKey: string, plan: BillingPlanId, priceId: string, nowMs: number, fetchImpl?: typeof fetch,
-): Promise<BillingPlanView | null> {
-  const cached = priceCache.get(priceId);
-  if (cached && cached.expiresAtMs > nowMs) return cached.plan;
-  let view: BillingPlanView | null = null;
-  let failed = false;
-  try {
-    const res = await stripeRequest<Record<string, unknown>>(secretKey, "GET", `/prices/${encodeURIComponent(priceId)}`, undefined, fetchImpl);
-    if (res.ok) view = stripePriceToPlan(plan, res.data);
-    else failed = true;
-  } catch {
-    failed = true;
-  }
-  if (failed && cached?.plan) {
-    // Keep serving the last known price briefly rather than hiding a plan.
-    priceCache.set(priceId, { plan: cached.plan, expiresAtMs: nowMs + PRICE_FAILURE_TTL_MS });
-    return cached.plan;
-  }
-  priceCache.set(priceId, { plan: view, expiresAtMs: nowMs + (failed ? PRICE_FAILURE_TTL_MS : PRICE_CACHE_TTL_MS) });
-  return view;
-}
-
-/** Vapor Pro plans as Stripe currently prices them. Plans Stripe cannot price are omitted. */
-export async function listBillingPlans(opts: {
-  readonly secretKey: string | undefined;
-  readonly priceIds: VaporPriceIds | null;
-  readonly nowMs: number;
-  readonly fetchImpl?: typeof fetch | undefined;
-  /** Give up waiting on Stripe after this long and answer from the cache (possibly empty). */
-  readonly timeoutMs?: number | undefined;
-  /** Keeps a slow price read alive after the response (Workers waitUntil). */
-  readonly waitUntil?: ((promise: Promise<unknown>) => void) | undefined;
-}): Promise<readonly BillingPlanView[]> {
-  if (!opts.secretKey || !opts.priceIds) return [];
-  const secretKey = opts.secretKey;
-  const load = (plan: BillingPlanId, priceId: string | null): Promise<BillingPlanView | null> => {
-    if (!priceId) return Promise.resolve(null);
-    const pending = loadPlan(secretKey, plan, priceId, opts.nowMs, opts.fetchImpl);
-    if (opts.timeoutMs === undefined) return pending;
-    opts.waitUntil?.(pending.catch(() => undefined));
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const fallback = new Promise<BillingPlanView | null>((resolveFallback) => {
-      timer = setTimeout(() => resolveFallback(priceCache.get(priceId)?.plan ?? null), opts.timeoutMs);
-    });
-    return Promise.race([pending, fallback]).finally(() => clearTimeout(timer));
-  };
-  const [monthly, annual] = await Promise.all([
-    load("monthly", opts.priceIds.monthly),
-    load("annual", opts.priceIds.annual),
-  ]);
-  return [monthly, annual].filter((plan): plan is BillingPlanView => plan !== null);
-}
-
-/** How long /api/billing/status waits on Stripe Prices before answering without them. */
-export const BILLING_STATUS_PRICE_TIMEOUT_MS = 1500;

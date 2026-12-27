@@ -81,19 +81,17 @@ Vapor also reads public download counts from GitHub and package registries. Thos
 | Contact form | Your message goes out as one email. The site keeps no copy. |
 | Account pages | Visits, the referring site, campaign tags, your browser and system, load times, and errors. A random ID identifies the tab. Reports use your account ID after sign-in. Do Not Track or Global Privacy Control stops this. |
 
-## Hosted Field {#hosted-field}
+## Saved Field boards {#hosted-field}
 
-The [Field reader](/account) opens your export in the browser. When you save, Vapor stores the board name and selected decisions and notes in your account. Each record includes its topic, text, time, and any relative path or source link. The service can read these records. Review them for secrets before saving.
+Field keeps new records on your computer. If you saved a copy on vapor.town, the service can read its name, decisions, notes, timestamps, paths, and links. You can [download or delete your boards](/account).
 
-Vapor doesn’t upload project files, reservations, writer names, or session history with the board. Search runs in the browser. Opening a source link contacts that site.
-
-A saved copy stays in your account until you replace or delete it, even after your subscription ends. Deletion clears the board’s contents and keeps its identifier to prevent a delayed upload from bringing it back. Deleting your account removes those identifiers too. Copies you downloaded stay on your devices.
+Deleting a board removes its contents and keeps only its identifier. Deleting your account removes those identifiers too. Copies you downloaded stay on your devices.
 
 ## Apps and vapor.town accounts {#account}
 
 The Mac app follows your [telemetry setting](#telemetry). The iPhone test build asks before sending reports. If you use the relay, it carries status and usage. It carries prompts and titles only if you allow it. Sync stores the records you approve.
 
-<span id="retention"></span>An account holds your email address, passkeys, devices, and plan. vapor.town reports sign-ins, new devices, and plan changes to PostHog with your account ID, whatever your setting. [Deleting it](/account) ends a paid plan without a refund, and removes your devices and synced data. Stripe keeps payment records.
+<span id="retention"></span>An account holds your email address, passkeys, devices, and any prior billing history. vapor.town reports sign-ins, new devices, and changes to previous subscriptions to PostHog with your account ID, whatever your setting. [Deleting your account](/account) removes devices, saved boards, and synced data. It cancels any prior subscription without a refund. Stripe keeps payment records.
 
 When you delete your account, vapor.town asks PostHog to delete your profile and associated events if the project allows deletion. If the request fails, those records can remain. Unlinked reports and a record of the deletion with the account ID can also remain. The deletion event doesn’t recreate the profile.
 

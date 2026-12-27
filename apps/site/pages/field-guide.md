@@ -1,7 +1,7 @@
 ---
 path: /docs/field
 title: Trace a decision in Vapor Field
-description: Trace an agent’s decision to the test behind it. Reproduce a handoff, check file reservations across worktrees, and save a board for another device.
+description: Trace an agent’s decision to the test behind it. Reproduce a handoff, check file reservations across worktrees, and copy decisions to another computer.
 schema: TechArticle
 ---
 # Trace a decision in Vapor Field
@@ -115,47 +115,21 @@ We ran the example with the [standalone Field download](/field#install). The QMD
 
 ## Open decisions on another computer {#transfer}
 
-With [Hosted Field](/pricing#hosted-field), you can read saved decisions while the computer that wrote them is off. Each board is a copy. You choose when to update it. Reservations, writer IDs, earlier decisions, and session chapters stay local.
+Field keeps decisions and notes on your computer. To move them, [install the standalone command](/field#install) on both computers and [download the Python helper](/field-transfer.py). The helper works offline.
 
-Outside a Vapor session, run this command in your project. It prints up to 25 current decisions.
+From your project, outside a Vapor session, export to a new file in a private folder. The helper collects current decisions and notes across pages. It leaves out reservations, writer IDs, earlier decisions, and session chapters.
 
 ```sh
-vapor-field --kind decision --json
+python3 ~/Downloads/field-transfer.py export ~/Downloads/board.json
 ```
 
-In [Hosted Field](/account), paste the output and choose **Preview records**. The preview stays in your browser. Review the text, links, and paths, select the records, name the board, and save it. [Check what leaves your computer](/privacy#hosted-field) before you save.
+Review the text, paths, and links for private details. Copy the file to the receiving computer. For more than 200 records or 256 KiB, narrow the export with `--topic` or `--file`.
 
-To bring the evidence too, run `vapor-field --kind note --json` and save both outputs to separate private files. Choose them together. Check that the decision and the note both appear in the preview.
-
-If the output says `"more": true`, save it to a private file outside Git. Add `--page 2` and save each following page separately. Choose the files together to preview them as one board.
-
-On the other computer, sign in with the same email. Search by topic, file, or words in the decision. Check that a decision fits the branch you’re editing. If another device has replaced the board, refresh to see the latest copy before saving again.
-
-### Update part of a board
-
-You’ve saved a retry decision and a note about logging. A new export contains only the retry decision. You can update that decision and keep the note.
-
-1. Choose the saved board and **Update board**. Preview the new export.
-2. Select the decision. Compare its saved and selected versions. Check which topics the preview will keep.
-3. Choose **Save changes** to keep the other records. A note with different text or a different timestamp gets a separate entry.
-
-A missing record might be on another page. To replace the board with only your selection, choose **Remove unselected records**. Review the named removals and use **Download saved board** for a backup before choosing **Replace board**. Changing your selection resets this choice.
-
-If another device saved a newer version, cancel the preview and refresh. Compare your export with that version before saving. **Refresh** reads the saved copy. It can’t see edits in the original project.
-
-### Check a handoff report {#report}
-
-A handoff report is a saved note. Open it to compare when the request was updated with when the board was saved. Older reports can describe work that someone has already finished.
-
-In a source build that lists `share` under `vapor work --help`, open your own terminal on the source computer. Use `vapor work share ID` with the request number. The command prints a note and uploads nothing. Review the title, status, and any next step for private details before pasting the output into Hosted Field.
-
-To follow up from another computer, connect to the original project through SSH or Rex. Run the lookup shown under the report if your build supports `vapor work find`. Otherwise, use `vapor work`. Check the current request before taking action. Saving the copy runs no command and grants no permission.
+If you previously saved a board on vapor.town, sign in to [your account](/account), choose **Recover Field boards**, and then **Download board**. You can also [delete the saved copy](/privacy#hosted-field).
 
 ### Restore a copy locally
 
-Choose a saved board in [Hosted Field](/account). Under **Transfer or export**, choose **Download board**. The JSON file contains the entire saved board, even during a search.
-
-Install the standalone command and [download the Python helper](/field-transfer.py). Keep both downloads in a private folder. From the receiving project, use the paths to your downloads. Preview the restore before adding `--apply`.
+In the receiving project, preview the restore. Check the decisions against your branch before adding `--apply`.
 
 ```sh
 python3 ~/Downloads/field-transfer.py restore ~/Downloads/board.json
@@ -164,11 +138,13 @@ python3 ~/Downloads/field-transfer.py restore ~/Downloads/board.json --apply
 
 The helper adds one record at a time as `local:imported` with a new timestamp. It skips matching content and stops on a conflicting decision. If interrupted, preview and run it again. During a restore, a local process monitor may see the text in command arguments.
 
-To move decisions and notes together, export to a new private file. The helper also works without a subscription. You can transfer the file yourself.
+### Check a handoff report {#report}
 
-```sh
-python3 ~/Downloads/field-transfer.py export ~/Downloads/field-copy.json
-```
+A handoff report is a saved note. It can describe work that someone has already finished.
+
+In a source build that lists `share` under `vapor work --help`, open your own terminal on the source computer. Use `vapor work share ID` with the request number. The command prints a note and uploads nothing. Review the title, status, and any next step for private details before sharing the file.
+
+To follow up from another computer, connect to the original project through SSH or Rex. Use `vapor work find KEY` and `vapor work show ID` to verify the request. A copy grants no permission to act.
 
 ## Ask your agent {#ask-your-agent}
 

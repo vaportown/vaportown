@@ -3,7 +3,6 @@
 
 import {
   DEFAULT_AUTH_POLICY,
-  fieldPlan,
   err,
   ok,
   trimSlashes,
@@ -119,7 +118,7 @@ export interface RevokeSessionOutput {
 }
 
 export interface AuthService {
-  requestMagicLink(email: string, intent?: MagicLinkIntent, plan?: ReturnType<typeof fieldPlan>): Promise<Result<RequestMagicLinkOutput, AuthError>>;
+  requestMagicLink(email: string, intent?: MagicLinkIntent): Promise<Result<RequestMagicLinkOutput, AuthError>>;
   verifyMagicLink(rawToken: string): Promise<Result<VerifyMagicLinkOutput, AuthError>>;
   beginPasskeyRegistration(
     accountId: AccountId,
@@ -176,7 +175,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
     });
 
   return {
-    async requestMagicLink(rawEmail: string, intent?: MagicLinkIntent, plan?: ReturnType<typeof fieldPlan>): Promise<Result<RequestMagicLinkOutput, AuthError>> {
+    async requestMagicLink(rawEmail: string, intent?: MagicLinkIntent): Promise<Result<RequestMagicLinkOutput, AuthError>> {
       const normalized = normalizeEmail(rawEmail);
       if (!isValidEmail(normalized)) {
         return err({
@@ -211,9 +210,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       await store.insertMagicLink(record);
 
       const baseOrigin = trimSlashes(config.appOrigin);
-      // spec[impl vapor-pro.plans.monthly-annual]
-      const interval = intent ? undefined : fieldPlan(plan);
-      const verifyUrl = `${baseOrigin}/auth/verify?token=${encodeURIComponent(rawToken)}` + (interval ? "&plan=" + interval : "");
+      const verifyUrl = `${baseOrigin}/auth/verify?token=${encodeURIComponent(rawToken)}`;
       const message = renderMagicLinkEmail({
         enterprise: intent === "enterprise",
         appName: "Vapor",

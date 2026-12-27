@@ -140,7 +140,7 @@ it("limits reauthorization by device across reconnects and wakes without spendin
   assert.ok((await r.events()).tags.includes("events"));
 });
 
-it("rejects reassignment, subscription lapse and an account change before a cold host can deliver content", async t => {
+it("keeps a cold host connected after cancellation and rejects host or owner changes", async t => {
   for (const change of ["host", "account", "plan"]) {
     const r = await wakeRelay();
     t.after(r.close);
@@ -148,8 +148,13 @@ it("rejects reassignment, subscription lapse and an account change before a cold
     await r.send(host, hello());
     const client = await r.events();
     r.evict();
-    if (change === "plan") await r.billing.upsertSubscription({ accountId: "user", plan: "free", status: "canceled", updatedAtMs: r.state.now });
-    else await r.enroll("agent", change === "host" ? "linux" : "mac", change === "account" ? "other" : "user");
+    if (change === "plan") {
+      await r.billing.upsertSubscription({ accountId: "user", plan: "free", status: "canceled", updatedAtMs: r.state.now });
+      await r.send(host, hello("mac", "available-after-cancellation"));
+      assert.match(JSON.stringify(client.frames()), /available-after-cancellation/);
+      continue;
+    }
+    await r.enroll("agent", change === "host" ? "linux" : "mac", change === "account" ? "other" : "user");
     await r.send(host, hello("mac", "must-not-deliver"));
     assert.equal(host.server.closed, true);
     assert.doesNotMatch(JSON.stringify(client.frames()), /must-not-deliver/);
