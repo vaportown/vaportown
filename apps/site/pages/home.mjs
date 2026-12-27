@@ -72,6 +72,9 @@ const limits = `<section class="limits" aria-labelledby="limit-heading">
 <div class="outcomes">${capacity.map(([heading, text], i) => `<div class="outcome"><h3><span>${i + 1}.</span> ${heading}</h3><p>${text}</p></div>`).join('')}</div>
 </section>`;
 
+// [shepherd.disk]
+const shepherd = 'can find uncommitted changes after you close a Rex pane. Run a read-only sweep in a source build.';
+
 // Diagrams of the four tools share a scale and a highlight for the action.
 const sketches = {
   '/browser': `<rect x="8" y="8" width="72" height="42" rx="5"/><path d="M8 19h72M15 13h3m4 0h3M16 27h25m-25 7h17"/>
@@ -226,7 +229,7 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 }
 .tool-list { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); }
 .tool-list div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
-.tool-list a { color: var(--soft); text-decoration: none; line-height: 1.45; }
+.tool-list div a { color: var(--soft); text-decoration: none; line-height: 1.45; }
 .tool-list span { display: block; margin-block: 10px 4px; font: 17px/1.4 var(--mono); color: var(--ink); }
 .tool-list svg { display: block; color: var(--ink); }
 .tool-list .accent { fill: var(--mark); stroke: var(--mark); }
@@ -236,7 +239,7 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 }
 @container (width < 450px) {
   .tool-list div { grid-template-columns: 1fr; gap: 20px; }
-  .tool-list a { display: block; font-size: 15px; }
+  .tool-list div a { display: block; font-size: 15px; }
   .tool-list svg { float: left; width: 64px; margin-right: 16px; }
   .tool-list span { margin-top: 0; }
 }
@@ -277,6 +280,8 @@ ${capacity.map(([name, text], i) => `${i + 1}. **${name}**. ${text}`).join('\n')
 
 ## Tools for coding agents
 
+[Vapor Shepherd](/docs#shepherd) ${shepherd}
+
 ${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${purpose} · [Guide](${guide})`).join('\n')}`,
   styles,
   body: `<section class="open" data-ripple><div class="page">
@@ -303,6 +308,7 @@ ${macControls}
 <a id="session-rows" href="/docs/session-layout#width">Compare GitHub checks and model names in the layout guide</a>
 ${limits}
 <section class="tool-list"><h2>Tools for coding agents</h2>
+<p><a href="/docs#shepherd">Vapor Shepherd</a> ${shepherd}</p>
 <div>${products.slice(1).map(tool).join('')}</div></section>
 <section class="two again"><div><h2>Install Vapor</h2><p><a href="/docs#install">Start your first session</a></p></div>
 <div class="get">${download}${install}</div></section>
