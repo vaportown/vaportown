@@ -21,7 +21,7 @@ vapor mission create "Check the current commit before repairing the upload test.
   --github-run sample/api#42 --preview
 ```
 
-Under `launch.plan`, look for `"github_run": "sample/api#42"` and `"notify_only": false`. Add `--notify-only` and preview again. The second value turns true.
+Under `launch.plan`, look for `"github_run": "sample/api#42"` and `"notify_only": false`. Add `--notify-only` and preview again. The second value turns true. The `review` list includes a GitHub CLI command you can run to verify access to your own run.
 
 Once started with a run you can read, that version reports the conclusion and pauses. Without the flag the manager can act on the result. Either way, the local service can ask GitHub whether the run finished without spending a model turn on each poll.
 
@@ -67,7 +67,9 @@ Before leaving, try the test in the worker’s folder and confirm the login can 
 
 ## When to stop {#stop}
 
-The five days measure elapsed time. With `--for 5d`, Vapor pauses new assignments and posts a report at the deadline. The report can say a check is outstanding. If the assignment is to fix one bug and stop when the test passes, [require that test](/docs#mission-checks) and use `--until-done`.
+The five days measure elapsed time. With `--for 5d`, Vapor pauses new assignments and posts a report at the deadline. The report can say a check is outstanding.
+
+For a single repair, give the manager the test to run and use `--until-done` to finish when the brief is met. If you want to verify the result yourself, [require a Field check](/docs#mission-checks). That option waits for you to replay the check outside the agent session.
 
 For an open-ended assignment like finding smaller failing inputs, the scarce resource might be your weekly allowance. [Set a fuel target and an upper limit](/docs#mission-limit) and give the manager time to wait for capacity. For a critical check, leave the mission’s fuel limit unset. You’ll need a machine that’s awake and a login with room to work.
 

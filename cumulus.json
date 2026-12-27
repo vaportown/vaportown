@@ -3135,7 +3135,7 @@
       "review": "Compare the home page, Docs #monitors, and the blog comparison essay against released Vapor 0.8.13 (crates/vapor-core/src/monitors.rs and crates/vapord/src/monitors.rs). Confirm separate copyable commands in Docs, default polling and lifetime formulas, the 120-second missing-session grace period, and matching HTML and Markdown editions."
     },
     "site.mission-plans": {
-      "statement": "Vapor 0.8.17 previews a mission without starting it, accepts scheduled workers or scheduled judgments as well as a single GitHub Actions run, and can pause to report without a reply. Weekly allowance increases need a fresh result, another assignment, and complete pricing. They stay inside the chosen limit.",
+      "statement": "Vapor previews a mission without starting it. Choose one wake source, either a schedule for a worker or manager check, or a single GitHub Actions run. The mission can pause to report without a reply. Weekly allowance increases need a fresh result, another assignment, and complete pricing. They stay inside the chosen limit.",
       "maxAgeDays": 90,
       "sources": [
         {

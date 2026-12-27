@@ -317,6 +317,9 @@ test('Shepherd leads to the one-time sweep and scheduled check controls in both 
 // spec[ref mission.fuel.optional]
 test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {
   const essay = '/blog/long-running-coding-agents';
+  const readme = await readFile(join(source, '../../README.md'), 'utf8');
+  assert.ok(readme.includes(SITE + '/docs#mission-wake'));
+  assert.ok(readme.includes(SITE + essay));
   for (const [key, download] of [['/', 'index.md'], ['/docs', 'docs.md']]) {
     const page = html.get(key);
     const md = await file(download);
@@ -329,6 +332,8 @@ test('the home page and mission guide lead to the same previews and report behav
       assert.match(page, /id="mission-wake"/);
       for (const copy of [text(page), md]) {
         assert.match(copy, /--every 2h --judge --for 5d --preview/);
+        assert.match(copy, /--judge-model sol/);
+        assert.match(copy, /--judge-effort medium/);
         assert.match(copy, /--target 500 --limit 650 --flex 6h --preview/);
         assert.match(copy, /omit the fuel settings/);
         assert.match(copy, /report requires no reply/);
@@ -340,6 +345,7 @@ test('the home page and mission guide lead to the same previews and report behav
   }
   for (const edition of [text(html.get(essay)), await file(essay.slice(1) + '.md')]) {
     assert.match(edition, /--github-run sample\/api#42 --preview/);
+    assert.match(edition, /replay the check outside the agent session/);
     assert.match(edition, /--notify-only/);
     assert.match(edition, /"notify_only": false/);
   }

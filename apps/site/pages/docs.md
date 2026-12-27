@@ -333,7 +333,7 @@ vapor mission create "Review new test results in the log. Investigate any new fa
 Check the folder and brief in the preview. Look for `"judge": true` and an interval of 7200 seconds. Verify that workers can read the results and run the test in their own folders. Say what they may change, what to do if a service is down, and when to ask you. Keep secrets out of the brief. Remove `--preview` to start.
 
 - **Check on a schedule.** With `--every 2h`, a worker runs the brief every two hours. Use this when it has to fetch fresh results. A busy scheduled worker skips the next run. Missed intervals count as one check.
-- **Decide whether to assign work.** Add `--judge` to have the manager assess available evidence first. The check uses Sol or Sonnet at low effort by default. For example, choose `--judge-model sol --judge-effort medium`. Each check uses your login allowance.
+- **Decide whether to assign work.** Add `--judge` to have the manager assess available evidence first. The check uses Sol or Sonnet at low effort by default. For example, choose `--judge-model sol` and `--judge-effort medium`. Each check uses your login allowance.
 - **Wait for a GitHub Actions run.** Replace the schedule and judgment options with `--github-run owner/repo#42`, using your repository and run ID on github.com. Sign in with the GitHub CLI first. The service polls without model calls. The manager can act when the run finishes. Add `--notify-only` to report the result and pause without a manager turn.
 
 To see why a mission is waiting, run `vapor mission show ID --json` with its ID. Look for `check_at` for the next check and `progress.wake.reason` for the last trigger. For retries, inspect `progress.retry_at` for the manager and `progress.worker_retries` for workers. Check `progress.pace` for fuel. Read the latest entries with `vapor mission show ID --log 12`. See [how a manager follows a failed test across a push and a lost connection](/blog/long-running-coding-agents).
@@ -347,6 +347,8 @@ An agent in a session outside the mission can propose a new title, brief, schedu
 ### Choose when to stop {#mission-stop}
 
 Use `--for 5d` to pause new assignments after five days and report the latest status, remaining workers, and required checks. Running turns can finish. This report requires no reply and can include unfinished work. Add `--until-done` if the mission can finish early.
+
+Read the preview’s `review` list before leaving. A five-day report with a six-day interval would come before the first scheduled check. Shorten the interval or choose an earlier start.
 
 By default, a mission keeps going until you stop it. To finish when the brief is met, add `--until-done` when creating the mission. With that option, you can cap the number of checks with `--max-checks` or set a time bound with `--until`. At either bound, Vapor pauses and asks whether to extend the mission or end it as failed. If you leave the question unanswered, it ends as failed.
 

@@ -10,6 +10,8 @@ This repository is the website of [Vapor](https://github.com/vaportown/vapor), o
 
 The [Vapor documentation](https://vapor.town/docs) covers the terminal in Rex, [browser automation](https://vapor.town/browser), [handoffs between agents](https://vapor.town/docs#work), [worktree coordination](https://vapor.town/field), [updating saved Field boards](https://vapor.town/docs/field#transfer), [token usage](https://vapor.town/trail), and [build queues on Mac](https://vapor.town/grid). The same page sources supply HTML, Markdown, the sitemap, and the text editions for agents.
 
+To keep checking a flaky test after you close the conversation, [preview a five-day mission](https://vapor.town/docs#mission-wake). See [when the manager wakes up](https://vapor.town/blog/long-running-coding-agents) and how it follows a repair after a worker loses its connection.
+
 ## Change a page
 
 Each page is one file in [`apps/site/pages`](apps/site/pages/). Most are Markdown. The build turns them into HTML that works without JavaScript.

@@ -206,8 +206,8 @@
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Compared draft source 3a1cb258f with the generated home, mission docs, and essay in HTML and Markdown. Ran GitHub, notification-only, two-hour judgment, and 500 to 650 fuel previews with the development CLI and rejected conflicting wake sources. Inspected the scheduler, worker retry fields, pause report, and price-gated increases. The source review does not verify release availability.",
-    "fingerprint": "38494de065697c771f51942becf2c3662d619ac6c70920e12d831a87368dfd8f"
+    "evidence": "Reviewed merged Vapor source 54c19a386 and the home, guide, and essay in HTML and Markdown. Ran the listed previews with a development CLI, checked GitHub and notification-only plans, the two-hour schedule and five-day deadline, and the 500 to 650 fuel range. Verified the access and early deadline reminders and a conflicting wake rejection. Compared scheduling, retry fields, report status, and allowance increases against the pinned implementation.",
+    "fingerprint": "1341f32c44220c9cd424964f547956f8c6ae2f45f3ea7f1e89d6a78375da5e48"
   },
   "site.session-monitors": {
     "assessment": "supported",
