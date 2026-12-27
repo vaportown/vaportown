@@ -19,7 +19,7 @@ it("replays the same day after losing a page, a batch acknowledgement, or the su
     const deps = {
       githubToken: "synthetic",
       fetch: async (url: string, init?: RequestInit) => {
-        assert.equal(init?.redirect, "error");
+        assert.equal(init?.redirect, "manual");
         assert.ok(init.signal);
         const gh = url.startsWith("https://api.github.com/");
         assert.equal(new Headers(init.headers).has("authorization"), gh);

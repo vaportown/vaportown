@@ -132,7 +132,7 @@ export function captureServerEvent(
     try {
       const response = await fetchImpl(POSTHOG_BATCH_URL, {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(5000),
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
