@@ -4,7 +4,7 @@ import { products } from '../products.mjs';
 import { code } from '../code.mjs';
 import { escape, PUBLISHER, WEBSITE } from '../layout.mjs';
 
-import { stageStyles } from '../figures/stage.mjs';
+import { desktopStageStyles } from '../figures/stage.mjs';
 import { devices, deviceStyles } from '../figures/devices.mjs';
 import { macControls, macStyles, macWindow } from '../figures/mac.mjs';
 
@@ -247,7 +247,7 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
   .tool-list svg { float: left; width: 64px; margin-right: 16px; }
   .tool-list span { margin-top: 0; }
 }
-${stageStyles}
+${desktopStageStyles}
 ${deviceStyles}
 ${macStyles}
 ${frames.css}`;

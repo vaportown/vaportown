@@ -99,7 +99,8 @@ export const macStyles = `
 }
 .system::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
-  background: rgb(20 24 34 / 35%); clip-path: inset(0 round 18px 18px 0 0);
+  /* The status count sits on a white highlight. Keep 4.5:1 even over white ink. */
+  background: rgb(20 24 34 / 80%); clip-path: inset(0 round 18px 18px 0 0);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
   backdrop-filter: blur(18px) saturate(1.3);
 }
