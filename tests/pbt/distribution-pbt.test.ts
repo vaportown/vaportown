@@ -30,12 +30,21 @@ it("distinguishes complete, missing, and corrupt counts", async () => {
     const result = await runDistStats({ POSTHOG_TOKEN: "phc_fixture" }, {
       fetch: async url => {
         if (url === POSTHOG_BATCH_URL) return Response.json({ status: 1 });
-        if (url.includes("github.com")) return Response.json([{ tag_name: "v1", draft: false, assets: [{ name: "binary", download_count: count }] }]);
-        return Response.json({ downloads: count, data: { last_day: count } });
+        switch (new URL(url).origin) {
+          case "https://api.github.com":
+            return Response.json([{ tag_name: "v1", draft: false, assets: [{ name: "binary", download_count: count }] }]);
+          case "https://api.npmjs.org":
+            return Response.json({ downloads: count });
+          case "https://pypistats.org":
+            return Response.json({ data: { last_day: count } });
+          default:
+            return new Response(null, { status: 400 });
+        }
       },
     }, 0);
     assert.equal(result.ok, valid);
     assert.equal(result.sent, valid ? 8 : 0);
+    for (const source of result.sources) assert.equal(source.status, valid ? "ok" : "invalid");
   }), { numRuns: 35 });
 });
 
