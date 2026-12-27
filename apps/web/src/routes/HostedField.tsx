@@ -5,8 +5,10 @@ import {
   FIELD_LIMITS, parseFieldSave, parseHostedBoards, previewField,
   type FieldDelete, type FieldRecord, type FieldSave, type HostedBoard,
 } from "@vaportown/contracts";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { BoardTitle, count, date, Download, Reader, RecordText } from "./FieldReader";
+import "./FieldReader.css";
 import "./HostedField.css";
 
 type FieldProps = { userId: string; active: boolean };
@@ -16,13 +18,6 @@ type Preview = NonNullable<ReturnType<typeof previewField>> & {
   target: FieldDelete;
   original?: HostedBoard;
 };
-
-const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
-const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });
-
-function Time({ ms }: { ms: number }) {
-  return <time dateTime={new Date(ms).toISOString()}>{date.format(ms)} UTC</time>;
-}
 
 function Command({ children }: { children: string }) {
   const code = useRef<HTMLElement>(null);
@@ -113,126 +108,6 @@ function TransferHelp({ saved }: { saved: boolean }) {
       </div>
     </details>
   );
-}
-
-function Download({ entries, description }: { entries: readonly FieldRecord[]; description?: string }) {
-  function download() {
-    const json = new Blob([JSON.stringify({ entries, more: false })], { type: "application/json" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(json);
-    link.download = "board.json";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  }
-  return <button type="button" className={description ? "hf-link" : "plain"} aria-describedby={description} onClick={download}>
-    Download {description ? "record" : "board"}
-  </button>;
-}
-
-function RecordText({ entry, preview = false, query = "" }: { entry: FieldRecord; preview?: boolean; query?: string }) {
-  const { kind, topic, at, file, source, text } = entry;
-  function highlight(value: string) {
-    if (!query) return value;
-    const lower = value.toLowerCase();
-    const start = lower.indexOf(query);
-    if (start < 0 || lower.length !== value.length) return value;
-    const end = start + query.length;
-    return <>{value.slice(0, start)}<mark>{value.slice(start, end)}</mark>{value.slice(end)}</>;
-  }
-  return <>
-    <span className="hf-row hf-meta">
-      <strong>{kind === "decision" ? "Decision" : "Note"}</strong>
-      <code>{highlight(topic)}</code>
-      <Time ms={at * 1000} />
-    </span>
-    <span className="hf-text" dir="auto">{highlight(text)}</span>
-    {file && <code className="hf-path">{highlight(file)}</code>}
-    {source && <span className="hf-path">{preview ? source : <a href={source} target="_blank" rel="noopener noreferrer">{highlight(source)}</a>}</span>}
-  </>;
-}
-
-// Across boards the two menus can hold thousands of paths and topics. Keep them stable as the search changes.
-const Filter = memo(function Filter({ name, value, values, change }: {
-  name: string; value: string; values: readonly string[]; change: (value: string) => void;
-}) {
-  return (
-    <label>{name}
-      <select value={value} onChange={event => change(event.target.value)}>
-        <option value="">All {name.toLowerCase()}s</option>
-        {values.map(item => <option key={item}>{item}</option>)}
-        {value && !values.includes(value) && <option value={value}>{value} (missing)</option>}
-      </select>
-    </label>
-  );
-});
-
-const pageSize = 12;
-
-function Reader({ boards, current, choose }: {
-  boards: readonly HostedBoard[]; current: HostedBoard | undefined; choose: (id: string) => void;
-}) {
-  const [term, search] = useState("");
-  const [topic, setTopic] = useState("");
-  const [file, setFile] = useState("");
-  const [kind, setKind] = useState("");
-  const [limit, show] = useState(pageSize);
-  const list = useRef<HTMLUListElement>(null);
-  const { rows, topics, files } = useMemo(() => {
-    const topics = new Set<string>();
-    const files = new Set<string>();
-    const rows = (current ? [current] : boards).flatMap(board => board.entries.map((entry, index) => {
-      topics.add(entry.topic);
-      if (entry.file) files.add(entry.file);
-      const text = [entry.text, entry.topic, entry.file, entry.source, board.name].join("\n").toLowerCase();
-      return { entry, board, index, text };
-    })).sort((a, b) => b.entry.at - a.entry.at);
-    return { rows, topics: [...topics].sort(), files: [...files].sort() };
-  }, [current, boards]);
-
-  const query = term.trim().toLowerCase();
-  const matches = rows.filter(({ entry, text }) => (!topic || entry.topic === topic) && (!file || entry.file === file)
-    && (!kind || entry.kind === kind) && (!query || text.includes(query)));
-
-  function resetPage() {
-    show(pageSize);
-    if (list.current) list.current.scrollTop = 0;
-  }
-  function reset() {
-    search(""); setTopic(""); setFile(""); setKind(""); resetPage();
-  }
-  return <>
-    <div className="hf-filters" onChange={resetPage}>
-      <label>Search
-        <input type="search" value={term} onChange={event => search(event.target.value)}
-          placeholder="Text, path, or topic" autoComplete="off" spellCheck={false} />
-      </label>
-      <Filter name="File" value={file} values={files} change={setFile} />
-      <Filter name="Topic" value={topic} values={topics} change={setTopic} />
-      <label>Kind
-        <select value={kind} onChange={event => setKind(event.target.value)}>
-          <option value="">All kinds</option><option value="decision">Decisions</option><option value="note">Notes</option>
-        </select>
-      </label>
-    </div>
-    <div className="hf-row hf-meta">
-      <span role="status">{matches.length} of {count(rows.length, "record")} · Newest first</span>
-      {(term || topic || file || kind) && <button type="button" className="hf-link" onClick={reset}>Reset filters</button>}
-    </div>
-    {!matches.length ? <p>No matching records. Try a shorter phrase or reset the filters.</p> : (
-      <ul className="hf-list" aria-label="Decisions and notes" ref={list} tabIndex={0}>
-        {matches.slice(0, limit).map(({ entry, board, index }) => (
-          <li key={`${board.id}:${board.version}:${index}`}>
-            <div id={`hf-record-${board.id}-${index}`}><RecordText entry={entry} query={query} /></div>
-            <div className="hf-row">
-              {!current && <button type="button" className="hf-link" onClick={() => choose(board.id)}>{board.name}</button>}
-              <Download description={`hf-record-${board.id}-${index}`} entries={[entry]} />
-            </div>
-          </li>
-        ))}
-        {matches.length > limit && <li><button type="button" className="plain" onClick={() => show(limit + pageSize)}>Show more records</button></li>}
-      </ul>
-    )}
-  </>;
 }
 
 async function openRecords(source: File[] | string) {
@@ -498,7 +373,7 @@ function Boards({ userId, active }: FieldProps) {
   const staleDelete = deleting && !boards.some(board => board.id === deleting.id && board.version === deleting.version);
 
   return (
-    <section id="hosted-field" className="hf-stack" aria-labelledby="hf-heading">
+    <section id="hosted-field" className="hf-surface hf-stack" aria-labelledby="hf-heading">
       <div className="hf-row">
         <h2 id="hf-heading" tabIndex={-1} ref={heading}>{access === "ready" ? title : "Your boards"}</h2>
         {access !== "blocked" && <button type="button" className="hf-link" disabled={waiting} onClick={() => { setOutcome(undefined); void run(); }}>Refresh</button>}
@@ -539,10 +414,7 @@ function Boards({ userId, active }: FieldProps) {
                 {boards.map(board => <option key={board.id} value={board.id}>{board.name} · {date.format(board.updatedAtMs)} UTC</option>)}
               </select>
             </label>}
-            {current && <div className="hf-stack hf-title">
-              <strong>{current.name}</strong>
-              <span className="hf-meta">Version {current.version} · Saved <Time ms={current.updatedAtMs} /></span>
-            </div>}
+            {current && <BoardTitle current={current} />}
             {!empty && <Reader boards={boards} current={current} choose={choose} key={current?.id ?? ""} />}
             {active && full && <p>You have {FIELD_LIMITS.boards} boards. Choose a board to update or delete it.</p>}
             <div className="buttons hf-tools">

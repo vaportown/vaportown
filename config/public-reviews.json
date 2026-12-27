@@ -188,8 +188,8 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Verified Vapor 0.8.13 (351c96ef3, promoted to Latest) standalone vapor-field archives for all four targets, SHA256SUMS, and GitHub release verification (gh release verify v0.8.13). Replayed field.md reservation and lookup commands in a temporary directory with released vapor-field 0.8.13 and vapor 0.8.13 (version checks, local:ada reservation on src/upload.rs, empty HOME check on vapor --version). Verified all four archive links, docs/field.md tag link, and SHA256SUMS return HTTP 200 and match HTML and Markdown, refreshed vaportown/homebrew-tap#128 to 0.8.13, and passed site tests and built-site tests.",
-    "fingerprint": "6e176a125cb72e4d5764fda544e513b2e21791ab3b071a6e4458fa9a30704906"
+    "evidence": "Ran the released macOS Field 0.8.13 (351c96ef3) with matching Vapor, an isolated daemon, a new project, and linked worktrees. Ben’s note left #1 current. The second reservation failed across topics. A stale replacement pointed to #4. File lookup returned 2, 4, 3. The topic lookup and retry question selected #4. History returned 4, 3, 2, 1. The 10:32 cutoff showed 2 and 1. Finishing #2 released the file. Compared HTML and Markdown with the dated fixture and ran the guide’s separate mission.stop example. Verified all four archive checksums and compared Homebrew 1d21fe4 with the release. Linux binaries and the Homebrew install were not run.",
+    "fingerprint": "ed71ce3ea59f39d7afdc14017e455088be1e941aa766131b5d103e32bd931d95"
   },
   "site.field-replay": {
     "assessment": "supported",

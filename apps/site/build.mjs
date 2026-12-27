@@ -2,12 +2,13 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
-import { transform } from 'esbuild';
+import { build as bundle, transform } from 'esbuild';
 import { blog } from './blog/build.mjs';
 import { cards } from './blog/cards.mjs';
 import { marked } from 'marked';
 import { products, manualLinks } from './products.mjs';
 import { stage } from './figures/stage.mjs';
+import { sampleBoard } from './figures/field-board.mjs';
 import { examplePage } from './figures/examples.mjs';
 import { code } from './code.mjs';
 import { escape, layout, MARK, PUBLISHER, SITE } from './layout.mjs';
@@ -119,6 +120,16 @@ export async function build(out = join(here, 'dist')) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
+  // Reuse the Hosted Field reader with a small React-compatible runtime on the two static pages.
+  await bundle({
+    entryPoints: [join(here, 'figures/field-browser.jsx')], outfile: join(out, 'field-browser.js'),
+    jsx: 'automatic', jsxImportSource: 'preact', alias: { react: 'preact/compat' },
+    bundle: true, minify: true, format: 'esm', charset: 'utf8',
+  });
+  const board = sampleBoard();
+  await writeFile(join(out, 'field-sample.json'), JSON.stringify({ entries: board.entries, more: false }));
+  const sampleStyles = await Promise.all(['../web/src/routes/FieldReader.css', 'figures/field-sample.css']
+    .map(file => readFile(join(here, file), 'utf8')));
   const markdownPath = path => (path === '/' ? '/index' : path) + '.md';
   const guides = [];
   for (const page of pages) {
@@ -172,7 +183,9 @@ export async function build(out = join(here, 'dist')) {
   const html = new Map();
   for (const page of pages) {
     const styles = page.path === '/' ? (await transform(page.styles, { loader: 'css', minifyWhitespace: true })).code : page.styles;
-    const text = layout({ ...page, styles: page.example || page.path === '/pricing' ? showcase + styles : styles }); html.set(page.path, text);
+    const demo = page.example || page.path === '/pricing' ? showcase : '';
+    const sample = page.path === '/field' || page.path === '/pricing' ? sampleStyles.join('\n') : '';
+    const text = layout({ ...page, styles: demo + styles + sample }); html.set(page.path, text);
     const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);

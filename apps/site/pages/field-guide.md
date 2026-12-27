@@ -1,12 +1,53 @@
 ---
 path: /docs/field
-title: Check file reservations in Vapor Field
-description: See who reserved a file, read the latest decision, and trace the notes behind it in the local Vapor Field board shared by Git worktrees.
+title: Trace a decision in Vapor Field
+description: Trace an agent’s decision to the test behind it. Reproduce a handoff, check file reservations across worktrees, and save a board for another device.
 schema: TechArticle
 ---
-# Check a file before editing it
+# Trace a decision in Vapor Field
 
-[Vapor Field](/field) lets agents in linked Git worktrees see who has reserved a file on this computer. A reservation tells a teammate about work in progress. It does not lock the file in Git.
+The manager said the mission was done. Why did Vapor wait? [Open the sample board](/field#field-sample) and search for `mission.stop`.
+
+## Read the evidence {#evidence}
+
+1. Read the **decision**. The manager needs to read the last worker result before the mission ends.
+2. Set **Kind** to **Notes**. On a phone, open **Filters** first. A worker reported a failed release check after the manager said “done.” Open [the test](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L582-L622).
+3. Change one condition. An [idle worker with nothing due](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L245-L264) can stay open. Waiting for every worker to close would be a different rule.
+
+**Reset filters** brings back the whole board. A record download gives you that entry alone. **Download board** includes every saved record, even during a search.
+
+## Recreate the handoff {#handoff}
+
+Use [Field 0.8.13](/field#install) outside a Vapor session. This example runs in a temporary folder with its own home so the first decision is #1. It leaves your project alone.
+
+```sh
+(
+  demo=$(mktemp -d) || exit 1
+  cd "$demo" || exit 1
+  export HOME="$PWD"
+  file=crates/vapor-core/src/missions/stop.rs
+  src=https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions
+  vapor-field --as ada decide mission.stop "Stop when the manager says done." --file "$file"
+  vapor-field --as ben note mission.stop "A worker reported a failed release check after the manager said done." --file "$file" --source "$src/stop_tests.rs#L582-L622"
+  vapor-field find --topic mission.stop --kind decision
+  vapor-field --as ada decide mission.stop "Wait for the manager to read the last worker result before ending a mission." --replaces 1 --source "$src/stop.rs#L358-L378"
+  vapor-field find --file "$file" --history
+)
+```
+
+| Record | What the next agent can use |
+| --- | --- |
+| #1 · Ada’s decision | Stop when the manager says done. |
+| #2 · Ben’s note | The failure explains the risk. The first lookup returns #1 because a note leaves the rule in place. |
+| #3 · Ada’s replacement | Wait for the result. History shows #3 replacing #1 and keeps Ben’s evidence. |
+
+If you stop after the note, the old decision stays current. On a shared board, read the current number before replacing it. If another writer got there first, read their decision and check the source again.
+
+## What the record proves {#audit}
+
+Field shows what an agent recorded. A local name such as `local:ada` is a reusable label. A [Vapor session](/field#vapor) records its session ID. Neither proves who edited the file.
+
+For the conversation, inspect the [session](/docs#sessions). For the committed change, inspect the [Git diff](https://git-scm.com/docs/git-show). To see the exchange and its cost, use [Vapor Trail](/trail). A decision can link to a test even when nobody ran it on your branch.
 
 ## Read the board {#find}
 
@@ -18,7 +59,7 @@ Run the standalone examples in a terminal outside a Vapor session. Inside a sess
 vapor-field find --file src/upload.rs
 ```
 
-Look for work, decisions, and notes. If the board is empty, [try the two-terminal example](/field#try) in a disposable project. In the example, Ada reserves the file to test a retry delay.
+Look for work, decisions, and notes. A reservation reports work in progress. Git leaves the file writable. If the board is empty, [try the two-terminal example](/field#try) in a disposable project. In the example, Ada reserves the file to test a retry delay.
 
 ## Compare two worktrees {#worktrees}
 
@@ -42,9 +83,23 @@ vapor-field find --file src/upload.rs --history
 
 In the [retry example](/field#history), decision #4 replaces #1. The note about a held lock explains the change. Use the board for the decision and [Vapor’s session search](/docs#sessions) for the conversation.
 
+## Compare ways to remember the rule {#compare}
+
+Suppose the first rule said “stop when done.” A later test shows why a late failure matters. Two accurate notes can disagree about what to do next.
+
+**Markdown in Git.** Keep the rule and the test link in a [decision record](https://adr.github.io/). Change the status of the old record in the same pull request. Use [Git’s text search in history](https://git-scm.com/docs/git-log) to find when “stop when done” left the file. Pick this when review and distribution with the code matter most.
+
+**QMD.** If the notes live in a Markdown knowledge base, [QMD’s local search](https://github.com/tobi/qmd) can find a passage about an unread result from a query about a failed check. Its [MCP server](https://github.com/tobi/qmd#mcp-server) gives agents the same search. Include status or replacement links in the notes so an agent can tell which result applies.
+
+**Automatic memory.** [Claude Code](https://code.claude.com/docs/en/memory) can write project notes across sessions. [Supermemory](https://supermemory.ai/coding-agents/) describes capture from conversations and tools, recall across agents, and history behind a current fact. Choose automatic capture when the useful detail often goes unwritten. Check what your integration saves before using it with private projects.
+
+**Field.** Choose Field when one agent needs to hand another an explicit rule for a file before either commits. The writer names the decision it replaces. The reader can follow that link even when the wording changes. If nobody records a decision, the lookup can come back empty.
+
+We ran the Field example on 0.8.13. The QMD, Claude Code, and Supermemory descriptions follow their documentation.
+
 ## Open decisions on another computer {#transfer}
 
-With [Hosted Field](/pricing#hosted-field), you can read saved decisions while the computer that wrote them is off. Each board is a copy. Saving one does not change the local board.
+With [Hosted Field](/pricing#hosted-field), you can read saved decisions while the computer that wrote them is off. Each board is a copy. You choose when to update it. Reservations, writer IDs, earlier decisions, and session chapters stay local.
 
 Outside a Vapor session, run this command in your project. It prints up to 25 current decisions.
 
@@ -53,6 +108,8 @@ vapor-field --kind decision --json
 ```
 
 In [Hosted Field](/account), paste the output and choose **Preview records**. The preview stays in your browser. Review the text, links, and paths, select the records, name the board, and save it. [Check what leaves your computer](/privacy#hosted-field) before you save.
+
+To bring the evidence too, run `vapor-field --kind note --json` and save both outputs to separate private files. Choose them together. Check that the decision and the note both appear in the preview.
 
 If the output says `"more": true`, save it to a private file outside Git. Add `--page 2` and save each following page separately. Choose the files together to preview them as one board.
 

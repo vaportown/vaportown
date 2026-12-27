@@ -1,12 +1,9 @@
 /* Copyright 2026 XTE Industries LLC */
 /* SPDX-License-Identifier: FSL-1.1-MIT */
-
 /* spec[ref ui.design.site-and-app] */
 #hosted-field { margin-block: 24px; overflow-wrap: anywhere; }
 #hosted-field fieldset { margin: 0; padding: 0; border: 0; }
-#hosted-field :is(fieldset, label, .hf-row > *) { min-width: 0; }
 #hosted-field :is(p:empty, .buttons:empty, .hf-message:empty) { display: none; }
-#hosted-field :is(label, input, select, summary, textarea) { font-family: var(--mono); }
 #hosted-field #hf-heading { font-weight: 700; font-size: 18px; }
 #hosted-field .hf-message { font: 14px/1.6 var(--mono); }
 #hosted-field .hf-first-save { font: 16px/1.5 var(--sans); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
@@ -14,41 +11,11 @@
 #hosted-field .hf-transfer { border-top: 1px solid var(--line); }
 #hosted-field summary { font-size: 14px; padding-block: 9px; cursor: pointer; }
 #hosted-field p code { white-space: nowrap; }
-#hosted-field mark { background: color-mix(in srgb, var(--mark) 25%, var(--field)); color: var(--ink); }
-#hosted-field :is(input, textarea)::placeholder { color: var(--soft); opacity: 1; }
-#hosted-field :is(select, textarea) {
-  width: 100%; padding: 9px; min-height: 44px; font-size: 16px; color: var(--ink);
-  background: var(--field); border: 1px solid light-dark(#7d7971, #827e75); border-radius: 8px;
-}
 #hosted-field textarea { display: block; margin-top: 6px; resize: vertical; line-height: 1.5; padding-inline: 12px; }
 #hosted-field .hf-import pre { margin-bottom: 6px; }
 #hosted-field .hf-import .buttons { align-items: center; }
 #hosted-field #hf-privacy { font-size: 15px; line-height: 1.5; }
-#hosted-field :is(select, input:not([type=checkbox])) { display: block; margin-top: 4px; }
-#hosted-field button { min-height: 44px; padding-inline: 12px; }
-#hosted-field button.hf-link { text-align: start; }
-#hosted-field :is(button.hf-link, pre button) {
-  color: var(--ink); background: none; border: 0; font: 400 14px/1.5 var(--mono); padding: 4px;
-  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--soft);
-}
-#hosted-field button:enabled:hover { background: var(--soft); color: var(--paper); text-decoration: none; }
-#hosted-field .hf-stack, #hosted-field.hf-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-#hosted-field .hf-title { gap: 2px; font: 16px/1.5 var(--mono); }
-#hosted-field .hf-filters { display: grid; grid-template-columns: 1fr 1fr 9.5em; gap: 12px; }
-#hosted-field .hf-filters label:first-child { grid-column: 1 / -1; }
-#hosted-field .hf-row { display: flex; gap: 4px 12px; align-items: center; flex-wrap: wrap; }
-#hosted-field .hf-row > :last-child:not(:first-child) { margin-inline-start: auto; }
-#hosted-field .hf-meta { color: var(--soft); font: 13px/1.6 var(--mono); }
-#hosted-field .hf-list {
-  padding: 0; margin: 0; list-style: none; overflow: auto; max-height: clamp(300px, 58dvh, 640px);
-  border: 1px solid var(--line); border-radius: 10px; background: var(--field);
-}
-#hosted-field .hf-list li { margin: 0; padding: 14px 16px 8px; }
-#hosted-field .hf-list li + li { border-top: 1px solid var(--line); }
 #hosted-field .hf-list li:has(input:checked) { background: color-mix(in srgb, var(--mark) 9%, var(--field)); }
-#hosted-field .hf-list code { font: inherit; }
-#hosted-field .hf-text { display: block; white-space: pre-wrap; font: 16px/1.55 var(--sans); margin-block: 6px; color: var(--ink); }
-#hosted-field .hf-list .hf-path { display: block; font: 13px/1.6 var(--mono); }
 #hosted-field .hf-pick { display: flex; gap: 12px; padding-bottom: 8px; cursor: pointer; }
 #hosted-field .hf-pick > span { flex: 1; }
 #hosted-field input[type=checkbox] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--ink); }
@@ -56,12 +23,8 @@
   #hosted-field .hf-import .buttons, #hosted-field .hf-tools { gap: 6px 10px; }
   #hosted-field .hf-tools button { font-size: 13px; }
   #hosted-field .hf-first-save span { display: block; margin: 0; }
-  #hosted-field .hf-filters { grid-template-columns: 1fr 1fr; }
-  #hosted-field .hf-filters label:last-child { grid-column: 1 / -1; }
-  #hosted-field .hf-list li { padding-inline: 10px; }
 }
 @container (max-width: 360px) {
-  #hosted-field .hf-filters { grid-template-columns: minmax(0, 1fr); }
   #hosted-field .hf-import button:first-child { flex: 1; }
   #hosted-field .hf-import .buttons .hf-link { flex-basis: 100%; text-align: center; }
   #hosted-field .hf-import pre:has([data-copy]) { flex-wrap: nowrap; align-items: center; }
