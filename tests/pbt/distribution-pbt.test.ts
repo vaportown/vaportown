@@ -116,3 +116,23 @@ it("repairs only the same UTC date after the primary attempt had time to finish"
   }));
   for (const at of [NaN, Infinity, -1, 0.5, Number.MAX_SAFE_INTEGER]) assert.equal(retrySlot(at), null);
 });
+
+it("never creates a request counter from arbitrary paths, methods, or response codes", async () => {
+  const { countRequest } = await import("../../apps/web/src/server/telemetry-routes.ts");
+  const { createSqliteD1Shim } = await import("../support/relay-runtime.ts");
+  const { db, d1 } = createSqliteD1Shim();
+  try {
+    const paths = ["/install.sh", "/mac/appcast.xml", "/api/update/check"];
+    await fc.assert(fc.asyncProperty(fc.oneof(fc.constantFrom(...paths), fc.string()), fc.boolean(),
+      fc.constantFrom(200, 302, 404, 503), fc.boolean(), async (path, read, status, dnt) => {
+        const tasks: Promise<unknown>[] = [];
+        countRequest(new Request("https://vapor.town/", { method: read ? "GET" : "HEAD", headers: { DNT: Number(dnt).toString() } }),
+          path, status, { DB: d1, POSTHOG_TOKEN: "phc_fixture" }, { waitUntil: task => tasks.push(task) });
+        await Promise.all(tasks);
+        const expected = paths.includes(path) && read && !dnt && (path === paths[2] ? [200, 503].includes(status) : status === 302);
+        assert.equal(tasks.length, Number(expected));
+      }));
+  } finally {
+    db.close();
+  }
+});

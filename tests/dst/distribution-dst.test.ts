@@ -137,3 +137,53 @@ it("repairs a missed or interrupted daily snapshot without replaying a complete 
   await tick(110);
   assert.equal(ids.length, 18);
 });
+
+it("preserves yesterday's daily totals on failure and keeps the current day out of retries", async t => {
+  const { createSqliteD1Shim } = await import("../support/relay-runtime.ts");
+  const { readFileSync } = await import("node:fs");
+  const { runScheduled, DIST_STATS_CRON, DIST_RETRY_CRON } = await import("../../apps/web/src/server/telemetry-routes.ts");
+  const { countDistributionRequest, distributionHealthy } = await import("@vaportown/adapters");
+  const { db, d1 } = createSqliteD1Shim();
+  t.after(() => db.close());
+  db.exec(readFileSync("packages/db/migrations/0011_distribution_health.sql", "utf8"));
+  db.exec(readFileSync("packages/db/migrations/0012_distribution_requests.sql", "utf8"));
+  const today = Math.floor(scheduled / 86_400_000);
+  for (const age of [8, 7, 1, 1, 0]) await countDistributionRequest(d1, today - age, "cli_script");
+  await countDistributionRequest(d1, today - 1, "check_ok");
+  const received: SanitizedEvent[][] = [];
+  const __telemetryFetch = async (url: string, init?: RequestInit) => {
+    if (url === POSTHOG_BATCH_URL) {
+      const batch: SanitizedEvent[] = JSON.parse(String(init?.body)).batch;
+      if (batch[0]!.event === "dist_requests") {
+        received.push(batch);
+        if (received.length === 1) throw new Error("lost acknowledgment");
+      }
+      return new Response(null);
+    }
+    if (url.startsWith("https://api.github.com/")) return Response.json([release(1)]);
+    if (url.endsWith("/vapor-music")) return Response.json({ downloads: 2 });
+    return new Response(null, { status: 404 });
+  };
+  const server = { ...env, DB: d1, __telemetryFetch };
+  const tick = (n: number) => runScheduled({ cron: n ? DIST_RETRY_CRON : DIST_STATS_CRON,
+    scheduledTime: scheduled + (n ? (30 * n - 10) * 60_000 : 0) }, server);
+  await assert.rejects(tick(0), /Distribution collection failed/);
+  assert.equal(await distributionHealthy(d1, scheduled), false);
+  await countDistributionRequest(d1, today, "cli_script");
+  await tick(1);
+  await tick(2);
+  assert.equal(await distributionHealthy(d1, scheduled), true);
+  assert.equal(received.length, 2);
+  assert.deepEqual(received[0], received[1]);
+  const events = received[0]!;
+  assert.equal(new Set(events.map(e => e.uuid)).size, 3);
+  assert.deepEqual(events.map(e => e.properties.count).sort(), [1, 1, 2]);
+  for (const e of events) {
+    assert.equal(e.distinct_id, "dist:requests:vapor");
+    assert.deepEqual(Object.keys(e.properties).sort(), ["$geoip_disable", "$process_person_profile", "count", "package", "route", "source"]);
+    assert.equal(e.properties.$process_person_profile, false);
+    assert.equal(e.properties.$geoip_disable, true);
+    assert.ok([1, 7].includes(today - Date.parse(e.timestamp!) / 86_400_000));
+  }
+  assert.deepEqual(db.prepare("SELECT day,total FROM distribution_requests").all().map(r => [r.day, r.total]), [[today, 2]]);
+});

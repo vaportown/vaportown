@@ -31,3 +31,26 @@ export async function distributionHealthy(db: D1DatabaseLike, nowMs: number): Pr
   return row?.succeeded === 1 && Number.isSafeInteger(row.scheduled_ms) &&
     row.scheduled_ms <= nowMs && nowMs - row.scheduled_ms < 25 * 3_600_000;
 }
+
+export type DistributionRoute = "cli_script" | "desktop_feed" | "check_ok" | "check_unavailable";
+
+export async function countDistributionRequest(db: D1DatabaseLike, day: number, route: DistributionRoute) {
+  const write = await db.prepare("INSERT INTO distribution_requests VALUES(?,?,1) ON CONFLICT(day,route) DO UPDATE SET total=total+1")
+    .bind(day, route).run();
+  if (!write.success) throw new Error("Counter unavailable");
+}
+
+// Only closed UTC days are eligible. A failed submission leaves the counters
+// available to the next scheduled attempt. Never delete the open day's counts.
+export async function closedRequestCounts(db: D1DatabaseLike, today: number) {
+  const rows = await db.prepare("SELECT day,route,total FROM distribution_requests WHERE day<? AND day>=?")
+    .bind(today, today - 7).all<{ day: number; route: DistributionRoute; total: number }>();
+  if (!rows.success) throw new Error("Counter read failed");
+  return rows.results;
+}
+
+export async function clearClosedCounts(db: D1DatabaseLike, today: number) {
+  if (!(await db.prepare("DELETE FROM distribution_requests WHERE day<?").bind(today).run()).success) {
+    throw new Error("Counter cleanup failed");
+  }
+}
