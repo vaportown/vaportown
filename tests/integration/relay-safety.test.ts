@@ -242,7 +242,12 @@ it("requires a current host version before forwarding a pool replacement", async
       method: "POST", body: JSON.stringify(change),
     });
     assert.equal(refused.status, 409);
-    assert.match(await refused.text(), /run vapor mission pool and vapor mission share directly/);
+    assert.deepEqual(await refused.json(), {
+      error: {
+        code: "HOST_UPDATE_REQUIRED",
+        message: "Choose a host that supports remote fuel pools.",
+      },
+    });
   }
   assert.deepEqual(requests, []);
 });

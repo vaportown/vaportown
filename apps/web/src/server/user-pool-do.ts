@@ -1786,7 +1786,7 @@ export class UserPoolDO {
     if (path.startsWith("/v1/fuel-pools/") && !supportsCompletePoolWeights(host.version)) {
       return jsonResponse({ error: {
         code: "HOST_UPDATE_REQUIRED",
-        message: "Remote fuel pools require a stable Vapor host 0.7.2 or later. Update the selected host or run vapor mission pool and vapor mission share directly on it.",
+        message: "Choose a host that supports remote fuel pools.",
       } }, 409);
     }
     return this.dispatchRpcToHost(host, method, path, body);
