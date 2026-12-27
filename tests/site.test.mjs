@@ -639,3 +639,34 @@ test('each product guide publishes its setup request as copyable text and as Mar
     assert.equal(article.encoding.contentUrl, SITE + path + '.md');
   }
 });
+
+// spec[ref session.switch.same-session]
+test('session monitors stay linked across home, docs, and the comparison essay with separate copyable commands', async () => {
+  const docs = html.get('/docs');
+  const docsMd = await file('docs.md');
+  const homeMd = await file('index.md');
+  const essay = html.get('/blog/watch-ci-and-schedules-across-usage-limits');
+  const essayMd = await file('blog/watch-ci-and-schedules-across-usage-limits.md');
+  const all = await file('llms-full.txt');
+
+  assert.match(home, /href="\/docs#monitors">session monitors<\/a> keep watching schedules and GitHub runs across switches/);
+  assert.match(homeMd, /\[session monitors\]\(https:\/\/vapor\.town\/docs#monitors\) keep watching schedules and GitHub runs across switches/);
+  assert.ok(docs.includes('id="monitors"'));
+
+  const ghCmd = 'vapor monitor add --github-run vaportown/vapor#52040951746 "Report any failed job."';
+  const timerCmd = 'vapor monitor add --every 10m --max-checks 24 --key release-review "Check release status."';
+  const blocks = elements(parse(docs), 'pre')
+    .map(pre => elements(pre, 'code')[0])
+    .filter(Boolean)
+    .map(code => contents(code).trim());
+  assert.ok(blocks.includes(ghCmd), 'GitHub run command has its own code block');
+  assert.ok(blocks.includes(timerCmd), 'timer command has its own code block');
+
+  for (const copy of [text(docs), docsMd, text(essay), essayMd, all]) {
+    assert.ok(copy.includes('VAPOR_SESSION_ID'));
+    assert.ok(copy.includes('30-second minimum'));
+    assert.ok(copy.includes('24 hours'));
+  }
+  assert.match(essayMd, /120 seconds/);
+  assert.match(essayMd, /vapor monitor show <id>/);
+});

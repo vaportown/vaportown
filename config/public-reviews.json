@@ -197,6 +197,12 @@
     "evidence": "Verified released Vapor 0.8.13 and standalone Vapor Field 0.8.13 (351c96ef3) via isolated signed upgrade from 0.8.12, vapor-field checks mission.worker.wait, and scripts/field-lab/check_replay.py across both CLIs, a mission, a concurrent commit, two worktrees, and a daemon restart. Verified the links between the Missions tour, Docs, Field, and Vapor 0.8.13 in both HTML and generated Markdown.",
     "fingerprint": "f6cc5ece5b8acca61aeef9958ccccd17694b2a3366b97f47bb6ebc324e79b778"
   },
+  "site.session-monitors": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Verified released Vapor 0.8.13 (351c96ef3) crates/vapor-core/src/monitors.rs (MIN_INTERVAL_SECS=30, MAX_INTERVAL_SECS=7d, DEFAULT_TIMER_MAX_CHECKS=24, MAX_CHECKS_LIMIT=200, DEFAULT_TTL_SECS=24h, MAX_TTL_SECS=7d, DEFAULT_GITHUB_RUN_INTERVAL_SECS=60, MAX_ACTIVE_PER_SESSION=16, MAX_POLL_BACKOFF_SECS=300, SESSION_MISSING_GRACE_SECS=120, default_ttl clamp rules) and crates/vapord/src/monitors.rs (GH_SECS=20, gh api repos/<repo>/actions/runs/<id>, 120-second missing-session grace closing monitor). Exercised vapor monitor add, show, and rm on local vapor 0.8.13 and vapord 0.8.13. Verified HTML, Markdown, llms-full.txt, separate Docs copy blocks, 334 Cumulus test cases, site tests, built-site tests, and vlint checks across desktop, phone, phone.dark, and narrow.",
+    "fingerprint": "bc957e2656da4f048dfc52df696530ab95db9de641a3796e0fd951b90fc059c1"
+  },
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-27",
