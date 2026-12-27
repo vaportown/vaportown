@@ -2,7 +2,7 @@
 import { render } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useState } from 'preact/hooks';
-import { Download, Reader, Time } from '../../web/src/routes/FieldReader';
+import { Reader } from '../../web/src/routes/FieldReader';
 import { sampleBoard } from './field-board.mjs';
 
 const board = sampleBoard();
@@ -30,10 +30,6 @@ function Example() {
         <button type="button" key={topic} onClick={() => investigate(topic)}>{text}<span aria-hidden="true">↗</span></button>)}
     </>, sidebar)}
     <Reader key={view.key} initialTopic={view.topic} current={board} boards={[board]} />
-    <div className="hf-row hf-meta">
-      <span>Saved <Time ms={board.updatedAtMs} /></span>
-      <Download entries={board.entries} />
-    </div>
   </>;
 }
 

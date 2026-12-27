@@ -9,8 +9,7 @@ export function fieldSample() {
 <figure id="field-sample" class="hf-surface">
 <figcaption>${escape(board.name)} <span>Sample board</span></figcaption>
 <div class="hf-static">
-<ul class="hf-list">${rows.join('')}</ul>
-<a href="/field-sample.json" download="board.json">Download board</a></div>
+<ul class="hf-list">${rows.join('')}</ul></div>
 <script type="module" src="/field-browser.js"></script>
 </figure>`;
 }

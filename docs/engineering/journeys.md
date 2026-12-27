@@ -42,6 +42,12 @@ The Worker returns HTTP 404 for `/api/spaces` before looking up a session. The a
 - `tests/fixtures/cloud-contract-v1.json` holds the answers that released apps read. `tests/integration/cloud-contract.test.ts` checks them against the real handlers, SQLite, and typed Rust messages. The Mac app has the same bytes, so change both together. `UPDATE_CLOUD_CONTRACT=1` writes a new fixture.
 - `npm run spec:relay` checks the billing queue and the pairing protocol for every order of events. `DST_SEED=1701 npm run test:dst` replays faults while pairing, revoking, and pushing.
 
+## Searchable selectors
+
+Use `enhanceSelect` and `@vaportown/ui/search-select.css` for selectors across the site and app. The underlying select holds the committed value. The shared picker handles fuzzy search, keyboard navigation, and the phone layout. See [FieldPicker](../../apps/web/src/routes/FieldPicker.tsx) for React and Preact.
+
+Give the control a visible name. Pair icons with text and show what distinguishes similar options, such as the directory under a filename. Keep the full label searchable. Test typing from the trigger, a search with no matches, and two files with the same name. Arrow keys should move the highlight, Enter should choose, and Escape should return focus without changing the value. Close any private popup when its page hides.
+
 ## Styles
 
 `apps/site/styles.css` styles every page of the site and is served as `/site.css`. The account pages add a small sheet of their own in `apps/web/src/styles`.
