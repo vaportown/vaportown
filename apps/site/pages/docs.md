@@ -319,11 +319,36 @@ If you close the chat’s pane, Vapor archives the mission a minute later. If yo
 
 Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts it to sleep, and the work waits until you open it.
 
+### Choose what wakes a mission {#mission-wake}
+
+Use a [monitor](#monitors) to wake the conversation you’re in. Start a mission when someone needs to check the result and decide what to do after you close that conversation. For a pull request’s required checks, [watch the pull request](#checks).
+
+Use the CLI and matching service from the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17). Open a terminal in the project folder. This command prints a local plan without starting a mission.
+
+```sh
+vapor mission create "Review new test results in the log. Investigate any new failures on a branch. Report the commit and tests. Leave merging to me." \
+  --every 2h --judge --for 5d --preview
+```
+
+Check the folder and brief in the preview. Look for `"judge": true` and an interval of 7200 seconds. Verify that workers can read the results and run the test in their own folders. Say what they may change, what to do if a service is down, and when to ask you. Keep secrets out of the brief. Remove `--preview` to start.
+
+- **Check on a schedule.** With `--every 2h`, a worker runs the brief every two hours. Use this when it has to fetch fresh results. A busy scheduled worker skips the next run. Missed intervals count as one check.
+- **Decide whether to assign work.** Add `--judge` to have the manager assess available evidence first. The check uses Sol or Sonnet at low effort by default. For example, choose `--judge-model sol` and `--judge-effort medium`. Each check uses your login allowance.
+- **Wait for a GitHub Actions run.** Replace the schedule and judgment options with `--github-run owner/repo#42`, using your repository and run ID on github.com. Sign in with the GitHub CLI first. The service polls without model calls. The manager can act when the run finishes. Add `--notify-only` to report the result and pause without a manager turn.
+
+To see why a mission is waiting, run `vapor mission show ID --json` with its ID. Look for `check_at` for the next check and `progress.wake.reason` for the last trigger. For retries, inspect `progress.retry_at` for the manager and `progress.worker_retries` for workers. Check `progress.pace` for fuel. Read the latest entries with `vapor mission show ID --log 12`. See [how a manager follows a failed test across a push and a lost connection](/blog/long-running-coding-agents).
+
+The manager uses the brief to resolve routine questions. When a worker fails, the manager can check what finished, change the assignment, or continue independent work. If an action needs permission you haven’t given, or a sign-in needs your help, expect a question. A past answer records your decision for that situation.
+
 ### Review a mission edit {#mission-edits}
 
 An agent in a session outside the mission can propose a new title, brief, schedule, or worker count. Read the changed lines in **Needs you**. **Allow once** accepts that edit. **Reject** leaves the mission as it was.
 
 ### Choose when to stop {#mission-stop}
+
+Use `--for 5d` to pause new assignments after five days and report the latest status, remaining workers, and required checks. Running turns can finish. This report requires no reply and can include unfinished work. Add `--until-done` if the mission can finish early.
+
+Read the preview’s `review` list before leaving. A five-day report with a six-day interval would come before the first scheduled check. Shorten the interval or choose an earlier start.
 
 By default, a mission keeps going until you stop it. To finish when the brief is met, add `--until-done` when creating the mission. With that option, you can cap the number of checks with `--max-checks` or set a time bound with `--until`. At either bound, Vapor pauses and asks whether to extend the mission or end it as failed. If you leave the question unanswered, it ends as failed.
 
@@ -350,6 +375,19 @@ vapor field checks mission.worker.wait --history
 ### Set a mission limit {#mission-limit}
 
 A mission starts without a fuel limit. You can give it one in its chat. For example, ask it to stay within 500 [fuel](/trail#fuel) over seven days. That measures $5 of work at reference API prices. At the limit, workers finish their turn. New work waits until enough usage leaves the seven-day window or you raise the limit. Only you can raise it.
+
+For work that can wait, give the manager a weekly target, a higher limit, and room to move the start time.
+
+```sh
+vapor mission create "Improve test coverage. Keep a small example for each new failure." \
+  --target 500 --limit 650 --flex 6h --preview
+```
+
+The allowance starts at 500 fuel. Near that target, the manager can add up to 50 fuel when it reads a new worker result and assigns follow-up work. This requires complete pricing. Each further increase needs another result and use of the previous allowance. The increases expire seven days after the first one. The manager cannot raise the 650 limit.
+
+Vapor can delay a start by up to six hours if today’s pace would exceed the allowance or logins have little room. A spent allowance, missing usage data, or an unavailable login can keep work waiting longer. The limit controls new assignments. A running turn can take the total over it.
+
+For a health check that should run whenever a login has room, omit the fuel settings. See the [mission manual](https://github.com/vaportown/vapor/blob/v0.8.17/docs/missions.md#choose-what-wakes-the-mission) to change a plan or replace an expired window.
 
 ## Usage {#usage}
 

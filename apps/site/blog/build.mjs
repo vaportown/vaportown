@@ -4,7 +4,7 @@ import { escape, PUBLISHER, SITE, WEBSITE } from '../layout.mjs';
 import { posts } from './posts.mjs';
 
 const root = SITE + '/blog';
-const description = 'How to resume a coding session after a usage limit, calculate the cost of cached prompts, and keep two Rust builds from overwriting each other.';
+const description = 'How to keep coding agents working after you leave, track Claude Code usage, and coordinate changes across browser profiles and Git worktrees.';
 const date = day => new Date(day + 'T00:00:00Z');
 const shown = day => date(day).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 const stamp = day => `<time datetime="${day}">${shown(day)}</time>`;

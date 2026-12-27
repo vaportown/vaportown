@@ -34,9 +34,10 @@ export const pins = {
   },
   vapor: { tag: "v0.8.7", commit: "3e5470ebfbf1f95fc924dc9938f6ca7a1ab722d3" },
   "vapor-work": { tag: "v0.8.14", commit: "08607094d705695a49a13facc33bd18f46323270" },
+  "vapor-missions": { tag: "v0.8.17", commit: "5567cb79696a748f7cbce1bceffaa3cefe58d82d" },
   "vapor-release": { tag: "v0.8.13", commit: "351c96ef368014f6bbbffcb7725b67642bd9d234" },
 };
-export const sourceRepos = { "music-guide": "vapor-music", music: "vapor-music", vapor: "vapor", "vapor-release": "vapor", "vapor-work": "vapor" };
+export const sourceRepos = { "music-guide": "vapor-music", music: "vapor-music", vapor: "vapor", "vapor-release": "vapor", "vapor-work": "vapor", "vapor-missions": "vapor" };
 const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
 export function verifyRelease({ commit, tag, version }) {

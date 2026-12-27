@@ -3281,6 +3281,49 @@
       "after": "Each alternative fits a distinct situation:",
       "expect": [],
       "kind": "document"
+    },
+    "site.mission-telemetry": {
+      "repository": "vapor-missions",
+      "path": "crates/vapord/src/home/missions.rs",
+      "before": "\"retry_at\": manager.trouble.retry_at,",
+      "after": "\"retry_after\": manager.trouble.retry_at,",
+      "expect": [
+        "site.mission-plans"
+      ]
+    },
+    "site.mission-increment": {
+      "path": "crates/vapor-core/src/missions/pacing.rs",
+      "before": "let step = target / 10;",
+      "after": "let step = target / 2;",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "repository": "vapor-missions"
+    },
+    "site.mission-report": {
+      "path": "apps/site/pages/docs.md",
+      "before": "This report requires no reply",
+      "after": "This report requires a reply",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "kind": "document"
+    },
+    "site.mission-judgment": {
+      "path": "apps/site/blog/long-running-coding-agents.md",
+      "before": "A quiet check costs a model turn.",
+      "after": "A quiet check costs nothing.",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "kind": "document"
+    },
+    "site.mission-instructions-control": {
+      "path": "apps/site/blog/long-running-coding-agents.md",
+      "before": "Before leaving, try the test",
+      "after": "Before you leave, try the test",
+      "expect": [],
+      "kind": "document"
     }
   }
 }

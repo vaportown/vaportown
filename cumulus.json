@@ -3133,6 +3133,78 @@
         "session monitors"
       ],
       "review": "Compare the home page, Docs #monitors, and the blog comparison essay against released Vapor 0.8.13 (crates/vapor-core/src/monitors.rs and crates/vapord/src/monitors.rs). Confirm separate copyable commands in Docs, default polling and lifetime formulas, the 120-second missing-session grace period, and matching HTML and Markdown editions."
+    },
+    "site.mission-plans": {
+      "statement": "Vapor previews a mission without starting it. Choose one wake source, either a schedule for a worker or manager check, or a single GitHub Actions run. The mission can pause to report without a reply. Weekly allowance increases need a fresh result, another assignment, and complete pricing. They stay inside the chosen limit.",
+      "maxAgeDays": 90,
+      "sources": [
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor/src/mission_help.txt"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "launch.check(now)?;",
+            "end": "if launch != Launch::default() {"
+          }
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-proto/src/missions.rs",
+          "line": "pub check_at: Option<Secs>,"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapord/src/home/missions.rs",
+          "range": {
+            "start": "progress: Some(serde_json::json!({",
+            "end": "log: listed.log,"
+          }
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-core/src/missions/wake.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-core/src/missions/pacing.rs"
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-core/src/missions.rs",
+          "range": {
+            "start": "fn schedule(&mut self) {",
+            "end": "fn hire("
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {",
+            "end": "assert.match(edition, /--notify-only/);"
+          }
+        }
+      ],
+      "mentions": [
+        "Have a manager check on a flaky test for five days",
+        "--every 2h --judge --for 5d --preview",
+        "The allowance starts at 500 fuel",
+        "progress.worker_retries",
+        "This report requires no reply",
+        "--github-run sample/api#42 --preview",
+        "A quiet check costs a model turn",
+        "Vapor pauses new assignments and posts a report"
+      ],
+      "terms": [
+        "--preview",
+        "--notify-only",
+        "--target",
+        "--judge-model",
+        "mission wake"
+      ],
+      "review": "Check the preview, wake source, pause report, and pacing examples against the released CLI and service. Confirm that reported results can be incomplete and that a scheduled judgment sees available evidence. Compare the homepage, documentation, and essay in HTML and Markdown."
     }
   }
 }

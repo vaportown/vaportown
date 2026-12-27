@@ -203,6 +203,12 @@
     "evidence": "The field-changes tests and signed-in browser journey at 320 and 1280 pixels use disposable records. Partial updates kept omitted notes. A stale revision wrote nothing. Refresh, comparison, full backup, and explicit replacement preserved the selected records. A synthetic handoff remained inert text. The copied lookup is built only from a restricted topic. The guide calls out source builds because 0.8.14 help lacks share and find. Site tests verified the HTML and Markdown.",
     "fingerprint": "c4deaefc8e29107998d38181d0e842548ce5c060946eda1dbbb6fcecf3450ccf"
   },
+  "site.mission-plans": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Matched the 0.8.17 Apple silicon prerelease CLI and service to Vapor tag v0.8.17, commit 5567cb796. Ran the article and guide previews in a disposable home. Verified the two-hour check, five-day report deadline, GitHub access prompt, notification-only option, and 500 to 650 fuel plan. Confirmed a conflicting wake is rejected and a late first check produces a warning. Compared retry fields, report behavior, and limits in the tagged source with the HTML and Markdown editions.",
+    "fingerprint": "1341f32c44220c9cd424964f547956f8c6ae2f45f3ea7f1e89d6a78375da5e48"
+  },
   "site.session-monitors": {
     "assessment": "supported",
     "date": "2026-12-27",
