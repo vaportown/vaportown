@@ -188,14 +188,20 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Verified signed Vapor and vapor-field v0.8.13 arm64 macOS archives and release checksums, the four direct downloads, and tap digests. With disposable state in two linked worktrees, current returned 2, 4, 3 and history returned 4, 3, 2, 1. The ask filter returned 4. Duplicate reservation and stale replacement failed, finishing released 2, and scripts/bench-field.py passed expiration and restart checks. In the guide handoff a note left 1 current and decision 3 replaced it. Built HTML and Markdown put the included Vapor commands before standalone installation.",
-    "fingerprint": "01f8de921493987bad6abec70aa826769f7ffaf7fd6e2a0c2ccc3e3144eb05f3"
+    "evidence": "Vapor and standalone Field 0.8.14, Apple silicon downloads verified with SHA256SUMS. In an empty project and linked worktree, a second reservation on the same file and a stale replacement both failed. Current, cutoff, and history yielded 2/4/3, 2/1/3, and 4/3/2/1. The retry question and both Vapor lookups returned decision 4. The four HTML and Markdown archive names match the release assets and checksum list. Homebrew pointed to 0.8.13, so the version check applies to the archive.",
+    "fingerprint": "311e425d936cc3e93e7f420925bb0f2af37e3bf9116cfeaf3ac62485615a3aaf"
   },
   "site.field-replay": {
     "assessment": "supported",
     "date": "2026-12-27",
     "evidence": "Verified released Vapor 0.8.13 and standalone Vapor Field 0.8.13 (351c96ef3) via isolated signed upgrade from 0.8.12, vapor-field checks mission.worker.wait, and scripts/field-lab/check_replay.py across both CLIs, a mission, a concurrent commit, two worktrees, and a daemon restart. Verified the links between the Missions tour, Docs, Field, and Vapor 0.8.13 in both HTML and generated Markdown.",
     "fingerprint": "f6cc5ece5b8acca61aeef9958ccccd17694b2a3366b97f47bb6ebc324e79b778"
+  },
+  "site.hosted-update": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "The field-changes tests and signed-in browser journey at 320 and 1280 pixels use disposable records. Partial updates kept omitted notes. A stale revision wrote nothing. Refresh, comparison, full backup, and explicit replacement preserved the selected records. A synthetic handoff remained inert text. The copied lookup is built only from a restricted topic. The guide calls out source builds because 0.8.14 help lacks share and find. Site tests verified the HTML and Markdown.",
+    "fingerprint": "c4deaefc8e29107998d38181d0e842548ce5c060946eda1dbbb6fcecf3450ccf"
   },
   "site.session-monitors": {
     "assessment": "supported",
@@ -208,5 +214,11 @@
     "date": "2026-12-27",
     "evidence": "Vapor 0.8.10 ran Trail 0.6.17 matching the 0.8.7 Mac arm64 digest. On a synthetic Sonnet 4.6 exchange, sync, list, show, and fuel returned 0.30 plus 0.15 fuel for 1,000 fresh input and 100 output tokens. An unknown second model kept 0.45 and changed coverage from 1/1 to 1/2. The 2026-12-13 catalog and Anthropic rates matched helper-receipt at 4,500,000, 5,175,000, and 2,070,000 microfuel for uncached, write, and hit. Two reviews cost 9 or 7.245 cents. HTML, Markdown, and llms-full agree on 500 fuel as $5 at API rates, separate from subscription usage. Chromium rendered proportional bars at 320 through 1280 px and left the unpriced call outside the total.",
     "fingerprint": "a5276c84fc6c718df2cfc0072c776bf7f0a42e28b6343c8694ddfd5dd63e446d"
+  },
+  "site.work-handoff": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Vapor 0.8.14 at 08607094. Compared CLI help, the agent guide, and the store checks with the home page, Docs, Field, and Field guide. The Apple silicon release showed the empty queue in an isolated project and rejected a start without an owner. Its work.transfer journey passed across a daemon restart. The pending upload prevented early completion until the receipt was recorded. The tagged code checks the cited decision and reviewed commit. Site tests checked rendered and Markdown editions.",
+    "fingerprint": "7f1500b8d7eb673229b2b614e8ed40d7e844e15d4f769bab958fc44429bd1c1d"
   }
 }

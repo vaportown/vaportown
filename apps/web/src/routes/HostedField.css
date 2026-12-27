@@ -89,3 +89,13 @@
   .app .plan-options label { padding-inline: 10px; column-gap: 10px; }
   .app .continue { padding-inline: 11px; font-size: 13px; }
 }
+
+#hosted-field .hf-lookup { min-width: 0; }
+#hosted-field .hf-lookup p { font: 15px/1.5 var(--sans); color: var(--ink); }
+#hosted-field .hf-lookup pre { margin: 8px 0; }
+#hosted-field .hf-lookup pre code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#hosted-field .hf-difference { border-top: 1px solid var(--line); }
+#hosted-field .hf-difference summary { font: 14px/1.55 var(--mono); padding-block: 11px; cursor: pointer; }
+#hosted-field .hf-difference .hf-list { margin-bottom: 8px; }
+#hosted-field .hf-difference li > strong { display: block; margin: 0 0 6px; font: 14px/1.5 var(--mono); }
+#hosted-field .hf-difference .hf-path + strong { margin-top: 12px; }

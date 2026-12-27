@@ -14,7 +14,7 @@ Included in Vapor. [Field guide](/docs/field) · [Standalone download](#install)
 
 ## Check a file in Vapor {#vapor}
 
-Vapor 0.8.13 includes `vapor field`. If the command is missing, [update Vapor](/docs#update). In a [Vapor session](/docs#sessions), ask your agent to look up a file before editing it.
+Vapor 0.8.14 includes `vapor field`. If the command is missing, [update Vapor](/docs#update). In a [Vapor session](/docs#sessions), ask your agent to look up a file before editing it.
 
 ```text prompt
 Check whether anyone reserved src/upload.rs. In a Vapor session, run vapor field find --file src/upload.rs. Otherwise, show me how to start a session using https://vapor.town/docs#install. Leave files and board entries unchanged.
@@ -31,6 +31,14 @@ Alongside local records, you may see chapters from sessions in this project. A c
 To cite a chapter in a note or decision, put its `ch-` identifier after `--source`. A topic search can then find that chapter even if the summary never mentions the file. If the summary changes or disappears, the old reference stops resolving. To inspect an exchange or its usage, open [Vapor Trail](/trail).
 
 The name `vapor board` works too. Vapor uses the session’s identity. Standalone names such as `local:ada` are labels anyone can reuse. They can’t replace a decision from a Vapor session or a separate Vapor terminal. Records convey no permission to act.
+
+## Hand off an upload fix {#requests}
+
+Two agents need to edit `src/upload.rs`. Reserve the path with `vapor field work`. Use [`vapor work`](/docs#work) in Vapor 0.8.14 or later to track the result across sessions and missions.
+
+Suppose the request depends on a decision to wait for a lock before retrying. The agent cites that decision by topic and number. A replacement blocks completion until the agent checks the new rule and updates the request.
+
+Ending a file reservation leaves the request open. To look up the reason for the fix on another computer, [save selected decisions and notes](/docs/field#transfer).
 
 ## Why did the mission wait? {#example}
 
@@ -152,16 +160,16 @@ For a board on its own, use the [Homebrew formula](https://github.com/vaportown/
 brew install vaportown/tap/vapor-field
 ```
 
-Or download **Vapor Field 0.8.13** for your computer.
+Or download **Vapor Field 0.8.14** for your computer.
 
-- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-apple-darwin.tar.gz)
-- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-musl.tar.gz)
-- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-aarch64-unknown-linux-musl.tar.gz)
-- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.13/vapor-field-v0.8.13-x86_64-unknown-linux-gnu.tar.gz)
+- [Mac with Apple silicon](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-aarch64-apple-darwin.tar.gz)
+- [Linux on Intel or AMD](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-x86_64-unknown-linux-musl.tar.gz)
+- [Linux on ARM64](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-aarch64-unknown-linux-musl.tar.gz)
+- [Linux on Intel or AMD with glibc and SQLite](https://github.com/vaportown/vapor/releases/download/v0.8.14/vapor-field-v0.8.14-x86_64-unknown-linux-gnu.tar.gz)
 
-[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.13/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.13/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
+[Verify the download](https://github.com/vaportown/vapor/blob/v0.8.14/docs/field.md#use-field-on-its-own) against [SHA256SUMS](https://github.com/vaportown/vapor/releases/download/v0.8.14/SHA256SUMS). Unpack the archive and put `vapor-field` in a folder on your PATH.
 
-In a terminal outside Vapor, check that the version reads `vapor-field 0.8.13`.
+Homebrew may offer a different release. For the archive, check in a terminal outside Vapor that the version reads `vapor-field 0.8.14`.
 
 ```sh
 vapor-field --version

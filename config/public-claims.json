@@ -201,6 +201,22 @@
     "blog/formal-verification-and-testing.html",
     "blog/formal-verification-and-testing.md"
   ],
+  "site.work-handoff": [
+    "index.html",
+    "index.md",
+    "docs.html",
+    "docs.md",
+    "field.html",
+    "field.md",
+    "docs/field.html",
+    "docs/field.md",
+    "llms-full.txt"
+  ],
+  "site.hosted-update": [
+    "docs/field.html",
+    "docs/field.md",
+    "llms-full.txt"
+  ],
   "site.session-monitors": [
     "index.html",
     "index.md",

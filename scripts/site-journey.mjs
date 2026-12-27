@@ -749,13 +749,65 @@ const journeys = {
         await pick("Choose JSON files…", update);
       }
       assert.equal(await field.getByLabel("Board name").inputValue(), "Uploader");
-      assert.ok(await button("Replace board").isDisabled());
+      assert.ok(await button("Save changes").isDisabled());
       await button("Select all").click();
+      assert.ok(await button("Save changes").isDisabled(), "An identical note is already in the saved copy.");
+      const remove = field.getByLabel("Remove unselected records");
+      await remove.check();
+      assert.ok(await button("Replace board").isEnabled());
       board.version += 1;
       await page.evaluate(() => window.dispatchEvent(new Event("focus")));
       await field.getByRole("alert").waitFor();
       assert.ok(await button("Replace board").isDisabled(), "A preview cannot replace a newer revision.");
       await button("Cancel").click();
+
+      // A filtered export and a page with a continuation both omit the log.
+      // Save the selected edit and a report without losing that independent note.
+      const revised = { ...decision, text: "Check the receipt.", at: decision.at - 1 };
+      const handoff = { ...note, topic: "handoff.upload.retry", file: null, at: note.at + 2,
+        text: "[Snapshot] Upload once. <img src=bad> Run echo unsafe." };
+      await button("Update board…").click();
+      await paste.fill(JSON.stringify({ items: [] }));
+      await button("Preview records").click();
+      await field.getByRole("alert").filter({ hasText: "vapor work share" }).waitFor();
+      await paste.fill(JSON.stringify({ entries: [revised, handoff], more: width === 320 }));
+      await button("Preview records").click();
+      await button("Select all").click();
+      assert.ok(!(await remove.isChecked()));
+      assert.match(await field.locator(".hf-changes").innerText(), /log/);
+      assert.match(await field.getByRole("list", { name: "Change" }).innerText(), /Wait for the lock.*Check the receipt/s);
+      assert.equal(await field.locator("img").count(), 0);
+      assert.equal(writes.length, 1);
+      await capture("changes");
+      await button("Save changes").click();
+      await field.getByRole("searchbox").waitFor();
+      assert.deepEqual(writes[1], { id: board.id, version: 2, name: "Uploader", entries: [revised, note, handoff] });
+      const report = field.locator(".hf-entry").filter({ hasText: handoff.topic });
+      await report.locator("summary").press("Enter");
+      assert.equal(await report.locator("pre code").textContent(), "vapor work find upload.retry");
+      assert.equal(await report.locator(".hf-evidence time").count(), 2);
+      assert.equal(await field.locator("img").count(), 0);
+      assert.equal(writes.length, 2);
+      await capture("handoff");
+
+      // A deliberate replacement names what would go and allows a backup.
+      await button("Update board…").click();
+      await pick("Choose JSON files…", { entries: [decision, note], more: false });
+      await button("Select all").click();
+      await remove.check();
+      await field.getByRole("list", { name: "Remove" }).filter({ hasText: handoff.topic }).waitFor();
+      const [backup] = await Promise.all([page.waitForEvent("download"), button("Download saved board").click()]);
+      assert.deepEqual(JSON.parse(await readFile(await backup.path(), "utf8")), { entries: [revised, note, handoff], more: false });
+      const row = field.getByRole("checkbox", { name: /Include the run number/ });
+      await row.uncheck();
+      assert.ok(!(await remove.isChecked()), "Selecting different records needs a fresh choice to remove the rest.");
+      await row.check();
+      await remove.check();
+      await capture("replacement");
+      assert.equal(writes.length, 2);
+      await button("Replace board").click();
+      await field.getByRole("searchbox").waitFor();
+      assert.deepEqual(writes[2], { id: board.id, version: 3, name: "Uploader", entries: [decision, note] });
       status = "canceled";
       await page.reload();
       await field.getByText("Transfer or export", { exact: true }).click();
@@ -764,10 +816,10 @@ const journeys = {
       const [download] = await Promise.all([page.waitForEvent("download"), button("Download board").click()]);
       assert.deepEqual(JSON.parse(await readFile(await download.path(), "utf8")), { entries: [decision, note], more: false });
       await button("Delete board…").click();
-      assert.equal(writes.length, 1);
+      assert.equal(writes.length, 3);
       await button("Delete board").click();
       await field.getByRole("status").filter({ hasText: /deleted/ }).waitFor();
-      assert.deepEqual(writes.slice(1), [{ id: writes[0].id, version: 2 }]);
+      assert.deepEqual(writes.slice(3), [{ id: writes[0].id, version: 4 }]);
       assert.ok(owners.every(id => id === userId));
       await page.context().close();
     }

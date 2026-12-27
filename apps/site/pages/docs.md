@@ -239,6 +239,34 @@ Use `vapor land --no-merge` for pull request checks without requesting a merge, 
 
 In a source build, press Ctrl+O to [compare a check count with a model name](/docs/session-layout#width) on the same row. The `vapor layout` command lets an agent compare sample rows. Changing a row leaves the pull request alone.
 
+## Follow a request through a handoff {#work}
+
+An upload timed out. Did it fail, or did the reply get lost? In a session or [mission](#missions), ask your agent to track the request.
+
+> Fix duplicate uploads. Check for a receipt before retrying. Ask another session to review the fix, then stop at a draft.
+
+In your own terminal, use the CLI and service from [Vapor 0.8.14](https://github.com/vaportown/vapor/releases/tag/v0.8.14) or later. List open requests across your sessions and missions.
+
+```sh
+vapor work
+```
+
+If the list is empty, you’ll see “No requests to show.” Opening a conversation creates no record. For a handoff, the agent can reuse a request or start one with `vapor work start`.
+
+Open the session or mission to see the first blocker and next step. For the history, use the number in the list. For example, `vapor work show 8` opens request 8.
+
+- **Lost reply.** If the agent recorded an upload as pending, the request can’t finish or be canceled until someone records the outcome. Check the destination before sending again.
+- **Independent review.** A verdict applies to one commit. After a fix, the agent records the new commit for another review. In 0.8.14, the agent needs to send the reviewer the request number separately.
+- **Handoff.** From your terminal, transfer the same request within the project. A pending upload follows it. A mission waits for its open requests before finishing.
+
+Run this to see the transfer command. Use the latest revision to avoid overwriting another edit. You can also put completion on hold or [require a Field check](/field#replay).
+
+```sh
+vapor work --help
+```
+
+The record grants no permission to push or merge. See the [agent guide for this release](https://github.com/vaportown/vapor/blob/v0.8.14/crates/vapor/src/guide.md#pick-up-a-request-after-a-wait) for the steps your agent can handle.
+
 ## Find unfinished work with Vapor Shepherd {#shepherd}
 
 You closed a Rex pane before the agent committed its changes. In [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), run a sweep from the project folder to find the session. Use this release with projects you trust. Git can run configured helpers during a sweep.
@@ -266,6 +294,8 @@ When two agents touch the same file, [Vapor Field](/field) shows who reserved it
 ```sh
 vapor field find --file src/upload.rs
 ```
+
+A [tracked request](#work) can depend on a decision. If another agent replaces it, the request waits for the new decision to be read and cited.
 
 The same project can share decisions across [Git worktrees](/docs/git-worktrees-for-coding-agents). To use the board without starting Vapor, [download Field on its own](/field#install).
 

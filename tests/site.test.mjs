@@ -104,7 +104,7 @@ test('each related guide follows its example and setup comes first', () => {
 test('Field links the standalone archives and checksums for one release in HTML and Markdown', async () => {
   const page = html.get('/field');
   const md = await file('field.md');
-  const release = '0.8.13';
+  const release = '0.8.14';
   const base = `https://github.com/vaportown/vapor/releases/download/v${release}/`;
   const targets = ['aarch64-apple-darwin', 'x86_64-unknown-linux-musl', 'aarch64-unknown-linux-musl', 'x86_64-unknown-linux-gnu'];
   const assets = targets.map(target => `vapor-field-v${release}-${target}.tar.gz`);
@@ -737,4 +737,24 @@ test('session monitors stay linked across home, docs, and the comparison essay w
   }
   assert.match(essayMd, /120 seconds/);
   assert.match(essayMd, /vapor monitor show <id>/);
+});
+
+test('session and mission handoffs lead to the released work commands in each edition', async () => {
+  for (const site of [home, await file('index.md'), html.get('/field'), await file('field.md')]) {
+    assert.ok(site.includes('/docs#work'));
+  }
+  const docs = html.get('/docs');
+  const commands = elements(parse(docs), 'code').map(node => contents(node).trim());
+  assert.ok(commands.includes('vapor work'));
+  assert.ok(commands.includes('vapor work --help'));
+  for (const copy of [docs, await file('docs.md'), await file('llms-full.txt')]) {
+    assert.ok(copy.includes('/vaportown/vapor/releases/tag/v0.8.14'));
+    assert.ok(copy.includes('vapor work show 8'));
+  }
+  for (const copy of [html.get('/docs/field'), await file('docs/field.md'), await file('llms-full.txt')]) {
+    assert.ok(copy.includes('vapor work rely 8 2 upload.retry 4'));
+    assert.ok(copy.includes('vapor work share ID'));
+    assert.ok(copy.includes('Remove unselected records'));
+    assert.ok(copy.includes('Download saved board'));
+  }
 });
