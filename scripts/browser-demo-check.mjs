@@ -118,7 +118,7 @@ try {
         assert.equal(await opacity('.vb-finished'), 1);
         assert.equal(await opacity('.vb-pointer'), 0);
         assert.deepEqual(await geometry(), before);
-        const copy = page.getByRole('button',{name:'Copy sample request'});
+        const copy = page.getByRole('button',{name:'Copy prompt'});
         const prompt = await page.locator('.vb-prompt p').innerText();
         await copy.click();
         await copy.getByText('Copied', {exact:true}).waitFor();
@@ -132,7 +132,7 @@ try {
         assert.equal(await page.evaluate(() => getSelection().toString()), prompt);
         assert.deepEqual(await geometry(), before);
         if (width === 390) {
-          await copy.getByText('Copy', {exact:true}).waitFor();
+          await copy.getByText('Copy prompt', {exact:true}).waitFor();
           assert.deepEqual(await geometry(), before);
         }
       } else {

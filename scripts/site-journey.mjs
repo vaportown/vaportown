@@ -147,7 +147,7 @@ const journeys = {
   },
 
   async "copies a setup request with the keyboard and keeps it selectable on a phone"() {
-    for (const path of ["/docs", "/docs/vapor-browser", "/docs/field", "/docs/trail", "/docs/grid"]) {
+    for (const path of ["/docs", "/docs/vapor-browser", "/docs/field", "/docs/trail", "/docs/grid", "/grid", "/field", "/trail"]) {
       const page = await open(path, { permissions: ["clipboard-read", "clipboard-write"] });
       const button = page.getByRole("button", { name: "Copy prompt", exact: true });
       const request = await page.locator(".agent-request code").textContent();
@@ -187,7 +187,7 @@ const journeys = {
     const download = page.getByRole("link", { name: "Download for Mac" });
     await download.click({ trial: true });
     assert.match(await download.getAttribute("href"), /-macos\.zip$/);
-    await page.getByRole("button", { name: "Copy sample request" }).click();
+    await page.getByRole("button", { name: "Copy prompt" }).click();
     await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
       "Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.");

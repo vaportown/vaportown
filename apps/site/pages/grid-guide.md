@@ -6,9 +6,9 @@ schema: TechArticle
 ---
 # Queue a build with Vapor Grid
 
-With [Vapor Grid installed](/grid#install), you can share a build queue across terminals on an Apple silicon Mac. Start with a local test. Connecting a second Mac is optional.
+[Install Grid](/grid#install) on an Apple silicon Mac. Grid runs locally until you choose a second Mac. The examples use the standalone command so you can follow them with or without Vapor.
 
-With [Vapor 0.8.10](https://github.com/vaportown/vapor/releases/tag/v0.8.10), run `vapor-grid` directly. If `vapor --help` lists `grid`, you can also run `vapor grid status` and `vapor grid run -- cargo test`. Both forms use the same `vapor-grid` executable on your path.
+If `vapor --help` lists `grid`, you can replace `vapor-grid` with `vapor grid` throughout this guide. Both use the same executable, which you install separately from [Vapor](/docs#install).
 
 ## Try two terminals {#local}
 
@@ -98,19 +98,12 @@ If Grid reports that the command never started and exits 75, inspect the queue b
 
 The defaults are a 20 GB pool and a 900-second wait. Set `pool_gb` and `max_wait` in `~/.config/vapor-grid/config.json` to change them. These estimates govern when a command starts. They don’t cap its memory use.
 
-For automatic queueing in a shell, follow the [wrapper instructions](https://github.com/vaportown/vapor-grid#share-a-queue). Return to the [Grid overview](/grid) for the placement rules.
+For automatic queueing with a source install, follow the [wrapper instructions](https://github.com/vaportown/vapor-grid#share-a-queue). Return to the [Grid overview](/grid) for the placement rules.
 
 ## Ask your agent {#ask-your-agent}
 
 ```text prompt
-Check this Mac for Apple silicon, Git, and Homebrew Python 3.12
-or later. Use https://github.com/vaportown/vapor-grid for setup.
-Reuse a working vapor-grid. If a prerequisite is missing or a
-file would be replaced, stop and tell me what you found.
-Ask before installing. Run vapor-grid hosts. In a temporary
-folder, run this command once.
+Follow https://vapor.town/grid#install to check for vapor-grid. Ask before installing it. Leave shell settings, SSH, and remote hosts alone. Run vapor-grid hosts. In a temporary folder, run this local test once.
 VAPOR_GRID_MAX_WAIT=10 vapor-grid run -- /bin/echo ready
-If it exits 75, check vapor-grid status and stop.
-Show me the executable path and output. Leave shell settings,
-SSH, remote hosts, and other build queues alone.
+If it exits 75, check vapor-grid status and stop. Show me the executable path and result.
 ```

@@ -8,15 +8,29 @@ example: trail
 
 See token usage and API costs for each exchange in Claude Code, Codex, or Antigravity.
 
-[Read your first trail](#start) [Usage guide](/docs/trail)
+[Install Vapor](/docs#install) [Check for Trail](#start)
 
-## Read a session {#start}
+Included with the full Vapor download. [Windows and standalone](#standalone)
+
+## Check for Trail in Vapor {#start}
+
+[Install Vapor](/docs#install) on an Apple silicon Mac or Linux. The full release includes Trail. Check which version you have.
+
+```sh
+vapor trail --version
+```
+
+[Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13) prints `vapor-trail 0.6.17`. The Homebrew formula for Vapor omits Trail. If the command can’t find it, use the [full installer](/docs#install) or [install Trail separately](#standalone).
+
+### Ask your agent
+
+```text prompt
+Check for Vapor Trail with vapor trail --version. If it’s missing, check for the standalone trail command. If neither works, use https://vapor.town/trail#start to choose the install for this computer. Ask before installing or replacing anything. Leave my logs and database alone.
+```
+
+## Read your first trail {#read}
 
 A session is one conversation with an agent. Its trail records the exchanges in that conversation. Each exchange starts with a prompt and can include several model calls and tools.
-
-Use the [complete Vapor release](/docs#install) for the commands below. [Vapor 0.8.7](https://github.com/vaportown/vapor/releases/tag/v0.8.7) includes [Vapor Trail 0.6.17](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.17). The Homebrew formula for Vapor omits Trail. You can [install Trail on its own](https://github.com/vaportown/vapor-trail/tree/v0.6.17#readme) and use `trail` in place of `vapor trail`.
-
-[Ask your agent](/docs/trail#ask-your-agent) to check Trail with an empty database, or use the local index.
 
 Read up to five indexed exchanges.
 
@@ -67,3 +81,15 @@ The example uses `claude-sonnet-4-6` and Trail’s December 13, 2026 catalog fro
 - **How much work can a mission do?** Give the [mission](/docs#missions) a fuel limit. A higher limit won’t add to a subscription.
 
 To find a conversation by its title or chapter summaries, [search sessions](/docs#sessions). To pass a decision to the next agent who touches the file, use [Vapor Field](/field).
+
+## Install Trail on its own {#standalone}
+
+For Windows on x86-64, macOS on Apple silicon, or Linux, [download and verify the standalone binary](https://github.com/vaportown/vapor-trail#install). Use `trail` in place of `vapor trail`.
+
+```sh
+trail --version
+```
+
+If you also use Vapor, keep its bundled reader for your regular index. [Try a separate database](/docs/trail#ask-your-agent) before sharing data between versions.
+
+[Read the usage guide](/docs/trail) or [explore Vapor Trail on GitHub](https://github.com/vaportown/vapor-trail).

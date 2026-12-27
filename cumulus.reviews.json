@@ -188,8 +188,8 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Ran the released macOS Field 0.8.13 (351c96ef3) with matching Vapor, an isolated daemon, a new project, and linked worktrees. Ben’s note left #1 current. The second reservation failed across topics. A stale replacement pointed to #4. File lookup returned 2, 4, 3. The topic lookup and retry question selected #4. History returned 4, 3, 2, 1. The 10:32 cutoff showed 2 and 1. Finishing #2 released the file. Compared HTML and Markdown with the dated fixture and ran the guide’s separate mission.stop example. Verified all four archive checksums and compared Homebrew 1d21fe4 with the release. Linux binaries and the Homebrew install were not run.",
-    "fingerprint": "e8f541d398ad0ddf214d5d409dd6c4bb21b6a82e1c39edc29e95fe8825cfbdc0"
+    "evidence": "Verified signed Vapor and vapor-field v0.8.13 arm64 macOS archives and release checksums, the four direct downloads, and tap digests. With disposable state in two linked worktrees, current returned 2, 4, 3 and history returned 4, 3, 2, 1. The ask filter returned 4. Duplicate reservation and stale replacement failed, finishing released 2, and scripts/bench-field.py passed expiration and restart checks. In the guide handoff a note left 1 current and decision 3 replaced it. Built HTML and Markdown put the included Vapor commands before standalone installation.",
+    "fingerprint": "ac7037ce3868ead7a66e0d74e27f9fa73a9a4166d3631de40ed039f1abbbf274"
   },
   "site.field-replay": {
     "assessment": "supported",

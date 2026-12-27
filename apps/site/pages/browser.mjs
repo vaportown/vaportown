@@ -11,7 +11,7 @@ const download = `${repository}/releases/download/v${version}/VaporBrowser-${ver
 const icon = '<img width="46" height="46" src="/browser.svg" alt="">';
 const heading = 'Give your agent its own browser';
 const lead = 'Your agent opens a site on your Mac. Take over the tab to sign in, then return it to the agent.';
-const platform = 'Apple silicon · macOS 14 or later';
+const platform = 'Separate app · Apple silicon · macOS 14 or later';
 const install = 'Unzip VaporBrowser, drag it to Applications, and open it. If the background service isn’t running, choose Connect agents in the sidebar and review the request.';
 const paste = 'Paste this into Claude Code or Codex on this Mac.';
 const prompt = 'Use Vapor Browser in Applications to open example.com in a temporary tab. Show me the page, wait for me to return it, then tell me the heading.';
@@ -103,16 +103,17 @@ export default {
       <section><h2>Try a temporary tab</h2>
         <p>${install.replace('Connect agents', '<strong>Connect agents</strong>')}</p>
         <p>${paste}</p>
-        <div class="vb-prompt"><p>${escape(prompt)}</p>${copyButton('Copy sample request')}</div>
+        <div class="vb-prompt"><p>${escape(prompt)}</p>${copyButton('Copy prompt', 'Copy prompt')}</div>
         <p>${result}</p>
       </section>
       <section><h2>Sign in on the page</h2>
+        <p>Browser works on its own. To see requests in your session, <a href="/docs#install">install Vapor</a>.</p>
         <p>In Vapor, choose <a href="/docs#answers"><strong>Open browser</strong></a> under <strong>Needs you</strong>. ${handoff.replace('Return to agent', '<strong>Return to agent</strong>')}</p>
         <details id="profile"><summary>Profiles and local access</summary><p>${profile}</p><p>${access}</p></details>
         <details id="limits"><summary>Blocked sign-ins</summary><p>${limits}</p></details>
         <details><summary>Select a page element</summary><p>When your agent asks, click the element, review it, and choose <strong>Send selection</strong>. Press Esc to cancel.</p></details>
         <details id="more"><summary>Setup and privacy</summary><p><a href="${repository}#ask-your-agent">Check your setup</a> · <a href="${repository}#commands">Agent tools</a> · <a href="/privacy">Privacy</a></p></details>
-        <p><a href="/docs/vapor-browser">CLI and MCP setup</a></p>
+        <p><a href="/docs/vapor-browser">CLI and MCP setup</a> · <a href="${repository}">GitHub</a></p>
       </section>
     </div>
   </div>`,
@@ -134,6 +135,8 @@ ${result}
 
 ## Sign in on the page
 
+Browser works on its own. To see requests in your session, [install Vapor](${SITE}/docs#install).
+
 In Vapor, choose [Open browser](${SITE}/docs#answers) under **Needs you**. ${handoff}
 
 [Watch the Google Sheets example](${SITE}/browser#example). You choose Work and return the tab. Your agent finds the failed mobile payment test. The animation uses sample data.
@@ -150,5 +153,5 @@ When your agent asks you to point out part of a page, click the element, review 
 
 ${limits}
 
-[CLI and MCP setup](/docs/vapor-browser)\n\n[Check your setup](${repository}#ask-your-agent) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
+[CLI and MCP setup](/docs/vapor-browser) · [GitHub](${repository})\n\n[Check your setup](${repository}#ask-your-agent) · [Agent tools](${repository}#commands) · [Privacy](${SITE}/privacy)`,
 };
