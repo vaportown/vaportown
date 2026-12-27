@@ -92,12 +92,11 @@ function FirstSave() {
   );
 }
 
-function TransferHelp({ saved, update }: { saved: boolean; update: (() => void) | undefined }) {
+function TransferHelp({ saved }: { saved: boolean }) {
   return (
     <details className="hf-transfer">
       <summary>{saved ? "Transfer records between computers" : "Include notes or more pages"}</summary>
       <div className="hf-stack">
-        {update && <button type="button" className="plain" onClick={update}>Paste an update…</button>}
         <p>To preview notes, copy the output of this command.</p>
         <Command>vapor-field --kind note --json</Command>
         <p>For more pages, add <code>--page 2</code> and increase the number for each page.
@@ -374,7 +373,6 @@ function Boards({ userId, active }: FieldProps) {
   const suspended = useRef(false);
   const pending = useRef<{ controller: AbortController; writing: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const target = useRef<HostedBoard | undefined>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
 
   // A focus refresh must never supersede a write. Recheck after each write, including lost replies.
@@ -406,7 +404,6 @@ function Boards({ userId, active }: FieldProps) {
       if (status === 401 || status === 403) {
         blocked = true;
         setAccess("blocked");
-        target.current = undefined;
         setBoards([]);
         setSource(undefined);
         preview(undefined);
@@ -460,15 +457,10 @@ function Boards({ userId, active }: FieldProps) {
     };
   }, [run]);
 
-  function pick(original?: HostedBoard) {
-    target.current = original;
-    input.current?.click();
-  }
-
   async function open(data: File[] | string) {
     if (!data.length) return;
     const picker = input.current;
-    const original = typeof data === "string" ? source?.original : target.current;
+    const original = source?.original;
     setOpening(true);
     fail(""); setOutcome(undefined);
     const result = await openRecords(data);
@@ -534,9 +526,9 @@ function Boards({ userId, active }: FieldProps) {
         ) : importing ? (
           <>
             <ImportBoard source={source ?? { text: "" }} edit={text => { fail(""); setOutcome(undefined); setSource({ ...source, text }); }}
-              read={() => void open(source?.text ?? "")} pick={() => pick(source?.original)} cancel={cancel}
+              read={() => void open(source?.text ?? "")} pick={() => input.current?.click()} cancel={cancel}
               busy={waiting} first={empty && !source?.original} error={error} />
-            <TransferHelp saved={false} update={undefined} />
+            <TransferHelp saved={false} />
           </>
         ) : (
           <>
@@ -555,11 +547,11 @@ function Boards({ userId, active }: FieldProps) {
             {active && full && <p>You have {FIELD_LIMITS.boards} boards. Choose a board to update or delete it.</p>}
             <div className="buttons hf-tools">
               {active && !full && <button type="button" className="plain" disabled={waiting} onClick={() => start()}>New board…</button>}
-              {active && current && <button type="button" disabled={waiting} className="plain" onClick={() => pick(current)}>Update board…</button>}
+              {active && current && <button type="button" disabled={waiting} className="plain" onClick={() => start(current)}>Update board…</button>}
               {current && <Download entries={current.entries} />}
               {current && <button type="button" className="hf-link" disabled={waiting} onClick={() => { confirm(current); setOutcome(undefined); fail(""); }}>Delete board…</button>}
             </div>
-            {!empty && <TransferHelp saved update={active && current ? () => start(current) : undefined} />}
+            {!empty && <TransferHelp saved />}
           </>
         )}
         {(draft || !importing) && error && <p role="alert">{error}</p>}

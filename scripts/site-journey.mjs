@@ -589,7 +589,20 @@ const journeys = {
         assert.ok(widths.length === 3 && widths.every(w => w >= 225), "Room to read a file and topic at 320px");
       }
       await capture("search");
-      await pick("Update board…", { entries: [note], more: false });
+      await button("Update board…").click();
+      const update = { entries: [note], more: false };
+      await field.getByText("Updating Uploader, version 1.").waitFor();
+      assert.ok(await button("Choose JSON files…").isVisible());
+      const paste = field.getByLabel("Paste Field JSON");
+      assert.equal(await paste.inputValue(), "");
+      if (width === 320) {
+        await paste.fill(JSON.stringify(update));
+        await button("Preview records").click();
+      } else {
+        await pick("Choose JSON files…", update);
+      }
+      assert.equal(await field.getByLabel("Board name").inputValue(), "Uploader");
+      assert.ok(await button("Replace board").isDisabled());
       await button("Select all").click();
       board.version += 1;
       await page.evaluate(() => window.dispatchEvent(new Event("focus")));
