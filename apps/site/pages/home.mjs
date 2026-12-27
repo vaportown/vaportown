@@ -73,7 +73,7 @@ const limits = `<section class="limits" aria-labelledby="limit-heading">
 </section>`;
 
 // [shepherd.disk]
-const shepherd = 'can find uncommitted changes after you close a Rex pane. Run a read-only sweep in a source build.';
+const shepherd = 'can find uncommitted changes after you close a Rex pane. Run one sweep or schedule checks.';
 
 // Diagrams of the four tools share a scale and a highlight for the action.
 const sketches = {

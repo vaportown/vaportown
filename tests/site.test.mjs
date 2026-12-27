@@ -241,6 +241,8 @@ test('Shepherd leads to the one-time sweep and scheduled check controls in both 
   for (const guide of [text(docs), await file('docs.md')]) {
     assert.match(guide, /vapor shepherd sweep --dir \./);
     assert.match(guide, /closed_in_rex_with_work/);
+    assert.match(guide, /0\.8\.13[^\n]{0,110}run a sweep from the project folder/);
+    assert.match(guide, /Git can run configured helpers during a sweep/);
     assert.match(guide, /vapor settings shepherd off/);
   }
 });

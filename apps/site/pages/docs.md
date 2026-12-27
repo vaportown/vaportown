@@ -212,17 +212,19 @@ In a source build, press Ctrl+O to [compare a check count with a model name](/do
 
 ## Find unfinished work with Vapor Shepherd {#shepherd}
 
-You closed a Rex pane before the agent committed its changes. From the project folder, check which session left work behind. Use a [source build](https://github.com/vaportown/vapor#build-from-source) of the CLI and service. The 0.8.10 download lacks this command and the setup switch.
+You closed a Rex pane before the agent committed its changes. In [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), run a sweep from the project folder to find the session. Use this release with projects you trust. Git can run configured helpers during a sweep.
 
 ```sh
 vapor shepherd sweep --dir .
 ```
 
-Look for `closed_in_rex_with_work` and the folder to inspect. If another live session works in the same folder, Shepherd leaves those changes out of the closed session’s report. A sweep starts no agent and changes no files. If Rex is disconnected, the report says it couldn’t check for missing panes.
+Look for `closed_in_rex_with_work` and the folder to inspect. If another live session works in the same folder, Shepherd leaves those changes out of the closed session’s report. A sweep starts no agent.
+
+For a read-only sweep that disables Git file monitors and clean filters, use a [source build](https://github.com/vaportown/vapor#build-from-source) of the CLI and service. If Rex is disconnected, this build reports that it couldn’t check for missing panes.
 
 Omit `--dir .` to check across projects, including tracked pull requests and stalled [landings](#checks). If you know the folder, `git status --short` shows the changes directly.
 
-For recurring checks, keep “Run Vapor Shepherd” selected during setup. The default [mission](#missions) uses your login allowance to check for unfinished work, login problems, and low disk space every two hours. Open its log under Missions. To pause scheduled checks, run this in a terminal outside an agent session.
+For recurring checks, keep “Run Vapor Shepherd” selected during setup. For manual sweeps only, turn it off before you confirm setup. The default [mission](#missions) uses your login allowance to check for unfinished work, login problems, and low disk space every two hours. Open its log under Missions. To pause scheduled checks, run this in a terminal outside an agent session.
 
 ```sh
 vapor settings shepherd off
@@ -346,7 +348,7 @@ To let a session switch logins without moving it to another client, run `vapor s
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
 | `other-clients` | Moves it to another client if no login of its own client has room. |
-| `shepherd` | In a source build, runs [Vapor Shepherd](#shepherd) on your logins. Turning it off pauses scheduled checks and keeps the log. |
+| `shepherd` | Runs [Vapor Shepherd](#shepherd) on your logins. Turning it off pauses scheduled checks and keeps the log. |
 | `summarize-sessions` | Has Claude write titles and chapters, for at most 20 cents a day at API prices. If no Claude login can, Codex or Antigravity does, once you accept that on the screen. Off, search covers titles. |
 | `renew-sign-ins` | Renews a Claude sign-in about a week before it ends, on a Mac with [Vapor Browser](/browser). |
 
