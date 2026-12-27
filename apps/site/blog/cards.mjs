@@ -3,17 +3,17 @@
 import { join } from 'node:path';
 import sharp from 'sharp';
 import faces from '../../web/music/musicbox/type.json' with { type: 'json' };
+import { wavesAndSun } from '../figures/stage.mjs';
 import { MARK } from '../layout.mjs';
 
 const [regular, bold] = faces;
 const background = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-<defs>
-  <linearGradient id="sky" x2="0.34" y2="1"><stop stop-color="#183551"/><stop offset=".5" stop-color="#6683a9"/><stop offset="1" stop-color="#c6999f"/></linearGradient>
-  <radialGradient id="sun" cx="0.13" cy="1.14" r="0.85"><stop stop-color="#ffdc97"/><stop offset=".48" stop-color="#fb8054"/><stop offset="1" stop-color="#fc8054" stop-opacity="0"/></radialGradient>
-</defs>
+<defs><clipPath id="print"><rect x="779" y="38" width="383" height="554" rx="32"/></clipPath></defs>
 <rect width="1200" height="630" fill="#f3f2ee"/>
-<rect x="779" y="38" width="383" height="554" rx="32" fill="url(#sky)"/>
-<rect x="779" y="38" width="383" height="554" rx="32" fill="url(#sun)"/>
+<g clip-path="url(#print)">
+<rect x="779" y="38" width="383" height="554" fill="#302320"/>
+<g transform="translate(371 38) scale(.96 1.12)">${wavesAndSun}</g>
+</g>
 <path transform="translate(796 140) scale(3.5)" fill="#fff" d="${MARK}"/>
 <path d="M62 530h48" stroke="#f65c23" stroke-width="5"/>
 </svg>`);

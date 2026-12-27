@@ -6,9 +6,7 @@ example: grid
 ---
 # Vapor Grid
 
-Run tests on a second Mac when yours is busy. Vapor Grid queues builds across terminals and sends eligible Cargo and Swift checks to a Mac you trust over SSH.
-
-In this example, a local build is using the available memory budget. Grid runs the tests on the other Mac and returns the output to your terminal.
+Queue builds on your Mac. Send Cargo or Swift checks to a trusted second Mac over SSH when yours is busy.
 
 [Install Grid](#install) [Set up a second Mac](/docs/grid#remote)
 

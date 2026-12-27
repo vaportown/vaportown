@@ -32,12 +32,16 @@
     <main id="main">
       <header class="panel t-dark">
         <div class="panel-inner">
-          <p class="successor">Vapor Music continues as <a href="https://tune.build">tune.build</a>. Make songs and albums there, or add music and voices to your web app or game with the <a href="https://tune.build/sdk">tune.build SDK</a>. The JavaScript package stays at version 2.17.0. The desktop app and score links stay available.</p>
+          <p class="successor">Vapor Music continues as <a href="https://tune.build">tune.build</a>. <a href="https://tune.build/sdk">tune.build SDK for music and voices</a></p>
           <div class="hero-grid">
             <div class="hero-claim-col">
-              <p class="eyebrow-quiet" data-type="ui">Compose with a coding agent</p>
               <h1 class="hero-claim"><img src="/brand/vapor-music.svg" width="48" height="48" alt="" />Vapor Music</h1>
               <p class="hero-sub">Play a score in your browser. Loop eight bars in the desktop app and ask your agent to rewrite the guitar while the band plays. Share the song with a link.</p>
+            </div>
+            <div class="hero-term-col">
+              __FEATURE__
+            </div>
+            <div class="downloads">
               <div class="actions">
                 <a class="btn btn-primary" aria-label="Download for Mac, Apple silicon, macOS 13 or later" href="__DESKTOP_DOWNLOAD__/Vapor-Music-darwin-arm64.dmg">
                   <span class="download-label"><span class="platform-icon" aria-hidden="true">&#xf179;</span> <span><span class="download-verb">Download for </span>Mac</span></span>
@@ -53,29 +57,16 @@
                   <a href="__DESKTOP_RELEASE__">Checksums</a>
                 </div>
               </div>
-            </div>
-            <div class="hero-term-col">
-              __FEATURE__
+              <p class="release-note">The JavaScript package stays at 2.17.0. The desktop app and score links stay available.</p>
             </div>
           </div>
-          <div class="paths">
-            <section>
-              <h2><a href="/music/play">Play in browser →</a></h2>
-              <p>Change the notes or tempo and send a link. Anyone who opens it can edit their own copy.</p>
-            </section>
-            <section>
-              <h2><a href="/music/docs#dj">Direct a DJ set →</a></h2>
-              <p>Pin a track and mark a groove you like. Your agent can plan the next mix while you listen.</p>
-            </section>
-            <section>
-              <h2><a href="/music/docs#recording">Transcribe audio →</a></h2>
-              <p>Split a recording and save the notes as MIDI in the app or CLI. Try the melody with your band in the desktop app.</p>
-            </section>
-            <section>
-              <h2><a href="/music/docs#embed">Embed the engine →</a></h2>
-              <p>Embed a player. Use the MIT JavaScript package to edit a bar during playback or render a WAV in Node.js. <a href="/music/docs#strudel">Compare with Strudel</a>.</p>
-            </section>
-          </div>
+          <nav class="paths" aria-label="Vapor Music tools">
+            <a href="/music/play">Play in browser</a>
+            <a href="/music/docs#dj">Direct a DJ set</a>
+            <a href="/music/docs#recording">Transcribe audio</a>
+            <a href="/music/docs#embed">Embed the engine</a>
+            <a href="/music/docs#strudel">Compare with Strudel</a>
+          </nav>
         </div>
       </header>
       <section class="panel t-paper library" aria-labelledby="listen">

@@ -2,7 +2,7 @@
 export function devices([compact, wide], time) {
   return `<figure class="pair">
 <nav aria-label="Preview Vapor in Rex"><span>Vapor in Rex</span><a href="#iphone">iPhone</a><a href="#mac">Mac</a></nav>
-<div class="devices" role="group" aria-label="Vapor in Rex on iPhone and Mac. Codex asks to test a script without making changes." tabindex="0">
+<div class="devices vapor-stage" role="group" aria-label="Vapor in Rex on iPhone and Mac. Codex asks to test a script without making changes." tabindex="0">
 <div id="iphone" aria-hidden="true">
 <div class="phone"><div class="phone-body"><div class="phone-display">
 <div class="status">${time}<i></i><svg viewBox="0 0 54 12" fill="currentColor"><path d="M1 11V8h2v3zm4 0V6h2v5zm4 0V4h2v7zm4 0V1h2v10zm5-7q6-6 12 0l-1.5 1.6q-4.5-4-9 0zm2.4 2.6q3.6-3.6 7.2 0l-1.5 1.6q-2.1-2-4.2 0zm2.4 2.5q1.2-1.2 2.4 0L24 11z"/><rect x="33" y="1.5" width="18" height="9" rx="2.5" stroke="currentColor" fill="none" opacity=".6"/><rect x="34" y="2.5" width="15" height="7" rx="1.5"/><path d="M52 4v4q3-2 0-4"/></svg></div>
@@ -16,21 +16,17 @@ export function devices([compact, wide], time) {
 <pre class="screen" aria-hidden="true">${wide}</pre>
 </div></div>
 </div>
-<figcaption>Claude is fixing the upload test. Codex needs permission for a dry run. <a href="https://www.superlogical.com/rex/docs/linux/remote-access">Answer on another Mac, iPhone, or iPad</a>.</figcaption>
+<figcaption>Codex needs permission for a dry run. <a href="https://www.superlogical.com/rex/docs/linux/remote-access">Answer on another Mac, iPhone, or iPad</a>.</figcaption>
 </figure>`;
 }
 
 export const deviceStyles = `
-.pair { margin: 0 0 32px; }
+.pair { margin: 0 0 20px; }
 .pair nav { display: none; }
 .pair figcaption { margin: 14px auto 0; color: var(--soft); text-align: center; text-wrap: balance; font-size: 15px; }
-.devices { display: flex; gap: 8px; position: relative; font: min(1.02cqi, 14px)/1.35 var(--mono); }
+.devices { display: flex; gap: 8px; position: relative; border-radius: 16px; font: min(1.02cqi, 14px)/1.35 var(--mono); }
 .devices > div {
-  display: grid; place-items: center; padding: 2.75em 0; border-radius: 18px; scroll-margin-top: 48px;
-  background:
-    radial-gradient(ellipse at var(--sun) 106%, #ffca82 0%, #fc8559 19%, transparent 53%),
-    radial-gradient(ellipse at 90% 25%, #4f6a91, transparent 70%),
-    linear-gradient(160deg, #172f4a, #597ea0 39%, #d9948e 78%, #faaa69);
+  display: grid; place-items: center; padding: 2.75em 0; scroll-margin-top: 48px;
 }
 #iphone { --sun: 0%; font-size: .86em; flex: 1; }
 #mac { --sun: 92%; order: -1; flex: 0 0 70%; }

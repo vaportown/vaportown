@@ -31,9 +31,9 @@
   },
   "music.comparison": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. verifyMusicExamples compared the Courtyard tempo, melody, bass, and edit with the linked pattern on the new build. The guide walk replayed the edit in the browser (GitHub run 51369911902). The page that compared other choices left the site, so its sentence left the instruction.",
-    "fingerprint": "7aaf119ed108cebbf9a16d5045092f208c7218bab92dfad77310d238923ad487"
+    "date": "2026-12-27",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The comparison link moved out of the feature paragraph. Chromium without scripts at 360 and 1280 px followed it to #strudel. The comparison text and Courtyard examples match the previously reviewed guide, whose edit replay ran in 51369911902.",
+    "fingerprint": "f3d030abb0ce703e60b61e11f16d4ef78867736e1aaa453838d365a7f373dd28"
   },
   "music.desktop": {
     "assessment": "supported",
@@ -43,9 +43,9 @@
   },
   "music.embed": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The guide walk played the iframe and the custom element on the new build, edited bar three with the revision of a snapshot, and saw a stale revision refused (GitHub run 51369911902). The Music page and the embedded player keep their headers in the route tests (GitHub run 51369844486).",
-    "fingerprint": "fa102d9b40eb57e29282a5f8a6c24363ed68785ee684099e948a081cb6364219"
+    "date": "2026-12-27",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. In Chromium without scripts at 360 and 1280 px, Embed the engine opened #embed. The guide and player code match the preceding build, apart from the asset URL in the guide. The prior iframe, bar three, and stale revision tests in run 51369911902 cover the same release.",
+    "fingerprint": "82c322198150fc8424a5d50184ecbbe1f86b94761579c8c5163d20564ec0749a"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -91,21 +91,21 @@
   },
   "music.queue": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. verifyMusicExamples planned a club queue of four and replaced the unpinned tracks of a deck on the new build. The reply raised the revision by one and left out the reserved styles. The walk mix-a-dj-set ran the scheduled mix, requested and cancelled a track from a second tab, and moved the session between tabs (GitHub run 51369911902).",
-    "fingerprint": "0a7f6a3dfd4812ccde8784788e66d657c2fec7bd6935e281e0e79b985d8b1011"
+    "date": "2026-12-27",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. The landing page shortens the queue example to a link. In Chromium without scripts at 360 and 1280 px, Direct a DJ set opened the desktop queue guide at #dj. Its Pin next and Mark a bar instructions, the queue sources, and the prior release tests in run 51369911902 apply to the same code.",
+    "fingerprint": "e2d17e64106aa4db2dbd23bb46f74e146612dab69cafee9f2e057ef27d23a0ef"
   },
   "music.recordings": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The site examples split a generated recording into aligned parts, found pitch 57, and verified MIDI. The installed CLI guide retained the same MIDI bytes with and without the C,F chart. The desktop release tests covered import and phrase editing.",
-    "fingerprint": "d06011c48a62adcf892fc5499c2fc769f6a3cec3abe1b697d1330c8cb83ff484"
+    "date": "2026-12-27",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. Transcribe audio opened #recording in Chromium without scripts at 360 and 1280 px. The guide keeps Split layers, Find notes, and MIDI export. Its recording reference matches docs/media.md in the release byte for byte. The landing edit removed the summary and left the previously tested recording code unchanged.",
+    "fingerprint": "57376c470ec52ef4096fc41922c02e72dcc50e7b5789b5a0ad116e27db2e0cfa"
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-26",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. With scripting disabled, musicReferences found the language and instrument links under 2.17.0-0206aabde1b5e4d4. All six Markdown guides in that directory matched both the installed package and the pinned release byte for byte.",
-    "fingerprint": "e500623feaea952c2eeb9ebb79c9be78fa1f9d8c6a3c010bf557d55c8c5a8461"
+    "date": "2026-12-27",
+    "evidence": "Vapor Music 2.17.0 at 957ff9e. Only open/landing.css changed among the 305 versioned assets. musicReferences found both fallback links in 2.17.0-ed08568c0f9b79a2. Chromium without scripts at 360 and 1280 px opened both, and all six Markdown guides matched the pinned release byte for byte.",
+    "fingerprint": "3a60472374303e51f707279d3b880582e6efc9e03cf81c3377eb7804189e87f1"
   },
   "music.rooms": {
     "assessment": "supported",
@@ -199,8 +199,8 @@
   },
   "site.trail-coverage": {
     "assessment": "supported",
-    "date": "2026-12-26",
-    "evidence": "Checked the pricing article and Trail sample in HTML and Markdown against Trail 0.6.17 rates.json 95 to 100 and Anthropic’s Sonnet 4.6 API prices. Replayed helper-receipt locally. Uncached, five-minute write, and hit returned 4,500,000, 5,175,000, and 2,070,000 microfuel. Two reviews cost 9 or 7.245 cents. An unknown model returned unpriced_call. The separate exchange verified with sync, list, show, and fuel totals 0.45 fuel for one of one and one of two calls. One fuel is one US cent and 500 fuel is $5. Subscription usage has a separate meter.",
-    "fingerprint": "f42b1b3b58f2ce548d46356faf29361511fd5fe01c4c05186c8413d996e0e37b"
+    "date": "2026-12-27",
+    "evidence": "Vapor 0.8.10 ran Trail 0.6.17 matching the 0.8.7 Mac arm64 digest. On a synthetic Sonnet 4.6 exchange, sync, list, show, and fuel returned 0.30 plus 0.15 fuel for 1,000 fresh input and 100 output tokens. An unknown second model kept 0.45 and changed coverage from 1/1 to 1/2. The 2026-12-13 catalog and Anthropic rates matched helper-receipt at 4,500,000, 5,175,000, and 2,070,000 microfuel for uncached, write, and hit. Two reviews cost 9 or 7.245 cents. HTML, Markdown, and llms-full agree on 500 fuel as $5 at API rates, separate from subscription usage. Chromium rendered proportional bars at 320 through 1280 px and left the unpriced call outside the total.",
+    "fingerprint": "a5276c84fc6c718df2cfc0072c776bf7f0a42e28b6343c8694ddfd5dd63e446d"
   }
 }
