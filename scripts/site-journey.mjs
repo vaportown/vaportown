@@ -255,8 +255,9 @@ const journeys = {
     const stage = page.locator(".step:visible");
     async function checkMenu(step, inset = 10) {
       const box = selector => step.locator(selector).boundingBox();
-      const [scene, bar, item, tray, panel] = await Promise.all([".scene", ".system", ".system b", ".tray", ".panel"].map(box));
-      assert.equal(bar.height, 24);
+      const [scene, item, tray, panel] = await Promise.all([".scene", ".system b", ".tray", ".panel"].map(box));
+      // The step slides vertically on entry. Its transformed bounds can lose a fraction of a pixel.
+      assert.equal(await step.locator(".system").evaluate(bar => bar.offsetHeight), 24);
       assert.ok(await step.locator(".menus .apple").isVisible());
       assert.ok(await step.locator(".system b svg").isVisible());
       const gap = tray.x - (item.x + item.width);
