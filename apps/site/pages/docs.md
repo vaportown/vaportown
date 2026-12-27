@@ -2,7 +2,7 @@
 path: /docs
 schema: TechArticle
 title: Vapor docs for coding agents and companion tools
-description: Set up Vapor in Rex, share browser tabs, coordinate coding agents, check token usage, and queue builds on a second Mac with Vapor Grid.
+description: Set up Vapor in Rex, share browser tabs, coordinate coding agents, check token usage, and queue commands across terminals with Vapor Grid.
 styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose p code { white-space: normal; overflow-wrap: anywhere; } .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # Vapor documentation
@@ -19,7 +19,7 @@ You need:
 
 On Apple silicon with macOS 15 or later, [download Vapor for Mac](https://vapor.town/#install). Open the disk image, drag Vapor to Applications, and open it there. Choose **Install Rex** if prompted. Follow the same setup as in the terminal to choose a client, add a login, and start a session. The [Mac app](/docs/mac-app) includes the command line and service.
 
-The Mac app and terminal installer include [Vapor Field](/field#vapor) and [Vapor Trail](/trail#start). For shell commands, use the terminal installer below. The Homebrew formula for Vapor omits Trail. On a Mac, [Grid](/grid#install) and [Browser](/browser#install) are separate installs.
+The Mac app and terminal installer include [Vapor Field](/field#vapor) and [Vapor Trail](/trail#start). For shell commands, use the terminal installer below. The Homebrew formula for Vapor omits Trail. Install [Grid](/grid#install) separately on macOS, Linux, or Windows. [Browser](/browser#install) is a separate Mac app.
 
 ### Ask your agent
 
@@ -364,15 +364,15 @@ Each login has a row: three letters of its address, what is left, how long that 
 
 While a mission is active, the last login with room holds back 10% for mission managers. Press Enter in a waiting session to let it use that part.
 
-## Builds in Vapor Grid {#grid}
+## Commands in Vapor Grid {#grid}
 
-When several agents run tests on the same Mac, [Vapor Grid](/grid) can queue their commands. On Apple silicon, [install Grid separately](/grid#install). Inspect the queue before running another check.
+When several agents use the same output folder, [Vapor Grid](/grid) can run their commands one at a time. [Install Grid separately](/grid#install). On macOS or Linux, run this in a Node project with a test script.
 
 ```sh
-vapor grid status
+vapor grid run --lane web -- npm test
 ```
 
-If your version of Vapor lacks the shortcut, run `vapor-grid status`. Grid runs locally by default. To use a second Mac, [choose the host and review the files](/docs/grid#remote). [Vapor Shepherd](#shepherd) checks disk space separately.
+Use the same lane in each terminal. On Windows or without Vapor, use `vapor-grid` in place of `vapor grid`. Grid runs locally by default. [Save a check](/docs/grid#checks) to run it by name or let a trusted computer run it over SSH. [Vapor Shepherd](#shepherd) checks disk space separately.
 
 ## Fuel in Vapor Trail {#trail}
 

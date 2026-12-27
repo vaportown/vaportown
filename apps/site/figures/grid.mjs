@@ -1,10 +1,10 @@
-// One job moves from the queue to the available Mac.
+// One job moves from the queue to the approved host.
 import { code } from '../code.mjs';
 
-const command = 'vapor grid run -- cargo test';
-const choices = [['This Mac', 'Busy'], ['Second Mac', 'Running tests']];
+const command = 'vapor-grid check web';
+const choices = [['This computer', 'Busy'], ['Builder', 'Running tests']];
 export const grid = {
-  label: 'Example queue', title: 'cargo test',
+  label: 'Saved check', title: 'web · npm test',
   sample: {
     html: `<div class="power-map">
 <div class="power-label">Vapor Grid</div>
