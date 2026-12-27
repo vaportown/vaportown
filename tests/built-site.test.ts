@@ -262,18 +262,18 @@ it("turns a message in the form on /pricing into one email", async () => {
   for (const line of [typed.name, typed.email, typed.company, ...typed.message.split("\n")]) assert.ok(messages[0]!.includes(line), line);
 });
 
-it("routes Field purchases through the account and leaves legacy checkout closed", async () => {
+it("closes paid routes and keeps offline Field transfer available", async () => {
   const answer = await ask("/api/billing/checkout", { method: "POST", headers: { origin: site.origin, "content-type": "application/json" }, body: "{}" });
   assert.equal(answer.status, 410);
   assert.match(await (await ask("/pricing")).text(), /href="\/account"/);
-  assert.match(await (await ask("/pricing")).text(), /\/api\/billing\/plans/);
+  assert.doesNotMatch(await (await ask("/pricing")).text(), /\/api\/billing\/plans|[?]plan=/);
   const helper = await ask("/field-transfer.py");
   assert.equal(helper.status, 200);
   assert.equal(await helper.text(), readFileSync("apps/site/public/field-transfer.py", "utf8"));
-  for (const path of ["/", "/docs", "/docs/mac-app", "/browser", "/account", "/privacy"]) {
+  for (const path of ["/", "/docs", "/docs/mac-app", "/browser", "/account", "/privacy", "/pricing", "/field", "/docs/field"]) {
     // The terminal sample mentions a Git checkout in a test result.
     const html = await (await ask(path)).text();
     const copy = path === "/" ? html.replaceAll("Tests pass on a fresh checkout.", "") : html;
-    assert.doesNotMatch(copy, /checkout|Vapor Pro|\$\d+ ?(\/|a|per) ?(month|year)/i, path);
+    assert.doesNotMatch(copy, /checkout|Hosted Field|Vapor Pro|\$\d+ ?(\/|a|per) ?(month|year)/i, path);
   }
 });

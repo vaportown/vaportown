@@ -42,4 +42,4 @@ Each row contains an approved name, an optional project label, status, live or s
 
 The publisher of official plugins has stopped. What it published stays in the public bucket at `https://registry.vapor.town`, signed with the official Ed25519 key. `apps/registry/` holds an empty Worker that one more deploy puts in its place, because deleting the folder alone would leave the schedule running.
 
-Paired Pro devices select a host for `GET /api/relay/v1/registry` or `POST /api/relay/v1/registry/preview` and `/install`. The daemon verifies the package digest, signature and permission approval token. Relay workerd coverage is in `tests/integration/relay-runtime.test.ts`.
+Paired devices select a host for `GET /api/relay/v1/registry` or `POST /api/relay/v1/registry/preview` and `/install`. The daemon verifies the package digest, signature and permission approval token. Relay workerd coverage is in `tests/integration/relay-runtime.test.ts`.

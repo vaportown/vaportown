@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { createD1BillingStore, createInMemoryBillingStore, type BillingDeviceStore, type DeviceRecord } from "../../apps/web/src/server/billing-store.ts";
 import { UserPoolDO, type UserPoolEnv } from "../../apps/web/src/server/user-pool-do.ts";
-import { createStripeCheckoutSession, ensureStripeCustomer, getOrCreateCheckout, handleStripeWebhookEvent } from "../../apps/web/src/server/stripe.ts";
+import { handleStripeWebhookEvent } from "../../apps/web/src/server/stripe.ts";
 import { createSqliteD1Shim, createMockWebSocketPair, generateTestApnsKeyPair, type MockWebSocket } from "../support/relay-runtime.ts";
 
 const device = (id: string, accountId = "user", hostId: string | null = null): DeviceRecord => ({
@@ -324,7 +324,7 @@ it("pins canonical flat events, bare arrays, RPC sender ownership and status han
   assert.equal((await h.request("/api/relay/v1/health", "phone", { headers: { "x-vapor-account-id": "other" } })).status, 403);
 });
 
-it("revokes existing agent/client sockets and checks plan as well as subscription status", async () => {
+it("closes revoked sockets and keeps live devices connected through a plan change", async () => {
   const h = await relayHarness();
   await h.request("/api/relay/v1/events", "phone", { headers: { upgrade: "websocket" } });
   await h.store.revokeDevice("phone", "user", 101);
@@ -332,7 +332,7 @@ it("revokes existing agent/client sockets and checks plan as well as subscriptio
   assert.equal(h.sockets[2]!.closed, true); assert.equal(h.sockets[0]!.closed, false);
   await h.store.upsertSubscription({ accountId: "user", plan: "free", status: "active", updatedAtMs: 102 });
   await h.relay.fetch(new Request("https://relay.internal/internal/revalidate", { method: "POST", headers: { "x-vapor-account-id": "user" } }));
-  assert.equal(h.sockets[0]!.closed, true); assert.equal(h.sockets[1]!.closed, true);
+  assert.equal(h.sockets[0]!.closed, false); assert.equal(h.sockets[1]!.closed, false);
 });
 
 it("serializes same-second Stripe reconciliation and retries old events against current truth", async () => {
@@ -365,17 +365,6 @@ it("serializes same-second Stripe reconciliation and retries old events against 
   } finally { db.close(); }
 });
 
-it("uses stable customer and checkout idempotency keys for duplicate requests", async () => {
-  const keys: string[] = [];
-  const fetchImpl: typeof fetch = async (input, init) => { keys.push(new Headers(init?.headers).get("idempotency-key") ?? ""); return new Response(JSON.stringify(String(input).endsWith("/customers") ? { id: "cus" } : { id: "cs", url: "https://checkout.stripe.com/session" })); };
-  const store = createInMemoryBillingStore();
-  await Promise.all([1, 2].map(() => ensureStripeCustomer({ secretKey: "test", store, accountId: "user", email: "one@example.test", nowMs: 1, fetchImpl })));
-  assert.equal(keys.length, 2); assert.equal(keys[0], keys[1]);
-  keys.length = 0;
-  await Promise.all([1, 2].map(() => createStripeCheckoutSession({ secretKey: "test", priceId: "price", customerId: "cus", accountId: "user", appOrigin: "https://vapor.town", fetchImpl })));
-  assert.ok(keys[0]); assert.equal(keys[0], keys[1]);
-});
-
 it("keeps a replacement paid subscription active after delayed cancellation of its predecessor", async () => {
   const store = createInMemoryBillingStore();
   await store.upsertSubscription({ accountId: "user", stripeCustomerId: "cus", stripeSubscriptionId: "sub-new", status: "active", plan: "pro", updatedAtMs: 1 });
@@ -383,30 +372,6 @@ it("keeps a replacement paid subscription active after delayed cancellation of i
   await handleStripeWebhookEvent({ id: "evt-old", created: 100, type: "customer.subscription.deleted", data: { object: { id: "sub-old", customer: "cus" } } }, store, 100, { secretKey: "test", priceIds: { monthly: "price", annual: null }, fetchImpl });
   assert.equal((await store.getSubscriptionByAccountId("user"))?.stripeSubscriptionId, "sub-new");
   assert.equal((await store.getSubscriptionByAccountId("user"))?.plan, "pro");
-});
-
-it("persists checkout intent across uncertain responses, reuses open sessions, and recovers expired sessions", async () => {
-  const store = createInMemoryBillingStore();
-  await store.upsertSubscription({ accountId: "user", stripeCustomerId: "cus", updatedAtMs: 1 });
-  const keys: string[] = []; let mode = "uncertain";
-  const fetchImpl: typeof fetch = async (input, init) => {
-    if (String(input).endsWith("/checkout/sessions")) {
-      keys.push(new Headers(init?.headers).get("idempotency-key")!);
-      if (mode === "uncertain") { mode = "open"; throw new Error("response lost after Stripe accepted create"); }
-      return new Response(JSON.stringify({ id: `cs-${keys.at(-1)}`, url: `https://checkout.stripe.com/${keys.at(-1)}` }));
-    }
-    return new Response(JSON.stringify({ customer: "cus", status: mode,
-      metadata: { plan: "monthly", price_id: "price" }, url: "https://checkout.stripe.com/reused" }));
-  };
-  const opts = { secretKey: "test", priceIds: { monthly: "price", annual: null }, plan: "monthly" as const, accountId: "user", email: "one@example.test", appOrigin: "https://vapor.town", store, nowMs: 1000, fetchImpl };
-  await assert.rejects(getOrCreateCheckout(opts));
-  assert.equal((await store.getCheckoutAttempt("user"))?.sessionId, null);
-  assert.equal((await getOrCreateCheckout(opts)).status, 200);
-  assert.equal(keys[0], keys[1], "uncertain create must retry exactly the same key");
-  assert.equal((await (await getOrCreateCheckout(opts)).json() as {url: string}).url, "https://checkout.stripe.com/reused");
-  assert.equal(keys.length, 2, "open session must be reused");
-  mode = "expired"; await getOrCreateCheckout(opts);
-  assert.notEqual(keys[1], keys[2], "expired checkout must advance its persisted generation");
 });
 
 it("rechecks the owner of unqualified harness actions after the device lookup", async () => {

@@ -132,7 +132,7 @@ export async function build(out = join(here, 'dist')) {
       await sharp(indexed).webp({ lossless: true, effort: 6 }).toFile(join(out, overlay(name, width, theme)));
     }
   }
-  // Reuse the Hosted Field reader with a small React-compatible runtime on the two static pages.
+  // Render the public sample with the same records as the static download.
   await bundle({
     entryPoints: [join(here, 'figures/field-browser.jsx')], outfile: join(out, 'field-browser.js'),
     jsx: 'automatic', jsxImportSource: 'preact', alias: { react: 'preact/compat' },
@@ -170,9 +170,9 @@ export async function build(out = join(here, 'dist')) {
   }
   const pricing = pages.find(page => page.path === '/pricing');
   pricing.image = '/og/pricing.jpg';
-  pricing.imageAlt = 'Hosted Field with the Vapor mark';
+  pricing.imageAlt = 'Vapor is free to use';
   await cards(out, [...journal.pages, ...guides, {
-    ...pricing, title: 'Hosted Field', topic: 'vapor.town/pricing', brand: 'Vapor Pro',
+    ...pricing, title: 'Vapor is free to use', topic: 'vapor.town/pricing', brand: 'Vapor',
   }]);
   await writeFile(join(out, 'stage.svg'), stage);
   await cp(join(here, '../web/public/studio-icons/browser.svg'), join(out, 'browser.svg'));
@@ -198,8 +198,8 @@ export async function build(out = join(here, 'dist')) {
   const html = new Map();
   for (const page of pages) {
     const styles = page.path === '/' ? (await transform(page.styles, { loader: 'css', minifyWhitespace: true })).code : page.styles;
-    const demo = page.example || page.path === '/pricing' ? showcase : '';
-    const sample = page.path === '/field' || page.path === '/pricing' ? sampleStyles.join('\n') : '';
+    const demo = page.example ? showcase : '';
+    const sample = page.path === '/field' ? sampleStyles.join('\n') : '';
     const text = layout({ ...page, styles: demo + styles + sample }); html.set(page.path, text);
     const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
     await mkdir(dirname(file), { recursive: true });

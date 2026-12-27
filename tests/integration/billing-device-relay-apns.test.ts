@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createSqliteD1Shim, createMockWebSocketPair, generateTestApnsKeyPair, type MockWebSocket } from "../support/relay-runtime.ts";
+import { createD1BillingStore } from "../../apps/web/src/server/billing-store.ts";
 import worker, { UserPoolDO, type WorkerEnv } from "../../apps/web/src/worker.ts";
 import {
   buildPushForPoolEvent,
@@ -14,7 +15,6 @@ import {
 } from "../../apps/web/src/server/apns.ts";
 import {
   computeStripeSignatureHmac,
-  resetStripePriceCache,
   verifyStripeWebhookSignature,
 } from "../../apps/web/src/server/stripe.ts";
 import type {
@@ -106,18 +106,10 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
     );
   });
 
-  it("runs Stripe checkout, portal, and webhook state transitions end-to-end", async () => {
+  it("retains portal and webhook support for prior customers without charging for access", async () => {
     const { db, d1 } = createSqliteD1Shim();
     try {
-      resetStripePriceCache();
       const allStripeCalls: Array<{ url: string; body: string; method: string }> = [];
-      // Price reads are cached lookups; the assertions below count state-changing calls.
-      const stripeCalls = new Proxy(allStripeCalls, { get(target, prop) {
-        // Price reads and the read-only trial history lookup are excluded too.
-        const filtered = target.filter((c) => !c.url.includes("/v1/prices/") && !c.url.includes("/v1/customers?email=") && !c.url.includes("/v1/subscriptions?customer="));
-        const value = Reflect.get(filtered, prop);
-        return typeof value === "function" ? value.bind(filtered) : value;
-      } });
       let stripeCurrent: Record<string, unknown> = { id: "sub_test_123", customer: "cus_test_123", status: "active", items: { data: [{ price: { id: "price_vapor_pro_monthly" } }] } };
       let clockMs = Date.now();
       const mockFetch: typeof fetch = async (input, init) => {
@@ -125,31 +117,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
         const body = typeof init?.body === "string" ? init.body : "";
         allStripeCalls.push({ url, body, method: init?.method ?? "GET" });
 
-        if (url.endsWith("/v1/prices/price_vapor_pro_monthly")) {
-          return new Response(JSON.stringify({ id: "price_vapor_pro_monthly", active: true, currency: "usd", unit_amount: 1000, recurring: { interval: "month", interval_count: 1 } }));
-        }
-        if (url.endsWith("/v1/prices/price_vapor_pro_annual")) {
-          return new Response(JSON.stringify({ id: "price_vapor_pro_annual", active: true, currency: "usd", unit_amount: 9600, recurring: { interval: "year", interval_count: 1 } }));
-        }
         if (url.endsWith("/v1/subscriptions/sub_test_123")) {
           return new Response(JSON.stringify(stripeCurrent));
-        }
-        if (url.includes("/v1/customers?email=")) return new Response(JSON.stringify({ data: [] }));
-        if (url.endsWith("/v1/customers")) {
-          return new Response(JSON.stringify({ id: "cus_test_123" }), { status: 200 });
-        }
-        if (url.endsWith("/v1/checkout/sessions/cs_test_123")) {
-          return new Response(JSON.stringify({ id: "cs_test_123", customer: "cus_test_123", status: "open",
-            metadata: { plan: "monthly", price_id: "price_vapor_pro_monthly" }, url: "https://checkout.stripe.com/c/pay/cs_test_123" }));
-        }
-        if (url.endsWith("/v1/checkout/sessions")) {
-          return new Response(
-            JSON.stringify({
-              id: "cs_test_123",
-              url: "https://checkout.stripe.com/c/pay/cs_test_123",
-            }),
-            { status: 200 },
-          );
         }
         if (url.endsWith("/v1/billing_portal/sessions")) {
           return new Response(
@@ -190,68 +159,21 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
 
       const { cookie, userId } = await signInTestUser(env, "pro@vapor.town");
 
-      // Initial billing status is free/inactive
-      const status1 = await worker.fetch(
-        new Request("https://vapor.town/api/billing/status", {
-          headers: { cookie },
-        }),
-        env,
-      );
-      assert.equal(status1.status, 200);
-      assert.deepEqual(await status1.json(), {
-        plan: "free",
-        status: "inactive",
-        active: false,
-        currentPeriodEndMs: null,
-        cancelAtPeriodEnd: false,
-        priceMonthlyUsd: 10,
-        configured: true,
-        trialEligible: false,
-        trialEndsAtMs: null,
-        interval: null,
-        graceEndsAtMs: null,
-        plans: [
-          { id: "monthly", interval: "month", amountCents: 1000, currency: "usd" },
-          { id: "annual", interval: "year", amountCents: 9600, currency: "usd" },
-        ],
-      });
-      // Prices are cached: a second status read does not call Stripe again.
-      const priceReads = allStripeCalls.length;
-      await worker.fetch(new Request("https://vapor.town/api/billing/status", { headers: { cookie } }), env);
-      assert.equal(allStripeCalls.length, priceReads);
-
-      // Older clients cannot start a checkout without confirming a quote.
-      const refused = await worker.fetch(new Request("https://vapor.town/api/billing/checkout", {
-        method: "POST", headers: { cookie, origin: "https://vapor.town", "content-type": "application/json" }, body: "{}",
-      }), env);
-      assert.equal(refused.status, 410);
-      assert.equal(stripeCalls.length, 0);
-      const openCheckout = () => env.USER_POOL_DO!.get(env.USER_POOL_DO!.idFromName(userId)).fetch(new Request("https://relay.internal/internal/checkout", {
-        method: "POST", headers: { "content-type": "application/json", "x-vapor-account-id": userId },
-        body: JSON.stringify({ email: "pro@vapor.town", plan: "monthly", priceId: "price_vapor_pro_monthly" }),
-      }));
-      // Create checkout session -> creates customer + checkout session
-      const checkout1 = await openCheckout();
-      assert.equal(checkout1.status, 200);
-      const checkoutBody = (await checkout1.json()) as { ok: boolean; url: string };
-      assert.equal(checkoutBody.ok, true);
-      assert.equal(checkoutBody.url, "https://checkout.stripe.com/c/pay/cs_test_123");
-      assert.equal(stripeCalls.length, 2);
-      assert.ok(stripeCalls[1]!.body.includes("mode=subscription"));
-      assert.ok(stripeCalls[1]!.body.includes("price_vapor_pro_monthly"));
-      assert.ok(stripeCalls[1]!.body.includes("allow_promotion_codes=true"));
-      // spec[verify vapor-pro.trial.once]
-      const checkoutParams = new URLSearchParams(stripeCalls[1]!.body);
-      assert.equal(checkoutParams.get("subscription_data[trial_period_days]"), "30");
-      assert.equal(checkoutParams.get("payment_method_collection"), "always");
-      assert.equal(checkoutParams.get("payment_method_types[0]"), "card");
-      assert.equal(checkoutParams.has("payment_method_types[1]"), false);
-      assert.equal(checkoutParams.get("metadata[plan]"), "monthly");
-
-      // Second checkout reuses existing customer
-      const checkout2 = await openCheckout();
-      assert.equal(checkout2.status, 200);
-      assert.equal(stripeCalls.length, 3); // no second /v1/customers call
+      const store = createD1BillingStore(d1);
+      await store.upsertSubscription({ accountId: userId, stripeCustomerId: "cus_test_123", updatedAtMs: clockMs });
+      const checkFree = async () => {
+        const response = await worker.fetch(new Request("https://vapor.town/api/billing/status", {
+          headers: { cookie, "x-vapor-user-id": userId },
+        }), env);
+        const state = await response.json() as Record<string, unknown>;
+        assert.equal(state.plan, "free");
+        assert.equal(state.active, true);
+        assert.equal(state.hasCustomer, true);
+        assert.equal(state.checkoutAvailable, false);
+        assert.deepEqual(state.plans, []);
+      };
+      await checkFree();
+      assert.equal(allStripeCalls.length, 0);
 
       // Portal session works once customer exists
       const portalRes = await worker.fetch(
@@ -265,7 +187,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(portalRes.status, 200);
       const portalBody = (await portalRes.json()) as { ok: boolean; url: string };
       assert.equal(portalBody.url, "https://billing.stripe.com/p/session/bps_test_123");
-      assert.ok(stripeCalls[3]!.body.includes("configuration=bpc_test_config"));
+      assert.ok(allStripeCalls[0]!.body.includes("configuration=bpc_test_config"));
 
       // Helper to send signed webhook
       let webhookNumber = 0;
@@ -315,15 +237,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       });
       assert.equal(wh1.status, 200);
 
-      const status2 = (await (
-        await worker.fetch(
-          new Request("https://vapor.town/api/billing/status", { headers: { cookie } }),
-          env,
-        )
-      ).json()) as { active: boolean; plan: string; status: string };
-      assert.equal(status2.active, true);
-      assert.equal(status2.plan, "pro");
-      assert.equal(status2.status, "active");
+      assert.equal((await store.getSubscriptionByAccountId(userId))?.status, "active");
+      await checkFree();
 
       // customer.subscription.updated with cancel_at_period_end
       const periodEndSecs = 1_800_000_000;
@@ -339,19 +254,9 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
           },
         },
       });
-      const status3 = (await (
-        await worker.fetch(
-          new Request("https://vapor.town/api/billing/status", { headers: { cookie } }),
-          env,
-        )
-      ).json()) as {
-        active: boolean;
-        currentPeriodEndMs: number;
-        cancelAtPeriodEnd: boolean;
-      };
-      assert.equal(status3.active, true);
-      assert.equal(status3.currentPeriodEndMs, periodEndSecs * 1000);
-      assert.equal(status3.cancelAtPeriodEnd, true);
+      const legacy = await store.getSubscriptionByAccountId(userId);
+      assert.equal(legacy?.currentPeriodEndMs, periodEndSecs * 1000);
+      assert.equal(legacy?.cancelAtPeriodEnd, true);
 
       // invoice.payment_failed -> past_due. Stripe sent it 30 minutes before we processed it
       // (retries); the grace period counts from Stripe's event time.
@@ -363,24 +268,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
           object: { customer: "cus_test_123", subscription: "sub_test_123" },
         },
       });
-      const status4 = (await (
-        await worker.fetch(
-          new Request("https://vapor.town/api/billing/status", { headers: { cookie } }),
-          env,
-        )
-      ).json()) as { active: boolean; status: string; graceEndsAtMs: number | null };
-      // A failed renewal keeps Vapor Pro for a 7-day grace period.
-      assert.equal(status4.active, true);
-      assert.equal(status4.status, "past_due");
-      assert.equal(status4.graceEndsAtMs, failedAtSecs * 1000 + 7 * 24 * 60 * 60 * 1000);
-      // A repeated past_due webhook does not restart the grace period.
-      clockMs += 24 * 60 * 60 * 1000;
-      await sendWebhook({ type: "invoice.payment_failed", data: { object: { customer: "cus_test_123", subscription: "sub_test_123" } } });
-      const status4b = (await (await worker.fetch(new Request("https://vapor.town/api/billing/status", { headers: { cookie } }), env)).json()) as { graceEndsAtMs: number };
-      assert.equal(status4b.graceEndsAtMs, status4.graceEndsAtMs);
-      clockMs = status4.graceEndsAtMs! + 1;
-      const status4c = (await (await worker.fetch(new Request("https://vapor.town/api/billing/status", { headers: { cookie } }), env)).json()) as { active: boolean };
-      assert.equal(status4c.active, false);
+      assert.equal((await store.getSubscriptionByAccountId(userId))?.status, "past_due");
+      await checkFree();
 
       // invoice.paid -> active again
       await sendWebhook({
@@ -393,17 +282,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
           },
         },
       });
-      const status5 = (await (
-        await worker.fetch(
-          new Request("https://vapor.town/api/billing/status", { headers: { cookie } }),
-          env,
-        )
-      ).json()) as { active: boolean; status: string; graceEndsAtMs: number | null; trialEligible: boolean; interval: string };
-      assert.equal(status5.active, true);
-      assert.equal(status5.status, "active");
-      assert.equal(status5.graceEndsAtMs, null);
-      assert.equal(status5.interval, "month");
-      assert.equal(status5.trialEligible, false);
+      assert.equal((await store.getSubscriptionByAccountId(userId))?.status, "active");
 
       // customer.subscription.deleted -> canceled (inactive)
       await sendWebhook({
@@ -412,21 +291,14 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
           object: { id: "sub_test_123", customer: "cus_test_123", status: "canceled" },
         },
       });
-      const status6 = (await (
-        await worker.fetch(
-          new Request("https://vapor.town/api/billing/status", { headers: { cookie } }),
-          env,
-        )
-      ).json()) as { active: boolean; status: string; plan: string };
-      assert.equal(status6.active, false);
-      assert.equal(status6.status, "canceled");
-      assert.equal(status6.plan, "free");
+      assert.equal((await store.getSubscriptionByAccountId(userId))?.status, "canceled");
+      await checkFree();
     } finally {
       db.close();
     }
   });
 
-  it("runs device auth flow (start -> approve -> poll -> push-token -> revoke) and enforces subscription gating", async () => {
+  it("runs device auth flow (start -> approve -> poll -> push-token -> revoke) without a subscription", async () => {
     const { db, d1 } = createSqliteD1Shim();
     try {
       const doInstances = new Map<string, UserPoolDO>();
@@ -451,7 +323,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
         APP_ORIGIN: "https://vapor.town",
         EMAIL_FROM: "auth@vapor.town",
         AUTH_MODE: "dev",
-        RELAY_REQUIRE_SUBSCRIPTION: "true",
+
       };
 
       const { cookie, userId } = await signInTestUser(env, "relay@vapor.town");
@@ -547,7 +419,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(approvedBody.status, "approved");
       assert.ok(approvedBody.token.startsWith("vpt_"));
       assert.equal(approvedBody.user.id, userId);
-      assert.equal(approvedBody.subscription.active, false);
+      assert.equal(approvedBody.subscription.active, true);
 
       // Re-polling same deviceCode must fail (atomic single consume)
       const pollAgain = await worker.fetch(
@@ -562,22 +434,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
 
       const bearer = `Bearer ${approvedBody.token}`;
 
-      // spec[verify vapor-pro.hosted.required+2]
-      // 5. Push alerts are Vapor Pro: registering a push token without it is refused.
-      const pushBlocked = await worker.fetch(
-        new Request("https://vapor.town/api/devices/push-token", {
-          method: "POST",
-          headers: { "content-type": "application/json", authorization: bearer },
-          body: JSON.stringify({ apnsToken: "a".repeat(64), environment: "sandbox" }),
-        }),
-        env,
-      );
-      assert.equal(pushBlocked.status, 402);
-      const pushBlockedBody = (await pushBlocked.json()) as { error: { code: string; storefrontSafe: boolean; upgradeUrl: string } };
-      assert.equal(pushBlockedBody.error.code, "SUBSCRIPTION_REQUIRED");
-      assert.equal(pushBlockedBody.error.storefrontSafe, true);
-      assert.equal(pushBlockedBody.error.upgradeUrl, "https://vapor.town/pricing");
-
+      // spec[verify identity.hosted.free]
       // 6. List devices never exposes token_hash or raw token
       const listRes = await worker.fetch(
         new Request("https://vapor.town/api/devices", {
@@ -595,27 +452,6 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(listBody.devices.length, 1);
       assert.equal(listBody.devices[0]!.hasPushToken, false);
 
-      // 7. Relay gated with 402 SUBSCRIPTION_REQUIRED when inactive
-      const relayBlocked = await worker.fetch(
-        new Request("https://vapor.town/api/relay/v1/health", {
-          headers: { authorization: bearer },
-        }),
-        env,
-      );
-      assert.equal(relayBlocked.status, 402);
-      const blockedBody = (await relayBlocked.json()) as {
-        ok: boolean;
-        error: { code: string; upgradeUrl: string };
-      };
-      assert.equal(blockedBody.error.code, "SUBSCRIPTION_REQUIRED");
-      assert.equal(blockedBody.error.upgradeUrl, "https://vapor.town/pricing");
-
-      // Activate subscription directly in D1 -> relay succeeds!
-      db.prepare(
-        `INSERT INTO subscriptions (account_id, plan, status, cancel_at_period_end, updated_at_ms)
-         VALUES (?, 'pro', 'active', 0, ?)`,
-      ).run(userId, Date.now());
-
       const relayOk = await worker.fetch(
         new Request("https://vapor.town/api/relay/v1/health", {
           headers: { authorization: bearer },
@@ -627,7 +463,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(relayHealth.ok, true);
       assert.equal(relayHealth.relay, true);
 
-      // 7b. With Vapor Pro, register an APNs push token
+      // Register an APNs push token without any subscription.
       const badPush = await worker.fetch(
         new Request("https://vapor.town/api/devices/push-token", {
           method: "POST",
@@ -1030,12 +866,12 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.equal(apnsCalls.length, 3, "no push to a revoked phone");
       db.prepare("UPDATE devices SET revoked_at_ms = NULL WHERE id = 'dev_ios_1'").run();
 
-      // Without Vapor Pro, alerts stop even for live devices.
+      // Canceling a previous subscription leaves alerts on for live devices.
       db.prepare("UPDATE devices SET last_seen_at_ms = ? WHERE id = 'dev_ios_1'").run(nowMsRef.value);
       db.prepare("UPDATE subscriptions SET status = 'canceled', plan = 'free' WHERE account_id = ?").run(accountId);
       host1Ws.send(JSON.stringify({ type: "pool_event", event: { type: "task_updated", task: { id: "task-3", title: "Ship", status: "waiting" } } }));
       await flushWaitUntil();
-      assert.equal(apnsCalls.length, 3, "no push without entitlement");
+      assert.equal(apnsCalls.length, 4, "live phones receive alerts without a subscription");
     } finally {
       db.close();
     }

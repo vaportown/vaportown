@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
-import { deleteHostedBoard, listHostedBoards, saveHostedBoard } from "@vaportown/adapters";
+import { deleteHostedBoard, listHostedBoards } from "@vaportown/adapters";
 import {
   FIELD_LIMITS, parseFieldDelete, parseFieldSave, parseHostedBoards, previewField,
   type FieldRecord,
@@ -102,7 +102,7 @@ it("checks board identity and revision in saves, responses, and delete requests"
   }));
 });
 
-it("round-trips valid notes in D1 across retries and stale edits, including a clock correction", async t => {
+it("retrieves archived notes after clock corrections and rejects stale deletion", async t => {
   const { db, d1 } = createSqliteD1Shim();
   t.after(() => db.close());
   db.exec(`INSERT INTO users VALUES ('u','writer@example.test',1,1);
@@ -111,10 +111,11 @@ it("round-trips valid notes in D1 across retries and stale edits, including a cl
     fc.string({ maxLength: 30 }), async (id, nowMs, text) => {
       const scope = { accountId: "u", sessionId: "s", nowMs };
       const request = { ...save, id, entries: [{ ...entry, kind: "note" as const, text: "Trial " + text + "." }] };
-      const saved = await saveHostedBoard(d1, scope, request);
-      assert.deepEqual(saved, { ...request, version: 1, updatedAtMs: nowMs });
-      assert.deepEqual(await saveHostedBoard(d1, { ...scope, nowMs: 1 }, request), saved);
-      assert.equal(await saveHostedBoard(d1, scope, { ...request, version: 2 }), "conflict");
+      db.prepare("INSERT INTO hosted_field_boards VALUES (?,?,?,1,?,?)")
+        .run(scope.accountId, id, request.name, nowMs, JSON.stringify(request.entries));
+      const saved = { ...request, version: 1, updatedAtMs: nowMs };
+      assert.deepEqual(await listHostedBoards(d1, { ...scope, nowMs: 1 }), [saved]);
+      assert.equal(await deleteHostedBoard(d1, scope, { id, version: 2 }), "conflict");
       assert.deepEqual(await listHostedBoards(d1, scope), [saved]);
       assert.equal(await deleteHostedBoard(d1, scope, { id, version: 1 }), "deleted");
       db.exec("DELETE FROM hosted_field_boards");

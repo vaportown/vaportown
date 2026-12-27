@@ -273,20 +273,16 @@ it("protects historical downloads past cursor expiry and keeps an unrelated alar
   assert.equal(r.ledger().r2Bytes, 0);
 });
 
-it("stops background work after a subscription lapses and resumes only on authorized traffic", async t => {
+// spec[verify identity.hosted.free]
+it("reclaims abandoned blobs after restart even if a prior subscription lapsed", async t => {
   const r = await blobRelay();
   t.after(r.close);
   await r.put();
   await r.subscription(false);
   r.restart();
-  const calls = r.state.calls;
   await r.fire();
   assert.equal(r.state.due, null);
-  assert.equal(r.state.calls, calls);
-  assert.deepEqual(r.state.deleted, []);
-  assert.equal(r.ledger().r2Bytes, sample.length);
-  await r.subscription(true);
-  await r.pull(0);
+  assert.equal(r.state.deleted.length, 1);
   assert.equal(r.ledger().r2Bytes, 0);
 });
 

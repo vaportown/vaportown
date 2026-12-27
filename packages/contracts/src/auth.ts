@@ -19,11 +19,6 @@ export function isMagicLinkIntent(value: unknown): value is MagicLinkIntent {
   return value === "account" || value === "enterprise" || value === "iphone_beta";
 }
 
-/** The only hint a Field sign-in link can carry. It cannot authorize a purchase. */
-export function fieldPlan(value: unknown): "annual" | "monthly" | undefined {
-  return value === "monthly" || value === "annual" ? value : undefined;
-}
-
 export interface MagicLinkRecord {
   readonly tokenHash: TokenHash;
   readonly intent?: MagicLinkIntent;

@@ -495,11 +495,13 @@ const journeys = {
     `corrects and sends a message ${javaScriptEnabled ? "with" : "without"} the page's script`, async () => {
       const page = await open("/pricing", { javaScriptEnabled });
       if (!javaScriptEnabled) {
+        await page.goto(origin + "/field");
         const sample = page.locator("#field-sample");
         assert.equal(await sample.getByRole("listitem").count(), 14);
         assert.match(await sample.getByRole("link").first().getAttribute("href"), /stop.rs#L358-L378$/);
         assert.equal(await sample.locator("[download]").count(), 0);
         assert.ok(await sample.getByRole("searchbox").isHidden());
+        await page.goto(origin + "/pricing");
       }
       await page.getByLabel("Name", { exact: true }).fill("Ada Example");
       await page.getByLabel("Work email").fill("ada@example");
@@ -519,61 +521,19 @@ const journeys = {
     },
   ])),
 
-  // spec[verify vapor-pro.price.from-billing] spec[verify vapor-pro.plans.monthly-annual]
-  async "reviews a Field export, finds a decision, and recovers a private copy after cancellation"() {
+  // spec[verify identity.free.no-sales] spec[verify field.boards.local]
+  async "searches the sample offline and recovers a previous board without starting checkout"() {
     for (const width of [320, 1280]) {
       const page = await open("/field", {
         viewport: { width, height: 800 }, isMobile: width === 320, hasTouch: width === 320,
         colorScheme: width === 320 ? "dark" : "light",
       });
-      const field = page.locator("#hosted-field");
-      const button = name => field.getByRole("button", { name, exact: true });
       const capture = async step => {
         await page.evaluate(() => document.fonts.ready);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${step} at ${width}px`);
         const folder = process.env.VLINT_WALK_DIR || process.env.PICTURES;
-        if (folder) await page.screenshot({ path: resolve(folder, "hosted-field", `${width}-${step}.png`), fullPage: true });
+        if (folder) await page.screenshot({ path: resolve(folder, "field", `${width}-${step}.png`), fullPage: true });
       };
-      // Use the Worker's sign-in and session. Substitute the paid responses and the checkout document.
-      const plans = [
-        { id: "monthly", interval: "month", currency: "usd", amountCents: 725 },
-        { id: "annual", interval: "year", currency: "usd", amountCents: 7000 },
-      ];
-      const checkout = "https://checkout.stripe.com/c/pay/hosted-field-test";
-      let status = "inactive", userId, board, second;
-      const quotes = [], writes = [], owners = [];
-      await page.route(origin + "/api/billing/plans", route => route.fulfill({ json: { ok: true, plans } }));
-      await page.route(origin + "/api/billing/status", async route => {
-        const result = await (await route.fetch()).json();
-        userId = result.userId;
-        return route.fulfill({ json: { ...result, plans, status, active: status === "active", checkoutAvailable: true } });
-      });
-      await page.route(origin + "/api/field/checkout", route => {
-        owners.push(route.request().headers()["x-vapor-user-id"]);
-        const payload = route.request().postDataJSON();
-        if (payload.check) {
-          assert.deepEqual(payload, { check: true });
-          status = "active";
-          return route.fulfill({ json: { ok: true, active: true } });
-        }
-        quotes.push(payload);
-        if (quotes.length === 1) {
-          plans[1].amountCents = 6900;
-          return route.fulfill({ status: 409, json: { ok: false, error: { code: "PRICE_CHANGED", message: "Review the new price." } } });
-        }
-        return route.fulfill({ json: { ok: true, url: checkout } });
-      });
-      await page.route(checkout, route => route.fulfill({ contentType: "text/html",
-        body: `<a href="${origin}/account?checkout=success">Return to Vapor</a>` }));
-      await page.route(origin + "/api/field", route => {
-        const request = route.request();
-        owners.push(request.headers()["x-vapor-user-id"]);
-        if (request.method() === "GET") return route.fulfill({ json: { ok: true, userId, boards: [board, second].filter(Boolean) } });
-        const change = request.postDataJSON();
-        writes.push(change);
-        board = request.method() === "DELETE" ? undefined : { ...change, version: change.version + 1, updatedAtMs: 1798272000000 };
-        return route.fulfill({ json: { ok: true, userId, board } });
-      });
       const questions = page.locator("#field-questions");
       await questions.getByText("Where did my queued prompt go?").press("Enter");
       const sample = page.locator("#field-sample");
@@ -581,11 +541,7 @@ const journeys = {
       assert.match(await sample.getByRole("listitem").last().innerText(), /quota renewed/);
       await sample.locator(".hf-list:focus").waitFor();
       await capture("example");
-      await page.locator('main a[href="/pricing#hosted-field"]').first().click();
-      const offer = page.locator('#field-price a[href="/account?plan=annual"]');
-      await offer.filter({ hasText: "$70" }).waitFor();
-      assert.match(await page.locator('#field-saving').innerText(), /\$17/);
-      await capture("pricing");
+      await page.reload();
       const example = page.locator("#field-sample");
       const records = example.getByRole("listitem");
       const query = example.getByRole("searchbox");
@@ -651,292 +607,63 @@ const journeys = {
         await capture("tablet");
         await page.setViewportSize({ width, height: 800 });
       }
-      assert.deepEqual(writes, []);
-      assert.deepEqual(quotes, []);
-      await offer.click();
-      await page.getByText("$70 USD per year").waitFor();
-      const address = page.getByLabel("Your email address");
-      await address.fill(`field-${width}@example.test`);
-      if (width === 320) {
-        await page.route("**/api/auth/magic-link", route => route.fulfill({ body: "not a response" }), { times: 1 });
-        await address.press("Enter");
-        await page.getByRole("alert").waitFor();
-        assert.equal(await page.getByRole("heading", { name: "Check your inbox" }).count(), 0);
-      }
-      await capture("sign-in");
-      await page.getByRole("button", { name: "Email me a link" }).click();
-      const link = page.getByRole("link", { name: "Open the link of this local run" });
-      await link.waitFor();
-      if (width === 1280) {
-        await page.getByRole("button", { name: "Change email" }).click();
-        await address.fill("field-verify@example.test");
-        await address.press("Enter");
-        await link.waitFor();
-      }
-      await capture("inbox");
-      // A mail link can open without the tab or browser that requested it.
-      await page.evaluate(() => localStorage.clear());
-      await link.click();
-      const annual = page.getByRole("radio", { name: /Yearly/ });
-      const monthly = page.getByRole("radio", { name: /Monthly/ });
-      const buy = page.getByRole("button", { name: /Continue to Stripe/ });
-      await annual.waitFor();
-      assert.ok(userId);
-      assert.ok(await annual.isChecked());
-      assert.match(await buy.innerText(), /\$70/);
-      await monthly.check();
-      assert.match(await buy.innerText(), /\$7\.25/);
-      await annual.check();
-      assert.deepEqual(quotes, [], "Reviewing the price never starts checkout.");
-      await capture("plans");
-      await buy.click();
-      await page.getByRole("button", { name: "Refresh plan" }).click();
-      await buy.filter({ hasText: "$69" }).click();
-      assert.deepEqual(quotes, [7000, 6900].map(amountCents => ({ plan: "annual", currency: "usd", amountCents })));
-      await page.getByRole("link", { name: "Return to Vapor" }).click();
-      const check = page.getByRole("button", { name: "Check plan" });
-      await check.waitFor();
-      assert.ok(await field.isHidden(), "The return URL alone cannot activate a plan.");
-      await check.click();
-      const pick = async (action, ...pages) => {
-        const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button(action).click()]);
-        await chooser.setFiles(pages.map((data, i) => ({
-          name: `page-${i}.json`, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)),
-        })));
+      await page.goto(origin + "/pricing#hosted-field");
+      await heading(page, "Vapor is free to use");
+      assert.equal(await page.locator('#field-price, #hosted-field, a[href*="plan="]').count(), 0);
+      await capture("costs");
+
+      const user = { id: "u1", email: "reader@example.test" };
+      const board = {
+        id: "a48abb19-2eb2-4cd4-8b4f-fd0278516501", name: "Uploads", version: 2, updatedAtMs: 12,
+        entries: [{ kind: "note", at: 10, topic: "retry", text: "Wait.", file: null, source: null }],
       };
-      const decision = { kind: "decision", topic: "upload.retry", text: "Wait for the lock.", at: 1798264982,
-        file: "src/upload.rs", source: "https://example.org/locks#retry" };
-      const note = { kind: "note", topic: "log", text: "Include the run number.", at: 1798264981, file: "src/log.rs", source: null };
-      await field.getByLabel("Paste Field JSON").waitFor();
-      await capture("first");
-      await pick("Choose JSON files…", { entries: [{ ...decision, source: "javascript:alert(1)" }], more: false });
-      await field.getByRole("alert").waitFor();
-      const publicPage = [{ ...decision, writer: "local:ada" }, { kind: "work" }];
-      const notes = [note, { ...note, text: "Private note" }];
-      if (width === 320) {
-        const paste = field.getByLabel("Paste Field JSON");
-        await paste.fill("{");
-        await button("Preview records").click();
-        await field.getByRole("alert").waitFor();
-        assert.equal(await paste.inputValue(), "{");
-        await paste.fill(JSON.stringify({ entries: [...publicPage, ...notes], more: false }));
-        await button("Preview records").click();
-      } else {
-        await pick("Choose JSON files…", { entries: publicPage, more: true }, { entries: notes, more: false });
-      }
-      await field.getByLabel("Board name").fill("Uploader");
-      assert.ok(await button("Save board").isDisabled());
-      await button("Select all").click();
-      await field.getByRole("checkbox", { name: /Private note/ }).uncheck();
-      assert.deepEqual(writes, []);
-      await capture("preview");
-      await button("Save board").click();
-      await button("Copy link to your boards").waitFor();
-      assert.ok(await button("Download board").isHidden());
-      assert.deepEqual(writes, [{ id: board.id, version: 0, name: "Uploader", entries: [decision, note] }]);
-      await field.getByRole("searchbox").fill("LOCK");
-      await select(field, "File", "uplrs", decision.file);
-      await select(field, "Topic", "uplrty", decision.topic);
-      assert.equal(await field.getByRole("listitem").count(), 1);
-      await field.locator(".hf-entry summary").click();
-      assert.equal(await field.getByRole("link").getAttribute("href"), decision.source);
-      await field.getByText("Transfer or export", { exact: true }).click();
-      const [filtered] = await Promise.all([page.waitForEvent("download"), button("Download board").click()]);
-      assert.deepEqual(JSON.parse(await readFile(await filtered.path(), "utf8")), { entries: [decision, note], more: false });
-      await field.getByText("Transfer or export", { exact: true }).click();
-      await capture("search");
-      if (width === 1280) {
-        const original = board;
-        second = { ...original, id: "fcfaec37-4ea1-45b6-ae38-57c98563a98c", name: "Builds" };
-        const longNote = "Review the worker output. ".repeat(12) + "Investigate the timeout.";
-        board = { ...board, version: 2, entries: Array.from({ length: 200 }, (_, i) =>
-          ({ ...note, topic: "change." + i, file: i === 0 ? "pkg/a b.ts" : i === 1 ? "pkg/a  b.ts" : `pkg/${i}/index.ts`,
-            text: i === 1 ? longNote : "Review change " + i })) };
-        await button("Refresh").click();
-        await field.getByText(/No matching records/).waitFor();
-        await button("Reset filters").click();
-        const feed = field.locator(".hf-feed");
-        assert.equal(await feed.locator("summary").count(), 40);
-        await feed.press("End");
-        assert.ok(await button("Show more records").evaluate(el => el === document.activeElement));
-        await page.keyboard.press("ArrowUp");
-        assert.ok(await feed.locator("summary").last().evaluate(el => el === document.activeElement));
-        await page.keyboard.press("ArrowDown");
-        await page.keyboard.press("Enter");
-        await feed.locator("summary:focus").filter({ hasText: "Review change 40" }).waitFor();
-        await trigger(field, "File").click();
-        await options("File").fill("a b.ts");
-        const labels = await page.getByRole("option").evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-label")));
-        assert.ok(labels.some(label => label.startsWith("pkg/a b.ts,")));
-        assert.ok(labels.some(label => label.startsWith("pkg/a  b.ts,")));
-        await options("File").press("Escape");
-        await field.getByRole("searchbox").fill("timeout");
-        const excerpt = feed.locator(".hf-excerpt");
-        assert.match(await excerpt.innerText(), /^….*timeout\.$/);
-        await feed.locator("summary").press("Enter");
-        assert.equal(await excerpt.innerText(), longNote);
-        await button("Reset filters").click();
-        await select(field, "Board", "all boards", "");
-        await select(field, "File", "199/idx", "pkg/199/index.ts");
-        assert.equal(await feed.locator("summary").count(), 1);
-        assert.match(await feed.innerText(), /Review change 199/);
-        await feed.locator("summary").press("Enter");
-        await button("Open Uploader").press("Enter");
-        const opened = feed.locator("details[open] summary:focus");
-        await opened.filter({ hasText: "Review change 199" }).waitFor();
-        assert.equal(await feed.locator("summary").count(), 200);
-        await select(field, "File", "199/idx", "pkg/199/index.ts");
-        await trigger(field, "Topic").click();
-        await options("Topic").waitFor();
-        await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
-        assert.equal(await page.locator(".ui-select-popup").count(), 0);
-        board = original;
-        second = undefined;
-        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-        await field.getByText(/No matching records/).waitFor();
-        await button("Reset filters").click();
-      }
-      await button("Update board…").click();
-      const update = { entries: [note], more: false };
-      await field.getByText("Updating Uploader, version 1.").waitFor();
-      assert.ok(await button("Choose JSON files…").isVisible());
-      const paste = field.getByLabel("Paste Field JSON");
-      assert.equal(await paste.inputValue(), "");
-      if (width === 320) {
-        await paste.fill(JSON.stringify(update));
-        await button("Preview records").click();
-      } else {
-        await pick("Choose JSON files…", update);
-      }
-      assert.equal(await field.getByLabel("Board name").inputValue(), "Uploader");
-      assert.ok(await button("Save changes").isDisabled());
-      await button("Select all").click();
-      assert.ok(await button("Save changes").isDisabled(), "An identical note is already in the saved copy.");
-      const remove = field.getByLabel("Remove unselected records");
-      await remove.check();
-      assert.ok(await button("Replace board").isEnabled());
-      board.version += 1;
-      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
-      await field.getByRole("alert").waitFor();
-      assert.ok(await button("Replace board").isDisabled(), "A preview cannot replace a newer revision.");
-      await button("Cancel").click();
-
-      // A filtered export and a page with a continuation both omit the log.
-      // Save the selected edit and a report without losing that independent note.
-      const revised = { ...decision, text: "Check the receipt.", at: decision.at - 1 };
-      const handoff = { ...note, topic: "handoff.upload.retry", file: null, at: note.at + 2,
-        text: "[Snapshot] Upload once. <img src=bad> Run echo unsafe." };
-      await button("Update board…").click();
-      await paste.fill(JSON.stringify({ items: [] }));
-      await button("Preview records").click();
-      await field.getByRole("alert").filter({ hasText: "vapor work share" }).waitFor();
-      await paste.fill(JSON.stringify({ entries: [revised, handoff], more: width === 320 }));
-      await button("Preview records").click();
-      await button("Select all").click();
-      assert.ok(!(await remove.isChecked()));
-      assert.match(await field.locator(".hf-changes").innerText(), /log/);
-      assert.match(await field.getByRole("list", { name: "Change" }).innerText(), /Wait for the lock.*Check the receipt/s);
-      assert.equal(await field.locator("img").count(), 0);
-      assert.equal(writes.length, 1);
-      await capture("changes");
-      await button("Save changes").click();
-      await field.getByRole("searchbox").waitFor();
-      assert.deepEqual(writes[1], { id: board.id, version: 2, name: "Uploader", entries: [revised, note, handoff] });
-      const report = field.locator(".hf-entry").filter({ hasText: handoff.topic });
-      await report.locator("summary").press("Enter");
-      assert.equal(await report.locator("pre code").textContent(), "vapor work find upload.retry");
-      assert.equal(await report.locator(".hf-evidence time").count(), 2);
-      assert.equal(await field.locator("img").count(), 0);
-      assert.equal(writes.length, 2);
-      await capture("handoff");
-
-      // A deliberate replacement names what would go and allows a backup.
-      await button("Update board…").click();
-      await pick("Choose JSON files…", { entries: [decision, note], more: false });
-      await button("Select all").click();
-      await remove.check();
-      await field.getByRole("list", { name: "Remove" }).filter({ hasText: handoff.topic }).waitFor();
-      const [backup] = await Promise.all([page.waitForEvent("download"), button("Download saved board").click()]);
-      assert.deepEqual(JSON.parse(await readFile(await backup.path(), "utf8")), { entries: [revised, note, handoff], more: false });
-      const row = field.getByRole("checkbox", { name: /Include the run number/ });
-      await row.uncheck();
-      assert.ok(!(await remove.isChecked()), "Selecting different records needs a fresh choice to remove the rest.");
-      await row.check();
-      await remove.check();
-      await capture("replacement");
-      assert.equal(writes.length, 2);
-      await button("Replace board").click();
-      await field.getByRole("searchbox").waitFor();
-      assert.deepEqual(writes[2], { id: board.id, version: 3, name: "Uploader", entries: [decision, note] });
-      status = "canceled";
+      const calls = [];
+      let signedIn = false;
+      await page.route(origin + "/api/auth/session", route => route.fulfill({ json: { user: signedIn ? user : null } }));
+      await page.route(origin + "/api/devices", route => route.fulfill({ json: { devices: [] } }));
+      await page.route(origin + "/api/iphone-beta", route => route.fulfill({ json: { userId: user.id, requestedAtMs: null } }));
+      await page.route(origin + "/api/billing/status", route => route.fulfill({
+        json: { userId: user.id, hasCustomer: false, hasArchive: true },
+      }));
+      await page.route("**/api/*/checkout", route => {
+        calls.push("checkout");
+        return route.abort();
+      });
+      await page.route(origin + "/api/field", route => {
+        const request = route.request();
+        calls.push(request.method());
+        assert.equal(request.headers()["x-vapor-user-id"], user.id);
+        if (calls.length === 1) return route.abort();
+        if (request.method() === "GET") return route.fulfill({ json: { ok: true, userId: user.id, boards: [board] } });
+        assert.equal(request.method(), "DELETE");
+        assert.deepEqual(request.postDataJSON(), { id: board.id, version: board.version });
+        return route.fulfill({ json: { ok: true, userId: user.id } });
+      });
+      await page.goto(origin + "/account?plan=annual&checkout=success");
+      await page.getByLabel("Your email address").waitFor();
+      assert.doesNotMatch(await page.locator("main").innerText(), /checkout|annual|monthly|subscribe/i);
+      signedIn = true;
       await page.reload();
-      await field.getByText("Transfer or export", { exact: true }).click();
+      const button = name => page.getByRole("button", { name, exact: true });
+      await button("Recover Field boards").waitFor();
+      assert.deepEqual(calls, []);
+      await button("Recover Field boards").click();
+      await button("Refresh boards").click();
       await button("Download board").waitFor();
-      assert.ok(await button("Update board…").isHidden());
-      const [download] = await Promise.all([page.waitForEvent("download"), button("Download board").click()]);
-      assert.deepEqual(JSON.parse(await readFile(await download.path(), "utf8")), { entries: [decision, note], more: false });
+      await capture("recover");
+      const downloaded = page.waitForEvent("download");
+      await button("Download board").click();
+      assert.deepEqual(JSON.parse(await readFile(await (await downloaded).path(), "utf8")), { entries: board.entries, more: false });
       await button("Delete board…").click();
-      assert.equal(writes.length, 3);
+      await button("Cancel").click();
+      assert.deepEqual(calls, ["GET", "GET"]);
+      await button("Delete board…").click();
+      await capture("confirm");
       await button("Delete board").click();
-      await field.getByRole("status").filter({ hasText: /deleted/ }).waitFor();
-      assert.deepEqual(writes.slice(3), [{ id: writes[0].id, version: 4 }]);
-      assert.ok(owners.every(id => id === userId));
+      await page.getByText("No saved boards.").waitFor();
+      assert.deepEqual(calls, ["GET", "GET", "DELETE"]);
       await page.context().close();
     }
-  },
-
-  async "keeps a canceled checkout editable and never substitutes a different interval"() {
-    const page = await open("/pricing");
-    const plans = [{ id: "monthly", interval: "month", currency: "usd", amountCents: 1000 }];
-    const userId = "u-test";
-    let purchases = 0;
-    await page.route(origin + "/api/auth/session", route => route.fulfill({
-      json: { user: { id: userId, email: "reader@example.test" } },
-    }));
-    await page.route(origin + "/api/billing/status", route => route.fulfill({
-      json: { userId, plans, status: "inactive", active: false, fieldAvailable: true, checkoutAvailable: true },
-    }));
-    await page.route(origin + "/api/field/checkout", route => {
-      purchases++;
-      return route.abort();
-    });
-    // The plan controls have to work even while a device request is outstanding.
-    const hold = Promise.withResolvers();
-    const started = Promise.withResolvers();
-    await page.route(origin + "/api/devices", async route => {
-      started.resolve();
-      await hold.promise;
-      await route.fulfill({ json: { devices: [] } });
-    });
-    await page.goto(origin + "/account?checkout=canceled&plan=annual");
-    await started.promise;
-    const monthly = page.getByRole("radio", { name: /Monthly/ });
-    const buy = page.getByRole("button", { name: /Continue to Stripe/ });
-    try {
-      await monthly.waitFor();
-      assert.ok(!await monthly.isChecked());
-      assert.ok(await buy.isDisabled());
-      await page.getByText(/Checkout closed/).waitFor();
-    } finally {
-      hold.resolve();
-    }
-    plans.push({ id: "annual", interval: "year", currency: "usd", amountCents: 10000 });
-    await page.getByRole("button", { name: "Refresh plan" }).click();
-    const annual = page.getByRole("radio", { name: /Yearly/ });
-    await annual.waitFor();
-    assert.ok(await annual.isChecked());
-    assert.ok(await buy.isEnabled());
-    assert.equal(purchases, 0);
-    // A reused link with a live session needs a named choice before continuing.
-    await page.route(origin + "/api/auth/verify", route => route.fulfill({ status: 400, json: { ok: false } }));
-    await page.goto(origin + "/auth/verify?token=expired&plan=annual");
-    const resume = page.getByRole("button", { name: "Continue as reader@example.test" });
-    await resume.waitFor();
-    assert.ok(!page.url().includes("expired"));
-    await resume.click();
-    await annual.waitFor();
-    assert.ok(await annual.isChecked());
-    assert.equal(purchases, 0);
   },
 
   async "signs in, pairs a device, and deletes the account"() {

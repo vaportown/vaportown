@@ -3008,63 +3008,98 @@
       ],
       "review": "Compare the home page, Docs, Field, and the Field guide with the tagged CLI help and guide. Run the isolated transfer journey against the release. Check pending actions, review and dependency gates, and HTML and Markdown parity."
     },
-    "site.hosted-update": {
-      "statement": "Hosted Field keeps other decisions and notes on an update unless the person explicitly chooses replacement. A handoff is an unverified copy. The board can suggest a local lookup but cannot perform it.",
+    "site.field-transfer": {
+      "statement": "Field records stay on the local computer. An owner can recover and delete an earlier board. The offline helper previews a restore before writing and skips matching records on retry. A handoff grants no permission.",
       "maxAgeDays": 60,
       "sources": [
         {
-          "path": "apps/web/src/field-changes.ts"
+          "path": "apps/site/public/field-transfer.py"
         },
         {
-          "path": "apps/web/src/routes/HostedField.tsx",
-          "range": {
-            "start": "function inspectCopy(entry: FieldRecord) {",
-            "end": "function ImportBoard({ source, edit, read, pick, cancel, error, busy, first }: {"
-          }
+          "path": "tests/field_transfer_test.py"
         },
         {
-          "path": "apps/web/src/routes/HostedField.tsx",
-          "range": {
-            "start": "function Review({ draft, boards, cancel, save, busy, active }: {",
-            "end": "type Change = FieldSave | FieldDelete;"
-          }
+          "path": "apps/web/src/server/field-archive.ts"
+        },
+        {
+          "path": "packages/adapters/src/d1-hosted-field.ts"
+        },
+        {
+          "path": "apps/web/src/routes/FieldArchive.tsx"
+        },
+        {
+          "path": "tests/integration/hosted-field-store.test.ts"
         },
         {
           "path": "scripts/site-journey.mjs",
           "range": {
-            "start": "// A filtered export and a page with a continuation both omit the log.",
-            "end": "assert.deepEqual(writes[2], { id: board.id, version: 3, name: \"Uploader\", entries: [decision, note] });"
+            "start": "// spec[verify identity.free.no-sales] spec[verify field.boards.local]",
+            "end": "assert.deepEqual(calls, [\"GET\", \"GET\", \"DELETE\"]);"
           }
-        },
-        {
-          "path": "tests/pbt/field-changes.test.ts"
         }
       ],
       "mentions": [
-        "Update part of a board",
-        "Choose the saved board",
-        "saving the copy runs no command",
-        "Save changes",
-        "Remove unselected records",
-        "Download saved board",
+        "Field keeps decisions and notes on your computer",
+        "Field keeps new records on your computer",
+        "The helper collects current decisions",
+        "field-transfer.py export",
+        "Review the text, paths, and links",
+        "Recover Field boards",
+        "Download board",
+        "preview the restore",
+        "field-transfer.py restore",
+        "The helper adds one record",
         "Check a handoff report",
         "A handoff report is a saved note",
         "vapor work share",
         "vapor work find",
         "In a source build that lists",
         "connect to the original project through SSH",
-        "If another device saved a newer version",
-        "You can update that decision and keep the note",
-        "updating saved Field boards"
+        "A copy grants no permission"
       ],
       "terms": [
-        "Hosted Field",
-        "Replace board",
-        "Update board",
         "handoff report",
-        "saved copy"
+        "saved copy",
+        "recover Field boards",
+        "field-transfer.py"
       ],
-      "review": "Compare selected, retained, changed, and removed records at both screen widths. Test filtered updates, stale previews, replacement, and full backup with the signed-in browser journey on disposable data. Check that report bodies supply no executable actions. Compare source-build instructions to the released help."
+      "review": "Compare the guide with an offline export, preview, and repeated restore. Verify ownership, interrupted downloads, and stale deletes in the Worker and on both screen sizes. Check local handoff commands against the source build."
+    },
+    "site.free-access": {
+      "statement": "Vapor is free to use. The service offers no checkout and requires no subscription to pair devices, sync, or use shared spaces.",
+      "maxAgeDays": 60,
+      "sources": [
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "// spec[impl identity.free.no-sales]",
+            "end": "if (pathname === \"/api/billing/portal\" && method === \"POST\") {"
+          }
+        },
+        {
+          "path": "tests/built-site.test.ts",
+          "range": {
+            "start": "it(\"closes paid routes and keeps offline Field transfer available\", async () => {",
+            "end": "assert.equal(answer.status, 410);"
+          }
+        },
+        {
+          "path": "tests/integration/sync-d1-r2.test.ts"
+        },
+        {
+          "path": "tests/integration/spaces-d1.test.ts"
+        }
+      ],
+      "mentions": [
+        "Vapor is free to use",
+        "Your model provider may charge",
+        "You can work on one computer without"
+      ],
+      "terms": [
+        "Vapor is free",
+        "subscription or API usage"
+      ],
+      "review": "Check pricing, the plan list, both checkout endpoints, and device and sync tests with no paid plan. Separate provider charges from Vapor access."
     },
     "site.session-monitors": {
       "statement": "In Vapor 0.8.13, vapor monitor stores watches in vapord under VAPOR_SESSION_ID across login and client switches. GitHub Actions watches poll gh api every minute by default (30-second minimum, 20-second timeout, backoff up to 5 minutes or the interval). Timers allow 1 to 200 checks (default 24), up to 16 active monitors per session, default lifetime 24 hours (rising to interval plus 1 hour or twice the interval, capped at 7 days), and a 120-second missing-session grace period before closing the monitor.",

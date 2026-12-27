@@ -31,6 +31,9 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     const state = await snapshot;
     assert.equal(JSON.stringify(state).includes("/private/auth"), false);
     assert.equal((state.accounts as Array<Record<string, unknown>>)[0]!.host_id, "mac1");
+    // spec[verify identity.hosted.free]
+    // Exercise reads and mutations after cancellation on the open sockets.
+    await db.prepare("UPDATE subscriptions SET status='canceled' WHERE account_id='user'").run();
     const account = "/api/relay/v1/accounts/account";
     assert.equal((await request(account + "?host_id=mac1&hostId=mac1&force=true", "phone-token", { method: "DELETE" })).status, 400);
     assert.equal((await request(account + "/unhold?host_id=", "phone-token", { method: "POST" })).status, 400);
@@ -363,21 +366,10 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
         assert.equal((await request(path, "phone-token", rpcBody(body))).status, 404);
       }
     }
-    let forwardedAfterDowngrade = false;
+    let forwardedAfterReassignment = false;
     agent.addEventListener("message", (event: MessageEvent) => {
-      if (JSON.parse(String(event.data)).type === "rpc_request") forwardedAfterDowngrade = true;
+      if (JSON.parse(String(event.data)).type === "rpc_request") forwardedAfterReassignment = true;
     });
-    await db.prepare("UPDATE subscriptions SET status='canceled' WHERE account_id='user'").run();
-    const downgraded = await request(`/api/relay/v1/blobs/${digest}?host_id=mac1`);
-    assert.equal(downgraded.status, 402);
-    assert.equal((await downgraded.json()).error.code, "SUBSCRIPTION_REQUIRED");
-    assert.equal((await request(registry + "?host_id=mac1")).status, 402);
-    assert.equal((await request(history + "?host_id=mac1")).status, 402);
-    assert.equal((await request(rename + "?host_id=mac1", "phone-token", renameBody)).status, 402);
-    assert.equal((await request(postRoute + postQuery)).status, 402);
-    assert.equal((await request(postRoute + "/dispatch?host_id=mac1", "phone-token", rpcBody(coordinates))).status, 402);
-    assert.equal(forwardedAfterDowngrade, false);
-    await db.prepare("UPDATE subscriptions SET status='active' WHERE account_id='user'").run();
     // The socket is still open when the database changes. Neither a moved nor a revoked
     // host device may receive a permission approval that targets its former host identity.
     await db.prepare("UPDATE devices SET host_id='other' WHERE id='host-token'").run();
@@ -387,7 +379,7 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     assert.equal((await request(registry + "/install?host_id=mac1", "phone-token", rpcBody(approved))).status, 503);
     await db.prepare("UPDATE devices SET host_id='mac1', revoked_at_ms=2 WHERE id='host-token'").run();
     assert.equal((await request(registry + "/install?host_id=mac1", "phone-token", rpcBody(approved))).status, 503);
-    assert.equal(forwardedAfterDowngrade, false);
+    assert.equal(forwardedAfterReassignment, false);
     assert.equal((await request(postRoute + postQuery)).status, 503);
     assert.equal((await request(postRoute + "/dispatch?host_id=mac1", "phone-token", rpcBody(coordinates))).status, 503);
     const closed = new Promise<void>((resolve) => phone!.addEventListener("close", () => resolve(), { once: true }));

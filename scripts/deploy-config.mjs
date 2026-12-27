@@ -55,7 +55,7 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     COMMIT_SHA: sourceSha,
     ...(env.posthogToken ? { POSTHOG_TOKEN: env.posthogToken } : {}),
     ...(env.stripePriceId ? { STRIPE_PRICE_ID: env.stripePriceId } : {}),
-    // The annual plan stays hidden unless this is set.
+    // Retain the annual price ID to reconcile past purchases.
     ...(env.stripePriceIdAnnual ? { STRIPE_PRICE_ID_ANNUAL: env.stripePriceIdAnnual } : {}),
     ...(env.stripePortalConfigId ? { STRIPE_PORTAL_CONFIG_ID: env.stripePortalConfigId } : {}),
     ...(env.apnsKeyId ? { APNS_KEY_ID: env.apnsKeyId } : {}),

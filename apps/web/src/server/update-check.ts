@@ -126,14 +126,6 @@ export function compareSemver(a: string, b: string): number {
   return 0;
 }
 
-// spec[impl vapor-pro.ios.us-link-switch]
-// Earlier builds lack the StoreKit storefront check. iOS reports a three-part
-// release version. Treat unknown versions and an absent policy as disabled.
-export function iosPurchaseLinkEnabled(enabled: boolean | undefined, version: string): boolean {
-  return enabled === true && /^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/.test(version)
-    && compareSemver(version, "0.14.24") >= 0;
-}
-
 // ---------------------------------------------------------------------------
 // GitHub releases
 // ---------------------------------------------------------------------------
@@ -359,7 +351,8 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
     checkedAt: new Date(loaded.fetchedAt).toISOString(),
   };
   if (product === "vapor-ios") {
-    body.iosPurchaseLinkEnabled = iosPurchaseLinkEnabled(policy.iosPurchaseLinkEnabled, versionRaw);
+    // spec[impl identity.free.no-sales]
+    body.iosPurchaseLinkEnabled = false;
   }
   return new Response(method === "HEAD" ? null : JSON.stringify(body), {
     status: 200,

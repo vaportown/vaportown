@@ -287,7 +287,7 @@ describe("update check through the Worker", () => {
     assert.equal(body.latest.version, "0.9.0-beta.1");
   });
 
-  // spec[verify vapor-pro.ios.us-link-switch]
+  // spec[verify identity.free.no-sales]
   it("tells every iOS build to hide the link to buy a plan, since there is none to buy", async () => {
     const h = env(ok);
     const read = async (version: string, product = "vapor-ios") =>

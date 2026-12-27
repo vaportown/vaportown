@@ -68,11 +68,10 @@ function navigation(path) {
   const license = product.mit ? product.name + ' is available under the MIT license.' : 'Vapor is free under FSL-1.1-MIT. Each release becomes MIT after two years.';
   return { nav, license };
 }
-const FOOT = [...products.map(p => [p.name, p.path]), ['Docs', '/docs'], ['Blog', '/blog'], ['Pricing', '/pricing'], ['Account', '/account'], ['Enterprise', '/pricing#contact'], ['Privacy', '/privacy']];
+const FOOT = [...products.map(p => [p.name, p.path]), ['Docs', '/docs'], ['Blog', '/blog'], ['Pricing', '/pricing'], ['Account', '/account'], ['Contact', '/pricing#contact'], ['Privacy', '/privacy']];
 function productMenu(path) {
   const items = products.map(({ name, path: to, purpose }) =>
     `<a href="${to}"${to === path ? ' aria-current="page"' : ''}><span class="product-name">${name}</span><span>${purpose}</span></a>`);
-  items.push('<a href="/pricing#hosted-field"><span class="product-name">Hosted Field</span><span>Search saved decisions on another computer</span></a>');
   return `<details class="products"><summary>Products</summary><div>${items.join('')}</div></details>`;
 }
 const menuDismiss = `<script type="module">

@@ -432,8 +432,8 @@ it("does not initialize an incomplete tagged store or a local copy whose route v
   }
 });
 
-// spec[verify vapor-pro.hosted.required+2]
-it("blocks writes and cleanup on a lapsed trial account and resumes on authorized traffic", async t => {
+// spec[verify identity.hosted.free]
+it("keeps sync and cleanup available after a legacy subscription ends", async t => {
   const {r, move, original} = await setup();
   t.after(r.close);
   assert.equal((await r.put('"pending"')).status, 200);
@@ -441,12 +441,7 @@ it("blocks writes and cleanup on a lapsed trial account and resumes on authorize
   await trial.finish(await copy(trial), "activate");
   await r.subscription(false);
   r.restart();
-  assert.equal((await r.push([note(3, "blocked")])).status, 402);
-  assert.equal((await r.pull(0)).status, 402);
-  await r.fire();
-  assert.equal(r.state.due, null);
-  assert.deepEqual(r.state.deleted, []);
-  await r.subscription(true);
+  assert.equal((await r.pull(0)).status, 200);
   const resumed = await r.pull(0, "two");
   assert.equal(resumed.status, 200);
   assert.equal((await resumed.json()).headSeq, original.headSeq);

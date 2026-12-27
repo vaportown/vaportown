@@ -3,7 +3,7 @@
 
 import type { EnterpriseRequest, EnterpriseStatus } from "@vaportown/contracts";
 
-/** A later, unrelated subscription must not trigger an old request. */
+/** Expire pending requests left over from subscription enrollment. */
 export const ENTERPRISE_REQUEST_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const ENTERPRISE_RESEND_DELAY_MS = 5 * 60 * 1000;
 

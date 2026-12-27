@@ -6,8 +6,7 @@
  *
  * Apple's reviewers cannot receive a sign-in email or pair a Mac. When both
  * APP_REVIEW_EMAIL and APP_REVIEW_CODE_SHA256 are configured, the account with
- * that email can sign in with a review code, is entitled to Vapor Pro from
- * configuration, and sees an always-online demo Mac in the relay. With either
+ * that email can sign in with a review code and sees an always-online demo Mac in the relay. With either
  * value missing, nothing here changes any behaviour.
  */
 

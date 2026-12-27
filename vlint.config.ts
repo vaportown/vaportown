@@ -6,10 +6,10 @@
 import { defineConfig, type Config, type StateSpec } from "@vaportown/vlint";
 
 const url = process.env.VAPOR_URL;
-const paid = {
+const signedIn = {
   "GET /api/auth/session": { json: { user: { id: "u1", email: "someone.with.a.long.address@example.test" } } },
   "GET /api/field": { json: { ok: true, userId: "u1", boards: [] } },
-  "GET /api/billing/status": { json: { userId: "u1", fieldAvailable: true, active: true, status: "active", interval: "year", cancelAtPeriodEnd: false, currentPeriodEndMs: 1830000000000, trialEndsAtMs: null, graceEndsAtMs: null } },
+  "GET /api/billing/status": { json: { userId: "u1", hasCustomer: false, hasArchive: false } },
   "GET /api/devices": { json: { devices: [{ id: "d1", name: "A computer with a long name in the office", lastSeenAtMs: 1797350400000 }, { id: "d2", name: "iPhone", lastSeenAtMs: 1797350400000 }] } },
   "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
 };
@@ -52,18 +52,14 @@ export default defineConfig({
     "blog-browser": "/blog/browser-profiles-for-coding-agents",
     "blog-landing": "/blog/github-merge-queue-after-a-push",
     account: "/account",
-    "account-paid": { url: "/account", ready: "#hosted-field textarea", world: { replies: paid } },
-    "account-offer": { url: "/account?plan=annual", ready: ".plan-options", world: { replies: {
-      ...paid,
-      "GET /api/billing/status": { json: {
-        userId: "u1", fieldAvailable: true, checkoutAvailable: true, active: false, status: "inactive",
-        plans: [{ id: "annual", amountCents: 10000, currency: "usd", interval: "year" },
-          { id: "monthly", amountCents: 1000, currency: "usd", interval: "month" }],
-      } },
+    "account-devices": { url: "/account", ready: ".settings", world: { replies: signedIn } },
+    "account-recovery": { url: "/account?plan=annual", ready: ".identity", world: { replies: {
+      ...signedIn,
+      "GET /api/billing/status": { json: { userId: "u1", hasCustomer: true, hasArchive: true } },
     } } },
     auth: "/auth",
     device: "/device?code=ABCD-EFGH",
-    "device-signed-in": { url: "/device?code=ABCD-EFGH", ready: "#code", world: { replies: paid } },
+    "device-signed-in": { url: "/device?code=ABCD-EFGH", ready: "#code", world: { replies: signedIn } },
     // Without its script, a page still shows everything there is to read.
     "home-plain": { url: "/", javascript: false, ready: "main h1" },
     "field-plain": { url: "/field", javascript: false, ready: "main h1" },

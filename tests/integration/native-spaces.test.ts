@@ -134,14 +134,11 @@ it("bounds lookup traffic before authentication and limits a member across addre
   assert.deepEqual(seen, ["spaces:ip:2001:db8:0:0::/64", "spaces:member:" + personId("a"), "spaces:ip:2001:db8:0:0::/64"]);
 });
 
-// spec[verify vapor-pro.hosted.required+2]
-it("meters invited free-member traffic against the host plan and freezes writes atomically on lapse", async t => {
+// spec[verify identity.hosted.free]
+it("meters member traffic against the host and ignores old billing rows during a write", async t => {
   const f = await nativeFixture();
   t.after(() => f.db.close());
-  const freeCreate = f.command("c", { action: "create", name: "Blocked", label: "C" });
-  assert.deepEqual(await value(f.post("c", freeCreate), 402), {
-    ok: false, error: "subscription", upgradeUrl: site + "/pricing", storefrontSafe: true,
-  });
+  await value(f.post("c", f.command("c", { action: "create", name: "Free", label: "C" })));
 
   const { spaceId } = await value<SpaceReceipt>(f.post("a", f.command("a", { action: "create", name: "Hosted", label: "A" })));
   const owner = await f.view("a", spaceId);
@@ -166,14 +163,13 @@ it("meters invited free-member traffic against the host plan and freezes writes 
   await value<SpaceReceipt>(f.post("c", f.command("c", { action: "add", fields: sample }, memberView), { SPACES_RATE_LIMITER }));
   assert.equal(seen.filter(k => k === "spaces:host:" + personId("a")).length, 2);
 
-  // If the hosting subscriber's plan lapses right before D1 commits the batch, no item or receipt commits.
   const latest = await f.view("c", spaceId);
   const latePost = f.command("c", { action: "add", fields: { ...sample, title: "After lapse" } }, latest);
   const db = { ...f.d1, batch: (statements: Parameters<typeof f.d1.batch>[0]) => {
     f.setPlan("a", "canceled");
     return f.d1.batch(statements);
   } };
-  assert.deepEqual(await value(f.post("c", latePost, { DB: db }), 402), { ok: false, error: "frozen" });
-  assert.equal((await f.view("c", spaceId)).items.length, 1);
-  assert.equal(f.db.prepare("SELECT count(*) AS n FROM space_requests WHERE request_id = ?").get(latePost.requestId)!.n, 0);
+  await value(f.post("c", latePost, { DB: db }));
+  assert.equal((await f.view("c", spaceId)).items.length, 2);
+  assert.equal(f.db.prepare("SELECT count(*) AS n FROM space_requests WHERE request_id = ?").get(latePost.requestId)!.n, 1);
 });

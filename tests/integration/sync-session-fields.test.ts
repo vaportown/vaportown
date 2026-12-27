@@ -84,7 +84,7 @@ async function relay() {
   };
   const env: WorkerEnv = {
     DB: d1, USER_POOL_DO: namespace, APP_ORIGIN: "https://vapor.town", AUTH_MODE: "dev",
-    RELAY_REQUIRE_SUBSCRIPTION: "true", __clock: { nowMs: () => nowMs },
+ __clock: { nowMs: () => nowMs },
   };
   const billing = createD1BillingStore(d1);
   db.exec("INSERT INTO users VALUES ('owner', 'owner@example.test', 1, 1)");

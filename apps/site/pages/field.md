@@ -38,7 +38,7 @@ Two agents need to edit `src/upload.rs`. Reserve the path with `vapor field work
 
 Suppose the request depends on a decision to wait for a lock before retrying. The agent cites that decision by topic and number. A replacement blocks completion until the agent checks the new rule and updates the request.
 
-Ending a file reservation leaves the request open. To look up the reason for the fix on another computer, [save selected decisions and notes](/docs/field#transfer).
+Ending a file reservation leaves the request open. To look up the reason for the fix on another computer, [copy decisions and notes](/docs/field#transfer).
 
 ## Why did the mission wait? {#example}
 
@@ -48,7 +48,7 @@ In the [sample board](#field-sample), search for `mission.stop`. The decision gi
 
 [Recreate the handoff locally](/docs/field#handoff) to see the earlier decision, who replaced it, and what the next agent reads.
 
-Field is free on your computer. Browse saved copies with [Hosted Field](/pricing#hosted-field) or [compare tools](#compare).
+Use Field for free on your computer or [compare tools](#compare).
 
 ## Try it in two terminals {#try}
 
