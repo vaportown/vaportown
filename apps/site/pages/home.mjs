@@ -70,6 +70,8 @@ const limits = `<section class="limits" aria-labelledby="limit-heading">
 <div class="outcomes">${capacity.map(([heading, text], i) => `<div class="outcome"><h3><span>${i + 1}.</span> ${heading}</h3><p>${text}</p></div>`).join('')}</div>
 </section>`;
 
+// [shepherd.disk]
+const shepherd = 'can find uncommitted changes after you close a Rex pane. Run a read-only sweep in a source build.';
 const setup = ['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh'];
 const install = code(setup);
 
@@ -202,7 +204,7 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 }
 .tool-list { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
 .tool-list div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 20px 32px; margin-top: 20px; }
-.tool-list a { color: var(--soft); text-decoration: none; }
+.tool-list div a { color: var(--soft); text-decoration: none; }
 .tool-list span { display: block; font: 16px/1.8 var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 ${deviceStyles}
 ${macStyles}
@@ -232,6 +234,8 @@ ${setup.join(' ')}
 
 ## Tools for coding agents
 
+[Vapor Shepherd](/docs#shepherd) ${shepherd}
+
 ${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${purpose} · [Guide](${guide})`).join('\n')}`,
   styles,
   body: `<section class="open" data-ripple><div class="page">
@@ -258,6 +262,7 @@ ${macControls}
 <script type="module" src="/story.js"></script>
 <a id="session-rows" href="/docs/session-layout#width">Compare GitHub checks and model names in the layout guide</a>
 <section class="tool-list"><h2>Tools for coding agents</h2>
+<p><a href="/docs#shepherd">Vapor Shepherd</a> ${shepherd}</p>
 <div>${products.slice(1).map(({ name, purpose, path }) => `<a href="${path}"><span>${name}</span>${purpose}</a>`).join('')}</div></section>
 <section class="two again"><div><h2>Install Vapor</h2><p>Run this in your project to open setup. <a href="/docs#install">Start your first session</a></p></div>
 <div class="get">${download}${install}</div></section>

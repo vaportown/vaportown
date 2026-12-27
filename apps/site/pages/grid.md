@@ -67,6 +67,6 @@ If you already keep the right revision on another machine and want every run the
 
 ## What does Shepherd do? {#shepherd}
 
-Shepherd checks disk space in Vapor. Grid schedules commands you submit to its queue. A Shepherd check alone sends no builds to another computer.
+[Vapor Shepherd](/docs#shepherd) can check disk space before a build. In a Vapor source build, it can also find unfinished work after you close a pane. Grid schedules commands you submit to its queue. A Shepherd check alone sends no builds to another computer.
 
 [Read the Grid guide](/docs/grid) or [explore the Vapor documentation](/docs).
