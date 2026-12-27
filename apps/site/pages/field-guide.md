@@ -30,7 +30,7 @@ Look for work, decisions, and notes. A reservation reports work in progress. Git
 
 ## Recreate the handoff {#handoff}
 
-Use [standalone Field 0.8.13](/field#install) outside a Vapor session. This example runs in a temporary folder with its own home so the first decision is #1. It leaves your project alone.
+Use [standalone Field](/field#install) outside a Vapor session. This example runs in a temporary folder with its own home so the first decision is #1. It leaves your project alone.
 
 ```sh
 (
@@ -95,7 +95,7 @@ Suppose the first rule said “stop when done.” A later test shows why a late 
 
 **Field.** Choose Field when one agent needs to hand another an explicit rule for a file before either commits. The writer names the decision it replaces. The reader can follow that link even when the wording changes. If nobody records a decision, the lookup can come back empty.
 
-We ran the Field example on 0.8.13. The QMD, Claude Code, and Supermemory descriptions follow their documentation.
+We ran the example with the [standalone Field download](/field#install). The QMD, Claude Code, and Supermemory descriptions follow their documentation.
 
 ## Open decisions on another computer {#transfer}
 

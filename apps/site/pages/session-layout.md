@@ -63,8 +63,6 @@ vapor layout preview checks --size 92x30 --search --json
 
 In the [Mac app](https://vapor.town/docs#mac), choose **Open window** from the menu bar view. Widen the window to compare the session list with its details. Choose **Menu bar** to take the same screen back. Press Ctrl+O or choose **Layout** in either view.
 
-If you use the Mac app from Vapor 0.7, follow the [migration steps](https://vapor.town/docs/mac-app) before updating.
-
 ## Inspect layouts from the command line {#agents}
 
 An agent can compare check counts against Default at the sample sizes.
