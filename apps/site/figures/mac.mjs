@@ -19,7 +19,7 @@ export const macControls = `<header class="mac-tools">
 // macos/VaporApp's status item counts blocking requests. The four requests
 // in this example belong to the Answers capture.
 export function macWindow(time, small, large, waiting) {
-  return `<div class="scene" aria-hidden="true">
+  return `<div class="scene vapor-stage" aria-hidden="true">
 <div class="system"><b><svg viewBox="22 16 56 68" fill="currentColor"><use href="#wisps"/></svg>${waiting ? '4' : ''}</b><svg class="tray" viewBox="0 0 88 18"><use href="#tray"/></svg><time>${time}</time></div>
 <div class="panel">
 <div class="bar"><i></i>Vapor${waiting ? '<span>Needs you · 4</span>' : ''}</div>
@@ -36,7 +36,7 @@ export const macStyles = `
   background: var(--paper); padding: 12px 0; font-size: 14px;
 }
 .mac-tools > div:first-of-type { gap: 18px; }
-.mac-tools h2 { font: 700 22px/1.3 var(--sans); letter-spacing: -.04em; }
+.mac-tools h2 { font: 400 22px/1.3 var(--mono); letter-spacing: -.04em; }
 .mac-tools a { color: var(--soft); padding: 11px 0; }
 .views { background: var(--field); box-shadow: inset 0 0 0 1px var(--line); border-radius: 28px; padding-inline: 4px; }
 .views label { position: relative; justify-content: center; height: 44px; width: 114px; cursor: pointer; color: var(--soft); }
@@ -55,10 +55,6 @@ export const macStyles = `
 }
 .scene {
   position: relative; padding: 42px var(--edge) 38px; border-radius: 18px;
-  background:
-    radial-gradient(ellipse 98% 82% at 16% 119%, #ffc385 17%, #e3735d 48%, #b06382 60%, transparent 61%),
-    radial-gradient(ellipse 89% 114% at 107% 113%, #e1a399 6%, #786eac 59%, #444c85 74%, transparent 75%),
-    linear-gradient(143deg, #182b4b, #4d80b4 35%, #9bbddd 56%, #edb19a 83%);
 }
 .panel {
   position: relative; border-radius: 15px; background: light-dark(white,#141414); color: light-dark(#1c1c1e,#e6e6e6);
@@ -110,6 +106,7 @@ export const macStyles = `
   .window .screen { padding-inline: 2px; }
   .views label { width: 75px; font-size: 13px; }
   .mac-tools a { font-size: 12px; }
+  .mac-tools h2 { font-size: 15px; }
 }
 @media print { .mac-tools { position: static; } .views { display: none; } }
 `;

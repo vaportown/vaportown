@@ -2,6 +2,7 @@
 //
 // The Worker answers the form with a page from `answer` (apps/web/src/server/contact.ts), so the page and
 // the server share one form, one set of limits, and one set of choices.
+import { photoBoard } from '../figures/photo-board.mjs';
 import { escape, layout, REPO } from '../layout.mjs';
 
 /** The longest value of each field, counted as browsers count `maxlength`. */
@@ -91,67 +92,78 @@ export const answer = ({ title, note, typed, wrong }) => layout({
 // Keep the offer on the static page. The Worker imports only the contact form and its styles.
 // spec[ref ui.design.site-and-app]
 const offerStyles = `
-.field-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 6cqi, 84px); }
-#hosted-field { margin-top: clamp(32px, 5cqi, 72px); align-items: center; }
-#hosted-field h1 { margin: 14px 0; font-size: clamp(38px, 4.1cqi, 50px); letter-spacing: -.05em; }
-.field-label { color: var(--soft); font: 14px/1.5 var(--mono); }
-.field-lead { font-size: 19px; line-height: 1.5; }
-#field-price { display: flex; gap: 12px; margin-top: 24px; min-height: 110px; }
-#field-price a { flex: 1; min-width: 0; display: grid; align-content: center; gap: 6px; padding: 14px 18px; border-radius: 10px; background: var(--ink); color: var(--paper); font: 15px/1.4 var(--mono); text-decoration: none; }
+#hosted-field { margin-top: clamp(24px, 4cqi, 54px); align-items: start; }
+#hosted-field h1 { font-size: clamp(40px, 4.1cqi, 54px); line-height: 1.06; letter-spacing: -.065em; text-wrap: balance; margin: 16px 0; }
+.field-label { font: 15px/1.5 var(--mono); }
+.field-label::before { content: ''; display: inline-block; margin-right: .7em; width: 10px; height: 10px; background: var(--mark); border-radius: 50%; }
+.field-lead { font-size: 20px; line-height: 1.45; max-width: 36ch; }
+#field-price { display: flex; gap: 10px; margin: 26px 0 0; min-height: 96px; }
+#field-price a { flex: 1; min-width: 0; display: grid; align-content: center; gap: 5px; padding: 12px 18px; border-radius: 10px; background: var(--ink); color: var(--paper); font: 15px/1.4 var(--mono); text-decoration: none; }
 #field-price a:hover, #field-price a:focus-visible { background: var(--soft); }
 #field-price a > span:first-child { display: flex; justify-content: space-between; gap: 6px; }
-#field-price a > span:first-child::after { content: '→' / ''; }
-#field-price strong { font: 400 26px/1.3 var(--mono); letter-spacing: -.04em; }
-#field-price small { display: inline-block; font-size: 14px; }
+#field-price a > span:first-child::after { content: '→' / ''; color: light-dark(#ff966e, #ac360d); }
+#field-price strong { font: 400 26px/1.2 var(--mono); letter-spacing: -.04em; }
+#field-price small { font-size: 14px; }
 #field-price a > span { min-width: 0; }
-.field-meta, .field-meta span { display: flex; align-items: center; gap: 0 12px; color: var(--soft); font-size: 15px; line-height: 1.4; }
-.field-meta { justify-content: space-between; margin: 4px 0; }
-#field-saving:empty { display: none; }
-.field-meta span { flex-wrap: wrap; justify-content: end; text-align: right; }
-.field-meta a { color: var(--ink); display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; }
-.field-terms { color: var(--soft); font-size: 15px; }
-#field-sample { margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
-#field-sample figcaption, #field-sample li { padding: 18px 22px; }
-#field-sample li { display: grid; gap: 6px; border-top: 1px solid var(--line); }
-#field-sample figcaption { font: 16px/1.5 var(--mono); }
-#field-sample search { margin: 0 22px; }
-#field-sample input { min-height: 44px; font: 16px var(--mono); border: 1px solid light-dark(#7d7971, #827e75); border-radius: 8px; }
+.field-meta { display: flex; align-items: center; gap: 6px; justify-content: space-between; font-size: 15px; }
+.field-meta a { display: inline-flex; align-items: center; min-height: 44px; }
+#field-saving { color: light-dark(#a7380c, #ff976a); }
+.field-terms { color: var(--soft); font-size: 15px; line-height: 1.46; max-width: 52ch; }
+#field-sample figcaption, #field-sample li div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+#field-sample figcaption { font: 14px/1.4 var(--mono); padding: 13px 20px; }
+#field-sample figcaption span { color: var(--soft); }
+.panorama { background: url(/photo.svg) center / cover no-repeat; display: block; width: 100%; height: auto; min-height: 108px; }
+#field-sample:not([data-scene=Crop]) .crop-marks,
+#field-sample:not([data-scene=Location]) .private-mark,
+#field-sample:not([data-scene=Upload]) .upload-mark,
+#field-sample:not([data-scene=Upload],[data-scene=Location]) .photo-symbol { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .photo-symbol, .crop-marks { animation: reveal .22s ease-out; }
+  @keyframes reveal { from { opacity: 0; } }
+}
+#field-sample search { margin: 14px 20px 0; display: none; }
+#field-sample[data-scene] search { display: block; }
+#field-sample label { display: flex; gap: 10px; align-items: center; border: 1px solid light-dark(#888378, #827e75); border-radius: 8px; padding-inline: 12px; }
+#field-sample label:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+#field-sample input { min-width: 0; min-height: 42px; font: 16px var(--mono); border: none; padding: 0; outline: none; }
 #field-sample input::placeholder { color: var(--soft); opacity: 1; }
-#field-sample button { min-height: 44px; padding: 0; color: var(--ink); background: none; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
-#field-sample button:hover { text-decoration-thickness: 2px; }
-#field-sample button:focus-visible { outline-offset: -2px; }
+.topics { display: flex; gap: 0 clamp(6px, 2cqi, 24px); flex-wrap: wrap; align-items: baseline; margin-top: 3px; }
+.topics button { border: none; border-bottom: 2px solid transparent; font: 14px/1 var(--mono); padding: 0; min-height: 44px; min-width: 44px; background: none; color: var(--soft); }
+.topics button:is(:hover,:focus-visible,[aria-pressed=true]) { color: var(--ink); border-bottom-color: var(--mark); }
+.topics .reset { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
+.topics .reset:disabled { visibility: hidden; }
 #field-sample ul { list-style: none; padding: 0; margin: 0; }
-#field-sample code { font: inherit; color: var(--ink); }
+#field-sample li, .field-empty { border-top: 1px solid var(--line); padding: 13px 20px; }
+#field-sample li div { font: 14px/1.5 var(--mono); }
+#field-sample li p { font-size: 17px; line-height: 1.4; margin-top: 4px; }
+#field-sample code, #field-sample small { font: 13px/1.4 var(--mono); color: var(--soft); }
+#field-sample li strong { display: inline-flex; gap: 9px; align-items: center; }
+#field-sample li strong::before { content: ''; width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 50%; }
+#field-sample li:nth-child(odd) strong::before { background: var(--mark); border-color: var(--mark); border-radius: 1px; transform: rotate(45deg) scale(.85); }
 #field-sample mark { color: var(--ink); background: color-mix(in srgb, var(--mark) 25%, var(--field)); }
-.field-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; }
-.field-matches { display: grid; }
-.field-matches > * { grid-area: 1 / 1; }
-.field-matches li[aria-hidden] { visibility: hidden; order: 1; }
-.field-matches ul { display: flex; flex-direction: column; }
-.field-empty:empty { display: none; }
-.field-empty { padding: 18px 22px; border-top: 1px solid var(--line); }
-.field-return { display: none; }
-.field-help { border-block: 1px solid var(--line); padding: 28px 0; margin-top: 48px; }
-.field-help p { margin-top: 10px; color: var(--soft); }
+.field-empty:empty, .field-return { display: none; }
+.field-help { border-block: 1px solid var(--line); padding: 32px 0; margin-top: clamp(36px, 6cqi, 80px); }
+.field-help p { margin-top: 8px; color: var(--soft); }
 .field-help a { color: var(--ink); }
 .page.prose { padding-top: 0; }
-@media (scripting: none) { #field-sample search { display: none; } }
-@container (max-width: 920px) {
-  .field-grid { grid-template-columns: minmax(0, 1fr); max-width: 640px; gap: 28px; }
+@container (max-width: 930px) {
   .field-return { display: flex; min-height: 44px; align-items: center; justify-content: center; font: 14px/1.5 var(--mono); border-top: 1px solid var(--line); }
   .field-help { margin-top: 28px; }
 }
-@container (max-width: 460px) {
-  #hosted-field h1 { font-size: clamp(28px, 9.5cqi, 36px); }
+@container (max-width: 580px) {
+  #hosted-field h1 { font-size: clamp(32px, 10cqi, 46px); margin: 9px 0; }
   .field-lead { font-size: 17px; }
-  #field-price { min-height: 114px; gap: 8px; margin-top: 18px; }
-  #field-price a { padding: 12px; }
-  #field-price small { display: block; }
-  #field-price.wide strong { font-size: clamp(18px, 6.4cqi, 26px); }
-  #field-sample figcaption, #field-sample li, .field-empty { padding: 14px; }
-  #field-sample figcaption { font-size: 14px; }
-  #field-sample search { margin: 0 14px; }
-  #field-sample search .field-row { font-size: 13px; gap: 0 6px; }
+  .field-terms { font-size: 14px; }
+  #field-price { min-height: 82px; gap: 8px; margin-top: 16px; }
+  #field-price a { padding: 10px 12px; font-size: 14px; }
+  #field-price strong { font-size: 22px; }
+  #field-price small { font-size: 13px; }
+  #field-price.wide strong { font-size: clamp(17px, 6.4cqi, 24px); }
+  .field-meta { font-size: 14px; }
+  #field-sample figcaption, #field-sample li, .field-empty { padding: 12px 14px; }
+  #field-sample search { margin: 12px 14px 0; }
+  .topics { justify-content: space-between; }
+  .topics .reset { margin-left: 0; }
 }
 `;
 
@@ -191,106 +203,47 @@ fetch('/api/billing/plans', { credentials: 'omit', referrerPolicy: 'no-referrer'
 }).catch(() => {});
 </script>`;
 
-// Keep search outside the form so pressing Enter cannot send a query.
-const sample = `<figure id="field-sample">
-<figcaption class="field-row"><span>Sample board</span><code>src/upload.rs</code></figcaption>
-<search>
-<label for="field-search" class="unseen">Search sample board</label>
-<input id="field-search" type="search" placeholder="Search this board" autocomplete="off" autocapitalize="off" spellcheck="false">
-<div class="field-label field-row"><span role="status"></span><button type="button">Find “retrying”</button></div>
-</search>
-<div class="field-matches">
-<ul aria-label="Decisions and notes">
-<li><div class="field-label field-row"><strong>Decision</strong> <code>upload.retry</code></div> <p>Wait for the lock before retrying.</p></li>
-<li><div class="field-label field-row"><strong>Note</strong> <code>upload.retry</code></div> <p>The previous attempt holds the lock.</p></li>
-</ul>
-<div class="field-empty"></div>
-</div>
-<a class="field-return" href="#hosted-field">Review plans</a>
-</figure>
-<script type="module">
-const board = document.getElementById('field-sample');
-const search = board.querySelector('input');
-const button = board.querySelector('button');
-const example = button.textContent;
-const rows = board.querySelectorAll('li');
-function highlight(node, query) {
-  const text = node.textContent;
-  const start = query ? text.toLowerCase().indexOf(query) : -1;
-  if (start < 0) {
-    node.textContent = text;
-    return false;
-  }
-  const match = document.createElement('mark');
-  match.textContent = text.slice(start, start + query.length);
-  node.replaceChildren(text.slice(0, start), match, text.slice(start + query.length));
-  return true;
-}
-function filter() {
-  const query = search.value.trim().toLowerCase();
-  const path = highlight(board.querySelector('figcaption code'), query);
-  let count = 0;
-  for (const row of rows) {
-    const topic = highlight(row.querySelector('code'), query);
-    const text = highlight(row.querySelector('p'), query);
-    if (!query || path || topic || text) {
-      row.removeAttribute('aria-hidden');
-      count++;
-    } else row.setAttribute('aria-hidden', 'true');
-  }
-  board.querySelector('[role=status]').textContent = count + ' of ' + rows.length + ' records';
-  board.querySelector('.field-empty').textContent = count ? '' : 'No matching records. Try “lock” or reset the filters.';
-  button.textContent = search.value ? 'Reset filters' : example;
-}
-search.addEventListener('input', filter);
-button.addEventListener('click', () => {
-  search.value = search.value ? '' : 'retrying';
-  filter();
-});
-filter();
-</script>`;
-
 // spec[ref vapor-pro.trial.once] spec[ref field.excludes.raw-files]
 export default {
   path: '/pricing',
   title: 'Pricing',
   description: 'Run Vapor and Field locally for free. Compare monthly and yearly plans for Hosted Field, or ask about team support and commercial licenses.',
   full: true,
+  script: '/photo-board.js',
   get styles() { return styles + offerStyles; },
   get body() {
     return `<div class="page">
-<section class="field-grid" id="hosted-field" aria-labelledby="field-title">
+<section class="showcase" id="hosted-field" aria-labelledby="field-title">
 <div>
-<div class="field-label">Hosted Field pricing</div>
-<h1 id="field-title">Find a decision on another computer</h1>
-<p class="field-lead">Save selected decisions and notes from your local <a href="/field">Field</a> board. Search your private copy in a browser, even when your work computer is off.</p>
+<div class="field-label">Hosted Field · Vapor Pro</div>
+<h1 id="field-title">Decisions on any device</h1>
+<p class="field-lead">Search saved <a href="/field">Field</a> notes in a browser, even when your laptop is off.</p>
 <template id="field-plan"><a><span></span><span><strong></strong> <small></small></span></a></template>
 <p id="field-price" aria-live="polite"><a href="/account"><span>Review plans in Account</span> <small>See monthly and yearly prices</small></a></p>
-<div class="field-meta"><a href="/account">Open your boards</a><span>Prices in USD <strong id="field-saving"></strong></span></div>
-<p class="field-terms">Sign in to review your plan. Eligible first subscriptions include a 30-day trial with a card. Stripe shows when you’ll pay. Vapor Pro renews automatically. Cancel in Account before your next charge.</p>
+<div class="field-meta"><a href="/account">Open your boards</a><strong id="field-saving"></strong></div>
+<p class="field-terms">Prices in USD. 30 days free if eligible. Card required. Renews automatically. Cancel in Account.</p>
 ${prices}
 </div>
-${sample}
+${photoBoard()}
 </section>
-<div class="field-grid field-help">
+<div class="showcase field-help">
 <section>
-<h2>What Hosted Field saves</h2>
-<p>Vapor Pro includes 10 private boards, each with up to 200 records and 256 KiB. Choose records from a local export and update each copy by hand. Field leaves your project files on your computer.</p>
-<p>Vapor can read <a href="/privacy#hosted-field">the records you save</a>. Your copies stay in your account after your plan ends. You can download or delete them.</p>
+<h2>10 private boards</h2>
+<p>Up to 200 records and 256 KiB each. Choose which records to save and when to update them. <a href="/privacy#hosted-field">Vapor can read saved records</a>.</p>
+<p>Download or delete your copies even after cancellation.</p>
 </section>
 <section>
-<h2>Use Vapor locally for free</h2>
-<p><a href="/#install">Install Vapor</a> or <a href="/field#try">try the sample in Field</a> without an account or a payment card. Your agents’ subscriptions cost extra.</p>
-<p>For a one-time transfer, <a href="/docs/field#transfer">export the board</a> and move the private file yourself. You can restore it without a plan.</p>
+<h2>Free on your computer</h2>
+<p><a href="/field#install">Install Field</a> without a login or card. Move a board yourself with a <a href="/docs/field#transfer">private export</a>.</p>
 </section>
 </div>
 </div>
 <div class="page prose">
 <h2 id="license">What the license allows</h2>
-<p>Vapor is <a href="${REPO}">source-available</a>. The license, <a href="${REPO}/blob/main/LICENSE">FSL-1.1-MIT</a>, lets you use, change, and share Vapor for any purpose except a competing one. Competing means offering Vapor to others in a commercial product or service that replaces it, replaces another product its makers build with it, or does much the same thing.</p>
-<p>Two years after a release is published, you can also use that release under the MIT license.</p>
+<p>Use, change, and share <a href="${REPO}">Vapor</a> under <a href="${REPO}/blob/main/LICENSE">FSL-1.1-MIT</a>. Competing commercial uses need a separate license.</p>
+<p>Each release becomes MIT after two years.</p>
 <h2 id="contact">Enterprise and commercial licenses</h2>
-<p>Enterprise is help with setup and support for a team. A commercial license covers uses that the free license doesn’t. Ask for one if you want to embed or host Vapor for your own customers.</p>
+<p>Ask about team support or a license to embed or host Vapor.</p>
 ${part('', BLANK)}
 ${script}</div>`;
   },

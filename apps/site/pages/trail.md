@@ -6,9 +6,7 @@ example: trail
 ---
 # Vapor Trail
 
-See what a coding agent did and what the work would cost at API prices. Vapor Trail reads local session records from Claude Code, Codex, and Antigravity.
-
-Take a two-call exchange about a failed upload. The total stays at 0.45 fuel because the second model has no known price, and Trail reports 1 of 2 calls priced.
+See token usage and API costs for each exchange in Claude Code, Codex, or Antigravity.
 
 [Read your first trail](#start) [Usage guide](/docs/trail)
 
@@ -50,7 +48,7 @@ The first command shows the model calls and tool timing. The second prices that 
 vapor trail fuel
 ```
 
-Look for `calls` and `priced_calls` beside `priced_fuel`. This excerpt is from the two-call example.
+Take a two-call exchange about a failed upload. The total stays at 0.45 fuel because the second model has no known price, and Trail reports 1 of 2 calls priced.
 
 ```text
 "priced_fuel": 0.45,

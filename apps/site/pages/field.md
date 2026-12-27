@@ -6,13 +6,11 @@ example: field
 ---
 # Vapor Field
 
-Coordinate coding agents across Git worktrees on one computer. Look up a file to see who reserved it, what the team decided, and why.
-
-Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the previous attempt holds the lock. Ada then replaces the old retry rule with decision #4.
+See who reserved a file and why a decision changed. Git worktrees on this computer share one board.
 
 [Download Field](#install) [Field guide](/docs/field)
 
-Use Field locally without signing in. To look up a decision with your computer off, save a copy in [Hosted Field](/pricing#hosted-field). [Search a sample board](/pricing#field-sample) before you choose a plan.
+Free locally. [Search a sample board](/pricing#field-sample) or [see plans](/pricing#hosted-field).
 
 ## Download Field {#install}
 

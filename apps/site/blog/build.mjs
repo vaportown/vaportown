@@ -1,3 +1,4 @@
+import { stageStyles } from '../figures/stage.mjs';
 import { readFile } from 'node:fs/promises';
 import { escape, PUBLISHER, SITE, WEBSITE } from '../layout.mjs';
 import { posts } from './posts.mjs';
@@ -13,7 +14,7 @@ const rssLink = `<a class="feed" href="/blog/rss.xml"><svg width="15" height="15
 const arrow = '<svg aria-hidden="true" class="arrow" width="21" height="17" viewBox="0 0 21 17"><path d="M1 8.5H19M12 1.5l7 7-7 7" stroke="currentColor" fill="none" stroke-width="1.7"/></svg>';
 
 // The featured essay shows how the project path maps to a session file.
-const example = `<div class="cover" aria-hidden="true">
+const example = `<div class="cover vapor-stage" aria-hidden="true">
 <div class="pane"><div class="chrome"><i></i>Claude Code history</div>
 <samp class="log"><b>~/.claude/</b>
   projects/
@@ -32,12 +33,12 @@ ${example}
 </a>
 ${rest.map(post => `<a class="entry" href="${post.path}">
 <div class="kicker">${escape(post.topic)}<span> ${stamp(post.published)}</span></div>
-<div><h2>${escape(post.title)}</h2><p>${escape(post.description)}</p></div>${arrow}</a>`).join('\n')}
+<h2>${escape(post.title)}</h2>${arrow}</a>`).join('\n')}
 </div>`;
   const markdown = ['# Vapor Blog', description, '[RSS](/blog/rss.xml) · [Atom](/blog/atom.xml)',
     ...items.map(post => `## [${post.title}](${post.path})\n\n${shown(post.published)} · ${post.topic}\n\n${post.description}`)].join('\n\n');
   return {
-    path: '/blog', title: 'Blog', description, updated, image: '/og/blog.jpg', imageAlt: 'Engineering essays from Vapor', full: true, body, markdown, styles,
+    path: '/blog', title: 'Blog', description, updated, image: '/og/blog.jpg', imageAlt: 'Engineering essays from Vapor', full: true, body, markdown, styles: styles + stageStyles,
     more: alternates + '\n<link rel="alternate" type="text/markdown" href="/blog.md">',
     facts: [PUBLISHER, WEBSITE, { '@type': 'Blog', name: 'Vapor Blog', description, url: root, publisher: PUBLISHER,
       blogPost: items.map(({ title, path }) => ({ '@type': 'BlogPosting', headline: title, url: SITE + path })) }],
