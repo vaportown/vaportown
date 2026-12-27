@@ -240,6 +240,9 @@ test('the mission example leads to the source build and the unread result check'
   assert.match(docs, /id="mission-checks"/);
   assert.match(docs, /href="\/field#replay"/);
   assert.match(text(docs), /0\.8\.10 download lacks these commands/);
+  const field = html.get('/field');
+  assert.match(field, /href="https:\/\/github\.com\/vaportown\/vapor\/blob\/main\/docs\/field\.md#use-field-on-its-own">source build/);
+  assert.match(text(field), /0\.8\.10 download lacks these commands/);
   assert.match(text(docs), /outside an agent session/);
   assert.match(text(docs), /Run vapor mission create in the repository/);
   assert.match(text(docs), /Give --require-checks the ID mission\.worker\.wait/);

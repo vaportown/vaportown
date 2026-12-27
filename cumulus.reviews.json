@@ -194,8 +194,8 @@
   "site.field-replay": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "The Field source build selected both worker tests. In a temporary home the upload failed, passed after the repair, and needed a new replay after an interruption. A private daemon kept the standalone pass advisory, accepted a terminal replay, and required another run after a decision change. Verified the links between the Missions tour, Docs, Field, and merged Vapor main at 25f34f802, and read the same examples in the generated Markdown. Vapor 0.8.10 at 91b38bed7 includes Field and ask but predates checks and replay.",
-    "fingerprint": "4089ced9a751261dbb52d5e4bba55e321f576f720f809438639d0dd9b73eec1c"
+    "evidence": "The Field source build selected both worker tests. In a temporary home the upload failed, passed after the repair, and needed a new replay after an interruption. A private daemon kept the standalone pass advisory, accepted a terminal replay, and required another run after a decision change. Verified the links between the Missions tour, Docs, Field, and merged Vapor main at 25f34f802 (including docs/field.md#use-field-on-its-own for building standalone vapor-field), and read the same examples in the generated Markdown. Vapor 0.8.10 at 91b38bed7 includes Field and ask but predates checks and replay.",
+    "fingerprint": "99098f9bac31a3d8acb014327579ddff8357178703d9ad52dc016a0112650fe7"
   },
   "site.trail-coverage": {
     "assessment": "supported",

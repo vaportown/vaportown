@@ -106,7 +106,7 @@ vapor-field --as ada done 2
 
 What if the first upload finishes while Ada waits for the lock? Retrying would send a second copy. The [upload example](https://github.com/vaportown/vapor/tree/main/scripts/field-lab#compare-two-upload-attempts) runs the same tests on two commits. One test catches the duplicate. The other makes sure a missing upload gets one retry.
 
-In a [source build](https://github.com/vaportown/vapor#build-from-source), look up a project check from the root of the Vapor repository.
+The 0.8.10 download lacks these commands. In a [source build](https://github.com/vaportown/vapor/blob/main/docs/field.md#use-field-on-its-own), look up a project check from the root of the Vapor repository.
 
 ```sh
 vapor-field checks mission.worker.wait
