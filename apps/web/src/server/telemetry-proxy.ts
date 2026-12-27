@@ -9,8 +9,9 @@
  *   keeps only allowlisted events and, on each, only its allowlisted
  *   properties (./telemetry-events.ts); deletes `$ip`; sets
  *   `$geoip_disable`; injects the project key; and forwards to PostHog without
- *   the caller's IP address, cookies, or user agent. Always answers 200
+ *   the caller's IP address, cookies, or user agent. By default answers 200
  *   `{status:1}` at once: forwarding runs after the response (waitUntil).
+ *   With X-Vapor-Confirm: 1, a native spool waits for upstream acceptance.
  * - `POST /t/flags` (and `/t/decide`): no remote flags.
  * - `GET /t/config`: the remote kill switch clients read once a day.
  *
@@ -22,6 +23,7 @@ import {
   PROXY_ADDED_PROPS,
   allowedProps,
   SITE_HOSTS,
+  UPDATE_RESULTS,
   UTM_VALUE_RE,
   normalizeSitePath,
   telemetryClientForApp,
@@ -58,9 +60,11 @@ export interface SanitizedEvent {
 // ---------------------------------------------------------------------------
 
 const NAME_RE = /^[a-z0-9_-]{1,32}$/;
-const COMMAND_RE = /^[a-z0-9_-]{1,32}(?: [a-z0-9_-]{1,32})?$/;
-const BUILD_RE = /^[0-9A-Za-z.+-]{1,40}$/;
-const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}(?:-[0-9A-Za-z.-]{1,32})?(?:\+[0-9A-Za-z.-]{1,32})?$/;
+const BUILD_RE = /^(?:[a-f0-9]{7,40}|[0-9]{1,20}|local|unknown|dev)$/i;
+// Mirror vapor-telemetry's version_or_unknown. Arbitrary semver suffixes
+// can name a branch, a build machine, or a person.
+const PART = "(?:0|[1-9][0-9]{0,8})";
+const VERSION_RE = new RegExp(`^${PART}[.]${PART}[.]${PART}(?:-(?:alpha|beta|rc)(?:[.]${PART})?)?$`);
 const OS_VERSION_RE = /^\d{1,4}\.\d{1,4}$/;
 /** sha256 hex, or the 128-bit prefix the CLI sends as its crash fingerprint. */
 const HASH_RE = /^[0-9a-f]{32,64}$/;
@@ -230,14 +234,12 @@ export function sanitizeValue(rule: TelemetryPropRule, value: unknown): JsonValu
   switch (rule.kind) {
     case "enum":
       return typeof value === "string" && rule.values.includes(value) ? value : undefined;
-    case "name":
-      return typeof value === "string" && NAME_RE.test(value) ? value : undefined;
-    case "command":
-      return typeof value === "string" && COMMAND_RE.test(value) ? value : undefined;
+    case "version_or_unknown":
+      return value === "unknown" ? value : sanitizeValue({ kind: "version" }, value);
     case "build":
       return typeof value === "string" && BUILD_RE.test(value) ? value : undefined;
     case "version":
-      return typeof value === "string" && VERSION_RE.test(value) ? value : undefined;
+      return typeof value === "string" && value.length <= 32 && VERSION_RE.test(value) ? value : undefined;
     case "os_version":
       return typeof value === "string" && OS_VERSION_RE.test(value) ? value : undefined;
     case "bool":
@@ -298,6 +300,17 @@ export function sanitizeEvent(raw: unknown, nowMs: number = Date.now()): Sanitiz
     if (!rule) continue;
     const value = sanitizeValue(rule, rawProps[name]);
     if (value !== undefined) properties[name] = value;
+  }
+  // Do not count incomplete outcomes or a new client label the proxy has not reviewed.
+  if (event === "command_run" && !properties.command) return null;
+  if (event === "feature_used" && !properties.feature) return null;
+  if (event === "update_lifecycle") {
+    const { app, app_version, stage, result, method, from_version, to_version } = properties;
+    if (app !== "vapord" && app !== "vapor-cli") return null;
+    if (stage === "restart" && to_version === "unknown") return null;
+    if (result === "ready" && (app !== "vapord" || app_version !== to_version)) return null;
+    if (typeof stage !== "string" || typeof result !== "string" || !method || !from_version || !to_version ||
+        !UPDATE_RESULTS[stage]?.includes(result)) return null;
   }
   // The anonymous id being linked must be the kind this client makes.
   if (properties.$anon_distinct_id !== undefined && !anonIdFitsClient(client.id, properties.$anon_distinct_id)) {
@@ -429,16 +442,18 @@ export async function sendToPostHog(
   try {
     const response = await fetchImpl(POSTHOG_BATCH_URL, {
       method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
       headers: { "content-type": "application/json", "user-agent": "vapor.town telemetry proxy" },
       body: JSON.stringify({ api_key: token.trim(), historical_migration: false, batch: events }),
     });
+    void response.body?.cancel().catch(() => undefined);
     if (!response.ok) {
       console.warn(JSON.stringify({ level: "warn", scope: "telemetry-proxy", msg: "posthog_upstream_error", status: response.status, count: events.length }));
     }
     return response.ok;
-  } catch (error) {
-    const errorType = error instanceof Error ? error.name : "Error";
-    console.warn(JSON.stringify({ level: "warn", scope: "telemetry-proxy", msg: "posthog_network_error", errorType, count: events.length }));
+  } catch {
+    console.warn(JSON.stringify({ level: "warn", scope: "telemetry-proxy", msg: "posthog_network_error", count: events.length }));
     return false;
   }
 }
@@ -448,8 +463,8 @@ export async function sendToPostHog(
 // ---------------------------------------------------------------------------
 
 export interface TelemetryEnv {
-  readonly POSTHOG_TOKEN?: string;
-  readonly TELEMETRY_ENABLED?: string;
+  readonly POSTHOG_TOKEN?: string | undefined;
+  readonly TELEMETRY_ENABLED?: string | undefined;
 }
 
 export interface TelemetryDeps {
@@ -558,14 +573,23 @@ export async function handleTelemetryRequest(
   if (!BATCH_PATHS.has(pathname)) return json({ error: "not found" }, 404);
   if (method !== "POST") return json({ error: "method not allowed" }, 405, { allow: "POST" });
 
+  // spec[impl telemetry.consent.remote-off]
+  if (!telemetryEnabled(env) || request.headers.get("DNT") === "1" || request.headers.get("Sec-GPC") === "1") return ACCEPTED();
+  const confirm = request.headers.get("x-vapor-confirm") === "1";
+  const retry = (status: number) => json({ status: 0 }, status, { "retry-after": "60" });
   // The caller's address is used only as an in-memory rate-limit key and never leaves this isolate.
   const ip = rateLimitKey(request.headers.get("cf-connecting-ip"));
   const limiter = deps.limiter ?? defaultLimiter;
-  if (!limiter.allow(ip, deps.now())) return ACCEPTED();
+  if (!limiter.allow(ip, deps.now())) return confirm ? retry(429) : ACCEPTED();
 
-  const body = await readTelemetryBody(request);
+  let body: unknown;
+  try {
+    body = await readTelemetryBody(request);
+  } catch {
+    // A broken transport can recover. A malformed or oversize payload cannot.
+    return confirm ? retry(503) : ACCEPTED();
+  }
   if (body === null) return ACCEPTED();
-  if (!telemetryEnabled(env)) return ACCEPTED();
 
   const sanitized = sanitizeBatch(body, deps.now());
   // Bots are recognized here from the request's own user agent, which is never forwarded.
@@ -575,6 +599,7 @@ export async function handleTelemetryRequest(
 
   const token = env.POSTHOG_TOKEN!.trim();
   const forward = sendToPostHog(deps.fetch, token, events).catch(() => false);
+  if (confirm) return (await forward) ? ACCEPTED() : retry(503);
   if (deps.waitUntil) deps.waitUntil(forward);
   else void forward;
   return ACCEPTED();

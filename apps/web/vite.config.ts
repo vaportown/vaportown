@@ -5,6 +5,7 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { shareWorkerStrings } from "./worker-strings.mjs";
 import { prepareMusic } from "./music/build.mjs";
 
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -13,7 +14,20 @@ const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig(async () => {
   await prepareMusic();
   return {
-    plugins: [react(), cloudflare()],
+    plugins: [
+      react(), cloudflare(),
+      {
+        name: "share-worker-strings",
+        apply: "build",
+        applyToEnvironment: (env) => env.name === "vaportown",
+        renderChunk: {
+          order: "post",
+          handler(code) {
+            return { code: shareWorkerStrings(code, source => this.parse(source)), map: null };
+          },
+        },
+      },
+    ],
     resolve: {
       dedupe: ["react", "react-dom"],
     },
