@@ -7,6 +7,15 @@ description: Generate engraved backgrounds for Vapor product mockups with Codex 
 
 Use Codex’s built-in `image_gen` for Vapor artwork. If another harness is working on the page, give the artwork brief and approved references to Codex. Keep generation separate from the site build. Use an external provider only with the person’s permission.
 
+## Capture the starting point
+
+Work from the root of the `vaportown/vaportown` checkout with its pinned Chromium installed. Before replacing any artwork, run the preview and keep the directory it prints. Each run saves a separate set of captures.
+
+```sh
+node apps/site/build.mjs
+node .agents/skills/vapor-mockup-backgrounds/scripts/preview.mjs
+```
+
 ## Compose for the visible margins
 
 Open the target page in both themes. Inspect the reference with `view_image` and supply it to Codex as a style reference. If the person gives no reference, use the closest print in `apps/site/public/`. Decode a temporary PNG with Sharp if the tool needs one. Keep private references out of the repository.
@@ -34,17 +43,18 @@ for (const [name, width, quality] of [['ink', 1672, 18], ['eddy', 1376, 23]]) {
 JS
 ```
 
-Keep only the selected AVIF files in `apps/site/public/`. In `apps/site/figures/stage.mjs`, use `cover` and position a distinctive curl inside the narrow crop. Adjust the color under the image with `background-blend-mode: screen` to lift dark ink behind dark windows. Keep the product UI in HTML. Give the menu bar enough opacity for its white icons over the palest ink.
+Copy each selected print to the path the site loads. Drop the `-preview` suffix.
+
+```sh
+cp apps/site/shots/ink-preview.avif apps/site/public/ink.avif
+cp apps/site/shots/eddy-preview.avif apps/site/public/eddy.avif
+```
+
+In `apps/site/figures/stage.mjs`, use `cover` and position a distinctive curl inside the narrow crop. Adjust the color under the image with `background-blend-mode: screen` to lift dark ink behind dark windows. Keep the product UI in HTML. Give the menu bar enough opacity for its white icons over the palest ink.
 
 ## Check the result
 
-Run from the site root with its pinned Chromium installed.
-
-```sh
-node apps/site/build.mjs
-node .agents/skills/vapor-mockup-backgrounds/scripts/preview.mjs
-npm run test:site
-```
+Repeat the build and preview commands above, then run `npm run test:site`.
 
 Compare the PNGs before and after at 390 and 1440 CSS pixels in both themes. The script reports median luminance contrast across each window edge, including shadows. Use 3:1 as a visual target for each median. Inspect individual bright patches too. Check text and icons separately at 4.5:1 or better.
 
