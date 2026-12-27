@@ -101,7 +101,7 @@ pre .token.json .string { display: inline-block; max-width: 100%; vertical-align
 .products a:is(:hover, :focus-visible, [aria-current]) { background: var(--paper); }
 .product-name { display: block; font: 400 15px/1.6 var(--mono); color: var(--ink); }
 @media (max-width: 660px) {
-  .head nav > a[href^=https] { display: none; }
+  .head nav > a[href^=https], .head nav > a[href="/pricing"] { display: none; }
   .products div { right: 0; }
 }
 @media (max-width: 480px) { .head nav > a[href="/blog"] { display: none; } }

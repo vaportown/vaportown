@@ -70,7 +70,7 @@ async function queuedCheckout(env: WorkerEnv, owner: Owner, plan: "annual" | "mo
     const { error: reason } = await response.json() as { error?: { code?: string } };
     if (reason?.code === "PRICE_CHANGED") return priceChanged();
     if (reason?.code === "PAYMENT_PROCESSING") {
-      return error(409, "PAYMENT_PROCESSING", "Stripe is processing your payment. Refresh your plan in a moment.");
+      return error(409, "PAYMENT_PROCESSING", "No active plan confirmed. Check Stripe before starting another payment.");
     }
   }
   if (!response.ok) return unavailable();

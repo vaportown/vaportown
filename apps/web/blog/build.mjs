@@ -32,9 +32,9 @@ const app = ({ more = "", ...page }) =>
   layout({ ...page, full: true, more: `${more}\n${assets.join("\n")}`, body: `<div id="root"></div>${NO_SCRIPT}` });
 
 const account = (path, title, description, more) => write(`${path}.html`, app({ path: `/${path}`, title, description, more, listed: false }));
-await account("account", "Account", "The plan, the devices, and the sign-in that belong to earlier versions of Vapor.");
-await account("auth", "Sign in", "Sign in to the account that belongs to earlier versions of Vapor.");
-await account("auth/verify", "Sign in", "Sign in to the account that belongs to earlier versions of Vapor.");
+await account("account", "Account", "Open Hosted Field, manage billing, and pair devices.");
+await account("auth", "Sign in", "Sign in to open saved Field boards or manage a subscription.");
+await account("auth/verify", "Sign in", "Sign in to open saved Field boards or manage a subscription.");
 // Apple allows no way to a price inside the iPhone app, and the header and the footer have one.
 await account("device", "Pair a device", "Approve a computer or a phone that runs an earlier version of Vapor.",
   '<script>if (new URLSearchParams(location.search).get("client") === "ios") document.documentElement.dataset.bare = ""</script>');

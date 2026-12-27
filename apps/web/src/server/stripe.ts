@@ -258,7 +258,7 @@ export async function createStripeCheckoutSession(opts: {
       "line_items[0][price]": opts.priceId,
       "line_items[0][quantity]": "1",
       success_url: `${origin}/account?checkout=success`,
-      cancel_url: `${origin}/account?checkout=canceled`,
+      cancel_url: `${origin}/account?checkout=canceled` + (opts.plan ? "&plan=" + opts.plan : ""),
       client_reference_id: opts.accountId,
       "metadata[account_id]": opts.accountId,
       "subscription_data[metadata][account_id]": opts.accountId,

@@ -12,7 +12,7 @@ Ada reserves `src/upload.rs` while testing a retry bug, and Ben notes that the p
 
 [Download Field](#install) [Field guide](/docs/field)
 
-Use Field locally without signing in. To look up decisions with your computer off, [save selected records in Hosted Field](/pricing#hosted-field).
+Use Field locally without signing in. To look up a decision with your computer off, save a copy in [Hosted Field](/pricing#hosted-field). [Search a sample board](/pricing#field-sample) before you choose a plan.
 
 ## Download Field {#install}
 
