@@ -154,14 +154,16 @@ ${story.map(({ view }) => `.mac-tour:has(#${view}:target, #${view} :target) a[hr
 .screen { position: relative; }
 .screen::before { content: ''; position: absolute; pointer-events: none; width: 100ch; height: ${height}lh; background-size: 100% 100%; }
 .screen.small::before, #iphone .screen::before { width: 40ch; }
-${themes.map(theme => {
-  const rules = story.flatMap(({ view }) => widths.map((width, i) => {
-    const device = view === 'request' ? `,#${i ? 'mac' : 'iphone'} .screen::before` : '';
-    const selector = `#${view} .screen${i ? ':not(.small)' : '.small'}::before` + device;
-    return `${selector}{background-image:url(${overlay(view, width, theme)})}`;
-  })).join('\n');
-  return theme === 'light' ? rules : `@media(prefers-color-scheme:dark){${rules}}`;
-}).join('\n')}
+.screen::before { background-image: var(--light); }
+:root[data-theme=dark] .screen::before { background-image: var(--dark); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .screen::before { background-image: var(--dark); }
+}
+${story.flatMap(({ view }) => widths.map((width, i) => {
+  const device = view === 'request' ? `,#${i ? 'mac' : 'iphone'} .screen::before` : '';
+  const selector = `#${view} .screen${i ? ':not(.small)' : '.small'}::before` + device;
+  return `${selector}{${themes.map(theme => `--${theme}:url(${overlay(view, width, theme)})`).join(';')}}`;
+})).join('\n')}
 .screen i { font-style: normal; }
 .context { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding-block: 16px; border-block: 1px solid var(--line); margin-bottom: 22px; }
 .context p { margin: 0; }
@@ -169,7 +171,7 @@ ${themes.map(theme => {
 .context details p { margin: 8px 0; max-width: 58ch; }
 .limits { padding-top: 40px; margin-top: 48px; border-top: 1px solid var(--line); }
 @media (forced-colors: active) {
-  .views label:has(:checked), .tour a[aria-current] { text-decoration: underline; }
+  .tour a[aria-current] { text-decoration: underline; }
 }
 .outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; gap: 4%; }
 .outcome { position: relative; padding-top: 20px; border-top: 1px solid var(--line); }

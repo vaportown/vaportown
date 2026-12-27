@@ -15,7 +15,7 @@ const tray = ['battery', 'wifi', 'spotlight', 'controlCenter'].map(icon).join(''
 export const macControls = `<header class="mac-tools">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>${templates}</defs></svg>
 <div><h2>Vapor for Mac</h2><a href="${macDownload}">Download for Mac <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M2 2h8v8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a></div>
-<div class="views" role="radiogroup" aria-label="Mac preview">
+<div class="views segments" role="radiogroup" aria-label="Mac preview">
 <label><input type="radio" name="mac-view" value="window" checked>Window</label>
 <label><input type="radio" name="mac-view" value="menu" id="menu-view">Menu bar</label>
 </div></header>`;
@@ -38,7 +38,7 @@ export function macWindow(time, small, large, waiting) {
 }
 
 export const macStyles = `
-.mac-tools, .mac-tools > div, .views label { display: flex; align-items: center; }
+.mac-tools, .mac-tools > div:first-of-type { display: flex; align-items: center; }
 .mac-tools {
   justify-content: space-between;
   background: var(--paper); padding: 12px 0; font-size: 14px;
@@ -46,12 +46,7 @@ export const macStyles = `
 .mac-tools > div:first-of-type { gap: 18px; }
 .mac-tools h2 { font: 400 22px/1.3 var(--mono); letter-spacing: -.04em; }
 .mac-tools a { color: var(--soft); padding: 11px 0; }
-.views { background: var(--field); box-shadow: inset 0 0 0 1px var(--line); border-radius: 28px; padding-inline: 4px; }
-.views label { position: relative; justify-content: center; height: 44px; width: 114px; cursor: pointer; color: var(--soft); }
-.views input { appearance: none; position: absolute; inset: 4px 0; width: 100%; margin: 0; cursor: pointer; border-radius: 24px; }
-.views label:has(:checked) { color: var(--paper); isolation: isolate; }
-.views input:checked { background: var(--ink); z-index: -1; }
-.views input:focus-visible { outline-offset: 1px; }
+.views label { width: 114px; }
 .views label::before { content: ''; width: 15px; height: 11px; border: 1.5px solid; border-radius: 3px; margin-right: 8px; box-shadow: inset 0 3px; }
 .views label:last-child::before { border: 0; border-top: 2px solid; padding-top: 2px; border-radius: 0; box-shadow: none; background: currentColor; background-clip: content-box; }
 .tour { margin-bottom: 28px; }

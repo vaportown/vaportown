@@ -275,6 +275,7 @@ export function ripple(host) {
   if (!gl) return;
 
   const dark = matchMedia('(prefers-color-scheme: dark)');
+  const theme = () => document.documentElement.dataset.theme ?? (dark.matches ? 'dark' : 'light');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const wake = new Wake();
   let water, pace, time = START, last = 0, timer = 0, frame = 0, seen = false, losses = 0, width = 0, height = 0;
@@ -334,7 +335,7 @@ export function ripple(host) {
 
   const show = (made) => {
     water = made;
-    water.look(dark.matches ? 'dark' : 'light');
+    water.look(theme());
     width = height = 0;
     measure();
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
@@ -357,10 +358,12 @@ export function ripple(host) {
     if (losses++ < 2) event.preventDefault(); // this asks for a new context
   });
   canvas.addEventListener('webglcontextrestored', prepare);
-  dark.addEventListener('change', () => {
-    water?.look(dark.matches ? 'dark' : 'light');
+  const recolor = () => {
+    water?.look(theme());
     draw();
-  });
+  };
+  dark.addEventListener('change', recolor);
+  window.addEventListener('themechange', recolor);
   calm.addEventListener('change', () => { choosePace(); stay(); });
   document.addEventListener('visibilitychange', settle);
   host.addEventListener('pointermove', (event) => {
