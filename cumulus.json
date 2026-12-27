@@ -2730,8 +2730,8 @@
       "maxAgeDays": 90
     },
       "site.field-replay": {
-        "statement": "A source build of Vapor Field lists the exact cases for mission.worker.wait. A mission can require those cases on its current clean commit. Replays by a session or standalone writer cannot fulfill the requirement.",
-        "review": "Inspect the upload example on the Field page. Use the linked source build with a temporary home and daemon. Check the named cases, the control, a stale revision, and an interrupted run. Confirm that a replay from outside a session counts. Verify the command examples and links on the home page, Field, and Docs.",
+        "statement": "Vapor Field 0.8.13 lists the exact cases for mission.worker.wait. A mission can require those cases on its current clean commit. Replays by a session or standalone writer cannot fulfill the requirement.",
+        "review": "Inspect the upload example on the Field page. Use the released Vapor 0.8.13 and standalone Vapor Field 0.8.13 binaries with a temporary home and daemon. Check the named cases, the control, a stale revision, and an interrupted run. Confirm that a replay from outside a session counts. Verify the command examples and links on the home page, Field, and Docs.",
         "sources": [
           {
             "path": "tests/site.test.mjs",
@@ -2743,7 +2743,7 @@
           {
             "path": "tests/site.test.mjs",
             "range": {
-              "start": "test('the mission example leads to the source build and the unread result check', () => {",
+              "start": "test('the mission example leads to the Vapor 0.8.13 check commands and unread result check', () => {",
               "end": "assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));"
             }
           }
@@ -2811,9 +2811,9 @@
         "the second reservation for that path fails",
         "A second reservation on the file fails",
         "what the last agent decided",
-        "Vapor Field 0.8.10",
-        "Vapor 0.8.10 includes",
-        "vapor-field-v0.8.10-",
+        "Vapor Field 0.8.13",
+        "Vapor 0.8.13 includes",
+        "vapor-field-v0.8.13-",
         "brew install vaportown/tap/vapor-field",
         "vapor-field ask",
         "It matches words in current decisions",

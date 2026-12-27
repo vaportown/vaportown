@@ -24,7 +24,7 @@ Look for work, decisions, and notes. If the board is empty, [try the two-termina
 
 Open a second [Git worktree](/docs/git-worktrees-for-coding-agents) of the same repository on the same computer. Run the lookup from its root. A separate clone has its own board.
 
-In a [Vapor 0.8.10 or later](/field#vapor) session, use the session command so the board can associate the lookup with that session.
+In a [Vapor 0.8.13 or later](/field#vapor) session, use the session command so the board can associate the lookup with that session.
 
 ```sh
 vapor field find --file src/upload.rs
