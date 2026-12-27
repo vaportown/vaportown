@@ -239,7 +239,7 @@ test('the mission example leads to the source build and the unread result check'
   const docs = html.get('/docs');
   assert.match(docs, /id="mission-checks"/);
   assert.match(docs, /href="\/field#replay"/);
-  assert.match(text(docs), /0\.8\.7 download lacks these commands/);
+  assert.match(text(docs), /0\.8\.10 download lacks these commands/);
   assert.match(text(docs), /outside an agent session/);
   assert.match(text(docs), /Run vapor mission create in the repository/);
   assert.match(text(docs), /Give --require-checks the ID mission\.worker\.wait/);
