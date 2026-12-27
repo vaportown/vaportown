@@ -143,11 +143,33 @@ const journeys = {
     }
   },
 
+  async "copies a setup request with the keyboard and keeps it selectable on a phone"() {
+    for (const path of ["/docs", "/docs/vapor-browser", "/docs/field", "/docs/trail", "/docs/grid"]) {
+      const page = await open(path, { permissions: ["clipboard-read", "clipboard-write"] });
+      const button = page.getByRole("button", { name: "Copy prompt", exact: true });
+      const request = await page.locator(".agent-request code").textContent();
+      await button.press("Enter");
+      await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), request);
+      await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+      await page.locator(".agent-request button").press("Space");
+      await page.getByRole("status").filter({ hasText: "Selected" }).waitFor({ state: "attached" });
+      assert.equal(await page.evaluate(() => getSelection().toString()), request);
+      // The button recovers its original accessible name after the result clears.
+      if (path === "/docs/grid") await button.waitFor();
+      await page.context().close();
+      const plain = await open(path, { javaScriptEnabled: false });
+      assert.equal(await plain.locator(".agent-request button:visible").count(), 0);
+      assert.equal(await plain.locator(".agent-request code").textContent(), request);
+      await plain.context().close();
+    }
+  },
+
   async "copies each install command on a phone"() {
     const vapor = '(setup=$(curl -fsSL https://vapor.town/install.sh) && sh -c "${setup:?}" sh)';
     for (const [path, command] of [["/", "curl -fsS https://vapor.town/setup | sh"], ["/docs", vapor]]) {
       const page = await open(path, { permissions: ["clipboard-read", "clipboard-write"] });
-      await page.locator("[data-copy]").first().click();
+      await page.locator("[data-copy]").filter({ hasNotText: "Copy prompt" }).first().click();
       await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
     }

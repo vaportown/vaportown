@@ -43,3 +43,15 @@ Compare `priced_calls` with `calls` before using the total. One fuel means one U
 For the next reset and the usage left on a login, open [Usage in Vapor](/docs#usage). To investigate how much a past exchange used, stay in Trail and compare the input, cache, and output counts.
 
 See the [Trail command reference](https://github.com/vaportown/vapor-trail#readme) for local storage, exports, and the standalone installation.
+
+## Ask your agent {#ask-your-agent}
+
+```text prompt
+Check for vapor trail or the standalone trail on this machine.
+Use https://github.com/vaportown/vapor-trail as the reference.
+If neither works, show me the install steps for my platform and stop.
+Show me the version. Run vapor trail --db FILE status or
+trail --db FILE status with a new temporary database in place of
+FILE. Check for zero exchanges.
+Leave my session logs, regular database, and background jobs alone.
+```

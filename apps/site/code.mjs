@@ -37,6 +37,9 @@ function render(token) {
 }
 
 export function code(text, language = 'sh') {
+  if (language === 'text prompt') {
+    return `<pre class="agent-request"><code class="language-text">${escape(text)}</code>${copyButton('', 'Copy prompt')}</pre>`;
+  }
   const grammar = grammars.get(language);
   if (!grammar) return `<pre><code class="language-text">${escape(text)}</code></pre>`;
   // The home page styles each argument of the install command separately.

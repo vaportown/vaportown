@@ -15,6 +15,9 @@
 .manual :is(p, li, td) code { color: light-dark(#334e89, #bbd5ff); background: var(--field); border-radius: 4px; padding: .06em .16em; }
 .manual pre { border-radius: 12px; }
 .manual pre button { border-radius: 18px; }
+.manual .agent-request { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.manual .agent-request code { font: 15px/1.55 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+.manual .prose .agent-request button { justify-self: end; margin: 0 -6px -8px 0; }
 .manual pre code { color: var(--ink); padding: 0; }
 .manual blockquote { margin-inline: 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--line); }
 .manual table { background: var(--field); border-radius: 12px; border-collapse: separate; border-spacing: 0; }

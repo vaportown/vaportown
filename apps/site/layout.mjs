@@ -37,8 +37,8 @@ export const WEBSITE = { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'V
 
 export const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-export const copyButton = (name = '') =>
-  `<button type="button"${name ? ' aria-label="' + escape(name) + '"' : ''} data-copy><span data-copy-result="Selected"><span>Copy</span></span></button>`;
+export const copyButton = (name = '', label = 'Copy') =>
+  `<button type="button"${name ? ' aria-label="' + escape(name) + '"' : ''} data-copy><span data-copy-result="Selected"${label === 'Copy' ? '' : ' data-copy-original="' + escape(label) + '"'}><span>${escape(label)}</span></span></button>`;
 
 // Someone with a screen reader hears the result. The stylesheet hides the buttons where scripts are off.
 const COPY = `<script type="module">
@@ -47,12 +47,13 @@ say.className = 'unseen'; say.setAttribute('role', 'status');
 for (const button of document.querySelectorAll('[data-copy]')) {
   const code = button.previousElementSibling;
   const label = button.querySelector('[data-copy-result] > span');
+  const original = label.textContent;
   let timer;
   button.onclick = async () => {
     try { await navigator.clipboard.writeText(code.textContent); say.textContent = label.textContent = 'Copied'; }
     catch { getSelection().selectAllChildren(code); say.textContent = label.textContent = 'Selected'; }
     clearTimeout(timer);
-    timer = setTimeout(() => { label.textContent = 'Copy'; say.textContent = ''; }, 2000);
+    timer = setTimeout(() => { label.textContent = original; say.textContent = ''; }, 2000);
   };
 }
 </script>`;

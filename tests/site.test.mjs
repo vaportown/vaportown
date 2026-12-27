@@ -75,15 +75,14 @@ test('the blog publishes one canonical edition of each essay across both feeds, 
   }
 });
 
-test('the blog illustration quotes commands and output from the featured essay', () => {
+test('the blog illustration quotes a complete example from the featured essay', () => {
   const index = parse(html.get('/blog'));
   const feature = elements(index, 'a').find(node => attr(node, 'class') === 'feature');
   const [sample] = elements(feature, 'samp');
   assert.ok(sample);
   const essay = parse(html.get(attr(feature, 'href')));
-  const lines = elements(essay, 'pre').flatMap(block => contents(elements(block, 'code')[0]).split('\n'));
-  const shown = contents(sample).split('\n').filter(Boolean).map(line => line.replace(/^\$ /, ''));
-  for (const line of shown) assert.ok(lines.includes(line), line);
+  const examples = elements(essay, 'pre').map(block => contents(elements(block, 'code')[0]));
+  assert.ok(examples.includes(contents(sample)));
 });
 
 test('each related guide follows its example and setup comes first', () => {
@@ -100,9 +99,29 @@ test('each related guide follows its example and setup comes first', () => {
   }
 });
 
+test('Field links the standalone archives and checksums for one release in HTML and Markdown', async () => {
+  const page = html.get('/field');
+  const md = await file('field.md');
+  const release = '0.8.10';
+  const base = `https://github.com/vaportown/vapor/releases/download/v${release}/`;
+  const targets = ['aarch64-apple-darwin', 'x86_64-unknown-linux-musl', 'aarch64-unknown-linux-musl', 'x86_64-unknown-linux-gnu'];
+  const assets = targets.map(target => `vapor-field-v${release}-${target}.tar.gz`);
+  for (const asset of [...assets, 'SHA256SUMS']) {
+    assert.ok(page.includes(`href="${base}${asset}"`), asset);
+    assert.ok(md.includes(`](${base}${asset})`), asset);
+  }
+  for (const text of [contents(elements(parse(page), 'main')[0]), md]) {
+    assert.ok(text.includes(`vapor-field ${release}`));
+    assert.ok(text.includes('brew install vaportown/tap/vapor-field'));
+    assert.ok(text.includes('vapor-field ask "When should I retry an upload?" --file src/upload.rs'));
+    assert.ok(text.includes('vapor-field --version'));
+    assert.ok(text.includes('vapor field find --file src/upload.rs'));
+  }
+});
+
 test('the Field example distinguishes a correction from a note, including in Markdown', async () => {
   const page = html.get('/field');
-  assert.match(page, /href="#install">Build</);
+  assert.match(page, /href="#install">Download</);
   const parsed = parse(page);
   assert.equal(elements(parsed, 'fieldset').length, 0);
   const figure = elements(parsed, 'figure').find(node => attr(node, 'class') === 'example');
@@ -555,4 +574,29 @@ test('each product leads to its manual in HTML, search metadata, and the agent i
     }
   }
   assert.equal(editions.size, 10);
+});
+
+test('each product guide publishes its setup request as copyable text and as Markdown', async () => {
+  for (const path of ['/docs', '/docs/vapor-browser', '/docs/field', '/docs/trail', '/docs/grid']) {
+    const page = html.get(path);
+    const prompts = elements(parse(page), 'pre').filter(node => attr(node, 'class') === 'agent-request');
+    assert.equal(prompts.length, 1, path);
+    const request = contents(elements(prompts[0], 'code')[0]);
+    assert.equal(contents(elements(prompts[0], 'button')[0]), 'Copy prompt');
+    assert.ok(request.length > 50 && !request.includes('Copy prompt'));
+    if (path === '/docs/field') {
+      assert.ok(html.get('/field').includes('outside a Vapor session'));
+      assert.ok(page.includes('outside a Vapor session'));
+      assert.match(request, /^If you are in a Vapor session,[\s\S]*?stop\./);
+      assert.ok(request.indexOf('stop.') < request.indexOf('vapor-field find'));
+      assert.ok(request.includes('outside Git'));
+      assert.ok(!request.includes('vapor field '));
+    }
+    for (const name of [path.slice(1) + '.md', 'llms-full.txt']) {
+      assert.ok((await file(name)).includes(request), name + ' should carry the request from ' + path);
+    }
+    const article = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'][0];
+    assert.equal(article['@type'], 'TechArticle');
+    assert.equal(article.encoding.contentUrl, SITE + path + '.md');
+  }
 });

@@ -22,6 +22,8 @@ Grid checks the local queue, CPU load, and memory compression before starting a 
 
 ## Install on an Apple silicon Mac {#install}
 
+[Ask your agent](/docs/grid#ask-your-agent) to try Grid locally, or follow the steps below.
+
 You need Git and Homebrew Python 3.12 or later. The launcher uses `/opt/homebrew/bin/python3`. Clone the [MIT-licensed source](https://github.com/vaportown/vapor-grid) into a new directory.
 
 ```sh

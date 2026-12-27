@@ -2,8 +2,8 @@
   "blog.switch": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Compared the revised HTML and Markdown with Vapor v0.8.7 at 3e5470eb. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress before redirecting input. The checks in stage.rs 62 to 165 and private_file.rs 452 to 462 check up to 4 MiB at the original end after ctime changes. The same four macOS terminal cases verified a corrected Codex instruction, original progress without a handoff, and a queued Claude notice that reached the new client once. Both test commands match the verified edition. Confirmed the untracked test in a disposable Git repository.",
-    "fingerprint": "2fef9bea6c6906c131e4651aec6fd488e2439ea20ae8e015b53be95ac60fe4e7"
+    "evidence": "Compared the built articles and Markdown to Vapor 0.8.7 at 3e5470eb. README lines 108 to 118 and the handoff fields in vapor-proto cover reopening, a fresh conversation, and unreadable history. InPlaceRotation.tla 238 to 259 and swap.rs 7711 to 7797 withdraw on progress. stage.rs 62 to 165 and private_file.rs 452 to 462 check the last 4 MiB at the old length after a status change. The macOS terminal cases verified the corrected Codex request, progress that keeps the first login, and a queued Claude message delivered once. The provider check in stage.rs 110 to 126 and 1471 to 1527 treats a complete Claude Code title as unchanged, counts the same line for Codex, and counts an incomplete title for Claude Code. The corrected Codex request appears in the handoff file in e2e_pty_rotation.rs 11842 to 11880. Separately tested Claude Code 2.1.357 with a local stand-in. A session ID worked in its original configuration folder and failed in a second. An absolute transcript path recovered the message and the next reply went into the original file. Verified sign-in commands against Anthropic documentation.",
+    "fingerprint": "6e6233fb3de1a908e723343c7f9d82f3d04e8009645bc64ded94f907f980796f"
   },
   "music.buses": {
     "assessment": "supported",
@@ -188,8 +188,8 @@
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-26",
-    "evidence": "Replaced the tabbed hero selector on /field with a static sample board (#2 Work, #4 Decision replacing #1, #3 Note) and placed separate copyable --history (#4, #3, #2, #1 ended 10:35) and --until 2026-12-26T10:32:00Z (#2, #1) commands linearly under Replace a decision. Checked rendered HTML, field.md, llms-full.txt, tests/site.test.mjs, and scripts/site-journey.mjs with scripts on and off against the 2026-12-26 Field source build and agent-sync 0.5.1 verification (underlying CLI and pinned Vapor 0.8.7 release unchanged).",
-    "fingerprint": "26e635422531aa495cf189c27e6ac4cbcbf5b585e7eb6ed839dbb13be6fc9307"
+    "evidence": "Verified Vapor 0.8.10 (91b38bed7) standalone vapor-field archives for all four targets, SHA256SUMS, and GitHub build provenance attestations. Replayed all field.md and worktrees.md commands in an empty project and linked worktrees with released vapor-field 0.8.10 and vapor 0.8.10: checked --version (vapor-field 0.8.10), reservation conflict under a different topic, stale --replaces failure, current/before/history results, and vapor-field ask returning #4 (Wait for the lock before retrying.). Verified all four archive links and SHA256SUMS return HTTP 200 and match HTML and Markdown, confirmed vaportown/homebrew-tap#126 (4f8aafa) installs and tests vaportown/tap/vapor-field 0.8.10, and passed site tests, built-site tests, and browser walks at 320, 390, and 1280 px with scripts on and off.",
+    "fingerprint": "1006aa1f64aa7eb4d8c3ac8bf331af40cc61ffbc3085ff7c949ef7cd2fac1870"
   },
   "site.trail-coverage": {
     "assessment": "supported",
