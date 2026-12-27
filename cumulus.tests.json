@@ -3155,6 +3155,56 @@
       "after": "Try it in a pair of terminals",
       "expect": [],
       "kind": "document"
+    },
+    "site.monitors-min-interval": {
+      "repository": "vapor-release",
+      "path": "crates/vapor-core/src/monitors.rs",
+      "before": "pub const MIN_INTERVAL_SECS: u64 = 30;",
+      "after": "pub const MIN_INTERVAL_SECS: u64 = 60;",
+      "expect": [
+        "site.session-monitors"
+      ]
+    },
+    "site.monitors-comment-control": {
+      "repository": "vapor-release",
+      "path": "crates/vapor-core/src/monitors.rs",
+      "before": "/// Formats `n` with singular/plural agreement (`1 check`, `2 checks`).",
+      "after": "/// Formats a check count with singular or plural agreement.",
+      "expect": []
+    },
+    "site.monitors-home": {
+      "path": "apps/site/pages/home.mjs",
+      "before": "const monitorAfter = ' keep watching schedules and GitHub runs across switches.';",
+      "after": "const monitorAfter = ' stop when a login switches.';",
+      "expect": [
+        "site.session-monitors"
+      ],
+      "kind": "document"
+    },
+    "site.monitors-docs-poll": {
+      "path": "apps/site/pages/docs.md",
+      "before": "`vapord` polls GitHub through `gh api` every minute by default",
+      "after": "`vapord` polls GitHub through `gh api` every five minutes by default",
+      "expect": [
+        "site.session-monitors"
+      ],
+      "kind": "document"
+    },
+    "site.monitors-blog-grace": {
+      "path": "apps/site/blog/watch-ci-and-schedules-across-usage-limits.md",
+      "before": "waits 120 seconds for the wrapper to reconnect before closing the monitor.",
+      "after": "waits 600 seconds for the wrapper to reconnect before closing the monitor.",
+      "expect": [
+        "site.session-monitors"
+      ],
+      "kind": "document"
+    },
+    "site.monitors-blog-control": {
+      "path": "apps/site/blog/watch-ci-and-schedules-across-usage-limits.md",
+      "before": "Every alternative wins in a distinct situation:",
+      "after": "Each alternative fits a distinct situation:",
+      "expect": [],
+      "kind": "document"
     }
   }
 }

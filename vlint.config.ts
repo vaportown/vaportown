@@ -44,6 +44,7 @@ export default defineConfig({
     "workflows-ended": { url: "/workflows", status: 410 },
     blog: "/blog",
     "blog-post": "/blog/rex-and-the-layer-above-the-harness",
+    "blog-monitors": "/blog/watch-ci-and-schedules-across-usage-limits",
     account: "/account",
     "account-paid": { url: "/account", ready: "#hosted-field textarea", world: { replies: paid } },
     "account-offer": { url: "/account?plan=annual", ready: ".plan-options", world: { replies: {
@@ -66,6 +67,7 @@ export default defineConfig({
     "pricing-plain": { url: "/pricing", javascript: false, ready: "main h1" },
     "blog-plain": { url: "/blog", javascript: false, ready: "main h1" },
     "blog-post-plain": { url: "/blog/rex-and-the-layer-above-the-harness", javascript: false, ready: "main h1" },
+    "blog-monitors-plain": { url: "/blog/watch-ci-and-schedules-across-usage-limits", javascript: false, ready: "main h1" },
     music: { url: "/music", ready: "main h1" },
   }),
 });
