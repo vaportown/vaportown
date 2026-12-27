@@ -232,6 +232,19 @@ test('every page is complete without JavaScript', () => {
   assert.match(css, /@media\s*\(scripting:\s*none\)\s*\{\s*\[data-copy\]\s*\{\s*display:\s*none;?\s*\}\s*\}/);
 });
 
+// [shepherd.disk] [settings.first-run]
+test('Shepherd leads to the one-time sweep and scheduled check controls in both editions', async () => {
+  assert.match(home, /href="\/docs#shepherd">Vapor Shepherd</);
+  assert.ok((await file('index.md')).includes(SITE + '/docs#shepherd'));
+  const docs = html.get('/docs');
+  assert.match(docs, /id="shepherd"/);
+  for (const guide of [text(docs), await file('docs.md')]) {
+    assert.match(guide, /vapor shepherd sweep --dir \./);
+    assert.match(guide, /closed_in_rex_with_work/);
+    assert.match(guide, /vapor settings shepherd off/);
+  }
+});
+
 test('the mission example leads to the Vapor 0.8.13 check commands and unread result check', () => {
   const mission = steps.find(step => attr(step, 'id') === 'mission');
   assert.match(contents(mission), /You can also require a Vapor Field check/);

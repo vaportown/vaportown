@@ -210,6 +210,24 @@ Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or 
 
 In a source build, press Ctrl+O to [compare a check count with a model name](/docs/session-layout#width) on the same row. The `vapor layout` command lets an agent compare sample rows. Changing a row leaves the pull request alone.
 
+## Find unfinished work with Vapor Shepherd {#shepherd}
+
+You closed a Rex pane before the agent committed its changes. From the project folder, check which session left work behind. Use a [source build](https://github.com/vaportown/vapor#build-from-source) of the CLI and service. The 0.8.10 download lacks this command and the setup switch.
+
+```sh
+vapor shepherd sweep --dir .
+```
+
+Look for `closed_in_rex_with_work` and the folder to inspect. If another live session works in the same folder, Shepherd leaves those changes out of the closed session’s report. A sweep starts no agent and changes no files. If Rex is disconnected, the report says it couldn’t check for missing panes.
+
+Omit `--dir .` to check across projects, including tracked pull requests and stalled [landings](#checks). If you know the folder, `git status --short` shows the changes directly.
+
+For recurring checks, keep “Run Vapor Shepherd” selected during setup. The default [mission](#missions) uses your login allowance to check for unfinished work, login problems, and low disk space every two hours. Open its log under Missions. To pause scheduled checks, run this in a terminal outside an agent session.
+
+```sh
+vapor settings shepherd off
+```
+
 ## Decisions in Vapor Field {#field}
 
 When two agents touch the same file, [Vapor Field](/field) shows who reserved it and what the last agent decided. In [Vapor 0.8.13 or later](/field#vapor), look up the file in your session.
@@ -295,7 +313,7 @@ When several agents run tests on the same Mac, [Vapor Grid](/grid) can queue the
 vapor-grid status
 ```
 
-Grid runs locally by default. To use a second Mac, [choose the host and review the files](/docs/grid#remote). Shepherd checks disk space separately.
+Grid runs locally by default. To use a second Mac, [choose the host and review the files](/docs/grid#remote). [Vapor Shepherd](#shepherd) checks disk space separately.
 
 ## Fuel in Vapor Trail {#trail}
 
@@ -310,7 +328,7 @@ One [fuel](/trail#fuel) is one US cent at the reference API price. Check how man
 
 ## What Vapor does by itself {#automatic}
 
-All of this is on until you turn it off. Only summaries wait until you press Enter on “Keep these”. To change something, open “Settings” under Usage, or name the setting:
+Setup waits for you to press Enter on “Keep these” before starting summaries or the [Shepherd mission](#shepherd). To change a choice, open Settings under Usage or name the setting in your terminal.
 
 ```sh
 vapor settings claim-resets off
@@ -328,6 +346,7 @@ To let a session switch logins without moving it to another client, run `vapor s
 | `continue-turns` | Tells an agent to go on after an error or a limit, and up to five times in a row when it leaves work undone. |
 | `switch-logins` | Moves a session at its limit to [another login](#limits). Off, the session waits for its own. |
 | `other-clients` | Moves it to another client if no login of its own client has room. |
+| `shepherd` | In a source build, runs [Vapor Shepherd](#shepherd) on your logins. Turning it off pauses scheduled checks and keeps the log. |
 | `summarize-sessions` | Has Claude write titles and chapters, for at most 20 cents a day at API prices. If no Claude login can, Codex or Antigravity does, once you accept that on the screen. Off, search covers titles. |
 | `renew-sign-ins` | Renews a Claude sign-in about a week before it ends, on a Mac with [Vapor Browser](/browser). |
 
