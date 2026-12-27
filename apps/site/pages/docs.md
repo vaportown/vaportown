@@ -208,23 +208,34 @@ Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or 
 
 If someone pushes during review, [check which commit passed](/blog/github-merge-queue-after-a-push) before requesting a merge.
 
-### Watch a schedule or GitHub run {#monitors}
+### Wake an open session {#monitors}
 
-Client-side timers and background loops stop when a session switches to another login or client at a usage limit. Use the [terminal installer](#install) for the CLI and service that support `vapor monitor`. Start a Vapor session. For workflow runs, sign in to the GitHub CLI (`gh`).
+For a timer or one workflow run, what should happen when you close this conversation?
 
-`vapor monitor` stores each watch in the local service under `VAPOR_SESSION_ID` and wakes whichever login or client runs the session next. Replace `vaportown/vapor#52040951746` with your repository and run ID, or pass a full GitHub or GitHub Enterprise run URL.
+- **Stop the reminders.** A monitor wakes this session, once or on a schedule. It survives a login switch and ends when you close the session.
+- **Keep checking.** Start a [mission](#mission-wake) if you need a report after the session ends, even when there’s nothing to fix.
+
+[`vapor land --no-merge`](#checks) follows a pull request’s checks across new commits without requesting a merge.
+
+Use the [terminal installer](#install) for the CLI and service. In a Vapor session, ask the agent to run `vapor monitor ls` first. If you need a reminder to check a beta review in this conversation, give the agent a timer.
+
+```sh
+vapor monitor add --in 15m --key beta-reminder "Remind me here to check the beta review."
+```
+
+A timer sends the prompt to your agent. For recurring reminders, choose `--every 10m` in place of `--in 15m` before adding the timer. Reusing an active key keeps its original settings. To change the timer, cancel it with `vapor monitor rm <id>` first.
+
+For a single GitHub Actions run, sign in to the GitHub CLI (`gh`). Replace `vaportown/vapor#52040951746` with your repository and run ID, or pass a full GitHub or GitHub Enterprise run URL.
 
 ```sh
 vapor monitor add --github-run vaportown/vapor#52040951746 "Report any failed job."
 ```
 
-`vapord` polls GitHub through `gh api` every minute by default and spends zero model tokens while waiting. Pass `--every` for a shorter interval down to 30 seconds. For an external review page or delayed reminder, register a timer monitor instead:
+`vapord` polls GitHub through `gh api` every minute by default and spends zero model tokens while waiting. Pass `--every` for a shorter interval down to 30 seconds. If you want the result after this conversation ends, use a [mission with a GitHub trigger](#mission-wake).
 
-```sh
-vapor monitor add --every 10m --max-checks 24 --key release-review "Check release status."
-```
+`vapor monitor` stores each watch in the local service under `VAPOR_SESSION_ID` and wakes whichever login or client runs the session next. Starting a fresh conversation with `/new` or `/clear` cancels active monitors from the earlier conversation.
 
-Use `--in 15m` for a single wake and `--until` to cap lifetime. Lifetime defaults to 24 hours and caps at 7 days. Longer intervals raise that default to the interval plus 1 hour for single-check timers, or twice the interval for recurring timers and GitHub runs. Starting a fresh conversation with `/new` or `/clear` cancels active monitors from the earlier conversation.
+Use `--until` to cap lifetime. Lifetime defaults to 24 hours and caps at 7 days. Longer intervals raise that default to the interval plus 1 hour for single-check timers, or twice the interval for recurring timers and GitHub runs.
 
 Manage watches from your session:
 
@@ -233,7 +244,7 @@ Manage watches from your session:
 - `vapor monitor done <id>` marks a watch complete.
 - `vapor monitor rm <id>` cancels a watch early.
 
-Use `vapor land --no-merge` for pull request checks without requesting a merge, or start a [mission](#missions) for work that outlives the session. Use `gh run watch` for a shell exit code, or cloud schedules when your laptop sleeps. Read the [comparison of CI and schedule watches](/blog/watch-ci-and-schedules-across-usage-limits) or the [monitors manual](https://github.com/vaportown/vapor/blob/main/docs/monitors.md).
+Use `gh run watch` for a shell exit code, or cloud schedules when your laptop sleeps. Read the [comparison of CI and schedule watches](/blog/watch-ci-and-schedules-across-usage-limits) or the [monitors manual](https://github.com/vaportown/vapor/blob/main/docs/monitors.md).
 
 ### Change the session layout {#session-layout}
 
@@ -303,7 +314,7 @@ The same project can share decisions across [Git worktrees](/docs/git-worktrees-
 
 ## Missions {#missions}
 
-Use a session to ask an agent to fix a failing test. Use a **mission** to keep the tests passing over time. Write the brief, add `@mission`, and press Enter.
+A **mission** can keep working after the session that started it ends. For example, ask an agent to keep tests passing over time. Write the brief, add `@mission`, and press Enter.
 
 ```text
 @mission keep the tests green
@@ -321,9 +332,26 @@ Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts 
 
 ### Choose what wakes a mission {#mission-wake}
 
-Use a [monitor](#monitors) to wake the conversation you’re in. Start a mission when someone needs to check the result and decide what to do after you close that conversation. For a pull request’s required checks, [watch the pull request](#checks).
+Suppose you want a report when a beta review changes, even after you close the original conversation. A [monitor](#monitors) would end with that session. Give the review to a mission.
 
-Use the CLI and matching service from the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17). Open a terminal in the project folder. This command prints a local plan without starting a mission.
+Use the CLI and matching service from the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17). In the project folder, run `vapor mission list` to check for the same work. Preview the plan without starting a mission.
+
+In this example, the project provides a read-only command that returns the review status of build 42. Substitute your command and build number.
+
+```sh
+vapor mission create \
+  --every 6h --for 6d \
+  --until-done --preview \
+  "Run ./beta-status 42. Report changes or access errors. Finish only when the review says approved. Never submit a build."
+```
+
+Look for an interval of 21600 seconds. Every six hours a worker can fetch the status. A successful command can report a pending review. Check the status for approval.
+
+The manager decides when the brief is met. In this release a scheduled worker’s result goes in the log and can wait for the manager’s next review. After six days, an unfinished mission pauses new assignments and [reports progress](#mission-stop).
+
+Verify that the command works in the worker’s folder. If you’re replacing a monitor, use the remaining time and set `--next` to the next check’s future timestamp with its UTC offset. Remove `--preview` to start. Use the returned ID with `vapor mission show ID --json` to check the schedule before canceling the monitor in the original session.
+
+If the evidence is already in a log, the manager can read it before assigning work.
 
 ```sh
 vapor mission create "Review new test results in the log. Investigate any new failures on a branch. Report the commit and tests. Leave merging to me." \

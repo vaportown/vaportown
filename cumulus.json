@@ -3109,7 +3109,7 @@
       "review": "Check pricing, the plan list, both checkout endpoints, and device and sync tests with no paid plan. Separate provider charges from Vapor access."
     },
     "site.session-monitors": {
-      "statement": "In Vapor 0.8.13, vapor monitor stores watches in vapord under VAPOR_SESSION_ID across login and client switches. GitHub Actions watches poll gh api every minute by default (30-second minimum, 20-second timeout, backoff up to 5 minutes or the interval). Timers allow 1 to 200 checks (default 24), up to 16 active monitors per session, default lifetime 24 hours (rising to interval plus 1 hour or twice the interval, capped at 7 days), and a 120-second missing-session grace period before closing the monitor.",
+      "statement": "In Vapor 0.8.13, vapor monitor stores watches in vapord under VAPOR_SESSION_ID across login and client switches. Ending the session closes its monitors. GitHub Actions watches poll gh api every minute by default (30-second minimum, 20-second timeout, backoff up to 5 minutes or the interval). Timers allow 1 to 200 checks (default 24), up to 16 active monitors per session, default lifetime 24 hours (rising to interval plus 1 hour or twice the interval, capped at 7 days), and a 120-second missing-session grace period before closing the monitor.",
       "maxAgeDays": 90,
       "sources": [
         {
@@ -3147,6 +3147,19 @@
           }
         },
         {
+          "repository": "vapor-release",
+          "path": "crates/vapord/src/monitors.rs",
+          "line": "match db.monitor_close_session(wrapper_session, \"owning session ended\", now) {"
+        },
+        {
+          "repository": "vapor-release",
+          "path": "crates/vapor-store/src/monitors.rs",
+          "range": {
+            "start": "if let Some(key) = rec.key.as_deref() {",
+            "end": "return Ok(MonitorInsert::Existing(parse_row(row)?));"
+          }
+        },
+        {
           "path": "tests/site.test.mjs",
           "range": {
             "start": "// spec[ref session.switch.same-session]",
@@ -3155,7 +3168,14 @@
         }
       ],
       "mentions": [
-        "keep watching schedules and GitHub runs across switches",
+        "survives a login switch",
+        "The reminders end when you close the session",
+        "Remind me here to check the beta review",
+        "the result in your current conversation",
+        "For a single GitHub Actions run, sign in",
+        "Check for the same watch",
+        "If you need a reminder to check a beta review",
+        "Reusing an active key keeps its original settings",
         "stores each watch in the local service under `VAPOR_SESSION_ID`",
         "stores each watch in the local service under VAPOR_SESSION_ID",
         "polls GitHub through `gh api` every minute by default",
@@ -3174,10 +3194,10 @@
         "--github-run",
         "session monitors"
       ],
-      "review": "Compare the home page, Docs #monitors, and the blog comparison essay against released Vapor 0.8.13 (crates/vapor-core/src/monitors.rs and crates/vapord/src/monitors.rs). Confirm separate copyable commands in Docs, default polling and lifetime formulas, the 120-second missing-session grace period, and matching HTML and Markdown editions."
+      "review": "Compare the home page, Docs #monitors, and the two essays against released Vapor 0.8.13 (crates/vapor-core/src/monitors.rs and crates/vapord/src/monitors.rs). Confirm that a login switch keeps the monitor and closing the session ends it. Check separate commands, polling and lifetime formulas, the 120-second grace period, and matching HTML and Markdown editions."
     },
     "site.mission-plans": {
-      "statement": "Vapor previews a mission without starting it. Choose one wake source, either a schedule for a worker or manager check, or a single GitHub Actions run. The mission can pause to report without a reply. Weekly allowance increases need a fresh result, another assignment, and complete pricing. They stay inside the chosen limit.",
+      "statement": "Vapor previews a mission without starting it. The mission can continue after the original session ends. Choose one wake source, either a schedule for a worker or manager check, or a single GitHub Actions run. A scheduled worker’s result can wait for the next manager review. The mission can pause to report without a reply. Weekly allowance increases need a fresh result, another assignment, and complete pricing. They stay inside the chosen limit.",
       "maxAgeDays": 90,
       "sources": [
         {
@@ -3222,6 +3242,14 @@
           }
         },
         {
+          "repository": "vapor-missions",
+          "path": "crates/vapor-core/src/missions.rs",
+          "range": {
+            "start": "fn wakes(&self, e: &Entry) -> bool {",
+            "end": "EntryKind::Note | EntryKind::Question => false,"
+          }
+        },
+        {
           "path": "tests/site.test.mjs",
           "range": {
             "start": "test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {",
@@ -3230,7 +3258,14 @@
         }
       ],
       "mentions": [
-        "Have a manager check on a flaky test for five days",
+        "a mission can keep checking a beta review",
+        "after you close the original conversation",
+        "if you need a report after the session ends",
+        "If the result matters after you close",
+        "a scheduled worker’s result goes in the log",
+        "the mission reports the conclusion and pauses",
+        "--every 6h --for 6d",
+        "If you’re replacing a monitor",
         "--every 2h --judge --for 5d --preview",
         "The allowance starts at 500 fuel",
         "progress.worker_retries",
@@ -3246,7 +3281,7 @@
         "--judge-model",
         "mission wake"
       ],
-      "review": "Check the preview, wake source, pause report, and pacing examples against the released CLI and service. Confirm that reported results can be incomplete and that a scheduled judgment sees available evidence. Compare the homepage, documentation, and essay in HTML and Markdown."
+      "review": "Check the preview, wake source, pause report, and pacing examples against the released CLI and service. Confirm the original conversation can close, a scheduled worker can fetch a fresh status, and its result can wait for the next manager review. Confirm that reports can be incomplete and a scheduled judgment sees available evidence. Compare the homepage, documentation, and both essays in HTML and Markdown."
     }
   }
 }

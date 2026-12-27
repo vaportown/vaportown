@@ -3276,12 +3276,44 @@
     },
     "site.monitors-home": {
       "path": "apps/site/pages/home.mjs",
-      "before": "const monitorAfter = ' keep watching schedules and GitHub runs across switches.';",
-      "after": "const monitorAfter = ' stop when a login switches.';",
+      "before": "A monitor survives a login switch and ends when you close the session.",
+      "after": "A monitor keeps running after the session ends.",
       "expect": [
         "site.session-monitors"
       ],
       "kind": "document"
+    },
+    "site.monitors-session-end": {
+      "repository": "vapor-release",
+      "path": "crates/vapord/src/monitors.rs",
+      "before": "match db.monitor_close_session(wrapper_session, \"owning session ended\", now) {",
+      "after": "match db.monitor_keep_session(wrapper_session, \"owning session ended\", now) {",
+      "expect": [
+        "site.session-monitors"
+      ]
+    },
+    "site.monitors-session-end-control": {
+      "repository": "vapor-release",
+      "path": "crates/vapord/src/monitors.rs",
+      "before": "failed to close monitors for ended session",
+      "after": "could not close monitors for ended session",
+      "expect": []
+    },
+    "site.monitors-active-key": {
+      "repository": "vapor-release",
+      "path": "crates/vapor-store/src/monitors.rs",
+      "before": "return Ok(MonitorInsert::Existing(parse_row(row)?));",
+      "after": "return Ok(MonitorInsert::LimitReached);",
+      "expect": [
+        "site.session-monitors"
+      ]
+    },
+    "site.monitors-key-control": {
+      "repository": "vapor-release",
+      "path": "crates/vapor-store/src/monitors.rs",
+      "before": "if active >= max_active {",
+      "after": "if max_active <= active {",
+      "expect": []
     },
     "site.monitors-docs-poll": {
       "path": "apps/site/pages/docs.md",
@@ -3334,6 +3366,32 @@
         "site.mission-plans"
       ],
       "kind": "document"
+    },
+    "site.mission-after-exit": {
+      "path": "apps/site/pages/docs.md",
+      "before": "if you need a report after the session ends",
+      "after": "only if the original session stays open",
+      "expect": [
+        "site.mission-plans",
+        "site.session-monitors"
+      ],
+      "kind": "document"
+    },
+    "site.mission-scheduled-result": {
+      "repository": "vapor-missions",
+      "path": "crates/vapor-core/src/missions.rs",
+      "before": "!works && !its.is_some_and(|w| w.scheduled)",
+      "after": "!works",
+      "expect": [
+        "site.mission-plans"
+      ]
+    },
+    "site.mission-scheduled-control": {
+      "repository": "vapor-missions",
+      "path": "crates/vapor-core/src/missions.rs",
+      "before": "/// Whether an entry asks for a turn of the manager.",
+      "after": "/// Whether an entry asks the manager to take a turn.",
+      "expect": []
     },
     "site.mission-judgment": {
       "path": "apps/site/blog/long-running-coding-agents.md",

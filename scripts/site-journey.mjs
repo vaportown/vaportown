@@ -416,6 +416,8 @@ const journeys = {
       ["iPhone", "remote"], ["GitHub checks", "checks"], ["vapor land", "checks"],
       ["Ctrl+O", "session-layout"], ["vapor layout", "session-layout"],
       ["usage limit", "limits"], ["vapor msg", "agents"], ["--until-done", "mission-stop"],
+      ["vapor monitor add", "monitors"], ["vapor mission create", "mission-wake"],
+      ["--judge", "mission-wake"], ["--notify-only", "mission-wake"], ["--for", "mission-stop"],
     ]) {
       await input.fill(term);
       assert.equal(await page.locator("#sections a").first().getAttribute("href"), "#" + id, term);

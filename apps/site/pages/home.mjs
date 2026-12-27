@@ -64,12 +64,12 @@ const limitHeading = 'When a login reaches its limit';
 const fallback = 'With switching on, Claude Code and Codex sessions stay in the same pane. Vapor takes the first available option.';
 const handoff = 'An upload timed out. Before another agent sends it again, see who’s checking the receipt and what’s left to do.';
 const handoffLink = 'Follow a request through a handoff';
-const missionLink = 'Leave a mission running';
-const missionExample = 'Have a manager check on a flaky test for five days, send workers to fix failures, and report what passed.';
+const missionLink = 'Start a mission';
+const missionExample = 'After you close the original conversation, a mission can keep checking a beta review and log changes.';
 const missionDesign = 'When should an agent wake up?';
-const monitorBefore = 'Active ';
+const monitorBefore = 'Use ';
 const monitorLabel = 'session monitors';
-const monitorAfter = ' keep watching schedules and GitHub runs across switches.';
+const monitorAfter = ' for reminders and GitHub results in this conversation. A monitor survives a login switch and ends when you close the session.';
 const limits = `<section class="limits" aria-labelledby="limit-heading">
 <h2 id="limit-heading">${limitHeading}</h2>
 <p>${fallback} <a href="/docs#limits">How switching works</a></p>
