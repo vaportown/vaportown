@@ -78,6 +78,22 @@ test('the blog publishes one canonical edition of each essay across both feeds, 
   }
 });
 
+test('the guides lead to the corresponding experiments in HTML and downloadable Markdown', async () => {
+  for (const [guide, slug] of [
+    ['docs/field', 'claude-code-memory-project-decisions'],
+    ['docs/trail', 'claude-code-usage-before-reset'],
+    ['docs/git-worktrees-for-coding-agents', 'git-worktree-prune-agent-cleanup'],
+    ['docs/vapor-browser', 'browser-profiles-for-coding-agents'],
+    ['docs', 'github-merge-queue-after-a-push'],
+    ['docs', 'git-worktree-prune-agent-cleanup'],
+  ]) {
+    const path = '/blog/' + slug;
+    assert.ok(html.has(path), path);
+    assert.ok(html.get('/' + guide).includes('href="' + path + '"'), guide + ' links to ' + path);
+    assert.ok((await file(guide + '.md')).includes(SITE + path), guide + '.md links to ' + path);
+  }
+});
+
 test('the blog illustration quotes a complete example from the featured essay', () => {
   const index = parse(html.get('/blog'));
   const feature = elements(index, 'a').find(node => attr(node, 'class') === 'feature');

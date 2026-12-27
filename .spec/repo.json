@@ -4,6 +4,7 @@
     "exclude": ["STYLE.md", "WRITING.md"]
   },
   "exceptions": [
+    {"name": "account", "path": "apps/site/blog/claude-code-usage-before-reset.md", "reason": "The meter and forecast commands in Vapor Trail 0.6.19 require the literal --account option to name a payer."},
     {"name": "account", "path": "apps/web/public/marks/LICENSES.txt", "reason": "The unmodified CC0 1.0 public licenses for the Simple Icons and gilbarbara/logos collections use the phrase taking into account in section 3."},
     {"name": "account", "path": "apps/web/src/server/**", "reason": "identifiers, wire names, and interface strings here are renamed in a later layer of the rename plan; remove this exception when that layer lands"},
     {"name": "task", "path": "apps/web/src/server/**", "reason": "identifiers, wire names, and interface strings here are renamed in a later layer of the rename plan; remove this exception when that layer lands"},

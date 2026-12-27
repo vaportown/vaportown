@@ -36,6 +36,8 @@ Use a temporary tab for a one-time read. For a site you visit repeatedly, ask th
 
 A site may refuse WebKit sign-in. Use a supported browser if the site requires a different browser or an extension. [Watch a handoff with sample data](/browser#example).
 
+If two agents need different roles on one site, [test which tabs share data](/blog/browser-profiles-for-coding-agents) before you sign in.
+
 ## Use the CLI or MCP {#commands}
 
 If the command-line tool is on your path, inspect the instructions available to agents.
