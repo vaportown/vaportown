@@ -168,16 +168,15 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Build web app
         run: npm run build
-      - name: Cache Playwright Chromium
-        id: pw-cache
+      - name: Cache Playwright browsers
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-v2-${{ hashFiles('package.json') }}
-      # GitHub's ubuntu-24.04 image has every library that Chromium needs, so this installs no system packages.
-      - name: Provision the pinned browser
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx --no-install playwright-core install chromium
+          key: ${{ runner.os }}-playwright-chromium-webkit-${{ hashFiles('package.json') }}
+      - name: Provision the pinned browsers and WebKit libraries
+        run: npx --no-install playwright-core install --with-deps chromium webkit
+      - name: Check selections and themes in Chromium and WebKit
+        run: node --test apps/site/tests/appearance-browser.test.mjs
       - name: Install Vapor, send a message, and sign in
         run: node scripts/serve-built-site.mjs -- node scripts/site-journey.mjs
       - name: Try the Vapor Browser sign-in demo

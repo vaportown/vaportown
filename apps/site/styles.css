@@ -15,6 +15,8 @@
   --mono: Mono, ui-monospace, Menlo, monospace;
   --sans: Sans, system-ui, sans-serif;
 }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
@@ -26,16 +28,32 @@ a { color: inherit; text-underline-offset: 3px; text-decoration-color: color-mix
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .skip { position: absolute; left: -9999px; z-index: 2; padding: 6px 10px; background: var(--paper); } .skip:focus { left: 12px; top: 12px; }
 
+/* spec[ref ui.design.site-and-app] */
+/* Paint the selection on the label. Native radio sizes vary across browsers. */
+.segments {
+  display: flex; padding-inline: 4px; border-radius: 28px;
+  background: var(--field); box-shadow: inset 0 0 0 1px var(--line);
+}
+.segments label {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 44px; border-block: 4px solid transparent; border-radius: 24px;
+  cursor: pointer; color: var(--soft);
+}
+.segments input { position: absolute; margin: 0; opacity: 0; cursor: pointer; }
+.segments label:has(:checked) { background: var(--ink) padding-box; color: var(--paper); }
+.segments label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+@media (forced-colors: active) { .segments label:has(:checked) { text-decoration: underline; } }
+
 /* The header, the home page, and the footer share one width. A page of text has a column in the middle. */
 .page { width: min(960px, 100% - 48px); margin: 0 auto; container-type: inline-size; }
 @media (min-width: 1180px) { .page { width: min(1372px, 100% - 48px); } }
 nav { display: flex; flex-wrap: wrap; gap: 0 28px; color: var(--soft); }
 nav a { padding: 8px 0; text-decoration: none; } nav a:hover, nav a[aria-current] { color: var(--ink); }
 /* Center single labels in the bar. Links in a dropdown have their own layout. */
-.head nav > a, .foot nav > a, .tour > a, .pair nav > a {
+.head nav > a, .theme summary, .foot nav > a, .tour > a, .pair nav > a {
   display: grid; place-items: center; min-width: 44px; min-height: 44px;
 }
-.head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; height: 76px; font-size: 15px; }
+.head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; min-height: 76px; font-size: 15px; }
 .brand { display: flex; align-items: center; min-height: 44px; gap: 9px; font: 400 18px/1 var(--mono); letter-spacing: -.03em; text-decoration: none; } .brand svg { height: 21px; }
 .head nav { gap: clamp(18px, 2.5vw, 30px); align-items: center; }
 .head nav > a:last-child {
@@ -74,29 +92,20 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-ali
   h1 { font-size: 29px; line-height: 1.18; }
   .prose { padding-top: 32px; } .prose > h2 { margin-top: 44px; padding-top: 18px; }
 }
-.prose pre:has([data-copy]) code { white-space: pre-wrap; overflow-wrap: anywhere; }
-pre .token:is(.function, .builtin, .property, .key, .class-name) { color: light-dark(#075c84, #86ccf4); }
-pre .token:is(.keyword, .variable, .parameter, .assign-left, .operator) { color: light-dark(#744097, #d4aff7); }
-pre .token:is(.string, .char) { color: light-dark(#116253, #85d7b7); }
-pre .token:is(.number, .boolean, .constant, .environment, .macro) { color: light-dark(#973b19, #ff9e71); }
-pre .token.comment { color: var(--soft); }
-pre .token.parameter { white-space: nowrap; }
-pre .token.json .string { display: inline-block; max-width: 100%; vertical-align: top; }
-.prose pre button { min-height: 44px; margin-block: -11px; min-width: 70px; }
-.prose pre button:is(:hover, :focus-visible) { background: var(--paper); }
 @media (max-width: 470px) {
   .head { font-size: 13px; }
   .head nav { gap: clamp(2px, 7vw - 20px, 13px); }
   .head nav > a:last-child { padding-inline: 12px; }
   .brand { font-size: 16px; gap: 6px; }
 }
-@media (max-width: 620px) {
-  .prose pre:has([data-copy]) { flex-wrap: wrap; gap: 4px; }
-  .prose pre:has([data-copy]) code { flex-basis: 100%; }
-  .prose pre button { margin: 0 -6px -8px auto; font-family: var(--mono); }
-}
 
-.products summary { cursor: pointer; line-height: 44px; }
+.head summary { cursor: pointer; }
+.products summary { line-height: 44px; }
+.theme summary::-webkit-details-marker { display: none; }
+.theme summary:hover, .theme[open] summary { color: var(--ink); }
+.theme .segments { position: absolute; right: 0; margin-top: 6px; filter: drop-shadow(0 8px 12px #1414131a); }
+.theme label { width: 80px; font: 14px var(--sans); }
+@media (scripting: none) { .theme { display: none; } }
 /* With auto insets the panel starts directly below the summary. On phones it fits the header. */
 .products div {
   position: absolute; margin-top: 6px; width: min(336px, 100%); padding: 8px;
@@ -109,11 +118,14 @@ pre .token.json .string { display: inline-block; max-width: 100%; vertical-align
 }
 .products a:is(:hover, :focus-visible, [aria-current]) { background: var(--paper); }
 .product-name { font: 400 15px/1.6 var(--mono); color: var(--ink); }
+@media (max-width: 960px) {
+  .head:has(.theme[open]) { margin-bottom: 44px; }
+}
 @media (max-width: 660px) {
   .head nav > a[href^=https], .head nav > a[href="/pricing"] { display: none; }
   .products div { right: 0; }
 }
-@media (max-width: 480px) { .head nav > a[href="/blog"] { display: none; } }
+@media (max-width: 510px) { .head nav > a[href="/blog"] { display: none; } }
 @media (max-width: 389px) {
   .head { width: calc(100% - 24px); }
   .head nav > a:last-child { padding-inline: 8px; }
