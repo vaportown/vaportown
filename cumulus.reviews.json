@@ -206,7 +206,7 @@
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Reviewed merged Vapor source 54c19a386 and the home, guide, and essay in HTML and Markdown. Ran the listed previews with a development CLI, checked GitHub and notification-only plans, the two-hour schedule and five-day deadline, and the 500 to 650 fuel range. Verified the access and early deadline reminders and a conflicting wake rejection. Compared scheduling, retry fields, report status, and allowance increases against the pinned implementation.",
+    "evidence": "Matched the 0.8.17 Apple silicon prerelease CLI and service to Vapor tag v0.8.17, commit 5567cb796. Ran the article and guide previews in a disposable home. Verified the two-hour check, five-day report deadline, GitHub access prompt, notification-only option, and 500 to 650 fuel plan. Confirmed a conflicting wake is rejected and a late first check produces a warning. Compared retry fields, report behavior, and limits in the tagged source with the HTML and Markdown editions.",
     "fingerprint": "110f7e45dfb11b1a103c1026743b6cc84ce8f7e85177c1f8f8f9724486d7f648"
   },
   "site.session-monitors": {

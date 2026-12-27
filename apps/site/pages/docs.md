@@ -323,7 +323,7 @@ Vapor keeps the computer awake while agents work. Closing a laptop’s lid puts 
 
 Use a [monitor](#monitors) to wake the conversation you’re in. Start a mission when someone needs to check the result and decide what to do after you close that conversation. For a pull request’s required checks, [watch the pull request](#checks).
 
-Use the [terminal release with mission previews](https://github.com/vaportown/vapor/releases/tag/v0.8.17) and its matching service. Open a terminal in the project folder. This command prints a local plan without starting a mission.
+Use the CLI and matching service from the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17). Open a terminal in the project folder. This command prints a local plan without starting a mission.
 
 ```sh
 vapor mission create "Review new test results in the log. Investigate any new failures on a branch. Report the commit and tests. Leave merging to me." \

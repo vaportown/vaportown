@@ -14,7 +14,7 @@ This is the question behind [Vapor missions](/docs#missions). A mission gives a 
 
 A GitHub Actions run has a machine-readable status. If all you need is the result in your current conversation, [set a session monitor](/docs#monitors). If you’ll close that conversation and want someone to investigate a failure, give the run to a mission.
 
-Try a preview with [the terminal release](https://github.com/vaportown/vapor/releases/tag/v0.8.17). The run ID is an example. The preview prints the plan locally without looking up the run or starting work.
+We tested this preview with the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17). The run ID is an example. The preview prints the plan locally without looking up the run or starting work.
 
 ```sh
 vapor mission create "Check the current commit before repairing the upload test. Work on a branch. Leave merging to me." \
