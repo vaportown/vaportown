@@ -673,6 +673,32 @@ test('each product guide publishes its setup request as copyable text and as Mar
   }
 });
 
+test('Grid separates the portable queue and named checks from Mac source transfer', async () => {
+  const product = await file('grid.md');
+  const guide = await file('docs/grid.md');
+  const install = 'uv tool install --python 3.13 https://github.com/vaportown/vapor-grid/archive/refs/heads/main.zip';
+  for (const page of [product, contents(elements(parse(html.get('/grid')), 'main')[0])]) {
+    assert.ok(page.includes('macOS, Linux, and Windows'));
+    assert.ok(page.includes(install));
+    assert.ok(page.includes('vapor-grid run --lane web -- npm test'));
+    assert.ok(page.includes('vapor-grid check web'));
+  }
+  assert.ok(product.includes('/docs/grid#checks'));
+  assert.match(html.get('/grid'), /href="\/docs\/grid#checks"/);
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html.get('/grid'))[1]);
+  const app = data['@graph'].find(entry => entry['@type'] === 'SoftwareApplication');
+  assert.deepEqual(app.operatingSystem, 'macOS, Linux, Windows');
+  const config = JSON.parse(/```json\n([\s\S]+?)\n```/.exec(guide)[1]);
+  assert.deepEqual(config.web.command, ['npm', 'test']);
+  assert.ok(guide.includes('vapor-grid check web'));
+  assert.ok(guide.includes('same commit'));
+  assert.ok(guide.includes('"accept": true'));
+  assert.ok(guide.includes('"host": "builder"'));
+  assert.ok(guide.includes('vapor-grid files cargo'));
+  assert.ok(guide.includes('between Macs'));
+  assert.ok((await file('docs.md')).includes('/docs/grid#checks'));
+});
+
 test('product pages put the Vapor path and a copyable setup request before standalone instructions', async () => {
   for (const [path, first, repo] of [
     ['/grid', 'brew install vaportown/tap/vapor-grid &&\n  vapor-grid hosts', 'vapor-grid'],

@@ -1,76 +1,78 @@
 ---
 path: /grid
-title: Vapor Grid, a build queue for Cargo and Swift on Mac
-description: Queue builds across terminals on your Mac. Vapor Grid can send Cargo and Swift checks to a trusted second Mac over SSH when yours is busy.
+title: Vapor Grid, a command queue for macOS, Linux, and Windows
+description: Queue commands across terminals on macOS, Linux, and Windows. Save a check by name and let a trusted computer run it over SSH when yours is busy.
 example: grid
 ---
 # Vapor Grid
 
-Queue builds on your Mac. Send Cargo or Swift checks to a trusted second Mac over SSH when yours is busy.
+Queue commands across terminals on macOS, Linux, and Windows. When your computer is busy, a trusted computer can run a saved check over SSH.
 
 [Install Grid](#install) [Ask your agent](#ask-your-agent)
 
-Apple silicon · Separate install · [Grid guide](/docs/grid)
+Separate install · [Grid guide](/docs/grid)
 
-## Install Grid on this Mac {#install}
+## Install Grid {#install}
 
-[Homebrew](https://brew.sh) installs Grid and Python. The second command lists your hosts without connecting.
+Already have Grid? Run `vapor-grid hosts`. It lists your hosts without connecting.
+
+### Apple silicon Mac
+
+[Homebrew](https://brew.sh) installs Grid and Python.
 
 ```sh
 brew install vaportown/tap/vapor-grid &&
   vapor-grid hosts
 ```
 
-Already have Grid? Run `vapor-grid hosts` alone. A fresh install shows two lines.
+### Windows, Linux, or macOS with uv
 
-```text
-local   This Mac
-Remote checks are off.
-```
-
-To queue builds in a coding session, [install Vapor](/docs#install). Vapor 0.8.13 uses the same Grid command on your path.
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install Grid from GitHub with Python 3.13. Run these commands in PowerShell or your terminal.
 
 ```sh
-vapor grid status
+uv tool install --python 3.13 https://github.com/vaportown/vapor-grid/archive/refs/heads/main.zip
+vapor-grid hosts
 ```
+
+A fresh install lists your computer and says `Remote checks are off.` If your terminal can’t find Grid, [check the uv tools directory](https://docs.astral.sh/uv/concepts/tools/#the-bin-directory).
+
+On macOS or Linux, [install Vapor](/docs#install) to use Grid in a coding session. The `vapor grid` shortcut looks for the same executable on your path. On Windows, use `vapor-grid` directly.
 
 ### Ask your agent {#ask-your-agent}
 
 ```text prompt
-Set up Vapor Grid for local builds on this Apple silicon Mac. Reuse a working vapor-grid. If it’s missing, ask before running brew install vaportown/tap/vapor-grid. If Homebrew is missing or a file would be replaced, stop and tell me. Run vapor-grid hosts and show me the result. Leave shell settings and SSH alone.
+Set up Vapor Grid for local commands on this computer. Check for vapor-grid first. Follow https://vapor.town/grid#install for this OS. On an Apple silicon Mac, use brew install vaportown/tap/vapor-grid. On Windows or Linux, use uv. Ask before installing or replacing anything. Run vapor-grid hosts and show me the result. Leave shell settings, SSH, and remote hosts alone.
 ```
 
-[Try the queue in two terminals](/docs/grid#local) before you [connect a second Mac](/docs/grid#remote).
+## Queue a command {#placement}
 
-## Where does a build run? {#placement}
-
-Grid checks the local queue, CPU load, and memory compression before starting a job. It runs the entire command on one machine.
-
-- **This Mac has room.** Grid starts the command here. Builds that share an output folder and profile take turns.
-- **This Mac is busy.** For a project you approved, Grid can use one remote slot. The worker checks capacity and compares tool versions before accepting a temporary copy of selected source files.
-- **Neither Mac has room.** Grid waits. If the deadline passes, it reports that the command never started and exits 75.
-
-## Which checks can leave this Mac? {#checks}
-
-Grid can send Cargo check, Clippy, Cargo test, and Swift test to an approved host. For an ordinary build, the output stays local. Choose `--verify-only` only when you can discard the build products.
-
-Grid sends selected tracked files with uncommitted changes. Run this in a Rust checkout to inspect the paths without sending anything.
+Run any executable after `--`. In a Node project with a test script, run this command in two terminals. The second test waits for the first to finish because both use the `web` lane.
 
 ```sh
-vapor grid files cargo
+vapor-grid run --lane web -- npm test
 ```
 
-Review the contents too. Code runs with the remote user’s permissions. [Choose a trusted checkout and host](/docs/grid#remote) before enabling remote checks.
+Use the same lane for jobs that write to the same folder. Jobs in different lanes can run together when the computer has room. [Try the queue in two terminals](/docs/grid#local) without a project.
 
-If you already keep the right revision on another machine and want every run there, run the command in an SSH session. Use Grid when the local queue should decide where a check runs.
+## Run a check on another computer {#checks}
+
+[Save a check](/docs/grid#checks) to run it by name from any folder. Each computer can use its own command and tools.
+
+```sh
+vapor-grid check web
+```
+
+Grid tries this computer first. When the lane is free and this computer lacks capacity, Grid can ask a host you chose to run the check. Both computers must approve the name and have a clean checkout at the same commit. Grid sends the name and commit over SSH. Files stay where the check runs.
+
+For Cargo and Swift checks between Macs, you can also [send a source copy](/docs/grid#remote) that includes uncommitted edits. Preview the files before you enable transfers.
 
 ## What does Shepherd do? {#shepherd}
 
-[Vapor Shepherd](/docs#shepherd) can check disk space before a build. It can also find unfinished work after you close a pane. Grid schedules commands you submit to its queue. A Shepherd check alone sends no builds to another computer.
+[Vapor Shepherd](/docs#shepherd) can check disk space before a build. It can also find unfinished work after you close a pane. Grid schedules commands you submit to its queue.
 
 ## Use Grid on its own {#standalone}
 
-The same Homebrew install works without Vapor or a background service. If `vapor --help` doesn’t list `grid`, use `vapor-grid` directly.
+Both [install options](#install) work without Vapor or a background service. Inspect capacity, hosts, and jobs with the standalone command.
 
 ```sh
 vapor-grid status
