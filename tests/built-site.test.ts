@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // What people and programs get from the built site behind the real Worker, on this computer only.
 // Run: npm run build && node --import tsx --test tests/built-site.test.ts
@@ -226,6 +226,12 @@ it("keeps a file that never changes for a year, and one that changes under its n
   assert.deepEqual([missing.status, missing.headers.get("cache-control")], [404, "no-store"]);
 });
 
+it("serves the MIT notice with the website files", async () => {
+  const license = await both("/LICENSE.txt");
+  assert.equal(license.status, 200);
+  assert.equal(license.body, read("LICENSE"));
+});
+
 it("sends the installer, the Mac app, and the health check to the programs that ask for them", async () => {
   const setup = await both("/setup");
   assert.equal(setup.status, 200);
@@ -246,7 +252,7 @@ it("turns a message in the form on /pricing into one email", async () => {
   const page = parse(await (await ask("/pricing")).text());
   const [form] = elements(page, "form");
   const need = elements(form!, "input").find((input) => attribute(input, "type") === "radio");
-  const typed = { name: "Ada Example", email: "ada@example.test", company: "Example", need: attribute(need, "value")!, message: "Hello.\nWhat does a license for ten people cost?" };
+  const typed = { name: "Ada Example", email: "ada@example.test", company: "Example", need: attribute(need, "value")!, message: "Hello.\nWhich notices should we include in our build?" };
   const send = (origin: string) => ask(attribute(form, "action")!, {
     method: attribute(form, "method")!, headers: { origin }, body: new URLSearchParams({ ...typed, subject: "" }),
   });

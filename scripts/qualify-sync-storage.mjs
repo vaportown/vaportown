@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Offline comparison only. No operator route, network, or migration grant.
 // node scripts/qualify-sync-storage.mjs --target review.json --evidence trial.json

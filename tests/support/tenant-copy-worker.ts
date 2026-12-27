@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Private Miniflare fixture. Every SQL command is fixed within this module.
 import type { UserD1DatabasePort as DB } from "@vaportown/contracts";

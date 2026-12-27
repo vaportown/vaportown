@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 /**
  * Deterministically exports Vapor's canonical Euler Spiral (欧拉烟 · Fresnel Clothoid)

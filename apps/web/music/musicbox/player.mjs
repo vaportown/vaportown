@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import {createDjSession} from '../../open/dj-session.mjs';
 import {Score, fallbackPlan} from '../../score.mjs';

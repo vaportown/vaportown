@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Run this paired check explicitly after building the pinned Rust module
 // and extracting the "group-fixture " line from sealed_group_wire_for_relay.

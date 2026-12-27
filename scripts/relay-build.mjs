@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Identify the Durable Object code and public settings that connected hosts run.
 // Cloudflare resets every active object after a deployment's update delay, which

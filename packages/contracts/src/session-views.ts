@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 /** The wire shared with vapor-proto::session_views. Device identity never comes from a query. */
 export const pairedSessionIssuer = "https://vapor.town";

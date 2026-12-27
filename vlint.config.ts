@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Measures the built pages at five sizes: text that is cut off, covered, or too pale, and pages that scroll sideways.
 // Run: npm run build && node scripts/serve-built-site.mjs -- npx --no-install vlint check

@@ -123,6 +123,7 @@ export async function build(out = join(here, 'dist')) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(here, 'public'), out, { recursive: true });
+  await cp(join(here, '../../LICENSE'), join(out, 'LICENSE.txt'));
   // Pack the terminal's PNG rows into a transparent layer for the browser.
   await mkdir(join(out, 'terminal'));
   for (const name of pictured) {

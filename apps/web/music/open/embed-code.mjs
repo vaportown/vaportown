@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Keep the score in the fragment, so the request for the player carries
 // neither the notes nor any prompt, mix recipe, or listening-session ID.

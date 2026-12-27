@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Two immutable object keys for one digest. A metadata step is atomic. PUT,
 // DELETE and their acknowledgements may be separated by a crash. Time passes

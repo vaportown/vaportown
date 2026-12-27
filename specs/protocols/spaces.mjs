@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // A finite model with one space, three people, and one saved review by B.
 // Each event is one transaction. A crash before commit preserves the input

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Runs after the verified CLI is installed in the static site job.
 import assert from "node:assert/strict";
@@ -10,7 +10,24 @@ import { join } from "node:path";
 import { it } from "node:test";
 import { jointReview } from "../scripts/content-batch.mjs";
 import { readReferenceConfig } from "../scripts/content-binary.mjs";
-import { inventory } from "../scripts/content-review.mjs";
+import { inventory, passages } from "../scripts/content-review.mjs";
+import { hasOldLicenseHeader } from "../scripts/verify-public-repo.mjs";
+
+it("rejects stale first-party SPDX headers without changing vendor or product terms", () => {
+  const owner = "Copyright 2026 XTE Industries LLC";
+  const stale = "SPDX-License-Identifier: FSL-1.1-MIT";
+  for (const text of [`// ${owner}\n// ${stale}`, `#!/usr/bin/env python3\n# ${owner}\n# ${stale}`, `/* ${owner}. ${stale} */`]) {
+    assert.ok(hasOldLicenseHeader(text));
+  }
+  assert.ok(!hasOldLicenseHeader(`// ${owner}\n// SPDX-License-Identifier: MIT\nconst browser = 'FSL-1.1-MIT';`));
+  assert.ok(!hasOldLicenseHeader(`// Copyright 2026 Example\n// ${stale}`));
+});
+
+it("accepts open source Vapor and flags the former license on the home page", () => {
+  assert.doesNotThrow(() => passages("index.html", "<p>Vapor is open source.</p>"));
+  assert.throws(() => passages("index.html", "<p>Vapor is source available under FSL-1.1-MIT.</p>"), /license/);
+  assert.doesNotThrow(() => passages("browser.html", "<p>Vapor Browser uses FSL-1.1-MIT.</p>"));
+});
 
 it("keeps the probe in the guide runnable", () => {
   const guide = readFileSync("docs/engineering/content-review.md", "utf8");

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import type { EmailMessage } from "@vaportown/contracts";
 
@@ -31,7 +31,7 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
   const subject = input.enterprise ? "Verify your email to request a call about Vapor" : `Sign in to ${appName}`;
   const action = input.enterprise ? "Sign in and request a call" : `Sign in to ${appName}`;
   const detail = input.enterprise
-    ? "This link verifies your email and requests a call about Vapor Enterprise or commercial licensing. Ben Guo will email his calendar link after you confirm."
+    ? "This link verifies your email and requests a call about team support or the Vapor license. Ben Guo will email his calendar link after you confirm."
     : `Use this link to sign in to ${appName}.`;
   const expiry = `The link works once and expires in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
 
@@ -116,7 +116,7 @@ export function renderMagicLinkEmail(input: MagicLinkEmailInput): EmailMessage {
 
 export function renderEnterpriseEmail(input: { from: string; to: string; bookingUrl: string }): EmailMessage {
   const subject = "Your Vapor booking link";
-  const intro = "Thanks for requesting a call. Choose a time to discuss Vapor Enterprise or commercial licensing with me.";
+  const intro = "Thanks for requesting a call. Choose a time to discuss team support or the Vapor license with me.";
   return {
     from: input.from,
     fromName: "Ben Guo",

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 const fold = (text: string) => text.normalize("NFKD").replace(/\p{Mark}/gu, "").toLowerCase().trim();
 

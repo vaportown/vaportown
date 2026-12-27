@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Queries Google Search Console Search Analytics for sc-domain:vapor.town
 // across all, brand, and non-brand search segments.

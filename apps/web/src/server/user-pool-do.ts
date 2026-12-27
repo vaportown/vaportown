@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { SyncAdmission } from "./sync-admission";
 import { FrameAdmission, PushCooldowns, RelaySockets, relayRoute, routeVerdict, type RelayRoute } from "./relay-sockets";

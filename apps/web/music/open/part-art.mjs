@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 const familyHue = {drums: [.86, .86, .88], bass: [.36, .55, 1], keys: [1, .71, .33], pad: [.71, .55, 1], pluck: [.37, .92, .83], lead: [1, .42, .55],
   mallets: [.99, .88, .28], voice: [.94, .67, .99], winds: [.53, .94, .67], brass: [.98, .57, .24], bowed: [.77, .71, .99], plucked: [.99, .8, .55], field: [.55, .62, .68]};

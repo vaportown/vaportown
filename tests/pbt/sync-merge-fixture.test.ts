@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The shared merge fixture: today's mergeEntityEnvelope and tests/fixtures/sync-merge-v1.json
 // must agree, regenerating must not change the file, its cases must enter every block of the

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 export const notificationIssuer = "https://vapor.town";
 export const notificationAudience = "vapor.notifications.answer.paired.v1";

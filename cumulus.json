@@ -3072,6 +3072,34 @@
       ],
       "review": "Compare the guide with an offline export, preview, and repeated restore. Verify ownership, interrupted downloads, and stale deletes in the Worker and on both screen sizes. Check local handoff commands against the source build."
     },
+    "site.source-license": {
+      "statement": "The Vapor CLI, Apple apps, website, and relay publish their source code under the MIT license. Each release and bundled component carries its own terms.",
+      "maxAgeDays": 90,
+      "sources": [
+        { "path": "LICENSE" },
+        { "path": "apps/site/products.mjs" },
+        {
+          "path": "apps/site/layout.mjs",
+          "range": {
+            "start": "function navigation(path) {",
+            "end": "return { nav, license };"
+          }
+        }
+      ],
+      "mentions": [
+        "The MIT license covers the source code",
+        "the website and relay source code",
+        "Keep the copyright and permission notices",
+        "For an older release or bundled component",
+        "source code uses the"
+      ],
+      "terms": [
+        "commercial licensing",
+        "competing commercial uses",
+        "license to embed"
+      ],
+      "review": "Check the source licenses in the linked repositories and the terms for Browser, Grid, and Trail. Verify each product and guide footer, the notices on Pricing, and the downloadable website license. Keep the terms for an older download distinct from the source branch."
+    },
     "site.free-access": {
       "statement": "Vapor is free to use. The service offers no checkout and requires no subscription to pair devices, sync, or use shared spaces.",
       "maxAgeDays": 60,

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 /**
  * Public-repository hygiene and secret/ID leak verifier for vaportown/vaportown.
@@ -13,10 +13,11 @@
  *     or live Cloudflare D1 database IDs.
  *  3. Every `uses:` in `.github/workflows/*.yml` (excluding local `./`) is pinned to a
  *     full 40-hex commit SHA.
- *  4. `LICENSE` exists and contains `FSL-1.1-MIT`.
+ *  4. The license and npm workspace metadata agree on MIT.
  */
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,7 +108,12 @@ const FORBIDDEN_TRACKED_BASENAMES = new Set([
   'wrangler.deploy.jsonc',
 ]);
 
-function checkSecretsAndForbiddenFiles(trackedFiles) {
+// Only inspect the file's own notice. Product pages and vendor files can cite other licenses.
+export function hasOldLicenseHeader(text) {
+  return /Copyright [^\r\n]*XTE Industries LLC[\s.*\/#]*SPDX-License-Identifier:[ \t]*FSL-1\.1-MIT\b/.test(text.slice(0, 512));
+}
+
+function checkTrackedFiles(trackedFiles) {
   for (const rel of trackedFiles) {
     const base = rel.split('/').pop();
     if (FORBIDDEN_TRACKED_BASENAMES.has(base)) {
@@ -122,6 +128,7 @@ function checkSecretsAndForbiddenFiles(trackedFiles) {
     if (isLikelyBinary(buf)) continue;
 
     const text = buf.toString('utf8');
+    if (hasOldLicenseHeader(text)) fail(rel, 'Expected MIT in the first-party SPDX header');
     for (const rule of SECRET_RULES) {
       rule.regex.lastIndex = 0;
       let match;
@@ -245,26 +252,35 @@ function checkDependencyBoundaries(trackedFiles) {
   }
 }
 
-function checkLicense() {
+function checkLicense(trackedFiles) {
   const rel = 'LICENSE';
   const fullPath = resolve(ROOT, rel);
   if (!existsSync(fullPath)) {
     fail(rel, 'LICENSE file is missing');
     return;
   }
-  const text = readFileSync(fullPath, 'utf8');
-  if (!text.includes('FSL-1.1-MIT')) {
-    fail(rel, 'LICENSE does not contain expected FSL-1.1-MIT identifier');
+  // The former license also quoted the MIT grant, but delayed it for two years.
+  const text = readFileSync(fullPath, 'utf8').replaceAll('\r\n', '\n');
+  if (createHash('sha256').update(text).digest('hex') !== '233186cc7cdaaac5bd0033cf838d179a262d30075f21ee4d56742d8a507c9986') {
+    fail(rel, 'Expected the MIT license with the XTE Industries LLC notice');
+  }
+  const lock = JSON.parse(readFileSync(resolve(ROOT, 'package-lock.json'), 'utf8'));
+  for (const file of trackedFiles) {
+    if (!/^(?:(?:apps|packages)\/[^/]+\/)?package\.json$/.test(file)) continue;
+    const manifest = JSON.parse(readFileSync(resolve(ROOT, file), 'utf8'));
+    const workspace = file === 'package.json' ? '' : dirname(file);
+    if (manifest.license !== 'MIT') fail(file, 'Expected license MIT');
+    if (lock.packages[workspace]?.license !== 'MIT') fail('package-lock.json', 'Expected MIT for ' + file);
   }
 }
 
 function main() {
   const trackedFiles = getTrackedFiles();
-  checkSecretsAndForbiddenFiles(trackedFiles);
+  checkTrackedFiles(trackedFiles);
   checkWranglerConfig();
   checkWorkflowActionPins(trackedFiles);
   checkDependencyBoundaries(trackedFiles);
-  checkLicense();
+  checkLicense(trackedFiles);
 
   if (failures.length > 0) {
     console.error(`verify:public FAILED (${failures.length} issue${failures.length === 1 ? '' : 's'}):`);
@@ -275,8 +291,8 @@ function main() {
   }
 
   console.log(
-    `verify:public OK (${trackedFiles.length} tracked files scanned; workflows SHA-pinned; wrangler config clean; FSL-1.1-MIT LICENSE present).`,
+    `verify:public OK (${trackedFiles.length} tracked files scanned; workflows SHA-pinned; wrangler config clean; MIT license and package metadata match).`,
   );
 }
 
-main();
+if (import.meta.main) main();

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Report-only preflight over trusted, same-cut local SQLite snapshots. Reads no
 // entity payloads, writes no source data, and never opens a provider connection.

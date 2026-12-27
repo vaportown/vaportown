@@ -7,7 +7,7 @@ import { escape, layout, REPO } from '../layout.mjs';
 /** The longest value of each field, counted as browsers count `maxlength`. */
 export const LIMITS = { name: 100, email: 254, company: 100, message: 5000 };
 /** What someone can ask for: the value that the form sends, and the words beside it. */
-export const NEEDS = { team: 'Help for a team', license: 'A license to embed or host Vapor' };
+export const NEEDS = { team: 'Help for a team', license: 'A question about the license' };
 
 const BLANK = { name: '', email: '', company: '', need: '', message: '' };
 
@@ -102,10 +102,10 @@ export default {
 <p><a href="/field">Vapor Field</a> stores decisions and notes on your computer. <a href="/docs/field#transfer">Move a copy</a> to another computer with a private file.</p>
 <p>If you saved boards on vapor.town, sign in to <a href="/account">recover or delete them</a>. You can also review previous invoices and cancel a subscription there.</p>
 <h2 id="license">What the license allows</h2>
-<p>Use, change, and share <a href="${REPO}">Vapor</a> under <a href="${REPO}/blob/main/LICENSE">FSL-1.1-MIT</a>. Competing commercial uses need a separate license.</p>
-<p>Each release becomes MIT after two years.</p>
-<h2 id="contact">Team support and licensing</h2>
-<p>Ask about team support or a license to embed or host Vapor.</p>
+<p>The MIT license covers the source code for the <a href="${REPO}/blob/main/LICENSE">Vapor CLI</a>, <a href="https://github.com/vaportown/vapor-mac/blob/main/LICENSE">Mac and iPhone apps</a>, and <a href="https://github.com/vaportown/vaportown/blob/main/LICENSE">website and relay</a>.</p>
+<p>You can embed, host, or sell the code. Keep the copyright and permission notices in all copies or substantial portions of the code.</p>
+<p>For an older release or bundled component, check the license that came with it.</p>
+<h2 id="contact">Team support and license questions</h2>
 ${part('', BLANK)}
 ${script}`;
   },

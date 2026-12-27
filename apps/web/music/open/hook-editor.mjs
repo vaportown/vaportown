@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import {check, formatTrack, perform, theory} from '../index.mjs';
 import {sceneTime, writtenBar} from '../track/pulse.mjs';

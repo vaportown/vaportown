@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { read, Result, send, SignIn, type Said, type Session } from "./AccountPage";

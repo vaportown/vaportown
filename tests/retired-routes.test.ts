@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Run: node --import tsx --test tests/retired-routes.test.ts
 import assert from "node:assert/strict";

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The score view: the piece laid out left to right like a printed score that moves. The playhead
 // stands still a little left of centre and the music runs through it.

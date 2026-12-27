@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Build the diagrams from the notes the player will sound. They add no client
 // bundle and remain readable alongside the exercise with scripting off.

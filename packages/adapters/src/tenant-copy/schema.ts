@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { isValidSyncNamespace, type PluginTableSpec, type UserD1DatabasePort as DB,
   type UserD1PreparedStatementPort as Statement } from "@vaportown/contracts";

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Public styles bypass Vite's asset hashes. Keep their URLs identical in
 // static HTML, the React route, Music, and the Worker's generated pages.

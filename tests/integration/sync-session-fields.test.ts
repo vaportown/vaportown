@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Session records (core/core_tasks) are stored with their readable fields blank, whatever a
 // client sends: through the real push and pull handlers, the per-account Durable Object and a

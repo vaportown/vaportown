@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Registers Vapor domains in Google Search Console and Bing Webmaster Tools
 // and submits every HTTPS sitemap declared in robots.txt.

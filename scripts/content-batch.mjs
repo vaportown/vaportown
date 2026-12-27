@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The site reviews source passages and rendered passages under the same claim
 // IDs. Share the verdict only. Cumulus checks each ledger and fingerprint.

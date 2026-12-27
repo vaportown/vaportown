@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import {addressOf, readAddress} from '../musicbox/address.mjs';
 import {checkedGuides, firstHearing, format, guidePrefix, journalPrefix, maxBytes, maxRows, openDatabase, portableRow, savedGuides, version} from './format.mjs';

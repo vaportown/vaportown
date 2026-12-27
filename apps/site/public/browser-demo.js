@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // A local illustration. The sheet never accepts input or contacts Google.
 // The completed sheet is also the static, script-free version.

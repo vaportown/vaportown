@@ -1,5 +1,5 @@
 /* Copyright 2026 XTE Industries LLC
- * SPDX-License-Identifier: FSL-1.1-MIT */
+ * SPDX-License-Identifier: MIT */
 
 @font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Regular-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+2000-21FF,U+2300-232B}
 @font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-1FFF,U+2200-22FF,U+232C-10FFFF}

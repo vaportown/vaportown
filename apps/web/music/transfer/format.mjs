@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The two sites use this versioned, local file format. Score identity lives in
 // the signed path. Display labels never supply a link or a history grouping.

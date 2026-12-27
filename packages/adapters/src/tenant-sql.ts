@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import type {
   UserD1DatabasePort as Database, UserD1PreparedStatementPort as Statement,

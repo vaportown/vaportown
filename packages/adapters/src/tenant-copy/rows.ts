@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { chunkRowsForD1 } from "@vaportown/db";
 import type { UserD1DatabasePort as DB, UserD1PreparedStatementPort as Statement } from "@vaportown/contracts";

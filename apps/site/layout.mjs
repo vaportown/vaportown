@@ -48,7 +48,7 @@ function navigation(path) {
   const { path: home, guide, repo, action = 'Install', setup = '#install' } = product;
   const destination = home === path && home !== '/' ? setup : home + setup;
   const nav = [['Docs', home === path ? guide : '/docs'], ['Blog', '/blog'], ['Pricing', '/pricing'], ['GitHub', 'https://github.com/vaportown/' + repo], [action, destination]];
-  const license = product.mit ? product.name + ' is available under the MIT license.' : 'Vapor is free under FSL-1.1-MIT. Each release becomes MIT after two years.';
+  const license = `${product.name} source code uses the <a href="https://github.com/vaportown/${repo}/blob/main/LICENSE">${product.license} license</a>.`;
   return { nav, license };
 }
 const FOOT = [...products.map(p => [p.name, p.path]), ['Docs', '/docs'], ['Blog', '/blog'], ['Pricing', '/pricing'], ['Account', '/account'], ['Contact', '/pricing#contact'], ['Privacy', '/privacy']];

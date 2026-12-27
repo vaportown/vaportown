@@ -34,6 +34,36 @@ test('every page builds, every link leads somewhere, and every description fits'
   for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
 });
 
+test('each product links its source license in the page and the guide', () => {
+  for (const [repo, license, routes] of [
+    ['vapor', 'MIT', ['/', '/docs', '/field', '/docs/field']],
+    ['vapor-browser', 'FSL-1.1-MIT', ['/browser', '/docs/vapor-browser']],
+    ['vapor-grid', 'MIT', ['/grid', '/docs/grid']],
+    ['vapor-trail', 'MIT', ['/trail', '/docs/trail']],
+  ]) {
+    for (const route of routes) {
+      const footer = elements(parse(html.get(route)), 'footer').at(-1);
+      const link = elements(footer, 'a').find(a => attr(a, 'href') === 'https://github.com/vaportown/' + repo + '/blob/main/LICENSE');
+      assert.ok(link, route);
+      assert.ok(contents(link).startsWith(license), route);
+    }
+  }
+});
+
+test('pricing identifies the source grants and keeps release terms separate', () => {
+  const main = elements(parse(html.get('/pricing')), 'main')[0];
+  const links = elements(main, 'a').map(a => attr(a, 'href'));
+  for (const repo of ['vapor', 'vapor-mac', 'vaportown']) {
+    assert.ok(links.includes('https://github.com/vaportown/' + repo + '/blob/main/LICENSE'), repo);
+  }
+  const copy = contents(main);
+  assert.match(copy, /MIT license/);
+  assert.match(copy, /copyright and permission notices/i);
+  assert.match(copy, /older release[^.]*license/i);
+  assert.match(copy, /bundled component/i);
+  assert.doesNotMatch(copy, /FSL|two years|license to embed|separate license/i);
+});
+
 test('the blog publishes one canonical edition of each essay across both feeds, HTML, and Markdown', async () => {
   const index = html.get('/blog');
   const rss = await file('blog/rss.xml');

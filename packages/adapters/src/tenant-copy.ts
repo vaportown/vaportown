@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Offline maintenance only. The routing owner must supply ports that enforce
 // a frozen source and an inactive destination in every SQL batch. The source

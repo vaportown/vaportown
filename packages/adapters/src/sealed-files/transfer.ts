@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { Catalog, STAGING, type Stored, type Transfer } from "./catalog";
 import { requireFile, type Commit, type Upload } from "./types";

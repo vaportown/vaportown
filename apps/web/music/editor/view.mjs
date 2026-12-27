@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Loaded only when editing. The score package owns the vocabulary, source ranges and diagnostics.
 import {EditorSelection, EditorState, StateEffect, StateField, Transaction} from '@codemirror/state';

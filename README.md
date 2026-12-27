@@ -54,4 +54,4 @@ node apps/site/shots.mjs /docs
 
 ## License
 
-Free to use, change, and share under [FSL-1.1-MIT](LICENSE), except to build a competing product. Each release becomes MIT after two years.
+The [MIT license](LICENSE) covers the website and relay source code. Keep the copyright and permission notices in all copies or substantial portions of the code. Third-party assets such as [marks](apps/web/public/marks/LICENSES.txt) and [fonts](apps/web/public/fonts/NERD-FONTS.md) have their own licenses.

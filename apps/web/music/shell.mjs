@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Keep the score links and the manual usable without loading the site router.
 // Site pages and these two static routes import the same CSS and appearance preference.

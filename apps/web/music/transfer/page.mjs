@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import {finishPendingSettings, importTransfer, readTransfer} from './import.mjs';
 import {blendOptions, textureGuides} from '../musicbox/effect-rack.mjs';

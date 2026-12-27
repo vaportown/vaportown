@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Vapor's own product marks live in /studio-icons. Third-party marks come from the
 // shared vapor-ui library, vendored into /marks by scripts/vapor-marks.mjs.

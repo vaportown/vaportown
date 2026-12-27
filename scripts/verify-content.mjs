@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { review } from "./content-review.mjs";
 import { pins, sourceRepos, verifyRelease, withPinnedSources } from "./content-pins.mjs";
