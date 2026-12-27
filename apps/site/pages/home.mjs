@@ -68,6 +68,9 @@ const limitHeading = 'When a login reaches its limit';
 const fallback = 'With switching on, Claude Code and Codex sessions stay in the same pane. Vapor takes the first available option.';
 const handoff = 'An upload timed out. Before another agent sends it again, see who’s checking the receipt and what’s left to do.';
 const handoffLink = 'Follow a request through a handoff';
+const missionLink = 'Leave a mission running';
+const missionExample = 'Have a manager check on a flaky test for five days, send workers to fix failures, and report what passed.';
+const missionDesign = 'When should an agent wake up?';
 const monitorBefore = 'Active ';
 const monitorLabel = 'session monitors';
 const monitorAfter = ' keep watching schedules and GitHub runs across switches.';
@@ -290,6 +293,8 @@ ${monitorBefore}[${monitorLabel}](/docs#monitors)${monitorAfter}
 
 [${handoffLink}](/docs#work). ${handoff}
 
+[${missionLink}](/docs#mission-wake). ${missionExample} [${missionDesign}](/blog/long-running-coding-agents)
+
 [Vapor Shepherd](/docs#shepherd) ${shepherd}
 
 ${products.map(({ name, purpose, path, guide }) => `- [${name}](${path}) · ${purpose} · [Guide](${guide})`).join('\n')}`,
@@ -319,6 +324,7 @@ ${macControls}
 ${limits}
 <section class="tool-list"><h2>Tools for coding agents</h2>
 <p><a href="/docs#work">${handoffLink}</a>. ${handoff}</p>
+<p><a href="/docs#mission-wake">${missionLink}</a>. ${missionExample} <a href="/blog/long-running-coding-agents">${missionDesign}</a></p>
 <p><a href="/docs#shepherd">Vapor Shepherd</a> ${shepherd}</p>
 <div>${products.slice(1).map(tool).join('')}</div></section>
 <section class="two again"><div><h2>Install Vapor</h2><p><a href="/docs#install">Start your first session</a></p></div>

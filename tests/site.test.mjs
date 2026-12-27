@@ -294,6 +294,35 @@ test('Shepherd leads to the one-time sweep and scheduled check controls in both 
   }
 });
 
+// spec[ref mission.fuel.optional]
+test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {
+  const essay = '/blog/long-running-coding-agents';
+  for (const [key, download] of [['/', 'index.md'], ['/docs', 'docs.md']]) {
+    const page = html.get(key);
+    const md = await file(download);
+    assert.ok(page.includes('href="' + essay + '"'));
+    assert.ok(md.includes(SITE + essay));
+    if (key === '/') {
+      assert.match(page, /href="\/docs#mission-wake"/);
+      assert.ok(md.includes(SITE + '/docs#mission-wake'));
+    } else {
+      assert.match(page, /id="mission-wake"/);
+      for (const copy of [text(page), md]) {
+        assert.match(copy, /--every 2h --judge --for 5d --preview/);
+        assert.match(copy, /--target 500 --limit 650 --flex 6h --preview/);
+        assert.match(copy, /omit the fuel settings/);
+        assert.match(copy, /report requires no reply/);
+        assert.match(copy, /progress\.wake\.reason/);
+      }
+    }
+  }
+  for (const edition of [text(html.get(essay)), await file(essay.slice(1) + '.md')]) {
+    assert.match(edition, /--github-run sample\/api#42 --preview/);
+    assert.match(edition, /--notify-only/);
+    assert.match(edition, /"notify_only": false/);
+  }
+});
+
 test('the mission example leads to the Field commands and unread result check', () => {
   const mission = steps.find(step => attr(step, 'id') === 'mission');
   assert.match(contents(mission), /You can also require a Vapor Field check/);
