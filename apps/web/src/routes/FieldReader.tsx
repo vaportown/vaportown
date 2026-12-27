@@ -117,7 +117,7 @@ export function Reader({ boards, current, choose, initialTopic = "" }: {
     <div className="hf-filters" onInput={resetPage}>
       <label>Search
         <input type="search" value={term} onChange={event => search(event.target.value)}
-          placeholder="Search records" autoComplete="off" spellCheck={false} />
+          placeholder="Find…" autoComplete="off" spellCheck={false} />
       </label>
       <button type="button" className="plain hf-expand" aria-expanded={expanded} onClick={() => expand(!expanded)}>
         Filters{(file || kind || topic) && ` (${[file, kind, topic].filter(Boolean).length})`}
