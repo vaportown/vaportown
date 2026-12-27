@@ -128,8 +128,11 @@ export async function build(out = join(here, 'dist')) {
   });
   const board = sampleBoard();
   await writeFile(join(out, 'field-sample.json'), JSON.stringify({ entries: board.entries, more: false }));
-  const sampleStyles = await Promise.all(['../web/src/routes/FieldReader.css', 'figures/field-sample.css']
-    .map(file => readFile(join(here, file), 'utf8')));
+  const sampleStyles = await Promise.all([
+    readFile(new URL(import.meta.resolve('@vaportown/ui/search-select.css')), 'utf8'),
+    readFile(join(here, '../web/src/routes/FieldReader.css'), 'utf8'),
+    readFile(join(here, 'figures/field-sample.css'), 'utf8'),
+  ]);
   const markdownPath = path => (path === '/' ? '/index' : path) + '.md';
   const guides = [];
   for (const page of pages) {

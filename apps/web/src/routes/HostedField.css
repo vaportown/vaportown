@@ -9,7 +9,7 @@
 #hosted-field .hf-first-save { font: 16px/1.5 var(--sans); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 #hosted-field .hf-first-save span { margin-left: 8px; font: 13px/1.6 var(--mono); }
 #hosted-field .hf-transfer { border-top: 1px solid var(--line); }
-#hosted-field summary { font-size: 14px; padding-block: 9px; cursor: pointer; }
+#hosted-field .hf-transfer summary { font-size: 14px; padding-block: 9px; cursor: pointer; }
 #hosted-field p code { white-space: nowrap; }
 #hosted-field textarea { display: block; margin-top: 6px; resize: vertical; line-height: 1.5; padding-inline: 12px; }
 #hosted-field .hf-import pre { margin-bottom: 6px; }

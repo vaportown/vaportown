@@ -11,10 +11,12 @@ The manager said the mission was done. Why did Vapor wait? [Open the sample boar
 ## Read the evidence {#evidence}
 
 1. Read the **decision**. The manager needs to read the last worker result before the mission ends.
-2. Set **Kind** to **Notes**. On a phone, open **Filters** first. A worker reported a failed release check after the manager said “done.” Open [the test](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L582-L622).
+2. Choose **Notes** under **Kind**. Open the note to see its source. A worker reported a failed release check after the manager said “done.” Open [the test](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L582-L622).
 3. Change one condition. An [idle worker with nothing due](https://github.com/vaportown/vapor/blob/v0.8.13/crates/vapor-core/src/missions/stop_tests.rs#L245-L264) can stay open. Waiting for every worker to close would be a different rule.
 
-**Reset filters** brings back the whole board. A record download gives you that entry alone. **Download board** includes every saved record, even during a search.
+Type a few letters in **File** or **Topic** to narrow the choices. Try `msstp` for `mission.stop`. Use the arrow keys to move and Enter to choose. Escape cancels. **Reset filters** brings back the whole board.
+
+Use the up and down arrows to scan records. Press Enter to see the full text, file path, source, and time in UTC. Escape closes the record.
 
 ## Read the board {#find}
 
@@ -115,7 +117,9 @@ On the other computer, sign in with the same email. Search by topic, file, or wo
 
 ### Restore a copy locally
 
-Install the standalone command, download the board, and [download the Python helper](/field-transfer.py). Save both downloads in a private folder. From the receiving project, use the paths to your downloads. Preview the restore before adding `--apply`.
+Choose a saved board in [Hosted Field](/account). Under **Transfer or export**, choose **Download board**. The JSON file contains the entire saved board, even during a search.
+
+Install the standalone command and [download the Python helper](/field-transfer.py). Keep both downloads in a private folder. From the receiving project, use the paths to your downloads. Preview the restore before adding `--apply`.
 
 ```sh
 python3 ~/Downloads/field-transfer.py restore ~/Downloads/board.json

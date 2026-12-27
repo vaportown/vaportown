@@ -7,7 +7,8 @@ import {
 } from "@vaportown/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { BoardTitle, count, date, Download, Reader, RecordText } from "./FieldReader";
+import { BoardTitle, count, Reader, RecordText } from "./FieldReader";
+import "@vaportown/ui/search-select.css";
 import "./FieldReader.css";
 import "./HostedField.css";
 
@@ -87,11 +88,24 @@ function FirstSave() {
   );
 }
 
-function TransferHelp({ saved }: { saved: boolean }) {
+function downloadBoard(board: HostedBoard) {
+  const json = new Blob([JSON.stringify({ entries: board.entries, more: false })], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(json);
+  link.download = "board.json";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function TransferHelp({ saved, board }: { saved: boolean; board?: HostedBoard | undefined }) {
   return (
     <details className="hf-transfer">
-      <summary>{saved ? "Transfer records between computers" : "Include notes or more pages"}</summary>
+      <summary>{saved ? "Transfer or export" : "Include notes or more pages"}</summary>
       <div className="hf-stack">
+        {saved && (board ? <>
+          <p>Save all {count(board.entries.length, "record")} from “{board.name}” as JSON for a backup or another computer.</p>
+          <button type="button" className="plain" onClick={() => downloadBoard(board)}>Download board</button>
+        </> : <p>Choose a board to download it.</p>)}
         <p>To preview notes, copy the output of this command.</p>
         <Command>vapor-field --kind note --json</Command>
         <p>For more pages, add <code>--page 2</code> and increase the number for each page.
@@ -101,7 +115,7 @@ function TransferHelp({ saved }: { saved: boolean }) {
         <Command>python3 field-transfer.py export board.json</Command>
         <p>Keep the file private and out of Git. You can preview up to {FIELD_LIMITS.entries} records per board.</p>
         {saved && <>
-          <p>To preview a downloaded board or record, use its path in place of <code>board.json</code>.</p>
+          <p>To preview a downloaded board, use its path in place of <code>board.json</code>.</p>
           <Command>python3 field-transfer.py restore board.json</Command>
           <p>Review the preview before adding <code>--apply</code>. Field writes new records as <code>local:imported</code> with new dates and skips matches. It won’t replace a conflicting decision.</p>
         </>}
@@ -180,7 +194,7 @@ function Review({ draft, boards, cancel, save, busy, active }: {
         <li key={index}>
           <label className="hf-pick">
             <input type="checkbox" checked={chosen.has(index)} onChange={() => toggle(index)} />
-            <span><RecordText entry={entry} preview /></span>
+            <span><RecordText entry={entry} /></span>
           </label>
         </li>
       ))}
@@ -235,8 +249,8 @@ export function HostedField(props: FieldProps) {
 // spec[ref vapor-pro.hosted.required+2]
 function Boards({ userId, active }: FieldProps) {
   const [boards, setBoards] = useState<readonly HostedBoard[]>([]);
-  const [scope, choose] = useState("");
-  const current = boards.length === 1 ? boards[0] : boards.find(board => board.id === scope);
+  const [scope, choose] = useState<{ id: string; anchor?: string }>({ id: "" });
+  const current = boards.length === 1 ? boards[0] : boards.find(board => board.id === scope.id);
   const [source, setSource] = useState<ImportSource>();
   const [draft, preview] = useState<Preview>();
   const [deleting, confirm] = useState<HostedBoard>();
@@ -267,7 +281,7 @@ function Boards({ userId, active }: FieldProps) {
         setAccess("ready");
       } else {
         setBoards(previous => [...result, ...previous.filter(board => board.id !== change.id)]);
-        choose(result[0]?.id ?? "");
+        choose({ id: result[0]?.id ?? "" });
         setOutcome(result[0]?.version ?? "deleted");
         confirm(undefined);
         preview(undefined);
@@ -408,22 +422,19 @@ function Boards({ userId, active }: FieldProps) {
         ) : (
           <>
             {empty && <p>You haven’t saved any boards.</p>}
-            {boards.length > 1 && <label>Board
-              <select value={current?.id ?? ""} onChange={event => { choose(event.target.value); setOutcome(undefined); fail(""); }}>
-                <option value="">All boards ({boards.length})</option>
-                {boards.map(board => <option key={board.id} value={board.id}>{board.name} · {date.format(board.updatedAtMs)} UTC</option>)}
-              </select>
-            </label>}
-            {current && <BoardTitle current={current} />}
-            {!empty && <Reader boards={boards} current={current} choose={choose} key={current?.id ?? ""} />}
+            {!empty && <>
+              <BoardTitle boards={boards} current={current} disabled={access !== "ready"}
+                choose={id => { choose({ id }); setOutcome(undefined); fail(""); }} />
+              <Reader boards={boards} current={current} disabled={access !== "ready"} key={current?.id ?? ""}
+                anchor={scope.anchor} choose={(id, anchor) => choose({ id, anchor })} />
+            </>}
             {active && full && <p>You have {FIELD_LIMITS.boards} boards. Choose a board to update or delete it.</p>}
             <div className="buttons hf-tools">
               {active && !full && <button type="button" className="plain" disabled={waiting} onClick={() => start()}>New board…</button>}
               {active && current && <button type="button" disabled={waiting} className="plain" onClick={() => start(current)}>Update board…</button>}
-              {current && <Download entries={current.entries} />}
               {current && <button type="button" className="hf-link" disabled={waiting} onClick={() => { confirm(current); setOutcome(undefined); fail(""); }}>Delete board…</button>}
             </div>
-            {!empty && <TransferHelp saved />}
+            {!empty && <TransferHelp saved board={current} />}
           </>
         )}
         {(draft || !importing) && error && <p role="alert">{error}</p>}

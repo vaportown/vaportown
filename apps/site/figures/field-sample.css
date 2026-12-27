@@ -4,15 +4,9 @@
 #field-sample figcaption { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 12px 18px; font: 700 14px/1.5 var(--mono); }
 #field-sample figcaption::before { content: ''; width: 10px; height: 10px; border-radius: 2px; background: var(--mark); transform: rotate(45deg); }
 #field-sample figcaption span { font-weight: 400; margin-left: auto; color: var(--soft); }
-#field-sample > div { padding: 14px 18px 18px; }
-#field-sample :is(button, input) { border-radius: 8px; margin: 0; }
-#field-sample button { cursor: pointer; justify-self: start; }
-#field-sample .plain { font: 700 14px/1.2 var(--mono); color: var(--ink); background: var(--field); border: 1px solid var(--line); padding: 8px 12px; }
-#field-sample button:enabled:hover { background: var(--soft); color: var(--paper); }
-#field-sample label { font-weight: 700; font-size: 14px; }
-#field-sample input { width: 100%; margin-top: 4px; padding: 9px 12px; font: 16px/1.5 var(--mono); color: var(--ink); background: var(--field); border: 1px solid light-dark(#7d7971, #827e75); }
-#field-sample :is(.hf-list, .hf-stack > p) { height: clamp(330px, 43dvh, 430px); }
-#field-sample .hf-static ul { margin: 16px 0; }
+#field-sample > div { padding: 14px 16px 16px; gap: 6px; }
+#field-sample button { cursor: pointer; }
+#field-sample :is(.hf-list, .hf-empty) { height: clamp(330px, 49dvh, 460px); }
 #field-sample .hf-static a, .manual li > a[href*="/releases/download/"] { display: inline-block; min-height: 32px; padding-block: 4px; }
 @container (min-width: 931px) {
   #field-sample { grid-column: 2; grid-row: 1 / 3; }
