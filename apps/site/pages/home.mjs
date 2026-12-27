@@ -70,6 +70,7 @@ const limits = `<section class="limits" aria-labelledby="limit-heading">
 <h2 id="limit-heading">${limitHeading}</h2>
 <p>${fallback} <a href="/docs#limits">How switching works</a></p>
 <div class="outcomes">${capacity.map(([heading, text], i) => `<div class="outcome"><h3><span>${i + 1}.</span> ${heading}</h3><p>${text}</p></div>`).join('')}</div>
+<p>Active <a href="/docs#monitors">session monitors</a> stay attached to the same session across switches.</p>
 </section>`;
 
 // [shepherd.disk]
@@ -275,6 +276,8 @@ ${setup.join(' ')}
 ${fallback}
 
 ${capacity.map(([name, text], i) => `${i + 1}. **${name}**. ${text}`).join('\n')}
+
+Active [session monitors](/docs#monitors) stay attached to the same session across switches.
 
 [How switching works](/docs#limits)
 

@@ -206,6 +206,19 @@ vapor land --no-merge
 
 Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or an Enterprise host, [choose the pull request by its full URL](https://github.com/vaportown/vapor/blob/v0.8.7/docs/landing.md).
 
+### Watch a schedule or GitHub run {#monitors}
+
+Client-side timers and background loops stop when a session switches to another login or client at a usage limit. In [Vapor 0.8.13 or later](https://github.com/vaportown/vapor/releases/tag/v0.8.13), `vapor monitor` stores the watch in `vapord` against your `VAPOR_SESSION_ID` and wakes whichever harness runs the session next.
+
+```sh
+vapor monitor add --github-run owner/repo#123456 "Report any failed job."
+vapor monitor add --every 10m --max-checks 24 --key release-review "Check release status."
+```
+
+`--github-run` accepts a full HTTPS URL (including GitHub Enterprise) or `owner/repo#id` and polls `gh api` every minute by default (`30s` minimum) without calling a model while waiting. Use `--in 15m` for a one-shot wake, `--until` to cap lifetime (default `24h`, maximum `7d`), and `vapor monitor ls`, `show`, `done`, or `rm` to inspect, finish, or cancel a watch. Starting a fresh conversation with `/new` or `/clear` cancels active monitors from the earlier conversation.
+
+Use `vapor land --no-merge` for pull request checks, [missions](#missions) for work that outlives the session, and `gh run watch` or cloud schedules when you need a bare shell exit code or checks while your laptop sleeps. See the [comparison of CI and schedule watches](/blog/watch-ci-and-schedules-across-usage-limits) and the [monitors manual](https://github.com/vaportown/vapor/blob/main/docs/monitors.md).
+
 ### Change the session layout {#session-layout}
 
 In a source build, press Ctrl+O to [compare a check count with a model name](/docs/session-layout#width) on the same row. The `vapor layout` command lets an agent compare sample rows. Changing a row leaves the pull request alone.
@@ -374,7 +387,7 @@ In that session, Vapor also doesn’t tell the agent to finish work that it left
 
 ### At a usage limit {#limits}
 
-With one login, your session can wait in its pane until usage resets. If you have another login with room and [switching](#automatic) is on, Claude Code and Codex can reopen the conversation there. If reopening fails or the client changes, a new conversation gets your request, recent messages, and the end of the old screen. If you type during a switch, Vapor cancels it and leaves your text where it is.
+With one login, your session can wait in its pane until usage resets. If you have another login with room and [switching](#automatic) is on, Claude Code and Codex can reopen the conversation there. If reopening fails or the client changes, a new conversation gets your request, recent messages, and the end of the old screen. If you type during a switch, Vapor cancels it and leaves your text where it is. Active [session monitors](#monitors) stay attached to the same session across switches.
 
 A session in plan mode or a read-only sandbox stays there on every login and client, and its requests wait for you.
 
@@ -536,6 +549,6 @@ An agent in a Vapor session can print the command reference for the installed ve
 vapor guide
 ```
 
-Use `vapor dispatch` to start a session in another Rex pane. To contact a running session on the same computer, find it with `vapor sessions`, then use `vapor msg` to [send a message or ask for a reply](https://github.com/vaportown/vapor/blob/v0.8.7/docs/session-messaging-and-pr-shepherd.md). To follow a push, [watch GitHub checks](#checks).
+Use `vapor dispatch` to start a session in another Rex pane. To contact a running session on the same computer, find it with `vapor sessions`, then use `vapor msg` to [send a message or ask for a reply](https://github.com/vaportown/vapor/blob/v0.8.7/docs/session-messaging-and-pr-shepherd.md). To follow a push, [watch GitHub checks](#checks). To keep a workflow run or recurring check alive across switches, register a [session monitor](#monitors).
 
 Read [this guide in Markdown](/docs.md). For a read-only comparison of sample rows in the source build, use the [session layout guide in Markdown](https://vapor.town/docs/session-layout.md).
