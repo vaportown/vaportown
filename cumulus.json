@@ -2729,6 +2729,44 @@
       ],
       "maxAgeDays": 90
     },
+      "site.field-replay": {
+        "statement": "A source build of Vapor Field lists the exact cases for mission.worker.wait. A mission can require those cases on its current clean commit. Replays by a session or standalone writer cannot fulfill the requirement.",
+        "review": "Inspect the upload example on the Field page. Use the linked source build with a temporary home and daemon. Check the named cases, the control, a stale revision, and an interrupted run. Confirm that a replay from outside a session counts. Verify the command examples and links on the home page, Field, and Docs.",
+        "sources": [
+          {
+            "path": "tests/site.test.mjs",
+            "range": {
+              "start": "assert.ok(md.includes(SITE + '/docs#mission-checks'));",
+              "end": "assert.match(page, /href=\"\\/docs#mission-checks\"/);"
+            }
+          },
+          {
+            "path": "tests/site.test.mjs",
+            "range": {
+              "start": "test('the mission example leads to the source build and the unread result check', () => {",
+              "end": "assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));"
+            }
+          }
+        ],
+        "mentions": [
+          "require a Vapor Field check",
+          "One test catches the duplicate",
+          "A standalone replay shows what ran",
+          "A test command can succeed after running zero tests",
+          "The control matters because an idle worker",
+          "Give `--require-checks`",
+          "leaves it in the brief",
+          "A new commit makes the earlier pass stale",
+          "mission.worker.wait"
+        ],
+        "terms": [
+          "--require-checks",
+          "vapor-field checks",
+          "vapor field checks",
+          "mission.worker.wait"
+        ],
+        "maxAgeDays": 60
+      },
     "site.field-history": {
       "statement": "The Field example reads one current decision per topic, shows an older decision before the cutoff, and preserves both versions in history. A note cannot replace the decision. Two local agents cannot reserve the same project path at once.",
       "review": "Run both agents’ commands in an empty project with the standalone Field download and the matching Vapor release. Repeat one reservation under a different topic in a linked worktree. Try a stale replacement. Compare the current, before, and history results with the rendered page and Markdown. Check the version and availability of the commands. Compare the four archive links and checksum list in HTML and Markdown with the published release. Check the Homebrew formula against that release. Ask the retry question after the correction and check which decision it suggests.",

@@ -248,6 +248,26 @@ An agent in a session outside the mission can propose a new title, brief, schedu
 
 By default, a mission keeps going until you stop it. To finish when the brief is met, add `--until-done` when creating the mission. With that option, you can cap the number of checks with `--max-checks` or set a time bound with `--until`. At either bound, Vapor pauses and asks whether to extend the mission or end it as failed. If you leave the question unanswered, it ends as failed.
 
+### Require a test before a mission finishes {#mission-checks}
+
+A test command can succeed after running zero tests. With [Vapor Field](/field#replay), you choose the cases a mission has to pass. This example uses a [source build](https://github.com/vaportown/vapor#build-from-source) of the CLI and daemon. The 0.8.10 download lacks these commands.
+
+From the root of the Vapor repository, inspect the rule that keeps a mission open while a worker has an unread result.
+
+```sh
+vapor field checks mission.worker.wait
+```
+
+Read the failure example, the control, and the two test names. The control matters because an idle worker with nothing left to report should let the mission finish. Review the test code before running the replay command Field prints.
+
+To [require these cases on a mission](https://github.com/vaportown/vapor/blob/main/docs/missions.md#require-a-passing-test-before-a-mission-finishes), open a terminal outside an agent session. Run `vapor mission create` in the repository with no uncommitted changes. Give `--require-checks` the ID `mission.worker.wait`. Typing the flag into a prompt with `@mission` leaves it in the brief.
+
+Replay in that terminal on the commit you want to accept. A new commit makes the earlier pass stale. If a replay stops halfway through, the mission waits for a complete run.
+
+```sh
+vapor field checks mission.worker.wait --history
+```
+
 ### Set a mission limit {#mission-limit}
 
 A mission starts without a fuel limit. You can give it one in its chat. For example, ask it to stay within 500 [fuel](/trail#fuel) over seven days. That measures $5 of work at reference API prices. At the limit, workers finish their turn. New work waits until enough usage leaves the seven-day window or you raise the limit. Only you can raise it.

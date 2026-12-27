@@ -138,6 +138,11 @@ test('the Field example distinguishes a correction from a note, including in Mar
     assert.match(rendered, /#2 and #1/);
   }
   assert.ok(md.includes(SITE + '/field#install'));
+  assert.ok(md.includes(SITE + '/docs#mission-checks'));
+  assert.ok(md.includes('vapor-field checks mission.worker.wait'));
+  assert.match(page, /id="replay"/);
+  assert.match(page, /field-lab#compare-two-upload-attempts/);
+  assert.match(page, /href="\/docs#mission-checks"/);
   assert.ok(md.includes(SITE + '/docs/git-worktrees-for-coding-agents'));
 });
 
@@ -225,6 +230,28 @@ test('every page is complete without JavaScript', () => {
     for (const [, , inside] of body(made).matchAll(/<(\w+)\b[^>]*\shidden(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/g)) assert.equal(text(inside).trim(), '', `${path} hides text until a script runs`);
   }
   assert.match(css, /@media\s*\(scripting:\s*none\)\s*\{\s*\[data-copy\]\s*\{\s*display:\s*none;?\s*\}\s*\}/);
+});
+
+test('the mission example leads to the source build and the unread result check', () => {
+  const mission = steps.find(step => attr(step, 'id') === 'mission');
+  assert.match(contents(mission), /With a source build, you can require a Vapor Field check/);
+  assert.match(home, /href="\/docs#mission-checks">require a Vapor Field check/);
+  const docs = html.get('/docs');
+  assert.match(docs, /id="mission-checks"/);
+  assert.match(docs, /href="\/field#replay"/);
+  assert.match(text(docs), /0\.8\.10 download lacks these commands/);
+  const field = html.get('/field');
+  assert.match(field, /href="https:\/\/github\.com\/vaportown\/vapor\/blob\/main\/docs\/field\.md#use-field-on-its-own">source build/);
+  assert.match(text(field), /0\.8\.10 download lacks these commands/);
+  assert.match(text(docs), /outside an agent session/);
+  assert.match(text(docs), /Run vapor mission create in the repository/);
+  assert.match(text(docs), /Give --require-checks the ID mission\.worker\.wait/);
+  // Keep the flag and ID on separate runs so the browser can wrap at 320 px.
+  assert.doesNotMatch(docs, /<code>--require-checks mission\.worker\.wait<\/code>/);
+  assert.match(text(docs), /@mission leaves it in the brief/);
+  const commands = elements(parse(docs), 'code').map(node => contents(node).trim());
+  assert.ok(commands.includes('vapor field checks mission.worker.wait'));
+  assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));
 });
 
 test('both homepage buttons copy one guided command and keep upgrade choices in Docs', async () => {

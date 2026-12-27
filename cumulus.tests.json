@@ -2869,6 +2869,33 @@
       "after": "For a melody you recorded on its own",
       "expect": []
     },
+      "site.field-replay-selection": {
+        "path": "tests/site.test.mjs",
+        "before": "assert.ok(commands.includes('vapor field checks mission.worker.wait --history'));",
+        "after": "assert.ok(commands.includes('vapor field checks --history'));",
+        "expect": [
+          "site.field-replay"
+        ],
+        "expectBroken": [
+          "site.field-replay"
+        ]
+      },
+      "site.field-replay-terminal": {
+        "path": "apps/site/pages/field.md",
+        "before": "A standalone replay shows what ran",
+        "after": "A standalone replay also completes a mission",
+        "expect": [
+          "site.field-replay"
+        ],
+        "kind": "document"
+      },
+      "site.field-replay-control": {
+        "path": "apps/site/pages/field.md",
+        "before": "Open the same project in two terminals",
+        "after": "Use both terminals in the same project",
+        "expect": [],
+        "kind": "document"
+      },
     "site.field-before": {
       "path": "apps/site/pages/field.md",
       "before": "At 10:32 UTC on December 26, 2026, Field returns #2 and #1",

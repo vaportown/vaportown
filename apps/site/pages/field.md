@@ -102,6 +102,18 @@ Finish the work when you’re done. This frees the file for Ben and keeps the de
 vapor-field --as ada done 2
 ```
 
+## Replay the upload fix {#replay}
+
+What if the first upload finishes while Ada waits for the lock? Retrying would send a second copy. The [upload example](https://github.com/vaportown/vapor/tree/main/scripts/field-lab#compare-two-upload-attempts) runs the same tests on two commits. One test catches the duplicate. The other makes sure a missing upload gets one retry.
+
+The 0.8.10 download lacks these commands. In a [source build](https://github.com/vaportown/vapor/blob/main/docs/field.md#use-field-on-its-own), look up a project check from the root of the Vapor repository.
+
+```sh
+vapor-field checks mission.worker.wait
+```
+
+This check covers the worker results a mission must read before it finishes. Review the example, the control, and the [test command](https://github.com/vaportown/vapor/blob/main/docs/field.md#replay-a-project-check). A standalone replay shows what ran. To [require a pass on a mission](/docs#mission-checks), replay with `vapor field` from your own terminal outside an agent session.
+
 ## Find a session in Vapor {#vapor}
 
 [Install Vapor](/docs#install) or [update it](/docs#update) to 0.8.10 or later. Use the same release for the CLI and the service. In a [Vapor session](/docs#sessions), leave out `--as`. Vapor records the session ID.

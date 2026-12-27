@@ -172,6 +172,14 @@
     "music/index.html",
     "music/docs/index.html"
   ],
+    "site.field-replay": [
+      "index.html",
+      "field.html",
+      "field.md",
+      "docs.html",
+      "docs.md",
+      "llms-full.txt"
+    ],
   "site.field-history": [
     "field.html",
     "field.md",

@@ -191,6 +191,12 @@
     "evidence": "Verified Vapor 0.8.10 (91b38bed7) standalone vapor-field archives for all four targets, SHA256SUMS, and GitHub build provenance attestations. Replayed all field.md and worktrees.md commands in an empty project and linked worktrees with released vapor-field 0.8.10 and vapor 0.8.10: checked --version (vapor-field 0.8.10), reservation conflict under a different topic, stale --replaces failure, current/before/history results, and vapor-field ask returning #4 (Wait for the lock before retrying.). Verified all four archive links and SHA256SUMS return HTTP 200 and match HTML and Markdown, confirmed vaportown/homebrew-tap#126 (4f8aafa) installs and tests vaportown/tap/vapor-field 0.8.10, and passed site tests, built-site tests, and browser walks at 320, 390, and 1280 px with scripts on and off.",
     "fingerprint": "6aa223453f697c7c229d1a0f35f36544da653c213fe06376af9149e9801019b0"
   },
+  "site.field-replay": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "The Field source build selected both worker tests. In a temporary home the upload failed, passed after the repair, and needed a new replay after an interruption. A private daemon kept the standalone pass advisory, accepted a terminal replay, and required another run after a decision change. Verified the links between the Missions tour, Docs, Field, and merged Vapor main at 25f34f802 (including docs/field.md#use-field-on-its-own for building standalone vapor-field), and read the same examples in the generated Markdown. Vapor 0.8.10 at 91b38bed7 includes Field and ask but predates checks and replay.",
+    "fingerprint": "2a6528a1ba142db68cd35c45b93826d8cd250934404a8c1139218fe675969e75"
+  },
   "site.trail-coverage": {
     "assessment": "supported",
     "date": "2026-12-26",
