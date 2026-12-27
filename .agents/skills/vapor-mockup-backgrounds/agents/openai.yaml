@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vapor mockup backgrounds"
+  short_description: "Generate and test engraved art for Vapor windows"
+  default_prompt: "Use $vapor-mockup-backgrounds to make an engraved background in Codex and check it behind the vapor.town mockups in both themes."
