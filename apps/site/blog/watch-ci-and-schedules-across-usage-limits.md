@@ -6,7 +6,7 @@ Compare gh run watch, Claude Code /loop, the Monitor tool, cloud schedules, Chat
 
 Suppose a coding agent starts a 20-minute CI workflow or waits on an external review. You want the session to wake up when the work finishes without spending model tokens on empty polls or losing the watch at a usage limit.
 
-To keep a watch alive across logins or clients, move the clock out of the coding client into a local daemon. [Vapor](/) runs Claude Code, Codex, Antigravity, and OpenCode inside [Rex](https://www.superlogical.com/rex), and in [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), its local service (`vapord`) tracks each watch by `VAPOR_SESSION_ID` and wakes whichever client runs the session next.
+To keep a watch alive across logins or clients, move the clock out of the coding client into a local daemon. [Vapor](/) runs Claude Code, Codex, Antigravity, and OpenCode inside [Rex](https://www.superlogical.com/rex). In [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), its local service (`vapord`) tracks each watch by `VAPOR_SESSION_ID` and wakes whichever client runs the session next.
 
 Before adding another daemon, check what the tools you already have can and cannot do.
 
@@ -20,7 +20,7 @@ Vendor details below come from official documentation checked on December 27, 20
 | --- | --- | --- |
 | [`gh run watch`](https://cli.github.com/manual/gh_run_watch) | None (3s poll) | No |
 | [Claude Code `/loop`](https://code.claude.com/docs/en/scheduled-tasks) | One turn per tick | No (same login on `--resume`) |
-| [Claude Code `Monitor`](https://code.claude.com/docs/en/tools-reference#monitor-tool) | Only on output | No |
+| [Claude Code `Monitor`](https://code.claude.com/docs/en/tools-reference#monitor-tool) | On output or deadline | No |
 | [Claude `/schedule`](https://code.claude.com/docs/en/routines) | Per cloud trigger | Cloud only |
 | [ChatGPT schedules](https://developers.openai.com/codex/app/automations) | Per scheduled run | No (one app login) |
 | `cron` + [`codex exec`](https://developers.openai.com/codex/noninteractive) | Per scheduled run | No (fresh or resumed CLI run) |
@@ -44,7 +44,7 @@ In-session watches break in two ways.
 
 First, prompt-based loops spend usage when nothing has changed. Running `/loop 5m` sends your session context back to the model every five minutes while a build sits queued. Claude Code’s [schedule reference](https://code.claude.com/docs/en/scheduled-tasks) runs `*/5 * * * *` every 4 minutes 45 seconds to stay inside the five-minute prompt cache. Every tick still produces a model turn.
 
-Second, background watches and client timers do not cross a handoff. Running `gh run watch` in a separate terminal survives a switch, but it prints to that shell instead of waking the replacement agent. Running `gh run watch` or Claude Code’s `Monitor` tool inside a session avoids idle calls while waiting, yet `Monitor` has a five-minute default deadline (30-minute maximum, or 10 minutes in single-prompt `-p` runs). Even within the same login, Claude Code’s [limitations section](https://code.claude.com/docs/en/scheduled-tasks#limitations) notes that `claude --resume` and `claude --continue` restore eligible scheduled runs but do not restart background Bash commands or `Monitor` watches. If you move to a second `CLAUDE_CONFIG_DIR` or continue in Codex, an in-session watch stops with the old process.
+Second, background watches and client timers do not cross a handoff. Running `gh run watch` in a separate terminal survives a switch, but it prints to that shell instead of waking the replacement agent. Running `gh run watch` or Claude Code’s `Monitor` tool inside a session avoids idle calls while waiting. However, the Monitor tool stops at a five-minute default deadline, with a 30-minute maximum or 10 minutes in single-prompt `-p` runs. Claude Code’s [limitations section](https://code.claude.com/docs/en/scheduled-tasks#limitations) notes that `claude --resume` and `claude --continue` restore eligible scheduled runs within the same login. They do not restart background Bash commands or `Monitor` watches. If you move to a second `CLAUDE_CONFIG_DIR` or continue in Codex, an in-session watch stops with the old process.
 
 ## When built-in tools are enough {#when-built-in-tools-fit}
 
@@ -65,7 +65,7 @@ In [Vapor 0.8.13](https://github.com/vaportown/vapor/releases/tag/v0.8.13), `vap
 
 ### Watch a GitHub Actions run with zero idle tokens
 
-Inside a live Vapor session with `vapord` running and `gh` signed in, pass a workflow run’s full HTTPS URL (including GitHub Enterprise) or `owner/repo#id`. Add an optional next-step prompt:
+Start inside a live Vapor session with `vapord` running and `gh` signed in. Pass a workflow run’s full HTTPS URL (including GitHub Enterprise) or `owner/repo#id`, plus an optional next-step prompt:
 
 ```sh
 vapor monitor add --github-run vaportown/vapor#52040951746 \
@@ -80,7 +80,7 @@ Vapor prints the monitor ID and polling interval:
 Watching Release build (mon-6b3074a8-93f687a1, polling every 1m, session vapor-73609-1798309313).
 ```
 
-`vapord` polls `gh api repos/vaportown/vapor/actions/runs/52040951746` every minute by default (30-second minimum with `--every`). The agent stays idle and uses zero tokens while the build runs. Poll errors back off exponentially up to 5 minutes, or the configured interval if longer. Run `vapor monitor show <id>` to inspect the latest error. When GitHub reports `status: "completed"`, `vapord` queues one `Vapor:` wake prompt with the conclusion and your next step.
+`vapord` polls `gh api repos/vaportown/vapor/actions/runs/52040951746` every minute by default. Pass `--every` to adjust the cadence down to 30 seconds. The agent stays idle and uses zero tokens while the build runs. Poll errors back off exponentially up to 5 minutes, or the configured interval if longer. Run `vapor monitor show <id>` to inspect the latest error. When GitHub reports a completed run, `vapord` queues one `Vapor:` wake prompt with the conclusion and your next step.
 
 ### Schedule a recurring check for external pages
 
@@ -108,7 +108,7 @@ Three everyday cases change what happens next:
 
 - **Local machine required.** `vapord` runs on your computer. Use cloud schedules or GitHub Actions if the watch must run after you close your laptop.
 - **No arbitrary shell commands in `vapord`.** The daemon runs only `gh api` against a validated GitHub host, repository, and run ID with a 20-second timeout per poll. Arbitrary local watchers belong in a script or inside the session.
-- **Intervals and caps.** Intervals run from 30 seconds to 7 days, or strictly under 7 days for recurring timers with more than one check. Recurring timers allow 1 to 200 checks (default 24) and up to 16 active monitors per session. Default lifetime is 24 hours, rising to the interval plus 1 hour for single-check timers or twice the interval for recurring timers and GitHub runs, capped at 7 days.
-- **When another Vapor command fits better.** Use [`vapor land --no-merge`](/docs#checks) to watch required pull request checks and commit updates without requesting a merge (add `--merge` only after review). Start a [mission](/docs#missions) for ongoing work that outlives the original session.
+- **Intervals and caps.** Intervals run from 30 seconds to 7 days, or strictly under 7 days for recurring timers with more than one check. Recurring timers allow 1 to 200 checks (default 24) and up to 16 active monitors per session. Default lifetime is 24 hours and caps at 7 days. Longer intervals raise that default to the interval plus 1 hour for single-check timers, or twice the interval for recurring timers and GitHub runs.
+- **When another Vapor command fits better.** Use [`vapor land --no-merge`](/docs#checks) to watch required pull request checks and commit updates without requesting a merge. Upgrade to a merge only after review with a separate `vapor land --merge <url>` call. Start a [mission](/docs#missions) for ongoing work that outlives the original session.
 
 See the [session monitors reference](/docs#monitors) for every subcommand. If a session stopped at a limit before you set a watch, see how to [resume a Claude Code session after a usage limit](/blog/rex-and-the-layer-above-the-harness).

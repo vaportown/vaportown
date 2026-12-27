@@ -3183,8 +3183,8 @@
     },
     "site.monitors-docs-poll": {
       "path": "apps/site/pages/docs.md",
-      "before": "`vapord` polls `gh api` every minute by default (30-second minimum with `--every`)",
-      "after": "`vapord` polls `gh api` every five minutes by default (60-second minimum with `--every`)",
+      "before": "`vapord` polls GitHub through `gh api` every minute by default",
+      "after": "`vapord` polls GitHub through `gh api` every five minutes by default",
       "expect": [
         "site.session-monitors"
       ],

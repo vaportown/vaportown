@@ -2989,16 +2989,16 @@
       ],
       "mentions": [
         "keep watching schedules and GitHub runs across switches",
-        "stores each watch in `vapord` under your `VAPOR_SESSION_ID`",
-        "stores each watch in vapord under your VAPOR_SESSION_ID",
-        "polls `gh api` every minute by default (30-second minimum",
-        "polls gh api every minute by default (30-second minimum",
+        "stores each watch in the local service under `VAPOR_SESSION_ID`",
+        "stores each watch in the local service under VAPOR_SESSION_ID",
+        "polls GitHub through `gh api` every minute by default",
+        "polls GitHub through gh api every minute by default",
         "polls `gh api repos/vaportown/vapor/actions/runs/52040951746` every minute by default",
         "polls gh api repos/vaportown/vapor/actions/runs/52040951746 every minute by default",
         "tracks each watch by `VAPOR_SESSION_ID`",
         "tracks each watch by VAPOR_SESSION_ID",
-        "Lifetime defaults to 24 hours, rising to the interval plus 1 hour",
-        "Default lifetime is 24 hours, rising to the interval plus 1 hour",
+        "Lifetime defaults to 24 hours and caps at 7 days",
+        "Default lifetime is 24 hours and caps at 7 days",
         "waits 120 seconds for the wrapper to reconnect before closing the monitor"
       ],
       "terms": [

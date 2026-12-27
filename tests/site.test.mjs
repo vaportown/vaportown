@@ -664,7 +664,7 @@ test('session monitors stay linked across home, docs, and the comparison essay w
 
   for (const copy of [text(docs), docsMd, text(essay), essayMd, all]) {
     assert.ok(copy.includes('VAPOR_SESSION_ID'));
-    assert.ok(copy.includes('30-second minimum'));
+    assert.ok(copy.includes('down to 30 seconds'));
     assert.ok(copy.includes('24 hours'));
   }
   assert.match(essayMd, /120 seconds/);

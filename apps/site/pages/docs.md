@@ -210,19 +210,26 @@ Vapor follows GitHub and GitHub Enterprise pull requests. For another branch or 
 
 Client-side timers and background loops stop when a session switches to another login or client at a usage limit. Requires the Vapor 0.8.13 CLI and daemon (update after installing the 0.8.10 Mac download), a live Vapor session, and a signed-in GitHub CLI (`gh`) for workflow runs.
 
-`vapor monitor` stores each watch in `vapord` under your `VAPOR_SESSION_ID` and wakes whichever login or client runs the session next. Replace `vaportown/vapor#52040951746` with your repository and run ID, or pass a full GitHub or GitHub Enterprise run URL.
+`vapor monitor` stores each watch in the local service under `VAPOR_SESSION_ID` and wakes whichever login or client runs the session next. Replace `vaportown/vapor#52040951746` with your repository and run ID, or pass a full GitHub or GitHub Enterprise run URL.
 
 ```sh
 vapor monitor add --github-run vaportown/vapor#52040951746 "Report any failed job."
 ```
 
-`vapord` polls `gh api` every minute by default (30-second minimum with `--every`) and spends zero model tokens while waiting. For an external review page or delayed reminder, register a timer monitor instead:
+`vapord` polls GitHub through `gh api` every minute by default and spends zero model tokens while waiting. Pass `--every` for a shorter interval down to 30 seconds. For an external review page or delayed reminder, register a timer monitor instead:
 
 ```sh
 vapor monitor add --every 10m --max-checks 24 --key release-review "Check release status."
 ```
 
-Use `--in 15m` for a single wake and `--until` to cap lifetime. Lifetime defaults to 24 hours, rising to the interval plus 1 hour for single-check timers or twice the interval for recurring timers and GitHub runs, up to 7 days. Inspect, complete, or cancel watches with `vapor monitor ls`, `show <id>`, `done <id>`, and `rm <id>`. Starting a fresh conversation with `/new` or `/clear` cancels active monitors from the earlier conversation.
+Use `--in 15m` for a single wake and `--until` to cap lifetime. Lifetime defaults to 24 hours and caps at 7 days. Longer intervals raise that default to the interval plus 1 hour for single-check timers, or twice the interval for recurring timers and GitHub runs. Starting a fresh conversation with `/new` or `/clear` cancels active monitors from the earlier conversation.
+
+Manage watches from your session:
+
+- `vapor monitor ls` lists active watches.
+- `vapor monitor show <id>` prints status and poll errors.
+- `vapor monitor done <id>` marks a watch complete.
+- `vapor monitor rm <id>` cancels a watch early.
 
 Use `vapor land --no-merge` for pull request checks without requesting a merge, or start a [mission](#missions) for work that outlives the session. Use `gh run watch` for a shell exit code, or cloud schedules when your laptop sleeps. Read the [comparison of CI and schedule watches](/blog/watch-ci-and-schedules-across-usage-limits) or the [monitors manual](https://github.com/vaportown/vapor/blob/main/docs/monitors.md).
 
