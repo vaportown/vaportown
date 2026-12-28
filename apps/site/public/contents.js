@@ -64,13 +64,21 @@ let current;
 function mark() {
   scheduled = false;
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-  const line = Math.min(160, innerHeight / 3);
-  // Several short sections can share the same final scroll position.
-  // Follow the chosen anchor even when there was no scroll event.
-  const target = sections.findIndex(h => h.id === location.hash.slice(1) &&
-    h.getBoundingClientRect().top >= -1 && h.getBoundingClientRect().top < innerHeight);
-  const next = atEnd ? (links[target] ?? links.at(-1))
-    : links[sections.findLastIndex(h => h.getBoundingClientRect().top <= line)];
+  let next;
+  if (atEnd) {
+    // Several short sections can share the same final scroll position.
+    // Follow the chosen anchor even when there was no scroll event.
+    const id = location.hash.slice(1);
+    const target = sections.findIndex(h => {
+      if (h.id !== id) return false;
+      const top = h.getBoundingClientRect().top;
+      return top >= -1 && top < innerHeight;
+    });
+    next = links[target] ?? links.at(-1);
+  } else {
+    const line = Math.min(160, innerHeight / 3);
+    next = links[sections.findLastIndex(h => h.getBoundingClientRect().top <= line)];
+  }
   if (next === current) return;
   current?.removeAttribute('aria-current');
   current = next;
