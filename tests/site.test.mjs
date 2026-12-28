@@ -5,6 +5,7 @@ import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
 import sharp from 'sharp';
@@ -103,6 +104,52 @@ test('the blog illustration quotes a complete example from the featured essay', 
   const essay = parse(html.get(attr(feature, 'href')));
   const examples = elements(essay, 'pre').map(block => contents(elements(block, 'code')[0]));
   assert.ok(examples.includes(contents(sample)));
+});
+
+test('the guide index reads the anchor once at the bottom and follows hash changes there', async () => {
+  const links = ['one', 'two', 'three'].map(id => ({
+    hash: '#' + id,
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; },
+  }));
+  const headings = links.map(({ hash }, i) => ({
+    id: hash.slice(1), textContent: hash,
+    getBoundingClientRect: () => ({ top: [100, 600, 800][i] - env.scrollY }),
+  }));
+  let reads = 0, hash = '#two';
+  const index = { querySelectorAll: () => links, addEventListener() {}, replaceChildren() {}, clientHeight: 100, scrollHeight: 80 };
+  const input = { value: '', addEventListener() {}, parentElement: {} };
+  const events = {};
+  let frame;
+  const env = {
+    location: { get hash() { reads++; return hash; } },
+    innerHeight: 500, scrollY: 0,
+    window: { addEventListener(name, fn) { events[name] = fn; } },
+    requestAnimationFrame(fn) { frame = fn; },
+    document: {
+      documentElement: { scrollHeight: 1000 },
+      querySelector: selector => ({ '#sections': index, '.find-section input': input, '.contents .matches': {} })[selector],
+      querySelectorAll: () => headings,
+      getElementById: id => headings.find(h => h.id === id),
+      fonts: { ready: { then(fn) { fn(); } } },
+    },
+  };
+  runInNewContext(await file('contents.js'), env);
+  const check = (id, expected) => {
+    frame();
+    assert.deepEqual(links.filter(link => link['aria-current'] === 'location').map(link => link.hash), [id]);
+    assert.equal(reads, expected);
+  };
+  check('#one', 0);
+  env.scrollY = 500;
+  events.scroll();
+  check('#two', 1);
+  hash = '#one'; // The chosen heading is above the viewport.
+  events.hashchange();
+  check('#three', 2);
+  hash = '#missing';
+  events.hashchange();
+  check('#three', 3);
 });
 
 test('each related guide follows its example and setup comes first', () => {
