@@ -188,6 +188,7 @@ test('the guides lead to the corresponding experiments in HTML and downloadable 
     ['docs/git-worktrees-for-coding-agents', 'git-worktree-prune-agent-cleanup'],
     ['docs/vapor-browser', 'browser-profiles-for-coding-agents'],
     ['docs', 'github-merge-queue-after-a-push'],
+    ['docs', 'github-actions-rerun-attempts'],
     ['docs', 'git-worktree-prune-agent-cleanup'],
   ]) {
     const path = '/blog/' + slug;
@@ -381,14 +382,36 @@ test('every page has its own title and description, and one main heading', () =>
   }
 });
 
+function pageResources(made) {
+  const loads = [...made.matchAll(/<(?:script|img|iframe|video|audio|source)\b[^>]*\bsrc="([^"]+)"|url\(([^)]+)\)/g)].map((m) => m[1] ?? m[2]);
+  const markdown = [];
+  for (const link of elements(parse(made), 'link')) {
+    const rel = attr(link, 'rel');
+    if (rel === 'canonical') continue;
+    const alternate = rel === 'alternate' && attr(link, 'type') === 'text/markdown';
+    (alternate ? markdown : loads).push(attr(link, 'href'));
+  }
+  return { loads, markdown };
+}
+
+test('a Markdown alternate counts as a page and a preload of the same URL counts on the first visit', () => {
+  const alternate = '<link rel="alternate" type="text/markdown" href="/docs.md">';
+  const preload = '<link href="/docs.md" rel="preload" as="fetch">';
+  assert.deepEqual(pageResources(alternate), { loads: [], markdown: ['/docs.md'] });
+  assert.deepEqual(pageResources(alternate + preload), { loads: ['/docs.md'], markdown: ['/docs.md'] });
+});
+
 test('a first visit loads less than 200 kB, all of it from this site', async () => {
   const size = async (path) => (await stat(join(out, path))).size;
+  const checkSize = (path, bytes) => assert.ok(bytes < 200_000, `${path} weighs ${bytes} bytes`);
   const fonts = [...css.matchAll(/url\(([^)]+)\)/g)].map(([, url]) => url);
   assert.equal(fonts.length, 4);
   for (const [path, made] of html) {
-    const loads = [...made.matchAll(/<(?:script|img|iframe|video|audio|source)\b[^>]*\bsrc="([^"]+)"|<link\b(?![^>]*"canonical")[^>]*\bhref="([^"]+)"|url\(([^)]+)\)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+    const { loads, markdown } = pageResources(made);
     const all = [...new Set([...loads, ...fonts])];
-    assert.deepEqual(all.filter((to) => !/^\/(?!\/)/.test(to)), [], `${path} loads something from another host`);
+    assert.deepEqual([...all, ...markdown].filter((to) => !/^\/(?!\/)/.test(to)), [], `${path} loads something from another host`);
+    // The Worker serves either edition. Check each against the same limit.
+    for (const url of markdown) checkSize(url, await size(url));
     // CSS loads one width and theme for the tour and both widths of the
     // request on the paired devices. A deep link can also load the default
     // frame first. Charge the largest such visit, including every other URL.
@@ -407,7 +430,7 @@ test('a first visit loads less than 200 kB, all of it from this site', async () 
       }
     }
     const total = Buffer.byteLength(made) + Math.max(0, ...first) + [...files.values()].reduce((a, b) => a + b, 0);
-    assert.ok(total < 200_000, `${path} weighs ${total} bytes`);
+    checkSize(path, total);
   }
 });
 
@@ -502,6 +525,43 @@ test('the home page and mission guide lead to the same previews and report behav
     assert.match(edition, /replay the check outside the agent session/);
     assert.match(edition, /--notify-only/);
     assert.match(edition, /"notify_only": false/);
+  }
+});
+
+test('a named wait identifies an attempt and keeps the result separate from the wake in both editions', async () => {
+  const rerun = '/blog/github-actions-rerun-attempts';
+  const watches = '/docs#mission-watches';
+  assert.ok((await readFile(join(source, '../../README.md'), 'utf8')).includes(SITE + watches));
+  for (const [route, fileName] of [
+    ['/', 'index.md'],
+    ['/blog/long-running-coding-agents', 'blog/long-running-coding-agents.md'],
+    [rerun, rerun.slice(1) + '.md'],
+  ]) {
+    assert.ok(html.get(route).includes('href="' + watches + '"'), route);
+    assert.ok((await file(fileName)).includes(SITE + watches), fileName);
+  }
+  assert.ok(html.get('/docs').includes('id="mission-watches"'));
+  const release = 'https://github.com/vaportown/vapor/releases/tag/v0.8.18';
+  for (const route of ['/docs', rerun, '/blog/long-running-coding-agents']) {
+    assert.ok(html.get(route).includes('href="' + release + '"'), route);
+    assert.ok((await file(route.slice(1) + '.md')).includes(release), route);
+  }
+  for (const copy of [text(html.get('/docs')), await file('docs.md')]) {
+    assert.ok(copy.includes("--wait 'build=github_run:sample/api#42@2'"));
+    assert.ok(copy.includes("--watch 'publish=signal'"));
+    assert.ok(copy.includes("--any build@3 --after 30m"));
+    assert.ok(copy.includes('--source room=capacity'));
+    assert.ok(copy.includes('--all room'));
+    assert.ok(copy.includes('/attempts/2'));
+    assert.match(copy, /progress\.watches/);
+    assert.match(copy, /--for 5d --preview/);
+  }
+  for (const copy of [text(html.get(rerun)), await file(rerun.slice(1) + '.md')]) {
+    assert.match(copy, /run=52083833013/);
+    assert.match(copy, /--attempt "\$n"/);
+    assert.match(copy, /5567cb79\s+1\s+failure/);
+    assert.match(copy, /5567cb79\s+2\s+success/);
+    assert.match(copy, /github_run:sample\/api#42@2/);
   }
 });
 

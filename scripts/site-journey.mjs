@@ -193,6 +193,11 @@ const journeys = {
         await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
         assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+        const alternate = await page.locator('link[rel="alternate"][type="text/markdown"]').getAttribute("href");
+        assert.equal(alternate, path + ".md");
+        const requests = (await page.requests()).map(request => new URL(request.url()).pathname);
+        assert.ok(requests.includes(path), path);
+        assert.ok(!requests.includes(alternate), `${path} also fetched ${alternate}`);
         await page.context().close();
       }
     }
@@ -453,6 +458,7 @@ const journeys = {
       ["usage limit", "limits"], ["vapor msg", "agents"], ["--until-done", "mission-stop"],
       ["vapor monitor add", "monitors"], ["vapor mission create", "mission-wake"],
       ["--judge", "mission-wake"], ["--notify-only", "mission-wake"], ["--for", "mission-stop"],
+      ["--maintain", "mission-stop"], ["--wait", "mission-watches"], ["--watch", "mission-watches"],
     ]) {
       await input.fill(term);
       assert.equal(await page.locator("#sections a").first().getAttribute("href"), "#" + id, term);

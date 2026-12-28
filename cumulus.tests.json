@@ -3866,6 +3866,74 @@
       ],
       "kind": "document"
     },
+    "site.mission-watch-awaits-result": {
+      "path": "apps/site/pages/docs.md",
+      "before": "A pending wait keeps the manager from marking the mission done.",
+      "after": "A pending wait lets the manager mark the mission done.",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "kind": "document"
+    },
+    "site.mission-watch-result-control": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Suppose you need a second build before you can try an installer.",
+      "after": "You need a second build to try an installer.",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.mission-watch-source": {
+      "repository": "vapor-missions",
+      "path": "crates/vapor-core/src/missions/watches.rs",
+      "before": "if state.rules.values().any(|w| w.once) {",
+      "after": "if state.rules.values().any(|w| !w.once) {",
+      "expect": [
+        "site.mission-plans"
+      ]
+    },
+    "site.mission-monitor-attempt": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Both select attempt 2.",
+      "after": "Both select the latest attempt.",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "kind": "document"
+    },
+    "site.mission-watch-example": {
+      "path": "apps/site/blog/github-actions-rerun-attempts.md",
+      "before": "The manager can’t mark the mission done while the wait is pending.",
+      "after": "The manager can mark the mission done while the wait is pending.",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "kind": "document"
+    },
+    "site.mission-watch-schedule": {
+      "path": "apps/site/blog/github-actions-rerun-attempts.md",
+      "before": "a worker can review the notes on schedule",
+      "after": "a worker cannot review the notes on schedule",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "kind": "document"
+    },
+    "site.mission-watch-schedule-control": {
+      "path": "apps/site/blog/github-actions-rerun-attempts.md",
+      "before": "Someone has to check which jobs ran",
+      "after": "Someone needs to check which jobs ran",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.mission-stop-request": {
+      "path": "apps/site/pages/docs.md",
+      "before": "worker count, or auto-stop settings",
+      "after": "worker count, or fuel limit",
+      "expect": [
+        "site.mission-plans"
+      ],
+      "kind": "document"
+    },
     "site.mission-instructions-control": {
       "path": "apps/site/blog/long-running-coding-agents.md",
       "before": "Before leaving, try the test",

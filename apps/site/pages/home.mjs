@@ -65,7 +65,8 @@ const fallback = 'With switching on, Claude Code and Codex sessions stay in the 
 const handoff = 'An upload timed out. Before another agent sends it again, see who’s checking the receipt and what’s left to do.';
 const handoffLink = 'Follow a request through a handoff';
 const missionLink = 'Start a mission';
-const missionExample = 'After you close the original conversation, a mission can keep checking a beta review and log changes.';
+const missionExample = 'After you close the original conversation, a mission can keep checking a beta review or';
+const missionWait = 'wait for a GitHub Actions rerun';
 const missionDesign = 'When should an agent wake up?';
 const monitorBefore = 'Use ';
 const monitorLabel = 'session monitors';
@@ -295,7 +296,7 @@ ${monitorBefore}[${monitorLabel}](/docs#monitors)${monitorAfter}
 
 [${handoffLink}](/docs#work). ${handoff}
 
-[${missionLink}](/docs#mission-wake). ${missionExample} [${missionDesign}](/blog/long-running-coding-agents)
+[${missionLink}](/docs#mission-wake). ${missionExample} [${missionWait}](/docs#mission-watches). [${missionDesign}](/blog/long-running-coding-agents)
 
 [Vapor Shepherd](/docs#shepherd) ${shepherd}
 
@@ -327,7 +328,7 @@ ${macControls}
 ${limits}
 <section class="tool-list"><h2>Tools for coding agents</h2>
 <p><a href="/docs#work">${handoffLink}</a>. ${handoff}</p>
-<p><a href="/docs#mission-wake">${missionLink}</a>. ${missionExample} <a href="/blog/long-running-coding-agents">${missionDesign}</a></p>
+<p><a href="/docs#mission-wake">${missionLink}</a>. ${missionExample} <a href="/docs#mission-watches">${missionWait}</a>. <a href="/blog/long-running-coding-agents">${missionDesign}</a></p>
 <p><a href="/docs#shepherd">Vapor Shepherd</a> ${shepherd}</p>
 <div>${products.slice(1).map(tool).join('')}</div></section>
 <section class="two again"><div><h2>Install Vapor</h2><p><a href="/docs#install">Start your first session</a></p></div>

@@ -223,15 +223,15 @@
   },
   "site.mission-plans": {
     "assessment": "supported",
-    "date": "2026-12-27",
-    "evidence": "Ran the guide and article previews in a disposable folder with Vapor 0.8.17 (5567cb796). Verified the six-hour interval, explicit first check, six-day report, judgment, fuel plan, GitHub notification option, and rejection of mixed triggers. The sample status command succeeded for pending and approved. Reviewed schedule and wakes in missions.rs for the later manager review. Compared HTML, Markdown, and agent text.",
-    "fingerprint": "712bcf4d5c60186e02566071e100b28974bba88750d1b035462c783343d60413"
+    "date": "2026-12-28",
+    "evidence": "Verified the signed 0.8.18 prerelease at 2fe1c4b203102634f43db940d06eac1f5bd93b0a. Compared the README, homepage, manual, and essays in HTML and Markdown with the CLI, scheduler, store, and manager tests. The packaged CLI previewed a two-hour schedule and a five-day report with a named wait and a recurring signal. In an isolated service, simulated attempt 2 failed and attempt 3 passed. Each wait ended independently. A repeated signal after restart produced one receipt for that upload. With no login capacity, the one-minute fallback fired and preserved the recurring watch. A content edit woke only the file rule. Checked scheduled work, pause reports, approvals, late results, pacing, and the distinction between a session monitor and a mission. The release and tagged manual links resolved.",
+    "fingerprint": "baa5f38be2055550f406104eb7d113fe2f63853e66ad5db277c1fa8fc73ea270"
   },
   "site.session-monitors": {
     "assessment": "supported",
-    "date": "2026-12-27",
-    "evidence": "Ran the guide and article commands with Vapor 0.8.13 (351c96ef3), a disposable session, and a local GitHub stub. Confirmed the 15-minute timer, three-check limit, active key reuse, failed run, reset, and session exit. Compared the polling and lifetime defaults and 120-second reconnect grace with vapor-core and vapord. Verified the example IDs and copyable commands in HTML and Markdown.",
-    "fingerprint": "dafb4687eb80e37d132f95f9f996e6dd4a9885cb76e6765fe28984ae6a76739e"
+    "date": "2026-12-28",
+    "evidence": "Compared the session monitor guide and article in HTML and Markdown with Vapor 0.8.13 (351c96ef3). The monitor accepts timers and GitHub runs. The daemon invokes gh api with a 20-second deadline. The monitor stays with its session through a login switch and closes when the session ends. Verified the 30-second minimum, one-minute default poll, backoff, timer limits, lifetime formulas, and 120-second reconnect grace in vapor-core and vapord. The article limits the restriction on shell commands to session monitors so it leaves room for a mission’s approved script.",
+    "fingerprint": "d148bbcbd6b5c8fbf931a962a86307ea7ddfc111bb3c360b8a47e510d70d6bf2"
   },
   "site.source-license": {
     "assessment": "supported",

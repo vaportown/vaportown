@@ -32,6 +32,14 @@ One run covers one revision. To keep checking for five days, choose a recurring 
 
 [Gas City orders](https://github.com/gastownhall/gascity/blob/main/docs/tutorials/07-orders.md) make it possible to inspect why an order is waiting, down to the time left on a cooldown. We wanted that question to have an answer here too. Inspect `progress.wake.reason` and `check_at` in [the mission details](/docs#mission-wake) before assuming a quiet mission is stuck.
 
+## What if the manager needs a different check? {#watches}
+
+The upload failed. A worker traced it to a test that lost its network connection. Someone reruns the test. [GitHub can report two results for the same run ID and commit](/blog/github-actions-rerun-attempts), so asking whether the run finished could bring back the first failure.
+
+With the [0.8.18 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.18), give the manager a name for the run when you [set up a watch](/docs#mission-watches). It can wait for the second attempt, send a worker to review the upload code in the meantime, and cancel that wait if a new commit makes the answer irrelevant.
+
+You choose which evidence the manager can watch before you know how many attempts the repair will take. It can choose another attempt of a run you named. A different repository would need a new source.
+
 ## How many checks did the laptop miss? {#overlap}
 
 Suppose the laptop sleeps through three intervals. Do you need three repairs on three old commits, or one look at the current branch?
@@ -49,6 +57,8 @@ For comparison, the [OpenAI Symphony specification](https://github.com/openai/sy
 [Erlang/OTP supervisors](https://www.erlang.org/doc/system/sup_princ.html) give us a question about repeated failures. Should we restart this worker in isolation, or are several workers failing for the same reason? If all of them lost access to GitHub, sending three more agents to push won’t help.
 
 In Vapor, the manager gets the failure and retry information. Its instructions are to inspect the last result and check for a completed write before repeating it. For this job, find the commit on the remote branch, look at [which revision CI tested](/blog/github-merge-queue-after-a-push), and resume from the first missing step. The manager can make a mistake. Give it a check that catches one.
+
+What if the branch is unreachable too? The manager can record an uncertain outcome, the evidence it has, and what to check next. That objective stays open even if the worker has stopped. When the branch is readable again, the manager can verify the push and close the objective. A record of the lost reply can keep a future worker from pushing twice.
 
 ## Which decisions can wait until morning? {#scope}
 

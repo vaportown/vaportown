@@ -110,7 +110,7 @@ Three everyday cases change what happens next:
 ## Limits {#limits}
 
 - **Local machine required.** `vapord` runs on your computer. Use cloud schedules or GitHub Actions if the watch must run after you close your laptop.
-- **No arbitrary shell commands in `vapord`.** The daemon runs only `gh api` against a validated GitHub host, repository, and run ID with a 20-second timeout per poll. Arbitrary local watchers belong in a script or inside the session.
+- **Session monitors can’t run shell commands.** For a workflow run, the monitor calls `gh api` with the GitHub host, repository, and run ID. Each poll has a 20-second timeout.
 - **Intervals and caps.** Intervals run from 30 seconds to 7 days, or strictly under 7 days for recurring timers with more than one check. Recurring timers allow 1 to 200 checks (default 24) and up to 16 active monitors per session. Default lifetime is 24 hours and caps at 7 days. Longer intervals raise that default to the interval plus 1 hour for single-check timers, or twice the interval for recurring timers and GitHub runs.
 - **When another Vapor command fits better.** Use [`vapor land --no-merge`](/docs#checks) to watch required pull request checks and commit updates without requesting a merge. Request a merge only with permission and review.
 

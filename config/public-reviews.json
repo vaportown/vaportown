@@ -223,9 +223,9 @@
   },
   "site.mission-plans": {
     "assessment": "supported",
-    "date": "2026-12-27",
-    "evidence": "Ran the guide and article previews in a disposable folder with Vapor 0.8.17 (5567cb796). Verified the six-hour interval, explicit first check, six-day report, judgment, fuel plan, GitHub notification option, and rejection of mixed triggers. The sample status command succeeded for pending and approved. Reviewed schedule and wakes in missions.rs for the later manager review. Compared HTML, Markdown, and agent text.",
-    "fingerprint": "4a3898c5be8753b0060ef67e4623f58b6b670c4751244df267d301bf342c854b"
+    "date": "2026-12-28",
+    "evidence": "Verified the signed 0.8.18 prerelease at 2fe1c4b203102634f43db940d06eac1f5bd93b0a. Compared the README, homepage, manual, and essays in HTML and Markdown with the CLI, scheduler, store, and manager tests. The packaged CLI previewed a two-hour schedule and a five-day report with a named wait and a recurring signal. In an isolated service, simulated attempt 2 failed and attempt 3 passed. Each wait ended independently. A repeated signal after restart produced one receipt for that upload. With no login capacity, the one-minute fallback fired and preserved the recurring watch. A content edit woke only the file rule. Checked scheduled work, pause reports, approvals, late results, pacing, and the distinction between a session monitor and a mission. The release and tagged manual links resolved.",
+    "fingerprint": "b41586d5760fb7efd7458e0eed3155cf58c393a1337d6e2fca32cadfde03ef9d"
   },
   "site.session-monitors": {
     "assessment": "supported",
@@ -236,8 +236,8 @@
   "site.source-license": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "The CLI, Mac and iPhone, website, and relay license files match the MIT text in vapor-spec. The Worker serves the same bytes at /LICENSE.txt. The product and guide tests verify the license links, including Browser’s FSL-1.1-MIT. Pricing distinguishes source code, earlier releases, and bundled components. Checked all 15 release pages in Chromium at 320 and 1280 pixels. Each link points to the license at the release tag. For example, Mac 0.14.117 carries FSL and 0.14.119 carries MIT.",
-    "fingerprint": "0f6fc6a51b573f74fe067bca1d73e221aeaec0beceb84dca58437366945a7b58"
+    "evidence": "The rerun article adds a Vapor MIT footer. Verified 36 source footers against LICENSE in Vapor and Field 2fe1c4b2, the apps 01aced0c, the site and relay 858b9db1, Grid d53c1c2d, Trail e74aeb33, and Browser 918b0a9c. Browser carries FSL-1.1-MIT. The others carry MIT. All 15 changelog links match the repositories and licenses at 14 distinct release tags, including the change from Mac 0.14.117 to 0.14.119. Pricing and llms-full.txt distinguish source, notices, older releases, and bundled components. The built Worker served LICENSE.txt with the same 1,075 bytes as LICENSE.",
+    "fingerprint": "b620b8380678376b9877f53fee48b40e925ff613363e152c64b378def6d23acf"
   },
   "site.trail-coverage": {
     "assessment": "supported",

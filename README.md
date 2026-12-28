@@ -12,7 +12,7 @@ The [Vapor documentation](https://vapor.town/docs) covers the terminal in Rex, [
 
 For the source build, see how to [use an API key or cloud account](https://vapor.town/docs#connections), [remember a connection for one client](https://vapor.town/docs#connection-defaults), or [set up team connections](https://vapor.town/docs#team-connections).
 
-Use a [session monitor](https://vapor.town/docs#monitors) for a reminder in the current conversation. If the work should continue after you close it, [preview a mission](https://vapor.town/docs#mission-wake). See [when the manager wakes up](https://vapor.town/blog/long-running-coding-agents) and how it follows a repair after a worker loses its connection.
+Use a [session monitor](https://vapor.town/docs#monitors) for a reminder in the current conversation. If the work should continue after you close it, [preview a mission](https://vapor.town/docs#mission-wake). See [when the manager wakes up](https://vapor.town/blog/long-running-coding-agents) and how to [wait for a GitHub Actions rerun](https://vapor.town/docs#mission-watches) while another agent reviews the docs.
 
 ## Change a page
 
