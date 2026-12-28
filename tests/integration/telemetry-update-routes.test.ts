@@ -7,7 +7,7 @@ import { gzipSync } from "node:zlib";
 import { beforeEach, describe, it } from "node:test";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
 import { DIST_RETRY_CRON, DIST_STATS_CRON } from "../../apps/web/src/server/telemetry-routes.ts";
-import { resetUpdateCheckStateForTests, type UpdateCacheLike } from "../../apps/web/src/server/update-check.ts";
+import { resetUpdateCheckStateForTests, UPDATE_POLICY, type UpdateCacheLike } from "../../apps/web/src/server/update-check.ts";
 import { buildDeployWranglerConfig } from "../../scripts/deploy-config.mjs";
 
 const TOKEN = "phc_testProjectKey123";
@@ -254,11 +254,37 @@ describe("update check through the Worker", () => {
   const ok = () => new Response(JSON.stringify(GITHUB_RELEASES), { status: 200 });
   const check = (query: string, e: WorkerEnv) => worker.fetch(new Request(`https://vapor.town/api/update/check?${query}`), e);
 
+  // spec[verify update.policy.reviewed]
+  it("serves installer withdrawals without a release lookup, even during a rate limit", async (t) => {
+    t.mock.property(UPDATE_POLICY.products.vapor!, "blocked", ["0.8.0"]);
+    const h = env(() => new Response("rate limited", { status: 429 }));
+    const query = "product=vapor&version=0.8.0&channel=stable&os=linux&arch=x86_64&install=script";
+    const accept = "application/vnd.vapor.withdrawals+json";
+    const withdrawals = (method = "GET") => worker.fetch(new Request(`https://vapor.town/api/update/check?${query}`, {
+      method, headers: { accept },
+    }), h.env);
+    const response = await withdrawals();
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), accept);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.headers.get("vary"), "Accept");
+    assert.deepEqual(await response.json(), { blocked: ["0.8.0"] });
+    assert.equal(h.up.calls.length, 0);
+    // The updater on a script install sends the same URL and needs release discovery.
+    assert.equal((await check(query, h.env)).status, 503);
+    assert.equal((await withdrawals()).status, 200);
+    const head = await withdrawals("HEAD");
+    assert.equal(head.status, 200);
+    assert.equal(head.body, null);
+    assert.equal(h.up.calls.length, 1);
+  });
+
   it("answers the newest stable release with the policy and no cookies", async () => {
     const h = env(ok);
     const response = await check("product=vapor&version=0.8.0&channel=stable&os=macos&arch=aarch64&install=script", h.env);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "public, max-age=300");
+    assert.equal(response.headers.get("vary"), "Accept");
     assert.equal(response.headers.get("set-cookie"), null);
     const body = (await response.json()) as Record<string, unknown> & { latest: Record<string, unknown> };
     assert.equal(body.product, "vapor");

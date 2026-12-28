@@ -1,6 +1,12 @@
 (
   # Keep the entire launch in one shell group. A cut-off response cannot run it.
-  setup=$(curl -fsSL --proto '=https' https://vapor.town/install.sh) || exit $?
+  # Capture each attempt separately so a partial script cannot prefix the next one.
+  for attempt in 1 2 3; do
+    setup=$(curl -fsSL --proto '=https' --max-time 30 https://vapor.town/install.sh) && break
+    status=$?
+    [ "$attempt" -lt 3 ] || exit "$status"
+    sleep "$attempt"
+  done
   case "$setup" in
     *'main "$@"') ;;
     *) echo 'Could not read the Vapor installer. Try again.' >&2; exit 1 ;;
