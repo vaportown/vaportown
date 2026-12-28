@@ -188,8 +188,8 @@
   "site.changelog": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "Compared eight stable GitHub releases with their tagged behavior and UTC dates. Vapor v0.8.8, v0.8.13, and v0.8.14 cover Field, monitors, and review handoffs. Browser v0.15.0 and v0.15.5 cover the two hand markers and form options. Grid v2026.12.27+1 queues cleanup per target directory. Trail v0.6.20 identifies the rates on priced receipts. The Mac v0.14.113 limit applies to the current chapter. The release note test matches versions, destinations, dates, and editions. Filter, expansion, and the Browser capture worked at 320, 375, 820, and 1280 pixels, including a script-free visit.",
-    "fingerprint": "15c7654ac43060dfa90df555bbde15bcbd2d209e2f1ca0e9b22dae684946fe1d"
+    "evidence": "Compared 15 notes with public stable tags, UTC release dates, assets, and links. Vapor 0.8.13 marked empty and interrupted Field checks incomplete. Grid 2026.12.27 ships native binaries. Mac transfers can use Python helpers. Standalone Browser 0.15.3 supports Finder updates. Mac 0.14.117 confirms submission. In 0.14.119 a change in activity can highlight the selected title unless Reduce Motion is on. Standalone Trail 0.6.19 lists model IDs without an index. In 0.6.21 summary input can use inferred Antigravity replies while turn-fuel reports unfinished_turn. Verified guide anchors, cards, metadata, HTML, both Markdown routes, RSS, and sitemap. Tested filters, keyboard expansion, and permalinks at 320 and 1440 pixels without scripts and 390 and 1280 with scripts. Checked all 14 distinct tags and UTC dates for the 15 entries. The release note test compares each license link with the release repository and tag, including the plus sign in Grid’s version.",
+    "fingerprint": "98aeae777ef0b011c577f9b6a1d6d058f8c167250e63e22fa9cc78945a568b44"
   },
   "site.field-history": {
     "assessment": "supported",
@@ -217,9 +217,9 @@
   },
   "site.local-connections": {
     "assessment": "supported",
-    "date": "2026-12-27",
-    "evidence": "Vapor 0.8.17 rejected the command. Compared 322a06cf with the help, guide, picker, and storage paths. Disposable terminals saved all nine sources, including Codex with work, gpt-5, Work, WORK_API_KEY, and y. Blank and interrupted confirmations left settings unchanged. Duplicate names and malformed variables failed. The folder preview matched inherited rules and unbinding. Agent JSON hid private paths. Stand-ins exercised explicit and bound starts, all three clients, and a blocked mismatch. No live provider was used. Flag examples passed in Bash and zsh. Chromium at 320 and 1280 pixels confirmed search, links, and separate Copy buttons. Markdown, agent indexes, and the installed skill match.",
-    "fingerprint": "8fc3ccd9561d694b0998eb83419296ff2500e19fb05831c71cfa7bc4f8d64fcf"
+    "date": "2026-12-28",
+    "evidence": "Vapor 0.8.17 rejected the command. Compared c58be2a4 with the guide, skill, and six public formats. Disposable terminals exercised all nine guided sources, cancellation, a team start without setup, saving and forgetting defaults, and one-session overrides. Stand-ins ran the three Claude options on a subscription. No live provider was used. Text and agent JSON distinguished inherited rules, mixed and restricted teams, stale choices, and unavailable clients. A change during confirmation stopped the start. Verified version 1 and 2 permissions, Home recommendations, Ctrl+S, draft recovery, payer labels, and removal scope against the source and tests. Chromium at 320 and 1280 pixels confirmed the team example, search, and copy buttons. The installed skill matched.",
+    "fingerprint": "185761bf3c4328ee37c934c80e2e6554801a366fedcd4b37dcad3ee0221be0d5"
   },
   "site.mission-plans": {
     "assessment": "supported",
@@ -236,8 +236,8 @@
   "site.source-license": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "The CLI, Mac and iPhone, website, and relay license files match the MIT text in vapor-spec. The Worker serves the same bytes at /LICENSE.txt. The product and guide tests verify the license links, including Browser’s FSL-1.1-MIT. With the Changelog link in place, Chromium at 320 and 1280 pixels showed the same license links. Pricing distinguishes source code, earlier releases, and bundled components.",
-    "fingerprint": "2e8fab445ae48d6927d3c373bde68bb63e1b9a57ae390b43a18eb8b31b529626"
+    "evidence": "The CLI, Mac and iPhone, website, and relay license files match the MIT text in vapor-spec. The Worker serves the same bytes at /LICENSE.txt. The product and guide tests verify the license links, including Browser’s FSL-1.1-MIT. Pricing distinguishes source code, earlier releases, and bundled components. Checked all 15 release pages in Chromium at 320 and 1280 pixels. Each link points to the license at the release tag. For example, Mac 0.14.117 carries FSL and 0.14.119 carries MIT.",
+    "fingerprint": "0f6fc6a51b573f74fe067bca1d73e221aeaec0beceb84dca58437366945a7b58"
   },
   "site.trail-coverage": {
     "assessment": "supported",

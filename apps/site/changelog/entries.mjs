@@ -1,6 +1,30 @@
 // See docs/editorial/changelog.md. Dates are UTC. Keep each published slug stable.
 export const entries = [
   {
+    product: 'mac', version: '0.14.119', released: '2026-12-28', published: '2026-12-28',
+    slug: 'mac-session-activity',
+    title: 'Spot a change in session activity',
+    summary: 'In Vapor for Mac, a highlight moves behind the selected session’s title when the agent switches from reading files to editing them.',
+    detail: 'A second report of the same activity won’t trigger another highlight. To keep the title still, turn on **Reduce Motion** in macOS. You can still read the activity label.',
+    guide: '/docs/mac-app#window', action: 'Open the session window',
+  },
+  {
+    product: 'trail', version: '0.6.21', released: '2026-12-27', published: '2026-12-28',
+    slug: 'trail-antigravity-reply-summaries',
+    title: 'Use an Antigravity reply in a summary',
+    summary: 'Standalone Vapor Trail can include a finished Antigravity reply in a summary even when the timeline marks the turn as inferred.',
+    detail: 'Trail can use the answer if the Antigravity planner finished it without calling a tool. A later tool call rules it out. If you check the cost of that inferred turn, `trail turn-fuel` still reports `unfinished_turn`.',
+    guide: '/docs/trail#list', action: 'Find the exchange',
+  },
+  {
+    product: 'mac', version: '0.14.117', released: '2026-12-27', published: '2026-12-28',
+    slug: 'mac-reply-confirmation',
+    title: 'See when your reply went through',
+    summary: 'Vapor for Mac shows a check mark when it confirms your reply went through. While you wait, Vapor checks the same message again.',
+    detail: 'In the 0.14 app, look for **Submitted** beside your reply in the menu bar or the Mac window. If it says **Queued**, you can choose **Cancel** before the session takes the message.',
+    guide: '/docs/mac-app#window', action: 'Switch between the two views',
+  },
+  {
     product: 'browser', version: '0.15.5', released: '2026-12-27', published: '2026-12-28',
     slug: 'browser-form-submission',
     title: 'Fill a form without sending it',
@@ -25,12 +49,36 @@ export const entries = [
     guide: '/docs/grid#local', action: 'Try the queue in two terminals',
   },
   {
+    product: 'browser', version: '0.15.3', released: '2026-12-27', published: '2026-12-28',
+    slug: 'browser-updates-without-login-item',
+    title: 'Get automatic updates without a login item',
+    summary: 'Open the standalone Vapor Browser app from Finder to get automatic updates. An open tab or a minimized window can delay installation.',
+    detail: 'With automatic updates on, close the tabs and windows you’re done with. If you chose **Connect agents** in the app, quit it when the agent finishes to install the downloaded update.',
+    guide: '/docs/vapor-browser#connect', action: 'Connect an agent on your Mac',
+  },
+  {
+    product: 'grid', version: '2026.12.27', released: '2026-12-27', published: '2026-12-28',
+    slug: 'grid-run-without-python',
+    title: 'Queue builds without installing Python',
+    summary: 'Vapor Grid runs as one executable on macOS, Linux, and Windows. If you installed Grid with uv, remove that copy before switching.',
+    detail: 'Keep your saved checks and queue. On Windows, run `vapor-grid` in PowerShell. The optional tools for copying source files between Macs still need Python.',
+    guide: '/docs/grid#upgrade', action: 'Upgrade Grid',
+  },
+  {
     product: 'cli', version: '0.8.14', released: '2026-12-27', published: '2026-12-28',
     slug: 'review-handoffs',
     title: 'Keep a review open across a handoff',
     summary: 'Move a review request from a Vapor session to a Mission in the same project. The next agent can see what’s blocking the review.',
     detail: 'Run `vapor work` in your terminal to find the request. You choose when to transfer it. The review covers one commit, so a fix needs another review. The Mission waits until its open requests finish.',
     guide: '/docs#work', action: 'Follow a request',
+  },
+  {
+    product: 'trail', version: '0.6.19', released: '2026-12-27', published: '2026-12-28',
+    slug: 'trail-model-price-list',
+    title: 'List the models Trail can price',
+    summary: 'Standalone Vapor Trail lists the models with local API rates for a provider. You can check the list without indexing your sessions.',
+    detail: 'Pass `--provider anthropic` to `trail price-references` to list Claude model IDs. Even if your model appears, check how many calls Trail could price before you use the total.',
+    guide: '/docs/trail#cost', action: 'Read an exchange estimate',
   },
   {
     product: 'browser', version: '0.15.0', released: '2026-12-27', published: '2026-12-28',
@@ -52,6 +100,14 @@ export const entries = [
     summary: 'Ask Vapor to watch a GitHub Actions run. If you switch logins while the build runs, the result comes back to the same conversation.',
     detail: 'With the GitHub CLI signed in, give your agent the run URL and ask it to tell you when the run finishes. The watch ends when you close the session. Use a Mission if you need the result after that.',
     guide: '/docs#monitors', action: 'Set up a monitor',
+  },
+  {
+    product: 'field', version: '0.8.13', released: '2026-12-27', published: '2026-12-28',
+    slug: 'field-required-tests',
+    title: 'Catch a test run that selected no tests',
+    summary: 'Vapor Field keeps a Mission open when a required check runs zero tests, even if the test command reports success.',
+    detail: 'Suppose a Cargo filter misses both tests named in your check. Field marks the replay incomplete. Review the filter, then replay the check on the intended commit from a terminal outside the agent session.',
+    guide: '/docs#mission-checks', action: 'Require a test before a Mission finishes',
   },
   {
     product: 'field', version: '0.8.8', released: '2026-12-26', published: '2026-12-28',

@@ -100,7 +100,7 @@ function tool({ name, purpose, path }) {
 
 // [usage.actions] [sessions.by-hand]
 const access = 'Use a subscription or, in the source build,';
-const connectionLink = 'an API key or cloud profile';
+const connectionLink = 'an API key or cloud account';
 const setup = ['curl', '-fsS', 'https://vapor.town/setup', '|', 'sh'];
 const install = code(setup);
 
