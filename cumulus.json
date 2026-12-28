@@ -4,6 +4,7 @@
     "apps/site/pages/*.md",
     "apps/site/pages/*.mjs",
     "apps/site/blog/*.md",
+    "apps/site/changelog/entries.mjs",
     "apps/web/src/data/*.ts",
     "apps/web/music/player.html",
     "apps/web/music/landing.html",
@@ -3454,6 +3455,42 @@
         "mission wake"
       ],
       "review": "Check the preview, wake source, pause report, and pacing examples against the released CLI and service. Confirm the original conversation can close, a scheduled worker can fetch a fresh status, and its result can wait for the next manager review. Confirm that reports can be incomplete and a scheduled judgment sees available evidence. Compare the homepage, documentation, and both essays in HTML and Markdown."
+    },
+    "site.changelog": {
+      "statement": "Each changelog entry names a published product version and UTC release date. The index and single page agree on the summary, scope, and release link. The Markdown copies and RSS feed point to the same release page.",
+      "maxAgeDays": 180,
+      "sources": [
+        {
+          "path": "apps/site/changelog/entries.mjs"
+        },
+        {
+          "path": "apps/site/pages/changelog.mjs"
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('release notes agree across the changelog, single pages, metadata, Markdown, and RSS', async () => {",
+            "end": "test('the blog publishes one canonical edition of each essay across both feeds, HTML, and Markdown', async () => {"
+          }
+        }
+      ],
+      "mentions": [
+        "Vapor changelog",
+        "Filter by product to see what changed",
+        "a form for review",
+        "spot a price change",
+        "Vapor Grid delays cleanup",
+        "Move a review request",
+        "marks the profile and tab",
+        "Ask Vapor to watch a GitHub Actions run",
+        "Ask Vapor Field a question",
+        "the original reply under a summary"
+      ],
+      "terms": [
+        "changelog",
+        "release notes"
+      ],
+      "review": "Compare new or corrected notes with the public release tags and downloads. Check dates, qualifiers, and controls in the named version. Run the release note test and inspect the list, page, Markdown, and feed. Keep the date of the software release separate from the date the note appeared."
     }
   }
 }

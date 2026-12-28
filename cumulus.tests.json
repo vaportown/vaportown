@@ -3659,6 +3659,20 @@
       "after": "Before you leave, try the test",
       "expect": [],
       "kind": "document"
+    },
+    "site.changelog-limit": {
+      "path": "apps/site/changelog/entries.mjs",
+      "before": "value: 32, unit:",
+      "after": "value: 64, unit:",
+      "expect": [
+        "site.changelog"
+      ]
+    },
+    "site.changelog-control": {
+      "path": "tests/site.test.mjs",
+      "before": "const atom = await file('blog/atom.xml');",
+      "after": "const atom = await file('blog/example.xml');",
+      "expect": []
     }
   }
 }

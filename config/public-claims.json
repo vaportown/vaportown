@@ -251,5 +251,12 @@
     "blog/long-running-coding-agents.html",
     "blog/long-running-coding-agents.md",
     "llms-full.txt"
+  ],
+  "site.changelog": [
+    "changelog.html",
+    "changelog.md",
+    "changelog/rss.xml",
+    "llms.txt",
+    "llms-full.txt"
   ]
 }

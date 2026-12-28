@@ -185,6 +185,12 @@
     "evidence": "The recovery page keeps its script and gets the headers of the new Worker: no-store, no-transform, and no analytics script. npm run test:spaces passed in GitHub run 51369844486 (signed files, isolated recovery, empty storage, and read-only backups). The walk recover-saved-design opened a signed design at 320 px, an empty profile, and a saved collection (GitHub run 51369911902).",
     "fingerprint": "553993ffa868889b4d96ba4162e434bebd95b99bc73b0d44ecaa8533e0911a8f"
   },
+  "site.changelog": {
+    "assessment": "supported",
+    "date": "2026-12-28",
+    "evidence": "Compared eight stable GitHub releases with their tagged behavior and UTC dates. Vapor v0.8.8, v0.8.13, and v0.8.14 cover Field, monitors, and review handoffs. Browser v0.15.0 and v0.15.5 cover the two hand markers and form options. Grid v2026.12.27+1 queues cleanup per target directory. Trail v0.6.20 identifies the rates on priced receipts. The Mac v0.14.113 limit applies to the current chapter. The release note test matches versions, destinations, dates, and editions. Filter, expansion, and the Browser capture worked at 320, 375, 820, and 1280 pixels, including a script-free visit.",
+    "fingerprint": "15c7654ac43060dfa90df555bbde15bcbd2d209e2f1ca0e9b22dae684946fe1d"
+  },
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-27",

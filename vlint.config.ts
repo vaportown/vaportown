@@ -67,6 +67,18 @@ export default defineConfig({
     "not-found": { url: "/no-such-page", status: 404 },
     removed: { url: "/compare/an-old-page", status: 410 },
     "workflows-ended": { url: "/workflows", status: 410 },
+    changelog: "/changelog",
+    "changelog-plain": { url: "/changelog", javascript: false, ready: "main h1" },
+    "changelog-browser": {
+      url: "/changelog",
+      async steps(page) {
+        await page.getByRole("radio", { name: "Browser" }).check();
+        await page.locator(".change:visible:has(figure) summary").click();
+        await page.locator(".change[open] img").waitFor();
+      },
+    },
+    "changelog-note": "/changelog/browser-profile-sign-in",
+    "changelog-limit": "/changelog/mac-chat-history",
     blog: "/blog",
     "blog-post": "/blog/rex-and-the-layer-above-the-harness",
     "blog-missions": "/blog/long-running-coding-agents",
