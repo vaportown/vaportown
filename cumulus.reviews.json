@@ -188,8 +188,8 @@
   "site.changelog": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "Compared eight stable GitHub releases with their tagged behavior and UTC dates. Vapor v0.8.8, v0.8.13, and v0.8.14 cover Field, monitors, and review handoffs. Browser v0.15.0 and v0.15.5 cover the two hand markers and form options. Grid v2026.12.27+1 queues cleanup per target directory. Trail v0.6.20 identifies the rates on priced receipts. The Mac v0.14.113 limit applies to the current chapter. The release note test matches versions, destinations, dates, and editions. Filter, expansion, and the Browser capture worked at 320, 375, 820, and 1280 pixels, including a script-free visit.",
-    "fingerprint": "3a3bea7327aa3a9b1b40ce04cbab8b0e8354ec96f14eec08289ed98b85669943"
+    "evidence": "Compared 15 notes with public stable tags, UTC release dates, assets, and links. Vapor 0.8.13 marked empty and interrupted Field checks incomplete. Grid 2026.12.27 ships native binaries. Mac transfers can use Python helpers. Standalone Browser 0.15.3 supports Finder updates. Mac 0.14.117 confirms submission. In 0.14.119 a change in activity can highlight the selected title unless Reduce Motion is on. Standalone Trail 0.6.19 lists model IDs without an index. In 0.6.21 summary input can use inferred Antigravity replies while turn-fuel reports unfinished_turn. Verified guide anchors, cards, metadata, HTML, both Markdown routes, RSS, and sitemap. Tested filters, keyboard expansion, and permalinks at 320 and 1440 pixels without scripts and 390 and 1280 with scripts.",
+    "fingerprint": "31c8ca3e6eee04271a8a0cda07645d37fd9a24a9b548d3c2502969454407ce60"
   },
   "site.field-history": {
     "assessment": "supported",
