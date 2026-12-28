@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The publisher of plugins has stopped. What it published stays in its bucket, at registry.vapor.town.
 // Deleting this folder would leave the last version running every 15 minutes. So one more deploy puts this

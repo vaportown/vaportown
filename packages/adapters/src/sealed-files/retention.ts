@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { Catalog, DAY, RETENTION, type Transfer } from "./catalog";
 import { requireFile, type Retirement } from "./types";

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Runs after Vite and completes dist/client. Vite leaves the script and the styles of the pages that need an app
 // in shell.html for the account pages. The public pages come from apps/site.

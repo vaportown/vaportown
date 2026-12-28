@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Extract published text here. Cumulus resolves sources, selectors, and watches.
 import assert from "node:assert/strict";
@@ -132,7 +132,7 @@ export function passages(document, source, onMarkdown) {
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;
     if (document === "index.html" &&
-        /\bopen[ -]source\b/i.test(text) && /\bVapor\b/.test(text)) {
+        /\b(?:source[ -]available|FSL-1\.1-MIT)\b/i.test(text) && /\bVapor\b/.test(text)) {
       throw new Error(document + ":" + (index + 1) + ": check the Vapor license against the product claim");
     }
     result.push({

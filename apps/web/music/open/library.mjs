@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import {historyLimit, linkTitle, listeningHistory} from './library-state.mjs';
 export {renameScore} from './library-state.mjs';

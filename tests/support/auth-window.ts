@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Five issuances fill the window. Retry a fresh sixth token one millisecond
 // before the oldest request reaches ten minutes, at ten minutes and just after.

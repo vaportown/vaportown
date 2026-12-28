@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The tap tool uses up to eight intervals since the last pause. Keep the
 // measurement separate from the whole-number tempo offered by this control.

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Terser repeats the same wire names and error strings in the Worker. Bind
 // frequent values once. Only touch expression positions in this single ES

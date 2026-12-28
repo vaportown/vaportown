@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The checkout workbook from the Mac and iPhone tour. All cells are local.
 // Only the outer figure has a playback control. Nothing in the drawing

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The Rust flight test writes one JSON control record per line. The two
 // replicas send application traffic over HTTP to a fresh account on loopback.

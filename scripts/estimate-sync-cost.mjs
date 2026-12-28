@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Offline planning model in USD. It cannot change pricing, plans, or admission.
 // node --import tsx scripts/estimate-sync-cost.mjs --accounts 100 --paying 95

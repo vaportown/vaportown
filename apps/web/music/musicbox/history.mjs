@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Each URL is immutable. One transaction inserts its first-seen revision and
 // updates the movement's latest revision, including when another tab is playing.

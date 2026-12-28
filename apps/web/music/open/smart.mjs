@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The smart composer: a small language model, run on this device's GPU by WebLLM, writes a plan
 // (styles, mood, key, band and form), and the engine composes every note from it.

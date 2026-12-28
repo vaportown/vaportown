@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Reference register for a question and an ordered, per-operation receipt.
 // No transport or SQL assumptions. Each author submits one immutable revision.

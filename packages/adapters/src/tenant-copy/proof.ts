@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { isValidHlcStamp, isValidSha256Hex, isValidSyncNamespace, wireFieldClocks } from "@vaportown/contracts";
 import type { TenantCopyInput } from "../tenant-copy.js";

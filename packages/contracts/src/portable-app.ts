@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // spec[impl app.definition.portable+2]
 // Every app reads the items the host supplies. The installation owns the source and access.

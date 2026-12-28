@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // A host can reconnect once while a reader awaits its snapshot. Delivery of a
 // frame or close from the old socket can race eviction, authorization and RPC.

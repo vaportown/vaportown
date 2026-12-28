@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Maintenance only. Invoke through the same per-account writer as push,
 // upload and cleanup. No HTTP route exposes enrollment or cutover.

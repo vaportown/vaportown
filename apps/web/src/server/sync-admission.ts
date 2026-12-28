@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Reservations survive a DO restart. Unused in-memory permits are forfeited on eviction.
 export interface SyncBudgetSql {

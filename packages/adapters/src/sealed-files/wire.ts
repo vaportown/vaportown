@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { requireFile, type Commit, type Identity, type Readback, type Retirement, type Upload } from "./types";
 

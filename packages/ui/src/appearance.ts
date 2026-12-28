@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 export const APPEARANCE_STORAGE_KEY = "vapor-design-palette-v1";
 const APPEARANCE_EVENT = "vapor:appearance-change";

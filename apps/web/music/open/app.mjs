@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.

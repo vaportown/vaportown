@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Session records are stored with their readable fields blank: properties of the pure rule.
 import assert from "node:assert/strict";

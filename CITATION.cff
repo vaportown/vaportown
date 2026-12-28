@@ -7,7 +7,7 @@ authors:
     website: "https://vapor.town"
 repository-code: "https://github.com/vaportown/vaportown"
 url: "https://vapor.town"
-license: "NOASSERTION"
+license: "MIT"
 date-released: "2026-12-07"
 keywords:
   - coding-agents

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // spec[ref view.remote.stills-sealed] The relay sees a bounded message in each
 // direction. The native endpoints own the keys, sequence, and tab identity.

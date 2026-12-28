@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // All pictures follow the player's transport, part focus, and visible area.
 import {createStage} from './stage.mjs';

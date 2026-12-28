@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // This small entry survives a deployment while its former immutable player tree expires.
 const entry = document.querySelector('script[data-player]');

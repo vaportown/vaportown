@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // One data page, a metadata-only page, and a separate object proof. The
 // routing model owns the leases. Here a lost response can retry any page,

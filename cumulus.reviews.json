@@ -44,8 +44,8 @@
   "music.embed": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. In Chromium without scripts at 360 and 1280 px, Embed the engine opened #embed. The guide and player code match the preceding build, apart from the asset URL in the guide. The prior iframe, bar three, and stale revision tests in run 51369911902 cover the same release.",
-    "fingerprint": "f3bb7e82284940af0c5796384d65e7d27654c65494035883d16dfb523e564def"
+    "evidence": "Compared all 305 built assets for Vapor Music 2.17.0 with the preceding build. Only the SPDX notices changed in 57 files. The iframe and element use the same code covered by the bar and revision checks in run 51369911902. The property tests passed for the embedded address and fragment.",
+    "fingerprint": "ffdb930215eb5aadcde48f5a218e5b1f4199701e3aacb091f45d583ea9eca9fc"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -73,15 +73,15 @@
   },
   "music.lessons": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The new site changes three links to the setup guide and two paragraphs about deleted articles in the Music guide, and no Music promise. The lesson properties passed in GitHub run 51369844486: 18 distinct finite scores, each in its Markdown, 12 pairs on the circle of fifths, and the piano roll with one and three periods. The walk listen-to-vapor-music opened the lessons from 320 to 1440 px (GitHub run 51369911902).",
-    "fingerprint": "5fb22abd13b57dedf5f9d41f6ba652db2de221e2f9e28285f11a2b1cc46c165b"
+    "date": "2026-12-27",
+    "evidence": "The lesson code matches 946edb80 apart from its SPDX notice. The Vapor Music 2.17.0 lesson tests passed for the 18 distinct scores, Markdown, circle of fifths, and edits to chord durations.",
+    "fingerprint": "bed13841c6f6bf7600642cfee7f0e33c4a07a651bbd1526a6c63c9c61f92c34a"
   },
   "music.library": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. All 53 highlights produced signal in Chromium. The 52 shared scores and Open Rooms each have one score link and a matching download. The eight-bar preview preserved all 496 events in Pass. The library journey tested interruption, incorrect bytes, retry, 320 to 1440 px layouts, and all 186 redirects.",
-    "fingerprint": "e40c0419ef05e956c1d23c2377b2a8aee2082f22f89914b6bfe12c35443a11bd"
+    "date": "2026-12-27",
+    "evidence": "The catalog and player match the preceding Vapor Music 2.17.0 build apart from SPDX notices. The catalog tests compared each published highlight with Studio. The library tests passed for rename, repeat listening, and unavailable storage.",
+    "fingerprint": "a28276f9c37c05fa3af78adeb5a4d70407639e10c5421ee81e29d07e5664dc09"
   },
   "music.midi-editor": {
     "assessment": "supported",
@@ -103,8 +103,8 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. On the new build verifyMusicExamples followed both fallback links and compared the served guides and skill downloads with the release. The guide walk read the page at 320 px with scripting disabled and found its 52 reference styles (GitHub run 51369911902).",
+    "date": "2026-12-27",
+    "evidence": "Read both fallback links with scripts disabled. All six Markdown files in the updated asset directory match Vapor Music 2.17.0 at 957ff9e byte for byte.",
     "fingerprint": "ded20e5aacb89ecd322df9834ae41de4c083950844f1107b57f1a60fb273dd8d"
   },
   "music.rooms": {
@@ -121,15 +121,15 @@
   },
   "music.score-files": {
     "assessment": "supported",
-    "date": "2026-12-19",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e. The Chromium library test compared each download with the published bytes. The guide saved an unplayed draft and an accepted bar. The desktop package tests covered import, duplicate projects, failed edits, and undo.",
-    "fingerprint": "68a59f6416c72e20345c071a811ec874fa02836e42191b0ffaac89460c8fe3b1"
+    "date": "2026-12-27",
+    "evidence": "The score files, editor, and download code match the preceding Vapor Music 2.17.0 build apart from SPDX notices. The file and link tests kept accidentals and rejected text that changes in UTF-8. The earlier download and Studio import tests covered this release.",
+    "fingerprint": "7a6b7b3bbf7e4257587e59b8bec0cc9bdb7a54ce39069b460ded9aa538335be7"
   },
   "music.sharing": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The player and its sharing code are unchanged. The walk listen-to-vapor-music renamed and shared a score, saved the unplayed text as MIDI, and opened a lesson with a prompt in its address; sharing removed the prompt and kept the score (GitHub run 51369911902). The Music route tests passed in GitHub run 51369844486.",
-    "fingerprint": "3df68dd7c4afae9c4181cce7b7bd182523f0fe6c60e6c068de4d20580cc70936"
+    "date": "2026-12-27",
+    "evidence": "The sharing code matches 946edb80 apart from the SPDX notice. The property tests passed for shared links and edited scores. Run 51369911902 covered prompt removal and saving an unplayed edit on the same Vapor Music 2.17.0 release.",
+    "fingerprint": "a389d992c01a9421dedb78947e935c13236f5d086e1f0eae7fe015efd89e6e88"
   },
   "music.smart": {
     "assessment": "supported",
@@ -151,9 +151,9 @@
   },
   "music.tempo": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "Vapor Music 2.17.0 at 957ff9e, the release of the last review. The tap counter and its source are unchanged. The properties for pauses, eight intervals, and rounding passed in GitHub run 51369844486. The browser walk tapped the button and the T key: 120 after 100, 112.5 rounded to 113, and a measured 240.0 with the score at 200 (GitHub run 51369911902).",
-    "fingerprint": "20db238387abd005ea6c61c90004072ffed25fbe9abd2fb243147d21580b6ff8"
+    "date": "2026-12-27",
+    "evidence": "The tap counter matches 946edb80 apart from its SPDX notice. The Vapor Music 2.17.0 lesson tests passed for the pause boundary, last eight intervals, rounding 112.5 to 113, and limiting a reading of 240 to 200.",
+    "fingerprint": "d92edbd3ca32c9f3b3d75bdc5b367f7766a8045c7e003b7448926cdccc089942"
   },
   "music.tempo-beat": {
     "assessment": "supported",
@@ -181,15 +181,15 @@
   },
   "site.app-recovery": {
     "assessment": "supported",
-    "date": "2026-12-23",
-    "evidence": "The recovery page keeps its script and gets the headers of the new Worker: no-store, no-transform, and no analytics script. npm run test:spaces passed in GitHub run 51369844486 (signed files, isolated recovery, empty storage, and read-only backups). The walk recover-saved-design opened a signed design at 320 px, an empty profile, and a saved collection (GitHub run 51369911902).",
-    "fingerprint": "96f14f53dffe546f397a1100d7650bda58e8410f959e53bd44dcf58a1f704c2e"
+    "date": "2026-12-27",
+    "evidence": "The recovery script and stylesheet match 946edb80 apart from SPDX notices. Verified the new stylesheet URL. The fragment tests and npm run test:spaces passed for signed files, changed links, empty storage, and isolated private backups.",
+    "fingerprint": "58b0a4c531da314b4f5cd8622694af8bc3eca35df0f944fdd4fa3a0f6bb19df9"
   },
   "site.changelog": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "Compared 15 notes with public stable tags, UTC release dates, assets, and links. Vapor 0.8.13 marked empty and interrupted Field checks incomplete. Grid 2026.12.27 ships native binaries. Mac transfers can use Python helpers. Standalone Browser 0.15.3 supports Finder updates. Mac 0.14.117 confirms submission. In 0.14.119 a change in activity can highlight the selected title unless Reduce Motion is on. Standalone Trail 0.6.19 lists model IDs without an index. In 0.6.21 summary input can use inferred Antigravity replies while turn-fuel reports unfinished_turn. Verified guide anchors, cards, metadata, HTML, both Markdown routes, RSS, and sitemap. Tested filters, keyboard expansion, and permalinks at 320 and 1440 pixels without scripts and 390 and 1280 with scripts.",
-    "fingerprint": "31c8ca3e6eee04271a8a0cda07645d37fd9a24a9b548d3c2502969454407ce60"
+    "evidence": "Compared 15 notes with public stable tags, UTC release dates, assets, and links. Vapor 0.8.13 marked empty and interrupted Field checks incomplete. Grid 2026.12.27 ships native binaries. Mac transfers can use Python helpers. Standalone Browser 0.15.3 supports Finder updates. Mac 0.14.117 confirms submission. In 0.14.119 a change in activity can highlight the selected title unless Reduce Motion is on. Standalone Trail 0.6.19 lists model IDs without an index. In 0.6.21 summary input can use inferred Antigravity replies while turn-fuel reports unfinished_turn. Verified guide anchors, cards, metadata, HTML, both Markdown routes, RSS, and sitemap. Tested filters, keyboard expansion, and permalinks at 320 and 1440 pixels without scripts and 390 and 1280 with scripts. Checked all 14 distinct tags and UTC dates for the 15 entries. The release note test compares each license link with the release repository and tag, including the plus sign in Grid’s version.",
+    "fingerprint": "9855db7a9cd3814ac74b8365a7b7e1f399f4c94cb2ff749c44eab479ebef9791"
   },
   "site.field-history": {
     "assessment": "supported",
@@ -206,14 +206,14 @@
   "site.field-transfer": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Ran the Field helper with a 0.8.17 source build. Preview left the destination empty. Applying twice wrote one decision. At 320 and 1280 pixels the browser recovered from an interruption, removed the archive before caching the page, withheld it during a delayed sign-in check, and verified the owner again before exporting the expected JSON. Confirming deletion removed the board. D1 tests rejected stale deletes and other users. The guide scopes work share to builds that list it in help.",
-    "fingerprint": "f12559d266c96fc2f92473d399dd21c821dc9fdde9221d2598470fe26a8fc3eb"
+    "evidence": "Only SPDX notices changed in the Field helper, archive, and storage code. The Python transfer tests and hosted Field store tests passed for preview, retry, separate owners, interrupted exports, and stale deletions.",
+    "fingerprint": "4caf5e1a8facee61d69b3368df4036f51e10b53738bc70b50ff4f042c8959d5e"
   },
   "site.free-access": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Checked pricing in the build and at 320 and 1280 pixels. The plan list is empty. With prices configured, both checkout requests, the internal checkout operation, and a board upload return 410. Device pairing, signed relay requests, sync, and shared space tests pass without a paid plan. The page separates model provider charges from Vapor.",
-    "fingerprint": "42b1a80e59360a25e4512dcea8e3c78d0110db183993904aa6d97148c4b20e44"
+    "evidence": "Verified pricing at 320 and 1280 pixels. The billing tests returned no plans and rejected both checkout routes even with prices configured. The built Worker returned 410 for checkout. The sync and shared space tests passed without a paid plan.",
+    "fingerprint": "07e4507555648977b5754b6e6ab8c89300bf0522314353f39661271cf36a6483"
   },
   "site.local-connections": {
     "assessment": "supported",
@@ -232,6 +232,12 @@
     "date": "2026-12-27",
     "evidence": "Ran the guide and article commands with Vapor 0.8.13 (351c96ef3), a disposable session, and a local GitHub stub. Confirmed the 15-minute timer, three-check limit, active key reuse, failed run, reset, and session exit. Compared the polling and lifetime defaults and 120-second reconnect grace with vapor-core and vapord. Verified the example IDs and copyable commands in HTML and Markdown.",
     "fingerprint": "dafb4687eb80e37d132f95f9f996e6dd4a9885cb76e6765fe28984ae6a76739e"
+  },
+  "site.source-license": {
+    "assessment": "supported",
+    "date": "2026-12-28",
+    "evidence": "The CLI, Mac and iPhone, website, and relay license files match the MIT text in vapor-spec. The Worker serves the same bytes at /LICENSE.txt. The product and guide tests verify the license links, including Browser’s FSL-1.1-MIT. Pricing distinguishes source code, earlier releases, and bundled components. Checked all 15 release pages in Chromium at 320 and 1280 pixels. Each link points to the license at the release tag. For example, Mac 0.14.117 carries FSL and 0.14.119 carries MIT.",
+    "fingerprint": "f5589969e37c195a3f5cf44ca79a17bd4800e3b8ac5e3db90f5fbecab5717fca"
   },
   "site.trail-coverage": {
     "assessment": "supported",

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Keep synthesis off the UI thread. Transfer the same samples to the waveform
 // and the audio loop so changing the delivery always changes both.

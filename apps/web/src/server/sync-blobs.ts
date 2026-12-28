@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { TenantRateLimit, type createUserD1Store, type StoredBlobMetaRow, type UserSyncQuotaRow } from "@vaportown/adapters";
 import { SYNC_D1_MAX_BYTES, type StoredBlobObject, type StoredBlobProof, type UserBlobStorePort } from "@vaportown/contracts";

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
@@ -28,10 +28,10 @@ describe("the contact form's answers", () => {
     }]);
   });
 
-  it("sends a license request from someone without a company", async () => {
+  it("sends a license question from someone without a company", async () => {
     const { post, sent } = openForm();
     assert.equal((await post({ ...FILLED, company: " ", need: "license" })).status, 200);
-    assert.equal(sent[0]!.subject, "A license to embed or host Vapor, 2026-12-22 18:05 UTC");
+    assert.equal(sent[0]!.subject, "A question about the license, 2026-12-22 18:05 UTC");
     assert.match(sent[0]!.text, /^Company: not given$/m);
   });
 

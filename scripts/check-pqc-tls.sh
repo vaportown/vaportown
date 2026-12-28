@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright 2026 XTE Industries LLC
-# SPDX-License-Identifier: FSL-1.1-MIT
+# SPDX-License-Identifier: MIT
 
 # Verify that vapor.town endpoints negotiate TLS 1.3 with hybrid post-quantum
 # key exchange (X25519MLKEM768) and serve Strict-Transport-Security headers.

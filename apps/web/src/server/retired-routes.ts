@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // What vapor.town answers at each address, including links to the older site.
 // `keep` leaves the request to the rest of the Worker, so an address with no file there still gets 404.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The only executable named vapor on the journey's private PATH. All
 // snapshots and files live below a new, empty, per-run temporary directory.

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { DatabaseSync } from "node:sqlite";
 import type { UserD1DatabasePort, UserD1PreparedStatementPort, UserD1ResultPort } from "../../packages/contracts/src/index.ts";

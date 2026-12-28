@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 const registerPitch = {low: 50, mid: 62, high: 74};
 const field = (target, value) => ({target, sub: null, value});

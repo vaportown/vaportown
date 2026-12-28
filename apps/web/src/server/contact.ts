@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 /**
  * Answers the contact form on /pricing. The answer is a page: sent, or what to fix with the typed text

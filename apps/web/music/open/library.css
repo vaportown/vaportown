@@ -1,5 +1,5 @@
 /* Copyright 2026 XTE Industries LLC
- * SPDX-License-Identifier: FSL-1.1-MIT */
+ * SPDX-License-Identifier: MIT */
 
 .library-dialog {
   box-sizing: border-box; width: min(420px, calc(100% - 24px)); max-height: min(76dvh, 620px);

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Run npm run build && npm run test:spaces. All requests and browser data are synthetic.
 import assert from "node:assert/strict";

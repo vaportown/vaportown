@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Web Locks assigns the one audio output. Messages carry requests to its owner;
 // an unresponsive or interrupted background holder can be superseded by a

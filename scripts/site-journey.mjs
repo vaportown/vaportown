@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // What a person does on the site, on a phone, in a real browser and against the real Worker.
 // Run: npm run build && node scripts/serve-built-site.mjs -- node scripts/site-journey.mjs

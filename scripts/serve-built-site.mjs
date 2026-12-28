@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Serves the built site in workerd, as Cloudflare does. Everything stays on this computer: the database and the files
 // start empty, a message from the contact form ends up in the log, and stopping the server deletes all of it.

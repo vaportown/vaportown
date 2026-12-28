@@ -30,8 +30,11 @@ const notes = entries.toSorted((a, b) => b.released.localeCompare(a.released)).m
   slugs.add(entry.slug);
   const { name, repo } = catalog.get(entry.product);
   const path = root + '/' + entry.slug;
-  const release = `https://github.com/vaportown/${repo}/releases/tag/v${encodeURIComponent(entry.version)}`;
-  return { ...entry, name, release, path, url: SITE + path, updated: entry.updated ?? entry.published };
+  const repository = `https://github.com/vaportown/${repo}`;
+  const tag = 'v' + encodeURIComponent(entry.version);
+  const release = `${repository}/releases/tag/${tag}`;
+  const license = `${repository}/blob/${tag}/LICENSE`;
+  return { ...entry, name, release, license, path, url: SITE + path, updated: entry.updated ?? entry.published };
 });
 
 function badge({ product, name, version }) {
@@ -111,6 +114,7 @@ ${details(note, false)}</article>`;
     evidence(note, false), `[${action}](${guide}) · [All releases](${root})`].filter(Boolean).join('\n\n');
   return {
     path, title, tab: title + ' · ' + name, description: summary, updated, body, markdown, styles, full: true,
+    releaseLicense: note.license,
     card: true, image, imageAlt: title + ' with the Vapor mark', type: 'article', brand: name, topic: 'vapor.town/changelog',
     more: `${more}
 <meta property="article:published_time" content="${published}">

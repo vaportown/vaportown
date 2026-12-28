@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { author, digest } from "../sealed-groups/policy";
 import type { GroupGrant } from "../sealed-groups/types";

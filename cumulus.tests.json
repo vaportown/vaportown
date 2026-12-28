@@ -3671,6 +3671,31 @@
       "after": "Test computer was removed",
       "expect": []
     },
+    "site.source-license-grant": {
+      "path": "LICENSE",
+      "before": "without restriction",
+      "after": "for noncommercial use",
+      "expect": ["site.source-license"]
+    },
+    "site.source-license-release-tag": {
+      "path": "apps/site/pages/changelog.mjs",
+      "before": "/blob/${tag}/LICENSE",
+      "after": "/blob/main/LICENSE",
+      "expect": ["site.changelog", "site.source-license"]
+    },
+    "site.source-license-layout-control": {
+      "path": "apps/site/layout.mjs",
+      "before": "aria-label=\"More\"",
+      "after": "aria-label=\"More links\"",
+      "expect": []
+    },
+    "site.source-license-notices": {
+      "path": "apps/site/pages/pricing.mjs",
+      "before": "in all copies or substantial portions",
+      "after": "only in paid copies",
+      "expect": ["site.source-license"],
+      "kind": "document"
+    },
     "site.free-access-checkout": {
       "path": "apps/web/src/worker.ts",
       "before": "code: \"NOT_FOR_SALE\"",
@@ -3692,7 +3717,7 @@
     },
     "site.free-access-pricing-control": {
       "path": "apps/site/pages/pricing.mjs",
-      "before": "Team support and licensing",
+      "before": "Team support and license questions",
       "after": "Contact the team",
       "expect": [],
       "kind": "document"

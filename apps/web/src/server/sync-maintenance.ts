@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { BLOB_HOLD_MS, TenantStateUnavailable, type createUserD1Store, type DeviceCursor, type UserSyncQuotaRow } from "@vaportown/adapters";
 import type { UserBlobStorePort } from "@vaportown/contracts";

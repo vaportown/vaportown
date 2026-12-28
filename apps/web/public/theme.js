@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Apply the saved palette and appearance before first paint. Makes no network requests.
 // Also install a minimal Object.hasOwn polyfill for Safari < 15.4 and older WebViews

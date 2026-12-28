@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import {createDjSession} from './dj-session.mjs';
 import {createPlayback} from '../audio/play.mjs';

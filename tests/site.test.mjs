@@ -36,6 +36,36 @@ test('every page builds, every link leads somewhere, and every description fits'
   for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
 });
 
+test('each product links its source license in the page and the guide', () => {
+  for (const [repo, license, routes] of [
+    ['vapor', 'MIT', ['/', '/docs', '/field', '/docs/field']],
+    ['vapor-browser', 'FSL-1.1-MIT', ['/browser', '/docs/vapor-browser']],
+    ['vapor-grid', 'MIT', ['/grid', '/docs/grid']],
+    ['vapor-trail', 'MIT', ['/trail', '/docs/trail']],
+  ]) {
+    for (const route of routes) {
+      const footer = elements(parse(html.get(route)), 'footer').at(-1);
+      const link = elements(footer, 'a').find(a => attr(a, 'href') === 'https://github.com/vaportown/' + repo + '/blob/main/LICENSE');
+      assert.ok(link, route);
+      assert.ok(contents(link).startsWith(license), route);
+    }
+  }
+});
+
+test('pricing identifies the source grants and keeps release terms separate', () => {
+  const main = elements(parse(html.get('/pricing')), 'main')[0];
+  const links = elements(main, 'a').map(a => attr(a, 'href'));
+  for (const repo of ['vapor', 'vapor-mac', 'vaportown']) {
+    assert.ok(links.includes('https://github.com/vaportown/' + repo + '/blob/main/LICENSE'), repo);
+  }
+  const copy = contents(main);
+  assert.match(copy, /MIT license/);
+  assert.match(copy, /copyright and permission notices/i);
+  assert.match(copy, /older release[^.]*license/i);
+  assert.match(copy, /bundled component/i);
+  assert.doesNotMatch(copy, /FSL|two years|license to embed|separate license/i);
+});
+
 test('release notes agree across the changelog, single pages, metadata, Markdown, and RSS', async () => {
   const index = html.get('/changelog');
   const list = await file('changelog.md');
@@ -82,6 +112,11 @@ test('release notes agree across the changelog, single pages, metadata, Markdown
     const release = article.about.releaseNotes;
     assert.match(release, /^https:\/\/github\.com\/vaportown\/vapor(?:-[a-z]+)?\/releases\/tag\/v/);
     assert.ok(release.endsWith('/v' + encodeURIComponent(version)));
+    const footer = elements(parse(page), 'footer').at(-1);
+    const license = elements(footer, 'a').find(link => attr(link, 'href')?.endsWith('/LICENSE'));
+    assert.ok(license, path);
+    assert.equal(attr(license, 'href'), release.replace('/releases/tag/', '/blob/') + '/LICENSE', path);
+    assert.equal(contents(license), 'Source license for this release', path);
     const links = elements(row, 'a').map(link => attr(link, 'href'));
     for (const link of [guide, release, path]) assert.ok(links.includes(link), link);
     assert.ok(list.includes('](' + urls[i] + ')') && list.includes(summary));

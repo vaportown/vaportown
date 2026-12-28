@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import { enhanceSelect } from "@vaportown/ui/search-select";
 import { memo, useLayoutEffect, useRef } from "react";

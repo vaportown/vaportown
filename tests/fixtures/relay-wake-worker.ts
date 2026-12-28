@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // This test entrypoint recreates the actor while workerd owns the open
 // WebSockets. It does not depend on a provider-specific idle timer.

@@ -1,5 +1,5 @@
 /* Copyright 2026 XTE Industries LLC
- * SPDX-License-Identifier: FSL-1.1-MIT */
+ * SPDX-License-Identifier: MIT */
 
 .score-source { min-width: 0; min-height: 0; overflow: hidden; background: #0f0f0f; border: 1px solid var(--rule-on-dark); border-radius: 8px; }
 .score-source:focus-within { border-color: var(--accent); }

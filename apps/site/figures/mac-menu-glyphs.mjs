@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // Contours of the published template artwork, optically centered on a 24 × 24 grid.
 // Restored from packages/mockups/src/mac-menu-glyphs.ts at cd39623e.

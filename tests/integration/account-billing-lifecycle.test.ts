@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -697,7 +697,8 @@ describe("Enterprise booking on the verified account", () => {
       const verification = t.emails[0]!;
       assert.match(verification.subject, /request a call/i);
       for (const body of [verification.text, verification.html]) {
-        assert.match(body, /Vapor Enterprise or commercial licensing/i);
+        assert.match(body, /team support or the Vapor license/i);
+        assert.doesNotMatch(body, /commercial licensing/i);
         assert.doesNotMatch(body, /Vapor Pro|subscription/);
       }
       assertNoBookingLink([magic, t.emails]);
@@ -718,7 +719,8 @@ describe("Enterprise booking on the verified account", () => {
       assert.deepEqual(message.from, { email: "auth@vapor.town", name: "Ben Guo" });
       assert.equal(message.to, email);
       for (const body of [message.text, message.html]) {
-        assert.match(body, /Vapor Enterprise or commercial licensing/i);
+        assert.match(body, /team support or the Vapor license/i);
+        assert.doesNotMatch(body, /commercial licensing/i);
       }
       const textLinks = message.text.split(/\s+/u).filter((word) => URL.canParse(word));
       const htmlLinks = Array.from(message.html.matchAll(/\shref="([^"]+)"/gu), (match) => match[1]!);

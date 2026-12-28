@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // A view of the score that shares the roll's transport and part colours.
 import {writtenBar, sceneFields, instrument, expandIdiom, lane, lanes, limits, formatTrack} from '../index.mjs';

@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // A read-only queue for human review. A lead is not evidence that a claim is wrong.
 import { readFileSync } from "node:fs";

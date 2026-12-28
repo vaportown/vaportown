@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 import type { SyncBlobChange, UserD1DatabasePort, UserD1PreparedStatementPort } from "@vaportown/contracts";
 import type { UserSyncQuotaRow } from "./user-d1-store.js";

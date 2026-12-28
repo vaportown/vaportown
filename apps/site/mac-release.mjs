@@ -1,5 +1,5 @@
 // Copyright 2026 XTE Industries LLC
-// SPDX-License-Identifier: FSL-1.1-MIT
+// SPDX-License-Identifier: MIT
 
 // The signed appcast and disk image move together. Keep the older app's feed separate.
 const version = '0.8.10';
