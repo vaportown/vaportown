@@ -13,6 +13,7 @@ import { SaxesParser } from 'saxes';
 import { parseHostedBoards, previewField } from '../packages/contracts/src/hosted-field.ts';
 import { sampleBoard } from '../apps/site/figures/field-board.mjs';
 import { macDownload } from '../apps/site/mac-release.mjs';
+import { entries } from '../apps/site/changelog/entries.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
 import { cells, file as capture, height, layer, overlay, pictured, themes, views, widths } from '../apps/site/terminal/capture.mjs';
@@ -33,6 +34,71 @@ const body = (page) => page.slice(page.indexOf('<body>'));
 test('every page builds, every link leads somewhere, and every description fits', () => {
   assert.deepEqual(problems, []);
   for (const path of ['/', '/docs', '/pricing', '/browser', '/privacy', '/field', '/trail', '/docs/git-worktrees-for-coding-agents']) assert.ok(html.has(path), `${path} is missing`);
+});
+
+test('release notes agree across the changelog, single pages, metadata, Markdown, and RSS', async () => {
+  const index = html.get('/changelog');
+  const list = await file('changelog.md');
+  const rss = await file('changelog/rss.xml');
+  const map = await file('sitemap.xml');
+  const graph = page => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'];
+  const records = entries.toSorted((a, b) => b.released.localeCompare(a.released));
+  const urls = records.map(n => SITE + '/changelog/' + n.slug);
+  assert.ok(urls.length && new Set(urls).size === urls.length);
+  assert.equal(new Set(records.map(n => n.product + '/' + n.version)).size, urls.length);
+  assert.ok(home.includes('href="/changelog"'));
+  new SaxesParser({ xmlns: true }).write(rss).close();
+  assert.deepEqual(Array.from(rss.matchAll(/<guid>([^<]+)<\/guid>/g), m => m[1]), urls);
+  const collection = graph(index).find(node => node['@type'] === 'CollectionPage');
+  assert.deepEqual(collection.mainEntity.itemListElement.map(item => item.url), urls);
+  const rows = elements(parse(index), 'details').filter(node => attr(node, 'data-product'));
+  assert.equal(rows.length, records.length);
+  for (const [i, note] of records.entries()) {
+    const { slug, released, published, updated = published, title, summary, product, version, guide, limit, image } = note;
+    const path = '/changelog/' + slug;
+    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.match(version, /^\d+\.\d+\.\d+(?:\+\d+)?$/);
+    for (const day of [released, published, updated]) assert.equal(new Date(day).toISOString().slice(0, 10), day);
+    assert.ok(released <= published && published <= updated, slug);
+    assert.ok(note.detail.split(/\s+/).length <= 65, slug);
+    assert.ok(!(limit && image), slug);
+    const row = rows[i];
+    const top = elements(row, 'summary')[0];
+    assert.equal(attr(row, 'open'), undefined);
+    assert.equal(attr(row, 'data-product'), product);
+    assert.equal(elements(top, 'img').length, 0);
+    assert.ok(contents(top).includes(title) && contents(top).includes(summary));
+    const page = html.get(path);
+    const md = await file(path.slice(1) + '.md');
+    const article = graph(page).find(node => node['@type'] === 'Article');
+    assert.equal(article.mainEntityOfPage, urls[i]);
+    assert.equal(article.headline, title);
+    assert.equal(article.description, summary);
+    assert.equal(article.about.softwareVersion, version);
+    assert.equal(article.about.datePublished, released);
+    assert.equal(article.datePublished, published);
+    assert.equal(article.dateModified, updated);
+    assert.equal(article.image, SITE + '/og/changelog-' + slug + '.jpg');
+    const release = article.about.releaseNotes;
+    assert.match(release, /^https:\/\/github\.com\/vaportown\/vapor(?:-[a-z]+)?\/releases\/tag\/v/);
+    assert.ok(release.endsWith('/v' + encodeURIComponent(version)));
+    const links = elements(row, 'a').map(link => attr(link, 'href'));
+    for (const link of [guide, release, path]) assert.ok(links.includes(link), link);
+    assert.ok(list.includes('](' + urls[i] + ')') && list.includes(summary));
+    assert.ok(md.includes(note.detail) && md.includes(release) && md.includes(SITE + guide));
+    assert.ok(page.includes(release) && page.includes('datetime="' + released + '"'));
+    assert.ok(map.includes('<loc>' + urls[i] + '</loc><lastmod>' + updated + '</lastmod>'));
+    if (image) {
+      const photo = elements(row, 'img')[0];
+      assert.equal(attr(photo, 'loading'), 'lazy');
+      assert.ok(image.alt && image.alt.length <= 125 && md.includes(image.alt));
+      const info = await sharp(join(out, image.src)).metadata();
+      assert.deepEqual([info.width, info.height], [image.width, image.height]);
+    }
+    if (limit) for (const part of [limit.value, limit.unit, limit.scope]) {
+      assert.ok([contents(row), md, page].every(edition => edition.includes(String(part))));
+    }
+  }
 });
 
 test('the blog publishes one canonical edition of each essay across both feeds, HTML, and Markdown', async () => {

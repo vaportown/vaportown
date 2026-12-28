@@ -29,7 +29,7 @@ const GITHUB = "https://github.com/vaportown";
 const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
 
 /** Pages that another spelling or a trailing slash leads back to. */
-const PAGES = new Set(["/", "/docs", "/docs/mac-app", "/docs/session-layout", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/grid", "/docs/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
+const PAGES = new Set(["/", "/changelog", "/docs", "/docs/mac-app", "/docs/session-layout", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/grid", "/docs/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
 /** Kept pages with no Markdown copy. */
 const NO_COPY: Readonly<Record<string, string>> = { "/pricing.md": "/pricing" };
 
@@ -75,7 +75,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   [/^\/docs\/telemetry$/i, to("/privacy")],
   [/^\/docs\/(vapor-browser-cli-and-mcp|authenticated-browser-workflows-and-human-handoff|clawhub-and-agent-skills-browser-automation)$/i, to("/browser")],
   [/^\/(vapor-browser|browser\/.+|compare\/vapor-browser-vs-.+)$/i, to("/browser")],
-  [/^\/(updates|changelog)$/i, to(`${GITHUB}/vapor/releases`)],
+  [/^\/updates$/i, to(`${GITHUB}/vapor/releases`)],
   [/^\/tools\/agent-cost-calculator$/i, to(`${GITHUB}/vapor-trail`)],
   [/^\/blog\/subscription-yield-measured-locally(\/index\.html)?$/i, to(SUBSCRIPTIONS)],
   [/^\/models\/claude-code-usage-limits-max-and-ultra(\/index\.html)?$/i, to(`${SUBSCRIPTIONS}/claude`)],
