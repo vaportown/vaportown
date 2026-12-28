@@ -218,14 +218,20 @@
   "site.local-connections": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "Vapor 0.8.17 rejected the command. Compared c58be2a4 with the guide, skill, and six public formats. Disposable terminals exercised all nine guided sources, cancellation, a team start without setup, saving and forgetting defaults, and one-session overrides. Stand-ins ran the three Claude options on a subscription. No live provider was used. Text and agent JSON distinguished inherited rules, mixed and restricted teams, stale choices, and unavailable clients. A change during confirmation stopped the start. Verified version 1 and 2 permissions, Home recommendations, Ctrl+S, draft recovery, payer labels, and removal scope against the source and tests. Chromium at 320 and 1280 pixels confirmed the team example, search, and copy buttons. The installed skill matched.",
-    "fingerprint": "104d5ee17ee1c0bd4ee03e33428e3d314c404e1db2e2567998ea1c549dba0ca1"
+    "evidence": "Compared Vapor 4851f313c with the setup steps, skill, and six built files. Setup tests covered validation and cancellation before saving. Folder and policy tests covered required and missing connections, allowed one-session choices, and changed or removed defaults. Home tests checked payer confirmation in both directions and cancellation without sending. A mock Codex terminal used the saved subscription model once with a paid connection saved. Confirmed the preview and agent JSON with disposable logins. No live provider was used.",
+    "fingerprint": "0fd767870b608936079fc3ba33c554c2b87d59bae8ed50e0ec2345c46d45b75c"
   },
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-28",
     "evidence": "Verified the signed 0.8.18 prerelease at 2fe1c4b203102634f43db940d06eac1f5bd93b0a. Compared the README, homepage, manual, and essays in HTML and Markdown with the CLI, scheduler, store, and manager tests. The packaged CLI previewed a two-hour schedule and a five-day report with a named wait and a recurring signal. In an isolated service, simulated attempt 2 failed and attempt 3 passed. Each wait ended independently. A repeated signal after restart produced one receipt for that upload. With no login capacity, the one-minute fallback fired and preserved the recurring watch. A content edit woke only the file rule. Checked scheduled work, pause reports, approvals, late results, pacing, and the distinction between a session monitor and a mission. The release and tagged manual links resolved.",
     "fingerprint": "baa5f38be2055550f406104eb7d113fe2f63853e66ad5db277c1fa8fc73ea270"
+  },
+  "site.model-defaults": {
+    "assessment": "supported",
+    "date": "2026-12-28",
+    "evidence": "Compared Vapor 4851f313c with the guide, skill, and six built files. Home tests at narrow and wide widths kept the starting client independent of Sol and Sonnet. A disposable daemon read the file, handled a missing Fable offer, kept saved models across an effort change and restart, and returned unverified availability to a scoped agent. Mock terminal launches checked all three clients. Checked saved efforts, one-session choices, cancel, and payer confirmation. In 0.8.18, changing quality calls forget_levels and clears those choices.",
+    "fingerprint": "c05bd4e74c42ac97db7f977ab108e79d2bb12333328348656dba053ff2fd1e75"
   },
   "site.session-monitors": {
     "assessment": "supported",

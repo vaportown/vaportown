@@ -2,7 +2,7 @@
 path: /docs
 schema: TechArticle
 title: Vapor docs for coding agents and companion tools
-description: Set up Vapor in Rex and run coding agents on your subscriptions. Learn how the source build also supports local API and cloud connections.
+description: Set up Vapor in Rex. In the source build, choose a default model for each client and use local API and cloud connections alongside subscriptions.
 styles: td:first-child { min-width: 110px; } .prose li pre { margin: 10px 0 14px; } .prose p code, .prose li code, .prose td code { white-space: nowrap; } .prose pre code { white-space: inherit; } @media (max-width: 620px) { .prose p code { white-space: normal; overflow-wrap: anywhere; } .prose pre:not(:has(.language-text)) { white-space: pre-wrap; } .prose li pre { margin-left: -20px; } #automatic ~ table, #automatic ~ table tbody, #automatic ~ table tr, #automatic ~ table td { display: block; } #automatic ~ table thead { display: none; } #automatic ~ table tr { border-bottom: 1px solid var(--line); padding: 10px 0; } #automatic ~ table tr:first-child { border-top: 1px solid var(--line); } #automatic ~ table td { border: 0; padding: 0; } #automatic ~ table td + td { color: var(--soft); } } @media (max-width: 360px) { .prose pre { font-size: 11.5px; padding: 12px 10px; } }
 ---
 # Vapor documentation
@@ -52,7 +52,7 @@ The [homepage command](https://vapor.town/#install) installs Vapor and opens set
 
 3. Press Enter to add the logins Vapor found. To add one, press Down to choose a client, then Enter. This starts a small background service that runs while you’re logged in to the computer.
 
-4. Choose the model quality, and read [what Vapor does by itself](#automatic). Turn off what you don’t want, and press Enter on “Keep these”.
+4. Choose an effort level and review [what Vapor does by itself](#automatic). Turn off what you don’t want and press Enter on “Keep these”.
 
 5. Try a question about your project. Type “How do I run one test here? Show me the command without running it or editing files.” and press Enter. The agent starts in its own pane. Press Enter on “Started” to see the answer, or press Ctrl+F to [find the session](#sessions) later.
 
@@ -76,13 +76,13 @@ Fix the flaky upload test
 
 The agent starts in its own pane, and you stay at the prompt. When a line below the prompt says “Started”, press Enter to go there.
 
-At first, the heading names the strongest model of a client that you have, at its highest effort. If you use Claude, that is Opus at max. The [model quality](#automatic) “Balanced” changes that to medium.
+To keep a different model for each subscription client, [set your defaults](#model-defaults) in the source build.
 
 The folder is the one where you ran `vapor`. From your home folder, it’s the one you used last.
 
 ### Choose the model, effort, and folder
 
-Press Tab for a list of clients, models, and effort levels. Move with the arrow keys, and press Enter to start. For a subscription, Ctrl+S saves your choice as the default. In the source build, Tab also shows [local connections](#connections) with their payer labels.
+Press Tab and use the arrow keys to choose a client, model, and effort for one session. Press Tab again to keep the choice or Esc to undo it. With a draft, Enter starts the session. The picker also shows [local connections](#connections) with their payer labels when available.
 
 You can also type names in the prompt:
 
@@ -110,7 +110,32 @@ A `/` at the start of the prompt lists commands: `/model`, `/effort`, `/mission`
 | Antigravity | Neon, Carbon, Helium |
 | OpenCode | DeepSeek, Kimi, GLM, Mistral, OpenRouter search, or a local model |
 
-A new session starts with the model you chose, never another. If only an older release of it or a lower effort has room, Vapor starts that and says so. If the model is used up, the heading says when it returns, and Enter starts nothing. Your default is different: when it has no room, the heading names an equal model that has some, and the prompt says why, unless `switch-logins` is off.
+If only an older release of your chosen model or a lower effort has room, Vapor starts that and says so. If the model is used up, the heading says when it returns and Enter starts nothing. For a default at its limit, Home can offer an equal model and explain why, unless `switch-logins` is off.
+
+### Set a default model for each client {#model-defaults}
+
+Keep Sol for Codex and Sonnet for Claude Code while Home starts with Codex. Use logins that offer those models. Try this without a connection default or folder rule.
+
+On Home, press F4. If Settings lacks **New sessions**, [build Vapor from source](https://github.com/vaportown/vapor/blob/main/README.md#build-from-source). Use the command and service from the same build.
+
+1. Press N for **New sessions**. Choose **Codex** under **Home starts with**. With one client, Vapor skips this question.
+2. Choose **Sol** under **Codex** and **Sonnet** under **Claude Code**, in either order.
+3. Press Esc until you return to Home. Check for Sol above the prompt.
+
+To try Opus once, press Tab and choose it. To keep Opus for future Claude Code sessions, press Ctrl+S in the picker. Home keeps starting with Codex. Saving never sends your draft.
+
+You can also edit `~/.config/vapor/config.toml`. On Linux, a fresh setup can use `$XDG_CONFIG_HOME/vapor/config.toml` instead. Keep any `[update]` section. Add `[defaults]` once or edit the values already there.
+
+```toml
+[defaults]
+home = "codex"
+codex = "sol"
+claude = "sonnet"
+```
+
+Remove a client’s line or choose **Automatic** to let Vapor pick its subscription model. See [all model and effort choices](https://github.com/vaportown/vapor/blob/main/docs/settings.md#use-a-file-instead), including Antigravity.
+
+[Preview a fresh start in this folder](#connections). A connection uses its own model. Changing the subscription model in the file keeps any connection default in place.
 
 ### Start one in this pane
 
@@ -120,7 +145,9 @@ For a subscription session, use a folder where logins are allowed. In the source
 vapor claude --model opus
 ```
 
-`vapor codex` works the same way, and so does `vapor agy` for Antigravity. In a terminal outside Rex, the session opens as a new tab in Rex. Add `--here` to keep it where you are.
+The model flag selects Opus once. In the source build, start a subscription session from your own terminal with `vapor claude`, `vapor codex`, or `vapor agy` to use your saved model. The command stops if Vapor can’t verify that model. If `CODEX_HOME` or `CLAUDE_CONFIG_DIR` selects a separate login, that client chooses its own model.
+
+Outside Rex, the session opens in a new Rex tab. Add `--here` to keep it in this terminal.
 
 `vapor claude --continue` opens the last conversation in this folder, whichever login has it.
 
@@ -137,7 +164,7 @@ vapor claude --model opus
 | Esc | Close what is open, or go back to the prompt |
 | Ctrl+F | Find a session |
 | Ctrl+G | Write the prompt in `$VISUAL` or `$EDITOR` |
-| Ctrl+S | Make this choice the default |
+| Ctrl+S | Save the highlighted choice as a [default](#model-defaults) |
 | Ctrl+C | Clear the prompt. On an empty prompt, press it twice to quit. |
 | F2 | Speak a prompt or an answer, on a Mac with macOS 26 or later. The sound stays on the Mac. |
 | ? | On a row or in an empty prompt, show every key |
@@ -501,7 +528,7 @@ One [fuel](/trail#fuel) is one US cent at the reference API price. Check how man
 
 ## What Vapor does by itself {#automatic}
 
-Setup waits for you to press Enter on “Keep these” before starting summaries or the [Shepherd mission](#shepherd). To change a choice, open Settings under Usage or name the setting in your terminal.
+Setup waits for you to press Enter on “Keep these” before starting summaries or the [Shepherd mission](#shepherd). To change a choice, press F4 on Home, open Settings under Usage, or name the setting in your own terminal.
 
 ```sh
 vapor settings claim-resets off
@@ -523,7 +550,9 @@ To let a session switch logins without moving it to another client, run `vapor s
 | `summarize-sessions` | Has Claude write titles and chapters, for at most 20 cents a day at API prices. If no Claude login can, Codex or Antigravity does, once you accept that on the screen. Off, search covers titles. |
 | `renew-sign-ins` | Renews a Claude sign-in about a week before it ends, on a Mac with [Vapor Browser](/browser). |
 
-Model quality is “Best” at first: new sessions start with each client’s strongest model at its highest effort. To make your limits last longer, change it to “Balanced”, which starts them at medium effort:
+In the source build, **Default effort** starts at **Best**. That uses persistent on Codex models that offer it and the highest effort otherwise. **Balanced** uses medium where available. A model’s saved effort takes priority. Use its **Reset** row in **New sessions** to follow the default again.
+
+To switch to Balanced, run this command in your terminal. In the source build, it preserves your models and saved efforts. If Settings says **Model quality**, changing it can [clear those choices](https://github.com/vaportown/vapor/blob/v0.8.18/crates/vapord/src/home/models.rs#L791-L802).
 
 ```sh
 vapor settings model-quality balanced
@@ -585,7 +614,7 @@ Open your project in a terminal outside an agent session. Check which commands y
 vapor connections --help
 ```
 
-If `vapor` is missing or you see `unknown subcommand`, [build Vapor from source](https://github.com/vaportown/vapor/blob/main/README.md#build-from-source). Building leaves your installed command in place. Use the full path to `target/debug/vapor` in place of `vapor` below. Setup and inspection work without the service. The screen needs the service from the same build.
+If `vapor` is missing or you see `unknown subcommand`, [build Vapor from source](https://github.com/vaportown/vapor/blob/main/README.md#build-from-source). Building leaves your installed command in place. Use the full path to `target/debug/vapor` in place of `vapor` below. Setup and inspection work without the service. The screen and subscription availability checks need the service from the same build.
 
 If help shows setup only with flags, [use those flags](https://github.com/vaportown/vapor/blob/main/docs/connections.md#add-a-connection-with-flags). Check folder bindings with `vapor connections list` instead of `vapor connections here`.
 
@@ -599,7 +628,7 @@ vapor connections here
 
 A [folder binding](#connection-folders) can come from a parent folder. It blocks other clients, connections, and subscriptions. Check the required connection’s model and payer label. Only your provider or gateway can confirm billing.
 
-With no folder binding, check each client. Codex might use a work connection while Claude Code uses a subscription. Vapor never switches a subscription session to a connection at a limit.
+With no folder binding, check each client. Codex might use a work connection while Claude Code uses your [saved subscription model](#model-defaults). For “Availability unknown”, check **New sessions** in Settings. A separate client login in your shell can also cause this message. Vapor never switches a subscription session to a connection at a limit.
 
 Look for a name you can reuse.
 
@@ -655,15 +684,15 @@ vapor connections default work
 
 Check the model and payer label. In folders without a rule, `vapor codex` uses your default. If you include a prompt, Vapor asks before sending it through a default.
 
-On Home, press Tab in a folder without a rule. **Team default** and **Your default** are recommendations. Choose the connection with the arrow keys. If you can save a personal default, press Ctrl+S to remember it without sending a draft.
+On Home, press Tab in a folder without a rule. **Team default** and **Your default** are recommendations. Highlight the connection and, if allowed, press Ctrl+S to remember it. In the source build, review the payer label and press Enter to confirm or Esc to cancel. Saving leaves your draft unsent.
 
-Where logins are allowed, use your subscription for one session. Your default stays in place.
+In the source build, use your saved subscription model for one session where logins are allowed. Your default stays in place.
 
 ```sh
 vapor codex --subscription
 ```
 
-To remove your preference and keep the connection, name the client.
+To switch back from a personal connection default, choose a subscription model in [New sessions](#model-defaults) and confirm. Esc cancels. To remove your preference from a terminal, name the client. The connection stays on your list.
 
 ```sh
 vapor connections forget codex
@@ -852,7 +881,7 @@ If `VAPOR_CONNECTION_CHILD` is set, stop here. Leave connection checks to the pe
 
 Use `vapor dispatch` to start a session in another Rex pane. To contact a running session on the same computer, find it with `vapor sessions`, then use `vapor msg` to [send a message or ask for a reply](https://github.com/vaportown/vapor/blob/v0.8.7/docs/session-messaging-and-pr-shepherd.md). To follow a push, [watch GitHub checks](#checks). To keep a workflow run or recurring check alive across switches, register a [session monitor](#monitors).
 
-Check `vapor connections --help` for [local connections](#connections). If it lists `here`, inspect the project offline.
+Check `vapor connections --help` for [local connections](#connections). If it lists `here`, inspect the project without starting a session.
 
 ```sh
 vapor connections here --json
@@ -861,7 +890,7 @@ vapor connections here --json
 A null top-level `connection` means there’s no folder binding. Read the requested client’s `route` in `clients.codex`, `clients.claude`, or `clients.agy`. Never infer who pays for a running session.
 
 - For `folder`, `admin_default`, or `personal_default`, report the rule or default, model, payer label, and command.
-- For `login`, a normal start can use a subscription.
+- For `login`, read the client’s `subscription` if present. Report `preferred_model` as the saved choice. Check `reason` before reporting `available_model`. Only `ready` confirms an offer. For `unverified`, availability is unknown. For `unavailable`, leave the alternative for the person to review in Home.
 - For `choose`, list the approved connections and leave the choice to the person.
 - Explain `blocked` or `unavailable`. For `stale`, ask the person to review the changed connection.
 

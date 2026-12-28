@@ -1125,6 +1125,39 @@ test('session monitors stay linked across home, docs, and the comparison essay w
   assert.match(essayMd, /vapor monitor show <id>/);
 });
 
+// [prompt.default] [sessions.by-hand] spec[ref session.model.family]
+test('model defaults give Home and each client separate choices in both editions', async () => {
+  const link = '/docs#model-defaults';
+  const docs = html.get('/docs');
+  const guide = 'https://github.com/vaportown/vapor/blob/main/docs/settings.md#use-a-file-instead';
+  assert.ok(home.includes(`href="${link}"`));
+  assert.ok((await file('index.md')).includes(SITE + link));
+  const section = docs.match(/<h3 id="model-defaults">[\s\S]*?(?=<h[23] )/);
+  assert.ok(section);
+  const blocks = elements(parse(section[0]), 'pre');
+  assert.equal(blocks.length, 1);
+  assert.equal(elements(blocks[0], 'button').length, 1);
+  const config = contents(elements(blocks[0], 'code')[0]);
+  assert.equal(config, '[defaults]\nhome = "codex"\ncodex = "sol"\nclaude = "sonnet"');
+  const markdown = [await file('docs.md'), await file('llms-full.txt')];
+  for (const page of [docs, ...markdown]) {
+    assert.ok(page.includes(guide));
+    for (const name of ['Home starts with', 'New sessions', 'Press N', 'Default effort', 'model-quality',
+      '~/.config/vapor/config.toml', '$XDG_CONFIG_HOME/vapor/config.toml', 'CODEX_HOME', 'CLAUDE_CONFIG_DIR']) {
+      assert.ok(page.includes(name), name);
+    }
+  }
+  for (const page of markdown) assert.ok(page.includes(config));
+  const skill = await readFile(join(import.meta.dirname, '../skills/vapor/SKILL.md'), 'utf8');
+  assert.ok(skill.includes(SITE + link));
+  for (const page of [text(docs), ...markdown, skill]) {
+    const preview = page.slice(page.indexOf('vapor connections here --json'));
+    for (const key of ['subscription', 'preferred_model', 'available_model', 'reason', 'ready', 'unverified', 'unavailable']) {
+      assert.ok(preview.includes(key), key);
+    }
+  }
+});
+
 // [usage.actions] [prompt.choice] [sessions.by-hand] [sessions.reopen]
 test('local connections keep offline setup, a paid start, and folder changes separate in each edition', async () => {
   const docs = html.get('/docs');

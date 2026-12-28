@@ -62,6 +62,9 @@ const capacity = [
 
 const limitHeading = 'When a login reaches its limit';
 const fallback = 'With switching on, Claude Code and Codex sessions stay in the same pane. Vapor takes the first available option.';
+// [prompt.default]
+const modelDefaults = 'choose a default model for each client';
+const modelExample = 'Save Sol for Codex and Sonnet for Claude Code in either order.';
 const handoff = 'An upload timed out. Before another agent sends it again, see who’s checking the receipt and what’s left to do.';
 const handoffLink = 'Follow a request through a handoff';
 const missionLink = 'Start a mission';
@@ -294,6 +297,8 @@ ${monitorBefore}[${monitorLabel}](/docs#monitors)${monitorAfter}
 
 ## Tools for coding agents
 
+In the source build, [${modelDefaults}](/docs#model-defaults). ${modelExample}
+
 [${handoffLink}](/docs#work). ${handoff}
 
 [${missionLink}](/docs#mission-wake). ${missionExample} [${missionWait}](/docs#mission-watches). [${missionDesign}](/blog/long-running-coding-agents)
@@ -327,6 +332,7 @@ ${macControls}
 <a id="session-rows" href="/docs/session-layout#width">Compare GitHub checks and model names in the layout guide</a>
 ${limits}
 <section class="tool-list"><h2>Tools for coding agents</h2>
+<p>In the source build, <a href="/docs#model-defaults">${modelDefaults}</a>. ${modelExample}</p>
 <p><a href="/docs#work">${handoffLink}</a>. ${handoff}</p>
 <p><a href="/docs#mission-wake">${missionLink}</a>. ${missionExample} <a href="/docs#mission-watches">${missionWait}</a>. <a href="/blog/long-running-coding-agents">${missionDesign}</a></p>
 <p><a href="/docs#shepherd">Vapor Shepherd</a> ${shepherd}</p>

@@ -2944,6 +2944,153 @@
       ],
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     },
+    "site.model-defaults": {
+      "statement": "In the source build, Home and each subscription client have separate defaults. A model change keeps the starting client and other clients’ choices. A connection has its own model and payer. A personal terminal start uses the saved subscription model or stops when Vapor cannot verify it. The project preview distinguishes a preference from an available model.",
+      "maxAgeDays": 30,
+      "sources": [
+        {
+          "repository": "vapor-connections",
+          "path": "SPEC.md",
+          "contains": "Ctrl+S changes only that client. Home asks before changing a payer. Connections keep their own model."
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "docs/settings.md",
+          "range": {
+            "start": "## Pick a default model for each client",
+            "end": "## What each setting controls"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-home/src/defaults.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-home/src/usage_tests.rs",
+          "range": {
+            "start": "fn home_and_each_subscription_have_independent_choices() {",
+            "end": "fn a_single_connection_skips_the_home_and_effort_selectors_and_checks_the_revision() {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-home/src/prompt.rs",
+          "range": {
+            "start": "fn change_default(&mut self, home: &Home, edit: DefaultEdit) -> Did {",
+            "end": "self.ask(Ask::Default(choice))"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-providers/src/defaults.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapord/src/home/models/personal.rs",
+          "range": {
+            "start": "fn apply(state: &DaemonState, revision: &str, edit: DefaultEdit) -> Result<(), String> {",
+            "end": "pub(crate) async fn change_default("
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapord/src/settings.rs",
+          "range": {
+            "start": "async fn choosing_default_effort_keeps_saved_models_and_explicit_levels() {",
+            "end": "async fn quality_survives_restart_and_a_broken_file_refuses_even_the_default() {"
+          }
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapord/src/home/models.rs",
+          "range": {
+            "start": "pub(crate) fn forget_levels(state: &DaemonState) -> io::Result<()> {",
+            "end": "fn current(state: &DaemonState) -> Saved {"
+          }
+        },
+        {
+          "repository": "vapor-missions",
+          "path": "crates/vapord/src/settings.rs",
+          "contains": "let forgot = crate::blocking::run(move || models::forget_levels(&writer)).await;"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/subscription.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/rex/typed.rs",
+          "range": {
+            "start": "pub(crate) fn fresh_subscription(client: Client, args: &[String]) -> bool {",
+            "end": "pub(crate) fn asks_the_client(args: &[String]) -> bool {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/connections.rs",
+          "range": {
+            "start": "let board = if matches!(action, Action::Here)",
+            "end": "execute(&home, action, json, person, board.as_deref())?"
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('model defaults give Home and each client separate choices in both editions', async () => {",
+            "end": "assert.ok(preview.includes(key), key);"
+          }
+        }
+      ],
+      "mentions": [
+        "default model",
+        "model-defaults",
+        "set your defaults",
+        "To switch back from a personal connection default",
+        "Home starts with",
+        "Save Sol for Codex",
+        "Choose an effort level",
+        "for one session. Press Tab",
+        "For a default at its limit",
+        "On Home, press F4",
+        "Claude Code**, in either order",
+        "Claude Code, in either order",
+        "Check for Sol",
+        "Ctrl+S",
+        "edit `~/.config/vapor/config.toml`",
+        "edit ~/.config/vapor/config.toml",
+        "[defaults]",
+        "home = \"codex\"",
+        "codex = \"sol\"",
+        "claude = \"sonnet\"",
+        "all model and effort choices",
+        "a saved model",
+        "your saved model",
+        "Default effort",
+        "model-quality",
+        "Model quality",
+        "saved subscription model",
+        "Availability unknown",
+        "preferred_model",
+        "available_model",
+        "For `unverified`",
+        "no_login",
+        "Check a subscription model",
+        "Check the model and payer for a new session",
+        "A connection uses its own model",
+        "A command inside a Vapor session"
+      ],
+      "terms": [
+        "default model",
+        "Home starts with",
+        "Default effort",
+        "model-quality",
+        "preferred_model",
+        "available_model",
+        "[defaults]"
+      ],
+      "review": "Check New sessions in the source build and the effort warning against Vapor 0.8.18. Choose Codex on Home and set Sol and Sonnet in both orders. Compare the file example, the picker, and a fresh terminal start. Try a one-time model, a saved effort, and a connection with a different payer. Check cancellation, missing offers, and agent inspection without the service. Compare the skill, HTML, Markdown, and full agent reference."
+    },
     "site.local-connections": {
       "statement": "In the source build, a person can use a named API or cloud connection with or without a subscription. Guided setup saves only after confirmation. Offline inspection shows the closest folder rule and each client’s decision for a new start. Teams can require connections across projects. Outside a folder rule, an allowed choice for one start takes priority over a team or personal default. Home shows defaults as recommendations. The payer label cannot verify billing. Agents can inspect the choice, while the person changes it and starts the connection.",
       "maxAgeDays": 30,
@@ -3103,7 +3250,7 @@
           "repository": "vapor-connections",
           "path": "crates/vapor-home/src/prompt.rs",
           "range": {
-            "start": "Code::Enter if plain => return self.start(home, cx),",
+            "start": "Code::Enter if plain => return self.start(home, cx, None),",
             "end": "Under::Models(models) => self.pick = models.before,"
           }
         },
@@ -3136,7 +3283,8 @@
         "connection default",
         "Remember a connection",
         "save or forget a default",
-        "a normal start can use a subscription",
+        "For `login`",
+        "For login,",
         "per-client defaults",
         "team connections",
         "team list replaces",

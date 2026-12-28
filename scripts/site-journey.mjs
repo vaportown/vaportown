@@ -450,6 +450,9 @@ const journeys = {
     for (const [term, id] of [
       ["iPhone", "remote"], ["GitHub checks", "checks"], ["vapor land", "checks"],
       ["Ctrl+O", "session-layout"], ["vapor layout", "session-layout"],
+      ["default model", "model-defaults"], ["Home starts with", "model-defaults"],
+      ["[defaults]", "model-defaults"], ["preferred_model", "agents"], ["available_model", "agents"],
+      ["vapor settings model-quality", "automatic"],
       ["API key", "connections"], ["vapor connections here", "connections"],
       ["vapor connections default", "connection-defaults"], ["vapor connections forget", "connection-defaults"],
       ["vapor codex --subscription", "connection-defaults"], ["/etc/vapor/connections.json", "team-connections"],
