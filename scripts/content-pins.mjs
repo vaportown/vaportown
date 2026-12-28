@@ -35,7 +35,7 @@ export const pins = {
   vapor: { tag: "v0.8.7", commit: "3e5470ebfbf1f95fc924dc9938f6ca7a1ab722d3" },
   "vapor-work": { tag: "v0.8.14", commit: "08607094d705695a49a13facc33bd18f46323270" },
   "vapor-missions": { tag: "v0.8.18", commit: "2fe1c4b203102634f43db940d06eac1f5bd93b0a" },
-  "vapor-connections": { branch: "main", commit: "e3952d90b4d8386336e2439058a326a5df0e2b5b" },
+  "vapor-connections": { branch: "main", commit: "4851f313cc46edea4f0c14266a42ac6b0f750b9a" },
   "vapor-release": { tag: "v0.8.13", commit: "351c96ef368014f6bbbffcb7725b67642bd9d234" },
 };
 export const sourceRepos = {

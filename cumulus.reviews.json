@@ -218,7 +218,7 @@
   "site.local-connections": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "Compared Vapor e3952d90b with the setup steps, skill, and six built files. Setup tests covered validation and cancellation before saving. Folder and policy tests covered required and missing connections, allowed one-session choices, and changed or removed defaults. Home tests checked payer confirmation in both directions and cancellation without sending. A mock Codex terminal used the saved subscription model once with a paid connection saved. Confirmed the preview and agent JSON with disposable logins. No live provider was used.",
+    "evidence": "Compared Vapor 4851f313c with the setup steps, skill, and six built files. Setup tests covered validation and cancellation before saving. Folder and policy tests covered required and missing connections, allowed one-session choices, and changed or removed defaults. Home tests checked payer confirmation in both directions and cancellation without sending. A mock Codex terminal used the saved subscription model once with a paid connection saved. Confirmed the preview and agent JSON with disposable logins. No live provider was used.",
     "fingerprint": "0fd767870b608936079fc3ba33c554c2b87d59bae8ed50e0ec2345c46d45b75c"
   },
   "site.mission-plans": {
@@ -230,7 +230,7 @@
   "site.model-defaults": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "Compared Vapor e3952d90b with the guide, skill, and six built files. Home tests at narrow and wide widths kept the starting client independent of Sol and Sonnet. A disposable daemon read the file, handled a missing Fable offer, kept saved models across an effort change and restart, and returned unverified availability to a scoped agent. Mock terminal launches checked all three clients. Checked saved efforts, one-session choices, cancel, and payer confirmation. In 0.8.18, changing quality calls forget_levels and clears those choices.",
+    "evidence": "Compared Vapor 4851f313c with the guide, skill, and six built files. Home tests at narrow and wide widths kept the starting client independent of Sol and Sonnet. A disposable daemon read the file, handled a missing Fable offer, kept saved models across an effort change and restart, and returned unverified availability to a scoped agent. Mock terminal launches checked all three clients. Checked saved efforts, one-session choices, cancel, and payer confirmation. In 0.8.18, changing quality calls forget_levels and clears those choices.",
     "fingerprint": "c05bd4e74c42ac97db7f977ab108e79d2bb12333328348656dba053ff2fd1e75"
   },
   "site.session-monitors": {
