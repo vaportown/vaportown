@@ -604,6 +604,22 @@ test('Browser offers the same Mac download and agent request without a shell in 
   for (const id of ['example', 'profile', 'limits', 'more']) assert.ok(page.includes(`id="${id}"`));
 });
 
+test('Browser leads from the chart example to the CLI and MCP targets in both editions', async () => {
+  const guide = '/docs/vapor-browser';
+  const target = guide + '#pointer';
+  assert.ok(html.get('/browser').includes(`href="${target}"`));
+  assert.ok((await file('browser.md')).includes(SITE + target));
+  const page = parse(html.get(guide));
+  assert.ok(elements(page, 'h2').some(node => attr(node, 'id') === 'pointer'));
+  const example = { tabId: 'tab_1', x: 42, y: 26, pointer: true };
+  for (const edition of [contents(elements(page, 'main')[0]), await file('docs/vapor-browser.md'), await file('llms-full.txt')]) {
+    assert.ok(edition.includes('vapor-browser click tab_1 @e1 --epoch 3 --pointer'));
+    assert.ok(edition.includes('vapor-browser click tab_1 --xy 42 26 --pointer'));
+    assert.ok(edition.includes('browser_click'));
+    assert.ok(edition.includes(JSON.stringify(example, null, 2)));
+  }
+});
+
 test('every character on a page is in its font', async () => {
   const lists = {};
   for (const [, name, list] of (await readFile(join(source, 'fonts.sh'), 'utf8')).matchAll(/^(TEXT|MONO)=['"](.*)['"]$/gm)) {

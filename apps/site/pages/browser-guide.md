@@ -47,3 +47,44 @@ vapor-browser skill
 ```
 
 Use the [command reference](https://github.com/vaportown/vapor-browser#commands) for terminal automation. For a client that uses the Model Context Protocol (MCP), follow the [connection instructions](https://github.com/vaportown/vapor-browser#connect-an-agent) for that client.
+
+## Click a point on a chart {#pointer}
+
+On some charts, moving over a point selects it. Clicking opens its details. With `--pointer`, [Vapor Browser 0.16.0](https://github.com/vaportown/vapor-browser/releases/tag/v0.16.0) sends both events inside the tab without moving your Mac’s cursor.
+
+If you already clicked, continue only if you can confirm that the click had no effect. Choose one method.
+
+Replace `tab_1` with your tab ID.
+
+**Button on the chart.** Take a fresh snapshot.
+
+```sh
+vapor-browser snapshot tab_1
+```
+
+Use the button’s reference and the snapshot number (epoch) to click its center. This example assumes `@e1` at epoch 3.
+
+```sh
+vapor-browser click tab_1 @e1 --epoch 3 --pointer
+```
+
+**Canvas without a reference.** Use coordinates measured in CSS pixels from the upper left of the visible page.
+
+```sh
+vapor-browser click tab_1 --xy 42 26 --pointer
+```
+
+**MCP.** To select the same point with `browser_click`, pass these arguments.
+
+```json
+{
+  "tabId": "tab_1",
+  "x": 42,
+  "y": 26,
+  "pointer": true
+}
+```
+
+If Vapor Browser detects a click from the page during the sequence, it stops and reports an unknown outcome. Check the page before continuing.
+
+The page receives untrusted events. Take over the tab for verification, CSS `:hover`, or a control that requires trusted input.
