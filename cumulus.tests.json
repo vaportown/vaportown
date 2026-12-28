@@ -3264,7 +3264,7 @@
     },
     "site.connections-skill": {
       "path": "skills/vapor/SKILL.md",
-      "before": "Leave setup, folder bindings, and starts to the person.",
+      "before": "Leave setup, changes, and connection starts to the person.",
       "after": "Start the paid connection for the person.",
       "expect": [
         "site.local-connections"
@@ -3280,9 +3280,27 @@
     },
     "site.connections-folder": {
       "repository": "vapor-connections",
-      "path": "crates/vapor-providers/src/connections.rs",
-      "before": "let Some(id) = project.or(id) else {",
-      "after": "let Some(id) = id else {",
+      "path": "crates/vapor-providers/src/connections/policy.rs",
+      "before": "if let Some(id) = required.or(id) {",
+      "after": "if let Some(id) = id {",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-strict": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-providers/src/connections/policy.rs",
+      "before": "Ok(if !self.policy.connections_only {",
+      "after": "Ok(if self.policy.connections_only {",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-two-clones": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-providers/src/connections/policy_tests.rs",
+      "before": "assert!(team.projects.is_empty());",
+      "after": "assert!(!team.projects.is_empty());",
       "expect": [
         "site.local-connections"
       ]
@@ -3297,8 +3315,60 @@
     "site.connections-launch": {
       "repository": "vapor-connections",
       "path": "crates/vapor/src/command/connection_session.rs",
-      "before": "require_person_context(\"Starting a connection\")?;",
-      "after": "// No prompt before starting a connection.",
+      "before": "if crate::client::in_a_session() || std::env::var_os(crate::client::AUTH_TOKEN_ENV).is_some() {",
+      "after": "if false {",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-default-confirmation": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/connection_session.rs",
+      "before": "if prompt.is_some() && !intent.confirm_prompt(&bound)? {",
+      "after": "if false {",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-local-opencode": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/opencode.rs",
+      "before": "vapor_providers::connections::allow_subscriptions()?;",
+      "after": "// Skip the team setting.",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-local-opencode-control": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/opencode.rs",
+      "before": "On macOS or Linux, run vapor opencode for guided setup.",
+      "after": "Run vapor opencode for setup.",
+      "expect": []
+    },
+    "site.connections-mission": {
+      "repository": "vapor-connections",
+      "path": "crates/vapord/src/home/actions_tests.rs",
+      "before": "crate::home::missions::start(&state, \"a\".into(), \"Review\".into(), Some(folder))",
+      "after": "Ok(())",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-running": {
+      "repository": "vapor-connections",
+      "path": "crates/vapord/src/state.rs",
+      "before": "state.renew_lease(active.token, 60).await.unwrap(),",
+      "after": "Renewal::Lost,",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-team-only": {
+      "kind": "document",
+      "path": "apps/site/pages/docs.md",
+      "before": "Vapor blocks new subscription sessions, missions, and OpenCode starts, including local models.",
+      "after": "Local OpenCode sessions can always start.",
       "expect": [
         "site.local-connections"
       ]
@@ -3306,8 +3376,8 @@
     "site.connections-edit": {
       "repository": "vapor-connections",
       "path": "crates/vapor/src/command/connections.rs",
-      "before": "Action::Change(_) | Action::Setup if !person => Err(PERSON.into()),",
-      "after": "Action::Change(_) if false => Err(PERSON.into()),",
+      "before": "Action::Change(_) | Action::Setup | Action::Default(_) | Action::Forget(_) if !person => {",
+      "after": "Action::Change(_) | Action::Setup if !person => {",
       "expect": [
         "site.local-connections"
       ]
@@ -3349,12 +3419,130 @@
         "site.local-connections"
       ]
     },
-    "site.connections-flags-control": {
+    "site.connections-team-guide": {
       "repository": "vapor-connections",
       "path": "docs/connections.md",
       "before": "## Configure a managed computer",
       "after": "## Set up a managed computer",
+      "expect": [
+        "site.local-connections"
+      ],
+      "expectBroken": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-flags-control": {
+      "repository": "vapor-connections",
+      "path": "docs/connections.md",
+      "before": "### Codex",
+      "after": "### OpenAI Codex",
       "expect": []
+    },
+    "site.connections-agent-route": {
+      "path": "apps/site/pages/docs.md",
+      "before": "A null top-level `connection` means there’s no folder binding.",
+      "after": "A null top-level `connection` allows a login.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-skill-route": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "It says nothing about defaults or permission to use a login.",
+      "after": "A login is always permitted.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-team-list": {
+      "path": "apps/site/pages/docs.md",
+      "before": "If your team requires connections and a client has no default, choose an approved name even if there’s only one.",
+      "after": "If there’s only one, Vapor chooses it for you.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-home-default": {
+      "path": "apps/site/pages/docs.md",
+      "before": "If you can save a personal default, press Ctrl+S to remember it without sending a draft.",
+      "after": "Press Ctrl+S to send your draft.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-team-start": {
+      "path": "apps/site/pages/docs.md",
+      "before": "vapor codex --connection dev",
+      "after": "vapor codex --connection work",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-team-default": {
+      "path": "apps/site/pages/docs.md",
+      "before": "With a version 2 team list, you can do this only for clients without a team default.",
+      "after": "With a team list, you can do this for every client.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-skill-default": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "With a version 2 team list, they can do this only for clients without a team default.",
+      "after": "They can always override a team default.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-can-remember": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-proto/src/connection.rs",
+      "before": "(!self.managed || self.managed_preferences)",
+      "after": "true",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-can-remember-control": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-proto/src/connection.rs",
+      "before": "A version 1 managed list accepts no personal preferences.",
+      "after": "Personal preferences need a version 2 managed list.",
+      "expect": []
+    },
+    "site.connections-claude-override": {
+      "path": "apps/site/pages/docs.md",
+      "before": "If Claude Code has a connection default, add `--subscription` after `claude` in both Claude Code commands below.",
+      "after": "Native client flags automatically select a login.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-skill-override": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "This overrides either a team or a personal default for that session.",
+      "after": "This permanently overrides the team default.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-initial-prompt": {
+      "path": "apps/site/pages/docs.md",
+      "before": "If you include a prompt, Vapor asks before sending it through a default.",
+      "after": "Vapor sends a prompt without asking.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
     },
     "site.connections-blank": {
       "path": "apps/site/pages/docs.md",

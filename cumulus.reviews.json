@@ -217,9 +217,9 @@
   },
   "site.local-connections": {
     "assessment": "supported",
-    "date": "2026-12-27",
-    "evidence": "Vapor 0.8.17 rejected the command. Compared 322a06cf with the help, guide, picker, and storage paths. Disposable terminals saved all nine sources, including Codex with work, gpt-5, Work, WORK_API_KEY, and y. Blank and interrupted confirmations left settings unchanged. Duplicate names and malformed variables failed. The folder preview matched inherited rules and unbinding. Agent JSON hid private paths. Stand-ins exercised explicit and bound starts, all three clients, and a blocked mismatch. No live provider was used. Flag examples passed in Bash and zsh. Chromium at 320 and 1280 pixels confirmed search, links, and separate Copy buttons. Markdown, agent indexes, and the installed skill match.",
-    "fingerprint": "532c1ac1c5b2b00ee9c888310e7383de4ada6980ce0343f6a3b8526b7895eb0c"
+    "date": "2026-12-28",
+    "evidence": "Vapor 0.8.17 rejected the command. Compared c58be2a4 with the guide, skill, and six public formats. Disposable terminals exercised all nine guided sources, cancellation, a team start without setup, saving and forgetting defaults, and one-session overrides. Stand-ins ran the three Claude options on a subscription. No live provider was used. Text and agent JSON distinguished inherited rules, mixed and restricted teams, stale choices, and unavailable clients. A change during confirmation stopped the start. Verified version 1 and 2 permissions, Home recommendations, Ctrl+S, draft recovery, payer labels, and removal scope against the source and tests. Chromium at 320 and 1280 pixels confirmed the team example, search, and copy buttons. The installed skill matched.",
+    "fingerprint": "104d5ee17ee1c0bd4ee03e33428e3d314c404e1db2e2567998ea1c549dba0ca1"
   },
   "site.mission-plans": {
     "assessment": "supported",

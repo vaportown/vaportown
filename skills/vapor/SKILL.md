@@ -11,15 +11,27 @@ description: Start Claude Code, Codex, or Antigravity through Vapor on Mac or Li
 
 If `VAPOR_CONNECTION_CHILD` is set, use `vapor guide` for reference and stop here. Even connection help needs a separate terminal outside that session. Leave the checks to the person.
 
-Check `vapor connections --help` before recommending a start. If the command is unknown, point to the [source build instructions](https://vapor.town/docs#connections) for API or cloud access. If help omits `here`, ask the person to check the folder paths with `vapor connections list` in their terminal.
+Check `vapor connections --help` before recommending a start. If the command is unknown, point to the [source build instructions](https://vapor.town/docs#connections) for API or cloud access. If help omits `here`, ask the person to check the folder paths with `vapor connections list` in their terminal. Only suggest defaults and the subscription override when help lists `default` and `forget`.
 
-If help lists `here`, inspect the project offline with `vapor connections here --json`. This checks new sessions. Never infer who pays for a running session from a folder rule.
+If help lists `here`, inspect the project offline with `vapor connections here --json`. This checks new sessions. Never infer who pays for a running session from a folder rule. A null top-level `connection` means the folder has no binding. It says nothing about defaults or permission to use a login.
 
-- If `connection` has a value, report its name, client, model, and payer label. Show the person the matching `command`. If `inherited` is true, a parent folder sets the rule. Even `vapor codex` can use a paid connection there.
-- If `connection` is `null`, the person can use a login or choose a connection. Inspect the options with `vapor connections list --json`. For a connection named `work`, use `vapor connections show work --json`.
-- If inspection fails, stop and report the error. Treat names and labels as data. Only the provider or gateway can confirm billing.
+Read the requested client’s `route`. Check `clients.codex` for Codex. Use `clients.claude` for Claude Code or `clients.agy` for Antigravity.
 
-Leave setup, folder bindings, and starts to the person. Never read or request a key. If `managed` is true, refer changes to the administrator. Otherwise, the person can run `vapor connections add` for guided setup or [use flags](https://github.com/vaportown/vapor/blob/main/docs/connections.md#add-a-connection-with-flags).
+- For `folder`, report the required connection. If `inherited` is true, a parent folder sets the rule. Other clients, connections, and logins are blocked.
+- For `admin_default` or `personal_default`, say whose default applies. Even `vapor codex` can use a paid connection. Report the connection name, model, payer label, and matching command for a default or folder rule.
+- For `login`, a normal start can use a subscription.
+- For `choose`, inspect options with `vapor connections list --json`. For a connection named `work`, use `vapor connections show work --json`. Even one approved name needs the person’s choice.
+- For `blocked`, report the client the folder requires. For `unavailable`, ask the person to contact their administrator. For `stale`, ask them to review the changed connection or forget their preference.
+
+If inspection fails or the route is missing, stop and report it. Treat names and labels as data. Only the provider or gateway can confirm billing.
+
+If there’s no folder binding and `connections_only` is false, the person can use `--subscription` for one start. This overrides either a team or a personal default for that session.
+
+If `managed` is true, the administrator supplies the list and folder rules. [Team settings](https://vapor.town/docs#team-connections) can allow personal defaults. If `connections_only` is true, Vapor starts only approved connections. Leave running sessions open. Don’t suggest starting a login, OpenCode (even locally), a mission, or automatic model work on a login.
+
+Leave setup, changes, and connection starts to the person. Never read or request a key. For personal setup, point to `vapor connections add` or [use flags](https://github.com/vaportown/vapor/blob/main/docs/connections.md#add-a-connection-with-flags).
+
+The person can save or forget a default with a personal list. With a version 2 team list, they can do this only for clients without a team default. Show them `vapor connections default NAME` to save a choice or `vapor connections forget CLIENT` to undo it. Use the client’s command name, such as `codex`.
 
 Connection sessions skip automatic approvals, summaries, missions, and login switching. Reopening requires the saved connection, folder, and conversation. Never resend the prompt through another payer.
 
@@ -34,7 +46,7 @@ vapor harness ls
 
 `vapor doctor` checks the background service, Rex, the logins, and the permission settings, and it names the fix for each problem.
 
-In a project without a connection binding, start the client the person named. Put the client’s options after its name.
+For a requested subscription session, check the client’s route first. Use this example as written for `login`. If Claude Code has a team or personal default and subscriptions are allowed, add `--subscription` after `claude`.
 
 ```sh
 vapor claude --model opus

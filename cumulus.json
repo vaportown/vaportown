@@ -2945,7 +2945,7 @@
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     },
     "site.local-connections": {
-      "statement": "In the source build, a person can use a named API or cloud connection with or without a subscription. Guided setup saves only after confirmation. Offline inspection shows the closest folder binding for new sessions. An unbound folder allows a login or an explicit connection. The payer label cannot verify billing. Agents can inspect the choice, while the person changes it and starts the session.",
+      "statement": "In the source build, a person can use a named API or cloud connection with or without a subscription. Guided setup saves only after confirmation. Offline inspection shows the closest folder rule and each client’s decision for a new start. Teams can require connections across projects. Outside a folder rule, an allowed choice for one start takes priority over a team or personal default. Home shows defaults as recommendations. The payer label cannot verify billing. Agents can inspect the choice, while the person changes it and starts the connection.",
       "maxAgeDays": 30,
       "sources": [
         {
@@ -2959,7 +2959,12 @@
         {
           "repository": "vapor-connections",
           "path": "SPEC.md",
-          "contains": "Tab offers connections with their model and payer. Enter keeps the draft if the connection changed. The closest folder binding requires its chosen connection."
+          "contains": "Tab offers approved connections with their model and payer. Where allowed, Ctrl+S remembers a choice for that client. Enter keeps the draft if the choice changed or became unavailable. The closest folder rule requires its chosen connection."
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "SPEC.md",
+          "contains": "The closest folder rule comes first, then a choice for this start, then a team or personal default for that client. With a default, Vapor asks before sending an initial prompt. A changed personal default stops the start."
         },
         {
           "repository": "vapor-connections",
@@ -2974,7 +2979,7 @@
         {
           "repository": "vapor-connections",
           "path": "SPEC.md",
-          "contains": "you can add, inspect, bind, and remove API and cloud connections offline without a login. Guided setup saves only after confirmation and never starts a client. `vapor connections here` gives the required connection and start command for this folder, if any. These settings reference credentials by name."
+          "contains": "you can add, inspect, bind, and remove API and cloud connections offline without a login. Guided setup saves only after confirmation and never starts a client. `vapor connections here` shows any folder rule and how each client would start. These settings reference credentials by name. A team list replaces your personal list. In connections-only mode Vapor requires an approved connection for new work, even without a folder rule. It leaves running sessions open. No login or automatic job may take over."
         },
         {
           "repository": "vapor-connections",
@@ -2982,6 +2987,14 @@
           "range": {
             "start": "From your project folder, check which commands your copy of Vapor supports.",
             "end": "## Add a connection with flags"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "docs/connections.md",
+          "range": {
+            "start": "## Configure a managed computer",
+            "end": "### Upgrade a managed computer"
           }
         },
         {
@@ -3012,8 +3025,32 @@
           "repository": "vapor-connections",
           "path": "crates/vapor/src/command/connection_session.rs",
           "range": {
-            "start": "pub(super) async fn by_hand(",
+            "start": "pub(super) fn take_subscription(args: &mut Vec<String>) -> Result<bool, String> {",
             "end": "struct Plan<'a> {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor/src/command/opencode.rs",
+          "range": {
+            "start": "pub(super) async fn run(action: Action) -> Result<i32, String> {",
+            "end": "install::require_host(Platform::current())?;"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapord/src/home/actions_tests.rs",
+          "range": {
+            "start": "async fn connections_only_blocks_old_requests_and_keeps_the_named_choices() {",
+            "end": "async fn one_named_start_keeps_the_same_connection_across_a_lost_reply_and_a_reopen() {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "async fn connections_only_refuses_new_grants_but_keeps_a_running_subscription() {",
+            "end": "async fn switch_logins_off_keeps_old_wrappers_on_their_login_but_allows_new_sessions() {"
           }
         },
         {
@@ -3034,7 +3071,27 @@
           "path": "crates/vapor-providers/src/connections.rs",
           "range": {
             "start": "pub fn project_id<'a>(projects: &'a Projects, cwd: &Path) -> Result<Option<&'a str>, String> {",
-            "end": "Ok(Some(selected))"
+            "end": "fn resolve(folder: &Path) -> Result<PathBuf, String> {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-proto/src/connection.rs",
+          "range": {
+            "start": "pub fn can_remember(&self, client: ProviderKind) -> bool {",
+            "end": "pub fn is_empty(&self) -> bool {"
+          }
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-providers/src/connections/policy.rs"
+        },
+        {
+          "repository": "vapor-connections",
+          "path": "crates/vapor-providers/src/connections/policy_tests.rs",
+          "range": {
+            "start": "fn the_managed_guide_works_in_two_clones_without_folder_rules_or_credentials() {",
+            "end": "fn invalid_policy_and_duplicate_default_keys_cannot_enable_logins() {"
           }
         },
         {
@@ -3072,23 +3129,48 @@
       ],
       "mentions": [
         "Use a subscription or, in the source build",
-        "an API key or cloud profile",
+        "an API key or cloud account",
         "local API and cloud connections",
         "API or cloud access",
         "local connection",
-        "connection binding",
+        "connection default",
+        "Remember a connection",
+        "save or forget a default",
+        "a normal start can use a subscription",
+        "per-client defaults",
+        "team connections",
+        "team list replaces",
+        "approved connections",
+        "allow subscriptions outside folders",
+        "administrator’s default",
+        "payer label",
+        "Team default",
+        "Your default stays in place",
+        "remove your preference",
+        "default or folder binding",
+        "admin_default",
+        "connections_only",
+        "changed connection",
+        "requested client’s",
+        "client’s route",
+        "client’s `route`",
+        "connection starts to the person",
         "connection changes",
         "connection for a folder",
         "connection named",
         "which commands your copy of Vapor supports",
         "build Vapor from source",
-        "this folder requires a connection",
+        "what a new session would use",
         "required connection",
         "Look for a name you can reuse",
         "Try a new Codex connection",
         "no folder binding",
+        "folder without a binding",
+        "save it once in your terminal",
         "vapor connections",
         "--connection work",
+        "--connection dev",
+        "--subscription",
         "guided setup",
         "Codex with an OpenAI API key",
         "leave a line blank to cancel",
@@ -3111,10 +3193,14 @@
         "local connection",
         "vapor connections",
         "--connection",
+        "--subscription",
+        "connection default",
+        "connections_only",
+        "team connections",
         "payer label",
         "folder binding"
       ],
-      "review": "Compare the installed CLI and the pinned source build. Try guided setup, cancel before saving, and inspect a free folder and an inherited rule in text and JSON. Verify payer labels, picker keys, limits on agent access, the flags link, and the removal warning. Compare the setup prompt, skill, HTML, Markdown, and agent index."
+      "review": "Compare the installed CLI and the pinned source build. Try a team connection without setup, guided setup, cancellation, default, one-time overrides, and forget. Inspect a folder with no rule and one with an inherited rule in text and JSON. Compare mixed and connections-only teams, a stale preference, and a client with no approved connection. Check when personal preferences are available, especially with a version 1 list or a team default. Verify Home recommendations, payer labels, picker keys, agent access, guide links, and the removal warning. Compare the skill, HTML, Markdown, and agent index."
     },
     "site.work-handoff": {
       "statement": "In Vapor 0.8.14 a session or mission can keep a request through a handoff. A pending action needs a receipt, and finishing requires a current decision and the verdict for the selected commit when those conditions apply.",
