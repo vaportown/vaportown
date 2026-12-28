@@ -224,8 +224,8 @@
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-28",
-    "evidence": "Compared the README, homepage, guide, and articles in HTML and Markdown with Vapor source a1a6c3f0772615cc4abec06de942eb680370ddd6. The 0.8.18 development CLI previewed a two-hour schedule and a five-day report alongside a named wait and a recurring signal. In an isolated service, simulated attempt 2 failed and attempt 3 succeeded. The wait ended without removing the signal watch. A retry across restart left one receipt per upload. With no capacity, the new wait held until its one-minute fallback. Editing a file changed only the file reading. Verified auto-stop approvals, completion, late results, and the fuel and scheduling rules in the store, manager, and daemon tests. The guide distinguishes a session monitor from a mission that continues after the session closes. The release links require the signed prerelease before publication.",
-    "fingerprint": "6e506b5921d939cd649b2c6a651acc3c3ee42facabb3fbdd3b3684dda20c114f"
+    "evidence": "Verified the signed 0.8.18 prerelease at 2fe1c4b203102634f43db940d06eac1f5bd93b0a. Compared the README, homepage, manual, and essays in HTML and Markdown with the CLI, scheduler, store, and manager tests. The packaged CLI previewed a two-hour schedule and a five-day report with a named wait and a recurring signal. In an isolated service, simulated attempt 2 failed and attempt 3 passed. Each wait ended independently. A repeated signal after restart produced one receipt for that upload. With no login capacity, the one-minute fallback fired and preserved the recurring watch. A content edit woke only the file rule. Checked scheduled work, pause reports, approvals, late results, pacing, and the distinction between a session monitor and a mission. The release and tagged manual links resolved.",
+    "fingerprint": "baa5f38be2055550f406104eb7d113fe2f63853e66ad5db277c1fa8fc73ea270"
   },
   "site.session-monitors": {
     "assessment": "supported",
