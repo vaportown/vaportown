@@ -382,14 +382,36 @@ test('every page has its own title and description, and one main heading', () =>
   }
 });
 
+function pageResources(made) {
+  const loads = [...made.matchAll(/<(?:script|img|iframe|video|audio|source)\b[^>]*\bsrc="([^"]+)"|url\(([^)]+)\)/g)].map((m) => m[1] ?? m[2]);
+  const markdown = [];
+  for (const link of elements(parse(made), 'link')) {
+    const rel = attr(link, 'rel');
+    if (rel === 'canonical') continue;
+    const alternate = rel === 'alternate' && attr(link, 'type') === 'text/markdown';
+    (alternate ? markdown : loads).push(attr(link, 'href'));
+  }
+  return { loads, markdown };
+}
+
+test('a Markdown alternate counts as a page and a preload of the same URL counts on the first visit', () => {
+  const alternate = '<link rel="alternate" type="text/markdown" href="/docs.md">';
+  const preload = '<link href="/docs.md" rel="preload" as="fetch">';
+  assert.deepEqual(pageResources(alternate), { loads: [], markdown: ['/docs.md'] });
+  assert.deepEqual(pageResources(alternate + preload), { loads: ['/docs.md'], markdown: ['/docs.md'] });
+});
+
 test('a first visit loads less than 200 kB, all of it from this site', async () => {
   const size = async (path) => (await stat(join(out, path))).size;
+  const checkSize = (path, bytes) => assert.ok(bytes < 200_000, `${path} weighs ${bytes} bytes`);
   const fonts = [...css.matchAll(/url\(([^)]+)\)/g)].map(([, url]) => url);
   assert.equal(fonts.length, 4);
   for (const [path, made] of html) {
-    const loads = [...made.matchAll(/<(?:script|img|iframe|video|audio|source)\b[^>]*\bsrc="([^"]+)"|<link\b(?![^>]*"canonical")[^>]*\bhref="([^"]+)"|url\(([^)]+)\)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+    const { loads, markdown } = pageResources(made);
     const all = [...new Set([...loads, ...fonts])];
-    assert.deepEqual(all.filter((to) => !/^\/(?!\/)/.test(to)), [], `${path} loads something from another host`);
+    assert.deepEqual([...all, ...markdown].filter((to) => !/^\/(?!\/)/.test(to)), [], `${path} loads something from another host`);
+    // The Worker serves either edition. Check each against the same limit.
+    for (const url of markdown) checkSize(url, await size(url));
     // CSS loads one width and theme for the tour and both widths of the
     // request on the paired devices. A deep link can also load the default
     // frame first. Charge the largest such visit, including every other URL.
@@ -408,7 +430,7 @@ test('a first visit loads less than 200 kB, all of it from this site', async () 
       }
     }
     const total = Buffer.byteLength(made) + Math.max(0, ...first) + [...files.values()].reduce((a, b) => a + b, 0);
-    assert.ok(total < 200_000, `${path} weighs ${total} bytes`);
+    checkSize(path, total);
   }
 });
 
