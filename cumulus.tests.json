@@ -3170,6 +3170,131 @@
       "expect": [],
       "kind": "document"
     },
+    "site.model-defaults-home": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Home keeps starting with Codex.",
+      "after": "Home starts with the last model you saved.",
+      "expect": [
+        "site.model-defaults"
+      ],
+      "kind": "document"
+    },
+    "site.model-defaults-setter": {
+      "path": "apps/site/pages/docs.md",
+      "before": "codex = \"sol\"",
+      "after": "codex = \"opus\"",
+      "expect": [
+        "site.model-defaults"
+      ],
+      "kind": "document"
+    },
+    "site.model-defaults-payer": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Changing the subscription model in the file keeps any connection default in place.",
+      "after": "The file can replace a connection default.",
+      "expect": [
+        "site.local-connections",
+        "site.model-defaults"
+      ],
+      "kind": "document"
+    },
+    "site.model-defaults-control": {
+      "path": "apps/site/pages/docs.md",
+      "before": "### Start one in this pane",
+      "after": "### Start a session in this pane",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.model-defaults-skill-report": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "An agent in a Vapor session can’t check live availability.",
+      "after": "A saved preference confirms availability.",
+      "expect": [
+        "site.model-defaults"
+      ],
+      "kind": "document"
+    },
+    "site.model-defaults-skill-control": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "## Read a mission",
+      "after": "## Inspect a mission",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.model-defaults-availability": {
+      "path": "apps/site/pages/home.mjs",
+      "before": "In the source build, <a href=\"/docs#model-defaults\">",
+      "after": "In every download, <a href=\"/docs#model-defaults\">",
+      "expect": [
+        "site.model-defaults"
+      ],
+      "kind": "document"
+    },
+    "site.model-defaults-saved-client": {
+      "repository": "vapor-connections",
+      "path": "crates/vapord/src/home/models/personal.rs",
+      "before": "p.models.retain(|f| f.client() != client);",
+      "after": "p.models.clear();",
+      "expect": [
+        "site.model-defaults"
+      ]
+    },
+    "site.model-defaults-client-control": {
+      "repository": "vapor-connections",
+      "path": "crates/vapord/src/home/models/personal.rs",
+      "before": "fn special(old: &Saved) -> bool {",
+      "after": "fn saved_target(old: &Saved) -> bool {",
+      "expect": []
+    },
+    "site.model-defaults-preview": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/subscription.rs",
+      "before": "Offer::Unverified => (\"unverified\", None),",
+      "after": "Offer::Unverified => (\"ready\", None),",
+      "expect": [
+        "site.model-defaults"
+      ]
+    },
+    "site.model-defaults-legacy-effort": {
+      "repository": "vapor-missions",
+      "path": "crates/vapord/src/home/models.rs",
+      "before": "saved.choices.models.clear();",
+      "after": "// Keep all models.",
+      "expect": [
+        "site.model-defaults"
+      ]
+    },
+    "site.model-defaults-client-source": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/rex/typed.rs",
+      "before": "&& opens_a_screen(client, args)",
+      "after": "&& !opens_a_screen(client, args)",
+      "expect": [
+        "site.model-defaults"
+      ]
+    },
+    "site.model-defaults-payer-confirm": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-home/src/prompt.rs",
+      "before": "self.review = Some(Box::new(Review::new(home, edit)));",
+      "after": "self.save_default(home, edit);",
+      "expect": [
+        "site.model-defaults"
+      ]
+    },
+    "site.model-defaults-cli-inspection": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/connections.rs",
+      "before": "let board = if matches!(action, Action::Here)",
+      "after": "let board = if false",
+      "expect": [
+        "site.local-connections",
+        "site.model-defaults"
+      ],
+      "expectBroken": [
+        "site.model-defaults"
+      ]
+    },
     "site.connections-home": {
       "path": "apps/site/pages/home.mjs",
       "before": "Use a subscription or, in the source build,",
@@ -3342,8 +3467,8 @@
     "site.connections-local-opencode-control": {
       "repository": "vapor-connections",
       "path": "crates/vapor/src/command/opencode.rs",
-      "before": "On macOS or Linux, run vapor opencode for guided setup.",
-      "after": "Run vapor opencode for setup.",
+      "before": "OpenCode {} is ready. Run vapor opencode.",
+      "after": "Start OpenCode {} with vapor opencode.",
       "expect": []
     },
     "site.connections-mission": {
@@ -3467,10 +3592,11 @@
     },
     "site.connections-home-default": {
       "path": "apps/site/pages/docs.md",
-      "before": "If you can save a personal default, press Ctrl+S to remember it without sending a draft.",
+      "before": "In the source build, review the payer label and press Enter to confirm or Esc to cancel.",
       "after": "Press Ctrl+S to send your draft.",
       "expect": [
-        "site.local-connections"
+        "site.local-connections",
+        "site.model-defaults"
       ],
       "kind": "document"
     },
@@ -3558,7 +3684,8 @@
       "before": "Vapor never switches a subscription session to a connection at a limit.",
       "after": "Vapor can switch a subscription session to a connection at a limit.",
       "expect": [
-        "site.local-connections"
+        "site.local-connections",
+        "site.model-defaults"
       ],
       "kind": "document"
     },
