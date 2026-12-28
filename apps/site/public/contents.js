@@ -16,15 +16,23 @@ const entries = [...document.querySelectorAll('.chapters > :is(h2,h3)[id]')].map
     link.textContent = heading.textContent;
   }
   const parts = [heading.textContent];
+  const flags = new Set();
   for (let el = heading.nextElementSibling; el && !el.matches('h2, h3'); el = el.nextElementSibling) {
     parts.push(el.textContent);
+    for (const code of el.querySelectorAll('code')) {
+      if (code.closest('pre')) continue;
+      const flag = code.textContent.split(/\s+/, 1)[0];
+      if (flag.startsWith('--')) flags.add(flag.toLowerCase());
+    }
   }
-  return { link, title: parts[0].toLowerCase(), terms: parts.join(' ').toLowerCase().replace(/\s+/g, ' ') };
+  return { link, flags, title: parts[0].toLowerCase(), terms: parts.join(' ').toLowerCase().replace(/\s+/g, ' ') };
 });
 function filter() {
   const query = search.value.trim().toLowerCase().replace(/\s+/g, ' ');
+  // A flag explained in prose comes before an example that uses it.
+  const rank = item => item.title.includes(query) ? 2 : Number(item.flags.has(query));
   const matches = query ? entries.filter(item => item.terms.includes(query))
-    .sort((a, b) => Number(b.title.includes(query)) - Number(a.title.includes(query)))
+    .sort((a, b) => rank(b) - rank(a))
     .map(item => item.link) : links;
   index.replaceChildren(...matches);
   index.scrollTop = 0;
@@ -56,13 +64,21 @@ let current;
 function mark() {
   scheduled = false;
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
-  const line = Math.min(160, innerHeight / 3);
-  // Several short sections can share the same final scroll position.
-  // Follow the chosen anchor even when there was no scroll event.
-  const target = sections.findIndex(h => h.id === location.hash.slice(1) &&
-    h.getBoundingClientRect().top >= -1 && h.getBoundingClientRect().top < innerHeight);
-  const next = atEnd ? (links[target] ?? links.at(-1))
-    : links[sections.findLastIndex(h => h.getBoundingClientRect().top <= line)];
+  let next;
+  if (atEnd) {
+    // Several short sections can share the same final scroll position.
+    // Follow the chosen anchor even when there was no scroll event.
+    const id = location.hash.slice(1);
+    const target = sections.findIndex(h => {
+      if (h.id !== id) return false;
+      const top = h.getBoundingClientRect().top;
+      return top >= -1 && top < innerHeight;
+    });
+    next = links[target] ?? links.at(-1);
+  } else {
+    const line = Math.min(160, innerHeight / 3);
+    next = links[sections.findLastIndex(h => h.getBoundingClientRect().top <= line)];
+  }
   if (next === current) return;
   current?.removeAttribute('aria-current');
   current = next;

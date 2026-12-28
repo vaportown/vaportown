@@ -21,3 +21,17 @@ jobs:
             --write-out ' %{http_code}' https://vapor.town/t/health |
             cmp -s - <(printf '%s' '{"ok":true} 200')
         shell: bash
+      - name: Check the public installer without running it
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          download() {
+            curl --disable --silent --show-error --fail --proto '=https' --max-time 6 \
+              --retry 1 --retry-max-time 8 --header 'DNT: 1' "$@"
+          }
+          download https://vapor.town/setup | grep -F 'https://vapor.town/install.sh' >/dev/null
+          download --location https://vapor.town/install.sh | tail -n 1 | grep -Fx 'main "$@"' >/dev/null
+          download --header 'Accept: application/vnd.vapor.withdrawals+json' --write-out ' %{http_code}' \
+            'https://vapor.town/api/update/check?product=vapor&version=0.0.0&channel=stable&os=linux&arch=x86_64&install=script' |
+            jq --slurp --exit-status 'length == 2 and .[1] == 200 and
+              (.[0] | keys == ["blocked"] and (.blocked | type == "array" and all(.[]; type == "string")))'

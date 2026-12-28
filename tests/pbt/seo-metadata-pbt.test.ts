@@ -111,7 +111,7 @@ describe("what search engines and agents read", () => {
         },
       },
     };
-    for (const page of ["/docs", "/docs/mac-app", "/privacy", "/browser", "/blog", ...posts.map(p => "/blog/" + p.slug)]) {
+    for (const page of ["/docs", "/docs/mac-app", "/privacy", "/browser", "/blog", "/changelog", "/changelog/grid-cargo-clean-builds", ...posts.map(p => "/blog/" + p.slug)]) {
       for (const host of ["vapor.town", "vaportown.co"]) for (const suffix of [".md", ""]) {
         const response = await worker.fetch(new Request(`https://${host}${page}${suffix}`, { headers: { accept: "text/markdown" } }), env);
         assert.equal(response.status, 200, page);

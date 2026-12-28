@@ -3170,6 +3170,257 @@
       "expect": [],
       "kind": "document"
     },
+    "site.connections-home": {
+      "path": "apps/site/pages/home.mjs",
+      "before": "Use a subscription or, in the source build,",
+      "after": "Use a subscription or, in every download,",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-home-control": {
+      "path": "apps/site/pages/home.mjs",
+      "before": "Terminal for Mac or Linux",
+      "after": "Terminal on Mac or Linux",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.connections-source-build": {
+      "repository": "vapor-connections",
+      "path": "README.md",
+      "before": "without replacing an installed release.",
+      "after": "and replace the installed release.",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-child": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command.rs",
+      "before": "if env::var_os(opencode::CHILD).is_some() || env::var_os(connection_session::CHILD).is_some() {",
+      "after": "if env::var_os(opencode::CHILD).is_some() {",
+      "expect": [
+        "site.local-connections"
+      ],
+      "expectBroken": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-personal-directory": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-providers/src/connections.rs",
+      "before": "Ok(home.join(\".config\"))",
+      "after": "Ok(home.join(\".local/state\"))",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-history": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-providers/src/connection_launch.rs",
+      "before": "home.join(\".config/vapor/connections\")",
+      "after": "home.join(\".local/state/vapor/connections\")",
+      "expect": [
+        "site.local-connections"
+      ],
+      "expectBroken": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-tab": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-home/src/prompt.rs",
+      "before": "Under::Models(_) => self.under = Under::Nothing,",
+      "after": "Under::Models(_) => return self.start(home, cx),",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-cancel": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Esc restores your previous choice and keeps the draft.",
+      "after": "Esc keeps the new choice.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-bindings": {
+      "path": "apps/site/pages/docs.md",
+      "before": "The closest binding wins.",
+      "after": "The first binding wins.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-bindings-control": {
+      "path": "apps/site/pages/docs.md",
+      "before": "### Install by hand",
+      "after": "### Install from the terminal",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.connections-skill": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "Leave setup, folder bindings, and starts to the person.",
+      "after": "Start the paid connection for the person.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-skill-control": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "## Read a mission",
+      "after": "## Inspect a mission",
+      "expect": [],
+      "kind": "document"
+    },
+    "site.connections-folder": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-providers/src/connections.rs",
+      "before": "let Some(id) = project.or(id) else {",
+      "after": "let Some(id) = id else {",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-folder-control": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-providers/src/connections.rs",
+      "before": "Check the deepest visible ancestor",
+      "after": "Inspect the deepest visible ancestor",
+      "expect": []
+    },
+    "site.connections-launch": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/connection_session.rs",
+      "before": "require_person_context(\"Starting a connection\")?;",
+      "after": "// No prompt before starting a connection.",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-edit": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/connections.rs",
+      "before": "Action::Change(_) | Action::Setup if !person => Err(PERSON.into()),",
+      "after": "Action::Change(_) if false => Err(PERSON.into()),",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-confirm": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/connections/setup.rs",
+      "before": "let confirm = field!(\"Save this connection? [y/N]\");",
+      "after": "let confirm = \"yes\";",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-here": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/connections/tests.rs",
+      "before": "assert_eq!(bound[\"inherited\"], true);",
+      "after": "assert_eq!(bound[\"inherited\"], false);",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-here-control": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/command/connections/tests.rs",
+      "before": "fn malformed_or_duplicate_options_never_echo_inputs() {",
+      "after": "fn malformed_options_never_echo_inputs() {",
+      "expect": []
+    },
+    "site.connections-flags": {
+      "repository": "vapor-connections",
+      "path": "docs/connections.md",
+      "before": "## Add a connection with flags",
+      "after": "## Choose flags",
+      "expect": [
+        "site.local-connections"
+      ],
+      "expectBroken": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-flags-control": {
+      "repository": "vapor-connections",
+      "path": "docs/connections.md",
+      "before": "## Configure a managed computer",
+      "after": "## Set up a managed computer",
+      "expect": []
+    },
+    "site.connections-blank": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Type `y` to save or leave a line blank to cancel.",
+      "after": "Leave a line blank to save.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-subscription": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Vapor never switches a subscription session to a connection at a limit.",
+      "after": "Vapor can switch a subscription session to a connection at a limit.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-new-sessions": {
+      "path": "skills/vapor/SKILL.md",
+      "before": "Never infer who pays for a running session from a folder rule.",
+      "after": "A folder rule proves who pays for the running session.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "kind": "document"
+    },
+    "site.connections-resume": {
+      "repository": "vapor-connections",
+      "path": "SPEC.md",
+      "before": "A connection session requires its saved settings, folder, and conversation.",
+      "after": "A connection session requires its saved settings and folder.",
+      "expect": [
+        "site.local-connections"
+      ],
+      "expectBroken": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-guide": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor/src/guide.md",
+      "before": "A label cannot confirm billing, access, or available credit.",
+      "after": "Vapor can confirm billing.",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-picker": {
+      "repository": "vapor-connections",
+      "path": "crates/vapor-home/src/prompt/tests/connections.rs",
+      "before": "a_single_metered_choice_never_becomes_the_next_default",
+      "after": "a_single_metered_choice_can_become_the_next_default",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
+    "site.connections-inspection": {
+      "path": "tests/site.test.mjs",
+      "before": "const here = edition.indexOf('vapor connections here --json');",
+      "after": "const here = edition.indexOf('vapor connections here');",
+      "expect": [
+        "site.local-connections"
+      ]
+    },
     "site.work-handoff-decision": {
       "repository": "vapor-work",
       "path": "crates/vapor-store/src/work.rs",
@@ -3295,12 +3546,44 @@
     },
     "site.monitors-home": {
       "path": "apps/site/pages/home.mjs",
-      "before": "const monitorAfter = ' keep watching schedules and GitHub runs across switches.';",
-      "after": "const monitorAfter = ' stop when a login switches.';",
+      "before": "A monitor survives a login switch and ends when you close the session.",
+      "after": "A monitor keeps running after the session ends.",
       "expect": [
         "site.session-monitors"
       ],
       "kind": "document"
+    },
+    "site.monitors-session-end": {
+      "repository": "vapor-release",
+      "path": "crates/vapord/src/monitors.rs",
+      "before": "match db.monitor_close_session(wrapper_session, \"owning session ended\", now) {",
+      "after": "match db.monitor_keep_session(wrapper_session, \"owning session ended\", now) {",
+      "expect": [
+        "site.session-monitors"
+      ]
+    },
+    "site.monitors-session-end-control": {
+      "repository": "vapor-release",
+      "path": "crates/vapord/src/monitors.rs",
+      "before": "failed to close monitors for ended session",
+      "after": "could not close monitors for ended session",
+      "expect": []
+    },
+    "site.monitors-active-key": {
+      "repository": "vapor-release",
+      "path": "crates/vapor-store/src/monitors.rs",
+      "before": "return Ok(MonitorInsert::Existing(parse_row(row)?));",
+      "after": "return Ok(MonitorInsert::LimitReached);",
+      "expect": [
+        "site.session-monitors"
+      ]
+    },
+    "site.monitors-key-control": {
+      "repository": "vapor-release",
+      "path": "crates/vapor-store/src/monitors.rs",
+      "before": "if active >= max_active {",
+      "after": "if max_active <= active {",
+      "expect": []
     },
     "site.monitors-docs-poll": {
       "path": "apps/site/pages/docs.md",
@@ -3354,6 +3637,32 @@
       ],
       "kind": "document"
     },
+    "site.mission-after-exit": {
+      "path": "apps/site/pages/docs.md",
+      "before": "if you need a report after the session ends",
+      "after": "only if the original session stays open",
+      "expect": [
+        "site.mission-plans",
+        "site.session-monitors"
+      ],
+      "kind": "document"
+    },
+    "site.mission-scheduled-result": {
+      "repository": "vapor-missions",
+      "path": "crates/vapor-core/src/missions.rs",
+      "before": "!works && !its.is_some_and(|w| w.scheduled)",
+      "after": "!works",
+      "expect": [
+        "site.mission-plans"
+      ]
+    },
+    "site.mission-scheduled-control": {
+      "repository": "vapor-missions",
+      "path": "crates/vapor-core/src/missions.rs",
+      "before": "/// Whether an entry asks for a turn of the manager.",
+      "after": "/// Whether an entry asks the manager to take a turn.",
+      "expect": []
+    },
     "site.mission-judgment": {
       "path": "apps/site/blog/long-running-coding-agents.md",
       "before": "A quiet check costs a model turn.",
@@ -3369,6 +3678,20 @@
       "after": "Before you leave, try the test",
       "expect": [],
       "kind": "document"
+    },
+    "site.changelog-limit": {
+      "path": "apps/site/changelog/entries.mjs",
+      "before": "value: 32, unit:",
+      "after": "value: 64, unit:",
+      "expect": [
+        "site.changelog"
+      ]
+    },
+    "site.changelog-control": {
+      "path": "tests/site.test.mjs",
+      "before": "const atom = await file('blog/atom.xml');",
+      "after": "const atom = await file('blog/example.xml');",
+      "expect": []
     }
   }
 }

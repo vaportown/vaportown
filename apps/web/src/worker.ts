@@ -146,7 +146,7 @@ const TEXT_FILES: readonly (readonly [RegExp, string])[] = [
   [/\.md$/, "text/markdown"],
   [/^\/llms(-full)?\.txt$/, "text/plain"],
   [/^\/sitemap\.xml$/, "application/xml"],
-  [/^\/blog\/(rss|feed)\.xml$/, "application/rss+xml"],
+  [/^\/(?:blog\/(?:rss|feed)|changelog\/rss)\.xml$/, "application/rss+xml"],
   [/^\/blog\/atom\.xml$/, "application/atom+xml"],
   [/^\/models\/terminal-bench\.json$/, "application/json"], // the CLI reads it
 ];
@@ -163,7 +163,7 @@ function pageFile(pathname: string): string {
 function markdownCopy(pathname: string): string | null {
   if (pathname === "/") return "/index.md";
   const clean = trimSlashes(pathname);
-  return /^\/(blog(\/[a-z0-9-]+)?|docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents|field|trail|vapor-browser|grid))?|field|trail|grid|privacy|browser)$/.test(clean) ? clean + ".md" : null;
+  return /^\/((blog|changelog)(\/[a-z0-9-]+)?|docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents|field|trail|vapor-browser|grid))?|field|trail|grid|privacy|browser)$/.test(clean) ? clean + ".md" : null;
 }
 
 /** The lowercase address of a page that someone typed with capital letters. */

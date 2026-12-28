@@ -12,7 +12,7 @@ This is the question behind [Vapor missions](/docs#missions). A mission gives a 
 
 ## Which checks need a model? {#wake}
 
-A GitHub Actions run has a machine-readable status. If all you need is the result in your current conversation, [set a session monitor](/docs#monitors). If you’ll close that conversation and want someone to investigate a failure, give the run to a mission.
+A GitHub Actions run has a machine-readable status. If all you need is the result in your current conversation, [set a session monitor](/docs#monitors). If the result matters after you close the conversation, give the run to a mission. You can ask for the conclusion alone or send an agent to investigate a failure.
 
 We tested this preview with the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17). The run ID is an example. The preview prints the plan locally without looking up the run or starting work.
 
@@ -23,7 +23,7 @@ vapor mission create "Check the current commit before repairing the upload test.
 
 Under `launch.plan`, look for `"github_run": "sample/api#42"` and `"notify_only": false`. Add `--notify-only` and preview again. The second value turns true. The `review` list includes a GitHub CLI command you can run to verify access to your own run.
 
-Once started with a run you can read, that version reports the conclusion and pauses. Without the flag the manager can act on the result. Either way, the local service can ask GitHub whether the run finished without spending a model turn on each poll.
+With `--notify-only` and access to the run, the mission reports the conclusion and pauses. Without the flag the manager can act on the result. Either way, the local service can ask GitHub whether the run finished without spending a model turn on each poll.
 
 One run covers one revision. To keep checking for five days, choose a recurring schedule. Where should the model enter the picture?
 

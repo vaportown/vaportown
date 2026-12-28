@@ -5,6 +5,7 @@ import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 import { parse } from 'parse5';
 import sharp from 'sharp';
@@ -12,6 +13,7 @@ import { SaxesParser } from 'saxes';
 import { parseHostedBoards, previewField } from '../packages/contracts/src/hosted-field.ts';
 import { sampleBoard } from '../apps/site/figures/field-board.mjs';
 import { macDownload } from '../apps/site/mac-release.mjs';
+import { entries } from '../apps/site/changelog/entries.mjs';
 import { posts } from '../apps/site/blog/posts.mjs';
 import { elements, text as contents } from './support/html.ts';
 import { cells, file as capture, height, layer, overlay, pictured, themes, views, widths } from '../apps/site/terminal/capture.mjs';
@@ -62,6 +64,71 @@ test('pricing identifies the source grants and keeps release terms separate', ()
   assert.match(copy, /older release[^.]*license/i);
   assert.match(copy, /bundled component/i);
   assert.doesNotMatch(copy, /FSL|two years|license to embed|separate license/i);
+});
+
+test('release notes agree across the changelog, single pages, metadata, Markdown, and RSS', async () => {
+  const index = html.get('/changelog');
+  const list = await file('changelog.md');
+  const rss = await file('changelog/rss.xml');
+  const map = await file('sitemap.xml');
+  const graph = page => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)[1])['@graph'];
+  const records = entries.toSorted((a, b) => b.released.localeCompare(a.released));
+  const urls = records.map(n => SITE + '/changelog/' + n.slug);
+  assert.ok(urls.length && new Set(urls).size === urls.length);
+  assert.equal(new Set(records.map(n => n.product + '/' + n.version)).size, urls.length);
+  assert.ok(home.includes('href="/changelog"'));
+  new SaxesParser({ xmlns: true }).write(rss).close();
+  assert.deepEqual(Array.from(rss.matchAll(/<guid>([^<]+)<\/guid>/g), m => m[1]), urls);
+  const collection = graph(index).find(node => node['@type'] === 'CollectionPage');
+  assert.deepEqual(collection.mainEntity.itemListElement.map(item => item.url), urls);
+  const rows = elements(parse(index), 'details').filter(node => attr(node, 'data-product'));
+  assert.equal(rows.length, records.length);
+  for (const [i, note] of records.entries()) {
+    const { slug, released, published, updated = published, title, summary, product, version, guide, limit, image } = note;
+    const path = '/changelog/' + slug;
+    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.match(version, /^\d+\.\d+\.\d+(?:\+\d+)?$/);
+    for (const day of [released, published, updated]) assert.equal(new Date(day).toISOString().slice(0, 10), day);
+    assert.ok(released <= published && published <= updated, slug);
+    assert.ok(note.detail.split(/\s+/).length <= 65, slug);
+    assert.ok(!(limit && image), slug);
+    const row = rows[i];
+    const top = elements(row, 'summary')[0];
+    assert.equal(attr(row, 'open'), undefined);
+    assert.equal(attr(row, 'data-product'), product);
+    assert.equal(elements(top, 'img').length, 0);
+    assert.ok(contents(top).includes(title) && contents(top).includes(summary));
+    const page = html.get(path);
+    const md = await file(path.slice(1) + '.md');
+    const article = graph(page).find(node => node['@type'] === 'Article');
+    assert.equal(article.mainEntityOfPage, urls[i]);
+    assert.equal(article.headline, title);
+    assert.equal(article.description, summary);
+    assert.equal(article.about.softwareVersion, version);
+    assert.equal(article.about.datePublished, released);
+    assert.equal(article.datePublished, published);
+    assert.equal(article.dateModified, updated);
+    assert.equal(article.image, SITE + '/og/changelog-' + slug + '.jpg');
+    const release = article.about.releaseNotes;
+    assert.match(release, /^https:\/\/github\.com\/vaportown\/vapor(?:-[a-z]+)?\/releases\/tag\/v/);
+    assert.ok(release.endsWith('/v' + encodeURIComponent(version)));
+    const links = elements(row, 'a').map(link => attr(link, 'href'));
+    for (const link of [guide, release, path]) assert.ok(links.includes(link), link);
+    assert.ok(list.includes('](' + urls[i] + ')') && list.includes(summary));
+    assert.ok(md.includes(note.detail) && md.includes(release) && md.includes(SITE + guide));
+    assert.ok(page.includes(release) && page.includes('datetime="' + released + '"'));
+    assert.ok(map.includes('<loc>' + urls[i] + '</loc><lastmod>' + updated + '</lastmod>'));
+    if (image) {
+      const photo = elements(row, 'img')[0];
+      assert.equal(attr(photo, 'loading'), 'lazy');
+      assert.ok(image.alt && image.alt.length <= 125 && md.includes(image.alt));
+      const info = await sharp(join(out, image.src)).metadata();
+      assert.deepEqual([info.width, info.height], [image.width, image.height]);
+    }
+    if (limit) for (const part of [limit.value, limit.unit, limit.scope]) {
+      assert.ok([contents(row), md, page].every(edition => edition.includes(String(part))));
+    }
+  }
 });
 
 test('the blog publishes one canonical edition of each essay across both feeds, HTML, and Markdown', async () => {
@@ -133,6 +200,52 @@ test('the blog illustration quotes a complete example from the featured essay', 
   const essay = parse(html.get(attr(feature, 'href')));
   const examples = elements(essay, 'pre').map(block => contents(elements(block, 'code')[0]));
   assert.ok(examples.includes(contents(sample)));
+});
+
+test('the guide index reads the anchor once at the bottom and follows hash changes there', async () => {
+  const links = ['one', 'two', 'three'].map(id => ({
+    hash: '#' + id,
+    setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; },
+  }));
+  const headings = links.map(({ hash }, i) => ({
+    id: hash.slice(1), textContent: hash,
+    getBoundingClientRect: () => ({ top: [100, 600, 800][i] - env.scrollY }),
+  }));
+  let reads = 0, hash = '#two';
+  const index = { querySelectorAll: () => links, addEventListener() {}, replaceChildren() {}, clientHeight: 100, scrollHeight: 80 };
+  const input = { value: '', addEventListener() {}, parentElement: {} };
+  const events = {};
+  let frame;
+  const env = {
+    location: { get hash() { reads++; return hash; } },
+    innerHeight: 500, scrollY: 0,
+    window: { addEventListener(name, fn) { events[name] = fn; } },
+    requestAnimationFrame(fn) { frame = fn; },
+    document: {
+      documentElement: { scrollHeight: 1000 },
+      querySelector: selector => ({ '#sections': index, '.find-section input': input, '.contents .matches': {} })[selector],
+      querySelectorAll: () => headings,
+      getElementById: id => headings.find(h => h.id === id),
+      fonts: { ready: { then(fn) { fn(); } } },
+    },
+  };
+  runInNewContext(await file('contents.js'), env);
+  const check = (id, expected) => {
+    frame();
+    assert.deepEqual(links.filter(link => link['aria-current'] === 'location').map(link => link.hash), [id]);
+    assert.equal(reads, expected);
+  };
+  check('#one', 0);
+  env.scrollY = 500;
+  events.scroll();
+  check('#two', 1);
+  hash = '#one'; // The chosen heading is above the viewport.
+  events.hashchange();
+  check('#three', 2);
+  hash = '#missing';
+  events.hashchange();
+  check('#three', 3);
 });
 
 test('each related guide follows its example and setup comes first', () => {
@@ -349,6 +462,7 @@ test('Shepherd leads to the one-time sweep and scheduled check controls in both 
 test('the home page and mission guide lead to the same previews and report behavior in both editions', async () => {
   const essay = '/blog/long-running-coding-agents';
   const readme = await readFile(join(source, '../../README.md'), 'utf8');
+  assert.ok(readme.includes(SITE + '/docs#monitors'));
   assert.ok(readme.includes(SITE + '/docs#mission-wake'));
   assert.ok(readme.includes(SITE + essay));
   for (const [key, download] of [['/', 'index.md'], ['/docs', 'docs.md']]) {
@@ -362,6 +476,10 @@ test('the home page and mission guide lead to the same previews and report behav
     } else {
       assert.match(page, /id="mission-wake"/);
       for (const copy of [text(page), md]) {
+        assert.match(copy, /--every 6h --for 6d/);
+        assert.match(copy, /--until-done --preview/);
+        assert.match(copy, /vapor mission list/);
+        assert.match(copy, /vapor mission show ID --json/);
         assert.match(copy, /--every 2h --judge --for 5d --preview/);
         assert.match(copy, /--judge-model sol/);
         assert.match(copy, /--judge-effort medium/);
@@ -450,10 +568,17 @@ test('the guided command waits for the whole launcher and the whole installer', 
   const bin = await mkdtemp(join(tmpdir(), 'vapor-setup-'));
   try {
     await writeFile(join(bin, 'setup'), setup);
+    await writeFile(join(bin, 'sleep'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     await writeFile(join(bin, 'curl'), `#!/bin/sh
 case "$*" in
   *https://vapor.town/setup) cat "$HOME/setup" ;;
-  *https://vapor.town/install.sh) printf '%s' "$INSTALLER"; exit "$STATUS" ;;
+  *https://vapor.town/install.sh)
+    if [ "$INTERRUPT" = 1 ] && [ ! -e "$HOME/interrupted" ]; then
+      touch "$HOME/interrupted"
+      echo "exit 42"
+      exit 18
+    fi
+    printf '%s' "$INSTALLER"; exit "$STATUS" ;;
   *) exit 44 ;;
 esac`, { mode: 0o755 });
     const env = { PATH: bin + ':/usr/bin:/bin', HOME: bin };
@@ -478,7 +603,7 @@ esac`, { mode: 0o755 });
     const installer = 'main() { [ -t 0 ] && [ -t 1 ] && echo "opened $1"; }\nmain "$@"';
     const terminal = spawnSync('script', args, {
       encoding: 'utf8', cwd: bin, stdio: ['ignore', 'pipe', 'pipe'], timeout: 5000,
-      env: { ...env, INSTALLER: installer, STATUS: '0' },
+      env: { ...env, INSTALLER: installer, STATUS: '0', INTERRUPT: '1' },
     });
     assert.equal(terminal.status, 0, terminal.stderr);
     assert.match(terminal.stdout.trim(), /opened --open$/);
@@ -887,18 +1012,28 @@ test('session monitors stay linked across home, docs, and the comparison essay w
   const essayMd = await file('blog/watch-ci-and-schedules-across-usage-limits.md');
   const all = await file('llms-full.txt');
 
-  assert.match(home, /href="\/docs#monitors">session monitors<\/a> keep watching schedules and GitHub runs across switches/);
-  assert.match(homeMd, /\[session monitors\]\(https:\/\/vapor\.town\/docs#monitors\) keep watching schedules and GitHub runs across switches/);
+  assert.match(home, /href="\/docs#monitors">session monitors<\/a>/);
+  assert.ok(homeMd.includes(SITE + '/docs#monitors'));
   assert.ok(docs.includes('id="monitors"'));
+  assert.ok(essay.includes('id="schedule-a-recurring-check-for-external-pages"'));
+  assert.match(essay, /href="\/docs#mission-wake"/);
+  assert.ok(essayMd.includes(SITE + '/docs#mission-wake'));
 
   const ghCmd = 'vapor monitor add --github-run vaportown/vapor#52040951746 "Report any failed job."';
-  const timerCmd = 'vapor monitor add --every 10m --max-checks 24 --key release-review "Check release status."';
+  const timerCmd = 'vapor monitor add --in 15m --key beta-reminder "Remind me here to check the beta review."';
   const blocks = elements(parse(docs), 'pre')
     .map(pre => elements(pre, 'code')[0])
     .filter(Boolean)
     .map(code => contents(code).trim());
   assert.ok(blocks.includes(ghCmd), 'GitHub run command has its own code block');
   assert.ok(blocks.includes(timerCmd), 'timer command has its own code block');
+  const beta = blocks.filter(block => block.includes('./beta-status 42'));
+  assert.equal(beta.length, 1);
+  assert.match(beta[0].replace(/\\\n\s*/g, ''), /^vapor mission create --every 6h --for 6d --until-done --preview "/);
+  for (const copy of [docsMd, all]) {
+    assert.ok(copy.includes(timerCmd));
+    assert.ok(copy.includes(beta[0]));
+  }
 
   for (const copy of [text(docs), docsMd, text(essay), essayMd, all]) {
     assert.ok(copy.includes('VAPOR_SESSION_ID'));
@@ -907,6 +1042,55 @@ test('session monitors stay linked across home, docs, and the comparison essay w
   }
   assert.match(essayMd, /120 seconds/);
   assert.match(essayMd, /vapor monitor show <id>/);
+});
+
+// [usage.actions] [prompt.choice] [sessions.by-hand] [sessions.reopen]
+test('local connections keep offline setup, a paid start, and folder changes separate in each edition', async () => {
+  const docs = html.get('/docs');
+  const topic = '/docs#connections';
+  assert.ok(home.includes(`href="${topic}"`));
+  assert.ok((await file('index.md')).includes(SITE + topic));
+  assert.match(await file('llms.txt'), /\/docs\.md\).*connections/i);
+  const section = docs.match(/<h2 id="connections">[\s\S]*?(?=<h2 )/);
+  assert.ok(section);
+  const blocks = elements(parse(section[0]), 'pre');
+  const commands = blocks.map(block => {
+    assert.equal(elements(block, 'button').length, 1);
+    return contents(elements(block, 'code')[0]);
+  });
+  assert.deepEqual(commands, [
+    'vapor connections --help',
+    'vapor connections here',
+    'vapor connections list',
+    'vapor connections add',
+    'vapor connections show work',
+    'vapor codex --connection work',
+    'vapor connections bind work',
+    'vapor connections unbind',
+  ]);
+  const guide = 'https://github.com/vaportown/vapor/blob/main/docs/connections.md';
+  const markdown = [await file('docs.md'), await file('llms-full.txt')];
+  for (const page of [docs, ...markdown]) {
+    assert.ok(page.includes(guide + '#add-a-connection-with-flags'));
+  }
+  const editions = [text(docs), ...markdown];
+  for (const edition of editions) {
+    for (const command of commands) assert.ok(edition.includes(command), command);
+    assert.ok(edition.includes('target/debug/vapor'));
+    assert.ok(edition.includes('Codex with an OpenAI API key'));
+    assert.ok(edition.includes('WORK_API_KEY'));
+  }
+  const skill = await readFile(join(import.meta.dirname, '../skills/vapor/SKILL.md'), 'utf8');
+  assert.ok(skill.includes(SITE + topic));
+  assert.ok(skill.includes(guide + '#add-a-connection-with-flags'));
+  for (const edition of [...editions, skill]) {
+    const guard = edition.indexOf('VAPOR_CONNECTION_CHILD');
+    const help = edition.indexOf('vapor connections --help', guard);
+    const here = edition.indexOf('vapor connections here --json');
+    assert.ok(guard >= 0 && guard < help && help < here);
+    assert.ok(here < edition.indexOf('vapor connections list --json'));
+    assert.ok(edition.includes('vapor connections show work --json'));
+  }
 });
 
 test('session and mission handoffs lead to the released work commands in each edition', async () => {

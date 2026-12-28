@@ -215,7 +215,7 @@ export function reviewPath(document) {
   return document.replace(/^(music-assets\/\d+\.\d+\.\d+)-[a-f0-9]{16}\//, "$1/") + ".txt";
 }
 
-const otherText = ["llms.txt", "llms-full.txt", "blog/feed.xml", "blog/rss.xml", "blog/atom.xml"];
+const otherText = ["llms.txt", "llms-full.txt", "blog/feed.xml", "blog/rss.xml", "blog/atom.xml", "changelog/rss.xml"];
 
 export function stagePublicText(build, out, config, required, visitSource) {
   const files = new Map();

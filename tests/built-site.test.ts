@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { after, before, it } from "node:test";
 import { parse } from "parse5";
+import { entries } from "../apps/site/changelog/entries.mjs";
 import { posts } from "../apps/site/blog/posts.mjs";
 import { musicSitemapPaths } from "../apps/web/src/music-route.ts";
 import { retiredAnswer } from "../apps/web/src/server/retired-routes.ts";
@@ -15,6 +16,7 @@ import { attribute, readAnswer } from "./support/contact.ts";
 import { elements, text, type Node } from "./support/html.ts";
 
 const SITE = "https://vapor.town";
+const changelog = ["/changelog", ...entries.map(n => "/changelog/" + n.slug)];
 const guides = ["/grid", "/docs/vapor-browser", "/docs/grid", "/docs/field", "/docs/trail", "/field", "/trail", "/docs/git-worktrees-for-coding-agents"];
 const files = readdirSync("apps/web/dist/client", { recursive: true, encoding: "utf8" });
 const read = (path: string) => readFileSync(path, "utf8");
@@ -98,7 +100,7 @@ it("answers every old address with its page, one redirect, or a page that says i
 it("sends each page with its security headers, and without a chance for Cloudflare to add a script", async () => {
   const required = [
     "/", "/account", "/auth", "/auth/verify", "/device", "/browser", "/docs", "/docs/mac-app",
-    "/docs/session-layout", ...guides, "/pricing", "/privacy", "/spaces/", "/examples/receipt/",
+    "/docs/session-layout", ...guides, ...changelog, "/pricing", "/privacy", "/spaces/", "/examples/receipt/",
     "/music/play/", "/music/embed/", "/music/legacy/", "/music/transfer/",
     ...musicSitemapPaths().filter(path => !path.endsWith(".md")).map(path => path + "/"),
     "/blog", ...posts.map(({ slug }) => "/blog/" + slug),
@@ -158,13 +160,13 @@ it("lists only pages that answer at the listed address and name it as their own"
   const sitemap = await (await ask("/sitemap.xml")).text();
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address!.replace(site.origin, SITE));
   const expected = [
-    "/", "/browser", "/docs", "/docs/session-layout", ...guides, "/pricing", "/privacy",
+    "/", "/browser", "/docs", "/docs/session-layout", ...guides, ...changelog, "/pricing", "/privacy",
     "/blog", ...posts.map(({ slug }) => "/blog/" + slug), ...musicSitemapPaths(),
   ];
   assert.deepEqual(listed.toSorted(), expected.map(path => SITE + path).sort());
   const index = await (await ask("/llms.txt")).text();
   const all = await (await ask("/llms-full.txt")).text();
-  for (const path of guides) {
+  for (const path of [...guides, ...changelog]) {
     assert.ok(listed.includes(SITE + path), path);
     assert.ok(index.includes(site.origin + path + ".md"), path);
     assert.ok(all.includes("Source: " + site.origin + path + "\n"), path);
@@ -181,11 +183,11 @@ it("lists only pages that answer at the listed address and name it as their own"
 
 it("says once in every head what a shared link shows, and tells search engines who publishes the site", async () => {
   // Music has frames of its own.
-  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|field|trail|pricing|privacy|blog)/.test(path)), async (path) => {
+  await each(pages.filter((path) => path === "/" || /^\/(docs|browser|field|trail|pricing|privacy|blog|changelog)/.test(path)), async (path) => {
     const page = parse(await (await ask(path)).text());
     const named = elements(page, "meta").map((node) => attribute(node, "property")).filter((name) => name?.startsWith("og:"));
     assert.deepEqual(named.sort(), ["og:description", "og:image", "og:image:alt", "og:image:height", "og:image:width", "og:site_name", "og:title", "og:type", "og:url"], path);
-    if (path !== "/" && !path.startsWith("/blog")) return;
+    if (path !== "/" && !path.startsWith("/blog") && !path.startsWith("/changelog")) return;
     const [facts, ...more] = elements(page, "script").filter((node) => attribute(node, "type") === "application/ld+json");
     assert.equal(more.length, 0, path);
     const { "@graph": graph } = JSON.parse(text(facts!)) as { "@graph": Record<string, unknown>[] };
@@ -193,10 +195,21 @@ it("says once in every head what a shared link shows, and tells search engines w
   });
 });
 
+it("serves the changelog feed and keeps an unknown release out of both editions", async () => {
+  const feed = await ask("/changelog/rss.xml");
+  assert.equal(feed.status, 200);
+  assert.match(feed.headers.get("content-type")!, /^application\/rss\+xml/);
+  assert.ok((await feed.text()).includes(site.origin + changelog[1]));
+  for (const accept of ["text/html", "text/markdown"]) {
+    const response = await ask("/changelog/unknown-release", { headers: { accept } });
+    assert.equal(response.status, 404);
+  }
+});
+
 it("gives a program the Markdown of a page that has it", async () => {
   const articles = pages.filter((path) => /^\/blog\/./.test(path)).map(path => path.replace(/\/$/, ""));
   assert.ok(articles.length);
-  await each(["/", "/docs", "/docs/mac-app", "/docs/session-layout", ...guides, "/privacy", "/browser", "/blog", ...articles], async path => {
+  await each(["/", "/docs", "/docs/mac-app", "/docs/session-layout", ...guides, ...changelog, "/privacy", "/browser", "/blog", ...articles], async path => {
     const copy = path === "/" ? "/index.md" : path + ".md";
     const asked = await ask(path, { headers: { accept: "text/markdown, text/html;q=0.5" } });
     assert.equal(asked.status, 200, path);

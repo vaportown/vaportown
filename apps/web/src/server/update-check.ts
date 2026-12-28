@@ -26,6 +26,7 @@ export const UPDATE_USER_AGENT = "vapor.town github.com/vaportown/vaportown";
 export const RELEASES_FRESH_MS = 10 * 60 * 1000;
 const STALE_KEEP_SEC = 7 * 24 * 3600;
 const CACHE_ORIGIN = "https://vapor.town/__cache/update-releases/";
+const WITHDRAWALS = "application/vnd.vapor.withdrawals+json";
 
 export const UPDATE_PRODUCTS = ["vapor", "vapor-mac", "vapor-browser", "vapor-ios"] as const;
 export type UpdateProduct = (typeof UPDATE_PRODUCTS)[number];
@@ -328,6 +329,15 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
     }
   }
 
+  // spec[impl update.policy.reviewed]
+  // The installer already has a tag. Serve the reviewed list even if GitHub
+  // is unreachable. An updater on a script install uses the same URL.
+  if (request.headers.get("accept") === WITHDRAWALS) {
+    return new Response(method === "HEAD" ? null : JSON.stringify({ blocked: policy.blocked }), {
+      headers: { "content-type": WITHDRAWALS, "cache-control": "no-store", vary: "Accept" },
+    });
+  }
+
   const loaded = await loadReleases(deps, policy.repo);
   if (!loaded) {
     // Clients fall back to GitHub's releases/latest when this endpoint cannot answer.
@@ -366,6 +376,6 @@ export async function handleUpdateCheckRequest(request: Request, deps: UpdateChe
   }
   return new Response(method === "HEAD" ? null : JSON.stringify(body), {
     status: 200,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300", vary: "Accept" },
   });
 }

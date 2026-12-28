@@ -1,0 +1,73 @@
+// See docs/editorial/changelog.md. Dates are UTC. Keep each published slug stable.
+export const entries = [
+  {
+    product: 'browser', version: '0.15.5', released: '2026-12-27', published: '2026-12-28',
+    slug: 'browser-form-submission',
+    title: 'Fill a form without sending it',
+    summary: 'Vapor Browser lets you fill in a form for review. If the command gives conflicting instructions about sending it, the browser stops before typing.',
+    detail: 'On the command line, omit `--submit` to fill a field. Adding `--submit false` stops the command with an error. Use `--submit` on its own only when you want to send the form.',
+    guide: '/docs/vapor-browser', action: 'Read the Browser guide',
+  },
+  {
+    product: 'trail', version: '0.6.20', released: '2026-12-27', published: '2026-12-28',
+    slug: 'trail-token-cost-rates',
+    title: 'Check the token prices on a Mission receipt',
+    summary: 'Vapor Trail shows which rates it used to estimate the cost of a Mission. Compare the receipt with the forecast to spot a price change.',
+    detail: 'Look for `basis` on both records. It names the price table and changes when Trail uses updated rates for a model in the run. The estimate uses API prices. Your subscription bill is separate.',
+    guide: '/docs/trail#cost', action: 'Read a cost estimate',
+  },
+  {
+    product: 'grid', version: '2026.12.27+1', released: '2026-12-27', published: '2026-12-28',
+    slug: 'grid-cargo-clean-builds',
+    title: 'Queue Cargo cleanup behind active builds',
+    summary: 'When Cargo builds share a target directory, Vapor Grid delays cleanup until they finish. That includes both debug and release builds.',
+    detail: 'Run both your builds and `cargo clean` through Grid. Once cleanup is in line, later builds in that directory wait their turn. Builds with a different target directory can continue.',
+    guide: '/docs/grid#local', action: 'Try the queue in two terminals',
+  },
+  {
+    product: 'cli', version: '0.8.14', released: '2026-12-27', published: '2026-12-28',
+    slug: 'review-handoffs',
+    title: 'Keep a review open across a handoff',
+    summary: 'Move a review request from a Vapor session to a Mission in the same project. The next agent can see what’s blocking the review.',
+    detail: 'Run `vapor work` in your terminal to find the request. You choose when to transfer it. The review covers one commit, so a fix needs another review. The Mission waits until its open requests finish.',
+    guide: '/docs#work', action: 'Follow a request',
+  },
+  {
+    product: 'browser', version: '0.15.0', released: '2026-12-27', published: '2026-12-28',
+    slug: 'browser-profile-sign-in',
+    title: 'Find the browser profile waiting for you',
+    summary: 'When an agent needs you to sign in, Vapor Browser marks the profile and tab with a raised hand. You can see the site address above the page.',
+    detail: 'Follow the hand in the sidebar, then check the address before signing in. Choose **Return to agent** when you finish. You can hide the window while the agent continues.',
+    // vapor-browser v0.15.0, docs/images/handoff-sign-in.png. The page shows the corner with both markers.
+    image: {
+      src: '/changelog/browser-handoff.webp', width: 2080, height: 1600, frame: 'handoff',
+      alt: 'Gold hands mark the work profile in the sidebar and the Fernhill tab at the top.',
+    },
+    guide: '/docs/vapor-browser#handoff', action: 'Try a handoff',
+  },
+  {
+    product: 'cli', version: '0.8.13', released: '2026-12-27', published: '2026-12-28',
+    slug: 'github-actions-notifications',
+    title: 'Get GitHub Actions results in your session',
+    summary: 'Ask Vapor to watch a GitHub Actions run. If you switch logins while the build runs, the result comes back to the same conversation.',
+    detail: 'With the GitHub CLI signed in, give your agent the run URL and ask it to tell you when the run finishes. The watch ends when you close the session. Use a Mission if you need the result after that.',
+    guide: '/docs#monitors', action: 'Set up a monitor',
+  },
+  {
+    product: 'field', version: '0.8.8', released: '2026-12-26', published: '2026-12-28',
+    slug: 'field-decisions-git-worktrees',
+    title: 'Find decisions across Git worktrees',
+    summary: 'Ask Vapor Field a question in one worktree and find decisions saved in another. You don’t need to remember the branch or file name.',
+    detail: 'Try asking your agent, “When should uploads retry?” Field matches the words to decisions saved for this project on your computer. Check the linked source against your branch before applying the answer.',
+    guide: '/docs/field#worktrees', action: 'Compare two worktrees',
+  },
+  {
+    product: 'mac', version: '0.14.113', released: '2026-12-22', published: '2026-12-28',
+    slug: 'mac-chat-history',
+    title: 'Read earlier replies without leaving Chat',
+    summary: 'In Vapor for Mac, open the original reply under a summary while you write. Your draft and text selection stay in place.',
+    detail: 'For an older reply or one from another chapter, open History. If a reply won’t load, you can keep reading the summary and try again.',
+    limit: { value: 32, unit: 'earlier turns', scope: 'from the current chapter in Chat' },
+    guide: '/docs/mac-app#window', action: 'Use Vapor for Mac',
+  },
+];

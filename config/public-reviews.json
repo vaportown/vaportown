@@ -185,6 +185,12 @@
     "evidence": "The recovery script and stylesheet match 946edb80 apart from SPDX notices. Verified the new stylesheet URL. The fragment tests and npm run test:spaces passed for signed files, changed links, empty storage, and isolated private backups.",
     "fingerprint": "697490b3264371eea58b2239a30e7869bfbcea3ac3a4a1b6a50e2c0e09738b4c"
   },
+  "site.changelog": {
+    "assessment": "supported",
+    "date": "2026-12-28",
+    "evidence": "Compared eight stable GitHub releases with their tagged behavior and UTC dates. Vapor v0.8.8, v0.8.13, and v0.8.14 cover Field, monitors, and review handoffs. Browser v0.15.0 and v0.15.5 cover the two hand markers and form options. Grid v2026.12.27+1 queues cleanup per target directory. Trail v0.6.20 identifies the rates on priced receipts. The Mac v0.14.113 limit applies to the current chapter. The release note test matches versions, destinations, dates, and editions. Filter, expansion, and the Browser capture worked at 320, 375, 820, and 1280 pixels, including a script-free visit.",
+    "fingerprint": "15c7654ac43060dfa90df555bbde15bcbd2d209e2f1ca0e9b22dae684946fe1d"
+  },
   "site.field-history": {
     "assessment": "supported",
     "date": "2026-12-27",
@@ -209,23 +215,29 @@
     "evidence": "Verified pricing at 320 and 1280 pixels. The billing tests returned no plans and rejected both checkout routes even with prices configured. The built Worker returned 410 for checkout. The sync and shared space tests passed without a paid plan.",
     "fingerprint": "48f3dc1483fe427ffbab1e363376dc4f04a7e280183711904886658221ec9a7e"
   },
+  "site.local-connections": {
+    "assessment": "supported",
+    "date": "2026-12-27",
+    "evidence": "Vapor 0.8.17 rejected the command. Compared 322a06cf with the help, guide, picker, and storage paths. Disposable terminals saved all nine sources, including Codex with work, gpt-5, Work, WORK_API_KEY, and y. Blank and interrupted confirmations left settings unchanged. Duplicate names and malformed variables failed. The folder preview matched inherited rules and unbinding. Agent JSON hid private paths. Stand-ins exercised explicit and bound starts, all three clients, and a blocked mismatch. No live provider was used. Flag examples passed in Bash and zsh. Chromium at 320 and 1280 pixels confirmed search, links, and separate Copy buttons. Markdown, agent indexes, and the installed skill match.",
+    "fingerprint": "8fc3ccd9561d694b0998eb83419296ff2500e19fb05831c71cfa7bc4f8d64fcf"
+  },
   "site.mission-plans": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Matched the 0.8.17 Apple silicon prerelease CLI and service to Vapor tag v0.8.17, commit 5567cb796. Ran the article and guide previews in a disposable home. Verified the two-hour check, five-day report deadline, GitHub access prompt, notification-only option, and 500 to 650 fuel plan. Confirmed a conflicting wake is rejected and a late first check produces a warning. Compared retry fields, report behavior, and limits in the tagged source with the HTML and Markdown editions.",
-    "fingerprint": "1341f32c44220c9cd424964f547956f8c6ae2f45f3ea7f1e89d6a78375da5e48"
+    "evidence": "Ran the guide and article previews in a disposable folder with Vapor 0.8.17 (5567cb796). Verified the six-hour interval, explicit first check, six-day report, judgment, fuel plan, GitHub notification option, and rejection of mixed triggers. The sample status command succeeded for pending and approved. Reviewed schedule and wakes in missions.rs for the later manager review. Compared HTML, Markdown, and agent text.",
+    "fingerprint": "4a3898c5be8753b0060ef67e4623f58b6b670c4751244df267d301bf342c854b"
   },
   "site.session-monitors": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Compared Docs and the watch article with vapor-core/src/monitors.rs lines 18 to 44 and vapord/src/monitors.rs lines 44 and 171 to 188 at 351c96ef3. The timer interval spans 30 seconds to seven days, the default is 24 checks, and GitHub polls use 60 seconds with a 20-second request timeout. The HTML and Markdown retain the commands exercised in the add, show, and rm review at a0759aee and the article links to the tested build.",
-    "fingerprint": "7317fd3194d471401b50475ebdf1d830ad8b91fd661f220303f1650bbf58d854"
+    "evidence": "Ran the guide and article commands with Vapor 0.8.13 (351c96ef3), a disposable session, and a local GitHub stub. Confirmed the 15-minute timer, three-check limit, active key reuse, failed run, reset, and session exit. Compared the polling and lifetime defaults and 120-second reconnect grace with vapor-core and vapord. Verified the example IDs and copyable commands in HTML and Markdown.",
+    "fingerprint": "2efee08965f7023f529c3bce86c145dc31533634bae59d9525564e0a14336121"
   },
   "site.source-license": {
     "assessment": "supported",
-    "date": "2026-12-27",
-    "evidence": "Compared the proposed CLI, Mac and iPhone, website, and relay licenses with the MIT text in vapor-spec. All matched. The Worker returned the same notice at /LICENSE.txt. The page and guide tests and Chromium at 320 and 1280 pixels confirmed the product links. Browser retains FSL-1.1-MIT. Pricing distinguishes source from earlier releases and bundled components.",
-    "fingerprint": "869b6f0124f54c15546dd16d3f7c215f3227f9598d00941c8f09d92f7a9f2323"
+    "date": "2026-12-28",
+    "evidence": "The CLI, Mac and iPhone, website, and relay license files match the MIT text in vapor-spec. The Worker serves the same bytes at /LICENSE.txt. The product and guide tests verify the license links, including Browser’s FSL-1.1-MIT. With the Changelog link in place, Chromium at 320 and 1280 pixels showed the same license links. Pricing distinguishes source code, earlier releases, and bundled components.",
+    "fingerprint": "2e8fab445ae48d6927d3c373bde68bb63e1b9a57ae390b43a18eb8b31b529626"
   },
   "site.trail-coverage": {
     "assessment": "supported",
@@ -236,7 +248,7 @@
   "site.work-handoff": {
     "assessment": "supported",
     "date": "2026-12-27",
-    "evidence": "Compared the 0.8.14 release help and guide, store verification, and work.transfer at 08607094 with the home page, Docs, Field, and Field guide. The prior release review records a successful transfer across a restart and rejection of early completion pending a receipt. The released help lists transfer, rely, and resolve. The site tests verify the release link and examples in HTML and Markdown. The guide scopes share to builds that list it in help.",
-    "fingerprint": "44d0588e81d12bcb226ad3871a400c47c9ef804e627b15577239b84a9671b881"
+    "evidence": "The Docs navigation lists the new connections chapter alongside the handoff link. The handoff steps are unchanged. Compared the rendered home page, Docs, Field, and Field guide with Vapor 0.8.14 at 08607094. The help, guide, store checks, and transfer journey require the pending receipt and current decision. The prior release review reports a transfer through a restart and refusal to finish without a receipt. Site tests verified the release link, commands, and examples in HTML and Markdown. Browser journeys reached every chapter at 320 and 1280 pixels.",
+    "fingerprint": "51e7ab2bae9c01671d6baa83244f04346c41018f3dc4ed36881566ae71f15c44"
   }
 }

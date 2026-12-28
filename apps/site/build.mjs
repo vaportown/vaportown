@@ -173,7 +173,7 @@ export async function build(out = join(here, 'dist')) {
   const pricing = pages.find(page => page.path === '/pricing');
   pricing.image = '/og/pricing.jpg';
   pricing.imageAlt = 'Vapor is free to use';
-  await cards(out, [...journal.pages, ...guides, {
+  await cards(out, [...journal.pages, ...guides, ...pages.filter(p => p.card), {
     ...pricing, title: 'Vapor is free to use', topic: 'vapor.town/pricing', brand: 'Vapor',
   }]);
   await writeFile(join(out, 'stage.svg'), stage);
@@ -207,6 +207,10 @@ export async function build(out = join(here, 'dist')) {
     const file = join(out, page.path === '/' ? 'index.html' : `${page.path}.html`);
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, text);
+    if (page.feed) {
+      await mkdir(join(out, page.path), { recursive: true });
+      await writeFile(join(out, page.path, 'rss.xml'), page.feed);
+    }
     if (page.markdown) await writeFile(join(out, markdownPath(page.path)), `${words(page)}\n`);
     if (page.listed !== false && !(page.description?.length >= 110 && page.description.length <= 160)) problems.push(`${page.path}: the description has ${page.description?.length ?? 0} characters, not 110 to 160`);
   }

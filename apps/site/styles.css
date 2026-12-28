@@ -122,6 +122,9 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-ali
 @media (max-width: 960px) {
   .head:has(.theme[open]) { margin-bottom: 44px; }
 }
+@media (max-width: 808px) {
+  .head nav > a[href="/changelog"] { display: none; }
+}
 @media (max-width: 660px) {
   .head nav > a[href^=https], .head nav > a[href="/pricing"] { display: none; }
   .products div { right: 0; }

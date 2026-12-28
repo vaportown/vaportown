@@ -47,11 +47,11 @@ function navigation(path) {
   const product = products.find(p => p.path === path || p.guide === path) ?? products[0];
   const { path: home, guide, repo, action = 'Install', setup = '#install' } = product;
   const destination = home === path && home !== '/' ? setup : home + setup;
-  const nav = [['Docs', home === path ? guide : '/docs'], ['Blog', '/blog'], ['Pricing', '/pricing'], ['GitHub', 'https://github.com/vaportown/' + repo], [action, destination]];
+  const nav = [['Docs', home === path ? guide : '/docs'], ['Blog', '/blog'], ['Changelog', '/changelog'], ['Pricing', '/pricing'], ['GitHub', 'https://github.com/vaportown/' + repo], [action, destination]];
   const license = `${product.name} source code uses the <a href="https://github.com/vaportown/${repo}/blob/main/LICENSE">${product.license} license</a>.`;
   return { nav, license };
 }
-const FOOT = [...products.map(p => [p.name, p.path]), ['Docs', '/docs'], ['Blog', '/blog'], ['Pricing', '/pricing'], ['Account', '/account'], ['Contact', '/pricing#contact'], ['Privacy', '/privacy']];
+const FOOT = [...products.map(p => [p.name, p.path]), ['Docs', '/docs'], ['Blog', '/blog'], ['Changelog', '/changelog'], ['Pricing', '/pricing'], ['Account', '/account'], ['Contact', '/pricing#contact'], ['Privacy', '/privacy']];
 function productMenu(path) {
   const items = products.map(({ name, path: to, purpose }) =>
     `<a href="${to}"${to === path ? ' aria-current="page"' : ''}><span class="product-name">${name}</span><span>${purpose}</span></a>`);
@@ -77,7 +77,7 @@ const links = (list, here) => list.map(([name, to]) => `<a href="${to}"${to === 
 
 export function layout({ path, title, description, body, styles, script, interactive = true, full = false, listed = true, tab, type = 'website', image = '/og/vapor.jpg', imageAlt = CARD, facts, more = '' }) {
   const { nav, license } = navigation(path);
-  const here = path.startsWith('/blog/') ? '/blog' : path;
+  const here = path.startsWith('/blog/') ? '/blog' : path.startsWith('/changelog/') ? '/changelog' : path;
   const address = SITE + path;
   const name = tab ?? (path === '/' ? title : `${title} · Vapor`);
   // Only the head is tidied. A blank line in the body may be part of a code sample.

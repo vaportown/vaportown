@@ -112,6 +112,7 @@ const IN_USE: Record<string, string> = {
     /field /field.md /trail /trail.md /docs/git-worktrees-for-coding-agents /docs/git-worktrees-for-coding-agents.md
     /api/update/check /api/health /api/device/start /api/devices /api/billing/status /api/relay/agent/ws /api/native/spaces
     /api/account /api/trail/badge.svg /api/agents-md/badge.svg /t/batch /t/config /models/terminal-bench.json
+    /changelog /changelog.md /changelog/rss.xml
     /blog /blog.md /blog/rss.xml /blog/feed.xml /blog/atom.xml
     /music /music/play/ /music/docs /music-updates.json /studio-icons/trail.svg /brand/vapor-mark-dark.svg
     /brand/vapor-mark-light.svg /brand/vapor-music.svg /styles/vapor-foundation.css /theme.js /music-loader.mjs
