@@ -472,10 +472,17 @@ test('the guided command waits for the whole launcher and the whole installer', 
   const bin = await mkdtemp(join(tmpdir(), 'vapor-setup-'));
   try {
     await writeFile(join(bin, 'setup'), setup);
+    await writeFile(join(bin, 'sleep'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     await writeFile(join(bin, 'curl'), `#!/bin/sh
 case "$*" in
   *https://vapor.town/setup) cat "$HOME/setup" ;;
-  *https://vapor.town/install.sh) printf '%s' "$INSTALLER"; exit "$STATUS" ;;
+  *https://vapor.town/install.sh)
+    if [ "$INTERRUPT" = 1 ] && [ ! -e "$HOME/interrupted" ]; then
+      touch "$HOME/interrupted"
+      echo "exit 42"
+      exit 18
+    fi
+    printf '%s' "$INSTALLER"; exit "$STATUS" ;;
   *) exit 44 ;;
 esac`, { mode: 0o755 });
     const env = { PATH: bin + ':/usr/bin:/bin', HOME: bin };
@@ -500,7 +507,7 @@ esac`, { mode: 0o755 });
     const installer = 'main() { [ -t 0 ] && [ -t 1 ] && echo "opened $1"; }\nmain "$@"';
     const terminal = spawnSync('script', args, {
       encoding: 'utf8', cwd: bin, stdio: ['ignore', 'pipe', 'pipe'], timeout: 5000,
-      env: { ...env, INSTALLER: installer, STATUS: '0' },
+      env: { ...env, INSTALLER: installer, STATUS: '0', INTERRUPT: '1' },
     });
     assert.equal(terminal.status, 0, terminal.stderr);
     assert.match(terminal.stdout.trim(), /opened --open$/);
