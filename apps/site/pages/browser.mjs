@@ -5,7 +5,7 @@ import { stageStyles } from '../figures/stage.mjs';
 import { sheet, sheetMark } from '../figures/checkout-sheet.mjs';
 import { copyButton, escape, SITE } from '../layout.mjs';
 
-const version = '0.15.0';
+const version = '0.16.0';
 const repository = 'https://github.com/vaportown/vapor-browser';
 const download = `${repository}/releases/download/v${version}/VaporBrowser-${version}-macos.zip`;
 const icon = '<img width="46" height="46" src="/browser.svg" alt="">';
@@ -19,6 +19,7 @@ const handoff = 'Check the site and profile. Sign in, then choose Return to agen
 const result = 'Return the tab. Expect “Example Domain” without signing in.';
 const profile = 'A named profile keeps your sign-in and shares site data across its tabs. Choose a different profile for each account. Open History for past sessions or Settings for cookies.';
 const access = 'While connected, local programs can use agent sign-ins and search your browsing history. Quitting the downloaded app ends this connection. An agent command can start the background service again. Closing a service window leaves the service running. Keep passwords and codes out of chat.';
+const chart = 'Some charts select a point as you move over it and open its details when you click. Your agent can send both events inside the tab without moving your Mac’s cursor.';
 const limits = 'Vapor Browser uses WebKit. Google may refuse sign-in. Use Chrome for sites that require Chrome or its extensions.';
 
 const symbol = path => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -119,6 +120,7 @@ export default {
         <details id="profile"><summary>Profiles and local access</summary><p>${profile}</p><p>${access}</p></details>
         <details id="limits"><summary>Blocked sign-ins</summary><p>${limits}</p></details>
         <details><summary>Select a page element</summary><p>When your agent asks, click the element, review it, and choose <strong>Send selection</strong>. Press Esc to cancel.</p></details>
+        <details id="charts"><summary>Click a point on a chart</summary><p>${chart} <a href="/docs/vapor-browser#pointer">Use pointer events</a></p></details>
         <details id="more"><summary>Setup and privacy</summary><p><a href="${repository}#ask-your-agent">Check your setup</a> · <a href="${repository}#commands">Agent tools</a> · <a href="/privacy">Privacy</a></p></details>
         <p><a href="/docs/vapor-browser">CLI and MCP setup</a> · <a href="${repository}">GitHub</a></p>
       </section>
@@ -155,6 +157,10 @@ ${profile}
 ${access}
 
 When your agent asks you to point out part of a page, click the element, review it, and choose **Send selection**. Press Esc to cancel.
+
+## Click a point on a chart
+
+${chart} [Use pointer events](${SITE}/docs/vapor-browser#pointer)
 
 ## Blocked sign-ins
 
