@@ -1,6 +1,30 @@
 // See docs/editorial/changelog.md. Dates are UTC. Keep each published slug stable.
 export const entries = [
   {
+    product: 'browser', version: '0.16.1', released: '2026-12-28', published: '2026-12-29',
+    slug: 'resume-workflow',
+    title: 'Resume in the original tab',
+    summary: 'When you resume a paused workflow in another tab or after a reload, standalone Vapor Browser asks before ending the run.',
+    detail: 'If the original tab hasn’t reloaded, choose **Cancel** and return to it. After **End previous run**, Browser asks again before starting over. A new run can repeat earlier steps.',
+    guide: '/docs/vapor-browser#commands', action: 'Find the commands',
+  },
+  {
+    product: 'trail', version: '0.6.23', released: '2026-12-28', published: '2026-12-29',
+    slug: 'trail-status',
+    title: 'Check usage during a sync',
+    summary: 'Standalone Vapor Trail counts exchanges, model calls, and tool calls from one snapshot, even during an index update.',
+    detail: 'If a sync finishes during the count, `trail status` shows the earlier totals. Run it again to see the update.',
+    guide: '/docs/trail#list', action: 'Find an exchange',
+  },
+  {
+    product: 'browser', version: '0.16.0', released: '2026-12-28', published: '2026-12-29',
+    slug: 'chart-click',
+    title: 'Click a point on a chart',
+    summary: 'Some charts select a point as you move over it. Standalone Vapor Browser can send that movement before clicking.',
+    detail: 'Add `--pointer` to the click command. Your Mac’s cursor stays put. If the page sends its own click, Browser stops. Check the result before trying again.',
+    guide: '/docs/vapor-browser#pointer', action: 'Try it on a chart',
+  },
+  {
     product: 'mac', version: '0.14.119', released: '2026-12-28', published: '2026-12-28',
     slug: 'mac-session-activity',
     title: 'Spot a change in session activity',
@@ -108,6 +132,30 @@ export const entries = [
     summary: 'Vapor Field keeps a Mission open when a required check runs zero tests, even if the test command reports success.',
     detail: 'Suppose a Cargo filter misses both tests named in your check. Field marks the replay incomplete. Review the filter, then replay the check on the intended commit from a terminal outside the agent session.',
     guide: '/docs#mission-checks', action: 'Require a test before a Mission finishes',
+  },
+  {
+    product: 'field', version: '0.8.10', released: '2026-12-26', published: '2026-12-29',
+    slug: 'standalone-field',
+    title: 'Run Field on its own',
+    summary: 'Vapor Field has a separate download for Apple silicon Macs and Linux. Look up decisions without installing Vapor.',
+    detail: 'Choose the `vapor-field` archive. Outside a Vapor session, try `vapor-field find --file src/upload.rs` with a file from your project.',
+    guide: '/docs/field#handoff', action: 'Trace a decision',
+  },
+  {
+    product: 'mac', version: '0.14.115', released: '2026-12-26', published: '2026-12-29',
+    slug: 'saved-summary',
+    title: 'Find a saved summary',
+    summary: 'Vapor for Mac can check for a saved session summary without starting a model or changing your summary settings.',
+    detail: 'In the 0.14 app, open a local session. If you see **Check summaries**, choose it, then **Check for a saved summary**. Chat reopens when a summary arrives.',
+    guide: '/docs/mac-app#window', action: 'Open the window',
+  },
+  {
+    product: 'cli', version: '0.8.8', released: '2026-12-26', published: '2026-12-29',
+    slug: 'rex-tabs',
+    title: 'Switch lists in Rex',
+    summary: 'Vapor puts Sessions, Missions, and Usage at the bottom of narrow Rex panes. Check usage without sending your draft.',
+    detail: 'After setup, try a pane 27 to 50 columns wide and at least 12 rows tall. Tap **Usage**, then **Sessions**. Your draft stays in the prompt.',
+    guide: '/docs#sessions', action: 'Use the session list',
   },
   {
     product: 'field', version: '0.8.8', released: '2026-12-26', published: '2026-12-28',
