@@ -5,13 +5,14 @@ import type { D1DatabaseLike } from "@vaportown/db";
 
 const DAY = 86_400_000;
 
-// Attempts belong to a UTC day. Cloudflare reports the second it delivers a cron,
-// such as 04:17:01, so a first attempt and its retry never share an instant.
+// Attempts belong to a UTC day. Cloudflare's scheduledTime can be past the minute,
+// such as 04:17:01, so a first attempt and its retry may not share an instant.
 // A late run cannot replace a newer day. Any fully successful attempt on the
 // same day wins over an interrupted or failed one.
+// D1 binds each number as REAL. The cast keeps the division to whole days.
 export async function recordDistributionHealth(db: D1DatabaseLike, scheduledMs: number, ok: boolean): Promise<void> {
   const write = await db.prepare(`
-    INSERT INTO distribution_health (singleton, scheduled_ms, succeeded) VALUES (1, ?, ?)
+    INSERT INTO distribution_health (singleton, scheduled_ms, succeeded) VALUES (1, CAST(? AS INTEGER), ?)
     ON CONFLICT(singleton) DO UPDATE SET scheduled_ms = excluded.scheduled_ms, succeeded = excluded.succeeded
     WHERE excluded.scheduled_ms / ${DAY} > scheduled_ms / ${DAY}
        OR (excluded.scheduled_ms / ${DAY} = scheduled_ms / ${DAY} AND excluded.succeeded > succeeded)

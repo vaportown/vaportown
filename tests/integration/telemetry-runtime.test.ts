@@ -71,6 +71,8 @@ test("workerd delivers all three telemetry paths and rejects redirects without f
     }
     const yesterday = Math.floor(Date.parse("2026-12-11T00:00:00Z") / 86_400_000);
     await db.prepare("INSERT INTO distribution_requests VALUES (?, 'cli_script', 3)").bind(yesterday).run();
+    // In production, a failed first attempt reported 04:17:01, a second past its slot.
+    await db.prepare("INSERT INTO distribution_health VALUES (1, ?, 0)").bind(Date.parse("2026-12-12T04:17:01Z")).run();
     // The failed retry retains the closed day's count. Recovery sends and clears it.
     for (redirect of [true, false]) {
       events.clear();

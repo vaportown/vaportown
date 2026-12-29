@@ -6,6 +6,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { runDistStats } from "../../apps/web/src/server/dist-stats.ts";
 import { POSTHOG_BATCH_URL, type SanitizedEvent } from "../../apps/web/src/server/telemetry-proxy.ts";
+import { parseSeeds } from "../support/dst-seeds.ts";
 
 const env = { POSTHOG_TOKEN: "phc_fixture" };
 const scheduled = Date.parse("2026-12-12T04:17:00Z");
@@ -140,9 +141,10 @@ it("repairs a missed or interrupted daily snapshot without replaying a complete 
   assert.equal(ids.length, 3 * perAttempt);
 });
 
-// Cloudflare reports the second it delivers a cron. Production's first attempts
-// came at 04:17:01, and a retry at 14:37:04.
-it("retries an interrupted day until one attempt succeeds, whatever second each cron reports", async () => {
+// Cloudflare's scheduledTime can be past the minute. In production, first attempts
+// reported 04:17:01 and a retry reported 14:37:04.
+it("retries an interrupted day until one attempt succeeds, whatever second each cron reports", async t => {
+  t.mock.method(console, "log", () => {}); // Each attempt logs its collection summary.
   const { createSqliteD1Shim } = await import("../support/relay-runtime.ts");
   const { readFileSync } = await import("node:fs");
   const { runScheduled, DIST_STATS_CRON, DIST_RETRY_CRON } = await import("../../apps/web/src/server/telemetry-routes.ts");
@@ -155,8 +157,9 @@ it("retries an interrupted day until one attempt succeeds, whatever second each 
   const second = fc.nat(59_999);
   const deliveries = fc.array(second, { minLength: retries + 2, maxLength: retries + 2 });
   const attemptAt = (n: number) => scheduled + (n ? 30 * n - 10 : 0) * 60_000;
+  const allLate = (ms: number): number[] => Array(retries + 2).fill(ms);
   try {
-    await fc.assert(fc.asyncProperty(deliveries, fc.nat(retries), async (late, failures) => {
+    const recovers = fc.asyncProperty(deliveries, fc.nat(retries), async (late, failures) => {
       db.exec("DELETE FROM distribution_health");
       let reads = 0;
       const __telemetryFetch = async (url: string) => {
@@ -178,7 +181,9 @@ it("retries an interrupted day until one attempt succeeds, whatever second each 
       }
       await runScheduled({ cron: DIST_STATS_CRON, scheduledTime: scheduled + 86_400_000 + late[retries + 1]! }, server);
       assert.equal(reads, failures + 2);
-    }), { numRuns: 25, examples: [[Array(retries + 2).fill(1_000), 1], [Array(retries + 2).fill(0), 0]] });
+    });
+    await fc.assert(recovers, { numRuns: 2, examples: [[allLate(1_000), 1], [allLate(0), 0]] });
+    for (const seed of parseSeeds(25)) await fc.assert(recovers, { seed, numRuns: 1 });
   } finally {
     db.close();
   }

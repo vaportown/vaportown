@@ -128,13 +128,17 @@ it("requires a single healthy response from the daily probe and a complete trans
 it("model checks both orderings of two scheduled days and arbitrary retries against SQLite", async t => {
   const { db, d1 } = createSqliteD1Shim();
   t.after(() => db.close());
-  db.exec(migration);
   const day = (at: number) => new Date(at).toISOString().slice(0, 10);
-  const writes = [now, now + 1_000, now + 24 * hour, now + 24 * hour + 59_999]
+  const midnight = now - now % (24 * hour) + 24 * hour;
+  const writes = [midnight - 24 * hour, now, now + 1_000, midnight - 1, midnight, now + 24 * hour, now + 24 * hour + 59_999]
     .flatMap(at => [true, false].map(ok => ({ at, ok })));
-  for (const before of [null, ...writes]) {
+  // Without the checks, SQLite compares the bound REAL before converting it.
+  const unchecked = migration.replaceAll(/ CHECK \(.*\)/g, "");
+  assert.doesNotMatch(unchecked, /CHECK/);
+  for (const table of [migration, unchecked]) for (const before of [null, ...writes]) {
     for (const after of [null, ...writes]) {
-      db.exec("DELETE FROM distribution_health");
+      db.exec("DROP TABLE IF EXISTS distribution_health");
+      db.exec(table);
       if (before) await recordDistributionHealth(d1, before.at, before.ok);
       if (after) await recordDistributionHealth(d1, after.at, after.ok);
       const history = [before, after].filter(w => w !== null);
@@ -145,7 +149,7 @@ it("model checks both orderings of two scheduled days and arbitrary retries agai
       const recorded = Number(stored?.scheduled_ms);
       assert.equal(stored?.succeeded, history.length ? Number(accepted) : undefined);
       if (history.length) assert.ok(attempts.some(w => w.at === recorded && w.ok === accepted));
-      for (const at of [now - 1, now, now + 1_000, now + 24 * hour, now + 25 * hour, now + 49 * hour]) {
+      for (const at of [now - 1, now, now + 1_000, midnight - 1, midnight, now + 24 * hour, now + 25 * hour, now + 49 * hour]) {
         const due = !latest || latest < day(at) || (latest === day(at) && !accepted);
         assert.equal(await needsDistributionRetry(d1, at), due);
         assert.equal(await distributionHealthy(d1, at), accepted && recorded <= at && recorded > at - 25 * hour);
