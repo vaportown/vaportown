@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import fc from "fast-check";
 import { runDistStats } from "../../apps/web/src/server/dist-stats.ts";
 import { POSTHOG_BATCH_URL, type SanitizedEvent } from "../../apps/web/src/server/telemetry-proxy.ts";
 
@@ -137,6 +138,50 @@ it("repairs a missed or interrupted daily snapshot without replaying a complete 
   assert.notDeepEqual(ids.slice(2 * perAttempt), ids.slice(0, perAttempt));
   await tick(110);
   assert.equal(ids.length, 3 * perAttempt);
+});
+
+// Cloudflare reports the second it delivers a cron. Production's first attempts
+// came at 04:17:01, and a retry at 14:37:04.
+it("retries an interrupted day until one attempt succeeds, whatever second each cron reports", async () => {
+  const { createSqliteD1Shim } = await import("../support/relay-runtime.ts");
+  const { readFileSync } = await import("node:fs");
+  const { runScheduled, DIST_STATS_CRON, DIST_RETRY_CRON } = await import("../../apps/web/src/server/telemetry-routes.ts");
+  const { distributionHealthy } = await import("@vaportown/adapters");
+  const { db, d1 } = createSqliteD1Shim();
+  const schema = ["0011_distribution_health", "0012_distribution_requests"]
+    .map(name => readFileSync(`packages/db/migrations/${name}.sql`, "utf8")).join("\n");
+  db.exec(schema);
+  const retries = 39; // 04:37 through 23:37
+  const second = fc.nat(59_999);
+  const deliveries = fc.array(second, { minLength: retries + 2, maxLength: retries + 2 });
+  const attemptAt = (n: number) => scheduled + (n ? 30 * n - 10 : 0) * 60_000;
+  try {
+    await fc.assert(fc.asyncProperty(deliveries, fc.nat(retries), async (late, failures) => {
+      db.exec("DELETE FROM distribution_health");
+      let reads = 0;
+      const __telemetryFetch = async (url: string) => {
+        if (url.startsWith("https://api.github.com/repos/vaportown/vapor/")) {
+          if (++reads <= failures) return new Response(null, { status: 502 });
+        }
+        if (url.startsWith("https://api.github.com/")) return Response.json([release(1)]);
+        if (url.endsWith("/vapor-music")) return Response.json({ downloads: 2 });
+        return new Response(null, { status: url === POSTHOG_BATCH_URL ? 200 : 404 });
+      };
+      const server = { ...env, DB: d1, __telemetryFetch };
+      for (let n = 0; n <= retries; n++) {
+        const at = attemptAt(n) + late[n]!;
+        const run = runScheduled({ cron: n ? DIST_RETRY_CRON : DIST_STATS_CRON, scheduledTime: at }, server);
+        if (n < failures) await assert.rejects(run, /Distribution collection failed/);
+        else await run;
+        assert.equal(reads, Math.min(n, failures) + 1);
+        assert.equal(await distributionHealthy(d1, at), n >= failures);
+      }
+      await runScheduled({ cron: DIST_STATS_CRON, scheduledTime: scheduled + 86_400_000 + late[retries + 1]! }, server);
+      assert.equal(reads, failures + 2);
+    }), { numRuns: 25, examples: [[Array(retries + 2).fill(1_000), 1], [Array(retries + 2).fill(0), 0]] });
+  } finally {
+    db.close();
+  }
 });
 
 it("preserves yesterday's daily totals on failure and keeps the current day out of retries", async t => {

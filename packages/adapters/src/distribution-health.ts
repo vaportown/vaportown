@@ -3,14 +3,18 @@
 
 import type { D1DatabaseLike } from "@vaportown/db";
 
-// A late run cannot replace a newer day. Any fully successful attempt at the
-// same scheduled instant wins over an interrupted or failed duplicate.
+const DAY = 86_400_000;
+
+// Attempts belong to a UTC day. Cloudflare reports the second it delivers a cron,
+// such as 04:17:01, so a first attempt and its retry never share an instant.
+// A late run cannot replace a newer day. Any fully successful attempt on the
+// same day wins over an interrupted or failed one.
 export async function recordDistributionHealth(db: D1DatabaseLike, scheduledMs: number, ok: boolean): Promise<void> {
   const write = await db.prepare(`
     INSERT INTO distribution_health (singleton, scheduled_ms, succeeded) VALUES (1, ?, ?)
     ON CONFLICT(singleton) DO UPDATE SET scheduled_ms = excluded.scheduled_ms, succeeded = excluded.succeeded
-    WHERE excluded.scheduled_ms > scheduled_ms
-       OR (excluded.scheduled_ms = scheduled_ms AND excluded.succeeded > succeeded)
+    WHERE excluded.scheduled_ms / ${DAY} > scheduled_ms / ${DAY}
+       OR (excluded.scheduled_ms / ${DAY} = scheduled_ms / ${DAY} AND excluded.succeeded > succeeded)
   `).bind(scheduledMs, Number(ok)).run();
   if (!write.success) throw new Error("Distribution heartbeat write failed.");
 }
@@ -22,7 +26,9 @@ function heartbeat(db: D1DatabaseLike) {
 
 export async function needsDistributionRetry(db: D1DatabaseLike, slot: number): Promise<boolean> {
   const row = await heartbeat(db);
-  return !row || row.scheduled_ms < slot || (row.scheduled_ms === slot && row.succeeded === 0);
+  if (!row) return true;
+  const age = Math.floor(slot / DAY) - Math.floor(row.scheduled_ms / DAY);
+  return age > 0 || (age === 0 && row.succeeded === 0);
 }
 
 export async function distributionHealthy(db: D1DatabaseLike, nowMs: number): Promise<boolean> {
