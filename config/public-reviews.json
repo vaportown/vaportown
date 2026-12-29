@@ -187,9 +187,9 @@
   },
   "site.changelog": {
     "assessment": "supported",
-    "date": "2026-12-28",
-    "evidence": "Compared 15 notes with public stable tags, UTC release dates, assets, and links. Vapor 0.8.13 marked empty and interrupted Field checks incomplete. Grid 2026.12.27 ships native binaries. Mac transfers can use Python helpers. Standalone Browser 0.15.3 supports Finder updates. Mac 0.14.117 confirms submission. In 0.14.119 a change in activity can highlight the selected title unless Reduce Motion is on. Standalone Trail 0.6.19 lists model IDs without an index. In 0.6.21 summary input can use inferred Antigravity replies while turn-fuel reports unfinished_turn. Verified guide anchors, cards, metadata, HTML, both Markdown routes, RSS, and sitemap. Tested filters, keyboard expansion, and permalinks at 320 and 1440 pixels without scripts and 390 and 1280 with scripts. Checked all 14 distinct tags and UTC dates for the 15 entries. The release note test compares each license link with the release repository and tag, including the plus sign in Grid’s version.",
-    "fingerprint": "98aeae777ef0b011c577f9b6a1d6d058f8c167250e63e22fa9cc78945a568b44"
+    "date": "2026-12-29",
+    "evidence": "Compared the 21 release pages with published tags, UTC release dates and downloads. Checked workflow recovery and pointer clicks in standalone Browser 0.16.1 and 0.16.0, the Trail 0.6.23 status snapshot, the separate Field 0.8.10 archive, saved summaries in Mac 0.14.115 and narrow Rex tabs in Vapor 0.8.8. The index, permalinks, metadata, Markdown and RSS agree on products, versions and links. The release note test and phone and desktop checks passed.",
+    "fingerprint": "7d6a3ab8093fd67f620e5b1584490d775b61e205cd45d890b994bee177ca0b33"
   },
   "site.field-history": {
     "assessment": "supported",
@@ -241,9 +241,9 @@
   },
   "site.source-license": {
     "assessment": "supported",
-    "date": "2026-12-28",
-    "evidence": "The rerun article adds a Vapor MIT footer. Verified 36 source footers against LICENSE in Vapor and Field 2fe1c4b2, the apps 01aced0c, the site and relay 858b9db1, Grid d53c1c2d, Trail e74aeb33, and Browser 918b0a9c. Browser carries FSL-1.1-MIT. The others carry MIT. All 15 changelog links match the repositories and licenses at 14 distinct release tags, including the change from Mac 0.14.117 to 0.14.119. Pricing and llms-full.txt distinguish source, notices, older releases, and bundled components. The built Worker served LICENSE.txt with the same 1,075 bytes as LICENSE.",
-    "fingerprint": "b620b8380678376b9877f53fee48b40e925ff613363e152c64b378def6d23acf"
+    "date": "2026-12-29",
+    "evidence": "Checked the current source licenses and compared the release links on all 21 changelog pages with LICENSE at the 19 distinct tags. Earlier releases can use different terms. The six added pages point to the license for the named version. Verified the site license download and the distinction between current source, releases and bundled components.",
+    "fingerprint": "1a040c8c49a61aeb98345a2128e4c08830699ec8ba2c77f7f2037d8573d89e30"
   },
   "site.trail-coverage": {
     "assessment": "supported",
