@@ -122,28 +122,37 @@ it("requires a single healthy response from the daily probe and a complete trans
 });
 
 // Exhaustively compare the atomic SQL transition with the history oracle.
-// All five states (empty or either outcome on each of two days) are reachable.
+// Every state (empty, or either outcome at each instant) is reachable.
 // A dropped write is a stutter. Replaying and reordering use the same transitions.
+// One day has one outcome, whichever second its first attempt or a retry reports.
 it("model checks both orderings of two scheduled days and arbitrary retries against SQLite", async t => {
   const { db, d1 } = createSqliteD1Shim();
   t.after(() => db.close());
-  db.exec(migration);
-  const writes = [now, now + 24 * hour].flatMap(at => [true, false].map(ok => ({ at, ok })));
-  for (const before of [null, ...writes]) {
+  const day = (at: number) => new Date(at).toISOString().slice(0, 10);
+  const midnight = now - now % (24 * hour) + 24 * hour;
+  const writes = [midnight - 24 * hour, now, now + 1_000, midnight - 1, midnight, now + 24 * hour, now + 24 * hour + 59_999]
+    .flatMap(at => [true, false].map(ok => ({ at, ok })));
+  // Without the checks, SQLite compares the bound REAL before converting it.
+  const unchecked = migration.replaceAll(/ CHECK \(.*\)/g, "");
+  assert.doesNotMatch(unchecked, /CHECK/);
+  for (const table of [migration, unchecked]) for (const before of [null, ...writes]) {
     for (const after of [null, ...writes]) {
-      db.exec("DELETE FROM distribution_health");
+      db.exec("DROP TABLE IF EXISTS distribution_health");
+      db.exec(table);
       if (before) await recordDistributionHealth(d1, before.at, before.ok);
       if (after) await recordDistributionHealth(d1, after.at, after.ok);
       const history = [before, after].filter(w => w !== null);
-      const latest = Math.max(...history.map(w => w.at));
-      const accepted = history.some(w => w.at === latest && w.ok);
+      const latest = history.map(w => day(w.at)).sort().at(-1);
+      const attempts = history.filter(w => day(w.at) === latest);
+      const accepted = attempts.some(w => w.ok);
       const stored = db.prepare("SELECT scheduled_ms, succeeded FROM distribution_health").get();
-      assert.equal(stored?.scheduled_ms, history.length ? latest : undefined);
+      const recorded = Number(stored?.scheduled_ms);
       assert.equal(stored?.succeeded, history.length ? Number(accepted) : undefined);
-      for (const at of [now - 1, now, now + 24 * hour, now + 25 * hour, now + 49 * hour]) {
-        const due = latest < at || (latest === at && !accepted);
+      if (history.length) assert.ok(attempts.some(w => w.at === recorded && w.ok === accepted));
+      for (const at of [now - 1, now, now + 1_000, midnight - 1, midnight, now + 24 * hour, now + 25 * hour, now + 49 * hour]) {
+        const due = !latest || latest < day(at) || (latest === day(at) && !accepted);
         assert.equal(await needsDistributionRetry(d1, at), due);
-        assert.equal(await distributionHealthy(d1, at), accepted && latest <= at && latest > at - 25 * hour);
+        assert.equal(await distributionHealthy(d1, at), accepted && recorded <= at && recorded > at - 25 * hour);
       }
     }
   }
