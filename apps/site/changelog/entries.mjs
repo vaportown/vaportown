@@ -154,7 +154,7 @@ export const entries = [
     slug: 'rex-tabs',
     title: 'Switch lists in Rex',
     summary: 'Vapor puts Sessions, Missions, and Usage at the bottom of narrow Rex panes. Check usage without sending your draft.',
-    detail: 'After setup, try a pane 27 to 50 columns wide and at least 12 rows tall. Tap **Usage**, then **Sessions** to return to your draft.',
+    detail: 'After setup, try a pane 27 to 50 columns wide and at least 12 rows tall. Tap **Usage**, then **Sessions**. Your draft stays in the prompt.',
     guide: '/docs#sessions', action: 'Use the session list',
   },
   {

@@ -188,8 +188,8 @@
   "site.changelog": {
     "assessment": "supported",
     "date": "2026-12-29",
-    "evidence": "Compared the 21 release pages with published tags, UTC release dates and downloads. Checked workflow recovery and pointer clicks in standalone Browser 0.16.1 and 0.16.0, the Trail 0.6.23 status snapshot, the separate Field 0.8.10 archive, saved summaries in Mac 0.14.115 and narrow Rex tabs in Vapor 0.8.8. The index, permalinks, metadata, Markdown and RSS agree on products, versions and links. The release note test and phone and desktop checks passed.",
-    "fingerprint": "5bc945190f7ade964a039505aa2d9d0f5ae71e9634a2fd13535de20eaa9f4004"
+    "evidence": "Compared the 21 release pages with published tags, UTC release dates and downloads. Checked workflow recovery and pointer clicks in standalone Browser 0.16.1 and 0.16.0, the Trail 0.6.23 status snapshot, the separate Field 0.8.10 archive, saved summaries in Mac 0.14.115 and draft preservation when a list takes focus in narrow Rex panes in Vapor 0.8.8. The index, permalinks, metadata, Markdown and RSS agree on products, versions and links. The release note test and phone and desktop checks passed.",
+    "fingerprint": "0ccd3968733b5fabec0de9d2c24f5eba1f35d36ecc063a75d9dca5999ef4a54b"
   },
   "site.field-history": {
     "assessment": "supported",
