@@ -187,9 +187,9 @@
   },
   "site.changelog": {
     "assessment": "supported",
-    "date": "2026-12-29",
-    "evidence": "Compared the 21 release pages with published tags, UTC release dates and downloads. Checked workflow recovery and pointer clicks in standalone Browser 0.16.1 and 0.16.0, the Trail 0.6.23 status snapshot, the separate Field 0.8.10 archive, saved summaries in Mac 0.14.115 and draft preservation when a list takes focus in narrow Rex panes in Vapor 0.8.8. The index, permalinks, metadata, Markdown and RSS agree on products, versions and links. The release note test and phone and desktop checks passed.",
-    "fingerprint": "0ccd3968733b5fabec0de9d2c24f5eba1f35d36ecc063a75d9dca5999ef4a54b"
+    "date": "2026-12-30",
+    "evidence": "Compared all 24 notes with public tags, downloads, UTC dates and editions. Replayed the Browser 0.16.7 form handler with a simulated send and a read. Checked the processor and elapsed time limits in 0.16.2. Trail 0.6.24 corrected a synthetic Claude Code failure, then 0.6.23 refused to sync the updated index. Verified filters, keyboard expansion, the handoff image on its release page, both Markdown forms, metadata, RSS and sitemap.",
+    "fingerprint": "267a8127fc67e09269fb2a629a95c58a7e1e9f1ee28740335d16eb265f715f16"
   },
   "site.field-history": {
     "assessment": "supported",

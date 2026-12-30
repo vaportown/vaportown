@@ -73,8 +73,8 @@ export default defineConfig({
       url: "/changelog",
       async steps(page) {
         await page.getByRole("radio", { name: "Browser" }).check();
-        await page.locator(".change:visible:has(figure) summary").click();
-        await page.locator(".change[open] img").waitFor();
+        await page.locator('.change:visible:has(a[href="/changelog/browser-profile-sign-in"]) summary').click();
+        await page.locator(".change[open] .explanation").waitFor();
       },
     },
     "changelog-note": "/changelog/browser-profile-sign-in",
