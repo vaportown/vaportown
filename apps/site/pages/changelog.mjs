@@ -56,7 +56,7 @@ function evidence({ image, limit }, html) {
 function details(note, index) {
   const { guide, action, release, path, title } = note;
   return `<div class="explanation"><p>${marked.parseInline(note.detail)}</p>
-${evidence(note, true)}
+${index && note.image?.pageOnly ? '' : evidence(note, true)}
 <div class="sources"><a href="${guide}">${escape(action)}</a>
 <a href="${release}">GitHub release</a>
 ${index ? `<a href="${path}" aria-label="Release page for ${escape(title)}">Release page ${icon('<path d="M5 15 15 5M6 5h9v9"/>')}</a>` : `<a href="${path}.md">Markdown</a>`}</div></div>`;

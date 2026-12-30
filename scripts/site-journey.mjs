@@ -83,30 +83,34 @@ const journeys = {
   async "filters releases and reopens the same Browser note without scripts"() {
     const page = await open("/changelog", { javaScriptEnabled: false });
     const filter = name => page.getByRole("radio", { name, exact: true }).check();
-    const note = page.locator(".change:has(.capture.handoff)");
+    const path = "/changelog/browser-profile-sign-in";
+    const note = page.locator(`.change:has(a[href="${path}"])`);
     await filter("Browser");
     await note.locator("summary").press("Enter");
-    await note.locator("img").scrollIntoViewIfNeeded();
-    await note.locator("img").evaluate(img => img.decode());
+    assert.ok(await note.locator(".explanation").isVisible());
+    assert.equal(await note.locator("img").count(), 0);
     const font = selector => note.locator(selector).evaluate(el => getComputedStyle(el).fontFamily.split(",")[0]);
     assert.equal(await font(".badge"), "Mono");
     assert.equal(await font(".lead"), "Sans");
-    const box = await note.locator("figure").boundingBox();
-    assert.ok(box.width > box.height && box.width <= 432);
     await filter("Mac");
     assert.ok(await note.isHidden());
     assert.equal(await page.locator(".day:visible:not(:has(.change:visible))").count(), 0);
     await filter("Browser");
-    assert.ok(await note.locator("img").isVisible());
-    await page.setViewportSize({ width: 820, height: 390 });
+    assert.ok(await note.locator(".explanation").isVisible());
     await note.locator('a[href^="/changelog/"]').click();
     await page.locator(".release h1").waitFor();
-    assert.equal(new URL(page.url()).pathname, "/changelog/browser-profile-sign-in");
+    assert.equal(new URL(page.url()).pathname, path);
+    const capture = page.locator(".release .capture.handoff");
+    await capture.locator("img").scrollIntoViewIfNeeded();
+    await capture.locator("img").evaluate(img => img.decode());
+    const box = await capture.boundingBox();
+    assert.ok(box.width > box.height && box.width <= 432);
+    await page.setViewportSize({ width: 820, height: 390 });
     await page.locator(".back").click();
     await filter("All products");
     await note.locator("summary").click();
     await note.locator("summary").press("Space");
-    assert.ok(await note.locator("img").isHidden());
+    assert.ok(await note.locator(".explanation").isHidden());
   },
 
   async "reads highlighted commands without scripts and copies the same text with scripts"() {

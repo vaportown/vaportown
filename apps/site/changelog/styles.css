@@ -109,7 +109,7 @@
 .change[open] summary { padding-bottom: 12px; }
 .change .explanation { margin: 0 56px calc(var(--space) - 12px) 0; }
 .explanation p { color: var(--ink); }
-.explanation code { color: var(--code-ink, var(--ink)); }
+.explanation code { display: inline-block; max-width: 100%; color: var(--code-ink, var(--ink)); }
 .sources { gap: 0 26px; margin-top: 12px; flex-wrap: wrap; }
 .sources a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; }
 .sources a:last-child { margin-left: auto; }

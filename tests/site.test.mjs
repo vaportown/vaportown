@@ -124,8 +124,15 @@ test('release notes agree across the changelog, single pages, metadata, Markdown
     assert.ok(page.includes(release) && page.includes('datetime="' + released + '"'));
     assert.ok(map.includes('<loc>' + urls[i] + '</loc><lastmod>' + updated + '</lastmod>'));
     if (image) {
-      const photo = elements(row, 'img')[0];
-      assert.equal(attr(photo, 'loading'), 'lazy');
+      const photos = elements(row, 'img');
+      assert.equal(photos.length, image.pageOnly ? 0 : 1, slug);
+      const articlePhotos = elements(elements(parse(page), 'article')[0], 'img');
+      assert.equal(articlePhotos.length, 1, slug);
+      for (const photo of [...photos, ...articlePhotos]) {
+        assert.equal(attr(photo, 'src'), image.src);
+        assert.equal(attr(photo, 'alt'), image.alt);
+        assert.equal(attr(photo, 'loading'), 'lazy');
+      }
       assert.ok(image.alt && image.alt.length <= 125 && md.includes(image.alt));
       const info = await sharp(join(out, image.src)).metadata();
       assert.deepEqual([info.width, info.height], [image.width, image.height]);

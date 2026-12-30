@@ -1,6 +1,31 @@
 // See docs/editorial/changelog.md. Dates are UTC. Keep each published slug stable.
 export const entries = [
   {
+    product: 'browser', version: '0.16.7', released: '2026-12-30', published: '2026-12-30',
+    slug: 'check-before-resubmitting',
+    title: 'Check before submitting a form again',
+    summary: 'When a site handles a form before standalone Vapor Browser can confirm what happened, Browser stops and warns that the site may have sent the data.',
+    detail: 'A site can send a message while you type or read the form without sending it. If `type --submit` shows this warning, look for your message in the conversation before trying again.',
+    guide: '/docs/vapor-browser#commands', action: 'Find the Browser commands',
+  },
+  {
+    product: 'trail', version: '0.6.24', released: '2026-12-30', published: '2026-12-30',
+    slug: 'trail-shared-index',
+    title: 'Check versions before syncing a shared index',
+    summary: 'Standalone Vapor Trail marks Claude Code API errors as failures. Wait to sync a shared index until every reader supports the new format.',
+    detail: 'Trail 0.6.23 can’t sync the updated records. Wait until each host runs Vapor CLI 0.8.24 or later and `vapor trail --version` reports 0.6.24 or later. Let older sessions and daemons finish. Leave scheduled jobs on their current version. To try Trail sooner, use a separate copy and point `--db PATH` at a new database on every command.',
+    guide: '/docs/trail#ask-your-agent', action: 'Try a temporary database',
+  },
+  {
+    product: 'browser', version: '0.16.2', released: '2026-12-29', published: '2026-12-30',
+    slug: 'site-actions-busy-mac',
+    title: 'Run site actions on a busy Mac',
+    summary: 'When a script in standalone Vapor Browser processes site data, waiting for a busy processor no longer uses up the script’s CPU time.',
+    // vapor-browser v0.16.2, Sources/VaporEngramWorker/main.c sets both limits for each input.
+    detail: 'A script that turns a feed into a list gets 200 ms of processor time, or 500 ms for inputs over 256 KiB. The two-second deadline includes waiting. If a feed read times out, try requesting fewer items.',
+    guide: '/docs/vapor-browser#commands', action: 'Open the command reference',
+  },
+  {
     product: 'browser', version: '0.16.1', released: '2026-12-28', published: '2026-12-29',
     slug: 'resume-workflow',
     title: 'Resume in the original tab',
@@ -112,7 +137,7 @@ export const entries = [
     detail: 'Follow the hand in the sidebar, then check the address before signing in. Choose **Return to agent** when you finish. You can hide the window while the agent continues.',
     // vapor-browser v0.15.0, docs/images/handoff-sign-in.png. The page shows the corner with both markers.
     image: {
-      src: '/changelog/browser-handoff.webp', width: 2080, height: 1600, frame: 'handoff',
+      src: '/changelog/browser-handoff.webp', width: 2080, height: 1600, frame: 'handoff', pageOnly: true,
       alt: 'Gold hands mark the work profile in the sidebar and the Fernhill tab at the top.',
     },
     guide: '/docs/vapor-browser#handoff', action: 'Try a handoff',
