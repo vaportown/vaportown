@@ -242,8 +242,8 @@
   "site.source-license": {
     "assessment": "supported",
     "date": "2026-12-31",
-    "evidence": "Checked 27 release pages against 25 tagged licenses. Browser 0.16.8 and 0.17.0 use FSL-1.1-MIT. Trail 0.6.25 uses MIT. Checked current product and guide links, the Pricing notices and the downloadable site license against the source. Older releases link to their own terms.",
-    "fingerprint": "c942cca282615d4e8b8f3bcb9fe0cf31a925b693b80ea557ee02dcd05d85cb0b"
+    "evidence": "Verified the remaining five product and guide pairs against their repositories, the Pricing notices against the three MIT sources, and the downloadable license with the built Worker. All 27 release pages link to their own terms across 25 tagged licenses. Removing the session layout guide removed its Vapor license footer.",
+    "fingerprint": "08ee4e9fd5cf5c0048c0563946ee8f5b6979348b5dbbbf32d438f379250d8b0c"
   },
   "site.trail-coverage": {
     "assessment": "supported",

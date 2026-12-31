@@ -39,7 +39,7 @@ final class PairedSessionsJourney: XCTestCase {
         }
         func expectOriginal() {
             XCTAssertTrue(exactRow.waitForExistence(timeout: 30), app.debugDescription)
-            XCTAssertTrue(exactRow.label.contains("Reviewed test row"))
+            XCTAssertTrue(exactRow.label.contains("Session, Reviewed test row"))
             XCTAssertTrue(exactRow.label.contains("Saved"))
             XCTAssertEqual(rows.count, 1)
         }
@@ -47,7 +47,8 @@ final class PairedSessionsJourney: XCTestCase {
         app.launchEnvironment.removeValue(forKey: "VAPOR_SIM_REVIEWED_LOCATOR")
         expectOriginal()
         try command("subscribe")
-        app.buttons["scoped-sessions-refresh"].tap()
+        app.terminate()
+        app.launch()
         expectOriginal()
         exactRow.tap()
         XCTAssertTrue(exactRow.isSelected)
@@ -59,28 +60,10 @@ final class PairedSessionsJourney: XCTestCase {
 
         try command("disconnect")
         assertState("A lost host withdraws the current projection", ["Disconnected", "Sessions view unavailable"])
-        let openLayout = app.buttons["scoped-sessions-open-layout"]
-        XCTAssertTrue(openLayout.isHittable)
-        openLayout.tap()
-        let browse = app.buttons["Browse"]
-        if browse.waitForExistence(timeout: 4) { browse.tap() }
-        let local = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "On My iPhone")).firstMatch
-        if local.waitForExistence(timeout: 3) { local.tap() }
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Prior-sessions-qa")).firstMatch
-        XCTAssertTrue(file.waitForExistence(timeout: 10), "The Files picker shows the previous-edition layout")
-        file.tap()
-        let restore = app.buttons["scoped-sessions-restore-layout"]
-        XCTAssertTrue(restore.waitForExistence(timeout: 12), "Offline adoption of the previous-edition layout")
-        XCTAssertEqual(rows.count, 0)
+        XCTAssertFalse(app.buttons["scoped-sessions-open-layout"].exists)
         try command("reconnect")
         expectOriginal()
-        XCTAssertTrue(exactRow.label.contains("Conversation"))
-        restore.tap()
-        let restored = NSPredicate { _, _ in
-            exactRow.exists && !exactRow.label.contains("Conversation") && !restore.exists
-        }
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: restored, object: nil)], timeout: 12), .completed)
-
+        XCTAssertFalse(app.buttons["scoped-sessions-restore-layout"].exists)
 
         app.terminate()
         try command("remove")

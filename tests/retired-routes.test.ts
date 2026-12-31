@@ -36,7 +36,7 @@ const SERVED_ELSEWHERE = /^\/(music(\/|-|\.md$|$)|llms-full\.txt$|robots\.txt$)/
 const APPROVED = new Set([
   macAppcast,
   "/blog/rex-and-the-layer-above-the-harness", "/blog/rex-and-the-layer-above-the-harness.md", "/browser#profile", "/browser.md",
-  "/", "/blog", "/blog.md", "/#install", "/docs", "/pricing", "/privacy", "/browser", "/docs/mac-app",
+  "/", "/blog", "/blog.md", "/#install", "/docs", "/docs.md", "/pricing", "/privacy", "/browser", "/docs/mac-app",
   ...["install", "logins", "opencode", "sessions", "missions", "usage", "update", "remove"].map((id) => `/docs#${id}`),
   "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
   "https://github.com/vaportown/vapor-mac/releases/download/v0.14.114/Vapor-0.14.114-macos.dmg",
@@ -95,6 +95,10 @@ const IN_USE: Record<string, string> = {
   "/docs/in-place-rotation": "308 /docs#usage",
   "/docs/coding-agent-pricing-and-quotas": "308 /docs#usage",
   "/docs/cloud-relay": "410",
+  "/docs/session-layout": "308 /docs#sessions",
+  "/docs/session-layout.html": "308 /docs#sessions",
+  "/docs/session-layout/": "308 /docs#sessions",
+  "/docs/session-layout.md": "308 /docs.md",
   "/docs/missions": "308 /docs#missions",
   "/docs/vapor-browser": "keep",
   "/docs/vapor-browser-cli-and-mcp": "308 /browser",
@@ -108,7 +112,7 @@ const IN_USE: Record<string, string> = {
   "/vision.md": "410",
   "/vision.json": "410",
   "/vocab": "410",
-  ...Object.fromEntries(`/ /docs /docs/mac-app /docs/session-layout /docs/session-layout.md /pricing /privacy /browser /account /device /auth/verify /spaces/
+  ...Object.fromEntries(`/ /docs /docs/mac-app /pricing /privacy /browser /account /device /auth/verify /spaces/
     /field /field.md /trail /trail.md /docs/git-worktrees-for-coding-agents /docs/git-worktrees-for-coding-agents.md
     /api/update/check /api/health /api/device/start /api/devices /api/billing/status /api/relay/agent/ws /api/native/spaces
     /api/account /api/trail/badge.svg /api/agents-md/badge.svg /t/batch /t/config /models/terminal-bench.json
