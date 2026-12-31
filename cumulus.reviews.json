@@ -187,9 +187,9 @@
   },
   "site.changelog": {
     "assessment": "supported",
-    "date": "2026-12-30",
-    "evidence": "Compared all 24 notes with public tags, downloads, UTC dates and editions. Replayed the Browser 0.16.7 form handler with a simulated send and a read. Checked the processor and elapsed time limits in 0.16.2. Trail 0.6.24 corrected a synthetic Claude Code failure, then 0.6.23 refused to sync the updated index. Verified filters, keyboard expansion, the handoff image on its release page, both Markdown forms, metadata, RSS and sitemap.",
-    "fingerprint": "267a8127fc67e09269fb2a629a95c58a7e1e9f1ee28740335d16eb265f715f16"
+    "date": "2026-12-31",
+    "evidence": "Compared all 27 notes with published tags, UTC dates and downloads. Verified standalone Browser 0.17.0 profile icons and the 0.16.8 change to empty text in browser_type. Tested Trail 0.6.25 with a simulated macOS scheduler, including a failed reload and retry. Checked the shared index warning, filters, permalinks, metadata, both Markdown formats, RSS and sitemap.",
+    "fingerprint": "b8ce2cc7c6443f281ef6c3c4cacf4053c1908d0be601c37d12e7bc187e91ebc4"
   },
   "site.field-history": {
     "assessment": "supported",
