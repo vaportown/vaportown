@@ -478,6 +478,30 @@ test('every page is complete without JavaScript', () => {
   assert.match(css, /@media\s*\(scripting:\s*none\)\s*\{\s*\[data-copy\]\s*\{\s*display:\s*none;?\s*\}\s*\}/);
 });
 
+// spec[ref spec.describe.only-shipped]
+test('OpenCode links model comparisons to the installed CLI in every edition', async () => {
+  const docs = html.get('/docs');
+  const section = docs.match(/<h2 id="opencode">[\s\S]+?(?=<h2 )/)?.[0];
+  assert.ok(section);
+  const urls = elements(parse(section), 'a').map(a => attr(a, 'href'));
+  const markdown = [await file('docs.md'), await file('llms-full.txt')].map(edition => {
+    const part = edition.match(/^## OpenCode\n[\s\S]+?(?=^## )/m)?.[0];
+    assert.ok(part);
+    return part;
+  });
+  for (const path of ['/models/local', '/models']) {
+    const url = 'https://aicharts.io' + path;
+    assert.ok(urls.includes(url), url);
+    for (const part of markdown) assert.ok(part.includes('](' + url + ')'), url);
+  }
+  for (const part of [text(section), ...markdown]) {
+    assert.match(part, /vapor opencode status/);
+    assert.match(part, /vapor opencode --local/);
+    assert.match(part, /vapor opencode models --all/);
+    assert.match(part, /16,384/);
+  }
+});
+
 // [shepherd.disk] [settings.first-run]
 test('Shepherd leads to the one-time sweep and scheduled check controls in both editions', async () => {
   assert.match(home, /href="\/docs#shepherd">Vapor Shepherd</);

@@ -2944,6 +2944,70 @@
       ],
       "review": "Check when Vapor reopens a conversation on a second login and when the next client receives a handoff. Compare the last check in the switch model with the code that redirects input. Check the final 4 MiB at the old length, new Claude turns, queued notices, and the Codex rewrite with the same length and modification time. Run both terminal examples and check the result in HTML and Markdown."
     },
+    "site.opencode-models": {
+      "statement": "Vapor shows the installed release’s OpenRouter suggestions offline. After sign-in it can list the available suggestions. Local OpenCode uses an installed Ollama model that supports tools and at least 16,384 context tokens.",
+      "maxAgeDays": 30,
+      "sources": [
+        {
+          "repository": "vapor-work",
+          "path": "crates/vapor/src/command/opencode/assist.rs",
+          "range": {
+            "start": "pub(super) fn status(json: bool) -> Result<i32, String> {",
+            "end": "for m in REVIEWED {"
+          }
+        },
+        {
+          "repository": "vapor-work",
+          "path": "crates/vapor/src/command/opencode/account.rs",
+          "range": {
+            "start": "pub(super) fn print_models(",
+            "end": "for offer in catalog.reviewed() {"
+          }
+        },
+        {
+          "repository": "vapor-work",
+          "path": "crates/vapor/src/command/opencode.rs",
+          "range": {
+            "start": "fn effective_cloud_policy(",
+            "end": "if uncurated_manual {"
+          }
+        },
+        {
+          "repository": "vapor-work",
+          "path": "crates/vapor-providers/src/opencode/local.rs",
+          "range": {
+            "start": "pub fn checked(&self, details: &Value) -> Result<Device, &'static str> {",
+            "end": "Ok(Device {"
+          }
+        },
+        {
+          "path": "tests/site.test.mjs",
+          "range": {
+            "start": "test('OpenCode links model comparisons to the installed CLI in every edition', async () => {",
+            "end": "assert.match(part, /16,384/);"
+          }
+        }
+      ],
+      "mentions": [
+        "Local models or paid OpenRouter models",
+        "Run OpenCode with a model",
+        "compare local coding models on aicharts",
+        "With a model installed in Ollama",
+        "vapor opencode --local",
+        "For OpenRouter,",
+        "vapor opencode status",
+        "to choose Ollama",
+        "Before confirming a paid session",
+        "On OpenRouter, Muse Glimmer",
+        "After sign-in, list the suggested models"
+      ],
+      "terms": [
+        "Ollama",
+        "vapor opencode",
+        "aicharts"
+      ],
+      "review": "Run status on a fresh home and compare the suggestions with that release. Try listing models without a login. Check the local model requirements, exceptions to automatic tool approval, and the two aicharts destinations in HTML, Markdown, and the full agent reference."
+    },
     "site.model-defaults": {
       "statement": "In the source build, Home and each subscription client have separate defaults. A model change keeps the starting client and other clients’ choices. A connection has its own model and payer. A personal terminal start uses the saved subscription model or stops when Vapor cannot verify it. The project preview distinguishes a preference from an available model.",
       "maxAgeDays": 30,
