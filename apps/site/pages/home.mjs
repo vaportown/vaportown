@@ -193,8 +193,6 @@ ${story.flatMap(({ view }) => widths.map((width, i) => {
 }
 .again { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 .again p { color: var(--soft); margin-top: 8px; }
-#session-rows { display: none; }
-#session-rows:target { display: block; margin: 32px 0; }
 @container (max-width: 1129px) {
   .step { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .caption p { max-width: 64ch; }
@@ -329,7 +327,6 @@ ${macControls}
 <div class="story">${story.map(step).join('\n')}</div>
 </div>
 <script type="module" src="/story.js"></script>
-<a id="session-rows" href="/docs/session-layout#width">Compare GitHub checks and model names in the layout guide</a>
 ${limits}
 <section class="tool-list"><h2>Tools for coding agents</h2>
 <p>In the source build, <a href="/docs#model-defaults">${modelDefaults}</a>. ${modelExample}</p>

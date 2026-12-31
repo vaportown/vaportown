@@ -1,6 +1,6 @@
         #if DEBUG && targetEnvironment(simulator)
         if let raw = ProcessInfo.processInfo.environment["VAPOR_SIM_REVIEWED_LOCATOR"],
-           let data = IOSReviewedSessions.admitted(Data(raw.utf8)),
+           let data = ReviewedLocatorImport.sessions(Data(raw.utf8)),
            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
            obj["host_id"] as? String == "mac1" {
             do {

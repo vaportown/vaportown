@@ -170,7 +170,7 @@ const journeys = {
 
   async "reads through the last action in each manual"() {
     // These sections can be below the full-page screenshot limit.
-    for (const path of ["/docs", "/docs/mac-app", "/docs/session-layout", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/trail", "/docs/grid", "/docs/git-worktrees-for-coding-agents"]) {
+    for (const path of ["/docs", "/docs/mac-app", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/trail", "/docs/grid", "/docs/git-worktrees-for-coding-agents"]) {
       for (const width of [320, 1280]) {
         const page = await open(path, {
           viewport: { width, height: 640 }, isMobile: width === 320, hasTouch: width === 320,
@@ -431,7 +431,6 @@ const journeys = {
   async "shows all three limit outcomes at once and visits the Mac examples"() {
     for (const javaScriptEnabled of [true, false]) {
       const page = await open("/", { javaScriptEnabled, viewport: { width: 320, height: 740 } });
-      assert.equal(await page.locator("#session-rows:visible").count(), 0);
       assert.deepEqual(await page.locator(".outcome h3").allInnerTexts(), [
         "1. Same client",
         "2. Another client",
@@ -453,7 +452,6 @@ const journeys = {
     const input = page.getByRole("searchbox", { name: "Find a section" });
     for (const [term, id] of [
       ["iPhone", "remote"], ["GitHub checks", "checks"], ["vapor land", "checks"],
-      ["Ctrl+O", "session-layout"], ["vapor layout", "session-layout"],
       ["default model", "model-defaults"], ["Home starts with", "model-defaults"],
       ["[defaults]", "model-defaults"], ["preferred_model", "agents"], ["available_model", "agents"],
       ["vapor settings model-quality", "automatic"],
@@ -476,33 +474,22 @@ const journeys = {
     }
   },
 
-  // [screen.widths] [screen.guard] The layout table shows all four widths at once.
-  async "reads the session layout table at all four sample widths"() {
-    for (const javaScriptEnabled of [false, true]) {
-      const page = await open("/#session-rows", { javaScriptEnabled, viewport: { width: 320, height: 740 } });
-      await page.locator("#session-rows").click();
-      await page.waitForURL(origin + "/docs/session-layout#width");
-      const table = page.locator(".chapters table").first();
-      const rows = await table.locator("tbody tr").allInnerTexts();
-      assert.equal(rows.length, 4);
-      assert.match(rows[0], /60 × 30[\s\S]*Replaces Opus with 2\/7[\s\S]*Keep model/);
-      assert.match(rows[1], /80 × 30[\s\S]*Opus high/);
-      assert.match(rows[2], /92 × 30[\s\S]*Too little room/);
-      assert.match(rows[3], /144 × 40[\s\S]*2\/7/);
+  async "opens the session instructions from an old layout link with or without scripts"() {
+    for (const width of [320, 1280]) {
+      for (const javaScriptEnabled of [false, true]) {
+        const page = await open("/docs/session-layout#width", {
+          javaScriptEnabled, viewport: { width, height: 740 }, isMobile: width === 320, hasTouch: width === 320,
+        });
+        await page.waitForURL(origin + "/docs#sessions");
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator(".chapters #sessions").waitFor();
+        assert.ok(await page.locator(".chapters #sessions").evaluate(el => {
+          const { top, bottom } = el.getBoundingClientRect();
+          return top >= 0 && bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth;
+        }));
+        await page.context().close();
+      }
     }
-  },
-
-  async "copies an agent preview and reads it without scripts"() {
-    const page = await open("/docs/session-layout", { permissions: ["clipboard-read", "clipboard-write"] });
-    const command = "vapor layout preview checks --json";
-    await page.locator("pre").filter({ hasText: command }).locator("[data-copy]").click();
-    await page.getByRole("status").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), command);
-    const plain = await open("/docs/session-layout", { javaScriptEnabled: false });
-    await plain.locator(".contents a[href='#agents']").click();
-    assert.equal(new URL(plain.url()).hash, "#agents");
-    assert.ok((await plain.locator("main").innerText()).includes(command));
-    assert.equal(await plain.locator("[data-copy]:visible").count(), 0);
   },
 
   async "keeps the section a reader chose when several fit at the bottom"() {

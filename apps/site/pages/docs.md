@@ -277,10 +277,6 @@ Manage watches from your session:
 
 Use `gh run watch` for a shell exit code, or cloud schedules when your laptop sleeps. Read the [comparison of CI and schedule watches](/blog/watch-ci-and-schedules-across-usage-limits) or the [monitors manual](https://github.com/vaportown/vapor/blob/main/docs/monitors.md).
 
-### Change the session layout {#session-layout}
-
-In a source build, press Ctrl+O to [compare a check count with a model name](/docs/session-layout#width) on the same row. The `vapor layout` command lets an agent compare sample rows. Changing a row leaves the pull request alone.
-
 ## Follow a request through a handoff {#work}
 
 An upload timed out. Did it fail, or did the reply get lost? In a session or [mission](#missions), ask your agent to track the request.
@@ -910,4 +906,4 @@ vapor connections show work --json
 
 If inspection fails or the route is missing, stop and report it. Leave credentials, changes, and connection starts to the person. Never send a saved prompt to a different payer.
 
-Read [this guide in Markdown](/docs.md). For a read-only comparison of sample rows in the source build, use the [session layout guide in Markdown](https://vapor.town/docs/session-layout.md).
+Read [this guide in Markdown](/docs.md).

@@ -97,10 +97,23 @@ it("answers every old address with its page, one redirect, or a page that says i
   });
 });
 
+it("sends old session layout links to the corresponding edition of the session guide", async () => {
+  const path = "/docs/session-layout";
+  for (const [old, next] of [[path, "/docs#sessions"], [path + ".md", "/docs.md"]] as const) {
+    const { status, headers } = await both(old);
+    assert.equal(status, 308, old);
+    assert.equal(headers.get("location"), site.origin + next);
+  }
+  const response = await ask(path, { redirect: "follow", headers: { accept: "text/markdown" } });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type")!, /^text\/markdown/);
+  assert.equal(await response.text(), await (await ask("/docs.md")).text());
+});
+
 it("sends each page with its security headers, and without a chance for Cloudflare to add a script", async () => {
   const required = [
     "/", "/account", "/auth", "/auth/verify", "/device", "/browser", "/docs", "/docs/mac-app",
-    "/docs/session-layout", ...guides, ...changelog, "/pricing", "/privacy", "/spaces/", "/examples/receipt/",
+    ...guides, ...changelog, "/pricing", "/privacy", "/spaces/", "/examples/receipt/",
     "/music/play/", "/music/embed/", "/music/legacy/", "/music/transfer/",
     ...musicSitemapPaths().filter(path => !path.endsWith(".md")).map(path => path + "/"),
     "/blog", ...posts.map(({ slug }) => "/blog/" + slug),
@@ -160,7 +173,7 @@ it("lists only pages that answer at the listed address and name it as their own"
   const sitemap = await (await ask("/sitemap.xml")).text();
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address!.replace(site.origin, SITE));
   const expected = [
-    "/", "/browser", "/docs", "/docs/session-layout", ...guides, ...changelog, "/pricing", "/privacy",
+    "/", "/browser", "/docs", ...guides, ...changelog, "/pricing", "/privacy",
     "/blog", ...posts.map(({ slug }) => "/blog/" + slug), ...musicSitemapPaths(),
   ];
   assert.deepEqual(listed.toSorted(), expected.map(path => SITE + path).sort());
@@ -209,7 +222,7 @@ it("serves the changelog feed and keeps an unknown release out of both editions"
 it("gives a program the Markdown of a page that has it", async () => {
   const articles = pages.filter((path) => /^\/blog\/./.test(path)).map(path => path.replace(/\/$/, ""));
   assert.ok(articles.length);
-  await each(["/", "/docs", "/docs/mac-app", "/docs/session-layout", ...guides, ...changelog, "/privacy", "/browser", "/blog", ...articles], async path => {
+  await each(["/", "/docs", "/docs/mac-app", ...guides, ...changelog, "/privacy", "/browser", "/blog", ...articles], async path => {
     const copy = path === "/" ? "/index.md" : path + ".md";
     const asked = await ask(path, { headers: { accept: "text/markdown, text/html;q=0.5" } });
     assert.equal(asked.status, 200, path);

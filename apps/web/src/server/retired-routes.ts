@@ -29,7 +29,7 @@ const GITHUB = "https://github.com/vaportown";
 const SUBSCRIPTIONS = "https://aicharts.io/subscriptions";
 
 /** Pages that another spelling or a trailing slash leads back to. */
-const PAGES = new Set(["/", "/changelog", "/docs", "/docs/mac-app", "/docs/session-layout", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/grid", "/docs/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
+const PAGES = new Set(["/", "/changelog", "/docs", "/docs/mac-app", "/docs/git-worktrees-for-coding-agents", "/field", "/trail", "/grid", "/docs/vapor-browser", "/docs/field", "/docs/grid", "/docs/trail", "/pricing", "/privacy", "/browser", "/account", "/device"]);
 /** Kept pages with no Markdown copy. */
 const NO_COPY: Readonly<Record<string, string>> = { "/pricing.md": "/pricing" };
 
@@ -38,7 +38,7 @@ const RULES: readonly (readonly [RegExp, Answer])[] = [
   // Moved out of a folder that stays.
   [/^\/examples\/(harness-windows|subscription-usage)\.json$/, to("https://aicharts.io/api/subscriptions")],
   // Kept. These match the exact spelling.
-  [/^\/(docs(\/(mac-app|session-layout|git-worktrees-for-coding-agents|vapor-browser|grid|trail|field)(\.html)?)?|grid|field|trail|pricing|privacy|browser)?$/, KEEP],
+  [/^\/(docs(\/(mac-app|git-worktrees-for-coding-agents|vapor-browser|grid|trail|field)(\.html)?)?|grid|field|trail|pricing|privacy|browser)?$/, KEEP],
   [/^\/(llms|llms-full)\.txt$/, KEEP],
   [/^\/(robots\.txt|sitemap\.xml|favicon\.svg|c4b9e7a1f82d46e0b3519d7c2e6a804f\.txt)$/, KEEP],
   [/^\/(account|device|auth)(\/.*)?$/, KEEP], // until the last paid period ends
@@ -122,6 +122,9 @@ export function retiredAnswer(pathname: string): Answer {
   // An old folder link and its Markdown twin each lead to the current edition in one step.
   const blog = lower.replace(/\/index\.html$/, "");
   const markdown = /\.md$/i.test(pathname);
+  if (lower === "/docs/session-layout" || lower === "/docs/session-layout.html") {
+    return to(markdown ? "/docs.md" : "/docs#sessions");
+  }
   if (blog === "/blog/above-the-harness") {
     return to("/blog/rex-and-the-layer-above-the-harness" + (markdown ? ".md" : ""));
   }

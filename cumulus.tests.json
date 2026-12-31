@@ -3763,8 +3763,8 @@
     },
     "site.work-handoff-transfer-control": {
       "path": "apps/site/pages/docs.md",
-      "before": "Change the session layout",
-      "after": "Adjust the session layout",
+      "before": "Manage watches from your session",
+      "after": "Manage session watches",
       "expect": [],
       "kind": "document"
     },
