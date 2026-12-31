@@ -1,6 +1,30 @@
 // See docs/editorial/changelog.md. Dates are UTC. Keep each published slug stable.
 export const entries = [
   {
+    product: 'browser', version: '0.17.0', released: '2026-12-31', published: '2026-12-31',
+    slug: 'browser-profile-icons',
+    title: 'Find a profile by its site icon',
+    summary: 'Standalone Vapor Browser can show a site’s icon beside its profile in the sidebar. It keeps any icon you picked yourself.',
+    detail: 'Name a profile after the site, such as `github`. Browser looks for a matching icon saved in that profile. For GitHub, it can show the built-in logo even before your first visit. To restore this behavior, click the profile icon and choose **Automatic**.',
+    guide: '/docs/vapor-browser#profiles', action: 'Choose a profile',
+  },
+  {
+    product: 'browser', version: '0.16.8', released: '2026-12-30', published: '2026-12-31',
+    slug: 'clear-a-text-field',
+    title: 'Clear a text field with an agent',
+    summary: 'An agent connected to standalone Vapor Browser through MCP can clear a text field by passing an empty string. Omitting the text still gives an error.',
+    detail: 'To remove a search term, pass `"text": ""` to `browser_type`. Leave out `submit` to skip Enter. A site can react as soon as the field changes, so check the page before continuing.',
+    guide: '/docs/vapor-browser#commands', action: 'Connect an MCP client',
+  },
+  {
+    product: 'trail', version: '0.6.25', released: '2026-12-30', published: '2026-12-31',
+    slug: 'trail-scheduled-indexing',
+    title: 'Keep scheduled indexing running after an upgrade',
+    summary: 'On macOS, the standalone Vapor Trail installer reloads its scheduled job to avoid a missed run. Wait to upgrade if older versions share the index.',
+    detail: 'Replacing the scheduled copy changes what runs next, even if you omit `--background`. If you share the index with Vapor, wait until each host runs Vapor CLI 0.8.24 or later and `vapor trail --version` reports 0.6.24 or later. Let older sessions and daemons finish. If Trail says the job isn’t loaded, repeat the install with `--background`.',
+    guide: '/trail#standalone', action: 'Check the standalone download',
+  },
+  {
     product: 'browser', version: '0.16.7', released: '2026-12-30', published: '2026-12-30',
     slug: 'check-before-resubmitting',
     title: 'Check before submitting a form again',
