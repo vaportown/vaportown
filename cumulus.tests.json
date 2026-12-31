@@ -3170,6 +3170,41 @@
       "expect": [],
       "kind": "document"
     },
+    "site.opencode-offline": {
+      "repository": "vapor-work",
+      "path": "crates/vapor/src/command/opencode/assist.rs",
+      "before": "for m in REVIEWED {",
+      "after": "for m in REVIEWED.into_iter().take(1) {",
+      "expect": [
+        "site.opencode-models"
+      ],
+      "expectBroken": [
+        "site.opencode-models"
+      ]
+    },
+    "site.opencode-offline-control": {
+      "repository": "vapor-work",
+      "path": "crates/vapor/src/command/opencode/assist.rs",
+      "before": "busy: wallet.busy()?,",
+      "after": "busy: false,",
+      "expect": []
+    },
+    "site.opencode-sign-in": {
+      "path": "apps/site/pages/docs.md",
+      "before": "This command lists the models your version of Vapor suggests, even offline.",
+      "after": "This command requires an OpenRouter login.",
+      "expect": [
+        "site.opencode-models"
+      ],
+      "kind": "document"
+    },
+    "site.opencode-control": {
+      "path": "apps/site/pages/docs.md",
+      "before": "Narrow or widen `vapor opencode models` with optional flags:",
+      "after": "Filter `vapor opencode models` with optional flags:",
+      "expect": [],
+      "kind": "document"
+    },
     "site.model-defaults-home": {
       "path": "apps/site/pages/docs.md",
       "before": "Home keeps starting with Codex.",

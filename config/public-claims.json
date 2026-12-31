@@ -201,6 +201,11 @@
     "blog/formal-verification-and-testing.html",
     "blog/formal-verification-and-testing.md"
   ],
+  "site.opencode-models": [
+    "docs.html",
+    "docs.md",
+    "llms-full.txt"
+  ],
   "site.model-defaults": [
     "index.html",
     "index.md",

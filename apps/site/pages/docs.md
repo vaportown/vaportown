@@ -108,7 +108,7 @@ A `/` at the start of the prompt lists commands: `/model`, `/effort`, `/mission`
 | Claude Code | Opus, Sonnet, Fable |
 | Codex | Astra, Sol, Terra |
 | Antigravity | Neon, Carbon, Helium |
-| OpenCode | DeepSeek, Kimi, GLM, Mistral, OpenRouter search, or a local model |
+| OpenCode | [Local models or paid OpenRouter models](#opencode) |
 
 If only an older release of your chosen model or a lower effort has room, Vapor starts that and says so. If the model is used up, the heading says when it returns and Enter starts nothing. For a default at its limit, Home can offer an equal model and explain why, unless `switch-logins` is off.
 
@@ -741,22 +741,34 @@ Check `vapor connections here` for a parent binding or client default.
 
 ## OpenCode {#opencode}
 
-OpenCode runs outside your subscriptions. OpenRouter bills each request, or a model on your own computer runs for free with [Ollama](https://ollama.com).
+Run OpenCode with a model on your computer through [Ollama](https://ollama.com), or pay OpenRouter per request. Reaching a subscription limit won’t switch your OpenCode session.
 
-Set it up and start it with one command:
+Before downloading, [compare local coding models on aicharts](https://aicharts.io/models/local). Filter by memory, free disk space, and whether you need to edit files. Vapor checks the installed build for text generation, tool support, and at least 16,384 tokens of context.
+
+With a model installed in Ollama, start from your project folder. You don’t need an OpenRouter login.
 
 ```sh
-vapor opencode
+vapor opencode --local
 ```
 
-After that, OpenCode has its own row in the list of models. A `$` marks the ones you pay for, and **Search OpenRouter** opens interactive search across OpenRouter models. When you start one there, open its pane to check the model, price ceiling, and folder, and confirm the start. Curated OpenCode models start in `--auto` mode by default, honoring Vapor’s approval and continuation settings. Other OpenRouter models ask for approval in OpenCode unless you pass `--auto`. OpenCode sessions don’t move at a subscription limit.
+For OpenRouter, [compare API prices and benchmark results on aicharts](https://aicharts.io/models). Check which agent ran each test. This command lists the models your version of Vapor suggests, even offline.
+
+```sh
+vapor opencode status
+```
+
+Run `vapor opencode` to choose Ollama or set up OpenRouter. After setup, press Tab at Vapor’s prompt. A dollar sign marks paid models. Choose **Search OpenRouter** to look beyond the suggestions.
+
+Before confirming a paid session, check the model, folder, and amount Vapor reserves for one request. The final charge can exceed that amount.
+
+On OpenRouter, Muse Glimmer 1.5 and models outside the suggestions ask for tool approval unless you pass `--auto`. Other suggested models follow your approval settings.
 
 OpenRouter requests enable Zero Data Retention by default so upstream providers are asked not to retain prompts (OpenRouter’s safety checks apply). Pass `--no-zdr` to allow other hosts, or use `--local` to keep prompts on your computer.
 
 | Command | What it does |
 | --- | --- |
 | `vapor opencode login` | Connect OpenRouter |
-| `vapor opencode models` | List suggested models: DeepSeek V4.1 Flash, GLM 5.3 Flash, Mistral 5 Flash, Qwen4 35B A3B, Kimi K3, GLM 5.4, MiMo V2.6 Pro, Inkling, MiniMax M3, and Kimi K3.1 Pro |
+| `vapor opencode models` | After sign-in, list the suggested models available through OpenRouter |
 | `vapor opencode models [query]` | Search OpenRouter models with default ZDR, active-traffic, coding-benchmark, and price filters |
 | `vapor opencode models --all` | Show all eligible OpenRouter models without default traffic or price filters |
 | `vapor opencode budget 5` | Stop at about $5 a week, counted from Monday 00:00 UTC |
@@ -769,8 +781,6 @@ Narrow or widen `vapor opencode models` with optional flags:
 vapor opencode models glm --max-price 5 --min-bench 40
 vapor opencode models --open-weight --no-zdr
 ```
-
-A local model needs tool support and room for at least 16,384 tokens of context.
 
 ## Fix a problem {#trouble}
 

@@ -233,6 +233,12 @@
     "evidence": "Compared Vapor 4851f313c with the guide, skill, and six built files. Home tests at narrow and wide widths kept the starting client independent of Sol and Sonnet. A disposable daemon read the file, handled a missing Fable offer, kept saved models across an effort change and restart, and returned unverified availability to a scoped agent. Mock terminal launches checked all three clients. Checked saved efforts, one-session choices, cancel, and payer confirmation. In 0.8.18, changing quality calls forget_levels and clears those choices.",
     "fingerprint": "a04566b6d0aa3454e3279e4df4f6c9145bab8b907d0804b8f890f8dcb1992a93"
   },
+  "site.opencode-models": {
+    "assessment": "supported",
+    "date": "2026-12-31",
+    "evidence": "In disposable homes, vapor opencode status listed 11 suggestions offline on Vapor 0.8.14 (08607094) and 7 on prerelease 0.8.26 (37dd2418). In both releases, vapor opencode models requested OpenRouter sign-in. Verified the local requirements, payment hold, and Muse approval against the stable source. Checked both aicharts links and the commands in built HTML, Markdown, and llms-full.txt. Read the page at 320, 768, and 1280 pixels with scripts on and off.",
+    "fingerprint": "24d65d2e7fd47a4bc4a7b1bc924e54d4a1c9c1e606cfe713fafae58737eccd73"
+  },
   "site.session-monitors": {
     "assessment": "supported",
     "date": "2026-12-27",
