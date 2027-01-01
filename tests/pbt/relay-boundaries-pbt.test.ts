@@ -57,7 +57,6 @@ it("routes harness actions only when the host appears once across query and body
   ), { numRuns: 100 });
 });
 
-// spec[verify forum.view.documents]
 it("preserves the Forum post and decimal byte offset only for unambiguous thread reads", () => {
   fc.assert(fc.property(fc.string({ minLength: 1 }), fc.stringMatching(/^[A-Za-z0-9_-]{1,128}$/),
     fc.bigInt({ min: 0n, max: (1n << 64n) - 1n }), (project, post, value) => {
