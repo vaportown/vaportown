@@ -223,9 +223,9 @@
   },
   "site.mission-plans": {
     "assessment": "supported",
-    "date": "2026-12-28",
-    "evidence": "Verified the signed 0.8.18 prerelease at 2fe1c4b203102634f43db940d06eac1f5bd93b0a. Compared the README, homepage, manual, and essays in HTML and Markdown with the CLI, scheduler, store, and manager tests. The packaged CLI previewed a two-hour schedule and a five-day report with a named wait and a recurring signal. In an isolated service, simulated attempt 2 failed and attempt 3 passed. Each wait ended independently. A repeated signal after restart produced one receipt for that upload. With no login capacity, the one-minute fallback fired and preserved the recurring watch. A content edit woke only the file rule. Checked scheduled work, pause reports, approvals, late results, pacing, and the distinction between a session monitor and a mission. The release and tagged manual links resolved.",
-    "fingerprint": "baa5f38be2055550f406104eb7d113fe2f63853e66ad5db277c1fa8fc73ea270"
+    "date": "2027-01-01",
+    "evidence": "Compared mission create in the 0.8.14, 0.8.16, 0.8.17, and 0.8.18 parsers and the tagged manuals. In a disposable folder the installer’s 0.8.14 rejected --target and --maintain. The 0.8.17 and 0.8.18 Mac CLIs previewed a 500 fuel target, a 650 limit, and six hours of flexibility. Both rejected a target above the limit. Only 0.8.18 of the three tested binaries accepted --maintain with a five-day report. It rejected --maintain with --until-done. Checked the release links before the flags in HTML, Markdown, and the full reference. The December 28 review of scheduling, waits, and manager behavior still applies to the unchanged 0.8.18 sources.",
+    "fingerprint": "9c3455a442165c6e0b8a91b5c312c72f6462e7ef477e41d82f42b1b444bf0f65"
   },
   "site.model-defaults": {
     "assessment": "supported",

@@ -3834,6 +3834,7 @@
         "--every 6h --for 6d",
         "If you’re replacing a monitor",
         "--every 2h --judge --for 5d --preview",
+        "weekly fuel target",
         "The allowance starts at 500 fuel",
         "progress.worker_retries",
         "This report requires no reply",

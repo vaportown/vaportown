@@ -441,7 +441,7 @@ An agent in a session outside the mission can propose changes to the title, brie
 
 ### Choose when to stop {#mission-stop}
 
-Use `--maintain` for an ongoing goal such as keeping the upload test healthy. Choose `--until-done` for a single repair. The CLI rejects combining the two.
+With the CLI and service from the [0.8.18 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.18), use `--maintain` to keep checking the upload test after a repair. Choose `--until-done` for a single repair. The CLI rejects combining the two.
 
 Use `--for 5d` to pause new assignments after five days and report the latest status, remaining workers, and required checks. Running turns can finish. This report requires no reply and can include unfinished work. Add `--until-done` if the mission can finish early.
 
@@ -473,7 +473,7 @@ vapor field checks mission.worker.wait --history
 
 A mission starts without a fuel limit. You can give it one in its chat. For example, ask it to stay within 500 [fuel](/trail#fuel) over seven days. That measures $5 of work at reference API prices. At the limit, workers finish their turn. New work waits until enough usage leaves the seven-day window or you raise the limit. Only you can raise it.
 
-For work that can wait, give the manager a weekly target, a higher limit, and room to move the start time.
+To preview a weekly fuel target and a flexible start time, use the CLI and service from the [0.8.17 prerelease](https://github.com/vaportown/vapor/releases/tag/v0.8.17).
 
 ```sh
 vapor mission create "Improve test coverage. Keep a small example for each new failure." \

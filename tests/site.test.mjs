@@ -600,6 +600,25 @@ test('the home page and mission guide lead to the same previews and report behav
   }
 });
 
+// spec[ref spec.describe.only-shipped]
+test('each mission example links its prerelease before the first unsupported flag', async () => {
+  const docs = html.get('/docs');
+  const downloads = [await file('docs.md'), await file('llms-full.txt')];
+  for (const [id, title, version, flag] of [
+    ['mission-stop', 'Choose when to stop', '0.8.18', '--maintain'],
+    ['mission-limit', 'Set a mission limit', '0.8.17', '--target'],
+  ]) {
+    const url = 'https://github.com/vaportown/vapor/releases/tag/v' + version;
+    const section = docs.split('<h3 id="' + id + '">')[1]?.split(/<h[23] /)[0];
+    const copies = downloads.map(copy => copy.split('\n### ' + title + '\n')[1]?.split(/\n#{2,3} /)[0]);
+    for (const part of [section, ...copies]) {
+      assert.ok(part?.includes(flag), id);
+      const before = part.slice(0, part.indexOf(flag));
+      assert.ok(before.includes(url) && before.includes(version + ' prerelease'), id);
+    }
+  }
+});
+
 test('a named wait identifies an attempt and keeps the result separate from the wake in both editions', async () => {
   const rerun = '/blog/github-actions-rerun-attempts';
   const watches = '/docs#mission-watches';
